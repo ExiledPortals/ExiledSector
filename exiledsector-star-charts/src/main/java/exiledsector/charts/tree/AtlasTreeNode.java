@@ -30,9 +30,4 @@ public final class AtlasTreeNode extends TreeNode {
     public String getDisplayName() {
         return type.displayName();
     }
-
-    @Override
-    public String getIconPath() {
-        return type.iconPath();
-    }
 }

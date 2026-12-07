@@ -18,10 +18,6 @@ public final class OfficerScavenging {
     private OfficerScavenging() {
     }
 
-    public static ScavengeRoll forSector(SectorAPI sector) {
-        return forSector(sector, false);
-    }
-
     public static ScavengeRoll forSector(SectorAPI sector, boolean lucky) {
         return (officer, random) -> rolled(sector, officer, lucky, random);
     }

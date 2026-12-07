@@ -13,22 +13,17 @@ import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
-import exiledsector.charts.content.ChartContentGenerator;
-import exiledsector.charts.content.ChartFactions;
-import exiledsector.charts.content.ChartPois;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartSystemFactory;
-import exiledsector.charts.generation.ChartTiers;
-import exiledsector.charts.layout.ChartLayoutGenerator;
 import exiledsector.charts.layout.ChartLayoutRequest;
 import exiledsector.charts.layout.FakeChartLayoutEngine;
 import exiledsector.charts.objective.ChartObjectiveIntel;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -53,7 +48,8 @@ import static org.mockito.Mockito.when;
 
 class ChartRunActionsTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private LocationAPI hyperspace;
     private StarSystemAPI system;
@@ -62,11 +58,10 @@ class ChartRunActionsTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         hyperspace = mock(LocationAPI.class);
         system = mock(StarSystemAPI.class);
-        playerFleet = mockSector.playerFleet();
+        playerFleet = game.playerFleet();
         outer = mock(CustomCampaignEntityAPI.class);
         when(hyperspace.isHyperspace()).thenReturn(true);
         when(sector.getHyperspace()).thenReturn(hyperspace);
@@ -83,16 +78,14 @@ class ChartRunActionsTest {
         FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
     }
 
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartLayoutGenerator.resetForTests();
-        ChartContentGenerator.resetForTests();
+    private ChartRunActions.OpenResult openBesidePlayer(int entriesAllowed, long seed) {
+        Random random = new Random(seed);
+        return ChartRunActions.openBesidePlayer(sector, entriesAllowed, random, new ChartLayoutRequest(random.nextLong(), null));
     }
 
     @Test
     void opensARunBesideThePlayerAndStoresOnlyItsIds() {
-        assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openBesidePlayer(sector, 3, new Random(1)));
+        assertEquals(ChartRunActions.OpenResult.OPENED, openBesidePlayer(3, 1));
 
         ChartRun run = ChartRuns.currentOrNull();
         assertNotNull(run);
@@ -107,22 +100,22 @@ class ChartRunActionsTest {
 
     @Test
     void refusesWhileARunIsOpen() {
-        ChartRunActions.openBesidePlayer(sector, 1, new Random(1));
+        openBesidePlayer(1, 1);
 
-        assertEquals(ChartRunActions.OpenResult.RUN_EXISTS, ChartRunActions.openBesidePlayer(sector, 1, new Random(2)));
+        assertEquals(ChartRunActions.OpenResult.RUN_EXISTS, openBesidePlayer(1, 2));
         verify(sector, Mockito.times(1)).createStarSystem(anyString());
     }
 
     @Test
     void refusesMidJumpOrFromInsideASystem() {
         when(playerFleet.isInHyperspaceTransition()).thenReturn(true);
-        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_TRANSITION, ChartRunActions.openBesidePlayer(sector, 1, new Random(1)));
+        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_TRANSITION, openBesidePlayer(1, 1));
 
         when(playerFleet.isInHyperspaceTransition()).thenReturn(false);
         StarSystemAPI otherSystem = mock(StarSystemAPI.class);
         when(otherSystem.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
         when(playerFleet.getContainingLocation()).thenReturn(otherSystem);
-        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_SYSTEM, ChartRunActions.openBesidePlayer(sector, 1, new Random(1)));
+        assertEquals(ChartRunActions.OpenResult.PLAYER_IN_SYSTEM, openBesidePlayer(1, 1));
 
         assertNull(ChartRuns.currentOrNull());
         verify(sector, never()).createStarSystem(anyString());
@@ -135,7 +128,7 @@ class ChartRunActionsTest {
         when(realSystem.addCustomEntity(anyString(), anyString(), anyString(), anyString())).thenReturn(outer);
         when(playerFleet.getContainingLocation()).thenReturn(realSystem);
 
-        ChartRunActions.openBesidePlayer(sector, 1, new Random(1));
+        openBesidePlayer(1, 1);
 
         assertEquals("corvus", ChartRuns.currentOrNull().originLocationId());
         when(sector.getStarSystem("corvus")).thenReturn(realSystem);
@@ -147,32 +140,25 @@ class ChartRunActionsTest {
         ChartTables.loadShipped();
         FakeChartContentEngine content = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f));
         when(sector.getFaction(anyString())).thenReturn(mock(FactionAPI.class));
-        IntelManagerAPI intelManager = mock(IntelManagerAPI.class);
-        when(sector.getIntelManager()).thenReturn(intelManager);
-        try {
-            assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openBesidePlayer(sector, 1, new Random(1),
-                    new ChartLayoutRequest(99L, null, 9)));
+        IntelManagerAPI intelManager = game.intelManager();
+        assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openBesidePlayer(sector, 1, new Random(1),
+                new ChartLayoutRequest(99L, null, 9)));
 
-            ChartRun run = ChartRuns.currentOrNull();
-            assertEquals(9, run.tier());
-            assertTrue(run.hasBoss());
-            assertEquals(content.fleets.size(), run.contentFleets());
-            ArgumentCaptor<IntelInfoPlugin> posted =
-                    ArgumentCaptor.forClass(IntelInfoPlugin.class);
-            verify(intelManager).addIntel(posted.capture(), Mockito.eq(true));
-            assertTrue(((ChartObjectiveIntel) posted.getValue()).belongsToRun(run.runId()));
-        } finally {
-            ChartTiers.resetForTests();
-            ChartPois.resetForTests();
-            ChartFactions.resetForTests();
-        }
+        ChartRun run = ChartRuns.currentOrNull();
+        assertEquals(9, run.tier());
+        assertTrue(run.hasBoss());
+        assertEquals(content.fleets.size(), run.contentFleets());
+        ArgumentCaptor<IntelInfoPlugin> posted =
+                ArgumentCaptor.forClass(IntelInfoPlugin.class);
+        verify(intelManager).addIntel(posted.capture(), Mockito.eq(true));
+        assertTrue(((ChartObjectiveIntel) posted.getValue()).belongsToRun(run.runId()));
     }
 
     @Test
     void aFailedOpenCleansUpAndLeavesNoRecord() {
         when(sector.createStarSystem(anyString())).thenThrow(new IllegalStateException("engine changed"));
 
-        assertEquals(ChartRunActions.OpenResult.FAILED, ChartRunActions.openBesidePlayer(sector, 1, new Random(1)));
+        assertEquals(ChartRunActions.OpenResult.FAILED, openBesidePlayer(1, 1));
         assertNull(ChartRuns.currentOrNull());
     }
 
@@ -182,7 +168,7 @@ class ChartRunActionsTest {
         when(sector.getStarSystem(run.systemId())).thenReturn(system);
         SectorEntityToken entry = mock(SectorEntityToken.class);
         when(system.createToken(anyFloat(), anyFloat())).thenReturn(entry);
-        when(mockSector.cargo().getFuel()).thenReturn((float) ChartEntryFuel.cost(run));
+        when(game.cargo().getFuel()).thenReturn((float) ChartEntryFuel.cost(run));
 
         assertTrue(ChartRunActions.enter(sector, run, outer));
 
@@ -196,7 +182,7 @@ class ChartRunActionsTest {
     void cannotEnterWithoutTheEntryFuel() {
         ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         when(sector.getStarSystem(run.systemId())).thenReturn(system);
-        when(mockSector.cargo().getFuel()).thenReturn(ChartEntryFuel.cost(run) - 1f);
+        when(game.cargo().getFuel()).thenReturn(ChartEntryFuel.cost(run) - 1f);
 
         assertFalse(ChartRunActions.enter(sector, run, outer));
         verify(sector, never()).doHyperspaceTransition(any(), any(), any());

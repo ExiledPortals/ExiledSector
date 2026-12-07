@@ -1,10 +1,11 @@
 package exiledsector.items;
 
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import exiledsector.ExiledSector;
+import exiledsector.TestCsv;
 import exiledsector.skills.ShipSkillData;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,15 +22,8 @@ class RetiredItemDefinitionsTest {
     private static final String RETIRED = "retired_cell";
     private static final String CURRENT = "current_cell";
 
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
-        RetiredItemDefinitions.clear();
-    }
-
     private static ItemDefinition definition(String id) {
-        return new ItemDefinition(id, ItemKind.BRIDGE, id, ItemDefinition.FALLBACK_ICON, 1f, false, "", List.of(), List.of(), "", null, null,
-                List.of(), ItemDefinition.NO_SOCKET_LIMIT);
+        return TestItemDefinition.definition(id, ItemKind.BRIDGE).build();
     }
 
     private static ShipSkillData shipHolding(String socketedItemId, String sectionItemId) {
@@ -48,7 +42,6 @@ class RetiredItemDefinitionsTest {
         Item socketed = store.add(new ItemData(RETIRED, 1L, List.of(), null));
         Item stored = store.add(new ItemData(RETIRED, 2L, List.of(), null));
         Item kept = store.add(new ItemData(CURRENT, 3L, List.of(), null));
-        ItemDefinitions.clear();
         ItemDefinitions.register(List.of(definition(CURRENT)));
         ShipSkillData retiredHolder = shipHolding(socketed.id(), stored.id());
         ShipSkillData currentHolder = shipHolding(kept.id(), kept.id());
@@ -65,7 +58,8 @@ class RetiredItemDefinitionsTest {
 
     @Test
     void cargoStacksMatchOnTheirItemDefinition() throws Exception {
-        RetiredItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", RETIRED)));
+        TestCsv.load("id", ExiledSector.configPath(RetiredItemDefinitions.DATA_FILE), new JSONArray().put(new JSONObject().put("id", RETIRED)),
+                RetiredItemDefinitions::load);
         Set<String> retiredIds = RetiredItemDefinitions.ids();
         SpecialItemData retiredStack = new SpecialItemData(ItemData.ITEM_ID, new ItemData(RETIRED, 1L).encode());
         SpecialItemData retiredListing = new SpecialItemData(ItemData.LISTING_ITEM_ID, new ItemData(RETIRED, 1L).encode());

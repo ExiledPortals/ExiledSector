@@ -60,10 +60,14 @@ public final class NpcBuildSimulator {
         out.println(archetype.name() + ", " + designType + ", faction " + faction + ", " + args[3] + " nodes, seed " + args[4]);
         int count = 0;
         for (NpcBuildStep step : build.steps()) {
-            String number = step.isCharged() ? String.format("%2d", ++count) : "  ";
+            String number = isCharged(step) ? String.format("%2d", ++count) : "  ";
             out.println(String.format("  %s %-40s %s", number, step.nodeId(), step.outcome()));
         }
         out.println("Stripped hullmods: " + convertedHullModIds(build));
+    }
+
+    static boolean isCharged(NpcBuildStep step) {
+        return step.outcome() != null && step.outcome().startsWith(NpcBuildStep.ALLOCATED) && !NpcBuildStep.WORMHOLE_EXIT.equals(step.outcome());
     }
 
     static List<String> convertedHullModIds(NpcTreeBuild build) {

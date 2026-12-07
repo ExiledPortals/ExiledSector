@@ -8,6 +8,7 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
+import exiledsector.charts.officer.StartingItemRoll;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
 import exiledsector.items.crafting.material.InfusedFeedstock;
@@ -19,7 +20,6 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,10 +32,6 @@ class ConvoyAtlasNodesTest {
     private static final List<OfficerRank> RANKS = List.of(new OfficerRank("lieutenant", 10, 0, 1, 3));
     private static final FlagshipCatalogue CATALOGUE = (factionId, rankOrder, rankCount, random) ->
             new FlagshipCatalogue.Flagship("buffalo", "buffalo_Standard");
-
-    private static ChartGenContext lines(ChartModifier effect, float magnitude) {
-        return ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(effect, magnitude)));
-    }
 
     private static ConvoyState waitingConvoy(int index, String destinationId, List<String> waypointIds) {
         return new ConvoyState(index, waypointIds, destinationId, 0f, 0f, 0f, 0f, index);
@@ -81,16 +77,6 @@ class ConvoyAtlasNodesTest {
     }
 
     @Test
-    void theFlagLinesTurnTheirMechanicsOn() {
-        assertTrue(ConvoyFleets.huntsFromTheStart(lines(ChartModifier.CHART_HOSTILE_CONVOYS, 1f)));
-        assertFalse(ConvoyFleets.huntsFromTheStart(ChartGenContext.none()));
-        assertTrue(ConvoyBoltHole.isOn(lines(ChartModifier.CHART_CONVOY_EXCAVATION_DELIVERY, 1f)));
-        assertFalse(ConvoyBoltHole.isOn(null));
-        assertTrue(ConvoySupplyLines.isOn(lines(ChartModifier.CHART_CONVOY_OFFICER_FEEDSTOCK, 1f)));
-        assertFalse(ConvoySupplyLines.isOn(ChartGenContext.none()));
-    }
-
-    @Test
     void boltHoleDropSpreadsWaitingConvoysOverTheExcavationSitesAndLeavesTheRestAlone() {
         ConvoyState first = waitingConvoy(0, "planet_a", List.of("site_1", "planet_x"));
         ConvoyState second = waitingConvoy(1, "planet_b", List.of());
@@ -126,7 +112,7 @@ class ConvoyAtlasNodesTest {
     @Test
     void supplyLinesHandsTheFeedstockToARandomActiveOfficer() {
         AtlasState state = new AtlasState(BOARD_SEED);
-        List<AtlasOfficer> board = OfficerBoardGenerator.generate(BOARD_SEED, RANKS, Map.of("hegemony", 1f), CATALOGUE);
+        List<AtlasOfficer> board = OfficerBoardGenerator.generate(BOARD_SEED, RANKS, Map.of("hegemony", 1f), CATALOGUE, StartingItemRoll.NONE);
         board.forEach(state::putOfficer);
         ConvoyState convoy = waitingConvoy(0, "planet_a", List.of());
         convoy.loadFeedstock(Map.of(THREAT, 500f));

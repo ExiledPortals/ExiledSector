@@ -56,10 +56,6 @@ public final class RandomAssortmentCompat {
         }, false);
     }
 
-    static void clearCachedLookups() {
-        EXOSHIP_API.reset();
-    }
-
     static List<String> missingFeatures() {
         List<String> missing = new ArrayList<>(CompatTarget.missingHullMods(REQUIRED_HULL_MOD_IDS));
         if (!EXOSHIP_API.missingMembers().isEmpty()) {

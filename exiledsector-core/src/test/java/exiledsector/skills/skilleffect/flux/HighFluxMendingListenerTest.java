@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.flux;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +25,7 @@ class HighFluxMendingListenerTest {
     }
 
     private ShipAPI deployment() {
-        ShipAPI ship = CombatTestShips.ship().alive().dynamic(HighFluxMendingListener.REGEN_PERCENT_KEY, 1f).build();
+        ShipAPI ship = TestShip.ship().dynamic(HighFluxMendingListener.REGEN_PERCENT_KEY, 1f).build();
         when(ship.getFluxTracker()).thenReturn(flux);
         when(ship.getMaxHitpoints()).thenReturn(1000f);
         when(ship.getHitpoints()).thenAnswer(call -> hitpoints[0]);
@@ -37,14 +37,15 @@ class HighFluxMendingListenerTest {
     }
 
     @Test
-    void repairsOnlyAboveHalfFlux() {
+    void repairsOnlyAboveTheFluxThreshold() {
         HighFluxMendingListener listener = new HighFluxMendingListener(deployment());
+        float threshold = HighFluxMendingListener.FLUX_LEVEL_THRESHOLD_PERCENT / 100f;
 
-        when(flux.getFluxLevel()).thenReturn(0.5f);
+        when(flux.getFluxLevel()).thenReturn(threshold);
         listener.advance(1f);
         assertEquals(500f, hitpoints[0], 0.001f);
 
-        when(flux.getFluxLevel()).thenReturn(0.6f);
+        when(flux.getFluxLevel()).thenReturn(threshold + 0.1f);
         listener.advance(1f);
         assertEquals(510f, hitpoints[0], 0.001f);
     }

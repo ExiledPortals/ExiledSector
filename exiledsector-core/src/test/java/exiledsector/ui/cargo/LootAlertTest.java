@@ -8,35 +8,35 @@ import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.schematic.RefitSchematic;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class LootAlertTest {
 
-    private static LootAlert alertFor(String itemId) {
-        return LootAlert.of(new SpecialItemData(itemId, null));
+    static Stream<Arguments> itemAlerts() {
+        return Stream.of(
+                Arguments.of("tuning", Nanoswarm.TUNING.itemId(), LootAlert.VALUABLE),
+                Arguments.of("annulment", Nanoswarm.ANNULMENT.itemId(), LootAlert.VALUABLE),
+                Arguments.of("immutable", Nanoswarm.IMMUTABLE.itemId(), LootAlert.VALUABLE),
+                Arguments.of("replication", Nanoswarm.REPLICATION.itemId(), LootAlert.VALUABLE),
+                Arguments.of("augmentation", Nanoswarm.AUGMENTATION.itemId(), LootAlert.STANDARD),
+                Arguments.of("metamorph", Nanoswarm.METAMORPH.itemId(), LootAlert.STANDARD),
+                Arguments.of("an inhibitor", CraftingInhibitor.PREFIX.itemId(), LootAlert.STANDARD),
+                Arguments.of("a star chart", ItemData.STAR_CHART_ITEM_ID, LootAlert.STAR_CHART),
+                Arguments.of("feedstock", ItemDisassembly.FEEDSTOCK_ITEM_ID, null),
+                Arguments.of("a foreign item", "pristine_nanoforge", null));
     }
 
-    @Test
-    void tuningAnnulmentImmutableAndReplicatorAreValuable() {
-        assertEquals(LootAlert.VALUABLE, alertFor(Nanoswarm.TUNING.itemId()));
-        assertEquals(LootAlert.VALUABLE, alertFor(Nanoswarm.ANNULMENT.itemId()));
-        assertEquals(LootAlert.VALUABLE, alertFor(Nanoswarm.IMMUTABLE.itemId()));
-        assertEquals(LootAlert.VALUABLE, alertFor(Nanoswarm.REPLICATION.itemId()));
-    }
-
-    @Test
-    void otherCraftingItemsAndInhibitorsGetTheStandardAlert() {
-        assertEquals(LootAlert.STANDARD, alertFor(Nanoswarm.AUGMENTATION.itemId()));
-        assertEquals(LootAlert.STANDARD, alertFor(Nanoswarm.METAMORPH.itemId()));
-        assertEquals(LootAlert.STANDARD, alertFor(CraftingInhibitor.PREFIX.itemId()));
-    }
-
-    @Test
-    void feedstockAndForeignItemsStaySilent() {
-        assertNull(alertFor(ItemDisassembly.FEEDSTOCK_ITEM_ID));
-        assertNull(alertFor("pristine_nanoforge"));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("itemAlerts")
+    void eachItemGetsItsAlert(String item, String itemId, LootAlert expected) {
+        assertEquals(expected, LootAlert.of(new SpecialItemData(itemId, null)));
     }
 
     @Test
@@ -44,11 +44,6 @@ class LootAlertTest {
         for (RefitSchematic schematic : RefitSchematic.values()) {
             assertEquals(LootAlert.REFIT_SCHEMATIC, LootAlert.of(schematic.toSpecialItem()));
         }
-    }
-
-    @Test
-    void everyStarChartHasItsOwnAlert() {
-        assertEquals(LootAlert.STAR_CHART, alertFor(ItemData.STAR_CHART_ITEM_ID));
     }
 
     @Test

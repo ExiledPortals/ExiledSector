@@ -5,17 +5,11 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.atlas.AtlasNames;
-import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.MaterialItems;
 
 import java.awt.Color;
-import java.util.ArrayList;
-import java.util.List;
 
 public final class AtlasCatalystItems {
-
-    public record Carried(AtlasCatalysts.Catalyst catalyst, int count) {
-    }
 
     private static final Color TERMINUS_COLOR = new Color(190, 120, 255);
     private static final Color SURVEY_COLOR = new Color(110, 210, 230);
@@ -33,27 +27,6 @@ public final class AtlasCatalystItems {
             case SURVEY -> SURVEY_COLOR;
             case ORDERS -> ORDERS_COLOR;
         };
-    }
-
-    public static List<Carried> carried(CraftingMaterials materials) {
-        List<Carried> carried = new ArrayList<>();
-        for (AtlasCatalysts.Family family : AtlasCatalysts.Family.values()) {
-            for (AtlasCatalysts.Catalyst catalyst : AtlasCatalysts.all()) {
-                int count = catalyst.family() == family ? materials.count(catalyst.itemId()) : 0;
-                if (count > 0) {
-                    carried.add(new Carried(catalyst, count));
-                }
-            }
-        }
-        return carried;
-    }
-
-    public static int carriedTotal(CraftingMaterials materials) {
-        return carried(materials).stream().mapToInt(Carried::count).sum();
-    }
-
-    public static String familyName(AtlasCatalysts.Family family) {
-        return Translation.text("catalyst.family." + family.key() + ".name");
     }
 
     public static StyledText addsLine(AtlasCatalysts.Catalyst catalyst) {

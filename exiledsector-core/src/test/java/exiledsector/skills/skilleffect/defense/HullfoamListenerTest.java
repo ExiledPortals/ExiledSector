@@ -1,17 +1,14 @@
 package exiledsector.skills.skilleffect.defense;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -20,9 +17,9 @@ import static org.mockito.Mockito.when;
 class HullfoamListenerTest {
 
     private static ShipAPI ship(float poolPercent) {
-        ShipAPI ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id("foam")
-                .dynamic(Map.of(HullfoamListener.REGEN_PERCENT_KEY, 1f, HullfoamListener.POOL_PERCENT_KEY, poolPercent)).alive()
-                .at(new Vector2f()).build();
+        ShipAPI ship = TestShip.ship("foam")
+                .dynamic(Map.of(HullfoamListener.REGEN_PERCENT_KEY, 1f, HullfoamListener.POOL_PERCENT_KEY, poolPercent))
+                .build();
         ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
         when(hullSpec.getHitpoints()).thenReturn(1000f);
         when(ship.getHullSpec()).thenReturn(hullSpec);
@@ -32,9 +29,10 @@ class HullfoamListenerTest {
 
     @Test
     void theRepairCapFallsToHalfHullAsTheFoamRunsOut() {
+        float emptyPoolLevel = 1f - HullfoamListener.EMPTY_POOL_HULL_LEVEL_PERCENT / 100f;
         assertEquals(1f, HullfoamListener.repairCapLevel(0f), 1e-5f);
-        assertEquals(0.75f, HullfoamListener.repairCapLevel(0.5f), 1e-5f);
-        assertEquals(0.5f, HullfoamListener.repairCapLevel(1f), 1e-5f);
+        assertEquals((1f + emptyPoolLevel) / 2f, HullfoamListener.repairCapLevel(0.5f), 1e-5f);
+        assertEquals(emptyPoolLevel, HullfoamListener.repairCapLevel(1f), 1e-5f);
     }
 
     @Test
@@ -48,7 +46,7 @@ class HullfoamListenerTest {
 
         when(ship.getHitpoints()).thenReturn(990f);
         listener.advance(1f);
-        verify(ship).setHitpoints(995f);
+        verify(ship).setHitpoints(1000f * HullfoamListener.repairCapLevel(10f / 1000f));
     }
 
     @Test

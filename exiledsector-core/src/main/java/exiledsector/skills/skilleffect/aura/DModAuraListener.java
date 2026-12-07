@@ -13,11 +13,22 @@ final class DModAuraListener extends AuraSourceListener {
     DModAuraListener(ShipAPI ownerShip) {
         super(ownerShip);
         countedDMods = SkillEffectSupport.countedDMods(ownerShip.getVariant());
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         if (countedDMods > 0) {
             DModAuraField.register(this);
         }
     }
 
+    @Override
+    boolean auraActive() {
+        return countedDMods > 0;
+    }
+
+    @Override
     float range() {
         return auraRange(DModAuraField.RANGE);
     }

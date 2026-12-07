@@ -12,6 +12,7 @@ import com.fs.starfarer.api.combat.OnHitEffectPlugin;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -46,7 +47,7 @@ class EmpArcLandingsTest {
     private static final Vector2f LANDING = new Vector2f(30f, 40f);
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private EmpOnlyHits router;
     private EmpArcLandings landings;
@@ -57,7 +58,7 @@ class EmpArcLandingsTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         router = new EmpOnlyHits(this::stateOf);
         landings = router.arcLandings();
         dealer = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
@@ -99,7 +100,7 @@ class EmpArcLandingsTest {
 
     private EmpArcEntityAPI arcInGrid(float damage, float emp, Vector2f landing, boolean shieldHit) {
         EmpArcEntityAPI arc = arc(dealer, target, damage, emp, landing, shieldHit);
-        combat.allObjectGridOver(List.of(arc));
+        game.combat().allObjectGridOver(List.of(arc));
         return arc;
     }
 
@@ -328,7 +329,7 @@ class EmpArcLandingsTest {
         EmpArcEntityAPI otherSource = arc(mock(ShipAPI.class), target, 0f, 400f, LANDING, false);
         EmpArcEntityAPI farAway = arc(dealer, target, 0f, 400f, new Vector2f(500f, 0f), false);
         EmpArcLandings.ARC_LANDED.write(alreadyLanded, true);
-        combat.allObjectGridOver(List.of(withDamage, alreadyLanded, otherSource, farAway, atWreck, mock(EmpArcEntityAPI.class)));
+        game.combat().allObjectGridOver(List.of(withDamage, alreadyLanded, otherSource, farAway, atWreck, mock(EmpArcEntityAPI.class)));
 
         advanceWatching();
 

@@ -1,16 +1,12 @@
 package exiledsector.skills.npc.level;
 
 import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockShips;
 import exiledsector.compat.SymbioticVoidCreaturesCompat;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Random;
 
@@ -21,17 +17,8 @@ import static org.mockito.Mockito.when;
 
 class NpcShipSelectorTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static Random rolling(float value) {
         return new Random() {
@@ -43,16 +30,14 @@ class NpcShipSelectorTest {
     }
 
     private static FleetMemberAPI member(boolean officered, boolean flagship) {
-        FleetMemberAPI member = MockShips.member().variant(mock(ShipVariantAPI.class)).build();
         PersonAPI captain = mock(PersonAPI.class);
         when(captain.isDefault()).thenReturn(!officered);
-        when(member.getCaptain()).thenReturn(captain);
-        when(member.isFlagship()).thenReturn(flagship);
-        return member;
+        TestMember member = TestMember.member().captain(captain);
+        return (flagship ? member.flagship() : member).build();
     }
 
     private void configure(String fieldId, Boolean value) {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", fieldId)).thenReturn(value);
+        game.luna().set(fieldId, value);
     }
 
     @Test
@@ -108,23 +93,31 @@ class NpcShipSelectorTest {
     void aStationIsAlwaysChosenWhateverTheOtherToggles() {
         configure(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, false);
         configure(NpcTreeConfig.FLAGSHIP_FIELD_ID, false);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID)).thenReturn(0);
+        game.luna().set(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, 0);
         FleetMemberAPI station = member(false, false);
         when(station.isStation()).thenReturn(true);
 
-        assertTrue(NpcShipSelector.isChosen(station, rolling(0.99f)));
+        assertTrue(NpcShipSelector.isChosen(station, rolling(0.99f), NpcTreeConfig.otherShipChance()));
     }
 
     @Test
     void officeredShipsAndTheFlagshipAreAlwaysChosenByDefault() {
-        assertTrue(NpcShipSelector.isChosen(member(true, false), rolling(0.99f)));
-        assertTrue(NpcShipSelector.isChosen(member(false, true), rolling(0.99f)));
+        assertTrue(NpcShipSelector.isChosen(member(true, false), rolling(0.99f), NpcTreeConfig.otherShipChance()));
+        assertTrue(NpcShipSelector.isChosen(member(false, true), rolling(0.99f), NpcTreeConfig.otherShipChance()));
     }
 
     @Test
     void otherShipsAreChosenByTheChanceRoll() {
-        assertTrue(NpcShipSelector.isChosen(member(false, false), rolling(0.29f)));
-        assertFalse(NpcShipSelector.isChosen(member(false, false), rolling(0.30f)));
+        float defaultChance = NpcTreeConfig.DEFAULT_OTHER_SHIP_CHANCE_PERCENT / 100f;
+
+        assertTrue(NpcShipSelector.isChosen(member(false, false), rolling(defaultChance - 0.01f), NpcTreeConfig.otherShipChance()));
+        assertFalse(NpcShipSelector.isChosen(member(false, false), rolling(defaultChance), NpcTreeConfig.otherShipChance()));
+    }
+
+    @Test
+    void aGivenChanceReplacesTheOtherShipSetting() {
+        assertTrue(NpcShipSelector.isChosen(member(false, false), rolling(0.99f), 1f));
+        assertFalse(NpcShipSelector.isChosen(member(false, false), rolling(0.1f), 0f));
     }
 
     @Test
@@ -132,9 +125,9 @@ class NpcShipSelectorTest {
         configure(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, false);
         configure(NpcTreeConfig.FLAGSHIP_FIELD_ID, false);
 
-        assertFalse(NpcShipSelector.isChosen(member(true, false), rolling(0.99f)));
-        assertFalse(NpcShipSelector.isChosen(member(false, true), rolling(0.99f)));
-        assertTrue(NpcShipSelector.isChosen(member(true, true), rolling(0.1f)));
+        assertFalse(NpcShipSelector.isChosen(member(true, false), rolling(0.99f), NpcTreeConfig.otherShipChance()));
+        assertFalse(NpcShipSelector.isChosen(member(false, true), rolling(0.99f), NpcTreeConfig.otherShipChance()));
+        assertTrue(NpcShipSelector.isChosen(member(true, true), rolling(0.1f), NpcTreeConfig.otherShipChance()));
     }
 
     @Test
@@ -142,6 +135,6 @@ class NpcShipSelectorTest {
         FleetMemberAPI member = member(false, false);
         when(member.getCaptain()).thenReturn(null);
 
-        assertFalse(NpcShipSelector.isChosen(member, rolling(0.99f)));
+        assertFalse(NpcShipSelector.isChosen(member, rolling(0.99f), NpcTreeConfig.otherShipChance()));
     }
 }

@@ -4,16 +4,16 @@ import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.HitMix;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 import java.util.Random;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.AdditionalMatchers.gt;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -30,7 +30,7 @@ class AuraHitDamageListenerTest {
     private static final float EPSILON = 1e-4f;
 
     private static ShipAPI ship(int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).owner(owner).dynamic(magnitudes).alive().build();
+        return TestShip.ship().owner(owner).dynamic(magnitudes).build();
     }
 
     private static WeaponAPI weapon(WeaponAPI.WeaponType type, WeaponAPI.WeaponSize size, float damagePerSecond, float damagePerShot) {
@@ -81,7 +81,7 @@ class AuraHitDamageListenerTest {
 
         new AuraHitDamageListener(ally).resolve(hit);
 
-        verify(hit).addDamage(DamageType.HIGH_EXPLOSIVE, 40f);
+        verify(hit).addDamage(DamageType.HIGH_EXPLOSIVE, 20f * AuraHitDamageListener.MAX_SECONDS_PER_SHOT);
     }
 
     @Test
@@ -107,7 +107,7 @@ class AuraHitDamageListenerTest {
         new AuraHitDamageListener(ally, rolling(0f)).resolve(lowHit);
         new AuraHitDamageListener(ally, rolling(1f)).resolve(highHit);
 
-        verify(lowHit).addDamage(eq(DamageType.KINETIC), floatNear(1f));
+        verify(lowHit).addDamage(eq(DamageType.KINETIC), floatNear(AuraHitDamageListener.KINETIC_LOW_PER_SECOND));
         verify(highHit).addDamage(eq(DamageType.KINETIC), floatNear(30f));
     }
 
@@ -143,7 +143,7 @@ class AuraHitDamageListenerTest {
 
         AuraHitDamageListener.grant(fighter, AuraHitDamageListener.ADDED_KINETIC_KEY, "source", 45f);
 
-        verify(fighter.getMutableStats().getDynamic().getMod(AuraHitDamageListener.ADDED_KINETIC_KEY)).modifyFlat("source", 45f);
+        assertEquals(45f, fighter.getMutableStats().getDynamic().getMod(AuraHitDamageListener.ADDED_KINETIC_KEY).getFlatBonus("source").getValue(), EPSILON);
         verify(fighter).addListener(any(AuraHitDamageListener.class));
     }
 

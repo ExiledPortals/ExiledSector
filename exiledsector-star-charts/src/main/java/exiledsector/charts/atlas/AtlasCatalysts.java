@@ -31,10 +31,6 @@ public final class AtlasCatalysts {
         SURVEY,
         ORDERS;
 
-        public String key() {
-            return EnumKeys.key(this);
-        }
-
         static Family byKey(String key) {
             return EnumKeys.parse(Family.class, key);
         }
@@ -44,20 +40,12 @@ public final class AtlasCatalysts {
         ANOMALY,
         STAR;
 
-        public String key() {
-            return EnumKeys.key(this);
-        }
-
         static Effect byKey(String key) {
             return key.isEmpty() ? ANOMALY : EnumKeys.parse(Effect.class, key);
         }
     }
 
     public record Catalyst(String itemId, String anomalyId, Family family, float weight, int minTier, Effect effect, String icon) {
-
-        public Catalyst(String itemId, String anomalyId, Family family, float weight, int minTier) {
-            this(itemId, anomalyId, family, weight, minTier, Effect.ANOMALY, "");
-        }
 
         public String iconPath() {
             if (!icon.isEmpty()) {
@@ -141,15 +129,5 @@ public final class AtlasCatalysts {
     public static Catalyst pickDrop(int tier, Random random) {
         List<Catalyst> droppable = CATALYSTS.get().values().stream().filter(catalyst -> catalyst.weight() > 0f && catalyst.minTier() <= tier).toList();
         return WeightedPick.pick(droppable, Catalyst::weight, random);
-    }
-
-    public static void useForTests(List<Catalyst> testCatalysts) {
-        Map<String, Catalyst> byItemId = new LinkedHashMap<>();
-        testCatalysts.forEach(catalyst -> byItemId.put(catalyst.itemId(), catalyst));
-        CATALYSTS.set(Collections.unmodifiableMap(byItemId));
-    }
-
-    public static void resetForTests() {
-        CATALYSTS.clear();
     }
 }

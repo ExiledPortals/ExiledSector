@@ -62,10 +62,6 @@ public final class AffixLayout {
         return modifierCount <= commonMaxModifiers ? ItemRarity.COMMON : ItemRarity.RARE;
     }
 
-    public static int rolledModifierCount(float roll) {
-        return rolledModifierCount(DEFAULT_LIMITS, roll);
-    }
-
     public static int rolledModifierCount(Limits limits, float roll) {
         float cumulativeChance = 0f;
         List<Float> chances = limits.modifierCountChances();

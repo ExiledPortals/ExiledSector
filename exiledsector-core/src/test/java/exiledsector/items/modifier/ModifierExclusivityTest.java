@@ -4,10 +4,11 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
+import exiledsector.modifiers.Modifier;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,19 +42,13 @@ class ModifierExclusivityTest {
                 .put(row("FREE_DISSIPATION", "prefix", "FLUX_DISSIPATION_MULT:5:10", ""))
                 .put(row("GROUPED_SHIELD", "suffix", "SHIELD_DAMAGE_TAKEN_MULT:-10:-5", GROUP))
                 .put(row("FREE_HULL", "suffix", "HULL_MULT:5:10", "")));
-        definition = new ItemDefinition("frame", ItemKind.BRIDGE, "Frame", ItemDefinition.FALLBACK_ICON, 1f, false, "",
-                entries("GROUPED_ARMOR", "GROUPED_HULL", "GROUPED_FLUX", "FREE_DISSIPATION"), entries("GROUPED_SHIELD", "FREE_HULL"), "");
+        definition = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+                .prefixes(modifiers("GROUPED_ARMOR", "GROUPED_HULL", "GROUPED_FLUX", "FREE_DISSIPATION")).suffixes(modifiers("GROUPED_SHIELD", "FREE_HULL")).build();
         ItemDefinitions.register(List.of(definition));
     }
 
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
-
-    private static List<PoolEntry> entries(String... modifierIds) {
-        return Arrays.stream(modifierIds).map(modifierId -> new PoolEntry(ItemModifiers.get(modifierId), 1f)).toList();
+    private static Modifier[] modifiers(String... modifierIds) {
+        return Arrays.stream(modifierIds).map(ItemModifiers::get).toArray(Modifier[]::new);
     }
 
     private static long groupedCount(List<RolledModifier> modifiers) {

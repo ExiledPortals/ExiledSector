@@ -1,26 +1,22 @@
 package exiledsector.ui;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ReadoutBarTest {
 
-    @Test
-    void theBarFillsInProportionToHowCloseTheValueIsToItsMaximum() {
-        assertEquals(0f, ReadoutBar.fillFraction(0f, 100f), 1e-6f);
-        assertEquals(0.25f, ReadoutBar.fillFraction(25f, 100f), 1e-6f);
-        assertEquals(1f, ReadoutBar.fillFraction(100f, 100f), 1e-6f);
-    }
-
-    @Test
-    void theFillNeverLeavesTheBar() {
-        assertEquals(1f, ReadoutBar.fillFraction(140f, 100f), 1e-6f);
-        assertEquals(0f, ReadoutBar.fillFraction(-5f, 100f), 1e-6f);
-    }
-
-    @Test
-    void aBarWithNoMaximumStaysEmpty() {
-        assertEquals(0f, ReadoutBar.fillFraction(3f, 0f), 1e-6f);
+    @ParameterizedTest(name = "{0} of {1} fills {2}")
+    @CsvSource({
+            "0, 100, 0",
+            "25, 100, 0.25",
+            "100, 100, 1",
+            "140, 100, 1",
+            "-5, 100, 0",
+            "3, 0, 0"
+    })
+    void theBarFillsInProportionWithoutLeavingTheBarAndStaysEmptyWithNoMaximum(float value, float maximum, float expectedFraction) {
+        assertEquals(expectedFraction, ReadoutBar.fillFraction(value, maximum), 1e-6f);
     }
 }

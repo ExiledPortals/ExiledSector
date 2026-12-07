@@ -6,9 +6,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.skills.SocketedItemScaling;
 import exiledsector.skills.skilleffect.SkillEffect;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -32,10 +30,6 @@ public final class SlotItemEffect implements SkillEffect {
     public static synchronized SlotItemEffect register(String category, String slotId, Supplier<String> slotName) {
         SlotItemEffect effect = new SlotItemEffect(category, slotId, slotName);
         return BY_NAME.computeIfAbsent(effect.name, name -> effect);
-    }
-
-    public static synchronized List<SlotItemEffect> all() {
-        return List.copyOf(new ArrayList<>(BY_NAME.values()));
     }
 
     public static synchronized SlotItemEffect byName(String name) {

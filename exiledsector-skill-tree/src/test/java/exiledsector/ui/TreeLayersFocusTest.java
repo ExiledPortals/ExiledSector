@@ -2,17 +2,15 @@ package exiledsector.ui;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TreeLayersFocusTest {
 
     private static SkillNode node(String id) {
-        return new SkillNode(id, new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build(), List.of(), 0f, 0f);
+        return TestTrees.unregistered(id, TestTrees.type("socket_type", "Socket", SkillTier.SOCKET).build());
     }
 
     @Test

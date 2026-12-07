@@ -25,10 +25,6 @@ final class ChartSModDamageListener implements DamageDealtModifier {
         return new ChartSModDamageListener(Math.max(0f, 1f + percentPerSMod * sMods / ChartGenContext.PERCENT));
     }
 
-    float mult() {
-        return mult;
-    }
-
     @Override
     public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (damage == null) {

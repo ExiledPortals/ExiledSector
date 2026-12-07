@@ -17,10 +17,6 @@ final class EmergencyVentingListener extends ShipCombatListener implements Advan
         super(ownerShip, MOD_ID_PREFIX);
     }
 
-    boolean ventPending() {
-        return ventPending;
-    }
-
     @Override
     public void advance(float amount) {
         if (!ownerShip.isAlive()) {

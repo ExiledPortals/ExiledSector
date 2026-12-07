@@ -48,10 +48,6 @@ public final class StarChartSettings {
         return SWITCH.on();
     }
 
-    public static void setEnabledForTests(boolean enabled) {
-        SWITCH.setForTests(enabled);
-    }
-
     public record WormholeEntries(TierGroup group, String fieldId, int defaultEntries) {
 
         public String nameKey() {
@@ -86,10 +82,6 @@ public final class StarChartSettings {
 
     public static boolean noColony() {
         return noColony;
-    }
-
-    public static void setNoColonyForTests(boolean value) {
-        noColony = value;
     }
 
     public static boolean debugTools() {

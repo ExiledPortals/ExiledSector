@@ -1,14 +1,12 @@
 package exiledsector.items;
 
 import exiledsector.i18n.StyledText;
-import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,17 +28,12 @@ class ItemTagLineTest {
     private static final Modifier FORTITUDE = new Modifier("HULL_MULT", ModifierSlot.SUFFIX,
             List.of(ModifierLine.range("HULL_MULT", 4f, 6f)), Set.of(), true);
 
-    private static final ItemDefinition FRAME = new ItemDefinition("frame", ItemKind.BRIDGE, "Frame", ItemDefinition.FALLBACK_ICON,
-            1f, false, "", List.of(new PoolEntry(PLATED_FRAME, 1f)), List.of(new PoolEntry(SHIELDING, 1f), new PoolEntry(FORTITUDE, 1f)), "");
+    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+            .prefixes(PLATED_FRAME).suffixes(SHIELDING, FORTITUDE).build();
 
     @BeforeEach
     void register() {
         ItemDefinitions.register(List.of(FRAME));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
     }
 
     private static Item item() {

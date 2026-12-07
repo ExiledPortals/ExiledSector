@@ -1,29 +1,28 @@
 package exiledsector.skills.unlock;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.StatBonus;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.MockSector;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,46 +36,21 @@ import static org.mockito.Mockito.when;
 
 class SkillTypeUnlockStatusTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SectorAPI sector;
     private CharacterDataAPI playerCharacter;
-    private MemoryAPI sectorMemory;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         playerCharacter = mock(CharacterDataAPI.class);
-        sectorMemory = mock(MemoryAPI.class);
         when(sector.getCharacterData()).thenReturn(playerCharacter);
-        when(sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_disableBlueprintUnlock")).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_disableCharacterStatUnlock")).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_disableMinShipLevelUnlock")).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_disableMemoryFlagUnlock")).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_showHiddenNodesByDefault")).thenReturn(null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
     }
 
     private static SkillType typeWithConditions(UnlockCondition... conditions) {
-        return new SkillType.Builder("t", "T", "a.png", SkillTier.NOTABLE)
-                .effects(List.of())
-                .hullSizeEffects(List.of())
-                .vanillaHullModId(null)
-                .todo(null)
-                .choiceOptionIds(List.of())
-                .exclusiveHullModIds(List.of())
-                .exclusiveSkillTypeIds(List.of())
-                .unlockConditions(List.of(conditions))
-                .build();
+        return TestTrees.type("t", "T", SkillTier.NOTABLE).unlockConditions(List.of(conditions)).build();
     }
 
     private static ShipSkillData dataAtLevel(int level) {
@@ -92,23 +66,7 @@ class SkillTypeUnlockStatusTest {
         SkillType type = typeWithConditions();
 
         assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
-        mockSector.global.verify(Global::getSector, never());
-    }
-
-    @Test
-    void isLockedWhenPlayerDoesNotKnowTheHullModBlueprint() {
-        SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"));
-        when(playerCharacter.knowsHullMod("escort_package")).thenReturn(false);
-
-        assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
-    }
-
-    @Test
-    void isUnlockedWhenPlayerKnowsTheHullModBlueprint() {
-        SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"));
-        when(playerCharacter.knowsHullMod("escort_package")).thenReturn(true);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
+        game.global().verify(Global::getSector, never());
     }
 
     @Test
@@ -116,7 +74,7 @@ class SkillTypeUnlockStatusTest {
         SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.NODE, "rationing"));
 
         assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
-        when(sectorMemory.getBoolean("$exiledSector_nodeBlueprint_rationing")).thenReturn(true);
+        game.memory().set("$exiledSector_nodeBlueprint_rationing", true);
         assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
     }
 
@@ -130,9 +88,7 @@ class SkillTypeUnlockStatusTest {
 
     @Test
     void aBlueprintFromAModThatIsNotInstalledNeverLocks() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getHullModSpec("escort_package")).thenReturn(mock(HullModSpecAPI.class));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.hullMod("escort_package");
         SkillType missingMod = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "mhmods_hullfoam"));
         SkillType loadedMod = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"));
 
@@ -152,20 +108,28 @@ class SkillTypeUnlockStatusTest {
         when(mod.getFlatBonus()).thenReturn(flatBonus);
     }
 
-    @Test
-    void characterStatConditionUnlocksWhenTheStatIsActive() {
-        SkillType type = typeWithConditions(UnlockCondition.characterStat("has_neural_link"));
-        stubCharacterStat("has_neural_link", 1f);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
+    static Stream<Arguments> conditionKinds() {
+        BiConsumer<SkillTypeUnlockStatusTest, Boolean> knowsBlueprint =
+                (test, satisfied) -> when(test.playerCharacter.knowsHullMod("escort_package")).thenReturn(satisfied);
+        BiConsumer<SkillTypeUnlockStatusTest, Boolean> hasStat = (test, satisfied) -> test.stubCharacterStat("has_neural_link", satisfied ? 1f : 0f);
+        BiConsumer<SkillTypeUnlockStatusTest, Boolean> hasFlag = (test, satisfied) -> test.game.memory().set("$playerCanUseGates", satisfied);
+        return Stream.of(
+                Arguments.of("hull mod blueprint known", UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"), knowsBlueprint, true),
+                Arguments.of("hull mod blueprint unknown", UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"), knowsBlueprint, false),
+                Arguments.of("character stat active", UnlockCondition.characterStat("has_neural_link"), hasStat, true),
+                Arguments.of("character stat inactive", UnlockCondition.characterStat("has_neural_link"), hasStat, false),
+                Arguments.of("memory flag set", UnlockCondition.memoryFlag("$playerCanUseGates"), hasFlag, true),
+                Arguments.of("memory flag unset", UnlockCondition.memoryFlag("$playerCanUseGates"), hasFlag, false));
     }
 
-    @Test
-    void characterStatConditionStaysLockedWhenTheStatIsInactive() {
-        SkillType type = typeWithConditions(UnlockCondition.characterStat("has_neural_link"));
-        stubCharacterStat("has_neural_link", 0f);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("conditionKinds")
+    void aConditionUnlocksTheNodeOnlyWhileItIsSatisfied(String caseName, UnlockCondition condition,
+                                                        BiConsumer<SkillTypeUnlockStatusTest, Boolean> satisfy, boolean satisfied) {
+        SkillType type = typeWithConditions(condition);
+        satisfy.accept(this, satisfied);
 
-        assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
+        assertEquals(!satisfied, SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
     }
 
     @Test
@@ -175,22 +139,6 @@ class SkillTypeUnlockStatusTest {
         assertTrue(SkillTypeUnlockStatus.isLocked(type, dataAtLevel(2)));
         assertFalse(SkillTypeUnlockStatus.isLocked(type, dataAtLevel(3)));
         assertFalse(SkillTypeUnlockStatus.isLocked(type, dataAtLevel(4)));
-    }
-
-    @Test
-    void memoryFlagUnlocksWhenTheSectorMemoryFlagIsSet() {
-        SkillType type = typeWithConditions(UnlockCondition.memoryFlag("$playerCanUseGates"));
-        when(sectorMemory.getBoolean("$playerCanUseGates")).thenReturn(true);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
-    }
-
-    @Test
-    void memoryFlagStaysLockedWhenTheSectorMemoryFlagIsUnset() {
-        SkillType type = typeWithConditions(UnlockCondition.memoryFlag("$playerCanUseGates"));
-        when(sectorMemory.getBoolean("$playerCanUseGates")).thenReturn(false);
-
-        assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
     }
 
     @Test
@@ -229,7 +177,7 @@ class SkillTypeUnlockStatusTest {
                 UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"),
                 UnlockCondition.memoryFlag("$playerCanUseGates"));
         when(playerCharacter.knowsHullMod("escort_package")).thenThrow(new RuntimeException("boom"));
-        when(sectorMemory.getBoolean("$playerCanUseGates")).thenReturn(true);
+        game.memory().set("$playerCanUseGates", true);
 
         assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
     }
@@ -237,16 +185,16 @@ class SkillTypeUnlockStatusTest {
     @Test
     void disablingABlueprintOverrideUnlocksTheNodeWithoutQueryingTheRealBlueprint() {
         SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"));
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_disableBlueprintUnlock")).thenReturn(true);
+        game.luna().set("exiledSector_disableBlueprintUnlock", true);
 
         assertFalse(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
-        mockSector.global.verify(Global::getSector, never());
+        game.global().verify(Global::getSector, never());
     }
 
     @Test
     void disablingOneConditionTypesOverrideDoesNotAffectAnother() {
         SkillType type = typeWithConditions(UnlockCondition.characterStat("has_neural_link"));
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_disableBlueprintUnlock")).thenReturn(true);
+        game.luna().set("exiledSector_disableBlueprintUnlock", true);
         stubCharacterStat("has_neural_link", 0f);
 
         assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
@@ -272,7 +220,7 @@ class SkillTypeUnlockStatusTest {
     void isHiddenIsFalseForALockedNodeWhenShowHiddenNodesByDefaultIsEnabled() {
         SkillType type = typeWithConditions(UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"));
         when(playerCharacter.knowsHullMod("escort_package")).thenReturn(false);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_showHiddenNodesByDefault")).thenReturn(true);
+        game.luna().set("exiledSector_showHiddenNodesByDefault", true);
 
         assertFalse(SkillTypeUnlockStatus.isHidden(type, new ShipSkillData()));
         assertTrue(SkillTypeUnlockStatus.isLocked(type, new ShipSkillData()));
@@ -280,11 +228,7 @@ class SkillTypeUnlockStatusTest {
 
     @Test
     void aModGateThatFailsToCheckFallsBackOpenButAVanillaConditionStaysLocked() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        ModManagerAPI modManager = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(true);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.enableMods(NightcrossCompat.MOD_ID);
         when(sector.getMemoryWithoutUpdate()).thenThrow(new IllegalStateException("memory gone"));
 
         assertFalse(SkillTypeUnlockStatus.isLocked(typeWithConditions(UnlockCondition.modGate(UnlockConditionType.NIGHTCROSS_EXISTENTIAL_THREAT_DEFEATED)), null));

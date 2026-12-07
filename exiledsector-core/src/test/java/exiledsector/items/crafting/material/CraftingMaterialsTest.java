@@ -33,7 +33,7 @@ class CraftingMaterialsTest {
     void storedAndCarriedMaterialsCountTogetherAndAreSpentFromStorageFirst() {
         CargoAPI cargo = cargoHolding(FEEDSTOCK, 5f);
         Map<String, Integer> stored = new HashMap<>(Map.of(FEEDSTOCK, 3));
-        CraftingMaterials materials = new CraftingMaterials(cargo, stored, true);
+        CraftingMaterials materials = new CraftingMaterials(cargo, null, stored, true);
 
         assertEquals(8, materials.count(FEEDSTOCK));
         assertFalse(materials.take(FEEDSTOCK, 9));
@@ -66,11 +66,11 @@ class CraftingMaterialsTest {
         CargoAPI cargo = mock(CargoAPI.class);
         Map<String, Integer> stored = new HashMap<>();
 
-        new CraftingMaterials(cargo, stored, true).add(AUGMENTATION, 2);
+        new CraftingMaterials(cargo, null, stored, true).add(AUGMENTATION, 2);
         assertEquals(Map.of(AUGMENTATION, 2), stored);
         verify(cargo, never()).addSpecial(Mockito.any(), anyFloat());
 
-        new CraftingMaterials(cargo, stored, false).add(AUGMENTATION, 1);
+        new CraftingMaterials(cargo, null, stored, false).add(AUGMENTATION, 1);
         assertEquals(Map.of(AUGMENTATION, 2), stored);
         verify(cargo).addSpecial(MaterialItems.data(AUGMENTATION), 1f);
     }
@@ -81,7 +81,7 @@ class CraftingMaterialsTest {
         when(cargo.getQuantity(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(AUGMENTATION))).thenReturn(2f);
         Map<String, Integer> stored = new HashMap<>(Map.of(FEEDSTOCK, 5));
 
-        assertEquals(42, new CraftingMaterials(cargo, stored, true).settle());
+        assertEquals(42, new CraftingMaterials(cargo, null, stored, true).settle());
 
         assertEquals(Map.of(FEEDSTOCK, 45, AUGMENTATION, 2), stored);
         verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(FEEDSTOCK), 40f);
@@ -93,7 +93,7 @@ class CraftingMaterialsTest {
         CargoAPI cargo = mock(CargoAPI.class);
         Map<String, Integer> stored = new HashMap<>(Map.of(FEEDSTOCK, 12, AUGMENTATION, 1));
 
-        assertEquals(13, new CraftingMaterials(cargo, stored, false).settle());
+        assertEquals(13, new CraftingMaterials(cargo, null, stored, false).settle());
 
         assertTrue(stored.isEmpty());
         verify(cargo).addSpecial(MaterialItems.data(FEEDSTOCK), 12f);
@@ -103,7 +103,7 @@ class CraftingMaterialsTest {
     @Test
     void cargoOnlyMaterialsNeverTouchTheStore() {
         CargoAPI cargo = cargoHolding(FEEDSTOCK, 3f);
-        CraftingMaterials materials = CraftingMaterials.cargoOnly(cargo);
+        CraftingMaterials materials = TestCraftingMaterials.cargoOnly(cargo);
 
         assertFalse(materials.isStoring());
         assertEquals(0, materials.settle());

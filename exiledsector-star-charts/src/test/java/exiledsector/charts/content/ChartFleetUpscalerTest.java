@@ -20,11 +20,14 @@ import static org.mockito.Mockito.when;
 
 class ChartFleetUpscalerTest {
 
+    private static final int FITTING_HULLS = ChartFleetUpscaler.UPSCALE_HULL_COUNT - 1;
+    private static final int CROWDED_HULLS = ChartFleetUpscaler.UPSCALE_HULL_COUNT;
+
     private final List<Integer> builtShipSizes = new ArrayList<>();
 
     @Test
     void aFleetUnderTheHullCountKeepsTheFactionsShipSize() {
-        CampaignFleetAPI fleet = fleetOf(ChartFleetUpscaler.UPSCALE_HULL_COUNT - 1);
+        CampaignFleetAPI fleet = fleetOf(FITTING_HULLS);
 
         CampaignFleetAPI built = ChartFleetUpscaler.build(new FleetParamsV3(), doctrineOfSize(2), factory(2, Map.of(2, fleet)));
 
@@ -34,8 +37,8 @@ class ChartFleetUpscalerTest {
 
     @Test
     void aFleetAtTheHullCountIsRebuiltOneShipSizeLargerUntilItFits() {
-        CampaignFleetAPI fitting = fleetOf(30);
-        Map<Integer, CampaignFleetAPI> bySize = Map.of(2, fleetOf(80), 3, fleetOf(ChartFleetUpscaler.UPSCALE_HULL_COUNT), 4, fitting);
+        CampaignFleetAPI fitting = fleetOf(FITTING_HULLS);
+        Map<Integer, CampaignFleetAPI> bySize = Map.of(2, fleetOf(CROWDED_HULLS), 3, fleetOf(CROWDED_HULLS), 4, fitting);
 
         CampaignFleetAPI built = ChartFleetUpscaler.build(new FleetParamsV3(), doctrineOfSize(2), factory(2, bySize));
 
@@ -45,8 +48,8 @@ class ChartFleetUpscalerTest {
 
     @Test
     void theLargestShipSizeIsKeptEvenWithTooManyHulls() {
-        CampaignFleetAPI largest = fleetOf(70);
-        Map<Integer, CampaignFleetAPI> bySize = Map.of(4, fleetOf(90), 5, largest);
+        CampaignFleetAPI largest = fleetOf(CROWDED_HULLS);
+        Map<Integer, CampaignFleetAPI> bySize = Map.of(4, fleetOf(CROWDED_HULLS), 5, largest);
 
         CampaignFleetAPI built = ChartFleetUpscaler.build(new FleetParamsV3(), doctrineOfSize(4), factory(4, bySize));
 
@@ -56,7 +59,7 @@ class ChartFleetUpscalerTest {
 
     @Test
     void aFailedRebuildKeepsTheLastFleet() {
-        CampaignFleetAPI crowded = fleetOf(60);
+        CampaignFleetAPI crowded = fleetOf(CROWDED_HULLS);
         Map<Integer, CampaignFleetAPI> bySize = Map.of(3, crowded);
 
         CampaignFleetAPI built = ChartFleetUpscaler.build(new FleetParamsV3(), doctrineOfSize(3), factory(3, bySize));
@@ -67,7 +70,7 @@ class ChartFleetUpscalerTest {
 
     @Test
     void withoutADoctrineTheFleetIsBuiltOnce() {
-        CampaignFleetAPI crowded = fleetOf(60);
+        CampaignFleetAPI crowded = fleetOf(CROWDED_HULLS);
         int[] builds = {0};
 
         CampaignFleetAPI built = ChartFleetUpscaler.build(new FleetParamsV3(), null, params -> {

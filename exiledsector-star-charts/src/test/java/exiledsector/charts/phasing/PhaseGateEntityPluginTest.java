@@ -2,10 +2,11 @@ package exiledsector.charts.phasing;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
-import exiledsector.MockSector;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -19,14 +20,14 @@ import static org.mockito.Mockito.verify;
 
 class PhaseGateEntityPluginTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private MockedStatic<PhasePull> pullMock;
     private SectorEntityToken entity;
     private PhaseGateEntityPlugin plugin;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         pullMock = Mockito.mockStatic(PhasePull.class, Mockito.CALLS_REAL_METHODS);
         pullMock.when(() -> PhasePull.finishArrival(any(), any())).thenReturn(null);
         pullMock.clearInvocations();
@@ -39,7 +40,6 @@ class PhaseGateEntityPluginTest {
     @AfterEach
     void tearDown() {
         pullMock.close();
-        mockSector.close();
     }
 
     @Test
@@ -61,7 +61,7 @@ class PhaseGateEntityPluginTest {
 
     @Test
     void theArrivalPlacesThePlanetOnceAndThenExpiresTheGate() {
-        SectorAPI sector = mockSector.sector;
+        SectorAPI sector = game.sector();
         plugin.beginArrival();
         assertTrue(plugin.isArriving());
 

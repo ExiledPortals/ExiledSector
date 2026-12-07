@@ -68,10 +68,6 @@ final class AtlasWheelRolls {
             return sweepByBody.get(body);
         }
 
-        double totalSweep() {
-            return spiral.totalSweep();
-        }
-
         float x(int body) {
             return spiral.xAt(sweepByBody.get(body));
         }

@@ -6,7 +6,7 @@ import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.FleetAdvanceScript;
-import exiledsector.charts.content.FakeChartContentEngine;
+import com.fs.starfarer.campaign.rules.Memory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -39,7 +39,7 @@ class HeldGuardsTest {
     void setUp() {
         system = mock(StarSystemAPI.class);
         planet = mock(PlanetAPI.class);
-        planetMemory = FakeChartContentEngine.memory();
+        planetMemory = new Memory();
         when(planet.getMemoryWithoutUpdate()).thenReturn(planetMemory);
         when(planet.getContainingLocation()).thenReturn(system);
         when(planet.getLocation()).thenReturn(new Vector2f(100f, 200f));

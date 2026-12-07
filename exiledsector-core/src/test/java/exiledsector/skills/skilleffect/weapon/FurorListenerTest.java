@@ -1,25 +1,28 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class FurorListenerTest {
 
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).build();
+    }
+
+    private static float rateOfFirePercent(ShipAPI ship) {
+        MutableStat.StatMod mod = ship.getMutableStats().getEnergyRoFMult().getPercentStatMod("exiledSector_furor_furor");
+        return mod == null ? 0f : mod.getValue();
     }
 
     private static DamageAPI damage(float amount, float emp) {
@@ -32,10 +35,10 @@ class FurorListenerTest {
     }
 
     @Test
-    void furorCountsShieldHitsAtHalfWithoutEmpAndBeamTicksBySeconds() {
+    void furorCountsShieldHitsAtTheirWeightWithoutEmpAndBeamTicksBySeconds() {
         DamageAPI hullHit = damage(100f, 40f);
-        assertEquals(110f, FurorListener.countedDamage(hullHit, false), 0.001f);
-        assertEquals(50f, FurorListener.countedDamage(hullHit, true), 0.001f);
+        assertEquals(100f + 40f * FurorListener.EMP_WEIGHT, FurorListener.countedDamage(hullHit, false), 0.001f);
+        assertEquals(100f * FurorListener.SHIELD_HIT_WEIGHT, FurorListener.countedDamage(hullHit, true), 0.001f);
 
         DamageAPI beamTick = damage(500f, 0f);
         when(beamTick.isDps()).thenReturn(true);
@@ -62,33 +65,23 @@ class FurorListenerTest {
         when(ship.getHullSize()).thenReturn(HullSize.DESTROYER);
         FurorListener furor = new FurorListener(ship);
         ShipAPI enemy = ship("enemy", 1, Map.of());
-        DamageAPI hit = damage(2000f, 0f);
+        DamageAPI hit = damage(FurorListener.DAMAGE_FOR_FULL_FUROR.of(HullSize.DESTROYER) / 2f, 0f);
         ShipAPI enemyFighter = ship("fighter", 1, Map.of());
         when(enemyFighter.isFighter()).thenReturn(true);
         furor.modifyDamageDealt(null, enemyFighter, hit, new Vector2f(), false);
-        assertEquals(0f, furor.furorPercent(), 0.001f);
+        assertEquals(0f, rateOfFirePercent(ship), 0.001f);
 
         furor.modifyDamageDealt(null, enemy, hit, new Vector2f(), false);
-        assertEquals(7.5f, furor.furorPercent(), 0.001f);
+        assertEquals(Math.round(15f / 2f), rateOfFirePercent(ship), 0.001f);
         furor.modifyDamageDealt(null, enemy, hit, new Vector2f(), false);
         furor.modifyDamageDealt(null, enemy, hit, new Vector2f(), false);
-        assertEquals(15f, furor.furorPercent(), 0.001f);
-        verify(ship.getMutableStats().getEnergyRoFMult()).modifyPercent("exiledSector_furor_furor", 15f);
+        assertEquals(15f, rateOfFirePercent(ship), 0.001f);
 
         furor.advance(5f);
-        assertEquals(10f, furor.furorPercent(), 0.001f);
+        float faded = Math.round(15f - FurorListener.DECAY_PERCENT_PER_SECOND * 5f);
+        assertEquals(faded, rateOfFirePercent(ship), 0.001f);
 
         furor.modifyDamageDealt(null, ship("ally", 0, Map.of()), hit, new Vector2f(), false);
-        assertEquals(10f, furor.furorPercent(), 0.001f);
-    }
-
-    @Test
-    void furorKeepsItsPerHullSizeValuesAndFallbacks() {
-        assertEquals(2000f, FurorListener.DAMAGE_FOR_FULL_FUROR.of(HullSize.FIGHTER));
-        assertEquals(2000f, FurorListener.DAMAGE_FOR_FULL_FUROR.of(HullSize.FRIGATE));
-        assertEquals(4000f, FurorListener.DAMAGE_FOR_FULL_FUROR.of(HullSize.DESTROYER));
-        assertEquals(8000f, FurorListener.DAMAGE_FOR_FULL_FUROR.of(HullSize.CRUISER));
-        assertEquals(20000f, FurorListener.DAMAGE_FOR_FULL_FUROR.of(HullSize.CAPITAL_SHIP));
-        assertEquals(20000f, FurorListener.DAMAGE_FOR_FULL_FUROR.of(HullSize.DEFAULT));
+        assertEquals(faded, rateOfFirePercent(ship), 0.001f);
     }
 }

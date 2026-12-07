@@ -19,10 +19,6 @@ public final class CraftingMaterials {
     private final Map<String, Integer> storedCounts;
     private final boolean storing;
 
-    public CraftingMaterials(CargoAPI cargo, Map<String, Integer> storedCounts, boolean storing) {
-        this(cargo, null, storedCounts, storing);
-    }
-
     CraftingMaterials(CargoAPI cargo, CargoAPI dockedStorageCargo, Map<String, Integer> storedCounts, boolean storing) {
         this.cargo = cargo;
         this.dockedStorageCargo = dockedStorageCargo;
@@ -32,14 +28,6 @@ public final class CraftingMaterials {
 
     public static CraftingMaterials forPlayer(CargoAPI cargo) {
         return new CraftingMaterials(cargo, DockedStorage.cargoOrNull(), storedCounts(), ModSettings.booleanOr(STORE_FIELD_ID, DEFAULT_STORE));
-    }
-
-    public static CraftingMaterials storedForTests(Map<String, Integer> storedCounts) {
-        return new CraftingMaterials(null, storedCounts, true);
-    }
-
-    public static CraftingMaterials cargoOnly(CargoAPI cargo) {
-        return new CraftingMaterials(cargo, new HashMap<>(), false);
     }
 
     private static Map<String, Integer> storedCounts() {

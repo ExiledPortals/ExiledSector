@@ -37,10 +37,6 @@ public final class NpcRoles {
         ROLES.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        ROLES.register(rows);
-    }
-
     private static List<NpcRole> parseTable(JSONArray rows) throws JSONException {
         List<NpcRole> roles = new ArrayList<>();
         CsvRows.forEachIdRow(rows, ROLE_COLUMN, (roleId, row) ->
@@ -48,10 +44,6 @@ public final class NpcRoles {
                         CsvRows.entries(ModCsv.text(row, PAYOFFS_COLUMN)), CsvRows.entries(ModCsv.text(row, COMPLEMENTS_COLUMN)),
                         CsvRows.entries(ModCsv.text(row, INTENTS_COLUMN)))));
         return List.copyOf(roles);
-    }
-
-    public static void clear() {
-        ROLES.clear();
     }
 
     public static List<NpcRole> all() {

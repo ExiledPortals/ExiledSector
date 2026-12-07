@@ -55,14 +55,6 @@ public final class ChartNpcFocus {
         TABLE.set(new Table(Map.copyOf(focusWhenRaised), Map.copyOf(focusWhenLowered)));
     }
 
-    public static void clear() {
-        TABLE.set(Table.EMPTY);
-    }
-
-    static Table table() {
-        return TABLE.get();
-    }
-
     private static void putIfAny(Map<ChartFleetStat, Map<String, Float>> focusByStat, ChartFleetStat stat, Map<String, Float> focus) {
         if (!focus.isEmpty()) {
             focusByStat.put(stat, Map.copyOf(focus));

@@ -29,10 +29,6 @@ public final class ItemTypes {
         SUPPORT_BY_TYPE.put(support.type(), support);
     }
 
-    public static void unregister(ItemType type) {
-        SUPPORT_BY_TYPE.remove(type);
-    }
-
     public static ItemTypeSupport of(ItemType type) {
         return type == null ? null : SUPPORT_BY_TYPE.get(type);
     }

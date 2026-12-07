@@ -9,7 +9,6 @@ import exiledsector.modifiers.ModifierLine;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,12 +27,6 @@ class ItemStatPoolTest {
         ShippedModifierParts.load();
     }
 
-    @AfterEach
-    void clear() {
-        ShippedModifierParts.clear();
-        AuraReservations.clear();
-    }
-
     private static Set<String> statsOf(List<Modifier> modifiers) {
         Set<String> stats = new LinkedHashSet<>();
         modifiers.forEach(modifier -> modifier.lines().stream().map(ModifierLine::effectName).forEach(stats::add));
@@ -45,7 +38,7 @@ class ItemStatPoolTest {
         Set<String> listed = new LinkedHashSet<>();
         for (ItemKind kind : ItemKind.sectionItemTypes()) {
             List<String> kindStats = ItemStatPool.stats(List.of(kind));
-            Set<String> missing = statsOf(ModifierParts.modifiers(kind));
+            Set<String> missing = statsOf(ModifierParts.index().modifiers(kind));
             kindStats.forEach(missing::remove);
 
             assertTrue(missing.isEmpty(), kind.id() + " does not list " + missing);
@@ -65,7 +58,7 @@ class ItemStatPoolTest {
 
             assertTrue(ItemStatPool.stats(List.of(biomePart)).containsAll(biomeStats), row.toString());
             for (ItemKind otherPart : ItemKind.sectionItemTypes()) {
-                Set<String> carried = statsOf(ModifierParts.modifiers(otherPart));
+                Set<String> carried = statsOf(ModifierParts.index().modifiers(otherPart));
                 List<String> otherStats = ItemStatPool.stats(List.of(otherPart));
                 for (String stat : biomeStats) {
                     if (!carried.contains(stat)) {

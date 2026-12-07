@@ -44,7 +44,7 @@ The skill tree's MULT effects (`desc.mult.*`) work this way: each node's magnitu
 | summed with the stat's other sources | 15% increased flux capacity | 15% reduced flux capacity |
 | its own multiplier | 15% more flux capacity | 15% less flux capacity |
 
-An effect's name follows the same split: `_PERCENT` for increased/reduced, `_MULT` for more/less (`FLUX_CAPACITY_PERCENT`, `FLUX_CAPACITY_MULT`), whether it goes through `StatMode` or its own listener. `EffectNamingTest` fails when a name and its tooltip disagree.
+An effect's name follows the same split: `_PERCENT` for increased/reduced, `_MULT` for more/less (`FLUX_CAPACITY_PERCENT`, `FLUX_CAPACITY_MULT`), whether it goes through `StatMode` or its own listener. `SkillEffectDataTest` fails when a name and its tooltip disagree.
 
 Never print a negative "increased" or "more". Flip the word instead: "10% reduced", not "-10% increased".
 

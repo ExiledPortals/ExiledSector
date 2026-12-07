@@ -19,6 +19,7 @@ class LaneFleetTrafficTest {
 
     private static final class Relations implements LaneFleetTraffic.Factions {
         private final Set<String> crewed;
+        private int colourRequests;
 
         private Relations(Set<String> crewed) {
             this.crewed = crewed;
@@ -31,6 +32,7 @@ class LaneFleetTrafficTest {
 
         @Override
         public Color colour(String factionId) {
+            colourRequests++;
             return Color.WHITE;
         }
 
@@ -79,10 +81,11 @@ class LaneFleetTrafficTest {
 
     @Test
     void portsWithoutCrewedFactionsSpawnNothing() {
-        LaneFleetTraffic traffic = new LaneFleetTraffic(new Relations(Set.of()), new Random(1L));
+        Relations uncrewed = new Relations(Set.of());
+        LaneFleetTraffic traffic = new LaneFleetTraffic(uncrewed, new Random(1L));
         traffic.setPorts(List.of(port(1, "derelict", 2L), port(2, "derelict", 1L), port(3, null)));
         traffic.advance(1f);
 
-        assertEquals(0, traffic.fleetCount());
+        assertEquals(0, uncrewed.colourRequests);
     }
 }

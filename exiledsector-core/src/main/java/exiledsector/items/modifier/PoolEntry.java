@@ -1,9 +1,7 @@
 package exiledsector.items.modifier;
 
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
-import exiledsector.items.ItemType;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
@@ -11,8 +9,6 @@ import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.TagWeights;
 import exiledsector.skills.tags.ThemeTags;
 
-import java.util.List;
-import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -31,18 +27,6 @@ public record PoolEntry(Modifier modifier, float weight, TierRange tiers) {
 
     public static PoolEntry of(ModifierSlot slot, String effectName, float min, float max, float weight) {
         return new PoolEntry(Modifier.single(slot, ModifierLine.range(effectName, min, max)), weight);
-    }
-
-    public static PoolEntry perHullSize(ModifierSlot slot, String effectName, float weight, List<Float> hullValues) {
-        return new PoolEntry(Modifier.single(slot, ModifierLine.perHullSize(effectName, hullValues)), weight);
-    }
-
-    public static PoolEntry parse(String entryText, ModifierSlot slot) {
-        return parse(entryText, slot, (ModifierScope) null);
-    }
-
-    public static PoolEntry parse(String entryText, ModifierSlot slot, ItemType itemType) {
-        return parse(entryText, slot, ModifierScope.of(itemType));
     }
 
     public static PoolEntry parse(String entryText, ModifierSlot slot, ModifierScope scope) {
@@ -126,53 +110,5 @@ public record PoolEntry(Modifier modifier, float weight, TierRange tiers) {
 
     public String effectName() {
         return line().effectName();
-    }
-
-    public float min() {
-        return line().min();
-    }
-
-    public float max() {
-        return line().max();
-    }
-
-    public List<Float> hullValues() {
-        return line().hullValues();
-    }
-
-    public float roll(Random random) {
-        return line().roll(random);
-    }
-
-    public int stepCount() {
-        return line().stepCount();
-    }
-
-    public boolean canVary() {
-        return line().canVary();
-    }
-
-    public boolean scalesWithHullSize() {
-        return line().scalesWithHullSize();
-    }
-
-    public boolean hasHullValueFor(HullSize hullSize) {
-        return line().hasHullValueFor(hullSize);
-    }
-
-    public boolean listsEveryHullValueFor(HullSize hullSize) {
-        return line().listsEveryHullValueFor(hullSize);
-    }
-
-    public float valueFor(float rolledMagnitude, HullSize hullSize) {
-        return line().valueFor(rolledMagnitude, hullSize);
-    }
-
-    public float boundNearestZero() {
-        return line().boundNearestZero();
-    }
-
-    public float boundFarthestFromZero() {
-        return line().boundFarthestFromZero();
     }
 }

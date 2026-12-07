@@ -138,10 +138,6 @@ public final class RefitButtonColumn {
         return container;
     }
 
-    static void resetForTests() {
-        GUARD.reset();
-    }
-
     static final class ColumnButton extends BaseCustomUIPanelPlugin {
 
         private final ButtonSpec button;
@@ -151,10 +147,6 @@ public final class RefitButtonColumn {
 
         ColumnButton(ButtonSpec button) {
             this.button = button;
-        }
-
-        ButtonSpec button() {
-            return button;
         }
 
         boolean showWanted(CustomPanelAPI container) {

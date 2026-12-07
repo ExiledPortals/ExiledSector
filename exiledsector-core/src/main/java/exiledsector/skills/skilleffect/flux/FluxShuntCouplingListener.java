@@ -40,14 +40,6 @@ final class FluxShuntCouplingListener extends ShipCombatListener implements Adva
         super(ownerShip);
     }
 
-    float cooldownRemaining() {
-        return cooldown.secondsLeft();
-    }
-
-    float ventRemaining() {
-        return vent.secondsLeft();
-    }
-
     @Override
     public void advance(float amount) {
         cooldown.advance(amount);

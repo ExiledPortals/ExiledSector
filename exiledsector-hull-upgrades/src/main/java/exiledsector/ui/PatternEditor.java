@@ -238,8 +238,8 @@ final class PatternEditor {
             status = HullPatternPanel.SocketStatus.ITEM;
         }
         boolean showsItem = status == HullPatternPanel.SocketStatus.ITEM;
-        return new HullPatternPanel.SocketEntry(section, status, showsItem ? item.name() : null, showsItem ? item.rarity().color() : null,
-                pattern.isSelected(section), HullPatternRules.selectBlock(pattern, unlocked, feedstock));
+        return new HullPatternPanel.SocketEntry(section, status, showsItem ? item.name() : null, pattern.isSelected(section),
+                HullPatternRules.selectBlock(pattern, unlocked, feedstock));
     }
 
     private List<HullPatternPanel.ShipEntry> shipEntries(HullPattern pattern, int feedstock) {

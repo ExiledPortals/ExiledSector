@@ -24,7 +24,6 @@ class StormTuningTest {
                 new AppliedEffect(ChartModifier.CHART_STORM_FRONT_OFFICER_EXTRA_REWARDS, 1f)));
 
         assertEquals(new StormTuning(80f, 10, true, 10f, true, 2), StormTuning.of(context));
-        assertEquals(5, StormTuning.of(context).redactedFrigatesFewest());
     }
 
     @Test

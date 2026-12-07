@@ -57,10 +57,6 @@ public final class ChartDropRules {
         RULES.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        RULES.register(rows);
-    }
-
     private static Map<ChartDrops.Source, Rule> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<ChartDrops.Source, Rule> loaded = new EnumMap<>(ChartDrops.Source.class);
         ModCsv.forEach(rows, (index, row) -> {
@@ -95,10 +91,6 @@ public final class ChartDropRules {
                     csv.integer(row, "max_tier", ChartTiers.HIGHEST_DROP_TIER, sourceText)));
         });
         return Map.copyOf(loaded);
-    }
-
-    public static void clear() {
-        RULES.clear();
     }
 
     static Rule rule(ChartDrops.Source source) {

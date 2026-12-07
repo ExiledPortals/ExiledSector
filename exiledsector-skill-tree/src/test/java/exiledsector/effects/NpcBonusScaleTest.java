@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class NpcBonusScaleTest {
 
     private static final float TOLERANCE = 0.0001f;
-    private static final NpcBonusScale.Config DEFAULTS = new NpcBonusScale.Config(15, 60, 3f);
+    private static final NpcBonusScale.Config DEFAULTS = new NpcBonusScale.Config(15, 60, 3f, 1f);
 
     @Test
     void theMultiplierRisesInAStraightLineBetweenTheLowAndHighTreePower() {
@@ -29,8 +29,18 @@ class NpcBonusScaleTest {
 
     @Test
     void aMaximumOfOneOrAnEmptyPowerSpanBehavesSafely() {
-        assertEquals(1f, NpcBonusScale.multiplier(60f, new NpcBonusScale.Config(15, 60, 1f)), TOLERANCE);
-        assertEquals(1f, NpcBonusScale.multiplier(29f, new NpcBonusScale.Config(30, 30, 3f)), TOLERANCE);
-        assertEquals(3f, NpcBonusScale.multiplier(30f, new NpcBonusScale.Config(30, 30, 3f)), TOLERANCE);
+        assertEquals(1f, NpcBonusScale.multiplier(60f, new NpcBonusScale.Config(15, 60, 1f, 1f)), TOLERANCE);
+        assertEquals(1f, NpcBonusScale.multiplier(29f, new NpcBonusScale.Config(30, 30, 3f, 1f)), TOLERANCE);
+        assertEquals(3f, NpcBonusScale.multiplier(30f, new NpcBonusScale.Config(30, 30, 3f, 1f)), TOLERANCE);
+    }
+
+    @Test
+    void eliteShipsMultiplyTheScaledBonusByTheirShareOfTheEliteMultiplier() {
+        NpcBonusScale.Config eliteConfig = new NpcBonusScale.Config(15, 60, 1f, 1.3f);
+
+        assertEquals(1f, NpcBonusScale.eliteMultiplier(1f, 0f, eliteConfig), TOLERANCE);
+        assertEquals(1.15f, NpcBonusScale.eliteMultiplier(1f, 0.5f, eliteConfig), TOLERANCE);
+        assertEquals(1.3f, NpcBonusScale.eliteMultiplier(1f, 1f, eliteConfig), TOLERANCE);
+        assertEquals(2.6f, NpcBonusScale.eliteMultiplier(2f, 1f, eliteConfig), TOLERANCE);
     }
 }

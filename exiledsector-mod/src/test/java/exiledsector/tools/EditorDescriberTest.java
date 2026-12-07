@@ -10,6 +10,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.ui.atlas.AtlasTreeNodeText;
+import exiledsector.items.modifier.Luck;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterAll;
@@ -36,8 +37,17 @@ class EditorDescriberTest {
 
     @AfterAll
     static void tearDown() {
-        RealSkillData.clear();
         headlessGameText.close();
+    }
+
+    private static JSONObject savedType(String typeId) throws Exception {
+        JSONArray types = savedTypes.getJSONArray("skillTypes");
+        for (int i = 0; i < types.length(); i++) {
+            if (typeId.equals(types.getJSONObject(i).getString("id"))) {
+                return types.getJSONObject(i);
+            }
+        }
+        throw new AssertionError("no saved type " + typeId);
     }
 
     private static JSONObject request(JSONObject types, String typeId, String hullSize) throws Exception {
@@ -119,8 +129,10 @@ class EditorDescriberTest {
         JSONObject response = new JSONObject(new EditorDescriber().respond(request(savedTypes, "heavy_ballistics_integration", "CRUISER").toString()));
 
         JSONArray integration = response.getJSONArray("integration");
+        JSONArray integratedEffects = savedType("heavy_ballistics_integration").getJSONObject("integrated").getJSONArray("effects");
+        int addedMagnitude = integratedEffects.getJSONObject(integratedEffects.length() - 1).getInt("magnitude");
         assertTrue(integration.length() > 1, integration.toString());
-        assertTrue(integration.toString().contains("-2"), integration.toString());
+        assertTrue(integration.toString().contains(String.valueOf(addedMagnitude)), integration.toString());
         assertEquals(0, new JSONObject(new EditorDescriber().respond(request(savedTypes, "flux_capacity", "CRUISER").toString()))
                 .getJSONArray("integration").length());
     }
@@ -129,7 +141,7 @@ class EditorDescriberTest {
     void aTypeShowsItsFlavourAndThemeTags() throws Exception {
         JSONObject response = new JSONObject(new EditorDescriber().respond(request(savedTypes, "heavy_ballistics_integration", null).toString()));
 
-        assertTrue(response.getString("flavour").startsWith("On the Onslaughts that come to the Agreus"), response.toString());
+        assertEquals(savedType("heavy_ballistics_integration").getString("flavour"), response.getString("flavour"));
         String details = response.getJSONArray("details").toString();
         assertTrue(details.toLowerCase().contains("ballistic"), details);
     }
@@ -185,7 +197,7 @@ class EditorDescriberTest {
         for (AtlasTreeType type : AtlasTreeData.parseTypes(atlasTypes).values()) {
             JSONObject described = descriptions.getJSONObject(type.id());
             assertEquals(type.displayName(), described.getString("title"));
-            assertEquals(AtlasTreeNodeText.tooltipBody(type).stream().map(StyledText::toMarkup).toList(),
+            assertEquals(AtlasTreeNodeText.tooltipBody(type, Luck.BASE_ROLLS).stream().map(StyledText::toMarkup).toList(),
                     strings(described.getJSONArray("effects")), type.id());
         }
         String rootLines = descriptions.getJSONObject("atlas_root").getJSONArray("effects").toString();

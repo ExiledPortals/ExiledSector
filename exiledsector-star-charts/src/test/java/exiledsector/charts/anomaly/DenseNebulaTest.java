@@ -1,59 +1,26 @@
 package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
-import exiledsector.MockSector;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.atlas.AtlasNodeText;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 class DenseNebulaTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartAnomalies.resetForTests();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static void winBattles(StarSystemAPI system, int battles) {
         for (int i = 0; i < battles; i++) {
             ChartAnomalies.battleWon(system);
         }
-    }
-
-    @Test
-    void theNebulaReplacesTheStarWithANebulaSystem() {
-        assertSame(DenseNebula.INSTANCE, ChartAnomalies.role(DenseNebula.ANOMALY_ID, StarRule.class));
-        assertEquals(StarSystemType.NEBULA, DenseNebula.INSTANCE.systemType());
-    }
-
-    @Test
-    void eachBattleWonInTheNebulaAddsADustStackUpToTheCap() {
-        StarSystemAPI system = LiveAnomalyRuns.systemWith(DenseNebula.ANOMALY_ID);
-        ChartRun run = ChartRuns.currentOrNull();
-
-        winBattles(system, 3);
-        assertEquals(3, SettlingDust.stacks(run));
-        assertEquals(3 * SettlingDust.STAR_CHART_PERCENT_PER_STACK, ChartAnomalies.bossStarChartPercent(run));
-
-        winBattles(system, SettlingDust.BASE_MAX_STACKS);
-        assertEquals(SettlingDust.BASE_MAX_STACKS, SettlingDust.stacks(run));
-        assertEquals(SettlingDust.BASE_MAX_STACKS * SettlingDust.STAR_CHART_PERCENT_PER_STACK, ChartAnomalies.bossStarChartPercent(run));
     }
 
     @Test
@@ -86,7 +53,7 @@ class DenseNebulaTest {
         String intel = SettlingDust.intelText(ChartRuns.currentOrNull());
         String body = AtlasNodeText.anomalyBody(DenseNebula.ANOMALY_ID).plain();
 
-        assertTrue(intel.contains("2 of " + SettlingDust.BASE_MAX_STACKS) && intel.contains("20%"), intel);
+        assertTrue(intel.contains("2 of " + SettlingDust.BASE_MAX_STACKS) && intel.contains(Math.round(2 * SettlingDust.STAR_CHART_PERCENT_PER_STACK) + "%"), intel);
         assertTrue(body.contains("Settling Dust") && body.contains("up to " + SettlingDust.BASE_MAX_STACKS), body);
     }
 }

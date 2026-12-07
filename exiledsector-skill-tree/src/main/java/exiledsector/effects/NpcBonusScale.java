@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ModSettings;
+import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.skilleffect.render.Fade;
 
@@ -27,12 +28,12 @@ public final class NpcBonusScale {
     private record Snapshot(float averageTreePower, Config config, long timestamp) {
     }
 
-    record Config(int lowTreePower, int highTreePower, float maxMultiplier) {
+    record Config(int lowTreePower, int highTreePower, float maxMultiplier, float eliteMultiplier) {
 
         static Config current() {
             return new Config(ModSettings.intOr(LOW_TREE_POWER_FIELD_ID, DEFAULT_LOW_TREE_POWER),
                     ModSettings.intOr(HIGH_TREE_POWER_FIELD_ID, DEFAULT_HIGH_TREE_POWER),
-                    ModSettings.floatOr(MAX_MULTIPLIER_FIELD_ID, DEFAULT_MAX_MULTIPLIER));
+                    ModSettings.floatOr(MAX_MULTIPLIER_FIELD_ID, DEFAULT_MAX_MULTIPLIER), NpcElite.configuredBonusMultiplier());
         }
     }
 
@@ -46,7 +47,15 @@ public final class NpcBonusScale {
 
     public static float forShip(FleetMemberAPI member, ShipVariantAPI variant) {
         Snapshot snapshot = snapshot();
-        return snapshot == null ? 1f : cappedMultiplier(snapshot.averageTreePower(), NpcLevelCaps.capFor(member, variant), snapshot.config());
+        if (snapshot == null) {
+            return 1f;
+        }
+        return eliteMultiplier(cappedMultiplier(snapshot.averageTreePower(), NpcLevelCaps.capFor(member, variant), snapshot.config()),
+                NpcLevelCaps.eliteShareOf(variant), snapshot.config());
+    }
+
+    static float eliteMultiplier(float scaledMultiplier, float eliteShare, Config config) {
+        return rounded(scaledMultiplier * NpcElite.bonusMultiplier(eliteShare, config.eliteMultiplier()));
     }
 
     public static float current(int levelCap) {

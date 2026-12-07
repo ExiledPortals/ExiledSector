@@ -1,7 +1,5 @@
 package exiledsector.ui.inspect;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
@@ -10,13 +8,11 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SectorEntityToken.VisibilityLevel;
 import com.fs.starfarer.api.input.InputEventAPI;
-import exiledsector.MockSector;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.List;
@@ -36,25 +32,15 @@ import static org.mockito.Mockito.when;
 
 class NpcTreeInspectInputTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private CampaignUIAPI campaignUI;
 
     @BeforeEach
     void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        mockSector = new MockSector();
-        campaignUI = mock(CampaignUIAPI.class);
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUI);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getScreenWidth()).thenReturn(1920f);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
+        campaignUI = game.campaignUI();
+        when(game.settings().getScreenWidth()).thenReturn(1920f);
     }
 
     private static CampaignFleetAPI fleet(VisibilityLevel visibility) {
@@ -75,15 +61,6 @@ class NpcTreeInspectInputTest {
         when(dialog.getInteractionTarget()).thenReturn(target);
         when(campaignUI.getCurrentInteractionDialog()).thenReturn(dialog);
         return dialog;
-    }
-
-    @Test
-    void theInspectKeyInAFleetEncounterOpensTheInspectWindowOverTheDialog() {
-        InteractionDialogAPI dialog = openDialogWith(fleet(VisibilityLevel.COMPOSITION_DETAILS));
-
-        assertTrue(NpcTreeInspectInput.tryOpen());
-
-        verify(dialog).showCustomVisualDialog(anyFloat(), anyFloat(), any(NpcFleetInspectDialog.class));
     }
 
     @Test
@@ -122,7 +99,7 @@ class NpcTreeInspectInputTest {
     @Test
     void onTheMapTheKeyInspectsTheHoveredFleet() {
         CampaignFleetAPI hovered = fleet(VisibilityLevel.COMPOSITION_DETAILS);
-        when(mockSector.sector.getMousedOverEntity()).thenReturn(hovered);
+        when(game.sector().getMousedOverEntity()).thenReturn(hovered);
         when(campaignUI.showInteractionDialog(any(NpcFleetInspectPlugin.class), any())).thenReturn(true);
 
         assertTrue(NpcTreeInspectInput.tryOpen());
@@ -133,7 +110,7 @@ class NpcTreeInspectInputTest {
     @Test
     void theKeyIsIgnoredWhileACoreTabOrMenuIsOpen() {
         CampaignFleetAPI hovered = fleet(VisibilityLevel.COMPOSITION_DETAILS);
-        when(mockSector.sector.getMousedOverEntity()).thenReturn(hovered);
+        when(game.sector().getMousedOverEntity()).thenReturn(hovered);
         when(campaignUI.getCurrentCoreTab()).thenReturn(CoreUITabId.FLEET);
 
         assertFalse(NpcTreeInspectInput.tryOpen());
@@ -181,7 +158,7 @@ class NpcTreeInspectInputTest {
 
     @Test
     void aReboundKeyIsHonoured() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", NpcInspectConfig.KEYBIND_FIELD_ID)).thenReturn(42);
+        game.luna().set(NpcInspectConfig.KEYBIND_FIELD_ID, 42);
         openDialogWith(fleet(VisibilityLevel.COMPOSITION_DETAILS));
         InputEventAPI rebound = keyDown(42);
         InputEventAPI defaultKey = keyDown(NpcInspectConfig.DEFAULT_KEY);

@@ -17,7 +17,6 @@ import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemNames;
-import exiledsector.items.name.StarChartNames;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -91,11 +90,10 @@ public final class StarChartFixtures {
         return (StarChart) withEveryModifier(definitionId, seed, tier).preview();
     }
 
-    public static void clear() {
-        StarChartNames.clear();
-        StarChartDefinitions.clear();
-        StarChartImplicits.clear();
-        ItemModifiers.clearPart(ModifierScope.STAR_CHART);
+    public static void clear() throws JSONException {
+        StarChartDefinitions.register(new JSONArray());
+        StarChartImplicits.register(new JSONArray());
+        ItemModifiers.registerPart(ModifierScope.STAR_CHART, new JSONArray(), StarChartItems.MODIFIERS_PATH);
     }
 
     public static void unregisterCraftingItems() {

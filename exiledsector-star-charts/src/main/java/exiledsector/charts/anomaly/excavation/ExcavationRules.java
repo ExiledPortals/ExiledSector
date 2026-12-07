@@ -63,10 +63,6 @@ public final class ExcavationRules {
         return guardians.corrupted() ? size * CORRUPTED_SIZE_MULT : size;
     }
 
-    static int strengthBonus(ChartTier adjustedTier) {
-        return strengthBonus(fleetSize(adjustedTier), false);
-    }
-
     static int strengthBonus(float fleetSize, boolean corrupted) {
         return ChartContentPlanner.overflowStrength(fleetSize, ChartContentPlanner.BOSS_SIZE_CAP) + (corrupted ? CORRUPTED_STRENGTH_BONUS_PERCENT : 0);
     }

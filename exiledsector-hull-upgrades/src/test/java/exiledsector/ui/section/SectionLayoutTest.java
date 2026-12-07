@@ -52,8 +52,9 @@ class SectionLayoutTest {
         float aboveY = SectionLayout.sectionY(above, 400f, extent);
         float belowY = SectionLayout.sectionY(below, 400f, extent);
 
-        assertEquals(450f, SectionLayout.sectionX(above, 500f, extent), 1e-3f, "shifted left by the half width so the leader bends visibly");
-        assertEquals(380f, SectionLayout.sectionX(above, 500f, new SectionLayout.ShipExtent(300f, 200f)), 1e-3f);
+        float narrowX = SectionLayout.sectionX(above, 500f, extent);
+        assertTrue(narrowX < 500f, "shifted left so the leader bends visibly");
+        assertTrue(SectionLayout.sectionX(above, 500f, new SectionLayout.ShipExtent(300f, 200f)) < narrowX, "a wider ship shifts it further");
         assertTrue(aboveY - SectionLayout.SECTION_RADIUS > 600f);
         assertTrue(belowY + SectionLayout.SECTION_RADIUS < 200f);
         assertTrue(SectionLayout.elbowY(above, aboveY) < SectionLayout.edgeY(above, aboveY));

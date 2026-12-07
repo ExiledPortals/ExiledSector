@@ -20,12 +20,6 @@ public record ChartCensus(int starSystems, int chartSystems, int hyperspaceEntit
 
     public static final int UNKNOWN = -1;
 
-    public ChartCensus(int starSystems, int chartSystems, int hyperspaceEntities, int hyperspaceFleets, int hyperspaceChartEntities,
-                       int chartEntities, int usedNames, int topographyScans, int economyMarkets, int intel, int persistentDataKeys) {
-        this(starSystems, chartSystems, hyperspaceEntities, hyperspaceFleets, hyperspaceChartEntities, chartEntities, usedNames,
-                topographyScans, economyMarkets, intel, persistentDataKeys, 0, 0, 0, 0);
-    }
-
     public static ChartCensus take(SectorAPI sector) {
         int chartSystems = 0;
         int chartEntities = 0;

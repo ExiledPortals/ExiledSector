@@ -1,6 +1,6 @@
 package exiledsector.ui.decoration;
 
-public record InspectedShip(float screenX, float screenY, float screenScale, float longestSidePixels, float facingDeg) {
+public record InspectedShip(float screenX, float screenY, float screenScale, float facingDeg) {
 
     public float pointScreenX(HullPoint point) {
         double facing = Math.toRadians(facingDeg);

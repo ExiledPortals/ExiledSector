@@ -13,6 +13,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class NpcFleetOverviewTest {
 
     @Test
+    void anEliteShareShowsAsAWholePercentUpToTheFullBoost() {
+        assertNull(NpcFleetOverview.elitePercent(0f));
+        assertNull(NpcFleetOverview.elitePercent(0.004f));
+        assertEquals(60, NpcFleetOverview.elitePercent(0.6f));
+        assertEquals(100, NpcFleetOverview.elitePercent(1f));
+        assertEquals(100, NpcFleetOverview.elitePercent(1.5f));
+    }
+
+    @Test
     void anEmptyFleetHasNoOverview() {
         assertNull(NpcFleetOverview.of(List.of()));
     }

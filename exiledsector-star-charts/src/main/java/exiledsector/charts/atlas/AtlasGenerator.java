@@ -32,10 +32,6 @@ public final class AtlasGenerator {
     private final Map<Long, List<AtlasCell>> laneCache;
     private final Map<Long, Boolean> voidCache;
 
-    public AtlasGenerator(long seed, AtlasRules rules, AtlasUnlocks unlocks, AtlasMemory memory) {
-        this(seed, rules, unlocks, AtlasEffects.NONE, memory);
-    }
-
     public AtlasGenerator(long seed, AtlasRules rules, AtlasUnlocks unlocks, AtlasEffects effects, AtlasMemory memory) {
         this.seed = seed;
         this.rules = rules;
@@ -96,15 +92,6 @@ public final class AtlasGenerator {
         return node(cell, specials.specialsAround(cell.chunkX(), cell.chunkY()));
     }
 
-    public List<AtlasNode> chunk(int chunkX, int chunkY) {
-        Map<Long, AtlasSpecialPlacer.PlacedSpecial> placed = specials.specialsAround(chunkX, chunkY);
-        List<AtlasNode> nodes = new ArrayList<>(AtlasCell.CHUNK_SIZE * AtlasCell.CHUNK_SIZE);
-        for (AtlasCell cell : AtlasSpecialPlacer.cellsOf(chunkX, chunkY)) {
-            nodes.add(node(cell, placed));
-        }
-        return nodes;
-    }
-
     public boolean isVoid(AtlasCell cell) {
         Boolean cached = voidCache.get(cell.pack());
         if (cached != null) {
@@ -148,10 +135,6 @@ public final class AtlasGenerator {
 
     public AtlasBiome biomeOf(AtlasCell cell) {
         return biomes.biomeOf(cell);
-    }
-
-    public List<AtlasBiome> biomesAround(int chunkX, int chunkY) {
-        return biomes.biomesAround(chunkX, chunkY);
     }
 
     public List<AtlasBiome> biomeContenders(AtlasCell cell) {
@@ -203,20 +186,17 @@ public final class AtlasGenerator {
     }
 
     private AtlasNode node(AtlasCell cell, Map<Long, AtlasSpecialPlacer.PlacedSpecial> placed) {
-        float x = mapX(cell);
-        float y = mapY(cell);
-        float distance = (float) Math.hypot(x, y);
+        float distance = (float) Math.hypot(mapX(cell), mapY(cell));
         AtlasRegion region = regionOf(cell);
-        String factionId = factionAt(cell);
         boolean origin = cell.equals(AtlasCell.ORIGIN);
         if (origin || isVoid(cell)) {
-            return new AtlasNode(cell, x, y, !origin, region.id(), factionId, null, List.of(), null, null, lanes(cell));
+            return new AtlasNode(cell, !origin, region.id(), null, List.of(), null, null);
         }
         List<AtlasCell> lanes = lanes(cell);
-        AtlasTraits traits = traits(cell, distance, region, factionId, lanes, placed);
+        AtlasTraits traits = traits(cell, distance, region, lanes, placed);
         String layoutId = traits.layoutId();
         List<String> anomalyIds = anomalies(cell, traits, region);
-        return new AtlasNode(cell, x, y, false, region.id(), factionId, layoutId, anomalyIds, traits.specialId(), traits.infestationId(), lanes);
+        return new AtlasNode(cell, false, region.id(), layoutId, anomalyIds, traits.specialId(), traits.infestationId());
     }
 
     public String infestationAt(AtlasCell cell) {
@@ -307,10 +287,6 @@ public final class AtlasGenerator {
         return region == null ? rules.normalRegion() : region;
     }
 
-    public AtlasCell biomeAnomalyCell(AtlasBiome biome, String anomalyId) {
-        return biomeAnomalies.pick(biome, anomalyId);
-    }
-
     private boolean canHoldBiomeAnomaly(AtlasCell cell) {
         return !cell.equals(AtlasCell.ORIGIN) && !isVoid(cell) && specials.specialAt(cell) == null && infestationAt(cell) == null;
     }
@@ -360,18 +336,18 @@ public final class AtlasGenerator {
 
     public AtlasTraits traits(AtlasCell cell) {
         AtlasRegion region = regionOf(cell);
-        return traits(cell, (float) Math.hypot(mapX(cell), mapY(cell)), region, factionAt(cell), lanes(cell),
+        return traits(cell, (float) Math.hypot(mapX(cell), mapY(cell)), region, lanes(cell),
                 specials.specialsAround(cell.chunkX(), cell.chunkY()));
     }
 
-    private AtlasTraits traits(AtlasCell cell, float distance, AtlasRegion region, String factionId, List<AtlasCell> lanes,
+    private AtlasTraits traits(AtlasCell cell, float distance, AtlasRegion region, List<AtlasCell> lanes,
                                Map<Long, AtlasSpecialPlacer.PlacedSpecial> placed) {
         String layoutId = AtlasHash.race(seed, LAYOUT_SALT, cell.gridX(), cell.gridY(),
                 region.layoutWeights().isEmpty() ? rules.layoutWeights() : region.layoutWeights());
         AtlasSpecialPlacer.PlacedSpecial special = placed.get(cell.pack());
         AtlasSpecialPlacer.PlacedSpecial infestation = infestationOf(cell, region, placed);
-        return new AtlasTraits(cell, distance, region.id(), factionId, memory.territoryAt(cell), layoutId, laneTerritories(lanes),
-                laneFactions(lanes), special == null ? null : special.special().id(), infestation == null ? null : infestation.special().id());
+        return new AtlasTraits(distance, region.id(), memory.territoryAt(cell), layoutId, laneTerritories(lanes),
+                special == null ? null : special.special().id(), infestation == null ? null : infestation.special().id());
     }
 
     private Set<String> laneTerritories(List<AtlasCell> lanes) {
@@ -383,16 +359,5 @@ public final class AtlasGenerator {
             }
         }
         return territoryIds;
-    }
-
-    private List<String> laneFactions(List<AtlasCell> lanes) {
-        List<String> factionIds = new ArrayList<>(lanes.size());
-        for (AtlasCell neighbour : lanes) {
-            String factionId = neighbour.equals(AtlasCell.ORIGIN) ? null : factionAt(neighbour);
-            if (factionId != null) {
-                factionIds.add(factionId);
-            }
-        }
-        return factionIds;
     }
 }

@@ -68,14 +68,6 @@ public final class PhasedPlanetTraits {
         }
     }
 
-    public static List<PhasedPlanetTrait> all() {
-        return TRAITS.get();
-    }
-
-    static void use(List<PhasedPlanetTrait> loaded) {
-        TRAITS.set(loaded == null ? List.of() : List.copyOf(loaded));
-    }
-
     static int fewestFor(int tier) {
         if (tier >= FIRST_HIGH_TIER) {
             return 2;

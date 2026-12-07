@@ -6,27 +6,26 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.VanillaDefenders;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.layout.abyss.ChartPhotospherePlugin;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.socket.BenchMode;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -36,7 +35,6 @@ import java.util.Set;
 
 import static exiledsector.charts.anomaly.LiveAnomalyRuns.RUN_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -50,7 +48,8 @@ import static org.mockito.Mockito.when;
 
 class AbyssalResearchComplexTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private final List<SectorEntityToken> added = new ArrayList<>();
     private final List<String> addedTypes = new ArrayList<>();
@@ -58,7 +57,6 @@ class AbyssalResearchComplexTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         CustomCampaignEntityAPI photosphere = mock(CustomCampaignEntityAPI.class);
         when(photosphere.getCustomEntityType()).thenReturn(ChartPhotospherePlugin.ENTITY_TYPE);
@@ -77,20 +75,12 @@ class AbyssalResearchComplexTest {
         ForgePrograms.register(new JSONArray().put(new JSONObject().put("id", AbyssalResearchComplex.INFUSE_PROGRAM).put("item_types", "hull_item").put("feedstock", "500")));
     }
 
-    @AfterEach
-    void tearDown() {
-        ForgePrograms.resetForTests();
-        ChartTables.resetAnomalies();
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
-    }
-
     private SectorEntityToken entity() {
         Set<String> tags = new HashSet<>();
         CustomCampaignEntityAPI entity = mock(CustomCampaignEntityAPI.class);
         doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(entity).addTag(anyString());
         when(entity.hasTag(anyString())).thenAnswer(invocation -> tags.contains((String) invocation.getArgument(0)));
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        MemoryAPI memory = new Memory();
         when(entity.getMemoryWithoutUpdate()).thenReturn(memory);
         when(entity.getContainingLocation()).thenReturn(system);
         return entity;
@@ -102,17 +92,6 @@ class AbyssalResearchComplexTest {
 
     private static ChartRun run() {
         return LiveAnomalyRuns.run(4, "rat_abyssals", List.of(AbyssalResearchComplex.ANOMALY_ID));
-    }
-
-    @Test
-    void theShippedRowIsAnAbyssalRiftLandmarkThatNeverRollsOrInserts() throws Exception {
-        ChartTables.loadAnomalies();
-
-        assertSame(AbyssalResearchComplex.INSTANCE, ChartAnomalies.byId(AbyssalResearchComplex.ANOMALY_ID));
-        ChartAnomalies.Definition definition = ChartAnomalies.definition(AbyssalResearchComplex.ANOMALY_ID);
-        assertEquals(Set.of("abyssal_rift"), definition.biomes());
-        assertFalse(definition.insertable());
-        assertFalse(definition.icon().isEmpty());
     }
 
     @Test
@@ -162,6 +141,5 @@ class AbyssalResearchComplexTest {
         assertEquals(AbyssalResearchComplex.SERAPH_CORE, engine.flagships.get(0).aiCoreId());
         assertEquals(AbyssalResearchComplex.GUARD_LINEUP.escorts().size(), engine.coreShips.size());
         assertTrue(engine.coreShips.stream().allMatch(ship -> AbyssalResearchComplex.SERAPH_CORE.equals(ship.aiCoreId())));
-        assertEquals(3, AbyssalResearchComplex.GUARD_LINEUP.escortCount(ChartTiers.LOWEST_TIER));
     }
 }

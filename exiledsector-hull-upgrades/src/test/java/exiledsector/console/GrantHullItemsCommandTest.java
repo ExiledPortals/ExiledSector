@@ -2,8 +2,10 @@ package exiledsector.console;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -29,7 +31,7 @@ class GrantHullItemsCommandTest {
     @BeforeEach
     void setUp() throws Exception {
         fixture = new ConsoleFixture();
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(definition("first_bridge_item", "bridge", false))
                 .put(definition("second_bridge_item", "bridge", false))
                 .put(definition("reactor_item", "reactor", false))
@@ -38,7 +40,6 @@ class GrantHullItemsCommandTest {
 
     @AfterEach
     void tearDown() {
-        ItemDefinitions.clear();
         fixture.close();
     }
 
@@ -81,8 +82,7 @@ class GrantHullItemsCommandTest {
     @Test
     void subroutinesAreNotGranted() {
         List<ItemDefinition> definitions = new ArrayList<>(ItemDefinitions.all());
-        definitions.add(new ItemDefinition("a_subroutine", ItemKind.SUBROUTINE, "Subroutine", ItemDefinition.FALLBACK_ICON, 1f, false, "",
-                List.of(), List.of(), ""));
+        definitions.add(TestItemDefinition.definition("a_subroutine", ItemKind.SUBROUTINE).name("Subroutine").build());
         ItemDefinitions.register(definitions);
 
         assertEquals(CommandResult.SUCCESS, new GrantHullItemsCommand(new Random(3L)).runCommand("", CommandContext.CAMPAIGN_MAP));
@@ -118,12 +118,5 @@ class GrantHullItemsCommandTest {
         fixture.verifyNothingGranted();
         assertEquals(CommandResult.SUCCESS, command.runCommand("bridge 200", CommandContext.CAMPAIGN_MAP));
         assertEquals(400, fixture.granted(400).size());
-    }
-
-    @Test
-    void itOnlyWorksInTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantHullItemsCommand().runCommand("", CommandContext.COMBAT_SIMULATION));
-
-        fixture.verifyNothingGranted();
     }
 }

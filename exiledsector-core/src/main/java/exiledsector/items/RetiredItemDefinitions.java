@@ -26,20 +26,8 @@ public final class RetiredItemDefinitions {
     private RetiredItemDefinitions() {
     }
 
-    public static String dataPath() {
-        return IDS.path();
-    }
-
     public static void load() {
         IDS.load();
-    }
-
-    public static void register(JSONArray rows) throws JSONException {
-        IDS.register(rows);
-    }
-
-    public static void clear() {
-        IDS.clear();
     }
 
     public static Set<String> ids() {

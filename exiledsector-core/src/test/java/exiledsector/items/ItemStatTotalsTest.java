@@ -2,7 +2,6 @@ package exiledsector.items;
 
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
-import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedRoll;
@@ -13,7 +12,6 @@ import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.ScaleContext;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +21,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemStatTotalsTest {
 
@@ -38,9 +35,8 @@ class ItemStatTotalsTest {
             List.of(ModifierLine.perHullSize("ARMOR_FLAT", List.of(20f, 30f, 40f, 50f))));
     private static final Modifier BOLTED = new Modifier("bolted", ModifierSlot.SUFFIX, List.of(ModifierLine.range("ARMOR_FLAT", 10f, 10f)));
 
-    private static final ItemDefinition FRAME = new ItemDefinition("frame", ItemKind.BRIDGE, "Frame", ItemDefinition.FALLBACK_ICON,
-            1f, false, "", List.of(new PoolEntry(PLATED_FRAME, 1f), new PoolEntry(LAMINATED, 1f)),
-            List.of(new PoolEntry(ARMORED, 1f), new PoolEntry(BOLTED, 1f)), "");
+    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+            .prefixes(PLATED_FRAME, LAMINATED).suffixes(ARMORED, BOLTED).build();
 
     private record RoundedEffect(String name) implements ModifierEffect {
 
@@ -57,11 +53,6 @@ class ItemStatTotalsTest {
     @BeforeEach
     void register() {
         ItemDefinitions.register(List.of(FRAME));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
     }
 
     private static Item frame(List<RolledModifier> explicits, List<RolledModifier> implicits) {
@@ -125,6 +116,6 @@ class ItemStatTotalsTest {
         ItemStatTotals totals = ItemStatTotals.of(List.of(), ROUNDED_EFFECTS, ScaleContext::ofHullSize);
 
         assertSame(ItemStatTotals.NONE, totals);
-        assertTrue(totals.stats().isEmpty());
+        assertEquals(List.of(), totals.totals("TEST_STAT", BOTH));
     }
 }

@@ -60,10 +60,6 @@ public final class DecorationWarmup {
         }
     }
 
-    public boolean isDone() {
-        return steps.isEmpty();
-    }
-
     public void advance() {
         if (steps.isEmpty()) {
             return;

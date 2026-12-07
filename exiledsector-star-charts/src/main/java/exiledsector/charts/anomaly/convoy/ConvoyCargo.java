@@ -42,10 +42,6 @@ final class ConvoyCargo {
     private ConvoyCargo() {
     }
 
-    static List<String> manifestKeys(int tier) {
-        return manifestKeys(tier, Set.of());
-    }
-
     static List<String> manifestKeys(int tier, Collection<String> feedstockIds) {
         List<String> keys = new ArrayList<>();
         for (DropType type : ChartLoot.dropTypesFor(ConvoyRules.LOOT_SCOPE, tier)) {

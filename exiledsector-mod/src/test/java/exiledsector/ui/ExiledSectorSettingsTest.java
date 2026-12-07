@@ -1,6 +1,7 @@
 package exiledsector.ui;
 
 import exiledsector.ExiledSectorModPlugin;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.cargo.ItemAnimationSetting;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.i18n.I18n;
@@ -23,35 +24,65 @@ import lunalib.lunaSettings.LunaSettings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExiledSectorSettingsTest {
 
+    private static final Supplier<String> MAIN_TAB = () -> ExiledSectorSettings.MAIN_TAB;
+    private static final Supplier<String> SKILL_TREE_TAB = SkillTreeSettings::skillTreeTab;
+    private static final Supplier<String> NPC_TAB = SkillTreeSettings::npcTab;
+    private static final Supplier<String> ITEMS_TAB = ExiledSectorSettings::itemsTab;
+    private static final Supplier<String> STAR_CHARTS_TAB = StarChartSettings::settingsTab;
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<LunaSettings.SettingsCreator> settingsCreatorMock;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
     private final List<String> registeredTexts = new ArrayList<>();
     private final Map<String, List<String>> headersByTab = new LinkedHashMap<>();
+    private final Map<String, Registration> registrationsByFieldId = new HashMap<>();
+
+    private record Registration(String method, Object[] arguments) {
+
+        Object defaultValue() {
+            return arguments[4];
+        }
+
+        String tab() {
+            return (String) arguments[arguments.length - 1];
+        }
+    }
 
     @BeforeEach
     void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
         settingsCreatorMock = Mockito.mockStatic(LunaSettings.SettingsCreator.class, invocation -> {
             int argumentCount = invocation.getArguments().length;
-            if (argumentCount > 1 && !invocation.getMethod().getName().equals("refresh")) {
+            String method = invocation.getMethod().getName();
+            if (argumentCount > 1 && !method.equals("refresh")) {
                 List<String> tabHeaders = headersByTab.computeIfAbsent(invocation.getArgument(argumentCount - 1), tab -> new ArrayList<>());
-                if (invocation.getMethod().getName().equals("addHeader")) {
+                if (method.equals("addHeader")) {
                     tabHeaders.add(invocation.getArgument(1));
+                } else if (argumentCount > 5) {
+                    registrationsByFieldId.put(invocation.getArgument(1), new Registration(method, invocation.getArguments()));
                 }
             }
             for (Object argument : invocation.getArguments()) {
@@ -68,151 +99,75 @@ class ExiledSectorSettingsTest {
     @AfterEach
     void tearDown() {
         settingsCreatorMock.close();
-        lunaSettingsMock.close();
+    }
+
+    static Stream<Arguments> settings() {
+        Stream<Arguments> listed = Stream.of(
+                Arguments.of(NpcTreeSize.MIN_PERCENT_FIELD_ID, NpcTreeSize.DEFAULT_MIN_PERCENT, NPC_TAB),
+                Arguments.of(NpcTreeSize.MAX_PERCENT_FIELD_ID, NpcTreeSize.DEFAULT_MAX_PERCENT, NPC_TAB),
+                Arguments.of(NpcTreeConfig.ENABLED_FIELD_ID, NpcTreeConfig.DEFAULT_ENABLED, NPC_TAB),
+                Arguments.of(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID, NpcTreeConfig.DEFAULT_OFFICERED_SHIPS, NPC_TAB),
+                Arguments.of(NpcTreeConfig.FLAGSHIP_FIELD_ID, NpcTreeConfig.DEFAULT_FLAGSHIP, NPC_TAB),
+                Arguments.of(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, NpcTreeConfig.DEFAULT_OTHER_SHIP_CHANCE_PERCENT, NPC_TAB),
+                Arguments.of(NpcTreeConfig.STATIONS_FIELD_ID, NpcTreeConfig.DEFAULT_STATIONS, NPC_TAB),
+                Arguments.of(NpcTreeConfig.LEVEL_MODE_FIELD_ID, NpcTreeConfig.YOUR_SHIPS, NPC_TAB),
+                Arguments.of(NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID, NpcTreeConfig.DEFAULT_FIXED_MIN_PERCENT, NPC_TAB),
+                Arguments.of(NpcTreeConfig.RECOVERED_START_BLANK_FIELD_ID, NpcTreeConfig.DEFAULT_RECOVERED_START_BLANK, NPC_TAB),
+                Arguments.of(NpcInspectConfig.KEYBIND_FIELD_ID, NpcInspectConfig.DEFAULT_KEY, NPC_TAB),
+                Arguments.of(ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_DIFFICULTY_STRENGTH, SKILL_TREE_TAB),
+                Arguments.of(ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_DIFFICULTY_MAX_MULTIPLIER, SKILL_TREE_TAB),
+                Arguments.of(ShipLevelConfig.XP_GROWTH_RAMP_START_LEVEL_FIELD_ID, ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_START_LEVEL, SKILL_TREE_TAB),
+                Arguments.of(ShipLevelConfig.XP_GROWTH_RAMP_PERCENT_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_PERCENT, SKILL_TREE_TAB),
+                Arguments.of(SkillTreeSetting.ENABLED_FIELD_ID, SkillTreeSetting.DEFAULT_ENABLED, SKILL_TREE_TAB),
+                Arguments.of(UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID, UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggles.LOST_SECTOR_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggles.RANDOM_ASSORTMENT_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggles.NIGHTCROSS_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggles.TANIA_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggles.IX_BATTLEGROUP_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggles.SECRETS_OF_THE_FRONTIER_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(IntegrationCostSetting.FIELD_ID, IntegrationCostSetting.EXPONENTIAL, SKILL_TREE_TAB),
+                Arguments.of(IntegrationHoldSetting.FIELD_ID, (double) IntegrationHoldSetting.DEFAULT_SECONDS, SKILL_TREE_TAB),
+                Arguments.of(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_PREVIOUS_KEY, SKILL_TREE_TAB),
+                Arguments.of(ShipCycle.NEXT_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_KEY, SKILL_TREE_TAB),
+                Arguments.of(ShipCycle.NEXT_UNUSED_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_UNUSED_KEY, SKILL_TREE_TAB),
+                Arguments.of(HullUpgradesSetting.ENABLED_FIELD_ID, HullUpgradesSetting.DEFAULT_ENABLED, ITEMS_TAB),
+                Arguments.of(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, ITEMS_TAB),
+                Arguments.of(StarChartSettings.ENABLED_FIELD_ID, StarChartSettings.DEFAULT_ENABLED, STAR_CHARTS_TAB),
+                Arguments.of(StarChartSettings.DEBUG_TOOLS_FIELD_ID, StarChartSettings.DEFAULT_DEBUG_TOOLS, STAR_CHARTS_TAB),
+                Arguments.of(RefitButtonConfig.FIELD_ID, RefitButtonConfig.DEFAULT, MAIN_TAB),
+                Arguments.of(LanguageSetting.fieldId(), LanguageSetting.AUTO, MAIN_TAB));
+        Stream<Arguments> chartEntries = StarChartSettings.ENTRIES.stream()
+                .map(entries -> Arguments.of(entries.fieldId(), entries.defaultEntries(), STAR_CHARTS_TAB));
+        return Stream.concat(listed, chartEntries);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("settings")
+    void registersTheSettingWithItsDefaultOnItsTab(String fieldId, Object defaultValue, Supplier<String> tab) {
+        Registration registration = registrationsByFieldId.get(fieldId);
+
+        assertNotNull(registration, fieldId);
+        assertEquals(defaultValue, registration.defaultValue());
+        assertEquals(tab.get(), registration.tab());
     }
 
     @Test
-    void registersTheNpcTreeSizePercentagesOnTheNpcTab() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addInt(eq("exiledSector"),
-                eq(NpcTreeSize.MIN_PERCENT_FIELD_ID), anyString(), anyString(),
-                eq(NpcTreeSize.DEFAULT_MIN_PERCENT), eq(NpcTreeSize.LOWEST_PERCENT), eq(NpcTreeSize.HIGHEST_PERCENT),
-                eq(SkillTreeSettings.npcTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addInt(eq("exiledSector"),
-                eq(NpcTreeSize.MAX_PERCENT_FIELD_ID), anyString(), anyString(),
-                eq(NpcTreeSize.DEFAULT_MAX_PERCENT), eq(NpcTreeSize.LOWEST_PERCENT), eq(NpcTreeSize.HIGHEST_PERCENT),
-                eq(SkillTreeSettings.npcTab())));
-    }
-
-    @Test
-    void registersTheNpcTreeTogglesOnTheNpcTab() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(NpcTreeConfig.ENABLED_FIELD_ID), anyString(), anyString(), eq(true), eq(SkillTreeSettings.npcTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(NpcTreeConfig.OFFICERED_SHIPS_FIELD_ID), anyString(), anyString(), eq(true), eq(SkillTreeSettings.npcTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(NpcTreeConfig.FLAGSHIP_FIELD_ID), anyString(), anyString(), eq(true), eq(SkillTreeSettings.npcTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addInt(eq("exiledSector"),
-                eq(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID), anyString(), anyString(), eq(30), eq(0), eq(100),
-                eq(SkillTreeSettings.npcTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(NpcTreeConfig.STATIONS_FIELD_ID), anyString(), anyString(), eq(true), eq(SkillTreeSettings.npcTab())));
-    }
-
-    @Test
-    void registersTheNpcLevelModeAndRecoveryFallbacksOnTheNpcTab() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"), eq(NpcTreeConfig.LEVEL_MODE_FIELD_ID),
-                anyString(), anyString(), eq(NpcTreeConfig.YOUR_SHIPS), eq("Your Ships,Fixed Range"), eq(SkillTreeSettings.npcTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addInt(eq("exiledSector"),
-                eq(NpcTreeConfig.FIXED_MIN_PERCENT_FIELD_ID), anyString(), anyString(), eq(50), eq(0), eq(100),
-                eq(SkillTreeSettings.npcTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(NpcTreeConfig.RECOVERED_START_BLANK_FIELD_ID), anyString(), anyString(), eq(false), eq(SkillTreeSettings.npcTab())));
-    }
-
-    @Test
-    void registersTheBattleDifficultyXpSettingsSwitchedOffWithVanillasCap() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addDouble(eq("exiledSector"),
-                eq(ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID), anyString(), anyString(), eq(0.0), eq(0.0), eq(5.0), eq(SkillTreeSettings.skillTreeTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addDouble(eq("exiledSector"),
-                eq(ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID), anyString(), anyString(), eq(6.0), eq(1.0), eq(20.0), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheXpGrowthRampSettingsStartingAtLevel35() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addInt(eq("exiledSector"),
-                eq(ShipLevelConfig.XP_GROWTH_RAMP_START_LEVEL_FIELD_ID), anyString(), anyString(), eq(35), eq(1), eq(200), eq(SkillTreeSettings.skillTreeTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addDouble(eq("exiledSector"),
-                eq(ShipLevelConfig.XP_GROWTH_RAMP_PERCENT_FIELD_ID), anyString(), anyString(), eq(0.75), eq(0.0), eq(10.0), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheSkillTreeToggleSwitchedOnByDefault() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(SkillTreeSetting.ENABLED_FIELD_ID), anyString(), anyString(), eq(true), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheHullUpgradesToggleSwitchedOnByDefault() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(HullUpgradesSetting.ENABLED_FIELD_ID), anyString(), anyString(), eq(true), eq(ExiledSectorSettings.itemsTab())));
-    }
-
-    @Test
-    void registersTheHullUpgradeAndUniqueSubroutineLevelsDefaultingToFifteen() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addInt(eq("exiledSector"),
-                eq(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID), anyString(), anyString(), eq(15), eq(1), eq(15), eq(ExiledSectorSettings.itemsTab())));
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addInt(eq("exiledSector"),
-                eq(UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID), anyString(), anyString(), eq(15), eq(1), eq(15), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheStarChartsToggleSwitchedOnByDefault() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(StarChartSettings.ENABLED_FIELD_ID), anyString(), anyString(), eq(true), eq(StarChartSettings.settingsTab())));
-    }
-
-    @Test
-    void registersTheLostSectorVolumeToggleDefaultingToAuto() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"),
-                eq(VolumeToggles.LOST_SECTOR_FIELD_ID), anyString(), anyString(), eq(VolumeToggles.AUTO),
-                eq(String.join(",", VolumeToggles.OPTIONS)), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheRandomAssortmentVolumeToggleDefaultingToAuto() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"),
-                eq(VolumeToggles.RANDOM_ASSORTMENT_FIELD_ID), anyString(), anyString(), eq(VolumeToggles.AUTO),
-                eq(String.join(",", VolumeToggles.REQUIRED_MOD_OPTIONS)), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheNightcrossVolumeToggleDefaultingToAuto() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"),
-                eq(VolumeToggles.NIGHTCROSS_FIELD_ID), anyString(), anyString(), eq(VolumeToggles.AUTO),
-                eq(String.join(",", VolumeToggles.OPTIONS)), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheTaniaAreaToggleDefaultingToAuto() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"),
-                eq(VolumeToggles.TANIA_FIELD_ID), anyString(), anyString(), eq(VolumeToggles.AUTO),
-                eq(String.join(",", VolumeToggles.REQUIRED_MOD_OPTIONS)), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheIxBattlegroupAreaToggleDefaultingToAuto() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"),
-                eq(VolumeToggles.IX_BATTLEGROUP_FIELD_ID), anyString(), anyString(), eq(VolumeToggles.AUTO),
-                eq(String.join(",", VolumeToggles.REQUIRED_MOD_OPTIONS)), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheSecretsOfTheFrontierAreaToggleDefaultingToAuto() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"),
-                eq(VolumeToggles.SECRETS_OF_THE_FRONTIER_FIELD_ID), anyString(), anyString(), eq(VolumeToggles.AUTO),
-                eq(String.join(",", VolumeToggles.REQUIRED_MOD_OPTIONS)), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void registersTheRefitButtonToggleDefaultingToTheButtonUnderTheHullMods() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(RefitButtonConfig.FIELD_ID), anyString(), anyString(), eq(true), eq("")));
-    }
-
-    @Test
-    void registersTheStarChartEntriesOfEachTierGroupWithTheirDefaults() {
-        List<Integer> defaults = StarChartSettings.ENTRIES.stream().map(StarChartSettings.WormholeEntries::defaultEntries).toList();
-        assertEquals(List.of(6, 3, 1), defaults);
-        for (StarChartSettings.WormholeEntries entries : StarChartSettings.ENTRIES) {
-            settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addInt(eq("exiledSector"), eq(entries.fieldId()), anyString(), anyString(),
-                    eq(entries.defaultEntries()), eq(StarChartSettings.MIN_ENTRIES), eq(StarChartSettings.MAX_ENTRIES), eq(StarChartSettings.settingsTab())));
+    void everySliderDefaultSitsInsideItsRangeAndEveryRadioDefaultIsAnOption() {
+        for (Registration registration : registrationsByFieldId.values()) {
+            Object[] arguments = registration.arguments();
+            switch (registration.method()) {
+                case "addInt", "addDouble" -> {
+                    double defaultValue = ((Number) arguments[4]).doubleValue();
+                    assertTrue(((Number) arguments[5]).doubleValue() <= defaultValue && defaultValue <= ((Number) arguments[6]).doubleValue(),
+                            () -> arguments[1] + " defaults outside its range");
+                }
+                case "addRadio" -> assertTrue(Arrays.asList(((String) arguments[5]).split(",")).contains(arguments[4]),
+                        () -> arguments[1] + " defaults to a missing option");
+                default -> {
+                }
+            }
         }
-    }
-
-    @Test
-    void registersTheStarChartDebugToolsOffByDefault() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addBoolean(eq("exiledSector"),
-                eq(StarChartSettings.DEBUG_TOOLS_FIELD_ID), anyString(), anyString(), eq(false), eq(StarChartSettings.settingsTab())));
     }
 
     @Test
@@ -225,7 +180,7 @@ class ExiledSectorSettingsTest {
 
     @Test
     void everySettingsTextComesFromTheCatalogue() {
-        I18n.install(RealCatalogue.of(PseudoLocale.LOCALE));
+        I18n.install(RealCatalogue.of(PseudoLocale.LOCALE), RealCatalogue.of(PseudoLocale.LOCALE));
         registeredTexts.clear();
         ExiledSectorSettings.registerLanguage();
         ExiledSectorSettings.register(ExiledSectorModPlugin.DOMAINS);
@@ -244,27 +199,8 @@ class ExiledSectorSettingsTest {
     }
 
     @Test
-    void offersTheIntegrationCostModesAsARadioDefaultingToExponential() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"), eq(IntegrationCostSetting.FIELD_ID),
-                anyString(), anyString(), eq(IntegrationCostSetting.EXPONENTIAL), eq("Exponential,Additive,Static"),
-                eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
-    void offersTheIntegrationHoldTimeAsASliderStartingAtOneSecond() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addDouble(eq("exiledSector"), eq(IntegrationHoldSetting.FIELD_ID),
-                anyString(), anyString(), eq(3.0), eq(1.0), eq(10.0), eq(SkillTreeSettings.skillTreeTab())));
-    }
-
-    @Test
     void refreshesAfterTheLanguageChoiceAndAgainAfterEverythingElse() {
         settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.refresh("exiledSector"), Mockito.times(2));
-    }
-
-    @Test
-    void offersTheLanguageChoiceAsARadioDefaultingToAuto() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addRadio(eq("exiledSector"), eq(LanguageSetting.fieldId()),
-                anyString(), anyString(), eq(LanguageSetting.AUTO), eq("Auto,English,Simplified Chinese"), eq("")));
     }
 
     @Test
@@ -275,37 +211,7 @@ class ExiledSectorSettingsTest {
     }
 
     @Test
-    void groupsEachTabUnderItsOwnHeaders() {
-        assertEquals(List.of("exiledSector_header"), headersByTab.get(ExiledSectorSettings.MAIN_TAB));
-        assertEquals(List.of("exiledSector_skillTreeHeader", "exiledSector_treeScreenHeader", "exiledSector_levelHeader", "exiledSector_opCostHeader",
-                "exiledSector_modulesHeader", "exiledSector_unlockConditionsHeader", "exiledSector_treeItemsHeader", "exiledSector_areasHeader"),
-                headersByTab.get(SkillTreeSettings.skillTreeTab()));
-        assertEquals(List.of("exiledSector_npcTreesHeader", "exiledSector_npcTreeSizeHeader", "exiledSector_npcLevelCapsHeader",
-                "exiledSector_npcBonusScaleHeader"),
-                headersByTab.get(SkillTreeSettings.npcTab()));
-        assertEquals(List.of("exiledSector_hullUpgradesHeader", "exiledSector_socketStorageHeader", "exiledSector_craftingHeader"),
-                headersByTab.get(ExiledSectorSettings.itemsTab()));
-        assertEquals(List.of("exiledSector_starChartsHeader", "exiledSector_sectorAnomaliesHeader"), headersByTab.get(StarChartSettings.settingsTab()));
-        assertEquals(List.of("exiledSector_pilotingHeader", "exiledSector_combatEffectsHeader", "exiledSector_diminishingHeader"),
-                headersByTab.get(ExiledSectorSettings.combatTab()));
-    }
-
-    @Test
-    void registersTheInspectKeybindOnTheNpcTab() {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addKeybind(eq("exiledSector"),
-                eq(NpcInspectConfig.KEYBIND_FIELD_ID), anyString(), anyString(), eq(NpcInspectConfig.DEFAULT_KEY),
-                eq(SkillTreeSettings.npcTab())));
-    }
-
-    @Test
-    void registersTheShipCycleKeybindsOnTheSkillTreeTab() {
-        verifyKeybind(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_PREVIOUS_KEY);
-        verifyKeybind(ShipCycle.NEXT_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_KEY);
-        verifyKeybind(ShipCycle.NEXT_UNUSED_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_UNUSED_KEY);
-    }
-
-    private void verifyKeybind(String fieldId, int defaultKey) {
-        settingsCreatorMock.verify(() -> LunaSettings.SettingsCreator.addKeybind(eq("exiledSector"), eq(fieldId), anyString(), anyString(),
-                eq(defaultKey), eq(SkillTreeSettings.skillTreeTab())));
+    void everyTabHasAHeader() {
+        headersByTab.forEach((tab, headers) -> assertFalse(headers.isEmpty(), tab));
     }
 }

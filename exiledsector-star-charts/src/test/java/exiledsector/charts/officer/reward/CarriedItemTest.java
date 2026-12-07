@@ -88,15 +88,4 @@ class CarriedItemTest {
         assertEquals(CarriedItem.of(RewardKind.UNIQUE, "u_x"), CarriedItem.fromToken("unique:1:u_x"));
         assertNull(CarriedItem.fromToken("subroutine:1:old_subroutine"));
     }
-
-    @Test
-    void theNewKindsRoundTrip() {
-        CarriedItem feedstock = new CarriedItem(RewardKind.FEEDSTOCK, "exiledSector_nanite_feedstock", null, 45);
-        CarriedItem chart = CarriedItem.of(RewardKind.STAR_CHART, "chart_tier_5");
-
-        assertEquals("feedstock:45:exiledSector_nanite_feedstock", feedstock.toToken());
-        assertEquals("star_chart:1:chart_tier_5", chart.toToken());
-        assertEquals(feedstock, CarriedItem.fromToken(feedstock.toToken()));
-        assertEquals(chart, CarriedItem.fromToken(chart.toToken()));
-    }
 }

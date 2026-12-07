@@ -30,10 +30,6 @@ final class FluxBoosterListener extends ShipCombatListener implements Advanceabl
         status = new PlayerStatus(modId, STATUS_ICON, "combat.fluxBooster");
     }
 
-    boolean boosting() {
-        return !Float.isNaN(appliedFluxLevel);
-    }
-
     @Override
     public void advance(float amount) {
         if (!ownerIsAliveNotHulk()) {

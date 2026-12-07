@@ -7,7 +7,6 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartIds;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -35,12 +34,6 @@ class ChartSitesTest {
                         .put("cost", "1").put("weight", "1")));
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        ChartPois.resetForTests();
-    }
-
     @Test
     void aCacheIsPlacedAtTheSpotWithItsSalvageSpecAndRunTags() {
         StarSystemAPI system = mock(StarSystemAPI.class);
@@ -56,8 +49,8 @@ class ChartSitesTest {
     }
 
     @Test
-    void withNoCacheForTheTierNothingIsPlaced() {
-        ChartPois.resetForTests();
+    void withNoCacheForTheTierNothingIsPlaced() throws Exception {
+        ChartPois.register(new JSONArray());
 
         assertNull(ChartSites.addCache(mock(StarSystemAPI.class), "run1", 4, ChartGenContext.none(), new Vector2f(), new Random(3L)));
         assertTrue(engine.salvageEntities.isEmpty());

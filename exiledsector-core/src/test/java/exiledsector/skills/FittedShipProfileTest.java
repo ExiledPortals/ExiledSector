@@ -4,23 +4,17 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class FittedShipProfileTest {
 
     private static ShipVariantAPI variantWith(String... hullModIds) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        Set<String> fitted = Set.of(hullModIds);
-        when(variant.hasHullMod(anyString())).thenAnswer(call -> fitted.contains(call.<String>getArgument(0)));
-        return variant;
+        return TestVariant.variant().mods(hullModIds).build();
     }
 
     @Test

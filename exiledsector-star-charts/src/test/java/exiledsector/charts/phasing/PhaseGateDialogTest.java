@@ -1,6 +1,5 @@
 package exiledsector.charts.phasing;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
@@ -12,10 +11,11 @@ import com.fs.starfarer.api.campaign.econ.EconomyAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.MockSector;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -37,7 +37,8 @@ import static org.mockito.Mockito.when;
 
 class PhaseGateDialogTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private MockedStatic<Misc> miscMock;
     private final Map<String, Object> gateMarketMemory = new HashMap<>();
     private final Map<String, Object> phaseGateMemory = new HashMap<>();
@@ -50,10 +51,8 @@ class PhaseGateDialogTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getColor(anyString())).thenReturn(Color.WHITE);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
         miscMock = Mockito.mockStatic(Misc.class, Mockito.CALLS_REAL_METHODS);
         miscMock.when(() -> Misc.fadeAndExpire(any())).thenAnswer(invocation -> null);
         market = mock(MarketAPI.class);
@@ -63,18 +62,18 @@ class PhaseGateDialogTest {
         when(market.getMemoryWithoutUpdate()).thenReturn(marketMemory);
         EconomyAPI economy = mock(EconomyAPI.class);
         when(economy.getMarket("home")).thenReturn(market);
-        when(mockSector.sector.getEconomy()).thenReturn(economy);
+        when(game.sector().getEconomy()).thenReturn(economy);
 
         phaseGate = mock(SectorEntityToken.class);
         when(phaseGate.getCustomEntityType()).thenReturn(PhasePull.GATE_TYPE);
         FactionAPI faction = mock(FactionAPI.class);
         when(phaseGate.getFaction()).thenReturn(faction);
         CharacterDataAPI characterData = mock(CharacterDataAPI.class);
-        when(mockSector.sector.getCharacterData()).thenReturn(characterData);
+        when(game.sector().getCharacterData()).thenReturn(characterData);
         MemoryAPI gateMemory = PhaseLockTest.mapMemory(phaseGateMemory);
         when(phaseGate.getMemoryWithoutUpdate()).thenReturn(gateMemory);
         phaseGateMemory.put(PhasePull.GATE_MARKET_KEY, "home");
-        when(mockSector.sector.getEntityById(PhasePull.gateId(market))).thenReturn(phaseGate);
+        when(game.sector().getEntityById(PhasePull.gateId(market))).thenReturn(phaseGate);
 
         dialog = mock(InteractionDialogAPI.class, RETURNS_DEEP_STUBS);
         options = mock(OptionPanelAPI.class);
@@ -87,7 +86,6 @@ class PhaseGateDialogTest {
     @AfterEach
     void tearDown() {
         miscMock.close();
-        mockSector.close();
     }
 
     @Test

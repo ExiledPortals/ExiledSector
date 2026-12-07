@@ -20,9 +20,4 @@ public record ChartFleetSpread(int fleets, float fleetSize, int strengthBonus) {
     public float cappedFleetSize() {
         return Math.min(ChartContentPlanner.FLEET_SIZE_CAP, fleetSize);
     }
-
-    public int totalStrengthBonus() {
-        return Math.min(ChartContentPlanner.MAX_OVERFLOW_STRENGTH,
-                strengthBonus + ChartContentPlanner.overflowStrength(fleetSize, ChartContentPlanner.FLEET_SIZE_CAP));
-    }
 }

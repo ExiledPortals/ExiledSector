@@ -1,7 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierCategory;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 
@@ -76,10 +75,6 @@ public final class RolledModifier {
         return slot;
     }
 
-    public ModifierCategory category() {
-        return slot.category();
-    }
-
     public List<RolledLine> lines() {
         return lines == null ? List.of() : Collections.unmodifiableList(lines);
     }
@@ -122,10 +117,6 @@ public final class RolledModifier {
 
     public RolledModifier withModifierId(String currentId) {
         return new RolledModifier(currentId, slot, lines(), flags());
-    }
-
-    public boolean isHybrid() {
-        return lines().size() > 1;
     }
 
     public Set<String> effectNames() {

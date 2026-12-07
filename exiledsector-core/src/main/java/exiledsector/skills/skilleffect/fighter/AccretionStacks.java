@@ -10,7 +10,7 @@ final class AccretionStacks {
     static final int MAX_STACKS = 20;
     private static final String CUSTOM_DATA_KEY = "exiledSector_accretionStacks";
 
-    private final ExpiringStacks<Void> lostStrikecraft = new ExpiringStacks<>(MAX_STACKS, STACK_SECONDS);
+    private final ExpiringStacks lostStrikecraft = new ExpiringStacks(MAX_STACKS, STACK_SECONDS);
 
     static AccretionStacks of(ShipAPI carrier) {
         return CombatData.getOrCreate(carrier, CUSTOM_DATA_KEY, AccretionStacks.class, AccretionStacks::new);

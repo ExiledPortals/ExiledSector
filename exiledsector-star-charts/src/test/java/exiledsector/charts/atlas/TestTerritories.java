@@ -1,13 +1,18 @@
 package exiledsector.charts.atlas;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.OfficerSeats;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public final class TestTerritories {
 
     public static final String RANK_ID = "lieutenant";
     public static final String TRAIT_ID = "steady";
+    public static final TerritoryContext NO_CONTEXT = new TerritoryContext(null, null, null, null);
 
     private TestTerritories() {
     }
@@ -38,5 +43,17 @@ public final class TestTerritories {
             }
         }
         return places;
+    }
+
+    public static void excludeFromTerritory(String... factionIds) {
+        JSONArray rows = new JSONArray();
+        try {
+            for (String factionId : factionIds) {
+                rows.put(new JSONObject().put(TerritoryExclusions.FACTION_COLUMN, factionId));
+            }
+        } catch (JSONException unreachable) {
+            throw new IllegalStateException(unreachable);
+        }
+        TestCsv.load(TerritoryExclusions.FACTION_COLUMN, TerritoryExclusions.PATH, rows, TerritoryExclusions::load);
     }
 }

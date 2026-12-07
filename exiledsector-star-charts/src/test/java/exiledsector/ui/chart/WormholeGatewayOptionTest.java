@@ -1,9 +1,6 @@
 package exiledsector.ui.chart;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.listeners.DialogCreatorUI;
@@ -11,10 +8,12 @@ import com.fs.starfarer.api.campaign.listeners.IndustryOptionProvider;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.wormhole.WormholeGateway;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.atlas.AtlasScreen;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -37,7 +36,9 @@ import static org.mockito.Mockito.when;
 
 class WormholeGatewayOptionTest {
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<AtlasScreen> atlasMock;
     private CampaignUIAPI campaignUI;
     private MarketAPI market;
@@ -46,12 +47,8 @@ class WormholeGatewayOptionTest {
 
     @BeforeEach
     void setUp() {
-        SectorAPI sector = mock(SectorAPI.class, Mockito.RETURNS_DEEP_STUBS);
-        campaignUI = mock(CampaignUIAPI.class);
-        when(sector.getCampaignUI()).thenReturn(campaignUI);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-        globalMock.when(Global::getSector).thenReturn(sector);
+        game.settings();
+        campaignUI = game.campaignUI();
         atlasMock = Mockito.mockStatic(AtlasScreen.class);
         market = mock(MarketAPI.class, Mockito.RETURNS_DEEP_STUBS);
         when(market.isPlayerOwned()).thenReturn(true);
@@ -61,7 +58,6 @@ class WormholeGatewayOptionTest {
     @AfterEach
     void tearDown() {
         atlasMock.close();
-        globalMock.close();
     }
 
     private static Industry industry(String id, MarketAPI market) {
@@ -86,12 +82,9 @@ class WormholeGatewayOptionTest {
 
     @Test
     void aBuiltGatewayOffersNothingWhileStarChartsAreSwitchedOff() {
-        StarChartSettings.setEnabledForTests(false);
-        try {
-            assertTrue(provider.getIndustryOptions(gateway).isEmpty());
-        } finally {
-            StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-        }
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
+        assertTrue(provider.getIndustryOptions(gateway).isEmpty());
     }
 
     @Test

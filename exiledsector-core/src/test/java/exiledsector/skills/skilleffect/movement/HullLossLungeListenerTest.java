@@ -1,34 +1,28 @@
 package exiledsector.skills.skilleffect.movement;
 
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HullLossLungeListenerTest {
 
     private static ShipAPI ship(float speedPercent) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getId()).thenReturn("ship");
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.getHullLevel()).thenReturn(1f);
-        when(ship.getMutableStats().getDynamic().getValue(HullLossLungeListener.SPEED_PERCENT_KEY, 0f)).thenReturn(speedPercent);
-        return ship;
+        return TestShip.ship("ship").dynamic(HullLossLungeListener.SPEED_PERCENT_KEY, speedPercent)
+                .stat(MutableShipStatsAPI::getMaxSpeed, 100f).build();
+    }
+
+    private static float topSpeed(ShipAPI ship) {
+        return ship.getMutableStats().getMaxSpeed().getModifiedValue();
     }
 
     private static void loseHullTo(ShipAPI ship, HullLossLungeListener listener, float hullLevel) {
-        when(ship.getHullLevel()).thenReturn(hullLevel);
+        ship.setHitpoints(hullLevel * ship.getMaxHitpoints());
         listener.advance(0.1f);
     }
 
@@ -38,12 +32,12 @@ class HullLossLungeListenerTest {
         HullLossLungeListener listener = new HullLossLungeListener(ship, lungingShip -> false);
         listener.advance(0.1f);
 
-        loseHullTo(ship, listener, 0.95f);
-        assertFalse(listener.bursting());
-        loseHullTo(ship, listener, 0.9f);
+        float lossShare = HullLossLungeListener.HULL_LOSS_PERCENT / 100f;
+        loseHullTo(ship, listener, 1f - lossShare / 2f);
+        assertEquals(100f, topSpeed(ship), 1e-4f);
+        loseHullTo(ship, listener, 1f - lossShare);
 
-        assertTrue(listener.bursting());
-        verify(ship.getMutableStats().getMaxSpeed()).modifyPercent(anyString(), eq(25f));
+        assertEquals(125f, topSpeed(ship), 1e-4f);
     }
 
     @Test
@@ -55,26 +49,25 @@ class HullLossLungeListenerTest {
         loseHullTo(ship, listener, 0.9f);
 
         listener.advance(HullLossLungeListener.BURST_SECONDS);
-        assertFalse(listener.bursting());
-        verify(topSpeed).unmodify(anyString());
+        assertEquals(100f, topSpeed.getModifiedValue(), 1e-4f);
 
         loseHullTo(ship, listener, 0.7f);
-        assertFalse(listener.bursting());
+        assertEquals(100f, topSpeed(ship), 1e-4f);
 
         listener.advance(HullLossLungeListener.COOLDOWN_SECONDS);
         loseHullTo(ship, listener, 0.6f);
-        assertTrue(listener.bursting());
+        assertEquals(125f, topSpeed(ship), 1e-4f);
     }
 
     @Test
     void aShipDeployedDamagedMeasuresLossFromItsDeploymentHull() {
         ShipAPI ship = ship(25f);
-        when(ship.getHullLevel()).thenReturn(0.5f);
+        ship.setHitpoints(500f);
         HullLossLungeListener listener = new HullLossLungeListener(ship, lungingShip -> false);
 
         listener.advance(0.1f);
 
-        assertFalse(listener.bursting());
+        assertEquals(100f, topSpeed(ship), 1e-4f);
     }
 
     @Test
@@ -85,10 +78,10 @@ class HullLossLungeListenerTest {
         listener.advance(0.1f);
 
         loseHullTo(ship, listener, 0.85f);
-        assertFalse(listener.bursting());
+        assertEquals(100f, topSpeed(ship), 1e-4f);
 
         mantleLunging.set(false);
         listener.advance(0.1f);
-        assertTrue(listener.bursting());
+        assertEquals(125f, topSpeed(ship), 1e-4f);
     }
 }

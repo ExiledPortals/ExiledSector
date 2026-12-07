@@ -36,11 +36,11 @@ public final class SkillTreeTemplateStore {
     private static final Map<String, SkillTreeTemplate> TEMPLATES_BY_ID = new LinkedHashMap<>();
     private static final List<Object> UNREADABLE_ENTRIES = new ArrayList<>();
     private static final Set<String> REPORTED_UNREADABLE = new HashSet<>();
-    private static TemplateFile file = new CommonFolderFile();
+    private static final TemplateFile TEMPLATE_FILE = new CommonFolderFile();
     private static String unreadableFileContents;
     private static boolean everyTemplateLoaded;
 
-    public interface TemplateFile {
+    private interface TemplateFile {
         String read() throws IOException;
 
         void write(String fileName, String contents) throws IOException;
@@ -52,7 +52,7 @@ public final class SkillTreeTemplateStore {
     public static void reload() {
         String contents;
         try {
-            contents = file.read();
+            contents = TEMPLATE_FILE.read();
         } catch (IOException e) {
             LOG.warn("[ExiledSector] Could not read skill tree templates from " + COMMON_FILE + "; keeping the ones already loaded.", e);
             everyTemplateLoaded = false;
@@ -116,15 +116,6 @@ public final class SkillTreeTemplateStore {
 
     public static SkillTreeTemplate find(String templateId) {
         return templateId == null ? null : TEMPLATES_BY_ID.get(templateId);
-    }
-
-    public static SkillTreeTemplate save(String templateName, String rootNodeId, HullSize hullSize, List<TemplateStep> steps) {
-        return save(templateName, rootNodeId, hullSize, steps, Map.of());
-    }
-
-    public static SkillTreeTemplate save(String templateName, String rootNodeId, HullSize hullSize, List<TemplateStep> steps,
-                                         Map<String, String> anchorsBySocket) {
-        return save(templateName, rootNodeId, hullSize, steps, anchorsBySocket, Set.of());
     }
 
     public static SkillTreeTemplate save(String templateName, String rootNodeId, HullSize hullSize, List<TemplateStep> steps,
@@ -221,18 +212,6 @@ public final class SkillTreeTemplateStore {
         }
     }
 
-    public static void useFile(TemplateFile replacement) {
-        file = replacement;
-        TEMPLATES_BY_ID.clear();
-        UNREADABLE_ENTRIES.clear();
-        unreadableFileContents = null;
-        everyTemplateLoaded = false;
-    }
-
-    public static void useCommonFolder() {
-        useFile(new CommonFolderFile());
-    }
-
     private static JSONArray templateEntries(String contents) {
         try {
             if (contents.startsWith("[")) {
@@ -247,7 +226,7 @@ public final class SkillTreeTemplateStore {
     private static boolean writeFile() {
         try {
             if (unreadableFileContents != null) {
-                file.write(UNREADABLE_BACKUP_FILE, unreadableFileContents);
+                TEMPLATE_FILE.write(UNREADABLE_BACKUP_FILE, unreadableFileContents);
                 unreadableFileContents = null;
             }
             JSONArray templateEntries = new JSONArray();
@@ -258,7 +237,7 @@ public final class SkillTreeTemplateStore {
             JSONObject root = new JSONObject();
             root.put(VERSION_FIELD, FILE_VERSION);
             root.put(TEMPLATES_FIELD, templateEntries);
-            file.write(COMMON_FILE, root.toString(2));
+            TEMPLATE_FILE.write(COMMON_FILE, root.toString(2));
             return true;
         } catch (IOException | JSONException e) {
             LOG.warn("[ExiledSector] Could not write skill tree templates to " + COMMON_FILE, e);

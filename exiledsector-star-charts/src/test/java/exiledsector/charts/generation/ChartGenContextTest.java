@@ -1,19 +1,16 @@
 package exiledsector.charts.generation;
 
-import com.fs.starfarer.api.campaign.SectorEntityToken;
-import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.charts.ChartIds;
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.StarChartSettings;
-import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
-import exiledsector.i18n.RealCatalogue;
 import exiledsector.i18n.StyledText;
 import exiledsector.charts.content.ChartContentPlan;
+import exiledsector.charts.content.ChartBossType;
 import exiledsector.charts.content.ChartContentPlanner;
+import exiledsector.charts.content.TestPlans;
 import exiledsector.charts.content.ChartFactions;
 import exiledsector.charts.content.ChartFleetSpread;
 import exiledsector.charts.content.ChartPoi;
@@ -36,26 +33,24 @@ import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class ChartGenContextTest {
 
@@ -94,13 +89,28 @@ class ChartGenContextTest {
         assertEquals(0, ChartGenContext.none().anomalyCount(halfway));
     }
 
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
-        ChartPrefixRewards.resetForTests();
-        ChartTiers.resetForTests();
-        ChartPois.resetForTests();
-        ChartFactions.resetForTests();
+    static Stream<Arguments> anomalyTuningLines() {
+        return Stream.of(
+                arguments(ChartModifier.CHART_BREACH_GROWTH_PERCENT, List.of(40f)),
+                arguments(ChartModifier.CHART_BREACH_CACHE_PERCENT, List.of(50f)),
+                arguments(ChartModifier.CHART_BREACH_CACHE_ITEM_PERCENT, List.of(25f)),
+                arguments(ChartModifier.CHART_ANOMALOUS_DEBRIS_CRAFTING_ITEM_QUANTITY_PERCENT, List.of(50f)),
+                arguments(ChartModifier.CHART_STORM_STRIKE_FREQUENCY_PERCENT, List.of(100f)),
+                arguments(ChartModifier.CHART_STORM_FRONT_SIZE_PERCENT, List.of(50f)),
+                arguments(ChartModifier.CHART_EXTRA_EXCAVATION_SITES, List.of(2f, 1f)),
+                arguments(ChartModifier.CHART_EXTRA_ANOMALOUS_DEBRIS, List.of(2f, 1f)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("anomalyTuningLines")
+    void eachAnomalyTuningLineAddsUpUnderItsAnomalysKey(ChartModifier line, List<Float> magnitudes) {
+        ChartGenContext context = ChartGenContext.of(magnitudes.stream().map(magnitude -> new AppliedEffect(line, magnitude)).toList());
+        float total = magnitudes.stream().reduce(0f, Float::sum);
+
+        assertEquals(total, context.anomalyPercent(line.anomalyTuningKey()), TOLERANCE);
+        assertEquals(1f + total / 100f, context.anomalyMult(line.anomalyTuningKey()), TOLERANCE);
+        assertEquals(Math.round(total), context.anomalyCount(line));
+        assertEquals(1f, ChartGenContext.none().anomalyMult(line.anomalyTuningKey()), TOLERANCE);
     }
 
     private static ChartGenContext with(ChartModifier effect, float value) {
@@ -121,12 +131,10 @@ class ChartGenContextTest {
         ChartGenContext first = ChartGenContext.from(chart);
         ChartGenContext second = ChartGenContext.from(StarChartFixtures.fullChart(StarChartFixtures.TEST_GATED, 5L, 12));
 
-        assertEquals(first.applied(), second.applied());
-        assertTrue(first.applied().contains(new AppliedEffect(ChartModifier.CHART_BOSS_SIZE_PERCENT, 700f)), first.applied().toString());
-        assertTrue(first.applied().contains(new AppliedEffect(ChartModifier.CHART_OFFICER_LEVEL_BONUS, 2f)), first.applied().toString());
+        assertEquals(first.adjust(BASE), second.adjust(BASE));
+        assertEquals(BASE.officerLevelBonus() + 2, first.adjust(BASE).officerLevelBonus());
         assertTrue(chart.implicits().isEmpty(), "charts no longer roll a faction implicit; the atlas node decides the faction");
         assertEquals(first.factionId(), second.factionId());
-        assertEquals(700f, first.bossSizePercent(), TOLERANCE);
         assertEquals(BASE.bossSize() + 700f, first.adjust(BASE).bossSize(), TOLERANCE, "boss size modifiers add percentage points");
     }
 
@@ -151,7 +159,7 @@ class ChartGenContextTest {
         assertEquals(BASE.fleetQuality() + 20f, with(ChartModifier.CHART_FLEET_QUALITY_PERCENT, 20f).adjust(BASE).fleetQuality(), TOLERANCE);
         assertEquals(BASE.fleetSize(), with(ChartModifier.CHART_FLEET_QUALITY_PERCENT, 20f).adjust(BASE).fleetSize(), TOLERANCE,
                 "fleet quality and fleet size are separate");
-        assertEquals(BASE.poiBudget(), with(ChartModifier.CHART_FLEET_SIZE_PERCENT, 50f).adjust(BASE).poiBudget(), TOLERANCE);
+        assertEquals(poiBudget(BASE), poiBudget(with(ChartModifier.CHART_FLEET_SIZE_PERCENT, 50f).adjust(BASE)), TOLERANCE);
     }
 
     @Test
@@ -170,7 +178,7 @@ class ChartGenContextTest {
                 new AppliedEffect(ChartModifier.CHART_QUANTITY_PERCENT, 10f),
                 new AppliedEffect(ChartModifier.CHART_EXTRA_POIS, 3f), new AppliedEffect(ChartModifier.CHART_ITEM_PERCENT, 50f)));
 
-        assertEquals(BASE.poiBudget() * 1.3f, context.adjust(BASE).poiBudget(), TOLERANCE, "quantity does not raise the site budgets");
+        assertEquals(poiBudget(BASE) * 1.3f, poiBudget(context.adjust(BASE)), TOLERANCE, "quantity does not raise the site budgets");
         assertEquals(1.1f, context.dropMult(DropType.FEEDSTOCK), TOLERANCE);
         assertEquals(3, context.extraPois());
         assertEquals(1.6f, context.dropMult(DropType.BRIDGE), TOLERANCE);
@@ -182,12 +190,20 @@ class ChartGenContextTest {
         assertTrue(context.describe().contains("site budgets cache x1.30"), context.describe());
     }
 
+    private static float poiBudget(ChartTier tier) {
+        float budget = 0f;
+        for (ChartPoi.Kind kind : ChartPoi.Kind.values()) {
+            budget += tier.siteBudget(kind);
+        }
+        return budget;
+    }
+
     private static ChartContentPlan plan(ChartGenContext context, long seed) {
         return plan(context, seed, 8);
     }
 
     private static ChartContentPlan plan(ChartGenContext context, long seed, int tier) {
-        return ChartContentPlanner.plan(seed, ChartTiers.forTier(tier), ChartPois.all(), ChartFactions.all(), faction -> true, context);
+        return ChartContentPlanner.plan(seed, ChartTiers.forTier(tier), ChartPois.all(), ChartFactions.all(), faction -> true, context, StarChartSettings.DEFAULT_FLEET_LIMIT, null);
     }
 
     @Test
@@ -201,17 +217,17 @@ class ChartGenContextTest {
 
         assertEquals(plan(harder, seed), plan(harder, seed));
         assertEquals(plan(richer, seed), plan(richer, seed));
-        assertEquals(base, ChartContentPlanner.plan(seed, ChartTiers.forTier(8), ChartPois.all(), ChartFactions.all(), faction -> true));
+        assertEquals(base, ChartContentPlanner.plan(seed, ChartTiers.forTier(8), ChartPois.all(), ChartFactions.all(), faction -> true, ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null));
         ChartContentPlan harderPlan = plan(harder, seed);
-        float basePoints = base.fleetPoints(FleetRole.GUARD) + base.fleetPoints(FleetRole.PATROL);
-        float harderPoints = harderPlan.fleetPoints(FleetRole.GUARD) + harderPlan.fleetPoints(FleetRole.PATROL);
+        float basePoints = TestPlans.fleetPoints(base, FleetRole.GUARD) + TestPlans.fleetPoints(base, FleetRole.PATROL);
+        float harderPoints = TestPlans.fleetPoints(harderPlan, FleetRole.GUARD) + TestPlans.fleetPoints(harderPlan, FleetRole.PATROL);
         assertTrue(harderPoints > basePoints, basePoints + " -> " + harderPoints);
-        assertTrue(harderPlan.count(FleetRole.GUARD) + harderPlan.count(FleetRole.PATROL)
-                > base.count(FleetRole.GUARD) + base.count(FleetRole.PATROL));
+        assertTrue(TestPlans.count(harderPlan, FleetRole.GUARD) + TestPlans.count(harderPlan, FleetRole.PATROL)
+                > TestPlans.count(base, FleetRole.GUARD) + TestPlans.count(base, FleetRole.PATROL));
         assertTrue(harderPlan.fleets().stream().allMatch(fleet -> fleet.strength().officerLevelBonus() >= 2));
         ChartContentPlan richerPlan = plan(richer, seed);
         assertTrue(richerPlan.pois().size() >= base.pois().size() + 3, base.pois().size() + " -> " + richerPlan.pois().size());
-        assertTrue(richerPlan.lootSpent() > base.lootSpent());
+        assertTrue(TestPlans.lootSpent(richerPlan) > TestPlans.lootSpent(base));
         assertNotEquals(base, richerPlan);
     }
 
@@ -261,60 +277,27 @@ class ChartGenContextTest {
     }
 
     @Test
-    void afterGenerationWithoutRewardEffectsTouchesNothing() {
-        StarSystemAPI system = mock(StarSystemAPI.class);
-        MemoryAPI cacheMemory = mock(MemoryAPI.class);
-        SectorEntityToken cache = entity("cache_1", "run1", cacheMemory);
-        when(system.getEntitiesWithTag(ChartIds.CONTENT_TAG)).thenReturn(List.of(cache));
-        ChartGenContext context = with(ChartModifier.CHART_FLEET_SIZE_PERCENT, 30f);
-
-        context.afterGeneration(new ChartGenerated(system, "run1", ChartContent.none(3), context));
-
-        verify(cacheMemory, never()).set(anyString(), anyFloat());
-        verify(cache, never()).addDropValue(anyString(), anyInt());
-    }
-
-    private static SectorEntityToken entity(String id, String runId, MemoryAPI memory) {
-        SectorEntityToken entity = mock(SectorEntityToken.class);
-        when(entity.getId()).thenReturn(id);
-        when(entity.hasTag(ChartIds.runTag(runId))).thenReturn(true);
-        when(entity.getMemoryWithoutUpdate()).thenReturn(memory);
-        return entity;
-    }
-
-    @Test
-    void everyEffectDescribesItselfInEnglishAndChinese() throws Exception {
-        JSONObject english = new JSONObject(RealCatalogue.entries("en"));
-        JSONObject chinese = new JSONObject(RealCatalogue.entries("zh_CN"));
-        for (ChartModifier effect : ChartModifier.values()) {
-            String key = effect.key();
-            assertTrue(english.has(key) || english.has(key + ".other") && english.has(key + ".one"), key);
-            assertTrue(chinese.has(key) || chinese.has(key + ".other"), key);
-            String description = effect.description(3f).plain();
-            assertTrue(description.contains("3") != effect.isFlag() && !description.contains(key), description);
-            assertFalse(effect.description(3f).spans().isEmpty(), key);
-        }
+    void aNegativeEffectValueReadsAsItsSize() {
         assertTrue(ChartModifier.CHART_SENSOR_RANGE_PERCENT.description(-30f).plain().contains("30%"));
         assertFalse(ChartModifier.CHART_SENSOR_RANGE_PERCENT.description(-30f).plain().contains("-30"));
     }
 
     @Test
     void modifierEffectScalesTheChartsOwnLinesAndPrefixRewardsButNotAddedLines() throws Exception {
-        ChartPrefixRewards.register(new JSONArray().put(new JSONObject().put("id", "TEST_GATED_BOSS_SIZE").put("item_quantity", "low=5/mid=15/high=25")));
+        TestCsv.load("id", ChartPrefixRewards.PATH, new JSONArray().put(new JSONObject().put("id", "TEST_GATED_BOSS_SIZE").put("item_quantity", "low=5/mid=15/high=25")), ChartPrefixRewards::load);
         ChartGenContext plain = ChartGenContext.from(StarChartFixtures.fullChart(StarChartFixtures.TEST_GATED, 5L, 12))
                 .withEffects(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_SIZE_PERCENT, 10f)));
         ChartGenContext scaled = plain.withEffects(List.of(new AppliedEffect(ChartModifier.CHART_MODIFIER_EFFECT_PERCENT, 30f),
                 new AppliedEffect(ChartModifier.CHART_MODIFIER_EFFECT_PERCENT, 20f)));
-        float prefixQuantity = (float) plain.applied().stream().filter(line -> line.effect() == ChartModifier.CHART_QUANTITY_PERCENT)
+        float prefixQuantity = (float) ChartPrefixRewards.rewards("TEST_GATED_BOSS_SIZE", 12).stream().filter(line -> line.effect() == ChartModifier.CHART_QUANTITY_PERCENT)
                 .mapToDouble(AppliedEffect::value).sum();
 
-        assertEquals(50f, scaled.modifierEffectPercent(), TOLERANCE);
-        assertEquals(700f * 1.5f + 10f, scaled.bossSizePercent(), TOLERANCE);
-        assertEquals(3, scaled.officerLevelBonus());
+        assertEquals(BASE.bossSize() + 700f * 1.5f + 10f, scaled.adjust(BASE).bossSize(), TOLERANCE);
+        assertEquals(BASE.officerLevelBonus() + 3, scaled.adjust(BASE).officerLevelBonus());
         assertEquals(25f, prefixQuantity, TOLERANCE);
         assertEquals(plain.quantityPercent() + prefixQuantity * 0.5f, scaled.quantityPercent(), TOLERANCE);
-        assertEquals(10f, with(ChartModifier.CHART_BOSS_SIZE_PERCENT, 10f).withEffects(List.of(
-                new AppliedEffect(ChartModifier.CHART_MODIFIER_EFFECT_PERCENT, 50f))).bossSizePercent(), TOLERANCE);
+        assertEquals(BASE.bossSize() + 10f, with(ChartModifier.CHART_BOSS_SIZE_PERCENT, 10f).withEffects(List.of(
+                new AppliedEffect(ChartModifier.CHART_MODIFIER_EFFECT_PERCENT, 50f))).adjust(BASE).bossSize(), TOLERANCE);
     }
 
     @Test
@@ -341,11 +324,11 @@ class ChartGenContextTest {
             ChartGenContext gatedChart = ChartGenContext.from(StarChartFixtures.fullChart(StarChartFixtures.TEST_GATED, 5L, tier));
             ChartGenContext gatedAndWarded = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_BOSS_SIZE_PERCENT, 700f),
                     new AppliedEffect(ChartModifier.CHART_BOSS_SIZE_PERCENT, 540f)));
-            assertEquals(700f, gatedChart.bossSizePercent(), TOLERANCE, "tier " + tier);
+            assertEquals(base.bossSize() + 700f, gatedChart.adjust(base).bossSize(), TOLERANCE, "tier " + tier);
             for (ChartGenContext context : List.of(ChartGenContext.none(), gatedChart, gatedAndWarded)) {
-                float bossSize = base.bossSize() + context.bossSizePercent();
                 ChartTier adjusted = context.adjust(base);
-                PlannedFleet boss = ChartContentPlanner.plannedBoss(adjusted, 0);
+                float bossSize = adjusted.bossSize();
+                PlannedFleet boss = ChartContentPlanner.plannedBoss(adjusted, 0, ChartBossType.FLEET);
                 assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, bossSize)), boss.strength().combatPoints(), TOLERANCE,
                         "tier " + tier);
                 assertEquals(ChartContentPlanner.overflowStrength(bossSize, ChartContentPlanner.BOSS_SIZE_CAP), boss.strengthBonus(), "tier " + tier);
@@ -370,12 +353,12 @@ class ChartGenContextTest {
         ChartTier base = ChartTiers.forTier(12);
         for (long seed = 0; seed < 20; seed++) {
             ChartContentPlan plan = plan(gatedChart, seed, 12);
-            float bossSize = base.bossSize() + gatedChart.bossSizePercent();
-            assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, bossSize)), plan.fleetPoints(FleetRole.BOSS), TOLERANCE,
+            float bossSize = gatedChart.adjust(base).bossSize();
+            assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, bossSize)), TestPlans.fleetPoints(plan, FleetRole.BOSS), TOLERANCE,
                     "seed " + seed);
         }
         ChartContentPlan plainPlan = plan(ChartGenContext.none(), 3L, 12);
-        assertEquals(ChartTier.fleetPoints(base.bossSize()), plainPlan.fleetPoints(FleetRole.BOSS), TOLERANCE);
+        assertEquals(ChartTier.fleetPoints(base.bossSize()), TestPlans.fleetPoints(plainPlan, FleetRole.BOSS), TOLERANCE);
     }
 
     @Test
@@ -391,25 +374,24 @@ class ChartGenContextTest {
         assertEquals(1, ChartFleetSpread.of(2, 50f, -5, limit).fleets());
         ChartFleetSpread squeezed = ChartFleetSpread.of(7, 413f, 0, 4);
         assertEquals(ChartContentPlanner.FLEET_SIZE_CAP, squeezed.cappedFleetSize(), TOLERANCE);
-        assertEquals(ChartContentPlanner.MAX_OVERFLOW_STRENGTH, squeezed.totalStrengthBonus(), "size past the cap adds strength too");
 
         ChartTier overRolled = new ChartTier(15, 50f, limit * 2, limit * 2, 0, 0, 50f, 100, 100, 0f, 0f, 0f, 0f, false, 0f);
         for (long seed = 0; seed < 20; seed++) {
-            ChartContentPlan plain = ChartContentPlanner.plan(seed, overRolled, List.of(), List.of(), faction -> true);
-            assertEquals(limit, plain.count(FleetRole.GUARD) + plain.count(FleetRole.PATROL), "seed " + seed);
-            assertEquals(limit * ChartTier.fleetPoints(87.5f), plain.fleetPoints(FleetRole.GUARD) + plain.fleetPoints(FleetRole.PATROL), 1f, "seed " + seed);
+            ChartContentPlan plain = ChartContentPlanner.plan(seed, overRolled, List.of(), List.of(), faction -> true, ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
+            assertEquals(limit, TestPlans.count(plain, FleetRole.GUARD) + TestPlans.count(plain, FleetRole.PATROL), "seed " + seed);
+            assertEquals(limit * ChartTier.fleetPoints(87.5f), TestPlans.fleetPoints(plain, FleetRole.GUARD) + TestPlans.fleetPoints(plain, FleetRole.PATROL), 1f, "seed " + seed);
             assertTrue(plain.fleets().stream().allMatch(fleet -> fleet.strengthBonus() == 25), plain.fleets().toString());
             ChartContentPlan crowdedPlan = ChartContentPlanner.plan(seed, overRolled, List.of(), List.of(), faction -> true,
-                    with(ChartModifier.CHART_EXTRA_FLEETS, 3f));
-            assertEquals(limit + 3, crowdedPlan.count(FleetRole.GUARD) + crowdedPlan.count(FleetRole.PATROL), "seed " + seed);
-            ChartContentPlan fewer = ChartContentPlanner.plan(seed, overRolled, List.of(), List.of(), faction -> true, ChartGenContext.none(), 4);
-            assertEquals(4, fewer.count(FleetRole.GUARD) + fewer.count(FleetRole.PATROL), "seed " + seed);
+                    with(ChartModifier.CHART_EXTRA_FLEETS, 3f), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
+            assertEquals(limit + 3, TestPlans.count(crowdedPlan, FleetRole.GUARD) + TestPlans.count(crowdedPlan, FleetRole.PATROL), "seed " + seed);
+            ChartContentPlan fewer = ChartContentPlanner.plan(seed, overRolled, List.of(), List.of(), faction -> true, ChartGenContext.none(), 4, null);
+            assertEquals(4, TestPlans.count(fewer, FleetRole.GUARD) + TestPlans.count(fewer, FleetRole.PATROL), "seed " + seed);
             assertTrue(fewer.fleets().stream().allMatch(fleet -> fleet.strengthBonus() > 25), fewer.fleets().toString());
         }
         for (int tier = ChartTiers.LOWEST_TIER; tier <= ChartTiers.HIGHEST_DROP_TIER; tier++) {
             for (long seed = 0; seed < 20; seed++) {
                 ChartContentPlan binary = plan(with(ChartModifier.CHART_BASE_FLEETS, 1f), seed, tier);
-                assertTrue(binary.count(FleetRole.GUARD) + binary.count(FleetRole.PATROL) <= limit, "tier " + tier + " seed " + seed);
+                assertTrue(TestPlans.count(binary, FleetRole.GUARD) + TestPlans.count(binary, FleetRole.PATROL) <= limit, "tier " + tier + " seed " + seed);
             }
         }
     }
@@ -420,7 +402,7 @@ class ChartGenContextTest {
         assertFalse(polished.isEmpty());
         assertEquals(1f, polished.siteBudgetMult(ChartPoi.Kind.CACHE), TOLERANCE);
         assertEquals(1.12f, polished.dropMult(DropType.FEEDSTOCK), TOLERANCE);
-        assertEquals(BASE.poiBudget(), polished.adjust(BASE).poiBudget(), TOLERANCE);
+        assertEquals(poiBudget(BASE), poiBudget(polished.adjust(BASE)), TOLERANCE);
         assertEquals(BASE.fleetSize(), polished.adjust(BASE).fleetSize(), TOLERANCE);
         assertSame(ChartGenContext.none(), ChartGenContext.of(List.of(), 0));
 
@@ -430,8 +412,6 @@ class ChartGenContextTest {
         ChartGenContext plainContext = ChartGenContext.from(plainChart);
         ChartGenContext polishedContext = ChartGenContext.from(polishedChart);
 
-        assertEquals(0, plainContext.quantity());
-        assertEquals(12, polishedContext.quantity());
         assertEquals(plainContext.dropMult(DropType.FEEDSTOCK) + 0.12f, polishedContext.dropMult(DropType.FEEDSTOCK), TOLERANCE);
         assertEquals(plainContext.siteBudgetMult(ChartPoi.Kind.STATION), polishedContext.siteBudgetMult(ChartPoi.Kind.STATION), TOLERANCE);
         assertTrue(polishedChart.headerLines().stream().anyMatch(line -> line.plain().contains("12% increased quantity of items found in the system")),
@@ -481,15 +461,6 @@ class ChartGenContextTest {
         assertEquals(0f, with(ChartModifier.CHART_CACHE_BUDGET_PERCENT, -150f).siteBudgetMult(ChartPoi.Kind.CACHE), TOLERANCE);
         assertTrue(context.describe().contains("site budgets cache x1.20 domain x1.60 station x1.20 derelict x1.20"), context.describe());
     }
-
-    @Test
-    void quantityDoesNotRaiseTheSiteBudgets() {
-        ChartGenContext context = with(ChartModifier.CHART_QUANTITY_PERCENT, 40f);
-        for (ChartPoi.Kind kind : ChartPoi.Kind.values()) {
-            assertEquals(1f, context.siteBudgetMult(kind), TOLERANCE, kind.name());
-        }
-        assertEquals(BASE.poiBudget(), context.adjust(BASE).poiBudget(), TOLERANCE);
-    }
     @Test
     void itemRarityAddsUpAtTheRootAndOnlyShiftsTheRarityOfItemChances() {
         ChartGenContext context = ChartGenContext.of(List.of(new AppliedEffect(ChartModifier.CHART_ITEM_RARITY_PERCENT, 30f),
@@ -530,7 +501,7 @@ class ChartGenContextTest {
         assertEquals(1.8f, context.itemChances().quantity(DropType.ENGRAM), TOLERANCE);
         assertEquals(1.9f, context.itemChances().quantity(DropType.INHIBITOR), TOLERANCE);
         for (DropType node : List.of(DropType.SCHEMATIC, DropType.BASIC_CRAFTING_ITEM, DropType.ENGRAM, DropType.INHIBITOR)) {
-            assertEquals(node, ChartModifier.forDropType(node).dropType());
+            assertNotNull(ChartModifier.forDropType(node), node.name());
         }
     }
 

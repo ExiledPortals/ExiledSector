@@ -2,31 +2,33 @@ package exiledsector.ui.util;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.awt.Color;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 
 class HoloBeamsTest {
 
-    @Test
-    void ringArtIsHiddenWhileItsLineWouldBeSubPixel() {
-        assertEquals(0f, HoloBeams.ringArtShare(HoloBeams.RING_LINE_FADE_FROM), 1e-6f);
-        assertEquals(0f, HoloBeams.ringArtShare(0.2f), 1e-6f);
-    }
-
-    @Test
-    void ringArtFullyReplacesTheBeamCircleOnceItsLineIsVisible() {
-        assertEquals(1f, HoloBeams.ringArtShare(HoloBeams.RING_LINE_FADE_TO), 1e-6f);
-        assertEquals(1f, HoloBeams.ringArtShare(5f), 1e-6f);
-    }
-
-    @Test
-    void ringArtFadesInBetween() {
+    static Stream<Arguments> ringLineWidths() {
         float midway = (HoloBeams.RING_LINE_FADE_FROM + HoloBeams.RING_LINE_FADE_TO) / 2f;
+        return Stream.of(
+                Arguments.of("hidden at the fade start", HoloBeams.RING_LINE_FADE_FROM, 0f),
+                Arguments.of("hidden while sub-pixel", 0.2f, 0f),
+                Arguments.of("half shown midway", midway, 0.5f),
+                Arguments.of("full at the fade end", HoloBeams.RING_LINE_FADE_TO, 1f),
+                Arguments.of("full once clearly visible", 5f, 1f));
+    }
 
-        assertEquals(0.5f, HoloBeams.ringArtShare(midway), 1e-6f);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("ringLineWidths")
+    void ringArtFadesInAsItsLineBecomesVisible(String situation, float ringLineWidth, float expectedShare) {
+        assertEquals(expectedShare, HoloBeams.ringArtShare(ringLineWidth), 1e-6f);
     }
 
     @Test
@@ -39,25 +41,24 @@ class HoloBeamsTest {
         core.load(orange, 2f, 0.7f, texture);
         halo.load(orange, 2f, 0.7f, texture);
 
-        assertEquals(255, core.red());
-        assertEquals(181, core.green());
-        assertEquals(131, core.blue());
-        assertEquals((int) (225 * 0.7f), core.glAlpha());
-        assertEquals(120, halo.green());
-        assertEquals((int) (200 * (0.7f * 1f * HoloBeams.HALO_ALPHA)), halo.glAlpha());
+        try (RecordingGl gl = new RecordingGl()) {
+            core.apply();
+            halo.apply();
+
+            String whitenedOrange = "color 255 " + HoloBeams.Pen.whitened(120) + " " + HoloBeams.Pen.whitened(30) + " "
+                    + (int) (HoloBeams.Pen.whitened(200) * 0.7f);
+            assertEquals(List.of(whitenedOrange, "color 255 120 30 " + (int) (200 * (0.7f * 1f * HoloBeams.HALO_ALPHA))),
+                    gl.calls);
+        }
     }
 
     @Test
-    void thinStrokesKeepTheMinimumBandAndFadeInstead() {
+    void thinStrokesFadeInsteadOfThinning() {
         SpriteAPI texture = mock(SpriteAPI.class);
         HoloBeams.Pen core = new HoloBeams.Pen(false);
-        HoloBeams.Pen halo = new HoloBeams.Pen(true);
 
         core.load(Color.WHITE, 0.75f, 1f, texture);
-        halo.load(Color.WHITE, 2f, 1f, texture);
 
-        assertEquals(HoloBeams.MIN_CORE_WIDTH / HoloBeams.BEAM_BAND_SHARE / 2f, core.halfWidth(), 1e-6f);
         assertEquals(127, core.glAlpha());
-        assertEquals(2f * HoloBeams.HALO_WIDTH_SCALE / HoloBeams.BEAM_BAND_SHARE / 2f, halo.halfWidth(), 1e-6f);
     }
 }

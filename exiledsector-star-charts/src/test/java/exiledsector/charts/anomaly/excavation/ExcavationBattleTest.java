@@ -1,7 +1,5 @@
 package exiledsector.charts.anomaly.excavation;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.PluginPick;
 import com.fs.starfarer.api.campaign.BattleCreationPlugin;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -16,18 +14,19 @@ import com.fs.starfarer.api.fleet.FleetGoal;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.mission.FleetSide;
 import com.fs.starfarer.api.mission.MissionDefinitionAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
-import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartCampaignPlugin;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashMap;
 import java.util.List;
@@ -50,21 +49,16 @@ import static org.mockito.Mockito.when;
 
 class ExcavationBattleTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        game.settings();
     }
 
     static FleetMemberAPI ship(HullSize size) {
-        FleetMemberAPI member = MockShips.member().hullSize(size).build();
+        FleetMemberAPI member = TestMember.of(size);
         when(member.canBeDeployedForCombat()).thenReturn(true);
         return member;
     }
@@ -123,14 +117,14 @@ class ExcavationBattleTest {
         CombatEngineAPI engine = engineAgainst(excavationFleet());
         when(engine.getFleetManager(FleetSide.PLAYER)).thenReturn(player);
         when(engine.getFleetManager(FleetSide.ENEMY)).thenReturn(enemy);
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
+        ShipAPI ship = TestShip.create();
         when(engine.getShips()).thenReturn(List.of(ship));
 
         new ExcavationBattlePlugin().init(engine);
 
         verify(player).removeFromReserves(playerDestroyer);
         verify(player, never()).removeFromReserves(playerFrigate);
-        verify(ship.getMutableStats().getSightRadiusMod()).modifyPercent(ExcavationBattlePlugin.SIGHT_MOD_ID, -70f);
+        assertEquals(-70f, ship.getMutableStats().getSightRadiusMod().getPercentBonus(ExcavationBattlePlugin.SIGHT_MOD_ID).getValue());
         assertEquals(0, ExcavationBattlePlugin.darken(engine, 0f));
         assertEquals(0, ExcavationBattlePlugin.darken(null, -70f));
     }
@@ -139,10 +133,9 @@ class ExcavationBattleTest {
     void largeHullsHoldBackEvenWhenAnotherBattlePluginBuiltTheMap() {
         FleetMemberAPI capital = ship(HullSize.CAPITAL_SHIP);
         CombatFleetManagerAPI player = manager(List.of(capital));
-        CampaignFleetAPI combined = mock(CampaignFleetAPI.class);
-        MemoryAPI combinedMemory = FakeChartContentEngine.memory();
+        CampaignFleetAPI combined = TestFleet.of();
+        MemoryAPI combinedMemory = combined.getMemoryWithoutUpdate();
         combinedMemory.set(ExcavationEncounters.OPPONENT_KEY, true);
-        when(combined.getMemoryWithoutUpdate()).thenReturn(combinedMemory);
         CombatEngineAPI engine = engineAgainst(combined);
         when(engine.getFleetManager(FleetSide.PLAYER)).thenReturn(player);
 
@@ -221,9 +214,8 @@ class ExcavationBattleTest {
     void theCampaignPluginPicksTheCavernMapOnlyForAShaftBattle() {
         CampaignFleetAPI excavationFleet = mock(CampaignFleetAPI.class);
         when(excavationFleet.hasTag(ExcavationFleets.FLEET_TAG)).thenReturn(true);
-        CampaignFleetAPI combined = mock(CampaignFleetAPI.class);
-        MemoryAPI combinedMemory = FakeChartContentEngine.memory();
-        when(combined.getMemoryWithoutUpdate()).thenReturn(combinedMemory);
+        CampaignFleetAPI combined = TestFleet.of();
+        MemoryAPI combinedMemory = combined.getMemoryWithoutUpdate();
         CampaignFleetAPI other = mock(CampaignFleetAPI.class);
 
         PluginPick<BattleCreationPlugin> pick = new ChartCampaignPlugin().pickBattleCreationPlugin(excavationFleet);
@@ -252,9 +244,7 @@ class ExcavationBattleTest {
         assertTrue(config.straightToEngage);
 
         CampaignFleetAPI playerFleet = mock(CampaignFleetAPI.class);
-        CampaignFleetAPI enemyFleet = mock(CampaignFleetAPI.class);
-        MemoryAPI enemyMemory = FakeChartContentEngine.memory();
-        when(enemyFleet.getMemoryWithoutUpdate()).thenReturn(enemyMemory);
+        CampaignFleetAPI enemyFleet = TestFleet.of();
         BattleCreationContext context = new BattleCreationContext(playerFleet, FleetGoal.ATTACK, enemyFleet, FleetGoal.ATTACK);
         config.delegate.battleContextCreated(null, context);
         assertFalse(context.aiRetreatAllowed);

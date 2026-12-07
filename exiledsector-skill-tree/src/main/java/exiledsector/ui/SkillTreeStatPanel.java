@@ -130,10 +130,6 @@ final class SkillTreeStatPanel {
         sheetGeneration++;
     }
 
-    boolean isOpen() {
-        return panelOpen;
-    }
-
     boolean isExpanded() {
         return panelOpen && expanded;
     }
@@ -325,7 +321,7 @@ final class SkillTreeStatPanel {
         if (member == null) {
             return new ShipStatSheet(List.of());
         }
-        return ShipStatSheets.build(new ShipStatSheets.Input(member.getStats(), member.getHullSpec(), member, ShipSkillDataManager.get(member.getId()),
+        return ShipStatSheets.build(new ShipStatSheets.Input(member.getStats(), member.getHullSpec(), ShipSkillDataManager.get(member.getId()),
                 SkillTreeHullMod.resolvedTree(member, variant), budget, detail));
     }
 

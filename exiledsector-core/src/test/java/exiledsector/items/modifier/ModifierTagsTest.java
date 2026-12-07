@@ -7,7 +7,6 @@ import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,11 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModifierTagsTest {
-
-    @AfterEach
-    void clear() {
-        ItemModifiers.clear();
-    }
 
     @Test
     void theTagsColumnListsTagsInOrderAndNoneMarksAModifierTagless() throws JSONException {
@@ -75,6 +69,6 @@ class ModifierTagsTest {
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow("TAGGED_ARMOR", "prefix", "ARMOR_PERCENT:5:10", "Plated").put(ItemModifiers.TAGS_COLUMN, "armour")));
 
-        assertEquals(Set.of("armour"), PoolEntry.parse("@TAGGED_ARMOR:3", ModifierSlot.PREFIX, ItemType.HULL_ITEM).modifier().tags());
+        assertEquals(Set.of("armour"), PoolEntry.parse("@TAGGED_ARMOR:3", ModifierSlot.PREFIX, ModifierScope.of(ItemType.HULL_ITEM)).modifier().tags());
     }
 }

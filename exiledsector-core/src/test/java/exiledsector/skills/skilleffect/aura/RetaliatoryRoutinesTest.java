@@ -1,24 +1,17 @@
 package exiledsector.skills.skilleffect.aura;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.MockSector;
 import exiledsector.skills.skilleffect.DestructionWatchHarness;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class RetaliatoryRoutinesTest {
@@ -27,41 +20,23 @@ class RetaliatoryRoutinesTest {
     private static final int ENEMY = 1;
     private static final int NEUTRAL = 100;
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final List<Object> battleShips = new ArrayList<>();
-    private MockSector mockSector;
     private DestructionWatchHarness destructionWatch;
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        mockSector = new MockSector();
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-        destructionWatch = new DestructionWatchHarness(mockSector.global, engine, battleShips);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        destructionWatch = new DestructionWatchHarness(game.global(), game.engine(), battleShips);
     }
 
     private static ShipAPI ship(float x, int owner) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(mock(DynamicStatsAPI.class));
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(ship.getLocation()).thenReturn(new Vector2f(x, 0f));
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getHitpoints()).thenReturn(1000f);
-        return ship;
+        return TestShip.ship().at(x, 0f).owner(owner).build();
     }
 
     private static ShipAPI balancedShip(float percentPerStack) {
-        ShipAPI ship = ship(0f, PLAYER);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic().getValue(RetaliatoryRoutinesListener.PERCENT_PER_STACK_KEY, 0f)).thenReturn(percentPerStack);
-        return ship;
+        return TestShip.ship().owner(PLAYER).dynamic(RetaliatoryRoutinesListener.PERCENT_PER_STACK_KEY, percentPerStack).build();
     }
 
     private static void destroy(ShipAPI ship) {
@@ -74,21 +49,20 @@ class RetaliatoryRoutinesTest {
     @Test
     void onlyAlliedShipsLostInRangeAddStacksAndTheBonusScalesWithThem() {
         ShipAPI balanced = balancedShip(5f);
-        ShipAPI nearAlly = ship(800f, PLAYER);
-        ShipAPI farAlly = ship(1600f, PLAYER);
+        ShipAPI nearAlly = ship(RetaliatoryRoutinesListener.RANGE * 0.5f, PLAYER);
+        ShipAPI farAlly = ship(RetaliatoryRoutinesListener.RANGE * 1.1f, PLAYER);
         ShipAPI nearEnemy = ship(400f, ENEMY);
         ShipAPI allyFighter = ship(200f, PLAYER);
         when(allyFighter.isFighter()).thenReturn(true);
         battleShips.addAll(List.of(balanced, nearAlly, farAlly, nearEnemy, allyFighter));
-        RetaliatoryRoutinesListener listener = new RetaliatoryRoutinesListener(balanced);
+        new RetaliatoryRoutinesListener(balanced);
 
         destructionWatch.tick();
         List.of(nearAlly, farAlly, nearEnemy, allyFighter).forEach(RetaliatoryRoutinesTest::destroy);
         destructionWatch.tick();
 
-        assertEquals(1, listener.stacks());
-        verify(balanced.getMutableStats().getBallisticWeaponDamageMult()).modifyPercent("exiledSector_terribleBalance", 5f);
-        verify(balanced.getMutableStats().getMissileRoFMult()).modifyPercent("exiledSector_terribleBalance", 5f);
+        assertEquals(5f, balanced.getMutableStats().getBallisticWeaponDamageMult().getPercentStatMod("exiledSector_terribleBalance").getValue(), 1e-4f);
+        assertEquals(5f, balanced.getMutableStats().getMissileRoFMult().getPercentStatMod("exiledSector_terribleBalance").getValue(), 1e-4f);
     }
 
     @Test
@@ -100,12 +74,13 @@ class RetaliatoryRoutinesTest {
         }
         battleShips.add(balanced);
         battleShips.addAll(allies);
-        RetaliatoryRoutinesListener listener = new RetaliatoryRoutinesListener(balanced);
+        new RetaliatoryRoutinesListener(balanced);
 
         destructionWatch.tick();
         allies.forEach(RetaliatoryRoutinesTest::destroy);
         destructionWatch.tick();
 
-        assertEquals(RetaliatoryRoutinesListener.MAX_STACKS, listener.stacks());
+        assertEquals(5f * RetaliatoryRoutinesListener.MAX_STACKS,
+                balanced.getMutableStats().getBallisticWeaponDamageMult().getPercentStatMod("exiledSector_terribleBalance").getValue(), 1e-4f);
     }
 }

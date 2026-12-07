@@ -1,10 +1,12 @@
 package exiledsector.i18n;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class CatalogueLint {
@@ -12,6 +14,8 @@ public final class CatalogueLint {
     private static final String ONE_SUFFIX = ".one";
     private static final String OTHER_SUFFIX = ".other";
     private static final Pattern UNSPACED_SU = Pattern.compile("[0-9}]su(?![A-Za-z])");
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\p{L}[\\p{L}\\p{Nd}_]*)}");
+    private static final Pattern TAG = Pattern.compile("<(/?)([^<>]*)>");
 
     private CatalogueLint() {
     }
@@ -43,18 +47,19 @@ public final class CatalogueLint {
                 problems.add(locale + " " + key + ": no English string or data text with this key");
                 continue;
             }
-            Template expected = Template.parse(source);
-            Template actual = Template.parse(value);
+            Set<String> expectedPlaceholders = placeholders(source);
+            Set<String> actualPlaceholders = placeholders(value);
             boolean placeholdersMatch = key.endsWith(ONE_SUFFIX)
-                    ? expected.placeholders().containsAll(actual.placeholders())
-                    : expected.placeholders().equals(actual.placeholders());
+                    ? expectedPlaceholders.containsAll(actualPlaceholders)
+                    : expectedPlaceholders.equals(actualPlaceholders);
             if (!placeholdersMatch) {
-                problems.add(locale + " " + key + ": placeholders " + actual.placeholders()
-                        + " differ from English " + expected.placeholders());
+                problems.add(locale + " " + key + ": placeholders " + actualPlaceholders
+                        + " differ from English " + expectedPlaceholders);
             }
-            if (!sorted(expected.tagSequence()).equals(sorted(actual.tagSequence()))) {
-                problems.add(locale + " " + key + ": highlight tags " + actual.tagSequence()
-                        + " differ from English " + expected.tagSequence());
+            List<String> expectedTags = tagSequence(source);
+            List<String> actualTags = tagSequence(value);
+            if (!sorted(expectedTags).equals(sorted(actualTags))) {
+                problems.add(locale + " " + key + ": highlight tags " + actualTags + " differ from English " + expectedTags);
             }
         }
         return problems;
@@ -87,7 +92,7 @@ public final class CatalogueLint {
     }
 
     private static void checkValue(List<String> problems, String locale, String key, String value) {
-        if (!Template.parse(value).hasBalancedTags()) {
+        if (!hasBalancedTags(value)) {
             problems.add(locale + " " + key + ": unbalanced or nested highlight tags");
         }
         if (key.startsWith("settings.") && value.indexOf('%') >= 0) {
@@ -108,6 +113,44 @@ public final class CatalogueLint {
 
     private static String base(String key) {
         return key.substring(0, key.lastIndexOf('.'));
+    }
+
+    private static Set<String> placeholders(String raw) {
+        Set<String> names = new LinkedHashSet<>();
+        Matcher placeholder = PLACEHOLDER.matcher(raw);
+        while (placeholder.find()) {
+            names.add(placeholder.group(1));
+        }
+        return names;
+    }
+
+    private static List<String> tagSequence(String raw) {
+        List<String> tags = new ArrayList<>();
+        Matcher tag = TAG.matcher(raw);
+        while (tag.find()) {
+            Style style = Style.byTag(tag.group(2));
+            if (style != null) {
+                tags.add(tag.group(1) + style.tag());
+            }
+        }
+        return tags;
+    }
+
+    private static boolean hasBalancedTags(String raw) {
+        String open = null;
+        for (String tag : tagSequence(raw)) {
+            if (!tag.startsWith("/")) {
+                if (open != null) {
+                    return false;
+                }
+                open = tag;
+            } else if (!tag.substring(1).equals(open)) {
+                return false;
+            } else {
+                open = null;
+            }
+        }
+        return open == null;
     }
 
     private static List<String> sorted(List<String> tags) {

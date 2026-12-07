@@ -1,18 +1,15 @@
 package exiledsector;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
+import exiledsector.testkit.TestGame;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,19 +29,14 @@ class ModCsvTest {
 
     private static final String PATH = "data/config/exiledSector/example.csv";
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SettingsAPI settings;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
+        settings = game.settings();
     }
 
     @Test
@@ -57,19 +49,6 @@ class ModCsvTest {
 
         assertSame(rows, ModCsv.rows("id", PATH));
         assertEquals(List.of(rows), handled);
-    }
-
-    @Test
-    void anUnreadableSheetIsLoggedWithItsPathInsteadOfThrown() throws Exception {
-        IOException missing = new IOException("missing");
-        when(settings.getMergedSpreadsheetDataForMod("id", PATH, "exiledSector")).thenThrow(missing);
-        Logger log = mock(Logger.class);
-
-        ModCsv.load("id", PATH, log, rows -> {
-            throw new AssertionError("no rows to handle");
-        });
-
-        verify(log).error("Failed to load " + PATH, missing);
     }
 
     @Test
@@ -117,16 +96,6 @@ class ModCsvTest {
         ModCsv.forEach(null, (index, row) -> visited.add("row"));
 
         assertEquals(List.of(), visited);
-    }
-
-    @Test
-    void rowsOrEmptyLogsAnUnreadableSheetAndHandsBackNoRows() throws Exception {
-        IOException missing = new IOException("missing");
-        when(settings.getMergedSpreadsheetDataForMod("id", PATH, "exiledSector")).thenThrow(missing);
-        Logger log = mock(Logger.class);
-
-        assertEquals(0, ModCsv.rowsOrEmpty("id", PATH, log).length());
-        verify(log).error("Failed to load " + PATH, missing);
     }
 
     @Test

@@ -39,8 +39,4 @@ public final class TooltipTextSize {
             tooltip.setParaFontDefault();
         }
     }
-
-    public static void setLargeForTests(boolean testLarge) {
-        large = testLarge;
-    }
 }

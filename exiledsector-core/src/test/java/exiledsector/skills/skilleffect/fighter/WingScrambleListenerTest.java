@@ -26,7 +26,7 @@ import com.fs.starfarer.api.fleet.RepairTrackerAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import exiledsector.skills.skilleffect.DeploymentRecordPruner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,7 +63,7 @@ class WingScrambleListenerTest {
     private static final int GUN_PLATFORM_WING_SIZE = 3;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private SettingsAPI settings;
     private FactoryAPI factory;
     private CombatEngineAPI engine;
@@ -88,11 +88,11 @@ class WingScrambleListenerTest {
         when(wingMember.getCrewComposition()).thenReturn(mock(CrewCompositionAPI.class));
         when(wingMember.getRepairTracker()).thenReturn(mock(RepairTrackerAPI.class));
         when(factory.createFleetMember(FleetMemberType.FIGHTER_WING, GUN_PLATFORM)).thenReturn(wingMember);
-        engine = combat.engine();
+        engine = game.engine();
         fleetManager = mock(CombatFleetManagerAPI.class);
         when(engine.getFleetManager(0)).thenReturn(fleetManager);
-        combat.global().when(Global::getSettings).thenReturn(settings);
-        combat.global().when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getSettings).thenReturn(settings);
+        game.global().when(Global::getFactory).thenReturn(factory);
         carrier = mock(ShipAPI.class);
         when(carrier.getOwner()).thenReturn(0);
         when(carrier.getCurrentCR()).thenReturn(0.6f);
@@ -147,6 +147,7 @@ class WingScrambleListenerTest {
         verify(engine).removeEntity(spare);
         verify(engine, never()).removeEntity(leader);
         verify(fleetManager).removeDeployed(spawnedWing, false);
+        assertFalse(DeploymentRecordPruner.forget(fleetManager, wingMember));
         verify(leader).setWing(hostWing);
         verify(hostWing).addMember(leader);
         verify(readiness).applyCRToStats(eq(0.6f), any(), any());
@@ -366,20 +367,6 @@ class WingScrambleListenerTest {
         assertNull(new WingScrambleListener(carrier).launchCopy(engine, GUN_PLATFORM, hostBay));
 
         assertEquals(List.of(carrierDeployment), deploymentRecord);
-    }
-
-    @Test
-    void aFleetManagerWithoutAReachableDeploymentRecordStillGetsItsCopy() {
-        ShipAPI leader = fighter();
-        FighterWingAPI spawnedWing = spawnedWingOf(leader);
-        when(fleetManager.spawnFleetMember(eq(wingMember), any(Vector2f.class), anyFloat(), eq(0f))).thenReturn(leader);
-
-        ShipAPI copy = new WingScrambleListener(carrier).launchCopy(engine, GUN_PLATFORM, hostBay);
-
-        assertSame(leader, copy);
-        verify(fleetManager).removeDeployed(spawnedWing, false);
-        verify(hostWing).addMember(leader);
-        assertFalse(DeploymentRecordPruner.forget(fleetManager, wingMember));
     }
 
     @Test

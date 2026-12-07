@@ -28,14 +28,6 @@ public record ChartSystemSketch(StarSystemType systemType, List<Body> stars, Lis
         planetRings = List.copyOf(planetRings);
     }
 
-    public ChartSystemSketch(StarSystemType systemType, List<Body> stars, List<Body> planets, List<Belt> belts, Color photosphere) {
-        this(systemType, stars, planets, belts, List.of(), List.of(), photosphere);
-    }
-
-    public ChartSystemSketch(StarSystemType systemType, List<Body> stars, List<Body> planets, List<Belt> belts) {
-        this(systemType, stars, planets, belts, List.of(), List.of(), null);
-    }
-
     public float outerRadius() {
         float outer = 0f;
         for (Body star : stars) {

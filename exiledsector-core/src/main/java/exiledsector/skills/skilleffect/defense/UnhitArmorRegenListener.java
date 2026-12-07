@@ -109,10 +109,6 @@ final class UnhitArmorRegenListener extends ShipCombatListener implements Advanc
         }
     }
 
-    float[][] cellSecondsUnhit() {
-        return cellSecondsUnhit;
-    }
-
     private void snapshot(ArmorGridAPI grid) {
         for (int x = 0; x < lastCellArmor.length; x++) {
             for (int y = 0; y < lastCellArmor[x].length; y++) {

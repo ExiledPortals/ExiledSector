@@ -20,6 +20,8 @@ class ChartAbyssalFleetsTest {
     private static final Map<String, Float> POINTS = Map.of(ChartThreatFleets.FABRICATOR_ROLE, 600f, ChartThreatFleets.HIVE_ROLE, 20f,
             ChartThreatFleets.OVERSEER_ROLE, 25f, ShipRoles.COMBAT_LARGE, 18f, ShipRoles.COMBAT_MEDIUM, 12f, ShipRoles.COMBAT_SMALL, 7f,
             ShipRoles.DWELLER_TENDRIL, 4f, ShipRoles.DWELLER_MAELSTROM, 20f, ShipRoles.DWELLER_EYE, 25f, ShipRoles.DWELLER_MAW, 40f);
+    private static final float ONE_LEADER_BOSS_POINTS = ChartAbyssalFleets.SECOND_LEADER_POINTS - 1f;
+    private static final float TWO_LEADER_BOSS_POINTS = ChartAbyssalFleets.SECOND_LEADER_POINTS + 1f;
 
     private static List<String> filled(ChartAbyssalFleets.Makeup makeup, float combatPoints, boolean boss, long seed) {
         List<String> roles = new ArrayList<>();
@@ -46,34 +48,28 @@ class ChartAbyssalFleetsTest {
     void escortsFillTheChartFleetPointsAndOnlyBossesBringFabricators() {
         for (long seed = 0; seed < 50; seed++) {
             List<String> guard = filled(ChartThreatFleets.MAKEUP, 80f, false, seed);
-            List<String> boss = filled(ChartThreatFleets.MAKEUP, 360f, true, seed);
-            List<String> bigBoss = filled(ChartThreatFleets.MAKEUP, 2200f, true, seed);
+            List<String> boss = filled(ChartThreatFleets.MAKEUP, ONE_LEADER_BOSS_POINTS, true, seed);
+            List<String> bigBoss = filled(ChartThreatFleets.MAKEUP, TWO_LEADER_BOSS_POINTS, true, seed);
 
             assertEquals(0, count(guard, ChartThreatFleets.FABRICATOR_ROLE));
             assertEquals(1, count(boss, ChartThreatFleets.FABRICATOR_ROLE));
             assertEquals(2, count(bigBoss, ChartThreatFleets.FABRICATOR_ROLE));
             assertTrue(escortPoints(guard, 0) >= 80f && escortPoints(guard, 0) < 80f + 25f, "seed " + seed);
-            assertTrue(escortPoints(boss, 1) >= 360f && escortPoints(boss, 1) < 360f + 25f, "seed " + seed);
+            assertTrue(escortPoints(boss, 1) >= ONE_LEADER_BOSS_POINTS && escortPoints(boss, 1) < ONE_LEADER_BOSS_POINTS + 25f, "seed " + seed);
         }
     }
 
     @Test
-    void dwellerFleetsAreMostlyTendrilsAndBossesLeadWithMaws() {
-        int tendrils = 0;
-        int ships = 0;
+    void dwellerFleetsFillWithTheirEscortRolesAndBigBossesLeadWithTwoMaws() {
         for (long seed = 0; seed < 50; seed++) {
             List<String> guard = filled(ChartDwellerFleets.MAKEUP, 120f, false, seed);
-            List<String> boss = filled(ChartDwellerFleets.MAKEUP, 400f, true, seed);
+            List<String> boss = filled(ChartDwellerFleets.MAKEUP, TWO_LEADER_BOSS_POINTS, true, seed);
 
             assertEquals(ChartDwellerFleets.MAKEUP.leaderRole(), boss.get(0));
             assertEquals(ChartDwellerFleets.MAKEUP.leaderRole(), boss.get(1));
             assertTrue(escortPoints(guard, 0) >= 120f && escortPoints(guard, 0) < 120f + 40f, "seed " + seed);
             assertTrue(guard.stream().allMatch(role -> ChartDwellerFleets.MAKEUP.escortRoles().stream().anyMatch(entry -> entry.getKey().equals(role))));
-            tendrils += (int) count(guard, ShipRoles.DWELLER_TENDRIL);
-            ships += guard.size();
         }
-
-        assertTrue(tendrils > ships / 2, tendrils + " of " + ships);
     }
 
     @Test

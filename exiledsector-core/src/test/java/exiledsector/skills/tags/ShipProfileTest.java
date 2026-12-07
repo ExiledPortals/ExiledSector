@@ -1,8 +1,6 @@
 package exiledsector.skills.tags;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModSpecAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -14,20 +12,24 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.MockShips;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -35,12 +37,18 @@ import static org.mockito.Mockito.when;
 
 class ShipProfileTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private static FleetMemberAPI member(HullSize hullSize, ShieldType shieldType, int fighterBays,
                                          ShipVariantAPI variant, boolean flagship) {
-        MockShips.MemberBuilder builder = MockShips.member().hullSize(hullSize).variant(variant);
-        when(builder.hullSpec().getShieldType()).thenReturn(shieldType);
-        when(builder.hullSpec().getFighterBays()).thenReturn(fighterBays);
-        FleetMemberAPI member = builder.build();
+        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
+        when(hullSpec.getHullSize()).thenReturn(hullSize);
+        when(hullSpec.getShieldType()).thenReturn(shieldType);
+        when(hullSpec.getFighterBays()).thenReturn(fighterBays);
+        FleetMemberAPI member = mock(FleetMemberAPI.class);
+        when(member.getHullSpec()).thenReturn(hullSpec);
+        when(member.getVariant()).thenReturn(variant);
         when(member.isFlagship()).thenReturn(flagship);
         return member;
     }
@@ -122,14 +130,6 @@ class ShipProfileTest {
     }
 
     @Test
-    void aFittedMakeshiftShieldGeneratorGivesAnUnshieldedNpcShipAFrontShield() {
-        ShipVariantAPI variant = variant();
-        when(variant.hasHullMod(HullMods.MAKESHIFT_GENERATOR)).thenReturn(true);
-
-        assertEquals(ShieldType.FRONT, ShipProfile.of(member(HullSize.DESTROYER, ShieldType.NONE, 0, variant, false)).shieldType());
-    }
-
-    @Test
     void readsHullSizeAndShieldTypeFromTheHullSpecAndFighterBaysAndFlagshipFromTheMember() {
         ShipProfile profile = ShipProfile.of(withFlightDecks(member(HullSize.CAPITAL_SHIP, ShieldType.PHASE, 3, variant(), true), 3));
 
@@ -159,7 +159,7 @@ class ShipProfileTest {
         ShipProfile profile = ShipProfile.of(withFlightDecks(member(HullSize.CRUISER, ShieldType.FRONT, 0, variant(), false), 1));
 
         assertEquals(1, profile.fighterBays());
-        assertTrue(NodeRequirements.isSatisfiedBy(List.of("req_strikecraft_bays"), profile));
+        assertNull(NodeRequirements.firstUnmet(List.of("req_strikecraft_bays"), profile));
     }
 
     @Test
@@ -174,90 +174,53 @@ class ShipProfileTest {
         assertEquals(2, ShipProfile.of(member(HullSize.CRUISER, ShieldType.FRONT, 2, variant(), false)).fighterBays());
     }
 
-    @Test
-    void aNonFlagshipIsReportedAsSuch() {
-        assertFalse(ShipProfile.of(member(HullSize.FRIGATE, ShieldType.NONE, 0, variant(), false)).flagship());
+    static Stream<Arguments> fittedWeapons() {
+        return Stream.of(
+                Arguments.of("every fitted weapon kind", Arrays.asList(weapon(WeaponType.BALLISTIC, false), weapon(WeaponType.MISSILE, false),
+                        weapon(WeaponType.ENERGY, true), weapon(WeaponType.ENERGY, false)), EnumSet.allOf(WeaponKind.class)),
+                Arguments.of("an energy beam is energy and an offensive beam but not non-beam energy", List.of(weapon(WeaponType.ENERGY, true)),
+                        EnumSet.of(WeaponKind.ENERGY, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM)),
+                Arguments.of("point defense beams are beams but not offensive beams",
+                        List.of(beam(WeaponType.ENERGY, AIHints.PD), beam(WeaponType.ENERGY, AIHints.PD_ONLY, AIHints.ANTI_FTR)),
+                        EnumSet.of(WeaponKind.ENERGY, WeaponKind.BEAM)),
+                Arguments.of("a beam that can also shoot missiles is still an offensive beam",
+                        List.of(beam(WeaponType.ENERGY, AIHints.PD_ALSO, AIHints.USE_VS_FRIGATES)),
+                        EnumSet.of(WeaponKind.ENERGY, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM)),
+                Arguments.of("an offensive beam beside point defense beams makes an offensive beam ship",
+                        List.of(beam(WeaponType.ENERGY, AIHints.PD), beam(WeaponType.ENERGY, AIHints.STRIKE)),
+                        EnumSet.of(WeaponKind.ENERGY, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM)),
+                Arguments.of("a non-beam energy weapon is energy and non-beam energy", List.of(weapon(WeaponType.ENERGY, false)),
+                        EnumSet.of(WeaponKind.ENERGY, WeaponKind.NON_BEAM_ENERGY)),
+                Arguments.of("a beam of another weapon type is still a beam", List.of(weapon(WeaponType.BALLISTIC, true)),
+                        EnumSet.of(WeaponKind.BALLISTIC, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM)),
+                Arguments.of("non-combat weapon types and slots without a spec are ignored",
+                        Arrays.asList(weapon(WeaponType.DECORATIVE, false), weapon(WeaponType.SYSTEM, false),
+                                weapon(WeaponType.DECORATIVE, true), weapon(WeaponType.SYSTEM, true), null),
+                        EnumSet.noneOf(WeaponKind.class)),
+                Arguments.of("a missing variant has no weapon kinds", null, EnumSet.noneOf(WeaponKind.class)));
     }
 
-    @Test
-    void collectsEveryFittedWeaponKind() {
-        ShipVariantAPI variant = variant(weapon(WeaponType.BALLISTIC, false), weapon(WeaponType.MISSILE, false),
-                weapon(WeaponType.ENERGY, true), weapon(WeaponType.ENERGY, false));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("fittedWeapons")
+    void weaponKindsFollowTheFittedWeapons(String scenario, List<WeaponSpecAPI> specs, Set<WeaponKind> expected) {
+        ShipVariantAPI fitted = specs == null ? null : variant(specs.toArray(new WeaponSpecAPI[0]));
 
-        assertEquals(EnumSet.allOf(WeaponKind.class), kindsOf(variant));
-    }
-
-    @Test
-    void anEnergyBeamCountsAsEnergyAndAnOffensiveBeamButNotNonBeamEnergy() {
-        assertEquals(EnumSet.of(WeaponKind.ENERGY, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM),
-                kindsOf(variant(weapon(WeaponType.ENERGY, true))));
-    }
-
-    @Test
-    void aPointDefenseBeamCountsAsABeamButNotAnOffensiveBeam() {
-        assertEquals(EnumSet.of(WeaponKind.ENERGY, WeaponKind.BEAM),
-                kindsOf(variant(beam(WeaponType.ENERGY, AIHints.PD), beam(WeaponType.ENERGY, AIHints.PD_ONLY, AIHints.ANTI_FTR))));
-    }
-
-    @Test
-    void aBeamThatCanAlsoShootMissilesIsStillAnOffensiveBeam() {
-        assertEquals(EnumSet.of(WeaponKind.ENERGY, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM),
-                kindsOf(variant(beam(WeaponType.ENERGY, AIHints.PD_ALSO, AIHints.USE_VS_FRIGATES))));
-    }
-
-    @Test
-    void anOffensiveBeamAlongsidePointDefenseBeamsMakesTheShipAnOffensiveBeamShip() {
-        ShipVariantAPI variant = variant(beam(WeaponType.ENERGY, AIHints.PD), beam(WeaponType.ENERGY, AIHints.STRIKE));
-
-        assertTrue(kindsOf(variant).contains(WeaponKind.OFFENSIVE_BEAM));
-    }
-
-    @Test
-    void aNonBeamEnergyWeaponCountsAsEnergyAndNonBeamEnergy() {
-        assertEquals(EnumSet.of(WeaponKind.ENERGY, WeaponKind.NON_BEAM_ENERGY),
-                kindsOf(variant(weapon(WeaponType.ENERGY, false))));
-    }
-
-    @Test
-    void aBeamOfAnotherWeaponTypeStillCountsAsABeam() {
-        assertEquals(EnumSet.of(WeaponKind.BALLISTIC, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM),
-                kindsOf(variant(weapon(WeaponType.BALLISTIC, true))));
-    }
-
-    @Test
-    void ignoresNonCombatWeaponTypesAndSlotsWithoutASpec() {
-        ShipVariantAPI variant = variant(weapon(WeaponType.DECORATIVE, false), weapon(WeaponType.SYSTEM, false),
-                weapon(WeaponType.DECORATIVE, true), weapon(WeaponType.SYSTEM, true), null);
-
-        assertTrue(kindsOf(variant).isEmpty());
-    }
-
-    @Test
-    void aMissingVariantMeansNoWeaponKinds() {
-        assertTrue(kindsOf(null).isEmpty());
+        assertEquals(expected, kindsOf(fitted));
     }
 
     @Test
     void aHullIsScriptedWhenABuiltInHullModOrItsSystemComesFromAMod() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        HullModSpecAPI vanillaMod = mock(HullModSpecAPI.class);
-        HullModSpecAPI moddedMod = mock(HullModSpecAPI.class);
-        when(moddedMod.getSourceMod()).thenReturn(mock(ModSpecAPI.class));
+        game.hullMod("vanilla_mod");
+        when(game.hullMod("modded_mod").getSourceMod()).thenReturn(mock(ModSpecAPI.class));
         ShipSystemSpecAPI moddedSystem = mock(ShipSystemSpecAPI.class);
         when(moddedSystem.getSourceMod()).thenReturn(mock(ModSpecAPI.class));
-        when(settings.getHullModSpec("vanilla_mod")).thenReturn(vanillaMod);
-        when(settings.getHullModSpec("modded_mod")).thenReturn(moddedMod);
-        when(settings.getShipSystemSpec("vanilla_system")).thenReturn(mock(ShipSystemSpecAPI.class));
-        when(settings.getShipSystemSpec("modded_system")).thenReturn(moddedSystem);
+        when(game.settings().getShipSystemSpec("vanilla_system")).thenReturn(mock(ShipSystemSpecAPI.class));
+        when(game.settings().getShipSystemSpec("modded_system")).thenReturn(moddedSystem);
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(settings);
-
-            assertFalse(ShipProfile.scriptedHull(hull(List.of("vanilla_mod"), "vanilla_system")));
-            assertTrue(ShipProfile.scriptedHull(hull(List.of("vanilla_mod", "modded_mod"), "vanilla_system")));
-            assertTrue(ShipProfile.scriptedHull(hull(List.of(), "modded_system")));
-            assertFalse(ShipProfile.scriptedHull(hull(null, null)));
-        }
+        assertFalse(ShipProfile.scriptedHull(hull(List.of("vanilla_mod"), "vanilla_system")));
+        assertTrue(ShipProfile.scriptedHull(hull(List.of("vanilla_mod", "modded_mod"), "vanilla_system")));
+        assertTrue(ShipProfile.scriptedHull(hull(List.of(), "modded_system")));
+        assertFalse(ShipProfile.scriptedHull(hull(null, null)));
     }
 
     private static ShipHullSpecAPI hull(List<String> builtInMods, String systemId) {

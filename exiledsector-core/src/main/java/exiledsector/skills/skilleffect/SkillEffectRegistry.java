@@ -19,11 +19,8 @@ import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 final class SkillEffectRegistry {
 
@@ -89,11 +86,5 @@ final class SkillEffectRegistry {
 
     static boolean contains(String name) {
         return registered(name) != null;
-    }
-
-    static Set<String> names() {
-        Set<String> names = new HashSet<>(BY_NAME.keySet());
-        SlotItemEffect.all().forEach(effect -> names.add(effect.name()));
-        return Collections.unmodifiableSet(names);
     }
 }

@@ -1,13 +1,11 @@
 package exiledsector.skills.npc.scoring;
 
-import exiledsector.skills.ClearedSkillTreeExtension;
+import exiledsector.TestCsv;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Set;
@@ -19,16 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NpcMomentumTest {
 
     private static final float TOLERANCE = 1e-4f;
-
-    @AfterEach
-    void tearDown() {
-        NpcSynergies.clear();
-        NpcNodeTags.clear();
-    }
 
     private static SkillType tagged(String id, String... tags) {
         SkillType skillType = registered(type(id, SkillTier.NOTABLE).tags(List.of(tags)).build());
@@ -85,8 +76,8 @@ class NpcMomentumTest {
         SkillType sensors = tagged("sensors_node", "sensors");
         SkillType picket = tagged("picket", "energy");
         SkillType rival = tagged("rival", "high_tech");
-        NpcSynergies.register(new JSONArray("[{\"from\": \"sensors_node\", \"to\": \"picket\", \"weight\": \"2\"},"
-                + " {\"from\": \"sensors_node\", \"to\": \"rival\", \"weight\": \"0.5\"}]"));
+        TestCsv.load("from", NpcSynergies.DATA_PATH, new JSONArray("[{\"from\": \"sensors_node\", \"to\": \"picket\", \"weight\": \"2\"},"
+                + " {\"from\": \"sensors_node\", \"to\": \"rival\", \"weight\": \"0.5\"}]"), NpcSynergies::load);
         NpcMomentum momentum = momentum();
 
         momentum.record(sensors);
@@ -101,7 +92,8 @@ class NpcMomentumTest {
     void npcTagsLinkLikeThemeTags() throws Exception {
         SkillType charge = tagged("charge", "mobility");
         SkillType prow = tagged("prow", "hull");
-        NpcNodeTags.register(new JSONArray("[{\"type\": \"charge\", \"tags\": \"close_range\"}, {\"type\": \"prow\", \"tags\": \"close_range:0.5\"}]"));
+        TestCsv.load("type", NpcNodeTags.DATA_PATH, new JSONArray("[{\"type\": \"charge\", \"tags\": \"close_range\"}, {\"type\": \"prow\", \"tags\": \"close_range:0.5\"}]"),
+                NpcNodeTags::load);
         NpcMomentum momentum = momentum();
 
         momentum.record(charge);

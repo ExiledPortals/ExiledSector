@@ -48,10 +48,6 @@ public final class GhostFlightPool {
         flights.clear();
     }
 
-    public int size() {
-        return flights.size();
-    }
-
     public void advance(float amount) {
         flights.removeIf(flight -> flight.advance(amount));
     }

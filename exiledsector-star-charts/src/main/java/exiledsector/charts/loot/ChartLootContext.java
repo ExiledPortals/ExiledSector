@@ -44,10 +44,6 @@ public record ChartLootContext(ChartGenContext effects, int tier) {
         return of(ChartRuns.liveIn(location));
     }
 
-    public static ChartLootContext outsideRuns() {
-        return OUTSIDE_RUNS;
-    }
-
     public boolean isOutsideRuns() {
         return tier == ChartDrops.NO_TIER;
     }
@@ -76,16 +72,8 @@ public record ChartLootContext(ChartGenContext effects, int tier) {
         return itemChances().rarity(type);
     }
 
-    public float craftingRarity(DropType craftingSubcategory) {
-        return multipliers(1f).craftingRarity(craftingSubcategory);
-    }
-
     public ItemChances itemChances() {
         return effects.itemChances();
-    }
-
-    public float extraDropShare(DropType type) {
-        return effects.extraDropShare(type);
     }
 
     public LootMultipliers multipliers(float scale) {

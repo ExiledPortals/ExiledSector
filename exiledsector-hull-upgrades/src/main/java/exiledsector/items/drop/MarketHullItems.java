@@ -40,10 +40,6 @@ public final class MarketHullItems {
         RANGES_BY_SUBMARKET.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        RANGES_BY_SUBMARKET.register(rows);
-    }
-
     private static Map<String, CountRange> parseTable(JSONArray rows) throws JSONException {
         Map<String, CountRange> ranges = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, DATA_PATH, LOG, (index, row) -> {
@@ -85,9 +81,5 @@ public final class MarketHullItems {
     public static boolean isStock(ItemData itemData) {
         ItemDefinition definition = itemData == null ? null : itemData.definition();
         return definition != null && definition.isHullItem() && !definition.unique();
-    }
-
-    public static void clear() {
-        RANGES_BY_SUBMARKET.clear();
     }
 }

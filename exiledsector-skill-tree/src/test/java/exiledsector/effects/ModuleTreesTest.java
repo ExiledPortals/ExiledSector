@@ -1,28 +1,20 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.progression.ShipLevelSystem;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,24 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ModuleTreesTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettings;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-        lunaSettings = Mockito.mockStatic(LunaSettings.class);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettings.close();
-        mockSector.close();
-        ModuleTrees.clearCache();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static ShipSkillData atLevel(int level) {
         ShipSkillData data = new ShipSkillData();
@@ -57,12 +35,28 @@ class ModuleTreesTest {
     }
 
     private static ShipVariantAPI moduleWithItsOwnTree(String moduleRecordId) {
-        ShipVariantAPI module = ModuleVariants.variant(VariantSource.REFIT);
-        module.addTag(ShipRecords.SHIP_TAG_PREFIX + moduleRecordId);
-        module.addPermaMod(SkillTreeHullMod.ID);
-        Set<String> hullMods = new LinkedHashSet<>(module.getPermaMods());
-        when(module.getHullMods()).thenReturn(hullMods);
-        return module;
+        return TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + moduleRecordId).permaMods(SkillTreeHullMod.ID).build();
+    }
+
+    private static ShipVariantAPI dockedCore() {
+        ShipSkillDataManager.get("docked-core");
+        return TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + "docked-core").build();
+    }
+
+    private static ShipVariantAPI withHull(String hullId) {
+        return TestVariant.variant().hullId(hullId).build();
+    }
+
+    private static ShipVariantAPI parent(VariantSource source, ShipVariantAPI... moduleVariants) {
+        TestVariant parentVariant = TestVariant.variant().source(source);
+        for (int slot = 0; slot < moduleVariants.length; slot++) {
+            parentVariant.module("WS000" + (slot + 1), moduleVariants[slot]);
+        }
+        return parentVariant.build();
+    }
+
+    private static FleetMemberAPI member(String memberId, ShipVariantAPI variant) {
+        return TestMember.member(memberId).variant(variant).build();
     }
 
     @Test
@@ -117,27 +111,17 @@ class ModuleTreesTest {
 
     @Test
     void modulesHoldingADockedShipKeepThatShipsTree() {
-        ShipVariantAPI docked = ModuleVariants.variant(VariantSource.REFIT);
-        docked.addTag(ShipRecords.SHIP_TAG_PREFIX + "docked-core");
-        ShipSkillDataManager.get("docked-core");
-        ShipVariantAPI plain = ModuleVariants.variant(VariantSource.REFIT);
-        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", docked, "WS0002", plain));
-        FleetMemberAPI parent = MockShips.member("parent").variant(parentVariant).build();
+        ShipVariantAPI parentVariant = parent(VariantSource.REFIT, dockedCore(), TestVariant.create());
+        FleetMemberAPI parent = member("parent", parentVariant);
 
         assertEquals(List.of("WS0002"), ModuleTrees.moduleSlots(parent, parentVariant));
     }
 
     @Test
     void aDockedShipIsFoundBySlotAndItsCarrierInTheFleet() {
-        ShipVariantAPI docked = ModuleVariants.variant(VariantSource.REFIT);
-        docked.addTag(ShipRecords.SHIP_TAG_PREFIX + "docked-core");
-        ShipSkillDataManager.get("docked-core");
-        ShipVariantAPI plain = ModuleVariants.variant(VariantSource.REFIT);
-        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", docked, "WS0002", plain));
-        FleetMemberAPI parent = MockShips.member("parent").variant(parentVariant).build();
-        FleetDataAPI fleetData = Mockito.mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(parent));
-        when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
+        ShipVariantAPI parentVariant = parent(VariantSource.REFIT, dockedCore(), TestVariant.create());
+        FleetMemberAPI parent = member("parent", parentVariant);
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(parent));
 
         assertEquals(Map.of("WS0001", "docked-core"), ModuleTrees.dockedShips(parent, parentVariant));
         assertSame(parent, ModuleTrees.dockedParentOf("docked-core"));
@@ -145,11 +129,34 @@ class ModuleTreesTest {
     }
 
     @Test
+    void aModuleTabsVariantIsMatchedToItsSlotByIdentityThenTagThenAUniqueHull() {
+        ShipVariantAPI left = withHull("left_plate");
+        ShipVariantAPI parentVariant = parent(VariantSource.REFIT, left, withHull("right_plate"));
+        ShipVariantAPI rightCopy = withHull("right_plate");
+        ShipVariantAPI taggedCopy = withHull("right_plate");
+        taggedCopy.addTag(ShipRecords.SHIP_TAG_PREFIX + ModuleTrees.recordId("parent", "WS0001"));
+
+        assertEquals("WS0001", ModuleTrees.slotHolding("parent", parentVariant, left));
+        assertEquals("WS0002", ModuleTrees.slotHolding("parent", parentVariant, rightCopy));
+        assertEquals("WS0001", ModuleTrees.slotHolding("parent", parentVariant, taggedCopy));
+        assertEquals("WS0002", ModuleTrees.slotHolding("other", parentVariant, taggedCopy));
+    }
+
+    @Test
+    void aCopyOfOneOfSeveralIdenticalModulesMatchesNoSlot() {
+        ShipVariantAPI second = withHull("plate");
+        ShipVariantAPI parentVariant = parent(VariantSource.REFIT, withHull("plate"), second);
+
+        assertEquals("WS0002", ModuleTrees.slotHolding("parent", parentVariant, second));
+        assertNull(ModuleTrees.slotHolding("parent", parentVariant, withHull("plate")));
+    }
+
+    @Test
     void stockShipsAndModulesThemselvesHoldNoModuleTrees() {
-        ShipVariantAPI stockParent = ModuleVariants.parent(VariantSource.STOCK, Map.of("WS0001", ModuleVariants.variant(VariantSource.REFIT)));
-        FleetMemberAPI parent = MockShips.member("parent").variant(stockParent).build();
-        ShipVariantAPI refitParent = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", ModuleVariants.variant(VariantSource.REFIT)));
-        FleetMemberAPI moduleMember = MockShips.member(ModuleTrees.recordId("parent", "WS0001")).variant(refitParent).build();
+        ShipVariantAPI stockParent = parent(VariantSource.STOCK, TestVariant.create());
+        FleetMemberAPI parent = member("parent", stockParent);
+        ShipVariantAPI refitParent = parent(VariantSource.REFIT, TestVariant.create());
+        FleetMemberAPI moduleMember = member(ModuleTrees.recordId("parent", "WS0001"), refitParent);
 
         assertTrue(ModuleTrees.moduleSlots(parent, stockParent).isEmpty());
         assertTrue(ModuleTrees.moduleSlots(moduleMember, refitParent).isEmpty());
@@ -159,8 +166,8 @@ class ModuleTreesTest {
     void turningModuleTreesOffTakesTheModulesOwnTreeOff() {
         String moduleRecordId = ModuleTrees.recordId("parent", "WS0001");
         ShipVariantAPI module = moduleWithItsOwnTree(moduleRecordId);
-        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", module));
-        FleetMemberAPI parent = MockShips.member("parent").variant(parentVariant).build();
+        ShipVariantAPI parentVariant = parent(VariantSource.REFIT, module);
+        FleetMemberAPI parent = member("parent", parentVariant);
         assertTrue(ModuleTrees.hasOwnTrees(parentVariant));
 
         assertTrue(ModuleTrees.sync(parent, parentVariant));
@@ -173,8 +180,8 @@ class ModuleTreesTest {
     @Test
     void aDockedShipsTreeIsLeftAloneWhenModuleTreesAreOff() {
         ShipVariantAPI docked = moduleWithItsOwnTree("docked-core");
-        ShipVariantAPI parentVariant = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", docked));
-        FleetMemberAPI parent = MockShips.member("parent").variant(parentVariant).build();
+        ShipVariantAPI parentVariant = parent(VariantSource.REFIT, docked);
+        FleetMemberAPI parent = member("parent", parentVariant);
 
         assertFalse(ModuleTrees.sync(parent, parentVariant));
 

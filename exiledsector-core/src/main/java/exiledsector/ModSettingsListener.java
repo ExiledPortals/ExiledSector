@@ -35,10 +35,4 @@ public final class ModSettingsListener implements LunaSettingsListener {
             return List.copyOf(RELOADS_BY_OWNER.values());
         }
     }
-
-    static void forgetForTests(Class<?> owner) {
-        synchronized (RELOADS_BY_OWNER) {
-            RELOADS_BY_OWNER.remove(owner);
-        }
-    }
 }

@@ -9,7 +9,6 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunBound;
@@ -17,9 +16,10 @@ import exiledsector.charts.run.ChartRunState;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.objective.ChartObjectiveIntel;
 import exiledsector.charts.run.cleanup.ChartLoadSweep.SystemDecision;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.Mockito;
 
@@ -41,7 +41,8 @@ class ChartLoadSweepTest {
 
     private static final String RUN_ID = "abc";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private StarSystemAPI system;
     private LocationAPI hyperspace;
@@ -50,11 +51,10 @@ class ChartLoadSweepTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         system = systemFor(RUN_ID);
         hyperspace = mock(LocationAPI.class);
-        playerFleet = mockSector.playerFleet();
+        playerFleet = game.playerFleet();
         systemstar = taggedEntity(RUN_ID, system);
         when(system.getEntitiesWithTag(ChartIds.ENTITY_TAG)).thenReturn(List.of(systemstar));
         when(system.getAllEntities()).thenReturn(List.of(systemstar));
@@ -62,11 +62,6 @@ class ChartLoadSweepTest {
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(system);
         when(sector.getHyperspace()).thenReturn(hyperspace);
         when(playerFleet.getContainingLocation()).thenReturn(hyperspace);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private static StarSystemAPI systemFor(String runId) {
@@ -283,9 +278,8 @@ class ChartLoadSweepTest {
         ChartRuns.store(new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
         ChartObjectiveIntel live = new ChartObjectiveIntel(RUN_ID);
         ChartObjectiveIntel orphan = new ChartObjectiveIntel("long_gone");
-        IntelManagerAPI intelManager = mock(IntelManagerAPI.class);
+        IntelManagerAPI intelManager = game.intelManager();
         when(intelManager.getIntel()).thenReturn(List.of(live, orphan));
-        when(sector.getIntelManager()).thenReturn(intelManager);
         IntelDataAPI intelTab = mock(IntelDataAPI.class);
         when(intelTab.getSelectedIntel()).thenReturn(orphan);
         when(sector.getIntel()).thenReturn(intelTab);

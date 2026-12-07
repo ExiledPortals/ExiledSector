@@ -40,14 +40,6 @@ final class TemplateListState {
         return !allTemplates.isEmpty();
     }
 
-    List<SkillTreeTemplate> shown() {
-        return shownTemplates;
-    }
-
-    int scrollOffset() {
-        return scrollOffset;
-    }
-
     void scroll(int rows, int visibleRows) {
         scrollOffset = clamp(scrollOffset + rows, visibleRows);
     }

@@ -21,7 +21,7 @@ class ItemStorageQueryTest {
         for (String effectLine : effectLines) {
             searchLines.add(effectLine.toLowerCase(Locale.ROOT));
         }
-        return new ItemStorageRow(null, order, name, rarity, searchLines, installedIn, ItemStatTotals.NONE);
+        return new ItemStorageRow(null, order, rarity, searchLines, installedIn, ItemStatTotals.NONE, 1);
     }
 
     private static final ItemStorageRow MILITARY = row(0, "Military-grade Domain Subroutine", ItemRarity.COMMON, null,
@@ -32,12 +32,8 @@ class ItemStorageQueryTest {
             "Increases flux capacity by 5%.", "Reduces shield upkeep by 10%.");
     private static final List<ItemStorageRow> ROWS = List.of(MILITARY, CONSUMER, CORE);
 
-    private static List<String> names(List<ItemStorageRow> rows) {
-        return rows.stream().map(ItemStorageRow::name).toList();
-    }
-
-    private static List<String> shown(ItemStorageFilter filter) {
-        return names(ItemStorageQuery.apply(ROWS, filter));
+    private static List<ItemStorageRow> shown(ItemStorageFilter filter) {
+        return ItemStorageQuery.apply(ROWS, filter, true);
     }
 
     private static ItemStorageFilter everything() {
@@ -47,62 +43,56 @@ class ItemStorageQueryTest {
     }
 
     @Test
-    void anUntouchedFilterShowsOnlyFreeItemsNewestFirst() {
-        assertEquals(names(List.of(CORE, MILITARY)), shown(new ItemStorageFilter()));
-        assertEquals(names(List.of(CORE, CONSUMER, MILITARY)), shown(everything()));
-    }
-
-    @Test
     void statusSplitsFreeFromInstalledAndBothShowEverything() {
         ItemStorageFilter filter = new ItemStorageFilter();
-        assertEquals(names(List.of(CORE, MILITARY)), shown(filter));
+        assertEquals(List.of(CORE, MILITARY), shown(filter));
 
         filter.toggleStatus(ItemStorageFilter.Status.FREE);
         filter.toggleStatus(ItemStorageFilter.Status.INSTALLED);
-        assertEquals(names(List.of(CONSUMER)), shown(filter));
+        assertEquals(List.of(CONSUMER), shown(filter));
 
         filter.toggleStatus(ItemStorageFilter.Status.FREE);
-        assertEquals(names(List.of(CORE, CONSUMER, MILITARY)), shown(filter));
+        assertEquals(List.of(CORE, CONSUMER, MILITARY), shown(filter));
     }
 
     @Test
     void rarityChipsShowAnyChosenRarityAndTogglingOneOffRemovesIt() {
         ItemStorageFilter filter = everything();
         filter.toggleRarity(ItemRarity.COMMON);
-        assertEquals(names(List.of(MILITARY)), shown(filter));
+        assertEquals(List.of(MILITARY), shown(filter));
 
         filter.toggleRarity(ItemRarity.UNIQUE);
-        assertEquals(names(List.of(CORE, MILITARY)), shown(filter));
+        assertEquals(List.of(CORE, MILITARY), shown(filter));
 
         filter.toggleRarity(ItemRarity.COMMON);
         filter.toggleRarity(ItemRarity.UNIQUE);
-        assertEquals(names(List.of(CORE, CONSUMER, MILITARY)), shown(filter));
+        assertEquals(List.of(CORE, CONSUMER, MILITARY), shown(filter));
     }
 
     @Test
     void searchFindsEffectsByTheirTextAndNeedsEveryWordOnOneLine() {
         ItemStorageFilter filter = everything();
         filter.setQuery("  Shield UPKEEP ");
-        assertEquals(names(List.of(CORE, MILITARY)), shown(filter));
+        assertEquals(List.of(CORE, MILITARY), shown(filter));
 
         filter.setQuery("weapon damage");
-        assertEquals(names(List.of(CONSUMER, MILITARY)), shown(filter));
+        assertEquals(List.of(CONSUMER, MILITARY), shown(filter));
 
         filter.setQuery("shield damage");
         assertEquals(List.of(), shown(filter));
 
         filter.setQuery("remnant");
-        assertEquals(names(List.of(CORE)), shown(filter));
+        assertEquals(List.of(CORE), shown(filter));
     }
 
     @Test
     void aNumberWithPlusKeepsOnlyLinesOfAtLeastThatValue() {
         ItemStorageFilter filter = everything();
         filter.setQuery("shield upkeep 20+");
-        assertEquals(names(List.of(MILITARY)), shown(filter));
+        assertEquals(List.of(MILITARY), shown(filter));
 
         filter.setQuery("10+");
-        assertEquals(names(List.of(CORE, MILITARY)), shown(filter));
+        assertEquals(List.of(CORE, MILITARY), shown(filter));
 
         filter.setQuery("speed 8+");
         assertEquals(List.of(), shown(filter));
@@ -112,14 +102,14 @@ class ItemStorageQueryTest {
     void rarestOrderPutsTheRarestFirst() {
         ItemStorageFilter filter = everything();
         filter.setSort(ItemStorageFilter.Sort.RAREST);
-        assertEquals(names(List.of(CORE, CONSUMER, MILITARY)), shown(filter));
+        assertEquals(List.of(CORE, CONSUMER, MILITARY), shown(filter));
     }
 
     @Test
     void oldestOrderListsTheFirstStoredItemFirst() {
         ItemStorageFilter filter = everything();
         filter.setSort(ItemStorageFilter.Sort.OLDEST);
-        assertEquals(names(List.of(MILITARY, CONSUMER, CORE)), shown(filter));
+        assertEquals(List.of(MILITARY, CONSUMER, CORE), shown(filter));
     }
 
     @Test
@@ -129,11 +119,11 @@ class ItemStorageQueryTest {
         filter.toggleRarity(ItemRarity.RARE);
         filter.setSort(ItemStorageFilter.Sort.OLDEST);
         filter.setQuery("speed");
-        assertFalse(filter.isDefault());
+        assertFalse(filter.isDefault(true, true));
 
         filter.reset();
-        assertTrue(filter.isDefault());
-        assertEquals(names(List.of(CORE, MILITARY)), shown(filter));
+        assertTrue(filter.isDefault(true, true));
+        assertEquals(List.of(CORE, MILITARY), shown(filter));
     }
 
     private static final ItemStorageRow HARDENED = row(10, "Hardened Shield Emitter", ItemRarity.RARE, null,
@@ -144,24 +134,24 @@ class ItemStorageQueryTest {
             "5% less damage taken by shields.", "Increases flux dissipation by 9%.");
     private static final List<ItemStorageRow> EMITTERS = List.of(HARDENED, DISPERSION, BULWARK);
 
-    private static List<String> shownEmitters(String query) {
+    private static List<ItemStorageRow> shownEmitters(String query) {
         ItemStorageFilter filter = everything();
         filter.setQuery(query);
-        return names(ItemStorageQuery.apply(EMITTERS, filter));
+        return ItemStorageQuery.apply(EMITTERS, filter, true);
     }
 
     @Test
     void quotedWordsMatchOnlyAsOnePhrase() {
-        assertEquals(names(List.of(BULWARK, DISPERSION, HARDENED)), shownEmitters("less damage"));
-        assertEquals(names(List.of(BULWARK, HARDENED)), shownEmitters("\"less damage\""));
-        assertEquals(names(List.of(BULWARK, HARDENED)), shownEmitters("\"less  damage"));
-        assertEquals(names(List.of(BULWARK, HARDENED)), shownEmitters("“less damage”"));
+        assertEquals(List.of(BULWARK, DISPERSION, HARDENED), shownEmitters("less damage"));
+        assertEquals(List.of(BULWARK, HARDENED), shownEmitters("\"less damage\""));
+        assertEquals(List.of(BULWARK, HARDENED), shownEmitters("\"less  damage"));
+        assertEquals(List.of(BULWARK, HARDENED), shownEmitters("“less damage”"));
     }
 
     @Test
     void commaSeparatedTermsMustEachMatchSomeLine() {
-        assertEquals(names(List.of(BULWARK, HARDENED)), shownEmitters("\"less damage\", dissipation"));
-        assertEquals(names(List.of(DISPERSION)), shownEmitters("energy，dissipation 10+"));
+        assertEquals(List.of(BULWARK, HARDENED), shownEmitters("\"less damage\", dissipation"));
+        assertEquals(List.of(DISPERSION), shownEmitters("energy，dissipation 10+"));
         assertEquals(List.of(), shownEmitters("\"less damage\", speed"));
     }
 

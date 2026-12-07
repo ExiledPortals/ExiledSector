@@ -159,12 +159,4 @@ final class FleetFlight {
     float engineLevel() {
         return engineLevel;
     }
-
-    float waypointX() {
-        return waypointX;
-    }
-
-    float waypointY() {
-        return waypointY;
-    }
 }

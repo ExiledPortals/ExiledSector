@@ -1,50 +1,33 @@
 package exiledsector.ui.inspect;
 
-import exiledsector.MockSector;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class ItemCodexTest {
 
-    private MockSector mockSector;
-    private MemoryAPI sectorMemory;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-        sectorMemory = mock(MemoryAPI.class);
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ItemCodex.refreshUnlocks(null);
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static ItemDefinition definition(String id, boolean unique, String unlock) {
-        return new ItemDefinition(id, ItemKind.BRIDGE, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 1f, 2f, 1f)), List.of(), unlock);
+        TestItemDefinition definition = TestItemDefinition.definition(id, ItemKind.BRIDGE)
+                .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 1f, 2f, 1f)).unlock(unlock);
+        return (unique ? definition.unique() : definition).build();
     }
 
     @Test
@@ -57,29 +40,22 @@ class ItemCodexTest {
         assertTrue(ItemCodex.isRevealed(ungated));
         assertTrue(ItemCodex.isRevealed(common));
 
-        ItemCodex.refreshUnlocks(mockSector.sector);
+        ItemCodex.refreshUnlocks(game.sector());
         assertFalse(ItemCodex.isRevealed(gated));
     }
 
     @Test
-    void anUnlockOnlyCountsForTheGameItWasCheckedIn() {
+    void anUnlockOnlyCountsForTheGameItWasCheckedIn() throws Exception {
         ItemDefinition gated = definition("gated", true, "defeated_ziggurat");
-        ItemDefinitions.clear();
-        try {
-            JSONArray rows = new JSONArray().put(new JSONObject().put("id", "gated").put("section", "bridge")
-                    .put("unique", "true").put("prefixes", "HULL_MULT:1:2").put("unlock", "defeated_ziggurat"));
-            ItemDefinitions.register(rows);
-        } catch (JSONException e) {
-            throw new IllegalStateException(e);
-        }
-        when(sectorMemory.getBoolean("$defeatedZiggurat")).thenReturn(true);
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "gated").put("section", "bridge")
+                .put("unique", "true").put("prefixes", "HULL_MULT:1:2").put("unlock", "defeated_ziggurat")));
+        game.memory().set("$defeatedZiggurat", true);
 
-        ItemCodex.refreshUnlocks(mockSector.sector);
+        ItemCodex.refreshUnlocks(game.sector());
         assertTrue(ItemCodex.isRevealed(gated));
 
-        mockSector.global.when(Global::getSector).thenReturn(mock(SectorAPI.class));
+        game.global().when(Global::getSector).thenReturn(mock(SectorAPI.class));
         assertFalse(ItemCodex.isRevealed(gated));
-        ItemDefinitions.clear();
     }
 
     @Test

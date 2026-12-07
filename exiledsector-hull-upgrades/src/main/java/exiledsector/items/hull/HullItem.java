@@ -130,10 +130,6 @@ public final class HullItem extends Item {
         return section != null && section == section();
     }
 
-    public boolean canSocketInto(ShipSection section, ShipProfile fit) {
-        return canSocketInto(section) && unmetRequirement(fit) == null;
-    }
-
     public String requirementTag() {
         ItemDefinition definition = definition();
         String crew = definition == null ? null : definition.crew();
@@ -232,10 +228,10 @@ public final class HullItem extends Item {
             return super.implicitSlottedLines(withRollRanges, describeContext);
         }
         List<SlottedLine> lines = new ArrayList<>();
-        lines.add(new SlottedLine(null, Translation.msg("hullItem.target.line").arg("section", target.displayName()).styled()));
+        lines.add(new SlottedLine(Translation.msg("hullItem.target.line").arg("section", target.displayName()).styled()));
         if (withRollRanges) {
             String choices = targetChoices().stream().map(ShipSection::displayName).collect(Collectors.joining(", "));
-            lines.add(new SlottedLine(null, Translation.msg("hullItem.target.choices").arg("sections", choices).styled()));
+            lines.add(new SlottedLine(Translation.msg("hullItem.target.choices").arg("sections", choices).styled()));
         }
         lines.addAll(super.implicitSlottedLines(withRollRanges, describeContext));
         return lines;

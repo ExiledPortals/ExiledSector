@@ -1,9 +1,9 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.officer.AtlasOfficer;
+import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.OfficerRolls;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
@@ -45,12 +45,7 @@ class AtlasTerritoryPlacerTest {
     }
 
     private static AtlasGenerator generator(AtlasState state) {
-        return new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
-    }
-
-    @AfterEach
-    void clearExclusions() {
-        TerritoryExclusions.useForTests(Set.of());
+        return new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     private static void grow(AtlasGenerator generator, AtlasState state, TerritoryContext context, Consumer<Set<AtlasCell>> afterEachReveal) {
@@ -102,11 +97,11 @@ class AtlasTerritoryPlacerTest {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
 
-        AtlasReach.refreshReveal(generator, state, TerritoryContext.NONE);
+        AtlasReach.refreshReveal(generator, state, TestTerritories.NO_CONTEXT);
         List<Integer> recordIds = state.officers().stream().map(AtlasOfficer::recordId).toList();
-        AtlasReach.refreshReveal(generator, state, TerritoryContext.NONE);
+        AtlasReach.refreshReveal(generator, state, TestTerritories.NO_CONTEXT);
 
-        assertEquals(31, state.officers().size());
+        assertEquals(OfficerRanks.all().stream().mapToInt(OfficerRank::places).sum(), state.officers().size());
         assertEquals(recordIds, state.officers().stream().map(AtlasOfficer::recordId).toList());
         assertFalse(centres(state).isEmpty());
     }
@@ -116,8 +111,8 @@ class AtlasTerritoryPlacerTest {
         AtlasState first = new AtlasState(SEED);
         AtlasState second = new AtlasState(SEED);
 
-        grow(generator(first), first, TerritoryContext.NONE, visible -> { });
-        grow(generator(second), second, TerritoryContext.NONE, visible -> { });
+        grow(generator(first), first, TestTerritories.NO_CONTEXT, visible -> { });
+        grow(generator(second), second, TestTerritories.NO_CONTEXT, visible -> { });
 
         assertEquals(first.claims(), second.claims());
         assertEquals(first.officers(), second.officers());
@@ -128,7 +123,7 @@ class AtlasTerritoryPlacerTest {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
 
-        grow(generator, state, TerritoryContext.NONE, visible -> {
+        grow(generator, state, TestTerritories.NO_CONTEXT, visible -> {
             for (AtlasCell centre : new HashSet<>(state.claims().values())) {
                 AtlasOfficer officer = state.officerAt(centre);
                 assertNotNull(officer, "no officer commands " + centre);
@@ -146,7 +141,7 @@ class AtlasTerritoryPlacerTest {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
 
-        grow(generator, state, TerritoryContext.NONE, visible -> {
+        grow(generator, state, TestTerritories.NO_CONTEXT, visible -> {
             Set<AtlasCell> centres = new HashSet<>(centres(state));
             for (AtlasCell centre : centres) {
                 for (AtlasCell near : withinLanes(generator, centre, AtlasTerritoryPlacer.CENTRE_SPACING_LANES - 1)) {
@@ -160,7 +155,7 @@ class AtlasTerritoryPlacerTest {
     void aRevealPlacesOnlyAFewTerritoriesOfEachFactionInView() {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
-        Set<AtlasCell> visible = AtlasReach.refreshReveal(generator, state, TerritoryContext.NONE);
+        Set<AtlasCell> visible = AtlasReach.refreshReveal(generator, state, TestTerritories.NO_CONTEXT);
 
         Map<String, Set<AtlasCell>> visibleCentres = new HashMap<>();
         for (AtlasCell cell : visible) {
@@ -179,7 +174,7 @@ class AtlasTerritoryPlacerTest {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
 
-        grow(generator, state, TerritoryContext.NONE, visible -> { });
+        grow(generator, state, TestTerritories.NO_CONTEXT, visible -> { });
 
         for (AtlasOfficer officer : state.officers()) {
             if (officer.isActive()) {
@@ -195,7 +190,7 @@ class AtlasTerritoryPlacerTest {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
 
-        grow(generator, state, TerritoryContext.NONE, visible -> {
+        grow(generator, state, TestTerritories.NO_CONTEXT, visible -> {
             for (AtlasOfficer placed : state.officers()) {
                 if (placed.neverPlaced()) {
                     continue;
@@ -226,7 +221,7 @@ class AtlasTerritoryPlacerTest {
     void aNewCommissionLeavesTheCommissionFactionNoTerritoryAfterTheNextReveal() {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
-        grow(generator, state, TerritoryContext.NONE, visible -> { });
+        grow(generator, state, TestTerritories.NO_CONTEXT, visible -> { });
         assertTrue(state.claims().keySet().stream().anyMatch(cell -> "pirates".equals(state.claimedFaction(cell))));
 
         grow(generator, state, new TerritoryContext("pirates", null, Set.of(), OfficerRolls.NONE), visible -> {
@@ -240,7 +235,7 @@ class AtlasTerritoryPlacerTest {
     void aCompletedCommandCentresOfficerFleesAndItsTerritoryBreaksUp() {
         AtlasState state = new AtlasState(SEED);
         AtlasGenerator generator = generator(state);
-        AtlasReach.refreshReveal(generator, state, TerritoryContext.NONE);
+        AtlasReach.refreshReveal(generator, state, TestTerritories.NO_CONTEXT);
         AtlasCell centre = centres(state).get(0);
         int recordId = state.officerAt(centre).recordId();
 
@@ -253,12 +248,12 @@ class AtlasTerritoryPlacerTest {
 
     @Test
     void noOfficerClaimsSystemsInARegionWhoseFactionsHoldNoTerritory() {
-        TerritoryExclusions.useForTests(Set.of("remnant"));
+        TestTerritories.excludeFromTerritory("remnant");
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rulesWithRemnantRegion(), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rulesWithRemnantRegion(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         Set<AtlasCell> seen = new HashSet<>();
 
-        grow(generator, state, TerritoryContext.NONE, visible -> {
+        grow(generator, state, TestTerritories.NO_CONTEXT, visible -> {
             seen.addAll(visible);
             state.claims().keySet().forEach(cell -> assertFalse(generator.isTerritoryless(cell), cell.toString()));
         });
@@ -270,12 +265,12 @@ class AtlasTerritoryPlacerTest {
     @Test
     void claimsAlreadyInsideATerritorylessRegionAreReleasedOnTheNextReveal() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rulesWithRemnantRegion(), AtlasUnlocks.NONE, state);
-        grow(generator, state, TerritoryContext.NONE, visible -> { });
+        AtlasGenerator generator = new AtlasGenerator(SEED, rulesWithRemnantRegion(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
+        grow(generator, state, TestTerritories.NO_CONTEXT, visible -> { });
         assertTrue(state.claims().keySet().stream().anyMatch(cell -> "remnant".equals(state.claimedFaction(cell))));
 
-        TerritoryExclusions.useForTests(Set.of("remnant"));
-        AtlasReach.refreshReveal(generator, state, TerritoryContext.NONE);
+        TestTerritories.excludeFromTerritory("remnant");
+        AtlasReach.refreshReveal(generator, state, TestTerritories.NO_CONTEXT);
 
         state.claims().keySet().forEach(cell -> assertFalse(generator.isTerritoryless(cell), cell.toString()));
         assertTrue(state.officers().stream().filter(officer -> "remnant".equals(officer.factionId())).noneMatch(AtlasOfficer::isActive));

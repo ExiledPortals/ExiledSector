@@ -71,10 +71,6 @@ final class BattleEffects {
         return effects.isEmpty();
     }
 
-    int size() {
-        return effects.size();
-    }
-
     void advance(float amount) {
         Iterator<Effect> iterator = effects.iterator();
         while (iterator.hasNext()) {

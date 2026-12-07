@@ -5,9 +5,12 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.ModuleHullItems;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.refit.RefitButtonConfig;
+import exiledsector.ui.refit.RefitModuleTabs;
 import exiledsector.ui.refit.RefitScreenLayout;
+import lunalib.backend.ui.refit.RefitButtonAdder;
 import lunalib.lunaRefit.LunaRefitManager;
 
 public class HullItemsRefitButton extends FullScreenRefitButton {
@@ -22,7 +25,14 @@ public class HullItemsRefitButton extends FullScreenRefitButton {
     }
 
     public static boolean openPanel(InputEventAPI event) {
-        return HullUpgradesSetting.enabled() && openScreen(HullItemsRefitButton.class, event);
+        if (!HullUpgradesSetting.enabled()) {
+            return false;
+        }
+        RefitButtonAdder adder = RefitPanelLauncher.refitButtonAdder();
+        if (adder != null && opensOnParent(adder.getMember(), adder.getVariant())) {
+            return openScreenOnModuleTabParent(HullItemsRefitButton.class);
+        }
+        return openScreen(HullItemsRefitButton.class, event);
     }
 
     @Override
@@ -43,6 +53,45 @@ public class HullItemsRefitButton extends FullScreenRefitButton {
     @Override
     public boolean isClickable(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
         return enabled();
+    }
+
+    @Override
+    public boolean shouldShow(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
+        return !RefitButtonConfig.buttonUnderHullMods() && enabled();
+    }
+
+    @Override
+    public void onClick(FleetMemberAPI member, ShipVariantAPI variant, InputEventAPI event, MarketAPI market) {
+        if (enabled() && opensOnParent(member, variant)) {
+            openScreenOnModuleTabParent(HullItemsRefitButton.class);
+        }
+    }
+
+    @Override
+    protected boolean opensOnModuleTab(FleetMemberAPI member, ShipVariantAPI variant) {
+        return holdsHullItems(member, variant);
+    }
+
+    static boolean opensOnParent(FleetMemberAPI member, ShipVariantAPI variant) {
+        return member != null && !holdsHullItems(member, variant);
+    }
+
+    static boolean holdsHullItems(FleetMemberAPI member, ShipVariantAPI variant) {
+        return !RefitModuleTabs.isModuleTab(member) || RefitModuleTabs.showsDockedShip(member, variant) || ModuleHullItems.ownRecordId(variant) != null;
+    }
+
+    static void adoptShownRecord(FleetMemberAPI member, ShipVariantAPI variant) {
+        if (!RefitModuleTabs.isModuleTab(member)) {
+            return;
+        }
+        if (RefitModuleTabs.showsDockedShip(member, variant)) {
+            RefitModuleTabs.adoptDockedShip(member, variant);
+            return;
+        }
+        String moduleRecordId = ModuleHullItems.ownRecordId(variant);
+        if (moduleRecordId != null && !moduleRecordId.equals(member.getId())) {
+            member.setId(moduleRecordId);
+        }
     }
 
     @Override

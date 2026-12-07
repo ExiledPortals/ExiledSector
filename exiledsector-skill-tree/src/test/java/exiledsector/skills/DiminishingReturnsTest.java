@@ -11,7 +11,6 @@ import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
 import exiledsector.effects.SkillTreeEffectSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -20,10 +19,10 @@ import java.util.Set;
 
 import static exiledsector.skills.TestTrees.node;
 import static exiledsector.skills.TestTrees.registered;
+import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class DiminishingReturnsTest {
 
     private static final StatBaseline CRUISER = new StatBaseline(1000f, 8000f, 10000f, 500f, 50f);
@@ -33,7 +32,7 @@ class DiminishingReturnsTest {
 
     @BeforeEach
     void setUp() {
-        SkillNode root = register("root_1", new SkillType.Builder("root", "Root", "a.png", SkillTier.ROOT).build());
+        SkillNode root = register("root_1", type("root", "Root", SkillTier.ROOT).build());
         data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
     }
@@ -55,7 +54,7 @@ class DiminishingReturnsTest {
     }
 
     private static SkillType.Builder small(String id, SkillTypeEffect... effects) {
-        return new SkillType.Builder(id, id, "a.png", SkillTier.SMALL).effects(List.of(effects));
+        return type(id, id, SkillTier.SMALL).effects(List.of(effects));
     }
 
     private static SkillEffect range(WeaponScope scope) {

@@ -1,6 +1,5 @@
 package exiledsector.motes;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CollisionGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEngineLayers;
@@ -8,15 +7,14 @@ import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,31 +35,25 @@ import static org.mockito.Mockito.when;
 
 class MotesTest {
 
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = TestGame.inCombat();
+
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = mock(CombatEngineAPI.class);
-        when(engine.getCustomData()).thenReturn(new HashMap<>());
+        engine = game.engine();
         when(engine.isMissileAlive(any())).thenReturn(true);
-        when(engine.isEntityInPlay(any())).thenReturn(true);
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getCombatEngine).thenReturn(engine);
     }
 
-    @AfterEach
-    void tearDown() {
-        global.close();
+    private ShipAPI ship(int owner) {
+        return inPlay(TestShip.ship().owner(owner));
     }
 
-    private static ShipAPI ship(int owner) {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getLocation()).thenReturn(new Vector2f());
-        when(ship.getVelocity()).thenReturn(new Vector2f());
-        return ship;
+    private ShipAPI inPlay(TestShip ship) {
+        ShipAPI built = ship.build();
+        game.combat().add(built);
+        return built;
     }
 
     private MissileAPI spawnedMote() {
@@ -127,8 +119,7 @@ class MotesTest {
 
     @Test
     void deadSourcesLaunchNothing() {
-        ShipAPI source = ship(0);
-        when(source.isAlive()).thenReturn(false);
+        ShipAPI source = inPlay(TestShip.ship().dead());
 
         assertNull(Motes.launch(launchFrom(source, ship(1))));
         verify(engine, never()).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
@@ -144,8 +135,7 @@ class MotesTest {
     @Test
     void theHomingAiDriftsFirstThenHeadsForItsTargetWhileSpinning() {
         ShipAPI source = ship(0);
-        ShipAPI target = ship(1);
-        when(target.getLocation()).thenReturn(new Vector2f(100f, 0f));
+        ShipAPI target = inPlay(TestShip.ship().enemy().at(100f, 0f));
         when(engine.getAimPointWithLeadForAutofire(any(), anyFloat(), eq(target), anyFloat())).thenReturn(new Vector2f(100f, 0f));
         MissileAPI mote = flyingMote(source);
         MoteHomingAI ai = new MoteHomingAI(mote, target, true);
@@ -162,16 +152,11 @@ class MotesTest {
     @Test
     void theHomingAiRetargetsTheNearestEnemyShipWhenItsTargetDies() {
         ShipAPI source = ship(0);
-        ShipAPI deadTarget = ship(1);
-        when(deadTarget.isAlive()).thenReturn(false);
-        ShipAPI far = ship(1);
-        when(far.getLocation()).thenReturn(new Vector2f(900f, 0f));
-        ShipAPI near = ship(1);
-        when(near.getLocation()).thenReturn(new Vector2f(300f, 0f));
+        ShipAPI deadTarget = inPlay(TestShip.ship().enemy().dead());
+        ShipAPI far = inPlay(TestShip.ship().enemy().at(900f, 0f));
+        ShipAPI near = inPlay(TestShip.ship().enemy().at(300f, 0f));
         ShipAPI ally = ship(0);
-        CollisionGridAPI grid = mock(CollisionGridAPI.class);
-        when(grid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(call -> List.<Object>of(far, ally, near).iterator());
-        when(engine.getShipGrid()).thenReturn(grid);
+        game.combat().shipGridOver(List.of(far, ally, near));
         when(engine.getAimPointWithLeadForAutofire(any(), anyFloat(), any(), anyFloat())).thenReturn(new Vector2f(300f, 0f));
         MoteHomingAI ai = new MoteHomingAI(flyingMote(source), deadTarget, false);
 
@@ -198,11 +183,8 @@ class MotesTest {
     @Test
     void retargetScansAreThrottledWhileNothingIsInRange() {
         ShipAPI source = ship(0);
-        ShipAPI deadTarget = ship(1);
-        when(deadTarget.isAlive()).thenReturn(false);
-        CollisionGridAPI grid = mock(CollisionGridAPI.class);
-        when(grid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(call -> List.of().iterator());
-        when(engine.getShipGrid()).thenReturn(grid);
+        ShipAPI deadTarget = inPlay(TestShip.ship().enemy().dead());
+        CollisionGridAPI grid = game.combat().shipGridOver(List.of());
         MoteHomingAI ai = new MoteHomingAI(flyingMote(source), deadTarget, true);
         ai.advance(MoteHomingAI.DRIFT_SECONDS);
 
@@ -215,8 +197,7 @@ class MotesTest {
 
     @Test
     void motesFizzleWhenTheirSourceDies() {
-        ShipAPI source = ship(0);
-        when(source.isAlive()).thenReturn(false);
+        ShipAPI source = inPlay(TestShip.ship().dead());
         MissileAPI mote = flyingMote(source);
 
         new MoteHomingAI(mote, ship(1), true).advance(1f);
@@ -226,8 +207,7 @@ class MotesTest {
 
     @Test
     void phasedOrHulkedTargetsAreNotValid() {
-        ShipAPI phased = ship(1);
-        when(phased.isPhased()).thenReturn(true);
+        ShipAPI phased = inPlay(TestShip.ship().enemy().phased());
         ShipAPI hulk = ship(1);
         when(hulk.isHulk()).thenReturn(true);
 

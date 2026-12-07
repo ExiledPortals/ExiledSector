@@ -121,21 +121,6 @@ class AtlasOfficerTest {
     }
 
     @Test
-    void rankAndIdentificationChangeOnlyThemselves() {
-        AtlasOfficer officer = waiting().takingCommand(CENTRE, "arrived:1");
-
-        AtlasOfficer promoted = officer.seatedAt("captain", 3);
-        assertEquals("captain", promoted.rankId());
-        assertEquals(3, promoted.seat());
-        assertEquals(officer.history(), promoted.history());
-        assertEquals(CENTRE, promoted.commandCentre());
-
-        AtlasOfficer identified = officer.identifiedNow();
-        assertTrue(identified.identified());
-        assertEquals(officer.rankId(), identified.rankId());
-    }
-
-    @Test
     void carriedRewardsOfAnUnknownKindAreSkippedWhenDecoding() {
         AtlasOfficer officer = new AtlasOfficer(12, "tritachyon", 1L, -2L, "admiral", CENTRE, "reckless", "paragon", "paragon_Elite", 3L, -4L,
                 List.of(), Map.of(), List.of("crafting_item:7:kernel", "subroutine:1:old_subroutine", "hull_item:2:bridge"), 0, false, AtlasOfficer.Status.ACTIVE, true, List.of(), 40, true, 5,
@@ -155,7 +140,6 @@ class AtlasOfficerTest {
         assertEquals(Map.of("faulty_grid", "humbled", "comp_armor", "rammed"), scarred.dmodScars());
         assertEquals(scarred, AtlasOfficer.decode(scarred.recordId(), scarred.encode()));
         assertEquals(scarred, scarred.withScarDMod("faulty_grid", "rammed"));
-        assertEquals(Map.of("comp_armor", "rammed"), scarred.withDModIds(List.of("comp_armor")).dmodScars());
         assertEquals(Map.of("faulty_grid", "humbled"),
                 scarred.flying(new FlagshipCatalogue.Flagship("eagle", "eagle_Assault"), List.of("faulty_grid")).dmodScars());
     }
@@ -180,21 +164,6 @@ class AtlasOfficerTest {
         assertEquals(List.of(new CarriedItem(RewardKind.CRAFTING_ITEM, "kernel", null, 2)), officer.carried());
     }
 
-    @Test
-    void scarsDModsAndCarriedItemsChangeOnlyThemselves() {
-        AtlasOfficer officer = waiting().takingCommand(CENTRE, "arrived:1");
-        List<CarriedItem> carried = List.of(new CarriedItem(RewardKind.CRAFTING_ITEM, "kernel", null, 3));
-
-        AtlasOfficer changed = officer.withScars(Map.of("veteran", 2)).withDModIds(List.of("faulty_grid")).withCarried(carried);
-
-        assertEquals(Map.of("veteran", 2), changed.scars());
-        assertEquals(List.of("faulty_grid"), changed.dmodIds());
-        assertEquals(carried, changed.carried());
-        assertEquals(officer.history(), changed.history());
-        assertEquals(CENTRE, changed.commandCentre());
-        assertEquals(changed, AtlasOfficer.decode(changed.recordId(), changed.encode()));
-    }
-
     private static AtlasOfficer fullyFilled() {
         return new AtlasOfficer(12, "tritachyon", 1L, -2L, "admiral", CENTRE, "reckless", "paragon", "paragon_Elite", 3L, -4L,
                 List.of("degraded_engines", "faulty_grid"), Map.of("scar_a", 2), List.of("crafting_item:4:kernel"), 3, false, AtlasOfficer.Status.ACTIVE, true, List.of("arrived:1"), 40, false, 5, "portrait.png", Map.of("faulty_grid", "scar_a"));
@@ -208,8 +177,8 @@ class AtlasOfficerTest {
                 copy("withDefeats", officer -> officer.withDefeats(9), "defeats"),
                 copy("withHistory", officer -> officer.withHistory("moved:1:2"), "history"),
                 copy("withScars", officer -> officer.withScars(Map.of("scar_b", 1)), "scars"),
-                copy("withDModIds", officer -> officer.withDModIds(List.of("degraded_engines", "comp_armor")), "dmodIds", "dmodScars"),
                 copy("withScarDMod", officer -> officer.withScarDMod("comp_armor", "rammed"), "dmodIds", "dmodScars"),
+                copy("withScarDMod without a scar", officer -> officer.withScarDMod("comp_armor", null), "dmodIds"),
                 copy("withCarried", officer -> officer.withCarried(carried), "carriedItems"),
                 copy("withPortrait", officer -> officer.withPortrait("other.png"), "portraitPath"),
                 copy("seatedAt", officer -> officer.seatedAt("captain", 2), "rankId", "seat"),

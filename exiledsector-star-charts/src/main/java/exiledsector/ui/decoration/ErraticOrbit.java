@@ -87,16 +87,4 @@ final class ErraticOrbit {
         float sin = (float) Math.sin(angle);
         return (float) Math.toDegrees(Math.atan2(outward * sin + around * cos, outward * cos - around * sin));
     }
-
-    float minRadius() {
-        return trackRadius * (1f - wobble.share() - ripple.share());
-    }
-
-    float maxRadius() {
-        return trackRadius * (1f + wobble.share() + ripple.share());
-    }
-
-    boolean clockwise() {
-        return direction < 0;
-    }
 }

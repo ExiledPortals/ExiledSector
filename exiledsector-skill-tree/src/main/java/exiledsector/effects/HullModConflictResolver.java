@@ -2,13 +2,10 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.compat.MagicLibCompat;
-import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.PhantomHullModStatus;
-import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillType;
 import org.magiclib.util.MagicIncompatibleHullmods;
 
@@ -17,12 +14,6 @@ import java.util.List;
 public final class HullModConflictResolver {
 
     private HullModConflictResolver() {
-    }
-
-    public static void removeConflicts(FleetMemberAPI member, ShipVariantAPI variant) {
-        if (member == null || SkillDataResolver.isNpcTree(variant)) return;
-
-        removeConflicts(AllocatedNode.of(ShipSkillDataManager.get(member.getId())), variant);
     }
 
     static void removeConflicts(List<AllocatedNode> allocatedNodes, ShipVariantAPI variant) {

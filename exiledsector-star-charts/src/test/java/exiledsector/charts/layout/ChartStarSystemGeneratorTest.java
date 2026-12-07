@@ -17,7 +17,6 @@ import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.GenContext
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.GenResult;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import com.fs.starfarer.api.impl.campaign.procgen.TerrainGenDataSpec;
-import exiledsector.MockSector;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin.CoronaParams;
 import exiledsector.charts.wormhole.ChartWormholePlacement;
 import exiledsector.charts.anomaly.AnomalyLayoutSite;
@@ -28,6 +27,8 @@ import exiledsector.charts.layout.abyss.AbyssPalette;
 import exiledsector.charts.layout.abyss.AbyssalDarknessTerrainPlugin;
 import exiledsector.charts.layout.abyss.ChartAbyss;
 import exiledsector.charts.layout.abyss.ChartPhotospherePlugin;
+import exiledsector.testkit.TestGame;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,14 +64,13 @@ class ChartStarSystemGeneratorTest {
     private static final List<String> STARS = List.of("star_yellow", "star_red_dwarf", "black_hole", "star_neutron");
     private static final List<String> CATEGORIES = List.of("cat_barren", "cat_frozen", "cat_magfield");
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private Random previousRandom;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        SettingsAPI settings = game.settings();
         List<PlanetSpecAPI> specs = new ArrayList<>();
         for (String id : STARS) {
             PlanetSpecAPI spec = mock(PlanetSpecAPI.class);
@@ -98,7 +98,6 @@ class ChartStarSystemGeneratorTest {
     @AfterEach
     void tearDown() {
         StarSystemGenerator.random = previousRandom;
-        mockSector.close();
     }
 
     private static ChartLayoutRecipe recipe(Map<String, Float> stars, Map<String, Float> categories) {
@@ -142,7 +141,7 @@ class ChartStarSystemGeneratorTest {
         when(system.initNonStarCenter()).thenReturn(centreToken);
         CustomCampaignEntityAPI photosphere = mock(CustomCampaignEntityAPI.class);
         when(system.addCustomEntity(any(), any(), eq(ChartPhotospherePlugin.ENTITY_TYPE), any(), any())).thenReturn(photosphere);
-        AbyssPalette red = new AbyssPalette("red", new Color(255, 0, 50), new Color(77, 0, 15), 1f);
+        AbyssPalette red = new AbyssPalette(new Color(255, 0, 50), new Color(77, 0, 15), 1f);
         ChartLayoutRecipe abyssal = new ChartLayoutRecipe(new ChartLook(List.of("graphics/backgrounds/background4.jpg"), List.of(), 0f, null, 0f,
                 Map.of(), Map.of(), false, "", Map.of(red, 1f)), new ChartShape(Map.of(StarSystemType.DEEP_SPACE, 1f), 0, 0, Float.NaN, Map.of(), ""));
         ChartStarSystemGenerator generator = spy(new ChartStarSystemGenerator(StarAge.OLD, StarSystemType.DEEP_SPACE, abyssal, null));

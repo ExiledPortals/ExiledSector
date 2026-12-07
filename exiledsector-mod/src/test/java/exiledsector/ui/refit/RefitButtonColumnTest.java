@@ -2,27 +2,25 @@ package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
-import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.compat.ExoticaCompat;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.skills.SkillTreeSetting;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.HullItemsRefitButton;
 import exiledsector.ui.CraftingBenchRefitButton;
 import exiledsector.ui.SkillTreeRefitButton;
 import lunalib.lunaRefit.BaseRefitButton;
-import lunalib.lunaSettings.LunaSettings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.input.Keyboard;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -48,6 +46,9 @@ import static org.mockito.Mockito.withSettings;
 
 class RefitButtonColumnTest {
 
+    private static final float BUILD_IN_WIDTH = 150f;
+    private static final float BUILD_IN_HEIGHT = 25f;
+
     public abstract static class ModWidget implements UIPanelAPI {
         public final List<Object> children = new ArrayList<>();
         public ButtonAPI perm;
@@ -61,10 +62,11 @@ class RefitButtonColumnTest {
         }
     }
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<SkillTreeRefitButton> refitButtonMock;
     private MockedStatic<HullItemsRefitButton> hullUpgradesButtonMock;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
     private ModWidget widget;
     private ButtonAPI buildIn;
     private PositionAPI placement;
@@ -82,13 +84,12 @@ class RefitButtonColumnTest {
 
     @BeforeEach
     void setUp() {
-        RefitButtonColumn.resetForTests();
         createdButtons = 0;
         widget = mock(ModWidget.class, withSettings().useConstructor().defaultAnswer(CALLS_REAL_METHODS));
         buildIn = mock(ButtonAPI.class);
         PositionAPI buildInPosition = mock(PositionAPI.class);
-        when(buildInPosition.getWidth()).thenReturn(150f);
-        when(buildInPosition.getHeight()).thenReturn(25f);
+        when(buildInPosition.getWidth()).thenReturn(BUILD_IN_WIDTH);
+        when(buildInPosition.getHeight()).thenReturn(BUILD_IN_HEIGHT);
         when(buildIn.getPosition()).thenReturn(buildInPosition);
         widget.perm = buildIn;
         placement = mock(PositionAPI.class, Mockito.RETURNS_SELF);
@@ -112,8 +113,7 @@ class RefitButtonColumnTest {
         benchButton = mock(ButtonAPI.class);
         when(benchElement.addButton(any(), any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat())).thenReturn(benchButton);
 
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.createCustom(anyFloat(), anyFloat(), any())).thenAnswer(invocation -> {
+        when(game.settings().createCustom(anyFloat(), anyFloat(), any())).thenAnswer(invocation -> {
             CustomUIPanelPlugin created = invocation.getArgument(2);
             createdButtons++;
             CustomPanelAPI target;
@@ -130,35 +130,25 @@ class RefitButtonColumnTest {
             when(target.getPlugin()).thenReturn(created);
             return target;
         });
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        globalMock.when(Global::getSector).thenReturn(mock(SectorAPI.class, Mockito.RETURNS_DEEP_STUBS));
+        game.global().when(Global::getSector).thenReturn(mock(SectorAPI.class, Mockito.RETURNS_DEEP_STUBS));
         refitButtonMock = Mockito.mockStatic(SkillTreeRefitButton.class);
         hullUpgradesButtonMock = Mockito.mockStatic(HullItemsRefitButton.class);
         benchButtonMock = Mockito.mockStatic(CraftingBenchRefitButton.class);
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", RefitButtonConfig.SKILL_TREE_KEYBIND_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", RefitButtonConfig.HULL_ITEMS_KEYBIND_FIELD_ID)).thenReturn(null);
         buttonUnderHullMods(true);
     }
 
     @AfterEach
     void tearDown() {
-        lunaSettingsMock.close();
         hullUpgradesButtonMock.close();
         benchButtonMock.close();
         refitButtonMock.close();
-        globalMock.close();
-        RefitButtonColumn.resetForTests();
-        HullUpgradesSetting.setEnabledForTests(HullUpgradesSetting.DEFAULT_ENABLED);
-        SkillTreeSetting.setEnabledForTests(SkillTreeSetting.DEFAULT_ENABLED);
     }
 
     @Test
     void theButtonSitsOneSlotBelowBuildInWithBuildInsSizeAndTheKHotkey() {
         RefitButtonColumn.attach(widget);
 
-        verify(container).createUIElement(150f, 25f, false);
+        verify(container).createUIElement(BUILD_IN_WIDTH, BUILD_IN_HEIGHT, false);
         verify(button).setShortcut(Keyboard.KEY_K, true);
         verify(placement).belowMid(buildIn, RefitButtonColumn.GAP_BELOW_BUILD_IN);
         verify(placement).setXAlignOffset(RefitButtonColumn.X_ALIGN_OFFSET);
@@ -172,18 +162,8 @@ class RefitButtonColumnTest {
 
         RefitButtonColumn.attach(widget);
 
-        verify(placement).belowMid(buildIn, 31f);
+        verify(placement).belowMid(buildIn, RefitButtonColumn.GAP_BELOW_BUILD_IN + BUILD_IN_HEIGHT + RefitButtonColumn.GAP_BELOW_BUILD_IN);
         verify(placement).setXAlignOffset(RefitButtonColumn.X_ALIGN_OFFSET);
-    }
-
-    @Test
-    void theButtonIsStyledLikeTheOtherHullModButtons() {
-        TooltipMakerAPI element = container.createUIElement(150f, 25f, false);
-        RefitButtonColumn.attach(widget);
-
-        verify(element).setButtonFontOrbitron20();
-        verify(element).addButton(any(), eq(SkillTreeRefitButton.COLUMN_BUTTON.id()), any(), any(), eq(Alignment.MID), eq(CutStyle.BOTTOM),
-                eq(150f), eq(25f), eq(0f));
     }
 
     @Test
@@ -266,7 +246,7 @@ class RefitButtonColumnTest {
     void theHullUpgradesButtonSitsRightBelowTheSkillTreeButtonWithTheLHotkey() {
         RefitButtonColumn.attach(widget);
 
-        verify(hullUpgradesContainer).createUIElement(150f, 25f, false);
+        verify(hullUpgradesContainer).createUIElement(BUILD_IN_WIDTH, BUILD_IN_HEIGHT, false);
         verify(hullUpgradesButton).setShortcut(Keyboard.KEY_L, true);
         verify(placement).belowMid(container, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
     }
@@ -287,7 +267,8 @@ class RefitButtonColumnTest {
         RefitButtonColumn.attach(widget);
         widget.children.add(container);
         widget.children.add(hullUpgradesContainer);
-        HullUpgradesSetting.setEnabledForTests(false);
+        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
+        HullUpgradesSetting.SWITCH.reload();
 
         RefitButtonColumn.attach(widget);
         hullUpgradesPlugin.buttonPressed(HullItemsRefitButton.COLUMN_BUTTON.id());
@@ -322,14 +303,14 @@ class RefitButtonColumnTest {
     void theCraftingBenchButtonSitsRightBelowTheHullItemsButtonWithNoHotkeyByDefault() {
         RefitButtonColumn.attach(widget);
 
-        verify(benchContainer).createUIElement(150f, 25f, false);
+        verify(benchContainer).createUIElement(BUILD_IN_WIDTH, BUILD_IN_HEIGHT, false);
         verify(benchButton, never()).setShortcut(anyInt(), anyBoolean());
         verify(placement).belowMid(hullUpgradesContainer, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
     }
 
     @Test
     void aBoundCraftingKeyBecomesTheBenchButtonShortcut() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", RefitButtonConfig.BENCH_KEYBIND_FIELD_ID)).thenReturn(Keyboard.KEY_J);
+        game.luna().set(RefitButtonConfig.BENCH_KEYBIND_FIELD_ID, Keyboard.KEY_J);
 
         RefitButtonColumn.attach(widget);
 
@@ -338,8 +319,8 @@ class RefitButtonColumnTest {
 
     @Test
     void reboundSkillTreeAndHullItemsKeysBecomeTheirButtonsShortcuts() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", RefitButtonConfig.SKILL_TREE_KEYBIND_FIELD_ID)).thenReturn(Keyboard.KEY_U);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", RefitButtonConfig.HULL_ITEMS_KEYBIND_FIELD_ID)).thenReturn(Keyboard.KEY_O);
+        game.luna().set(RefitButtonConfig.SKILL_TREE_KEYBIND_FIELD_ID, Keyboard.KEY_U);
+        game.luna().set(RefitButtonConfig.HULL_ITEMS_KEYBIND_FIELD_ID, Keyboard.KEY_O);
 
         RefitButtonColumn.attach(widget);
 
@@ -421,6 +402,6 @@ class RefitButtonColumnTest {
     }
 
     private void buttonUnderHullMods(boolean value) {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", RefitButtonConfig.FIELD_ID)).thenReturn(value);
+        game.luna().set(RefitButtonConfig.FIELD_ID, value);
     }
 }

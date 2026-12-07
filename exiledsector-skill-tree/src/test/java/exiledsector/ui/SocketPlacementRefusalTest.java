@@ -2,11 +2,11 @@ package exiledsector.ui;
 
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
-import exiledsector.MockSector;
 import exiledsector.items.Item;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.node.AnchorFan;
 import exiledsector.ui.node.NodeSearch;
 import exiledsector.ui.node.TreeAllocationSession;
@@ -14,11 +14,11 @@ import exiledsector.ui.socket.ItemStoragePanel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -32,20 +32,20 @@ class SocketPlacementRefusalTest {
 
     private static final String REFUSAL = "Second Bypass can't be installed";
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final TreeAllocationSession treeSession = mock(TreeAllocationSession.class);
     private final ItemStoragePanel storagePanel = mock(ItemStoragePanel.class);
     private final AtomicReference<ItemStoragePanel.Listener> storageListener = new AtomicReference<>();
-    private final SkillNode socket = new SkillNode("socket_2", new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build(),
-            List.of(), 0f, 0f);
+    private final SkillNode socket = TestTrees.unregistered("socket_2", TestTrees.type("socket_type", "Socket", SkillTier.SOCKET).build());
     private final Item secondBypass = mock(Item.class);
     private final Item volume = mock(Item.class);
-    private MockSector mockSector;
     private MockedStatic<ItemStoragePanel> storagePanelMock;
     private SocketPlacement placement;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         storagePanelMock = Mockito.mockStatic(ItemStoragePanel.class);
         storagePanelMock.when(() -> ItemStoragePanel.openSocketItems(any(), any(), any(), any())).thenAnswer(invocation -> {
             storageListener.set(invocation.getArgument(3));
@@ -65,7 +65,6 @@ class SocketPlacementRefusalTest {
     @AfterEach
     void tearDown() {
         storagePanelMock.close();
-        mockSector.close();
     }
 
     @Test

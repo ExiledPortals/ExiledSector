@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -87,7 +86,6 @@ class WeaponSlotConversionTest {
         assertEquals(WeaponType.BALLISTIC, ballistic.getWeaponType());
         assertEquals(Set.of(slotTag("WS0001", WeaponType.BALLISTIC), WeaponSlotConversion.HULL_TAG), variant.getHullSpec().getTags());
         assertTrue(shared.getTags().isEmpty());
-        assertTrue(WeaponSlotConversion.converted(variant.getHullSpec()));
     }
 
     @Test
@@ -173,7 +171,6 @@ class WeaponSlotConversionTest {
         assertEquals(WeaponType.HYBRID, slotType(variant, "WS0002"));
         assertEquals(WeaponType.HYBRID, hybrid.getWeaponType());
         assertEquals(Set.of("other_tag"), variant.getHullSpec().getTags());
-        assertFalse(WeaponSlotConversion.converted(variant.getHullSpec()));
     }
 
     @Test

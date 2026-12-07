@@ -28,10 +28,6 @@ public final class NpcFactionVolumes {
         VOLUME_BY_FACTION.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        VOLUME_BY_FACTION.register(rows);
-    }
-
     private static Map<String, String> parseTable(JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
         CsvRows.forEachIdRow(rows, FACTION_COLUMN, (faction, row) -> {
@@ -53,9 +49,5 @@ public final class NpcFactionVolumes {
     public static List<String> factionsIn(String volume) {
         return VOLUME_BY_FACTION.get().entrySet().stream().filter(entry -> entry.getValue().equals(volume)).map(Map.Entry::getKey)
                 .sorted().toList();
-    }
-
-    public static void clear() {
-        VOLUME_BY_FACTION.clear();
     }
 }

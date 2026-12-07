@@ -1,0 +1,96 @@
+package exiledsector.testkit;
+
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.campaign.rules.Memory;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+public final class TestFleet {
+
+    private final List<FleetMemberAPI> members = new ArrayList<>();
+    private String factionId = "independent";
+    private String name = "Test Fleet";
+    private boolean playerFleet;
+    private PersonAPI commander;
+
+    private TestFleet() {
+    }
+
+    public static TestFleet fleet() {
+        return new TestFleet();
+    }
+
+    public static CampaignFleetAPI of(FleetMemberAPI... members) {
+        return fleet().members(members).build();
+    }
+
+    public TestFleet members(FleetMemberAPI... fleetMembers) {
+        members.addAll(List.of(fleetMembers));
+        return this;
+    }
+
+    public TestFleet faction(String factionId) {
+        this.factionId = factionId;
+        return this;
+    }
+
+    public TestFleet name(String name) {
+        this.name = name;
+        return this;
+    }
+
+    public TestFleet player() {
+        this.playerFleet = true;
+        return this;
+    }
+
+    public TestFleet commander(PersonAPI commander) {
+        this.commander = commander;
+        return this;
+    }
+
+    public CampaignFleetAPI build() {
+        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
+        FleetDataAPI fleetData = mock(FleetDataAPI.class);
+        FactionAPI faction = mock(FactionAPI.class);
+        MemoryAPI memory = new Memory();
+        CargoAPI cargo = mock(CargoAPI.class);
+        when(fleet.getFleetData()).thenReturn(fleetData);
+        when(fleetData.getFleet()).thenReturn(fleet);
+        when(fleetData.getMembersListCopy()).thenAnswer(call -> new ArrayList<>(members));
+        when(fleetData.getMembersInPriorityOrder()).thenAnswer(call -> new ArrayList<>(members));
+        when(fleetData.getCombatReadyMembersListCopy()).thenAnswer(call -> new ArrayList<>(members));
+        when(fleetData.getMembersListWithFightersCopy()).thenAnswer(call -> new ArrayList<>(members));
+        when(fleetData.getNumMembers()).thenAnswer(call -> members.size());
+        doAnswer(call -> {
+            FleetMemberAPI added = call.getArgument(0);
+            members.add(added);
+            when(added.getFleetData()).thenReturn(fleetData);
+            return null;
+        }).when(fleetData).addFleetMember(any(FleetMemberAPI.class));
+        doAnswer(call -> members.remove(call.<FleetMemberAPI>getArgument(0))).when(fleetData).removeFleetMember(any(FleetMemberAPI.class));
+        when(fleet.getMembersWithFightersCopy()).thenAnswer(call -> new ArrayList<>(members));
+        when(faction.getId()).thenReturn(factionId);
+        when(fleet.getFaction()).thenReturn(faction);
+        when(fleet.getName()).thenReturn(name);
+        when(fleet.isPlayerFleet()).thenReturn(playerFleet);
+        when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
+        when(fleet.getMemory()).thenReturn(memory);
+        when(fleet.getCargo()).thenReturn(cargo);
+        when(fleet.getCommander()).thenReturn(commander);
+        members.forEach(member -> when(member.getFleetData()).thenReturn(fleetData));
+        return fleet;
+    }
+}

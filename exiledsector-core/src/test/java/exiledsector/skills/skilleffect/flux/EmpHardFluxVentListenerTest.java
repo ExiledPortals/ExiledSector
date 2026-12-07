@@ -3,11 +3,11 @@ package exiledsector.skills.skilleffect.flux;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -35,10 +35,7 @@ class EmpHardFluxVentListenerTest {
     @Test
     void empDamageTakenVentsItsShareFromHardFluxOnly() {
         FluxTrackerAPI flux = flux(1000f, 400f);
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getFluxTracker()).thenReturn(flux);
-        when(ship.getMutableStats().getDynamic().getValue(EmpHardFluxVentListener.VENT_PERCENT_KEY, 0f)).thenReturn(25f);
+        ShipAPI ship = TestShip.ship().fluxTracker(flux).dynamic(EmpHardFluxVentListener.VENT_PERCENT_KEY, 25f).build();
 
         new EmpHardFluxVentListener(ship).reportDamageApplied(null, ship, empHit(800f));
 
@@ -49,9 +46,7 @@ class EmpHardFluxVentListenerTest {
     @Test
     void hitsWithoutEmpLeaveFluxAlone() {
         FluxTrackerAPI flux = flux(500f, 300f);
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getFluxTracker()).thenReturn(flux);
+        ShipAPI ship = TestShip.ship().fluxTracker(flux).build();
 
         new EmpHardFluxVentListener(ship).reportDamageApplied(null, ship, empHit(0f));
 

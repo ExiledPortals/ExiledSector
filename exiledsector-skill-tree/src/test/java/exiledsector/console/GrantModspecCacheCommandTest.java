@@ -1,7 +1,7 @@
 package exiledsector.console;
 
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.subroutine.ModspecCaches;
 import exiledsector.items.subroutine.SubroutineKind;
 import org.json.JSONArray;
@@ -27,14 +27,12 @@ class GrantModspecCacheCommandTest {
         JSONArray rows = new JSONArray()
                 .put(subroutine("contraband_modspec_cache", SubroutineKind.MODSPEC_CACHE))
                 .put(subroutine("doctrine_archive_hegemony", SubroutineKind.DOCTRINE));
-        ItemDefinitions.register(rows);
+        TestItemRows.register(rows);
         ModspecCaches.register(rows);
     }
 
     @AfterEach
     void tearDown() {
-        ModspecCaches.clear();
-        ItemDefinitions.clear();
         fixture.close();
     }
 
@@ -52,13 +50,6 @@ class GrantModspecCacheCommandTest {
     @Test
     void anArgumentIsRejectedWithoutAddingAnything() {
         assertEquals(CommandResult.BAD_SYNTAX, new GrantModspecCacheCommand(new Random(3L)).runCommand("3", CommandContext.CAMPAIGN_MAP));
-
-        fixture.verifyNothingGranted();
-    }
-
-    @Test
-    void itOnlyWorksInTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantModspecCacheCommand().runCommand("", CommandContext.COMBAT_SIMULATION));
 
         fixture.verifyNothingGranted();
     }

@@ -60,10 +60,6 @@ public final class IntrusionListener extends ShipCombatListener implements Advan
         SkillEffectSupport.ensureListener(ship, IntrusionListener.class, IntrusionListener::new);
     }
 
-    List<CyberwarfareCycle> cycles() {
-        return cycles;
-    }
-
     @Override
     public ShipAPI watchingShip() {
         return ownerShip;

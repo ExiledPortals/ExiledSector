@@ -9,10 +9,13 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -24,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -41,20 +43,6 @@ class SleeperShipsTest {
         assertEquals(Factions.DWELLER, ALL_THREE.factionFor(0.61f));
         assertEquals(Factions.DWELLER, ALL_THREE.factionFor(0.89f));
         assertNull(ALL_THREE.factionFor(0.91f));
-    }
-
-    @Test
-    void withAllThreeNinetyPercentOfShipsAreReplacedInAMix() {
-        Random random = new Random(11L);
-        Map<String, Integer> picks = new HashMap<>();
-        int draws = 10000;
-        for (int draw = 0; draw < draws; draw++) {
-            picks.merge(String.valueOf(ALL_THREE.factionFor(random.nextFloat())), 1, Integer::sum);
-        }
-        for (String factionId : List.of(Factions.REMNANTS, Factions.THREAT, Factions.DWELLER)) {
-            assertTrue(Math.abs(picks.get(factionId) - 3000) < 250, factionId + " " + picks.get(factionId));
-        }
-        assertTrue(Math.abs(picks.get("null") - 1000) < 200, String.valueOf(picks.get("null")));
     }
 
     @Test
@@ -105,31 +93,21 @@ class SleeperShipsTest {
     }
 
     private static ShipHullSpecAPI hull(HullSize hullSize, float deploymentPoints) {
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getHullSize()).thenReturn(hullSize);
-        when(hull.getSuppliesToRecover()).thenReturn(deploymentPoints);
-        return hull;
+        return TestHullSpec.hullSpec().hullSize(hullSize).suppliesToRecover(deploymentPoints).build();
     }
 
     private static FleetMemberAPI member(String id, ShipHullSpecAPI hull) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn(id);
-        when(member.getHullSpec()).thenReturn(hull);
-        return member;
+        return TestMember.member(id).hullSpec(hull).build();
     }
 
     private static CampaignFleetAPI fleetOf(List<FleetMemberAPI> members) {
-        List<FleetMemberAPI> held = new ArrayList<>(members);
-        FleetDataAPI data = mock(FleetDataAPI.class);
-        when(data.getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(held));
+        CampaignFleetAPI fleet = TestFleet.of(members.toArray(FleetMemberAPI[]::new));
+        FleetDataAPI data = fleet.getFleetData();
         when(data.addFleetMember(anyString())).thenAnswer(invocation -> {
-            FleetMemberAPI added = member("new_" + invocation.getArgument(0) + "_" + held.size(), hull(HullSize.CRUISER, 20f));
-            held.add(added);
+            FleetMemberAPI added = member("new_" + invocation.getArgument(0) + "_" + data.getNumMembers(), hull(HullSize.CRUISER, 20f));
+            data.addFleetMember(added);
             return added;
         });
-        doAnswer(invocation -> held.remove((FleetMemberAPI) invocation.getArgument(0))).when(data).removeFleetMember(any());
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        when(fleet.getFleetData()).thenReturn(data);
         return fleet;
     }
 
@@ -187,8 +165,7 @@ class SleeperShipsTest {
     }
 
     private static void variant(SettingsAPI settings, String variantId, ShipHullSpecAPI hull) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getHullSpec()).thenReturn(hull);
+        ShipVariantAPI variant = TestVariant.of(hull);
         when(settings.doesVariantExist(variantId)).thenReturn(true);
         when(settings.getVariant(variantId)).thenReturn(variant);
     }

@@ -2,11 +2,10 @@ package exiledsector.items.modifier;
 
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,24 +42,13 @@ class WarpedModifiersTest {
                 .put(HullItemRows.modifierRow(TIMEFLOW, "prefix", "TIMEFLOW_PERCENT:3:5", "Hasted")));
         ModifierSources.reserve(GROUNDED, "test_owner", ItemKind.sectionItemTypes());
         ItemDefinitions.register(List.of(
-                definition(BRIDGE, ItemKind.BRIDGE, false, List.of(entry(BRIDGE_ARMOR)), List.of(entry(BRIDGE_HULL))),
-                definition(REACTOR, ItemKind.REACTOR, false, List.of(entry(VENTS)), List.of(entry(REACTOR_ARMOR), entry(SCALING), entry(GROUNDED))),
-                definition(RELIC, ItemKind.ENGINE_ROOM, true, List.of(entry(TIMEFLOW)), List.of())));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
+                TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE).prefixes(entry(BRIDGE_ARMOR)).suffixes(entry(BRIDGE_HULL)).build(),
+                TestItemDefinition.definition(REACTOR, ItemKind.REACTOR).prefixes(entry(VENTS)).suffixes(entry(REACTOR_ARMOR), entry(SCALING), entry(GROUNDED)).build(),
+                TestItemDefinition.definition(RELIC, ItemKind.ENGINE_ROOM).unique().prefixes(entry(TIMEFLOW)).build()));
     }
 
     private static PoolEntry entry(String modifierId) {
         return new PoolEntry(ItemModifiers.get(modifierId), 1f);
-    }
-
-    private static ItemDefinition definition(String id, ItemKind kind, boolean unique, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "", prefixes, suffixes, "");
     }
 
     private static List<String> poolIds(String definitionId) {

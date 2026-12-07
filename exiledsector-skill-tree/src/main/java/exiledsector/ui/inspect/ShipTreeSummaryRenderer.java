@@ -60,7 +60,7 @@ public final class ShipTreeSummaryRenderer {
         }
         FleetMemberAPI member = SkillTreeHullMod.memberOf(ship);
         ShipStatSheet sheet = I18n.forGameText(() -> ShipStatSheets.build(new ShipStatSheets.Input(ship.getMutableStats(), ship.getHullSpec(),
-                member, shipTree.skillData(), SkillTreeHullMod.resolvedTree(member, ship.getVariant()), null, ShipStatSheet.Detail.FULL)));
+                shipTree.skillData(), SkillTreeHullMod.resolvedTree(member, ship.getVariant()), null, ShipStatSheet.Detail.FULL)));
         I18n.forGameText(() -> renderSummary(tooltip, shipTree, hullSize, moduleSharePercent(ship.getHullSpec(), ship.isStation(), ship.getVariant()),
                 HULL_MOD_TOOLTIP_PAD, MAX_HULL_MOD_BONUS_LINES, sheet));
     }

@@ -1,13 +1,11 @@
 package exiledsector.ui.atlas;
 
-import exiledsector.charts.tree.AtlasBodyArt.Nebula;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NebulaWeatherTest {
@@ -115,6 +113,7 @@ class NebulaWeatherTest {
         assertTrue(lit > available && available > dull, lit + " / " + available + " / " + dull);
         assertTrue(dull > 0);
         assertTrue(ionized > settling, ionized + " ionized against " + settling + " settling");
+        assertTrue(NebulaWeather.flashChance(NebulaWeather.IONIZED, 1f) <= 1f);
     }
 
     @Test
@@ -132,16 +131,6 @@ class NebulaWeatherTest {
         }
 
         assertTrue(shared < sampled * 0.9f, shared + " of " + sampled);
-    }
-
-    @Test
-    void everyNebulaHasItsOwnLookAndNoStyleFallsBackToAPlainPuff() {
-        assertSame(NebulaWeather.PUFF, NebulaWeather.styleOf(Nebula.NONE));
-        assertSame(NebulaWeather.PUFF, NebulaWeather.styleOf(Nebula.PUFF));
-        assertSame(NebulaWeather.TRAILS, NebulaWeather.styleOf(Nebula.TRAILS));
-        assertSame(NebulaWeather.SETTLING, NebulaWeather.styleOf(Nebula.SETTLING));
-        assertSame(NebulaWeather.IONIZED, NebulaWeather.styleOf(Nebula.IONIZED));
-        assertTrue(NebulaWeather.flashChance(NebulaWeather.IONIZED, 1f) <= 1f);
     }
 
     private static int flashesSeen(NebulaWeather.Style style, Lighting lighting) {

@@ -9,16 +9,13 @@ import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ProjectFiles;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.json.CDL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -38,7 +35,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class AlphaSiteOmegaCacheTest {
 
     private static final String FOUND_OMEGA_KEY = "$exiledSector_foundOmega";
@@ -59,8 +55,6 @@ class AlphaSiteOmegaCacheTest {
 
     @AfterEach
     void tearDown() {
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
         miscMock.close();
     }
 
@@ -92,15 +86,11 @@ class AlphaSiteOmegaCacheTest {
     @Test
     void theCacheHoldsNoAnchorWhileTheSkillTreeIsSwitchedOff() {
         SkillTreeSetting.setEnabledForTests(false);
-        try {
-            CargoAPI loot = mock(CargoAPI.class);
+        CargoAPI loot = mock(CargoAPI.class);
 
-            AlphaSiteOmegaCache.addAnchor(sector, entity(Entities.ALPHA_SITE_WEAPONS_CACHE), loot);
+        AlphaSiteOmegaCache.addAnchor(sector, entity(Entities.ALPHA_SITE_WEAPONS_CACHE), loot);
 
-            verify(loot, never()).addSpecial(any(), anyFloat());
-        } finally {
-            SkillTreeSetting.setEnabledForTests(SkillTreeSetting.DEFAULT_ENABLED);
-        }
+        verify(loot, never()).addSpecial(any(), anyFloat());
     }
 
     @Test

@@ -47,14 +47,6 @@ public record ChartSketchPalette(List<StarKind> stars, Map<String, Float> catego
             parentMultipliers = Map.copyOf(parentMultipliers);
         }
 
-        public BodyKind(String typeId, float frequency, float minRadius, float maxRadius, MoonOdds moons, Map<String, Float> parentMultipliers) {
-            this(typeId, frequency, minRadius, maxRadius, moons, parentMultipliers, false);
-        }
-
-        public BodyKind(String typeId, float frequency, float minRadius, float maxRadius) {
-            this(typeId, frequency, minRadius, maxRadius, MoonOdds.NONE, Map.of());
-        }
-
         public float parentMultiplier(String parentCategory) {
             return parentMultipliers.getOrDefault(parentCategory, 1f);
         }

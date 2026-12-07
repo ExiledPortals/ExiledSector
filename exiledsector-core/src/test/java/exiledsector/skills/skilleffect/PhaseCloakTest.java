@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.ShipSystemSpecAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -22,31 +23,25 @@ class PhaseCloakTest {
 
     @Test
     void theDefensePhaseCloakComesFirst() {
-        ShipAPI ship = mock(ShipAPI.class);
         ShipSystemAPI defenseCloak = system(true);
-        ShipSystemAPI phaseShipSystem = system(true);
-        when(ship.getPhaseCloak()).thenReturn(defenseCloak);
-        when(ship.getSystem()).thenReturn(phaseShipSystem);
+        ShipAPI ship = TestShip.ship().phaseCloak(defenseCloak).system(system(true)).build();
 
         assertSame(defenseCloak, PhaseCloak.of(ship));
     }
 
     @Test
     void aShipSystemThatIsAPhaseCloakStandsInForAMissingDefenseCloak() {
-        ShipAPI ship = mock(ShipAPI.class);
         ShipSystemAPI concordShift = system(true);
-        when(ship.getSystem()).thenReturn(concordShift);
+        ShipAPI ship = TestShip.ship().system(concordShift).build();
 
         assertSame(concordShift, PhaseCloak.of(ship));
     }
 
     @Test
     void anOrdinaryShipSystemIsNoPhaseCloak() {
-        ShipAPI ship = mock(ShipAPI.class);
-        ShipSystemAPI ordinarySystem = system(false);
-        when(ship.getSystem()).thenReturn(ordinarySystem);
+        ShipAPI ship = TestShip.ship().system(system(false)).build();
 
         assertNull(PhaseCloak.of(ship));
-        assertNull(PhaseCloak.of(mock(ShipAPI.class)));
+        assertNull(PhaseCloak.of(TestShip.create()));
     }
 }

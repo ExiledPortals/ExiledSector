@@ -1,28 +1,20 @@
 package exiledsector.skills.npc.ship;
 
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class NpcHullModsTest {
 
     @Test
     void builtInPermaAndSModsArePermanentAndEverythingElseIsRemovable() {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getHullMods()).thenReturn(List.of("heavyarmor", "hbi", "degraded_engines", "hardenedshieldemitter", "eccm"));
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getBuiltInMods()).thenReturn(List.of("hbi"));
-        when(variant.getHullSpec()).thenReturn(hullSpec);
-        when(variant.getPermaMods()).thenReturn(Set.of("degraded_engines", "hardenedshieldemitter"));
-        when(variant.getSMods()).thenReturn(new LinkedHashSet<>(List.of("hardenedshieldemitter")));
+        ShipVariantAPI variant = TestVariant.variant().builtInMods("hbi").mods("heavyarmor", "eccm").permaMods("degraded_engines")
+                .sMods("hardenedshieldemitter").build();
 
         NpcHullMods hullMods = NpcHullMods.of(variant);
 
@@ -33,10 +25,8 @@ class NpcHullModsTest {
 
     @Test
     void hullModsTheSkillTreePlacedItselfAreNeitherKeptNorStrippable() {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getHullMods()).thenReturn(List.of("safetyoverrides", "eccm"));
-        when(variant.getPermaMods()).thenReturn(Set.of("safetyoverrides"));
-        when(variant.hasTag("exiledSector_installed_safetyoverrides")).thenReturn(true);
+        ShipVariantAPI variant = TestVariant.variant().permaMods("safetyoverrides").mods("eccm").tags("exiledSector_installed_safetyoverrides")
+                .build();
 
         NpcHullMods hullMods = NpcHullMods.of(variant);
 

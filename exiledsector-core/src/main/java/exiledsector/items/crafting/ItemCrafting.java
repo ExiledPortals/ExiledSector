@@ -119,11 +119,6 @@ public final class ItemCrafting {
     }
 
     public static Item use(CraftingMaterialFamily craftingItem, Item item, CraftingMaterials materials, ItemStore store, Random random,
-                                 Predicate<ItemDefinition> allowedUniques) {
-        return use(craftingItem, item, materials, store, random, allowedUniques, Set.of());
-    }
-
-    public static Item use(CraftingMaterialFamily craftingItem, Item item, CraftingMaterials materials, ItemStore store, Random random,
                            Predicate<ItemDefinition> allowedUniques, Collection<CraftingInhibitor> inhibitors) {
         return Consumables.use(new CraftingItemUse(craftingItem, store, random, allowedUniques, inhibitors), item, materials);
     }
@@ -166,10 +161,6 @@ public final class ItemCrafting {
         return definition != null && !AffixLayout.openSides(definition, item.explicits(), item.tier()).isEmpty();
     }
 
-    public static RolledModifier augment(Item item, Random random) {
-        return augment(item, random, TagWeights.NONE);
-    }
-
     public static RolledModifier augment(Item item, Random random, TagWeights tagWeights) {
         ItemDefinition definition = item.definition();
         List<List<PoolEntry>> openSides = definition == null ? List.of() : AffixLayout.openSides(definition, item.explicits(), item.tier());
@@ -183,10 +174,6 @@ public final class ItemCrafting {
 
     public static boolean canTune(Item item, ItemDefinition definition, Set<ModifierSlot> inhibited) {
         return definition != null && (item.hasTunableTrait() || item.explicits().stream().anyMatch(rolled -> !guards(rolled, inhibited) && canVary(item, rolled)));
-    }
-
-    public static Item tune(Item item, Random random) {
-        return tune(item, random, Set.of());
     }
 
     public static Item tune(Item item, Random random, Set<ModifierSlot> inhibited) {
@@ -258,14 +245,6 @@ public final class ItemCrafting {
                 .filter(side -> !side.isEmpty()).toList();
     }
 
-    static Item reshape(Item item, Random random) {
-        return reshape(item, random, Set.of());
-    }
-
-    public static Item reshape(Item item, Random random, Set<ModifierSlot> inhibited) {
-        return reshape(item, random, inhibited, TagWeights.NONE);
-    }
-
     public static Item reshape(Item item, Random random, Set<ModifierSlot> inhibited, TagWeights tagWeights) {
         ItemDefinition definition = item.definition();
         if (definition == null || definition.unique()) {
@@ -286,10 +265,6 @@ public final class ItemCrafting {
         return definition != null && !definition.unique() && !annullable(item.explicits(), inhibited).isEmpty();
     }
 
-    static Item annul(Item item, Random random) {
-        return annul(item, random, Set.of());
-    }
-
     public static Item annul(Item item, Random random, Set<ModifierSlot> inhibited) {
         if (!canAnnul(item, inhibited)) {
             return null;
@@ -305,10 +280,6 @@ public final class ItemCrafting {
 
     public static boolean canMakeImmutable(Item item, Set<ModifierSlot> inhibited) {
         return item.explicits().size() >= MIN_IMMUTABLE_MODIFIERS && !item.hasImmutableModifier() && !immutableCandidates(item.explicits(), inhibited).isEmpty();
-    }
-
-    static Item makeImmutable(Item item, Random random) {
-        return makeImmutable(item, random, Set.of());
     }
 
     public static Item makeImmutable(Item item, Random random, Set<ModifierSlot> inhibited) {

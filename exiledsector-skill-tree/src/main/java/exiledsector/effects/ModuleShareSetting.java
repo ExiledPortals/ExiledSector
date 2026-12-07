@@ -25,10 +25,6 @@ public final class ModuleShareSetting {
         return station ? stationPercent() : percent();
     }
 
-    public static float share() {
-        return percent() / 100f;
-    }
-
     public static float shareFor(boolean station) {
         return percentFor(station) / 100f;
     }

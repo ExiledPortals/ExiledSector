@@ -19,8 +19,6 @@ public abstract class TreeNode extends SkillTreeObject {
 
     public abstract String getDisplayName();
 
-    public abstract String getIconPath();
-
     public List<String> getConnectedNodeIds() {
         return connectedNodeIds;
     }

@@ -1,28 +1,26 @@
 package exiledsector.charts.content;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.content.ChartContentPlan.PlannedPoi;
 import exiledsector.compat.IndustrialEvolutionCompat;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class ChartPoiModRequirementTest {
 
@@ -31,33 +29,21 @@ class ChartPoiModRequirementTest {
     private static final String DERELICT_STATIONS_FIELD_ID = "IndEvo_enable_derelict_stations";
     private static final int HIGHEST_TIER = ChartTiers.HIGHEST_DROP_TIER;
 
-    private MockedStatic<Global> globalMock;
-    private MockedStatic<LunaSettings> lunaMock;
-    private final ModManagerAPI modManager = mock(ModManagerAPI.class);
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadShipped();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        lunaMock = Mockito.mockStatic(LunaSettings.class);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaMock.close();
-        globalMock.close();
-        ChartTiers.resetForTests();
-        ChartPois.resetForTests();
-        ChartFactions.resetForTests();
+        game.settings();
     }
 
     private void configure(boolean indEvoEnabled, Boolean derelicts, Boolean derelictStations) {
-        when(modManager.isModEnabled(IndustrialEvolutionCompat.MOD_ID)).thenReturn(indEvoEnabled);
-        lunaMock.when(() -> LunaSettings.getBoolean(IndustrialEvolutionCompat.MOD_ID, DERELICTS_FIELD_ID)).thenReturn(derelicts);
-        lunaMock.when(() -> LunaSettings.getBoolean(IndustrialEvolutionCompat.MOD_ID, DERELICT_STATIONS_FIELD_ID)).thenReturn(derelictStations);
+        if (indEvoEnabled) {
+            game.enableMods(IndustrialEvolutionCompat.MOD_ID);
+        }
+        game.luna().set(IndustrialEvolutionCompat.MOD_ID, DERELICTS_FIELD_ID, derelicts);
+        game.luna().set(IndustrialEvolutionCompat.MOD_ID, DERELICT_STATIONS_FIELD_ID, derelictStations);
     }
 
     private static ChartPoi arsenal() {
@@ -87,48 +73,34 @@ class ChartPoiModRequirementTest {
         assertEquals("IndEvo_arsenalStation", arsenal.entityType());
         assertEquals("IndEvo_arsenalStation", arsenal.specForSalvage());
         assertEquals(ChartPoi.Kind.STATION, arsenal.kind());
-        assertEquals(5, arsenal.minTier());
         assertTrue(ChartPois.all().stream().filter(poi -> !poi.id().equals(ARSENAL_ID) && poi.biomes().isEmpty())
                 .allMatch(poi -> poi.requiredMod().isEmpty()));
     }
 
-    @Test
-    void theArsenalIsNeverPlacedWithoutIndustrialEvolution() {
-        configure(false, true, true);
+    static Stream<Arguments> industrialEvolutionSettings() {
+        return Stream.of(
+                Arguments.of("without Industrial Evolution", false, true, true, false),
+                Arguments.of("Industrial Evolution turns derelicts off", true, false, true, false),
+                Arguments.of("Industrial Evolution turns derelict stations off", true, true, false, false),
+                Arguments.of("both settings on", true, true, true, true),
+                Arguments.of("unset settings count as on", true, null, null, true));
+    }
 
-        assertFalse(eligible());
-        assertFalse(plannedInAnyOf(200));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("industrialEvolutionSettings")
+    void theArsenalIsOnlyEligibleWithIndustrialEvolutionAndItsDerelictStations(String label, boolean indEvoEnabled, Boolean derelicts,
+                                                                               Boolean derelictStations, boolean eligible) {
+        configure(indEvoEnabled, derelicts, derelictStations);
+
+        assertEquals(eligible, eligible());
     }
 
     @Test
-    void theArsenalIsNeverPlacedWhenIndustrialEvolutionTurnsDerelictsOff() {
+    void theArsenalIsPlannedOnlyWhileItIsEligible() {
         configure(true, false, true);
-
-        assertFalse(eligible());
         assertFalse(plannedInAnyOf(200));
-    }
 
-    @Test
-    void theArsenalIsNeverPlacedWhenIndustrialEvolutionTurnsDerelictStationsOff() {
-        configure(true, true, false);
-
-        assertFalse(eligible());
-        assertFalse(plannedInAnyOf(200));
-    }
-
-    @Test
-    void theArsenalIsPlacedWhenBothSettingsAreOn() {
-        configure(true, true, true);
-
-        assertTrue(eligible());
-        assertTrue(plannedInAnyOf(200));
-    }
-
-    @Test
-    void unsetSettingsCountAsOn() {
-        configure(true, null, null);
-
-        assertTrue(eligible());
+        game.luna().set(IndustrialEvolutionCompat.MOD_ID, DERELICTS_FIELD_ID, true);
         assertTrue(plannedInAnyOf(200));
     }
 
@@ -142,7 +114,7 @@ class ChartPoiModRequirementTest {
 
     @Test
     void theArsenalIsSkippedWhenTheGameSettingsAreMissing() {
-        globalMock.when(Global::getSettings).thenReturn(null);
+        game.global().when(Global::getSettings).thenReturn(null);
 
         assertFalse(eligible());
     }

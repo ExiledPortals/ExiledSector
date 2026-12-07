@@ -34,10 +34,6 @@ public final class SubroutineNodePools {
         }
     }
 
-    public static void clear() {
-        POOLS_BY_KIND.clear();
-    }
-
     public static List<String> candidates(ItemDefinition definition) {
         Function<ItemDefinition, Collection<String>> pool = pool(definition);
         if (pool == null) {
@@ -53,11 +49,6 @@ public final class SubroutineNodePools {
 
     public static List<String> roll(ItemDefinition definition, long seed) {
         return pool(definition) == null ? List.of() : pick(candidates(definition), seed, 1);
-    }
-
-    public static String pick(Collection<String> candidateNodeIds, long seed) {
-        List<String> picked = pick(candidateNodeIds, seed, 1);
-        return picked.isEmpty() ? null : picked.get(0);
     }
 
     public static List<String> pick(Collection<String> candidateNodeIds, long seed, int count) {

@@ -6,6 +6,8 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -39,20 +41,14 @@ class ChartFleetMembersTest {
 
     @Test
     void everyMemberWithoutTheSkillTreeHullModGetsItOnAVariantOfItsOwn() {
-        ShipVariantAPI stockVariant = mock(ShipVariantAPI.class);
-        ShipVariantAPI ownedCopy = mock(ShipVariantAPI.class);
-        when(stockVariant.getSource()).thenReturn(VariantSource.STOCK);
+        ShipVariantAPI stockVariant = TestVariant.variant().source(VariantSource.STOCK).build();
+        ShipVariantAPI ownedCopy = TestVariant.create();
         when(stockVariant.clone()).thenReturn(ownedCopy);
-        FleetMemberAPI stockMember = mock(FleetMemberAPI.class);
-        when(stockMember.getVariant()).thenReturn(stockVariant);
-        ShipVariantAPI refitVariant = mock(ShipVariantAPI.class);
-        when(refitVariant.getSource()).thenReturn(VariantSource.REFIT);
-        FleetMemberAPI refitMember = mock(FleetMemberAPI.class);
-        when(refitMember.getVariant()).thenReturn(refitVariant);
-        ShipVariantAPI installedVariant = mock(ShipVariantAPI.class);
-        when(installedVariant.hasHullMod(SkillTreeHullMod.ID)).thenReturn(true);
-        FleetMemberAPI installedMember = mock(FleetMemberAPI.class);
-        when(installedMember.getVariant()).thenReturn(installedVariant);
+        FleetMemberAPI stockMember = TestMember.member().variant(stockVariant).build();
+        ShipVariantAPI refitVariant = TestVariant.create();
+        FleetMemberAPI refitMember = TestMember.member().variant(refitVariant).build();
+        ShipVariantAPI installedVariant = TestVariant.variant().mods(SkillTreeHullMod.ID).build();
+        FleetMemberAPI installedMember = TestMember.member().variant(installedVariant).build();
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
         when(fleet.getFleetData()).thenReturn(fleetData);

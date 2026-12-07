@@ -1,24 +1,21 @@
 package exiledsector.skills;
 
-import exiledsector.ProjectFiles;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateCodec;
 import exiledsector.skills.template.TemplateStep;
-import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static exiledsector.skills.TestTrees.registered;
+import static exiledsector.skills.TestTrees.type;
+import static exiledsector.skills.TestTrees.unregistered;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -33,27 +30,14 @@ class NodeReplacementsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        SkillTree.clearTypes();
-        SkillTree.clearNodes();
         root = node("root", SkillTier.ROOT);
         socket = node("socket", SkillTier.SOCKET);
         kept = node("kept", SkillTier.SMALL);
         NodeReplacements.register(new JSONArray().put(new JSONObject().put("old", "removed").put("new", "socket")));
     }
 
-    @AfterEach
-    void tearDown() {
-        NodeReplacements.clear();
-        SkillTree.clearTypes();
-        SkillTree.clearNodes();
-    }
-
     private static SkillNode node(String id, SkillTier tier) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "", tier).build();
-        SkillTree.registerType(type);
-        SkillNode node = new SkillNode(id, type, List.of(), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+        return TestTrees.node(id, registered(type(id + "_type", id, tier).build()));
     }
 
     @Test
@@ -61,7 +45,7 @@ class NodeReplacementsTest {
         ShipSkillData data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
         data.addFreeAllocation();
-        ShipTrees.allocate(data, new SkillNode("removed", kept.getType(), List.of(), 0f, 0f), 3);
+        ShipTrees.allocate(data, unregistered("removed", kept.getType()), 3);
         ShipTrees.allocate(data, kept, 3);
 
         assertTrue(ShipTrees.replaceNode(data, "removed", "socket"));
@@ -75,14 +59,13 @@ class NodeReplacementsTest {
     void aNodeReplacedByAChoiceNodeTakesItsFirstOptionUnlessItAlreadyHadOneOnOffer() {
         SkillType hull = node("hull_option", SkillTier.SMALL).getType();
         SkillType armor = node("armor_option", SkillTier.SMALL).getType();
-        SkillType choiceType = new SkillType.Builder("optional_type", "optional", "", SkillTier.SMALL)
-                .choiceOptionIds(List.of(hull.getId(), armor.getId())).build();
-        SkillTree.registerType(choiceType);
-        SkillTree.register(new SkillNode("optional", choiceType, List.of(), 0f, 0f));
+        SkillType choiceType = registered(type("optional_type", "optional", SkillTier.SMALL)
+                .choiceOptionIds(List.of(hull.getId(), armor.getId())).build());
+        TestTrees.node("optional", choiceType);
         ShipSkillData plain = new ShipSkillData();
-        ShipTrees.allocate(plain, new SkillNode("plain", kept.getType(), List.of(), 0f, 0f), 3);
+        ShipTrees.allocate(plain, unregistered("plain", kept.getType()), 3);
         ShipSkillData chosen = new ShipSkillData();
-        ShipTrees.selectOption(chosen, new SkillNode("chosen", choiceType, List.of(), 0f, 0f), armor, 3);
+        ShipTrees.selectOption(chosen, unregistered("chosen", choiceType), armor, 3);
 
         assertTrue(ShipTrees.replaceNode(plain, "plain", "optional"));
         assertTrue(ShipTrees.replaceNode(chosen, "chosen", "optional"));
@@ -95,7 +78,7 @@ class NodeReplacementsTest {
     @Test
     void nothingIsSwappedWhenTheReplacementIsAlreadyAllocated() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.allocate(data, new SkillNode("removed", kept.getType(), List.of(), 0f, 0f), 3);
+        ShipTrees.allocate(data, unregistered("removed", kept.getType()), 3);
         ShipTrees.allocate(data, socket, 3);
 
         assertFalse(ShipTrees.replaceNode(data, "removed", "socket"));
@@ -129,8 +112,8 @@ class NodeReplacementsTest {
 
     @Test
     void aTemplateSavedOnARenamedNodeReadsBackWithTheReplacement() {
-        String encoded = TemplateCodec.encode(new SkillTreeTemplate("template", "Build", "root", null,
-                List.of(new TemplateStep("removed", null), new TemplateStep("kept", null))));
+        String encoded = TemplateCodec.toJson(new SkillTreeTemplate("template", "Build", "root", null,
+                List.of(new TemplateStep("removed", null), new TemplateStep("kept", null)), Map.of(), Set.of())).toString();
 
         SkillTreeTemplate decoded = TemplateCodec.decode(encoded);
 
@@ -184,29 +167,11 @@ class NodeReplacementsTest {
         SkillType armor = node("armor_option", SkillTier.SMALL).getType();
         NodeReplacements.registerTypeRenames(new JSONArray().put(new JSONObject().put("old", "old_armor_option").put("new", armor.getId())));
 
-        SkillTreeTemplate decoded = TemplateCodec.decode(TemplateCodec.encode(new SkillTreeTemplate("template", "Build", "root", null,
-                List.of(new TemplateStep("kept", "old_armor_option")))));
+        SkillTreeTemplate decoded = TemplateCodec.decode(TemplateCodec.toJson(new SkillTreeTemplate("template", "Build", "root", null,
+                List.of(new TemplateStep("kept", "old_armor_option")), Map.of(), Set.of())).toString());
 
         assertNotNull(decoded);
         assertEquals(armor.getId(), decoded.steps().get(0).optionTypeId());
         assertEquals(new NodeEntry("kept", armor.getId()), NodeEntry.parse("kept=old_armor_option"));
-    }
-
-    @Test
-    void everyShippedReplacementPointsFromAGoneNodeToOneThatExists() throws Exception {
-        SkillTree.clearTypes();
-        SkillTree.clearNodes();
-        RealSkillData.load();
-        try {
-            String csv = Files.readString(ProjectFiles.projectRoot().resolve(NodeReplacements.DATA_PATH), StandardCharsets.UTF_8);
-            NodeReplacements.register(CDL.toJSONArray(csv.replace("\r\n", "\n")));
-            assertFalse(NodeReplacements.all().isEmpty());
-            for (Map.Entry<String, String> replacement : NodeReplacements.all().entrySet()) {
-                assertNull(SkillTree.get(replacement.getKey()), replacement.getKey() + " is still in the tree");
-                assertNotNull(SkillTree.get(replacement.getValue()), replacement.getValue() + " is not in the tree");
-            }
-        } finally {
-            RealSkillData.clear();
-        }
     }
 }

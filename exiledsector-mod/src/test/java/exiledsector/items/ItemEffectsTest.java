@@ -11,9 +11,9 @@ import exiledsector.items.ItemDataIntegrity.Violation;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.TierGroup;
+import exiledsector.items.modifier.RolledModifier;
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -54,13 +54,6 @@ class ItemEffectsTest {
     private final ModifierEffects plunderEffects = new PlunderEffects();
     private final ItemStore store = new ItemStore();
 
-    @AfterEach
-    void restore() {
-        ItemEffects.register(ItemType.HULL_ITEM, ItemEffects.SKILL_EFFECTS);
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
-
     @Test
     void shipItemTypesResolveTheirEffectsThroughTheSkillEffects() {
         assertSame(ItemEffects.SKILL_EFFECTS, ItemEffects.forType(ItemType.SUBROUTINE));
@@ -94,16 +87,16 @@ class ItemEffectsTest {
     @Test
     void anItemDescribesAndAppliesItsEffectsThroughItsTypesResolver() throws Exception {
         ItemEffects.register(ItemType.HULL_ITEM, plunderEffects);
-        ItemDefinitions.register(new JSONArray().put(HullItemRows.row("map", "reactor", OLD_PLUNDER + ":10:20")));
+        TestItemRows.register(new JSONArray().put(HullItemRows.row("map", "reactor", OLD_PLUNDER + ":10:20")));
         Item item = store.add(HullItemRows.data("map", 1L, List.of(new RolledLine(OLD_PLUNDER, 15f)), null));
 
         assertSame(plunderEffects, item.modifierEffects());
-        assertEquals(PLUNDER, item.effects().get(0).effectName());
-        assertEquals(List.of("Plunder +15%"), item.effectLines().stream().map(StyledText::plain).toList());
+        assertEquals(PLUNDER, RolledModifier.lines(item.explicits()).get(0).effectName());
+        assertEquals(List.of("Plunder +15%"), item.effectLines(false).stream().map(StyledText::plain).toList());
         assertTrue(item.effectLines(true).get(1).plain().startsWith("Plunder +15%"));
         assertTrue(item.skillEffects().isEmpty(), "an effect that is not a ship skill effect never reaches a ship");
         assertEquals("Plunder +10/20%", new RolledLine(PLUNDER, 10f)
-                .rangeDescription(plunderEffects, ModifierLine.perTierGroup(PLUNDER, List.of(TierGroup.MID, TierGroup.HIGH), List.of(10f, 20f))).plain());
+                .rangeDescription(plunderEffects, ModifierLine.perTierGroupRanges(PLUNDER, List.of(TierGroup.MID, TierGroup.HIGH), List.of(10f, 20f), List.of(10f, 20f))).plain());
     }
 
     @Test

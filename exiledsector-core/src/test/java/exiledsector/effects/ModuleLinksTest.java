@@ -4,16 +4,16 @@ import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,9 +30,15 @@ import static org.mockito.Mockito.when;
 class ModuleLinksTest {
 
     private static FleetMemberAPI member(String id, ShipVariantAPI ownVariant) {
-        FleetMemberAPI member = MockShips.member(id).variant(ownVariant).build();
-        when(member.getFleetData()).thenReturn(mock(FleetDataAPI.class));
-        return member;
+        return TestMember.member(id).variant(ownVariant).fleetData(mock(FleetDataAPI.class)).build();
+    }
+
+    private static ShipVariantAPI variant(VariantSource source) {
+        return TestVariant.variant().source(source).build();
+    }
+
+    private static ShipVariantAPI parentOf(ShipVariantAPI module) {
+        return TestVariant.variant().module("WS0001", module).build();
     }
 
     private static boolean linkedTo(ShipVariantAPI moduleVariant, String parentMemberId) {
@@ -40,24 +46,25 @@ class ModuleLinksTest {
     }
 
     @Test
-    void everyModuleSlotGetsTheHullModAndThePartnerTag() {
-        ShipVariantAPI front = ModuleVariants.variant(VariantSource.REFIT);
-        ShipVariantAPI rear = ModuleVariants.variant(VariantSource.REFIT);
-        ShipVariantAPI parent = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", front, "WS0002", rear));
+    void everyModuleSlotGetsTheHullModAndTheParentAndSlotTags() {
+        ShipVariantAPI front = TestVariant.create();
+        ShipVariantAPI rear = TestVariant.create();
+        ShipVariantAPI parent = TestVariant.variant().module("WS0001", front).module("WS0002", rear).build();
 
         ModuleLinks.sync(member("parent", parent), parent);
 
         assertTrue(linkedTo(front, "parent"));
         assertTrue(linkedTo(rear, "parent"));
-        assertEquals(Set.of(ModuleLinks.PARENT_TAG_PREFIX + "parent"), front.getTags());
+        assertEquals(Set.of(ModuleLinks.PARENT_TAG_PREFIX + "parent", ModuleLinks.SLOT_TAG_PREFIX + "WS0001"), front.getTags());
+        assertEquals(ShipRecords.moduleRecordId("parent", "WS0002"), ModuleLinks.moduleRecordId(rear));
     }
 
     @Test
     void aStockModuleVariantIsClonedToRefitBeforeItIsStored() {
-        ShipVariantAPI stockModule = ModuleVariants.variant(VariantSource.STOCK);
-        ShipVariantAPI clonedModule = ModuleVariants.variant(VariantSource.STOCK);
+        ShipVariantAPI stockModule = variant(VariantSource.STOCK);
+        ShipVariantAPI clonedModule = variant(VariantSource.STOCK);
         when(stockModule.clone()).thenReturn(clonedModule);
-        ShipVariantAPI parent = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", stockModule));
+        ShipVariantAPI parent = parentOf(stockModule);
 
         ModuleLinks.sync(member("parent", parent), parent);
 
@@ -71,10 +78,10 @@ class ModuleLinksTest {
 
     @Test
     void aSharedEmptyHullModuleVariantIsClonedToo() {
-        ShipVariantAPI hullModule = ModuleVariants.variant(VariantSource.HULL);
-        ShipVariantAPI clonedModule = ModuleVariants.variant(VariantSource.HULL);
+        ShipVariantAPI hullModule = variant(VariantSource.HULL);
+        ShipVariantAPI clonedModule = variant(VariantSource.HULL);
         when(hullModule.clone()).thenReturn(clonedModule);
-        ShipVariantAPI parent = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", hullModule));
+        ShipVariantAPI parent = parentOf(hullModule);
 
         ModuleLinks.sync(member("parent", parent), parent);
 
@@ -85,20 +92,20 @@ class ModuleLinksTest {
 
     @Test
     void aLinkToAnOldParentIdIsReplaced() {
-        ShipVariantAPI module = ModuleVariants.linkedModule("old-parent");
-        ShipVariantAPI parent = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", module));
+        ShipVariantAPI module = TestVariant.linkedModule("old-parent");
+        ShipVariantAPI parent = parentOf(module);
 
         ModuleLinks.sync(member("new-parent", parent), parent);
 
         assertTrue(linkedTo(module, "new-parent"));
-        assertEquals(1, module.getTags().size());
+        assertEquals(Set.of(ModuleLinks.PARENT_TAG_PREFIX + "new-parent", ModuleLinks.SLOT_TAG_PREFIX + "WS0001"), module.getTags());
     }
 
     @Test
     void aModuleWithATreeOfItsOwnIsLeftUnlinked() {
-        ShipVariantAPI dockedShip = ModuleVariants.linkedModule("parent");
+        ShipVariantAPI dockedShip = TestVariant.linkedModule("parent");
         dockedShip.addTag(ShipRecords.SHIP_TAG_PREFIX + "docked");
-        ShipVariantAPI parent = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", dockedShip));
+        ShipVariantAPI parent = parentOf(dockedShip);
 
         try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
             records.when(() -> ShipSkillDataManager.find("docked")).thenReturn(new ShipSkillData());
@@ -112,8 +119,8 @@ class ModuleLinksTest {
 
     @Test
     void aStockParentVariantIsNeverEdited() {
-        ShipVariantAPI stockModule = ModuleVariants.variant(VariantSource.STOCK);
-        ShipVariantAPI parent = ModuleVariants.parent(VariantSource.STOCK, Map.of("WS0001", stockModule));
+        ShipVariantAPI stockModule = variant(VariantSource.STOCK);
+        ShipVariantAPI parent = TestVariant.variant().source(VariantSource.STOCK).module("WS0001", stockModule).build();
 
         ModuleLinks.sync(member("parent", parent), parent);
 
@@ -124,10 +131,10 @@ class ModuleLinksTest {
 
     @Test
     void theVariantBeingEditedIsLinkedBesideTheMembersOwn() {
-        ShipVariantAPI savedModule = ModuleVariants.variant(VariantSource.REFIT);
-        ShipVariantAPI editedModule = ModuleVariants.variant(VariantSource.REFIT);
-        ShipVariantAPI saved = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", savedModule));
-        ShipVariantAPI edited = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", editedModule));
+        ShipVariantAPI savedModule = TestVariant.create();
+        ShipVariantAPI editedModule = TestVariant.create();
+        ShipVariantAPI saved = parentOf(savedModule);
+        ShipVariantAPI edited = parentOf(editedModule);
 
         ModuleLinks.sync(member("parent", saved), edited);
 
@@ -137,8 +144,8 @@ class ModuleLinksTest {
 
     @Test
     void aMemberOutsideAnyFleetLinksNothingBecauseItIsOnlyAStandIn() {
-        ShipVariantAPI module = ModuleVariants.variant(VariantSource.REFIT);
-        ShipVariantAPI parent = ModuleVariants.parent(VariantSource.REFIT, Map.of("WS0001", module));
+        ShipVariantAPI module = TestVariant.create();
+        ShipVariantAPI parent = parentOf(module);
         FleetMemberAPI simulatorCopy = member("fresh-id", parent);
         when(simulatorCopy.getFleetData()).thenReturn(null);
 
@@ -149,7 +156,7 @@ class ModuleLinksTest {
 
     @Test
     void aFleetMembersOwnVariantDropsALinkItCarriedAsAModule() {
-        ShipVariantAPI ejectedShip = ModuleVariants.linkedModule("old-parent");
+        ShipVariantAPI ejectedShip = TestVariant.linkedModule("old-parent");
         FleetMemberAPI ejected = member("ejected", ejectedShip);
         when(ejected.getFleetData().getMembersListCopy()).thenReturn(List.of(ejected));
 
@@ -161,7 +168,7 @@ class ModuleLinksTest {
 
     @Test
     void aModuleCarryingTheCoreHullModKeepsItsLinkWhileItIsBuiltAsAModule() {
-        ShipVariantAPI dockedShip = ModuleVariants.linkedModule("parent");
+        ShipVariantAPI dockedShip = TestVariant.linkedModule("parent");
 
         ModuleLinks.sync(member("temp", dockedShip), dockedShip);
 

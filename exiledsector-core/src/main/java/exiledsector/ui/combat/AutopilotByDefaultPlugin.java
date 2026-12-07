@@ -37,10 +37,6 @@ public class AutopilotByDefaultPlugin extends BaseEveryFrameCombatPlugin {
         enabled = ModSettings.booleanOr(FIELD_ID, DEFAULT_ENABLED);
     }
 
-    public static void setEnabledForTests(boolean testEnabled) {
-        enabled = testEnabled;
-    }
-
     @Override
     public void init(CombatEngineAPI engine) {
         this.engine = engine;

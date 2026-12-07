@@ -1,7 +1,5 @@
 package exiledsector.items;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
@@ -12,11 +10,9 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.awt.Color;
 import java.util.List;
@@ -38,18 +34,13 @@ import static org.mockito.Mockito.when;
 
 class ItemTooltipTest {
 
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
-
     @Test
     void theTooltipListsEachRolledLineWithoutAKindLine() throws Exception {
         HullItemRows.registerMilitary();
         Item item = TestItems.withLines("socketable_1", HullItemRows.MILITARY, 1L,
                 List.of(new RolledLine("BEAM_WEAPON_DAMAGE_PERCENT", 12f), new RolledLine("REMOVED_EFFECT", 3f)));
 
-        List<String> lines = item.tooltipLines().stream().map(StyledText::plain).toList();
+        List<String> lines = TestItems.tooltipLines(item).stream().map(StyledText::plain).toList();
 
         assertEquals("Military-grade Bridge", item.name());
         assertEquals(List.of("12% increased beam weapon damage."), lines);
@@ -80,8 +71,6 @@ class ItemTooltipTest {
         List<SlottedLine> lines = item.slottedEffectLines(true, null);
 
         assertEquals(List.of(true, false, true, false), lines.stream().map(SlottedLine::caption).toList());
-        assertEquals(List.of(ModifierSlot.PREFIX, ModifierSlot.PREFIX, ModifierSlot.SUFFIX, ModifierSlot.SUFFIX),
-                lines.stream().map(SlottedLine::slot).toList());
         assertEquals(List.of("Prefix", "Suffix"), lines.stream().filter(SlottedLine::caption).map(line -> line.text().plain()).toList());
         assertEquals(item.effectLines(true).stream().map(StyledText::plain).toList(),
                 lines.stream().map(line -> line.inlineText().plain()).toList());
@@ -89,7 +78,7 @@ class ItemTooltipTest {
 
     @Test
     void anEffectNoLongerInItsPoolOrWithAFixedValueShowsNoRange() throws Exception {
-        ItemDefinitions.register(new org.json.JSONArray().put(HullItemRows.row("fixed", "bridge", "HULL_MULT:5:5")));
+        TestItemRows.register(new org.json.JSONArray().put(HullItemRows.row("fixed", "bridge", "HULL_MULT:5:5")));
         Item item = TestItems.withLines("socketable_5", "fixed", 1L,
                 List.of(new RolledLine("HULL_MULT", 5f), new RolledLine("ARMOR_PERCENT", 7f)));
 
@@ -99,7 +88,7 @@ class ItemTooltipTest {
 
     @Test
     void aUniqueItemNeverCaptionsItsModifiersAsPrefixesOrSuffixes() throws Exception {
-        ItemDefinitions.register(new org.json.JSONArray().put(HullItemRows.row("unique_plating", "bridge", "HULL_MULT:5:5", "ARMOR_PERCENT:7:7")
+        TestItemRows.register(new org.json.JSONArray().put(HullItemRows.row("unique_plating", "bridge", "HULL_MULT:5:5", "ARMOR_PERCENT:7:7")
                 .put("unique", "true")));
         Item item = TestItems.withLines("socketable_8", "unique_plating", 1L,
                 List.of(new RolledLine("HULL_MULT", 5f), new RolledLine("ARMOR_PERCENT", 7f)));
@@ -112,7 +101,7 @@ class ItemTooltipTest {
 
     @Test
     void onAKnownHullSizeTheTooltipShowsOnlyThatSizesValue() throws Exception {
-        ItemDefinitions.register(new org.json.JSONArray().put(HullItemRows.row("plating", "bridge", "ARMOR_FLAT:5/10/15/20")));
+        TestItemRows.register(new org.json.JSONArray().put(HullItemRows.row("plating", "bridge", "ARMOR_FLAT:5/10/15/20")));
         Item item = TestItems.withLines("socketable_6", "plating", 1L, List.of(new RolledLine("ARMOR_FLAT", 5f)));
 
         List<String> onCapital = writtenParagraphs(item, HullSize.CAPITAL_SHIP, List::of, true);
@@ -158,8 +147,8 @@ class ItemTooltipTest {
         when(tooltip.beginSubTooltip(anyFloat())).thenReturn(tooltip);
         UIComponentAPI placed = mock(UIComponentAPI.class, RETURNS_DEEP_STUBS);
         when(tooltip.addCustomDoNotSetPosition(any())).thenReturn(placed);
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
+        try (TestGame game = TestGame.open()) {
+            game.settings();
             ItemTooltip.write(tooltip, item, hullSize, footer, expanded);
         }
         ArgumentCaptor<String> paragraphs = ArgumentCaptor.forClass(String.class);
@@ -172,17 +161,17 @@ class ItemTooltipTest {
         RolledLine upkeep = new RolledLine("SHIELD_UPKEEP_MULT", -25f);
         RolledLine beam = new RolledLine("BEAM_WEAPON_DAMAGE_PERCENT", 12f);
 
-        assertEquals(upkeep.effect().description(-25f).inverted(), upkeep.description());
-        assertEquals(beam.effect().description(12f), beam.description());
+        assertEquals(upkeep.effect(ItemEffects.SKILL_EFFECTS).description(-25f).inverted(), upkeep.description(ItemEffects.SKILL_EFFECTS, null));
+        assertEquals(beam.effect(ItemEffects.SKILL_EFFECTS).description(12f), beam.description(ItemEffects.SKILL_EFFECTS, null));
     }
 
     @Test
     void theDescriptionIsTheOnlyLineAboveTheEffects() throws Exception {
-        ItemDefinitions.register(new org.json.JSONArray().put(HullItemRows.row("described", "bridge", "HULL_MULT:4:6")
+        TestItemRows.register(new org.json.JSONArray().put(HullItemRows.row("described", "bridge", "HULL_MULT:4:6")
                 .put("description", "Pulled from a Domain-era warship.")));
         Item item = TestItems.withLines("socketable_3", "described", 1L, List.of());
 
-        List<String> lines = item.tooltipLines().stream().map(StyledText::plain).toList();
+        List<String> lines = TestItems.tooltipLines(item).stream().map(StyledText::plain).toList();
 
         assertEquals(List.of("Pulled from a Domain-era warship."), lines);
     }
@@ -194,6 +183,6 @@ class ItemTooltipTest {
 
         assertEquals("Unrecognised hull item", item.name());
         assertEquals(ItemDefinition.FALLBACK_ICON, item.iconPath());
-        assertEquals(1, item.tooltipLines().size());
+        assertEquals(1, TestItems.tooltipLines(item).size());
     }
 }

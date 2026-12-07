@@ -38,10 +38,6 @@ public final class AbyssSingularity {
         return known;
     }
 
-    static void clearCachedDetection() {
-        genesisHullKnown = null;
-    }
-
     public static void checkSaveOnLoad(SectorAPI sector) {
         if (sector == null || DefeatedHullGate.SINGULARITY.isMet(sector)) {
             return;

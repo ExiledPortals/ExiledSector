@@ -40,6 +40,7 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
 
     private ScreenPerformance shownPerformance;
     private SkillTreeCanvasPlugin shownCanvas;
+    private ModularShip carriedOnOpen;
 
     public static void addButton() {
         LunaRefitManager.addRefitButton(new SkillTreeRefitButton());
@@ -54,8 +55,8 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
             SkillTreeSounds.play(LOCKED_SOUND);
             return false;
         }
-        if (adder != null && opensParentOf(adder.getMember(), adder.getVariant())) {
-            return openParentTree();
+        if (adder != null && opensThroughParent(adder.getMember(), adder.getVariant())) {
+            return openThroughParent(adder.getVariant());
         }
         return RefitPanelLauncher.open(SkillTreeRefitButton.class, event, SkillTreeRefitButton::background);
     }
@@ -65,28 +66,36 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
         return new RefitPanelLauncher.Background(backgroundPlugin, backgroundPlugin::setPanel);
     }
 
-    static boolean opensParentOf(FleetMemberAPI member, ShipVariantAPI variant) {
+    static boolean opensThroughParent(FleetMemberAPI member, ShipVariantAPI variant) {
         return RefitModuleTabs.isModuleTab(member) && !RefitModuleTabs.showsDockedShip(member, variant);
     }
 
-    private static boolean openParentTree() {
+    private static boolean openThroughParent(ShipVariantAPI moduleTabVariant) {
         FleetMemberAPI parent = RefitFleetList.selectedMember();
-        if (parent == null || RefitModuleTabs.isModuleTab(parent)) {
-            return false;
-        }
-        Global.getSector().addTransientScript(RefitShipSwitch.to(parent, shown -> {
-            if (shown != null && shown.member() == parent && sameHull(shown.variant(), parent)) {
-                RefitPanelLauncher.open(SkillTreeRefitButton.class, null, shown.member(), shown.variant(), SkillTreeRefitButton::background);
-            }
-        }));
-        return true;
+        String fleetVariantSlot = parent != null && ModuleTrees.active() ? ModuleTrees.slotHolding(parent.getId(), parent.getVariant(), moduleTabVariant) : null;
+        return RefitShipSwitch.toModuleTabParent(shown -> openOnPart(shown, moduleTabVariant, fleetVariantSlot));
     }
 
-    private static boolean sameHull(ShipVariantAPI shownVariant, FleetMemberAPI parent) {
-        ShipVariantAPI parentVariant = parent.getVariant();
-        return shownVariant != null && parentVariant != null && shownVariant.getHullSpec() != null && parentVariant.getHullSpec() != null
-                && shownVariant.getHullSpec().getHullId().equals(parentVariant.getHullSpec().getHullId());
+    private static void openOnPart(RefitFleetList.Shown parentShown, ShipVariantAPI moduleTabVariant, String fleetVariantSlot) {
+        FleetMemberAPI parent = parentShown.member();
+        ShipVariantAPI parentVariant = parentShown.variant();
+        String shownSlot = ModuleTrees.active() ? ModuleTrees.slotHolding(parent.getId(), parentVariant, moduleTabVariant) : null;
+        String slotId = shownSlot != null ? shownSlot : fleetVariantSlot;
+        FleetMemberAPI module = slotId == null ? null : ModuleTrees.moduleMember(parent, parentVariant, slotId);
+        SkillTreeRefitButton button = module == null ? null
+                : LunaRefitManager.getFirstButtonOfClass(SkillTreeRefitButton.class) instanceof SkillTreeRefitButton registered ? registered : null;
+        if (button == null) {
+            RefitPanelLauncher.open(SkillTreeRefitButton.class, null, parent, parentVariant, SkillTreeRefitButton::background);
+            return;
+        }
+        button.carriedOnOpen = ModularShip.of(parent, parentVariant, null);
+        try {
+            RefitPanelLauncher.open(SkillTreeRefitButton.class, null, module, module.getVariant(), SkillTreeRefitButton::background);
+        } finally {
+            button.carriedOnOpen = null;
+        }
     }
+
 
     @Override
     protected String buttonKey() {
@@ -122,7 +131,7 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
         if (!MasterSchematic.required() || member == null) {
             return true;
         }
-        if (opensParentOf(member, variant)) {
+        if (opensThroughParent(member, variant)) {
             FleetMemberAPI parent = SELECTED_PARENT.of(member);
             return parent == null || MasterSchematic.treeOpen(SkillDataResolver.resolve(parent, parent.getVariant()));
         }
@@ -136,7 +145,7 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
 
     @Override
     public void initPanel(CustomPanelAPI backgroundPanel, FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
-        buildPanel(backgroundPanel, member, variant, market, null, null, false);
+        buildPanel(backgroundPanel, member, variant, market, null, carriedOnOpen, false);
     }
 
     @Override

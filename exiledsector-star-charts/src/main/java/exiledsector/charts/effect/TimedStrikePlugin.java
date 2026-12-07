@@ -74,10 +74,6 @@ public abstract class TimedStrikePlugin extends BaseEveryFrameCombatPlugin {
         }
     }
 
-    public boolean isActive() {
-        return active;
-    }
-
     protected abstract boolean activate(CombatEngineAPI engine);
 
     protected abstract float strikeIntervalSeconds();

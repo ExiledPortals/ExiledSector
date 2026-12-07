@@ -25,9 +25,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 public final class BitmapFontGenerator {
 
+    public static final Pattern LAZYFONT_SPLIT = Pattern.compile("=|\\s+(?=([^\"]*\"[^\"]*\")*[^\"]*$)");
+    public static final int LAZYFONT_METADATA_LENGTH = 51;
+    static final int LAZYFONT_CHARDATA_LENGTH = 21;
     static final String USAGE = "Usage: BitmapFontGenerator <font file> <output .fnt path> <glyph px> <line height px> "
             + "<atlas width> <atlas height> [text files whose characters must be included...]";
 
@@ -92,7 +96,7 @@ public final class BitmapFontGenerator {
         return codePoints;
     }
 
-    static SortedSet<Integer> gb2312LevelOneHanzi() {
+    public static SortedSet<Integer> gb2312LevelOneHanzi() {
         SortedSet<Integer> hanzi = new TreeSet<>();
         CharsetDecoder decoder = Charset.forName("GB2312").newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT);

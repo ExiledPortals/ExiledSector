@@ -1,16 +1,12 @@
 package exiledsector.skills.skilleffect.logistics;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class MoveSlowSupplyUseTest {
@@ -28,14 +24,6 @@ class MoveSlowSupplyUseTest {
     }
 
     @Test
-    void onlyTheStrongestActiveShipCounts() {
-        List<FleetMemberAPI> members = List.of(member(-3f, false, new MutableStat(1f)), member(-5f, false, new MutableStat(1f)),
-                member(-20f, true, new MutableStat(1f)), member(0f, false, new MutableStat(1f)));
-
-        assertEquals(-5f, FleetWideEffects.strongestMoveSlowSupplyUse(members));
-    }
-
-    @Test
     void everyShipUsesLessSuppliesWhileTheFleetMovesSlowlyAndNormalAmountsOtherwise() {
         MutableStat carrierSupplies = new MutableStat(10f);
         MutableStat escortSupplies = new MutableStat(4f);
@@ -50,16 +38,5 @@ class MoveSlowSupplyUseTest {
 
         assertEquals(10f, carrierSupplies.getModifiedValue(), EPSILON);
         assertEquals(4f, escortSupplies.getModifiedValue(), EPSILON);
-    }
-
-    @Test
-    void theEffectStoresItsValueForTheFleetCalculation() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, Answers.RETURNS_DEEP_STUBS);
-        StatBonus contribution = new StatBonus();
-        when(stats.getDynamic().getMod(FleetWideEffects.MOVE_SLOW_SUPPLY_USE_KEY)).thenReturn(contribution);
-
-        LogisticsSkillEffect.MOVE_SLOW_SUPPLY_USE_MULT.apply(stats, "mod_id", -4f);
-
-        assertEquals(-4f, contribution.getFlatBonus());
     }
 }

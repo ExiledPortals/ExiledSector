@@ -1,11 +1,12 @@
 package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.ui.CustomPanelAPI;
-import exiledsector.MockSector;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.chart.StarChartBrowser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -25,9 +26,11 @@ class CraftingBenchModeTest {
 
     private static final SocketPanelPlacement SIDE_BY_SIDE_AREA = new SocketPanelPlacement(40f, 40f, 1840f, 1000f, true);
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private final AtomicReference<BenchMode> openedMode = new AtomicReference<>();
     private final AtomicReference<CraftingBenchPanel.Listener> benchListener = new AtomicReference<>();
-    private MockSector mockSector;
     private MockedStatic<CraftingBenchPanel> craftingBenchMock;
     private MockedStatic<ItemStoragePanel> itemStorageMock;
     private MockedStatic<StarChartStoragePanel> chartStorageMock;
@@ -36,7 +39,6 @@ class CraftingBenchModeTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         CraftingBenchPanel craftingBench = mock(CraftingBenchPanel.class);
         craftingBenchMock = Mockito.mockStatic(CraftingBenchPanel.class, invocation -> {
             if (!"open".equals(invocation.getMethod().getName())) {
@@ -57,17 +59,14 @@ class CraftingBenchModeTest {
         chartStorageMock.close();
         itemStorageMock.close();
         craftingBenchMock.close();
-        mockSector.close();
     }
 
     @Test
     void theStarChartsOnlyBayOpensOnChartsAndOffersItsTarget() {
         BenchModeSupport.OpenTarget target = new BenchModeSupport.OpenTarget("system", List::of);
-        CraftingBench bay = CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, target,
-                bayListener);
+        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, target, bayListener);
 
         assertEquals(BenchMode.STAR_CHARTS, openedMode.get());
-        assertEquals(BenchMode.STAR_CHARTS, bay.mode());
         assertSame(target, benchListener.get().openTarget());
         chartStorageMock.verify(() -> StarChartStoragePanel.open(any(), any(), any(), any(), any()), times(1));
         itemStorageMock.verify(() -> ItemStoragePanel.openPicker(any(), any(), any(), any(), anyBoolean()), never());
@@ -75,10 +74,9 @@ class CraftingBenchModeTest {
 
     @Test
     void theCraftingBayOpensOnHullItemsWithoutCharts() {
-        CraftingBench bay = CraftingBench.open(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
+        CraftingBench.open(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
 
         assertEquals(BenchMode.HULL_ITEMS, openedMode.get());
-        assertEquals(BenchMode.HULL_ITEMS, bay.mode());
         assertNull(benchListener.get().openTarget());
         chartStorageMock.verify(() -> StarChartStoragePanel.open(any(), any(), any(), any(), any()), never());
     }
@@ -93,7 +91,7 @@ class CraftingBenchModeTest {
 
     @Test
     void aStarChartsBayWithoutATargetOffersNoWormhole() {
-        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, bayListener);
+        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, null, bayListener);
 
         assertNull(benchListener.get().openTarget());
     }

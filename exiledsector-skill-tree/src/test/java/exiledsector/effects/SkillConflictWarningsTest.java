@@ -1,23 +1,19 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
-
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 class SkillConflictWarningsTest {
 
     @Test
     void recordingForTwoDifferentVariantsKeepsBothEntries() {
-        ShipVariantAPI a = mock(ShipVariantAPI.class);
-        ShipVariantAPI b = mock(ShipVariantAPI.class);
-        RealVariantTags.attach(a);
-        RealVariantTags.attach(b);
+        ShipVariantAPI a = TestVariant.create();
+        ShipVariantAPI b = TestVariant.create();
 
         SkillConflictWarnings.recordRemoval(a, "adaptiveshields", "frontemitter");
         SkillConflictWarnings.recordRemoval(b, "armoredcladding", "hull");
@@ -28,10 +24,8 @@ class SkillConflictWarningsTest {
 
     @Test
     void clearRemovesOnlyTheGivenVariantsEntry() {
-        ShipVariantAPI a = mock(ShipVariantAPI.class);
-        ShipVariantAPI b = mock(ShipVariantAPI.class);
-        RealVariantTags.attach(a);
-        RealVariantTags.attach(b);
+        ShipVariantAPI a = TestVariant.create();
+        ShipVariantAPI b = TestVariant.create();
         SkillConflictWarnings.recordRemoval(a, "adaptiveshields", "frontemitter");
         SkillConflictWarnings.recordRemoval(b, "armoredcladding", "hull");
 
@@ -43,23 +37,18 @@ class SkillConflictWarningsTest {
 
     @Test
     void aNewRemovalReplacesTheOldOneAndLeavesOtherTagsAlone() {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        Set<String> tags = RealVariantTags.attach(variant);
-        tags.add("some_other_tag");
+        ShipVariantAPI variant = TestVariant.variant().tags("some_other_tag").build();
 
         SkillConflictWarnings.recordRemoval(variant, "adaptiveshields", "frontemitter");
         SkillConflictWarnings.recordRemoval(variant, "armoredcladding", "hull");
 
         assertEquals(new SkillConflictWarnings.Removal("armoredcladding", "hull"), SkillConflictWarnings.get(variant));
-        assertEquals(2, tags.size());
-        assertTrue(tags.contains("some_other_tag"));
+        assertEquals(2, variant.getTags().size());
+        assertTrue(variant.getTags().contains("some_other_tag"));
     }
 
     @Test
     void getReturnsNullForAVariantThatWasNeverRecorded() {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        RealVariantTags.attach(variant);
-
-        assertNull(SkillConflictWarnings.get(variant));
+        assertNull(SkillConflictWarnings.get(TestVariant.create()));
     }
 }

@@ -36,10 +36,6 @@ final class OverloadHullDamageListener extends ShipCombatListener implements Adv
         }
     }
 
-    ShipAPI lastEnemyAttacker() {
-        return lastEnemyAttacker;
-    }
-
     @Override
     public void advance(float amount) {
         secondsUntilNextReplacement = Math.max(0f, secondsUntilNextReplacement - amount);

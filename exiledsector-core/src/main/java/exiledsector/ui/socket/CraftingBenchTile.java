@@ -18,7 +18,6 @@ final class CraftingBenchTile extends BaseCustomUIPanelPlugin {
 
     static final Style TOGGLE_STYLE = new Style(0.6f, 1.5f, false);
     static final Style SELECTION_STYLE = new Style(0.7f, 2.5f, true);
-    private static final BooleanSupplier ALWAYS = () -> true;
     private static final BooleanSupplier NEVER = () -> false;
     private static final float BORDER_WIDTH = 1.5f;
     private static final float GLOW_WIDTH = 12f;
@@ -62,10 +61,6 @@ final class CraftingBenchTile extends BaseCustomUIPanelPlugin {
         return new CraftingBenchTile(iconPaths, unframed(iconLook), available, NEVER, TOGGLE_STYLE, tileHandler);
     }
 
-    static CraftingBenchTile toggle(List<String> iconPaths, CargoIconLook iconLook, BooleanSupplier toggledOn, TileInput.Handler tileHandler) {
-        return new CraftingBenchTile(iconPaths, unframed(iconLook), toggledOn, toggledOn, TOGGLE_STYLE, tileHandler);
-    }
-
     static CraftingBenchTile entry(List<String> iconPaths, CargoIconLook iconLook, BooleanSupplier available, BooleanSupplier lit,
                                    TileInput.Handler tileHandler) {
         return new CraftingBenchTile(iconPaths, unframed(iconLook), available, lit, TOGGLE_STYLE, tileHandler);
@@ -73,10 +68,6 @@ final class CraftingBenchTile extends BaseCustomUIPanelPlugin {
 
     private static CargoIconLook unframed(CargoIconLook iconLook) {
         return iconLook == null ? null : iconLook.unframed();
-    }
-
-    static CraftingBenchTile selectable(String iconPath, CargoIconLook iconLook, BooleanSupplier selected, TileInput.Handler tileHandler) {
-        return selectable(iconPath, iconLook, ALWAYS, selected, tileHandler);
     }
 
     static CraftingBenchTile selectable(String iconPath, CargoIconLook iconLook, BooleanSupplier available, BooleanSupplier selected,

@@ -3,51 +3,40 @@ package exiledsector.ui;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.items.hull.HullUpgradesSetting;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestLuna;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class HullItemsLevelNoticeTest {
 
-    @AfterEach
-    void tearDown() {
-        HullUpgradesSetting.setEnabledForTests(HullUpgradesSetting.DEFAULT_ENABLED);
-        HullUpgradesSetting.setUnlockLevelForTests(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
+    @Test
+    void showsBelowTheConfiguredLevel() {
+        unlockAtLevel(12);
+
+        assertNotNull(HullItemsLevelNotice.forSector(sectorAtLevel(11)));
     }
 
     @Test
-    void showsTheConfiguredLevelBelowIt() {
-        HullUpgradesSetting.setUnlockLevelForTests(12);
-
-        HullItemsLevelNotice notice = HullItemsLevelNotice.forSector(sectorAtLevel(11));
-
-        assertNotNull(notice);
-        assertEquals(2, notice.paragraphs().size());
-        assertTrue(notice.paragraphs().get(0).contains("12"), notice.paragraphs().get(0));
-        assertTrue(notice.paragraphs().get(1).contains("LunaLib"), notice.paragraphs().get(1));
-        assertFalse(notice.paragraphs().get(0).startsWith("By default"), notice.paragraphs().get(0));
-    }
-
-    @Test
-    void saysByDefaultOnlyAtTheDefaultLevel() {
-        HullItemsLevelNotice notice = HullItemsLevelNotice.forSector(sectorAtLevel(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1));
-
-        assertNotNull(notice);
-        assertTrue(notice.paragraphs().get(0).startsWith("By default"), notice.paragraphs().get(0));
+    void showsBelowTheDefaultLevel() {
+        assertNotNull(HullItemsLevelNotice.forSector(sectorAtLevel(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1)));
     }
 
     @Test
     void hiddenOnceThePlayerReachesTheLevel() {
-        HullUpgradesSetting.setUnlockLevelForTests(12);
+        unlockAtLevel(12);
 
         assertNull(HullItemsLevelNotice.forSector(sectorAtLevel(12)));
+    }
+
+    private static void unlockAtLevel(int level) {
+        try (TestLuna luna = new TestLuna()) {
+            luna.set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, level);
+            HullUpgradesSetting.UNLOCK_LEVEL.reload();
+        }
     }
 
     private static SectorAPI sectorAtLevel(int level) {

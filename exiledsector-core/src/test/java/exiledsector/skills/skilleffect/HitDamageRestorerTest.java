@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MutableStat;
@@ -8,12 +7,11 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,15 +26,12 @@ import static org.mockito.Mockito.when;
 class HitDamageRestorerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatListenerManagerAPI listeners;
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
-        listeners = mock(CombatListenerManagerAPI.class);
-        when(engine.getListenerManager()).thenReturn(listeners);
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of());
+        listeners = game.combat().listeners();
     }
 
     private DamageListener registeredRestorer() {
@@ -96,7 +91,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.scaleDamageForThisHit(damage, 1.2f, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         HitDamageRestorer.scaleEmpForThisHit(damage, 1.5f, target);
         damage.setDamage(base[0] * 0.5f);
         damage.setFluxComponent(emp[0] + 30f);
@@ -115,7 +109,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.scaleDamageForThisHit(damage, 2f, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         damage.setDamage(base[0] * 0.5f);
         HitDamageRestorer.scaleDamageForThisHit(damage, 1.5f, target);
         restorer.reportDamageApplied(null, target, null);
@@ -163,7 +156,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.scaleDamageForThisHit(unreported, 0.5f, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         HitDamageRestorer.scaleDamageForThisHit(next, 0.5f, target);
 
         verify(unreported).setDamage(100f);
@@ -207,7 +199,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.scaleDamageForThisHit(damage, 0.5f, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         HitDamageRestorer.scaleEmpForThisHit(damage, 2f, target);
         assertEquals(50f, base[0]);
         assertEquals(20f, emp[0]);
@@ -226,7 +217,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.scaleDamageForThisHit(damage, 2f, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         HitDamageRestorer.setForThisHit(damage, 30f, 70f, target);
         assertEquals(30f, base[0]);
         assertEquals(70f, emp[0]);
@@ -245,7 +235,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.scaleDamageForThisHit(outer, 0.5f, mock(ShipAPI.class));
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         HitDamageRestorer.scaleDamageForThisHit(nested, 0.5f, mock(ShipAPI.class));
 
         verify(outer, never()).setDamage(100f);
@@ -261,7 +250,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.scaleDamageForThisHit(outer, 0.5f, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         restorer.hitStarted(outer, target);
         restorer.hitStarted(nested, target);
         HitDamageRestorer.scaleDamageForThisHit(nested, 0.5f, target);
@@ -284,7 +272,6 @@ class HitDamageRestorerTest {
         ShipAPI target = mock(ShipAPI.class);
         HitDamageRestorer.scaleDamageForThisHit(outer, 1.5f, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         restorer.hitStarted(outer, target);
 
         restorer.reportDamageApplied(null, target, landed(DamageType.ENERGY, 0f));
@@ -327,8 +314,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.setForThisHit(damage, 0f, 100f, mock(ShipAPI.class));
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
-
         assertEquals(300f, HitDamageRestorer.originalHitDamage(damage), 0.001f);
     }
 
@@ -342,7 +327,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.retypeForThisHit(damage, DamageType.KINETIC, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         HitDamageRestorer.whileDealingSideDamage(() -> {
             restorer.reportDamageApplied(null, target, null);
             return null;
@@ -363,7 +347,6 @@ class HitDamageRestorerTest {
 
         HitDamageRestorer.scaleDamageForThisHit(outer, 0.5f, target);
         HitDamageRestorer restorer = (HitDamageRestorer) registeredRestorer();
-        when(listeners.getListeners(HitDamageRestorer.class)).thenReturn(List.of(restorer));
         HitDamageRestorer.whileDealingSideDamage(() -> {
             HitDamageRestorer.scaleDamageForThisHit(side, 0.5f, target);
             restorer.reportDamageApplied(null, target, null);

@@ -27,16 +27,6 @@ public record ChartPoi(String id, Kind kind, String entityType, String salvageSp
         weight = Math.max(0f, weight);
     }
 
-    public ChartPoi(String id, Kind kind, String entityType, String salvageSpec, String derelictType, float cost, float weight, int minTier,
-                    int maxTier, boolean guarded, String requiredMod) {
-        this(id, kind, entityType, salvageSpec, derelictType, cost, weight, minTier, maxTier, guarded, requiredMod, List.of());
-    }
-
-    public ChartPoi(String id, Kind kind, String entityType, String salvageSpec, String derelictType, float cost, float weight, int minTier,
-                    int maxTier, boolean guarded, String requiredMod, List<String> planetCategories) {
-        this(id, kind, entityType, salvageSpec, derelictType, cost, weight, minTier, maxTier, guarded, requiredMod, planetCategories, List.of());
-    }
-
     public boolean allowedAt(int tier) {
         return tier >= minTier && tier <= maxTier;
     }

@@ -4,7 +4,6 @@ import exiledsector.ProjectFiles;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -18,11 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChartNpcFocusTest {
-
-    @AfterEach
-    void tearDown() {
-        ChartNpcFocus.clear();
-    }
 
     private static Map<ChartFleetStat, Float> mults(Object... statsAndMults) {
         Map<ChartFleetStat, Float> mults = new EnumMap<>(ChartFleetStat.class);

@@ -1,7 +1,6 @@
 package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.TickTimer;
@@ -9,7 +8,7 @@ import exiledsector.skills.skilleffect.TickTimer;
 import java.util.List;
 import java.util.Random;
 
-final class EntropyProjectorListener extends AuraSourceListener implements AdvanceableListener {
+final class EntropyProjectorListener extends AuraSourceListener {
 
     static final String ARC_COUNT_KEY = "exiledSector_entropyProjectorArcs";
     static final String CHAIN_CHANCE_KEY = "exiledSector_entropyProjectorChainChance";
@@ -36,16 +35,13 @@ final class EntropyProjectorListener extends AuraSourceListener implements Advan
         this.random = random;
     }
 
-    float chargedSeconds() {
-        return chargedSeconds;
-    }
-
+    @Override
     float range() {
         return auraRange(BASE_RANGE);
     }
 
     @Override
-    public void advance(float amount) {
+    void advanceAura(float amount) {
         if (amount <= 0f || !ownerIsAliveNotHulk()) {
             return;
         }

@@ -18,10 +18,6 @@ public final class TemplateNames {
         return rawName == null ? "" : rawName.strip();
     }
 
-    public static Problem validate(String rawName, String rootNodeId, Collection<SkillTreeTemplate> existing) {
-        return validate(rawName, rootNodeId, existing, null);
-    }
-
     public static Problem validate(String rawName, String rootNodeId, Collection<SkillTreeTemplate> existing, String renamedTemplateId) {
         return validateNormalised(normalise(rawName), rootNodeId, existing, renamedTemplateId);
     }

@@ -79,7 +79,7 @@ class PointerGestureTest {
 
         gesture.clear();
         assertFalse(gesture.isStaleIn(Mode.TREE));
-        assertEquals(PointerGesture.Kind.NONE, gesture.kind());
+        assertFalse(gesture.isActive());
     }
 
     @Test

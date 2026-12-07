@@ -3,7 +3,7 @@ package exiledsector.skills.tags;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.TestTrees;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -66,7 +66,7 @@ class ModCreditTest {
 
     @Test
     void choiceOptionsShareTheirNodesCredit() {
-        SkillType choice = new SkillType.Builder("choice", "Choice", "a.png", SkillTier.NOTABLE).choiceOptionIds(List.of("left", "right")).build();
+        SkillType choice = TestTrees.type("choice", "Choice", SkillTier.NOTABLE).choiceOptionIds(List.of("left", "right")).build();
 
         Map<String, ModCredit> credits = ModCredit.byType(List.of(node("a", choice, "stargazer")));
 
@@ -88,9 +88,9 @@ class ModCreditTest {
 
     @Test
     void aTypeInstallingAModsHullModCreditsThatModWhereverItSits() {
-        SkillType prefabricator = new SkillType.Builder("missile_prefabricator", "P", "a.png", SkillTier.NOTABLE)
+        SkillType prefabricator = TestTrees.type("missile_prefabricator", "P", SkillTier.NOTABLE)
                 .phantomHullModIds(List.of("MHMods_prefabricator")).build();
-        SkillType hullfoam = new SkillType.Builder("hullfoam_dispenser", "H", "a.png", SkillTier.NOTABLE)
+        SkillType hullfoam = TestTrees.type("hullfoam_dispenser", "H", SkillTier.NOTABLE)
                 .phantomHullModIds(List.of("mhmods_hullfoam")).build();
 
         Map<String, ModCredit> credits = ModCredit.byType(List.of(node("a", prefabricator, "core"), node("b", hullfoam, null),
@@ -102,7 +102,7 @@ class ModCreditTest {
 
     @Test
     void emergentThreatsHullModsCreditEmergentThreats() {
-        SkillType nanites = new SkillType.Builder("field_repair_nanites", "F", "a.png", SkillTier.NOTABLE)
+        SkillType nanites = TestTrees.type("field_repair_nanites", "F", SkillTier.NOTABLE)
                 .phantomHullModIds(List.of("vice_field_repair_nanites")).build();
 
         assertEquals(ModCredit.EMERGENT_THREATS, ModCredit.forHullMods(nanites));
@@ -110,7 +110,7 @@ class ModCreditTest {
 
     @Test
     void vanillaHullModsCreditNoMod() {
-        SkillType hardened = new SkillType.Builder("hardened_shields", "H", "a.png", SkillTier.NOTABLE).vanillaHullModId("hardenedshieldemitter").build();
+        SkillType hardened = TestTrees.type("hardened_shields", "H", SkillTier.NOTABLE).vanillaHullModId("hardenedshieldemitter").build();
 
         assertNull(ModCredit.forHullMods(hardened));
     }
@@ -120,10 +120,10 @@ class ModCreditTest {
     }
 
     private static SkillType type(String id, SkillTier tier) {
-        return new SkillType.Builder(id, id, "a.png", tier).build();
+        return TestTrees.type(id, id, tier).build();
     }
 
     private static SkillNode node(String id, SkillType type, String volume) {
-        return new SkillNode(id, type, List.of(), 0f, 0f, SkillNodeDecoration.NONE, volume == null ? List.of() : List.of(volume));
+        return TestTrees.unregistered(id, type, volume == null ? List.of() : List.of(volume));
     }
 }

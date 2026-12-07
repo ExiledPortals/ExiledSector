@@ -3,7 +3,6 @@ package exiledsector.charts.anomaly.convoy;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
@@ -13,19 +12,20 @@ import com.fs.starfarer.api.impl.campaign.CargoPodsEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.charts.loot.ChartLoot;
+import exiledsector.charts.loot.TestChartLoot;
 import exiledsector.charts.loot.ChartVanillaLoot;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -41,12 +41,6 @@ class ConvoyCargoTest {
     private static JSONObject row(String id, String dropType, String scope, String group, String mode, String amount, String minTier) throws Exception {
         return new JSONObject().put("id", id).put("drop_type", dropType).put("scope", scope).put("group", group).put("mode", mode)
                 .put("amount", amount).put("min_tier", minTier);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        ChartLoot.clear();
     }
 
     @Test
@@ -67,15 +61,9 @@ class ConvoyCargoTest {
 
     @Test
     void onlyTheFreightersAndTankersCountTowardsTheCargo() {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        FleetDataAPI data = mock(FleetDataAPI.class);
-        FleetMemberAPI freighter = mock(FleetMemberAPI.class);
-        FleetMemberAPI guard = mock(FleetMemberAPI.class);
-        when(freighter.isCivilian()).thenReturn(true);
-        when(freighter.getFleetPointCost()).thenReturn(10);
-        when(guard.getFleetPointCost()).thenReturn(5);
-        when(data.getMembersListCopy()).thenReturn(List.of(freighter, guard));
-        when(fleet.getFleetData()).thenReturn(data);
+        FleetMemberAPI freighter = TestMember.member().civilian().fleetPoints(10).build();
+        FleetMemberAPI guard = TestMember.member().fleetPoints(5).build();
+        CampaignFleetAPI fleet = TestFleet.of(freighter, guard);
         when(fleet.getFleetPoints()).thenReturn(15);
 
         assertEquals(10f, ConvoyCargo.freighterPoints(fleet, true), 0.001f);
@@ -122,10 +110,9 @@ class ConvoyCargoTest {
 
         ConvoyCargo.keepShare(cargo, ConvoyRules.DELIVERED_SHARE, new Random(1L));
 
-        verify(cargo).removeItems(CargoAPI.CargoItemType.RESOURCES, "supplies", 2f);
-        verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, "item", 1f);
+        verify(cargo).removeItems(CargoAPI.CargoItemType.RESOURCES, "supplies", 10f - Math.round(10f * ConvoyRules.DELIVERED_SHARE));
+        verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, "item", 5f - Math.round(5f * ConvoyRules.DELIVERED_SHARE));
         verify(cargo).removeEmptyStacks();
-        assertEquals(0.8f, ConvoyRules.DELIVERED_SHARE, 0.001f);
     }
 
     private static CargoStackAPI stack(CargoAPI.CargoItemType type, Object data, float size) {
@@ -162,12 +149,12 @@ class ConvoyCargoTest {
 
     @Test
     void theConvoyLootRowsScaleWithTheCargoSteps() throws Exception {
-        ChartLoot.register(new JSONArray()
+        TestChartLoot.use(new JSONArray()
                 .put(row("supply", "resource", "", "supply", "", "", ""))
                 .put(row("weapons1", "weapon", "", "weapons1", "", "", ""))
                 .put(row("convoy_supply", "resource", "convoy", "supply", "value", "2000", "1"))
                 .put(row("convoy_weapons", "weapon", "convoy", "weapons1", "random", "3", "1"))
-                .put(row("fleet_weapons", "weapon", "fleet", "weapons1", "random", "1", "1")), group -> true);
+                .put(row("fleet_weapons", "weapon", "fleet", "weapons1", "random", "1", "1")));
 
         ChartVanillaLoot.SiteDrops drops = ChartVanillaLoot.drops(ConvoyRules.LOOT_SCOPE, 4, 2f, ChartGenContext.none());
 
@@ -178,6 +165,6 @@ class ConvoyCargoTest {
         assertEquals(1, drops.random().size());
         assertEquals(6f, drops.random().get(0).valueMult, 0.001f);
         assertEquals(ChartVanillaLoot.SiteDrops.NONE, ChartVanillaLoot.drops(ConvoyRules.LOOT_SCOPE, 4, 0f, ChartGenContext.none()));
-        assertEquals(List.of("chart.anomaly.supply_convoy.cargo.resource", "chart.anomaly.supply_convoy.cargo.weapon"), ConvoyCargo.manifestKeys(4).subList(0, 2));
+        assertEquals(List.of("chart.anomaly.supply_convoy.cargo.resource", "chart.anomaly.supply_convoy.cargo.weapon"), ConvoyCargo.manifestKeys(4, Set.of()).subList(0, 2));
     }
 }

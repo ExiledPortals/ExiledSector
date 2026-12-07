@@ -3,8 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.ExiledSector;
 import exiledsector.data.IdAliases;
 import org.apache.log4j.Logger;
-import org.json.JSONArray;
-import org.json.JSONException;
 
 import java.util.Objects;
 
@@ -17,20 +15,8 @@ public final class ModifierIdAliases {
     private ModifierIdAliases() {
     }
 
-    public static String dataPath() {
-        return ALIASES.path();
-    }
-
     public static void load() {
         ALIASES.load();
-    }
-
-    public static void register(JSONArray rows) throws JSONException {
-        ALIASES.register(rows);
-    }
-
-    public static void clear() {
-        ALIASES.clear();
     }
 
     public static String currentId(String modifierId) {

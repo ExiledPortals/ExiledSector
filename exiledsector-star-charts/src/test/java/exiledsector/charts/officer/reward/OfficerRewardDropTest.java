@@ -6,12 +6,11 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.charts.loot.ChartLootContext;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRoll;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.starchart.StarChart;
@@ -21,7 +20,6 @@ import exiledsector.loot.Loot;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,17 +48,9 @@ class OfficerRewardDropTest {
     void setUp() throws Exception {
         ItemModifiers.register(new JSONArray().put(new JSONObject().put("id", CHRONAL).put("affix", "prefix").put("scopes", "hull_item")
                 .put("lines", "TIMEFLOW_PERCENT:3:5").put("name", "Chronal")));
-        ItemDefinitions.register(List.of(new ItemDefinition(BRIDGE, ItemKind.BRIDGE, BRIDGE, ItemDefinition.FALLBACK_ICON, 1f, false, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)), List.of(), "")));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE)
+                .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)).build()));
         BiomeModifiers.register(new JSONArray().put(new JSONObject().put("modifier", CHRONAL).put("biome", RIFT).put("item", "bridge")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        BiomeModifiers.unregisterAll();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static ChartGenContext context(ChartModifier effect, float value) {
@@ -135,9 +125,8 @@ class OfficerRewardDropTest {
 
     @Test
     void aCarriedUniqueSubroutineScalesWithItemQuantityAndTheSubroutinePercentButNotTheHullItemLineWhileAUniqueHullItemKeepsItsCount() {
-        ItemDefinitions.register(List.of(new ItemDefinition(UNIQUE_SUBROUTINE, ItemKind.SUBROUTINE, UNIQUE_SUBROUTINE, ItemDefinition.FALLBACK_ICON, 1f, true, "",
-                        List.of(), List.of(), ""),
-                new ItemDefinition(UNIQUE_BRIDGE, ItemKind.BRIDGE, UNIQUE_BRIDGE, ItemDefinition.FALLBACK_ICON, 1f, true, "", List.of(), List.of(), "")));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(UNIQUE_SUBROUTINE, ItemKind.SUBROUTINE).unique().build(),
+                TestItemDefinition.definition(UNIQUE_BRIDGE, ItemKind.BRIDGE).unique().build()));
         ChartGenContext context = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_QUANTITY_PERCENT, 100f),
                 new ChartGenContext.AppliedEffect(ChartModifier.CHART_ITEM_PERCENT, 50f), new ChartGenContext.AppliedEffect(ChartModifier.CHART_SUBROUTINE_PERCENT, 100f)));
 
@@ -151,8 +140,7 @@ class OfficerRewardDropTest {
     @Test
     void aCarriedDoctrineArchiveDropsAsOneRolledArchive() {
         String archive = "test_doctrine_archive";
-        ItemDefinitions.register(List.of(new ItemDefinition(archive, ItemKind.SUBROUTINE, archive, ItemDefinition.FALLBACK_ICON, 10f, false, "",
-                List.of(), List.of(), "")));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(archive, ItemKind.SUBROUTINE).rarity(10f).build()));
 
         Loot drop = OfficerRewardDrop.roll(List.of(CarriedItem.of(RewardKind.DOCTRINE_ARCHIVE, archive)), new ChartLootContext(ChartGenContext.of(List.of()), 5),
                 new Random(1L));
@@ -187,37 +175,29 @@ class OfficerRewardDropTest {
     @Test
     void aCarriedStarChartDropsAtTheRunTierOrSwapsForOneThatRollsThere() throws Exception {
         StarChartFixtures.registerShipped();
-        try {
-            CarriedItem gated = CarriedItem.of(RewardKind.STAR_CHART, StarChartFixtures.TEST_GATED);
-            int highTier = StarChartFixtures.TEST_GATED_MIN_TIER + 2;
+        CarriedItem gated = CarriedItem.of(RewardKind.STAR_CHART, StarChartFixtures.TEST_GATED);
+        int highTier = StarChartFixtures.TEST_GATED_MIN_TIER + 2;
 
-            Loot atHighTier = OfficerRewardDrop.roll(List.of(gated), ChartLootContext.atTier(highTier), new Random(1L));
-            assertEquals(List.of(StarChartFixtures.TEST_GATED), atHighTier.items().stream().map(ItemData::definitionId).toList());
-            assertEquals(highTier, ((StarChart) atHighTier.items().get(0).preview()).tier());
+        Loot atHighTier = OfficerRewardDrop.roll(List.of(gated), ChartLootContext.atTier(highTier), new Random(1L));
+        assertEquals(List.of(StarChartFixtures.TEST_GATED), atHighTier.items().stream().map(ItemData::definitionId).toList());
+        assertEquals(highTier, ((StarChart) atHighTier.items().get(0).preview()).tier());
 
-            Random random = new Random(2L);
-            for (int roll = 0; roll < 20; roll++) {
-                Loot atLowTier = OfficerRewardDrop.roll(List.of(gated), ChartLootContext.atTier(1), random);
-                assertEquals(1, atLowTier.items().size());
-                assertNotEquals(StarChartFixtures.TEST_GATED, atLowTier.items().get(0).definitionId());
-            }
-        } finally {
-            StarChartFixtures.clear();
+        Random random = new Random(2L);
+        for (int roll = 0; roll < 20; roll++) {
+            Loot atLowTier = OfficerRewardDrop.roll(List.of(gated), ChartLootContext.atTier(1), random);
+            assertEquals(1, atLowTier.items().size());
+            assertNotEquals(StarChartFixtures.TEST_GATED, atLowTier.items().get(0).definitionId());
         }
     }
 
     @Test
     void aStarChartFromACorruptedTierRunDropsAtTheHighestNormalTier() throws Exception {
         StarChartFixtures.registerShipped();
-        try {
-            Loot drop = OfficerRewardDrop.roll(List.of(CarriedItem.of(RewardKind.STAR_CHART, StarChartFixtures.TEST_FIXED)),
-                    ChartLootContext.atTier(ChartTiers.HIGHEST_TIER), new Random(4L));
+        Loot drop = OfficerRewardDrop.roll(List.of(CarriedItem.of(RewardKind.STAR_CHART, StarChartFixtures.TEST_FIXED)),
+                ChartLootContext.atTier(ChartTiers.HIGHEST_TIER), new Random(4L));
 
-            assertEquals(List.of(StarChartFixtures.TEST_FIXED), drop.items().stream().map(ItemData::definitionId).toList());
-            assertEquals(ChartTiers.HIGHEST_DROP_TIER, ((StarChart) drop.items().get(0).preview()).tier());
-        } finally {
-            StarChartFixtures.clear();
-        }
+        assertEquals(List.of(StarChartFixtures.TEST_FIXED), drop.items().stream().map(ItemData::definitionId).toList());
+        assertEquals(ChartTiers.HIGHEST_DROP_TIER, ((StarChart) drop.items().get(0).preview()).tier());
     }
 
     @Test

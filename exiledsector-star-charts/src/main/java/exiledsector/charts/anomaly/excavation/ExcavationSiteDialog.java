@@ -21,7 +21,6 @@ import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.anomaly.ChartRaid;
 import exiledsector.charts.anomaly.PlanetSiteDialog;
-import exiledsector.charts.run.ChartRun;
 import exiledsector.ui.VanillaText;
 
 import java.util.ArrayList;
@@ -60,15 +59,6 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
         return ExcavationStates.at(ExcavationStates.of(host), planet.getId());
     }
 
-    private static AnomalyRun hostOf(ChartRun run, InteractionDialogAPI dialog) {
-        SectorEntityToken target = dialog.getInteractionTarget();
-        return AnomalyRun.of(run, target == null ? null : target.getContainingLocation());
-    }
-
-    public static boolean addPlanetOption(ChartRun run, InteractionDialogAPI dialog) {
-        return addPlanetOptionIn(hostOf(run, dialog), dialog);
-    }
-
     public static boolean addPlanetOptionIn(AnomalyRun host, InteractionDialogAPI dialog) {
         SectorEntityToken planet = dialog.getInteractionTarget();
         ExcavationSite site = surveyedSiteAt(host, planet);
@@ -89,10 +79,6 @@ public class ExcavationSiteDialog extends PlanetSiteDialog {
                     : "chart.anomaly.excavation_sites.dialog.option.investigate"), PLANET_OPTION);
         }
         return true;
-    }
-
-    public static boolean openFromPlanet(ChartRun run, InteractionDialogAPI dialog) {
-        return openFromPlanetIn(hostOf(run, dialog), dialog);
     }
 
     public static boolean openFromPlanetIn(AnomalyRun host, InteractionDialogAPI dialog) {

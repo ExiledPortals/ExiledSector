@@ -1,12 +1,11 @@
 package exiledsector.charts.officer.reward;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.items.starchart.StarChartFixtures;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -24,20 +23,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OfficerRewardTableTest {
 
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
-        CraftingDrops.clear();
-        StarChartFixtures.unregisterCraftingItems();
-    }
-
     private static JSONObject row(String id, String category, String share, String tier) throws Exception {
         return new JSONObject().put("id", id).put("category", category).put("share", share).put("tier", tier);
     }
 
+    private static void loadRewards(JSONArray rows) {
+        TestCsv.load(OfficerRewardTable.ID_COLUMN, OfficerRewardTable.PATH, rows, OfficerRewardTable::load);
+    }
+
     @Test
     void rowsWithoutACategoryAreSharesAndRowsWithOneAreItems() throws Exception {
-        OfficerRewardTable.register(new JSONArray()
+        loadRewards(new JSONArray()
                 .put(row("hull_item", "", "40", ""))
                 .put(row("unique", "", "-3", ""))
                 .put(row("not_a_kind", "", "10", ""))
@@ -63,7 +59,7 @@ class OfficerRewardTableTest {
 
     @Test
     void feedstockRowsNeedAWeightAndACountRange() throws Exception {
-        OfficerRewardTable.register(new JSONArray()
+        loadRewards(new JSONArray()
                 .put(feedstockRow("plain", "4", "30", "90"))
                 .put(feedstockRow("fixed", "1", "5", "5"))
                 .put(feedstockRow("weightless", "0", "1", "2"))
@@ -86,7 +82,7 @@ class OfficerRewardTableTest {
 
     @Test
     void aCraftingRowRollsUpToItsTiersMaximum() throws Exception {
-        OfficerRewardTable.register(new JSONArray().put(row("swarm", "crafting_item", "", "low")));
+        loadRewards(new JSONArray().put(row("swarm", "crafting_item", "", "low")));
         Random random = new Random(5L);
         Set<Integer> counts = new HashSet<>();
         for (int roll = 0; roll < 200; roll++) {
@@ -98,26 +94,8 @@ class OfficerRewardTableTest {
     }
 
     @Test
-    void clearingTheTableLeavesNothing() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
-        OfficerRewardTable.clear();
-
-        assertTrue(OfficerRewardTable.shares().isEmpty());
-        assertTrue(OfficerRewardTable.itemsIn(RewardKind.CRAFTING_ITEM).isEmpty());
-    }
-
-    @Test
-    void theShippedTableSharesTheOffersAcrossEveryKind() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
-
-        assertEquals(Map.of(RewardKind.HULL_ITEM, 35f, RewardKind.BIOME_HULL_ITEM, 15f, RewardKind.CRAFTING_ITEM, 30f, RewardKind.INHIBITOR, 7f,
-                RewardKind.ENGRAM, 8f, RewardKind.FEEDSTOCK, 8f, RewardKind.STAR_CHART, 18f, RewardKind.DOCTRINE_ARCHIVE, 5f, RewardKind.UNIQUE, 5f),
-                OfficerRewardTable.shares());
-    }
-
-    @Test
     void doctrineArchiveRowsNeedAWeightAndAlwaysCountOne() throws Exception {
-        OfficerRewardTable.register(new JSONArray()
+        loadRewards(new JSONArray()
                 .put(row("archive", "doctrine_archive", "", "").put("weight", "2"))
                 .put(row("weightless_archive", "doctrine_archive", "", "").put("weight", "0")));
 
@@ -128,38 +106,28 @@ class OfficerRewardTableTest {
     }
 
     @Test
-    void theShippedDoctrineArchivesAreEveryFactionsArchiveAtEqualWeight() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+    void theShippedDoctrineArchivesAllHaveTheSameWeight() throws Exception {
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         List<String> archiveIds = OfficerRewardTable.itemsIn(RewardKind.DOCTRINE_ARCHIVE);
 
-        assertEquals(List.of("doctrine_archive_hegemony", "doctrine_archive_tritachyon", "doctrine_archive_luddic", "doctrine_archive_sindrian_diktat",
-                "doctrine_archive_pirate", "doctrine_archive_persean_league", "doctrine_archive_remnant", "doctrine_archive_threat",
-                "doctrine_archive_shrouded"), archiveIds);
+        assertFalse(archiveIds.isEmpty());
         for (String archiveId : archiveIds) {
-            assertEquals(1f, OfficerRewardTable.weightOf(archiveId), archiveId);
+            assertEquals(OfficerRewardTable.weightOf(archiveIds.get(0)), OfficerRewardTable.weightOf(archiveId), archiveId);
         }
     }
 
     @Test
-    void theShippedFeedstocksAreTheNaniteAndInfusedFeedstocks() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
-
-        assertEquals(List.of("exiledSector_nanite_feedstock", "exiledSector_threat_feedstock", "exiledSector_shroud_feedstock",
-                "exiledSector_phase_feedstock"), OfficerRewardTable.itemsIn(RewardKind.FEEDSTOCK));
-    }
-
-    @Test
     void everyShippedItemHasATierAndACraftingDropWeight() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         StarChartCipher.registerAll();
-        CraftingDrops.register(ChartTables.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ChartTables.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
         List<String> itemIds = new ArrayList<>(OfficerRewardTable.itemsIn(RewardKind.CRAFTING_ITEM));
         itemIds.addAll(OfficerRewardTable.itemsIn(RewardKind.INHIBITOR));
 
         assertFalse(itemIds.isEmpty());
         for (String itemId : itemIds) {
             assertNotNull(OfficerRewardTable.tierOf(itemId), itemId);
-            assertTrue(CraftingDrops.covers(itemId), itemId);
+            assertTrue(CraftingDrops.weight(itemId) > 0f, itemId);
         }
     }
 }

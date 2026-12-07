@@ -39,10 +39,6 @@ public final class TimedBonus {
         return timer.isRunning();
     }
 
-    public float secondsLeft() {
-        return timer.secondsLeft();
-    }
-
     public float share() {
         return timer.share();
     }

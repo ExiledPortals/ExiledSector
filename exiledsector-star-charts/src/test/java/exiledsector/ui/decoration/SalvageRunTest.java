@@ -36,8 +36,8 @@ class SalvageRunTest {
         assertEquals(SalvageRun.Leg.OUT, run.legAt(start + 0.1f));
         assertEquals(SalvageRun.Leg.WORKING, run.legAt(start + SalvageRun.OUT_SECONDS + 0.1f));
         assertEquals(SalvageRun.Leg.BACK, run.legAt(start + SalvageRun.OUT_SECONDS + SalvageRun.WORK_SECONDS + 0.1f));
-        assertEquals(SalvageRun.Leg.RESTING, run.legAt(start + run.cycleSeconds() - 0.1f));
-        assertEquals(0f, run.shareAt(start + run.cycleSeconds() - 0.1f), DELTA);
+        assertEquals(SalvageRun.Leg.RESTING, run.legAt(cycleStart(run, start + 0.01f) - 0.1f));
+        assertEquals(0f, run.shareAt(cycleStart(run, start + 0.01f) - 0.1f), DELTA);
         assertEquals(1f, run.shareAt(start + SalvageRun.OUT_SECONDS + 0.1f), DELTA);
     }
 
@@ -92,7 +92,7 @@ class SalvageRunTest {
 
         assertEquals(heading + outward, run.facingAt(out, heading), DELTA);
         assertEquals(heading + outward + 180f, run.facingAt(start + SalvageRun.OUT_SECONDS + SalvageRun.WORK_SECONDS + 1f, heading), DELTA);
-        assertEquals(heading, run.facingAt(start + run.cycleSeconds() - 0.1f, heading), DELTA);
+        assertEquals(heading, run.facingAt(cycleStart(run, start + 0.01f) - 0.1f, heading), DELTA);
         assertEquals(SalvageRun.DARTING_ENGINE_LEVEL, run.engineLevelAt(out), DELTA);
         assertEquals(SalvageRun.IDLE_ENGINE_LEVEL, run.engineLevelAt(start + SalvageRun.OUT_SECONDS + 0.5f), DELTA);
     }

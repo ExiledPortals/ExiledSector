@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.ChartPois;
 import exiledsector.charts.content.ChartSites;
 import exiledsector.charts.content.ChartSpot;
@@ -15,7 +14,6 @@ import exiledsector.charts.loot.ImmutableDrops;
 import exiledsector.charts.run.ChartRun;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -57,12 +55,6 @@ class AnomalySitesTest {
         when(star.getLocation()).thenReturn(new Vector2f());
         when(system.getStar()).thenReturn(star);
         when(system.getCenter()).thenReturn(star);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        ChartPois.resetForTests();
     }
 
     private AnomalyContentSite site(Predicate<ChartSpot> clear) {

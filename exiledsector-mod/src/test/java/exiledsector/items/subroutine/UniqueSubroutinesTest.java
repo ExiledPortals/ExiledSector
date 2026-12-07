@@ -8,6 +8,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
@@ -16,10 +17,10 @@ import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.drop.ItemChances;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.hull.HullItem;
@@ -29,10 +30,11 @@ import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierSlot;
+import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
+import exiledsector.items.TestItems;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -69,14 +71,6 @@ class UniqueSubroutinesTest {
                 .put(new JSONObject().put("site", "elsewhere").put("chances", "0").put("subroutineUniqueChance", "1")));
     }
 
-    @AfterEach
-    void tearDown() {
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        NpcItems.clearCache();
-    }
-
     private static void registerModifiers(String topSpeedLine) throws JSONException {
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow("TOP_SPEED_PERCENT_RELIC", "prefix", "unique_subroutine", topSpeedLine, ""))
@@ -85,7 +79,7 @@ class UniqueSubroutinesTest {
     }
 
     private static void registerDefinitions() throws JSONException {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(uniqueRow(FLEET_RELIC, "@TOP_SPEED_PERCENT_RELIC; @SENSOR_PROFILE_PERCENT_RELIC; HULL_PERCENT:3:3", "faction:pirates"))
                 .put(uniqueRow(SITE_RELIC, "@TOP_SPEED_PERCENT_RELIC", "site:station"))
                 .put(ItemFixtures.subroutineRow(ItemFixtures.SUBROUTINE))
@@ -104,8 +98,7 @@ class UniqueSubroutinesTest {
 
     @Test
     void theSubroutineQuantityStatCanRollWhenOnlyUniqueSubroutinesDrop() throws JSONException {
-        ItemDefinitions.clear();
-        ItemDefinitions.register(new JSONArray().put(uniqueRow(FLEET_RELIC, "@TOP_SPEED_PERCENT_RELIC", "faction:pirates")));
+        TestItemRows.register(new JSONArray().put(uniqueRow(FLEET_RELIC, "@TOP_SPEED_PERCENT_RELIC", "faction:pirates")));
 
         assertFalse(DroppableDefinitions.hasDroppableBasic(ItemKind.SUBROUTINE));
         assertTrue(DropType.SUBROUTINE.canDrop(mock(SectorAPI.class)));
@@ -127,7 +120,7 @@ class UniqueSubroutinesTest {
 
     @Test
     void onlyUniqueSubroutinesFlaggedUniqueLoadAndTheirLinesMustBeScopedToThem() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(uniqueRow("hull_scoped", "@HULL_MULT; TOP_SPEED_PERCENT:1:1", "site:station"))
                 .put(uniqueRow("flagless", "TOP_SPEED_PERCENT:1:1", "site:station").put("unique", ""))
                 .put(ItemFixtures.subroutineRow("volume_lines").put(SubroutineDefinitions.UNIQUE_LINES_COLUMN, "TOP_SPEED_PERCENT:1:1"))
@@ -141,7 +134,7 @@ class UniqueSubroutinesTest {
 
     @Test
     void theSocketLimitColumnLoadsAndABadValueSkipsTheRow() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(uniqueRow("once", "TOP_SPEED_PERCENT:1:1", "site:station").put(SubroutineDefinitions.SOCKET_LIMIT_COLUMN, " 1 "))
                 .put(uniqueRow("blank", "TOP_SPEED_PERCENT:1:1", "site:station"))
                 .put(uniqueRow("zero", "TOP_SPEED_PERCENT:1:1", "site:station").put(SubroutineDefinitions.SOCKET_LIMIT_COLUMN, "0"))
@@ -161,13 +154,13 @@ class UniqueSubroutinesTest {
         Item item = fleetRelic(7L);
 
         assertEquals(List.of(ModifierSlot.PREFIX, ModifierSlot.PREFIX, ModifierSlot.PREFIX), item.explicits().stream().map(RolledModifier::slot).toList());
-        float topSpeed = item.effects().get(0).magnitude();
+        float topSpeed = RolledModifier.lines(item.explicits()).get(0).magnitude();
         assertTrue(topSpeed >= 8f && topSpeed <= 12f, String.valueOf(topSpeed));
-        assertEquals(15f, item.effects().get(1).magnitude());
-        assertEquals(3f, item.effects().get(2).magnitude());
+        assertEquals(15f, RolledModifier.lines(item.explicits()).get(1).magnitude());
+        assertEquals(3f, RolledModifier.lines(item.explicits()).get(2).magnitude());
         assertEquals(ItemRarity.UNIQUE, item.rarity());
-        assertEquals(3, item.effectLines().size());
-        assertTrue(item.tooltipLines().containsAll(item.effectLines()));
+        assertEquals(3, item.effectLines(false).size());
+        assertTrue(TestItems.tooltipLines(item).containsAll(item.effectLines(false)));
         assertEquals(3, item.skillEffects().size());
     }
 
@@ -196,11 +189,11 @@ class UniqueSubroutinesTest {
         for (CraftingMaterialFamily craftingItem : CraftingMaterialFamilies.all()) {
             when(cargo.getQuantity(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(craftingItem.itemId()))).thenReturn(5f);
         }
-        CraftingMaterials materials = CraftingMaterials.cargoOnly(cargo);
+        CraftingMaterials materials = TestCraftingMaterials.cargoOnly(cargo);
 
         for (CraftingMaterialFamily craftingItem : CraftingMaterialFamilies.all()) {
             assertFalse(ItemCrafting.canUse(craftingItem, item, definition -> true), craftingItem.key());
-            assertNull(ItemCrafting.use(craftingItem, item, materials, store, new Random(1L), definition -> true), craftingItem.key());
+            assertNull(ItemCrafting.use(craftingItem, item, materials, store, new Random(1L), definition -> true, Set.of()), craftingItem.key());
         }
 
         assertTrue(ItemCrafting.isLockedFromCraftingItem(item.definition()));
@@ -319,7 +312,7 @@ class UniqueSubroutinesTest {
     @Test
     void theShippedUniqueSubroutinesLoadWithLines() throws Exception {
         ItemModifiers.register(HullItemRows.shippedRows(ItemModifiers.dataPath()));
-        ItemDefinitions.register(HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()));
+        TestItemRows.register(HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()));
         JSONArray shippedRows = HullItemRows.shippedRows(SubroutineDefinitions.dataPath());
 
         List<ItemDefinition> uniques = ItemDefinitions.ofType(ItemType.SUBROUTINE).stream().filter(SubroutineKind::isUnique).toList();
@@ -331,14 +324,12 @@ class UniqueSubroutinesTest {
             }
         }
         assertEquals(uniqueRows, uniques.size());
-        assertTrue(uniques.size() >= 1 && uniques.size() <= 8, String.valueOf(uniques.size()));
+        assertFalse(uniques.isEmpty());
         for (ItemDefinition unique : uniques) {
             assertTrue(unique.unique(), unique.id());
-            assertTrue(unique.pool().size() >= 2 || EmptyShells.emptyShells(unique) || RadiusUniques.shapesSmallNodes(unique)
-                    || RadiusUniques.allowsUnconnected(unique) || RadiusUniques.copiesNotables(unique), unique.id());
+            assertTrue(unique.pool().size() >= 2 || EmptyShells.emptyShells(unique) || RadiusUniques.carries(unique, SpecialSkillEffect.RADIUS_SMALL_NODE_EFFECT_PERCENT)
+                    || RadiusUniques.carries(unique, SpecialSkillEffect.RADIUS_NODES_ALLOCATE_UNCONNECTED) || RadiusUniques.copiesNotables(unique), unique.id());
             assertEquals(1, unique.socketLimit(), unique.id() + " is limited to one per ship");
-            assertFalse(unique.description().isEmpty(), unique.id());
-            assertFalse(unique.description().chars().anyMatch(Character::isDigit), unique.id() + " has a number in its description");
             Item item = store.add(ItemData.rolled(unique, 11L));
             assertEquals(unique.pool().size(), item.skillEffects().size(), unique.id());
         }

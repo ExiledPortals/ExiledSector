@@ -62,12 +62,12 @@ class DisassemblySelectionTest {
 
         assertTrue(selection.active());
         assertEquals(List.of(first), selection.marked());
-        selection.forget(List.of(first));
-        assertTrue(selection.nothingMarked());
+        selection.forget(first::equals);
+        assertTrue(selection.marked().isEmpty());
         selection.toggle(second);
         selection.leave();
         assertFalse(selection.active());
-        assertTrue(selection.nothingMarked());
+        assertTrue(selection.marked().isEmpty());
     }
 
     @Test
@@ -77,7 +77,7 @@ class DisassemblySelectionTest {
         selection.toggle(marked);
 
         assertNull(selection.disassemble(List.of(marked), target -> 0, false));
-        assertTrue(selection.nothingMarked());
+        assertTrue(selection.marked().isEmpty());
         assertTrue(selection.active());
         selection.disassemble(List.of(marked), target -> 0, true);
         assertFalse(selection.active());
@@ -108,11 +108,13 @@ class DisassemblySelectionTest {
         selection.modePressed();
 
         verify(panel).openConfirm(anyFloat(), any(), anyString(), anyString(), onConfirm.capture(), onClosed.capture());
-        assertEquals(List.of(marked), selection.confirming());
+        selection.closeConfirmIfGone(marked::equals);
+        verify(panel).closeConfirm();
         onClosed.getValue().run();
         onConfirm.getValue().run();
         verify(host).disassemble(List.of(marked), true);
-        assertEquals(List.of(), selection.confirming());
+        selection.closeConfirmIfGone(item -> true);
+        verify(panel, times(1)).closeConfirm();
     }
 
     @Test
@@ -138,6 +140,7 @@ class DisassemblySelectionTest {
 
         verify(panel).closeConfirm();
         verify(panel, times(2)).openConfirm(anyFloat(), any(), anyString(), anyString(), any(), any());
-        assertEquals(List.of(target), selection.confirming());
+        selection.closeConfirmIfGone(target::equals);
+        verify(panel, times(2)).closeConfirm();
     }
 }

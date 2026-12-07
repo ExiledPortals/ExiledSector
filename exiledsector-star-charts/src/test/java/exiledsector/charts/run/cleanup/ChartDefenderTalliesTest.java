@@ -10,12 +10,12 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SDMParams;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SalvageDefenderModificationPlugin;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.FakeChartContentEngine;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +41,8 @@ class ChartDefenderTalliesTest {
     private static final String MODDED_FLAG = "$someMod_defeatedSomething";
     private static final float DEFEATED_FLEET_POINTS = 30f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private MemoryAPI global;
     private GenericPluginManagerAPI plugins;
     private final List<GenericPlugin> registered = new ArrayList<>();
@@ -49,25 +50,19 @@ class ChartDefenderTalliesTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        global = FakeChartContentEngine.memory();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(global);
+        global = new Memory();
+        when(game.sector().getMemoryWithoutUpdate()).thenReturn(global);
         plugins = mock(GenericPluginManagerAPI.class);
-        when(mockSector.sector.getGenericPlugins()).thenReturn(plugins);
+        when(game.sector().getGenericPlugins()).thenReturn(plugins);
         when(plugins.getPluginsOfClass(SalvageDefenderModificationPlugin.class)).thenAnswer(invocation -> new ArrayList<>(registered));
         registered.add(tallies);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private static SectorEntityToken siteIn(boolean chartSystem) {
         StarSystemAPI system = mock(StarSystemAPI.class);
         when(system.hasTag(anyString())).thenReturn(false);
         when(system.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(chartSystem);
-        MemoryAPI siteMemory = FakeChartContentEngine.memory();
+        MemoryAPI siteMemory = new Memory();
         SectorEntityToken site = mock(SectorEntityToken.class);
         when(site.getContainingLocation()).thenReturn(system);
         when(site.getMemoryWithoutUpdate()).thenReturn(siteMemory);
@@ -200,8 +195,8 @@ class ChartDefenderTalliesTest {
     void registeringTwiceAddsOnePlugin() {
         when(plugins.hasPlugin(ChartDefenderTallies.class)).thenReturn(false, true);
 
-        ChartDefenderTallies.register(mockSector.sector);
-        ChartDefenderTallies.register(mockSector.sector);
+        ChartDefenderTallies.register(game.sector());
+        ChartDefenderTallies.register(game.sector());
 
         verify(plugins, times(1)).addPlugin(any(ChartDefenderTallies.class), eq(true));
     }

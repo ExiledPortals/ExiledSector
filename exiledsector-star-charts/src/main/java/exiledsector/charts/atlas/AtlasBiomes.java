@@ -86,20 +86,6 @@ final class AtlasBiomes {
         return contenders;
     }
 
-    List<AtlasBiome> biomesAround(int chunkX, int chunkY) {
-        int firstX = (int) Math.floor(chunkX * AtlasCell.CHUNK_SIZE / BIOME_SPACING) - 1;
-        int lastX = (int) Math.floor(((chunkX + 1) * AtlasCell.CHUNK_SIZE - 1) / BIOME_SPACING) + 1;
-        int firstY = (int) Math.floor(chunkY * AtlasCell.CHUNK_SIZE / BIOME_SPACING) - 1;
-        int lastY = (int) Math.floor(((chunkY + 1) * AtlasCell.CHUNK_SIZE - 1) / BIOME_SPACING) + 1;
-        List<AtlasBiome> biomes = new ArrayList<>();
-        for (int sx = firstX; sx <= lastX; sx++) {
-            for (int sy = firstY; sy <= lastY; sy++) {
-                biomes.add(biome(site(sx, sy)));
-            }
-        }
-        return biomes;
-    }
-
     static float bonus(float size) {
         return (size - 1f) * SIZE_REACH * BIOME_SPACING;
     }

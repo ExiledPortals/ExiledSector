@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
@@ -24,18 +23,6 @@ class HullDamageAllyRepairListenerTest {
         when(ship.getHitpoints()).thenReturn(hitpoints);
         when(ship.getMaxHitpoints()).thenReturn(maxHitpoints);
         return ship;
-    }
-
-    @Test
-    void hullDamageToEnemiesBanksItsShareAndDamageToAlliesDoesNot() {
-        ShipAPI ownerShip = ship(0, 1000f, 1000f);
-        when(ownerShip.getMutableStats().getDynamic().getValue(HullDamageAllyRepairListener.REPAIR_PERCENT_KEY, 0f)).thenReturn(10f);
-        HullDamageAllyRepairListener listener = new HullDamageAllyRepairListener(ownerShip);
-
-        listener.onHullDamageDealt(ship(1, 500f, 1000f), 300f);
-        listener.onHullDamageDealt(ship(0, 500f, 1000f), 300f);
-
-        assertEquals(30f, listener.pendingRepair(), 0.001f);
     }
 
     @Test

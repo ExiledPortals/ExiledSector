@@ -1,7 +1,6 @@
 package exiledsector.ui.decoration;
 
 import exiledsector.ProjectFiles;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -13,7 +12,6 @@ import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.ui.TreeViewport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,7 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class AbyssDarknessRendererTest {
 
     private static final SkillType SMALL = new SkillType.Builder("small", "Small", "a.png", SkillTier.SMALL).build();
@@ -40,7 +37,8 @@ class AbyssDarknessRendererTest {
 
     private static List<Band> bands(AbyssalDepth abyssalDepth, float treeCenterX, float treeCenterY, float zoom) {
         AbyssDarknessRenderer renderer = new AbyssDarknessRenderer(abyssalDepth);
-        TreeViewport viewport = new TreeViewport(CANVAS_WIDTH / 2f - treeCenterX * zoom, CANVAS_HEIGHT / 2f + treeCenterY * zoom, zoom);
+        TreeViewport viewport = new TreeViewport(CANVAS_WIDTH / 2f - treeCenterX * zoom, CANVAS_HEIGHT / 2f + treeCenterY * zoom, zoom,
+                Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
         assertTrue(renderer.aimAt(viewport));
         List<Band> bands = new ArrayList<>();
         renderer.forEachBand(0f, 0f, CANVAS_WIDTH, CANVAS_HEIGHT, (vertexXs, vertexYs, vertexDarkness, vertexCount) ->

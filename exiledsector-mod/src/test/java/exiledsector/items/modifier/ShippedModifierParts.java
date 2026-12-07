@@ -1,8 +1,9 @@
 package exiledsector.items.modifier;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.items.HullItemRows;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.crafting.material.Engrams;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.subroutine.SubroutineDefinitions;
@@ -14,22 +15,12 @@ public final class ShippedModifierParts {
     }
 
     public static void load() throws Exception {
-        EffectAliases.register(HullItemRows.shippedRows(EffectAliases.dataPath()));
+        TestCsv.load("alias", EffectAliases.dataPath(), HullItemRows.shippedRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemModifiers.register(HullItemRows.shippedRows(ItemModifiers.dataPath()));
-        ItemDefinitions.register(HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()));
-        ItemImplicits.register(HullItemRows.shippedRows(ItemImplicits.dataPath()));
-        ItemImplicits.registerCorruptionPool(HullItemRows.shippedRows(ItemImplicits.corruptionDataPath()));
-        PrototypeImplicits.register(HullItemRows.shippedRows(PrototypeImplicits.dataPath()));
+        TestItemRows.register(HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()));
+        TestImplicits.load(HullItemRows.shippedRows(ItemImplicits.dataPath()), HullItemRows.shippedRows(ItemImplicits.corruptionDataPath()),
+                HullItemRows.shippedRows(PrototypeImplicits.dataPath()));
         Engrams.register(HullItemRows.shippedRows(Engrams.PATH));
         BiomeModifiers.register(HullItemRows.shippedRows(BiomeModifiers.PATH));
-    }
-
-    public static void clear() {
-        BiomeModifiers.unregisterAll();
-        Engrams.resetForTests();
-        ModifierSources.clear();
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 }

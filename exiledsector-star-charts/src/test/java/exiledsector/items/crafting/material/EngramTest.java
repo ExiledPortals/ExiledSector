@@ -1,15 +1,16 @@
 package exiledsector.items.crafting.material;
 
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDataIntegrity;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.CraftingContext;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.drop.CraftingDrops;
@@ -25,7 +26,6 @@ import exiledsector.ui.inspect.CodexModifierTable;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -57,20 +57,12 @@ class EngramTest {
                 .put(HullItemRows.modifierRow(GRANTED_PREFIX, "prefix", "HULL_PERCENT:15:15", "Revenant"))
                 .put(HullItemRows.modifierRow(GRANTED_SUFFIX, "suffix", "BEAM_WEAPON_RANGE_PERCENT:20:30", "Vigil")));
         ItemDefinitions.register(List.of(
-                definition(BASE, false, List.of(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT")),
-                        List.of(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT"))),
-                definition(RELIC, true, List.of(prefix("ARMOR_PERCENT")), List.of())));
+                TestItemDefinition.definition(BASE, ItemKind.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
+                        .suffixes(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT")).build(),
+                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().prefixes(prefix("ARMOR_PERCENT")).build()));
         Engrams.register(new JSONArray()
                 .put(craftingItemRow(REVENANT, GRANTED_PREFIX, "hull_item", 1))
                 .put(craftingItemRow(VIGIL, GRANTED_SUFFIX, "hull_item", 6)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        Engrams.resetForTests();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static PoolEntry prefix(String effectName) {
@@ -79,10 +71,6 @@ class EngramTest {
 
     private static PoolEntry suffix(String effectName) {
         return PoolEntry.of(ModifierSlot.SUFFIX, effectName, 4f, 6f, 1f);
-    }
-
-    private static ItemDefinition definition(String id, boolean unique, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition(id, ItemKind.BRIDGE, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "", prefixes, suffixes, "");
     }
 
     private static JSONObject craftingItemRow(String id, String modifier, String itemTypes, int minTier) throws JSONException {
@@ -148,7 +136,7 @@ class EngramTest {
 
         assertTrue(ItemCrafting.canUse(Nanoswarm.TUNING, item, definition -> true));
         for (long seed = 0; seed < 20; seed++) {
-            assertSame(item, ItemCrafting.tune(item, new Random(seed)));
+            assertSame(item, ItemCrafting.tune(item, new Random(seed), Set.of()));
             RolledModifier granted = item.explicits().get(0);
             assertEquals(GRANTED_SUFFIX, granted.modifierId());
             float magnitude = granted.lines().get(0).magnitude();
@@ -218,11 +206,6 @@ class EngramTest {
             assertEquals(1, hullLines);
             assertTrue(item.explicits().stream().anyMatch(rolled -> rolled.immutable() && rolled.modifierId().equals(GRANTED_PREFIX)));
         }
-    }
-
-    @Test
-    void theStarChartsDomainOffersItsEngramsThroughTheEngramTray() {
-        assertTrue(new exiledsector.charts.StarChartsDomain().hullCraftingBenchTrays().contains(exiledsector.ui.socket.EngramTray.INSTANCE));
     }
 
     @Test
@@ -331,17 +314,12 @@ class EngramTest {
 
     @Test
     void theCraftingItemsAreNotInTheCraftingDropTableAndReserveTheirModifiers() throws Exception {
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-        try {
-            assertTrue(CraftingDrops.covers(Nanoswarm.AUGMENTATION.itemId()));
-            assertFalse(CraftingDrops.covers(craftingItem(REVENANT).itemId()));
-        } finally {
-            CraftingDrops.clear();
-        }
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
+        assertEquals(0f, CraftingDrops.weight(craftingItem(REVENANT).itemId()));
         assertFalse(craftingItem(REVENANT).growable());
         assertTrue(ModifierSources.isReserved(GRANTED_PREFIX));
         assertEquals(VIGIL, ModifierSources.owner(GRANTED_SUFFIX));
-        assertEquals(Set.copyOf(ItemKind.sectionItemTypes()), ModifierSources.parts(GRANTED_SUFFIX));
+        assertEquals(Set.copyOf(ItemKind.sectionItemTypes()), ModifierSources.all().get(GRANTED_SUFFIX).parts());
     }
 
     @Test

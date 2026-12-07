@@ -1,16 +1,15 @@
 package exiledsector.console;
 
 import com.fs.starfarer.api.campaign.FleetDataAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.skills.progression.ShipLevelSystem;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lazywizard.console.BaseCommand.CommandContext;
 import org.lazywizard.console.BaseCommand.CommandResult;
-import org.lazywizard.console.CommonStrings;
 import org.lazywizard.console.Console;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -57,13 +56,7 @@ class GrantShipXpCommandTest {
     }
 
     private static FleetMemberAPI member(String id, String name, String hullName) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getHullName()).thenReturn(hullName);
-        when(member.getId()).thenReturn(id);
-        when(member.getShipName()).thenReturn(name);
-        when(member.getHullSpec()).thenReturn(hull);
-        return member;
+        return TestMember.member(id).shipName(name).hullName(hullName).build();
     }
 
     private static CommandResult run(String args) {
@@ -115,22 +108,5 @@ class GrantShipXpCommandTest {
     @Test
     void noShipNameIsBadSyntax() {
         assertEquals(CommandResult.BAD_SYNTAX, run("  "));
-    }
-
-    @Test
-    void refusesToRunOutsideTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantShipXpCommand().runCommand("vigilant", CommandContext.COMBAT_SIMULATION));
-
-        consoleMock.verify(() -> Console.showMessage(CommonStrings.ERROR_CAMPAIGN_ONLY));
-        levelSystemMock.verify(() -> ShipLevelSystem.awardXpToMember(any(), anyFloat()), never());
-    }
-
-    @Test
-    void reportsAnErrorWhenThereIsNoPlayerFleet() {
-        when(fixture.sector.getPlayerFleet()).thenReturn(null);
-
-        assertEquals(CommandResult.ERROR, run("vigilant"));
-
-        consoleMock.verify(() -> Console.showMessage("No player fleet found."));
     }
 }

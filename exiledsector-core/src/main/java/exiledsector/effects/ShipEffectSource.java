@@ -58,6 +58,9 @@ public interface ShipEffectSource {
     default void afterModuleCreation(ShipEffectContext parentContext, ShipAPI module) {
     }
 
+    default void applyToModuleFighter(ShipEffectContext parentContext, ShipAPI fighter, ShipAPI module) {
+    }
+
     default void describeModule(TooltipMakerAPI tooltip, ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
     }
 }

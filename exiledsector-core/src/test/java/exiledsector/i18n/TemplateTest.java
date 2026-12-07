@@ -4,10 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TemplateTest {
@@ -80,17 +78,5 @@ class TemplateTest {
     @Test
     void emptyTagsProduceNoSpan() {
         assertTrue(render("a<hl></hl>b", Map.of()).spans().isEmpty());
-    }
-
-    @Test
-    void reportsPlaceholdersTagsAndBalance() {
-        Template template = Template.parse("{a} <good>{b}</good> <node>x</node> {a}");
-
-        assertEquals(Set.of("a", "b"), template.placeholders());
-        assertEquals(List.of("good", "/good", "node", "/node"), template.tagSequence());
-        assertTrue(template.hasBalancedTags());
-        assertFalse(Template.parse("<good>a").hasBalancedTags());
-        assertFalse(Template.parse("<good><bad>a</bad></good>").hasBalancedTags());
-        assertFalse(Template.parse("<good>a</bad>").hasBalancedTags());
     }
 }

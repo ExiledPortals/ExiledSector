@@ -42,10 +42,6 @@ public final class LootAlertListener implements ShowLootListener, SubmarketUpdat
         }
     }
 
-    Watcher activeWatcher() {
-        return activeWatcher;
-    }
-
     static final class Watcher implements EveryFrameScript {
 
         private final CargoAPI loot;

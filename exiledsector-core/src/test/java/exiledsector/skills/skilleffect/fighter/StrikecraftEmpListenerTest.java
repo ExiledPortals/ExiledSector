@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,11 +31,11 @@ class StrikecraftEmpListenerTest {
 
     private final List<Object> engineListeners = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
+        CombatEngineAPI engine = game.engine();
         CombatListenerManagerAPI listenerManager = mock(CombatListenerManagerAPI.class);
         when(engine.getListenerManager()).thenReturn(listenerManager);
         when(listenerManager.getListeners(any())).thenAnswer(call -> {

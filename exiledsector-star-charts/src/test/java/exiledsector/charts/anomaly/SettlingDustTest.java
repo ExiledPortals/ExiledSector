@@ -1,16 +1,15 @@
 package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.anomaly.stormfront.StormFront;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -24,18 +23,8 @@ class SettlingDustTest {
 
     private static final float TOLERANCE = 0.01f;
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartAnomalies.resetForTests();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static void winBattles(StarSystemAPI system, int battles) {
         for (int i = 0; i < battles; i++) {

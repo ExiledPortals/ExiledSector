@@ -36,9 +36,9 @@ class RolledModifierFlagsTest {
     void eachFlagSetterChangesOnlyItsOwnFlag() {
         RolledModifier plain = flagged(ModifierFlags.NONE);
 
-        assertEquals(new ModifierFlags(true, false, false), plain.asImmutable().flags());
-        assertEquals(new ModifierFlags(false, true, false), plain.overchargedWith(List.of(LINE)).flags());
-        assertEquals(new ModifierFlags(false, false, true), plain.asWarped().flags());
+        assertEquals(new ModifierFlags(true, false, false, false), plain.asImmutable().flags());
+        assertEquals(new ModifierFlags(false, true, false, false), plain.overchargedWith(List.of(LINE)).flags());
+        assertEquals(new ModifierFlags(false, false, true, false), plain.asWarped().flags());
         assertEquals(new ModifierFlags(false, false, false, true), plain.asGrafted().flags());
         assertEquals(new ModifierFlags(true, true, true, true), plain.asImmutable().asWarped().asGrafted().overchargedWith(List.of(LINE)).flags());
     }
@@ -56,7 +56,7 @@ class RolledModifierFlagsTest {
 
     @Test
     void modifiersDifferingOnlyInFlagsAreNotEqual() {
-        assertEquals(flagged(ModifierFlags.NONE.asWarped()), flagged(new ModifierFlags(false, false, true)));
+        assertEquals(flagged(ModifierFlags.NONE.asWarped()), flagged(new ModifierFlags(false, false, true, false)));
         assertNotEquals(flagged(ModifierFlags.NONE), flagged(ModifierFlags.NONE.asImmutable()));
         assertNotEquals(flagged(ModifierFlags.NONE.asImmutable()), flagged(ModifierFlags.NONE.asOvercharged()));
         assertNotEquals(flagged(ModifierFlags.NONE), flagged(ModifierFlags.NONE.asGrafted()));

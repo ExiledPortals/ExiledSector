@@ -10,9 +10,9 @@ import exiledsector.charts.officer.reward.RewardKind;
 import exiledsector.charts.officer.turn.TurnResult.LossKind;
 import exiledsector.charts.officer.turn.TurnResult.OfficerLoss;
 import exiledsector.charts.officer.turn.TurnResult.ResolvedIntent;
+import exiledsector.charts.officer.turn.TurnResult.StandingChange;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,6 +50,14 @@ class OfficerTurnTest {
 
     private static ResolvedIntent resolved(TurnResult result, IntentKind kind) {
         return result.resolvedIntents().stream().filter(intent -> intent.kind() == kind).findFirst().orElse(null);
+    }
+
+    private static OfficerLoss lossOf(TurnResult result, int recordId) {
+        return result.losses().stream().filter(loss -> loss.recordId() == recordId).findFirst().orElse(null);
+    }
+
+    private static StandingChange standingChange(TurnResult result, int recordId) {
+        return result.standingChanges().stream().filter(change -> change.recordId() == recordId).findFirst().orElse(null);
     }
 
     @Test
@@ -158,26 +166,6 @@ class OfficerTurnTest {
     }
 
     @Test
-    void aResolverForAnIntentKindReplacesTheAbstractRoll() {
-        AtlasState state = borderingTerritories();
-        declare(state, Intent.push(HEGEMONY_OFFICER, PIRATE_BORDER, PIRATE_OFFICER));
-        List<Contest> contests = new ArrayList<>();
-        IntentResolvers resolvers = IntentResolvers.ABSTRACT.with(IntentKind.PUSH, contest -> {
-            contests.add(contest);
-            return true;
-        });
-
-        take(state, TurnCause.forced(), setup(DEFENDER_WINS, resolvers, null, Intent.NO_OFFICER));
-
-        assertEquals(HEGEMONY_CENTRE, state.commandCentreOf(PIRATE_BORDER));
-        assertEquals(1, contests.size());
-        assertEquals(HEGEMONY_OFFICER, contests.get(0).attacker().recordId());
-        assertEquals(PIRATE_OFFICER, contests.get(0).defender().recordId());
-        assertEquals(0f, contests.get(0).attackerChancePercent());
-        assertFalse(contests.get(0).abstractAttackerWins());
-    }
-
-    @Test
     void aPushNeverReachesTheTerritoryHoldingTheOpenRun() {
         AtlasState state = borderingTerritories();
         AtlasCell openRunCell = new AtlasCell(4, 0);
@@ -200,7 +188,8 @@ class OfficerTurnTest {
 
         assertTrue(result.resolvedIntents().isEmpty());
         assertTrue(OfficerTurn.decodeIntents(state.declaredIntents()).stream()
-                .noneMatch(intent -> intent.officerRecordId() == PIRATE_OFFICER || intent.targets(PIRATE_OFFICER)));
+                .noneMatch(intent -> intent.officerRecordId() == PIRATE_OFFICER
+                        || intent.kind().isConflict() && intent.targetRecordId() == PIRATE_OFFICER));
     }
 
     @Test
@@ -208,7 +197,7 @@ class OfficerTurnTest {
         AtlasState state = borderingTerritories();
         Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
         declare(state, challenge);
-        state.decideContest(challenge.encode(), true);
+        state.decideContest(challenge.encode(), true, false);
 
         TurnResult result = take(state, TurnCause.forced(), setup(DEFENDER_WINS));
 
@@ -222,7 +211,7 @@ class OfficerTurnTest {
         AtlasState decided = borderingTerritories();
         Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
         declare(decided, challenge);
-        decided.decideContest(challenge.encode(), true);
+        decided.decideContest(challenge.encode(), true, false);
         AtlasState undecided = borderingTerritories();
         declare(undecided, challenge);
 
@@ -254,7 +243,7 @@ class OfficerTurnTest {
         assertTrue(loser.isActive());
         assertEquals(OfficerTurn.CHALLENGE_LOST_HISTORY, OfficerText.latestEntry(loser).event());
         assertEquals(new OfficerLoss(PIRATE_OFFICER, LossKind.LOST_CHALLENGE, HEGEMONY_OFFICER, PIRATE_CENTRE, false, false),
-                result.lossOf(PIRATE_OFFICER));
+                lossOf(result, PIRATE_OFFICER));
     }
 
     @Test
@@ -302,7 +291,7 @@ class OfficerTurnTest {
 
         assertNull(state.officer(PIRATE_OFFICER));
         assertTrue(result.fallen().containsKey(PIRATE_OFFICER));
-        assertTrue(result.lossOf(PIRATE_OFFICER).died());
+        assertTrue(lossOf(result, PIRATE_OFFICER).died());
         int recruitId = result.replacements().get(0).replacementRecordId();
         assertEquals(PIRATE_OFFICER, result.replacements().get(0).fallenRecordId());
         AtlasOfficer recruit = state.officerAt(PIRATE_CENTRE);
@@ -310,8 +299,8 @@ class OfficerTurnTest {
         assertEquals("pirates", recruit.factionId());
         assertEquals(OfficerRanks.lowest().id(), recruit.rankId());
         assertEquals(PIRATE_CENTRE, state.commandCentreOf(PIRATE_BORDER));
-        assertNull(result.standingChange(recruitId).before());
-        assertNull(result.standingChange(PIRATE_OFFICER).after());
+        assertNull(standingChange(result, recruitId).before());
+        assertNull(standingChange(result, PIRATE_OFFICER).after());
     }
 
     @Test
@@ -346,7 +335,7 @@ class OfficerTurnTest {
         assertEquals("commander", state.officer(3).rankId());
         assertEquals("lieutenant", state.officer(4).rankId());
         assertEquals(new OfficerLoss(HEGEMONY_OFFICER, LossKind.BEATEN_BY_PLAYER, Intent.NO_OFFICER, HEGEMONY_CENTRE, true, false),
-                result.lossOf(HEGEMONY_OFFICER));
+                lossOf(result, HEGEMONY_OFFICER));
     }
 
     @Test
@@ -358,7 +347,7 @@ class OfficerTurnTest {
 
         TurnResult result = take(state, TurnCause.officerDefeated(PIRATE_OFFICER), setup(ATTACKER_WINS));
         assertNull(state.officer(PIRATE_OFFICER));
-        assertTrue(result.lossOf(PIRATE_OFFICER).died());
+        assertTrue(lossOf(result, PIRATE_OFFICER).died());
         AtlasOfficer recruit = state.officer(result.replacements().get(0).replacementRecordId());
         assertTrue(recruit.neverPlaced());
         assertEquals("pirates", recruit.factionId());
@@ -390,7 +379,7 @@ class OfficerTurnTest {
 
         assertEquals("commander", state.officer(PIRATE_OFFICER).rankId());
         assertEquals("lieutenant", state.officer(HEGEMONY_OFFICER).rankId());
-        assertTrue(result.standingChange(PIRATE_OFFICER).rankChanged());
+        assertTrue(standingChange(result, PIRATE_OFFICER).rankChanged());
     }
 
     @Test
@@ -430,7 +419,7 @@ class OfficerTurnTest {
         place(state, 7, "pirates", "lieutenant", new AtlasCell(6, 6));
         Intent challenge = Intent.challenge(7, HEGEMONY_OFFICER);
         declare(state, challenge);
-        state.decideContest(challenge.encode(), true);
+        state.decideContest(challenge.encode(), true, false);
 
         TurnResult result = take(state, TurnCause.forced(), setup(DEFENDER_WINS));
 
@@ -446,12 +435,12 @@ class OfficerTurnTest {
         update(state, PIRATE_OFFICER, officer -> officer.withRenown(0));
         Intent challenge = Intent.challenge(HEGEMONY_OFFICER, PIRATE_OFFICER);
         declare(state, challenge);
-        state.decideContest(challenge.encode(), false);
+        state.decideContest(challenge.encode(), false, false);
 
         TurnResult result = take(state, TurnCause.officerDefeated(PIRATE_OFFICER), setup(ATTACKER_WINS));
 
         assertFalse(resolved(result, IntentKind.CHALLENGE).succeeded());
-        assertEquals(LossKind.LOST_CHALLENGE, result.lossOf(HEGEMONY_OFFICER).kind());
+        assertEquals(LossKind.LOST_CHALLENGE, lossOf(result, HEGEMONY_OFFICER).kind());
         assertEquals(OfficerTurn.CHALLENGE_LOST_HISTORY, OfficerText.latestEntry(state.officer(HEGEMONY_OFFICER)).event());
         assertEquals("commander", state.officer(HEGEMONY_OFFICER).rankId());
         assertEquals(PIRATE_CENTRE, OfficerText.fledFrom(state.officer(PIRATE_OFFICER)));
@@ -500,7 +489,8 @@ class OfficerTurnTest {
             take(state, TurnCause.forced(), setup(DEFENDER_WINS));
             List<Intent> declared = OfficerTurn.decodeIntents(state.declaredIntents());
             for (Intent defence : declared.stream().filter(intent -> intent.kind() == IntentKind.DEFEND).toList()) {
-                assertTrue(declared.stream().anyMatch(other -> other.targets(defence.officerRecordId())));
+                assertTrue(declared.stream().anyMatch(other -> other.kind().isConflict()
+                        && other.targetRecordId() == defence.officerRecordId()));
                 defended = true;
             }
         }

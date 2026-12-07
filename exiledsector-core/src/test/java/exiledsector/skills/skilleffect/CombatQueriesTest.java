@@ -1,14 +1,14 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CollisionGridAPI;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.List;
@@ -24,6 +24,9 @@ import static org.mockito.Mockito.when;
 
 class CombatQueriesTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private static CollisionGridAPI gridOf(Object... objects) {
         CollisionGridAPI grid = mock(CollisionGridAPI.class);
         when(grid.getCheckIterator(Mockito.any(), Mockito.anyFloat(), Mockito.anyFloat()))
@@ -35,67 +38,56 @@ class CombatQueriesTest {
     void shipsNearQueriesTheShipGridAroundThePointAndDropsRepeatsAndNonShips() {
         ShipAPI near = mock(ShipAPI.class);
         ShipAPI filteredOut = mock(ShipAPI.class);
-        CollisionGridAPI grid = gridOf(near, "not a ship", near, filteredOut);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        when(engine.getShipGrid()).thenReturn(grid);
+        CollisionGridAPI grid = game.combat().shipGridOver(List.of(near, "not a ship", near, filteredOut));
         Vector2f point = new Vector2f(10f, 20f);
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(engine);
+        List<ShipAPI> found = CombatQueries.shipsNear(point, 150f, ship -> ship != filteredOut);
 
-            List<ShipAPI> found = CombatQueries.shipsNear(point, 150f, ship -> ship != filteredOut);
-
-            assertEquals(List.of(near), found);
-            verify(grid).getCheckIterator(point, 300f, 300f);
-        }
+        assertEquals(List.of(near), found);
+        verify(grid).getCheckIterator(point, 300f, 300f);
     }
 
     @Test
     void aWholeShipIsNeitherStrikecraftNorAModuleOfAnotherShip() {
-        ShipAPI ship = mock(ShipAPI.class);
-        ShipAPI fighter = mock(ShipAPI.class);
-        when(fighter.isFighter()).thenReturn(true);
-        ShipAPI module = mock(ShipAPI.class);
-        when(module.getParentStation()).thenReturn(ship);
+        ShipAPI ship = TestShip.create();
+        ShipAPI fighter = TestShip.fighter().build();
+        ShipAPI module = TestShip.ship().parentStation(ship).build();
 
         assertTrue(CombatQueries.isWholeShip(ship));
         assertFalse(CombatQueries.isWholeShip(fighter));
         assertFalse(CombatQueries.isWholeShip(module));
     }
 
+    @Test
+    void aModuleSharesAStationWithItsParentAndItsSiblingsButNotWithAnotherShip() {
+        ShipAPI parent = TestShip.create();
+        ShipAPI module = TestShip.ship().parentStation(parent).build();
+        ShipAPI sibling = TestShip.ship().parentStation(parent).build();
+        ShipAPI otherShip = TestShip.create();
+
+        assertTrue(CombatQueries.isSameStation(module, parent));
+        assertTrue(CombatQueries.isSameStation(parent, module));
+        assertTrue(CombatQueries.isSameStation(module, sibling));
+        assertFalse(CombatQueries.isSameStation(module, otherShip));
+    }
+
     private static ShipAPI afterimage() {
-        ShipAPI afterimage = mock(ShipAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(afterimage.getVariant()).thenReturn(variant);
-        when(variant.hasTag(CombatQueries.AFTERIMAGE_TAG)).thenReturn(true);
-        when(afterimage.isAlive()).thenReturn(true);
-        return afterimage;
+        return TestShip.ship().variant(TestVariant.variant().tags(CombatQueries.AFTERIMAGE_TAG).build()).build();
     }
 
     private static ShipAPI liveShipOnSide(int owner) {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getOwner()).thenReturn(owner);
-        return ship;
+        return TestShip.ship().owner(owner).build();
     }
 
     @Test
     void gridQueriesNeverSeeAPhaseAfterimage() {
-        ShipAPI ship = liveShipOnSide(0);
+        ShipAPI ship = TestShip.ship().at(10f, 0f).build();
         ShipAPI afterimage = afterimage();
-        CollisionGridAPI grid = gridOf(afterimage, ship);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        when(engine.getShipGrid()).thenReturn(grid);
-        when(ship.getLocation()).thenReturn(new Vector2f(10f, 0f));
-        when(afterimage.getLocation()).thenReturn(new Vector2f());
+        CollisionGridAPI grid = game.combat().shipGridOver(List.of(afterimage, ship));
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(engine);
-
-            assertEquals(List.of(ship), CombatQueries.shipsNear(new Vector2f(), 100f, other -> true));
-            assertSame(ship, CombatQueries.nearestShip(new Vector2f(), 100f, other -> true));
-            assertFalse(CombatQueries.anyNear(grid, new Vector2f(), 100f, other -> other == afterimage));
-        }
+        assertEquals(List.of(ship), CombatQueries.shipsNear(new Vector2f(), 100f, other -> true));
+        assertSame(ship, CombatQueries.nearestShip(new Vector2f(), 100f, other -> true));
+        assertFalse(CombatQueries.anyNear(grid, new Vector2f(), 100f, other -> other == afterimage));
     }
 
     @Test
@@ -103,10 +95,8 @@ class CombatQueriesTest {
         ShipAPI source = liveShipOnSide(0);
         ShipAPI ally = liveShipOnSide(0);
         ShipAPI enemy = liveShipOnSide(1);
-        ShipAPI fighter = liveShipOnSide(0);
-        when(fighter.isFighter()).thenReturn(true);
-        ShipAPI wreck = liveShipOnSide(0);
-        when(wreck.isHulk()).thenReturn(true);
+        ShipAPI fighter = TestShip.fighter().build();
+        ShipAPI wreck = TestShip.ship().hulk().build();
         ShipAPI afterimage = afterimage();
 
         assertTrue(CombatQueries.isAlliedShip(source, ally));
@@ -122,13 +112,11 @@ class CombatQueriesTest {
     @Test
     void strikeCraftAreOwnedByTheirCarrier() {
         ShipAPI carrier = mock(ShipAPI.class);
-        ShipAPI fighter = mock(ShipAPI.class);
+        ShipAPI fighter = TestShip.fighter().build();
         FighterWingAPI wing = mock(FighterWingAPI.class);
-        when(fighter.isFighter()).thenReturn(true);
         when(fighter.getWing()).thenReturn(wing);
         when(wing.getSourceShip()).thenReturn(carrier);
-        ShipAPI orphan = mock(ShipAPI.class);
-        when(orphan.isFighter()).thenReturn(true);
+        ShipAPI orphan = TestShip.fighter().build();
 
         assertSame(carrier, CombatQueries.owningShip(fighter));
         assertSame(orphan, CombatQueries.owningShip(orphan));
@@ -146,10 +134,8 @@ class CombatQueriesTest {
 
     @Test
     void anyShipWithinSkipsNonShipsAndShipsOutsideTheRadius() {
-        ShipAPI far = mock(ShipAPI.class);
-        when(far.getLocation()).thenReturn(new Vector2f(80f, 0f));
-        ShipAPI close = mock(ShipAPI.class);
-        when(close.getLocation()).thenReturn(new Vector2f(30f, 0f));
+        ShipAPI far = TestShip.ship().at(80f, 0f).build();
+        ShipAPI close = TestShip.ship().at(30f, 0f).build();
 
         assertTrue(CombatQueries.anyShipNear(gridOf("not a ship", far), new Vector2f(), 50f, ship -> true));
         assertFalse(CombatQueries.anyShipWithin(gridOf("not a ship", far), new Vector2f(), 50f, ship -> true));

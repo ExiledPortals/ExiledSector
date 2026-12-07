@@ -25,10 +25,6 @@ final class IntrusionTurnToward implements AdvanceableListener {
         }
     }
 
-    float remainingSeconds() {
-        return turnTime.secondsLeft();
-    }
-
     @Override
     public void advance(float amount) {
         turnTime.advance(amount);

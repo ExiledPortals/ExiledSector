@@ -1,6 +1,5 @@
 package exiledsector.ui.chart;
 
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.atlas.AtlasNames;
@@ -18,10 +17,11 @@ import exiledsector.items.ItemData;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.socket.AtlasAnomalyPanel.Entry;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,18 +35,12 @@ class ChartInfoTextTest {
 
     private static final String RUN_ID = "infoRun";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        StarChartFixtures.clear();
     }
 
     private static ChartRun run(List<String> anomalies) {
@@ -129,7 +123,7 @@ class ChartInfoTextTest {
         ChartInfoText.Content content = ChartInfoText.of(run);
 
         List<StyledText> modifiers = new ArrayList<>(chart.implicitLines(false));
-        modifiers.addAll(chart.effectLines());
+        modifiers.addAll(chart.effectLines(false));
         assertEquals(chart.displayName().title(), content.chartName().title());
         assertEquals(modifiers, content.modifierLines().stream().map(SlottedLine::text).toList());
         assertFalse(content.modifierLines().isEmpty());

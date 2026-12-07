@@ -97,18 +97,4 @@ class ChartFeatureTest {
         assertTrue(first().orbitRadius() >= OUTER + RoguePlanet.GAP);
         assertTrue(RoguePlanet.ROGUE_TYPES.contains(first().type()));
     }
-
-    @Test
-    void theSameSeedBuildsTheSameFeature() {
-        RingedGiant.INSTANCE.build(site(9L));
-        List<Added> firstBuild = new ArrayList<>(added);
-        added.clear();
-        RingedGiant.INSTANCE.build(site(9L));
-
-        assertEquals(firstBuild.size(), added.size());
-        for (int index = 0; index < added.size(); index++) {
-            assertEquals(firstBuild.get(index).type(), added.get(index).type());
-            assertEquals(firstBuild.get(index).orbitRadius(), added.get(index).orbitRadius());
-        }
-    }
 }

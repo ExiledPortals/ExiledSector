@@ -3,6 +3,7 @@ package exiledsector.charts.officer.reward;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.BiomeModifiers;
@@ -10,17 +11,16 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemUnlock;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -31,6 +31,8 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -49,17 +51,7 @@ class OfficerRewardPoolTest {
     private static final String EMITTER = "test_emitter";
     private static final int DRAWS = 20000;
     private static final double TOLERANCE = 0.02;
-
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
-        BiomeModifiers.unregisterAll();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        CraftingDrops.clear();
-        StarChartFixtures.unregisterCraftingItems();
-    }
+    private static final PoolEntry HULL_PREFIX = PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f);
 
     private static RewardCandidate candidate(RewardKind kind, String id, float weight) {
         return new RewardCandidate(CarriedItem.of(kind, id), weight);
@@ -112,8 +104,12 @@ class OfficerRewardPoolTest {
         }
     }
 
+    private static void loadRewards(JSONArray rows) {
+        TestCsv.load(OfficerRewardTable.ID_COLUMN, OfficerRewardTable.PATH, rows, OfficerRewardTable::load);
+    }
+
     private static void registerCraftingTiers() throws Exception {
-        OfficerRewardTable.register(new JSONArray()
+        loadRewards(new JSONArray()
                 .put(new JSONObject().put("id", "low_a").put("category", "crafting_item").put("tier", "low"))
                 .put(new JSONObject().put("id", "low_b").put("category", "crafting_item").put("tier", "low"))
                 .put(new JSONObject().put("id", "mid_a").put("category", "crafting_item").put("tier", "mid"))
@@ -153,9 +149,9 @@ class OfficerRewardPoolTest {
 
     @Test
     void theShippedTablesOfferRarerCraftingTiersLessOften() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         StarChartCipher.registerAll();
-        CraftingDrops.register(ChartTables.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ChartTables.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
         for (int tier : new int[]{1, 8, 15}) {
             RewardContext context = new RewardContext(tier, null, null, biomeId -> false, definition -> true, itemId -> true,
                     LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(tier)));
@@ -167,17 +163,17 @@ class OfficerRewardPoolTest {
             float mid = shares.get(RewardGroup.MID_CRAFTING);
             float high = shares.get(RewardGroup.HIGH_CRAFTING);
             assertTrue(low > mid && mid > high && high > 0f, tier + ": " + shares);
-            assertEquals(30f, low + mid + high, 0.001f);
-            assertEquals(8f, shares.get(RewardGroup.FEEDSTOCK), 0.001f);
-            assertEquals(7f, shares.get(RewardGroup.INHIBITOR), 0.001f);
+            assertEquals(OfficerRewardTable.shares().get(RewardKind.CRAFTING_ITEM), low + mid + high, 0.001f);
+            assertEquals(OfficerRewardTable.shares().get(RewardKind.FEEDSTOCK), shares.get(RewardGroup.FEEDSTOCK), 0.001f);
+            assertEquals(OfficerRewardTable.shares().get(RewardKind.INHIBITOR), shares.get(RewardGroup.INHIBITOR), 0.001f);
         }
     }
 
     @Test
     void aHigherCraftingRarityOffersRarerCraftingItemsMoreOften() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         StarChartCipher.registerAll();
-        CraftingDrops.register(ChartTables.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ChartTables.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
         RewardContext base = new RewardContext(1, null, null, biomeId -> false, definition -> true, itemId -> true, LootMultipliers.atTierCraftingRarity(1f));
         RewardContext rarer = new RewardContext(1, null, null, biomeId -> false, definition -> true, itemId -> true, LootMultipliers.atTierCraftingRarity(3f));
 
@@ -192,15 +188,16 @@ class OfficerRewardPoolTest {
 
     @Test
     void pickingAFeedstockRollsItsCountFromItsRow() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(new JSONArray().put(new JSONObject().put("id", "test_feedstock").put("category", "feedstock").put("weight", "1")
+                .put("min_count", "4").put("max_count", "9")));
         Random random = new Random(23L);
         TreeSet<Integer> counts = new TreeSet<>();
         for (int pick = 0; pick < 2000; pick++) {
-            counts.add(OfficerRewardPool.picked(CarriedItem.of(RewardKind.FEEDSTOCK, "exiledSector_nanite_feedstock"), random).baseCount());
+            counts.add(OfficerRewardPool.picked(CarriedItem.of(RewardKind.FEEDSTOCK, "test_feedstock"), random).baseCount());
         }
 
-        assertEquals(30, counts.first());
-        assertEquals(90, counts.last());
+        assertEquals(4, counts.first());
+        assertEquals(9, counts.last());
         assertEquals(1, OfficerRewardPool.picked(CarriedItem.of(RewardKind.STAR_CHART, "some_chart").withCount(3), random).baseCount());
     }
 
@@ -235,27 +232,23 @@ class OfficerRewardPoolTest {
     @Test
     void aCorruptedTierRunOffersAndDropsStarChartsOfTheHighestNormalTier() throws Exception {
         StarChartFixtures.registerShipped();
-        try {
-            int corrupted = ChartTiers.HIGHEST_TIER;
-            List<CarriedItem> atCorrupted = OfficerRewardPool.candidates(new RewardContext(corrupted, null, null, biomeId -> false,
-                    definition -> true, itemId -> true, LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(corrupted))), new Random(1L))
-                    .get(RewardKind.STAR_CHART).stream().map(RewardCandidate::item).toList();
-            List<CarriedItem> atHighest = OfficerRewardPool.candidates(new RewardContext(ChartTiers.HIGHEST_DROP_TIER, null, null, biomeId -> false,
-                    definition -> true, itemId -> true, LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(ChartTiers.HIGHEST_DROP_TIER))), new Random(1L))
-                    .get(RewardKind.STAR_CHART).stream().map(RewardCandidate::item).toList();
+        int corrupted = ChartTiers.HIGHEST_TIER;
+        List<CarriedItem> atCorrupted = OfficerRewardPool.candidates(new RewardContext(corrupted, null, null, biomeId -> false,
+                definition -> true, itemId -> true, LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(corrupted))), new Random(1L))
+                .get(RewardKind.STAR_CHART).stream().map(RewardCandidate::item).toList();
+        List<CarriedItem> atHighest = OfficerRewardPool.candidates(new RewardContext(ChartTiers.HIGHEST_DROP_TIER, null, null, biomeId -> false,
+                definition -> true, itemId -> true, LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(ChartTiers.HIGHEST_DROP_TIER))), new Random(1L))
+                .get(RewardKind.STAR_CHART).stream().map(RewardCandidate::item).toList();
 
-            assertFalse(atHighest.isEmpty());
-            assertEquals(atHighest, atCorrupted);
-        } finally {
-            StarChartFixtures.clear();
-        }
+        assertFalse(atHighest.isEmpty());
+        assertEquals(atHighest, atCorrupted);
     }
 
     @Test
     void doctrineArchivesAreOfferedByTheirTableWeightWhateverTheOfficersFaction() throws Exception {
         ItemDefinitions.register(List.of(definition("test_hegemony_archive", ItemKind.SUBROUTINE), definition("test_luddic_archive", ItemKind.SUBROUTINE),
                 definition("test_locked_archive", ItemKind.SUBROUTINE)));
-        OfficerRewardTable.register(new JSONArray()
+        loadRewards(new JSONArray()
                 .put(new JSONObject().put("id", "test_hegemony_archive").put("category", "doctrine_archive").put("weight", "1"))
                 .put(new JSONObject().put("id", "test_luddic_archive").put("category", "doctrine_archive").put("weight", "3"))
                 .put(new JSONObject().put("id", "test_locked_archive").put("category", "doctrine_archive").put("weight", "1"))
@@ -273,8 +266,7 @@ class OfficerRewardPoolTest {
     }
 
     private static ItemDefinition unique(String id, String unlock) {
-        return new ItemDefinition(id, ItemKind.BRIDGE, id, ItemDefinition.FALLBACK_ICON, 1f, true, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)), List.of(), unlock);
+        return TestItemDefinition.definition(id, ItemKind.BRIDGE).unique().prefixes(HULL_PREFIX).unlock(unlock).build();
     }
 
     private static List<String> ids(List<CarriedItem> items) {
@@ -288,7 +280,7 @@ class OfficerRewardPoolTest {
 
     @Test
     void pickingAnItemRollsItsHiddenCountByTier() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         Set<Integer> lowCounts = new TreeSet<>();
         Set<Integer> inhibitorCounts = new TreeSet<>();
         Set<Integer> highCounts = new TreeSet<>();
@@ -299,14 +291,18 @@ class OfficerRewardPoolTest {
             highCounts.add(OfficerRewardPool.picked(CarriedItem.of(RewardKind.CRAFTING_ITEM, "exiledSector_replicator_nanoseed"), random).baseCount());
         }
 
-        assertEquals(Set.of(1, 2, 3, 4, 5, 6, 7), lowCounts);
-        assertEquals(Set.of(1, 2, 3), inhibitorCounts);
-        assertEquals(Set.of(1), highCounts);
+        assertEquals(countsUpTo(OfficerRewardTable.tierOf("exiledSector_augmentation_nanoswarm")), lowCounts);
+        assertEquals(countsUpTo(OfficerRewardTable.tierOf("exiledSector_prefix_inhibitor")), inhibitorCounts);
+        assertEquals(countsUpTo(OfficerRewardTable.tierOf("exiledSector_replicator_nanoseed")), highCounts);
+    }
+
+    private static Set<Integer> countsUpTo(CraftingTier tier) {
+        return IntStream.rangeClosed(1, tier.maxCount()).boxed().collect(Collectors.toSet());
     }
 
     @Test
     void pickedItemsOutsideTheCountedCategoriesAreSingleCopies() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
+        loadRewards(ChartTables.csvRows(OfficerRewardTable.PATH));
         Random random = new Random(2L);
         CarriedItem biomeItem = new CarriedItem(RewardKind.BIOME_HULL_ITEM, BRIDGE, RIFT, 4);
 
@@ -334,8 +330,7 @@ class OfficerRewardPoolTest {
     }
 
     private static ItemDefinition definition(String id, ItemKind kind) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 1f, false, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)), List.of(), "");
+        return TestItemDefinition.definition(id, kind).prefixes(HULL_PREFIX).build();
     }
 
     private static RewardContext context(String centreBiomeId, Predicate<String> biomeOpen) {

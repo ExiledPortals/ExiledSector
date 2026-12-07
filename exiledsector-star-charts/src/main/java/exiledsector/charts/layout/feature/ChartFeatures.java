@@ -25,10 +25,6 @@ public final class ChartFeatures {
         LISTED.load();
     }
 
-    public static List<String> register(JSONArray rows) throws JSONException {
-        return LISTED.register(rows);
-    }
-
     private static Set<String> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         return Set.copyOf(BuiltInTable.rows(rows, csv, "feature", ChartFeatures::isKnown, (rowCsv, row, id) -> id).keySet());
     }
@@ -43,13 +39,5 @@ public final class ChartFeatures {
 
     private static ChartFeature built(String id) {
         return BuiltInTable.find(BUILT_IN, ChartFeature::id, id);
-    }
-
-    static void useForTests(Set<String> ids) {
-        LISTED.set(Set.copyOf(ids));
-    }
-
-    static void resetForTests() {
-        LISTED.clear();
     }
 }

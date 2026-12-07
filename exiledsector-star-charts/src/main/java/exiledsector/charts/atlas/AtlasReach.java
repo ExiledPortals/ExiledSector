@@ -72,10 +72,6 @@ public final class AtlasReach {
         return new LinkedHashSet<>(remaining.keySet());
     }
 
-    public static int visibleLanes(AtlasGenerator generator) {
-        return visibleLanes(generator.effects());
-    }
-
     static int visibleLanes(AtlasEffects treeEffects) {
         return Math.max(0, VISIBLE_LANES + treeEffects.count(AtlasModifier.ATLAS_VISIBILITY_LANES));
     }

@@ -1,18 +1,16 @@
 package exiledsector.ui.socket;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.util.FramedPanelPlugin;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,27 +58,22 @@ class HoloPanelConfirmTest {
 
     private final TooltipMakerAPI confirmElement = mock(TooltipMakerAPI.class, RETURNS_DEEP_STUBS);
     private final List<CustomUIPanelPlugin> createdPlugins = new ArrayList<>();
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private TestPanel panel;
 
     @BeforeEach
     void openPanel() {
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.createCustom(anyFloat(), anyFloat(), any())).thenAnswer(invocation -> {
             createdPlugins.add(invocation.getArgument(2));
             CustomPanelAPI created = mock(CustomPanelAPI.class, RETURNS_DEEP_STUBS);
             when(created.createUIElement(anyFloat(), anyFloat(), anyBoolean())).thenReturn(confirmElement);
             return created;
         });
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
         panel = new TestPanel(mock(CustomPanelAPI.class, RETURNS_DEEP_STUBS));
         panel.panelRoot = mock(CustomPanelAPI.class, RETURNS_DEEP_STUBS);
-    }
-
-    @AfterEach
-    void closeSettings() {
-        global.close();
     }
 
     private List<Object> confirmButtonIds() {

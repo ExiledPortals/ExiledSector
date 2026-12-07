@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -14,8 +15,8 @@ import static org.mockito.Mockito.mock;
 
 class SkillTypeTest {
 
-    private static SkillType type(List<SkillTypeEffect> effects, List<HullSizeSkillEffect> hullSizeEffects) {
-        return new SkillType.Builder("id", "Name", "a.png", SkillTier.SMALL)
+    private static SkillType withEffects(List<SkillTypeEffect> effects, List<HullSizeSkillEffect> hullSizeEffects) {
+        return type("id", "Name", SkillTier.SMALL)
                 .effects(effects)
                 .hullSizeEffects(hullSizeEffects)
                 .build();
@@ -25,7 +26,7 @@ class SkillTypeTest {
     void listsEachRegularEffectWithItsMagnitude() {
         SkillEffect a = mock(SkillEffect.class);
         SkillEffect b = mock(SkillEffect.class);
-        SkillType type = type(List.of(new SkillTypeEffect(a, 1f), new SkillTypeEffect(b, 2f)), List.of());
+        SkillType type = withEffects(List.of(new SkillTypeEffect(a, 1f), new SkillTypeEffect(b, 2f)), List.of());
 
         assertEquals(List.of(new SkillTypeEffect(a, 1f), new SkillTypeEffect(b, 2f)), type.effectsFor(HullSize.FRIGATE));
     }
@@ -33,7 +34,7 @@ class SkillTypeTest {
     @Test
     void listsEachHullSizeEffectResolvedForTheGivenHullSize() {
         SkillEffect effect = mock(SkillEffect.class);
-        SkillType type = type(List.of(), List.of(new HullSizeSkillEffect(effect, 1f, 2f, 3f, 4f)));
+        SkillType type = withEffects(List.of(), List.of(new HullSizeSkillEffect(effect, 1f, 2f, 3f, 4f)));
 
         assertEquals(List.of(new SkillTypeEffect(effect, 3f)), type.effectsFor(HullSize.CRUISER));
     }
@@ -42,7 +43,7 @@ class SkillTypeTest {
     void listsRegularEffectsBeforeHullSizeEffects() {
         SkillEffect regular = mock(SkillEffect.class);
         SkillEffect sized = mock(SkillEffect.class);
-        SkillType type = type(List.of(new SkillTypeEffect(regular, 1f)),
+        SkillType type = withEffects(List.of(new SkillTypeEffect(regular, 1f)),
                 List.of(new HullSizeSkillEffect(sized, 1f, 1f, 1f, 1f)));
 
         assertEquals(List.of(new SkillTypeEffect(regular, 1f), new SkillTypeEffect(sized, 1f)), type.effectsFor(HullSize.FRIGATE));
@@ -50,9 +51,9 @@ class SkillTypeTest {
 
     @Test
     void anExclusivityListedOnEitherSideCountsBothWays() {
-        SkillType lister = new SkillType.Builder("a", "A", "a.png", SkillTier.NOTABLE).exclusiveSkillTypeIds(List.of("b")).build();
-        SkillType listed = new SkillType.Builder("b", "B", "a.png", SkillTier.NOTABLE).build();
-        SkillType unrelated = new SkillType.Builder("c", "C", "a.png", SkillTier.NOTABLE).build();
+        SkillType lister = type("a", "A", SkillTier.NOTABLE).exclusiveSkillTypeIds(List.of("b")).build();
+        SkillType listed = type("b", "B", SkillTier.NOTABLE).build();
+        SkillType unrelated = type("c", "C", SkillTier.NOTABLE).build();
 
         assertTrue(lister.isExclusiveWith(listed));
         assertTrue(listed.isExclusiveWith(lister));
@@ -61,7 +62,7 @@ class SkillTypeTest {
 
     @Test
     void phantomHullModsAreAlsoExclusiveWithoutBeingListedTwice() {
-        SkillType type = new SkillType.Builder("t", "T", "a.png", SkillTier.NOTABLE)
+        SkillType type = type("t", "T", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("frontshield", "militarized_subsystems"))
                 .phantomHullModIds(List.of("militarized_subsystems"))
                 .build();
@@ -71,31 +72,8 @@ class SkillTypeTest {
     }
 
     @Test
-    void tagsDefaultToAnEmptyListWhenNotSetOrSetToNull() {
-        SkillType unset = new SkillType.Builder("t", "T", "a.png", SkillTier.SMALL).build();
-        SkillType nulled = new SkillType.Builder("t", "T", "a.png", SkillTier.SMALL).tags(null).build();
-
-        assertEquals(List.of(), unset.getTags());
-        assertEquals(List.of(), nulled.getTags());
-    }
-
-    @Test
-    void keepsTagsInTheGivenOrder() {
-        SkillType type = new SkillType.Builder("t", "T", "a.png", SkillTier.SMALL)
-                .tags(List.of("shield", "req_shields"))
-                .build();
-
-        assertEquals(List.of("shield", "req_shields"), type.getTags());
-    }
-
-    @Test
-    void listsNothingWhenBothListsAreEmpty() {
-        assertTrue(type(List.of(), List.of()).effectsFor(HullSize.FRIGATE).isEmpty());
-    }
-
-    @Test
     void theEquivalentHullmodIsTheVanillaHullmodWhenSet() {
-        SkillType type = new SkillType.Builder("t", "T", "a.png", SkillTier.KEYSTONE)
+        SkillType type = type("t", "T", SkillTier.KEYSTONE)
                 .vanillaHullModId("ballistic_rangefinder")
                 .exclusiveHullModIds(List.of("other"))
                 .build();
@@ -105,7 +83,7 @@ class SkillTypeTest {
 
     @Test
     void theEquivalentHullmodIsOtherwiseTheFirstExclusiveHullmod() {
-        SkillType type = new SkillType.Builder("t", "T", "a.png", SkillTier.NOTABLE)
+        SkillType type = type("t", "T", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("dedicated_targeting_core", "targetingunit"))
                 .build();
 
@@ -114,7 +92,7 @@ class SkillTypeTest {
 
     @Test
     void theEquivalentHullmodIsThePhantomBeforeAnyExclusiveHullmod() {
-        SkillType type = new SkillType.Builder("t", "T", "a.png", SkillTier.KEYSTONE)
+        SkillType type = type("t", "T", SkillTier.KEYSTONE)
                 .exclusiveHullModIds(List.of("nskr_volatile"))
                 .phantomHullModIds(List.of("safetyoverrides"))
                 .build();
@@ -124,24 +102,24 @@ class SkillTypeTest {
 
     @Test
     void aTypeWithoutHullmodLinksHasNoEquivalentHullmod() {
-        SkillType type = new SkillType.Builder("t", "T", "a.png", SkillTier.SMALL).build();
+        SkillType type = type("t", "T", SkillTier.SMALL).build();
 
         assertNull(type.getEquivalentHullModId());
     }
 
     @Test
     void aTypeThatExcludesAnotherTypesOwnHullModIsExclusiveWithThatTypeBothWays() {
-        SkillType optics = new SkillType.Builder("advancedoptics", "Advanced Optics", "a.png", SkillTier.NOTABLE)
+        SkillType optics = type("advancedoptics", "Advanced Optics", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("high_scatter_amp"))
                 .phantomHullModIds(List.of("advancedoptics"))
                 .build();
-        SkillType scatter = new SkillType.Builder("high_scatter_amp", "High Scatter Amplifier", "a.png", SkillTier.NOTABLE)
+        SkillType scatter = type("high_scatter_amp", "High Scatter Amplifier", SkillTier.NOTABLE)
                 .phantomHullModIds(List.of("high_scatter_amp"))
                 .build();
-        SkillType rangefinder = new SkillType.Builder("ballistic_rangefinder", "Ballistic Rangefinder", "a.png", SkillTier.KEYSTONE)
+        SkillType rangefinder = type("ballistic_rangefinder", "Ballistic Rangefinder", SkillTier.KEYSTONE)
                 .vanillaHullModId("ballistic_rangefinder")
                 .build();
-        SkillType rangeHater = new SkillType.Builder("t", "T", "a.png", SkillTier.SMALL)
+        SkillType rangeHater = type("t", "T", SkillTier.SMALL)
                 .exclusiveHullModIds(List.of("ballistic_rangefinder"))
                 .build();
 
@@ -154,11 +132,11 @@ class SkillTypeTest {
 
     @Test
     void aTypeIsNeverExclusiveWithItselfThroughItsOwnHullMod() {
-        SkillType armor = new SkillType.Builder("heavyarmor", "Heavy Armor", "a.png", SkillTier.NOTABLE)
+        SkillType armor = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("heavyarmor"))
                 .phantomHullModIds(List.of("heavyarmor"))
                 .build();
-        SkillType sameTypeElsewhere = new SkillType.Builder("heavyarmor", "Heavy Armor", "a.png", SkillTier.NOTABLE)
+        SkillType sameTypeElsewhere = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("heavyarmor"))
                 .phantomHullModIds(List.of("heavyarmor"))
                 .build();

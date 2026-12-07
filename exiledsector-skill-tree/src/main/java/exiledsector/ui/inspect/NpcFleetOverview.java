@@ -13,6 +13,7 @@ record NpcFleetOverview(String doctrineRoleId, Map<String, Integer> shipsByRole,
 
     static final int THEMES_SHOWN = 3;
     static final int LEVEL_MARGIN = 3;
+    static final int FULL_ELITE_PERCENT = 100;
     private static final float MIN_DEPLOYMENT_POINTS = 1f;
 
     record FleetShip(String roleId, int level, float deploymentPoints, Map<String, Integer> themeCounts, boolean flagship) {
@@ -54,6 +55,11 @@ record NpcFleetOverview(String doctrineRoleId, Map<String, Integer> shipsByRole,
             totalWeight += weight;
         }
         return totalWeight <= 0f ? null : Math.round(weightedLevels / totalWeight);
+    }
+
+    static Integer elitePercent(float eliteShare) {
+        int percent = Math.min(FULL_ELITE_PERCENT, Math.round(eliteShare * FULL_ELITE_PERCENT));
+        return percent <= 0 ? null : percent;
     }
 
     static Style averageStyle(int enemyAverage, Integer playerAverage) {

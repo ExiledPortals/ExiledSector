@@ -13,7 +13,6 @@ final class AppliedAuraValues {
 
     interface Change {
         Change EXACT = (applied, wanted) -> Float.compare(applied, wanted) != 0;
-        Change ALWAYS = (applied, wanted) -> true;
 
         static Change beyond(float epsilon) {
             return (applied, wanted) -> Math.abs(applied - wanted) > epsilon;

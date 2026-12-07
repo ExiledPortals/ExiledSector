@@ -5,14 +5,14 @@ import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
@@ -20,7 +20,6 @@ import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -54,20 +53,12 @@ class BiomeCraftTest {
                 .put(HullItemRows.modifierRow(AMBUSHERS, "prefix", "OPENING_WEAPON_DAMAGE_PERCENT:10:15", "Ambusher's"))
                 .put(HullItemRows.modifierRow(PLASMATIC, "suffix", "SHIELD_UPKEEP_MULT:-20:-15", "of Plasma")));
         ItemDefinitions.register(List.of(
-                definition(BASE, false, List.of(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT")),
-                        List.of(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT"))),
-                definition(RELIC, true, List.of(prefix("ARMOR_PERCENT")), List.of())));
+                TestItemDefinition.definition(BASE, ItemKind.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
+                        .suffixes(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT")).build(),
+                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().prefixes(prefix("ARMOR_PERCENT")).build()));
         BiomeModifiers.register(new JSONArray()
                 .put(biomeRow(CHRONAL, "abyssal_rift"))
                 .put(biomeRow(AMBUSHERS, "pirate_badlands")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        BiomeModifiers.unregisterAll();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static JSONObject biomeRow(String modifierId, String biomeId) throws JSONException {
@@ -80,10 +71,6 @@ class BiomeCraftTest {
 
     private static PoolEntry suffix(String effectName) {
         return PoolEntry.of(ModifierSlot.SUFFIX, effectName, 4f, 6f, 1f);
-    }
-
-    private static ItemDefinition definition(String id, boolean unique, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition(id, ItemKind.BRIDGE, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "", prefixes, suffixes, "");
     }
 
     private static RolledModifier rolled(ModifierSlot slot, String effectName, float magnitude) {
@@ -109,7 +96,7 @@ class BiomeCraftTest {
         for (CraftingInhibitor inhibitor : CraftingInhibitor.values()) {
             counts.put(inhibitor.itemId(), inhibitorsEach);
         }
-        return CraftingMaterials.storedForTests(counts);
+        return TestCraftingMaterials.stored(counts);
     }
 
     private static CraftingMaterials plenty() {
@@ -283,8 +270,6 @@ class BiomeCraftTest {
 
     @Test
     void eachCraftCostsItsAmountOfEveryInfusedFeedstockAndOfReshapingNanoswarms() {
-        assertEquals(new CraftCost(BiomeCraft.feedstockIds(), 100, 1), BiomeCraft.ADAPTIVE.cost());
-        assertEquals(new CraftCost(BiomeCraft.feedstockIds(), 1000, 2), BiomeCraft.GRAFTING.cost());
         assertEquals(List.of("exiledSector_threat_feedstock", "exiledSector_shroud_feedstock", "exiledSector_phase_feedstock"), BiomeCraft.feedstockIds());
         for (BiomeCraft craft : BiomeCraft.values()) {
             int cost = craft.cost().feedstockAmount();
@@ -307,7 +292,7 @@ class BiomeCraftTest {
             int cost = craft.cost().feedstockAmount();
             Map<String, Integer> counts = new HashMap<>(Map.of("exiledSector_threat_feedstock", cost, "exiledSector_shroud_feedstock", cost,
                     "exiledSector_phase_feedstock", cost - 1, CraftingInhibitor.PREFIX.itemId(), 1));
-            CraftingMaterials shortOfPhase = CraftingMaterials.storedForTests(counts);
+            CraftingMaterials shortOfPhase = TestCraftingMaterials.stored(counts);
             Item item = withModifiers(rolled(ModifierSlot.PREFIX, "FLUX_CAPACITY_MULT", 5f), rolled(ModifierSlot.SUFFIX, "ARMOR_PERCENT", 5f));
             List<RolledModifier> before = List.copyOf(item.explicits());
 

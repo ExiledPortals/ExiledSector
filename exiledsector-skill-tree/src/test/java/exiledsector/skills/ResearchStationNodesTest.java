@@ -1,17 +1,17 @@
 package exiledsector.skills;
 
-import exiledsector.MockSector;
-import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.record.NpcStationSubsystem;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.SkillTags;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
+import static exiledsector.skills.TestTrees.node;
+import static exiledsector.skills.TestTrees.placed;
 import static exiledsector.skills.TestTrees.small;
 import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,13 +20,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ResearchStationNodesTest {
 
     private static final float STATION_Y = 950f;
     private static final float RING_RADIUS = 260f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SkillNode root;
     private SkillNode station;
     private SkillNode top;
@@ -35,21 +36,14 @@ class ResearchStationNodesTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         SkillType stationType = type(ResearchStationNodes.STATION_TYPE_ID, SkillTier.NOTABLE)
-                .integratedEffects(new IntegratedEffects(List.of(), List.of()))
+                .integratedEffects(new IntegratedEffects(List.of(), List.of(), List.of()))
                 .tags(List.of(SkillTags.AI_SUBSYSTEM_INTEGRATION)).build();
-        root = register(new SkillNode("root_a", type("root_a", SkillTier.ROOT).build(), List.of(), 0f, 0f));
-        station = register(new SkillNode("ai_subsystem_integration_1", stationType, List.of(), 0f, STATION_Y));
+        root = node("root_a", type("root_a", SkillTier.ROOT).build());
+        station = placed("ai_subsystem_integration_1", stationType, 0f, STATION_Y);
         left = subsystem("left", -RING_RADIUS, 0f);
         top = subsystem("top", 0f, -RING_RADIUS);
         right = subsystem("right", RING_RADIUS, 0f);
-    }
-
-    @AfterEach
-    void tearDown() {
-        IntegrationCostSetting.setModeForTests(IntegrationCostSetting.Mode.EXPONENTIAL);
-        mockSector.close();
     }
 
     private ShipSkillData rooted() {
@@ -58,15 +52,9 @@ class ResearchStationNodesTest {
         return data;
     }
 
-    private static SkillNode register(SkillNode node) {
-        SkillTree.register(node);
-        return node;
-    }
-
     private static SkillNode subsystem(String name, float offsetX, float offsetY) {
         SkillType subsystemType = type("adaptive_" + name, SkillTier.NOTABLE).tags(List.of(SkillTags.STATION_SUBSYSTEM)).build();
-        return register(new SkillNode(subsystemType.getId() + "_1", subsystemType, List.of(), offsetX, STATION_Y + offsetY,
-                SkillNodeDecoration.NONE, List.of()));
+        return placed(subsystemType.getId() + "_1", subsystemType, offsetX, STATION_Y + offsetY);
     }
 
     @Test
@@ -205,7 +193,7 @@ class ResearchStationNodesTest {
         ShipSkillData data = new ShipSkillData();
 
         NpcStationSubsystem.restore(data, top.getId());
-        String tag = NpcTreeTag.encode(data);
+        String tag = NpcTreeTag.encode(data, null);
 
         assertTrue(data.isAllocated(station.getId()));
         assertTrue(data.isIntegrated(station.getId()));

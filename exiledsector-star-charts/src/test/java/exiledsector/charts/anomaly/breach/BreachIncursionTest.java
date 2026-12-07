@@ -98,12 +98,12 @@ class BreachIncursionTest {
     }
 
     @Test
-    void theGuardIsTenPercentLargerThanTheBossFleetOrTheRegularFleetsWhereThereIsNoBoss() {
+    void theGuardIsLargerThanTheBossFleetOrTheRegularFleetsWhereThereIsNoBoss() {
         ChartTier withBoss = new ChartTier(20, 80f, 1, 2, 0, 0, 1f, 1, 2, 0f, 0f, 0f, 0f, true, 200f);
         ChartTier withoutBoss = new ChartTier(2, 80f, 1, 2, 0, 0, 1f, 1, 2, 0f, 0f, 0f, 0f, false, 0f);
 
-        assertEquals(220f, BreachIncursion.guardSize(withBoss), 0.01f);
-        assertEquals(88f, BreachIncursion.guardSize(withoutBoss), 0.01f);
+        assertEquals(200f * BreachRules.INCURSION_GUARD_BOSS_SHARE, BreachIncursion.guardSize(withBoss), 0.01f);
+        assertEquals(80f * BreachRules.INCURSION_GUARD_BOSS_SHARE, BreachIncursion.guardSize(withoutBoss), 0.01f);
         CampaignFleetAPI guard = guardAt(0f);
         assertTrue(BreachIncursion.isGuard(guard));
         assertFalse(BreachIncursion.isGuard(mock(CampaignFleetAPI.class)));

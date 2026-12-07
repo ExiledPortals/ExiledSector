@@ -1,27 +1,24 @@
 package exiledsector.items.pattern;
 
-import com.fs.starfarer.api.campaign.FleetDataAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.custody.HullPatternCustody;
 import exiledsector.items.hull.ShipSection;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSections;
 import exiledsector.skills.ShipSkillData;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +32,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class HullPatternsTest {
@@ -43,8 +39,8 @@ class HullPatternsTest {
     private static final String HULL_TYPE = "hammerhead";
     private static final String UNIQUE = "test_unique_bridge";
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private final List<FleetMemberAPI> fleetMembers = new ArrayList<>();
     private final Map<String, Integer> feedstock = new HashMap<>();
     private CraftingMaterials wallet;
@@ -56,12 +52,8 @@ class HullPatternsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(mockSector.playerFleet().getFleetData()).thenReturn(fleetData);
-        when(fleetData.getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(fleetMembers));
-        ItemDefinitions.register(new JSONArray()
+        when(game.playerFleetData().getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(fleetMembers));
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, HullItemRows.MILITARY_SECTION, HullItemRows.MILITARY_PREFIXES))
                 .put(HullItemRows.row("test_engine", "engine_room", HullItemRows.MILITARY_PREFIXES))
                 .put(HullItemRows.row(UNIQUE, "bridge", HullItemRows.MILITARY_PREFIXES).put("unique", "true")));
@@ -76,32 +68,13 @@ class HullPatternsTest {
         unlocked("first", "bridge", "engine_room");
         unlocked("second", "bridge");
         feedstock.put(HullPatternRules.FEEDSTOCK_ID, 100_000);
-        wallet = CraftingMaterials.storedForTests(feedstock);
+        wallet = TestCraftingMaterials.stored(feedstock);
         HullPatternActivity.reset();
         ShipSections.clearCache();
-    }
-
-    @AfterEach
-    void tearDown() {
-        HullPatternActivity.reset();
-        ShipSections.clearCache();
-        ItemDefinitions.clear();
-        lunaSettingsMock.close();
-        mockSector.close();
     }
 
     private FleetMemberAPI ship(String id, String hullType) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(hullSpec.getBaseHullId()).thenReturn(hullType);
-        when(hullSpec.getHullId()).thenReturn(hullType);
-        when(variant.getHullSpec()).thenReturn(hullSpec);
-        when(variant.getHullMods()).thenReturn(List.of());
-        when(member.getId()).thenReturn(id);
-        when(member.getShipName()).thenReturn("ISS " + id);
-        when(member.getHullSpec()).thenReturn(hullSpec);
-        when(member.getVariant()).thenReturn(variant);
+        FleetMemberAPI member = TestMember.member(id).shipName("ISS " + id).hullId(hullType).build();
         fleetMembers.add(member);
         return member;
     }
@@ -140,20 +113,20 @@ class HullPatternsTest {
     @Test
     void aLinkedShipClonesThePatternItemOnlyInSelectedSocketsItHasUnlocked() {
         HullPattern pattern = patternWithBridgeSelected();
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 1000);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 2 * HullPatternRules.FEEDSTOCK_PER_SOCKET);
         assertTrue(HullPatternRules.link(pattern, firstFollower, true, wallet));
 
         ShipSections.UnlockedSection bridge = section("first", ShipSection.BRIDGE);
         assertSame(bridgeItem, bridge.item());
         assertTrue(bridge.cloned());
         assertNull(section("first", ShipSection.ENGINE_ROOM).item());
-        assertEquals(500, feedstockLeft());
+        assertEquals(HullPatternRules.FEEDSTOCK_PER_SOCKET, feedstockLeft());
     }
 
     @Test
     void aShipsOwnItemOverridesTheClone() {
         HullPattern pattern = patternWithBridgeSelected();
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 500);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, HullPatternRules.FEEDSTOCK_PER_SOCKET);
         HullPatternRules.link(pattern, firstFollower, true, wallet);
         Item ownItem = ItemStore.get().add(ItemDefinitions.get(HullItemRows.MILITARY), 9L);
 
@@ -165,24 +138,25 @@ class HullPatternsTest {
     }
 
     @Test
-    void costsAreFiveHundredPerSocketPerLinkedShipAndNothingIsTakenWhenShort() {
+    void costsAreFeedstockPerSocketPerLinkedShipAndNothingIsTakenWhenShort() {
+        int twoSockets = 2 * HullPatternRules.FEEDSTOCK_PER_SOCKET;
         HullPattern pattern = patternWithBridgeSelected();
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 1000);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, twoSockets);
         HullPatternRules.link(pattern, firstFollower, true, wallet);
         HullPatternRules.link(pattern, secondFollower, true, wallet);
         assertEquals(0, feedstockLeft());
 
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 999);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, twoSockets - 1);
         ShipSections.UnlockedSection engine = section("pattern", ShipSection.ENGINE_ROOM);
-        assertEquals(1000, HullPatternRules.selectCost(pattern));
-        assertEquals(HullPatternRules.SelectBlock.CANNOT_AFFORD, HullPatternRules.selectBlock(pattern, engine, 999));
+        assertEquals(twoSockets, HullPatternRules.selectCost(pattern));
+        assertEquals(HullPatternRules.SelectBlock.CANNOT_AFFORD, HullPatternRules.selectBlock(pattern, engine, twoSockets - 1));
         assertFalse(HullPatternRules.select(pattern, engine, wallet));
-        assertEquals(999, feedstockLeft());
+        assertEquals(twoSockets - 1, feedstockLeft());
 
-        feedstock.put(HullPatternRules.FEEDSTOCK_ID, 1000);
+        feedstock.put(HullPatternRules.FEEDSTOCK_ID, twoSockets);
         assertTrue(HullPatternRules.select(pattern, engine, wallet));
         assertEquals(0, feedstockLeft());
-        assertEquals(1000, HullPatternRules.linkCost(pattern));
+        assertEquals(twoSockets, HullPatternRules.linkCost(pattern));
     }
 
     @Test

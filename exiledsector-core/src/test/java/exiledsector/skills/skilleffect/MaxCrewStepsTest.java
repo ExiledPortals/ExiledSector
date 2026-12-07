@@ -2,18 +2,21 @@ package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MaxCrewStepsTest {
 
-    @Test
-    void everyFullStepOfMaximumCrewCountsForTheHullSize() {
-        assertEquals(0, MaxCrewSteps.steps(2f, HullSize.FRIGATE));
-        assertEquals(10, MaxCrewSteps.steps(30f, HullSize.FRIGATE));
-        assertEquals(10, MaxCrewSteps.steps(80f, HullSize.DESTROYER));
-        assertEquals(9, MaxCrewSteps.steps(199.9f, HullSize.CRUISER));
-        assertEquals(10, MaxCrewSteps.steps(550f, HullSize.CAPITAL_SHIP));
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = HullSize.class, names = {"FRIGATE", "DESTROYER", "CRUISER", "CAPITAL_SHIP"})
+    void everyFullStepOfMaximumCrewCountsForTheHullSize(HullSize hullSize) {
+        float crewPerStep = MaxCrewSteps.CREW_PER_STEP.of(hullSize);
+
+        assertEquals(0, MaxCrewSteps.steps(crewPerStep - 1f, hullSize));
+        assertEquals(10, MaxCrewSteps.steps(crewPerStep * 10f, hullSize));
+        assertEquals(9, MaxCrewSteps.steps(crewPerStep * 10f - 0.1f, hullSize));
     }
 
     @Test

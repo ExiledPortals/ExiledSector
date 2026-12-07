@@ -94,10 +94,6 @@ final class ShipPartsLayout {
         return parts;
     }
 
-    int coreIndex() {
-        return coreIndex;
-    }
-
     int indexOfSlot(String slotId) {
         if (slotId == null) {
             return coreIndex;
@@ -108,14 +104,6 @@ final class ShipPartsLayout {
             }
         }
         return NO_PART;
-    }
-
-    float explodeX(int part) {
-        return explodeX[part];
-    }
-
-    float explodeY(int part) {
-        return explodeY[part];
     }
 
     private void measure(int index) {

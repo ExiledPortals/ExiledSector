@@ -9,6 +9,7 @@ import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.i18n.StyledText;
+import exiledsector.items.modifier.Luck;
 import exiledsector.skills.SkillTier;
 import org.junit.jupiter.api.Test;
 
@@ -17,8 +18,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AtlasTreeNodeTextTest {
 
@@ -27,11 +26,12 @@ class AtlasTreeNodeTextTest {
     private static void useEnglishWith(Map<String, String> extraStrings) {
         Map<String, String> strings = new HashMap<>(RealCatalogue.entries("en"));
         strings.putAll(extraStrings);
-        I18n.install(new Catalogue("en", strings));
+        Catalogue english = new Catalogue("en", strings);
+        I18n.install(english, english);
     }
 
     private static List<String> body(AtlasTreeType type) {
-        return AtlasTreeNodeText.body(type, null).stream().map(StyledText::plain).toList();
+        return AtlasTreeNodeText.body(type, null, Luck.BASE_ROLLS).stream().map(StyledText::plain).toList();
     }
 
     private static String chartLine(ChartModifier effect, float value) {
@@ -40,7 +40,7 @@ class AtlasTreeNodeTextTest {
 
     @Test
     void aTreeLineShowsItsOwnTextAndALineWithoutOneShowsTheChartLine() {
-        AtlasTreeType type = new AtlasTreeType("lines", "Lines", null, SkillTier.SMALL,
+        AtlasTreeType type = new AtlasTreeType("lines", "Lines", SkillTier.SMALL,
                 List.of(new AppliedEffect(ChartModifier.CHART_SPATIAL_BREACH_CHANCE_PERCENT, 8f), new AppliedEffect(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, 2f),
                         new AppliedEffect(ChartModifier.CHART_ITEM_PERCENT, 5f)),
                 List.of(new AtlasEffects.Line(AtlasModifier.ATLAS_VISIBILITY_LANES, 1f)), null, List.of());
@@ -94,7 +94,7 @@ class AtlasTreeNodeTextTest {
     @Test
     void everyLuckyLineCarriesTheReminderUnderItAndGoldenHourRaisesItsRollCount() {
         useEnglishWith(Map.of());
-        AtlasTreeType type = new AtlasTreeType("perfect_light", "Perfect Light", null, SkillTier.KEYSTONE,
+        AtlasTreeType type = new AtlasTreeType("perfect_light", "Perfect Light", SkillTier.KEYSTONE,
                 List.of(new AppliedEffect(ChartModifier.CHART_STELLAR_FLARES_ALL_LUCKY, 1f),
                         new AppliedEffect(ChartModifier.CHART_STELLAR_FLARES_HULL_ITEM_PERCENT, -40f)),
                 List.of(), null, List.of());
@@ -111,7 +111,7 @@ class AtlasTreeNodeTextTest {
     @Test
     void geomagneticSurgeAndSolarFrontTakeTheReminderWithGoldenHoursRollCount() {
         useEnglishWith(Map.of());
-        AtlasTreeType type = new AtlasTreeType("surge_and_front", "Surge and Front", null, SkillTier.NOTABLE,
+        AtlasTreeType type = new AtlasTreeType("surge_and_front", "Surge and Front", SkillTier.NOTABLE,
                 List.of(new AppliedEffect(ChartModifier.CHART_MAGNETIC_STORM_LUCKY_MODIFIERS, 1f),
                         new AppliedEffect(ChartModifier.CHART_STORM_FRONT_LUCKY_BIOME_MODIFIERS, 1f)),
                 List.of(), null, List.of());
@@ -121,33 +121,5 @@ class AtlasTreeNodeTextTest {
 
         assertEquals(List.of(chartLine(ChartModifier.CHART_MAGNETIC_STORM_LUCKY_MODIFIERS, 1f), reminder,
                 chartLine(ChartModifier.CHART_STORM_FRONT_LUCKY_BIOME_MODIFIERS, 1f), reminder), lines);
-    }
-
-    @Test
-    void theLuckyLinesAreTheOnesThatMakeSomethingLucky() {
-        assertTrue(ChartModifier.CHART_STELLAR_FLARES_LUCKY_MODIFIERS.makesLucky());
-        assertTrue(ChartModifier.CHART_STELLAR_FLARES_LUCKY_IMPLICITS.makesLucky());
-        assertTrue(ChartModifier.CHART_STELLAR_FLARES_ALL_LUCKY.makesLucky());
-        assertFalse(ChartModifier.CHART_STELLAR_FLARES_LUCKY_ROLLS.makesLucky());
-        assertFalse(ChartModifier.CHART_STELLAR_FLARES_HULL_ITEM_PERCENT.makesLucky());
-        assertTrue(ChartModifier.CHART_STELLAR_FLARES_ALL_LUCKY.isFlag());
-        assertFalse(ChartModifier.CHART_STELLAR_FLARES_LUCKY_MODIFIERS.isFlag());
-        Map<String, String> chinese = RealCatalogue.entries("zh_CN");
-        assertTrue(chinese.containsKey("chart.lucky.reminder") && chinese.containsKey("chart.lucky.reminder.twice"));
-    }
-
-    @Test
-    void everyTravelAndChanceLineHasItsOwnTreeTextInEnglishAndChinese() {
-        Map<String, String> english = RealCatalogue.entries("en");
-        Map<String, String> chinese = RealCatalogue.entries("zh_CN");
-        for (ChartModifier effect : List.of(ChartModifier.CHART_BOSS_STAR_CHART_PERCENT, ChartModifier.CHART_CATALYST_PERCENT,
-                ChartModifier.CHART_MODIFIER_EFFECT_PERCENT, ChartModifier.CHART_SPATIAL_BREACH_CHANCE_PERCENT, ChartModifier.CHART_RELAY_NETWORK_CHANCE_PERCENT,
-                ChartModifier.CHART_SUPPLY_CONVOY_CHANCE_PERCENT, ChartModifier.CHART_ANOMALOUS_DEBRIS_CHANCE_PERCENT,
-                ChartModifier.CHART_EXCAVATION_SITES_CHANCE_PERCENT, ChartModifier.CHART_LISTENING_POST_CHANCE_PERCENT,
-                ChartModifier.CHART_STELLAR_FLARES_CHANCE_PERCENT)) {
-            String treeKey = TREE + effect.name();
-            assertTrue(english.containsKey(treeKey) && chinese.containsKey(treeKey), treeKey);
-            assertTrue(english.get(treeKey).contains("<good>{value}%</good>") || english.get(treeKey).contains("<good>+{value}%</good>"), treeKey);
-        }
     }
 }

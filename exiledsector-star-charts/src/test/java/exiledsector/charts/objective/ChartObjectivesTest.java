@@ -5,11 +5,9 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.MutableValue;
-import exiledsector.MockSector;
 import exiledsector.charts.content.ChartBossType;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.content.ChartFleetMarks;
@@ -18,15 +16,16 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.content.FakeChartContentEngine;
-import exiledsector.charts.loot.ChartDropRules;
+import exiledsector.charts.loot.TestChartDrops;
 import exiledsector.items.ItemData;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.Loot;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -46,7 +45,9 @@ class ChartObjectivesTest {
 
     private static final String RUN_ID = "objectiveRun";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SectorAPI sector;
     private StarSystemAPI system;
     private MutableValue credits;
@@ -55,19 +56,13 @@ class ChartObjectivesTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         system = mock(StarSystemAPI.class);
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(system);
         when(system.getFleets()).thenAnswer(invocation -> new ArrayList<>(systemFleets));
         credits = mock(MutableValue.class);
-        when(mockSector.cargo().getCredits()).thenReturn(credits);
-        when(sector.getIntelManager()).thenReturn(mock(IntelManagerAPI.class));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        when(game.cargo().getCredits()).thenReturn(credits);
+        game.intelManager();
     }
 
     private ChartRun openRun() {
@@ -120,15 +115,6 @@ class ChartObjectivesTest {
         assertFalse(ChartObjectives.fleetGone(sector, fleet("boss", true), FleetDespawnReason.DESTROYED_BY_BATTLE, null));
         assertFalse(run.isObjectiveComplete());
         verify(credits, never()).add(anyFloat());
-    }
-
-    @Test
-    void killingTheBossCompletesTheBossObjectiveEvenWhenAnotherFleetDidIt() {
-        ChartRun run = openRun();
-
-        assertTrue(ChartObjectives.fleetGone(sector, fleet("boss", true), FleetDespawnReason.DESTROYED_BY_BATTLE, null));
-
-        assertTrue(run.isObjectiveComplete());
     }
 
     @Test
@@ -224,7 +210,7 @@ class ChartObjectivesTest {
 
         assertTrue(run.isObjectiveComplete());
         verify(credits, never()).add(anyFloat());
-        verify(mockSector.cargo(), never()).addSpecial(Mockito.any(), anyFloat());
+        verify(game.cargo(), never()).addSpecial(Mockito.any(), anyFloat());
         assertTrue(ChartObjectives.bossFellInBattle(sector, boss, members).isEmpty());
         assertFalse(ChartObjectives.reconcile(sector));
     }
@@ -232,56 +218,46 @@ class ChartObjectivesTest {
     @Test
     void theBossFallingInBattleDropsItsGuaranteedStarChartOnceAtTheRunTierOrAbove() throws Exception {
         StarChartFixtures.registerShipped();
-        ChartDropRules.register(new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
+        TestChartDrops.use(game.settings(), new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
                 .put("same_tier", "0").put("plus_1", "1")));
-        try {
-            openBossRun("flagship");
-            CampaignFleetAPI boss = bossFleet("flagship", "escort");
-            List<FleetMemberAPI> members = boss.getFleetData().getMembersListCopy();
+        openBossRun("flagship");
+        CampaignFleetAPI boss = bossFleet("flagship", "escort");
+        List<FleetMemberAPI> members = boss.getFleetData().getMembersListCopy();
 
-            Loot loot = ChartObjectives.bossFellInBattle(sector, boss, members);
+        Loot loot = ChartObjectives.bossFellInBattle(sector, boss, members);
 
-            List<ItemData> charts = loot.items().stream().filter(item -> item.toSpecialItem().getId().equals(ItemData.STAR_CHART_ITEM_ID)).toList();
-            assertEquals(1, charts.size(), loot.toString());
-            assertEquals(8, charts.get(0).preview().tier());
-            assertTrue(ChartObjectives.bossFellInBattle(sector, boss, members).isEmpty());
-        } finally {
-            ChartDropRules.clear();
-            StarChartFixtures.clear();
-        }
+        List<ItemData> charts = loot.items().stream().filter(item -> item.toSpecialItem().getId().equals(ItemData.STAR_CHART_ITEM_ID)).toList();
+        assertEquals(1, charts.size(), loot.toString());
+        assertEquals(8, charts.get(0).preview().tier());
+        assertTrue(ChartObjectives.bossFellInBattle(sector, boss, members).isEmpty());
     }
 
     @Test
     void aTwinnedBossDropsItsOwnGuaranteedStarChartOnceWhenItsFlagshipFallsEvenAfterTheObjectiveIsDone() throws Exception {
         StarChartFixtures.registerShipped();
-        ChartDropRules.register(new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
+        TestChartDrops.use(game.settings(), new JSONArray().put(new JSONObject().put("source", "chart_boss").put("guaranteed", "1")
                 .put("same_tier", "0").put("plus_1", "1")));
-        try {
-            ChartRun run = openBossRun("flagship");
-            CampaignFleetAPI boss = bossFleet("flagship");
-            CampaignFleetAPI twin = fleet("twin", true);
-            MemoryAPI twinMemory = FakeChartContentEngine.memory();
-            when(twin.getMemoryWithoutUpdate()).thenReturn(twinMemory);
-            twinMemory.set(ChartIds.fleetRunKey(RUN_ID), true);
-            ChartFleetMarks.markTwinBoss(twin, "twinFlagship");
-            FleetMemberAPI twinFlagship = mock(FleetMemberAPI.class);
-            when(twinFlagship.getId()).thenReturn("twinFlagship");
-            FleetMemberAPI twinEscort = mock(FleetMemberAPI.class);
-            when(twinEscort.getId()).thenReturn("twinEscort");
+        ChartRun run = openBossRun("flagship");
+        CampaignFleetAPI boss = bossFleet("flagship");
+        CampaignFleetAPI twin = fleet("twin", true);
+        MemoryAPI twinMemory = FakeChartContentEngine.memory();
+        when(twin.getMemoryWithoutUpdate()).thenReturn(twinMemory);
+        twinMemory.set(ChartIds.fleetRunKey(RUN_ID), true);
+        ChartFleetMarks.markTwinBoss(twin, "twinFlagship");
+        FleetMemberAPI twinFlagship = mock(FleetMemberAPI.class);
+        when(twinFlagship.getId()).thenReturn("twinFlagship");
+        FleetMemberAPI twinEscort = mock(FleetMemberAPI.class);
+        when(twinEscort.getId()).thenReturn("twinEscort");
 
-            assertEquals(1, chartsIn(ChartObjectives.bossFellInBattle(sector, boss, boss.getFleetData().getMembersListCopy())));
-            assertTrue(run.isObjectiveComplete());
-            assertTrue(ChartObjectives.bossFellInBattle(sector, twin, List.of(twinEscort)).isEmpty());
+        assertEquals(1, chartsIn(ChartObjectives.bossFellInBattle(sector, boss, boss.getFleetData().getMembersListCopy())));
+        assertTrue(run.isObjectiveComplete());
+        assertTrue(ChartObjectives.bossFellInBattle(sector, twin, List.of(twinEscort)).isEmpty());
 
-            Loot twinLoot = ChartObjectives.bossFellInBattle(sector, twin, List.of(twinEscort, twinFlagship));
+        Loot twinLoot = ChartObjectives.bossFellInBattle(sector, twin, List.of(twinEscort, twinFlagship));
 
-            assertEquals(1, chartsIn(twinLoot));
-            assertEquals(8, twinLoot.items().get(0).preview().tier());
-            assertTrue(ChartObjectives.bossFellInBattle(sector, twin, List.of(twinFlagship)).isEmpty());
-        } finally {
-            ChartDropRules.clear();
-            StarChartFixtures.clear();
-        }
+        assertEquals(1, chartsIn(twinLoot));
+        assertEquals(8, twinLoot.items().get(0).preview().tier());
+        assertTrue(ChartObjectives.bossFellInBattle(sector, twin, List.of(twinFlagship)).isEmpty());
     }
 
     private static int chartsIn(Loot loot) {

@@ -1,34 +1,16 @@
 package exiledsector.charts.officer.turn;
 
-import exiledsector.Seeds;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasTerritoryTransfer;
 import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.OfficerRanks;
-import exiledsector.charts.officer.OfficerRolls;
 
 import java.util.List;
-import java.util.Set;
 
 public final class ContestOutcomes {
 
-    static final long ABSTRACT_ROLL_SALT = 0x434e5453524f4cL;
-
     private ContestOutcomes() {
-    }
-
-    public static boolean abstractAttackerWins(AtlasState state, Intent intent, AtlasCell contestedCell) {
-        TurnSetup setup = setupWithoutOpenRun();
-        AtlasOfficer attacker = state.officer(intent.officerRecordId());
-        AtlasOfficer defender = state.officer(intent.targetRecordId());
-        if (attacker == null || defender == null || !setup.canAct(defender)) {
-            return false;
-        }
-        boolean defended = OfficerTurns.declaredIntents(state).contains(Intent.defend(defender.recordId()));
-        float roll = Seeds.derived(state.seed(), ABSTRACT_ROLL_SALT + contestedCell.pack() * Seeds.GOLDEN_GAMMA + state.officerTurn()).nextFloat();
-        return attackerWins(setup, state, intent, attacker, defender, defended, roll);
     }
 
     static boolean attackerWins(TurnSetup setup, AtlasState state, Intent intent, AtlasOfficer attacker, AtlasOfficer defender, boolean defended,
@@ -38,15 +20,7 @@ public final class ContestOutcomes {
             return decided;
         }
         float chance = setup.rules().attackerChancePercent(setup.rankOrder(attacker.rankId()), setup.rankOrder(defender.rankId()), defended);
-        return setup.resolvers().forKind(intent.kind()).attackerWins(new Contest(intent, attacker, defender, defended, chance, roll));
-    }
-
-    private static TurnSetup setupWithoutOpenRun() {
-        return new TurnSetup(OfficerTurnTables.rules(), OfficerRanks.all(), OfficerTurns.resolvers(), null, Set.of(), OfficerRolls.NONE);
-    }
-
-    public static boolean settle(AtlasGenerator generator, AtlasState state, Intent intent, AtlasCell contestedCell, boolean attackerWins) {
-        return settle(generator, state, intent, contestedCell, attackerWins, false);
+        return setup.resolvers().forKind(intent.kind()).attackerWins(new Contest(chance, roll));
     }
 
     public static boolean settle(AtlasGenerator generator, AtlasState state, Intent intent, AtlasCell contestedCell, boolean attackerWins,

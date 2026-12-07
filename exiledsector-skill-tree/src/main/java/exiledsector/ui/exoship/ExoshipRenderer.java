@@ -235,14 +235,6 @@ public final class ExoshipRenderer {
                 alphaMult * fade);
     }
 
-    int afterimageCount() {
-        return afterimages.size();
-    }
-
-    int flashCount() {
-        return flashes.size();
-    }
-
     static float spriteAngle(float treeFacingDeg) {
         return -treeFacingDeg - 90f;
     }

@@ -23,8 +23,4 @@ public final class ArachnophobiaMode {
         }
         return ICON_FOLDER + spiderIconPath.substring(spiderIconPath.lastIndexOf('/') + 1);
     }
-
-    public static void setEnabledForTests(boolean testEnabled) {
-        enabled = testEnabled;
-    }
 }

@@ -49,7 +49,7 @@ class ShapeAnomaliesTest {
     }
 
     private AnomalyLayoutSite site() {
-        return new AnomalyLayoutSite(system, star, List.of(star), new Random(4));
+        return new AnomalyLayoutSite(system, List.of(star), new Random(4));
     }
 
     @Test
@@ -62,7 +62,6 @@ class ShapeAnomaliesTest {
 
     @Test
     void aMagneticStormInAMultiStarSystemFollowsThePrimaryStarNotTheCentre() {
-        SectorEntityToken barycentre = mock(SectorEntityToken.class);
         List<SectorEntityToken> fields = new ArrayList<>();
         when(system.addTerrain(eq(Terrain.MAGNETIC_FIELD), any())).thenAnswer(invocation -> {
             SectorEntityToken field = mock(SectorEntityToken.class);
@@ -70,7 +69,7 @@ class ShapeAnomaliesTest {
             return field;
         });
 
-        MagneticStorm.INSTANCE.shape(new AnomalyLayoutSite(system, barycentre, List.of(star, mock(PlanetAPI.class)), new Random(4)));
+        MagneticStorm.INSTANCE.shape(new AnomalyLayoutSite(system, List.of(star, mock(PlanetAPI.class)), new Random(4)));
 
         verify(fields.get(0)).setCircularOrbit(star, 0, 0, 100);
     }
@@ -78,7 +77,7 @@ class ShapeAnomaliesTest {
     @Test
     void stellarFlaresRefuseASystemWithNoVisibleStar() {
         assertThrows(IllegalStateException.class,
-                () -> StellarFlares.INSTANCE.shape(new AnomalyLayoutSite(system, star, List.of(), new Random(4))));
+                () -> StellarFlares.INSTANCE.shape(new AnomalyLayoutSite(system, List.of(), new Random(4))));
     }
 
     @Test

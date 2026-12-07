@@ -60,14 +60,6 @@ public final class NpcRelevance {
         this.focusWeights = focusWeights;
     }
 
-    static NpcRelevance of(ShipProfile profile, Collection<String> permanentHullMods) {
-        return of(profile, permanentHullMods, List.of());
-    }
-
-    static NpcRelevance of(ShipProfile profile, Collection<String> permanentHullMods, List<Map<String, Float>> focusSources) {
-        return of(profile, NpcWeaponShare.presenceOf(profile.weaponKinds()), permanentHullMods, focusSources);
-    }
-
     public static NpcRelevance of(ShipProfile profile, NpcWeaponShare weaponShare, Collection<String> permanentHullMods,
                            List<Map<String, Float>> focusSources) {
         Map<String, Float> weightsByTag = new HashMap<>(BASE);
@@ -158,10 +150,6 @@ public final class NpcRelevance {
             }
         }
         return false;
-    }
-
-    float of(Collection<String> tags) {
-        return of(tags, Map.of());
     }
 
     public float of(Collection<String> themeTags, Map<String, Float> npcTags) {

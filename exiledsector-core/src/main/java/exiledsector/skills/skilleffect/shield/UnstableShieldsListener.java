@@ -37,10 +37,6 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
         status = new PlayerStatus(modId, STATUS_ICON, "combat.unstableShields");
     }
 
-    float instability() {
-        return instability;
-    }
-
     @Override
     public void advance(float amount) {
         ShieldAPI shield = ownerShip.getShield();

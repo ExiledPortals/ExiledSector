@@ -1,14 +1,13 @@
 package exiledsector.items.drop;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.testkit.TestGame;
 import org.apache.log4j.AppenderSkeleton;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
@@ -16,11 +15,8 @@ import org.apache.log4j.spi.LoggingEvent;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,20 +30,13 @@ class UniqueSourceCheckTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(uniqueRow("fleet_relic", "faction:pirates; faction:missing_faction"))
                 .put(uniqueRow("site_relic", "site:station; site:probe; site:nowhere"))
                 .put(HullItemRows.row("hull_relic", "reactor", "HULL_MULT:4:6").put("unique", "TRUE")));
         SalvageSiteDrops.register(new JSONArray()
                 .put(new JSONObject().put("site", "station").put("chances", "1").put("hullItemUniqueChance", "0.2").put("subroutineUniqueChance", "0.2"))
                 .put(new JSONObject().put("site", "probe").put("chances", "0.5").put("hullItemUniqueChance", "0").put("subroutineUniqueChance", "0")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static JSONObject uniqueRow(String id, String source) throws JSONException {
@@ -85,8 +74,6 @@ class UniqueSourceCheckTest {
     void theLoadCheckReadsTheFactionSpecsFromTheSettingsAndOnlyWarns() {
         FactionSpecAPI pirates = mock(FactionSpecAPI.class);
         when(pirates.getId()).thenReturn("pirates");
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getAllFactionSpecs()).thenReturn(List.of(pirates));
         List<String> logged = new ArrayList<>();
         AppenderSkeleton appender = new AppenderSkeleton() {
             @Override
@@ -106,8 +93,8 @@ class UniqueSourceCheckTest {
         Logger logger = Logger.getLogger(UniqueSourceCheck.class);
         logger.setLevel(Level.WARN);
         logger.addAppender(appender);
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getSettings).thenReturn(settings);
+        try (TestGame game = TestGame.open()) {
+            when(game.settings().getAllFactionSpecs()).thenReturn(List.of(pirates));
 
             UniqueSourceCheck.logUnreachableSources();
         } finally {

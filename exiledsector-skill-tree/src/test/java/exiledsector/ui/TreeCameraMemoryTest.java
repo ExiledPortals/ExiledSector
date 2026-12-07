@@ -1,7 +1,6 @@
 package exiledsector.ui;
 
 import exiledsector.ui.hyperspace.HyperspaceCamera;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,11 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TreeCameraMemoryTest {
-
-    @AfterEach
-    void tearDown() {
-        TreeCameraMemory.forgetAll();
-    }
 
     @Test
     void eachShipKeepsItsOwnViewUntilASaveIsLoaded() {

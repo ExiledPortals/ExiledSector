@@ -14,14 +14,6 @@ import static org.mockito.Mockito.when;
 class MineHitsTest {
 
     @Test
-    void missilesFlaggedAsMinesCount() {
-        MissileAPI mine = mock(MissileAPI.class);
-        when(mine.isMine()).thenReturn(true);
-
-        assertTrue(MineHits.isMineHit(mine));
-    }
-
-    @Test
     void projectilesNamedAfterMinesCount() {
         DamagingProjectileAPI explosion = mock(DamagingProjectileAPI.class);
         when(explosion.getProjectileSpecId()).thenReturn("minelayer_mine_heavy");

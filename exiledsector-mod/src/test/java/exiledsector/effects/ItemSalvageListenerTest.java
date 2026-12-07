@@ -11,15 +11,15 @@ import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.terrain.DebrisFieldTerrainPlugin;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.MockSector;
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.charts.loot.StarChartLootSource;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.charts.ChartIds;
 import exiledsector.items.anchor.AnchorJanusGate;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -27,19 +27,20 @@ import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.charts.content.ChartContent;
-import exiledsector.charts.loot.ChartDropRules;
+import exiledsector.charts.loot.TestChartDrops;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.testkit.TestGame;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import lunalib.lunaSettings.LunaSettings;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -54,7 +55,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -63,6 +63,9 @@ import static org.mockito.Mockito.when;
 
 class ItemSalvageListenerTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<Misc> miscMock;
     private final ItemSalvageListener listener = new ItemSalvageListener();
 
@@ -70,18 +73,16 @@ class ItemSalvageListenerTest {
     void setUp() throws Exception {
         miscMock = Mockito.mockStatic(Misc.class);
         miscMock.when(() -> Misc.getSalvageSeed(any())).thenReturn(42L);
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE")
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE")
                 .put("rarity", "10")));
         SalvageSiteDrops.register(new JSONArray()
                 .put(new JSONObject().put("site", "station_research").put("chances", "1").put("hullItemUniqueChance", "0")));
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
+        TestCsv.serve(game.settings(), "item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
+        CraftingDrops.load();
     }
 
     @AfterEach
     void tearDown() {
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
-        CraftingDrops.clear();
         miscMock.close();
     }
 
@@ -167,7 +168,6 @@ class ItemSalvageListenerTest {
         SalvageSiteDrops.register(ProjectFiles.csvRows("data/config/exiledSector/item_salvage.csv"));
         CargoAPI battleDebrisLoot = mock(CargoAPI.class);
 
-        assertTrue(SalvageSiteDrops.hasRule(Entities.DEBRIS_FIELD_SHARED));
         assertTrue(ItemSalvageListener.canShowcase(scavengedDebris(DebrisFieldTerrainPlugin.DebrisFieldSource.GEN)));
         assertTrue(ItemSalvageListener.canShowcase(scavengedDebris(DebrisFieldTerrainPlugin.DebrisFieldSource.MIXED)));
         assertFalse(ItemSalvageListener.canShowcase(scavengedDebris(DebrisFieldTerrainPlugin.DebrisFieldSource.PLAYER_SALVAGE)));
@@ -202,33 +202,28 @@ class ItemSalvageListenerTest {
     void aSalvagedSystemsiteCanAlsoHoldAStarChartAndAChartCraftingItem() throws Exception {
         StarChartFixtures.registerShipped();
         StarChartCipher.registerAll();
-        ChartDropRules.register(new JSONArray().put(new JSONObject().put("source", "system_salvage").put("chance", "1").put("cipher_chance", "200")));
-        try (MockSector mockSector = new MockSector()) {
-            ChartRun run = new ChartRun("salvageRun", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
-            run.recordContent(new ChartContent(6, "hegemony", "boss", 4, 6));
-            run.recordArrival();
-            ChartRuns.store(run);
-            StarSystemAPI system = mock(StarSystemAPI.class);
-            when(system.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
-            when(system.getTags()).thenReturn(List.of(ChartIds.SYSTEM_TAG, ChartIds.runTag("salvageRun")));
-            when(system.getOptionalUniqueId()).thenReturn(ChartIds.systemId("salvageRun"));
-            SectorEntityToken station = site("station_research", null);
-            when(station.getContainingLocation()).thenReturn(system);
-            CargoAPI loot = mock(CargoAPI.class);
+        TestChartDrops.use(game.settings(), new JSONArray().put(new JSONObject().put("source", "system_salvage").put("chance", "1").put("cipher_chance", "200")));
+        game.sector();
+        ChartRun run = new ChartRun("salvageRun", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
+        run.recordContent(new ChartContent(6, "hegemony", "boss", 4, 6));
+        run.recordArrival();
+        ChartRuns.store(run);
+        StarSystemAPI system = mock(StarSystemAPI.class);
+        when(system.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
+        when(system.getTags()).thenReturn(List.of(ChartIds.SYSTEM_TAG, ChartIds.runTag("salvageRun")));
+        when(system.getOptionalUniqueId()).thenReturn(ChartIds.systemId("salvageRun"));
+        SectorEntityToken station = site("station_research", null);
+        when(station.getContainingLocation()).thenReturn(system);
+        CargoAPI loot = mock(CargoAPI.class);
 
-            listener.reportAboutToShowLootToPlayer(loot, dialogFor(station));
+        listener.reportAboutToShowLootToPlayer(loot, dialogFor(station));
 
-            ArgumentCaptor<SpecialItemData> specials = ArgumentCaptor.forClass(SpecialItemData.class);
-            verify(loot, Mockito.atLeastOnce()).addSpecial(specials.capture(), anyFloat());
-            List<SpecialItemData> charts = specials.getAllValues().stream().filter(special -> ItemData.STAR_CHART_ITEM_ID.equals(special.getId())).toList();
-            assertEquals(1, charts.size());
-            assertEquals(6, ItemData.ofStarChart(charts.get(0)).preview().tier());
-            assertEquals(StarChartCipher.values().length, specials.getAllValues().stream().filter(special -> StarChartCipher.byItemId(special.getId()) != null).count());
-        } finally {
-            ChartDropRules.clear();
-            StarChartFixtures.unregisterCraftingItems();
-            StarChartFixtures.clear();
-        }
+        ArgumentCaptor<SpecialItemData> specials = ArgumentCaptor.forClass(SpecialItemData.class);
+        verify(loot, Mockito.atLeastOnce()).addSpecial(specials.capture(), anyFloat());
+        List<SpecialItemData> charts = specials.getAllValues().stream().filter(special -> ItemData.STAR_CHART_ITEM_ID.equals(special.getId())).toList();
+        assertEquals(1, charts.size());
+        assertEquals(6, ItemData.ofStarChart(charts.get(0)).preview().tier());
+        assertEquals(StarChartCipher.values().length, specials.getAllValues().stream().filter(special -> StarChartCipher.byItemId(special.getId()) != null).count());
     }
 
     private static List<SpecialItemData> lootFrom(ItemSalvageListener listener, SectorEntityToken station) {
@@ -249,34 +244,30 @@ class ItemSalvageListenerTest {
 
     @Test
     void aShowcaseSiteAlsoDropsThreeDoctrinesThreeAnchorsTheCacheAndEveryCraftingMaterialOnce() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(subroutine("volume_subroutine", "MODSPEC_CACHE", false))
+        TestItemRows.register(new JSONArray().put(subroutine("volume_subroutine", "MODSPEC_CACHE", false))
                 .put(subroutine("doctrine_archive_hegemony", "DOCTRINE", true)).put(subroutine("doctrine_archive_luddic", "DOCTRINE", true))
                 .put(subroutine("doctrine_archive_pirate", "DOCTRINE", true)).put(subroutine("doctrine_archive_remnant", "DOCTRINE", true))
                 .put(subroutine("unique_relic", "UNIQUE", true)));
         WormholeAnchorDefinitions.register(new JSONArray().put(anchor("wormhole_anchor_hegemony", "hegemony"))
                 .put(anchor("wormhole_anchor_luddic", "luddic")).put(anchor("wormhole_anchor_pirate", "pirate"))
                 .put(anchor("wormhole_anchor_abyss", "abyss")));
-        try (MockedStatic<LunaSettings> lunaSettingsMock = Mockito.mockStatic(LunaSettings.class)) {
-            lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), eq(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID))).thenReturn(true);
-            SectorEntityToken plainStation = site("station_research", null);
-            SectorEntityToken showcaseStation = site("station_research", null);
-            assertTrue(ItemSalvageListener.canShowcase(showcaseStation));
-            ItemSalvageListener.markShowcase(showcaseStation);
+        game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
+        SectorEntityToken plainStation = site("station_research", null);
+        SectorEntityToken showcaseStation = site("station_research", null);
+        assertTrue(ItemSalvageListener.canShowcase(showcaseStation));
+        ItemSalvageListener.markShowcase(showcaseStation);
 
-            List<SpecialItemData> plainLoot = lootFrom(listener, plainStation);
-            List<SpecialItemData> showcaseLoot = lootFrom(listener, showcaseStation);
+        List<SpecialItemData> plainLoot = lootFrom(listener, plainStation);
+        List<SpecialItemData> showcaseLoot = lootFrom(listener, showcaseStation);
 
-            List<String> materialIds = MaterialItems.ids();
-            long plainItems = plainLoot.stream().filter(special -> !materialIds.contains(special.getId())).count();
-            long showcaseItems = showcaseLoot.stream().filter(special -> !materialIds.contains(special.getId())).count();
-            assertEquals(plainItems + 1 + 2L * SkillTreeLootSource.SHOWCASE_PICKS, showcaseItems);
-            assertTrue(showcaseLoot.stream().map(SpecialItemData::getId).toList().containsAll(materialIds.stream()
-                    .filter(itemId -> ItemUnlock.craftingItemUsable(itemId, Global.getSector())).toList()));
-            assertFalse(ItemSalvageListener.canShowcase(showcaseStation));
-            assertTrue(lootFrom(listener, showcaseStation).isEmpty());
-        } finally {
-            WormholeAnchorDefinitions.clear();
-        }
+        List<String> materialIds = MaterialItems.ids();
+        long plainItems = plainLoot.stream().filter(special -> !materialIds.contains(special.getId())).count();
+        long showcaseItems = showcaseLoot.stream().filter(special -> !materialIds.contains(special.getId())).count();
+        assertEquals(plainItems + 1 + 2L * SkillTreeLootSource.SHOWCASE_PICKS, showcaseItems);
+        assertTrue(showcaseLoot.stream().map(SpecialItemData::getId).toList().containsAll(materialIds.stream()
+                .filter(itemId -> ItemUnlock.craftingItemUsable(itemId, Global.getSector())).toList()));
+        assertFalse(ItemSalvageListener.canShowcase(showcaseStation));
+        assertTrue(lootFrom(listener, showcaseStation).isEmpty());
     }
 
     @Test

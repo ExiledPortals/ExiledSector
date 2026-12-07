@@ -96,10 +96,6 @@ final class RepairDroneRenderer extends BaseCombatLayeredRenderingPlugin {
         }
     }
 
-    int swarmCount() {
-        return swarms.size();
-    }
-
     @Override
     public void render(CombatEngineLayers layer, ViewportAPI viewport) {
         if (swarms.isEmpty()) {

@@ -7,9 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HullPatternPanelShipCellTest {
 
+    private static final float FLOOR_HEIGHT = HullPatternPanel.shipCellHeight(200f, 0f, 1);
+
     @Test
     void fewShipsGrowTheirCellsUpToTheTallestShape() {
-        assertEquals(250f, HullPatternPanel.shipCellHeight(200f, 2000f, 1), 0.001f);
+        float tallestShape = HullPatternPanel.shipCellHeight(200f, 2000f, 0);
+
+        assertTrue(tallestShape > FLOOR_HEIGHT);
+        assertEquals(tallestShape, HullPatternPanel.shipCellHeight(200f, 2000f, 1), 0.001f);
+        assertEquals(tallestShape, HullPatternPanel.shipCellHeight(200f, 4000f, 1), 0.001f);
     }
 
     @Test
@@ -17,7 +23,7 @@ class HullPatternPanelShipCellTest {
         float gridHeight = 600f;
         float cellHeight = HullPatternPanel.shipCellHeight(200f, gridHeight, 4);
 
-        assertTrue(cellHeight < 250f, "cell " + cellHeight);
+        assertTrue(cellHeight < HullPatternPanel.shipCellHeight(200f, gridHeight, 0), "cell " + cellHeight);
         assertTrue(HullPatternPanel.rowsHeight(cellHeight, 4) <= gridHeight, "rows " + HullPatternPanel.rowsHeight(cellHeight, 4));
     }
 
@@ -26,13 +32,13 @@ class HullPatternPanelShipCellTest {
         float gridHeight = 600f;
         float cellHeight = HullPatternPanel.shipCellHeight(200f, gridHeight, 10);
 
-        assertEquals(110f, cellHeight, 0.001f);
+        assertEquals(FLOOR_HEIGHT, cellHeight, 0.001f);
         assertTrue(HullPatternPanel.rowsHeight(cellHeight, 10) > gridHeight);
     }
 
     @Test
     void theGridAlwaysShowsAtLeastTwoRowsOfShips() {
-        assertEquals(HullPatternPanel.rowsHeight(110f, 2), HullPatternPanel.shipGridHeight(50f), 0.001f);
+        assertEquals(HullPatternPanel.rowsHeight(FLOOR_HEIGHT, 2), HullPatternPanel.shipGridHeight(50f), 0.001f);
         assertEquals(400f, HullPatternPanel.shipGridHeight(400f), 0.001f);
     }
 }

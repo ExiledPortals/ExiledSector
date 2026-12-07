@@ -7,16 +7,20 @@ import exiledsector.PlayerFleet;
 
 public class NpcFleetDialogListener extends BaseCampaignEventListener {
 
-    static final float ENCOUNTER_RANGE = 2000f;
+    private final NpcFleetSweepScript sweep;
 
-    public NpcFleetDialogListener() {
+    public NpcFleetDialogListener(NpcFleetSweepScript sweep) {
         super(false);
+        this.sweep = sweep;
     }
 
     @Override
     public void reportShownInteractionDialog(InteractionDialogAPI dialog) {
-        if (dialog != null && dialog.getInteractionTarget() instanceof CampaignFleetAPI) {
-            NpcFleetSweepScript.sweepAround(PlayerFleet.orNull(), ENCOUNTER_RANGE);
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
+        if (dialog == null || !(dialog.getInteractionTarget() instanceof CampaignFleetAPI targetFleet) || targetFleet == playerFleet) {
+            return;
         }
+        NpcFleetLeveller.ensure(targetFleet);
+        sweep.queueAround(playerFleet);
     }
 }

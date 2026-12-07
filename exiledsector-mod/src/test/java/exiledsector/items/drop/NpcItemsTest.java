@@ -1,9 +1,9 @@
 package exiledsector.items.drop;
 
-import exiledsector.MockSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.anchor.AnchorRows;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
@@ -13,13 +13,15 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.build.NpcTreeRoots;
-import exiledsector.skills.npc.build.RealSkillData;
+import exiledsector.testkit.TestGame;
+import exiledsector.items.modifier.RolledModifier;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Map;
@@ -37,21 +39,12 @@ class NpcItemsTest {
 
     private static final String HEGEMONY_ANCHOR = "wormhole_anchor_hegemony";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        ItemDefinitions.register(new JSONArray().put(subroutineRow(SUBROUTINE)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        NpcItems.clearCache();
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
-        RealSkillData.clear();
-        mockSector.close();
+        TestItemRows.register(new JSONArray().put(subroutineRow(SUBROUTINE)));
     }
 
     private static void registerHegemonyAnchor(boolean withExit) throws Exception {
@@ -83,7 +76,7 @@ class NpcItemsTest {
         Item owned = ItemStore.get().add(ItemDefinitions.get(SUBROUTINE), 99L);
 
         assertNotNull(preview);
-        assertEquals(owned.effects(), preview.effects());
+        assertEquals(RolledModifier.lines(owned.explicits()), RolledModifier.lines(preview.explicits()));
         assertSame(preview, ItemStore.lookup(id));
         assertNull(ItemStore.lookup(NpcItems.id("removed_definition", 1L)));
     }
@@ -110,13 +103,10 @@ class NpcItemsTest {
 
     @Test
     void unsocketingEverythingLeavesOnlyThePlayersOwnItems() {
-        SkillType rootType = new SkillType.Builder("root_type", "root", "a.png", SkillTier.ROOT).build();
-        SkillType sectionKind = new SkillType.Builder("socket", "socket", "a.png", SkillTier.SOCKET).build();
-        SkillTree.registerType(rootType);
-        SkillTree.registerType(sectionKind);
-        SkillTree.register(new SkillNode("root", rootType, List.of(), 0f, 0f));
-        SkillTree.register(new SkillNode("socket_a", sectionKind, List.of("root"), 0f, 0f));
-        SkillTree.register(new SkillNode("socket_b", sectionKind, List.of("root"), 0f, 0f));
+        SkillType sectionKind = TestTrees.registered(TestTrees.type("socket", SkillTier.SOCKET).build());
+        TestTrees.node("root", TestTrees.registered(TestTrees.type("root_type", SkillTier.ROOT).build()));
+        TestTrees.node("socket_a", sectionKind, "root");
+        TestTrees.node("socket_b", sectionKind, "root");
         ShipSkillData data = NpcTreeRoots.rootedTree(SkillTree.get("root"), 2);
         ShipTrees.allocate(data, SkillTree.get("socket_a"), 1);
         ShipTrees.allocate(data, SkillTree.get("socket_b"), 1);

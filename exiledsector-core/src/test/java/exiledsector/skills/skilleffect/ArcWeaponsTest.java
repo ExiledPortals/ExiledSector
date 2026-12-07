@@ -7,6 +7,8 @@ import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -25,14 +27,13 @@ import static org.mockito.Mockito.when;
 class ArcWeaponsTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private ShipAPI ownerShip;
     private WeaponAPI arcEmitter;
 
     @BeforeEach
     void setUp() {
-        ownerShip = CombatTestShips.ship().owner(0).at(new Vector2f(500f, 500f)).build();
-        when(ownerShip.getFacing()).thenReturn(90f);
+        ownerShip = TestShip.ship().at(500f, 500f).facing(90f).build();
         arcEmitter = EngineArcs.scriptedWeapon(mock(WeaponSlotAPI.class), new Vector2f(40f, 10f), new Vector2f(15f, 0f));
         WeaponAPI plainGun = mock(WeaponAPI.class);
         WeaponSlotAPI plainMount = mock(WeaponSlotAPI.class);
@@ -56,7 +57,7 @@ class ArcWeaponsTest {
     }
 
     private void elapsed(float seconds) {
-        when(combat.engine().getTotalElapsedTime(false)).thenReturn(seconds);
+        game.combat().elapsed(seconds);
     }
 
     @Test
@@ -83,7 +84,7 @@ class ArcWeaponsTest {
 
     @Test
     void anArcFromAnotherSidesShipIsNotOurs() {
-        ShipAPI enemy = CombatTestShips.ship().owner(1).at(new Vector2f()).build();
+        ShipAPI enemy = TestShip.ship().enemy().build();
         when(enemy.getAllWeapons()).thenReturn(List.of(arcEmitter));
 
         assertNull(new ArcWeapons(ownerShip).weaponBehind(EngineArcs.startingAt(enemy, new Vector2f(40f, 10f)), mock(ShipAPI.class)));

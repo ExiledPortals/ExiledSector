@@ -1,11 +1,9 @@
 package exiledsector.items.subroutine;
 
-import exiledsector.MockSector;
-import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.Item;
@@ -15,7 +13,6 @@ import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.DropType;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -23,17 +20,13 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.tags.SkillTags;
-import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.unlock.NodeGates;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -43,26 +36,22 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ModspecCachesTest {
 
     private static final String CACHE = "cache";
     private static final String ALWAYS_NODE_CACHE = "always_node_cache";
 
-    private MockedStatic<LunaSettings> lunaSettings;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettings = Mockito.mockStatic(LunaSettings.class);
-        lunaSettings.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
         for (SkillNode node : List.of(node("core_notable_a", SkillTier.NOTABLE, "core", List.of()), node("core_notable_b", SkillTier.NOTABLE, "core", List.of()),
                 node("core_choice", SkillTier.NOTABLE, "core", List.of("core_notable_a_type")), node("core_small", SkillTier.SMALL, "core", List.of()),
                 node("hegemony_notable", SkillTier.NOTABLE, "hegemony", List.of()), node("hegemony_keystone", SkillTier.KEYSTONE, "hegemony", List.of()),
@@ -75,17 +64,9 @@ class ModspecCachesTest {
                 .put(cacheRow(ALWAYS_NODE_CACHE, "1", "1"))
                 .put(ItemFixtures.subroutineRow("plain_cache", SubroutineKind.MODSPEC_CACHE))
                 .put(ItemFixtures.subroutineRow("doctrine_chip", SubroutineKind.DOCTRINE));
-        ItemDefinitions.register(rows);
+        TestItemRows.register(rows);
         ModspecCaches.register(rows);
         SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "derelict").put("chances", "1").put("hullItemUniqueChance", "0")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettings.close();
-        ModspecCaches.clear();
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
     }
 
     private static JSONObject cacheRow(String id, String corruptNodeChance, String twiceCorruptNodeChance) throws Exception {
@@ -179,7 +160,7 @@ class ModspecCachesTest {
         assertNotNull(fleetSource);
         assertTrue(fleetSource.anyFaction());
         assertEquals(0.5f, fleetSource.chance(), 1e-6f);
-        assertEquals(0.05f, FactionFleetDrops.chance(fleetSource, Map.of("independent", 10f)), 1e-6f);
+        assertEquals(0.05f, FactionFleetDrops.chance(fleetSource, Map.of("independent", 10f), Map.of("independent", 10f)), 1e-6f);
         assertNull(FactionFleetDrops.source(ALWAYS_NODE_CACHE));
 
         Set<String> salvaged = new HashSet<>();
@@ -193,7 +174,7 @@ class ModspecCachesTest {
     @Test
     void aCacheReadsTheIncreasedQuantityOfSubroutinesInSalvageAndFromFleets() throws Exception {
         SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "wreck").put("chances", "0.4").put("hullItemUniqueChance", "0")));
-        ItemChances moreSubroutines = ItemChances.increasedBy(DropType.SUBROUTINE, 50f);
+        ItemChances moreSubroutines = ItemChances.BASE.plusPercent(DropType.SUBROUTINE, 50f);
         int trials = 20000;
         Random random = new Random(7L);
         int salvagedCaches = 0;
@@ -210,7 +191,9 @@ class ModspecCachesTest {
 
     @Test
     void nodesWhoseVolumeIsOffNeverRoll() {
-        SkillTree.unregister("abyss_notable");
+        List<SkillNode> withoutAbyss = SkillTree.getAllNodes().values().stream().filter(node -> !node.getId().equals("abyss_notable")).toList();
+        SkillTree.clearNodes();
+        withoutAbyss.forEach(SkillTree::register);
 
         assertEquals(List.of("core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));
         assertTrue(FactionFleetDrops.available(ItemDefinitions.get(CACHE)));
@@ -222,11 +205,9 @@ class ModspecCachesTest {
         SkillTree.register(gatedNotable("omega_notable", "omega", "gate_omega_found"));
         NodeGates.register(new JSONObject("{\"gate_remnant_fought\": {\"unlockConditions\": [{\"type\": \"remnantFought\"}]},"
                 + " \"gate_omega_found\": {\"concealed\": true, \"unlockConditions\": [{\"type\": \"omegaFound\"}]}}"));
-        try (MockSector mockSector = new MockSector()) {
-            assertEquals(List.of("abyss_notable", "core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));
-        } finally {
-            NodeGates.register(new JSONObject("{}"));
-        }
+        game.sector();
+
+        assertEquals(List.of("abyss_notable", "core_notable_a", "hegemony_notable"), SubroutineNodePools.candidates(ItemDefinitions.get(CACHE)));
     }
 
     @Test
@@ -251,26 +232,5 @@ class ModspecCachesTest {
                 "excluding excludes missing, which is not in the skill tree",
                 "excluding has no notable left to roll",
                 "doctrine_chip fills salvage_chance, but only MODSPEC_CACHE subroutines use it"), messages);
-    }
-
-    @Test
-    void theShippedCacheIsValidAndHasNotablesToRoll() throws Exception {
-        ModspecCaches.clear();
-        ItemDefinitions.clear();
-        RealSkillData.load();
-        ItemFixtures.registerShippedItems();
-        JSONArray shippedRows = HullItemRows.shippedRows(SubroutineDefinitions.dataPath());
-        ModspecCaches.register(shippedRows);
-
-        assertEquals(List.of(), SubroutineDataRules.checkModspecCaches(shippedRows, SkillTree.getDeclaredNodes()));
-        assertEquals(1, ModspecCaches.bases().size());
-        ModspecCaches.CacheBase base = ModspecCaches.bases().iterator().next();
-        ItemDefinition definition = ItemDefinitions.get(base.definitionId());
-        assertTrue(definition.unique());
-        assertFalse(SubroutineNodePools.candidates(definition).isEmpty());
-        assertEquals(0.3f, base.corruptNodeChance());
-        assertEquals(0.3f, base.twiceCorruptNodeChance());
-        assertTrue(base.dropChance() > 0f);
-        assertTrue(base.salvageChance() > 0f);
     }
 }

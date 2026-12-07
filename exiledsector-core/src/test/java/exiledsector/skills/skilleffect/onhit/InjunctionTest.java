@@ -6,19 +6,18 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,7 +26,7 @@ class InjunctionTest {
     private static final Injunction.Slowdown RECHARGE_ONLY = new Injunction.Slowdown(5f, 0f);
 
     private static ShipAPI ship(int owner) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).owner(owner).alive().build();
+        return TestShip.ship().owner(owner).build();
     }
 
     @Test
@@ -37,13 +36,13 @@ class InjunctionTest {
         MutableShipStatsAPI stats = target.getMutableStats();
 
         injunction.gain(RECHARGE_ONLY);
-        verify(stats.getSystemCooldownBonus()).modifyMult(Injunction.MOD_ID, 1.05f);
-        verify(stats.getSystemRegenBonus()).modifyMult(Injunction.MOD_ID, 1f / 1.05f);
+        assertEquals(1.05f, stats.getSystemCooldownBonus().getMultBonus(Injunction.MOD_ID).getValue(), 1e-4f);
+        assertEquals(1f / 1.05f, stats.getSystemRegenBonus().getMultBonus(Injunction.MOD_ID).getValue(), 1e-4f);
 
         injunction.advance(Injunction.SECONDS_BETWEEN_STACKS);
         injunction.gain(RECHARGE_ONLY);
         assertEquals(2, injunction.stacks());
-        verify(stats.getSystemCooldownBonus()).modifyMult(Injunction.MOD_ID, 1.1f);
+        assertEquals(1.1f, stats.getSystemCooldownBonus().getMultBonus(Injunction.MOD_ID).getValue(), 1e-4f);
     }
 
     @Test
@@ -53,7 +52,7 @@ class InjunctionTest {
         MutableShipStatsAPI stats = target.getMutableStats();
 
         injunction.gain(new Injunction.Slowdown(5f, 5f));
-        verify(stats.getVentRateMult()).modifyMult(Injunction.MOD_ID, 1f / 1.05f);
+        assertEquals(1f / 1.05f, stats.getVentRateMult().getMultStatMod(Injunction.MOD_ID).getValue(), 1e-4f);
 
         injunction.advance(Injunction.SECONDS_BETWEEN_STACKS);
         injunction.gain(RECHARGE_ONLY);
@@ -61,8 +60,8 @@ class InjunctionTest {
         assertEquals(10f, injunction.rechargeSlowdownPercent(), 1e-4f);
 
         injunction.advance(Injunction.STACK_SECONDS - Injunction.SECONDS_BETWEEN_STACKS);
-        verify(stats.getVentRateMult()).unmodify(Injunction.MOD_ID);
-        verify(stats.getSystemCooldownBonus(), times(2)).modifyMult(Injunction.MOD_ID, 1.05f);
+        assertNull(stats.getVentRateMult().getMultStatMod(Injunction.MOD_ID));
+        assertEquals(1.05f, stats.getSystemCooldownBonus().getMultBonus(Injunction.MOD_ID).getValue(), 1e-4f);
     }
 
     @Test
@@ -100,15 +99,15 @@ class InjunctionTest {
         injunction.gain(RECHARGE_ONLY);
         injunction.advance(Injunction.STACK_SECONDS);
         assertEquals(0, injunction.stacks());
-        verify(target.getMutableStats().getSystemCooldownBonus()).unmodify(Injunction.MOD_ID);
-        verify(target.getMutableStats().getSystemRegenBonus()).unmodify(Injunction.MOD_ID);
+        assertNull(target.getMutableStats().getSystemCooldownBonus().getMultBonus(Injunction.MOD_ID));
+        assertNull(target.getMutableStats().getSystemRegenBonus().getMultBonus(Injunction.MOD_ID));
         verify(target).removeListener(injunction);
     }
 
     @Test
     void ownEnergyWeaponHitsOnEnemyShipsInflictInjunction() {
         ShipAPI owner = ship(0);
-        when(owner.getMutableStats().getDynamic().getValue(InjunctionListener.SLOWDOWN_PERCENT_KEY, 0f)).thenReturn(5f);
+        owner.getMutableStats().getDynamic().getMod(InjunctionListener.SLOWDOWN_PERCENT_KEY).modifyFlat("test", 5f);
         ShipAPI enemy = ship(1);
         when(enemy.getListeners(Injunction.class)).thenReturn(List.of());
         WeaponAPI weapon = mock(WeaponAPI.class);
@@ -120,15 +119,15 @@ class InjunctionTest {
         new InjunctionListener(owner).modifyDamageDealt(beam, enemy, mock(DamageAPI.class), new Vector2f(), true);
 
         verify(enemy).addListener(any(Injunction.class));
-        verify(enemy.getMutableStats().getSystemCooldownBonus()).modifyMult(Injunction.MOD_ID, 1.05f);
-        verify(enemy.getMutableStats().getVentRateMult(), never()).modifyMult(any(), anyFloat());
+        assertEquals(1.05f, enemy.getMutableStats().getSystemCooldownBonus().getMultBonus(Injunction.MOD_ID).getValue(), 1e-4f);
+        assertTrue(enemy.getMutableStats().getVentRateMult().getMultMods().isEmpty());
     }
 
     @Test
     void anOwnerWithTheVentSlowdownAlsoSlowsTheTargetsVenting() {
         ShipAPI owner = ship(0);
-        when(owner.getMutableStats().getDynamic().getValue(InjunctionListener.SLOWDOWN_PERCENT_KEY, 0f)).thenReturn(5f);
-        when(owner.getMutableStats().getDynamic().getValue(InjunctionListener.VENT_SLOWDOWN_PERCENT_KEY, 0f)).thenReturn(5f);
+        owner.getMutableStats().getDynamic().getMod(InjunctionListener.SLOWDOWN_PERCENT_KEY).modifyFlat("test", 5f);
+        owner.getMutableStats().getDynamic().getMod(InjunctionListener.VENT_SLOWDOWN_PERCENT_KEY).modifyFlat("test", 5f);
         ShipAPI enemy = ship(1);
         when(enemy.getListeners(Injunction.class)).thenReturn(List.of());
         WeaponAPI weapon = mock(WeaponAPI.class);
@@ -139,13 +138,13 @@ class InjunctionTest {
 
         new InjunctionListener(owner).modifyDamageDealt(bolt, enemy, mock(DamageAPI.class), new Vector2f(), false);
 
-        verify(enemy.getMutableStats().getVentRateMult()).modifyMult(Injunction.MOD_ID, 1f / 1.05f);
+        assertEquals(1f / 1.05f, enemy.getMutableStats().getVentRateMult().getMultStatMod(Injunction.MOD_ID).getValue(), 1e-4f);
     }
 
     @Test
     void otherWeaponTypesStrikeCraftAndAlliesInflictNothing() {
         ShipAPI owner = ship(0);
-        when(owner.getMutableStats().getDynamic().getValue(InjunctionListener.SLOWDOWN_PERCENT_KEY, 0f)).thenReturn(5f);
+        owner.getMutableStats().getDynamic().getMod(InjunctionListener.SLOWDOWN_PERCENT_KEY).modifyFlat("test", 5f);
         InjunctionListener listener = new InjunctionListener(owner);
         WeaponAPI ballistic = mock(WeaponAPI.class);
         when(ballistic.getType()).thenReturn(WeaponAPI.WeaponType.BALLISTIC);

@@ -99,10 +99,6 @@ public final class LaneFleetTraffic {
         traffic.render(lens, alphaMult);
     }
 
-    int fleetCount() {
-        return traffic.fleetCount();
-    }
-
     static int targetFleets(Collection<Port> ports, Factions factions) {
         int crewed = 0;
         for (Port port : ports) {

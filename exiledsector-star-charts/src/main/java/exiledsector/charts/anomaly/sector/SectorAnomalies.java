@@ -29,17 +29,12 @@ public final class SectorAnomalies {
     static final long SEED_SALT = 0x534543414e4f4dL;
     private static final Logger LOG = Logger.getLogger(SectorAnomalies.class);
     private static final Map<String, Boolean> TOGGLES = new ConcurrentHashMap<>();
-    private static volatile List<SectorAnomaly> anomalies = BUILT_IN;
 
     private SectorAnomalies() {
     }
 
-    public static List<SectorAnomaly> all() {
-        return anomalies;
-    }
-
     public static SectorAnomaly byId(String anomalyId) {
-        return anomalies.stream().filter(anomaly -> anomaly.anomalyId().equals(anomalyId)).findFirst().orElse(null);
+        return BUILT_IN.stream().filter(anomaly -> anomaly.anomalyId().equals(anomalyId)).findFirst().orElse(null);
     }
 
     public static boolean enabled(SectorAnomaly anomaly) {
@@ -47,19 +42,19 @@ public final class SectorAnomalies {
     }
 
     public static List<SectorAnomaly> generating() {
-        return StarChartSettings.enabled() ? anomalies.stream().filter(SectorAnomalies::enabled).toList() : List.of();
+        return StarChartSettings.enabled() ? BUILT_IN.stream().filter(SectorAnomalies::enabled).toList() : List.of();
     }
 
     public static void registerSettings(String tab) {
         SettingsPage page = new SettingsPage(tab);
         page.header(HEADER_ID, HEADER_KEY);
-        for (SectorAnomaly anomaly : anomalies) {
+        for (SectorAnomaly anomaly : BUILT_IN) {
             page.booleanSetting(anomaly.settingFieldId(), anomaly.settingKeyBase(), DEFAULT_ON);
         }
     }
 
     public static void reloadSettings() {
-        for (SectorAnomaly anomaly : anomalies) {
+        for (SectorAnomaly anomaly : BUILT_IN) {
             TOGGLES.put(anomaly.anomalyId(), ModSettings.booleanOr(anomaly.settingFieldId(), DEFAULT_ON));
         }
     }
@@ -131,24 +126,5 @@ public final class SectorAnomalies {
         }
         SectorAnomalyHost.removeAnomaly(system, anomalyId);
         LOG.info("[ExiledSector] Removed the switched-off sector anomaly " + anomalyId + " from " + system.getId());
-    }
-
-    public static void useForTests(List<SectorAnomaly> testAnomalies) {
-        anomalies = List.copyOf(testAnomalies);
-        TOGGLES.clear();
-        enableAllForTests();
-    }
-
-    public static void enableAllForTests() {
-        anomalies.forEach(anomaly -> TOGGLES.put(anomaly.anomalyId(), true));
-    }
-
-    public static void setEnabledForTests(String anomalyId, boolean on) {
-        TOGGLES.put(anomalyId, on);
-    }
-
-    public static void resetForTests() {
-        anomalies = BUILT_IN;
-        TOGGLES.clear();
     }
 }

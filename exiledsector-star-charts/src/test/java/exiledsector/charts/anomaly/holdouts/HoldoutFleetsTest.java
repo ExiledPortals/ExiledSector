@@ -8,21 +8,21 @@ import com.fs.starfarer.api.campaign.ai.CampaignFleetAIAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartBossType;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ContentForces;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.HashSet;
@@ -30,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -46,7 +48,8 @@ class HoldoutFleetsTest {
     private static final String RUN_ID = "run1";
     private static final int TIER = 6;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FakeChartContentEngine engine;
     private StarSystemAPI system;
     private CampaignFleetAPI occupier;
@@ -56,26 +59,19 @@ class HoldoutFleetsTest {
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadShipped();
-        mockSector = new MockSector();
         engine = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 5000f, 0f, 0f, -5000f));
         system = mock(StarSystemAPI.class);
         PlanetAPI star = mock(PlanetAPI.class);
         when(star.getLocation()).thenReturn(new Vector2f());
         when(system.getCenter()).thenReturn(star);
-        MemoryAPI occupierMemory = FakeChartContentEngine.memory();
+        MemoryAPI occupierMemory = new Memory();
         occupier = mock(CampaignFleetAPI.class);
         when(occupier.getMemoryWithoutUpdate()).thenReturn(occupierMemory);
-        MemoryAPI bossMemory = FakeChartContentEngine.memory();
+        MemoryAPI bossMemory = new Memory();
         boss = mock(CampaignFleetAPI.class);
         bossAi = mock(CampaignFleetAIAPI.class);
         when(boss.getMemoryWithoutUpdate()).thenReturn(bossMemory);
         when(boss.getAI()).thenReturn(bossAi);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
     }
 
     private AnomalyContentSite site(String holdoutFactionId) {
@@ -91,7 +87,7 @@ class HoldoutFleetsTest {
     }
 
     @Test
-    void everyPlanHasThreeToFiveSmallFleetsAndOneOrTwoLargeOnes() {
+    void everyPlanRollsItsSmallAndLargeFleetCountsAcrossTheirWholeRange() {
         ChartTier tier = ChartAnomalyFleets.tier(TIER, ChartGenContext.none());
         Set<Integer> smallCounts = new HashSet<>();
         Set<Integer> largeCounts = new HashSet<>();
@@ -101,8 +97,12 @@ class HoldoutFleetsTest {
             largeCounts.add((int) plan.stream().filter(planned -> FleetTypes.PATROL_LARGE.equals(planned.fleetType())).count());
         }
 
-        assertEquals(Set.of(3, 4, 5), smallCounts);
-        assertEquals(Set.of(1, 2), largeCounts);
+        assertEquals(countsFrom(HoldoutFleets.MIN_SMALL_FLEETS, HoldoutFleets.MAX_SMALL_FLEETS), smallCounts);
+        assertEquals(countsFrom(HoldoutFleets.MIN_LARGE_FLEETS, HoldoutFleets.MAX_LARGE_FLEETS), largeCounts);
+    }
+
+    private static Set<Integer> countsFrom(int fewest, int most) {
+        return IntStream.rangeClosed(fewest, most).boxed().collect(Collectors.toSet());
     }
 
     @Test
@@ -111,8 +111,8 @@ class HoldoutFleetsTest {
 
         long small = fleetsOfType(FleetTypes.PATROL_SMALL);
         long large = fleetsOfType(FleetTypes.PATROL_LARGE);
-        assertTrue(small >= 3 && small <= 5, "small fleets: " + small);
-        assertTrue(large >= 1 && large <= 2, "large fleets: " + large);
+        assertTrue(small >= HoldoutFleets.MIN_SMALL_FLEETS && small <= HoldoutFleets.MAX_SMALL_FLEETS, "small fleets: " + small);
+        assertTrue(large >= HoldoutFleets.MIN_LARGE_FLEETS && large <= HoldoutFleets.MAX_LARGE_FLEETS, "large fleets: " + large);
         assertEquals(small + large, engine.fleets.size());
         assertTrue(engine.fleetParams.stream().allMatch(params -> "pirates".equals(params.factionId)));
         float smallPoints = engine.fleetParams.stream().filter(params -> FleetTypes.PATROL_SMALL.equals(params.fleetType)).findFirst().orElseThrow().combatPts;

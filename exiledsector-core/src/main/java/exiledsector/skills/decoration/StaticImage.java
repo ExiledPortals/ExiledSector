@@ -15,11 +15,6 @@ public class StaticImage extends Decoration {
     }
 
     public record Depth(boolean behindStars, float parallax) {
-        public static final Depth TREE = new Depth(false, 1f);
-    }
-
-    public StaticImage(String id, float x, float y, Shape shape, TreeTags tags) {
-        this(id, x, y, shape, Depth.TREE, tags);
     }
 
     public StaticImage(String id, float x, float y, Shape shape, Depth depth, TreeTags tags) {
@@ -29,11 +24,6 @@ public class StaticImage extends Decoration {
         this.imagePath = shape.imagePath();
         this.rotation = shape.rotation();
         this.depth = depth;
-    }
-
-    @Override
-    public DecorationKind kind() {
-        return DecorationKind.IMAGE;
     }
 
     public boolean isBehindStars() {

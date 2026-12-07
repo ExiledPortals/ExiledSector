@@ -45,10 +45,6 @@ final class HullItemsLevelNotice {
         return unlockLevel == HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL ? "ui.hullItemsLevelNotice.defaultLevel" : "ui.hullItemsLevelNotice.level";
     }
 
-    List<String> paragraphs() {
-        return paragraphs;
-    }
-
     void draw(RefitScreenLayout layout, float alphaMult) {
         if (alphaMult <= 0f) {
             return;

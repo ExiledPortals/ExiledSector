@@ -34,14 +34,6 @@ public final class SeraphHuntingListener extends ShipCombatListener {
         DealtDamage.registerCountingDrones(ownerShip, this::onDamageDealt);
     }
 
-    float damageDealt() {
-        return damageDealt;
-    }
-
-    float hullRepaired() {
-        return hullRepaired;
-    }
-
     void onDamageDealt(CombatEntityAPI target, ApplyDamageResultAPI result) {
         ShipAPI targetShip = CombatQueries.hostileShip(ownerShip, target);
         if (targetShip == null || targetShip.isHulk() || !ownerIsAliveNotHulk()) {

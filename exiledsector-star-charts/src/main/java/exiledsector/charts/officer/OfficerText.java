@@ -28,7 +28,6 @@ import java.util.TreeMap;
 
 public final class OfficerText {
 
-    static final String HISTORY_KEY_PREFIX = "chart.officer.history.";
     private static final Map<String, String> FULL_NAMES = new HashMap<>();
     private static final Map<String, String> PORTRAITS = new HashMap<>();
 
@@ -117,14 +116,6 @@ public final class OfficerText {
 
     public static HistoryEntry latestEntry(AtlasOfficer officer) {
         return officer.history().isEmpty() ? null : HistoryEntry.parse(officer.history().get(officer.history().size() - 1));
-    }
-
-    public static String historyLine(AtlasGenerator generator, HistoryEntry entry) {
-        if (entry == null || !Translation.has(HISTORY_KEY_PREFIX + entry.event())) {
-            return "";
-        }
-        return Translation.msg(HISTORY_KEY_PREFIX + entry.event()).arg("region", regionOf(generator, entry.latest()))
-                .arg("from", regionOf(generator, entry.earliest())).text();
     }
 
     public static AtlasCell fledFrom(AtlasOfficer officer) {

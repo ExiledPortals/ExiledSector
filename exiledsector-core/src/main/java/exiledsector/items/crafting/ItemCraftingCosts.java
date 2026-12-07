@@ -30,10 +30,6 @@ public final class ItemCraftingCosts {
         COSTS.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        COSTS.register(rows);
-    }
-
     private static Map<String, Integer> parseTable(JSONArray rows) throws JSONException {
         Map<String, Integer> loaded = new HashMap<>();
         CsvRows.forEachIdRow(rows, ITEM_COLUMN, (itemId, row) -> {
@@ -53,9 +49,5 @@ public final class ItemCraftingCosts {
     public static int cost(String itemId, int fallback) {
         Integer configuredCost = COSTS.get().get(itemId);
         return configuredCost == null ? fallback : configuredCost;
-    }
-
-    public static void clear() {
-        COSTS.clear();
     }
 }

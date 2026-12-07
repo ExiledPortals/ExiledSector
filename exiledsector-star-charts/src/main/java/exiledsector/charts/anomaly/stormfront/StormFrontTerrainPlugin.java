@@ -61,10 +61,6 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
 
     public record Params(String runId, StormCourse course, List<String> markIds, long startTimestamp, long seed, boolean solar,
                          float heldSlowShare) {
-
-        Params(String runId, StormCourse course, List<String> markIds, long startTimestamp, long seed) {
-            this(runId, course, markIds, startTimestamp, seed, false, 0f);
-        }
     }
 
     record Puff(float along, float across, float size, int cell, float startFacing, float spinDegreesPerSecond, float wobblePhase) {
@@ -172,10 +168,6 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
 
     void holdFor(float days) {
         heldDays += days * heldSlowShare;
-    }
-
-    float heldDays() {
-        return heldDays;
     }
 
     public boolean isDone() {

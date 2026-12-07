@@ -34,10 +34,6 @@ public final class NpcIntegratedNodes {
         return Math.max(fittedSMods, DefaultFleetInflater.getMaxSMods(member.getVariant(), averageSModsBeforeInflation, random));
     }
 
-    public static void mark(ShipSkillData shipData, int count, Random random) {
-        mark(shipData, count, List.of(), random);
-    }
-
     public static void mark(ShipSkillData shipData, int count, List<String> priorityNodeIds, Random random) {
         if (shipData == null || count <= 0) {
             return;

@@ -2,16 +2,11 @@ package exiledsector.charts.atlas;
 
 import java.util.List;
 
-public record AtlasNode(AtlasCell cell, float mapX, float mapY, boolean isVoid, String regionId, String factionId, String layoutId,
-                        List<String> anomalyIds, String specialId, String infestationId, List<AtlasCell> lanes) {
+public record AtlasNode(AtlasCell cell, boolean isVoid, String regionId, String layoutId, List<String> anomalyIds, String specialId,
+                        String infestationId) {
 
     public AtlasNode {
         anomalyIds = anomalyIds == null ? List.of() : List.copyOf(anomalyIds);
-        lanes = List.copyOf(lanes);
-    }
-
-    public float distance() {
-        return (float) Math.hypot(mapX, mapY);
     }
 
     public boolean isOrigin() {

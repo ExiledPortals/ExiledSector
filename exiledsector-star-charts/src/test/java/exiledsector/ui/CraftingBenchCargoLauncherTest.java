@@ -1,7 +1,6 @@
 package exiledsector.ui;
 
 import com.fs.starfarer.api.EveryFrameScript;
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
@@ -9,12 +8,13 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
-import exiledsector.MockSector;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.perf.TimedPanelPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.input.Keyboard;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
@@ -61,7 +61,9 @@ class CraftingBenchCargoLauncherTest {
         }
     }
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<SocketCustody> custodyMock;
     private MockedStatic<SkillTreeSounds> soundsMock;
     private CorePanel corePanel;
@@ -80,7 +82,7 @@ class CraftingBenchCargoLauncherTest {
             return placement;
         }).when(corePanel).addComponent(any());
         benchPanel = mock(CustomPanelAPI.class);
-        settings = mock(SettingsAPI.class);
+        settings = game.settings();
         when(settings.getScreenWidth()).thenReturn(SCREEN_WIDTH);
         when(settings.getScreenHeight()).thenReturn(SCREEN_HEIGHT);
         when(settings.createCustom(anyFloat(), anyFloat(), any())).thenAnswer(invocation -> {
@@ -90,9 +92,7 @@ class CraftingBenchCargoLauncherTest {
         });
         campaignUI = mock(CampaignUi.class, withSettings().useConstructor().defaultAnswer(CALLS_REAL_METHODS));
         campaignUI.core = corePanel;
-        mockSector = new MockSector();
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUI);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        when(game.sector().getCampaignUI()).thenReturn(campaignUI);
         custodyMock = Mockito.mockStatic(SocketCustody.class);
         custodyMock.when(SocketCustody::reconcile).thenReturn(Map.of());
         soundsMock = Mockito.mockStatic(SkillTreeSounds.class);
@@ -102,25 +102,24 @@ class CraftingBenchCargoLauncherTest {
     void tearDown() {
         soundsMock.close();
         custodyMock.close();
-        mockSector.close();
     }
 
     @Test
     void theBenchCoversTheScreenOnTheCoreUiAndOnlyOnce() {
-        assertTrue(CraftingBenchCargoLauncher.open(campaignUI, null));
+        assertTrue(CraftingBenchCargoLauncher.openMode(campaignUI, null, null, null, null));
 
         verify(settings).createCustom(SCREEN_WIDTH, SCREEN_HEIGHT, benchPlugin);
-        assertInstanceOf(CraftingBenchScreen.class, assertInstanceOf(TimedPanelPlugin.class, benchPlugin).timedPlugin());
+        assertInstanceOf(TimedPanelPlugin.class, benchPlugin);
         verify(placement).inTL(0f, 0f);
 
-        assertFalse(CraftingBenchCargoLauncher.open(campaignUI, null));
+        assertFalse(CraftingBenchCargoLauncher.openMode(campaignUI, null, null, null, null));
         verify(settings, times(1)).createCustom(anyFloat(), anyFloat(), any());
     }
 
     @Test
     void closingRemovesTheBenchOnTheNextFrameAndThenRunsTheAfterCloseStep() {
         AtomicInteger afterCloseRuns = new AtomicInteger();
-        CraftingBenchCargoLauncher.open(campaignUI, afterCloseRuns::incrementAndGet);
+        CraftingBenchCargoLauncher.openMode(campaignUI, null, null, null, afterCloseRuns::incrementAndGet);
 
         InputEventAPI escape = mock(InputEventAPI.class);
         when(escape.isKeyDownEvent()).thenReturn(true);
@@ -130,7 +129,7 @@ class CraftingBenchCargoLauncherTest {
 
         verify(corePanel, never()).removeComponent(any());
         ArgumentCaptor<EveryFrameScript> removal = ArgumentCaptor.forClass(EveryFrameScript.class);
-        verify(mockSector.sector).addTransientScript(removal.capture());
+        verify(game.sector()).addTransientScript(removal.capture());
         assertTrue(removal.getValue().runWhilePaused());
 
         removal.getValue().advance(0f);

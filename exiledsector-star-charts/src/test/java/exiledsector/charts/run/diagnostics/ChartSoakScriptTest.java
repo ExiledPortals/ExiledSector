@@ -11,28 +11,26 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
-import exiledsector.MockSector;
-import exiledsector.charts.content.ChartContentGenerator;
-import exiledsector.charts.content.ChartFactions;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.layout.ChartLayoutGenerator;
-import exiledsector.charts.content.ChartPois;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunScript;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.ChartTables;
-import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.layout.FakeChartLayoutEngine;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -47,7 +45,8 @@ import static org.mockito.Mockito.when;
 
 class ChartSoakScriptTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private CampaignFleetAPI playerFleet;
     private final List<StarSystemAPI> starSystems = new ArrayList<>();
@@ -56,12 +55,11 @@ class ChartSoakScriptTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         LocationAPI hyperspace = mock(LocationAPI.class);
         when(hyperspace.isHyperspace()).thenReturn(true);
         when(hyperspace.addCustomEntity(anyString(), anyString(), anyString(), anyString())).thenReturn(mock(CustomCampaignEntityAPI.class));
-        playerFleet = mockSector.playerFleet();
+        playerFleet = game.playerFleet();
         when(playerFleet.getContainingLocation()).thenReturn(hyperspace);
         when(playerFleet.getLocation()).thenReturn(new Vector2f());
         when(sector.getHyperspace()).thenReturn(hyperspace);
@@ -72,13 +70,6 @@ class ChartSoakScriptTest {
         doAnswer(invocation -> removeNextFrame.add(invocation.getArgument(0))).when(sector).removeStarSystemNextFrame(Mockito.any());
         FakeChartLayoutEngine.install(FakeChartLayoutEngine.doingNothing());
         FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartLayoutGenerator.resetForTests();
-        ChartContentGenerator.resetForTests();
     }
 
     private StarSystemAPI newSystem() {
@@ -110,6 +101,10 @@ class ChartSoakScriptTest {
         }
     }
 
+    private boolean firstSystemClosed() {
+        return ChartRuns.currentOrNull() == null && removeNextFrame.containsAll(starSystems);
+    }
+
     @Test
     void soaksTheRequestedSystemsWithoutMovingThePlayerAndReportsBeforeAndAfter() {
         ChartCensus before = ChartCensus.take(sector);
@@ -122,7 +117,11 @@ class ChartSoakScriptTest {
         assertTrue(reports.get(0).contains("finished, 3 of 3"), reports.get(0));
         assertTrue(reports.get(0).contains("Layouts: 3 generated, 0 fell back"), reports.get(0));
         assertTrue(reports.get(0).contains("Unchanged before vs after"), reports.get(0));
-        assertTrue(reports.get(0).contains("[BINARY_CLOSE, BINARY_FAR, SINGLE]"), reports.get(0));
+        Set<String> soakedTypes = new TreeSet<>();
+        for (int iteration = 0; iteration < 3; iteration++) {
+            soakedTypes.add(ChartSoakScript.typeForIteration(iteration).name());
+        }
+        assertTrue(reports.get(0).contains(soakedTypes.toString()), reports.get(0));
         assertTrue(starSystems.isEmpty());
         assertNull(ChartRuns.currentOrNull());
         verify(sector, Mockito.times(3)).createStarSystem(ChartIds.SYSTEM_BASE_NAME);
@@ -145,9 +144,9 @@ class ChartSoakScriptTest {
 
     @Test
     void theCensusNamesEveryCountThatChanged() {
-        ChartCensus before = new ChartCensus(10, 0, 100, 20, 0, 0, 500, 12, 40, 30, 7);
-        ChartCensus fleetsMoved = new ChartCensus(10, 0, 104, 24, 0, 0, 500, 12, 40, 30, 7);
-        ChartCensus leaked = new ChartCensus(11, 1, 101, 20, 1, 3, 502, 15, 41, 31, 8);
+        ChartCensus before = new ChartCensus(10, 0, 100, 20, 0, 0, 500, 12, 40, 30, 7, 0, 0, 0, 0);
+        ChartCensus fleetsMoved = new ChartCensus(10, 0, 104, 24, 0, 0, 500, 12, 40, 30, 7, 0, 0, 0, 0);
+        ChartCensus leaked = new ChartCensus(11, 1, 101, 20, 1, 3, 502, 15, 41, 31, 8, 0, 0, 0, 0);
 
         assertEquals(List.of(), fleetsMoved.changesSince(before));
         assertEquals(List.of("used procgen names 500 -> 502", "Hyperspace Topography scans 12 -> 15", "star systems 10 -> 11",
@@ -169,25 +168,18 @@ class ChartSoakScriptTest {
         ChartTables.loadShipped();
         FakeChartContentEngine content = FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f));
         when(sector.getFaction(anyString())).thenReturn(mock(FactionAPI.class));
-        try {
-            ChartCensus before = ChartCensus.take(sector);
-            ChartSoakScript soak = new ChartSoakScript(15, before, reports::add, new Random(11));
+        ChartCensus before = ChartCensus.take(sector);
+        ChartSoakScript soak = new ChartSoakScript(15, before, reports::add, new Random(11));
 
-            runFrames(soak, new ChartRunScript(), 400);
+        runFrames(soak, new ChartRunScript(), 400);
 
-            assertTrue(reports.get(0).contains("finished, 15 of 15"), reports.get(0));
-            assertTrue(reports.get(0).contains("tiers [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"), reports.get(0));
-            assertTrue(reports.get(0).contains("Unchanged before vs after"), reports.get(0));
-            assertTrue(content.fleets.size() > 15);
-            assertTrue(content.salvageEntities.size() > 15);
-            for (CampaignFleetAPI fleet : content.fleets) {
-                verify(fleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
-            }
-        } finally {
-            ChartContentGenerator.resetForTests();
-            ChartTiers.resetForTests();
-            ChartPois.resetForTests();
-            ChartFactions.resetForTests();
+        assertTrue(reports.get(0).contains("finished, 15 of 15"), reports.get(0));
+        assertTrue(reports.get(0).contains("tiers [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"), reports.get(0));
+        assertTrue(reports.get(0).contains("Unchanged before vs after"), reports.get(0));
+        assertTrue(content.fleets.size() > 15);
+        assertTrue(content.salvageEntities.size() > 15);
+        for (CampaignFleetAPI fleet : content.fleets) {
+            verify(fleet).despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
         }
     }
 
@@ -197,26 +189,18 @@ class ChartSoakScriptTest {
         exiledsector.items.starchart.StarChartFixtures.registerShipped();
         FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f));
         when(sector.getFaction(anyString())).thenReturn(mock(FactionAPI.class));
-        try {
-            ChartCensus before = ChartCensus.take(sector);
-            ChartSoakScript soak = new ChartSoakScript(16, before, reports::add, new Random(13));
+        ChartCensus before = ChartCensus.take(sector);
+        ChartSoakScript soak = new ChartSoakScript(16, before, reports::add, new Random(13));
 
-            runFrames(soak, new ChartRunScript(), 400);
+        runFrames(soak, new ChartRunScript(), 400);
 
-            assertTrue(reports.get(0).contains("finished, 16 of 16"), reports.get(0));
-            assertTrue(reports.get(0).contains("8 system(s) opened from rolled Star Charts"), reports.get(0));
-            assertTrue(reports.get(0).contains("Unchanged before vs after"), reports.get(0));
-            assertTrue(starSystems.isEmpty());
-            assertNull(ChartRuns.currentOrNull());
-            assertTrue(ChartSoakScript.chartForIteration(1, new Random(1)) != null);
-            assertNull(ChartSoakScript.chartForIteration(2, new Random(1)));
-        } finally {
-            exiledsector.items.starchart.StarChartFixtures.clear();
-            ChartContentGenerator.resetForTests();
-            ChartTiers.resetForTests();
-            ChartPois.resetForTests();
-            ChartFactions.resetForTests();
-        }
+        assertTrue(reports.get(0).contains("finished, 16 of 16"), reports.get(0));
+        assertTrue(reports.get(0).contains("8 system(s) opened from rolled Star Charts"), reports.get(0));
+        assertTrue(reports.get(0).contains("Unchanged before vs after"), reports.get(0));
+        assertTrue(starSystems.isEmpty());
+        assertNull(ChartRuns.currentOrNull());
+        assertTrue(ChartSoakScript.chartForIteration(1, new Random(1)) != null);
+        assertNull(ChartSoakScript.chartForIteration(2, new Random(1)));
     }
 
     @Test
@@ -225,29 +209,23 @@ class ChartSoakScriptTest {
         exiledsector.items.starchart.StarChartFixtures.registerShipped();
         FakeChartContentEngine.install(new FakeChartContentEngine().offering(-4000f, 0f, 0f, 5000f));
         when(sector.getFaction(anyString())).thenReturn(mock(FactionAPI.class));
-        try {
-            ChartSoakScript soak = new ChartSoakScript(2, ChartCensus.take(sector), reports::add, new Random(13));
-            ChartRunScript watchdog = new ChartRunScript();
-            for (int frame = 0; frame < 200 && soak.systemsDone() < 1; frame++) {
-                runFrames(soak, watchdog, 1);
-            }
-            assertEquals(1, soak.systemsDone());
-            assertNull(ChartRuns.currentOrNull());
-            ChartRuns.store(new ChartRun("busy", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
+        ChartSoakScript soak = new ChartSoakScript(2, ChartCensus.take(sector), reports::add, new Random(13));
+        ChartRunScript watchdog = new ChartRunScript();
+        int frame = 0;
+        do {
+            runFrames(soak, watchdog, 1);
+            frame++;
+        } while (frame < 200 && !firstSystemClosed());
+        assertTrue(firstSystemClosed());
+        runFrames(soak, watchdog, 1);
+        assertNull(ChartRuns.currentOrNull());
+        ChartRuns.store(new ChartRun("busy", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1));
 
-            soak.advance(0f);
+        soak.advance(0f);
 
-            assertTrue(soak.isDone());
-            assertEquals(0, soak.chartsOpened());
-            assertTrue(reports.get(0).contains("returned RUN_EXISTS"), reports.get(0));
-            assertTrue(reports.get(0).contains("0 system(s) opened from rolled Star Charts"), reports.get(0));
-        } finally {
-            exiledsector.items.starchart.StarChartFixtures.clear();
-            ChartContentGenerator.resetForTests();
-            ChartTiers.resetForTests();
-            ChartPois.resetForTests();
-            ChartFactions.resetForTests();
-        }
+        assertTrue(soak.isDone());
+        assertTrue(reports.get(0).contains("opening system 2 returned RUN_EXISTS"), reports.get(0));
+        assertTrue(reports.get(0).contains("0 system(s) opened from rolled Star Charts"), reports.get(0));
     }
 
     @Test

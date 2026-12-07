@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
@@ -21,6 +22,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -71,12 +73,12 @@ class RadiusUniquesTest {
         node("bridge", "hull_small", 3000f, 0f, "socket", "island");
         island = node("island", "hull_small", 0f, 200f, "bridge", "beyond_island");
         beyondIsland = node("beyond_island", "hull_small", 0f, 800f, "island");
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(unique(MEEK, "RADIUS_SMALL_NODE_EFFECT_PERCENT:100:100"))
                 .put(unique(LEAP, "RADIUS_NODES_ALLOCATE_UNCONNECTED:1:1"))
                 .put(unique(CHAOTIC, "RADIUS_NOTABLES_COPY_OUTSIDE_NOTABLES:1:1"))
                 .put(ItemFixtures.subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE)));
-        UniqueSubroutineRadii.register(new JSONArray().put(radius(MEEK, "extra_large")).put(radius(LEAP, "extra_large")).put(radius(CHAOTIC, "large")));
+        socketTree.loadUniqueRadii(new JSONArray().put(radius(MEEK, "extra_large")).put(radius(LEAP, "extra_large")).put(radius(CHAOTIC, "large")));
     }
 
     private static SkillType type(String id, SkillTier tier, String effectName, float magnitude) {
@@ -84,7 +86,7 @@ class RadiusUniquesTest {
     }
 
     private static SkillNode node(String id, String typeId, float x, float y, String... connectedTo) {
-        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), List.of(connectedTo), x, y);
+        SkillNode node = new SkillNode(id, SkillTree.getType(typeId), List.of(connectedTo), x, y, SkillNodeDecoration.NONE, List.of());
         SkillTree.register(node);
         return node;
     }
@@ -112,7 +114,7 @@ class RadiusUniquesTest {
         ShipFacts frigate = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
         DoctrineOverrides.bindShipFacts(data, () -> frigate);
         return new AllocationCheck(data, SkillTree.topology(), socket.getId(), new AllocationCheck.Budget(100, 1, 100),
-                NodeEligibility.Context.of(data, frigate, null));
+                NodeEligibility.Context.of(data, frigate, null, null));
     }
 
     private static float hullFrom(List<SkillTypeEffect> effects) {
@@ -197,7 +199,7 @@ class RadiusUniquesTest {
         ShipSkillData data = shipWith(CHAOTIC);
         ShipTrees.allocate(data, secondSocket, 0);
 
-        assertTrue(SubroutineSocketLimits.limitReached(ItemDefinitions.get(DOCTRINE), secondSocket.getId(), data.getSocketedItems()));
-        assertFalse(SubroutineSocketLimits.limitReached(ItemDefinitions.get(MEEK), secondSocket.getId(), data.getSocketedItems()));
+        assertTrue(SubroutineSocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(DOCTRINE), 9L), secondSocket.getId(), data.getSocketedItems()));
+        assertFalse(SubroutineSocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(MEEK), 9L), secondSocket.getId(), data.getSocketedItems()));
     }
 }

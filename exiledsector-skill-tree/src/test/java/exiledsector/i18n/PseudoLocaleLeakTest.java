@@ -1,17 +1,14 @@
 package exiledsector.i18n;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.skills.npc.build.RealSkillData;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.io.IOException;
@@ -30,37 +27,30 @@ class PseudoLocaleLeakTest {
 
     private static final String EXTERNAL_NAME = "0";
 
-    private static MockedStatic<LunaSettings> lunaSettingsMock;
-    private static MockedStatic<Global> globalMock;
+    private static TestGame game;
 
     @BeforeAll
     static void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        SettingsAPI settings = mock(SettingsAPI.class);
+        game = TestGame.open();
+        SettingsAPI settings = game.settings();
         HullModSpecAPI hullMod = mock(HullModSpecAPI.class);
         when(hullMod.getDisplayName()).thenReturn(EXTERNAL_NAME);
         when(settings.getHullModSpec(Mockito.anyString())).thenReturn(hullMod);
         CommoditySpecAPI commodity = mock(CommoditySpecAPI.class);
         when(commodity.getName()).thenReturn(EXTERNAL_NAME);
         when(settings.getCommoditySpec(Mockito.anyString())).thenReturn(commodity);
-        ModManagerAPI modManager = mock(ModManagerAPI.class);
-        when(modManager.isModEnabled(Mockito.anyString())).thenReturn(true);
-        when(settings.getModManager()).thenReturn(modManager);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
+        when(game.modManager().isModEnabled(Mockito.anyString())).thenReturn(true);
         RealSkillData.load();
     }
 
     @AfterAll
     static void tearDown() {
-        RealSkillData.clear();
-        globalMock.close();
-        lunaSettingsMock.close();
+        game.close();
     }
 
     @Test
     void everyDescriptionComesFromTheCatalogueOrData() {
-        I18n.install(RealCatalogue.of(PseudoLocale.LOCALE));
+        I18n.install(RealCatalogue.of(PseudoLocale.LOCALE), RealCatalogue.of(PseudoLocale.LOCALE));
         List<String> leaks = new ArrayList<>();
         for (String line : DescriptionGoldenTest.generate()) {
             String[] columns = line.split("\t", 3);
@@ -74,7 +64,7 @@ class PseudoLocaleLeakTest {
 
     @Test
     void everyDescriptionRendersInChineseWithNoMissingKeysOrUnfilledPlaceholders() throws IOException {
-        I18n.install(RealCatalogue.of(LocaleChain.SIMPLIFIED_CHINESE));
+        I18n.install(RealCatalogue.of(LocaleChain.SIMPLIFIED_CHINESE), RealCatalogue.of(LocaleChain.SIMPLIFIED_CHINESE));
         List<String> problems = new ArrayList<>();
         for (String line : DescriptionGoldenTest.generate()) {
             String[] columns = line.split("\t", 3);

@@ -42,10 +42,6 @@ final class TerminalDescentListener extends ShipCombatListener implements Advanc
         status = new PlayerStatus(modId, STATUS_ICON, "combat.terminalDescent");
     }
 
-    boolean inDescent() {
-        return inDescent;
-    }
-
     static boolean nextDescentState(boolean inDescent, float hullFraction) {
         return inDescent ? hullFraction <= LEAVE_ABOVE_HULL_FRACTION : hullFraction < ENTER_BELOW_HULL_FRACTION;
     }

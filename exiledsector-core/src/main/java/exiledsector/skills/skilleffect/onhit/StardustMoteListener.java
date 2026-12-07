@@ -60,11 +60,6 @@ final class StardustMoteListener extends HitSideEffectListener {
         }
     }
 
-    float contactSeconds(WeaponAPI weapon, int barrel) {
-        BarrelContact contact = contactByWeapon.get(weapon);
-        return contact == null || barrel >= contact.seconds.length ? 0f : contact.seconds[barrel];
-    }
-
     @Override
     protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         ShipAPI targetShip = CombatQueries.hostileShip(ownerShip, target);

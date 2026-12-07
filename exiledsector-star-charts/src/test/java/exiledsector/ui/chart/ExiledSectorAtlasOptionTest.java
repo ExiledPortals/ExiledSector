@@ -1,10 +1,8 @@
 package exiledsector.ui.chart;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
@@ -14,10 +12,12 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.i18n.Translation;
+import exiledsector.testkit.TestGame;
 import exiledsector.ui.atlas.AtlasScreen;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -39,7 +39,9 @@ import static org.mockito.Mockito.when;
 
 class ExiledSectorAtlasOptionTest {
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private MockedStatic<AtlasScreen> atlasMock;
     private CampaignUIAPI campaignUI;
     private MarketAPI market;
@@ -49,11 +51,7 @@ class ExiledSectorAtlasOptionTest {
 
     @BeforeEach
     void setUp() {
-        SectorAPI sector = mock(SectorAPI.class);
-        campaignUI = mock(CampaignUIAPI.class);
-        when(sector.getCampaignUI()).thenReturn(campaignUI);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSector).thenReturn(sector);
+        campaignUI = game.campaignUI();
         atlasMock = Mockito.mockStatic(AtlasScreen.class);
         market = mock(MarketAPI.class);
         when(market.isPlayerOwned()).thenReturn(true);
@@ -69,7 +67,6 @@ class ExiledSectorAtlasOptionTest {
     @AfterEach
     void tearDown() {
         atlasMock.close();
-        globalMock.close();
     }
 
     @Test
@@ -106,12 +103,9 @@ class ExiledSectorAtlasOptionTest {
 
     @Test
     void nothingIsOfferedWhileStarChartsAreSwitchedOff() {
-        StarChartSettings.setEnabledForTests(false);
-        try {
-            assertFalse(command.execute("rule", dialog, List.of(), Map.of()));
-        } finally {
-            StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-        }
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
+        assertFalse(command.execute("rule", dialog, List.of(), Map.of()));
         verify(options, never()).addOption(anyString(), any(), anyString());
     }
 

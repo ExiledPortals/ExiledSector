@@ -13,10 +13,6 @@ public enum SocketPanelTab {
         this.labelKey = labelKey;
     }
 
-    String labelKey() {
-        return labelKey;
-    }
-
     String shortLabelKey() {
         return labelKey + ".short";
     }

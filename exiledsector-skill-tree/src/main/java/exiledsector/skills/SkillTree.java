@@ -142,12 +142,6 @@ public class SkillTree {
         radiusCache = null;
     }
 
-    public static void unregister(String nodeId) {
-        NODES.remove(nodeId);
-        topology = null;
-        radiusCache = null;
-    }
-
     public static SkillNode get(String nodeId) {
         return NODES.get(nodeId);
     }

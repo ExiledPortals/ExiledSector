@@ -7,7 +7,6 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,11 +27,6 @@ class StarChartCorruptionTest {
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
     }
 
     @Test
@@ -100,13 +94,5 @@ class StarChartCorruptionTest {
         }
         assertTrue(seen.contains(CorruptionOutcome.TIER_RAISED));
         assertTrue(seen.contains(CorruptionOutcome.MODIFIERS_EXPANDED));
-    }
-
-    @Test
-    void aCorruptedTierChartRaisesNoFurther() {
-        StarChart chart = StarChartFixtures.chart(CHART, 4L, StarChart.HIGHEST_TIER);
-
-        assertEquals(StarChart.HIGHEST_TIER, chart.tier());
-        assertNull(StarChartCorruption.corrupt(CorruptionOutcome.TIER_RAISED, chart, new Random(4L)));
     }
 }

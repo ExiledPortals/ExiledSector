@@ -103,10 +103,6 @@ public final class UnknownSkiesCompat {
         }
     }
 
-    static void resetForTests() {
-        backgroundAges = null;
-    }
-
     static List<String> missingFeatures() {
         List<String> missing = new ArrayList<>();
         if (backgroundAges().isEmpty()) {

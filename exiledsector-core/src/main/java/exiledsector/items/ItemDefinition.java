@@ -31,7 +31,6 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     public static final int NO_SOCKET_LIMIT = 0;
     public static final String ONE_OF_MECHANIC = "one_of";
     private static final Logger LOG = Logger.getLogger(ItemDefinition.class);
-    static final String SECTION_COLUMN = "section";
 
     public ItemDefinition {
         if (kind != null) {
@@ -51,11 +50,6 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
                           List<PoolEntry> prefixes, List<PoolEntry> suffixes, String unlock, ItemType type, Enum<?> subtype,
                           List<UniqueSource> uniqueSources, int socketLimit) {
         this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype, uniqueSources, socketLimit, null, null, null);
-    }
-
-    public ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique, String description,
-                          List<PoolEntry> prefixes, List<PoolEntry> suffixes, String unlock) {
-        this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, null, null, List.of(), NO_SOCKET_LIMIT);
     }
 
     public boolean isHullItem() {
@@ -96,10 +90,6 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
 
     public static ItemDefinition parse(JSONObject row, ItemKind kind, List<UniqueSource> uniqueSources) {
         return parse(row, kind, kind.type(), uniqueSources);
-    }
-
-    public static ItemDefinition parse(JSONObject row, ItemKind kind, ItemType itemType) {
-        return parse(row, kind, itemType, List.of());
     }
 
     private static ItemDefinition parse(JSONObject row, ItemKind kind, ItemType itemType, List<UniqueSource> uniqueSources) {
@@ -327,35 +317,8 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         };
     }
 
-    public PoolEntry poolEntry(String effectName) {
-        PoolEntry hybridEntry = null;
-        for (List<PoolEntry> side : List.of(prefixes, suffixes)) {
-            for (PoolEntry entry : side) {
-                if (entry.isSingle() && entry.effectName().equals(effectName)) {
-                    return entry;
-                }
-                if (hybridEntry == null && entry.hasLine(effectName)) {
-                    hybridEntry = entry;
-                }
-            }
-        }
-        return hybridEntry;
-    }
-
-    public boolean isPrefix(String effectName) {
-        return prefixes.stream().anyMatch(entry -> entry.hasLine(effectName));
-    }
-
-    public boolean isSuffix(String effectName) {
-        return suffixes.stream().anyMatch(entry -> entry.hasLine(effectName));
-    }
-
     private static String nameOrId(String name, String id) {
         return name.isEmpty() ? id : name;
-    }
-
-    public static List<PoolEntry> parsePool(String poolText, ModifierSlot slot) {
-        return parsePool(null, poolText, slot, (ModifierScope) null);
     }
 
     private static List<PoolEntry> parsePool(String definitionId, String poolText, ModifierSlot slot, ItemType itemType) {

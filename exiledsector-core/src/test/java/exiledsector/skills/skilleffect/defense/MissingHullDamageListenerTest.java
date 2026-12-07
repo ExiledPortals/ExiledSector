@@ -1,57 +1,44 @@
 package exiledsector.skills.skilleffect.defense;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
-
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class MissingHullDamageListenerTest {
 
-    private final MutableStat ballisticDamage = new MutableStat(1f);
-    private final MutableStat missileDamage = new MutableStat(1f);
-    private final MutableStat energyDamage = new MutableStat(1f);
-    private final float[] hullLevel = {1f};
-    private final MissingHullDamageListener listener;
+    private final ShipAPI ship = TestShip.ship("eradicator").dynamic(MissingHullDamageListener.DAMAGE_PERCENT_KEY, 1f).build();
+    private final MutableStat ballisticDamage = ship.getMutableStats().getBallisticWeaponDamageMult();
+    private final MutableStat missileDamage = ship.getMutableStats().getMissileWeaponDamageMult();
+    private final MutableStat energyDamage = ship.getMutableStats().getEnergyWeaponDamageMult();
+    private final MissingHullDamageListener listener = new MissingHullDamageListener(ship);
 
-    MissingHullDamageListenerTest() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(stats.getBallisticWeaponDamageMult()).thenReturn(ballisticDamage);
-        when(stats.getMissileWeaponDamageMult()).thenReturn(missileDamage);
-        when(stats.getEnergyWeaponDamageMult()).thenReturn(energyDamage);
-        ShipAPI ship = CombatTestShips.ship(stats).id("eradicator").owner(0)
-                .dynamic(Map.of(MissingHullDamageListener.DAMAGE_PERCENT_KEY, 1f)).alive().at(new Vector2f()).build();
-        when(ship.getHullLevel()).thenAnswer(call -> hullLevel[0]);
-        listener = new MissingHullDamageListener(ship);
+    private static float hullLevelMissing(float steps) {
+        return 1f - steps * MissingHullDamageListener.MISSING_HULL_PERCENT_PER_STEP / 100f;
     }
 
     @Test
-    void stepsCountEveryFourPercentOfHullMissingUpToTwenty() {
+    void stepsCountEveryStepOfHullMissingUpToTheMaximum() {
         assertEquals(0, MissingHullDamageListener.steps(1f));
-        assertEquals(0, MissingHullDamageListener.steps(0.97f));
-        assertEquals(1, MissingHullDamageListener.steps(0.96f));
-        assertEquals(10, MissingHullDamageListener.steps(0.6f));
-        assertEquals(20, MissingHullDamageListener.steps(0.2f));
-        assertEquals(20, MissingHullDamageListener.steps(0f));
+        assertEquals(0, MissingHullDamageListener.steps(hullLevelMissing(0.75f)));
+        assertEquals(1, MissingHullDamageListener.steps(hullLevelMissing(1f)));
+        assertEquals(10, MissingHullDamageListener.steps(hullLevelMissing(10f)));
+        assertEquals(MissingHullDamageListener.MAX_STEPS, MissingHullDamageListener.steps(hullLevelMissing(MissingHullDamageListener.MAX_STEPS)));
+        assertEquals(MissingHullDamageListener.MAX_STEPS, MissingHullDamageListener.steps(0f));
     }
 
     @Test
     void ballisticAndMissileDamageFollowTheMissingHullAndEnergyStaysUntouched() {
-        hullLevel[0] = 0.6f;
+        ship.setHitpoints(600f);
         listener.advance(0.1f);
-        assertEquals(10f, ballisticDamage.getPercentMod(), 1e-4f);
-        assertEquals(10f, missileDamage.getPercentMod(), 1e-4f);
+        float expectedPercent = MissingHullDamageListener.steps(0.6f);
+        assertEquals(expectedPercent, ballisticDamage.getPercentMod(), 1e-4f);
+        assertEquals(expectedPercent, missileDamage.getPercentMod(), 1e-4f);
         assertEquals(0f, energyDamage.getPercentMod(), 1e-4f);
 
-        hullLevel[0] = 1f;
+        ship.setHitpoints(1000f);
         listener.advance(0.1f);
         assertEquals(0f, ballisticDamage.getPercentMod(), 1e-4f);
         assertEquals(0f, missileDamage.getPercentMod(), 1e-4f);

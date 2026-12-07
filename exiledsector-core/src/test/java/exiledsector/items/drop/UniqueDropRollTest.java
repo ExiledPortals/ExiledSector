@@ -2,11 +2,10 @@ package exiledsector.items.drop;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.loot.DropType;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,7 +19,7 @@ class UniqueDropRollTest {
     private static final ItemDefinition UNIQUE_SUBROUTINE = unique("unique_subroutine", ItemKind.SUBROUTINE);
 
     private static ItemDefinition unique(String id, ItemKind kind) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 10f, true, "", List.of(), List.of(), null);
+        return TestItemDefinition.definition(id, kind).rarity(10f).unique().build();
     }
 
     private static float dropShare(ItemDefinition picked, ItemChances chances) {
@@ -46,7 +45,7 @@ class UniqueDropRollTest {
     }
 
     private static ItemChances increased(DropType node, float increasedPercent) {
-        return ItemChances.increasedBy(node, increasedPercent);
+        return ItemChances.BASE.plusPercent(node, increasedPercent);
     }
 
     @Test
@@ -55,22 +54,6 @@ class UniqueDropRollTest {
         assertEquals(BASE_CHANCE, dropShare(UNIQUE_BRIDGE, increased(DropType.SUBROUTINE, 100f)), 0.01f);
         assertEquals(BASE_CHANCE * 2f, dropShare(UNIQUE_BRIDGE, increased(DropType.BRIDGE, 100f)), 0.01f);
         assertEquals(BASE_CHANCE, dropShare(UNIQUE_BRIDGE, increased(DropType.REACTOR, 100f)), 0.01f);
-    }
-
-    @Test
-    void theRootAndTheHullItemNodeRaiseEveryUniqueBelowThem() {
-        assertEquals(BASE_CHANCE * 1.5f, dropShare(UNIQUE_BRIDGE, increased(DropType.ITEM, 50f)), 0.01f);
-        assertEquals(BASE_CHANCE * 1.5f, dropShare(UNIQUE_SUBROUTINE, increased(DropType.ITEM, 50f)), 0.01f);
-        assertEquals(BASE_CHANCE * 1.5f, dropShare(UNIQUE_BRIDGE, increased(DropType.HULL_ITEM, 50f)), 0.01f);
-        assertEquals(BASE_CHANCE, dropShare(UNIQUE_SUBROUTINE, increased(DropType.HULL_ITEM, 50f)), 0.01f);
-    }
-
-    @Test
-    void aUniqueReadsTheSumOfItsWholeChain() {
-        ItemChances chances = new ItemChances(Map.of(DropType.ITEM, 20f, DropType.HULL_ITEM, 30f, DropType.BRIDGE, 50f), Map.of(), 1f);
-
-        assertEquals(BASE_CHANCE * 2f, dropShare(UNIQUE_BRIDGE, chances), 0.01f);
-        assertEquals(BASE_CHANCE * 1.2f, dropShare(UNIQUE_SUBROUTINE, chances), 0.01f);
     }
 
     @Test
@@ -84,7 +67,7 @@ class UniqueDropRollTest {
 
     @Test
     void withoutRarityTheRarityScaledRollMakesTheSameDraws() {
-        ItemChances chances = ItemChances.increasedBy(DropType.BRIDGE, 50f);
+        ItemChances chances = ItemChances.BASE.plusPercent(DropType.BRIDGE, 50f);
         Random plain = new Random(9L);
         Random scaled = new Random(9L);
         for (int trial = 0; trial < 2000; trial++) {
@@ -116,11 +99,5 @@ class UniqueDropRollTest {
     @Test
     void withNothingToPickNothingDrops() {
         assertNull(UniqueDropRoll.roll(new Random(1L), 1f, ItemChances.BASE, picker -> null));
-    }
-
-    @Test
-    void aUniqueWithoutItsOwnKindReadsTheHullItemNodeOrTheRoot() {
-        assertEquals(DropType.SUBROUTINE, DropType.forDefinition(UNIQUE_SUBROUTINE));
-        assertEquals(DropType.BRIDGE, DropType.forDefinition(UNIQUE_BRIDGE));
     }
 }

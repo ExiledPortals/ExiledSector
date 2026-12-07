@@ -39,9 +39,10 @@ class ChartSystemSketcherTest {
             List.of(new StarKind("star_red_dwarf", 75f, 65f, 55f, 500f, 600f, false), new StarKind("star_white", 10f, 20f, 50f, 400f, 700f, false),
                     new StarKind("nebula_center_old", 0f, 0f, 3f, 0f, 0f, true)),
             Map.of("cat_giant", 100f, "cat_frozen", 30f, "cat_terrain_rings", 200f, "cat_nothing", 150f),
-            Map.of("cat_giant", List.of(new BodyKind("gas_giant", 10f, 250f, 350f)),
-                    "cat_frozen", List.of(new BodyKind("frozen", 10f, 130f, 130f)),
-                    "cat_terrain_rings", List.of(new BodyKind("asteroid_belt", 150f, 0f, 0f), new BodyKind("ring_ice", 100f, 0f, 0f))));
+            Map.of("cat_giant", List.of(new BodyKind("gas_giant", 10f, 250f, 350f, MoonOdds.NONE, Map.of(), false)),
+                    "cat_frozen", List.of(new BodyKind("frozen", 10f, 130f, 130f, MoonOdds.NONE, Map.of(), false)),
+                    "cat_terrain_rings", List.of(new BodyKind("asteroid_belt", 150f, 0f, 0f, MoonOdds.NONE, Map.of(), false),
+                            new BodyKind("ring_ice", 100f, 0f, 0f, MoonOdds.NONE, Map.of(), false))));
 
     private static ChartLayoutRecipe recipe(Map<String, Float> starWeights, Map<String, Float> planetWeights, ChartShape shape) {
         ChartLook look = new ChartLook(List.of(), List.of(), Float.NaN, null, 0f, starWeights, planetWeights, false, "");
@@ -51,17 +52,13 @@ class ChartSystemSketcherTest {
     @Test
     void aNebulaKeepsBeltsOffItsCentreAndHoldsItsWorldsStill() throws Exception {
         ChartTables.loadAnomalies();
-        try {
-            assertNebulaKeepsBeltsOffItsCentreAndHoldsItsWorldsStill();
-        } finally {
-            ChartTables.resetAnomalies();
-        }
+        assertNebulaKeepsBeltsOffItsCentreAndHoldsItsWorldsStill();
     }
 
     private static void assertNebulaKeepsBeltsOffItsCentreAndHoldsItsWorldsStill() {
         ChartSketchPalette palette = new ChartSketchPalette(List.of(new StarKind("nebula_center_old", 1f, 1f, 1f, 0f, 0f, true)),
                 Map.of("cat_giant", 100f, "cat_terrain_rings", 200f),
-                Map.of("cat_giant", List.of(new BodyKind("gas_giant", 10f, 250f, 350f)),
+                Map.of("cat_giant", List.of(new BodyKind("gas_giant", 10f, 250f, 350f, MoonOdds.NONE, Map.of(), false)),
                         "cat_terrain_rings", List.of(new BodyKind("asteroid_belt", 150f, 0f, 0f, MoonOdds.NONE, Map.of(), true))));
         ChartLayoutRecipe sixOrbits = recipe(Map.of(), Map.of(), new ChartShape(Map.of(), 6, 6, Float.NaN, Map.of(), ""));
         int worlds = 0;
@@ -109,8 +106,8 @@ class ChartSystemSketcherTest {
 
     @Test
     void anAbyssalDeepSpaceSketchShowsThePhotosphereTheRealSystemPicksInsteadOfACentreWorld() {
-        AbyssPalette red = new AbyssPalette("red", new Color(255, 0, 50), new Color(77, 0, 15), 1f);
-        AbyssPalette amber = new AbyssPalette("amber", new Color(255, 123, 0), new Color(77, 37, 0), 1f);
+        AbyssPalette red = new AbyssPalette(new Color(255, 0, 50), new Color(77, 0, 15), 1f);
+        AbyssPalette amber = new AbyssPalette(new Color(255, 123, 0), new Color(77, 37, 0), 1f);
         Map<AbyssPalette, Float> palettes = new LinkedHashMap<>();
         palettes.put(red, 1f);
         palettes.put(amber, 1f);
@@ -189,10 +186,10 @@ class ChartSystemSketcherTest {
     void giantsGetMoonsAndRingsTheVanillaWayAndArePushedOutSoNeighboursNeverOverlap() {
         ChartSketchPalette palette = new ChartSketchPalette(PALETTE.stars(),
                 Map.of("cat_giant", 100f, "cat_barren", 60f, "cat_terrain_rings", 60f, "cat_nothing", 40f),
-                Map.of("cat_giant", List.of(new BodyKind("gas_giant", 10f, 250f, 400f, new MoonOdds(1f, 2f, 4f), Map.of())),
-                        "cat_barren", List.of(new BodyKind("barren", 10f, 90f, 150f)),
-                        "cat_terrain_rings", List.of(new BodyKind("ring_ice", 100f, 0f, 0f, MoonOdds.NONE, Map.of("cat_giant", 2f)),
-                                new BodyKind("asteroid_belt", 150f, 0f, 0f, MoonOdds.NONE, Map.of("cat_giant", 0f)))),
+                Map.of("cat_giant", List.of(new BodyKind("gas_giant", 10f, 250f, 400f, new MoonOdds(1f, 2f, 4f), Map.of(), false)),
+                        "cat_barren", List.of(new BodyKind("barren", 10f, 90f, 150f, MoonOdds.NONE, Map.of(), false)),
+                        "cat_terrain_rings", List.of(new BodyKind("ring_ice", 100f, 0f, 0f, MoonOdds.NONE, Map.of("cat_giant", 2f), false),
+                                new BodyKind("asteroid_belt", 150f, 0f, 0f, MoonOdds.NONE, Map.of("cat_giant", 0f), false))),
                 Map.of("cat_giant", Map.of("cat_giant", 0f)));
         ChartLayoutRecipe fourOrbits = recipe(Map.of(), Map.of(), new ChartShape(Map.of(StarSystemType.SINGLE, 1f), 4, 4, Float.NaN, Map.of(), ""));
         int moonsSeen = 0;

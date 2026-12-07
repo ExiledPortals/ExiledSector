@@ -2,13 +2,15 @@ package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,11 +22,7 @@ import static org.mockito.Mockito.when;
 class GatedStatEffectTest {
 
     private static MutableShipStatsAPI captainedBy(PersonAPI captain) {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        when(member.getCaptain()).thenReturn(captain);
-        return stats;
+        return TestMember.member().captain(captain).build().getStats();
     }
 
     private static PersonAPI person(boolean isDefault) {
@@ -33,17 +31,8 @@ class GatedStatEffectTest {
         return person;
     }
 
-    private static MutableShipStatsAPI hullWithShieldDamage(boolean phase, MutableStat shieldDamage) {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(stats.getVariant()).thenReturn(variant);
-        when(variant.getHullSpec()).thenReturn(hullSpec);
-        when(hullSpec.isPhase()).thenReturn(phase);
-        when(stats.getShieldDamageTakenMult()).thenReturn(shieldDamage);
-        when(stats.getArmorDamageTakenMult()).thenReturn(new MutableStat(1f));
-        when(stats.getHullDamageTakenMult()).thenReturn(new MutableStat(1f));
-        return stats;
+    private static MutableShipStatsAPI hull(TestHullSpec hullSpec) {
+        return TestShip.ship().variant(TestVariant.of(hullSpec.build())).build().getMutableStats();
     }
 
     @Test
@@ -51,7 +40,7 @@ class GatedStatEffectTest {
         assertTrue(ShipCaptain.absent(captainedBy(null)));
         assertTrue(ShipCaptain.absent(captainedBy(person(true))));
         assertFalse(ShipCaptain.absent(captainedBy(person(false))));
-        assertTrue(ShipCaptain.absent(mock(MutableShipStatsAPI.class)));
+        assertTrue(ShipCaptain.absent(TestStats.create()));
     }
 
     @Test
@@ -67,31 +56,26 @@ class GatedStatEffectTest {
 
     @Test
     void captainlessEffectsApplyOnlyWithoutACaptain() {
-        MutableStat shieldDamage = new MutableStat(1f);
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getFleetMember()).thenReturn(member);
-        when(stats.getShieldDamageTakenMult()).thenReturn(shieldDamage);
-        PersonAPI officer = person(false);
-        when(member.getCaptain()).thenReturn(officer);
+        FleetMemberAPI member = TestMember.member().captain(person(false)).build();
+        MutableShipStatsAPI stats = member.getStats();
 
         ShieldSkillEffect.SHIELD_DAMAGE_TAKEN_WITHOUT_CAPTAIN_MULT.apply(stats, "mod_id", -15f);
-        assertEquals(1f, shieldDamage.getModifiedValue(), 0.001f);
+        assertEquals(1f, stats.getShieldDamageTakenMult().getModifiedValue(), 0.001f);
 
         when(member.getCaptain()).thenReturn(null);
         ShieldSkillEffect.SHIELD_DAMAGE_TAKEN_WITHOUT_CAPTAIN_MULT.apply(stats, "mod_id", -15f);
-        assertEquals(0.85f, shieldDamage.getModifiedValue(), 0.001f);
+        assertEquals(0.85f, stats.getShieldDamageTakenMult().getModifiedValue(), 0.001f);
     }
 
     @Test
     void phaseCloakEffectsSkipPhaseHulls() {
-        MutableStat phaseShield = new MutableStat(1f);
-        DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT.apply(hullWithShieldDamage(true, phaseShield), "mod_id", -10f);
-        assertEquals(1f, phaseShield.getModifiedValue(), 0.001f);
+        MutableShipStatsAPI phaseHull = hull(TestHullSpec.hullSpec().phase());
+        DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT.apply(phaseHull, "mod_id", -10f);
+        assertEquals(1f, phaseHull.getShieldDamageTakenMult().getModifiedValue(), 0.001f);
 
-        MutableStat plainShield = new MutableStat(1f);
-        DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT.apply(hullWithShieldDamage(false, plainShield), "mod_id", -10f);
-        assertEquals(0.9f, plainShield.getModifiedValue(), 0.001f);
+        MutableShipStatsAPI plainHull = hull(TestHullSpec.hullSpec());
+        DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT.apply(plainHull, "mod_id", -10f);
+        assertEquals(0.9f, plainHull.getShieldDamageTakenMult().getModifiedValue(), 0.001f);
     }
 
     @Test

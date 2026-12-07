@@ -45,10 +45,4 @@ final class BreachBattles {
     static synchronized float anomalousShare() {
         return totalDeploymentPoints > 0f ? Math.min(1f, anomalousDeploymentPoints / totalDeploymentPoints) : 0f;
     }
-
-    static synchronized void reset() {
-        lastBattle = new WeakReference<>(null);
-        anomalousDeploymentPoints = 0f;
-        totalDeploymentPoints = 0f;
-    }
 }

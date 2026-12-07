@@ -1,19 +1,19 @@
 package exiledsector.effects;
 
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ModuleShareSettingTest {
 
-    private static float shareFor(Integer setting) {
-        try (MockedStatic<LunaSettings> lunaSettings = Mockito.mockStatic(LunaSettings.class)) {
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.FIELD_ID)).thenReturn(setting);
-            return ModuleShareSetting.share();
-        }
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
+    private float shareFor(Integer setting) {
+        game.luna().set(ModuleShareSetting.FIELD_ID, setting);
+        return ModuleShareSetting.shareFor(false);
     }
 
     @Test
@@ -26,16 +26,13 @@ class ModuleShareSettingTest {
 
     @Test
     void stationsUseTheirOwnShareThatDefaultsToTheFullBonus() {
-        try (MockedStatic<LunaSettings> lunaSettings = Mockito.mockStatic(LunaSettings.class)) {
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.FIELD_ID)).thenReturn(30);
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.STATION_FIELD_ID)).thenReturn(null);
-            assertEquals(1f, ModuleShareSetting.shareFor(true), 1e-6f);
-            assertEquals(0.3f, ModuleShareSetting.shareFor(false), 1e-6f);
+        game.luna().set(ModuleShareSetting.FIELD_ID, 30);
+        assertEquals(1f, ModuleShareSetting.shareFor(true), 1e-6f);
+        assertEquals(0.3f, ModuleShareSetting.shareFor(false), 1e-6f);
 
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.STATION_FIELD_ID)).thenReturn(150);
-            assertEquals(100, ModuleShareSetting.stationPercent());
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.STATION_FIELD_ID)).thenReturn(40);
-            assertEquals(0.4f, ModuleShareSetting.shareFor(true), 1e-6f);
-        }
+        game.luna().set(ModuleShareSetting.STATION_FIELD_ID, 150);
+        assertEquals(100, ModuleShareSetting.stationPercent());
+        game.luna().set(ModuleShareSetting.STATION_FIELD_ID, 40);
+        assertEquals(0.4f, ModuleShareSetting.shareFor(true), 1e-6f);
     }
 }

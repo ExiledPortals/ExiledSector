@@ -7,9 +7,7 @@ import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.layout.ChartLayoutGenerator;
 import exiledsector.charts.layout.ChartLayoutRequest;
@@ -21,9 +19,10 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Random;
@@ -41,7 +40,8 @@ import static org.mockito.Mockito.when;
 
 class ChartOpenFromChartTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private ItemStore store;
     private Item firstChart;
@@ -50,11 +50,10 @@ class ChartOpenFromChartTest {
     @BeforeEach
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         LocationAPI hyperspace = mock(LocationAPI.class);
         StarSystemAPI system = mock(StarSystemAPI.class);
-        CampaignFleetAPI playerFleet = mockSector.playerFleet();
+        CampaignFleetAPI playerFleet = game.playerFleet();
         when(hyperspace.isHyperspace()).thenReturn(true);
         when(sector.getHyperspace()).thenReturn(hyperspace);
         when(sector.createStarSystem(anyString())).thenReturn(system);
@@ -71,14 +70,6 @@ class ChartOpenFromChartTest {
         store = ItemStore.starCharts();
         firstChart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 31L, ItemRoll.atTier(9)));
         secondChart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 32L, ItemRoll.atTier(2)));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ChartLayoutGenerator.resetForTests();
-        ChartContentGenerator.resetForTests();
-        StarChartFixtures.clear();
     }
 
     @Test

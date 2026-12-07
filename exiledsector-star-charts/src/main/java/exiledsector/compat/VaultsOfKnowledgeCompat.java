@@ -16,7 +16,6 @@ public final class VaultsOfKnowledgeCompat {
     public static final String GATEWAY_RESEARCH_ID = "exiledSector_tech_wormhole_gateway";
     public static final String GATEWAY_ARRAY_RESEARCH_ID = "exiledSector_tech_wormhole_gateway_advanced";
     public static final String GATEWAY_NEXUS_RESEARCH_ID = "exiledSector_tech_wormhole_gateway_perfected";
-    public static final List<String> GATEWAY_RESEARCH_IDS = List.of(GATEWAY_RESEARCH_ID, GATEWAY_ARRAY_RESEARCH_ID, GATEWAY_NEXUS_RESEARCH_ID);
     public static final String PHASE_GATE_RESEARCH_ID = "exiledSector_tech_phase_displacement_gate";
     public static final List<String> COLONY_RESEARCH_IDS = List.of(GATEWAY_RESEARCH_ID, GATEWAY_ARRAY_RESEARCH_ID, GATEWAY_NEXUS_RESEARCH_ID,
             PHASE_GATE_RESEARCH_ID);
@@ -170,13 +169,6 @@ public final class VaultsOfKnowledgeCompat {
         int low = Math.max(0, Math.min(min, max));
         int high = Math.max(low, Math.max(min, max));
         return low + random.nextInt(high - low + 1);
-    }
-
-    static void clearCachedLookups() {
-        RESEARCH_API.reset();
-        PLAYER_RESEARCH_API.reset();
-        RESEARCH_TREE_API.reset();
-        HYPERSHUNT_API.reset();
     }
 
     static List<String> missingFeatures() {

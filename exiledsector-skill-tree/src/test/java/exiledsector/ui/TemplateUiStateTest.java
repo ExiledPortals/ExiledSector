@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -88,7 +90,7 @@ class TemplateUiStateTest {
     private static List<SkillTreeTemplate> templates(int count, HullSize hullSize) {
         List<SkillTreeTemplate> templates = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            templates.add(new SkillTreeTemplate("id" + i, String.format("t%02d", i), "root", hullSize, List.of()));
+            templates.add(new SkillTreeTemplate("id" + i, String.format("t%02d", i), "root", hullSize, List.of(), Map.of(), Set.of()));
         }
         return templates;
     }
@@ -96,14 +98,14 @@ class TemplateUiStateTest {
     @Test
     void theListStartsOnTheShipsHullSizeAndChipsToggleOtherSizes() {
         List<SkillTreeTemplate> all = new ArrayList<>(templates(2, HullSize.FRIGATE));
-        all.add(new SkillTreeTemplate("cruiser", "c", "root", HullSize.CRUISER, List.of()));
+        all.add(new SkillTreeTemplate("cruiser", "c", "root", HullSize.CRUISER, List.of(), Map.of(), Set.of()));
         TemplateListState state = new TemplateListState(all, HullSize.CRUISER);
 
-        assertEquals(List.of("cruiser"), state.shown().stream().map(SkillTreeTemplate::id).toList());
+        assertEquals(List.of("cruiser"), state.window(Integer.MAX_VALUE).stream().map(SkillTreeTemplate::id).toList());
         state.toggle(HullSize.FRIGATE);
-        assertEquals(3, state.shown().size());
+        assertEquals(3, state.window(Integer.MAX_VALUE).size());
         state.toggle(HullSize.CRUISER);
-        assertEquals(2, state.shown().size());
+        assertEquals(2, state.window(Integer.MAX_VALUE).size());
         assertTrue(state.hasAny());
         assertFalse(new TemplateListState(List.of(), HullSize.CRUISER).hasAny());
     }
@@ -128,11 +130,10 @@ class TemplateUiStateTest {
         TemplateListState state = new TemplateListState(templates(10, HullSize.CRUISER), HullSize.CRUISER);
 
         state.scroll(-3, 4);
-        assertEquals(0, state.scrollOffset());
+        assertEquals(List.of("id0", "id1", "id2", "id3"), state.window(4).stream().map(SkillTreeTemplate::id).toList());
         state.scroll(100, 4);
-        assertEquals(6, state.scrollOffset());
         assertEquals(List.of("id6", "id7", "id8", "id9"), state.window(4).stream().map(SkillTreeTemplate::id).toList());
         assertEquals(10, state.window(20).size());
-        assertEquals(0, state.scrollOffset());
+        assertEquals(List.of("id0", "id1", "id2", "id3"), state.window(4).stream().map(SkillTreeTemplate::id).toList());
     }
 }

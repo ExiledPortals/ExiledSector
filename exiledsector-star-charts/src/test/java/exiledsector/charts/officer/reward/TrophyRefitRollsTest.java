@@ -1,8 +1,8 @@
 package exiledsector.charts.officer.reward;
 
+import exiledsector.TestCsv;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -20,11 +20,6 @@ class TrophyRefitRollsTest {
     private static final CarriedItem BIOME_HULL_ITEM = CarriedItem.of(RewardKind.BIOME_HULL_ITEM, "biome_a");
     private static final CarriedItem ENGRAM_A = CarriedItem.of(RewardKind.ENGRAM, "engram_a");
     private static final CarriedItem ENGRAM_B = CarriedItem.of(RewardKind.ENGRAM, "engram_b");
-
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
-    }
 
     private static JSONObject craftingRow(String id, String tier) throws Exception {
         return new JSONObject().put("id", id).put("category", "crafting_item").put("share", "").put("tier", tier);
@@ -60,8 +55,8 @@ class TrophyRefitRollsTest {
 
     @Test
     void aCraftingItemRerollsOnlyIntoItsTierOrHigher() throws Exception {
-        OfficerRewardTable.register(new JSONArray().put(craftingRow("low_item", "low")).put(craftingRow("mid_item", "mid"))
-                .put(craftingRow("high_item", "high")));
+        TestCsv.load(OfficerRewardTable.ID_COLUMN, OfficerRewardTable.PATH, new JSONArray().put(craftingRow("low_item", "low"))
+                .put(craftingRow("mid_item", "mid")).put(craftingRow("high_item", "high")), OfficerRewardTable::load);
         Map<RewardKind, List<RewardCandidate>> candidates = Map.of(RewardKind.CRAFTING_ITEM, List.of(candidate(RewardKind.CRAFTING_ITEM, "low_item"),
                 candidate(RewardKind.CRAFTING_ITEM, "mid_item"), candidate(RewardKind.CRAFTING_ITEM, "high_item")));
         Set<String> rerolledIds = new HashSet<>();

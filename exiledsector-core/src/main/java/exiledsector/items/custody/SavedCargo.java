@@ -63,10 +63,6 @@ public final class SavedCargo {
         return removedCount;
     }
 
-    public static int removeStacks(CargoAPI cargo, Predicate<CargoStackAPI> matches) {
-        return removeStacks(cargo, matches, SavedCargo::units);
-    }
-
     public static int removeStacks(CargoAPI cargo, Predicate<CargoStackAPI> matches, ToIntFunction<CargoStackAPI> unitsOf) {
         if (cargo == null) {
             return 0;

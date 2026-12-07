@@ -41,10 +41,6 @@ public final class NpcTreeTag {
     private NpcTreeTag() {
     }
 
-    public static String encode(ShipSkillData shipData) {
-        return encode(shipData, null);
-    }
-
     public static String encode(ShipSkillData shipData, String roleId) {
         List<String> nodeEntries = new ArrayList<>();
         for (String nodeId : shipData.getAllocatedNodeIds()) {

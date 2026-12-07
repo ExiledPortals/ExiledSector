@@ -77,14 +77,6 @@ public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, in
         return spec != null && spec.getSourceMod() != null;
     }
 
-    public ShipFacts facts(Predicate<String> hasHullMod) {
-        return facts(hasHullMod, null);
-    }
-
-    public ShipFacts facts(Predicate<String> hasHullMod, String hullId) {
-        return facts(hasHullMod, hullId, hasHullMod);
-    }
-
     public ShipFacts facts(Predicate<String> hasHullMod, String hullId, Predicate<String> hasFixedHullMod) {
         return new ShipFacts(hullSize, shieldType, phaseHull, baseArmor, limitedSystemCharges, hasHullMod, onlyBuiltInWings, hullId,
                 hasFixedHullMod, ShipFacts.hasModuleSlots(hullId), concordShift);

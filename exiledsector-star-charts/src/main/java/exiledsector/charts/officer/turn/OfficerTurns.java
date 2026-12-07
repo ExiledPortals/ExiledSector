@@ -33,13 +33,8 @@ public final class OfficerTurns {
     static final String VICTORY_STATE_KEY = "officer_victory";
     private static final Logger LOG = Logger.getLogger(OfficerTurns.class);
     private static final List<OfficerTurnListener> LISTENERS = new CopyOnWriteArrayList<>();
-    private static volatile IntentResolvers resolvers = IntentResolvers.ABSTRACT;
 
     private OfficerTurns() {
-    }
-
-    public static TurnResult bossKilled(AtlasGenerator generator, AtlasState state, ChartRun run) {
-        return bossKilled(generator, state, run == null ? null : OfficerFleets.recordIdOf(run.atlasNode()));
     }
 
     public static TurnResult bossKilled(AtlasGenerator generator, AtlasState state, Integer beatenOfficerId) {
@@ -108,7 +103,7 @@ public final class OfficerTurns {
                 ? CommissionHandover.handOver(generator, state, AtlasReach.visible(generator, state), context)
                 : List.of();
         AtlasCell openRunCell = context.openRunCell();
-        TurnSetup setup = new TurnSetup(context.rolls().boons().applyTo(OfficerTurnTables.rules()), OfficerRanks.all(), resolvers, openRunCell,
+        TurnSetup setup = new TurnSetup(context.rolls().boons().applyTo(OfficerTurnTables.rules()), OfficerRanks.all(), IntentResolvers.ABSTRACT, openRunCell,
                 openRunOfficerIds(state, cause, openRunCell, context.openRunOfficerIds()), context.rolls());
         TurnResult result = OfficerTurn.take(TurnTerrain.of(generator, state, openRunCell), state, cause, setup);
         OfficerPortraits.assign(state, context);
@@ -162,14 +157,6 @@ public final class OfficerTurns {
 
     public static AtlasOfficer fallenOfficer(AtlasState state, int recordId) {
         return lastTurn(state).fallen().get(recordId);
-    }
-
-    public static IntentResolvers resolvers() {
-        return resolvers;
-    }
-
-    public static void useResolvers(IntentResolvers intentResolvers) {
-        resolvers = intentResolvers == null ? IntentResolvers.ABSTRACT : intentResolvers;
     }
 
     public static void addListener(OfficerTurnListener listener) {

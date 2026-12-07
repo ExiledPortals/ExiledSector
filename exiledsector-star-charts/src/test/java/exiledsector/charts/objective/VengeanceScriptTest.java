@@ -15,7 +15,6 @@ import org.lwjgl.util.vector.Vector2f;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -72,7 +71,6 @@ class VengeanceScriptTest {
 
         script.tick(player, 1f);
 
-        assertFalse(script.isStriking());
         verifyOrdered(arrived, VengeanceScript.MUSTER, rallyPoint);
         verifyOrdered(onTheWay, VengeanceScript.MUSTER, rallyPoint);
         verify(onTheWay, never()).addAssignmentAtStart(eq(VengeanceScript.STRIKE), any(), anyFloat(), anyString(), any());
@@ -87,7 +85,6 @@ class VengeanceScriptTest {
 
         script.tick(player, 1f);
 
-        assertTrue(script.isStriking());
         for (CampaignFleetAPI fleet : List.of(first, second, third)) {
             verifyOrdered(fleet, VengeanceScript.STRIKE, player);
         }
@@ -99,10 +96,9 @@ class VengeanceScriptTest {
         avenger(FAR_AWAY);
 
         script.tick(player, VengeanceScript.MOST_MUSTER_DAYS - 1f);
-        assertFalse(script.isStriking());
+        verify(straggler, never()).addAssignmentAtStart(eq(VengeanceScript.STRIKE), any(), anyFloat(), anyString(), any());
         script.tick(player, 1f);
 
-        assertTrue(script.isStriking());
         verifyOrdered(straggler, VengeanceScript.STRIKE, player);
     }
 
@@ -114,7 +110,6 @@ class VengeanceScriptTest {
 
         script.tick(player, VengeanceScript.MOST_MUSTER_DAYS);
 
-        assertFalse(script.isStriking());
         verify(fighting, never()).addAssignmentAtStart(any(), any(), anyFloat(), anyString(), any());
     }
 

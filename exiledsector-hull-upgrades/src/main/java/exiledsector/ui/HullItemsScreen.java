@@ -108,6 +108,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     }
 
     private void loadShip(FleetMemberAPI shownMember, ShipVariantAPI shownVariant) {
+        HullItemsRefitButton.adoptShownRecord(shownMember, shownVariant);
         member = shownMember;
         variant = shownVariant;
         portrait = RefitShipPortrait.of(member, variant);
@@ -163,7 +164,8 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             return;
         }
         lastRefitMember = refitMember;
-        if (refitMember != null && refitMember != member && refitAdder.getVariant() != null && !switchingShip && bay == null && !fade.closing()) {
+        if (refitMember != null && refitMember != member && refitAdder.getVariant() != null && !switchingShip && bay == null && !fade.closing()
+                && HullItemsRefitButton.holdsHullItems(refitMember, refitAdder.getVariant())) {
             showShip(refitMember, refitAdder.getVariant());
         }
     }

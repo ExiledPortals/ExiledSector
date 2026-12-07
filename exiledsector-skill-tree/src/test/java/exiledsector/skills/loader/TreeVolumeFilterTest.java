@@ -4,6 +4,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.decoration.AbyssSerpent;
 import exiledsector.skills.decoration.Orbit;
 import exiledsector.skills.decoration.Decoration;
@@ -14,7 +15,6 @@ import exiledsector.skills.decoration.StaticImage;
 import exiledsector.skills.decoration.ThreatUnit;
 import exiledsector.skills.layout.ConnectorCurve;
 import exiledsector.skills.layout.Rotation;
-import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.tags.SkillTags;
 import org.junit.jupiter.api.Test;
 
@@ -28,23 +28,23 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class TreeVolumeFilterTest {
 
-    private static final SkillType TYPE = new SkillType.Builder("t", "T", "a.png", SkillTier.SMALL).build();
+    private static final SkillType TYPE = TestTrees.type("t", "T", SkillTier.SMALL).build();
 
-    private static SkillNode node(String id, String volume, List<String> connectedTo) {
-        return new SkillNode(id, TYPE, connectedTo, 0f, 0f, SkillNodeDecoration.NONE, List.of(volume));
+    private static SkillNode node(String id, String volume, String... connectedTo) {
+        return TestTrees.unregistered(id, TYPE, List.of(volume), connectedTo);
     }
 
-    private static SkillNode wormhole(String id, String volume, String pairedWith, List<String> connectedTo) {
-        return new SkillNode(id, TYPE, connectedTo, 0f, 0f, new SkillNodeDecoration(null, null, null, null, pairedWith), List.of(volume));
+    private static SkillNode wormhole(String id, String volume, String pairedWith, String... connectedTo) {
+        return TestTrees.wormhole(id, TYPE, pairedWith, List.of(volume), connectedTo);
     }
 
     private static SkillTreeLoader.ParsedTree tree() {
         List<SkillNode> nodes = List.of(
-                node("root", "core", List.of("gate_out", "plain")),
-                node("plain", "core", List.of("root")),
-                wormhole("gate_out", "core", "gate_in", List.of("root", "gate_in")),
-                wormhole("gate_in", "enigma", "gate_out", List.of("gate_out", "heart")),
-                node("heart", "enigma", List.of("gate_in")));
+                node("root", "core", "gate_out", "plain"),
+                node("plain", "core", "root"),
+                wormhole("gate_out", "core", "gate_in", "root", "gate_in"),
+                wormhole("gate_in", "enigma", "gate_out", "gate_out", "heart"),
+                node("heart", "enigma", "gate_in"));
         Map<String, ConnectorCurve> curves = new LinkedHashMap<>();
         curves.put(SkillTree.curveKey("root", "plain"), new ConnectorCurve(1f, 1f));
         curves.put(SkillTree.curveKey("root", "gate_out"), new ConnectorCurve(2f, 2f));
@@ -52,14 +52,14 @@ class TreeVolumeFilterTest {
         return new SkillTreeLoader.ParsedTree(nodes, nodes.size(), curves,
                 Set.of(SkillTree.curveKey("root", "gate_out"), SkillTree.curveKey("root", "plain")),
                 new Decorations(List.of(
-                        new StaticImage("cloud", 0f, 0f, new StaticImage.Shape(1f, 1f, "a.png", new Rotation(0f, 0f)), SkillTags.treeTags(List.of("core"))),
-                        new StaticImage("untagged", 0f, 0f, new StaticImage.Shape(1f, 1f, "a.png", new Rotation(0f, 0f)), SkillTags.treeTags(List.of())),
+                        new StaticImage("cloud", 0f, 0f, new StaticImage.Shape(1f, 1f, "a.png", new Rotation(0f, 0f)), new StaticImage.Depth(false, 1f), SkillTags.treeTags(List.of("core"))),
+                        new StaticImage("untagged", 0f, 0f, new StaticImage.Shape(1f, 1f, "a.png", new Rotation(0f, 0f)), new StaticImage.Depth(false, 1f), SkillTags.treeTags(List.of())),
                         new RingBelt("belt", 0f, 0f, new RingBelt.Shape(1f, 2f, "a.png", new Rotation(0f, 0f)), SkillTags.treeTags(List.of("enigma"))),
-                        new Star("sun", 0f, 0f, 1f, "star_yellow", null, SkillTags.treeTags(List.of("core"))),
-                        new Star("frozen", 0f, 0f, 1f, "star_yellow", null, SkillTags.treeTags(List.of("enigma"))),
+                        new Star("sun", 0f, 0f, 1f, "star_yellow", null, null, true, SkillTags.treeTags(List.of("core"))),
+                        new Star("frozen", 0f, 0f, 1f, "star_yellow", null, null, true, SkillTags.treeTags(List.of("enigma"))),
                         new ThreatUnit("hive", 0f, 0f, ThreatUnit.HIVE, 1f, 0f, SkillTags.treeTags(List.of("core"))),
                         new ThreatUnit("lost_fabricator", 0f, 0f, ThreatUnit.FABRICATOR, 1f, 0f, SkillTags.treeTags(List.of("enigma"))),
-                        new AbyssSerpent("worm", 0f, 0f, new Orbit(1f, 1f, true, 0f), AbyssSerpent.Wobble.NONE, SkillTags.treeTags(List.of("enigma"))))));
+                        new AbyssSerpent("worm", 0f, 0f, new Orbit(1f, 1f, true, 0f), new AbyssSerpent.Wobble(0f, 0, 0f), SkillTags.treeTags(List.of("enigma"))))));
     }
 
     @Test
@@ -84,8 +84,9 @@ class TreeVolumeFilterTest {
     void switchingAnVolumeOffHidesItsStarsAndBeltsButKeepsUntaggedDecorations() {
         SkillTreeLoader.ParsedTree filtered = TreeVolumeFilter.apply(tree(), Set.of("enigma"));
 
-        assertEquals(List.of("cloud", "untagged", "sun", "hive"), filtered.decorations.all().stream().map(Decoration::getId).toList());
+        assertEquals(List.of("cloud", "untagged"), filtered.decorations.images().stream().map(Decoration::getId).toList());
         assertEquals(List.of("sun"), filtered.decorations.stars().stream().map(Star::getId).toList());
+        assertEquals(List.of("hive"), filtered.decorations.threatUnits().stream().map(Decoration::getId).toList());
         assertEquals(List.of(), filtered.decorations.ringBelts());
         assertEquals(List.of(), filtered.decorations.serpents());
     }

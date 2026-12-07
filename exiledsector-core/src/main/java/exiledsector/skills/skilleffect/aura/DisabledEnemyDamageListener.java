@@ -8,9 +8,15 @@ final class DisabledEnemyDamageListener extends AuraSourceListener {
 
     DisabledEnemyDamageListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         DisabledEnemyDamageField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(DisabledEnemyDamageField.RANGE);
     }

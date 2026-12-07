@@ -2,25 +2,25 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.template.TemplateCapture;
 import exiledsector.skills.template.TemplateStep;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static exiledsector.skills.TestTrees.type;
+import static exiledsector.skills.TestTrees.unregistered;
+import static exiledsector.skills.TestTrees.wormhole;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class WormholePartnersTest {
 
     private SkillNode root;
@@ -41,20 +41,16 @@ class WormholePartnersTest {
     }
 
     private static SkillNode node(String id, SkillTier tier, String... prerequisiteIds) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", tier).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(prerequisiteIds), 0f, 0f);
+        return unregistered(id, type(id + "_type", id, tier).build(), prerequisiteIds);
     }
 
     private static SkillNode paired(String id, SkillTier tier, String pairedNodeId) {
-        SkillType type = new SkillType.Builder(id + "_type", id, "a.png", tier).effects(List.of()).build();
-        return new SkillNode(id, type, List.of(), 0f, 0f, new SkillNodeDecoration(null, null, null, null, pairedNodeId));
+        return wormhole(id, type(id + "_type", id, tier).build(), pairedNodeId);
     }
 
     private ShipSkillData linkedSocketToExit() {
-        socket = new SkillNode("socket", node("socket", SkillTier.WORMHOLE).getType(), List.of("root"), 0f, 0f,
-                new SkillNodeDecoration(null, null, null, null, "exit"));
-        exit = new SkillNode("exit", node("exit", SkillTier.WORMHOLE).getType(), List.of("far_side"), 0f, 0f,
-                new SkillNodeDecoration(null, null, null, null, "socket"));
+        socket = wormhole("socket", type("socket_type", "socket", SkillTier.WORMHOLE).build(), "exit", "root");
+        exit = wormhole("exit", type("exit_type", "exit", SkillTier.WORMHOLE).build(), "socket", "far_side");
         topology = SkillTreeTopology.of(List.of(root, socket, farSide, exit, beyondExit));
         ShipSkillData data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
@@ -63,7 +59,7 @@ class WormholePartnersTest {
 
     private static AllocationCheck gate(ShipSkillData data, SkillTreeTopology topology, int maxAllocatedNodes) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null);
+                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null, null);
         return new AllocationCheck(data, topology, "root", new AllocationCheck.Budget(100, 1, maxAllocatedNodes), eligibility);
     }
 

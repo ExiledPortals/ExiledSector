@@ -4,16 +4,12 @@ import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.MutableValue;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.content.ChartContent;
@@ -23,9 +19,12 @@ import exiledsector.charts.objective.ChartObjectives;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.effects.PlayerEngagement;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +48,8 @@ class SkirmishObjectiveTest {
     private static final SkirmishFlagship ATTACKER = SkirmishFlagship.standing(FightingSide.ATTACKER, 1, "attacker-fleet", "attacker-flagship");
     private static final SkirmishFlagship DEFENDER = SkirmishFlagship.standing(FightingSide.DEFENDER, 2, "defender-fleet", "defender-flagship");
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private SectorAPI sector;
     private MutableValue credits;
     private final List<CampaignFleetAPI> systemFleets = new ArrayList<>();
@@ -57,19 +57,13 @@ class SkirmishObjectiveTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         StarSystemAPI system = mock(StarSystemAPI.class);
         when(sector.getStarSystem(ChartIds.systemId(RUN_ID))).thenReturn(system);
         when(system.getFleets()).thenAnswer(invocation -> new ArrayList<>(systemFleets));
         credits = mock(MutableValue.class);
-        when(mockSector.cargo().getCredits()).thenReturn(credits);
-        when(sector.getIntelManager()).thenReturn(mock(IntelManagerAPI.class));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        when(game.cargo().getCredits()).thenReturn(credits);
+        game.intelManager();
     }
 
     private ChartRun openSkirmishRun() {
@@ -84,17 +78,10 @@ class SkirmishObjectiveTest {
     }
 
     private CampaignFleetAPI fleet(SkirmishFlagship flagship) {
-        CampaignFleetAPI fleet = tags.tagged(mock(CampaignFleetAPI.class));
+        CampaignFleetAPI fleet = tags.tagged(TestFleet.of(TestMember.member(flagship.flagshipId()).build()));
         when(fleet.getId()).thenReturn(flagship.fleetId());
-        MemoryAPI memory = FakeChartContentEngine.memory();
-        memory.set(ChartIds.SKIRMISH_SIDE_MEMORY_KEY, flagship.side().key());
-        when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
+        fleet.getMemoryWithoutUpdate().set(ChartIds.SKIRMISH_SIDE_MEMORY_KEY, flagship.side().key());
         fleet.addTag(ChartIds.runTag(RUN_ID));
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn(flagship.flagshipId());
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
-        when(fleet.getFleetData()).thenReturn(fleetData);
         return fleet;
     }
 

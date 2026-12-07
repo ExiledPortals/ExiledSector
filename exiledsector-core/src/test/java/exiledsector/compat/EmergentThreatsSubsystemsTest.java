@@ -1,17 +1,15 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Set;
@@ -23,19 +21,14 @@ import static org.mockito.Mockito.when;
 
 class EmergentThreatsSubsystemsTest {
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SettingsAPI settings;
-    private MemoryAPI sectorMemory;
-    private MockedStatic<Global> global;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        sectorMemory = mock(MemoryAPI.class);
-        SectorAPI sector = mock(SectorAPI.class);
-        when(sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
-        global.when(Global::getSector).thenReturn(sector);
+        settings = game.settings();
         hull("wolf", "displacer");
         hull("lampetia_jumped", EmergentThreatsSubsystems.FLEET_JUMP_SYSTEM_ID);
         hull("eagle", "maneuveringjets");
@@ -43,33 +36,20 @@ class EmergentThreatsSubsystemsTest {
         wing("borer_wing", 0f);
     }
 
-    @AfterEach
-    void tearDown() {
-        global.close();
-    }
-
     private void hull(String hullId, String systemId) {
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getShipSystemId()).thenReturn(systemId);
-        when(hullSpec.getTags()).thenReturn(Set.of());
+        ShipHullSpecAPI hullSpec = TestHullSpec.hullSpec(hullId).shipSystemId(systemId).build();
         when(settings.getHullSpec(hullId)).thenReturn(hullSpec);
     }
 
     private void wing(String wingId, float minCrew) {
-        ShipHullSpecAPI fighterHull = mock(ShipHullSpecAPI.class);
-        when(fighterHull.getMinCrew()).thenReturn(minCrew);
-        ShipVariantAPI fighterVariant = mock(ShipVariantAPI.class);
-        when(fighterVariant.getHullSpec()).thenReturn(fighterHull);
+        ShipVariantAPI fighterVariant = TestVariant.of(TestHullSpec.hullSpec().minCrew(minCrew).build());
         FighterWingSpecAPI wing = mock(FighterWingSpecAPI.class);
         when(wing.getVariant()).thenReturn(fighterVariant);
         when(settings.getFighterWingSpec(wingId)).thenReturn(wing);
     }
 
     private static ShipVariantAPI carrier(List<String> wingIds, Set<String> hullMods) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getNonBuiltInWings()).thenReturn(wingIds);
-        when(variant.hasHullMod(Mockito.anyString())).thenAnswer(call -> hullMods.contains(call.<String>getArgument(0)));
-        return variant;
+        return TestVariant.variant().wings(wingIds.toArray(String[]::new)).mods(hullMods.toArray(String[]::new)).build();
     }
 
     @Test
@@ -95,7 +75,7 @@ class EmergentThreatsSubsystemsTest {
         assertFalse(EmergentThreatsSubsystems.hasCrewedWing(carrier(crewed, Set.of("rat_autonomous_bays"))));
         Set<String> integrated = Set.of("vice_ai_subsystem_integration");
         assertTrue(EmergentThreatsSubsystems.hasCrewedWing(carrier(crewed, integrated)));
-        when(sectorMemory.is(EmergentThreatsSubsystems.DRONE_TACTICS_FLAG, true)).thenReturn(true);
+        game.memory().set(EmergentThreatsSubsystems.DRONE_TACTICS_FLAG, true);
         assertFalse(EmergentThreatsSubsystems.hasCrewedWing(carrier(crewed, integrated)));
         assertTrue(EmergentThreatsSubsystems.hasCrewedWing(carrier(crewed, Set.of())));
     }

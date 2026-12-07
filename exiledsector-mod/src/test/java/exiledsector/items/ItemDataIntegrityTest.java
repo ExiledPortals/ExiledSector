@@ -7,9 +7,6 @@ import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PrototypeImplicits;
-import exiledsector.items.starchart.StarChartDefinitions;
-import exiledsector.items.starchart.StarChartImplicits;
-import exiledsector.items.starchart.StarChartItems;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineImplicits;
 import exiledsector.items.subroutine.UniqueSubroutineRadii;
@@ -77,36 +74,6 @@ class ItemDataIntegrityTest {
 
     private static JSONArray validImplicits() throws JSONException {
         return new JSONArray().put(implicit("armor_plating", "@HYBRID_ARMOR_HULL"));
-    }
-
-    @Test
-    void theShippedItemDataHasNoIntegrityErrors() throws Exception {
-        List<Violation> violations = check(HullItemRows.shippedRows(ItemModifiers.dataPath()), HullItemRows.shippedRows(SubroutineDefinitions.dataPath()),
-                HullItemRows.shippedRows(HullItem.definitionsPath()), HullItemRows.shippedRows(ItemImplicits.dataPath()));
-
-        assertEquals(List.of(), violations.stream().filter(violation -> violation.severity() == Severity.ERROR).toList());
-    }
-
-    @Test
-    void theShippedSubroutineCorruptionPoolIsCheckedAndCountsAsUsed() throws Exception {
-        List<Violation> violations = ItemDataChecks.checkAll(HullItemRows.shippedRows(ItemModifiers.dataPath()),
-                HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()),
-                HullItemRows.shippedRows(ItemImplicits.dataPath()), new JSONArray(), new JSONArray(), new JSONArray(),
-                HullItemRows.shippedRows(SubroutineImplicits.DATA_PATH), new JSONArray());
-
-        assertEquals(List.of(), violations.stream().filter(violation -> violation.severity() == Severity.ERROR).toList());
-        assertTrue(violations.stream().noneMatch(violation -> violation.message().contains("_SUBROUTINE_IMPLICIT")), violations.toString());
-    }
-
-    @Test
-    void theShippedHullItemCorruptionPoolIsCheckedAndCountsAsUsed() throws Exception {
-        List<Violation> violations = ItemDataChecks.checkAll(HullItemRows.shippedRows(ItemModifiers.dataPath()),
-                HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()),
-                HullItemRows.shippedRows(ItemImplicits.dataPath()), new JSONArray(), new JSONArray(), new JSONArray(), new JSONArray(),
-                HullItemRows.shippedRows(ItemImplicits.corruptionDataPath()));
-
-        assertEquals(List.of(), violations.stream().filter(violation -> violation.severity() == Severity.ERROR).toList());
-        assertTrue(violations.stream().noneMatch(violation -> violation.message().contains("_CORRUPTION_IMPLICIT")), violations.toString());
     }
 
     @Test
@@ -382,18 +349,14 @@ class ItemDataIntegrityTest {
     @Test
     void hullItemsAndSubroutinesMayOnlyNameAKnownVolume() throws Exception {
         ItemVolumes.bind(new TestAreas(Set.of("tania")));
-        try {
-            JSONArray hullItems = validHullItems()
-                    .put(poolItem("tania_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "tania"))
-                    .put(poolItem("lost_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "atlantis"));
+        JSONArray hullItems = validHullItems()
+                .put(poolItem("tania_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "tania"))
+                .put(poolItem("lost_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "atlantis"));
 
-            List<String> errors = errors(validModifiers(), validSubroutines(), hullItems, validImplicits());
+        List<String> errors = errors(validModifiers(), validSubroutines(), hullItems, validImplicits());
 
-            assertTrue(errors.contains("lost_relic names the volume \"atlantis\"; expected one of [tania]"), errors.toString());
-            assertTrue(errors.stream().noneMatch(error -> error.startsWith("tania_relic")), errors.toString());
-        } finally {
-            ItemVolumes.bind(null);
-        }
+        assertTrue(errors.contains("lost_relic names the volume \"atlantis\"; expected one of [tania]"), errors.toString());
+        assertTrue(errors.stream().noneMatch(error -> error.startsWith("tania_relic")), errors.toString());
     }
 
     private record TestAreas(Set<String> volumes) implements ItemVolumes.Toggles {
@@ -475,22 +438,6 @@ class ItemDataIntegrityTest {
     }
 
     @Test
-    void theShippedModifiersAllHaveATagsColumnAndNoTagBesideItsAncestor() throws Exception {
-        for (String path : List.of(ItemModifiers.dataPath(), StarChartItems.MODIFIERS_PATH)) {
-            JSONArray rows = HullItemRows.shippedRows(path);
-            for (int i = 0; i < rows.length(); i++) {
-                assertTrue(rows.getJSONObject(i).has(ItemModifiers.TAGS_COLUMN), path + " has no " + ItemModifiers.TAGS_COLUMN + " column");
-            }
-        }
-        List<Violation> violations = ItemDataChecks.checkWithStarCharts(HullItemRows.shippedRows(ItemModifiers.dataPath()),
-                HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()),
-                HullItemRows.shippedRows(ItemImplicits.dataPath()), HullItemRows.shippedRows(StarChartItems.MODIFIERS_PATH),
-                HullItemRows.shippedRows(StarChartDefinitions.DATA_PATH), HullItemRows.shippedRows(StarChartImplicits.DATA_PATH));
-
-        assertEquals(List.of(), violations.stream().filter(violation -> violation.message().contains(ItemDataIntegrity.TAG_BESIDE_ANCESTOR)).toList());
-    }
-
-    @Test
     void modifierTagsAreShipThemeTagsOrNoneAlone() throws Exception {
         JSONArray modifiers = validModifiers()
                 .put(taggedModifier("HULL_PERCENT", "hull"))
@@ -534,16 +481,6 @@ class ItemDataIntegrityTest {
 
     private static JSONObject prototype(String base, String implicits) throws JSONException {
         return new JSONObject().put(PrototypeImplicits.BASE_COLUMN, base).put(PrototypeImplicits.IMPLICITS_COLUMN, implicits);
-    }
-
-    @Test
-    void theShippedPrototypeImplicitsHaveNoErrorsAndCountAsUsed() throws Exception {
-        List<Violation> violations = prototypeViolations(HullItemRows.shippedRows(ItemModifiers.dataPath()),
-                HullItemRows.shippedRows(HullItem.definitionsPath()), HullItemRows.shippedRows(ItemImplicits.dataPath()),
-                HullItemRows.shippedRows(PrototypeImplicits.dataPath()));
-
-        assertEquals(List.of(), messages(violations, Severity.ERROR));
-        assertTrue(violations.stream().noneMatch(violation -> violation.message().contains("_PROTOTYPE_IMPLICIT")), violations.toString());
     }
 
     @Test

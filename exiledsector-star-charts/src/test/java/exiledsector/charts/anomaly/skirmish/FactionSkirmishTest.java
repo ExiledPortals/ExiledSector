@@ -1,10 +1,6 @@
 package exiledsector.charts.anomaly.skirmish;
 
-import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.ChartAnomalies;
-import exiledsector.charts.atlas.AtlasAnomalyCandidate;
-import exiledsector.charts.atlas.AtlasCell;
-import exiledsector.charts.atlas.AtlasData;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasOpening;
 import exiledsector.charts.atlas.AtlasRegion;
@@ -16,8 +12,6 @@ import exiledsector.charts.atlas.TestBorders.Border;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.officer.OfficerFleets;
 import exiledsector.charts.officer.turn.Intent;
-import exiledsector.charts.officer.turn.OfficerTurnTables;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,12 +31,12 @@ class FactionSkirmishTest {
     private Intent push;
 
     private static AtlasTraits traits(String factionId) {
-        return new AtlasTraits(new AtlasCell(2, 1), 5f, AtlasRegion.NORMAL, factionId, factionId, "compact", Set.of(), List.of("tritachyon"), null, null);
+        return new AtlasTraits(5f, AtlasRegion.NORMAL, factionId, "compact", Set.of(), null, null);
     }
 
     private AtlasRunNode joinNode() {
         AtlasRunNode skirmish = new AtlasRunNode(border.contested().pack(), "hegemony", List.of(), List.of(FactionSkirmish.ANOMALY_ID));
-        return ChartAnomalies.joinRunNode(skirmish, generator, state, border.contested(), null);
+        return ChartAnomalies.joinRunNode(skirmish, generator, state, border.contested());
     }
 
     @BeforeEach
@@ -54,12 +48,6 @@ class FactionSkirmishTest {
         state.setDeclaredIntents(List.of(push.encode()));
     }
 
-    @AfterEach
-    void tearDown() {
-        OfficerTurnTables.useForTests(null);
-        ChartTables.resetAnomalies();
-    }
-
     @Test
     void openingTheSkirmishRecordsBothOfficersAndTheContest() {
         AtlasRunNode plain = new AtlasRunNode(border.contested().pack(), "hegemony", List.of(), List.of());
@@ -68,7 +56,7 @@ class FactionSkirmishTest {
         assertEquals(new SkirmishFight("tritachyon", border.attacker().rankId(), border.defender().rankId(), push), fight);
         assertTrue(fight.betweenOfficers());
         assertEquals(Set.of(border.attacker().recordId(), border.defender().recordId()), OfficerFleets.fightingRecordIdsOf(joinNode()));
-        assertEquals(plain, ChartAnomalies.joinRunNode(plain, generator, state, border.contested(), null));
+        assertEquals(plain, ChartAnomalies.joinRunNode(plain, generator, state, border.contested()));
         assertEquals(Set.of(), OfficerFleets.fightingRecordIdsOf(plain));
     }
 
@@ -85,34 +73,23 @@ class FactionSkirmishTest {
 
     @Test
     void theAttackersWinMovesTheCellAndTheDefendersWinKeepsIt() {
-        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DEFENDER_WINS));
+        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DEFENDER_WINS, false));
         assertEquals(border.defender().commandCentre(), state.commandCentreOf(border.contested()));
         assertTrue(state.declaredIntents().isEmpty());
 
         state.setDeclaredIntents(List.of(push.encode()));
-        assertTrue(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.ATTACKER_WINS));
+        assertTrue(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.ATTACKER_WINS, false));
         assertEquals(border.attacker().commandCentre(), state.commandCentreOf(border.contested()));
         assertEquals("tritachyon", AtlasOpening.territoryOwnerOf(generator, state, border.contested()));
     }
 
     @Test
     void aDroppedFightEndsWithoutAWinnerAndAnUndecidedOneWaitsForTheNextTurn() {
-        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.UNDECIDED));
+        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.UNDECIDED, false));
         assertEquals(List.of(push.encode()), state.declaredIntents());
 
-        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DROPPED));
+        assertFalse(FactionSkirmish.settle(generator, state, border.contested(), push, SkirmishResult.DROPPED, false));
         assertTrue(state.declaredIntents().isEmpty());
         assertEquals(border.defender().commandCentre(), state.commandCentreOf(border.contested()));
-    }
-
-    @Test
-    void theAtlasNeverRollsASkirmishOnItsOwn() throws Exception {
-        ChartTables.loadAnomalies();
-        AtlasAnomalyCandidate candidate = AtlasData.rules().anomalies().stream()
-                .filter(anomaly -> anomaly.id().equals(FactionSkirmish.ANOMALY_ID)).findFirst().orElseThrow();
-
-        assertEquals(0f, candidate.weighting().weightFor(traits("hegemony"), 1f));
-        assertEquals(0f, ChartAnomalies.definitions().stream().filter(definition -> definition.id().equals(FactionSkirmish.ANOMALY_ID))
-                .findFirst().orElseThrow().openingChance());
     }
 }

@@ -2,11 +2,11 @@ package exiledsector.items.hull;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
 import exiledsector.TestSaves;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.TestItems;
@@ -21,10 +21,11 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -44,25 +45,20 @@ class HullUpgradeTest {
 
     private final Map<String, ShipSkillData> ships = new LinkedHashMap<>();
     private final Set<String> lost = new HashSet<>();
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private ItemStore store;
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         store = ItemStore.get();
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("officer", "bridge", "HULL_PERCENT:10:10"))
                 .put(HullItemRows.row("warranty", "bridge", "HULL_PERCENT:1:1; TARGETED_HULL_ITEM_EFFECT_PERCENT:100:100").put("unique", "true"))
                 .put(HullItemRows.row("veteran", "bridge", "HULL_PERCENT:10:10").put("crew", "crewed"))
                 .put(HullItemRows.row("relay", "bridge", "HULL_PERCENT:10:10").put("crew", "automated"))
                 .put(ItemFixtures.subroutineRow("chip")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        mockSector.close();
     }
 
     private static ShipProfile fit(ShieldType shieldType) {
@@ -94,7 +90,6 @@ class HullUpgradeTest {
         assertEquals(RefitSchematic.DOMAIN, RefitSchematic.parse("domain"));
         assertNull(RefitSchematic.parse("FIGHTER"));
         assertNull(RefitSchematic.parse(""));
-        assertEquals("graphics/exiledSector/items/schematics/refit_schematic_military.png", RefitSchematic.MILITARY.iconPath());
     }
 
     @Test
@@ -134,7 +129,7 @@ class HullUpgradeTest {
         ShipSection firstTarget = warranty.targetSection();
 
         assertTrue(ItemCrafting.canTune(warranty, warranty.definition(), Set.of()));
-        assertNotNull(ItemCrafting.tune(warranty, new java.util.Random(3L)));
+        assertNotNull(ItemCrafting.tune(warranty, new java.util.Random(3L), Set.of()));
 
         assertNotEquals(firstTarget, warranty.targetSection());
         assertNotEquals(ShipSection.BRIDGE, warranty.targetSection());

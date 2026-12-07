@@ -28,10 +28,6 @@ public final class SlipstreamRoute {
         }
     }
 
-    public List<Vector2f> points() {
-        return points;
-    }
-
     public float width() {
         return width;
     }

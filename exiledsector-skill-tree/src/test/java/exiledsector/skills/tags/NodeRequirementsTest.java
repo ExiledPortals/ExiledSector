@@ -7,12 +7,16 @@ import exiledsector.skills.ShipFacts;
 import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.ShipHullSizes;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -62,52 +66,62 @@ class NodeRequirementsTest {
     }
 
     private static boolean met(String tag, ShipProfile profile) {
-        return NodeRequirements.isSatisfiedBy(List.of(tag), profile);
+        return NodeRequirements.firstUnmet(List.of(tag), profile) == null;
     }
 
-    @Test
-    void reqShieldsIsMetByFrontAndOmniShieldsOnly() {
-        assertTrue(met("req_shields", shield(ShieldType.FRONT)));
-        assertTrue(met("req_shields", shield(ShieldType.OMNI)));
-        assertFalse(met("req_shields", shield(ShieldType.NONE)));
-        assertFalse(met("req_shields", shield(ShieldType.PHASE)));
+    private static Arguments row(String tag, String profileName, ShipProfile profile, boolean expectedMet) {
+        return Arguments.of(tag + (expectedMet ? " is met by " : " is not met by ") + profileName, tag, profile, expectedMet);
     }
 
-    @Test
-    void reqFrontShieldIsMetByFrontShieldsOnly() {
-        assertTrue(met("req_front_shield", shield(ShieldType.FRONT)));
-        assertFalse(met("req_front_shield", shield(ShieldType.OMNI)));
-        assertFalse(met("req_front_shield", shield(ShieldType.NONE)));
-        assertFalse(met("req_front_shield", shield(ShieldType.PHASE)));
+    static Stream<Arguments> requirementCases() {
+        return Stream.of(
+                row("req_shields", "a front shield", shield(ShieldType.FRONT), true),
+                row("req_shields", "an omni shield", shield(ShieldType.OMNI), true),
+                row("req_shields", "no shield", shield(ShieldType.NONE), false),
+                row("req_shields", "a phase cloak", shield(ShieldType.PHASE), false),
+                row("req_front_shield", "a front shield", shield(ShieldType.FRONT), true),
+                row("req_front_shield", "an omni shield", shield(ShieldType.OMNI), false),
+                row("req_front_shield", "no shield", shield(ShieldType.NONE), false),
+                row("req_front_shield", "a phase cloak", shield(ShieldType.PHASE), false),
+                row("req_omni_shield", "an omni shield", shield(ShieldType.OMNI), true),
+                row("req_omni_shield", "a front shield", shield(ShieldType.FRONT), false),
+                row("req_omni_shield", "no shield", shield(ShieldType.NONE), false),
+                row("req_omni_shield", "a phase cloak", shield(ShieldType.PHASE), false),
+                row("req_no_shields", "no shield", shield(ShieldType.NONE), true),
+                row("req_no_shields", "a front shield", shield(ShieldType.FRONT), false),
+                row("req_no_shields", "a phase cloak", shield(ShieldType.PHASE), false),
+                row("req_phase", "a phase cloak", shield(ShieldType.PHASE), true),
+                row("req_phase", "an omni shield", shield(ShieldType.OMNI), false),
+                row("req_phase", "no shield", shield(ShieldType.NONE), false),
+                row("req_phase", "a phase defense slot without a phase cloak", ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.PHASE).build(), false),
+                row("req_strikecraft_bays", "one bay", bays(1), true),
+                row("req_strikecraft_bays", "no bays", bays(0), false),
+                row("req_no_strikecraft_bays", "no bays", bays(0), true),
+                row("req_no_strikecraft_bays", "two bays", bays(2), false),
+                row("req_ballistic", "a ballistic weapon", weapons(WeaponKind.BALLISTIC), true),
+                row("req_ballistic", "energy and missile weapons", weapons(WeaponKind.ENERGY, WeaponKind.MISSILE), false),
+                row("req_missile", "a missile weapon", weapons(WeaponKind.MISSILE), true),
+                row("req_missile", "a ballistic weapon", weapons(WeaponKind.BALLISTIC), false),
+                row("req_energy", "an energy beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM), true),
+                row("req_energy", "a ballistic weapon", weapons(WeaponKind.BALLISTIC), false),
+                row("req_beam", "an energy beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM), true),
+                row("req_beam", "a non-beam energy weapon", weapons(WeaponKind.ENERGY, WeaponKind.NON_BEAM_ENERGY), false),
+                row("req_offensive_beam", "an offensive beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM), true),
+                row("req_offensive_beam", "a point defense beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM), false),
+                row("req_non_beam_energy", "a non-beam energy weapon", weapons(WeaponKind.ENERGY, WeaponKind.NON_BEAM_ENERGY), true),
+                row("req_non_beam_energy", "an energy beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM), false),
+                row("req_flagship", "the fleet flagship", flagship(true), true),
+                row("req_flagship", "another ship", flagship(false), false),
+                row("req_crewed", "a crewed ship", hull(HullSize.DESTROYER), true),
+                row("req_crewed", "an automated ship", automated(), false),
+                row("req_automated", "an automated ship", automated(), true),
+                row("req_automated", "a crewed ship", hull(HullSize.DESTROYER), false));
     }
 
-    @Test
-    void reqOmniShieldIsMetByOmniShieldsOnly() {
-        assertTrue(met("req_omni_shield", shield(ShieldType.OMNI)));
-        assertFalse(met("req_omni_shield", shield(ShieldType.FRONT)));
-        assertFalse(met("req_omni_shield", shield(ShieldType.NONE)));
-        assertFalse(met("req_omni_shield", shield(ShieldType.PHASE)));
-    }
-
-    @Test
-    void reqNoShieldsIsMetOnlyWithoutAnyShieldOrPhaseCloak() {
-        assertTrue(met("req_no_shields", shield(ShieldType.NONE)));
-        assertFalse(met("req_no_shields", shield(ShieldType.FRONT)));
-        assertFalse(met("req_no_shields", shield(ShieldType.PHASE)));
-    }
-
-    @Test
-    void reqPhaseIsMetOnlyByAPhaseCloak() {
-        assertTrue(met("req_phase", shield(ShieldType.PHASE)));
-        assertFalse(met("req_phase", shield(ShieldType.OMNI)));
-        assertFalse(met("req_phase", shield(ShieldType.NONE)));
-    }
-
-    @Test
-    void reqPhaseRejectsAPhaseDefenseSlotWithoutAPhaseCloak() {
-        ShipProfile phaseSlotWithoutCloak = ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.PHASE).build();
-
-        assertFalse(met("req_phase", phaseSlotWithoutCloak));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("requirementCases")
+    void eachRequirementIsMetOnlyByTheShipsItDescribes(String caseName, String tag, ShipProfile profile, boolean expectedMet) {
+        assertEquals(expectedMet, met(tag, profile));
     }
 
     @Test
@@ -116,73 +130,8 @@ class NodeRequirementsTest {
 
         assertTrue(met("req_phase", concordShift));
         assertTrue(met("req_omni_shield", concordShift));
-        assertNull(NodeRequirements.firstUnmetHullRequirement(List.of("req_non_phase_hull"), concordShift.facts(id -> false)));
-        assertTrue(concordShift.facts(id -> false).allowsPhaseNodes());
-    }
-
-    @Test
-    void reqFighterBaysNeedsAtLeastOneBay() {
-        assertTrue(met("req_strikecraft_bays", bays(1)));
-        assertFalse(met("req_strikecraft_bays", bays(0)));
-    }
-
-    @Test
-    void reqNoFighterBaysNeedsZeroBays() {
-        assertTrue(met("req_no_strikecraft_bays", bays(0)));
-        assertFalse(met("req_no_strikecraft_bays", bays(2)));
-    }
-
-    @Test
-    void reqBallisticNeedsAFittedBallisticWeapon() {
-        assertTrue(met("req_ballistic", weapons(WeaponKind.BALLISTIC)));
-        assertFalse(met("req_ballistic", weapons(WeaponKind.ENERGY, WeaponKind.MISSILE)));
-    }
-
-    @Test
-    void reqMissileNeedsAFittedMissileWeapon() {
-        assertTrue(met("req_missile", weapons(WeaponKind.MISSILE)));
-        assertFalse(met("req_missile", weapons(WeaponKind.BALLISTIC)));
-    }
-
-    @Test
-    void reqEnergyNeedsAFittedEnergyWeapon() {
-        assertTrue(met("req_energy", weapons(WeaponKind.ENERGY, WeaponKind.BEAM)));
-        assertFalse(met("req_energy", weapons(WeaponKind.BALLISTIC)));
-    }
-
-    @Test
-    void reqBeamNeedsAFittedBeamWeapon() {
-        assertTrue(met("req_beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM)));
-        assertFalse(met("req_beam", weapons(WeaponKind.ENERGY, WeaponKind.NON_BEAM_ENERGY)));
-    }
-
-    @Test
-    void reqOffensiveBeamNeedsAFittedBeamThatIsNotPointDefense() {
-        assertTrue(met("req_offensive_beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM)));
-        assertFalse(met("req_offensive_beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM)));
-        assertTrue(met("req_beam", weapons(WeaponKind.ENERGY, WeaponKind.BEAM)));
-    }
-
-    @Test
-    void reqNonBeamEnergyNeedsAFittedEnergyWeaponThatIsNotABeam() {
-        assertTrue(met("req_non_beam_energy", weapons(WeaponKind.ENERGY, WeaponKind.NON_BEAM_ENERGY)));
-        assertFalse(met("req_non_beam_energy", weapons(WeaponKind.ENERGY, WeaponKind.BEAM)));
-    }
-
-    @Test
-    void reqFlagshipNeedsTheFleetFlagship() {
-        assertTrue(met("req_flagship", flagship(true)));
-        assertFalse(met("req_flagship", flagship(false)));
-    }
-
-    @Test
-    void reqCrewedAndReqAutomatedSplitShipsOnTheAutomatedFlag() {
-        ShipProfile automated = automated();
-
-        assertTrue(met("req_crewed", hull(HullSize.DESTROYER)));
-        assertFalse(met("req_crewed", automated));
-        assertTrue(met("req_automated", automated));
-        assertFalse(met("req_automated", hull(HullSize.DESTROYER)));
+        assertNull(NodeRequirements.firstUnmetHullRequirement(List.of("req_non_phase_hull"), concordShift.facts(id -> false, null, id -> false)));
+        assertTrue(concordShift.facts(id -> false, null, id -> false).allowsPhaseNodes());
     }
 
     @Test
@@ -206,7 +155,6 @@ class NodeRequirementsTest {
         ShipProfile bare = profile(HullSize.FRIGATE, ShieldType.NONE, 0, Set.of(), false);
 
         assertNull(NodeRequirements.firstUnmet(tags, bare));
-        assertTrue(NodeRequirements.isSatisfiedBy(tags, bare));
     }
 
     @Test
@@ -216,7 +164,7 @@ class NodeRequirementsTest {
 
     @Test
     void noTagsAreAlwaysSatisfied() {
-        assertTrue(NodeRequirements.isSatisfiedBy(List.of(), hull(HullSize.FRIGATE)));
+        assertNull(NodeRequirements.firstUnmet(List.of(), hull(HullSize.FRIGATE)));
     }
 
     @Test
@@ -240,7 +188,7 @@ class NodeRequirementsTest {
         profiles.add(automated());
         profiles.add(scripted());
 
-        for (String requirement : SkillTags.REQUIREMENT) {
+        for (String requirement : NodeRequirements.TAGS) {
             if (SkillTags.isHullRequirement(requirement)) {
                 continue;
             }
@@ -258,12 +206,12 @@ class NodeRequirementsTest {
 
         assertNull(NodeRequirements.firstUnmetHullRequirement(tags, facts(false, false, HullMods.CIVGRADE::equals)));
         assertEquals("req_civilian_hull", NodeRequirements.firstUnmetHullRequirement(tags, facts(false, false, hullModId -> false)));
-        assertTrue(NodeRequirements.isSatisfiedBy(tags, everything()));
+        assertNull(NodeRequirements.firstUnmet(tags, everything()));
     }
 
     @Test
     void everyHullRequirementCanBeBothMetAndUnmet() {
-        for (String requirement : SkillTags.HULL_REQUIREMENT) {
+        for (String requirement : NodeRequirements.HULL_TAGS) {
             assertNull(NodeRequirements.firstUnmetHullRequirement(List.of(requirement), facts(false, true, hullModId -> true, true)), requirement);
             assertEquals(requirement, NodeRequirements.firstUnmetHullRequirement(List.of(requirement), facts(true, false, hullModId -> false, false)));
         }

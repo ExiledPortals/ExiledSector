@@ -9,7 +9,6 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.items.modifier.Luck;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.TooltipText;
@@ -219,10 +218,6 @@ final class AtlasTreeEffectsPanel {
         List<ChartGenContext.AppliedEffect> chartLines = new ArrayList<>();
         groups.forEach(group -> chartLines.addAll(group.effects().chartLines()));
         return FlareLuck.treeRolls(chartLines);
-    }
-
-    static List<StyledText> lines(AtlasTreeEffectGroups.Group group) {
-        return lines(group, Luck.BASE_ROLLS);
     }
 
     static List<StyledText> lines(AtlasTreeEffectGroups.Group group, int luckyRolls) {

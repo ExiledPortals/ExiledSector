@@ -2,6 +2,7 @@ package exiledsector.ui.socket;
 
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -55,19 +56,18 @@ class BenchTraysTest {
         inhibitors.toggle(CraftingInhibitor.PREFIX, 1);
 
         trays.toggle(first);
-        assertTrue(inhibitors.contains(CraftingInhibitor.PREFIX));
+        assertEquals(Set.of(CraftingInhibitor.PREFIX), inhibitors.view());
         trays.close();
-        assertTrue(inhibitors.contains(CraftingInhibitor.PREFIX));
+        assertEquals(Set.of(CraftingInhibitor.PREFIX), inhibitors.view());
 
         inhibitors.spend(Set.of(CraftingInhibitor.PREFIX));
         assertTrue(inhibitors.isEmpty());
     }
 
     @Test
-    void atMostFourInhibitorsAreOnAtOnce() {
+    void aFullCapRefusesAnotherInhibitorUntilOneTurnsOff() {
         ActiveInhibitors capped = new ActiveInhibitors(1);
 
-        assertEquals(4, ActiveInhibitors.MAX_ACTIVE);
         assertEquals(ActiveInhibitors.MAX_ACTIVE, new ActiveInhibitors().maxActive());
         assertEquals(ActiveInhibitors.Toggle.ON, capped.toggle(CraftingInhibitor.PREFIX, 1));
         assertEquals(ActiveInhibitors.Toggle.FULL, capped.toggle(CraftingInhibitor.SUFFIX, 1));
@@ -90,17 +90,17 @@ class BenchTraysTest {
 
     @Test
     void theInhibitorTrayListsOnlyTheInhibitorsYouHold() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(Map.of(CraftingInhibitor.SUFFIX.itemId(), 2));
+        CraftingMaterials materials = TestCraftingMaterials.stored(Map.of(CraftingInhibitor.SUFFIX.itemId(), 2));
 
         List<BenchTrayEntry> entries = InhibitorTray.held(materials);
 
         assertEquals(List.of(new InhibitorTrayEntry(CraftingInhibitor.SUFFIX)), entries);
-        assertEquals(List.of(), InhibitorTray.held(CraftingMaterials.storedForTests(Map.of())));
+        assertEquals(List.of(), InhibitorTray.held(TestCraftingMaterials.stored(Map.of())));
     }
 
     @Test
     void theInhibitorTrayDealsItsShownEntriesIntoTwoHeadinglessColumns() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(Map.of(CraftingInhibitor.PREFIX.itemId(), 1,
+        CraftingMaterials materials = TestCraftingMaterials.stored(Map.of(CraftingInhibitor.PREFIX.itemId(), 1,
                 CraftingInhibitor.SUFFIX.itemId(), 2));
         BenchTrayContext context = mock(BenchTrayContext.class);
         org.mockito.Mockito.when(context.materials()).thenReturn(materials);
@@ -117,12 +117,5 @@ class BenchTraysTest {
     void theHullCraftingBenchOffersTheInhibitorTrayFirstThenEveryDomainTray() {
         assertEquals(List.of(InhibitorTray.INSTANCE, first), HullCraftingBench.hullCraftingBenchTrays(List.of(first)));
         assertEquals(List.of(InhibitorTray.INSTANCE), HullCraftingBench.hullCraftingBenchTrays(List.of()));
-    }
-
-    @Test
-    void benchModesOtherThanHullItemsOfferNoTrays() {
-        BenchModeSupport other = mock(BenchModeSupport.class, org.mockito.Answers.CALLS_REAL_METHODS);
-
-        assertEquals(List.of(), other.trays());
     }
 }

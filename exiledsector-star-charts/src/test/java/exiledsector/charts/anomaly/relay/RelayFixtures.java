@@ -7,14 +7,12 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
+import com.fs.starfarer.campaign.rules.Memory;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -25,24 +23,10 @@ final class RelayFixtures {
     private RelayFixtures() {
     }
 
-    static MemoryAPI memory() {
-        Map<String, Object> stored = new HashMap<>();
-        MemoryAPI memory = mock(MemoryAPI.class);
-        doAnswer(invocation -> stored.put(invocation.getArgument(0), invocation.getArgument(1))).when(memory).set(anyString(), any());
-        doAnswer(invocation -> stored.remove((String) invocation.getArgument(0))).when(memory).unset(anyString());
-        when(memory.contains(anyString())).thenAnswer(invocation -> stored.containsKey((String) invocation.getArgument(0)));
-        when(memory.get(anyString())).thenAnswer(invocation -> stored.get((String) invocation.getArgument(0)));
-        when(memory.getString(anyString())).thenAnswer(invocation -> stored.get((String) invocation.getArgument(0)) instanceof String text ? text : null);
-        when(memory.getBoolean(anyString())).thenAnswer(invocation -> Boolean.TRUE.equals(stored.get((String) invocation.getArgument(0))));
-        when(memory.getLong(anyString())).thenAnswer(invocation -> stored.get((String) invocation.getArgument(0)) instanceof Number number
-                ? number.longValue() : 0L);
-        return memory;
-    }
-
     static CustomCampaignEntityAPI entity(Vector2f location) {
         Set<String> tags = new HashSet<>();
         CustomCampaignEntityAPI entity = mock(CustomCampaignEntityAPI.class);
-        MemoryAPI memory = memory();
+        MemoryAPI memory = new Memory();
         when(entity.getMemoryWithoutUpdate()).thenReturn(memory);
         when(entity.getLocation()).thenReturn(location);
         doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(entity).addTag(anyString());

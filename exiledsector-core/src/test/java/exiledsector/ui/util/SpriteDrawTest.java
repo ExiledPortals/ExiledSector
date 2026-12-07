@@ -1,15 +1,13 @@
 package exiledsector.ui.util;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.skills.skilleffect.render.SpriteCache;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.InOrder;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.awt.Color;
 
@@ -25,19 +23,14 @@ class SpriteDrawTest {
 
     private static final String PATH = "graphics/test.png";
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SettingsAPI settings;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
+        settings = game.settings();
     }
 
     @Test

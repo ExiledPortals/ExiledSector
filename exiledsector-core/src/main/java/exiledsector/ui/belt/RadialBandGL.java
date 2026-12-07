@@ -54,10 +54,6 @@ final class RadialBandGL {
                      RingWave outerWave) {
     }
 
-    static void strip(UnitCircle circle, int[] vertexRange, StripSpec spec) {
-        strip(circle, vertexRange, spec, BandPlacement.LOCAL);
-    }
-
     static void strip(UnitCircle circle, int[] vertexRange, StripSpec spec, BandPlacement placement) {
         int segments = circle.segments();
         if (vertexRange[1] <= segments) {

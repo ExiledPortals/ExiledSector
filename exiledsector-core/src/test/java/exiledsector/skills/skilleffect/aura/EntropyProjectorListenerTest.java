@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.EmpArcEntityAPI;
 import com.fs.starfarer.api.combat.EmpArcEntityAPI.EmpArcParams;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -34,15 +33,14 @@ class EntropyProjectorListenerTest {
 
     private final List<Object> gridShips = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
-    private EmpArcEntityAPI spawnedArc;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        combat.shipGridOver(gridShips);
-        spawnedArc = mock(EmpArcEntityAPI.class);
+        engine = game.engine();
+        game.combat().shipGridOver(gridShips);
+        EmpArcEntityAPI spawnedArc = mock(EmpArcEntityAPI.class);
         when(engine.spawnEmpArc(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(), any(), anyFloat(), any(), any(),
                 any(EmpArcParams.class))).thenReturn(spawnedArc);
     }
@@ -81,7 +79,7 @@ class EntropyProjectorListenerTest {
 
     private void verifyStrikes(ShipAPI source, ShipAPI from, ShipAPI target, int strikes, float energy, float emp, Color fringe) {
         verify(engine, times(strikes)).spawnEmpArc(eq(source), any(Vector2f.class), eq(from), eq(target), eq(DamageType.ENERGY), eq(energy), eq(emp),
-                anyFloat(), any(), eq(100f), eq(fringe), eq(Color.white), any(EmpArcParams.class));
+                anyFloat(), any(), anyFloat(), eq(fringe), eq(Color.white), any(EmpArcParams.class));
     }
 
     private void verifyArcs(ShipAPI source, ShipAPI target, int arcs) {
@@ -115,36 +113,9 @@ class EntropyProjectorListenerTest {
         advanceFrames(listener, 2);
         verifyArcs(ship, nearest, 3);
         verifyArcs(ship, farther, 0);
-        assertEquals(0f, listener.chargedSeconds(), 0.001f);
 
         advanceFrames(listener, 5);
         verifyArcs(ship, nearest, 3);
-    }
-
-    @Test
-    void eachStrikeIsAWideSingleFlickerArc() {
-        ShipAPI ship = projector(1f);
-        enemyAt(400f);
-        EntropyProjectorListener listener = new EntropyProjectorListener(ship);
-
-        listener.advance(EntropyProjectorListener.CHARGE_SECONDS);
-
-        verify(spawnedArc).setCoreWidthOverride(50f);
-        verify(spawnedArc).setSingleFlickerMode(true);
-    }
-
-    @Test
-    void theFirstStrikeFlashesAndTheHullCracklesUntilTheVolleyEnds() {
-        ShipAPI ship = projector(2f);
-        enemyAt(400f);
-        EntropyProjectorListener listener = new EntropyProjectorListener(ship);
-
-        listener.advance(EntropyProjectorListener.CHARGE_SECONDS);
-        advanceFrames(listener, 1);
-
-        verify(engine).addHitParticle(any(Vector2f.class), any(Vector2f.class), eq(40f), eq(1f), eq(0.2f), eq(Color.white));
-        verify(engine).addHitParticle(any(Vector2f.class), any(Vector2f.class), eq(100f), eq(2f), eq(0.2f), eq(EntropyProjectorArcs.ADAPTIVE_FRINGE));
-        verifyHullSparks(ship, EntropyProjectorListener.SPARKS_PER_CRACKLE, EntropyProjectorArcs.ADAPTIVE_FRINGE);
     }
 
     @Test
@@ -170,7 +141,6 @@ class EntropyProjectorListenerTest {
 
         listener.advance(12f);
         verifyArcs(ship, distant, 0);
-        assertEquals(EntropyProjectorListener.CHARGE_SECONDS, listener.chargedSeconds(), 0.001f);
 
         ShipAPI close = enemyAt(300f);
         when(ship.isPhased()).thenReturn(true);

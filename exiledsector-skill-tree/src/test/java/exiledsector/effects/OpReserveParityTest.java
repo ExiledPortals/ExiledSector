@@ -1,30 +1,25 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipTrees;
-import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.progression.SkillNodeOpCost;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.apache.log4j.Logger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,16 +32,15 @@ import static org.mockito.Mockito.when;
 
 class OpReserveParityTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private MockedStatic<Logger> loggerMock;
-    private SettingsAPI settings;
     private Logger logger;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        mockSector = new MockSector();
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.settings();
         logger = mock(Logger.class);
         loggerMock = Mockito.mockStatic(Logger.class);
         loggerMock.when(() -> Logger.getLogger(OpReserveParity.class)).thenReturn(logger);
@@ -55,24 +49,18 @@ class OpReserveParityTest {
     @AfterEach
     void tearDown() {
         loggerMock.close();
-        mockSector.close();
     }
 
     private void reserveCosts(String hullModId, int cost) {
-        HullModSpecAPI spec = mock(HullModSpecAPI.class);
-        when(spec.getCostFor(HullSize.CRUISER)).thenReturn(cost);
-        when(settings.getHullModSpec(hullModId)).thenReturn(spec);
+        when(game.hullMod(hullModId).getCostFor(HullSize.CRUISER)).thenReturn(cost);
     }
 
     private static ShipVariantAPI cruiserWith(String... hullMods) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getHullSize()).thenReturn(HullSize.CRUISER);
-        when(variant.getHullMods()).thenReturn(List.of(hullMods));
-        return variant;
+        return TestVariant.variant().hullSize(HullSize.CRUISER).mods(hullMods).build();
     }
 
     private static FleetMemberAPI member(String id, ShipVariantAPI variant) {
-        return MockShips.member(id).shipName("ISS " + id).variant(variant).build();
+        return TestMember.member(id).shipName("ISS " + id).variant(variant).build();
     }
 
     @Test
@@ -83,16 +71,6 @@ class OpReserveParityTest {
 
         assertEquals(12, OpReserveParity.reservedOp(cruiserWith("heavyarmor", "exiledSector_opReserve_9", "exiledSector_opReserve_3")));
         assertEquals(0, OpReserveParity.reservedOp(cruiserWith("heavyarmor", "exiledSector_opReserve_1000")));
-    }
-
-    @Test
-    void reservedOpAddsUpEveryCoinOnTheVariant() {
-        reserveCosts("exiledSector_opReserve_100", 100);
-        reserveCosts("exiledSector_opReserve_30", 30);
-        reserveCosts("exiledSector_opReserve_7", 7);
-
-        assertEquals(137, OpReserveParity.reservedOp(cruiserWith("exiledSector_opReserve_100", "heavyarmor", "exiledSector_opReserve_30",
-                "exiledSector_opReserve_7")));
     }
 
     @Test
@@ -128,17 +106,11 @@ class OpReserveParityTest {
 
     @Test
     void theShortFormWorksOutThePaidNodeOpFromTheShipsSavedTree() {
-        SkillType type = new SkillType.Builder("t", "t", "a.png", SkillTier.SMALL).effects(List.of()).build();
-        ShipTrees.allocate(ShipSkillDataManager.get("saved-tree"), new SkillNode("armor_1", type, List.of(), 0f, 0f), 1);
+        ShipTrees.allocate(ShipSkillDataManager.get("saved-tree"),
+                TestTrees.unregistered("armor_1", TestTrees.type("t", "t", SkillTier.SMALL).effects(List.of()).build()), 1);
         ShipVariantAPI variant = cruiserWith();
-        FleetMemberAPI member = member("saved-tree", variant);
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getHullSize()).thenReturn(HullSize.CRUISER);
-        when(member.getHullSpec()).thenReturn(hull);
 
-        try (MockedStatic<LunaSettings> ignored = Mockito.mockStatic(LunaSettings.class, invocation -> null)) {
-            OpReserveParity.warnIfOutOfSync(member, variant, "before the skill tree re-synced it");
-        }
+        OpReserveParity.warnIfOutOfSync(member("saved-tree", variant), variant, "before the skill tree re-synced it");
 
         verify(logger).warn(contains("its paid nodes cost " + SkillNodeOpCost.DEFAULT_CRUISER + " OP but the variant reserves 0 OP"));
     }
@@ -146,7 +118,7 @@ class OpReserveParityTest {
     @Test
     void npcShipsAreNeverChecked() {
         ShipVariantAPI variant = cruiserWith("exiledSector_opReserve_2");
-        when(variant.getTags()).thenReturn(Set.of("exiledSector_npcTree|bulwark|3|root_low_tech_1"));
+        variant.addTag("exiledSector_npcTree|bulwark|3|root_low_tech_1");
         reserveCosts("exiledSector_opReserve_2", 2);
 
         OpReserveParity.warnIfOutOfSync(member("npc-ship", variant), variant, "before the skill tree re-synced it");

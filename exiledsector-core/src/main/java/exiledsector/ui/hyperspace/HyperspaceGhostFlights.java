@@ -46,10 +46,6 @@ public final class HyperspaceGhostFlights {
         }
     }
 
-    int activeFlightCount() {
-        return flights.size();
-    }
-
     private GhostFlight launch(HyperspaceRoute route) {
         boolean forwards = random.nextBoolean();
         return forwards

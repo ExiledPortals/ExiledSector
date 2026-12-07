@@ -1,5 +1,6 @@
 package exiledsector.charts.tree;
 
+import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasGenerator;
@@ -9,9 +10,11 @@ import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashMap;
 import java.util.List;
@@ -28,19 +31,22 @@ import static org.mockito.Mockito.when;
 
 class AtlasTreeTest {
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private AtlasTreeData data;
     private AtlasState state;
 
     @BeforeEach
-    void setUp() {
-        data = AtlasTreeFixtures.data();
-        AtlasTreeData.use(data);
+    void setUp() throws Exception {
+        JSONObject types = new JSONObject(AtlasTreeFixtures.TYPES);
+        JSONObject tree = new JSONObject(AtlasTreeFixtures.TREE);
+        SettingsAPI settings = game.settings();
+        when(settings.loadJSON(AtlasTreeData.TYPES_PATH)).thenReturn(types);
+        when(settings.loadJSON(AtlasTreeData.TREE_PATH)).thenReturn(tree);
+        AtlasTreeData.load();
+        data = AtlasTreeData.get();
         state = new AtlasState(1L);
-    }
-
-    @AfterEach
-    void tearDown() {
-        AtlasTreeData.use(AtlasTreeData.empty());
     }
 
     @Test
@@ -86,20 +92,15 @@ class AtlasTreeTest {
     void theAtlasGeneratorIsRebuiltOnlyWhenTheAllocatedAtlasLinesChange() {
         SectorAPI sector = mock(SectorAPI.class);
         when(sector.getPersistentData()).thenReturn(new HashMap<>(Map.of(AtlasState.PERSISTENT_KEY, state)));
-        AtlasRuntime.invalidate();
-        try {
-            AtlasGenerator before = AtlasRuntime.generator(sector);
-            state.addAtlasPoints(3);
-            AtlasTree.allocatePath(state, data.node("b"));
-            assertSame(before, AtlasRuntime.generator(sector));
+        AtlasGenerator before = AtlasRuntime.generator(sector);
+        state.addAtlasPoints(3);
+        AtlasTree.allocatePath(state, data.node("b"));
+        assertSame(before, AtlasRuntime.generator(sector));
 
-            AtlasTree.allocate(state, data.node("c"));
-            AtlasGenerator after = AtlasRuntime.generator(sector);
-            assertNotSame(before, after);
-            assertEquals(1, after.effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
-        } finally {
-            AtlasRuntime.invalidate();
-        }
+        AtlasTree.allocate(state, data.node("c"));
+        AtlasGenerator after = AtlasRuntime.generator(sector);
+        assertNotSame(before, after);
+        assertEquals(1, after.effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
     }
 
     @Test
@@ -145,42 +146,32 @@ class AtlasTreeTest {
     void switchingAtlasSwitchesTheAtlasLinesTheGeneratorUses() {
         SectorAPI sector = mock(SectorAPI.class);
         when(sector.getPersistentData()).thenReturn(new HashMap<>(Map.of(AtlasState.PERSISTENT_KEY, state)));
-        AtlasRuntime.invalidate();
-        try {
-            state.addAtlasPoints(3);
-            AtlasTree.allocatePath(state, data.node("c"));
-            assertEquals(1, AtlasRuntime.generator(sector).effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
+        state.addAtlasPoints(3);
+        AtlasTree.allocatePath(state, data.node("c"));
+        assertEquals(1, AtlasRuntime.generator(sector).effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
 
-            state.selectAtlasLoadout(2);
-            assertEquals(AtlasEffects.NONE, AtlasRuntime.generator(sector).effects());
+        state.selectAtlasLoadout(2);
+        assertEquals(AtlasEffects.NONE, AtlasRuntime.generator(sector).effects());
 
-            state.selectAtlasLoadout(0);
-            assertEquals(1, AtlasRuntime.generator(sector).effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
-        } finally {
-            AtlasRuntime.invalidate();
-        }
+        state.selectAtlasLoadout(0);
+        assertEquals(1, AtlasRuntime.generator(sector).effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
     }
 
     @Test
     void aRunOpenedBeforeAtlasesExistedRevealsWithTheFirstAtlas() {
         SectorAPI sector = mock(SectorAPI.class);
         when(sector.getPersistentData()).thenReturn(new HashMap<>(Map.of(AtlasState.PERSISTENT_KEY, state)));
-        AtlasRuntime.invalidate();
-        try {
-            state.addAtlasPoints(3);
-            AtlasTree.allocatePath(state, data.node("c"));
-            state.selectAtlasLoadout(1);
-            ChartRun oldRun = new ChartRun("oldRun", "hyperspace", 0f, 0f, 1);
-            ChartRun lockedRun = new ChartRun("lockedRun", "hyperspace", 0f, 0f, 1);
-            lockedRun.recordAtlasMapEffects(AtlasEffects.NONE);
+        state.addAtlasPoints(3);
+        AtlasTree.allocatePath(state, data.node("c"));
+        state.selectAtlasLoadout(1);
+        ChartRun oldRun = new ChartRun("oldRun", "hyperspace", 0f, 0f, 1);
+        ChartRun lockedRun = new ChartRun("lockedRun", "hyperspace", 0f, 0f, 1);
+        lockedRun.recordAtlasMapEffects(AtlasEffects.NONE);
 
-            assertEquals(1, AtlasRuntime.generatorFor(sector, oldRun).effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
-            assertEquals(AtlasEffects.NONE, AtlasRuntime.generatorFor(sector, lockedRun).effects());
-            assertEquals(1, AtlasTree.atlasEffects(state, 0).count(AtlasModifier.ATLAS_VISIBILITY_LANES));
-            assertEquals(AtlasEffects.NONE, AtlasTree.atlasEffects(state));
-        } finally {
-            AtlasRuntime.invalidate();
-        }
+        assertEquals(1, AtlasRuntime.generatorFor(sector, oldRun).effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
+        assertEquals(AtlasEffects.NONE, AtlasRuntime.generatorFor(sector, lockedRun).effects());
+        assertEquals(1, AtlasTree.atlasEffects(state, 0).count(AtlasModifier.ATLAS_VISIBILITY_LANES));
+        assertEquals(AtlasEffects.NONE, AtlasTree.atlasEffects(state));
     }
 
     @Test

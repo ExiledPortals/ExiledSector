@@ -26,13 +26,16 @@ class IntrusionStrengthTest {
     @Test
     void civilianSubsystemsAndSensorDModsWeakenAShipsRating() {
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.hasHullMod(HullMods.CIVGRADE)).thenReturn(true);
         when(variant.getHullMods()).thenReturn(List.of(HullMods.CIVGRADE, HullMods.GLITCHED_SENSORS));
+        float sensorDModOnly = IntrusionStrength.subsystemPenalty(variant);
 
-        assertEquals(4f, IntrusionStrength.subsystemPenalty(variant), 1e-6f);
+        when(variant.hasHullMod(HullMods.CIVGRADE)).thenReturn(true);
+        float civilian = IntrusionStrength.subsystemPenalty(variant);
 
         when(variant.hasHullMod(HullMods.MILITARIZED_SUBSYSTEMS)).thenReturn(true);
-        assertEquals(1f, IntrusionStrength.subsystemPenalty(variant), 1e-6f);
+        assertEquals(1f, sensorDModOnly, 1e-6f);
+        assertTrue(civilian > sensorDModOnly);
+        assertEquals(sensorDModOnly, IntrusionStrength.subsystemPenalty(variant), 1e-6f);
     }
 
     @Test

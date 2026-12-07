@@ -23,7 +23,7 @@ import java.util.Set;
 
 final class VolumeCompass {
 
-    record Destination(String volume, float treeX, float treeY, Color colour, String label, boolean pinned) {
+    record Destination(float treeX, float treeY, Color colour, String label, boolean pinned) {
     }
 
     static final String ARROW_PATH = "graphics/icons/fleet0.png";
@@ -159,8 +159,7 @@ final class VolumeCompass {
         for (HyperspaceAnchor anchor : HyperspaceAnchor.collect(SkillTree.getDecorations())) {
             String volume = anchor.volume();
             if (discovered.contains(volume) && seen.add(volume)) {
-                found.add(new Destination(volume, anchor.x(), anchor.y(), colour(volume), Translation.text("hyperspace.volume." + volume),
-                        pinned.contains(volume)));
+                found.add(new Destination(anchor.x(), anchor.y(), colour(volume), Translation.text("hyperspace.volume." + volume), pinned.contains(volume)));
             }
         }
         return found;

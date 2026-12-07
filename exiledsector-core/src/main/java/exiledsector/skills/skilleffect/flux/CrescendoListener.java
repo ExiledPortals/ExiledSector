@@ -28,10 +28,6 @@ final class CrescendoListener extends ShipCombatListener implements AdvanceableL
         return Math.min(MAX_STACKS, (int) (Math.max(0f, steadySeconds) / SECONDS_PER_STACK));
     }
 
-    int stacks() {
-        return (int) crescendoTracker.appliedScale();
-    }
-
     @Override
     public void advance(float amount) {
         FluxTrackerAPI flux = ownerShip.getFluxTracker();

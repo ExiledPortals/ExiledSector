@@ -15,7 +15,7 @@ import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import exiledsector.skills.skilleffect.CombatQueries;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ class PhantomWakeListenerTest {
     private static final float LIFETIME_SECONDS = 3f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private CombatFleetManagerAPI fleetManager;
     private ShipVariantAPI afterimageVariant;
@@ -58,7 +58,7 @@ class PhantomWakeListenerTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         fleetManager = mock(CombatFleetManagerAPI.class);
         when(engine.getFleetManager(PLAYER_SIDE)).thenReturn(fleetManager);
         SettingsAPI settings = mock(SettingsAPI.class);
@@ -67,8 +67,8 @@ class PhantomWakeListenerTest {
         temporaryMember = mock(FleetMemberAPI.class, RETURNS_DEEP_STUBS);
         when(settings.createEmptyVariant(anyString(), any(ShipHullSpecAPI.class))).thenReturn(afterimageVariant);
         when(factory.createFleetMember(FleetMemberType.SHIP, afterimageVariant)).thenReturn(temporaryMember);
-        combat.global().when(Global::getSettings).thenReturn(settings);
-        combat.global().when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getSettings).thenReturn(settings);
+        game.global().when(Global::getFactory).thenReturn(factory);
 
         ownerShip = mock(ShipAPI.class);
         ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
@@ -187,7 +187,7 @@ class PhantomWakeListenerTest {
     }
 
     private void stubShipsNearTheAfterimage(ShipAPI... ships) {
-        combat.shipGridOver(List.of(ships));
+        game.combat().shipGridOver(List.of(ships));
     }
 
     private static ShipAPI shipAt(int owner, Vector2f location) {

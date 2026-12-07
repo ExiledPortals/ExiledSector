@@ -14,42 +14,13 @@ public final class VanillaHullModLines {
 
     private static final String PARAMETER = "%s";
 
-    public interface Source {
-        String descriptionFormat(String hullModId);
-
-        HullModEffect effect(String hullModId);
-    }
-
-    private static final Source GAME_SOURCE = new Source() {
-        @Override
-        public String descriptionFormat(String hullModId) {
-            HullModSpecAPI spec = spec(hullModId);
-            return spec == null ? null : spec.getDescriptionFormat();
-        }
-
-        @Override
-        public HullModEffect effect(String hullModId) {
-            HullModSpecAPI spec = spec(hullModId);
-            return spec == null ? null : spec.getEffect();
-        }
-
-        private HullModSpecAPI spec(String hullModId) {
-            return Global.getSettings() == null ? null : Global.getSettings().getHullModSpec(hullModId);
-        }
-    };
-
-    private static Source source = GAME_SOURCE;
-
     private VanillaHullModLines() {
     }
 
-    public static void install(Source installedSource) {
-        source = installedSource == null ? GAME_SOURCE : installedSource;
-    }
-
     public static List<StyledText> describe(String hullModId, HullSize hullSize) {
-        String format = source.descriptionFormat(hullModId);
-        HullModEffect effect = source.effect(hullModId);
+        HullModSpecAPI spec = Global.getSettings() == null ? null : Global.getSettings().getHullModSpec(hullModId);
+        String format = spec == null ? null : spec.getDescriptionFormat();
+        HullModEffect effect = spec == null ? null : spec.getEffect();
         if (format == null || effect == null || !effect.shouldAddDescriptionToTooltip(hullSize, null, true)) {
             return List.of();
         }

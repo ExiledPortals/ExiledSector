@@ -1,19 +1,16 @@
 package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class HullFormsTest {
 
     private SkillType adaptive;
@@ -28,11 +25,7 @@ class HullFormsTest {
     }
 
     private static ShipVariantAPI variantWith(String... hullModIds) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        for (String hullModId : hullModIds) {
-            when(variant.hasHullMod(hullModId)).thenReturn(true);
-        }
-        return variant;
+        return TestVariant.variant().mods(hullModIds).build();
     }
 
     @Test

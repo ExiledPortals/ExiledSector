@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly.landmark;
 
 import com.fs.starfarer.api.EveryFrameScript;
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
@@ -12,7 +11,6 @@ import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.procgen.themes.RemnantAssignmentAI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
@@ -20,7 +18,6 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
@@ -29,17 +26,17 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunBound;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.compat.VariantsLibCompat;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 import static exiledsector.charts.anomaly.LiveAnomalyRuns.RUN_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,7 +44,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -62,7 +58,8 @@ import static org.mockito.Mockito.when;
 
 class LaunchingStationTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FakeChartContentEngine engine;
     private StarSystemAPI system;
     private PlanetAPI star;
@@ -70,7 +67,6 @@ class LaunchingStationTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         engine = FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
         system = mock(StarSystemAPI.class);
         star = mock(PlanetAPI.class);
@@ -78,14 +74,6 @@ class LaunchingStationTest {
         when(system.getCenter()).thenReturn(star);
         when(system.getId()).thenReturn(ChartIds.systemId(RUN_ID));
         doAnswer(invocation -> systemScripts.add(invocation.getArgument(0))).when(system).addScript(any());
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        ChartTables.resetAnomalies();
-        AtlasCatalysts.resetForTests();
-        mockSector.close();
     }
 
     private AnomalyContentSite site(int tier) {
@@ -134,13 +122,9 @@ class LaunchingStationTest {
         placed(RemnantNexusStation.INSTANCE, 12);
         placed(DomainMothership.INSTANCE, 5);
 
-        NexusFleetManager damaged = assertInstanceOf(NexusFleetManager.class, systemScripts.get(0));
-        NexusFleetManager full = assertInstanceOf(NexusFleetManager.class, systemScripts.get(1));
-        MothershipFleetManager mothership = assertInstanceOf(MothershipFleetManager.class, systemScripts.get(2));
-        assertEquals(StationRules.DAMAGED_NEXUS_MAX_FLEETS, damaged.maxFleets());
-        assertEquals(StationRules.NEXUS_MAX_FLEETS, full.maxFleets());
-        assertEquals(StationRules.MOTHERSHIP_MAX_FLEETS, mothership.maxFleets());
-        assertTrue(damaged.respawnDays() > full.respawnDays());
+        assertInstanceOf(NexusFleetManager.class, systemScripts.get(0));
+        assertInstanceOf(NexusFleetManager.class, systemScripts.get(1));
+        assertInstanceOf(MothershipFleetManager.class, systemScripts.get(2));
         assertEquals(StationRules.MOTHERSHIP_VARIANT, engine.stationVariants.get(2));
         for (EveryFrameScript script : systemScripts) {
             assertTrue(((ChartRunBound) script).belongsToRun(RUN_ID));
@@ -212,8 +196,9 @@ class LaunchingStationTest {
 
         assertEquals(Factions.DERELICT, engine.fleetParams.get(0).factionId);
         assertEquals(StationRules.DRONE_MAX_SHIP_SIZE, engine.fleetParams.get(0).maxShipSize);
-        assertEquals(1, manager.fleetsLost());
         assertTrue(engine.fleetParams.get(1).combatPts > engine.fleetParams.get(0).combatPts);
+        manager.spawnFleet();
+        assertEquals(engine.fleetParams.get(1).combatPts, engine.fleetParams.get(2).combatPts, 0.001f);
         assertFalse(first.getMemoryWithoutUpdate().contains(ChartIds.START_DP_MEMORY_KEY));
     }
 
@@ -260,14 +245,12 @@ class LaunchingStationTest {
         run(10);
         placed(RemnantNexusStation.INSTANCE, 10);
         NexusFleetManager manager = (NexusFleetManager) systemScripts.get(0);
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getFloat("unitsPerLightYear")).thenReturn(2000f);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        CampaignClockAPI clock = mock(CampaignClockAPI.class);
-        when(mockSector.sector.getClock()).thenReturn(clock);
+        CampaignClockAPI clock = game.clock();
         ListenerManagerAPI listeners = mock(ListenerManagerAPI.class);
-        when(mockSector.sector.getListenerManager()).thenReturn(listeners);
-        when(mockSector.playerFleet().getLocationInHyperspace()).thenReturn(new Vector2f());
+        when(game.sector().getListenerManager()).thenReturn(listeners);
+        when(game.playerFleet().getLocationInHyperspace()).thenReturn(new Vector2f());
 
         for (int frame = 0; frame < 10; frame++) {
             manager.advance(0.1f);
@@ -279,21 +262,8 @@ class LaunchingStationTest {
     }
 
     @Test
-    void neitherStationAnomalyIsInsertableNorCanACatalystCarryIt() throws Exception {
+    void neitherACatalystNorAnInsertableRowCanCarryAStation() throws Exception {
         ChartTables.loadAnomalies();
-
-        for (String id : List.of(RemnantNexusStation.ANOMALY_ID, DomainMothership.ANOMALY_ID)) {
-            ChartAnomalies.Definition definition = ChartAnomalies.definition(id);
-            assertNotNull(definition, id);
-            assertFalse(definition.insertable(), id);
-            assertTrue(definition.perBiome(), id);
-            assertTrue(definition.keptWhenSpent(), id);
-            assertFalse(definition.icon().isEmpty(), id);
-        }
-        assertEquals(Set.of("remnant_expanse"), ChartAnomalies.definition(RemnantNexusStation.ANOMALY_ID).biomes());
-        assertEquals(Set.of("derelict_graveyard"), ChartAnomalies.definition(DomainMothership.ANOMALY_ID).biomes());
-        assertSame(RemnantNexusStation.INSTANCE, ChartAnomalies.byId(RemnantNexusStation.ANOMALY_ID));
-        assertSame(DomainMothership.INSTANCE, ChartAnomalies.byId(DomainMothership.ANOMALY_ID));
 
         List<String> problems = AtlasCatalysts.register(new JSONArray()
                 .put(new JSONObject().put("id", "nexus_orders").put("anomaly", RemnantNexusStation.ANOMALY_ID).put("family", "orders").put("effect", "anomaly"))

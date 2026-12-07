@@ -1,7 +1,7 @@
 package exiledsector.charts.officer.reward;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -26,12 +28,7 @@ class StartingItemOddsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        OfficerRewardTable.register(ChartTables.csvRows(OfficerRewardTable.PATH));
-    }
-
-    @AfterEach
-    void tearDown() {
-        OfficerRewardTable.clear();
+        TestCsv.load(OfficerRewardTable.ID_COLUMN, OfficerRewardTable.PATH, ChartTables.csvRows(OfficerRewardTable.PATH), OfficerRewardTable::load);
     }
 
     private static RewardCandidate candidate(RewardKind kind, String id, float weight) {
@@ -99,7 +96,7 @@ class StartingItemOddsTest {
             counts.add(OfficerRewardPool.startingItem(pool(), craftingOnly, odds, random).baseCount());
         }
 
-        assertEquals(Set.of(1, 2, 3, 4, 5, 6, 7), counts);
+        assertEquals(IntStream.rangeClosed(1, CraftingTier.LOW.maxCount()).boxed().collect(Collectors.toSet()), counts);
     }
 
     @Test

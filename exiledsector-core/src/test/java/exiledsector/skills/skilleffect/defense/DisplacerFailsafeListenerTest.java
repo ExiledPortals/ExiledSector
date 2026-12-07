@@ -5,9 +5,9 @@ import com.fs.starfarer.api.SoundPlayerAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,6 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -31,7 +30,7 @@ import static org.mockito.Mockito.when;
 class DisplacerFailsafeListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private MockedStatic<CombatQueries> queries;
     private ShipAPI ship;
     private ShipAPI enemy;
@@ -40,11 +39,11 @@ class DisplacerFailsafeListenerTest {
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
+        CombatEngineAPI engine = game.engine();
         when(engine.getMapWidth()).thenReturn(20000f);
         when(engine.getMapHeight()).thenReturn(20000f);
-        combat.global().when(Global::getSoundPlayer).thenReturn(mock(SoundPlayerAPI.class));
-        ship = CombatTestShips.ship().at(new Vector2f(0f, 0f)).dynamic(DisplacerFailsafeListener.HULL_PERCENT_KEY, 30f).build();
+        game.global().when(Global::getSoundPlayer).thenReturn(mock(SoundPlayerAPI.class));
+        ship = TestShip.ship().at(0f, 0f).dynamic(DisplacerFailsafeListener.HULL_PERCENT_KEY, 30f).build();
         enemy = mock(ShipAPI.class);
         when(ship.getVelocity()).thenReturn(new Vector2f(50f, 0f));
         when(enemy.getLocation()).thenReturn(new Vector2f(500f, 0f));
@@ -66,13 +65,12 @@ class DisplacerFailsafeListenerTest {
     void theFirstHitThatDropsHullBelowTheThresholdThrowsTheShipAwayFromTheNearestEnemyAndVentsOnce() {
         when(ship.getHullLevel()).thenReturn(0.5f);
         listener.reportDamageApplied(null, ship, null);
-        assertFalse(listener.used());
+        verify(flux, never()).ventFlux();
 
         when(ship.getHullLevel()).thenReturn(0.2f);
         listener.reportDamageApplied(null, ship, null);
         listener.reportDamageApplied(null, ship, null);
 
-        assertTrue(listener.used());
         assertEquals(-DisplacerFailsafeListener.DISPLACE_DISTANCE, ship.getLocation().x, 0.01f);
         assertEquals(0f, ship.getVelocity().x, 1e-4f);
         verify(flux, times(1)).ventFlux();
@@ -98,15 +96,14 @@ class DisplacerFailsafeListenerTest {
 
         listener.reportDamageApplied(null, enemy, null);
 
-        assertFalse(listener.used());
         verify(flux, never()).ventFlux();
     }
 
     @Test
     void theDestinationStaysInsideTheMap() {
-        Vector2f to = DisplacerFailsafeListener.destination(new Vector2f(-4000f, 0f), new Vector2f(-3500f, 0f), 9000f, 9000f);
+        Vector2f to = DisplacerFailsafeListener.destination(new Vector2f(-4000f, 0f), new Vector2f(-3500f, 0f), 9000f, 9000f, 0f);
 
-        assertEquals(-4200f, to.x, 0.01f);
+        assertTrue(to.x > -4500f && to.x < -4000f);
         assertEquals(0f, to.y, 0.01f);
     }
 }

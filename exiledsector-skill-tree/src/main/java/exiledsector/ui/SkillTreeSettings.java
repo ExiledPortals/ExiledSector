@@ -11,6 +11,7 @@ import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.skills.IntegrationCostSetting;
 import exiledsector.skills.IntegrationHoldSetting;
 import exiledsector.skills.SkillTreeSetting;
+import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.NpcTreeSize;
@@ -181,5 +182,18 @@ public final class SkillTreeSettings {
                 NpcBonusScale.DEFAULT_HIGH_TREE_POWER, 1, 300);
         npcPage.doubleSetting(NpcBonusScale.MAX_MULTIPLIER_FIELD_ID, "settings.npcBonusScale.maxMultiplier",
                 NpcBonusScale.DEFAULT_MAX_MULTIPLIER, 1.0, 10.0);
+
+        npcPage.header("exiledSector_npcEliteHeader", "settings.npcElite.header");
+        npcPage.text("exiledSector_npcEliteAbout", "settings.npcElite.about");
+        npcPage.intSetting(NpcElite.TREE_SIZE_MIN_PERCENT_FIELD_ID, untipped("settings.npcElite.treeSizeMin.name"),
+                NpcElite.DEFAULT_TREE_SIZE_MIN_PERCENT, NpcTreeSize.LOWEST_PERCENT, NpcTreeSize.HIGHEST_PERCENT);
+        npcPage.intSetting(NpcElite.TREE_SIZE_MAX_PERCENT_FIELD_ID, untipped("settings.npcElite.treeSizeMax.name"),
+                NpcElite.DEFAULT_TREE_SIZE_MAX_PERCENT, NpcTreeSize.LOWEST_PERCENT, NpcTreeSize.HIGHEST_PERCENT);
+        npcPage.intSetting(NpcElite.OTHER_SHIP_CHANCE_FIELD_ID, "settings.npcElite.otherShipChance",
+                NpcElite.DEFAULT_OTHER_SHIP_CHANCE_PERCENT, 0, 100);
+        npcPage.doubleSetting(NpcElite.BONUS_MULTIPLIER_FIELD_ID, "settings.npcElite.bonusMultiplier",
+                NpcElite.DEFAULT_BONUS_MULTIPLIER, 1.0, 10.0);
+        npcPage.intSetting(NpcElite.NODE_CAP_BONUS_PERCENT_FIELD_ID, "settings.npcElite.nodeCapBonus",
+                NpcElite.DEFAULT_NODE_CAP_BONUS_PERCENT, 0, NpcElite.MAX_NODE_CAP_BONUS_PERCENT);
     }
 }

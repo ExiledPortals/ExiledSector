@@ -131,10 +131,6 @@ public enum ForgeOperation {
         return !infuses() && this != TWICE_CORRUPT;
     }
 
-    public UseVerdict verdict(Item item) {
-        return verdict(item, ForgeInfusions.Source.NONE);
-    }
-
     public UseVerdict verdict(Item item, ForgeInfusions.Source infusion) {
         if (item == null) {
             return UseVerdict.refused(REFUSAL_PREFIX + "loadFirst");
@@ -158,14 +154,6 @@ public enum ForgeOperation {
 
     UseVerdict corruptionVerdict(Item item) {
         return item.corrupted() ? UseVerdict.refused(REFUSAL_PREFIX + "corrupted") : UseVerdict.ALLOW;
-    }
-
-    public boolean apply(Item item, ForgeChoice choice, Random random) {
-        return apply(item, choice, ForgeInfusions.Source.NONE, random);
-    }
-
-    public boolean apply(Item item, ForgeChoice choice, ForgeInfusions.Source infusion, Random random) {
-        return forge(item, choice, infusion, random) != null;
     }
 
     public ForgeResult forge(Item item, ForgeChoice choice, ForgeInfusions.Source infusion, Random random) {

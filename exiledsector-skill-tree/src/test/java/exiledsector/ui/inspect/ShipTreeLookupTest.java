@@ -2,21 +2,15 @@ package exiledsector.ui.inspect;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ClearedSkillTreeExtension;
-import exiledsector.skills.SkillDataResolver;
-import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
-import exiledsector.skills.SkillType;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Map;
@@ -29,39 +23,28 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ShipTreeLookupTest {
 
     private static final String NPC_TAG = "exiledSector_npcTree|bulwark|2|root_1,a_1";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private Map<String, Object> persistentData;
 
     @BeforeEach
     void setUp() {
-        SkillDataResolver.clearCache();
-        SkillTree.register(new SkillNode("root_1", new SkillType.Builder("root", "Root", "a.png", SkillTier.ROOT).build(), List.of(), 0f, 0f));
-        SkillTree.register(new SkillNode("a_1", new SkillType.Builder("a", "A", "a.png", SkillTier.SMALL).tags(List.of("ballistic")).build(), List.of("root_1"), 0f, 0f));
-        mockSector = new MockSector();
-        persistentData = mockSector.persistentData;
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        SkillDataResolver.clearCache();
+        TestTrees.root("root_1", "Root");
+        TestTrees.node("a_1", TestTrees.type("a", "A", SkillTier.SMALL).tags(List.of("ballistic")).build(), "root_1");
+        persistentData = game.persistentData();
     }
 
     private static FleetMemberAPI member(String id, boolean playerFleet, String... tags) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getTags()).thenReturn(List.of(tags));
-        FleetMemberAPI member = MockShips.member(id).variant(variant).build();
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         when(fleet.isPlayerFleet()).thenReturn(playerFleet);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
         when(fleetData.getFleet()).thenReturn(fleet);
-        when(member.getFleetData()).thenReturn(fleetData);
-        return member;
+        return TestMember.member(id).variantTags(tags).fleetData(fleetData).build();
     }
 
     @Test

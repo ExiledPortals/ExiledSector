@@ -265,18 +265,10 @@ public final class DormantFleets {
         fleet.getDetectedRangeMod().modifyMult(HIDDEN_MOD_ID, 0f);
     }
 
-    public static boolean isHidden(CampaignFleetAPI fleet) {
-        return fleet.getDetectedRangeMod().getMultBonus(HIDDEN_MOD_ID) != null;
-    }
-
     public static void reveal(CampaignFleetAPI fleet) {
         if (fleet != null) {
             fleet.getDetectedRangeMod().unmodifyMult(HIDDEN_MOD_ID);
         }
-    }
-
-    public static boolean corrupt(CampaignFleetAPI fleet, ChartGenContext context) {
-        return corrupt(fleet, context, 1);
     }
 
     public static boolean corrupt(CampaignFleetAPI fleet, ChartGenContext context, int times) {

@@ -5,10 +5,10 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
 import exiledsector.skills.SkillTypeEffect;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,28 +22,23 @@ class ItemHullSizeValuesTest {
 
     private static final String SCALED_POOL = "ARMOR_FLAT:5/10/15/20:2; HULL_MULT:4:6";
 
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
-
     @Test
     void aSlashSeparatedValueGivesEachHullSizeItsOwnFixedValue() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("scaled", "bridge", SCALED_POOL + "; SHIELD_ARC_FLAT:-1/-2.5/3/4")));
+        TestItemRows.register(new JSONArray().put(row("scaled", "bridge", SCALED_POOL + "; SHIELD_ARC_FLAT:-1/-2.5/3/4")));
 
         ItemDefinition definition = ItemDefinitions.get("scaled");
-        PoolEntry armor = definition.poolEntry("ARMOR_FLAT");
+        PoolEntry armor = TestItems.poolEntry(definition, "ARMOR_FLAT");
         assertEquals(2f, armor.weight());
-        assertEquals(List.of(5f, 10f, 15f, 20f), armor.hullValues());
-        assertEquals(armor.min(), armor.max());
-        assertEquals(List.of(-1f, -2.5f, 3f, 4f), definition.poolEntry("SHIELD_ARC_FLAT").hullValues());
-        assertEquals(1f, definition.poolEntry("SHIELD_ARC_FLAT").weight());
-        assertFalse(definition.poolEntry("HULL_MULT").scalesWithHullSize());
+        assertEquals(List.of(5f, 10f, 15f, 20f), armor.line().scaledValues());
+        assertEquals(armor.line().min(), armor.line().max());
+        assertEquals(List.of(-1f, -2.5f, 3f, 4f), TestItems.poolEntry(definition, "SHIELD_ARC_FLAT").line().scaledValues());
+        assertEquals(1f, TestItems.poolEntry(definition, "SHIELD_ARC_FLAT").weight());
+        assertFalse(TestItems.poolEntry(definition, "HULL_MULT").line().scalesWithHullSize());
     }
 
     @Test
     void badHullValuesSkipTheDefinition() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row("three_values", "bridge", "ARMOR_FLAT:5/10/15"))
                 .put(row("five_values", "bridge", "ARMOR_FLAT:5/10/15/20/25"))
                 .put(row("empty_value", "bridge", "ARMOR_FLAT:5//15/20"))
@@ -56,7 +51,7 @@ class ItemHullSizeValuesTest {
 
     @Test
     void eachHullSizeGetsItsOwnValueWhateverWasStored() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("scaled", "bridge", SCALED_POOL)));
+        TestItemRows.register(new JSONArray().put(row("scaled", "bridge", SCALED_POOL)));
         Item item = TestItems.withLines("socketable_1", "scaled", 1L,
                 List.of(new RolledLine("ARMOR_FLAT", 3f), new RolledLine("HULL_MULT", 5f)));
 
@@ -69,14 +64,14 @@ class ItemHullSizeValuesTest {
 
     @Test
     void aNewRollStoresTheFrigateValue() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("scaled", "bridge", "ARMOR_FLAT:5/10/15/20")));
+        TestItemRows.register(new JSONArray().put(row("scaled", "bridge", "ARMOR_FLAT:5/10/15/20")));
 
         assertEquals(List.of(new RolledLine("ARMOR_FLAT", 5f)), RolledModifier.lines(ItemRoller.roll(ItemDefinitions.get("scaled"), 7L)));
     }
 
     @Test
     void theGenericTooltipListsEveryHullSizeValueLikeVanilla() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("scaled", "bridge", SCALED_POOL)));
+        TestItemRows.register(new JSONArray().put(row("scaled", "bridge", SCALED_POOL)));
         Item item = TestItems.withLines("socketable_2", "scaled", 1L,
                 List.of(new RolledLine("ARMOR_FLAT", 5f), new RolledLine("HULL_MULT", 5f)));
 
@@ -90,7 +85,7 @@ class ItemHullSizeValuesTest {
 
     @Test
     void onAShipTheTooltipShowsOnlyThatHullSizesValueWithNoRange() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(row("scaled", "bridge", SCALED_POOL)));
+        TestItemRows.register(new JSONArray().put(row("scaled", "bridge", SCALED_POOL)));
         Item item = TestItems.withLines("socketable_3", "scaled", 1L, List.of(new RolledLine("ARMOR_FLAT", 5f)));
 
         String expanded = item.effectLines(true, HullSize.CAPITAL_SHIP).get(1).plain();

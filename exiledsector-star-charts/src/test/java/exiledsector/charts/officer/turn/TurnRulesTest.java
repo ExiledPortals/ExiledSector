@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TurnRulesTest {
 
-    private static final TurnRules RULES = OfficerTurnTables.DEFAULTS.withIntentWeights(Map.of(
+    private static final TurnRules RULES = new TurnRules(4, 6f, 50f, 6.25f, 10f, 1, 3, 2, 4, 50, 6, 2, 3, Map.of(
             "admiral", new IntentWeights(2f, 4f, 3f, 2f, 1f),
             "reckless", new IntentWeights(1f, 2f, 3f, 0.25f, 0.25f)));
 

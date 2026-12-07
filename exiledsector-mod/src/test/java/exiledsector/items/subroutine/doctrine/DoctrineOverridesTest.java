@@ -6,6 +6,7 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemCrafting;
@@ -18,6 +19,7 @@ import exiledsector.items.subroutine.UniqueSubroutineRadii;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.effects.DoctrineRevertConflicts;
 import exiledsector.effects.DoctrineRevertRelease;
@@ -93,7 +95,7 @@ class DoctrineOverridesTest {
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow("ARMOR_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "ARMOR_PERCENT:2:4", ""))
                 .put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:1:3", "")));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(ItemFixtures.subroutineRow(REWRITE, SubroutineKind.DOCTRINE))
                 .put(ItemFixtures.subroutineRow(AUGMENT, SubroutineKind.DOCTRINE))
                 .put(ItemFixtures.subroutineRow(NARROW, SubroutineKind.DOCTRINE))
@@ -221,7 +223,7 @@ class DoctrineOverridesTest {
 
     private static SkillType integrable(String id, String effectName, float normalMagnitude, float integratedMagnitude) {
         return type(id, SkillTier.NOTABLE, effectName, normalMagnitude)
-                .integratedEffects(new IntegratedEffects(List.of(effect(effectName, integratedMagnitude)), List.of()))
+                .integratedEffects(new IntegratedEffects(List.of(effect(effectName, integratedMagnitude)), List.of(), List.of()))
                 .build();
     }
 
@@ -294,7 +296,7 @@ class DoctrineOverridesTest {
         SkillType exclusiveOriginal = new SkillType.Builder("exclusive_original", "X", "a.png", SkillTier.NOTABLE)
                 .exclusiveSkillTypeIds(List.of("rival_type")).build();
         SkillType rival = new SkillType.Builder("rival_type", "R", "a.png", SkillTier.NOTABLE).build();
-        SkillNode exclusiveNode = new SkillNode("exclusive_node", exclusiveOriginal, List.of(), 0f, 0f);
+        SkillNode exclusiveNode = new SkillNode("exclusive_node", exclusiveOriginal, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
 
         assertTrue(new AllocatedNode(exclusiveNode, exclusiveOriginal).isExclusiveWith(rival));
         assertFalse(new AllocatedNode(exclusiveNode, SkillTree.getType("faction_a")).isExclusiveWith(rival));
@@ -319,7 +321,7 @@ class DoctrineOverridesTest {
         ShipFacts frigate = ShipFactsFixture.of(HullSize.FRIGATE, ShieldType.FRONT).baseArmor(100f).build();
         DoctrineOverrides.bindShipFacts(data, () -> frigate);
         return new AllocationCheck(data, SkillTree.topology(), socket.getId(), new AllocationCheck.Budget(100, 1, 100),
-                NodeEligibility.Context.of(data, frigate, null));
+                NodeEligibility.Context.of(data, frigate, null, null));
     }
 
     @Test
@@ -356,7 +358,7 @@ class DoctrineOverridesTest {
 
         data.unsocketItem(socket.getId());
         assertEquals("opt_a", choice.resolveEffectiveType(data).getId());
-        assertTrue(ShipTrees.forgetUnknownNodes(data, SkillTree.getAllNodes(), SkillTree.getAllTypes()).isEmpty());
+        assertTrue(ShipTrees.forgetUnknownNodes(data, SkillTree.getAllNodes(), SkillTree.getAllNodes(), SkillTree.getAllTypes()).isEmpty());
         assertTrue(data.isAllocated(choice.getId()));
     }
 
@@ -460,7 +462,7 @@ class DoctrineOverridesTest {
         int revisionBefore = doctrine.firmwareRevision();
 
         assertTrue(ItemCrafting.canTune(doctrine, doctrine.definition(), Set.of()));
-        assertSame(doctrine, ItemCrafting.tune(doctrine, new Random(5L)));
+        assertSame(doctrine, ItemCrafting.tune(doctrine, new Random(5L), Set.of()));
         data.markChanged();
 
         assertNotEquals(revisionBefore, doctrine.firmwareRevision());
@@ -469,7 +471,7 @@ class DoctrineOverridesTest {
 
     @Test
     void infestedArchivesShowTheirOwnRollLineAndConvertNodesWithoutARevision() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(ItemFixtures.subroutineRow(REWRITE, SubroutineKind.DOCTRINE))
                 .put(ItemFixtures.subroutineRow("seed", SubroutineKind.DOCTRINE).put("name", "Seed"))
                 .put(ItemFixtures.subroutineRow("graft", SubroutineKind.DOCTRINE).put("name", "Graft")));
@@ -519,7 +521,7 @@ class DoctrineOverridesTest {
     void aUniqueSubroutineWithARadiusCentresItOnItsSocketAndNamesItInTheTooltip() throws Exception {
         Item relic = ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(UNIQUE_RELIC), 1L));
         Item doctrine = ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(REWRITE), 1L));
-        UniqueSubroutineRadii.register(new JSONArray()
+        socketTree.loadUniqueRadii(new JSONArray()
                 .put(new JSONObject().put("id", UNIQUE_RELIC).put(UniqueSubroutineRadii.RADIUS_COLUMN, "extra_large"))
                 .put(new JSONObject().put("id", REWRITE).put(UniqueSubroutineRadii.RADIUS_COLUMN, "extra_large")));
 
@@ -537,7 +539,7 @@ class DoctrineOverridesTest {
     @Test
     void aUniqueSubroutineWithABadRadiusHasNone() throws Exception {
         Item relic = ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(UNIQUE_RELIC), 1L));
-        UniqueSubroutineRadii.register(new JSONArray().put(new JSONObject().put("id", UNIQUE_RELIC).put(UniqueSubroutineRadii.RADIUS_COLUMN, "huge")));
+        socketTree.loadUniqueRadii(new JSONArray().put(new JSONObject().put("id", UNIQUE_RELIC).put(UniqueSubroutineRadii.RADIUS_COLUMN, "huge")));
 
         assertNull(SubroutineRadius.footprint(relic, socket.getId()));
         assertEquals(List.of(), ((Subroutine) relic).kindLines());

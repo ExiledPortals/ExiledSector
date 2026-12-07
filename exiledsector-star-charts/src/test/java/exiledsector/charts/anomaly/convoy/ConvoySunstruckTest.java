@@ -2,7 +2,6 @@ package exiledsector.charts.anomaly.convoy;
 
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -13,6 +12,8 @@ import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.run.ChartRun;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -49,17 +50,6 @@ class ConvoySunstruckTest {
         return run;
     }
 
-    private static RepairTrackerAPI ship(CampaignFleetAPI fleet, float combatReadiness) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        RepairTrackerAPI repairs = mock(RepairTrackerAPI.class);
-        when(member.getRepairTracker()).thenReturn(repairs);
-        when(repairs.getCR()).thenReturn(combatReadiness);
-        FleetDataAPI data = mock(FleetDataAPI.class);
-        when(fleet.getFleetData()).thenReturn(data);
-        when(data.getMembersListCopy()).thenReturn(List.of(member));
-        return repairs;
-    }
-
     @Test
     void waitingConvoysRouteThroughTheStarFirstAndDepartedOnesKeepTheirRoute() {
         ConvoyState waiting = waitingConvoy(0, "planet_a", List.of("planet_x"));
@@ -86,8 +76,9 @@ class ConvoySunstruckTest {
     @Test
     void aSunstruckConvoyLosesCombatReadinessOnceWhenItsFirstBattleStarts() {
         ConvoyState convoy = waitingConvoy(0, "planet_a", List.of());
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        RepairTrackerAPI repairs = ship(fleet, 0.7f);
+        FleetMemberAPI ship = TestMember.member().cr(0.7f).build();
+        CampaignFleetAPI fleet = TestFleet.of(ship);
+        RepairTrackerAPI repairs = ship.getRepairTracker();
         ChartRun run = run(SUNSTRUCK_CONVOY, StellarFlares.ANOMALY_ID);
 
         ConvoySunstruck.wearDown(fleet, convoy, run);
@@ -99,8 +90,9 @@ class ConvoySunstruckTest {
 
     @Test
     void combatReadinessNeverDropsBelowZero() {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        RepairTrackerAPI repairs = ship(fleet, 0.1f);
+        FleetMemberAPI ship = TestMember.member().cr(0.1f).build();
+        CampaignFleetAPI fleet = TestFleet.of(ship);
+        RepairTrackerAPI repairs = ship.getRepairTracker();
 
         ConvoySunstruck.wearDown(fleet, waitingConvoy(0, "planet_a", List.of()), run(SUNSTRUCK_CONVOY, StellarFlares.ANOMALY_ID));
 
@@ -130,8 +122,9 @@ class ConvoySunstruckTest {
     void withoutTheFlaresOrTheNodeConvoysAreLeftAlone() {
         ConvoyState calm = waitingConvoy(0, "planet_a", List.of("planet_x"));
         ConvoyState unallocated = waitingConvoy(1, "planet_b", List.of("planet_y"));
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        RepairTrackerAPI repairs = ship(fleet, 0.7f);
+        FleetMemberAPI ship = TestMember.member().cr(0.7f).build();
+        CampaignFleetAPI fleet = TestFleet.of(ship);
+        RepairTrackerAPI repairs = ship.getRepairTracker();
 
         ConvoySunstruck.route(run(SUNSTRUCK_CONVOY, MagneticStorm.ANOMALY_ID), systemWithStar(), List.of(calm));
         ConvoySunstruck.route(run(List.of(), StellarFlares.ANOMALY_ID), systemWithStar(), List.of(unallocated));

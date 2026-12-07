@@ -5,6 +5,7 @@ import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRolls;
+import exiledsector.charts.officer.StartingItemRoll;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -48,7 +49,7 @@ class OfficerPortraitsTest {
 
     private static AtlasState board() {
         AtlasState state = new AtlasState(TestBorders.SEED);
-        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), CATALOGUE).forEach(state::putOfficer);
+        OfficerBoardGenerator.generate(TestBorders.SEED, RANKS, Map.of("hegemony", 1f), CATALOGUE, StartingItemRoll.NONE).forEach(state::putOfficer);
         assertTrue(state.officers().size() >= 3);
         return state;
     }

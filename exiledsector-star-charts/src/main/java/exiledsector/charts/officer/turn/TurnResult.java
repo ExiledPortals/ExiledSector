@@ -88,14 +88,6 @@ public record TurnResult(int turn, TurnCause cause, List<StandingChange> standin
         return standingChanges.stream().filter(StandingChange::rankChanged).toList();
     }
 
-    public StandingChange standingChange(int recordId) {
-        return standingChanges.stream().filter(change -> change.recordId() == recordId).findFirst().orElse(null);
-    }
-
-    public OfficerLoss lossOf(int recordId) {
-        return losses.stream().filter(loss -> loss.recordId() == recordId).findFirst().orElse(null);
-    }
-
     public List<String> encode() {
         List<String> lines = new ArrayList<>();
         lines.add(join(TURN_LINE, Integer.toString(turn), cause.kind().name(), Integer.toString(cause.officerRecordId())));

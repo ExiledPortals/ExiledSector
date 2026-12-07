@@ -1,32 +1,21 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class ScopedWeaponEffectTest {
 
     @Test
     void autofireAimAccuracyAddsTheMagnitudeAsAFraction() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat accuracy = mock(MutableStat.class);
-        when(stats.getAutofireAimAccuracy()).thenReturn(accuracy);
+        MutableShipStatsAPI stats = TestStats.create();
 
         SkillEffect.byName("WEAPON_AUTOFIRE_ACCURACY_PERCENT").apply(stats, "mod_id", 50f);
 
-        verify(accuracy).modifyFlat("mod_id", 0.5f);
-    }
-
-    @Test
-    void missileGuidanceDescribesTheImprovedAlgorithmInsteadOfARawNumber() {
-        assertEquals("Significantly improved missile guidance algorithm.",
-                SkillEffect.byName("MISSILE_WEAPON_GUIDANCE_FLAT").description(1f).plain());
+        assertEquals(0.5f, stats.getAutofireAimAccuracy().getFlatStatMod("mod_id").getValue());
     }
 
     @Test

@@ -29,8 +29,8 @@ class ScarDModsTest {
     private static final Function<String, Set<String>> TAGS_OF = TAGS::get;
     private static final List<String> POOL = List.copyOf(TAGS.keySet()).stream().sorted().toList();
 
-    private static ScarRow dModRow(boolean random, String... dModIds) {
-        return new ScarRow("test", ScarDetector.OVERLOADS, 1f, "", List.of(), List.of(dModIds), random, 0);
+    private static ScarRow dModRow(String... dModIds) {
+        return new ScarRow("test", ScarDetector.OVERLOADS, 1f, List.of(), List.of(dModIds), 0);
     }
 
     private static String pick(ScarRow row, List<String> held, HullFacts hull) {
@@ -39,19 +39,19 @@ class ScarDModsTest {
 
     @Test
     void theListedDModsAreTakenInOrder() {
-        ScarRow row = dModRow(false, "degraded_shields", "comp_armor");
+        ScarRow row = dModRow("degraded_shields", "comp_armor");
         assertEquals("degraded_shields", pick(row, List.of(), ScarFixtures.SHIELDED_WARSHIP));
         assertEquals("comp_armor", pick(row, List.of("degraded_shields"), ScarFixtures.SHIELDED_WARSHIP));
     }
 
     @Test
     void aDModTheHullCannotTakeIsSkipped() {
-        ScarRow row = dModRow(false, "degraded_shields", "comp_armor");
+        ScarRow row = dModRow("degraded_shields", "comp_armor");
         assertEquals("comp_armor", pick(row, List.of(), ScarFixtures.UNSHIELDED_WARSHIP));
-        assertEquals("comp_armor", pick(dModRow(false, "damaged_deck", "comp_armor"), List.of(), ScarFixtures.SHIELDED_WARSHIP));
-        assertEquals("damaged_deck", pick(dModRow(false, "damaged_deck", "comp_armor"), List.of(), ScarFixtures.OMNI_CARRIER));
-        assertEquals("comp_armor", pick(dModRow(false, "fragile_subsystems", "comp_armor"), List.of(), ScarFixtures.AUTOMATED_TIMELESS));
-        assertEquals("comp_armor", pick(dModRow(false, "glitched_sensors", "comp_armor"), List.of(), ScarFixtures.AUTOMATED_TIMELESS));
+        assertEquals("comp_armor", pick(dModRow("damaged_deck", "comp_armor"), List.of(), ScarFixtures.SHIELDED_WARSHIP));
+        assertEquals("damaged_deck", pick(dModRow("damaged_deck", "comp_armor"), List.of(), ScarFixtures.OMNI_CARRIER));
+        assertEquals("comp_armor", pick(dModRow("fragile_subsystems", "comp_armor"), List.of(), ScarFixtures.AUTOMATED_TIMELESS));
+        assertEquals("comp_armor", pick(dModRow("glitched_sensors", "comp_armor"), List.of(), ScarFixtures.AUTOMATED_TIMELESS));
     }
 
     @Test
@@ -63,25 +63,25 @@ class ScarDModsTest {
 
     @Test
     void onlyOneStructuralDModIsTaken() {
-        ScarRow row = dModRow(false, "comp_structure", "comp_hull");
+        ScarRow row = dModRow("comp_structure", "comp_hull");
         assertEquals("comp_hull", pick(row, List.of("damaged_struts"), ScarFixtures.SHIELDED_WARSHIP));
     }
 
     @Test
     void civilianOnlyDModsStayOffWarships() {
-        assertEquals("comp_hull", pick(dModRow(false, "increased_maintenance", "comp_hull"), List.of(), ScarFixtures.SHIELDED_WARSHIP));
+        assertEquals("comp_hull", pick(dModRow("increased_maintenance", "comp_hull"), List.of(), ScarFixtures.SHIELDED_WARSHIP));
     }
 
     @Test
     void whenTheListIsSpentARandomDModIsTaken() {
-        ScarRow row = dModRow(true, "comp_armor");
+        ScarRow row = dModRow("comp_armor");
         String picked = pick(row, List.of("comp_armor"), ScarFixtures.UNSHIELDED_WARSHIP);
         assertTrue(Set.of("comp_hull", "comp_structure", "damaged_struts", "fragile_subsystems", "glitched_sensors").contains(picked), picked);
     }
 
     @Test
     void theRandomPoolHonoursTheHull() {
-        ScarRow row = dModRow(true);
+        ScarRow row = dModRow();
         for (int seed = 0; seed < 50; seed++) {
             String picked = ScarDMods.pick(row, List.of("comp_armor", "comp_hull", "comp_structure"), ScarFixtures.UNSHIELDED_WARSHIP,
                     TAGS_OF, POOL, new Random(seed));
@@ -91,7 +91,7 @@ class ScarDModsTest {
 
     @Test
     void aSpentListFallsBackToAnyApplyingDMod() {
-        String picked = pick(dModRow(false, "comp_armor"), List.of("comp_armor"), ScarFixtures.SHIELDED_WARSHIP);
+        String picked = pick(dModRow("comp_armor"), List.of("comp_armor"), ScarFixtures.SHIELDED_WARSHIP);
         assertTrue(TAGS.containsKey(picked) && !"comp_armor".equals(picked), picked);
     }
 
@@ -99,12 +99,12 @@ class ScarDModsTest {
     void aShipWithFiveDModsTakesNoMore() {
         List<String> five = List.of("comp_armor", "comp_hull", "comp_structure", "degraded_shields", "glitched_sensors");
         assertEquals(ScarDMods.MAX_DMODS, five.size());
-        assertNull(pick(dModRow(true, "fragile_subsystems"), five, ScarFixtures.SHIELDED_WARSHIP));
+        assertNull(pick(dModRow("fragile_subsystems"), five, ScarFixtures.SHIELDED_WARSHIP));
     }
 
     @Test
     void noHullMeansNoDMod() {
-        assertNull(pick(dModRow(true, "comp_armor"), List.of(), null));
+        assertNull(pick(dModRow("comp_armor"), List.of(), null));
     }
 
     @Test

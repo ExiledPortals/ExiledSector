@@ -72,6 +72,7 @@ A scenario with a `"newGame"` object starts a new game instead of loading a save
 | `autopilot` | `on` (true) | the player ship's autopilot is in that state |
 | `expectPhased` | `ship` (`player`, `enemy`, a hull id, a variant id or a ship name), `phased` (true), `seconds` of real time (2) | the ship was in that phase state on every unpaused frame sampled over that time |
 | `speed` | `mult` | combat time runs at that multiple; `1` resets it |
+| `followShip` | `ship`, as for `expectPhased` (`player` by default); `zoom` (the current zoom) | the combat camera locks onto that ship at that zoom, ignoring the mouse, until the ship dies or the combat ends |
 | `recordStats` | `ship`: `player` (default), `enemy`, a hull id, a variant id or a ship name; `name` | the ship's modified stats, with each mod by source, are in `results.json` under `data.<name>` |
 | `recordDamage` | `name` (`damage`), `seconds` of combat time (20), `untilNoEnemies`, `minEnemyDamage` (0) | the time is up or no enemy is left, and the enemy side took at least `minEnemyDamage`; hull, armor, shield and EMP damage per side and per ship go under `data.<name>` |
 | `recordModules` | `name` (`modules`), `seconds` of combat time (20), `maxShake` (no limit) | the time is up, a ship with attached modules fought, and no module's mean frame-to-frame jump in its parent's frame, sampled after the engine step and again at render, went above `maxShake`; per module its shake, drift from its first position, engine-state flips, time mults and the parent's NPC tree go under `data.<name>` |
@@ -85,6 +86,7 @@ A scenario with a `"newGame"` object starts a new game instead of loading a save
 | `readyFleet` | `suppliesShare` (0.6), `clearCargo` (false) | with `clearCargo`, all cargo was thrown out first; every ship was repaired to full CR, crew was set to the fleet's minimum plus a tenth, fuel filled, and supplies set to that share of the free cargo space |
 | `saveGame` | | the campaign saved |
 | `addItem` | `item` (an item definition id such as `wormhole_anchor_hegemony`), `count` (1), `seed` (1), `modifiers` (rolled by the item when left out) | that many copies of the item, rolled from the seed with that many modifiers, were added to the player fleet's cargo |
+| `installHullItem` | `ship`, as for `openSkillTree`; `item` (a hull item definition id such as `unique_anger`), `seed` (1) | the item, rolled from the seed, went into storage and was socketed into its section on that ship, unlocking the section for free when it was locked |
 | `addSpecial` | `item` (a special item id such as `exiledSector_reforge_cipher`), `data`, `count` (1) | that many of the special item were added to the player fleet's cargo |
 | `addSchematic` | `tier` (`scrapped`, `standard`, `military` or `domain`); `count` (1) | that many Refit Schematics of the tier were added to the player fleet's cargo |
 | `addCargo` | `commodity`, `amount` | the commodity was added to the player fleet's cargo |

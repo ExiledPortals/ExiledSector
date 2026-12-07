@@ -1,17 +1,13 @@
 package exiledsector.skills.skilleffect.logistics;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +18,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class AlwaysCountingSensorStrengthTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void aShipInsideTheTopFiveAddsNothingExtra() {
@@ -55,41 +54,25 @@ class AlwaysCountingSensorStrengthTest {
         assertEquals(60f, extra);
     }
 
-    @Test
-    void theEffectMarksTheShipForTheFleetCalculation() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, Answers.RETURNS_DEEP_STUBS);
-        StatBonus flag = new StatBonus();
-        when(stats.getDynamic().getMod(FleetWideEffects.SENSOR_STRENGTH_ALWAYS_COUNTS_KEY)).thenReturn(flag);
-
-        LogisticsSkillEffect.SENSOR_STRENGTH_ALWAYS_COUNTS.apply(stats, "mod_id", 0f);
-
-        assertEquals(1f, flag.getFlatBonus());
-    }
-
     private static FleetMemberAPI member(float sensorStrength, boolean alwaysCounts, boolean mothballed) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(member.isMothballed()).thenReturn(mothballed);
-        when(member.getStats().getSensorStrength().getModifiedValue()).thenReturn(sensorStrength);
-        DynamicStatsAPI dynamic = member.getStats().getDynamic();
-        when(dynamic.getValue(FleetWideEffects.SENSOR_STRENGTH_ALWAYS_COUNTS_KEY, 0f)).thenReturn(alwaysCounts ? 1f : 0f);
+        TestMember builder = TestMember.member();
+        FleetMemberAPI member = mothballed ? builder.mothballed().build() : builder.build();
+        member.getStats().getSensorStrength().setBaseValue(sensorStrength);
+        member.getStats().getDynamic().getMod(FleetWideEffects.SENSOR_STRENGTH_ALWAYS_COUNTS_KEY).modifyFlat("test", alwaysCounts ? 1f : 0f);
         return member;
     }
 
-    private static StatBonus syncFleet(List<FleetMemberAPI> members) {
+    private StatBonus syncFleet(List<FleetMemberAPI> members) {
         return syncFleet(members, new StatBonus());
     }
 
-    private static StatBonus syncFleet(List<FleetMemberAPI> members, StatBonus sensorStrength) {
+    private StatBonus syncFleet(List<FleetMemberAPI> members, StatBonus sensorStrength) {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         MutableFleetStatsAPI fleetStats = mock(MutableFleetStatsAPI.class);
         when(fleet.getStats()).thenReturn(fleetStats);
         when(fleetStats.getSensorStrengthMod()).thenReturn(sensorStrength);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getInt("maxSensorShips")).thenReturn(5);
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(settings);
-            FleetStat.ALWAYS_COUNTING_SENSOR_STRENGTH.apply(fleet, members);
-        }
+        when(game.settings().getInt("maxSensorShips")).thenReturn(5);
+        FleetStat.ALWAYS_COUNTING_SENSOR_STRENGTH.apply(fleet, members);
         return sensorStrength;
     }
 

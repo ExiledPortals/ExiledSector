@@ -69,10 +69,6 @@ public record ChartTier(int tier, float fleetSize, int fleetsMin, int fleetsMax,
         };
     }
 
-    public float poiBudget() {
-        return cacheBudget + domainBudget + stationBudget + derelictBudget;
-    }
-
     public static ChartTier fallback(int tier) {
         int steps = Math.max(0, tier - 1);
         int levelMin = FALLBACK_FIRST_TIER_LEVEL + Math.round(FALLBACK_LEVELS_PER_TIER * steps);

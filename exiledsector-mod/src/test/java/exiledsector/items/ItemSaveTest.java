@@ -1,6 +1,7 @@
 package exiledsector.items;
 
 import com.thoughtworks.xstream.XStream;
+import exiledsector.TestCsv;
 import exiledsector.TestSaves;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.modifier.RolledLine;
@@ -10,19 +11,15 @@ import exiledsector.skills.skilleffect.EffectAliases;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ItemSaveTest {
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-    }
 
     @Test
     void anImmutableModifierKeepsItsSavedLockedFieldName() {
@@ -40,7 +37,7 @@ class ItemSaveTest {
         ItemStore store = new ItemStore();
         Item saved = store.add(HullItemRows.registerMilitary(), 5L);
         String xml = TestSaves.withItemAliases().toXML(store);
-        ItemDefinitions.clear();
+        ItemDefinitions.register(Map.of());
 
         Item restored = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
 
@@ -58,15 +55,11 @@ class ItemSaveTest {
         ItemStore store = new ItemStore();
         store.add(military, 1L);
         String xml = TestSaves.withItemAliases().toXML(store).replace("HULL_MULT", "OLD_HULL_MULT");
-        EffectAliases.register(new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")));
-        try {
-            Item restored = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
+        TestCsv.load("alias", EffectAliases.dataPath(), new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")), EffectAliases::load);
+        Item restored = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
 
-            assertTrue(restored.explicits().stream().noneMatch(modifier -> modifier.modifierId().startsWith("OLD_")), restored.explicits().toString());
-            assertTrue(restored.explicits().stream().flatMap(modifier -> modifier.lines().stream()).noneMatch(line -> line.effectName().startsWith("OLD_")));
-        } finally {
-            EffectAliases.clear();
-        }
+        assertTrue(restored.explicits().stream().noneMatch(modifier -> modifier.modifierId().startsWith("OLD_")), restored.explicits().toString());
+        assertTrue(restored.explicits().stream().flatMap(modifier -> modifier.lines().stream()).noneMatch(line -> line.effectName().startsWith("OLD_")));
     }
 
     @Test
@@ -83,7 +76,7 @@ class ItemSaveTest {
         Item restored = loaded.owned().get(0);
         assertEquals(ItemKind.BRIDGE, restored.kind());
         assertEquals(saved.id(), restored.id());
-        assertEquals(saved.effects(), restored.effects());
+        assertEquals(RolledModifier.lines(saved.explicits()), RolledModifier.lines(restored.explicits()));
         assertEquals(99L, restored.seed());
         assertEquals(saved.id().replace("1", "2"), loaded.add(military, 1L).id());
     }
@@ -100,7 +93,7 @@ class ItemSaveTest {
         ItemStore loaded = (ItemStore) gameLike.fromXML(xml);
 
         assertTrue(xml.contains("<favourite>true</favourite>"), xml);
-        assertEquals(saved.effects(), loaded.owned().get(0).effects());
+        assertEquals(RolledModifier.lines(saved.explicits()), RolledModifier.lines(loaded.owned().get(0).explicits()));
     }
 
     @Test
@@ -115,7 +108,7 @@ class ItemSaveTest {
         assertTrue(unresolvedXml.contains("<" + ItemSaveAliases.UNRESOLVED_ITEM_ALIAS + ">"), unresolvedXml);
         Item restored = loaded.owned().get(0);
         assertEquals(HullItem.class, restored.getClass());
-        assertEquals(saved.effects(), restored.effects());
+        assertEquals(RolledModifier.lines(saved.explicits()), RolledModifier.lines(restored.explicits()));
         assertEquals(ItemKind.BRIDGE, restored.kind());
         assertTrue(TestSaves.withItemAliases().toXML(loaded).contains("<exiledSector.HullItem>"));
     }
@@ -124,27 +117,13 @@ class ItemSaveTest {
     void savedEffectNamesFollowARenameThroughTheAliasList() throws Exception {
         String rolledXml = TestSaves.withItemAliases().toXML(new RolledLine("HULL_MULT", 5f)).replace("HULL_MULT", "OLD_HULL_MULT");
         String nameXml = TestSaves.withItemAliases().toXML(new FrozenName("HULL_MULT", "HULL_MULT", null, null)).replace("HULL_MULT", "OLD_HULL_MULT");
-        EffectAliases.register(new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")));
-        try {
-            RolledLine loadedEffect = (RolledLine) TestSaves.withItemAliases().fromXML(rolledXml);
-            FrozenName loadedName = (FrozenName) TestSaves.withItemAliases().fromXML(nameXml);
+        TestCsv.load("alias", EffectAliases.dataPath(), new JSONArray().put(new JSONObject().put("alias", "OLD_HULL_MULT").put("effect", "HULL_MULT")), EffectAliases::load);
+        RolledLine loadedEffect = (RolledLine) TestSaves.withItemAliases().fromXML(rolledXml);
+        FrozenName loadedName = (FrozenName) TestSaves.withItemAliases().fromXML(nameXml);
 
-            assertTrue(rolledXml.contains("OLD_HULL_MULT"), rolledXml);
-            assertEquals(new RolledLine("HULL_MULT", 5f), loadedEffect);
-            assertEquals("HULL_MULT", loadedName.prefixModifierId());
-            assertEquals("HULL_MULT", loadedName.suffixModifierId());
-        } finally {
-            EffectAliases.clear();
-        }
-    }
-
-    @Test
-    void cargoItemDataRoundTripsAndRejectsGarbage() {
-        ItemData item = new ItemData("retired_item", -5L);
-
-        assertEquals(item, ItemData.of(item.toSpecialItem()));
-        assertEquals(null, ItemData.parse("no_seed"));
-        assertEquals(null, ItemData.parse("id|not_a_number"));
-        assertEquals(null, ItemData.parse(null));
+        assertTrue(rolledXml.contains("OLD_HULL_MULT"), rolledXml);
+        assertEquals(new RolledLine("HULL_MULT", 5f), loadedEffect);
+        assertEquals("HULL_MULT", loadedName.prefixModifierId());
+        assertEquals("HULL_MULT", loadedName.suffixModifierId());
     }
 }

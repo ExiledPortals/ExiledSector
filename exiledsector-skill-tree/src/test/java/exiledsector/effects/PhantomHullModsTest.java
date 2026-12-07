@@ -12,11 +12,13 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -27,7 +29,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,7 +37,9 @@ class PhantomHullModsTest {
 
     private static final String HULL_MOD = "safetyoverrides";
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SettingsAPI settings;
     private HullModSpecAPI spec;
     private String effectClass;
@@ -44,27 +47,15 @@ class PhantomHullModsTest {
 
     @BeforeEach
     void setUp() {
-        PhantomHullMods.clearForTests();
         RecordingHullModEffect.CALLS.clear();
-        settings = mock(SettingsAPI.class);
-        when(settings.getScriptClassLoader()).thenReturn(PhantomHullModsTest.class.getClassLoader());
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        spec = mock(HullModSpecAPI.class);
-        when(spec.getId()).thenReturn(HULL_MOD);
-        when(settings.getHullModSpec(HULL_MOD)).thenReturn(spec);
+        settings = game.settings();
+        spec = game.hullMod(HULL_MOD);
         effectClass = RecordingHullModEffect.class.getName();
         when(spec.getEffectClass()).thenAnswer(invocation -> effectClass);
         doAnswer(invocation -> {
             effectClass = invocation.getArgument(0);
             return null;
         }).when(spec).setEffectClass(anyString());
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
-        PhantomHullMods.clearForTests();
     }
 
     private void engineCreatesEffectsLazily() {
@@ -79,11 +70,11 @@ class PhantomHullModsTest {
     }
 
     private static ShipAPI shipWith(boolean phantom) {
-        ShipAPI ship = mock(ShipAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(ship.getVariant()).thenReturn(variant);
-        when(variant.hasTag("exiledSector_installed_" + HULL_MOD)).thenReturn(phantom);
-        return ship;
+        TestVariant variant = TestVariant.variant();
+        if (phantom) {
+            variant.tags("exiledSector_installed_" + HULL_MOD);
+        }
+        return TestShip.ship().variant(variant.build()).build();
     }
 
     @Test
@@ -142,18 +133,17 @@ class PhantomHullModsTest {
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));
 
-        assertInstanceOf(RecordingHullModEffect.class, PhantomHullMods.vanillaEffect(createdEffect));
+        assertInstanceOf(RecordingHullModEffect.class, WrappingHullModEffect.unwrapped(createdEffect));
         HullModEffect plain = new RecordingHullModEffect();
-        assertEquals(plain, PhantomHullMods.vanillaEffect(plain));
+        assertEquals(plain, WrappingHullModEffect.unwrapped(plain));
     }
 
     @Test
     void anyHullModListRebuiltWithThisHullModAsksForTheRefitHidePass() {
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));
-        SectorAPI sector = mock(SectorAPI.class);
-        globalMock.when(Global::getSector).thenReturn(sector);
-        globalMock.when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        SectorAPI sector = game.sector();
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
 
         createdEffect.getDisplayCategoryIndex();
 
@@ -178,11 +168,8 @@ class PhantomHullModsTest {
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));
         ShipAPI ship = shipWith(false);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipVariantAPI variant = ship.getVariant();
-        when(stats.getVariant()).thenReturn(variant);
 
-        createdEffect.applyEffectsBeforeShipCreation(HullSize.CRUISER, stats, HULL_MOD);
+        createdEffect.applyEffectsBeforeShipCreation(HullSize.CRUISER, ship.getMutableStats(), HULL_MOD);
         createdEffect.advanceInCombat(ship, 0.1f);
 
         assertEquals(List.of("before:" + HULL_MOD, "advance"), RecordingHullModEffect.CALLS);
@@ -194,7 +181,7 @@ class PhantomHullModsTest {
     void campaignAdvanceSkipsTheVariantCheckWhenTheVanillaEffectHasNoCampaignAdvance() {
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
+        FleetMemberAPI member = TestMember.create();
 
         createdEffect.advanceInCampaign(member, 0.1f);
 
@@ -206,12 +193,8 @@ class PhantomHullModsTest {
         effectClass = CampaignAdvancingHullModEffect.class.getName();
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));
-        ShipVariantAPI realVariant = shipWith(false).getVariant();
-        ShipVariantAPI phantomVariant = shipWith(true).getVariant();
-        FleetMemberAPI realCopy = mock(FleetMemberAPI.class);
-        when(realCopy.getVariant()).thenReturn(realVariant);
-        FleetMemberAPI phantomCopy = mock(FleetMemberAPI.class);
-        when(phantomCopy.getVariant()).thenReturn(phantomVariant);
+        FleetMemberAPI realCopy = TestMember.member().variant(shipWith(false).getVariant()).build();
+        FleetMemberAPI phantomCopy = TestMember.member().variant(shipWith(true).getVariant()).build();
 
         createdEffect.advanceInCampaign(realCopy, 0.1f);
         createdEffect.advanceInCampaign(phantomCopy, 0.1f);
@@ -224,10 +207,10 @@ class PhantomHullModsTest {
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));
         ShipAPI ship = shipWith(true);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        MutableShipStatsAPI stats = ship.getMutableStats();
         ShipVariantAPI variant = ship.getVariant();
-        when(stats.getVariant()).thenReturn(variant);
-        when(stats.getFleetMember()).thenReturn(mock(FleetMemberAPI.class));
+        FleetMemberAPI member = TestMember.create();
+        when(stats.getFleetMember()).thenReturn(member);
 
         createdEffect.applyEffectsBeforeShipCreation(HullSize.CRUISER, stats, HULL_MOD);
         createdEffect.advanceInCombat(ship, 0.1f);
@@ -245,12 +228,9 @@ class PhantomHullModsTest {
         engineCreatesEffectsLazily();
         PhantomHullMods.install(List.of(HULL_MOD));
         ShipAPI ship = shipWith(true);
-        MutableShipStatsAPI opCostStats = mock(MutableShipStatsAPI.class);
-        ShipVariantAPI variant = ship.getVariant();
-        when(opCostStats.getVariant()).thenReturn(variant);
 
-        createdEffect.applyEffectsBeforeShipCreation(HullSize.CRUISER, opCostStats, HULL_MOD);
+        createdEffect.applyEffectsBeforeShipCreation(HullSize.CRUISER, ship.getMutableStats(), HULL_MOD);
 
-        verify(variant, never()).addPermaMod(anyString());
+        verify(ship.getVariant(), never()).addPermaMod(anyString());
     }
 }

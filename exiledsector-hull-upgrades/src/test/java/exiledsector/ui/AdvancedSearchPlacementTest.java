@@ -4,10 +4,13 @@ import exiledsector.ui.refit.RefitScreenLayout;
 import exiledsector.ui.section.SectionLayout;
 import exiledsector.ui.socket.AdvancedSearchLayout;
 import exiledsector.ui.socket.FreeArea;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AdvancedSearchPlacementTest {
@@ -47,34 +50,25 @@ class AdvancedSearchPlacementTest {
         assertEquals(HullItemsLayout.SCREEN_MARGIN, pane.paneLeft(), 0.001f, "the pane reaches the screen's left margin");
     }
 
-    @Test
-    void at1280WideThePaneTakesTheFleetListsRoomAndWrapsEachRowOntoTwoLines() {
-        Screen screen = screen(1280f, 720f);
-        AdvancedSearchLayout pane = screen.pane();
-
-        assertPlacedLeftOfThePanel(screen);
-        assertTrue(pane.paneWidth() >= FLEET_LIST_WIDTH, "width " + pane.paneWidth());
-        assertTrue(pane.twoLineRows());
+    static Stream<Arguments> screenSizes() {
+        return Stream.of(
+                Arguments.of(1280f, 720f, true),
+                Arguments.of(1920f, 1080f, false),
+                Arguments.of(2560f, 1440f, false));
     }
 
-    @Test
-    void at1920WideThePaneFillsTheRoomLeftOfThePanelWithOneLineRows() {
-        Screen screen = screen(1920f, 1080f);
+    @ParameterizedTest(name = "{0} x {1}")
+    @MethodSource("screenSizes")
+    void thePaneFillsTheRoomLeftOfThePanelAndWrapsRowsOnlyWhenNarrow(float screenWidth, float screenHeight, boolean twoLineRows) {
+        Screen screen = screen(screenWidth, screenHeight);
         AdvancedSearchLayout pane = screen.pane();
 
         assertPlacedLeftOfThePanel(screen);
-        assertEquals(screen.screenLayout().panelLeft() - HullItemsLayout.PANEL_MARGIN - HullItemsLayout.SCREEN_MARGIN, pane.paneWidth(), 0.001f);
-        assertTrue(pane.paneWidth() > 520f && pane.paneWidth() < 540f, "width " + pane.paneWidth());
-        assertFalse(pane.twoLineRows());
-    }
-
-    @Test
-    void at2560WideThePaneKeepsGrowingToFillTheRoomLeftOfThePanel() {
-        Screen screen = screen(2560f, 1440f);
-        AdvancedSearchLayout pane = screen.pane();
-
-        assertPlacedLeftOfThePanel(screen);
-        assertEquals(screen.screenLayout().panelLeft() - HullItemsLayout.PANEL_MARGIN - HullItemsLayout.SCREEN_MARGIN, pane.paneWidth(), 0.001f);
-        assertFalse(pane.twoLineRows());
+        assertEquals(twoLineRows, pane.twoLineRows());
+        if (twoLineRows) {
+            assertTrue(pane.paneWidth() >= FLEET_LIST_WIDTH, "width " + pane.paneWidth());
+        } else {
+            assertEquals(screen.screenLayout().panelLeft() - HullItemsLayout.PANEL_MARGIN - HullItemsLayout.SCREEN_MARGIN, pane.paneWidth(), 0.001f);
+        }
     }
 }

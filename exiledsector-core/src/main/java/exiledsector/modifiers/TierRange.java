@@ -23,10 +23,6 @@ public record TierRange(int minTier, int maxTier) {
         return new TierRange(minTier, maxTier);
     }
 
-    public boolean isAny() {
-        return equals(ANY);
-    }
-
     public boolean allows(int tier) {
         return tier == NO_TIER || (tier >= minTier && tier <= maxTier);
     }

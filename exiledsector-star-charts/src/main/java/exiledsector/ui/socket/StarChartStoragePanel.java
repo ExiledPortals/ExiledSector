@@ -103,10 +103,6 @@ public final class StarChartStoragePanel extends HoloPanel {
         return false;
     }
 
-    public void hideTooltip() {
-        queue(hoverTooltip::hide);
-    }
-
     @Override
     protected void onClose() {
         hoverTooltip.hide();

@@ -5,10 +5,9 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,14 +34,9 @@ class FactionEncounterGateTest {
     @BeforeEach
     void setUp() throws Exception {
         when(sector.getPlayerMemoryWithoutUpdate()).thenReturn(playerMemory);
-        NpcFactionVolumes.register(new JSONArray()
+        TestFactionVolumes.load(new JSONArray()
                 .put(new JSONObject().put("faction", "remnant").put("volume", "REDACTED"))
                 .put(new JSONObject().put("faction", "hegemony").put("volume", "hegemony")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        NpcFactionVolumes.clear();
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -24,10 +25,8 @@ class BattleEngagementTest {
     @Test
     void anUnfoughtEngagementCountsEveryShipOfTheFleetAsLostAtBaseDifficulty() {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        FleetMemberAPI destroyer = mock(FleetMemberAPI.class);
-        FleetMemberAPI cruiser = mock(FleetMemberAPI.class);
-        when(destroyer.getDeploymentPointsCost()).thenReturn(10f);
-        when(cruiser.getDeploymentPointsCost()).thenReturn(18f);
+        FleetMemberAPI destroyer = member("destroyer", 10f);
+        FleetMemberAPI cruiser = member("cruiser", 18f);
 
         BattleEngagement engagement = BattleEngagement.unfought(fleet, List.of(destroyer, cruiser));
 
@@ -45,8 +44,7 @@ class BattleEngagementTest {
         when(fleet.getFaction()).thenReturn(copy);
         MemoryAPI memory = mock(MemoryAPI.class);
         when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
-        FleetMemberAPI frigate = mock(FleetMemberAPI.class);
-        when(frigate.getDeploymentPointsCost()).thenReturn(5f);
+        FleetMemberAPI frigate = member("frigate", 5f);
         BattleEngagement engagement = BattleEngagement.unfought(fleet, List.of(frigate));
 
         assertEquals(Map.of("exiledSector_skirmish_attacker", 5f), engagement.deploymentPointsLostByFaction());
@@ -62,8 +60,7 @@ class BattleEngagementTest {
         when(faction.getId()).thenReturn("pirates");
         when(fleet.getFaction()).thenReturn(faction);
         when(fleet.getMemoryWithoutUpdate()).thenReturn(mock(MemoryAPI.class));
-        FleetMemberAPI frigate = mock(FleetMemberAPI.class);
-        when(frigate.getDeploymentPointsCost()).thenReturn(8f);
+        FleetMemberAPI frigate = member("frigate", 8f);
         BattleEngagement engagement = BattleEngagement.unfought(fleet, List.of(frigate));
 
         assertEquals(Map.of("pirates", 8f), engagement.deploymentPointsLostByFaction());
@@ -71,10 +68,7 @@ class BattleEngagementTest {
     }
 
     private static FleetMemberAPI member(String id, float deploymentPoints) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn(id);
-        when(member.getDeploymentPointsCost()).thenReturn(deploymentPoints);
-        return member;
+        return TestMember.member(id).deploymentPoints(deploymentPoints).build();
     }
 
     private static CampaignFleetAPI fleetOf(String factionId, MemoryAPI memory) {

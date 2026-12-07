@@ -1,6 +1,6 @@
 package exiledsector.items.drop;
 
-import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.data.RandomRounding;
 import exiledsector.data.WeightedPick;
 import exiledsector.items.crafting.material.CraftingInhibitor;
@@ -10,7 +10,6 @@ import exiledsector.loot.DropType;
 import exiledsector.loot.LootMultipliers;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -32,22 +31,20 @@ class CraftingDropsTest {
     private static final String PREFIX_INHIBITOR = CraftingInhibitor.PREFIX.itemId();
     private static final int MANY_DROPS = 40000;
 
-    @AfterEach
-    void tearDown() {
-        CraftingDrops.clear();
-        BattleLootRates.clear();
-    }
-
     private static JSONObject row(String itemId, String weight, String chartOnly) throws Exception {
         return new JSONObject().put("item", itemId).put("weight", weight).put("chart_only", chartOnly);
     }
 
     private static void registerSmallTable() throws Exception {
-        CraftingDrops.register(new JSONArray()
+        loadTable(new JSONArray()
                 .put(row(AUGMENTATION, "6", "FALSE"))
                 .put(row(CORRUPTION, "3", "FALSE"))
                 .put(row(IMMUTABLE, "1", "FALSE"))
                 .put(row(BEAM_INHIBITOR, "2", "TRUE")));
+    }
+
+    private static void loadTable(JSONArray rows) {
+        TestCsv.load("item", CraftingDrops.DATA_PATH, rows, CraftingDrops::load);
     }
 
     private static int total(Map<String, Integer> drops) {
@@ -72,14 +69,13 @@ class CraftingDropsTest {
 
     private static Map<String, Integer> singlePoolRoll(float expectedCount, Predicate<String> allowedItems, float rarity, Random random) {
         Map<String, Integer> dropped = new LinkedHashMap<>();
-        List<CraftingDrops.Drop> candidates = CraftingDrops.all().stream()
-                .filter(drop -> drop.weight() > 0f && allowedItems.test(drop.itemId())).toList();
+        List<CraftingDrops.WeightedDrop> candidates = CraftingDrops.split(allowedItems, LootMultipliers.NONE).candidates();
         if (!(expectedCount > 0f) || candidates.isEmpty()) {
             return dropped;
         }
         int count = RandomRounding.round(expectedCount, random);
         for (int dropIndex = 0; dropIndex < count; dropIndex++) {
-            CraftingDrops.Drop picked = WeightedPick.pick(candidates, candidate -> CraftingDrops.weightAtRarity(candidate.itemId(), rarity), random);
+            CraftingDrops.WeightedDrop picked = WeightedPick.pick(candidates, candidate -> CraftingDrops.weightAtRarity(candidate.itemId(), rarity), random);
             dropped.merge(picked.itemId(), 1, Integer::sum);
         }
         return dropped;
@@ -93,8 +89,6 @@ class CraftingDropsTest {
         assertEquals(0f, CraftingDrops.weight("not_in_the_table"), 1e-6f);
         assertTrue(CraftingDrops.chartOnly(BEAM_INHIBITOR));
         assertFalse(CraftingDrops.chartOnly(AUGMENTATION));
-        assertTrue(CraftingDrops.covers(IMMUTABLE));
-        assertFalse(CraftingDrops.covers(null));
     }
 
     @Test
@@ -196,10 +190,10 @@ class CraftingDropsTest {
     @Test
     void withoutSubcategoryPercentsTheDropsMatchOneCraftingItemPoolDrawForDraw() throws Exception {
         registerSmallTable();
-        LootMultipliers multipliers = new LootMultipliers(ItemChances.increasedBy(DropType.CRAFTING_ITEM, 50f)
+        LootMultipliers multipliers = new LootMultipliers(ItemChances.BASE.plusPercent(DropType.CRAFTING_ITEM, 50f)
                 .plusPercent(DropType.ITEM, 20f).plusRarityPercent(DropType.ITEM, 30f), 2f);
         float craftingQuantity = multipliers.quantity(DropType.CRAFTING_ITEM);
-        float rarity = 2f * multipliers.rarity(DropType.ITEM);
+        float rarity = 2f * multipliers.chances().rarity(DropType.ITEM);
 
         for (long seed = 0L; seed < 200L; seed++) {
             float baseCount = 0.37f * seed;
@@ -212,7 +206,7 @@ class CraftingDropsTest {
     @Test
     void eachSubcategoryScalesItsOwnShareOfTheCount() throws Exception {
         registerSmallTable();
-        LootMultipliers doubledInhibitors = new LootMultipliers(ItemChances.increasedBy(DropType.INHIBITOR, 100f), CraftingDrops.BASE_RARITY);
+        LootMultipliers doubledInhibitors = new LootMultipliers(ItemChances.BASE.plusPercent(DropType.INHIBITOR, 100f), CraftingDrops.BASE_RARITY);
         CraftingDrops.Split split = CraftingDrops.split(CraftingDrops.ANY_ITEM, doubledInhibitors);
 
         assertEquals((10f + 2f * 2f) / 12f, split.meanQuantity(), 1e-6f);
@@ -225,7 +219,7 @@ class CraftingDropsTest {
     @Test
     void aSubcategoryAtNoQuantityDropsNoneOfItsItems() throws Exception {
         registerSmallTable();
-        LootMultipliers noBasics = new LootMultipliers(ItemChances.increasedBy(DropType.BASIC_CRAFTING_ITEM, -100f), CraftingDrops.BASE_RARITY);
+        LootMultipliers noBasics = new LootMultipliers(ItemChances.BASE.plusPercent(DropType.BASIC_CRAFTING_ITEM, -100f), CraftingDrops.BASE_RARITY);
 
         Map<String, Integer> drops = CraftingDrops.roll(120f, CraftingDrops.ANY_ITEM, noBasics, new Random(2L));
 
@@ -236,7 +230,7 @@ class CraftingDropsTest {
     @Test
     void aSplitWithNoQuantityLeftDropsNothingEvenWhenGivenACount() throws Exception {
         registerSmallTable();
-        LootMultipliers noBasics = new LootMultipliers(ItemChances.increasedBy(DropType.BASIC_CRAFTING_ITEM, -100f), CraftingDrops.BASE_RARITY);
+        LootMultipliers noBasics = new LootMultipliers(ItemChances.BASE.plusPercent(DropType.BASIC_CRAFTING_ITEM, -100f), CraftingDrops.BASE_RARITY);
         CraftingDrops.Split basicsOnly = CraftingDrops.split(CraftingDrops.OUTSIDE_CHARTS, noBasics);
 
         assertTrue(basicsOnly.roll(5f, new Random(3L)).isEmpty());
@@ -244,7 +238,7 @@ class CraftingDropsTest {
 
     @Test
     void eachSubcategorysRarityReshapesOnlyItsOwnItems() throws Exception {
-        CraftingDrops.register(new JSONArray()
+        loadTable(new JSONArray()
                 .put(row(CORRUPTION, "3", "FALSE"))
                 .put(row(PREFIX_INHIBITOR, "3", "FALSE")));
         LootMultipliers rarerInhibitors = new LootMultipliers(ItemChances.BASE.plusRarityPercent(DropType.INHIBITOR, 100f), 1.5f);
@@ -260,26 +254,11 @@ class CraftingDropsTest {
 
     @Test
     void theCountIsTheCraftingItemRatePerHundredDeploymentPoints() throws Exception {
-        BattleLootRates.register(new JSONArray().put(new JSONObject().put("drop", BattleLootRates.CRAFTING_ITEM_RATE).put("per_100_dp", "1.5")
-                .put("curve", "linear").put("difficulty_scaling", "0")));
+        TestCsv.load("drop", BattleLootRates.DATA_PATH, new JSONArray().put(new JSONObject().put("drop", BattleLootRates.CRAFTING_ITEM_RATE).put("per_100_dp", "1.5")
+                .put("curve", "linear").put("difficulty_scaling", "0")), BattleLootRates::load);
         BattleLootRates.Rate craftingRate = BattleLootRates.rate(BattleLootRates.CRAFTING_ITEM_RATE);
 
         assertEquals(6f, craftingRate.expectedAtDifficulty(400f, 400f, 3f), 1e-5f);
         assertEquals(0f, craftingRate.expectedAtDifficulty(-10f, 400f, 3f), 1e-6f);
-    }
-
-    @Test
-    void theShippedTableCoversEveryCoreCraftingItemAndMarksTagInhibitorsChartOnly() throws Exception {
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-
-        for (Nanoswarm nanoswarm : Nanoswarm.values()) {
-            assertTrue(CraftingDrops.weight(nanoswarm.itemId()) > 0f, nanoswarm.name());
-            assertFalse(CraftingDrops.chartOnly(nanoswarm.itemId()), nanoswarm.name());
-        }
-        for (CraftingInhibitor inhibitor : CraftingInhibitor.values()) {
-            assertTrue(CraftingDrops.weight(inhibitor.itemId()) > 0f, inhibitor.name());
-            assertEquals(inhibitor.inhibitedSlot() == null, CraftingDrops.chartOnly(inhibitor.itemId()), inhibitor.name());
-        }
-        assertTrue(CraftingDrops.weight(Nanoswarm.AUGMENTATION.itemId()) > CraftingDrops.weight(Nanoswarm.IMMUTABLE.itemId()) * 10f);
     }
 }

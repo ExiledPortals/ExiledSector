@@ -10,8 +10,8 @@ Flux capacity works as the ship's mana pool. Auras become stronger than they are
 - Enemy auras reserve too, as curse auras do under Blasphemy. Every standing effect that the ship projects onto other ships in a radius counts as an aura, buff or debuff.
 - Auras cover fighters and drones, allied or enemy, unless blacklisted; station modules stay excluded. The blacklist, which reaches ships only: the d-mod aura, Repair Coordinator, Disabled enemy damage, Gravity Drag and Entropy Projector.
 - Proximity bonuses the ship itself gets (escort, formation speed, Panoptic Mesh), effects triggered by nearby destruction, and one-off support effects (shield damage sharing, hull damage ally repair, sacrifice) are not auras and never reserve.
-- Integrating a node never adds reservation. An integrated block may strengthen its aura or add a second main effect of the same aura, never a new reserving aura (`AuraNodeRulesTest`).
-- An aura with an equivalent hullmod never reserves (Entropy Projector, from the Adaptive and Abyssal Entropy Projector nodes). Nodes that stand in for a hullmod can't carry a reserving aura (`AuraNodeRulesTest`).
+- Integrating a node never adds reservation. An integrated block may strengthen its aura or add a second main effect of the same aura, never a new reserving aura (`SkillEffectDataTest`).
+- An aura with an equivalent hullmod never reserves (Entropy Projector, from the Adaptive and Abyssal Entropy Projector nodes). Nodes that stand in for a hullmod can't carry a reserving aura (`SkillEffectDataTest`).
 
 ## Auras
 

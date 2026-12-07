@@ -83,10 +83,6 @@ public final class PhantomHullMods {
         return PhantomHullModStatus.isActive(hullModId);
     }
 
-    public static HullModEffect vanillaEffect(HullModEffect effect) {
-        return WrappingHullModEffect.unwrapped(effect);
-    }
-
     static HullModEffect createOriginal(String hullModId) {
         String originalClass = ORIGINAL_EFFECT_CLASSES.get(hullModId);
         return originalClass == null ? null : instantiate(originalClass);
@@ -113,10 +109,5 @@ public final class PhantomHullMods {
             }
         }
         return null;
-    }
-
-    static void clearForTests() {
-        ORIGINAL_EFFECT_CLASSES.clear();
-        PhantomHullModStatus.clear();
     }
 }

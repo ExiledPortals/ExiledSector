@@ -1,39 +1,30 @@
 package exiledsector.items.anchor;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.loot.BattleLoot;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.unlock.AnchorFinds;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.RelockedGates;
 import exiledsector.skills.unlock.UnlockConditionType;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,60 +32,34 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class AnchorFindRecordingTest {
 
     private static final String NIGHTCROSS_ANCHOR = "wormhole_anchor_nightcross";
     private static final String HEGEMONY_ANCHOR = "wormhole_anchor_hegemony";
     private static final String NIGHTCROSS = "nightcross";
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
-    private final Map<String, Object> memoryValues = new HashMap<>();
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SectorAPI sector;
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(null);
-        MemoryAPI sectorMemory = mock(MemoryAPI.class);
-        memoryValues.put(JanusDevice.FLAG, true);
-        when(sectorMemory.getBoolean(anyString())).thenAnswer(call -> Boolean.TRUE.equals(memoryValues.get(call.<String>getArgument(0))));
-        doAnswer(call -> memoryValues.put(call.getArgument(0), call.getArgument(1))).when(sectorMemory).set(anyString(), any());
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        when(sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        ModManagerAPI modManager = mock(ModManagerAPI.class);
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(true);
-        when(settings.getModManager()).thenReturn(modManager);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        sector = game.sector();
+        game.memory().set(JanusDevice.FLAG, true);
+        game.enableMods(NightcrossCompat.MOD_ID);
         NodeGates.register(new JSONObject("{\"gate_found\": {\"anchors\": \"free\", \"unlockConditions\": [{\"type\": \"anchorFound\", \"volume\": \""
                 + NIGHTCROSS + "\"}]}}"));
 
-        SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
+        SkillType exitType = TestTrees.type("wormhole_exit", "Wormhole Exit", SkillTier.WORMHOLE_EXIT).build();
         SkillTree.register(new SkillNode("nightcross_wormhole_1", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of(NIGHTCROSS, "gate_found")));
         SkillTree.register(new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
         WormholeAnchorDefinitions.register(new JSONArray()
                 .put(anchorRow(NIGHTCROSS_ANCHOR, NIGHTCROSS, "nightcross_wormhole_1").put("drop_factions", "hegemony"))
                 .put(anchorRow(HEGEMONY_ANCHOR, "hegemony", "hegemony_2")));
-        NpcFactionVolumes.register(new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        NpcFactionVolumes.clear();
-        WormholeAnchorDefinitions.clear();
-        NodeGates.register(new JSONObject("{}"));
-        mockSector.close();
-        lunaSettingsMock.close();
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
     }
 
     private static JSONObject anchorRow(String id, String volume, String exitNode) throws Exception {

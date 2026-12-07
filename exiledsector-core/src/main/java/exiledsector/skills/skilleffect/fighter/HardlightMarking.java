@@ -35,11 +35,6 @@ final class HardlightMarking extends ShipCombatListener {
         return new FighterListenerEffect<>(magnitudeKey, FighterHits.class, (fighter, carrier) -> new FighterHits(of(carrier)));
     }
 
-    float markPercent(ShipAPI target) {
-        Mark mark = marksByTarget.get(target);
-        return mark == null || LiveCombat.elapsedSeconds() - mark.lastHitSeconds > RESET_AFTER_SECONDS ? 0f : mark.percent;
-    }
-
     float hit(ShipAPI target, float hitsWorth) {
         float now = LiveCombat.elapsedSeconds();
         Mark mark = marksByTarget.computeIfAbsent(target, ignored -> new Mark());

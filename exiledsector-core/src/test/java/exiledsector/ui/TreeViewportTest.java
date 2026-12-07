@@ -10,7 +10,7 @@ class TreeViewportTest {
 
     @Test
     void worldCoordinatesAreScaledByZoomAroundTheCenterWithYPointingUp() {
-        TreeViewport viewport = new TreeViewport(400f, 300f, 2f);
+        TreeViewport viewport = unboundedView(400f, 300f, 2f);
 
         assertEquals(400f, viewport.screenX(0f));
         assertEquals(300f, viewport.screenY(0f));
@@ -21,7 +21,7 @@ class TreeViewportTest {
 
     @Test
     void screenPointsMapBackToTheWorldPointsTheyShow() {
-        TreeViewport viewport = new TreeViewport(400f, 300f, 2f);
+        TreeViewport viewport = unboundedView(400f, 300f, 2f);
 
         assertEquals(10f, viewport.worldX(420f));
         assertEquals(10f, viewport.worldY(280f));
@@ -52,6 +52,11 @@ class TreeViewportTest {
 
     @Test
     void aViewportWithoutBoundsShowsEverything() {
-        assertTrue(new TreeViewport(0f, 0f, 1f).isVisible(1e9f, -1e9f, 1f));
+        assertTrue(unboundedView(0f, 0f, 1f).isVisible(1e9f, -1e9f, 1f));
+    }
+
+    private static TreeViewport unboundedView(float centerX, float centerY, float zoom) {
+        return new TreeViewport(centerX, centerY, zoom, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY,
+                Float.POSITIVE_INFINITY);
     }
 }

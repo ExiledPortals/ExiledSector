@@ -29,18 +29,14 @@ public final class AtlasTreeData {
 
     private static AtlasTreeData loaded = empty();
 
-    private final Map<String, AtlasTreeType> types;
     private final TreeTopology<AtlasTreeNode> topology;
     private final Decorations decorations;
-    private final List<String> volumes;
     private final AtlasTreeBodies bodies;
 
-    private AtlasTreeData(Map<String, AtlasTreeType> types, TreeLayoutReader.Layout<AtlasTreeNode> layout, Map<String, AtlasBody> bodiesById) {
-        this.types = Map.copyOf(types);
+    private AtlasTreeData(TreeLayoutReader.Layout<AtlasTreeNode> layout, Map<String, AtlasBody> bodiesById) {
         this.bodies = AtlasTreeBodies.of(layout.nodes(), bodiesById);
         this.topology = TreeTopology.of(layout.nodes(), TreeTopology.ConnectorLinks.of(layout.connectorCurves(), layout.hiddenConnectors()));
         this.decorations = layout.decorations();
-        this.volumes = List.copyOf(layout.volumes());
     }
 
     public static void load() {
@@ -51,16 +47,8 @@ public final class AtlasTreeData {
         return loaded;
     }
 
-    static void use(AtlasTreeData data) {
-        loaded = data;
-    }
-
     static AtlasTreeData empty() {
-        return new AtlasTreeData(Map.of(), TreeLayoutReader.Layout.empty(), Map.of());
-    }
-
-    static AtlasTreeData parse(JSONObject typesJson, JSONObject treeJson) {
-        return parse(typesJson, treeJson, null);
+        return new AtlasTreeData(TreeLayoutReader.Layout.empty(), Map.of());
     }
 
     static AtlasTreeData parse(JSONObject typesJson, JSONObject treeJson, JSONObject bodiesJson) {
@@ -68,7 +56,7 @@ public final class AtlasTreeData {
         List<String> volumes = treeJson == null ? List.of() : TreeLayoutReader.parseVolumes(treeJson, TREE_PATH);
         Set<String> volumeIds = Set.copyOf(volumes);
         TreeLayoutReader.Layout<AtlasTreeNode> layout = TreeLayoutReader.read(treeJson, TREE_PATH, volumeIds::contains, nodeFactory(types));
-        AtlasTreeData data = new AtlasTreeData(types, layout, AtlasBodyReader.parse(bodiesJson));
+        AtlasTreeData data = new AtlasTreeData(layout, AtlasBodyReader.parse(bodiesJson));
         for (String issue : WormholePairValidator.findIssues(layout.nodes())) {
             LOG.error("[ExiledSector] " + TREE_PATH + ": " + issue);
         }
@@ -111,7 +99,7 @@ public final class AtlasTreeData {
         String tierName = typeJson.optString("tier", null);
         SkillTier tier = tierName == null ? SkillTier.SMALL : tierNamed(tierName);
         AtlasTreeEffects effects = parseEffects(id, typeJson.optJSONArray("effects"));
-        return new AtlasTreeType(id, typeJson.optString("name", id), typeJson.optString("icon", null), tier, effects.chartLines(), effects.atlasLines(),
+        return new AtlasTreeType(id, typeJson.optString("name", id), tier, effects.chartLines(), effects.atlasLines(),
                 typeJson.optString("flavour", null), TreeJson.stringList(typeJson.optJSONArray("tags")));
     }
 
@@ -155,19 +143,11 @@ public final class AtlasTreeData {
         return topology.node(nodeId);
     }
 
-    public AtlasTreeType type(String typeId) {
-        return types.get(typeId);
-    }
-
     public AtlasTreeBodies bodies() {
         return bodies;
     }
 
     public Decorations decorations() {
         return decorations;
-    }
-
-    public List<String> volumes() {
-        return volumes;
     }
 }

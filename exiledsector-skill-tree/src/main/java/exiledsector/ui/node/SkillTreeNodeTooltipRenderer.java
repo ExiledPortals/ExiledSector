@@ -85,8 +85,8 @@ final class SkillTreeNodeTooltipRenderer {
     private final Map<Boolean, TextLabel> footers = new HashMap<>();
     private final Map<String, TextLabel> flavours = new HashMap<>();
     private final Map<String, List<SkillTreeTooltipTable>> tablesByType = new HashMap<>();
-    private final Map<String, List<SkillTreeTooltipTable>> riftTablesByType = new HashMap<>();
-    private int riftTablesStatsRevision = -1;
+    private final Map<String, List<SkillTreeTooltipTable>> shipTablesByType = new HashMap<>();
+    private int shipTablesStatsRevision = -1;
     private String hoveredCostKey;
     private float hoveredItemsHeld;
 
@@ -268,26 +268,35 @@ final class SkillTreeNodeTooltipRenderer {
     }
 
     private List<SkillTreeTooltipTable> tablesFor(SkillType type, int statsRevision) {
-        if (statsRevision != riftTablesStatsRevision) {
-            riftTablesByType.clear();
-            riftTablesStatsRevision = statsRevision;
+        if (statsRevision != shipTablesStatsRevision) {
+            shipTablesByType.clear();
+            shipTablesStatsRevision = statsRevision;
         }
         List<SkillTreeTooltipTable> cached = tablesByType.get(type.getId());
         if (cached == null) {
-            cached = riftTablesByType.get(type.getId());
+            cached = shipTablesByType.get(type.getId());
         }
         if (cached != null) {
             return cached;
         }
-        boolean riftStrike = RiftStrikeTooltipTable.appliesTo(type);
-        List<TooltipTable> tables = riftStrike ? RiftStrikeTooltipTable.forType(type, fleetMember)
-                : HullModTooltipTables.forType(type, fleetMember.getHullSpec());
+        List<TooltipTable> shipTables = shipTables(type);
+        List<TooltipTable> tables = shipTables != null ? shipTables : HullModTooltipTables.forType(type, fleetMember.getHullSpec());
         List<SkillTreeTooltipTable> measured = new ArrayList<>();
         for (TooltipTable table : tables) {
             measured.add(SkillTreeTooltipTable.measure(tooltipText, table));
         }
-        (riftStrike ? riftTablesByType : tablesByType).put(type.getId(), measured);
+        (shipTables != null ? shipTablesByType : tablesByType).put(type.getId(), measured);
         return measured;
+    }
+
+    private List<TooltipTable> shipTables(SkillType type) {
+        if (RiftStrikeTooltipTable.appliesTo(type)) {
+            return RiftStrikeTooltipTable.forType(type, fleetMember);
+        }
+        if (HardlightFocusTooltipTable.appliesTo(type)) {
+            return HardlightFocusTooltipTable.forType(type, fleetMember);
+        }
+        return null;
     }
 
     private static String titleText(SkillType effectiveType, boolean hidden) {

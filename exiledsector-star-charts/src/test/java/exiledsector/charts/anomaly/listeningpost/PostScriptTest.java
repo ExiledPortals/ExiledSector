@@ -5,19 +5,20 @@ import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SectorEntityToken.VisibilityLevel;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -38,25 +39,19 @@ class PostScriptTest {
 
     private static final float EPSILON = 1e-4f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private PostSystem postSystem;
     private ChartRun run;
     private PostScript script;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         postSystem = new PostSystem();
         run = new ChartRun(PostSystem.RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         ChartRuns.store(run);
         script = PostSystem.placeIn(postSystem.site(ChartGenContext.none(), new Vector2f(9000f, 0f), 4L), run);
-        when(mockSector.playerFleet().getContainingLocation()).thenReturn(postSystem.system);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
+        when(game.playerFleet().getContainingLocation()).thenReturn(postSystem.system);
     }
 
     private void seenBy(CampaignFleetAPI picket, VisibilityLevel level) {
@@ -72,11 +67,11 @@ class PostScriptTest {
         CampaignFleetAPI picket = script.livingPickets().get(0);
         seenBy(picket, VisibilityLevel.SENSOR_CONTACT);
 
-        script.check(mockSector.sector, run, 1f);
+        script.check(game.sector(), run, 1f);
         assertEquals(ListeningPostRules.SUSPICION_PER_DAY, state().suspicion(), EPSILON);
 
         seenBy(picket, VisibilityLevel.NONE);
-        script.check(mockSector.sector, run, 1f);
+        script.check(game.sector(), run, 1f);
         assertEquals(ListeningPostRules.SUSPICION_PER_DAY - ListeningPostRules.SUSPICION_DRAIN_PER_DAY, state().suspicion(), EPSILON);
         assertTrue(state().quiet());
     }
@@ -86,28 +81,34 @@ class PostScriptTest {
         Vector2f postAt = postSystem.post().getLocation();
 
         postAt.translate(500f, -300f);
-        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
         assertStationsAround(postAt);
 
         PostState.record(run, state().asTaken());
         postAt.translate(-800f, 200f);
-        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
         assertStationsAround(postAt);
     }
 
     private void assertStationsAround(Vector2f postAt) {
         for (PicketStation station : script.stations()) {
             Vector2f expected = station.around(postAt);
-            assertEquals(expected.x, station.point().getLocation().x, EPSILON);
-            assertEquals(expected.y, station.point().getLocation().y, EPSILON);
+            Vector2f point = pointOf(station).getLocation();
+            assertEquals(expected.x, point.x, EPSILON);
+            assertEquals(expected.y, point.y, EPSILON);
         }
+    }
+
+    private SectorEntityToken pointOf(PicketStation station) {
+        CampaignFleetAPI picket = script.livingPickets().stream().filter(fleet -> station.fleetId().equals(fleet.getId())).findFirst().orElseThrow();
+        return postSystem.assignments(picket).stream().filter(order -> order.assignment() == FleetAssignment.ORBIT_PASSIVE).findFirst().orElseThrow().target();
     }
 
     @Test
     void fullSuspicionRaisesTheAlarm() {
         seenBy(script.livingPickets().get(0), VisibilityLevel.SENSOR_CONTACT);
 
-        script.check(mockSector.sector, run, 1f / ListeningPostRules.SUSPICION_PER_DAY + 0.1f);
+        script.check(game.sector(), run, 1f / ListeningPostRules.SUSPICION_PER_DAY + 0.1f);
 
         assertTrue(state().alarm());
     }
@@ -117,12 +118,12 @@ class PostScriptTest {
         CampaignFleetAPI picket = script.livingPickets().get(0);
         seenBy(picket, VisibilityLevel.COMPOSITION_DETAILS);
 
-        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
         assertTrue(state().quiet());
         assertTrue(script.reportDaysLeft() >= 0f);
 
         seenBy(picket, VisibilityLevel.NONE);
-        script.check(mockSector.sector, run, ListeningPostRules.REPORT_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.REPORT_DAYS);
         assertTrue(state().alarm());
     }
 
@@ -130,10 +131,10 @@ class PostScriptTest {
     void destroyingTheIdentifyingPicketStopsItsReport() {
         CampaignFleetAPI picket = script.livingPickets().get(0);
         seenBy(picket, VisibilityLevel.COMPOSITION_AND_FACTION_DETAILS);
-        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
 
         when(picket.isAlive()).thenReturn(false);
-        script.check(mockSector.sector, run, ListeningPostRules.REPORT_DAYS * 2f);
+        script.check(game.sector(), run, ListeningPostRules.REPORT_DAYS * 2f);
 
         assertTrue(state().quiet());
         assertEquals(-1f, script.reportDaysLeft());
@@ -165,16 +166,16 @@ class PostScriptTest {
             assertEquals(FleetAssignment.GO_TO_LOCATION, assignments.get(0).assignment());
             assertSame(postSystem.post(), assignments.get(0).target());
         }
-        script.check(mockSector.sector, run, 1f);
+        script.check(game.sector(), run, 1f);
         assertEquals(1f - ListeningPostRules.PURGE_PER_DAY, state().vaultShare(), EPSILON);
-        script.check(mockSector.sector, run, 100f);
+        script.check(game.sector(), run, 100f);
         assertEquals(ListeningPostRules.VAULT_FLOOR, state().vaultShare(), EPSILON);
     }
 
     @Test
     void picketsReachingThePostFormOneGuard() {
         List<CampaignFleetAPI> pickets = script.livingPickets();
-        List<List<FleetMemberAPI>> rosters = new ArrayList<>();
+        List<FleetDataAPI> rosters = new ArrayList<>();
         for (CampaignFleetAPI picket : pickets) {
             rosters.add(fleetData(picket));
         }
@@ -183,7 +184,7 @@ class PostScriptTest {
             picket.setLocation(postSystem.post().getLocation().x, postSystem.post().getLocation().y);
         }
 
-        script.check(mockSector.sector, run, ListeningPostRules.CHECK_DAYS);
+        script.check(game.sector(), run, ListeningPostRules.CHECK_DAYS);
 
         CampaignFleetAPI guard = script.guard();
         assertSame(pickets.get(0), guard);
@@ -191,7 +192,7 @@ class PostScriptTest {
         assertTrue(guard.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE));
         assertFalse(guard.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_MAKE_NON_AGGRESSIVE));
         assertEquals(FleetAssignment.ORBIT_AGGRESSIVE, postSystem.assignments(guard).get(0).assignment());
-        assertEquals(pickets.size(), rosters.get(0).size());
+        assertEquals(pickets.size(), rosters.get(0).getNumMembers());
         for (int index = 1; index < pickets.size(); index++) {
             verify(pickets.get(index)).despawn(FleetDespawnReason.OTHER, null);
         }
@@ -214,18 +215,13 @@ class PostScriptTest {
         assertFalse(script.defended());
     }
 
-    private List<FleetMemberAPI> fleetData(CampaignFleetAPI fleet) {
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        List<FleetMemberAPI> members = new ArrayList<>();
-        members.add(mock(FleetMemberAPI.class));
-        when(fleetData.getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(members));
-        doAnswer(invocation -> members.remove((FleetMemberAPI) invocation.getArgument(0))).when(fleetData).removeFleetMember(any());
-        doAnswer(invocation -> members.add(invocation.getArgument(0))).when(fleetData).addFleetMember(any(FleetMemberAPI.class));
+    private FleetDataAPI fleetData(CampaignFleetAPI fleet) {
+        FleetDataAPI fleetData = TestFleet.of(mock(FleetMemberAPI.class)).getFleetData();
         when(fleet.getFleetData()).thenReturn(fleetData);
         doAnswer(invocation -> {
             when(fleet.isAlive()).thenReturn(false);
             return null;
         }).when(fleet).despawn(any(), any());
-        return members;
+        return fleetData;
     }
 }

@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.aura.Aura;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
@@ -17,16 +18,12 @@ import exiledsector.effects.PlayerEngagementPipeline;
 import exiledsector.effects.SkillTreeInstaller;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
-import exiledsector.items.name.ItemNames;
-import exiledsector.items.ItemVolumes;
 import exiledsector.items.custody.SocketLossListener;
 import exiledsector.items.crafting.material.StarChartCipher;
-import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.persistence.InMemoryTemplateFile;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillDataResolver;
@@ -39,8 +36,9 @@ import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.skills.unlock.GateBattleListener;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestVariant;
 import exiledsector.ui.SkillTreeRefitButton;
-import exiledsector.ui.decoration.TreeFleetFactions;
 import exiledsector.ui.inspect.NpcTreeInspectInput;
 import exiledsector.ui.inspect.SkillTreeCodexListener;
 import lunalib.lunaRefit.BaseRefitButton;
@@ -52,13 +50,19 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -73,15 +77,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ExiledSectorModPluginTest {
 
     private static final String TYPES = "{ \"skillTypes\": [ { \"id\": \"root_type\", \"name\": \"Root\", \"icon\": \"a.png\", \"tier\": \"ROOT\" },"
             + " { \"id\": \"armor\", \"name\": \"Armor\", \"icon\": \"a.png\" } ] }";
     private static final String NODES = "{ \"id\": \"root\", \"type\": \"root_type\" }, { \"id\": \"armor\", \"type\": \"armor\", \"connectedTo\": [\"root\"] }";
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private MockedStatic<LunaSettings.SettingsCreator> settingsCreatorMock;
     private SectorAPI sector;
     private ListenerManagerAPI listenerManager;
@@ -90,14 +94,13 @@ class ExiledSectorModPluginTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        persistentData = mockSector.persistentData;
-        InMemoryTemplateFile.install();
+        sector = game.sector();
+        persistentData = game.persistentData();
+        InMemoryTemplateFile.install(game.settings());
         listenerManager = mock(ListenerManagerAPI.class);
         when(sector.getListenerManager()).thenReturn(listenerManager);
 
-        settings = mock(SettingsAPI.class);
+        settings = game.settings();
         when(settings.loadJSON("data/skilltrees/skill_types.json")).thenReturn(new JSONObject("{ \"skillTypes\": [] }"));
         when(settings.loadJSON("data/skilltrees/ship_skill_tree.json")).thenReturn(new JSONObject("{ \"nodes\": [] }"));
         when(settings.getMergedSpreadsheetDataForMod("plugin", "data/config/exiledSector/split_beam_effect_blocklist.csv", "exiledSector"))
@@ -149,28 +152,14 @@ class ExiledSectorModPluginTest {
 
         Logger logger = mock(Logger.class);
 
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        mockSector.global.when(() -> Global.getLogger(any())).thenReturn(logger);
+        game.global().when(() -> Global.getLogger(any())).thenReturn(logger);
         settingsCreatorMock = Mockito.mockStatic(LunaSettings.SettingsCreator.class);
     }
 
     @AfterEach
     void tearDown() throws Exception {
-        SkillTreeTemplateStore.useCommonFolder();
         loadTree("");
-        NpcFactionVolumes.clear();
-        TreeFleetFactions.clear();
-        NpcFocus.clear();
-        NpcLevelCaps.clear();
-        AuraReservations.clear();
-        ItemDefinitions.clear();
-        ItemNames.clear();
-        ItemVolumes.bind(null);
-        StarChartFixtures.unregisterCraftingItems();
         settingsCreatorMock.close();
-        mockSector.close();
-        lunaSettingsMock.close();
         BaseRefitButton registered = LunaRefitManager.getFirstButtonOfClass(SkillTreeRefitButton.class);
         if (registered != null) {
             LunaRefitManager.INSTANCE.removeButton(registered);
@@ -209,7 +198,7 @@ class ExiledSectorModPluginTest {
     void aShipResetBecauseItsRootWasRemovedIsForgottenOnTheNextLoad() throws Exception {
         loadTree(NODES);
         ShipSkillData data = ShipSkillDataManager.get("rootless");
-        ShipTrees.chooseStartingRoot(data, new SkillNode("removed_root", SkillTree.getType("root_type"), List.of(), 0f, 0f));
+        ShipTrees.chooseStartingRoot(data, new SkillNode("removed_root", SkillTree.getType("root_type"), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
         ShipTrees.allocate(data, SkillTree.get("armor"), 3);
 
         new ExiledSectorModPlugin().onGameLoad(false);
@@ -302,7 +291,7 @@ class ExiledSectorModPluginTest {
 
     @Test
     void onGameLoadDropsTemplateAssignmentsForShipsWithNoProgressOrDeletedTemplates() {
-        String templateId = SkillTreeTemplateStore.save("Brawler", "root_low_tech_1", HullSize.CRUISER, List.of()).id();
+        String templateId = SkillTreeTemplateStore.save("Brawler", "root_low_tech_1", HullSize.CRUISER, List.of(), Map.of(), Set.of()).id();
         ShipSkillDataManager.get("kept").addXp(5f);
         SkillTreeTemplateStore.assign("kept", templateId);
         SkillTreeTemplateStore.assign("no-record", templateId);
@@ -356,8 +345,7 @@ class ExiledSectorModPluginTest {
 
     @Test
     void onGameLoadClearsTheNpcTreeCache() {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getTags()).thenReturn(List.of("exiledSector_npcTree|bulwark|0|missing_root"));
+        ShipVariantAPI variant = TestVariant.variant().tags("exiledSector_npcTree|bulwark|0|missing_root").build();
         ShipSkillData before = SkillDataResolver.resolve(null, variant);
 
         new ExiledSectorModPlugin().onGameLoad(false);
@@ -365,40 +353,22 @@ class ExiledSectorModPluginTest {
         assertNotSame(before, SkillDataResolver.resolve(null, variant));
     }
 
-    @Test
-    void onApplicationLoadLoadsTheHullItemDefinitionsMergedAcrossMods() throws Exception {
-        new ExiledSectorModPlugin().onApplicationLoad();
-
-        assertEquals(ItemKind.SUBROUTINE, ItemDefinitions.get("chip").kind());
-        assertEquals(SubroutineKind.MODSPEC_CACHE, SubroutineKind.of(ItemDefinitions.get("chip")));
+    static Stream<Arguments> filesMergedAcrossMods() {
+        return Stream.of(
+                Arguments.of("item definitions", (Supplier<Object>) () -> ItemDefinitions.get("chip").kind(), ItemKind.SUBROUTINE),
+                Arguments.of("subroutine kinds", (Supplier<Object>) () -> SubroutineKind.of(ItemDefinitions.get("chip")), SubroutineKind.MODSPEC_CACHE),
+                Arguments.of("NPC faction volumes", (Supplier<Object>) () -> NpcFactionVolumes.volumeFor("hegemony"), "hegemony"),
+                Arguments.of("NPC focus", (Supplier<Object>) () -> NpcFocus.of("hegemony", "damper"), List.of(Map.of("armour", 2f), Map.of("armour", 2f))),
+                Arguments.of("NPC level caps", (Supplier<Object>) () -> NpcLevelCaps.categoryFor("remnant", false, false), NpcLevelCategory.AI),
+                Arguments.of("aura reservations", (Supplier<Object>) () -> AuraReservations.percentOf(Aura.GRAVITY_DRAG), 12f));
     }
 
-    @Test
-    void onApplicationLoadLoadsTheNpcFactionVolumesMergedAcrossMods() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("filesMergedAcrossMods")
+    void onApplicationLoadLoadsEachFileMergedAcrossMods(String file, Supplier<Object> loaded, Object expected) throws Exception {
         new ExiledSectorModPlugin().onApplicationLoad();
 
-        assertEquals("hegemony", NpcFactionVolumes.volumeFor("hegemony"));
-    }
-
-    @Test
-    void onApplicationLoadLoadsTheNpcFocusMergedAcrossMods() throws Exception {
-        new ExiledSectorModPlugin().onApplicationLoad();
-
-        assertEquals(List.of(Map.of("armour", 2f), Map.of("armour", 2f)), NpcFocus.of("hegemony", "damper"));
-    }
-
-    @Test
-    void onApplicationLoadLoadsTheNpcLevelCapsMergedAcrossMods() throws Exception {
-        new ExiledSectorModPlugin().onApplicationLoad();
-
-        assertEquals(NpcLevelCategory.AI, NpcLevelCaps.categoryFor("remnant", false, false));
-    }
-
-    @Test
-    void onApplicationLoadLoadsTheAuraReservationsMergedAcrossMods() throws Exception {
-        new ExiledSectorModPlugin().onApplicationLoad();
-
-        assertEquals(12f, AuraReservations.percentOf(Aura.GRAVITY_DRAG));
+        assertEquals(expected, loaded.get());
     }
 
     @Test

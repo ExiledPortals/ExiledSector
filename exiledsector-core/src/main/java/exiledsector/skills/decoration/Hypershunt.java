@@ -13,11 +13,6 @@ public class Hypershunt extends Decoration {
         this.spriteSize = spriteSize;
     }
 
-    @Override
-    public DecorationKind kind() {
-        return DecorationKind.HYPERSHUNT;
-    }
-
     public Orbit getOrbit() {
         return orbit;
     }

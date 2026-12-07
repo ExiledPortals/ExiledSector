@@ -6,8 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DecorationWarmupTest {
 
@@ -34,13 +32,11 @@ class DecorationWarmupTest {
         warmup.advance();
 
         assertEquals(List.of("hull hound", "hull wolf"), loaded);
-        assertFalse(warmup.isDone());
         assertEquals(List.of(), reports);
 
         warmup.advance();
 
         assertEquals(List.of("hull hound", "hull wolf", "hull lasher", "texture graphics/planets/barren.jpg"), loaded);
-        assertTrue(warmup.isDone());
         assertEquals(List.of("[ExiledSector] [perf] Test tree warm-up finished: 4 assets over 2 frames and 6 ms, 6 ms spent loading"), reports);
 
         warmup.advance();
@@ -70,6 +66,6 @@ class DecorationWarmupTest {
         warmup.advance();
 
         assertEquals(List.of("hull hound", "texture graphics/planets/barren.jpg"), loaded);
-        assertTrue(warmup.isDone());
+        assertEquals(1, reports.size());
     }
 }

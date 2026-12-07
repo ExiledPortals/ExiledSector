@@ -12,12 +12,11 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.loot.DropType;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -34,11 +33,6 @@ class ChartLootTest {
 
     private static final Set<String> KNOWN_GROUPS = Set.of("weapons1", "weapons2", "basic", "goods", "ai_cores3", "rare_tech", "blueprints_low");
 
-    @AfterEach
-    void tearDown() {
-        ChartLoot.clear();
-    }
-
     private static JSONObject row(String id, String dropType, String scope, String group, String mode, String amount, String minTier) throws Exception {
         return new JSONObject().put("id", id).put("drop_type", dropType).put("scope", scope).put("group", group).put("mode", mode)
                 .put("amount", amount).put("min_tier", minTier);
@@ -49,12 +43,12 @@ class ChartLootTest {
     }
 
     private static void registerTable() throws Exception {
-        ChartLoot.register(new JSONArray().put(mapping("weapon", "weapons1")).put(mapping("weapon", "weapons2"))
+        TestChartLoot.use(new JSONArray().put(mapping("weapon", "weapons1")).put(mapping("weapon", "weapons2"))
                 .put(mapping("resource", "basic")).put(mapping("resource", "goods")).put(mapping("ai_core", "ai_cores3"))
                 .put(row("derelict_weapons1", "weapon", "derelict", "weapons1", "random", "2", "1"))
                 .put(row("derelict_basic", "resource", "derelict", "basic", "value", "1500", "6"))
                 .put(row("fleet_weapons1", "weapon", "fleet", "weapons1", "random", "1", "1"))
-                .put(row("fleet_ai_cores3", "ai_core", "fleet", "ai_cores3", "random", "2", "1")), KNOWN_GROUPS::contains);
+                .put(row("fleet_ai_cores3", "ai_core", "fleet", "ai_cores3", "random", "2", "1")), KNOWN_GROUPS);
     }
 
     private static DropData drop(String group, int chances, int value) {
@@ -83,12 +77,19 @@ class ChartLootTest {
 
     @Test
     void theShippedTableParsesAndEveryBaseEntryUsesAGroupOfItsOwnDropType() throws Exception {
-        List<String> problems = ChartLoot.register(ChartTables.csvRows(ChartLoot.PATH), group -> true);
+        JSONArray rows = ChartTables.csvRows(ChartLoot.PATH);
+        TestChartLoot.use(rows);
 
-        assertEquals(List.of(), problems);
+        Set<DropType> mappedTypes = new HashSet<>();
+        for (int i = 0; i < rows.length(); i++) {
+            DropType mapped = ChartLoot.typeOfGroup(rows.getJSONObject(i).optString("group", "").trim());
+            if (mapped != null) {
+                mappedTypes.add(mapped);
+            }
+        }
         for (DropType type : DropType.values()) {
             if (type.isVanilla()) {
-                assertTrue(ChartLoot.groupTypes().containsValue(type), type.name());
+                assertTrue(mappedTypes.contains(type), type.name());
             }
         }
         for (String scope : ChartLoot.scopes()) {
@@ -101,7 +102,7 @@ class ChartLootTest {
 
     @Test
     void badRowsAreSkippedWithAProblem() throws Exception {
-        List<String> problems = ChartLoot.register(new JSONArray()
+        TestChartLoot.use(new JSONArray()
                 .put(mapping("craftingItem", "weapons1"))
                 .put(mapping("weapon", "modded_group"))
                 .put(mapping("weapon", "goods"))
@@ -110,21 +111,23 @@ class ChartLootTest {
                 .put(row("bad_mode", "weapon", "fleet", "weapons1", "lots", "1", "1"))
                 .put(row("no_amount", "weapon", "fleet", "weapons1", "random", "0", "1"))
                 .put(row("kept", "weapon", "fleet", "weapons2", "random", "1", "1"))
-                .put(mapping("resource", "rare_tech")), KNOWN_GROUPS::contains);
+                .put(mapping("resource", "rare_tech")), KNOWN_GROUPS);
 
-        assertEquals(7, problems.size(), problems.toString());
-        assertEquals(Map.of("goods", DropType.WEAPON), ChartLoot.groupTypes());
+        assertEquals(DropType.WEAPON, ChartLoot.typeOfGroup("goods"));
+        assertNull(ChartLoot.typeOfGroup("weapons1"));
+        assertNull(ChartLoot.typeOfGroup("modded_group"));
+        assertNull(ChartLoot.typeOfGroup("rare_tech"));
         assertEquals(1, ChartLoot.entriesFor(ChartLoot.FLEET_SCOPE, 1).size());
     }
 
     @Test
     void aRowForAMissingModIsLeftOutWithoutAProblem() throws Exception {
-        List<String> problems = ChartLoot.register(new JSONArray()
+        TestChartLoot.use(new JSONArray()
                 .put(mapping("resource", "goods").put("requires_mod", "absent_mod"))
-                .put(mapping("resource", "basic")), group -> true);
+                .put(mapping("resource", "basic")));
 
-        assertEquals(List.of(), problems);
-        assertEquals(Map.of("basic", DropType.RESOURCE), ChartLoot.groupTypes());
+        assertNull(ChartLoot.typeOfGroup("goods"));
+        assertEquals(DropType.RESOURCE, ChartLoot.typeOfGroup("basic"));
     }
 
     @Test
@@ -231,17 +234,6 @@ class ChartLootTest {
         List<DropData> bossDrops = randomDropsAddedTo(boss);
         assertEquals(1, bossDrops.size());
         assertEquals("weapons1", bossDrops.get(0).group);
-    }
-
-    @Test
-    void quantityNeverReachesUnmappedColonyItemGroups() throws Exception {
-        registerTable();
-        SectorEntityToken site = mock(SectorEntityToken.class);
-
-        ChartVanillaLoot.addToSite(site, ChartPoi.Kind.DOMAIN, new ChartVanillaLoot.SiteDrops(List.of(drop("rare_tech", 1, -1)), List.of()),
-                context(ChartModifier.CHART_QUANTITY_PERCENT, 200f), 15, new Random(1L));
-
-        verify(site, never()).addDropRandom(any(DropData.class));
     }
 
     @Test

@@ -11,7 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OfficerSeatsTest {
 
-    private static final List<OfficerRank> RANKS = OfficerRanks.DEFAULTS;
+    private static final List<OfficerRank> RANKS = List.of(
+            new OfficerRank("lieutenant", 0, 0, 1, 16),
+            new OfficerRank("commander", 0, 0, 1, 8),
+            new OfficerRank("captain", 0, 0, 1, 4),
+            new OfficerRank("commodore", 0, 0, 1, 2),
+            new OfficerRank("admiral", 0, 0, 1, 1));
 
     private static AtlasOfficer seated(int recordId, String rankId, int seat) {
         return AtlasOfficer.waiting(recordId, "hegemony", rankId, "steady", new AtlasOfficer.OfficerSeeds(1, 2, 3, 4), null).seatedAt(rankId, seat);

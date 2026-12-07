@@ -22,8 +22,10 @@ import exiledsector.ui.CampaignMessages;
 import exiledsector.ui.VanillaText;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 public class NodeBlueprintItemPlugin extends BaseSpecialItemPlugin {
 
@@ -40,6 +42,8 @@ public class NodeBlueprintItemPlugin extends BaseSpecialItemPlugin {
     private static final float GLOW_ALPHA = 0.5f;
     private static final float SCHEMATIC_ALPHA = 0.67f;
     private static final String LEARN_SOUND = "ui_acquired_hullmod";
+    private static final String SQUARE_ICON_CATEGORY = "exiledSector_node_blueprints";
+    private static Set<String> squareIconIds;
 
     private String blueprintId;
 
@@ -54,34 +58,44 @@ public class NodeBlueprintItemPlugin extends BaseSpecialItemPlugin {
         return blueprintId == null ? null : SkillTree.getType(blueprintId);
     }
 
+    private SpriteAPI blueprintIcon() {
+        if (squareIconIds == null) {
+            squareIconIds = new HashSet<>(Global.getSettings().getSpriteKeys(SQUARE_ICON_CATEGORY));
+        }
+        if (squareIconIds.contains(blueprintId)) {
+            return SPRITES.sprite(SQUARE_ICON_CATEGORY, blueprintId);
+        }
+        SkillType nodeType = nodeType();
+        return nodeType == null ? null : SPRITES.sprite(nodeType.getIconPath());
+    }
+
     @Override
     public void render(float x, float y, float w, float h, float alphaMult, float glowMult, SpecialItemRendererAPI renderer) {
-        SkillType nodeType = nodeType();
-        SpriteAPI nodeIcon = nodeType == null ? null : SPRITES.sprite(nodeType.getIconPath());
-        if (nodeIcon == null) {
+        SpriteAPI icon = blueprintIcon();
+        if (icon == null) {
             return;
         }
         boolean known = NodeBlueprints.isKnown(blueprintId);
         float knownMult = known ? KNOWN_ALPHA : 1f;
-        nodeIcon.setAlphaMult(alphaMult * knownMult);
-        nodeIcon.setNormalBlend();
-        renderOnScreen(nodeIcon);
+        icon.setAlphaMult(alphaMult * knownMult);
+        icon.setNormalBlend();
+        renderOnScreen(icon);
         if (glowMult > 0f) {
-            nodeIcon.setAlphaMult(alphaMult * glowMult * GLOW_ALPHA * knownMult);
-            nodeIcon.setAdditiveBlend();
-            renderOnScreen(nodeIcon);
+            icon.setAlphaMult(alphaMult * glowMult * GLOW_ALPHA * knownMult);
+            icon.setAdditiveBlend();
+            renderOnScreen(icon);
         }
         renderer.renderScanlinesWithCorners(SCREEN_BOTTOM_LEFT_X, SCREEN_BOTTOM_LEFT_Y, SCREEN_TOP_LEFT_X, SCREEN_TOP_LEFT_Y,
                 SCREEN_TOP_RIGHT_X, SCREEN_TOP_RIGHT_Y, SCREEN_BOTTOM_RIGHT_X, SCREEN_BOTTOM_RIGHT_Y, alphaMult, false);
         if (!known) {
-            renderer.renderSchematicWithCorners(nodeIcon, null, SCREEN_BOTTOM_LEFT_X, SCREEN_BOTTOM_LEFT_Y, SCREEN_TOP_LEFT_X,
+            renderer.renderSchematicWithCorners(icon, null, SCREEN_BOTTOM_LEFT_X, SCREEN_BOTTOM_LEFT_Y, SCREEN_TOP_LEFT_X,
                     SCREEN_TOP_LEFT_Y, SCREEN_TOP_RIGHT_X, SCREEN_TOP_RIGHT_Y, SCREEN_BOTTOM_RIGHT_X, SCREEN_BOTTOM_RIGHT_Y,
                     alphaMult * SCHEMATIC_ALPHA);
         }
     }
 
-    private static void renderOnScreen(SpriteAPI nodeIcon) {
-        nodeIcon.renderWithCorners(SCREEN_BOTTOM_LEFT_X, SCREEN_BOTTOM_LEFT_Y, SCREEN_TOP_LEFT_X, SCREEN_TOP_LEFT_Y,
+    private static void renderOnScreen(SpriteAPI icon) {
+        icon.renderWithCorners(SCREEN_BOTTOM_LEFT_X, SCREEN_BOTTOM_LEFT_Y, SCREEN_TOP_LEFT_X, SCREEN_TOP_LEFT_Y,
                 SCREEN_TOP_RIGHT_X, SCREEN_TOP_RIGHT_Y, SCREEN_BOTTOM_RIGHT_X, SCREEN_BOTTOM_RIGHT_Y);
     }
 

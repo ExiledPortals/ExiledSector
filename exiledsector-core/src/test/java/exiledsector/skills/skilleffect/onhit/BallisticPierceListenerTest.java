@@ -5,9 +5,8 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,7 @@ import static org.mockito.Mockito.when;
 class BallisticPierceListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private MockedStatic<WeaponDroneFactory> factory;
     private DynamicStatsAPI dynamic;
     private PierceDrones drones;
@@ -43,9 +42,8 @@ class BallisticPierceListenerTest {
     void setUp() {
         factory = Mockito.mockStatic(WeaponDroneFactory.class);
         factory.when(() -> WeaponDroneFactory.supportsProjectile(any())).thenReturn(true);
-        ShipBuilder shooter = CombatTestShips.ship().owner(0).alive().dynamic(BallisticPierceListener.CHANCE_KEY, 100f);
-        ship = shooter.build();
-        dynamic = shooter.dynamicStats();
+        ship = TestShip.ship().owner(0).dynamic(BallisticPierceListener.CHANCE_KEY, 100f).build();
+        dynamic = ship.getMutableStats().getDynamic();
         enemy = mock(ShipAPI.class);
         when(enemy.getOwner()).thenReturn(1);
         when(enemy.isAlive()).thenReturn(true);
@@ -105,7 +103,7 @@ class BallisticPierceListenerTest {
 
     @Test
     void additionalPiercesLetAPiercedShotPierceAgainUpToTheLimit() {
-        when(dynamic.getValue(BallisticPierceListener.ADDITIONAL_PIERCES_KEY, 0f)).thenReturn(1f);
+        dynamic.getMod(BallisticPierceListener.ADDITIONAL_PIERCES_KEY).modifyFlat("test", 1f);
         WeaponAPI gun = weapon(WeaponAPI.WeaponType.BALLISTIC, false);
         DamagingProjectileAPI piercedOnce = shot(gun);
         BallisticPierceListener.markPierced(piercedOnce, 1);
@@ -155,7 +153,7 @@ class BallisticPierceListenerTest {
 
         hit(shot(gun), fighter, false);
         hit(shot(gun), friend, false);
-        when(dynamic.getValue(BallisticPierceListener.CHANCE_KEY, 0f)).thenReturn(0f);
+        dynamic.getMod(BallisticPierceListener.CHANCE_KEY).modifyFlat("test", 0f);
         hit(shot(gun), enemy, false);
 
         verify(drones, never()).launch(any(), any(), any(), anyFloat(), anyInt());

@@ -31,16 +31,10 @@ class AutoAllocateRunTest {
         AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(50), step -> {
             attempted.add(step.nodeId());
             return StepVerdict.ALLOCATE;
-        }, () -> true);
+        }, AutoAllocateRun.Bridge.NONE, () -> true);
 
         assertEquals(50, attempted.size());
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.PATH_END, 50, 0), summary);
-    }
-
-    @Test
-    void blockedStepsAreCountedAsSkipped() {
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.PATH_END, 0, 50),
-                AutoAllocateRun.run(steps(50), step -> StepVerdict.BLOCKED, () -> true));
+        assertEquals(new AutoAllocateRun.Summary(50), summary);
     }
 
     @Test
@@ -52,18 +46,18 @@ class AutoAllocateRunTest {
             attempted.add(step.nodeId());
             budget[0]--;
             return StepVerdict.ALLOCATE;
-        }, () -> budget[0] > 0);
+        }, AutoAllocateRun.Bridge.NONE, () -> budget[0] > 0);
 
         assertEquals(List.of("node_0", "node_1"), attempted);
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.OUT_OF_POINTS, 2, 0), summary);
+        assertEquals(new AutoAllocateRun.Summary(2), summary);
     }
 
     @Test
     void theRunEndsAtTheEndOfThePathAndCountsWhatItDid() {
         AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(4),
-                pattern(StepVerdict.ALLOCATE, StepVerdict.ITEM_COST, StepVerdict.ALREADY_ALLOCATED), () -> true);
+                pattern(StepVerdict.ALLOCATE, StepVerdict.ITEM_COST, StepVerdict.ALREADY_ALLOCATED), AutoAllocateRun.Bridge.NONE, () -> true);
 
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.PATH_END, 2, 1), summary);
+        assertEquals(new AutoAllocateRun.Summary(2), summary);
     }
 
     private static Function<TemplateStep, StepVerdict> needsParent(Set<String> allocated, List<String> attempted,
@@ -82,22 +76,22 @@ class AutoAllocateRunTest {
     void aNodeWhoseParentComesLaterInThePathIsAllocatedOnARetryPass() {
         List<String> attempted = new ArrayList<>();
 
-        AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(3), needsParent(new HashSet<>(), attempted, "node_0", "node_2"),
+        AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(3), needsParent(new HashSet<>(), attempted, "node_0", "node_2"), AutoAllocateRun.Bridge.NONE,
                 () -> true);
 
         assertEquals(List.of("node_0", "node_1", "node_2", "node_0"), attempted);
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.PATH_END, 3, 0), summary);
+        assertEquals(new AutoAllocateRun.Summary(3), summary);
     }
 
     @Test
-    void retryingStopsOnceAPassAllocatesNothingAndCountsWhatItCouldNotAllocate() {
+    void retryingStopsOnceAPassAllocatesNothing() {
         List<String> attempted = new ArrayList<>();
 
-        AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(2), needsParent(new HashSet<>(), attempted, "node_0", "missing"),
+        AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(2), needsParent(new HashSet<>(), attempted, "node_0", "missing"), AutoAllocateRun.Bridge.NONE,
                 () -> true);
 
         assertEquals(List.of("node_0", "node_1", "node_0"), attempted);
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.PATH_END, 1, 1), summary);
+        assertEquals(new AutoAllocateRun.Summary(1), summary);
     }
 
     @Test
@@ -109,14 +103,14 @@ class AutoAllocateRunTest {
         AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(2), attempt, bridge, () -> true);
 
         assertEquals(List.of(List.of("node_0", "node_1"), List.of("node_0", "node_1")), bridgedToward);
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.PATH_END, 4, 0), summary);
+        assertEquals(new AutoAllocateRun.Summary(4), summary);
     }
 
     @Test
     void aBridgeWithNoRouteEndsTheRun() {
         AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(2), step -> StepVerdict.NOT_ALLOCATABLE, unreachedSteps -> false, () -> true);
 
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.PATH_END, 0, 2), summary);
+        assertEquals(new AutoAllocateRun.Summary(0), summary);
     }
 
     @Test
@@ -133,7 +127,7 @@ class AutoAllocateRunTest {
     }
 
     @Test
-    void runningOutOfPointsDuringARetryPassCountsEveryStepStillWaitingAsSkipped() {
+    void runningOutOfPointsDuringARetryPassEndsTheRun() {
         Set<String> allocated = new HashSet<>();
         List<String> attempted = new ArrayList<>();
         Function<TemplateStep, StepVerdict> attempt = step -> {
@@ -145,9 +139,9 @@ class AutoAllocateRunTest {
             return StepVerdict.ALLOCATE;
         };
 
-        AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(3), attempt, () -> attempted.size() < 4);
+        AutoAllocateRun.Summary summary = AutoAllocateRun.run(steps(3), attempt, AutoAllocateRun.Bridge.NONE, () -> attempted.size() < 4);
 
         assertEquals(List.of("node_0", "node_1", "node_2", "node_0"), attempted);
-        assertEquals(new AutoAllocateRun.Summary(AutoAllocateRun.Status.OUT_OF_POINTS, 2, 1), summary);
+        assertEquals(new AutoAllocateRun.Summary(2), summary);
     }
 }

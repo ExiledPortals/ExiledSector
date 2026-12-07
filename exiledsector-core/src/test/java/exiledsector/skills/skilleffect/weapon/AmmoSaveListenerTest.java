@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.weapon;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -12,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -43,11 +43,8 @@ class AmmoSaveListenerTest {
     }
 
     private static ShipAPI ship(float chancePercent, List<WeaponAPI> weapons) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
+        ShipAPI ship = TestShip.withDynamic(AmmoSaveListener.CHANCE_PERCENT_KEY, chancePercent);
         when(ship.getAllWeapons()).thenReturn(weapons);
-        when(ship.getMutableStats().getDynamic().getValue(AmmoSaveListener.CHANCE_PERCENT_KEY, 0f)).thenReturn(chancePercent);
         return ship;
     }
 

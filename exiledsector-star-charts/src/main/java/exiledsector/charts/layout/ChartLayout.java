@@ -12,8 +12,4 @@ public record ChartLayout(long seed, StarSystemType systemType, boolean generate
     public ChartLayout {
         anomalyIds = anomalyIds == null ? List.of() : List.copyOf(anomalyIds);
     }
-
-    public ChartLayout(long seed, StarSystemType systemType, boolean generated, Vector2f innerWormholeLocation, SectorEntityToken featureAnchor) {
-        this(seed, systemType, generated, innerWormholeLocation, featureAnchor, List.of());
-    }
 }

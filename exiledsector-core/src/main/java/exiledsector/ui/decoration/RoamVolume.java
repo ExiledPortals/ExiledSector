@@ -27,10 +27,6 @@ final class RoamVolume {
         return centerY;
     }
 
-    float innerRadius() {
-        return innerRadius;
-    }
-
     float outerRadius() {
         return outerRadius;
     }

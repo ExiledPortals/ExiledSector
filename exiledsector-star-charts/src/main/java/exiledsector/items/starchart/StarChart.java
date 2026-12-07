@@ -239,23 +239,6 @@ public final class StarChart extends Item {
     }
 
     @Override
-    public boolean implicitCanVary(RolledModifier implicit) {
-        if (StarChartImplicits.sharedChoice(implicit.modifierId()) != null) {
-            return StarChartImplicits.sharedChoiceCanVary(implicit.modifierId());
-        }
-        return super.implicitCanVary(implicit);
-    }
-
-    @Override
-    public RolledModifier rerolledImplicit(RolledModifier implicit, Random random) {
-        if (StarChartImplicits.sharedChoice(implicit.modifierId()) != null) {
-            RolledModifier rerolled = StarChartImplicits.rollSharedChoice(random);
-            return rerolled == null ? implicit : rerolled;
-        }
-        return super.rerolledImplicit(implicit, random);
-    }
-
-    @Override
     public List<StyledText> headerLines() {
         List<StyledText> lines = new ArrayList<>(chartLines());
         StyledText flavour = flavourLine();

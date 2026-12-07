@@ -29,10 +29,6 @@ public final class UniqueSubroutineRadii {
         SIZES_BY_ID.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        SIZES_BY_ID.register(rows);
-    }
-
     private static Map<String, RadiusSize> parseTable(JSONArray rows) throws JSONException {
         Map<String, RadiusSize> sizes = new LinkedHashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
@@ -57,9 +53,5 @@ public final class UniqueSubroutineRadii {
 
     public static RadiusSize sizeOf(String definitionId) {
         return definitionId == null ? null : SIZES_BY_ID.get().get(ItemIdAliases.currentId(definitionId));
-    }
-
-    public static void clear() {
-        SIZES_BY_ID.clear();
     }
 }

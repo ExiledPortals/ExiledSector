@@ -1,19 +1,19 @@
 package exiledsector.skills;
 
-import exiledsector.MockSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierSlot;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -21,23 +21,17 @@ import static exiledsector.skills.TestTrees.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SocketedEffectsTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SkillNode socket;
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         socket = node("socket", SkillTier.SOCKET);
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "chip").put("kind", "UNIQUE").put("unique", "true")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
-        mockSector.close();
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "chip").put("kind", "UNIQUE").put("unique", "true")));
     }
 
     @Test
@@ -56,7 +50,7 @@ class SocketedEffectsTest {
 
     @Test
     void aUniqueSubroutineAppliesItsLinesOnlyWhileSocketedInAnAllocatedSocket() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(new JSONObject().put("id", "relic").put("kind", "UNIQUE").put("unique", "true")
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "relic").put("kind", "UNIQUE").put("unique", "true")
                 .put("lines", "HULL_MULT:5:5; TOP_SPEED_PERCENT:-4:-4").put("source", "faction:pirates")));
         Item relic = ItemStore.get().add(ItemData.rolled(ItemDefinitions.get("relic"), 9L));
         ShipSkillData data = new ShipSkillData();

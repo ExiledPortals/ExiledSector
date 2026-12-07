@@ -7,7 +7,6 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import exiledsector.charts.anomaly.debris.AnomalousDebris;
 import exiledsector.charts.anomaly.debris.DormantFleetDialog;
 import exiledsector.charts.anomaly.AnomalyRun;
-import exiledsector.charts.run.ChartRun;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.material.CraftingMaterials;
@@ -18,10 +17,6 @@ final class ExcavationCorruption {
     static final String CORRUPTION_ITEM_ID = Nanoswarm.CORRUPTION.itemId();
 
     private ExcavationCorruption() {
-    }
-
-    static boolean offered(ChartRun run, ExcavationTuning tuning, SectorEntityToken planet) {
-        return offeredBy(AnomalyRun.of(run, planet == null ? null : planet.getContainingLocation()), tuning, planet);
     }
 
     static boolean offeredBy(AnomalyRun host, ExcavationTuning tuning, SectorEntityToken planet) {

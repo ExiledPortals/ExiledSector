@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 
 public final class ChartRunCloser {
@@ -63,26 +64,58 @@ public final class ChartRunCloser {
     }
 
     public static int close(SectorAPI sector, ChartRun run) {
-        return close(new CloseTarget(sector, run.runId(), run.system(sector), run));
+        return finish(beginClosing(sector, run));
     }
 
     public static int close(SectorAPI sector, String runId, StarSystemAPI system) {
-        return close(new CloseTarget(sector, runId, system));
+        return finish(new Closing(new CloseTarget(sector, runId, system)));
     }
 
-    private static int close(CloseTarget target) {
-        String runId = target.runId();
-        int failedSteps = 0;
-        for (CloseStep step : STEPS) {
+    private static int finish(Closing closing) {
+        while (!closing.isDone()) {
+            closing.runNextStep();
+        }
+        return closing.failedSteps;
+    }
+
+    public static Closing beginClosing(SectorAPI sector, ChartRun run) {
+        return new Closing(new CloseTarget(sector, run.runId(), run.system(sector), run));
+    }
+
+    public static final class Closing {
+
+        private final CloseTarget target;
+        private int nextStep;
+        private int failedSteps;
+
+        private Closing(CloseTarget target) {
+            this.target = target;
+        }
+
+        public boolean isDone() {
+            return nextStep >= STEPS.size();
+        }
+
+        public boolean advance(LongSupplier nanoClock, long budgetNanos) {
+            long startNanos = nanoClock.getAsLong();
+            do {
+                runNextStep();
+            } while (!isDone() && nanoClock.getAsLong() - startNanos < budgetNanos);
+            return isDone();
+        }
+
+        private void runNextStep() {
+            CloseStep step = STEPS.get(nextStep++);
             try {
                 step.action().accept(target);
             } catch (RuntimeException | LinkageError e) {
                 failedSteps++;
-                LOG.warn("[ExiledSector] Closing Star Chart run " + runId + " could not " + step.name() + "; the remaining steps still run", e);
+                LOG.warn("[ExiledSector] Closing Star Chart run " + target.runId() + " could not " + step.name() + "; the remaining steps still run", e);
+            }
+            if (isDone()) {
+                LOG.info("[ExiledSector] Closed Star Chart run " + target.runId() + (failedSteps == 0 ? "" : " with " + failedSteps + " failed step(s)"));
             }
         }
-        LOG.info("[ExiledSector] Closed Star Chart run " + runId + (failedSteps == 0 ? "" : " with " + failedSteps + " failed step(s)"));
-        return failedSteps;
     }
 
     private static Consumer<CloseTarget> whenRunKnown(BiConsumer<SectorAPI, ChartRun> action) {

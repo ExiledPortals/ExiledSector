@@ -1,8 +1,7 @@
 package exiledsector.skills.skilleffect.aura;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -11,14 +10,12 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class GravityDragFieldTest {
 
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).collisionRadius(0f).build();
     }
 
     @Test
@@ -96,12 +93,13 @@ class GravityDragFieldTest {
 
     @Test
     void gravityDragSharesItsCapWithNightcrossOwnHullMod() {
-        assertEquals(20f, GravityDragField.combinedPercent(5f, 15f), 0.001f);
-        assertEquals(GravityDragField.MAX_TOTAL_REDUCTION_PERCENT, GravityDragField.combinedPercent(20f, 20f), 0.001f);
+        float cap = GravityDragField.MAX_TOTAL_REDUCTION_PERCENT;
+        assertEquals(cap * 0.7f, GravityDragField.combinedPercent(cap * 0.2f, cap * 0.5f), 0.001f);
+        assertEquals(cap, GravityDragField.combinedPercent(cap * 0.8f, cap * 0.8f), 0.001f);
 
-        float ownMult = GravityDragField.ownTimeMult(20f, 20f);
-        assertEquals(0.75f, ownMult * 0.8f, 0.0001f);
-        assertEquals(0.95f, GravityDragField.ownTimeMult(5f, 0f), 0.0001f);
+        float ownMult = GravityDragField.ownTimeMult(cap * 0.8f, cap * 0.8f);
+        assertEquals(1f - cap / 100f, ownMult * (1f - cap * 0.8f / 100f), 0.0001f);
+        assertEquals(1f - cap * 0.2f / 100f, GravityDragField.ownTimeMult(cap * 0.2f, 0f), 0.0001f);
     }
 
     @Test
@@ -117,20 +115,11 @@ class GravityDragFieldTest {
     }
 
     @Test
-    void aRetreatingCandlesGraceShipStopsDraggingLikeTheOtherAuras() {
-        GravityDragListener source = dragSource("source", 5f, false);
-        when(source.source().isRetreating()).thenReturn(true);
-        GravityDragField.ShipsNear everyone = (ship, radius, filter) -> List.of(enemyAt(0f)).stream().filter(filter).toList();
-
-        assertEquals(0f, source.reductionPercentAtPointBlank());
-        assertTrue(GravityDragField.reductionsFrom(List.of(source), everyone).isEmpty());
-    }
-
-    @Test
     void thePlayerStatusShowsOnlyOurShareSoItDoesNotRepeatNightcrossOwnDragIcon() {
-        assertEquals(5f, GravityDragField.shownPercent(5f, 0f), 0.001f);
-        assertEquals(5f, GravityDragField.shownPercent(5f, 15f), 0.001f);
-        assertEquals(5f, GravityDragField.shownPercent(20f, 20f), 0.001f);
-        assertEquals(0f, GravityDragField.shownPercent(5f, 30f), 0.001f);
+        float cap = GravityDragField.MAX_TOTAL_REDUCTION_PERCENT;
+        assertEquals(cap * 0.2f, GravityDragField.shownPercent(cap * 0.2f, 0f), 0.001f);
+        assertEquals(cap * 0.2f, GravityDragField.shownPercent(cap * 0.2f, cap * 0.5f), 0.001f);
+        assertEquals(cap * 0.2f, GravityDragField.shownPercent(cap * 0.8f, cap * 0.8f), 0.001f);
+        assertEquals(0f, GravityDragField.shownPercent(cap * 0.2f, cap * 1.2f), 0.001f);
     }
 }

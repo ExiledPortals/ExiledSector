@@ -194,8 +194,4 @@ final class TutorialBox {
             GL11.glEnd();
         }
     }
-
-    ScreenRect bounds() {
-        return boxBounds;
-    }
 }

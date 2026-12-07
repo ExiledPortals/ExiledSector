@@ -3,14 +3,13 @@ package exiledsector.skills;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.npc.record.NpcTreeTag;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -28,7 +27,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SkillDataResolverTest {
 
     private static final String NPC_TAG = "exiledSector_npcTree|bulwark|2|root,a";
@@ -37,7 +35,6 @@ class SkillDataResolverTest {
 
     @BeforeEach
     void setUp() {
-        SkillDataResolver.clearCache();
         node("root", SkillTier.ROOT);
         small("a", "root");
         dataManagerMock = Mockito.mockStatic(ShipSkillDataManager.class);
@@ -46,7 +43,6 @@ class SkillDataResolverTest {
     @AfterEach
     void tearDown() {
         dataManagerMock.close();
-        SkillDataResolver.clearCache();
     }
 
     private static ShipVariantAPI variantWithTags(String... tags) {
@@ -56,7 +52,7 @@ class SkillDataResolverTest {
     }
 
     private static FleetMemberAPI member(String id) {
-        return MockShips.member(id).build();
+        return TestMember.member(id).build();
     }
 
     @Test
@@ -216,7 +212,7 @@ class SkillDataResolverTest {
 
     @Test
     void aShipTaggedWithItsOwnIdWhoseTreeIsNotInTheSectorHasItsSavedTreeOutOfReach() {
-        dataManagerMock.when(() -> ShipSkillDataManager.find("ship-b")).thenReturn(new ShipSkillData());
+        dataManagerMock.when(() -> ShipSkillDataManager.hasRecordOrModuleRecords("ship-b")).thenReturn(true);
 
         assertTrue(ShipRecords.savedTreeOutOfReach(member("ship-a"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a")));
         assertFalse(ShipRecords.savedTreeOutOfReach(member("ship-b"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-b")));
@@ -227,7 +223,7 @@ class SkillDataResolverTest {
 
     @Test
     void syncingTheShipTagReplacesAStaleTagAndForgetsTheCachedOpCostStats() {
-        dataManagerMock.when(() -> ShipSkillDataManager.find("ship-a")).thenReturn(new ShipSkillData());
+        dataManagerMock.when(() -> ShipSkillDataManager.hasRecordOrModuleRecords("ship-a")).thenReturn(true);
         ShipVariantAPI variant = variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "copied-from");
 
         SkillDataResolver.syncShipTag(member("ship-a"), variant);
@@ -240,7 +236,7 @@ class SkillDataResolverTest {
     @Test
     void aShipWithoutASavedTreeLosesItsShipTagAndAnUpToDateTagIsLeftAlone() {
         ShipVariantAPI untreed = variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-b");
-        dataManagerMock.when(() -> ShipSkillDataManager.find("ship-a")).thenReturn(new ShipSkillData());
+        dataManagerMock.when(() -> ShipSkillDataManager.hasRecordOrModuleRecords("ship-a")).thenReturn(true);
         ShipVariantAPI current = variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a");
         when(current.hasTag(ShipRecords.SHIP_TAG_PREFIX + "ship-a")).thenReturn(true);
 

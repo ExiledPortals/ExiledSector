@@ -34,8 +34,6 @@ final class AtlasSystemArt {
 
     record Layout(String nebulaSheet, List<Piece> pieces) {
 
-        static final Layout EMPTY = new Layout(null, List.of());
-
         Layout {
             pieces = List.copyOf(pieces);
         }

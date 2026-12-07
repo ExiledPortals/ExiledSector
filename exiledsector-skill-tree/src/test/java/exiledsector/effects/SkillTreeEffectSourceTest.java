@@ -1,29 +1,51 @@
 package exiledsector.effects;
 
-import exiledsector.skills.EffectContribution;
-import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.items.subroutine.RadiusLineOrigin;
 import exiledsector.items.subroutine.SubroutineOrigin;
+import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.EffectContribution;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.TestTrees;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SkillTreeEffectSourceTest {
 
     private static AllocatedNode allocated(String id) {
-        SkillType type = new SkillType.Builder(id, id, "a.png", SkillTier.SMALL).build();
-        return new AllocatedNode(new SkillNode(id, type, List.of(), 0f, 0f), type);
+        SkillNode node = TestTrees.unregistered(id, TestTrees.type(id, id, SkillTier.SMALL).build());
+        return new AllocatedNode(node, node.getType());
     }
 
     private static EffectContribution contribution(Object origin, float hullPercent) {
         return new EffectContribution(origin, "prefix_", List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, hullPercent)), null, null, true, true);
+    }
+
+    @Test
+    void aModuleRecordsNodesCountOnlyWhileItsModuleCarriesItsTree() {
+        String moduleRecordId = ShipRecords.moduleRecordId("parent", "WS0001");
+        ShipVariantAPI treeModule = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + moduleRecordId).build();
+
+        assertTrue(SkillTreeEffectSource.moduleTreeDormant(context(moduleRecordId, TestVariant.create())));
+        assertFalse(SkillTreeEffectSource.moduleTreeDormant(context(moduleRecordId, treeModule)));
+        assertFalse(SkillTreeEffectSource.moduleTreeDormant(context("parent", TestVariant.create())));
+    }
+
+    private static ShipEffectContext context(String memberId, ShipVariantAPI variant) {
+        return new ShipEffectContext(new ShipSkillData(), TestMember.member(memberId).variant(variant).build(), variant, HullSize.CRUISER);
     }
 
     @Test
@@ -42,5 +64,7 @@ class SkillTreeEffectSourceTest {
                 nodeEffects.get(0).effects());
         assertEquals(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 2f), new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 20f)),
                 nodeEffects.get(1).effects());
+        assertEquals(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), nodeEffects.get(0).socketedEffects());
+        assertEquals(List.of(), nodeEffects.get(1).socketedEffects());
     }
 }

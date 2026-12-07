@@ -7,9 +7,7 @@ import exiledsector.charts.run.ChartRunActions;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasDevTools;
-import exiledsector.charts.atlas.AtlasEntry;
 import exiledsector.charts.atlas.AtlasOpening;
-import exiledsector.charts.atlas.AtlasRunChoice;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.wormhole.StarChartOpening;
@@ -159,10 +157,8 @@ public final class StarChartCraftingBench implements BenchModeSupport {
         if (cell == null) {
             return open(sector, store, loaded, entries, random);
         }
-        AtlasRunChoice choice = target instanceof AtlasEntry entry ? entry.choice() : null;
         StarChartOpening.Outcome outcome = StarChartOpening.openReplacingRun(
-                (openSector, allowed, openRandom, openStore, chart) -> ChartRunActions.openFromAtlas(openSector, allowed, openRandom, openStore, chart, cell,
-                        choice),
+                (openSector, allowed, openRandom, openStore, chart) -> ChartRunActions.openFromAtlas(openSector, allowed, openRandom, openStore, chart, cell),
                 sector, store, loaded, entries, random);
         return new OpenOutcome(outcome.opened(), outcome.messageKey());
     }
@@ -186,9 +182,6 @@ public final class StarChartCraftingBench implements BenchModeSupport {
     }
 
     private static AtlasCell atlasCell(Object target) {
-        if (target instanceof AtlasEntry entry) {
-            return entry.cell();
-        }
         return target instanceof AtlasCell cell ? cell : null;
     }
 

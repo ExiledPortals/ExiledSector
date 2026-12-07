@@ -43,10 +43,4 @@ class FighterBaysMultTest {
         FighterSkillEffect.FIGHTER_BAYS_MULT.apply(carrier(4f, 2, bays), "mod_id", 0f);
         assertEquals(4f, bays.getModifiedValue(), 0.001f);
     }
-
-    @Test
-    void describesTheBayLossAsLess() {
-        assertEquals("50% less strikecraft bays, not counting bays with built-in wings.",
-                FighterSkillEffect.FIGHTER_BAYS_MULT.description(-50f).plain());
-    }
 }

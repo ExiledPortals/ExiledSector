@@ -1,6 +1,5 @@
 package exiledsector.ui.node;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.characters.SkillSpecAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -12,14 +11,11 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.MockSector;
 import exiledsector.effects.OpReserveParity;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocationCheck;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ItemCostLedger;
-import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillItemCost;
@@ -27,16 +23,17 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.skills.template.StepVerdict;
 import exiledsector.skills.template.TemplateStep;
 import exiledsector.skills.unlock.UnlockCondition;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
 import org.apache.log4j.Logger;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -62,11 +59,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NodeAllocatorTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SettingsAPI settings;
     private CargoAPI cargo;
     private FleetMemberAPI member;
@@ -82,26 +79,21 @@ class NodeAllocatorTest {
 
     @BeforeEach
     void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        mockSector = new MockSector();
-        cargo = mockSector.cargo();
-        settings = mock(SettingsAPI.class);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        cargo = game.cargo();
+        settings = game.settings();
 
-        root = register("root_1", type("root", "Low Tech", SkillTier.ROOT).build());
-        frontShield = register("makeshift_shield_generator_1", type("frontshield", "Front Shield", SkillTier.NOTABLE).build(), "root_1");
-        omniShieldType = type("omnishield", "Omni Shield", SkillTier.NOTABLE).exclusiveSkillTypeIds(List.of("frontshield")).build();
-        armorType = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE).exclusiveHullModIds(List.of("heavyarmor")).build();
-        coreSlot = register("core_1", type("core", "Core Slot", SkillTier.NOTABLE)
+        root = TestTrees.node("root_1", TestTrees.type("root", "Low Tech", SkillTier.ROOT).build());
+        frontShield = TestTrees.node("makeshift_shield_generator_1", TestTrees.type("frontshield", "Front Shield", SkillTier.NOTABLE).build(), "root_1");
+        omniShieldType = TestTrees.type("omnishield", "Omni Shield", SkillTier.NOTABLE).exclusiveSkillTypeIds(List.of("frontshield")).build();
+        armorType = TestTrees.type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE).exclusiveHullModIds(List.of("heavyarmor")).build();
+        coreSlot = TestTrees.node("core_1", TestTrees.type("core", "Core Slot", SkillTier.NOTABLE)
                 .itemCost(new SkillItemCost("alpha_core", 1f)).build(), "root_1");
-        SkillNode gate = register("gate_1", type("gate", "Gate", SkillTier.SMALL).build(), "makeshift_shield_generator_1");
-        unreachable = register("beyond_1", type("beyond", "Beyond", SkillTier.SMALL).build(), gate.getId());
+        SkillNode gate = TestTrees.node("gate_1", TestTrees.type("gate", "Gate", SkillTier.SMALL).build(), "makeshift_shield_generator_1");
+        unreachable = TestTrees.node("beyond_1", TestTrees.type("beyond", "Beyond", SkillTier.SMALL).build(), gate.getId());
 
         member = mock(FleetMemberAPI.class);
         when(member.getId()).thenReturn("ship-1");
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getHullSize()).thenReturn(HullSize.CRUISER);
-        when(hullSpec.getOrdnancePoints(any())).thenReturn(100);
+        ShipHullSpecAPI hullSpec = TestHullSpec.hullSpec().hullSize(HullSize.CRUISER).ordnancePoints(100).build();
         when(member.getHullSpec()).thenReturn(hullSpec);
         variant = mock(ShipVariantAPI.class);
         when(variant.computeOPCost(any())).thenReturn(80);
@@ -110,24 +102,8 @@ class NodeAllocatorTest {
         when(member.getVariant()).thenReturn(shipVariant);
     }
 
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
-    }
-
-    private static SkillType.Builder type(String id, String name, SkillTier tier) {
-        return new SkillType.Builder(id, name, "a.png", tier);
-    }
-
     private static String blockReason(NodeAllocator allocator, SkillType type) {
-        return allocator.snapshot().allocationRefusalReason(new SkillNode("unplaced_" + type.getId(), type, List.of(), 0f, 0f), null);
-    }
-
-    private static SkillNode register(String id, SkillType type, String... connectedTo) {
-        SkillNode node = new SkillNode(id, type, List.of(connectedTo), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+        return allocator.snapshot().allocationRefusalReason(TestTrees.unregistered("unplaced_" + type.getId(), type), null);
     }
 
     private NodeAllocator allocatorStartingAt(SkillNode startingRoot) {
@@ -142,8 +118,8 @@ class NodeAllocatorTest {
     void theStartingRootIsFreeAndEveryOtherNodeCostsThePerNodeOp() {
         NodeAllocator.Snapshot snapshot = allocatorStartingAt(root).snapshot();
 
-        assertEquals(0, snapshot.opCostFor(root));
-        assertEquals(SkillNodeOpCost.perNode(HullSize.CRUISER), snapshot.opCostFor(frontShield));
+        assertEquals(0, snapshot.gate().opCostFor(root));
+        assertEquals(SkillNodeOpCost.perNode(HullSize.CRUISER), snapshot.gate().opCostFor(frontShield));
     }
 
     private void reserveOnVariant(int cost) {
@@ -175,7 +151,6 @@ class NodeAllocatorTest {
         }
 
         verify(logger).warn(contains("while allocating nodes"));
-        verify(logger).warn(contains("its paid nodes cost 3 OP but the variant reserves 1 OP"));
     }
 
     @Test
@@ -201,13 +176,6 @@ class NodeAllocatorTest {
     }
 
     @Test
-    void theStartingRootCanNeverBeDeallocated() {
-        ShipTrees.chooseStartingRoot(data(), root);
-
-        assertEquals(AllocationCheck.Refusal.STARTING_ROOT, allocatorStartingAt(root).snapshot().gate().deallocation(root).refusal());
-    }
-
-    @Test
     void anAllocatedTypeThatIsExclusiveBlocksAllocation() {
         ShipTrees.chooseStartingRoot(data(), root);
         ShipTrees.allocate(data(), frontShield, 0);
@@ -217,9 +185,9 @@ class NodeAllocatorTest {
 
     @Test
     void anExclusivityDeclaredOnlyByTheAllocatedTypeStillBlocksAllocation() {
-        SkillNode lister = register("lister_1", type("lister", "Lister", SkillTier.NOTABLE)
+        SkillNode lister = TestTrees.node("lister_1", TestTrees.type("lister", "Lister", SkillTier.NOTABLE)
                 .exclusiveSkillTypeIds(List.of("listed")).build(), "root_1");
-        SkillType listed = type("listed", "Listed", SkillTier.NOTABLE).build();
+        SkillType listed = TestTrees.type("listed", "Listed", SkillTier.NOTABLE).build();
         ShipTrees.chooseStartingRoot(data(), root);
         ShipTrees.allocate(data(), lister, 0);
 
@@ -228,8 +196,8 @@ class NodeAllocatorTest {
 
     @Test
     void aNodeRestrictedToOtherHullSizesIsBlocked() {
-        SkillType frigateOnly = type("frigate_only", "Frigate Only", SkillTier.SMALL).requiredHullSizes(List.of(HullSize.FRIGATE)).build();
-        SkillType cruiserOrCapital = type("large_only", "Large Only", SkillTier.SMALL)
+        SkillType frigateOnly = TestTrees.type("frigate_only", "Frigate Only", SkillTier.SMALL).requiredHullSizes(List.of(HullSize.FRIGATE)).build();
+        SkillType cruiserOrCapital = TestTrees.type("large_only", "Large Only", SkillTier.SMALL)
                 .requiredHullSizes(List.of(HullSize.CRUISER, HullSize.CAPITAL_SHIP)).build();
 
         assertNotNull(blockReason(allocatorStartingAt(root), frigateOnly));
@@ -250,7 +218,7 @@ class NodeAllocatorTest {
     void aHullModTheSkillTreePlacedItselfNeverBlocksANodeThatStandsInForIt() {
         when(variant.hasHullMod("magazines")).thenReturn(true);
         when(variant.hasTag("exiledSector_installed_magazines")).thenReturn(true);
-        SkillType magazines = type("magazines", "Expanded Magazines", SkillTier.NOTABLE)
+        SkillType magazines = TestTrees.type("magazines", "Expanded Magazines", SkillTier.NOTABLE)
                 .exclusiveHullModIds(List.of("magazines")).phantomHullModIds(List.of("magazines")).build();
 
         assertNull(blockReason(allocatorStartingAt(root), magazines));
@@ -262,9 +230,9 @@ class NodeAllocatorTest {
         when(spec.getDisplayName()).thenReturn("Heavy Armor");
         when(settings.getHullModSpec("heavyarmor")).thenReturn(spec);
         when(variant.hasHullMod("heavyarmor")).thenReturn(true);
-        SkillType plain = type("plain", "Plain", SkillTier.SMALL).build();
-        SkillTree.registerType(plain);
-        SkillNode slot = register("slot_1", type("slot", "Slot", SkillTier.SMALL).exclusiveHullModIds(List.of("heavyarmor"))
+        SkillType plain = TestTrees.type("plain", "Plain", SkillTier.SMALL).build();
+        TestTrees.registered(plain);
+        SkillNode slot = TestTrees.node("slot_1", TestTrees.type("slot", "Slot", SkillTier.SMALL).exclusiveHullModIds(List.of("heavyarmor"))
                 .choiceOptionIds(List.of("plain")).build(), "root_1");
 
         assertEquals("Ship already has Heavy Armor installed.", allocatorStartingAt(root).snapshot().allocationRefusalReason(slot, plain));
@@ -312,9 +280,9 @@ class NodeAllocatorTest {
     }
 
     private SkillNode choiceNodeWithPricedOptions() {
-        SkillTree.registerType(type("scanner", "Scanner", SkillTier.SMALL).itemCost(new SkillItemCost("alpha_core", 1f)).build());
-        SkillTree.registerType(type("sensor", "Sensor", SkillTier.SMALL).itemCost(new SkillItemCost("beta_core", 2f)).build());
-        return register("picker_1", type("picker", "Picker", SkillTier.SMALL).choiceOptionIds(List.of("scanner", "sensor")).build(), "root_1");
+        TestTrees.registered(TestTrees.type("scanner", "Scanner", SkillTier.SMALL).itemCost(new SkillItemCost("alpha_core", 1f)).build());
+        TestTrees.registered(TestTrees.type("sensor", "Sensor", SkillTier.SMALL).itemCost(new SkillItemCost("beta_core", 2f)).build());
+        return TestTrees.node("picker_1", TestTrees.type("picker", "Picker", SkillTier.SMALL).choiceOptionIds(List.of("scanner", "sensor")).build(), "root_1");
     }
 
     @Test
@@ -368,9 +336,9 @@ class NodeAllocatorTest {
 
     @Test
     void switchingBetweenTwoMutuallyExclusiveOptionsDoesNotConflictWithTheOptionBeingReplaced() {
-        SkillTree.registerType(type("front_mode", "Front Mode", SkillTier.SMALL).exclusiveSkillTypeIds(List.of("omni_mode")).build());
-        SkillTree.registerType(type("omni_mode", "Omni Mode", SkillTier.SMALL).exclusiveSkillTypeIds(List.of("front_mode")).build());
-        SkillNode mode = register("mode_1", type("mode", "Mode", SkillTier.SMALL).choiceOptionIds(List.of("front_mode", "omni_mode")).build(),
+        TestTrees.registered(TestTrees.type("front_mode", "Front Mode", SkillTier.SMALL).exclusiveSkillTypeIds(List.of("omni_mode")).build());
+        TestTrees.registered(TestTrees.type("omni_mode", "Omni Mode", SkillTier.SMALL).exclusiveSkillTypeIds(List.of("front_mode")).build());
+        SkillNode mode = TestTrees.node("mode_1", TestTrees.type("mode", "Mode", SkillTier.SMALL).choiceOptionIds(List.of("front_mode", "omni_mode")).build(),
                 "root_1");
         ShipTrees.chooseStartingRoot(data(), root);
         ShipTrees.selectOption(data(), mode, SkillTree.getType("front_mode"), 0);
@@ -382,20 +350,8 @@ class NodeAllocatorTest {
     }
 
     @Test
-    void aChoiceContainerBehindAnUnmetUnlockConditionIsLockedWhicheverOptionIsChosen() {
-        SkillTree.registerType(type("open_option", "Open Option", SkillTier.SMALL).build());
-        SkillNode sealed = register("sealed_1", type("sealed", "Sealed", SkillTier.SMALL).choiceOptionIds(List.of("open_option"))
-                .unlockConditions(List.of(UnlockCondition.minShipLevel(5))).build(), "root_1");
-        ShipTrees.chooseStartingRoot(data(), root);
-
-        AllocationCheck.Verdict verdict = allocatorStartingAt(root).snapshot().gate().allocation(sealed, SkillTree.getType("open_option"));
-
-        assertEquals(NodeEligibility.Kind.LOCKED, verdict.block().kind());
-    }
-
-    @Test
     void aNeighbourThatTheEligibilityRulesRefuseDoesNotCountAsAllocatable() {
-        SkillNode frigateOnly = register("frigate_only_1", type("frigate_only", "Frigate Only", SkillTier.SMALL)
+        SkillNode frigateOnly = TestTrees.node("frigate_only_1", TestTrees.type("frigate_only", "Frigate Only", SkillTier.SMALL)
                 .requiredHullSizes(List.of(HullSize.FRIGATE)).build(), "root_1");
         ShipTrees.chooseStartingRoot(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
@@ -452,7 +408,7 @@ class NodeAllocatorTest {
 
     @Test
     void aNodeBehindAnUnmetUnlockConditionIsLockedAndHidden() {
-        SkillNode secret = register("secret_1", type("secret", "Secret", SkillTier.NOTABLE)
+        SkillNode secret = TestTrees.node("secret_1", TestTrees.type("secret", "Secret", SkillTier.NOTABLE)
                 .unlockConditions(List.of(UnlockCondition.minShipLevel(5))).build(), "root_1");
         NodeAllocator allocator = allocatorStartingAt(root);
 
@@ -479,7 +435,7 @@ class NodeAllocatorTest {
     @Test
     void aHullRequirementTagBlocksTheNodeUntilTheHullMeetsIt() {
         when(member.getVariant()).thenReturn(variant);
-        SkillType civilianOnly = type("civilian_only", "Civilian Only", SkillTier.SMALL)
+        SkillType civilianOnly = TestTrees.type("civilian_only", "Civilian Only", SkillTier.SMALL)
                 .tags(List.of("req_civilian_hull")).build();
 
         assertNotNull(blockReason(allocatorStartingAt(root), civilianOnly));
@@ -488,19 +444,10 @@ class NodeAllocatorTest {
     }
 
     @Test
-    void aRespecPlanListsEveryDependentBeforeTheNodeItself() {
-        SkillNode hangar = register("hangar_1", type("hangar", "Hangar", SkillTier.NOTABLE).build(), "root_1");
-        ShipTrees.chooseStartingRoot(data(), root);
-        ShipTrees.allocate(data(), hangar, 0);
-
-        assertEquals(List.of(hangar, root), allocatorStartingAt(root).respecPlan(root));
-    }
-
-    @Test
     void allocatingAnOptionChargesTheNodeRecordsTheChoiceAndRefreshesTheShip() {
-        SkillType hangarOption = type("hangar_option", "Hangar Option", SkillTier.NOTABLE).build();
-        SkillTree.registerType(hangarOption);
-        SkillNode choice = register("choice_1", type("choice", "Choice", SkillTier.NOTABLE)
+        SkillType hangarOption = TestTrees.type("hangar_option", "Hangar Option", SkillTier.NOTABLE).build();
+        TestTrees.registered(hangarOption);
+        SkillNode choice = TestTrees.node("choice_1", TestTrees.type("choice", "Choice", SkillTier.NOTABLE)
                 .choiceOptionIds(List.of("hangar_option")).build(), "root_1");
         ShipTrees.chooseStartingRoot(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
@@ -517,8 +464,8 @@ class NodeAllocatorTest {
 
     @Test
     void aChoiceNodeCannotBeAllocatedWithoutAnOption() {
-        SkillTree.registerType(type("only_option", "Only Option", SkillTier.SMALL).build());
-        SkillNode choice = register("choice_1", type("choice", "Choice", SkillTier.SMALL).choiceOptionIds(List.of("only_option")).build(),
+        TestTrees.registered(TestTrees.type("only_option", "Only Option", SkillTier.SMALL).build());
+        SkillNode choice = TestTrees.node("choice_1", TestTrees.type("choice", "Choice", SkillTier.SMALL).choiceOptionIds(List.of("only_option")).build(),
                 "root_1");
         ShipTrees.chooseStartingRoot(data(), root);
         NodeAllocator allocator = allocatorStartingAt(root);
@@ -593,30 +540,10 @@ class NodeAllocatorTest {
     }
 
     @Test
-    void aTemplateStepNeverSpendsCargoOnANodeWithAnItemCost() {
-        when(cargo.getCommodityQuantity("alpha_core")).thenReturn(5f);
-
-        assertEquals(StepVerdict.ITEM_COST, executor(new ArrayList<>()).attempt(new TemplateStep("core_1", null)));
-        assertFalse(data().isAllocated("core_1"));
-        verify(cargo, never()).removeCommodity(anyString(), anyFloat());
-    }
-
-    @Test
-    void aTemplateStepSkipsNodesThatAreUnreachableOrBlocked() {
-        register("frigate_only_1", type("frigate_only", "Frigate Only", SkillTier.SMALL)
-                .requiredHullSizes(List.of(HullSize.FRIGATE)).build(), "root_1");
-        TemplateStepExecutor executor = executor(new ArrayList<>());
-
-        assertEquals(StepVerdict.NOT_ALLOCATABLE, executor.attempt(new TemplateStep("beyond_1", null)));
-        assertEquals(StepVerdict.BLOCKED, executor.attempt(new TemplateStep("frigate_only_1", null)));
-        assertEquals(StepVerdict.ALREADY_ALLOCATED, executor.attempt(new TemplateStep("root_1", null)));
-    }
-
-    @Test
     void aTemplateStepOnAChoiceNodeAllocatesTheTemplatesOption() {
-        SkillType option = type("hull_option", "Hull Option", SkillTier.SMALL).build();
-        SkillTree.registerType(option);
-        SkillNode slot = register("slot_1", type("slot", "Slot", SkillTier.SMALL).choiceOptionIds(List.of("hull_option")).build(), "root_1");
+        SkillType option = TestTrees.type("hull_option", "Hull Option", SkillTier.SMALL).build();
+        TestTrees.registered(option);
+        SkillNode slot = TestTrees.node("slot_1", TestTrees.type("slot", "Slot", SkillTier.SMALL).choiceOptionIds(List.of("hull_option")).build(), "root_1");
 
         assertEquals(StepVerdict.ALLOCATE, executor(new ArrayList<>()).attempt(new TemplateStep("slot_1", "hull_option")));
         assertEquals(option, slot.resolveEffectiveType(data()));

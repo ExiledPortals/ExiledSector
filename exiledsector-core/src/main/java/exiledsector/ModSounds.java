@@ -18,14 +18,6 @@ public final class ModSounds {
         enabled = ModSettings.booleanOr(ENABLED_FIELD_ID, DEFAULT_ENABLED);
     }
 
-    public static boolean enabled() {
-        return enabled;
-    }
-
-    public static void setEnabledForTests(boolean testEnabled) {
-        enabled = testEnabled;
-    }
-
     public static void playUi(String soundId) {
         SoundPlayerAPI player = Global.getSoundPlayer();
         if (player != null && enabled) {

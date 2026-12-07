@@ -35,10 +35,6 @@ public final class AuraReservations {
         return PERCENTS.register(rows);
     }
 
-    public static void clear() {
-        PERCENTS.clear();
-    }
-
     public static float percentOf(Aura aura) {
         return PERCENTS.get().getOrDefault(aura, 0f);
     }

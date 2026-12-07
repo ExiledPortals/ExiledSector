@@ -7,7 +7,8 @@ import exiledsector.items.ItemCodec;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemIdAliases;
+import exiledsector.items.ItemFixtures;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemType;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.hull.HullItem;
@@ -15,9 +16,9 @@ import exiledsector.items.hull.ShipSection;
 import exiledsector.items.name.FrozenName;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierSlot;
+import exiledsector.items.TestItems;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -40,20 +41,13 @@ class ItemModifierReferencesTest {
                 "FUEL_USE_MULT_ENGINE_ROOM,suffix,FUEL_USE_MULT:-15:-10,Economy",
                 "TOP_SPEED_PERCENT_IMPLICIT,implicit,TOP_SPEED_PERCENT:5:10,",
                 "HYBRID_FLUX_CAPACITY_FLUX_DISSIPATION,implicit,FLUX_CAPACITY_PERCENT:5:10; FLUX_DISSIPATION_PERCENT:5:10,");
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(DRIVE, "engine_room", "@TOP_SPEED_PERCENT_ENGINE_ROOM:3", "@FUEL_USE_MULT_ENGINE_ROOM")
                         .put("name", "Drive"))
                 .put(HullItemRows.row("emitter", "shield_generator", "@TOP_SPEED_PERCENT_ENGINE_ROOM", "").put("name", "Emitter")));
-        ItemImplicits.register(new JSONArray()
+        TestImplicits.loadSections(new JSONArray()
                 .put(new JSONObject().put("section", "engine_room").put("implicits", "@TOP_SPEED_PERCENT_IMPLICIT"))
                 .put(new JSONObject().put("section", "shield_generator").put("implicits", "@HYBRID_FLUX_CAPACITY_FLUX_DISSIPATION")));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemImplicits.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     @Test
@@ -63,13 +57,13 @@ class ItemModifierReferencesTest {
 
         assertSame(ItemModifiers.get("TOP_SPEED_PERCENT_ENGINE_ROOM"), speed.modifier());
         assertEquals(3f, speed.weight());
-        assertEquals(15f, speed.max());
-        assertSame(speed, drive.poolEntry("TOP_SPEED_PERCENT"));
+        assertEquals(15f, speed.line().max());
+        assertSame(speed, TestItems.poolEntry(drive, "TOP_SPEED_PERCENT"));
     }
 
     @Test
     void aReferenceToAMissingModifierOrTheWrongSlotIsSkipped() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(HullItemRows.row("broken", "engine_room",
+        TestItemRows.register(new JSONArray().put(HullItemRows.row("broken", "engine_room",
                 "@NO_SUCH_MODIFIER; @FUEL_USE_MULT_ENGINE_ROOM; @TOP_SPEED_PERCENT_ENGINE_ROOM", "")));
 
         assertEquals(List.of("TOP_SPEED_PERCENT_ENGINE_ROOM"),
@@ -81,7 +75,7 @@ class ItemModifierReferencesTest {
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow("VENT_RATE_PERCENT", "prefix", "star_chart", "VENT_RATE_PERCENT:1:2", "Venting"))
                 .put(HullItemRows.modifierRow("HULL_MULT", "prefix", "hull_item", "HULL_MULT:4:6", "Reinforced")));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("chip", "bridge", "@VENT_RATE_PERCENT; @HULL_MULT")));
 
         assertEquals(List.of("HULL_MULT"), ItemDefinitions.get("chip").prefixes().stream().map(entry -> entry.modifier().id()).toList());
@@ -99,20 +93,16 @@ class ItemModifierReferencesTest {
 
     @Test
     void itemsSavedUnderARenamedDefinitionIdLoadUnderTheCurrentId() throws Exception {
-        ItemIdAliases.register(new JSONArray().put(new JSONObject().put("alias", "renamed_engine_room_drive").put("id", DRIVE)));
-        try {
-            String xml = TestSaves.withItemAliases().toXML(Item.create("item_1", DRIVE, 4L, List.of())).replace(DRIVE, "renamed_engine_room_drive");
+        ItemFixtures.loadItemIdAliases(new JSONArray().put(new JSONObject().put("alias", "renamed_engine_room_drive").put("id", DRIVE)));
+        String xml = TestSaves.withItemAliases().toXML(Item.create("item_1", DRIVE, 4L, List.of())).replace(DRIVE, "renamed_engine_room_drive");
 
-            Item restored = (Item) TestSaves.withItemAliases().fromXML(xml);
+        Item restored = (Item) TestSaves.withItemAliases().fromXML(xml);
 
-            assertTrue(xml.contains("renamed_engine_room_drive"), xml);
-            assertEquals(HullItem.class, restored.getClass());
-            assertEquals(DRIVE, restored.definitionId());
-            assertEquals(DRIVE, ItemData.parse("renamed_engine_room_drive|5").definitionId());
-            assertEquals(DRIVE, ItemDefinitions.get("renamed_engine_room_drive").id());
-        } finally {
-            ItemIdAliases.clear();
-        }
+        assertTrue(xml.contains("renamed_engine_room_drive"), xml);
+        assertEquals(HullItem.class, restored.getClass());
+        assertEquals(DRIVE, restored.definitionId());
+        assertEquals(DRIVE, ItemData.parse("renamed_engine_room_drive|5").definitionId());
+        assertEquals(DRIVE, ItemDefinitions.get("renamed_engine_room_drive").id());
     }
 
     @Test
@@ -175,7 +165,7 @@ class ItemModifierReferencesTest {
         Item rolled = Item.create("item_1", DRIVE, 9L, List.of());
         List<RolledModifier> implicits = rolled.implicits();
         String xml = TestSaves.withItemAliases().toXML(rolled);
-        ItemImplicits.register(new JSONArray());
+        TestImplicits.loadSections(new JSONArray());
 
         Item restored = (Item) TestSaves.withItemAliases().fromXML(xml);
 

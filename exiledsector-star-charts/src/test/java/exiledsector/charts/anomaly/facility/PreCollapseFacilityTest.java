@@ -3,7 +3,6 @@ package exiledsector.charts.anomaly.facility;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
@@ -16,9 +15,10 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -37,23 +37,17 @@ import static org.mockito.Mockito.when;
 
 class PreCollapseFacilityTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private final List<PlanetAPI> planets = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         when(system.getPlanets()).thenReturn(planets);
         when(system.getId()).thenReturn("charted space");
         when(system.getOptionalUniqueId()).thenReturn(ChartIds.systemId(RUN_ID));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartAnomalies.resetForTests();
-        mockSector.close();
     }
 
     private PlanetAPI planet(String id, boolean star, boolean gasGiant) {
@@ -74,13 +68,9 @@ class PreCollapseFacilityTest {
     }
 
     @Test
-    void theAnomalyIsBuiltInAndNeedsVaultsOfKnowledge() throws Exception {
-        assertSame(PreCollapseFacility.INSTANCE, ChartAnomalies.byId(PreCollapseFacility.ANOMALY_ID));
-        assertEquals(List.of(), ChartAnomalies.register(ChartTables.csvRows(ChartAnomalies.PATH)));
+    void theAnomalyIsUnusableWithoutVaultsOfKnowledge() throws Exception {
+        ChartTables.loadAnomalies();
 
-        ChartAnomalies.Definition definition = ChartAnomalies.definition(PreCollapseFacility.ANOMALY_ID);
-        assertEquals(VaultsOfKnowledgeCompat.MOD_ID, definition.requiredMod());
-        assertTrue(definition.insertable());
         assertFalse(ChartAnomalies.usable(PreCollapseFacility.ANOMALY_ID));
     }
 

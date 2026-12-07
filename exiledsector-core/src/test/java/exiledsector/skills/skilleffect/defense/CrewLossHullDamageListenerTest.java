@@ -6,12 +6,12 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.fleet.CrewCompositionAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -30,9 +30,8 @@ class CrewLossHullDamageListenerTest {
     }
 
     private ShipAPI shipWithCrew(float crew) {
-        ShipBuilder builder = CombatTestShips.ship().dynamic(CrewLossHullDamageListener.PERCENT_PER_STEP_KEY, 1f);
-        ShipAPI deployed = builder.build();
-        MutableShipStatsAPI stats = builder.stats();
+        ShipAPI deployed = TestShip.withDynamic(CrewLossHullDamageListener.PERCENT_PER_STEP_KEY, 1f);
+        MutableShipStatsAPI stats = deployed.getMutableStats();
         FleetMemberAPI member = mock(FleetMemberAPI.class);
         CrewCompositionAPI composition = mock(CrewCompositionAPI.class);
         when(stats.getHullDamageTakenMult()).thenReturn(hullDamageTakenMult);
@@ -50,6 +49,11 @@ class CrewLossHullDamageListenerTest {
         return result;
     }
 
+    private static float expectedHullDamageTakenMult(float crew, float hullDamageTaken) {
+        float crewLost = CrewLossHullDamageListener.crewLost(crew, hullDamageTaken / MAX_HULL, 1f);
+        return 1f - CrewLossHullDamageListener.reductionPercent(1f, crewLost, CrewLossHullDamageListener.MAX_REDUCTION_PERCENT) / 100f;
+    }
+
     @Test
     void crewLostFollowsVanillasPostBattleFormulaAtItsAverageRoll() {
         assertEquals(400f * 0.25f * CrewLossHullDamageListener.AVERAGE_LOSS_ROLL, CrewLossHullDamageListener.crewLost(400f, 0.5f, 1f), EPSILON);
@@ -60,15 +64,16 @@ class CrewLossHullDamageListenerTest {
     @Test
     void theReductionGrowsForEveryWholeStepOfCrewLostUpToTheCap() {
         float cap = CrewLossHullDamageListener.MAX_REDUCTION_PERCENT;
-        assertEquals(0f, CrewLossHullDamageListener.reductionPercent(1f, 9.9f, cap), EPSILON);
-        assertEquals(3f, CrewLossHullDamageListener.reductionPercent(1f, 35f, cap), EPSILON);
-        assertEquals(cap, CrewLossHullDamageListener.reductionPercent(1f, 500f, cap), EPSILON);
-        assertEquals(0f, CrewLossHullDamageListener.reductionPercent(0f, 500f, cap), EPSILON);
+        float step = CrewLossHullDamageListener.CREW_PER_STEP;
+        assertEquals(0f, CrewLossHullDamageListener.reductionPercent(1f, step * 0.99f, cap), EPSILON);
+        assertEquals(3f, CrewLossHullDamageListener.reductionPercent(1f, step * 3.5f, cap), EPSILON);
+        assertEquals(cap, CrewLossHullDamageListener.reductionPercent(1f, step * (cap + 5f), cap), EPSILON);
+        assertEquals(0f, CrewLossHullDamageListener.reductionPercent(0f, step * (cap + 5f), cap), EPSILON);
     }
 
     @Test
     void aRaisedCapLetsTheReductionGrowFurther() {
-        when(ship.getMutableStats().getDynamic().getValue(CrewLossHullDamageListener.MAX_REDUCTION_FLAT_KEY, 0f)).thenReturn(10f);
+        TestShip.setDynamic(ship, CrewLossHullDamageListener.MAX_REDUCTION_FLAT_KEY, 10f);
         when(ship.getFleetMember().getCrewComposition().getCrew()).thenReturn(10000f);
         CrewLossHullDamageListener listener = new CrewLossHullDamageListener(ship);
 
@@ -82,11 +87,12 @@ class CrewLossHullDamageListenerTest {
         CrewLossHullDamageListener listener = new CrewLossHullDamageListener(ship);
 
         listener.reportDamageApplied(null, ship, hullHit(100f));
-        assertEquals(1f, hullDamageTakenMult.getModifiedValue(), EPSILON);
+        assertEquals(expectedHullDamageTakenMult(400f, 100f), hullDamageTakenMult.getModifiedValue(), EPSILON);
 
         listener.reportDamageApplied(null, ship, hullHit(300f));
 
-        assertEquals(0.96f, hullDamageTakenMult.getModifiedValue(), EPSILON);
+        assertEquals(expectedHullDamageTakenMult(400f, 400f), hullDamageTakenMult.getModifiedValue(), EPSILON);
+        assertTrue(hullDamageTakenMult.getModifiedValue() < expectedHullDamageTakenMult(400f, 300f));
     }
 
     @Test
@@ -108,7 +114,8 @@ class CrewLossHullDamageListenerTest {
 
         listener.reportDamageApplied(null, module, hullHit(400f));
 
-        assertEquals(0.96f, hullDamageTakenMult.getModifiedValue(), EPSILON);
+        assertEquals(expectedHullDamageTakenMult(400f, 400f), hullDamageTakenMult.getModifiedValue(), EPSILON);
+        assertTrue(hullDamageTakenMult.getModifiedValue() < 1f);
     }
 
     @Test
@@ -119,7 +126,8 @@ class CrewLossHullDamageListenerTest {
 
         listener.reportDamageApplied(null, module, hullHit(400f));
 
-        assertEquals(0.96f, hullDamageTakenMult.getModifiedValue(), EPSILON);
+        assertEquals(expectedHullDamageTakenMult(400f, 400f), hullDamageTakenMult.getModifiedValue(), EPSILON);
+        assertTrue(hullDamageTakenMult.getModifiedValue() < 1f);
     }
 
     @Test

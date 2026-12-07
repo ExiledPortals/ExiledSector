@@ -4,6 +4,7 @@
 		"exiledSector_chartBattlePlugin":"exiledsector.charts.effect.ChartBattlePlugin",
 		"exiledSector_chartAutopilotPlugin":"exiledsector.charts.effect.ChartAutopilotPlugin",
 		"exiledSector_autopilotByDefaultPlugin":"exiledsector.ui.combat.AutopilotByDefaultPlugin",
+		"exiledSector_auraVisualsHotkeyPlugin":"exiledsector.ui.combat.AuraVisualsHotkeyPlugin",
 		"exiledSector_chartArcStrikePlugin":"exiledsector.charts.effect.ChartArcStrikePlugin",
 		"exiledSector_chartMisfirePlugin":"exiledsector.charts.effect.ChartMisfirePlugin",
 		"exiledSector_stormFrontBattlePlugin":"exiledsector.charts.anomaly.stormfront.StormBattlePlugin",
@@ -37,6 +38,14 @@
 			"exiledSector_wormhole_gateway_advanced":"graphics/exiledSector/colony/tech/wormhole_gateway_advanced.png",
 			"exiledSector_wormhole_gateway_perfected":"graphics/exiledSector/colony/tech/wormhole_gateway_perfected.png",
 			"exiledSector_phase_displacement_gate":"graphics/exiledSector/colony/tech/wormhole_gateway_perfected.png",
+		},
+		"exiledSector_node_blueprints":{
+			"thermal_dispersal_field":"graphics/exiledSector/items/node_blueprints/thermal_dispersal_field.png",
+			"telemetry_uplink":"graphics/exiledSector/items/node_blueprints/telemetry_uplink.png",
+			"field_coil_array":"graphics/exiledSector/items/node_blueprints/field_coil_array.png",
+			"cold_reserve_banks":"graphics/exiledSector/items/node_blueprints/cold_reserve_banks.png",
+			"reactor_signal_tuning":"graphics/exiledSector/items/node_blueprints/reactor_signal_tuning.png",
+			"tuned_projector_housings":"graphics/exiledSector/items/node_blueprints/tuned_projector_housings.png",
 		},
 	},
 }

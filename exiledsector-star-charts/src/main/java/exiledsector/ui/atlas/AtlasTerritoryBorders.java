@@ -128,19 +128,11 @@ final class AtlasTerritoryBorders {
         }
     }
 
-    List<Region> regions() {
-        return regions;
-    }
-
     void show(boolean visible, boolean instantly) {
         shown = visible;
         if (instantly) {
             level = visible ? 1f : 0f;
         }
-    }
-
-    boolean isShown() {
-        return shown;
     }
 
     void advance(float amount) {
@@ -276,10 +268,6 @@ final class AtlasTerritoryBorders {
         return point(cell.gridX() + diagonal.gridX(), cell.gridY() + diagonal.gridY());
     }
 
-    static List<Region> build(long seed, Set<Long> known, Function<AtlasCell, String> groupAt, Predicate<AtlasCell> hasSystem) {
-        return build(seed, known, groupAt, hasSystem, Map.of());
-    }
-
     static List<Region> build(long seed, Set<Long> known, Function<AtlasCell, String> groupAt, Predicate<AtlasCell> hasSystem,
                               Map<Long, String> joinedCorners) {
         Map<Long, String> groupOf = new HashMap<>();
@@ -400,10 +388,6 @@ final class AtlasTerritoryBorders {
         AtlasCell labelCell = deepest(patch);
         return new Region(groupId, List.copyOf(loops), labelCell.gridX() * AtlasMapCanvas.CELL_PIXELS, labelCell.gridY() * AtlasMapCanvas.CELL_PIXELS,
                 patch.size(), minX, minY, maxX, maxY);
-    }
-
-    static List<List<float[]>> trace(Set<Long> patch) {
-        return trace(patch, Set.of());
     }
 
     static List<List<float[]>> trace(Set<Long> patch, Set<Long> joinedCorners) {

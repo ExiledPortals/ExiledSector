@@ -51,10 +51,6 @@ final class RefitScreenExit implements EveryFrameScript {
         return adder == null || adder.getActivePanel() == null;
     }
 
-    Step step() {
-        return step;
-    }
-
     @Override
     public boolean isDone() {
         return step == Step.DONE;

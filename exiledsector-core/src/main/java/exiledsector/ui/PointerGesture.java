@@ -73,10 +73,6 @@ public final class PointerGesture<M> {
         pressShiftDown = false;
     }
 
-    public Kind kind() {
-        return gestureKind;
-    }
-
     public boolean isActive() {
         return gestureKind != Kind.NONE;
     }

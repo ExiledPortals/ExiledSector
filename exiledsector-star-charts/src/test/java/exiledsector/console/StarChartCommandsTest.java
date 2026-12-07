@@ -11,7 +11,6 @@ import org.lazywizard.console.BaseCommand.CommandResult;
 import org.lazywizard.console.Console;
 import org.mockito.ArgumentCaptor;
 
-import java.util.HashMap;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,13 +31,11 @@ class StarChartCommandsTest {
     void setUp() throws Exception {
         StarChartFixtures.registerShipped();
         fixture = new ConsoleFixture();
-        when(fixture.sector.getPersistentData()).thenReturn(new HashMap<>());
     }
 
     @AfterEach
     void tearDown() {
         fixture.close();
-        StarChartFixtures.clear();
     }
 
     private static CommandContext campaign() {

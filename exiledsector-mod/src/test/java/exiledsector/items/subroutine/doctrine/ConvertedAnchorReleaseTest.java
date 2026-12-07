@@ -1,22 +1,17 @@
 package exiledsector.items.subroutine.doctrine;
 
-import exiledsector.MockSector;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
-import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.build.RealSkillData;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -26,7 +21,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ConvertedAnchorReleaseTest {
 
     private final Map<String, Item> itemsById = new HashMap<>();
@@ -36,13 +30,6 @@ class ConvertedAnchorReleaseTest {
         RealSkillData.load();
         ItemFixtures.registerShippedItems();
         DoctrineArchives.register(HullItemRows.shippedRows(DoctrineArchives.DATA_PATH));
-    }
-
-    @AfterEach
-    void tearDown() {
-        DoctrineArchives.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private String add(String itemId, String definitionId) {
@@ -60,7 +47,7 @@ class ConvertedAnchorReleaseTest {
 
     @Test
     void onlyInfestedArchivesAreUnsocketedAndEveryOtherItemStaysPut() {
-        try (MockSector mockSector = new MockSector()) {
+        try (TestGame game = TestGame.openInCampaign()) {
             List<SkillNode> sockets = SkillTree.getAllNodes().values().stream().filter(node -> node.getType().getTier() == SkillTier.SOCKET)
                     .sorted(Comparator.comparing(SkillNode::getId)).limit(2).toList();
             String firstSocket = sockets.get(0).getId();

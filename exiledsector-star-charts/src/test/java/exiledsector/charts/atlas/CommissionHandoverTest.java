@@ -46,8 +46,8 @@ class CommissionHandoverTest {
 
     private static Board revealedBoard() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
-        AtlasReach.refreshReveal(generator, state, TerritoryContext.NONE);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
+        AtlasReach.refreshReveal(generator, state, TestTerritories.NO_CONTEXT);
         List<AtlasCell> centres = state.officers().stream().filter(AtlasOfficer::isActive).map(AtlasOfficer::commandCentre)
                 .sorted(Comparator.comparingLong(AtlasCell::pack)).toList();
         assertTrue(centres.size() >= 2, "the reveal placed " + centres.size() + " territories");
@@ -99,8 +99,8 @@ class CommissionHandoverTest {
     @Test
     void anOfficerWithNoOtherFactionToHandOverToKeepsTheirTerritory() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(Map.of(COMMISSION, 5f)), AtlasUnlocks.NONE, state);
-        AtlasReach.refreshReveal(generator, state, TerritoryContext.NONE);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(Map.of(COMMISSION, 5f)), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
+        AtlasReach.refreshReveal(generator, state, TestTerritories.NO_CONTEXT);
         AtlasOfficer officer = state.officers().stream().filter(AtlasOfficer::isActive).findFirst().orElseThrow();
         AtlasCell centre = officer.commandCentre();
         Set<AtlasCell> claims = Set.copyOf(state.claimsOf(centre));
@@ -180,7 +180,7 @@ class CommissionHandoverTest {
         Board board = revealedBoard();
         AtlasCell centre = board.centres().get(0);
         AtlasOfficer predecessor = commissionOfficer(board, centre, "lieutenant", List.of(), false);
-        TerritoryContext duringRun = COMMISSIONED.withOpenRun(board.centres().get(1), Set.of(predecessor.recordId()));
+        TerritoryContext duringRun = new TerritoryContext(COMMISSION, board.centres().get(1), Set.of(predecessor.recordId()), OfficerRolls.NONE);
 
         assertTrue(CommissionHandover.handOver(board.generator(), board.state(), board.visible(), duringRun).isEmpty());
         assertEquals(predecessor, board.state().officerAt(centre));
@@ -202,9 +202,9 @@ class CommissionHandoverTest {
         TurnResult result = OfficerTurns.lastTurn(board.state());
         assertTrue(result.replacements().contains(new TurnResult.Replacement(predecessor.recordId(), successor.recordId())));
         assertEquals(predecessor, result.fallen().get(predecessor.recordId()));
-        assertEquals(new TurnResult.Standing("commander", 7, 0), result.standingChange(predecessor.recordId()).before());
-        assertNull(result.standingChange(predecessor.recordId()).after());
-        assertEquals(new TurnResult.Standing("commander", 7, 0), result.standingChange(successor.recordId()).after());
+        assertEquals(new TurnResult.Standing("commander", 7, 0), standingChange(result, predecessor.recordId()).before());
+        assertNull(standingChange(result, predecessor.recordId()).after());
+        assertEquals(new TurnResult.Standing("commander", 7, 0), standingChange(result, successor.recordId()).after());
         assertTrue(OfficerTurns.hasUnseenTurn(board.state()));
     }
 
@@ -218,5 +218,9 @@ class CommissionHandoverTest {
 
         assertFalse(CommissionHandover.isNeeded(board.state(), null));
         assertTrue(CommissionHandover.isNeeded(board.state(), COMMISSION));
+    }
+
+    private static TurnResult.StandingChange standingChange(TurnResult result, int recordId) {
+        return result.standingChanges().stream().filter(change -> change.recordId() == recordId).findFirst().orElse(null);
     }
 }

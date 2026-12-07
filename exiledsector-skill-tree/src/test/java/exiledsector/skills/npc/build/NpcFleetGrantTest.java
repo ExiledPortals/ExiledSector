@@ -2,7 +2,6 @@ package exiledsector.skills.npc.build;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillTier;
@@ -11,10 +10,8 @@ import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Random;
@@ -27,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NpcFleetGrantTest {
 
     private static final ShipProfile BALLISTIC_FRIGATE =
@@ -37,11 +33,6 @@ class NpcFleetGrantTest {
     @BeforeEach
     void setUp() {
         NpcTestAnchors.install();
-    }
-
-    @AfterEach
-    void tearDown() {
-        NpcTestAnchors.uninstall();
     }
 
     private static SkillType registerType(SkillType.Builder builder) {
@@ -121,7 +112,7 @@ class NpcFleetGrantTest {
         small("a1", ROOT);
         node("granted", registerType(type("granted_type", SkillTier.SMALL)), "a1", "a2");
         small("a2", "granted");
-        String tag = NpcTreeTag.encode(generate(2, "granted").shipData());
+        String tag = NpcTreeTag.encode(generate(2, "granted").shipData(), null);
 
         ShipSkillData decoded = NpcTreeTag.decode(tag);
 

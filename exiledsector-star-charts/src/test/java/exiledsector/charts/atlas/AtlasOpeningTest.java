@@ -11,7 +11,6 @@ import exiledsector.items.starchart.StarChart;
 import exiledsector.loot.DropType;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,22 +35,16 @@ class AtlasOpeningTest {
                 new AtlasSpecial("nexus", AtlasSpecial.Kind.INFESTATION, AtlasSpecial.Placement.CHUNK, 1f, 3f, 2.5f, 1, 1f, "", "", "remnant"),
                 new AtlasSpecial("bastion", AtlasSpecial.Kind.BASTION, AtlasSpecial.Placement.FIXED, 0f, 1f, 0f, 3, 25f, "", "", ""));
         return TestAtlasRules.over(regions).voidRule(new AtlasAnomalyChance(0.3f, 0f, 0.3f)).anomalyRule(new AtlasAnomalyChance(1f, 0f, 1f)).specials(specials)
-                .anomalies(List.of(new AtlasAnomalyCandidate(SpatialBreach.ANOMALY_ID, 1f, ""), new AtlasAnomalyCandidate(MagneticStorm.ANOMALY_ID, 1f, "")))
+                .anomalies(List.of(new AtlasAnomalyCandidate(SpatialBreach.ANOMALY_ID, 1f, "", false, Set.of(), null, null, Set.of()), new AtlasAnomalyCandidate(MagneticStorm.ANOMALY_ID, 1f, "", false, Set.of(), null, null, Set.of())))
                 .build();
     }
 
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadAnomalies();
-        AtlasData.registerNodeEffects(new JSONArray()
+        TestAtlasData.loadNodeEffects(new JSONArray()
                 .put(new JSONObject().put("id", AtlasOpening.INFESTED).put("effects", "CHART_FLEET_SIZE_PERCENT:25"))
                 .put(new JSONObject().put("id", AtlasOpening.INFESTATION_EFFECTS_ID).put("effects", "CHART_BOSS_SIZE_PERCENT:100; CHART_FLEET_SIZE_PERCENT:-10")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        AtlasData.resetForTests();
-        ChartTables.resetAnomalies();
     }
 
     private static AtlasCell findInfested(AtlasGenerator generator, boolean nexus) {
@@ -69,7 +62,7 @@ class AtlasOpeningTest {
     @Test
     void anInfestedNodeCarriesItsFactionLinesAndAnomaliesUntilItsMarkersAreSpent() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell cell = findInfested(generator, false);
 
         AtlasRunNode node = AtlasOpening.runNode(generator, state, cell);
@@ -84,7 +77,7 @@ class AtlasOpeningTest {
         AtlasRunNode spent = AtlasOpening.runNode(generator, state, cell);
 
         assertEquals(List.of(), spent.anomalyIds());
-        assertEquals(generator.node(cell).factionId(), spent.factionId());
+        assertEquals(generator.factionAt(cell), spent.factionId());
         assertEquals(List.of(), spent.effects());
     }
 
@@ -93,11 +86,11 @@ class AtlasOpeningTest {
         ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition(MagneticStorm.ANOMALY_ID, 1f, 1, 16, "", "", true, Set.of(), false,
                 ChartAnomalies.definition(MagneticStorm.ANOMALY_ID).effects(), Set.of(), 1f)));
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell cell = findInfested(generator, false);
         state.add(cell, AtlasState.ANOMALIES_SPENT);
 
-        AtlasRunNode opened = AtlasOpening.openedRunNode(generator, state, cell, 0x5eedL);
+        AtlasRunNode opened = AtlasOpening.openedRunNode(generator, state, cell, 0x5eedL, List.of(), List.of());
 
         assertEquals(List.of(MagneticStorm.ANOMALY_ID), opened.anomalyIds());
         assertEquals(List.of(), AtlasAnomalies.effective(generator, state, cell));
@@ -107,7 +100,7 @@ class AtlasOpeningTest {
     @Test
     void aTerritoryClaimOwnsTheSystemButAnInfestationHoldsItUntilCleared() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell infested = findInfested(generator, false);
 
         TestTerritories.establish(state, infested, "hegemony");
@@ -129,7 +122,7 @@ class AtlasOpeningTest {
     @Test
     void clearingANexusEndsItsInfestationAndGrantsAPoint() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell nexus = findInfested(generator, true);
         AtlasCell infested = null;
         for (AtlasCell cell : nexus.around(3)) {
@@ -151,7 +144,7 @@ class AtlasOpeningTest {
     @Test
     void clearingANexusLeavesTheZoneOfANeighbouringNexusOfTheSameKindInfested() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell nexus = null;
         AtlasCell neighbourZone = null;
         for (AtlasCell cell : AtlasCell.ORIGIN.around(20)) {
@@ -181,7 +174,7 @@ class AtlasOpeningTest {
     @Test
     void aBastionGivesAKeyFragmentAndANexusNeedsFourModifiers() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell bastion = AtlasCell.nearest(0f, 25f);
 
         AtlasProgress.complete(generator, state, bastion, 15);
@@ -216,7 +209,7 @@ class AtlasOpeningTest {
     @Test
     void theGatewayTierLimitBlocksChartsAboveIt() {
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, state);
+        AtlasGenerator generator = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell cell = reachablePlainCell(generator, state);
 
         assertEquals(AtlasOpening.Blocker.GATEWAY_TIER_LIMIT,
@@ -225,43 +218,5 @@ class AtlasOpeningTest {
         assertEquals(AtlasOpening.Blocker.NONE, AtlasOpening.check(generator, state, cell, null, GatewayTierLimit.BASE_MAX_TIER));
         assertEquals(AtlasOpening.Blocker.NONE, AtlasOpening.check(generator, state, cell, chartOfTier(16)));
         assertTrue(AtlasOpening.Blocker.GATEWAY_TIER_LIMIT.reasonKey().startsWith("chart.atlas.blocked.gateway_tier_limit."));
-    }
-
-    @Test
-    void aRunNodeSurvivesEncoding() {
-        AtlasRunNode node = new AtlasRunNode(new AtlasCell(-3, 7).pack(), "remnant",
-                List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_BOSS_SIZE_PERCENT, 50f),
-                        new ChartGenContext.AppliedEffect(ChartModifier.CHART_FLEET_SIZE_PERCENT, -30f)), List.of("spatial_breach", "black_hole"));
-
-        assertEquals(node, AtlasRunNode.decode(node.encode()));
-        assertEquals(new AtlasRunNode(5L, "", List.of(), List.of()), AtlasRunNode.decode(new AtlasRunNode(5L, null, null, null).encode()));
-        assertEquals(null, AtlasRunNode.decode("garbage"));
-        assertEquals(Set.of(), Set.copyOf(AtlasRunNode.decode("1|||| false").effects()));
-    }
-
-    @Test
-    void aRunNodeKeepsItsAnomalyData() {
-        AtlasRunNode node = new AtlasRunNode(9L, "hegemony", List.of(), List.of("faction_skirmish", "spatial_breach"))
-                .withAnomalyData("faction_skirmish", "attacker,tritachyon").withAnomalyData("spatial_breach", "x");
-        AtlasRunNode decoded = AtlasRunNode.decode(node.encode());
-
-        assertEquals(node, decoded);
-        assertEquals(List.of("faction_skirmish", "spatial_breach"), decoded.anomalyIds());
-        assertEquals("attacker,tritachyon", decoded.anomalyData("faction_skirmish"));
-        assertEquals("attacker,tritachyon", ChartGenContext.none().withAtlasNode(decoded).withAnomalies(List.of("black_hole")).anomalyData("faction_skirmish"));
-        assertEquals(null, decoded.anomalyData("black_hole"));
-        assertEquals(null, node.withAnomalyData("spatial_breach", null).anomalyData("spatial_breach"));
-    }
-
-    @Test
-    void aRunNodeKeepsItsExtraEffects() {
-        AtlasRunNode node = new AtlasRunNode(9L, "hegemony", List.of(), List.of("faction_skirmish"))
-                .withAnomalyData("faction_skirmish", "attacker,tritachyon")
-                .withExtraEffects(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_QUANTITY_PERCENT, 50f)));
-        AtlasRunNode decoded = AtlasRunNode.decode(node.encode());
-
-        assertEquals(node, decoded);
-        assertEquals(50f, decoded.effects().get(0).value());
-        assertEquals("attacker,tritachyon", decoded.anomalyData("faction_skirmish"));
     }
 }

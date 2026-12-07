@@ -22,12 +22,15 @@ public final class HullUpgradesSetting {
     public static final List<String> POINTS_OPTIONS = List.of(REFIT_SCHEMATICS, STAR_CHART_PROGRESS);
     public static final String MASTER_SCHEMATICS_FIELD_ID = "exiledSector_masterSchematicsRequired";
     public static final boolean DEFAULT_MASTER_SCHEMATICS_REQUIRED = false;
+    public static final String MODULE_HULL_ITEMS_FIELD_ID = "exiledSector_moduleHullItems";
+    public static final boolean DEFAULT_MODULE_HULL_ITEMS = false;
 
     public enum PointsMode {REFIT_SCHEMATICS, STAR_CHART_PROGRESS}
 
     public static final DomainSwitch SWITCH = new DomainSwitch(ENABLED_FIELD_ID, DEFAULT_ENABLED, MasterSchematicActivation::settingChanged);
     private static volatile PointsMode pointsModeSetting = PointsMode.REFIT_SCHEMATICS;
     private static volatile boolean masterSchematicsRequiredSetting = DEFAULT_MASTER_SCHEMATICS_REQUIRED;
+    private static volatile boolean moduleHullItemsSetting = DEFAULT_MODULE_HULL_ITEMS;
 
     private HullUpgradesSetting() {
     }
@@ -42,10 +45,24 @@ public final class HullUpgradesSetting {
         boolean masterSchematicsRequired = ModSettings.booleanOr(MASTER_SCHEMATICS_FIELD_ID, DEFAULT_MASTER_SCHEMATICS_REQUIRED);
         boolean masterSchematicsChanged = masterSchematicsRequired != masterSchematicsRequiredSetting;
         masterSchematicsRequiredSetting = masterSchematicsRequired;
+        boolean moduleHullItems = ModSettings.booleanOr(MODULE_HULL_ITEMS_FIELD_ID, DEFAULT_MODULE_HULL_ITEMS);
+        boolean moduleHullItemsChanged = moduleHullItems != moduleHullItemsSetting;
+        moduleHullItemsSetting = moduleHullItems;
         SWITCH.reload();
         if (masterSchematicsChanged) {
             MasterSchematicActivation.settingChanged();
         }
+        if (moduleHullItemsChanged) {
+            ModuleHullItems.settingChanged();
+        }
+    }
+
+    public static boolean moduleHullItems() {
+        return moduleHullItemsSetting;
+    }
+
+    public static void setModuleHullItemsForTests(boolean moduleHullItems) {
+        moduleHullItemsSetting = moduleHullItems;
     }
 
     public static boolean enabled() {
@@ -65,11 +82,6 @@ public final class HullUpgradesSetting {
                 : PointsMode.REFIT_SCHEMATICS;
     }
 
-    public static void setPointsModeForTests(PointsMode pointsMode) {
-        pointsModeSetting = pointsMode;
-        HullUpgradePoints.markChanged();
-    }
-
     public static int unlockLevel() {
         return UNLOCK_LEVEL.level();
     }
@@ -81,17 +93,5 @@ public final class HullUpgradesSetting {
 
     public static boolean hullItemDropsOpen(int playerLevel) {
         return enabled() && playerLevel >= unlockLevel();
-    }
-
-    public static void setEnabledForTests(boolean enabled) {
-        SWITCH.setForTests(enabled);
-    }
-
-    public static void setMasterSchematicsRequiredForTests(boolean masterSchematicsRequired) {
-        masterSchematicsRequiredSetting = masterSchematicsRequired;
-    }
-
-    public static void setUnlockLevelForTests(int unlockLevel) {
-        UNLOCK_LEVEL.setForTests(unlockLevel);
     }
 }

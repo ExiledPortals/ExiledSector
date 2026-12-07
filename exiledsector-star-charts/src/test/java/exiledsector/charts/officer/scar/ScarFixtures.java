@@ -1,6 +1,8 @@
 package exiledsector.charts.officer.scar;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
+import org.json.JSONArray;
 
 import java.util.List;
 
@@ -15,15 +17,19 @@ final class ScarFixtures {
     private ScarFixtures() {
     }
 
-    static List<String> loadShipped() throws Exception {
-        return ScarTable.register(ChartTables.csvRows(ScarTable.PATH));
+    static void loadShipped() throws Exception {
+        load(ChartTables.csvRows(ScarTable.PATH));
     }
 
-    static ScarRow row(String id, ScarDetector detector, float threshold, String themeTag, ScarRow.Effect... effects) {
-        return new ScarRow(id, detector, threshold, themeTag, List.of(effects), List.of(), true, 0);
+    static void load(JSONArray rows) {
+        TestCsv.load("id", ScarTable.PATH, rows, ScarTable::load);
+    }
+
+    static ScarRow row(String id, ScarDetector detector, float threshold, ScarRow.Effect... effects) {
+        return new ScarRow(id, detector, threshold, List.of(effects), List.of(), 0);
     }
 
     static ScarRow fallback() {
-        return new ScarRow(ScarTable.FALLBACK_SCAR_ID, null, 0f, "", List.of(), List.of(), true, 2);
+        return new ScarRow(ScarTable.FALLBACK_SCAR_ID, null, 0f, List.of(), List.of(), 2);
     }
 }

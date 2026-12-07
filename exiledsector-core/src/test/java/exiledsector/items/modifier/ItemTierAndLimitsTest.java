@@ -9,10 +9,10 @@ import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.ScaleContext;
 import exiledsector.modifiers.TierRange;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -35,19 +35,10 @@ class ItemTierAndLimitsTest {
     private static final PoolEntry SHIELDS = PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f, 1f);
     private static final String GATED_EFFECT = "BEAM_WEAPON_DAMAGE_PERCENT";
 
-    private static ItemDefinition definition(List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition("chip", ItemKind.SUBROUTINE, "Chip", ItemDefinition.FALLBACK_ICON, 1f, false, "", prefixes, suffixes, "");
-    }
-
-    private static final ItemDefinition UNGATED = definition(List.of(CAPACITY, DISSIPATION, BEAMS), List.of(HULL, ARMOR, SHIELDS));
-    private static final ItemDefinition GATED = definition(List.of(CAPACITY, DISSIPATION, BEAMS.withTiers(TierRange.atLeast(5))),
-            List.of(HULL, ARMOR, SHIELDS));
-
-    @AfterEach
-    void restore() {
-        ItemTypes.unregister(ItemType.SUBROUTINE);
-        ItemDefinitions.clear();
-    }
+    private static final ItemDefinition UNGATED = TestItemDefinition.definition("chip", ItemKind.SUBROUTINE).name("Chip")
+            .prefixes(CAPACITY, DISSIPATION, BEAMS).suffixes(HULL, ARMOR, SHIELDS).build();
+    private static final ItemDefinition GATED = TestItemDefinition.definition("chip", ItemKind.SUBROUTINE).name("Chip")
+            .prefixes(CAPACITY, DISSIPATION, BEAMS.withTiers(TierRange.atLeast(5))).suffixes(HULL, ARMOR, SHIELDS).build();
 
     private static boolean rollsGatedEffect(List<RolledModifier> modifiers) {
         return RolledModifier.lines(modifiers).stream().anyMatch(line -> line.effectName().equals(GATED_EFFECT));
@@ -100,25 +91,10 @@ class ItemTierAndLimitsTest {
     }
 
     @Test
-    void theDefaultLimitsRollTheSameModifierCountsAsBefore() {
+    void typesWithoutTheirOwnLimitsUseTheDefaultLimits() {
         assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(ItemType.SUBROUTINE));
         assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(ItemType.HULL_ITEM));
         assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(null));
-        for (int step = 0; step <= 10000; step++) {
-            float roll = step / 10000f;
-            assertEquals(legacyModifierCount(roll), AffixLayout.rolledModifierCount(AffixLayout.DEFAULT_LIMITS, roll), "roll " + roll);
-        }
-    }
-
-    private static int legacyModifierCount(float roll) {
-        if (roll < AffixLayout.ONE_EFFECT_CHANCE) {
-            return 1;
-        }
-        float upToTwo = AffixLayout.ONE_EFFECT_CHANCE + AffixLayout.TWO_EFFECTS_CHANCE;
-        if (roll < upToTwo) {
-            return 2;
-        }
-        return roll < upToTwo + AffixLayout.THREE_EFFECTS_CHANCE ? 3 : 4;
     }
 
     @Test

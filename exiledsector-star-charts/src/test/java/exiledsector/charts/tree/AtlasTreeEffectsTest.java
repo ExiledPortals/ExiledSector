@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AtlasTreeEffectsTest {
 
     private static AtlasTreeType type(List<AppliedEffect> chartLines, List<AtlasEffects.Line> atlasLines) {
-        return new AtlasTreeType("type", "Type", null, SkillTier.SMALL, chartLines, atlasLines, null, List.of());
+        return new AtlasTreeType("type", "Type", SkillTier.SMALL, chartLines, atlasLines, null, List.of());
     }
 
     @Test

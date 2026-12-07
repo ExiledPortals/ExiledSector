@@ -156,10 +156,6 @@ public enum ItemUnlock {
         }
     }
 
-    public static void removeChartClearListener(ChartClearListener listener) {
-        CHART_CLEAR_LISTENERS.remove(listener);
-    }
-
     boolean isMet(SectorAPI sector) {
         MemoryAPI sectorMemory = sector.getMemoryWithoutUpdate();
         String latchKey = LATCH_PREFIX + id;

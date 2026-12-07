@@ -30,16 +30,8 @@ public final class NodeRequirements {
         return null;
     }
 
-    public static boolean isRequirement(String tag) {
-        return tag != null && TAGS.contains(tag);
-    }
-
     public static boolean isHullRequirement(String tag) {
         return tag != null && HULL_TAGS.contains(tag);
-    }
-
-    public static boolean isSatisfiedBy(Collection<String> tags, ShipProfile profile) {
-        return firstUnmet(tags, profile) == null;
     }
 
     public static String firstUnmetHullRequirement(Collection<String> tags, ShipFacts shipFacts) {

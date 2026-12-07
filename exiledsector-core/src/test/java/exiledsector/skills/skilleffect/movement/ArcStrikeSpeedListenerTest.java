@@ -6,30 +6,25 @@ import com.fs.starfarer.api.combat.EmpArcEntityAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ArcStrikeSpeedListenerTest {
 
+    private static final float EPSILON = 1e-4f;
+
     private static ShipAPI ship(float speedPercent) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getId()).thenReturn("ship");
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.getMutableStats().getDynamic().getValue(ArcStrikeSpeedListener.SPEED_PERCENT_KEY, 0f)).thenReturn(speedPercent);
-        return ship;
+        return TestShip.ship("ship").dynamic(ArcStrikeSpeedListener.SPEED_PERCENT_KEY, speedPercent)
+                .stat(MutableShipStatsAPI::getMaxSpeed, 100f).stat(MutableShipStatsAPI::getMaxTurnRate, 100f).build();
     }
 
     private static DamageAPI damage(float amount, float emp) {
@@ -55,8 +50,8 @@ class ArcStrikeSpeedListenerTest {
         assertNull(strike(listener, ship, mock(EmpArcEntityAPI.class)));
 
         assertTrue(listener.bursting());
-        verify(ship.getMutableStats().getMaxSpeed()).modifyPercent(anyString(), eq(20f));
-        verify(ship.getMutableStats().getMaxTurnRate()).modifyPercent(anyString(), eq(20f));
+        assertEquals(120f, ship.getMutableStats().getMaxSpeed().getModifiedValue(), EPSILON);
+        assertEquals(120f, ship.getMutableStats().getMaxTurnRate().getModifiedValue(), EPSILON);
     }
 
     @Test
@@ -67,7 +62,7 @@ class ArcStrikeSpeedListenerTest {
         strike(listener, ship, mock(DamagingProjectileAPI.class));
 
         assertFalse(listener.bursting());
-        verify(ship.getMutableStats().getMaxSpeed(), never()).modifyPercent(anyString(), anyFloat());
+        assertEquals(100f, ship.getMutableStats().getMaxSpeed().getModifiedValue(), EPSILON);
     }
 
     @Test
@@ -88,7 +83,7 @@ class ArcStrikeSpeedListenerTest {
         strike(listener, ship, mock(EmpArcEntityAPI.class), damage(0f, 0f));
 
         assertFalse(listener.bursting());
-        verify(ship.getMutableStats().getMaxSpeed(), never()).modifyPercent(anyString(), anyFloat());
+        assertEquals(100f, ship.getMutableStats().getMaxSpeed().getModifiedValue(), EPSILON);
     }
 
     @Test
@@ -102,7 +97,7 @@ class ArcStrikeSpeedListenerTest {
         strike(listener, ship, mock(EmpArcEntityAPI.class), ownArc);
 
         assertFalse(listener.bursting());
-        verify(ownStats.getMaxSpeed(), never()).modifyPercent(anyString(), anyFloat());
+        assertEquals(100f, ownStats.getMaxSpeed().getModifiedValue(), EPSILON);
     }
 
     @Test
@@ -110,8 +105,7 @@ class ArcStrikeSpeedListenerTest {
         ShipAPI ship = ship(20f);
         ArcStrikeSpeedListener listener = new ArcStrikeSpeedListener(ship);
         DamageAPI enemyArc = damage(100f, 200f);
-        MutableShipStatsAPI enemyStats = mock(MutableShipStatsAPI.class);
-        when(enemyArc.getStats()).thenReturn(enemyStats);
+        when(enemyArc.getStats()).thenReturn(TestStats.create());
 
         strike(listener, ship, mock(EmpArcEntityAPI.class), enemyArc);
 
@@ -129,10 +123,10 @@ class ArcStrikeSpeedListenerTest {
         strike(listener, ship, mock(EmpArcEntityAPI.class));
         listener.advance(ArcStrikeSpeedListener.BURST_SECONDS - 1f);
         assertTrue(listener.bursting());
-        verify(topSpeed, never()).unmodify(anyString());
+        assertEquals(120f, topSpeed.getModifiedValue(), EPSILON);
 
         listener.advance(1f);
         assertFalse(listener.bursting());
-        verify(topSpeed).unmodify(anyString());
+        assertEquals(100f, topSpeed.getModifiedValue(), EPSILON);
     }
 }

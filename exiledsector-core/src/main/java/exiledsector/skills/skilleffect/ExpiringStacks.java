@@ -3,16 +3,15 @@ package exiledsector.skills.skilleffect;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.IntSupplier;
-import java.util.function.ToDoubleFunction;
 
-public final class ExpiringStacks<V> {
+public final class ExpiringStacks {
 
-    private record Stack<V>(float expiresAtSeconds, V value) {
+    private record Stack(float expiresAtSeconds) {
     }
 
     private final IntSupplier maxStacks;
     private final float stackSeconds;
-    private final Deque<Stack<V>> stacks = new ArrayDeque<>();
+    private final Deque<Stack> stacks = new ArrayDeque<>();
 
     public ExpiringStacks(int maxStacks, float stackSeconds) {
         this(() -> maxStacks, stackSeconds);
@@ -24,15 +23,11 @@ public final class ExpiringStacks<V> {
     }
 
     public void add(float nowSeconds) {
-        add(nowSeconds, null);
-    }
-
-    public void add(float nowSeconds, V value) {
         dropExpired(nowSeconds);
         if (stacks.size() >= maxStacks.getAsInt()) {
             stacks.pollFirst();
         }
-        stacks.addLast(new Stack<>(nowSeconds + stackSeconds, value));
+        stacks.addLast(new Stack(nowSeconds + stackSeconds));
     }
 
     public void dropExpired(float nowSeconds) {
@@ -47,17 +42,5 @@ public final class ExpiringStacks<V> {
 
     public int size() {
         return stacks.size();
-    }
-
-    public boolean isEmpty() {
-        return stacks.isEmpty();
-    }
-
-    public float sum(ToDoubleFunction<V> amountOf) {
-        float total = 0f;
-        for (Stack<V> stack : stacks) {
-            total += (float) amountOf.applyAsDouble(stack.value());
-        }
-        return total;
     }
 }

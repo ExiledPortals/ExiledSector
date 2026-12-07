@@ -3,12 +3,10 @@ package exiledsector.skills.skilleffect.shield;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -16,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -25,11 +22,8 @@ import static org.mockito.Mockito.when;
 class AutomatedShieldDamageListenerTest {
 
     private static ShipAPI ship(String id, int owner, boolean automated) {
-        ShipAPI ship = CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).build();
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(ship.getVariant()).thenReturn(variant);
-        when(variant.hasHullMod(HullMods.AUTOMATED)).thenReturn(automated);
-        return ship;
+        TestShip ship = TestShip.ship(id).owner(owner);
+        return automated ? ship.mods(HullMods.AUTOMATED).build() : ship.build();
     }
 
     private static DamagingProjectileAPI shotFrom(ShipAPI source) {
@@ -45,7 +39,7 @@ class AutomatedShieldDamageListenerTest {
     }
 
     private static AutomatedShieldDamageListener listener(ShipAPI owner, float percent) {
-        when(owner.getMutableStats().getDynamic().getValue(AutomatedShieldDamageListener.REDUCTION_PERCENT_KEY, 0f)).thenReturn(percent);
+        TestShip.setDynamic(owner, AutomatedShieldDamageListener.REDUCTION_PERCENT_KEY, percent);
         return new AutomatedShieldDamageListener(owner);
     }
 

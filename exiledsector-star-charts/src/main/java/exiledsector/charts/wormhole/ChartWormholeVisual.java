@@ -210,10 +210,6 @@ final class ChartWormholeVisual {
         return fleet.getInteractionTarget() == wormhole && Misc.getDistance(fleet.getLocation(), wormhole.getLocation()) < OPEN_TRIGGER_RANGE;
     }
 
-    boolean isOpenOrOpening() {
-        return openFader.isFadingIn() || openFader.isFadedIn();
-    }
-
     private void open(SectorEntityToken wormhole) {
         if (!openFader.isFadingIn() && !openFader.isFadedIn() && wormhole.isInCurrentLocation()) {
             ModSounds.playAt(OPEN_SOUND, 1f, wormhole.getLocation(), wormhole.getVelocity());

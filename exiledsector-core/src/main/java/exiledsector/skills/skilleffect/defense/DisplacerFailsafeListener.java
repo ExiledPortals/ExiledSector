@@ -35,10 +35,6 @@ final class DisplacerFailsafeListener extends ShipCombatListener implements Dama
         super(ownerShip);
     }
 
-    boolean used() {
-        return used;
-    }
-
     @Override
     public void reportDamageApplied(Object source, CombatEntityAPI target, ApplyDamageResultAPI result) {
         if (used || target != ownerShip || !ownerIsAliveNotHulk() || ownerShip.getHullLevel() * 100f >= magnitude(HULL_PERCENT_KEY)) {
@@ -86,10 +82,6 @@ final class DisplacerFailsafeListener extends ShipCombatListener implements Dama
         return CombatQueries.nearestShip(point, ownRadius + LARGEST_OTHER_RADIUS, other -> other != ownerShip && other.getParentStation() != ownerShip
                 && !other.isFighter() && other.getCollisionClass() != CollisionClass.NONE
                 && MathUtils.getDistance(other.getLocation(), point) < ownRadius + other.getCollisionRadius()) == null;
-    }
-
-    static Vector2f destination(Vector2f from, Vector2f enemyLocation, float mapWidth, float mapHeight) {
-        return destination(from, enemyLocation, mapWidth, mapHeight, 0f);
     }
 
     static Vector2f destination(Vector2f from, Vector2f enemyLocation, float mapWidth, float mapHeight, float angleOffset) {

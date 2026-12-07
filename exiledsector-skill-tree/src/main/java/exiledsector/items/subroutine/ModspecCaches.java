@@ -157,10 +157,4 @@ public final class ModspecCaches {
         }
         return droppedItems;
     }
-
-    public static void clear() {
-        BASES_BY_ID.set(Map.of());
-        FactionFleetDrops.clear(DROP_SOURCE_GROUP);
-        SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, null);
-    }
 }

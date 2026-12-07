@@ -1,15 +1,33 @@
 package exiledsector.persistence;
 
+import com.fs.starfarer.api.SettingsAPI;
+
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class InMemoryTemplateFile implements SkillTreeTemplateStore.TemplateFile {
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.when;
+
+public final class InMemoryTemplateFile {
 
     public final Map<String, String> contentsByFileName = new HashMap<>();
+    private boolean readsFail;
 
-    public static InMemoryTemplateFile install() {
+    private InMemoryTemplateFile() {
+    }
+
+    public static InMemoryTemplateFile install(SettingsAPI settings) {
         InMemoryTemplateFile file = new InMemoryTemplateFile();
-        SkillTreeTemplateStore.useFile(file);
+        try {
+            when(settings.fileExistsInCommon(anyString())).thenAnswer(call -> file.readsFail || file.contentsByFileName.containsKey(call.<String>getArgument(0)));
+            when(settings.readTextFileFromCommon(anyString())).thenAnswer(call -> file.read(call.getArgument(0)));
+            doAnswer(call -> file.contentsByFileName.put(call.getArgument(0), call.getArgument(1))).when(settings)
+                    .writeTextFileToCommon(anyString(), anyString());
+        } catch (IOException unreachable) {
+            throw new IllegalStateException(unreachable);
+        }
         return file;
     }
 
@@ -21,13 +39,14 @@ public final class InMemoryTemplateFile implements SkillTreeTemplateStore.Templa
         contentsByFileName.put(SkillTreeTemplateStore.COMMON_FILE, contents);
     }
 
-    @Override
-    public String read() {
-        return templates();
+    public void failReads() {
+        readsFail = true;
     }
 
-    @Override
-    public void write(String fileName, String contents) {
-        contentsByFileName.put(fileName, contents);
+    private String read(String fileName) throws IOException {
+        if (readsFail) {
+            throw new IOException("locked by another program");
+        }
+        return contentsByFileName.get(fileName);
     }
 }

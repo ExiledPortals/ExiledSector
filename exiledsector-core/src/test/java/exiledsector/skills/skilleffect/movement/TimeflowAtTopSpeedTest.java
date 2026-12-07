@@ -1,56 +1,37 @@
 package exiledsector.skills.skilleffect.movement;
 
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class TimeflowAtTopSpeedTest {
 
-    private static ShipAPI ship(float topSpeed, float speed) {
-        return ship(topSpeed, topSpeed, speed);
-    }
+    private static final float TOP_SPEED = 100f;
+    private static final float SHARE_SPEED = TOP_SPEED * MovementSkillEffect.TOP_SPEED_SHARE;
 
     private static ShipAPI ship(float unboostedTopSpeed, float boostedTopSpeed, float speed) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
+        ShipAPI ship = TestShip.ship().velocity(speed, 0f).build();
         when(ship.getMaxSpeedWithoutBoost()).thenReturn(unboostedTopSpeed);
         when(ship.getMaxSpeed()).thenReturn(boostedTopSpeed);
-        when(ship.getVelocity()).thenReturn(new Vector2f(speed, 0f));
         return ship;
     }
 
     @Test
-    void aShipCountsAsAtTopSpeedFromNinetyFivePercentOfIt() {
-        assertTrue(MovementSkillEffect.isAtTopSpeed(ship(100f, 100f)));
-        assertTrue(MovementSkillEffect.isAtTopSpeed(ship(100f, 95f)));
-        assertFalse(MovementSkillEffect.isAtTopSpeed(ship(100f, 90f)));
-        assertFalse(MovementSkillEffect.isAtTopSpeed(ship(0f, 0f)));
+    void aShipCountsAsAtTopSpeedFromItsShareOfIt() {
+        assertTrue(MovementSkillEffect.isAtTopSpeed(ship(TOP_SPEED, TOP_SPEED, TOP_SPEED)));
+        assertTrue(MovementSkillEffect.isAtTopSpeed(ship(TOP_SPEED, TOP_SPEED, SHARE_SPEED)));
+        assertFalse(MovementSkillEffect.isAtTopSpeed(ship(TOP_SPEED, TOP_SPEED, SHARE_SPEED - 1f)));
     }
 
     @Test
     void theZeroFluxBoostDoesNotRaiseTheTopSpeedToReach() {
-        assertTrue(MovementSkillEffect.isAtTopSpeed(ship(100f, 150f, 95f)));
-        assertFalse(MovementSkillEffect.isAtTopSpeed(ship(100f, 150f, 90f)));
-    }
+        float boostedTopSpeed = TOP_SPEED * 1.5f;
 
-    @Test
-    void timeflowRisesOnlyWhileAtTopSpeed() {
-        ShipAPI cruising = ship(100f, 100f);
-        ShipAPI turning = ship(100f, 40f);
-        MutableStat cruisingTime = cruising.getMutableStats().getTimeMult();
-        MutableStat turningTime = turning.getMutableStats().getTimeMult();
-
-        MovementSkillEffect.TIMEFLOW_AT_TOP_SPEED_PERCENT.advanceInCombat(cruising, "frame", 4f);
-        MovementSkillEffect.TIMEFLOW_AT_TOP_SPEED_PERCENT.advanceInCombat(turning, "frame", 4f);
-
-        verify(cruisingTime).modifyPercent("frame", 4f);
-        verify(turningTime).modifyPercent("frame", 0f);
+        assertTrue(MovementSkillEffect.isAtTopSpeed(ship(TOP_SPEED, boostedTopSpeed, SHARE_SPEED)));
+        assertFalse(MovementSkillEffect.isAtTopSpeed(ship(TOP_SPEED, boostedTopSpeed, SHARE_SPEED - 1f)));
     }
 }

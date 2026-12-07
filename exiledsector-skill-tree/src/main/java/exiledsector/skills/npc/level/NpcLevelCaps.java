@@ -30,6 +30,7 @@ public final class NpcLevelCaps {
     public static final int BOUNTY_FLAGSHIP_LEVELS = 3;
     public static final String TAG_PREFIX = "exiledSector_npcLevelCap|";
     public static final String RECOVERY_TAG_PREFIX = "exiledSector_npcTreeRecovery|";
+    public static final String ELITE_TAG_PREFIX = "exiledSector_npcElite|";
     static final String DATA_PATH = "data/config/exiledSector/npc_levels.csv";
     private static final String ID_COLUMN = "id";
     private static final String CATEGORY_COLUMN = "category";
@@ -37,6 +38,8 @@ public final class NpcLevelCaps {
     private static final String MIN_COLUMN = "min";
     private static final String MODE_COLUMN = "mode";
     private static final String KEEP_TREE_COLUMN = "keep_tree";
+    private static final String ELITE_COLUMN = "elite";
+    private static final int FULL_ELITE_PERCENT = 100;
     private static final String MODE_FIXED = "fixed";
     private static final String MODE_PLAYER = "player";
     private static final String KEEP = "keep";
@@ -44,9 +47,9 @@ public final class NpcLevelCaps {
     private static final Logger LOG = Logger.getLogger(NpcLevelCaps.class);
     private static final CsvTable<CapData> CAP_DATA = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, CapData.defaults(), (csv, rows) -> parseTable(rows));
 
-    private record LevelRule(Integer cap, Integer min, Boolean fixed, Boolean keepTree) {
+    private record LevelRule(Integer cap, Integer min, Boolean fixed, Boolean keepTree, Integer elitePercent) {
 
-        static final LevelRule EMPTY = new LevelRule(null, null, null, null);
+        static final LevelRule EMPTY = new LevelRule(null, null, null, null, null);
 
         boolean isEmpty() {
             return equals(EMPTY);
@@ -54,7 +57,7 @@ public final class NpcLevelCaps {
 
         LevelRule over(LevelRule base) {
             return new LevelRule(cap != null ? cap : base.cap(), min != null ? min : base.min(), fixed != null ? fixed : base.fixed(),
-                    keepTree != null ? keepTree : base.keepTree());
+                    keepTree != null ? keepTree : base.keepTree(), elitePercent != null ? elitePercent : base.elitePercent());
         }
     }
 
@@ -79,10 +82,6 @@ public final class NpcLevelCaps {
         CAP_DATA.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        CAP_DATA.register(rows);
-    }
-
     private static CapData parseTable(JSONArray rows) throws JSONException {
         Map<NpcLevelCategory, LevelRule> ruleByCategory = new EnumMap<>(CapData.defaults().ruleByCategory());
         Map<String, FactionOverride> overrideByFaction = new HashMap<>();
@@ -97,7 +96,8 @@ public final class NpcLevelCaps {
             try {
                 rule = new LevelRule(parseLevel(ModCsv.text(row, CAP_COLUMN), CAP_COLUMN), parseLevel(ModCsv.text(row, MIN_COLUMN), MIN_COLUMN),
                         parseChoice(ModCsv.text(row, MODE_COLUMN), MODE_COLUMN, MODE_FIXED, MODE_PLAYER),
-                        parseChoice(ModCsv.text(row, KEEP_TREE_COLUMN), KEEP_TREE_COLUMN, KEEP, WIPE));
+                        parseChoice(ModCsv.text(row, KEEP_TREE_COLUMN), KEEP_TREE_COLUMN, KEEP, WIPE),
+                        parseElitePercent(ModCsv.text(row, ELITE_COLUMN)));
             } catch (IllegalArgumentException e) {
                 LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": " + e.getMessage());
                 return;
@@ -107,7 +107,7 @@ public final class NpcLevelCaps {
                 return;
             }
             if (category == null && rule.isEmpty()) {
-                LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": it sets no category, cap, min, mode or keep_tree");
+                LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": it sets no category, cap, min, mode, keep_tree or elite");
                 return;
             }
             overrideByFaction.put(rowId, new FactionOverride(category, rule));
@@ -126,6 +126,11 @@ public final class NpcLevelCaps {
         }
     }
 
+    private static Integer parseElitePercent(String text) {
+        Integer percent = parseLevel(text, ELITE_COLUMN);
+        return percent == null ? null : Math.min(percent, FULL_ELITE_PERCENT);
+    }
+
     private static Boolean parseChoice(String text, String column, String yes, String no) {
         if (text.isEmpty()) {
             return null;
@@ -139,13 +144,9 @@ public final class NpcLevelCaps {
         throw new IllegalArgumentException(column + " '" + text + "' is not " + yes + " or " + no);
     }
 
-    public static void clear() {
-        CAP_DATA.clear();
-    }
-
     public static NpcLevelLimit limitFor(CampaignFleetAPI fleet) {
         if (fleet == null) {
-            return withMode(null, NpcLevelCategory.FACTION, NpcLevelLimit.of(capFor(null, false, false)));
+            return withMode(null, NpcLevelCategory.FACTION, NpcLevelLimit.of(capFor(null, false, false)), 0f);
         }
         if (isChartFleet(fleet.getMemoryWithoutUpdate())) {
             return NpcLevelLimit.UNCAPPED;
@@ -154,7 +155,8 @@ public final class NpcLevelCaps {
         NpcBounties.Bounty bounty = NpcBounties.find(fleet);
         NpcLevelCategory category = categoryFor(fleet, bounty);
         int categoryCap = capFor(factionId, category);
-        return withMode(factionId, category, bounty == null ? NpcLevelLimit.of(categoryCap) : bountyLimit(categoryCap, bounty.difficulty()));
+        return withMode(factionId, category, bounty == null ? NpcLevelLimit.of(categoryCap) : bountyLimit(categoryCap, bounty.difficulty()),
+                eliteShare(factionId, category, bounty));
     }
 
     private static String factionIdOf(CampaignFleetAPI fleet) {
@@ -170,13 +172,13 @@ public final class NpcLevelCaps {
                 commander != null && commander.isAICore());
     }
 
-    private static NpcLevelLimit withMode(String factionId, NpcLevelCategory category, NpcLevelLimit limit) {
+    private static NpcLevelLimit withMode(String factionId, NpcLevelCategory category, NpcLevelLimit limit, float eliteShare) {
         Boolean fixed = resolve(factionId, category, LevelRule::fixed);
         if (fixed == null ? !NpcTreeConfig.fixedLevels() : !fixed) {
             if (NpcTreeConfig.levelCaps()) {
                 return limit;
             }
-            int maxLevelCap = clampToMaxLevel(UNCAPPED);
+            int maxLevelCap = NpcElite.nodeCap(clampToMaxLevel(UNCAPPED), eliteShare);
             return new NpcLevelLimit(maxLevelCap, maxLevelCap, limit.flagshipLevels());
         }
         Integer min = resolve(factionId, category, LevelRule::min);
@@ -190,8 +192,18 @@ public final class NpcLevelCaps {
         return resolve(factionIdOf(fleet), categoryFor(fleet, NpcBounties.find(fleet)), LevelRule::keepTree);
     }
 
-    public static int capFor(CampaignFleetAPI fleet) {
-        return limitFor(fleet).cap();
+    public static float eliteShare(CampaignFleetAPI fleet) {
+        if (fleet == null || isChartFleet(fleet.getMemoryWithoutUpdate())) {
+            return 0f;
+        }
+        NpcBounties.Bounty bounty = NpcBounties.find(fleet);
+        return eliteShare(factionIdOf(fleet), categoryFor(fleet, bounty), bounty);
+    }
+
+    private static float eliteShare(String factionId, NpcLevelCategory category, NpcBounties.Bounty bounty) {
+        Integer elitePercent = resolve(factionId, category, LevelRule::elitePercent);
+        float factionShare = elitePercent == null ? 0f : elitePercent / (float) FULL_ELITE_PERCENT;
+        return Math.max(factionShare, bounty == null ? 0f : bounty.difficulty());
     }
 
     public static int capFor(FleetMemberAPI member) {
@@ -234,6 +246,24 @@ public final class NpcLevelCaps {
         return !WIPE.equals(recoveryTag.substring(RECOVERY_TAG_PREFIX.length()));
     }
 
+    public static void tagElite(ShipVariantAPI variant, float eliteShare) {
+        int elitePercent = Math.round(Fade.unit(eliteShare) * FULL_ELITE_PERCENT);
+        replaceTag(variant, ELITE_TAG_PREFIX, elitePercent <= 0 ? null : ELITE_TAG_PREFIX + elitePercent);
+    }
+
+    public static float eliteShareOf(ShipVariantAPI variant) {
+        String eliteTag = findTag(variant, ELITE_TAG_PREFIX);
+        if (eliteTag == null) {
+            return 0f;
+        }
+        try {
+            return Fade.unit(Integer.parseInt(eliteTag.substring(ELITE_TAG_PREFIX.length())) / (float) FULL_ELITE_PERCENT);
+        } catch (NumberFormatException e) {
+            LOG.warn("Ignoring malformed elite tag " + eliteTag);
+            return 0f;
+        }
+    }
+
     public static boolean hasTag(ShipVariantAPI variant) {
         return findTag(variant, TAG_PREFIX) != null;
     }
@@ -241,6 +271,7 @@ public final class NpcLevelCaps {
     public static void removeTag(ShipVariantAPI variant) {
         removeTags(variant, TAG_PREFIX);
         removeTags(variant, RECOVERY_TAG_PREFIX);
+        removeTags(variant, ELITE_TAG_PREFIX);
     }
 
     private static void replaceTag(ShipVariantAPI variant, String prefix, String wantedTag) {

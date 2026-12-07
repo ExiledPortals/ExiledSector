@@ -32,24 +32,12 @@ public enum CorruptionTier {
         return number;
     }
 
-    public float weight() {
-        return weight;
-    }
-
-    public float multiplier() {
-        return multiplier;
-    }
-
     public String overrideColumn() {
         return OVERRIDE_COLUMN_PREFIX + number;
     }
 
     public String generatedId(String baseModifierId) {
         return baseModifierId + GENERATED_ID_INFIX + number;
-    }
-
-    public Modifier scaled(Modifier base) {
-        return scaledFrom(FIRST, base);
     }
 
     public Modifier scaledFrom(CorruptionTier baseTier, Modifier base) {

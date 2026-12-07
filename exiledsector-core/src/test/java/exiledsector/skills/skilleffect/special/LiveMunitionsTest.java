@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.special;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.combat.AmmoTrackerAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
@@ -9,15 +8,13 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.MockSector;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -36,38 +33,28 @@ class LiveMunitionsTest {
 
     private static final String MOD_ID = "exiledSector_liveMunitions_ship";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private CombatEngineAPI engine;
     private CargoAPI cargo;
 
     @BeforeEach
     void setUp() {
-        engine = mock(CombatEngineAPI.class);
-        when(engine.getCustomData()).thenReturn(new HashMap<>());
-        when(engine.isInCampaign()).thenReturn(true);
-        mockSector = new MockSector();
-        cargo = mockSector.cargo();
+        engine = game.combat().inCampaign().engine();
+        cargo = game.cargo();
         when(cargo.getCrew()).thenReturn(2);
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-        FleetCrewLedger.drain();
-    }
-
-    @AfterEach
-    void tearDown() {
-        FleetCrewLedger.drain();
-        mockSector.close();
     }
 
     private record Armed(ShipAPI ship, WeaponAPI launcher, MutableStat damage, StatBonus speed, HeartlessStacks stacks) {
     }
 
     private static Armed armed(float deathChancePerStack, int stackCount) {
-        ShipBuilder builder = CombatTestShips.ship().id("ship").alive()
+        ShipAPI ship = TestShip.ship("ship")
                 .dynamic(Map.of(LiveMunitionsListener.CREW_DEATH_CHANCE_PERCENT_PER_STACK_KEY, deathChancePerStack,
                         LiveMunitionsListener.MISSILE_DAMAGE_PERCENT_PER_STACK_KEY, 3f,
-                        LiveMunitionsListener.MISSILE_SPEED_PERCENT_PER_STACK_KEY, 3f));
-        ShipAPI ship = builder.build();
-        MutableShipStatsAPI stats = builder.stats();
+                        LiveMunitionsListener.MISSILE_SPEED_PERCENT_PER_STACK_KEY, 3f)).build();
+        MutableShipStatsAPI stats = ship.getMutableStats();
         MutableStat damage = mock(MutableStat.class);
         StatBonus speed = mock(StatBonus.class);
         when(stats.getMissileWeaponDamageMult()).thenReturn(damage);

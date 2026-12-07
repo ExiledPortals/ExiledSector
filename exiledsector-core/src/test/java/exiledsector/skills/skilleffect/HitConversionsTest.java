@@ -26,12 +26,6 @@ class HitConversionsTest {
     }
 
     @Test
-    void theEmpSlotFollowsEveryDamageType() {
-        assertEquals(DamageType.values().length, EMP);
-        assertEquals(EMP + 1, PORTIONS);
-    }
-
-    @Test
     void noRequestsLeaveTheHitAsItWas() {
         HitConversions conversions = new HitConversions();
         float[] original = hit(100f, 20f);

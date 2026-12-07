@@ -55,11 +55,6 @@ public final class ChartAnomalyFleets {
         return new Spec(factionId, fleetType, FleetStrength.boss(tier, sizePercent), 0f, 0f);
     }
 
-    public static Spec freighters(String factionId, String fleetType, ChartTier tier, float freighterPoints, float tankerPoints, float combatPoints) {
-        float quality = ChartContentPlanner.fleetQuality(tier);
-        return new Spec(factionId, fleetType, new FleetStrength(combatPoints, quality / ChartTier.PERCENT, 0, 0, 0), freighterPoints, tankerPoints);
-    }
-
     static FleetParamsV3 params(Spec spec, Random random) {
         FleetParamsV3 params = spec.strength().toParams(spec.factionId(), spec.fleetType(), random);
         params.freighterPts = spec.freighterPoints();

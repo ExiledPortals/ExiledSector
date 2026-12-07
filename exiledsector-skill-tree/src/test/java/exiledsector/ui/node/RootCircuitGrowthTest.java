@@ -3,6 +3,7 @@ package exiledsector.ui.node;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class RootCircuitGrowthTest {
 
     private static final SkillType ROOT_TYPE = new SkillType.Builder("root_low_tech", "Low Tech", "a.png", SkillTier.ROOT).build();
-    private final SkillNode lowTech = new SkillNode("root_low_tech_1", ROOT_TYPE, List.of(), 100f, 0f);
-    private final SkillNode highTech = new SkillNode("root_high_tech_1", ROOT_TYPE, List.of(), -100f, 0f);
+    private final SkillNode lowTech = new SkillNode("root_low_tech_1", ROOT_TYPE, List.of(), 100f, 0f, SkillNodeDecoration.NONE, List.of());
+    private final SkillNode highTech = new SkillNode("root_high_tech_1", ROOT_TYPE, List.of(), -100f, 0f, SkillNodeDecoration.NONE, List.of());
 
     private static RootCircuit twoRadiusCircuit() throws Exception {
         return RootCircuit.parse(new JSONObject("{\"extentRadii\": 3, \"traces\": [{\"points\": [[1, 0], [3, 0]]}]}"));

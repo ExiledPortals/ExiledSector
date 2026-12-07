@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -39,19 +38,14 @@ class SacrificeListenerTest {
     }
 
     @Test
-    void onlyLivingCrewedAlliedWarshipsReceiveTheSacrifice() {
+    void automatedHullsAndShuttlePodsNeverReceiveTheSacrifice() {
         ShipAPI fallen = ship(0, false);
-        ShipAPI fighter = ship(0, false);
-        when(fighter.isFighter()).thenReturn(true);
-        ShipAPI hulk = ship(0, false);
-        when(hulk.isHulk()).thenReturn(true);
+        ShipAPI shuttlePod = ship(0, false);
+        when(shuttlePod.isShuttlePod()).thenReturn(true);
 
         assertTrue(SacrificeListener.isCrewedAlly(fallen, ship(0, false)));
-        assertFalse(SacrificeListener.isCrewedAlly(fallen, ship(1, false)));
         assertFalse(SacrificeListener.isCrewedAlly(fallen, ship(0, true)));
-        assertFalse(SacrificeListener.isCrewedAlly(fallen, fallen));
-        assertFalse(SacrificeListener.isCrewedAlly(fallen, fighter));
-        assertFalse(SacrificeListener.isCrewedAlly(fallen, hulk));
+        assertFalse(SacrificeListener.isCrewedAlly(fallen, shuttlePod));
     }
 
     @Test

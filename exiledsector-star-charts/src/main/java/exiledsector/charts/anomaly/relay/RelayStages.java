@@ -118,11 +118,6 @@ public final class RelayStages {
                 run.anomalyIds().contains(RelayNetwork.ANOMALY_ID), RelayStates.allWoken(run), RelayTuning.onwardSystems(RelayTuning.of(run)));
     }
 
-    static AtlasCell settle(AtlasGenerator generator, AtlasState state, AtlasCell cell, boolean placed, boolean allWoken) {
-        List<AtlasCell> targets = settle(generator, state, cell, AtlasAnomalies.effective(generator, state, cell), placed, allWoken, 1);
-        return targets.isEmpty() ? null : targets.get(0);
-    }
-
     static List<AtlasCell> settle(AtlasGenerator generator, AtlasState state, AtlasCell cell, List<String> runAnomalyIds, boolean placed,
                                   boolean allWoken, int onwardSystems) {
         AtlasAnomalyRecord record = recordAt(state, cell);

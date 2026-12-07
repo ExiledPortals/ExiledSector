@@ -1,43 +1,34 @@
 package exiledsector.ui;
 
 import exiledsector.skills.progression.ShipLevelConfig;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SkillTreeReadoutXpRulesTest {
 
-    private static final String WITHOUT_DIFFICULTY = "Earn XP by destroying enemy ships. The larger the hull, the more XP gained. "
-            + "Losing combat awards 50% of the XP.";
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
+    private static String lossSentence() {
+        return "Losing combat awards " + Math.round(ShipLevelConfig.xpLossMultiplier() * 100f) + "% of the XP.";
     }
 
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
+    private static String withoutDifficulty() {
+        return "Earn XP by destroying enemy ships. The larger the hull, the more XP gained. " + lossSentence();
     }
 
     private void configure(float strength, float maxMultiplier) {
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID))
-                .thenReturn(strength);
-        lunaSettingsMock.when(() -> LunaSettings.getFloat("exiledSector", ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID))
-                .thenReturn(maxMultiplier);
+        game.luna().set(ShipLevelConfig.XP_DIFFICULTY_STRENGTH_FIELD_ID, strength)
+                .set(ShipLevelConfig.XP_DIFFICULTY_MAX_MULTIPLIER_FIELD_ID, maxMultiplier);
     }
 
     @Test
     void atDefaultsTheReadoutLeavesOutTheDifficultyBonus() {
-        assertEquals(WITHOUT_DIFFICULTY, SkillTreeChrome.xpRulesText());
+        assertEquals(withoutDifficulty(), SkillTreeChrome.xpRulesText());
     }
 
     @Test
@@ -46,7 +37,7 @@ class SkillTreeReadoutXpRulesTest {
         String rules = SkillTreeChrome.xpRulesText();
 
         assertTrue(rules.contains("Harder battles give up to 500% more XP"), rules);
-        assertTrue(rules.endsWith("Losing combat awards 50% of the XP."), rules);
+        assertTrue(rules.endsWith(lossSentence()), rules);
     }
 
     @Test
@@ -61,9 +52,9 @@ class SkillTreeReadoutXpRulesTest {
     @Test
     void theReadoutDropsTheDifficultySentenceWhenTheBonusIsTurnedOff() {
         configure(0f, 6f);
-        assertEquals(WITHOUT_DIFFICULTY, SkillTreeChrome.xpRulesText());
+        assertEquals(withoutDifficulty(), SkillTreeChrome.xpRulesText());
 
         configure(1f, 1f);
-        assertEquals(WITHOUT_DIFFICULTY, SkillTreeChrome.xpRulesText());
+        assertEquals(withoutDifficulty(), SkillTreeChrome.xpRulesText());
     }
 }

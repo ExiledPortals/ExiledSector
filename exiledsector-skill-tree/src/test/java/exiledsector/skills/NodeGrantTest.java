@@ -4,10 +4,8 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.template.TemplateCapture;
 import exiledsector.skills.template.TemplateStep;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -20,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NodeGrantTest {
 
     private static final String CACHE = "cache";
@@ -70,11 +67,6 @@ class NodeGrantTest {
         });
     }
 
-    @AfterEach
-    void tearDown() {
-        NodeGrants.install(null);
-    }
-
     private ShipSkillData shipWithSocketed(String itemId) {
         ShipSkillData data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
@@ -92,7 +84,7 @@ class NodeGrantTest {
 
     private AllocationCheck gate(ShipSkillData data, int totalOp, int maxAllocatedNodes) {
         NodeEligibility.Context eligibility = NodeEligibility.Context.of(data,
-                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null);
+                ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).build(), null, null);
         return new AllocationCheck(data, topology, "root", new AllocationCheck.Budget(totalOp, 1, maxAllocatedNodes), eligibility);
     }
 

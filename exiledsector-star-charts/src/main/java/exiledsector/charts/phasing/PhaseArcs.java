@@ -44,10 +44,6 @@ final class PhaseArcs {
 
     private final List<Arc> arcs = new ArrayList<>();
 
-    List<Arc> arcs() {
-        return arcs;
-    }
-
     void spawnAround(Random random, float radius) {
         float startDegrees = random.nextFloat() * 360f;
         float spanDegrees = Seeds.between(random, MIN_SPAN_DEGREES, MAX_SPAN_DEGREES);

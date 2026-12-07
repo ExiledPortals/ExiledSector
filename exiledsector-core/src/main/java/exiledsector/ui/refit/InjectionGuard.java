@@ -21,8 +21,4 @@ public final class InjectionGuard {
         failed = true;
         logger.error(failureMessage, e);
     }
-
-    public void reset() {
-        failed = false;
-    }
 }

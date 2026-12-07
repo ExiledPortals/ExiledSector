@@ -79,20 +79,12 @@ final class ShipPartsState {
         return visibility;
     }
 
-    float expansion() {
-        return expansion;
-    }
-
     float explodeShare() {
         return Fade.smooth(expansion);
     }
 
     int hoveredPart() {
         return hoveredPart;
-    }
-
-    int shownPart() {
-        return shownPart;
     }
 
     float dim(int part) {

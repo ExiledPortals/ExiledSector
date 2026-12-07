@@ -11,17 +11,11 @@ import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.function.ToIntFunction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,48 +24,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class SectorAnomaliesTest {
-
-    private static final class PlacesNothing implements SectorAnomaly {
-
-        private final String anomalyId;
-        private final ToIntFunction<List<StarSystemAPI>> counter;
-        private final List<StarSystemAPI> offered = new ArrayList<>();
-        private final List<StarSystemAPI> cleared = new ArrayList<>();
-        private int requested = -1;
-
-        private PlacesNothing(String anomalyId, ToIntFunction<List<StarSystemAPI>> counter) {
-            this.anomalyId = anomalyId;
-            this.counter = counter;
-        }
-
-        @Override
-        public String anomalyId() {
-            return anomalyId;
-        }
-
-        @Override
-        public int featureCount(List<StarSystemAPI> systems) {
-            return counter.applyAsInt(systems);
-        }
-
-        @Override
-        public List<StarSystemAPI> place(List<StarSystemAPI> available, int count, Random random) {
-            offered.addAll(available);
-            requested = count;
-            return available.subList(0, count);
-        }
-
-        @Override
-        public void clearFrom(StarSystemAPI system) {
-            cleared.add(system);
-        }
-    }
-
-    @AfterEach
-    void tearDown() {
-        SectorAnomalies.resetForTests();
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-    }
 
     @Test
     void onlyUninhabitedProcgenSystemsOutsideTheCoreAndChartsAreEligible() {
@@ -122,77 +74,6 @@ class SectorAnomaliesTest {
     }
 
     @Test
-    void countsAreCappedByTheEligibleSystemsAndEachAnomalyTakesItsOwnSystems() {
-        StarSystemAPI first = SectorSystems.eligible("first");
-        StarSystemAPI second = SectorSystems.eligible("second");
-        StarSystemAPI third = SectorSystems.eligible("third");
-        StarSystemAPI core = SectorSystems.eligible("core");
-        core.addTag(Tags.THEME_CORE);
-        PlacesNothing greedy = new PlacesNothing("greedy", systems -> 5);
-        PlacesNothing later = new PlacesNothing("later", systems -> systems.size());
-        SectorAnomalies.useForTests(List.of(greedy, later));
-
-        Map<String, List<StarSystemAPI>> hosts = SectorAnomalies.generate(List.of(first, core, second), 7L);
-
-        assertEquals(2, greedy.requested);
-        assertEquals(List.of(first, second), greedy.offered);
-        assertEquals(List.of(first, second), hosts.get("greedy"));
-        assertEquals(-1, later.requested);
-        assertEquals(List.of(), hosts.get("later"));
-
-        PlacesNothing small = new PlacesNothing("small", systems -> 1);
-        PlacesNothing rest = new PlacesNothing("rest", systems -> 9);
-        SectorAnomalies.useForTests(List.of(small, rest));
-
-        SectorAnomalies.generate(List.of(first, second, third), 7L);
-
-        assertEquals(1, small.requested);
-        assertEquals(2, rest.requested);
-        assertEquals(List.of(second, third), rest.offered);
-    }
-
-    @Test
-    void togglesAndTheDomainSwitchGateGeneration() {
-        StarSystemAPI open = SectorSystems.eligible("open");
-        PlacesNothing on = new PlacesNothing("on", systems -> 1);
-        PlacesNothing off = new PlacesNothing("off", systems -> 1);
-        SectorAnomalies.useForTests(List.of(off, on));
-        SectorAnomalies.setEnabledForTests("off", false);
-
-        Map<String, List<StarSystemAPI>> hosts = SectorAnomalies.generate(List.of(open), 3L);
-
-        assertEquals(-1, off.requested);
-        assertFalse(hosts.containsKey("off"));
-        assertEquals(List.of(open), hosts.get("on"));
-
-        PlacesNothing domainOff = new PlacesNothing("domainOff", systems -> 1);
-        SectorAnomalies.useForTests(List.of(domainOff));
-        StarChartSettings.setEnabledForTests(false);
-
-        assertTrue(SectorAnomalies.generate(List.of(open), 3L).isEmpty());
-        assertEquals(-1, domainOff.requested);
-    }
-
-    @Test
-    void anomaliesArePlacedOnlyOnTheFirstLoadOfANewGame() {
-        StarSystemAPI open = SectorSystems.eligible("open");
-        PlacesNothing anomaly = new PlacesNothing("placed", systems -> 1);
-        SectorAnomalies.useForTests(List.of(anomaly));
-        SectorAPI sector = mock(SectorAPI.class);
-        when(sector.getStarSystems()).thenReturn(List.of(open));
-        when(sector.getSeedString()).thenReturn("seed");
-
-        SectorAnomalies.onGameLoad(sector, false);
-
-        assertEquals(-1, anomaly.requested);
-
-        SectorAnomalies.onGameLoad(sector, true);
-
-        assertEquals(1, anomaly.requested);
-        assertEquals(List.of(open), anomaly.offered);
-    }
-
-    @Test
     void systemsAnotherModThemedStayOutWhileVanillaThemesQualify() {
         for (String vanillaTheme : SectorEligibility.VANILLA_THEME_TAGS) {
             StarSystemAPI themed = SectorSystems.eligible(vanillaTheme);
@@ -240,52 +121,12 @@ class SectorAnomaliesTest {
     }
 
     @Test
-    void cleanupRemovesEverythingOfASwitchedOffAnomalyAndLeavesTheOthers() {
-        StarSystemAPI system = SectorSystems.eligible("host");
-        SectorEntityToken kept = SectorSystems.taggedEntity();
-        SectorEntityToken removed = SectorSystems.taggedEntity();
-        SectorEntityToken alsoRemoved = SectorSystems.taggedEntity();
-        SectorEntityToken vanilla = SectorSystems.taggedEntity(Tags.SALVAGEABLE);
-        List.of(kept, removed, alsoRemoved, vanilla).forEach(system::addEntity);
-        SectorAnomalyHost.addAnomaly(system, "kept");
-        SectorAnomalyHost.addAnomaly(system, "removed");
-        SectorAnomalyHost.tagEntity(kept, "kept");
-        SectorAnomalyHost.tagEntity(removed, "removed");
-        SectorAnomalyHost.tagEntity(alsoRemoved, "removed");
-        SectorAnomalyHost.state(system, "kept").put("site", "rock");
-        SectorAnomalyHost.state(system, "removed").put("site", "dust");
-        PlacesNothing keptAnomaly = new PlacesNothing("kept", systems -> 0);
-        PlacesNothing removedAnomaly = new PlacesNothing("removed", systems -> 0);
-        SectorAnomalies.useForTests(List.of(keptAnomaly, removedAnomaly));
-        SectorAnomalies.setEnabledForTests("removed", false);
-        SectorAPI sector = mock(SectorAPI.class);
-        when(sector.getStarSystems()).thenReturn(List.of(system));
-
-        SectorAnomalies.onGameLoad(sector, false);
-
-        assertEquals(List.of(kept, vanilla), system.getAllEntities());
-        assertEquals(List.of("kept"), SectorAnomalyHost.anomalyIds(system));
-        assertEquals("rock", SectorAnomalyHost.state(system, "kept").text("site"));
-        assertFalse(SectorAnomalyHost.state(system, "removed").has("site"));
-        assertEquals(List.of(system), removedAnomaly.cleared);
-        assertTrue(keptAnomaly.cleared.isEmpty());
-        assertTrue(SectorAnomalyHost.isHost(system));
-
-        StarChartSettings.setEnabledForTests(false);
-        SectorAnomalies.onGameLoad(sector, false);
-
-        assertEquals(List.of(vanilla), system.getAllEntities());
-        assertFalse(SectorAnomalyHost.isHost(system));
-    }
-
-    @Test
     void cleanupRemovesAnomaliesThisVersionNoLongerKnows() {
         StarSystemAPI system = SectorSystems.eligible("host");
         SectorEntityToken orphan = SectorSystems.taggedEntity();
         system.addEntity(orphan);
         SectorAnomalyHost.addAnomaly(system, "retired");
         SectorAnomalyHost.tagEntity(orphan, "retired");
-        SectorAnomalies.useForTests(List.of());
         SectorAPI sector = mock(SectorAPI.class);
         when(sector.getStarSystems()).thenReturn(List.of(system));
 

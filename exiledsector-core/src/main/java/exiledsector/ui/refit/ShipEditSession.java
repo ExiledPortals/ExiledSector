@@ -11,6 +11,7 @@ import exiledsector.ExiledSector;
 import exiledsector.effects.FighterBayOverflow;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.effects.UnfitWeapons;
+import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.FittedShipProfile;
 import exiledsector.skills.ShipSkillData;
@@ -56,8 +57,20 @@ public final class ShipEditSession {
             return false;
         }
         revision++;
-        applyChange(member, variant, PlayerFleet.cargoOrNull());
+        if (!sharesParentTree(member, variant)) {
+            applyChange(member, variant, PlayerFleet.cargoOrNull());
+            return true;
+        }
+        FleetMemberAPI parent = PlayerFleet.member(ShipRecords.moduleParentId(member.getId()));
+        if (parent != null) {
+            applyChange(parent, null, PlayerFleet.cargoOrNull());
+        }
         return true;
+    }
+
+    static boolean sharesParentTree(FleetMemberAPI member, ShipVariantAPI variant) {
+        String recordId = member.getId();
+        return ShipRecords.isModuleRecordId(recordId) && !recordId.equals(ShipRecords.taggedShipId(variant));
     }
 
     public static void applyChange(FleetMemberAPI member, ShipVariantAPI editedVariant, CargoAPI returnCargo) {

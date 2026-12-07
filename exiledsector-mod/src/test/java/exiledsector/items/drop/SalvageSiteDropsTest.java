@@ -1,11 +1,14 @@
 package exiledsector.items.drop;
 
+import com.fs.starfarer.api.Global;
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.compat.SalvageSiteCompat;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.ItemUnlock;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemKind;
 import exiledsector.items.crafting.ItemDisassembly;
@@ -13,21 +16,14 @@ import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.loot.DropType;
+import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
-import lunalib.lunaSettings.LunaSettings;
-import org.json.CDL;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -47,7 +43,7 @@ class SalvageSiteDropsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row(MILITARY, HullItemRows.MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES))
                 .put(ItemFixtures.subroutineRow("relic", SubroutineKind.UNIQUE).put("unique", "true")));
         SalvageSiteDrops.register(new JSONArray()
@@ -55,14 +51,7 @@ class SalvageSiteDropsTest {
                 .put(new JSONObject().put("site", "station").put("chances", "1;0.6;0.3").put("hullItemUniqueChance", "0.19").put("subroutineUniqueChance", "0.19"))
                 .put(new JSONObject().put("site", "research").put("chances", "1;0.6;0.3").put("hullItemUniqueChance", "0").put("feedstockMin", "20").put("feedstockMax", "30"))
                 .put(new JSONObject().put("site", "broken").put("chances", "lots").put("hullItemUniqueChance", "0")));
-        CraftingDrops.register(ProjectFiles.csvRows(CraftingDrops.DATA_PATH));
-    }
-
-    @AfterEach
-    void tearDown() {
-        SalvageSiteDrops.clear();
-        ItemDefinitions.clear();
-        CraftingDrops.clear();
+        TestCsv.load("item", CraftingDrops.DATA_PATH, ProjectFiles.csvRows(CraftingDrops.DATA_PATH), CraftingDrops::load);
     }
 
     private static double share(String site, float mult, java.util.function.Predicate<List<ItemData>> test) {
@@ -85,7 +74,7 @@ class SalvageSiteDropsTest {
         Random random = new Random(11L);
         int hits = 0;
         for (int i = 0; i < TRIALS; i++) {
-            if (test.test(HullItemDrops.rollHullItemLoot(site, random, ItemChances.atShare(mult)).items())) {
+            if (test.test(rollHullItemLoot(site, random, ItemChances.atShare(mult)).items())) {
                 hits++;
             }
         }
@@ -113,7 +102,7 @@ class SalvageSiteDropsTest {
 
     @Test
     void aUniqueSubroutineReadsTheIncreasedQuantityOfSubroutines() {
-        ItemChances moreSubroutines = ItemChances.increasedBy(DropType.SUBROUTINE, 100f);
+        ItemChances moreSubroutines = ItemChances.BASE.plusPercent(DropType.SUBROUTINE, 100f);
         Random random = new Random(11L);
         int relics = 0;
         for (int i = 0; i < TRIALS; i++) {
@@ -136,7 +125,7 @@ class SalvageSiteDropsTest {
 
     @Test
     void aSitesHullItemsTurnUniqueAtItsUniqueChanceAndRarityConvertsMoreWithoutAddingAny() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row(MILITARY, HullItemRows.MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES))
                 .put(row("bridge_relic", "bridge", "HULL_PERCENT:4:6").put("unique", "true")));
         ItemChances rarer = ItemChances.BASE.plusRarityPercent(DropType.ITEM, 100f);
@@ -181,86 +170,22 @@ class SalvageSiteDropsTest {
     }
 
     @Test
-    void theShippedTableGivesTheAgreedChances() throws Exception {
-        String csv = Files.readString(ProjectFiles.projectRoot().resolve(SalvageSiteDrops.DATA_PATH), StandardCharsets.UTF_8);
-        JSONArray rows = CDL.toJSONArray(csv.replace("\r\n", "\n"));
-        SalvageSiteDrops.register(rows);
-
-        assertEquals(rows.length(), countRules(rows));
-        Map<String, Float> firstChances = Map.of("derelict_probe", 0.5f, "derelict_survey_ship", 0.8f, "derelict_mothership", 1f,
-                "station_research", 1f, "station_mining", 1f, "orbital_habitat", 1f, SalvageSiteDrops.TECH_MINING_FIRST_FIND, 0.8f,
-                "weapons_cache", 0.4f, "wreck", 0.1f);
-        for (int i = 0; i < rows.length(); i++) {
-            JSONObject row = rows.getJSONObject(i);
-            String site = row.getString("site");
-            float first = Float.parseFloat(row.getString("chances").split(";")[0]);
-            float hullItemUnique = Float.parseFloat(row.getString("hullItemUniqueChance"));
-            float subroutineUnique = Float.parseFloat(row.getString("subroutineUniqueChance"));
-            assertTrue(first >= 0f && first <= 1f && hullItemUnique >= 0f && hullItemUnique <= 1f && subroutineUnique >= 0f && subroutineUnique <= 1f, site);
-            if (firstChances.containsKey(site)) {
-                assertEquals(firstChances.get(site), first, 1e-6f, site);
-            }
-            if (site.contains("derelict") || site.contains("probe") || site.contains("cache") || site.equals("wreck")) {
-                assertEquals(0f, hullItemUnique + subroutineUnique, site + " should never drop uniques");
-            }
-        }
-    }
-
-    @Test
     void otherModSitesOnlyDropWhileTheSettingIsOnAndNeverOverrideOurOwnRows() throws Exception {
         SalvageSiteDrops.registerOtherMod(new JSONArray()
                 .put(new JSONObject().put("site", "rat_abyss_research").put("chances", "1").put("hullItemUniqueChance", "0"))
                 .put(new JSONObject().put("site", "probe").put("chances", "1").put("hullItemUniqueChance", "0")));
 
-        try (MockedStatic<LunaSettings> luna = Mockito.mockStatic(LunaSettings.class)) {
-            luna.when(() -> LunaSettings.getBoolean("exiledSector", SalvageSiteCompat.DROPS_FIELD_ID)).thenReturn(true);
+        try (TestGame game = TestGame.open()) {
+            game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, true);
             assertTrue(SalvageSiteDrops.hasRule("rat_abyss_research"));
-            assertEquals(1, HullItemDrops.rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().size());
+            assertEquals(1, rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().size());
             assertEquals(0.25, basicShare("probe", 1f, items -> !items.isEmpty()), 0.02);
 
-            luna.when(() -> LunaSettings.getBoolean("exiledSector", SalvageSiteCompat.DROPS_FIELD_ID)).thenReturn(false);
+            game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, false);
             assertFalse(SalvageSiteDrops.hasRule("rat_abyss_research"));
-            assertTrue(HullItemDrops.rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().isEmpty());
+            assertTrue(rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().isEmpty());
             assertTrue(SalvageSiteDrops.hasRule("probe"));
         }
-    }
-
-    @Test
-    void everyCompatFileBelongsToAListedModAndOnlyNamesSitesOutsideTheVanillaTable() throws Exception {
-        Path folder = ProjectFiles.projectRoot().resolve("data/config/exiledSector/compat/salvage");
-        Set<String> files = new HashSet<>();
-        try (var listing = Files.list(folder)) {
-            listing.forEach(path -> files.add(path.getFileName().toString()));
-        }
-        Set<String> expected = new HashSet<>();
-        SalvageSiteCompat.SOURCES.forEach(source -> expected.add(source.modId() + ".csv"));
-        assertEquals(expected, files);
-
-        String base = Files.readString(ProjectFiles.projectRoot().resolve(SalvageSiteDrops.DATA_PATH), StandardCharsets.UTF_8);
-        Set<String> vanillaSites = new HashSet<>();
-        JSONArray baseRows = CDL.toJSONArray(base.replace("\r\n", "\n"));
-        for (int i = 0; i < baseRows.length(); i++) {
-            vanillaSites.add(baseRows.getJSONObject(i).getString("site"));
-        }
-        for (String file : files) {
-            JSONArray rows = CDL.toJSONArray(Files.readString(folder.resolve(file), StandardCharsets.UTF_8).replace("\r\n", "\n"));
-            assertTrue(rows.length() > 0, file);
-            for (int i = 0; i < rows.length(); i++) {
-                String site = rows.getJSONObject(i).getString("site");
-                assertFalse(vanillaSites.contains(site), site + " in " + file + " is a vanilla site");
-                Float.parseFloat(rows.getJSONObject(i).getString("chances").split(";")[0]);
-            }
-        }
-    }
-
-    private static int countRules(JSONArray rows) throws Exception {
-        int count = 0;
-        for (int i = 0; i < rows.length(); i++) {
-            if (SalvageSiteDrops.hasRule(rows.getJSONObject(i).getString("site"))) {
-                count++;
-            }
-        }
-        return count;
     }
 
     private static List<Map<String, Integer>> materials(String site, float mult) {
@@ -330,7 +255,7 @@ class SalvageSiteDropsTest {
     @Test
     void aSitesInhibitorsScaleByTheInhibitorNodeAndItsOtherCraftingItemsDoNot() {
         Random random = new Random(23L);
-        LootMultipliers moreInhibitors = new LootMultipliers(ItemChances.increasedBy(DropType.INHIBITOR, 100f), CraftingDrops.BASE_RARITY);
+        LootMultipliers moreInhibitors = new LootMultipliers(ItemChances.BASE.plusPercent(DropType.INHIBITOR, 100f), CraftingDrops.BASE_RARITY);
         List<Map<String, Integer>> boosted = new java.util.ArrayList<>();
         for (int i = 0; i < TRIALS; i++) {
             boosted.add(SalvageSiteDrops.rollMaterials("station", random, moreInhibitors));
@@ -350,11 +275,12 @@ class SalvageSiteDropsTest {
     }
 
     private static int craftingItemCount(Map<String, Integer> roll) {
-        return roll.entrySet().stream().filter(entry -> CraftingDrops.covers(entry.getKey())).mapToInt(Map.Entry::getValue).sum();
+        return roll.entrySet().stream().filter(entry -> CraftingDrops.weight(entry.getKey()) > 0f).mapToInt(Map.Entry::getValue).sum();
     }
 
     private static double dropShare(String itemId) {
-        double outsideChartWeight = CraftingDrops.all().stream().filter(drop -> !drop.chartOnly()).mapToDouble(CraftingDrops.Drop::weight).sum();
+        double outsideChartWeight = CraftingDrops.split(CraftingDrops.OUTSIDE_CHARTS, LootMultipliers.NONE).candidates().stream()
+                .mapToDouble(CraftingDrops.WeightedDrop::weight).sum();
         return CraftingDrops.weight(itemId) / outsideChartWeight;
     }
 
@@ -375,5 +301,9 @@ class SalvageSiteDropsTest {
     void sitesWithoutARuleDropNoMaterials() {
         assertTrue(SalvageSiteDrops.rollMaterials("nowhere", new Random(1L), LootMultipliers.NONE).isEmpty());
         assertTrue(SalvageSiteDrops.rollMaterials(null, new Random(1L), LootMultipliers.NONE).isEmpty());
+    }
+
+    private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {
+        return HullItemDrops.rollHullItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
     }
 }

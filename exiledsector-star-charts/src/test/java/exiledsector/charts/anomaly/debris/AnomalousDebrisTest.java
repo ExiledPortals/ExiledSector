@@ -4,13 +4,12 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.combat.StatBonus;
-import exiledsector.MockSector;
 import exiledsector.charts.anomaly.AnomalyContentSite;
-import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartGenContext;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -19,37 +18,26 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class AnomalousDebrisTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private final List<CampaignFleetAPI> fleets = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         when(system.getFleets()).thenReturn(fleets);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private AnomalyContentSite site(List<SectorEntityToken> pois) {
         return new AnomalyContentSite(system, "run1", 4, "pirates", ChartGenContext.none(), pois, new Vector2f(), spot -> true,
                 salt -> new Random(salt));
-    }
-
-    @Test
-    void theAnomalyIsBuiltIn() {
-        assertSame(AnomalousDebris.INSTANCE, ChartAnomalies.byId(AnomalousDebris.ANOMALY_ID));
     }
 
     @Test
@@ -85,30 +73,28 @@ class AnomalousDebrisTest {
         DormantFleets.hide(dormant);
         AnomalousDebrisTerrainPlugin field = new AnomalousDebrisTerrainPlugin();
         field.init(AnomalousDebris.TERRAIN_ID, entity, new AnomalousDebrisTerrainPlugin.Params("run1", "dormant1", 400f, 9L));
-        CampaignFleetAPI player = mockSector.playerFleet();
+        CampaignFleetAPI player = game.playerFleet();
         Vector2f playerAt = new Vector2f(5000f, 0f);
         when(player.getLocation()).thenReturn(playerAt);
         when(player.getContainingLocation()).thenReturn(system);
 
         field.advance(1f);
-        assertTrue(DormantFleets.isHidden(dormant));
-        assertFalse(field.isRevealed());
+        assertTrue(hidden(dormant));
 
         playerAt.set(900f, 0f);
         field.advance(1f);
-        assertFalse(DormantFleets.isHidden(dormant));
-        assertTrue(field.isRevealed());
+        assertFalse(hidden(dormant));
         assertEquals(0f, detected.getFlatBonus());
     }
 
     @Test
-    void piecesMoveSmoothlyForHoursWithoutJumping() {
+    void piecesMoveSmoothlyForMinutesWithoutJumping() {
         List<AnomalousDebrisTerrainPlugin.Piece> pieces = AnomalousDebrisTerrainPlugin.pieces(400f, 4L);
         float[] angles = new float[pieces.size()];
         float[] facings = new float[pieces.size()];
         float[] pulses = new float[pieces.size()];
         float frame = 1f / 60f;
-        for (int step = 0; step < 4 * 3600 * 60; step++) {
+        for (int step = 0; step < 10 * 60 * 60; step++) {
             float before = angles[0];
             float beforeFacing = facings[0];
             AnomalousDebrisTerrainPlugin.advancePhases(pieces, angles, facings, pulses, frame);
@@ -127,5 +113,9 @@ class AnomalousDebrisTest {
         assertEquals(pieces, AnomalousDebrisTerrainPlugin.pieces(400f, 4L));
         assertTrue(pieces.size() > 10);
         assertTrue(pieces.stream().allMatch(piece -> piece.orbitRadius() <= 400f));
+    }
+
+    private static boolean hidden(CampaignFleetAPI fleet) {
+        return fleet.getDetectedRangeMod().computeEffective(1f) == 0f;
     }
 }

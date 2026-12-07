@@ -1,45 +1,35 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import exerelin.campaign.SectorManager;
 import exerelin.utilities.NexConfig;
 import exerelin.utilities.NexFactionConfig;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class NexerelinCompatTest {
 
-    private MockedStatic<Global> globalMock;
-    private final ModManagerAPI modManager = mock(ModManagerAPI.class);
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() {
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(settings.getScriptClassLoader()).thenReturn(NexerelinCompatTest.class.getClassLoader());
-        when(modManager.isModEnabled(NexerelinCompat.MOD_ID)).thenReturn(true);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
+        game.enableMods(NexerelinCompat.MOD_ID);
     }
 
     @AfterEach
     void tearDown() {
         SectorManager.LIVE_FACTION_IDS.clear();
         NexConfig.CONFIGS_BY_FACTION.clear();
-        globalMock.close();
     }
 
     private static void configure(String factionId, boolean playable) {
@@ -65,7 +55,7 @@ class NexerelinCompatTest {
     @Test
     void nothingIsEliminatedWithoutNexerelin() {
         configure("hegemony", true);
-        when(modManager.isModEnabled(NexerelinCompat.MOD_ID)).thenReturn(false);
+        when(game.modManager().isModEnabled(NexerelinCompat.MOD_ID)).thenReturn(false);
 
         assertFalse(NexerelinCompat.isEliminated("hegemony"));
     }

@@ -94,10 +94,6 @@ public final class ItemStatTotals {
         return Math.copySign(Double.parseDouble(numberMatcher.group().replace(",", "")), value);
     }
 
-    public Set<String> stats() {
-        return sumsByStat.keySet();
-    }
-
     public List<Double> totals(String statName, Set<ModifierCategory> categories) {
         Map<ModifierCategory, StatSum> sums = sumsByStat.get(statName);
         if (sums == null) {

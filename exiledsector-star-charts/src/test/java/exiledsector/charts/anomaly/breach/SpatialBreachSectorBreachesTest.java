@@ -9,17 +9,19 @@ import com.fs.starfarer.api.campaign.ai.CampaignFleetAIAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
+import exiledsector.charts.anomaly.debris.AnomalousDebris;
+import exiledsector.charts.anomaly.excavation.ExcavationSites;
 import exiledsector.charts.anomaly.sector.SectorAnomalies;
 import exiledsector.charts.anomaly.sector.SectorSystems;
 import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.loot.ChartDrops;
 import exiledsector.charts.loot.StarChartLootSource;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.MockedStatic;
 
@@ -47,21 +49,18 @@ import static org.mockito.Mockito.when;
 
 class SpatialBreachSectorBreachesTest {
 
-    private static final BreachRules.Growth GROWTH = new BreachRules.Growth(2000f, 60f, 60f);
+    private static final BreachRules.Growth GROWTH = new BreachRules.Growth(2000f, 60f, 60f, 0f);
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        when(mockSector.sector.getSeedString()).thenReturn("seed");
-        SectorAnomalies.enableAllForTests();
-    }
-
-    @AfterEach
-    void tearDown() {
-        SectorAnomalies.resetForTests();
-        mockSector.close();
+        when(game.sector().getSeedString()).thenReturn("seed");
+        for (String anomalyId : List.of(ExcavationSites.ANOMALY_ID, AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID)) {
+            game.luna().set(SectorAnomalies.byId(anomalyId).settingFieldId(), true);
+        }
+        SectorAnomalies.reloadSettings();
     }
 
     @Test
@@ -133,12 +132,12 @@ class SpatialBreachSectorBreachesTest {
         StarSystemAPI near = systemAt("near", 1000f, false);
         List<SectorEntityToken> freshPlaced = placedIn(fresh);
         List<SectorEntityToken> nearPlaced = placedIn(near);
-        when(mockSector.sector.getStarSystems()).thenReturn(List.of(collapsedIn, entered, holding, fresh, near));
+        when(game.sector().getStarSystems()).thenReturn(List.of(collapsedIn, entered, holding, fresh, near));
         SectorEntityToken terrainEntity = SectorSystems.taggedEntity();
         when(terrainEntity.getLocation()).thenReturn(new Vector2f());
         when(terrainEntity.getContainingLocation()).thenReturn(collapsedIn);
         BreachTerrainPlugin breach = new BreachTerrainPlugin();
-        breach.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params(ChartIds.sectorHostId(collapsedIn), 1, GROWTH, List.of(), 1f, 9L));
+        breach.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params(ChartIds.sectorHostId(collapsedIn), 1, GROWTH, List.of(), 1f, 9L, BreachTuning.NONE));
 
         breach.elapse(GROWTH.openSeconds() + GROWTH.collapseSeconds());
 
@@ -159,19 +158,20 @@ class SpatialBreachSectorBreachesTest {
         SectorAnomalyHost.addAnomaly(collapsedIn, SpatialBreach.ANOMALY_ID);
         StarSystemAPI entered = systemAt("entered", 9000f, true);
         List<SectorEntityToken> enteredPlaced = placedIn(entered);
-        when(mockSector.sector.getStarSystems()).thenReturn(List.of(collapsedIn, entered));
+        when(game.sector().getStarSystems()).thenReturn(List.of(collapsedIn, entered));
 
-        SpatialBreachSectorBreaches.INSTANCE.collapsed(mockSector.sector, collapsedIn);
+        SpatialBreachSectorBreaches.INSTANCE.collapsed(game.sector(), collapsedIn);
 
         assertFalse(SectorAnomalyHost.isHost(collapsedIn));
         assertTrue(enteredPlaced.isEmpty());
 
         StarSystemAPI fresh = systemAt("fresh", 6000f, false);
         List<SectorEntityToken> freshPlaced = placedIn(fresh);
-        when(mockSector.sector.getStarSystems()).thenReturn(List.of(collapsedIn, entered, fresh));
-        SectorAnomalies.setEnabledForTests(SpatialBreach.ANOMALY_ID, false);
+        when(game.sector().getStarSystems()).thenReturn(List.of(collapsedIn, entered, fresh));
+        game.luna().set(SectorAnomalies.byId(SpatialBreach.ANOMALY_ID).settingFieldId(), false);
+        SectorAnomalies.reloadSettings();
 
-        SpatialBreachSectorBreaches.INSTANCE.collapsed(mockSector.sector, collapsedIn);
+        SpatialBreachSectorBreaches.INSTANCE.collapsed(game.sector(), collapsedIn);
 
         assertTrue(freshPlaced.isEmpty());
     }
@@ -189,7 +189,7 @@ class SpatialBreachSectorBreachesTest {
         StarSystemAPI system = mock(StarSystemAPI.class);
         when(system.getFleets()).thenReturn(fleets);
         SectorEntityToken breach = mock(SectorEntityToken.class);
-        CampaignFleetAPI player = mockSector.playerFleet();
+        CampaignFleetAPI player = game.playerFleet();
         CampaignFleetAPI trader = fleetWithOrders(fleets);
         CampaignFleetAPI pirate = fleetWithOrders(fleets);
         when(pirate.isHostileTo(player)).thenReturn(true);
@@ -209,9 +209,9 @@ class SpatialBreachSectorBreachesTest {
         SectorEntityToken terrainEntity = SectorSystems.taggedEntity();
         BreachTerrainPlugin sectorBreach = new BreachTerrainPlugin();
         sectorBreach.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params(ChartIds.sectorHostId(SectorSystems.eligible("rim")), 1, GROWTH,
-                List.of(), 1f, 9L));
+                List.of(), 1f, 9L, BreachTuning.NONE));
         BreachTerrainPlugin chartBreach = new BreachTerrainPlugin();
-        chartBreach.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 1, GROWTH, List.of(), 1f, 9L));
+        chartBreach.init(SpatialBreach.TERRAIN_ID, terrainEntity, new BreachTerrainPlugin.Params("run1", 1, GROWTH, List.of(), 1f, 9L, BreachTuning.NONE));
         SectorEntityToken sectorCache = SectorSystems.taggedEntity(ChartIds.SECTOR_ANOMALY_TAG);
         when(sectorCache.getMemoryWithoutUpdate()).thenReturn(mock(MemoryAPI.class));
         SectorEntityToken chartCache = SectorSystems.taggedEntity(ChartIds.ENTITY_TAG);
@@ -227,8 +227,8 @@ class SpatialBreachSectorBreachesTest {
             drops.when(() -> ChartDrops.forSalvage(any(), any(), any())).thenReturn(rolled);
             misc.when(() -> Misc.getSalvageSeed(any())).thenReturn(1L);
 
-            assertSame(ChartDrops.Rolled.NONE, StarChartLootSource.salvageLoot(mockSector.sector, sectorCache));
-            assertSame(rolled, StarChartLootSource.salvageLoot(mockSector.sector, chartCache));
+            assertSame(ChartDrops.Rolled.NONE, StarChartLootSource.salvageLoot(game.sector(), sectorCache));
+            assertSame(rolled, StarChartLootSource.salvageLoot(game.sector(), chartCache));
         }
     }
 }

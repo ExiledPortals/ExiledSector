@@ -9,7 +9,6 @@ import java.util.Map;
 
 record FeedstockOdds(Map<InfusedFeedstock, Float> reducedChancePercents, boolean mixed, float doubleChance) {
 
-    static final FeedstockOdds EVEN = new FeedstockOdds(Map.of(), false, 0f);
     private static final Map<InfusedFeedstock, ChartModifier> CHANCE_LINES = Map.of(
             InfusedFeedstock.THREAT, ChartModifier.CHART_CONVOY_THREAT_FEEDSTOCK_CHANCE_PERCENT,
             InfusedFeedstock.SHROUD, ChartModifier.CHART_CONVOY_SHROUD_FEEDSTOCK_CHANCE_PERCENT,

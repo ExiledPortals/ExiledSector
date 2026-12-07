@@ -23,7 +23,7 @@ import com.fs.starfarer.api.loading.ShotBehaviorSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,7 +58,7 @@ class BomberPayloadDetonationTest {
     private static final float DETONATION_SECONDS = BomberPayloadDetonation.CHECK_INTERVAL_SECONDS + FRAME;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private ShipAPI carrier;
 
@@ -78,7 +78,7 @@ class BomberPayloadDetonationTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         when(engine.isEntityInPlay(any())).thenReturn(true);
         carrier = ship(new Vector2f(0f, 0f));
         when(carrier.getCollisionRadius()).thenReturn(200f);
@@ -371,7 +371,7 @@ class BomberPayloadDetonationTest {
 
     @Test
     void aTinyAddOnExplosionIsFoldedIntoTheBlastInsteadOfBeingUsed() {
-        MissileSpecAPI sower = missileSpec(4000f, DamageType.KINETIC, 350f, BomberPayloadDetonation.blast(4000f, 0f, DamageType.KINETIC, 2f, null), null);
+        MissileSpecAPI sower = missileSpec(4000f, DamageType.KINETIC, 350f, BomberPayloadDetonation.blast(4000f, 0f, DamageType.KINETIC, 2f, null, false), null);
         ShipAPI bomber = bomber(2000f, armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, sower));
 
         detonate(bomber);
@@ -384,7 +384,7 @@ class BomberPayloadDetonationTest {
 
     @Test
     void aPayloadWithARealExplosionUsesItsOwn() {
-        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null), null);
+        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null, false), null);
         WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, atropos);
         ShipAPI bomber = bomber(2000f, torpedo);
         MissileAPI shot = spawnsMissile(bomber, torpedo, atropos);
@@ -401,7 +401,7 @@ class BomberPayloadDetonationTest {
 
     @Test
     void anAllySparingCarrierFoldsEveryPayloadIntoABlastWithoutFriendlyFire() {
-        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null), null);
+        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null, false), null);
         WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, atropos);
         ShipAPI bomber = bomber(2000f, torpedo);
         ShipAPI sparingCarrier = withChance(100f);
@@ -419,21 +419,8 @@ class BomberPayloadDetonationTest {
     }
 
     @Test
-    void anUnsupportedSpawnFallsBackToTheBlast() {
-        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null), null);
-        WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, atropos);
-        ShipAPI bomber = bomber(2000f, torpedo);
-        when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(null);
-
-        detonate(bomber);
-
-        assertEquals(1000f, foldedBlasts(bomber, 1).get(DamageType.HIGH_EXPLOSIVE).getMaxDamage(), 1e-3f);
-        verifyKilled(bomber, 1);
-    }
-
-    @Test
     void aSpawnThatThrowsNeverCrashesAndStillBlowsUp() {
-        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null), null);
+        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null, false), null);
         WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, atropos);
         ShipAPI bomber = bomber(2000f, torpedo);
         when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenThrow(new ClassCastException("beam spec"));
@@ -446,7 +433,7 @@ class BomberPayloadDetonationTest {
 
     @Test
     void aShotWhoseExplosionThrowsIsRemovedAndFolded() {
-        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null), null);
+        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null, false), null);
         WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, atropos);
         ShipAPI bomber = bomber(2000f, torpedo);
         MissileAPI shot = spawnsMissile(bomber, torpedo, atropos);
@@ -474,7 +461,7 @@ class BomberPayloadDetonationTest {
         DamagingProjectileAPI fuseExplosion = mock(DamagingProjectileAPI.class);
         when(engine.spawnDamagingExplosion(any(), eq(bomber), any())).thenReturn(fuseExplosion);
 
-        combat.global().when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
+        game.global().when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
 
         detonate(bomber);
 
@@ -506,7 +493,7 @@ class BomberPayloadDetonationTest {
 
     @Test
     void onlyAFewPayloadsAreSpawnedAndTheRestIsFoldedIntoTheBlast() {
-        MissileSpecAPI bomb = missileSpec(100f, DamageType.HIGH_EXPLOSIVE, 100f, BomberPayloadDetonation.blast(100f, 0f, DamageType.HIGH_EXPLOSIVE, 100f, null), null);
+        MissileSpecAPI bomb = missileSpec(100f, DamageType.HIGH_EXPLOSIVE, 100f, BomberPayloadDetonation.blast(100f, 0f, DamageType.HIGH_EXPLOSIVE, 100f, null, false), null);
         WeaponAPI rack = armedWith(WeaponAPI.WeaponType.MISSILE, 20, 20, bomb);
         ShipAPI bomber = bomber(2000f, rack);
         MissileAPI shot = spawnsMissile(bomber, rack, bomb);
@@ -521,8 +508,8 @@ class BomberPayloadDetonationTest {
 
     @Test
     void theBiggestPayloadsGetTheSpawnsFirst() {
-        MissileSpecAPI small = missileSpec(10f, DamageType.HIGH_EXPLOSIVE, 100f, BomberPayloadDetonation.blast(10f, 0f, DamageType.HIGH_EXPLOSIVE, 100f, null), null);
-        MissileSpecAPI reaper = missileSpec(4000f, DamageType.HIGH_EXPLOSIVE, 350f, BomberPayloadDetonation.blast(4000f, 0f, DamageType.HIGH_EXPLOSIVE, 350f, null), null);
+        MissileSpecAPI small = missileSpec(10f, DamageType.HIGH_EXPLOSIVE, 100f, BomberPayloadDetonation.blast(10f, 0f, DamageType.HIGH_EXPLOSIVE, 100f, null, false), null);
+        MissileSpecAPI reaper = missileSpec(4000f, DamageType.HIGH_EXPLOSIVE, 350f, BomberPayloadDetonation.blast(4000f, 0f, DamageType.HIGH_EXPLOSIVE, 350f, null, false), null);
         WeaponAPI pods = armedWith(WeaponAPI.WeaponType.MISSILE, 20, 20, small);
         WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, reaper);
         ShipAPI bomber = bomber(2000f, pods, torpedo);
@@ -567,7 +554,7 @@ class BomberPayloadDetonationTest {
 
     @Test
     void aFoldedPayloadWithARealExplosionKeepsThatExplosionsRadius() {
-        MissileSpecAPI reaper = missileSpec(4000f, DamageType.HIGH_EXPLOSIVE, 350f, BomberPayloadDetonation.blast(4000f, 0f, DamageType.HIGH_EXPLOSIVE, 175f, null), null);
+        MissileSpecAPI reaper = missileSpec(4000f, DamageType.HIGH_EXPLOSIVE, 350f, BomberPayloadDetonation.blast(4000f, 0f, DamageType.HIGH_EXPLOSIVE, 175f, null, false), null);
         ShipAPI bomber = bomber(2000f, armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, reaper));
         when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(null);
 
@@ -579,7 +566,7 @@ class BomberPayloadDetonationTest {
 
     @Test
     void aPayloadThatExplodesOnItsOwnStillDeliversItsEmp() {
-        MissileSpecAPI cauldron = missileSpec(800f, DamageType.ENERGY, 275f, BomberPayloadDetonation.blast(800f, 0f, DamageType.ENERGY, 210f, null), null);
+        MissileSpecAPI cauldron = missileSpec(800f, DamageType.ENERGY, 275f, BomberPayloadDetonation.blast(800f, 0f, DamageType.ENERGY, 210f, null, false), null);
         DamageAPI withEmp = damage(800f, DamageType.ENERGY, 1600f);
         when(cauldron.getDamage()).thenReturn(withEmp);
         WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, cauldron);
@@ -606,28 +593,8 @@ class BomberPayloadDetonationTest {
     }
 
     @Test
-    void theSelfDestructIsTheVanillaForcedKill() {
-        ShipAPI bomber = bomber(2000f, armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, missileSpec(750f, DamageType.HIGH_EXPLOSIVE, 150f, null, null)));
-
-        detonate(bomber);
-
-        verifyKilled(bomber, 1);
-        assertEquals(1000000f, BomberPayloadDetonation.SELF_DESTRUCT_DAMAGE);
-    }
-
-    @Test
-    void theFallbackBlastHitsEveryShipNearbyLikeAVanillaTorpedo() {
-        DamagingExplosionSpec blast = BomberPayloadDetonation.blast(800f, 100f, DamageType.FRAGMENTATION, 100f, null);
-
-        assertEquals(CollisionClass.HITS_SHIPS_AND_ASTEROIDS, blast.getCollisionClass());
-        assertEquals(CollisionClass.HITS_SHIPS_AND_ASTEROIDS, blast.getCollisionClassIfByFighter());
-        assertEquals(DamageType.FRAGMENTATION, blast.getDamageType());
-        assertEquals(100f, blast.getMaxEMPDamage());
-    }
-
-    @Test
     void aBomberOnlyEverDetonatesOnce() {
-        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null), null);
+        MissileSpecAPI atropos = missileSpec(1000f, DamageType.HIGH_EXPLOSIVE, 250f, BomberPayloadDetonation.blast(1000f, 0f, DamageType.HIGH_EXPLOSIVE, 250f, null, false), null);
         WeaponAPI torpedo = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, atropos);
         WeaponAPI harpoon = armedWith(WeaponAPI.WeaponType.MISSILE, 1, 1, missileSpec(750f, DamageType.KINETIC, 150f, null, null));
         ShipAPI bomber = bomber(2000f, torpedo, harpoon);

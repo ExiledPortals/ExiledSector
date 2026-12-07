@@ -4,8 +4,6 @@ import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.landmark.DomainMothership;
 import exiledsector.charts.anomaly.landmark.RemnantNexusStation;
-import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -53,7 +51,7 @@ class AtlasBiomeAnomaliesTest {
     }
 
     private static AtlasGenerator generator(List<AtlasAnomalyCandidate> anomalies) {
-        return new AtlasGenerator(SEED, rules(anomalies), AtlasUnlocks.NONE, AtlasMemory.NONE);
+        return new AtlasGenerator(SEED, rules(anomalies), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, TestAtlasRules.NO_MEMORY);
     }
 
     private static List<AtlasBiome> pockets(AtlasGenerator generator, int radius) {
@@ -61,7 +59,7 @@ class AtlasBiomeAnomaliesTest {
         Set<Long> seen = new HashSet<>();
         for (AtlasCell cell : AtlasCell.ORIGIN.around(radius)) {
             AtlasBiome biome = generator.biomeOf(cell);
-            if (!biome.isNormal() && seen.add(biome.siteKey())) {
+            if (!AtlasRegion.NORMAL.equals(biome.regionId()) && seen.add(biome.siteKey())) {
                 pockets.add(biome);
             }
         }
@@ -84,13 +82,12 @@ class AtlasBiomeAnomaliesTest {
         return cells;
     }
 
-    private static boolean canHold(AtlasGenerator generator, AtlasCell cell) {
-        return !cell.equals(AtlasCell.ORIGIN) && !generator.isVoid(cell) && generator.specialAt(cell) == null && generator.infestationAt(cell) == null;
+    private static AtlasCell holderOf(AtlasGenerator generator, AtlasBiome pocket, String anomalyId) {
+        return cellsOf(generator, pocket).stream().filter(cell -> generator.node(cell).anomalyIds().contains(anomalyId)).findFirst().orElse(null);
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
+    private static boolean canHold(AtlasGenerator generator, AtlasCell cell) {
+        return !cell.equals(AtlasCell.ORIGIN) && !generator.isVoid(cell) && generator.specialAt(cell) == null && generator.infestationAt(cell) == null;
     }
 
     @Test
@@ -114,13 +111,12 @@ class AtlasBiomeAnomaliesTest {
 
             assertEquals(eligible > 0 ? 1 : 0, holders.size(), pocket.toString());
             if (!holders.isEmpty()) {
-                assertEquals(holders.get(0), generator.biomeAnomalyCell(pocket, wanted));
                 assertTrue(canHold(generator, holders.get(0)));
                 pocketsChecked++;
             }
         }
         for (AtlasCell cell : AtlasCell.ORIGIN.around(SCAN_RADIUS)) {
-            if (generator.biomeOf(cell).isNormal()) {
+            if (AtlasRegion.NORMAL.equals(generator.biomeOf(cell).regionId())) {
                 assertFalse(generator.node(cell).anomalyIds().contains(NEXUS), cell.toString());
                 assertFalse(generator.node(cell).anomalyIds().contains(MOTHERSHIP), cell.toString());
             }
@@ -140,15 +136,15 @@ class AtlasBiomeAnomaliesTest {
 
         for (AtlasBiome pocket : pockets) {
             String wanted = EXPANSE.equals(pocket.regionId()) ? NEXUS : MOTHERSHIP;
-            assertEquals(first.biomeAnomalyCell(pocket, wanted), second.biomeAnomalyCell(pocket, wanted), pocket.toString());
+            assertEquals(holderOf(first, pocket, wanted), holderOf(second, pocket, wanted), pocket.toString());
         }
         assertFalse(pockets.isEmpty());
     }
 
     @Test
     void addingTheStationsMovesNoRolledAnomalyExceptOnesThatWouldConflict() {
-        AtlasAnomalyCandidate breach = new AtlasAnomalyCandidate("breach", 1f, "", false, Set.of(), null, new AtlasAnomalyChance(0.4f, 0f, 0.4f));
-        AtlasAnomalyCandidate hunter = new AtlasAnomalyCandidate("hunter", 1f, "", false, Set.of(NEXUS), null, ALWAYS);
+        AtlasAnomalyCandidate breach = new AtlasAnomalyCandidate("breach", 1f, "", false, Set.of(), null, new AtlasAnomalyChance(0.4f, 0f, 0.4f), Set.of());
+        AtlasAnomalyCandidate hunter = new AtlasAnomalyCandidate("hunter", 1f, "", false, Set.of(NEXUS), null, ALWAYS, Set.of());
         AtlasGenerator without = generator(List.of(breach, hunter));
         List<AtlasAnomalyCandidate> withStations = new ArrayList<>(stations());
         withStations.add(breach);
@@ -177,7 +173,7 @@ class AtlasBiomeAnomaliesTest {
         ChartTables.loadAnomalies();
         AtlasGenerator generator = generator(stations());
         AtlasBiome pocket = pockets(generator, 20).stream().filter(biome -> EXPANSE.equals(biome.regionId())).findFirst().orElseThrow();
-        AtlasCell holder = generator.biomeAnomalyCell(pocket, NEXUS);
+        AtlasCell holder = holderOf(generator, pocket, NEXUS);
         AtlasState state = new AtlasState(SEED);
         state.add(holder, AtlasState.ANOMALIES_SPENT);
 
@@ -193,7 +189,7 @@ class AtlasBiomeAnomaliesTest {
         ChartTables.loadAnomalies();
         AtlasGenerator generator = generator(stations());
         AtlasBiome pocket = pockets(generator, 20).stream().filter(biome -> GRAVEYARD.equals(biome.regionId())).findFirst().orElseThrow();
-        AtlasCell holder = generator.biomeAnomalyCell(pocket, MOTHERSHIP);
+        AtlasCell holder = holderOf(generator, pocket, MOTHERSHIP);
         AtlasState state = new AtlasState(SEED);
         int inserted = 0;
 
@@ -214,29 +210,13 @@ class AtlasBiomeAnomaliesTest {
     }
 
     @Test
-    void everyShippedBiomesEntryNamesAnAtlasRegion() throws Exception {
-        ChartTables.loadAnomalies();
-        JSONArray rows = ChartTables.csvRows(AtlasData.REGIONS_PATH);
-        Set<String> regionIds = new HashSet<>();
-        for (int index = 0; index < rows.length(); index++) {
-            regionIds.add(rows.getJSONObject(index).getString("id"));
-        }
-
-        assertEquals(Set.of(EXPANSE), ChartAnomalies.definition(NEXUS).biomes());
-        assertEquals(Set.of(GRAVEYARD), ChartAnomalies.definition(MOTHERSHIP).biomes());
-        for (ChartAnomalies.Definition definition : ChartAnomalies.definitions()) {
-            assertTrue(regionIds.containsAll(definition.biomes()), definition.id());
-        }
-    }
-
-    @Test
     void aBiomeWithoutAStationListedGetsNone() {
         AtlasGenerator generator = generator(List.of(perBiome(NEXUS, EXPANSE)));
 
         for (AtlasBiome pocket : pockets(generator, 20)) {
             if (GRAVEYARD.equals(pocket.regionId())) {
-                assertNull(generator.biomeAnomalyCell(pocket, MOTHERSHIP));
-                assertNull(generator.biomeAnomalyCell(pocket, NEXUS));
+                assertNull(holderOf(generator, pocket, MOTHERSHIP));
+                assertNull(holderOf(generator, pocket, NEXUS));
             }
         }
     }

@@ -1,19 +1,14 @@
 package exiledsector.skills.skilleffect.defense;
 
 import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.lwjgl.util.vector.Vector2f;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -23,42 +18,26 @@ class FlagshipGuardTest {
     private static final String MOD_ID = "guard";
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
-
-    private final MutableStat hullDamageTaken = new MutableStat(1f);
-    private final MutableStat armorDamageTaken = new MutableStat(1f);
-    private final MutableStat shieldDamageTaken = new MutableStat(1f);
+    final TestGame game = TestGame.inCombat();
 
     private static ShipAPI ship(int owner, PersonAPI captain, float x) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.getCaptain()).thenReturn(captain);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.isFighter()).thenReturn(false);
-        when(ship.getLocation()).thenReturn(new Vector2f(x, 0f));
-        return ship;
+        return TestShip.ship().owner(owner).captain(captain).at(x, 0f).build();
     }
 
-    private ShipAPI guard(PersonAPI commander) {
-        ShipAPI guard = ship(0, mock(PersonAPI.class), 0f);
+    private static ShipAPI guard(PersonAPI commander) {
         FleetMemberAPI member = mock(FleetMemberAPI.class);
         when(member.getFleetCommanderForStats()).thenReturn(commander);
-        when(guard.getMutableStats().getFleetMember()).thenReturn(member);
-        when(guard.getMutableStats().getHullDamageTakenMult()).thenReturn(hullDamageTaken);
-        when(guard.getMutableStats().getArmorDamageTakenMult()).thenReturn(armorDamageTaken);
-        when(guard.getMutableStats().getShieldDamageTakenMult()).thenReturn(shieldDamageTaken);
-        return guard;
+        return TestShip.ship().captain(mock(PersonAPI.class)).member(member).build();
     }
 
     private static void guardFor(ShipAPI guard) {
         DefenseSkillEffect.DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT.advanceInCombat(guard, MOD_ID, -10f);
     }
 
-    private void assertDamageTaken(float expected) {
-        assertEquals(expected, hullDamageTaken.getModifiedValue(), EPSILON);
-        assertEquals(expected, armorDamageTaken.getModifiedValue(), EPSILON);
-        assertEquals(expected, shieldDamageTaken.getModifiedValue(), EPSILON);
+    private static void assertDamageTaken(ShipAPI guard, float expected) {
+        assertEquals(expected, guard.getMutableStats().getHullDamageTakenMult().getModifiedValue(), EPSILON);
+        assertEquals(expected, guard.getMutableStats().getArmorDamageTakenMult().getModifiedValue(), EPSILON);
+        assertEquals(expected, guard.getMutableStats().getShieldDamageTakenMult().getModifiedValue(), EPSILON);
     }
 
     @Test
@@ -66,20 +45,20 @@ class FlagshipGuardTest {
         PersonAPI commander = mock(PersonAPI.class);
         ShipAPI guard = guard(commander);
         ShipAPI flagship = ship(0, commander, FlagshipGuard.RANGE - 100f);
-        List<ShipAPI> ships = new ArrayList<>(List.of(guard, flagship, ship(1, commander, 50f)));
-        when(combat.engine().getShips()).thenReturn(ships);
+        game.combat().add(guard, flagship, ship(1, commander, 50f));
 
         guardFor(guard);
-        assertDamageTaken(0.9f);
+        assertDamageTaken(guard, 0.9f);
 
-        when(flagship.getLocation()).thenReturn(new Vector2f(FlagshipGuard.RANGE + 100f, 0f));
+        flagship.getLocation().set(FlagshipGuard.RANGE + 100f, 0f);
         guardFor(guard);
-        assertDamageTaken(1f);
+        assertDamageTaken(guard, 1f);
 
-        when(flagship.getLocation()).thenReturn(new Vector2f(0f, 0f));
-        ships.remove(flagship);
+        flagship.getLocation().set(0f, 0f);
+        game.combat().ships().remove(flagship);
+        game.combat().advance(1f);
         guardFor(guard);
-        assertDamageTaken(1f);
+        assertDamageTaken(guard, 1f);
     }
 
     @Test
@@ -87,9 +66,9 @@ class FlagshipGuardTest {
         PersonAPI commander = mock(PersonAPI.class);
         ShipAPI flagship = guard(commander);
         when(flagship.getCaptain()).thenReturn(commander);
-        when(combat.engine().getShips()).thenReturn(List.of(flagship));
+        game.combat().add(flagship);
 
         guardFor(flagship);
-        assertDamageTaken(1f);
+        assertDamageTaken(flagship, 1f);
     }
 }

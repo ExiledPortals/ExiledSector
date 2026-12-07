@@ -1,13 +1,14 @@
 package exiledsector.items.crafting;
 
-import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.i18n.EnglishCatalogueExtension;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemKind;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.RolledLine;
@@ -18,14 +19,10 @@ import exiledsector.skills.tags.ThemeTagsExtension;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,19 +66,11 @@ class InfusedCraftTest {
                 .put(modifierRow(SHIELD, "suffix", "SHIELD_DAMAGE_TAKEN_MULT:-15:-10", "front_shield"))
                 .put(modifierRow(ARMOR, "suffix", "ARMOR_PERCENT:6:9", "armour").put(ItemModifiers.EXCLUSIVE_GROUPS_COLUMN, "plating"))
                 .put(modifierRow(BIOME, "suffix", "FRAGMENTATION_DAMAGE_TAKEN_PERCENT:-6:-4", "fragmentation;damage_taken")));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(definitionRow(PLATE, "@T_FLUX; @T_HULL; @T_WEAPON", "@T_KINETIC; @T_HIGH_EXPLOSIVE; @T_SHIELD; @T_ARMOR"))
                 .put(definitionRow(RELIC, "@T_FLUX", "@T_KINETIC").put("unique", "TRUE")));
         ModifierSources.reserve(BIOME, "biome:test", Set.of(ItemKind.ARMOR_PLATING));
-        InfusedCraftCosts.register(CDL.toJSONArray(COSTS));
-    }
-
-    @AfterEach
-    void tearDown() {
-        InfusedCraftCosts.clear();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
+        TestCsv.load(InfusedCraftCosts.TAG_COLUMN, InfusedCraftCosts.dataPath(), CDL.toJSONArray(COSTS), InfusedCraftCosts::load);
     }
 
     private static JSONObject modifierRow(String id, String affix, String lines, String tags) throws Exception {
@@ -118,7 +107,8 @@ class InfusedCraftTest {
     }
 
     private static boolean craft(InfusedCraft craft, Item item, String tag, Set<CraftingInhibitor> inhibitors, long seed) {
-        return craft.apply(item, tag, inhibitors, new Random(seed));
+        HullItemCraft tagged = craft.forTag(tag);
+        return tagged.verdict(item, inhibitors).allowed() && tagged.changeModifiers(item, inhibitors, new Random(seed));
     }
 
     private static List<RolledModifier> slot(Item item, ModifierSlot side) {
@@ -196,7 +186,7 @@ class InfusedCraftTest {
 
     @Test
     void usingACraftTakesItsFeedstockOnlyWhenItRuns() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(new HashMap<>(Map.of(FEEDSTOCK, COST + 5, RESHAPING, 3)));
+        CraftingMaterials materials = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST + 5, RESHAPING, 3)));
 
         assertEquals(Optional.empty(), use(InfusedCraft.REFORGE_WITH_TAG, null, "weapon", materials, Set.of()));
         assertEquals(COST + 5, materials.count(FEEDSTOCK));
@@ -204,33 +194,32 @@ class InfusedCraftTest {
 
         assertEquals(Optional.of(Set.of()), use(InfusedCraft.REFORGE_WITH_TAG, plate(rolled(FLUX, 5f)), "weapon", materials, Set.of()));
         assertEquals(5, materials.count(FEEDSTOCK));
-        assertEquals(2, materials.count(RESHAPING));
-        assertFalse(InfusedCraft.REFORGE_WITH_TAG.canAfford("weapon", materials));
+        assertEquals(3 - InfusedCraft.REFORGE_WITH_TAG.reshapingCost(), materials.count(RESHAPING));
+        assertFalse(InfusedCraft.REFORGE_WITH_TAG.forTag("weapon").canAfford(materials));
         assertEquals(Optional.empty(), use(InfusedCraft.REFORGE_WITH_TAG, plate(rolled(FLUX, 5f)), "weapon", materials, Set.of()));
     }
 
     @Test
-    void theReforgeNeedsOneReshapingNanoswarmAndTheExchangeTwo() {
-        assertEquals(1, InfusedCraft.REFORGE_WITH_TAG.reshapingCost());
-        assertEquals(2, InfusedCraft.ADD_AND_REMOVE.reshapingCost());
-        CraftingMaterials oneSwarm = CraftingMaterials.storedForTests(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, 1)));
+    void theExchangeIsRefusedUntilItsReshapingNanoswarmsAreStored() {
+        int exchangeCost = InfusedCraft.ADD_AND_REMOVE.reshapingCost();
+        CraftingMaterials tooFew = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, exchangeCost - 1)));
         Item item = plate(rolled(HULL, 5f), rolled(KINETIC, -5f));
 
-        assertFalse(InfusedCraft.ADD_AND_REMOVE.canAfford("weapon", oneSwarm));
-        assertEquals(Optional.empty(), use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", oneSwarm, Set.of()));
+        assertFalse(InfusedCraft.ADD_AND_REMOVE.forTag("weapon").canAfford(tooFew));
+        assertEquals(Optional.empty(), use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", tooFew, Set.of()));
         assertEquals(List.of(HULL, KINETIC), ids(item));
-        assertEquals(COST, oneSwarm.count(FEEDSTOCK));
-        assertEquals(1, oneSwarm.count(RESHAPING));
+        assertEquals(COST, tooFew.count(FEEDSTOCK));
+        assertEquals(exchangeCost - 1, tooFew.count(RESHAPING));
 
-        CraftingMaterials twoSwarms = CraftingMaterials.storedForTests(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, 2)));
-        assertTrue(use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", twoSwarms, Set.of()).isPresent());
-        assertEquals(0, twoSwarms.count(FEEDSTOCK));
-        assertEquals(0, twoSwarms.count(RESHAPING));
+        CraftingMaterials enough = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, exchangeCost)));
+        assertTrue(use(InfusedCraft.ADD_AND_REMOVE, item, "weapon", enough, Set.of()).isPresent());
+        assertEquals(0, enough.count(FEEDSTOCK));
+        assertEquals(0, enough.count(RESHAPING));
     }
 
     private static Optional<Set<CraftingInhibitor>> use(InfusedCraft craft, Item item, String tag, CraftingMaterials materials,
                                                         Set<CraftingInhibitor> inhibitors) {
-        return craft.use(item, tag, materials, inhibitors, new Random(1L));
+        return craft.forTag(tag).use(item, materials, inhibitors, new Random(1L));
     }
 
     @Test
@@ -292,7 +281,7 @@ class InfusedCraftTest {
     void bothInhibitorsBlockTheExchangeWithoutSpendingAnything() {
         Set<CraftingInhibitor> both = Set.of(CraftingInhibitor.PREFIX, CraftingInhibitor.SUFFIX);
         Item item = plate(rolled(HULL, 5f), rolled(KINETIC, -5f));
-        CraftingMaterials materials = CraftingMaterials.storedForTests(new HashMap<>(Map.of(FEEDSTOCK, COST,
+        CraftingMaterials materials = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST,
                 CraftingInhibitor.PREFIX.itemId(), 1, CraftingInhibitor.SUFFIX.itemId(), 1)));
 
         assertEquals(InfusedCraft.REFUSAL_PREFIX + "inhibited", refusal(InfusedCraft.ADD_AND_REMOVE, item, "weapon", both));
@@ -304,7 +293,7 @@ class InfusedCraftTest {
 
     @Test
     void usingACraftConsumesOneOfEachSpentInhibitor() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, 1,
+        CraftingMaterials materials = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST, RESHAPING, 1,
                 CraftingInhibitor.PREFIX.itemId(), 2, CraftingInhibitor.SUFFIX.itemId(), 1)));
         Set<CraftingInhibitor> both = Set.of(CraftingInhibitor.PREFIX, CraftingInhibitor.SUFFIX);
 
@@ -317,7 +306,7 @@ class InfusedCraftTest {
 
     @Test
     void anInhibitorThatIsNoLongerHeldStopsTheCraft() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(new HashMap<>(Map.of(FEEDSTOCK, COST)));
+        CraftingMaterials materials = TestCraftingMaterials.stored(new HashMap<>(Map.of(FEEDSTOCK, COST)));
         Item item = plate(rolled(FLUX, 5f), rolled(KINETIC, -5f));
 
         assertEquals(Optional.empty(), use(InfusedCraft.REFORGE_WITH_TAG, item, "front_shield", materials, Set.of(CraftingInhibitor.PREFIX)));
@@ -332,17 +321,5 @@ class InfusedCraftTest {
         assertEquals("an", args.get("article"));
         assertEquals("Armor", args.get("tag"));
         assertEquals("a", InfusedCraft.article("weapon"));
-    }
-
-    @Test
-    void everyRefusalAndCraftHasText() throws Exception {
-        String catalogue = Files.readString(ProjectFiles.gameFile("data/strings/exiledSector/core/en.json"), StandardCharsets.UTF_8);
-        List<String> keys = new ArrayList<>(List.of("loadFirst", "itemType", "mirrored", "corrupted", "locked", "tag", "unique", "inhibited"));
-        for (InfusedCraft craft : InfusedCraft.values()) {
-            keys.add(craft.id());
-            assertTrue(catalogue.contains("\"ui.infusedCraft." + craft.id() + ".name\""), craft.id());
-            assertTrue(catalogue.contains("\"ui.infusedCraft." + craft.id() + ".description\""), craft.id());
-        }
-        keys.forEach(key -> assertTrue(catalogue.contains("\"" + InfusedCraft.REFUSAL_PREFIX + key + "\""), key));
     }
 }

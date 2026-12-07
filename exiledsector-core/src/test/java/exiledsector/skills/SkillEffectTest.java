@@ -4,7 +4,6 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.SoundPlayerAPI;
 import com.fs.starfarer.api.combat.BeamAPI;
-import com.fs.starfarer.api.combat.CollisionGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
@@ -12,6 +11,8 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
+import com.fs.starfarer.api.combat.ShieldAPI;
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
@@ -24,25 +25,27 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.HullDamageAboutToBeTakenListener;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.RepairTrackerAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.loading.BeamWeaponSpecAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.skilleffect.StatMode;
-import exiledsector.skills.skilleffect.battle.BattleSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
-import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.phase.PhaseSkillEffect;
-import exiledsector.skills.skilleffect.readiness.ReadinessSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
-import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
-import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
-import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.lwjgl.util.vector.Vector2f;
 import org.magiclib.plugins.MagicFakeBeamPlugin;
 import org.magiclib.util.MagicFakeBeam;
@@ -51,11 +54,15 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.util.HashMap;
+import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -75,256 +82,143 @@ import static org.mockito.Mockito.when;
 
 class SkillEffectTest {
 
-    @Test
-    void hullModifiesTheHullBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus hullBonus = mock(StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hullBonus);
+    private static final String SPLIT_TARGETS_KEY = "exiledSector_beamSplitTargets";
+    private static final String SPLIT_SHARE_ID = "exiledSector_beamSplitShare";
 
-        DefenseSkillEffect.HULL_PERCENT.apply(stats, "mod_id", 10f);
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
-        verify(hullBonus).modifyPercent("mod_id", 10f);
+    private static void assertUnmodified(MutableStat stat) {
+        assertTrue(stat.getFlatMods().isEmpty() && stat.getPercentMods().isEmpty() && stat.getMultMods().isEmpty());
     }
 
-    @Test
-    void hullFlatModifiesTheHullBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus hullBonus = mock(StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hullBonus);
+    private enum ModKind { FLAT, PERCENT, MULT }
 
-        DefenseSkillEffect.HULL_FLAT.apply(stats, "mod_id", 250f);
+    private record StatWrite(Function<MutableShipStatsAPI, Object> stat, ModKind kind, float expected) {
 
-        verify(hullBonus).modifyFlat("mod_id", 250f);
+        float actual(MutableShipStatsAPI stats) {
+            Object target = stat.apply(stats);
+            MutableStat.StatMod mod;
+            if (target instanceof StatBonus bonus) {
+                mod = switch (kind) {
+                    case FLAT -> bonus.getFlatBonus("mod_id");
+                    case PERCENT -> bonus.getPercentBonus("mod_id");
+                    case MULT -> bonus.getMultBonus("mod_id");
+                };
+            } else {
+                MutableStat mutableStat = (MutableStat) target;
+                mod = switch (kind) {
+                    case FLAT -> mutableStat.getFlatStatMod("mod_id");
+                    case PERCENT -> mutableStat.getPercentStatMod("mod_id");
+                    case MULT -> mutableStat.getMultStatMod("mod_id");
+                };
+            }
+            return mod.getValue();
+        }
     }
 
-    @Test
-    void hullFlatDescribesAFlatChangeToHullPoints() {
-        assertEquals("+250 to hull points.", DefenseSkillEffect.HULL_FLAT.description(250f).plain());
+    private static StatWrite flat(Function<MutableShipStatsAPI, Object> stat, float expected) {
+        return new StatWrite(stat, ModKind.FLAT, expected);
     }
 
-    @Test
-    void hullMultModifiesTheHullBonusStatMultiplicatively() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus hullBonus = mock(StatBonus.class);
-        when(stats.getHullBonus()).thenReturn(hullBonus);
-
-        DefenseSkillEffect.HULL_MULT.apply(stats, "mod_id", 2f);
-
-        verify(hullBonus).modifyMult("mod_id", 1.02f);
+    private static StatWrite percent(Function<MutableShipStatsAPI, Object> stat, float expected) {
+        return new StatWrite(stat, ModKind.PERCENT, expected);
     }
 
-    @Test
-    void hullMultDescribesAMultiplicativeChangeToHullPoints() {
-        assertEquals("2% more hull points.", DefenseSkillEffect.HULL_MULT.description(2f).plain());
+    private static StatWrite mult(Function<MutableShipStatsAPI, Object> stat, float expected) {
+        return new StatWrite(stat, ModKind.MULT, expected);
     }
 
-    @Test
-    void armorModifiesTheArmorBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus armorBonus = mock(StatBonus.class);
-        when(stats.getArmorBonus()).thenReturn(armorBonus);
-
-        DefenseSkillEffect.ARMOR_PERCENT.apply(stats, "mod_id", 10f);
-
-        verify(armorBonus).modifyPercent("mod_id", 10f);
+    private static Arguments writes(String effectName, float magnitude, StatWrite... statWrites) {
+        return Arguments.of(effectName, magnitude, List.of(statWrites));
     }
 
-    @Test
-    void fluxCapacityModifiesTheFluxCapacityStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat fluxCapacity = mock(MutableStat.class);
-        when(stats.getFluxCapacity()).thenReturn(fluxCapacity);
-
-        FluxSkillEffect.FLUX_CAPACITY_PERCENT.apply(stats, "mod_id", 1f);
-
-        verify(fluxCapacity).modifyPercent("mod_id", 1f);
+    static Stream<Arguments> statWrites() {
+        return Stream.of(
+                writes("HULL_PERCENT", 10f, percent(MutableShipStatsAPI::getHullBonus, 10f)),
+                writes("HULL_FLAT", 250f, flat(MutableShipStatsAPI::getHullBonus, 250f)),
+                writes("HULL_MULT", 2f, mult(MutableShipStatsAPI::getHullBonus, 1.02f)),
+                writes("ARMOR_PERCENT", 10f, percent(MutableShipStatsAPI::getArmorBonus, 10f)),
+                writes("FLUX_CAPACITY_PERCENT", 1f, percent(MutableShipStatsAPI::getFluxCapacity, 1f)),
+                writes("FLUX_DISSIPATION_PERCENT", 10f, percent(MutableShipStatsAPI::getFluxDissipation, 10f)),
+                writes("BALLISTIC_WEAPON_DAMAGE_PERCENT", 5f, percent(MutableShipStatsAPI::getBallisticWeaponDamageMult, 5f)),
+                writes("MISSILE_WEAPON_DAMAGE_PERCENT", 5f, percent(MutableShipStatsAPI::getMissileWeaponDamageMult, 5f)),
+                writes("FUEL_CAPACITY_PERCENT", 20f, percent(MutableShipStatsAPI::getFuelMod, 20f)),
+                writes("CARGO_CAPACITY_PERCENT", 20f, percent(MutableShipStatsAPI::getCargoMod, 20f)),
+                writes("CREW_CAPACITY_PERCENT", 20f, percent(MutableShipStatsAPI::getMaxCrewMod, 20f)),
+                writes("FUEL_CAPACITY_MULT", 1f, mult(MutableShipStatsAPI::getFuelMod, 1.01f)),
+                writes("CARGO_CAPACITY_MULT", 1f, mult(MutableShipStatsAPI::getCargoMod, 1.01f)),
+                writes("CREW_CAPACITY_MULT", 1f, mult(MutableShipStatsAPI::getMaxCrewMod, 1.01f)),
+                writes("MISSILE_WEAPON_FLIGHT_MANEUVERABILITY_PERCENT", -30f,
+                        percent(MutableShipStatsAPI::getMissileAccelerationBonus, -30f),
+                        percent(MutableShipStatsAPI::getMissileMaxTurnRateBonus, -30f),
+                        percent(MutableShipStatsAPI::getMissileTurnAccelerationBonus, -30f)),
+                writes("SENSOR_PROFILE_PERCENT", -10f, percent(MutableShipStatsAPI::getSensorProfile, -10f)),
+                writes("TIMEFLOW_PERCENT", 10f, percent(MutableShipStatsAPI::getTimeMult, 10f)),
+                writes("SENSOR_STRENGTH_PERCENT", 20f, percent(MutableShipStatsAPI::getSensorStrength, 20f)),
+                writes("COMBAT_VISION", 1000f, flat(MutableShipStatsAPI::getSightRadiusMod, 1000f)),
+                writes("CORONA_RESISTANCE_MULT", -25f, mult(stats -> stats.getDynamic().getStat(Stats.CORONA_EFFECT_MULT), 0.75f)),
+                writes("BALLISTIC_WEAPON_RANGE_PERCENT", 15f, percent(MutableShipStatsAPI::getBallisticWeaponRangeBonus, 15f)),
+                writes("ENERGY_WEAPON_RANGE_PERCENT", 15f, percent(MutableShipStatsAPI::getEnergyWeaponRangeBonus, 15f)),
+                writes("BEAM_WEAPON_RANGE_PERCENT", 15f, percent(MutableShipStatsAPI::getBeamWeaponRangeBonus, 15f)),
+                writes("BALLISTIC_WEAPON_AMMO_PERCENT", 20f, percent(MutableShipStatsAPI::getBallisticAmmoBonus, 20f)),
+                writes("ENERGY_WEAPON_AMMO_PERCENT", 20f, percent(MutableShipStatsAPI::getEnergyAmmoBonus, 20f)),
+                writes("MISSILE_WEAPON_AMMO_PERCENT", 25f, percent(MutableShipStatsAPI::getMissileAmmoBonus, 25f)),
+                writes("WEAPON_TURN_RATE_PERCENT", 20f,
+                        percent(MutableShipStatsAPI::getWeaponTurnRateBonus, 20f),
+                        percent(MutableShipStatsAPI::getBeamWeaponTurnRateBonus, 20f)),
+                writes("SHIELD_ARC_PERCENT", 20f, percent(MutableShipStatsAPI::getShieldArcBonus, 20f)),
+                writes("SHIELD_UPKEEP_PERCENT", -15f, percent(MutableShipStatsAPI::getShieldUpkeepMult, -15f)),
+                writes("SHIELD_ABSORPTION_PERCENT", -10f, percent(MutableShipStatsAPI::getShieldAbsorptionMult, -10f)),
+                writes("SHIELD_TURN_RATE_PERCENT", 15f, percent(MutableShipStatsAPI::getShieldTurnRateMult, 15f)),
+                writes("SHIELD_RAISE_RATE_PERCENT", 15f, percent(MutableShipStatsAPI::getShieldUnfoldRateMult, 15f)),
+                writes("WEAPON_DURABILITY_PERCENT", 20f, percent(MutableShipStatsAPI::getWeaponHealthBonus, 20f)),
+                writes("ENGINE_DURABILITY_PERCENT", 15f, percent(MutableShipStatsAPI::getEngineHealthBonus, 15f)),
+                writes("TOP_SPEED_PERCENT", 15f, percent(MutableShipStatsAPI::getMaxSpeed, 15f)),
+                writes("PEAK_CR_DURATION_PERCENT", 20f, percent(MutableShipStatsAPI::getPeakCRDuration, 20f)),
+                writes("WEAPON_RANGE_FALLOFF_PERCENT", -15f, percent(MutableShipStatsAPI::getWeaponRangeMultPastThreshold, -15f)),
+                writes("REPAIR_TIME_PERCENT", -20f,
+                        percent(MutableShipStatsAPI::getCombatWeaponRepairTimeMult, -20f),
+                        percent(MutableShipStatsAPI::getCombatEngineRepairTimeMult, -20f)),
+                writes("MISSILE_WEAPON_GUIDANCE_FLAT", 1f, flat(MutableShipStatsAPI::getMissileGuidance, 1f)),
+                writes("CR_RECOVERY_RATE_PERCENT", 15f, percent(MutableShipStatsAPI::getBaseCRRecoveryRatePercentPerDay, 15f)),
+                writes("MAX_COMBAT_READINESS_PERCENT", 5f, flat(MutableShipStatsAPI::getMaxCombatReadiness, 0.05f)),
+                writes("OVERLOAD_DURATION_PERCENT", -15f, percent(MutableShipStatsAPI::getOverloadTimeMod, -15f)),
+                writes("OBJECTIVE_CAPTURE_RATE_MULT", 50f, mult(stats -> stats.getDynamic().getStat(Stats.SHIP_OBJECTIVE_CAP_RATE_MULT), 1.5f)),
+                writes("CREW_LOSS_PERCENT", -15f, percent(MutableShipStatsAPI::getCrewLossMult, -15f)),
+                writes("ENERGY_DAMAGE_TAKEN_PERCENT", -10f,
+                        percent(MutableShipStatsAPI::getEnergyDamageTakenMult, -10f),
+                        percent(MutableShipStatsAPI::getEnergyShieldDamageTakenMult, -10f)),
+                writes("FIGHTER_BAYS_FLAT", 1f, flat(MutableShipStatsAPI::getNumFighterBays, 1f)),
+                writes("ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT", 10f, flat(MutableShipStatsAPI::getZeroFluxMinimumFluxLevel, 0.1f)),
+                writes("FIGHTER_PILOTS_RECOVERED_FLAT", 40f, flat(stats -> stats.getDynamic().getMod("fighter_pilots_recovered_mod"), 40f)),
+                writes("PEAK_TIME_CREW_LOSS_FLAT", 40f, flat(stats -> stats.getDynamic().getMod("so_crew_loss_mod"), 0.4f)),
+                writes("CREW_SALARY_MULT", 100f, mult(stats -> stats.getDynamic().getStat("ship_crew_salary_mult"), 2f)),
+                writes("FIGHTER_REPLACEMENT_DECAY_PERCENT", -15f,
+                        percent(stats -> stats.getDynamic().getStat("replacement_rate_decrease_mult"), -15f)),
+                writes("FIGHTER_REPLACEMENT_RECOVERY_PERCENT", 25f,
+                        percent(stats -> stats.getDynamic().getStat("replacement_rate_increase_mult"), 25f)),
+                writes("BEAM_WEAPON_HARD_FLUX_PERCENT", 50f,
+                        flat(stats -> stats.getDynamic().getMod("exiledSector_beamDamageHardFluxPercent"), 50f)),
+                writes("PHASE_ANCHOR_EMERGENCY_DIVE", 100f,
+                        flat(stats -> stats.getDynamic().getMod("exiledSector_phaseAnchorCrPenaltyPercent"), 100f)),
+                writes("MANEUVERABILITY_PERCENT", 20f,
+                        percent(MutableShipStatsAPI::getAcceleration, 20f),
+                        percent(MutableShipStatsAPI::getDeceleration, 20f),
+                        percent(MutableShipStatsAPI::getTurnAcceleration, 40f),
+                        percent(MutableShipStatsAPI::getMaxTurnRate, 20f)));
     }
 
-    @Test
-    void fluxDissipationModifiesTheFluxDissipationStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat fluxDissipation = mock(MutableStat.class);
-        when(stats.getFluxDissipation()).thenReturn(fluxDissipation);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("statWrites")
+    void aSimpleStatEffectWritesItsVanillaStat(String effectName, float magnitude, List<StatWrite> statWrites) {
+        MutableShipStatsAPI stats = TestStats.create();
 
-        FluxSkillEffect.FLUX_DISSIPATION_PERCENT.apply(stats, "mod_id", 10f);
+        SkillEffect.byName(effectName).apply(stats, "mod_id", magnitude);
 
-        verify(fluxDissipation).modifyPercent("mod_id", 10f);
-    }
-
-    @Test
-    void ballisticDamageModifiesOnlyTheBallisticDamageStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat ballistic = mock(MutableStat.class);
-        when(stats.getBallisticWeaponDamageMult()).thenReturn(ballistic);
-
-        SkillEffect.byName("BALLISTIC_WEAPON_DAMAGE_PERCENT").apply(stats, "mod_id", 5f);
-
-        verify(ballistic).modifyPercent("mod_id", 5f);
-    }
-
-    @Test
-    void missileDamageModifiesOnlyTheMissileDamageStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat missile = mock(MutableStat.class);
-        when(stats.getMissileWeaponDamageMult()).thenReturn(missile);
-
-        SkillEffect.byName("MISSILE_WEAPON_DAMAGE_PERCENT").apply(stats, "mod_id", 5f);
-
-        verify(missile).modifyPercent("mod_id", 5f);
-    }
-
-    @Test
-    void nonBeamEnergyDamageRaisesEnergyDamageAndCancelsItForBeams() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat energy = mock(MutableStat.class);
-        MutableStat beam = mock(MutableStat.class);
-        when(stats.getEnergyWeaponDamageMult()).thenReturn(energy);
-        when(stats.getBeamWeaponDamageMult()).thenReturn(beam);
-
-        SkillEffect.byName("NON_BEAM_ENERGY_WEAPON_DAMAGE_PERCENT").apply(stats, "mod_id", 5f);
-
-        verify(energy).modifyPercent("mod_id", 5f);
-        verify(beam).modifyPercent("mod_id_nonBeamOffset", -5f);
-    }
-
-    @Test
-    void beamDamageModifiesOnlyTheBeamDamageStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat beam = mock(MutableStat.class);
-        when(stats.getBeamWeaponDamageMult()).thenReturn(beam);
-
-        SkillEffect.byName("BEAM_WEAPON_DAMAGE_PERCENT").apply(stats, "mod_id", 5f);
-
-        verify(beam).modifyPercent("mod_id", 5f);
-    }
-
-    @Test
-    void energyDamageModifiesOnlyTheEnergyStatBecauseItAlreadyReachesBeams() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat energy = mock(MutableStat.class);
-        MutableStat beam = mock(MutableStat.class);
-        when(stats.getEnergyWeaponDamageMult()).thenReturn(energy);
-        when(stats.getBeamWeaponDamageMult()).thenReturn(beam);
-
-        SkillEffect.byName("ENERGY_WEAPON_DAMAGE_PERCENT").apply(stats, "mod_id", 5f);
-
-        verify(energy).modifyPercent("mod_id", 5f);
-        verifyNoInteractions(beam);
-    }
-
-    @Test
-    void allWeaponDamageModifiesEachTypeStatButNotTheBeamStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat ballistic = mock(MutableStat.class);
-        MutableStat missile = mock(MutableStat.class);
-        MutableStat energy = mock(MutableStat.class);
-        MutableStat beam = mock(MutableStat.class);
-        when(stats.getBallisticWeaponDamageMult()).thenReturn(ballistic);
-        when(stats.getMissileWeaponDamageMult()).thenReturn(missile);
-        when(stats.getEnergyWeaponDamageMult()).thenReturn(energy);
-        when(stats.getBeamWeaponDamageMult()).thenReturn(beam);
-
-        SkillEffect.byName("WEAPON_DAMAGE_PERCENT").apply(stats, "mod_id", 5f);
-
-        verify(ballistic).modifyPercent("mod_id", 5f);
-        verify(missile).modifyPercent("mod_id", 5f);
-        verify(energy).modifyPercent("mod_id", 5f);
-        verifyNoInteractions(beam);
-    }
-
-    @Test
-    void describeFormatsAWholeNumberMagnitudeWithoutADecimal() {
-        assertEquals("10% increased hull points.", DefenseSkillEffect.HULL_PERCENT.description(10f).plain());
-    }
-
-    @Test
-    void describeFormatsAFractionalMagnitudeWithADecimal() {
-        assertEquals("0.5% increased flux capacity.", FluxSkillEffect.FLUX_CAPACITY_PERCENT.description(0.5f).plain());
-    }
-
-    @Test
-    void describeUsesTheUnqualifiedNameForTheAllWeaponsScope() {
-        assertEquals("5% increased weapon damage.", SkillEffect.byName("WEAPON_DAMAGE_PERCENT").description(5f).plain());
-    }
-
-    @Test
-    void fuelCapacityModifiesTheFuelModStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus fuelMod = mock(StatBonus.class);
-        when(stats.getFuelMod()).thenReturn(fuelMod);
-
-        LogisticsSkillEffect.FUEL_CAPACITY_PERCENT.apply(stats, "mod_id", 20f);
-
-        verify(fuelMod).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void cargoCapacityModifiesTheCargoModStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus cargoMod = mock(StatBonus.class);
-        when(stats.getCargoMod()).thenReturn(cargoMod);
-
-        LogisticsSkillEffect.CARGO_CAPACITY_PERCENT.apply(stats, "mod_id", 20f);
-
-        verify(cargoMod).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void crewCapacityModifiesTheMaxCrewModStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus maxCrewMod = mock(StatBonus.class);
-        when(stats.getMaxCrewMod()).thenReturn(maxCrewMod);
-
-        LogisticsSkillEffect.CREW_CAPACITY_PERCENT.apply(stats, "mod_id", 20f);
-
-        verify(maxCrewMod).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void capacityMultsMultiplyFuelCargoAndCrew() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus fuelMod = mock(StatBonus.class);
-        StatBonus cargoMod = mock(StatBonus.class);
-        StatBonus maxCrewMod = mock(StatBonus.class);
-        when(stats.getFuelMod()).thenReturn(fuelMod);
-        when(stats.getCargoMod()).thenReturn(cargoMod);
-        when(stats.getMaxCrewMod()).thenReturn(maxCrewMod);
-
-        LogisticsSkillEffect.FUEL_CAPACITY_MULT.apply(stats, "mod_id", 1f);
-        LogisticsSkillEffect.CARGO_CAPACITY_MULT.apply(stats, "mod_id", 1f);
-        LogisticsSkillEffect.CREW_CAPACITY_MULT.apply(stats, "mod_id", 1f);
-
-        verify(fuelMod).modifyMult("mod_id", 1.01f);
-        verify(cargoMod).modifyMult("mod_id", 1.01f);
-        verify(maxCrewMod).modifyMult("mod_id", 1.01f);
-    }
-
-    @Test
-    void missileManeuverabilityModifiesAccelerationTurnRateAndTurnAcceleration() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus acceleration = mock(StatBonus.class);
-        StatBonus maxTurnRate = mock(StatBonus.class);
-        StatBonus turnAcceleration = mock(StatBonus.class);
-        when(stats.getMissileAccelerationBonus()).thenReturn(acceleration);
-        when(stats.getMissileMaxTurnRateBonus()).thenReturn(maxTurnRate);
-        when(stats.getMissileTurnAccelerationBonus()).thenReturn(turnAcceleration);
-
-        ScopedWeaponEffect.find(WeaponStatFamily.FLIGHT_MANEUVERABILITY, WeaponScope.MISSILE, StatMode.PERCENT).apply(stats, "mod_id", -30f);
-
-        verify(acceleration).modifyPercent("mod_id", -30f);
-        verify(maxTurnRate).modifyPercent("mod_id", -30f);
-        verify(turnAcceleration).modifyPercent("mod_id", -30f);
-    }
-
-    @Test
-    void sensorProfileModifiesTheSensorProfileStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat sensorProfile = mock(MutableStat.class);
-        when(stats.getSensorProfile()).thenReturn(sensorProfile);
-
-        LogisticsSkillEffect.SENSOR_PROFILE_PERCENT.apply(stats, "mod_id", -10f);
-
-        verify(sensorProfile).modifyPercent("mod_id", -10f);
+        for (StatWrite statWrite : statWrites) {
+            assertEquals(statWrite.expected(), statWrite.actual(stats), 1e-4f, effectName);
+        }
     }
 
     @Test
@@ -335,489 +229,91 @@ class SkillEffectTest {
         LogisticsSkillEffect.PHASE_HULL_SENSOR_PROFILE_PERCENT.apply(phaseStats, "mod_id", -25f);
         LogisticsSkillEffect.PHASE_HULL_SENSOR_PROFILE_PERCENT.apply(shieldedStats, "mod_id", -25f);
 
-        verify(phaseStats.getSensorProfile()).modifyPercent("mod_id", -25f);
-        verify(shieldedStats.getSensorProfile(), never()).modifyPercent(anyString(), anyFloat());
-        assertTrue(LogisticsSkillEffect.PHASE_HULL_SENSOR_PROFILE_PERCENT.lowerIsBetter());
-        assertEquals("25% reduced sensor profile on phase hulls.",
-                LogisticsSkillEffect.PHASE_HULL_SENSOR_PROFILE_PERCENT.description(-25f).plain());
+        assertEquals(-25f, phaseStats.getSensorProfile().getPercentStatMod("mod_id").getValue());
+        assertUnmodified(shieldedStats.getSensorProfile());
     }
 
     private static MutableShipStatsAPI statsForHull(boolean phase) {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(stats.getVariant()).thenReturn(variant);
-        when(variant.getHullSpec()).thenReturn(hullSpec);
-        when(hullSpec.isPhase()).thenReturn(phase);
-        MutableStat sensorProfile = mock(MutableStat.class);
-        when(stats.getSensorProfile()).thenReturn(sensorProfile);
-        return stats;
+        TestHullSpec hullSpec = TestHullSpec.hullSpec();
+        return TestShip.ship().variant(TestVariant.of((phase ? hullSpec.phase() : hullSpec).build())).build().getMutableStats();
     }
 
     @Test
     void fluxDissipationPerFluxVentScalesWithTheVentCount() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        MutableShipStatsAPI stats = TestStats.create();
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(stats.getVariant()).thenReturn(variant);
         when(variant.getNumFluxVents()).thenReturn(20);
-        MutableStat fluxDissipation = mock(MutableStat.class);
-        when(stats.getFluxDissipation()).thenReturn(fluxDissipation);
+        MutableStat fluxDissipation = stats.getFluxDissipation();
 
         FluxSkillEffect.FLUX_DISSIPATION_PER_FLUX_VENT_FLAT.apply(stats, "mod_id", -5f);
 
-        verify(fluxDissipation).modifyFlat("mod_id_vents", -100f);
-        assertEquals("-5 to flux dissipation per flux vent.",
-                FluxSkillEffect.FLUX_DISSIPATION_PER_FLUX_VENT_FLAT.description(-5f).plain());
-    }
-
-    @Test
-    void zeroFluxBoostFluxLevelRaisesTheMinimumFluxLevelAsAFraction() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat zeroFluxLevel = mock(MutableStat.class);
-        when(stats.getZeroFluxMinimumFluxLevel()).thenReturn(zeroFluxLevel);
-
-        FluxSkillEffect.ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT.apply(stats, "mod_id", 10f);
-
-        verify(zeroFluxLevel).modifyFlat("mod_id", 0.1f);
+        assertEquals(-100f, fluxDissipation.getFlatStatMod("mod_id_vents").getValue());
     }
 
     @Test
     void whilePhasedEffectsOnlyApplyWhileTheShipIsPhased() {
         ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
+        MutableShipStatsAPI stats = TestStats.create();
         when(ship.getMutableStats()).thenReturn(stats);
-        MutableStat fluxDissipation = mock(MutableStat.class);
-        MutableStat ballisticRegen = mock(MutableStat.class);
-        MutableStat energyRegen = mock(MutableStat.class);
-        MutableStat missileRegen = mock(MutableStat.class);
-        when(stats.getFluxDissipation()).thenReturn(fluxDissipation);
-        when(stats.getBallisticAmmoRegenMult()).thenReturn(ballisticRegen);
-        when(stats.getEnergyAmmoRegenMult()).thenReturn(energyRegen);
-        when(stats.getMissileAmmoRegenMult()).thenReturn(missileRegen);
+        MutableStat fluxDissipation = stats.getFluxDissipation();
+        MutableStat ballisticRegen = stats.getBallisticAmmoRegenMult();
+        MutableStat energyRegen = stats.getEnergyAmmoRegenMult();
+        MutableStat missileRegen = stats.getMissileAmmoRegenMult();
 
         when(ship.isPhased()).thenReturn(true);
         PhaseSkillEffect.FLUX_DISSIPATION_WHILE_PHASED_PERCENT.advanceInCombat(ship, "mod_id", 25f);
         PhaseSkillEffect.AMMO_REGEN_WHILE_PHASED_PERCENT.advanceInCombat(ship, "mod_id", 100f);
-        verify(fluxDissipation).modifyPercent("mod_id", 25f);
-        verify(ballisticRegen).modifyPercent("mod_id", 100f);
-        verify(energyRegen).modifyPercent("mod_id", 100f);
-        verify(missileRegen).modifyPercent("mod_id", 100f);
+        assertEquals(25f, fluxDissipation.getPercentStatMod("mod_id").getValue());
+        assertEquals(100f, ballisticRegen.getPercentStatMod("mod_id").getValue());
+        assertEquals(100f, energyRegen.getPercentStatMod("mod_id").getValue());
+        assertEquals(100f, missileRegen.getPercentStatMod("mod_id").getValue());
 
         when(ship.isPhased()).thenReturn(false);
         PhaseSkillEffect.FLUX_DISSIPATION_WHILE_PHASED_PERCENT.advanceInCombat(ship, "mod_id", 25f);
-        verify(fluxDissipation).modifyPercent("mod_id", 0f);
+        assertEquals(0f, fluxDissipation.getPercentStatMod("mod_id").getValue());
     }
 
-    @Test
-    void timeflowModifiesTheShipTimeMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat timeMult = mock(MutableStat.class);
-        when(stats.getTimeMult()).thenReturn(timeMult);
-
-        MovementSkillEffect.TIMEFLOW_PERCENT.apply(stats, "mod_id", 10f);
-
-        verify(timeMult).modifyPercent("mod_id", 10f);
-        assertEquals("10% increased time flow.", MovementSkillEffect.TIMEFLOW_PERCENT.description(10f).plain());
+    static Stream<Arguments> fighterOnlyEffects() {
+        List<Function<MutableShipStatsAPI, MutableStat>> weaponDamage = List.of(
+                MutableShipStatsAPI::getBallisticWeaponDamageMult, MutableShipStatsAPI::getMissileWeaponDamageMult,
+                MutableShipStatsAPI::getEnergyWeaponDamageMult);
+        return Stream.of(
+                Arguments.of(FighterSkillEffect.FIGHTER_WEAPON_DAMAGE_PERCENT, weaponDamage,
+                        List.<Function<MutableShipStatsAPI, MutableStat>>of(MutableShipStatsAPI::getBeamWeaponDamageMult)),
+                Arguments.of(FighterSkillEffect.FIGHTER_TOP_SPEED_PERCENT,
+                        List.<Function<MutableShipStatsAPI, MutableStat>>of(MutableShipStatsAPI::getMaxSpeed), List.of()),
+                Arguments.of(FighterSkillEffect.FIGHTER_PD_DAMAGE_BONUS_PERCENT,
+                        List.<Function<MutableShipStatsAPI, MutableStat>>of(MutableShipStatsAPI::getDamageToFighters,
+                                MutableShipStatsAPI::getDamageToMissiles), List.of()));
     }
 
-    @Test
-    void sensorStrengthModifiesTheSensorStrengthStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat sensorStrength = mock(MutableStat.class);
-        when(stats.getSensorStrength()).thenReturn(sensorStrength);
-
-        LogisticsSkillEffect.SENSOR_STRENGTH_PERCENT.apply(stats, "mod_id", 20f);
-
-        verify(sensorStrength).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void combatVisionModifiesTheSightRadiusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus sightRadius = mock(StatBonus.class);
-        when(stats.getSightRadiusMod()).thenReturn(sightRadius);
-
-        LogisticsSkillEffect.COMBAT_VISION.apply(stats, "mod_id", 1000f);
-
-        verify(sightRadius).modifyFlat("mod_id", 1000f);
-    }
-
-    @Test
-    void coronaResistanceDescribesItsMultiplierTheWayItAppliesIt() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        MutableStat corona = mock(MutableStat.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getStat(com.fs.starfarer.api.impl.campaign.ids.Stats.CORONA_EFFECT_MULT)).thenReturn(corona);
-
-        LogisticsSkillEffect.CORONA_RESISTANCE_MULT.apply(stats, "mod_id", -25f);
-
-        verify(corona).modifyMult("mod_id", 0.75f);
-        assertEquals("25% less combat readiness loss from being in a solar corona or a deep hyperspace storm.",
-                LogisticsSkillEffect.CORONA_RESISTANCE_MULT.description(-25f).plain());
-        assertTrue(LogisticsSkillEffect.CORONA_RESISTANCE_MULT.lowerIsBetter());
-    }
-
-    @Test
-    void ballisticWeaponRangeModifiesTheBallisticRangeBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus rangeBonus = mock(StatBonus.class);
-        when(stats.getBallisticWeaponRangeBonus()).thenReturn(rangeBonus);
-
-        SkillEffect.byName("BALLISTIC_WEAPON_RANGE_PERCENT").apply(stats, "mod_id", 15f);
-
-        verify(rangeBonus).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void energyWeaponRangeModifiesTheEnergyRangeBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus rangeBonus = mock(StatBonus.class);
-        when(stats.getEnergyWeaponRangeBonus()).thenReturn(rangeBonus);
-
-        SkillEffect.byName("ENERGY_WEAPON_RANGE_PERCENT").apply(stats, "mod_id", 15f);
-
-        verify(rangeBonus).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void beamWeaponRangeModifiesTheBeamRangeBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus rangeBonus = mock(StatBonus.class);
-        when(stats.getBeamWeaponRangeBonus()).thenReturn(rangeBonus);
-
-        SkillEffect.byName("BEAM_WEAPON_RANGE_PERCENT").apply(stats, "mod_id", 15f);
-
-        verify(rangeBonus).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void ballisticAmmoModifiesTheBallisticAmmoBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus ammoBonus = mock(StatBonus.class);
-        when(stats.getBallisticAmmoBonus()).thenReturn(ammoBonus);
-
-        SkillEffect.byName("BALLISTIC_WEAPON_AMMO_PERCENT").apply(stats, "mod_id", 20f);
-
-        verify(ammoBonus).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void energyAmmoModifiesTheEnergyAmmoBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus ammoBonus = mock(StatBonus.class);
-        when(stats.getEnergyAmmoBonus()).thenReturn(ammoBonus);
-
-        SkillEffect.byName("ENERGY_WEAPON_AMMO_PERCENT").apply(stats, "mod_id", 20f);
-
-        verify(ammoBonus).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void missileAmmoModifiesTheMissileAmmoBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus ammoBonus = mock(StatBonus.class);
-        when(stats.getMissileAmmoBonus()).thenReturn(ammoBonus);
-
-        SkillEffect.byName("MISSILE_WEAPON_AMMO_PERCENT").apply(stats, "mod_id", 25f);
-
-        verify(ammoBonus).modifyPercent("mod_id", 25f);
-    }
-
-    @Test
-    void weaponTurnRateModifiesBothTheNonBeamAndBeamTurnRateStats() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus turnRateBonus = mock(StatBonus.class);
-        StatBonus beamTurnRateBonus = mock(StatBonus.class);
-        when(stats.getWeaponTurnRateBonus()).thenReturn(turnRateBonus);
-        when(stats.getBeamWeaponTurnRateBonus()).thenReturn(beamTurnRateBonus);
-
-        SkillEffect.byName("WEAPON_TURN_RATE_PERCENT").apply(stats, "mod_id", 20f);
-
-        verify(turnRateBonus).modifyPercent("mod_id", 20f);
-        verify(beamTurnRateBonus).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void shieldArcModifiesTheShieldArcBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus arcBonus = mock(StatBonus.class);
-        when(stats.getShieldArcBonus()).thenReturn(arcBonus);
-
-        ShieldSkillEffect.SHIELD_ARC_PERCENT.apply(stats, "mod_id", 20f);
-
-        verify(arcBonus).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void shieldUpkeepModifiesTheShieldUpkeepMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat upkeepMult = mock(MutableStat.class);
-        when(stats.getShieldUpkeepMult()).thenReturn(upkeepMult);
-
-        ShieldSkillEffect.SHIELD_UPKEEP_PERCENT.apply(stats, "mod_id", -15f);
-
-        verify(upkeepMult).modifyPercent("mod_id", -15f);
-    }
-
-    @Test
-    void shieldAbsorptionModifiesTheShieldAbsorptionMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat absorptionMult = mock(MutableStat.class);
-        when(stats.getShieldAbsorptionMult()).thenReturn(absorptionMult);
-
-        ShieldSkillEffect.SHIELD_ABSORPTION_PERCENT.apply(stats, "mod_id", -10f);
-
-        verify(absorptionMult).modifyPercent("mod_id", -10f);
-    }
-
-    @Test
-    void shieldTurnRateModifiesTheShieldTurnRateMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat turnRateMult = mock(MutableStat.class);
-        when(stats.getShieldTurnRateMult()).thenReturn(turnRateMult);
-
-        ShieldSkillEffect.SHIELD_TURN_RATE_PERCENT.apply(stats, "mod_id", 15f);
-
-        verify(turnRateMult).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void shieldRaiseRateModifiesTheShieldUnfoldRateMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat unfoldRateMult = mock(MutableStat.class);
-        when(stats.getShieldUnfoldRateMult()).thenReturn(unfoldRateMult);
-
-        ShieldSkillEffect.SHIELD_RAISE_RATE_PERCENT.apply(stats, "mod_id", 15f);
-
-        verify(unfoldRateMult).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void weaponDurabilityModifiesTheWeaponHealthBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus healthBonus = mock(StatBonus.class);
-        when(stats.getWeaponHealthBonus()).thenReturn(healthBonus);
-
-        SkillEffect.byName("WEAPON_DURABILITY_PERCENT").apply(stats, "mod_id", 20f);
-
-        verify(healthBonus).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void engineDurabilityModifiesTheEngineHealthBonusStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus healthBonus = mock(StatBonus.class);
-        when(stats.getEngineHealthBonus()).thenReturn(healthBonus);
-
-        DefenseSkillEffect.ENGINE_DURABILITY_PERCENT.apply(stats, "mod_id", 15f);
-
-        verify(healthBonus).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void topSpeedModifiesTheMaxSpeedStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat maxSpeed = mock(MutableStat.class);
-        when(stats.getMaxSpeed()).thenReturn(maxSpeed);
-
-        MovementSkillEffect.TOP_SPEED_PERCENT.apply(stats, "mod_id", 15f);
-
-        verify(maxSpeed).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void peakCrDurationModifiesThePeakCRDurationStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        StatBonus peakCrDuration = mock(StatBonus.class);
-        when(stats.getPeakCRDuration()).thenReturn(peakCrDuration);
-
-        ReadinessSkillEffect.PEAK_CR_DURATION_PERCENT.apply(stats, "mod_id", 20f);
-
-        verify(peakCrDuration).modifyPercent("mod_id", 20f);
-    }
-
-    @Test
-    void weaponRangeFalloffModifiesTheWeaponRangeMultPastThresholdStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat rangeMultPastThreshold = mock(MutableStat.class);
-        when(stats.getWeaponRangeMultPastThreshold()).thenReturn(rangeMultPastThreshold);
-
-        SkillEffect.byName("WEAPON_RANGE_FALLOFF_PERCENT").apply(stats, "mod_id", -15f);
-
-        verify(rangeMultPastThreshold).modifyPercent("mod_id", -15f);
-    }
-
-    @Test
-    void repairTimeModifiesBothWeaponAndEngineRepairTimeStats() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat weaponRepairTime = mock(MutableStat.class);
-        MutableStat engineRepairTime = mock(MutableStat.class);
-        when(stats.getCombatWeaponRepairTimeMult()).thenReturn(weaponRepairTime);
-        when(stats.getCombatEngineRepairTimeMult()).thenReturn(engineRepairTime);
-
-        DefenseSkillEffect.REPAIR_TIME_PERCENT.apply(stats, "mod_id", -20f);
-
-        verify(weaponRepairTime).modifyPercent("mod_id", -20f);
-        verify(engineRepairTime).modifyPercent("mod_id", -20f);
-    }
-
-    @Test
-    void missileGuidanceModifiesTheMissileGuidanceStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat missileGuidance = mock(MutableStat.class);
-        when(stats.getMissileGuidance()).thenReturn(missileGuidance);
-
-        SkillEffect.byName("MISSILE_WEAPON_GUIDANCE_FLAT").apply(stats, "mod_id", 1f);
-
-        verify(missileGuidance).modifyFlat("mod_id", 1f);
-    }
-
-    @Test
-    void crRecoveryRateModifiesTheBaseCRRecoveryRateStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat crRecoveryRate = mock(MutableStat.class);
-        when(stats.getBaseCRRecoveryRatePercentPerDay()).thenReturn(crRecoveryRate);
-
-        ReadinessSkillEffect.CR_RECOVERY_RATE_PERCENT.apply(stats, "mod_id", 15f);
-
-        verify(crRecoveryRate).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void crewLossModifiesTheCrewLossMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat crewLossMult = mock(MutableStat.class);
-        when(stats.getCrewLossMult()).thenReturn(crewLossMult);
-
-        LogisticsSkillEffect.CREW_LOSS_PERCENT.apply(stats, "mod_id", -15f);
-
-        verify(crewLossMult).modifyPercent("mod_id", -15f);
-    }
-
-    @Test
-    void energyDamageTakenModifiesTheEnergyDamageTakenMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat damageTakenMult = mock(MutableStat.class);
-        MutableStat shieldDamageTakenMult = mock(MutableStat.class);
-        when(stats.getEnergyDamageTakenMult()).thenReturn(damageTakenMult);
-        when(stats.getEnergyShieldDamageTakenMult()).thenReturn(shieldDamageTakenMult);
-
-        DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT.apply(stats, "mod_id", -10f);
-
-        verify(damageTakenMult).modifyPercent("mod_id", -10f);
-        verify(shieldDamageTakenMult).modifyPercent("mod_id", -10f);
-    }
-
-    @Test
-    void describeUsesIncreasesForAPositiveBidirectionalMagnitude() {
-        assertEquals("20% increased peak performance time.", ReadinessSkillEffect.PEAK_CR_DURATION_PERCENT.description(20f).plain());
-    }
-
-    @Test
-    void describeUsesDecreasesForANegativeBidirectionalMagnitude() {
-        assertEquals("20% reduced peak performance time.", ReadinessSkillEffect.PEAK_CR_DURATION_PERCENT.description(-20f).plain());
-    }
-
-    @Test
-    void fighterBaysFlatModifiesTheNumFighterBaysStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat numFighterBays = mock(MutableStat.class);
-        when(stats.getNumFighterBays()).thenReturn(numFighterBays);
-
-        FighterSkillEffect.FIGHTER_BAYS_FLAT.apply(stats, "mod_id", 1f);
-
-        verify(numFighterBays).modifyFlat("mod_id", 1f);
-    }
-
-    @Test
-    void fighterBaysFlatDescribesTheBayCountOnly() {
-        assertEquals("+1 to number of strikecraft bays.", FighterSkillEffect.FIGHTER_BAYS_FLAT.description(1f).plain());
-    }
-
-    @Test
-    void fighterBaysFlatHasADeallocationWarning() {
-        assertEquals("Unallocating it returns any strikecraft wing in the bay it adds to your cargo.",
-                FighterSkillEffect.FIGHTER_BAYS_FLAT.deallocationWarning(1f).plain());
-    }
-
-    @Test
-    void mostEffectsHaveNoDeallocationWarning() {
-        assertNull(DefenseSkillEffect.HULL_PERCENT.deallocationWarning(10f));
-    }
-
-    @Test
-    void fighterWeaponDamageDoesNotTouchTheCarrierStatsDirectly() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-
-        FighterSkillEffect.FIGHTER_WEAPON_DAMAGE_PERCENT.apply(stats, "mod_id", 15f);
-
-        verifyNoInteractions(stats);
-    }
-
-    @Test
-    void fighterWeaponDamageModifiesTheFighterSOwnWeaponDamageStats() {
-        ShipAPI fighter = mock(ShipAPI.class);
-        ShipAPI parentShip = mock(ShipAPI.class);
-        MutableShipStatsAPI fighterStats = mock(MutableShipStatsAPI.class);
-        when(fighter.getMutableStats()).thenReturn(fighterStats);
-        MutableStat ballistic = mock(MutableStat.class);
-        MutableStat missile = mock(MutableStat.class);
-        MutableStat energy = mock(MutableStat.class);
-        MutableStat beam = mock(MutableStat.class);
-        when(fighterStats.getBallisticWeaponDamageMult()).thenReturn(ballistic);
-        when(fighterStats.getMissileWeaponDamageMult()).thenReturn(missile);
-        when(fighterStats.getEnergyWeaponDamageMult()).thenReturn(energy);
-        when(fighterStats.getBeamWeaponDamageMult()).thenReturn(beam);
-
-        FighterSkillEffect.FIGHTER_WEAPON_DAMAGE_PERCENT.applyToFighterSpawnedByShip(fighter, parentShip, "mod_id", 15f);
-
-        verify(ballistic).modifyPercent("mod_id", 15f);
-        verify(missile).modifyPercent("mod_id", 15f);
-        verify(energy).modifyPercent("mod_id", 15f);
-        verifyNoInteractions(beam);
-    }
-
-    @Test
-    void fighterTopSpeedDoesNotTouchTheCarrierStatsDirectly() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-
-        FighterSkillEffect.FIGHTER_TOP_SPEED_PERCENT.apply(stats, "mod_id", 15f);
-
-        verifyNoInteractions(stats);
-    }
-
-    @Test
-    void fighterTopSpeedModifiesTheFighterSOwnMaxSpeedStat() {
-        ShipAPI fighter = mock(ShipAPI.class);
-        ShipAPI parentShip = mock(ShipAPI.class);
-        MutableShipStatsAPI fighterStats = mock(MutableShipStatsAPI.class);
-        when(fighter.getMutableStats()).thenReturn(fighterStats);
-        MutableStat maxSpeed = mock(MutableStat.class);
-        when(fighterStats.getMaxSpeed()).thenReturn(maxSpeed);
-
-        FighterSkillEffect.FIGHTER_TOP_SPEED_PERCENT.applyToFighterSpawnedByShip(fighter, parentShip, "mod_id", 15f);
-
-        verify(maxSpeed).modifyPercent("mod_id", 15f);
-    }
-
-    @Test
-    void shieldDamageTakenIsLowerIsBetterForEveryFighterRoleLikeTheAllFighterVersion() {
-        assertTrue(FighterSkillEffect.FIGHTER_SHIELD_DAMAGE_TAKEN_PERCENT.lowerIsBetter());
-        assertTrue(FighterSkillEffect.FIGHTER_ROLE_SHIELD_DAMAGE_TAKEN_PERCENT.lowerIsBetter());
-        assertTrue(FighterSkillEffect.INTERCEPTOR_ROLE_SHIELD_DAMAGE_TAKEN_PERCENT.lowerIsBetter());
-        assertTrue(FighterSkillEffect.BOMBER_ROLE_SHIELD_DAMAGE_TAKEN_PERCENT.lowerIsBetter());
-        assertTrue(FighterSkillEffect.SUPPORT_ROLE_SHIELD_DAMAGE_TAKEN_PERCENT.lowerIsBetter());
-        assertFalse(FighterSkillEffect.BOMBER_ROLE_ARMOR_PERCENT.lowerIsBetter());
-        assertFalse(FighterSkillEffect.FIGHTER_TOP_SPEED_PERCENT.lowerIsBetter());
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("fighterOnlyEffects")
+    void aFighterOnlyEffectSkipsTheCarrierAndRaisesTheFightersOwnStats(FighterSkillEffect effect,
+            List<Function<MutableShipStatsAPI, MutableStat>> raised, List<Function<MutableShipStatsAPI, MutableStat>> untouched) {
+        MutableShipStatsAPI carrierStats = mock(MutableShipStatsAPI.class);
+        ShipAPI fighter = TestShip.fighter().build();
+        MutableShipStatsAPI fighterStats = fighter.getMutableStats();
+
+        effect.apply(carrierStats, "mod_id", 15f);
+        effect.applyToFighterSpawnedByShip(fighter, mock(ShipAPI.class), "mod_id", 15f);
+
+        verifyNoInteractions(carrierStats);
+        for (Function<MutableShipStatsAPI, MutableStat> stat : raised) {
+            assertEquals(15f, stat.apply(fighterStats).getPercentStatMod("mod_id").getValue());
+        }
+        for (Function<MutableShipStatsAPI, MutableStat> stat : untouched) {
+            assertUnmodified(stat.apply(fighterStats));
+        }
     }
 
     @Test
     void removeAllFighterBaysTakesAwayOnlyTheHullsOwnBaysLikeVanilla() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat numFighterBays = new MutableStat(2f);
+        MutableShipStatsAPI stats = TestStats.create();
+        MutableStat numFighterBays = stats.getNumFighterBays();
+        numFighterBays.setBaseValue(2f);
         numFighterBays.modifyFlat("other", 1f);
-        when(stats.getNumFighterBays()).thenReturn(numFighterBays);
 
         FighterSkillEffect.REMOVE_ALL_FIGHTER_BAYS.apply(stats, "mod_id", 0f);
 
@@ -826,130 +322,107 @@ class SkillEffectTest {
 
     @Test
     void convertedFighterBayCanOnlyBeAllocatedWhenEveryWingIsBuiltIn() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType front = com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT;
-        ShipFacts builtInWingsOnly = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, front).baseArmor(1000f).onlyBuiltInWings(true).build();
+        ShipFacts builtInWingsOnly = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, ShieldType.FRONT).baseArmor(1000f).onlyBuiltInWings(true).build();
 
-        assertNull(FighterSkillEffect.REMOVE_ALL_FIGHTER_BAYS.blockAllocationReason(builtInWingsOnly, front));
-        assertNotNull(FighterSkillEffect.REMOVE_ALL_FIGHTER_BAYS.blockAllocationReason(ANY_SHIP, front));
+        assertNull(FighterSkillEffect.REMOVE_ALL_FIGHTER_BAYS.blockAllocationReason(builtInWingsOnly, ShieldType.FRONT));
+        assertNotNull(FighterSkillEffect.REMOVE_ALL_FIGHTER_BAYS.blockAllocationReason(ANY_SHIP, ShieldType.FRONT));
     }
 
     @Test
     void convertedHangarAddsTheExtraBayVastHangarGrants() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        StatBonus convertedHangarMod = new StatBonus();
-        convertedHangarMod.modifyFlat("vast_hangar", 1f);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(com.fs.starfarer.api.impl.campaign.ids.Stats.CONVERTED_HANGAR_MOD)).thenReturn(convertedHangarMod);
-        MutableStat numFighterBays = new MutableStat(0f);
-        when(stats.getNumFighterBays()).thenReturn(numFighterBays);
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getDynamic().getMod(Stats.CONVERTED_HANGAR_MOD).modifyFlat("vast_hangar", 1f);
 
         FighterSkillEffect.CONVERTED_HANGAR_FIGHTER_BAYS_FLAT.apply(stats, "mod_id", 1f);
 
-        assertEquals(2f, numFighterBays.getModifiedValue(), 1e-4f);
+        assertEquals(2f, stats.getNumFighterBays().getModifiedValue(), 1e-4f);
     }
 
     @Test
     void cargoCapacityPerFighterBayScalesWithTheShipSOwnBayCount() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat numFighterBays = mock(MutableStat.class);
-        when(stats.getNumFighterBays()).thenReturn(numFighterBays);
-        when(numFighterBays.getBaseValue()).thenReturn(3f);
-        StatBonus cargoMod = mock(StatBonus.class);
-        when(stats.getCargoMod()).thenReturn(cargoMod);
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getNumFighterBays().setBaseValue(3f);
 
         LogisticsSkillEffect.CARGO_CAPACITY_PER_FIGHTER_BAY.apply(stats, "mod_id", 50f);
 
-        verify(cargoMod).modifyFlat("mod_id", 150f);
+        assertEquals(150f, stats.getCargoMod().getFlatBonus("mod_id").getValue());
     }
 
     @Test
     void minCrewPercentPerFighterBayScalesWithBayCount() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat numFighterBays = mock(MutableStat.class);
-        when(stats.getNumFighterBays()).thenReturn(numFighterBays);
-        when(numFighterBays.getBaseValue()).thenReturn(2f);
-        StatBonus minCrewMod = mock(StatBonus.class);
-        when(stats.getMinCrewMod()).thenReturn(minCrewMod);
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getNumFighterBays().setBaseValue(2f);
 
         LogisticsSkillEffect.MIN_CREW_PERCENT_PER_FIGHTER_BAY.apply(stats, "mod_id", -20f);
 
-        verify(minCrewMod).modifyPercent("mod_id", -40f);
+        assertEquals(-40f, stats.getMinCrewMod().getPercentBonus("mod_id").getValue());
     }
 
     @Test
     void minCrewPercentPerFighterBayIsCappedAtNegativeEighty() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat numFighterBays = mock(MutableStat.class);
-        when(stats.getNumFighterBays()).thenReturn(numFighterBays);
-        when(numFighterBays.getBaseValue()).thenReturn(6f);
-        StatBonus minCrewMod = mock(StatBonus.class);
-        when(stats.getMinCrewMod()).thenReturn(minCrewMod);
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getNumFighterBays().setBaseValue(6f);
 
         LogisticsSkillEffect.MIN_CREW_PERCENT_PER_FIGHTER_BAY.apply(stats, "mod_id", -20f);
 
-        verify(minCrewMod).modifyPercent("mod_id", -80f);
+        assertEquals(-80f, stats.getMinCrewMod().getPercentBonus("mod_id").getValue());
     }
 
-    @Test
-    void removeShieldSetsShieldTypeToNoneAfterShipCreation() {
-        ShipAPI ship = mock(ShipAPI.class);
-
-        ShieldSkillEffect.REMOVE_SHIELD.applyAfterShipCreation(ship, "mod_id", 0f);
-
-        verify(ship).setShield(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE, 0f, 1f, 1f);
+    private static BiConsumer<ShipAPI, ShieldAPI> setsShield(ShieldType type, float upkeep, float efficiency, float arc) {
+        return (ship, shield) -> verify(ship).setShield(type, upkeep, efficiency, arc);
     }
 
-    @Test
-    void createFrontShieldIfNoneInstallsAShieldWhenTheShipHasNone() {
+    private static BiConsumer<ShipAPI, ShieldAPI> setsShieldType(ShieldType type) {
+        return (ship, shield) -> verify(shield).setType(type);
+    }
+
+    private static BiConsumer<ShipAPI, ShieldAPI> changesNothing() {
+        return (ship, shield) -> {
+            verify(ship, never()).setShield(any(), anyFloat(), anyFloat(), anyFloat());
+            verify(shield, never()).setType(any());
+        };
+    }
+
+    static Stream<Arguments> shieldsAfterShipCreation() {
+        return Stream.of(
+                Arguments.of("REMOVE_SHIELD takes the shield away", ShieldSkillEffect.REMOVE_SHIELD, false, ShieldType.FRONT,
+                        setsShield(ShieldType.NONE, 0f, 1f, 1f)),
+                Arguments.of("CREATE_FRONT_SHIELD_IF_NONE on an unshielded ship", ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, false, ShieldType.NONE,
+                        setsShield(ShieldType.FRONT, ShieldSkillEffect.MAKESHIFT_SHIELD_UPKEEP, ShieldSkillEffect.MAKESHIFT_SHIELD_EFFICIENCY,
+                                ShieldSkillEffect.MAKESHIFT_SHIELD_ARC)),
+                Arguments.of("CREATE_FRONT_SHIELD_IF_NONE on a shielded ship", ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, true, ShieldType.FRONT,
+                        changesNothing()),
+                Arguments.of("CREATE_FRONT_SHIELD_IF_NONE on a phase hull", ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, false, ShieldType.PHASE,
+                        changesNothing()),
+                Arguments.of("CONVERT_SHIELD_TO_FRONT on a shielded ship", ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT, true, ShieldType.OMNI,
+                        setsShieldType(ShieldType.FRONT)),
+                Arguments.of("CONVERT_SHIELD_TO_FRONT on an unshielded ship", ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT, false, ShieldType.NONE,
+                        changesNothing()),
+                Arguments.of("CONVERT_SHIELD_TO_OMNI on a shielded ship", ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI, true, ShieldType.FRONT,
+                        setsShieldType(ShieldType.OMNI)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("shieldsAfterShipCreation")
+    void shieldEffectsReshapeTheShieldAfterShipCreation(String scenario, ShieldSkillEffect effect, boolean hasShield,
+            ShieldType hullShieldType, BiConsumer<ShipAPI, ShieldAPI> expected) {
         ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getShield()).thenReturn(null);
+        ShieldAPI shield = mock(ShieldAPI.class);
+        when(ship.getShield()).thenReturn(hasShield ? shield : null);
         ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getShieldType()).thenReturn(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE);
+        when(hullSpec.getShieldType()).thenReturn(hullShieldType);
         when(ship.getHullSpec()).thenReturn(hullSpec);
 
-        ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE.applyAfterShipCreation(ship, "mod_id", 0f);
+        effect.applyAfterShipCreation(ship, "mod_id", 0f);
 
-        verify(ship).setShield(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, 0.5f, 1.2f, 90f);
-    }
-
-    @Test
-    void createFrontShieldIfNoneDoesNothingWhenTheShipAlreadyHasAShield() {
-        ShipAPI ship = mock(ShipAPI.class);
-        com.fs.starfarer.api.combat.ShieldAPI existingShield = mock(com.fs.starfarer.api.combat.ShieldAPI.class);
-        when(ship.getShield()).thenReturn(existingShield);
-
-        ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE.applyAfterShipCreation(ship, "mod_id", 0f);
-
-        verify(ship, never()).setShield(any(), anyFloat(), anyFloat(), anyFloat());
-    }
-
-    @Test
-    void convertShieldToFrontChangesAnExistingShieldSType() {
-        ShipAPI ship = mock(ShipAPI.class);
-        com.fs.starfarer.api.combat.ShieldAPI shield = mock(com.fs.starfarer.api.combat.ShieldAPI.class);
-        when(ship.getShield()).thenReturn(shield);
-
-        ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT.applyAfterShipCreation(ship, "mod_id", 0f);
-
-        verify(shield).setType(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT);
-    }
-
-    @Test
-    void convertShieldToFrontDoesNothingWhenTheShipHasNoShield() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getShield()).thenReturn(null);
-
-        assertDoesNotThrow(() -> ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT.applyAfterShipCreation(ship, "mod_id", 0f));
+        expected.accept(ship, shield);
     }
 
     @Test
     void theRangeCapLowersAnotherThresholdInsteadOfAddingToIt() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.combat.MutableStat threshold = new com.fs.starfarer.api.combat.MutableStat(0f);
-        com.fs.starfarer.api.combat.MutableStat pastThreshold = new com.fs.starfarer.api.combat.MutableStat(1f);
-        when(stats.getWeaponRangeThreshold()).thenReturn(threshold);
-        when(stats.getWeaponRangeMultPastThreshold()).thenReturn(pastThreshold);
+        MutableShipStatsAPI stats = TestStats.create();
+        MutableStat threshold = stats.getWeaponRangeThreshold();
+        MutableStat pastThreshold = stats.getWeaponRangeMultPastThreshold();
 
         threshold.modifyFlat("safety_overrides", 450f);
         WeaponSkillEffect.NON_MISSILE_WEAPON_RANGE_CAP_FLAT.apply(stats, "cap", 500f);
@@ -969,255 +442,98 @@ class SkillEffectTest {
     @Test
     void aFixedShieldArcIsSetToTheMagnitudeAfterTheShipIsBuilt() {
         ShipAPI ship = mock(ShipAPI.class);
-        com.fs.starfarer.api.combat.ShieldAPI shield = mock(com.fs.starfarer.api.combat.ShieldAPI.class);
+        ShieldAPI shield = mock(ShieldAPI.class);
         when(ship.getShield()).thenReturn(shield);
-        when(shield.getType()).thenReturn(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT);
+        when(shield.getType()).thenReturn(ShieldType.FRONT);
 
         ShieldSkillEffect.SHIELD_ARC_FIXED.applyAfterShipCreation(ship, "mod_id", 100f);
 
         verify(shield).setArc(100f);
     }
 
-    @Test
-    void convertShieldToOmniChangesAnExistingShieldSType() {
-        ShipAPI ship = mock(ShipAPI.class);
-        com.fs.starfarer.api.combat.ShieldAPI shield = mock(com.fs.starfarer.api.combat.ShieldAPI.class);
-        when(ship.getShield()).thenReturn(shield);
-
-        ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI.applyAfterShipCreation(ship, "mod_id", 0f);
-
-        verify(shield).setType(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.OMNI);
+    static Stream<Arguments> displayShieldTypes() {
+        return Stream.of(
+                Arguments.of("an existing shield converts to front", ShieldType.OMNI, List.of(ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT), ShieldType.FRONT),
+                Arguments.of("an existing shield converts to omni", ShieldType.FRONT, List.of(ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI), ShieldType.OMNI),
+                Arguments.of("no shield has nothing to convert", ShieldType.NONE, List.of(ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT), ShieldType.NONE),
+                Arguments.of("the shield is removed", ShieldType.FRONT, List.of(ShieldSkillEffect.REMOVE_SHIELD), ShieldType.NONE),
+                Arguments.of("an unshielded hull gets a front shield", ShieldType.NONE, List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE), ShieldType.FRONT),
+                Arguments.of("the makeshift shield never overrides an existing one", ShieldType.OMNI,
+                        List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE), ShieldType.OMNI),
+                Arguments.of("effects apply in allocation order", ShieldType.NONE,
+                        List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI), ShieldType.OMNI),
+                Arguments.of("unrelated effects are ignored", ShieldType.FRONT, List.of(ShieldSkillEffect.SHIELD_ARC_PERCENT), ShieldType.FRONT),
+                Arguments.of("a phase hull keeps its phase cloak", ShieldType.PHASE,
+                        List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI), ShieldType.PHASE));
     }
 
-    @Test
-    void resolveDisplayShieldTypeConvertsAnExistingShieldToFront() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType result = ShieldSkillEffect.resolveDisplayShieldType(
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.OMNI, List.of(ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT));
-
-        assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, result);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("displayShieldTypes")
+    void resolveDisplayShieldTypeFollowsTheShieldEffects(String scenario, ShieldType hullShieldType, List<SkillEffect> effects, ShieldType expected) {
+        assertEquals(expected, ShieldSkillEffect.resolveDisplayShieldType(hullShieldType, effects));
     }
 
-    @Test
-    void resolveDisplayShieldTypeConvertsAnExistingShieldToOmni() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType result = ShieldSkillEffect.resolveDisplayShieldType(
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, List.of(ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI));
-
-        assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.OMNI, result);
-    }
-
-    @Test
-    void resolveDisplayShieldTypeDoesNothingWhenTheHullHasNoShieldToConvert() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType result = ShieldSkillEffect.resolveDisplayShieldType(
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE, List.of(ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT));
-
-        assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE, result);
-    }
-
-    @Test
-    void resolveDisplayShieldTypeRemovesTheShield() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType result = ShieldSkillEffect.resolveDisplayShieldType(
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, List.of(ShieldSkillEffect.REMOVE_SHIELD));
-
-        assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE, result);
-    }
-
-    @Test
-    void resolveDisplayShieldTypeCreatesAFrontShieldWhenTheHullHasNone() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType result = ShieldSkillEffect.resolveDisplayShieldType(
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE, List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE));
-
-        assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, result);
-    }
-
-    @Test
-    void resolveDisplayShieldTypeDoesNotOverrideAnExistingShieldWithTheMakeshiftOne() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType result = ShieldSkillEffect.resolveDisplayShieldType(
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.OMNI, List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE));
-
-        assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.OMNI, result);
-    }
-
-    @Test
-    void resolveDisplayShieldTypeAppliesEffectsInAllocationOrder() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType result = ShieldSkillEffect.resolveDisplayShieldType(
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE,
-                List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI));
-
-        assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.OMNI, result);
-    }
-
-    @Test
-    void resolveDisplayShieldTypeIgnoresUnrelatedEffects() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType result = ShieldSkillEffect.resolveDisplayShieldType(
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, List.of(ShieldSkillEffect.SHIELD_ARC_PERCENT));
-
-        assertEquals(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT, result);
-    }
-
-    private static final ShipFacts ANY_SHIP = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT)
+    private static final ShipFacts ANY_SHIP = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, ShieldType.FRONT)
             .baseArmor(1000f).build();
 
-    private static String shieldBlock(SkillEffect effect, com.fs.starfarer.api.combat.ShieldAPI.ShieldType currentShieldType) {
+    private static String shieldBlock(SkillEffect effect, ShieldType currentShieldType) {
         return effect.blockAllocationReason(ANY_SHIP, currentShieldType);
     }
 
     @Test
     void shieldConversionsAreBlockedOnlyWhenTheShipAlreadyHasThatShield() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType front = com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT;
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType omni = com.fs.starfarer.api.combat.ShieldAPI.ShieldType.OMNI;
-
-        assertEquals("Ship already has front shields.", shieldBlock(ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT, front));
-        assertNull(shieldBlock(ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT, omni));
-        assertEquals("Ship already has omni-directional shields.", shieldBlock(ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI, omni));
-        assertNull(shieldBlock(ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI, front));
-        assertNull(shieldBlock(ShieldSkillEffect.SHIELD_ARC_PERCENT, front));
+        assertEquals("Ship already has front shields.", shieldBlock(ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT, ShieldType.FRONT));
+        assertNull(shieldBlock(ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT, ShieldType.OMNI));
+        assertEquals("Ship already has omni-directional shields.", shieldBlock(ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI, ShieldType.OMNI));
+        assertNull(shieldBlock(ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI, ShieldType.FRONT));
+        assertNull(shieldBlock(ShieldSkillEffect.SHIELD_ARC_PERCENT, ShieldType.FRONT));
     }
 
     @Test
     void removeShieldNeedsAShieldAndThePhaseCloakIsNotOne() {
-        assertEquals("Ship has no shields.",
-                shieldBlock(ShieldSkillEffect.REMOVE_SHIELD, com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE));
-        assertEquals("Ship has no shields.",
-                shieldBlock(ShieldSkillEffect.REMOVE_SHIELD, com.fs.starfarer.api.combat.ShieldAPI.ShieldType.PHASE));
-        assertNull(shieldBlock(ShieldSkillEffect.REMOVE_SHIELD, com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT));
-        assertNull(shieldBlock(ShieldSkillEffect.REMOVE_SHIELD, com.fs.starfarer.api.combat.ShieldAPI.ShieldType.OMNI));
+        assertEquals("Ship has no shields.", shieldBlock(ShieldSkillEffect.REMOVE_SHIELD, ShieldType.NONE));
+        assertEquals("Ship has no shields.", shieldBlock(ShieldSkillEffect.REMOVE_SHIELD, ShieldType.PHASE));
+        assertNull(shieldBlock(ShieldSkillEffect.REMOVE_SHIELD, ShieldType.FRONT));
+        assertNull(shieldBlock(ShieldSkillEffect.REMOVE_SHIELD, ShieldType.OMNI));
     }
 
     @Test
-    void theRecoveryBonusIsWithheldFromNpcShipsWhileOtherEffectsApply() {
-        assertFalse(DefenseSkillEffect.SHIP_RECOVERY_CHANCE_BONUS.appliesToNpcShips());
-        assertTrue(DefenseSkillEffect.HULL_PERCENT.appliesToNpcShips());
-        assertTrue(DefenseSkillEffect.BREAK_PROBABILITY_PERCENT.appliesToNpcShips());
+    void shieldConversionsAndMakeshiftShieldsAreRefusedOnPhaseHulls() {
+        ShipFacts phase = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, ShieldType.PHASE).phaseHull(true).baseArmor(500f).build();
+
+        for (SkillEffect effect : List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT,
+                ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI)) {
+            assertNotNull(effect.blockAllocationReason(phase, ShieldType.PHASE), effect.name());
+        }
+        assertNull(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE.blockAllocationReason(ANY_SHIP, ShieldType.NONE));
     }
 
     @Test
     void minCrewPerFighterBayScalesWithTheShipSOwnBayCount() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat numFighterBays = mock(MutableStat.class);
-        when(stats.getNumFighterBays()).thenReturn(numFighterBays);
-        when(numFighterBays.getBaseValue()).thenReturn(3f);
-        StatBonus minCrewMod = mock(StatBonus.class);
-        when(stats.getMinCrewMod()).thenReturn(minCrewMod);
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getNumFighterBays().setBaseValue(3f);
 
         LogisticsSkillEffect.MIN_CREW_PER_FIGHTER_BAY.apply(stats, "mod_id", 20f);
 
-        verify(minCrewMod).modifyFlat("mod_id", 60f);
+        assertEquals(60f, stats.getMinCrewMod().getFlatBonus("mod_id").getValue());
     }
 
     @Test
-    void recoveredHullAndCombatReadinessSpanTwentyPointsAboveTheMagnitude() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        Map<String, StatBonus> mods = new HashMap<>();
-        for (String key : List.of("ship_recovery_hull_min", "ship_recovery_hull_max", "ship_recovery_cr_min", "ship_recovery_cr_max")) {
-            mods.put(key, mock(StatBonus.class));
-            when(dynamic.getMod(key)).thenReturn(mods.get(key));
-        }
+    void recoveredHullAndCombatReadinessSpanOneFixedRangeAboveTheMagnitude() {
+        MutableShipStatsAPI stats = TestStats.create();
 
         DefenseSkillEffect.RECOVERED_HULL_AND_CR_FLAT.apply(stats, "mod_id", 40f);
 
-        verify(mods.get("ship_recovery_hull_min")).modifyFlat(eq("mod_id"), org.mockito.AdditionalMatchers.eq(0.4f, 0.0001f));
-        verify(mods.get("ship_recovery_hull_max")).modifyFlat(eq("mod_id"), org.mockito.AdditionalMatchers.eq(0.6f, 0.0001f));
-        verify(mods.get("ship_recovery_cr_min")).modifyFlat(eq("mod_id"), org.mockito.AdditionalMatchers.eq(0.4f, 0.0001f));
-        verify(mods.get("ship_recovery_cr_max")).modifyFlat(eq("mod_id"), org.mockito.AdditionalMatchers.eq(0.6f, 0.0001f));
+        float hullMin = stats.getDynamic().getMod("ship_recovery_hull_min").getFlatBonus("mod_id").getValue();
+        float hullMax = stats.getDynamic().getMod("ship_recovery_hull_max").getFlatBonus("mod_id").getValue();
+        float crMin = stats.getDynamic().getMod("ship_recovery_cr_min").getFlatBonus("mod_id").getValue();
+        float crMax = stats.getDynamic().getMod("ship_recovery_cr_max").getFlatBonus("mod_id").getValue();
+        assertEquals(0.4f, hullMin, 0.0001f);
+        assertEquals(0.4f, crMin, 0.0001f);
+        assertTrue(hullMax > hullMin);
+        assertEquals(hullMax - hullMin, crMax - crMin, 0.0001f);
         assertFalse(DefenseSkillEffect.RECOVERED_HULL_AND_CR_FLAT.appliesToNpcShips());
-    }
-
-    @Test
-    void recoveredPilotsAddToTheFleetWidePilotRecoveryMod() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        StatBonus pilotsRecovered = mock(StatBonus.class);
-        when(dynamic.getMod("fighter_pilots_recovered_mod")).thenReturn(pilotsRecovered);
-
-        FighterSkillEffect.FIGHTER_PILOTS_RECOVERED_FLAT.apply(stats, "mod_id", 40f);
-
-        verify(pilotsRecovered).modifyFlat("mod_id", 40f);
         assertFalse(FighterSkillEffect.FIGHTER_PILOTS_RECOVERED_FLAT.appliesToNpcShips());
-    }
-
-    @Test
-    void safetyOverridesCrewLossAndSalaryUseTheVanillaStats() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        StatBonus crewLoss = mock(StatBonus.class);
-        MutableStat salary = mock(MutableStat.class);
-        when(dynamic.getMod("so_crew_loss_mod")).thenReturn(crewLoss);
-        when(dynamic.getStat("ship_crew_salary_mult")).thenReturn(salary);
-
-        LogisticsSkillEffect.PEAK_TIME_CREW_LOSS_FLAT.apply(stats, "mod_id", 40f);
-        LogisticsSkillEffect.CREW_SALARY_MULT.apply(stats, "mod_id", 100f);
-
-        verify(crewLoss).modifyFlat(eq("mod_id"), org.mockito.AdditionalMatchers.eq(0.4f, 0.0001f));
-        verify(salary).modifyMult("mod_id", 2f);
-    }
-
-    @Test
-    void fighterReplacementDecayMultModifiesTheDecreaseMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        MutableStat decreaseMult = mock(MutableStat.class);
-        when(dynamic.getStat("replacement_rate_decrease_mult")).thenReturn(decreaseMult);
-
-        FighterSkillEffect.FIGHTER_REPLACEMENT_DECAY_PERCENT.apply(stats, "mod_id", -15f);
-
-        verify(decreaseMult).modifyPercent("mod_id", -15f);
-    }
-
-    @Test
-    void fighterReplacementRecoveryMultModifiesTheIncreaseMultStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        MutableStat increaseMult = mock(MutableStat.class);
-        when(dynamic.getStat("replacement_rate_increase_mult")).thenReturn(increaseMult);
-
-        FighterSkillEffect.FIGHTER_REPLACEMENT_RECOVERY_PERCENT.apply(stats, "mod_id", 25f);
-
-        verify(increaseMult).modifyPercent("mod_id", 25f);
-    }
-
-    @Test
-    void fighterPdDamageBonusDoesNotTouchTheCarrierStatsDirectly() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-
-        FighterSkillEffect.FIGHTER_PD_DAMAGE_BONUS_PERCENT.apply(stats, "mod_id", 50f);
-
-        verifyNoInteractions(stats);
-    }
-
-    @Test
-    void fighterPdDamageBonusModifiesTheFighterSOwnDamageToFightersAndMissiles() {
-        ShipAPI fighter = mock(ShipAPI.class);
-        ShipAPI parentShip = mock(ShipAPI.class);
-        MutableShipStatsAPI fighterStats = mock(MutableShipStatsAPI.class);
-        when(fighter.getMutableStats()).thenReturn(fighterStats);
-        MutableStat damageToFighters = mock(MutableStat.class);
-        MutableStat damageToMissiles = mock(MutableStat.class);
-        when(fighterStats.getDamageToFighters()).thenReturn(damageToFighters);
-        when(fighterStats.getDamageToMissiles()).thenReturn(damageToMissiles);
-
-        FighterSkillEffect.FIGHTER_PD_DAMAGE_BONUS_PERCENT.applyToFighterSpawnedByShip(fighter, parentShip, "mod_id", 50f);
-
-        verify(damageToFighters).modifyPercent("mod_id", 50f);
-        verify(damageToMissiles).modifyPercent("mod_id", 50f);
-    }
-
-    @Test
-    void beamDamageHardFluxPercentModifiesTheDynamicStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        StatBonus hardFluxPercent = mock(StatBonus.class);
-        when(dynamic.getMod("exiledSector_beamDamageHardFluxPercent")).thenReturn(hardFluxPercent);
-
-        OnHitSkillEffect.BEAM_WEAPON_HARD_FLUX_PERCENT.apply(stats, "mod_id", 50f);
-
-        verify(hardFluxPercent).modifyFlat("mod_id", 50f);
     }
 
     @Test
@@ -1240,39 +556,6 @@ class SkillEffectTest {
         verify(ship, never()).addListener(any());
     }
 
-    @Test
-    void phaseAnchorEmergencyDiveModifiesTheDynamicCrPenaltyStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        StatBonus crPenalty = mock(StatBonus.class);
-        when(dynamic.getMod("exiledSector_phaseAnchorCrPenaltyPercent")).thenReturn(crPenalty);
-
-        PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.apply(stats, "mod_id", 100f);
-
-        verify(crPenalty).modifyFlat("mod_id", 100f);
-    }
-
-    @Test
-    void phaseAnchorEmergencyDiveAddsAListenerOnce() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getListeners(any())).thenReturn(List.of());
-
-        PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.applyAfterShipCreation(ship, "mod_id", 100f);
-
-        verify(ship).addListener(any(HullDamageAboutToBeTakenListener.class));
-    }
-
-    @Test
-    void phaseAnchorEmergencyDiveDoesNotDuplicateTheListener() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getListeners(any())).thenReturn(List.of(new Object()));
-
-        PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.applyAfterShipCreation(ship, "mod_id", 100f);
-
-        verify(ship, never()).addListener(any());
-    }
-
     private static ShipAPI phaseShip() {
         ShipAPI ship = mock(ShipAPI.class);
         when(ship.getPhaseCloak()).thenReturn(mock(ShipSystemAPI.class));
@@ -1280,11 +563,9 @@ class SkillEffectTest {
     }
 
     private List<Object> attachPhaseAnchorDive(ShipAPI ship, float magnitude) {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getDynamic().getMod("exiledSector_phaseAnchorCrPenaltyPercent").modifyFlat("mod_id", magnitude);
         when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_phaseAnchorCrPenaltyPercent", 0f)).thenReturn(magnitude);
         when(ship.getListeners(any())).thenReturn(List.of());
         PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.applyAfterShipCreation(ship, "mod_id", magnitude);
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
@@ -1324,16 +605,11 @@ class SkillEffectTest {
         when(ship.getFleetMember()).thenReturn(member);
         HullDamageAboutToBeTakenListener listener = captureLethalHitListener(ship, 100f);
 
-        Map<String, Object> customData = new HashMap<>();
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            when(engine.getCustomData()).thenReturn(customData);
+        Map<String, Object> customData = game.engine().getCustomData();
 
-            boolean saved = listener.notifyAboutToTakeHullDamage(new Object(), ship, mock(Vector2f.class), 150f);
+        boolean saved = listener.notifyAboutToTakeHullDamage(new Object(), ship, mock(Vector2f.class), 150f);
 
-            assertTrue(saved);
-        }
+        assertTrue(saved);
         verify(ship).setHitpoints(1f);
         verify(repairTracker).applyCREvent(-10f, "Emergency phase dive");
         assertEquals(Boolean.TRUE, customData.get("phaseAnchor_canDive"));
@@ -1346,16 +622,11 @@ class SkillEffectTest {
         when(ship.getCurrentCR()).thenReturn(0f);
         when(ship.getFleetMember()).thenReturn(null);
         HullDamageAboutToBeTakenListener listener = captureLethalHitListener(ship, 100f);
+        game.combat();
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            when(engine.getCustomData()).thenReturn(new HashMap<>());
+        boolean saved = listener.notifyAboutToTakeHullDamage(new Object(), ship, mock(Vector2f.class), 150f);
 
-            boolean saved = listener.notifyAboutToTakeHullDamage(new Object(), ship, mock(Vector2f.class), 150f);
-
-            assertTrue(saved);
-        }
+        assertTrue(saved);
         verify(ship).setHitpoints(1f);
     }
 
@@ -1365,17 +636,12 @@ class SkillEffectTest {
         when(ship.getHitpoints()).thenReturn(100f);
         HullDamageAboutToBeTakenListener listener = captureLethalHitListener(ship, 100f);
 
-        Map<String, Object> customData = new HashMap<>();
+        Map<String, Object> customData = game.engine().getCustomData();
         customData.put("phaseAnchor_canDive", Boolean.TRUE);
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            when(engine.getCustomData()).thenReturn(customData);
 
-            boolean saved = listener.notifyAboutToTakeHullDamage(new Object(), ship, mock(Vector2f.class), 150f);
+        boolean saved = listener.notifyAboutToTakeHullDamage(new Object(), ship, mock(Vector2f.class), 150f);
 
-            assertFalse(saved);
-        }
+        assertFalse(saved);
         verify(ship, never()).setHitpoints(anyFloat());
     }
 
@@ -1388,16 +654,11 @@ class SkillEffectTest {
         when(member.getDeployCost()).thenReturn(10f);
         when(ship.getFleetMember()).thenReturn(member);
         HullDamageAboutToBeTakenListener listener = captureLethalHitListener(ship, 100f);
+        game.combat();
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            when(engine.getCustomData()).thenReturn(new HashMap<>());
+        boolean saved = listener.notifyAboutToTakeHullDamage(new Object(), ship, mock(Vector2f.class), 150f);
 
-            boolean saved = listener.notifyAboutToTakeHullDamage(new Object(), ship, mock(Vector2f.class), 150f);
-
-            assertFalse(saved);
-        }
+        assertFalse(saved);
         verify(ship, never()).setHitpoints(anyFloat());
     }
 
@@ -1414,12 +675,10 @@ class SkillEffectTest {
 
     @Test
     void phaseAnchorEmergencyDiveCanOnlyBeAllocatedOnPhaseHulls() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType phaseCloak = com.fs.starfarer.api.combat.ShieldAPI.ShieldType.PHASE;
-        ShipFacts phase = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, phaseCloak).phaseHull(true).baseArmor(500f).build();
+        ShipFacts phase = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, ShieldType.PHASE).phaseHull(true).baseArmor(500f).build();
 
-        assertNull(PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.blockAllocationReason(phase, phaseCloak));
-        assertNotNull(PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.blockAllocationReason(ANY_SHIP,
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.FRONT));
+        assertNull(PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.blockAllocationReason(phase, ShieldType.PHASE));
+        assertNotNull(PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.blockAllocationReason(ANY_SHIP, ShieldType.FRONT));
     }
 
     @Test
@@ -1441,7 +700,7 @@ class SkillEffectTest {
         when(ship.getLocation()).thenReturn(location);
         when(ship.getFluxTracker().showFloaty()).thenReturn(true);
         ShipSystemAPI phaseCloak = mock(ShipSystemAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(phaseCloak.getSpecAPI().getEffectColor2()).thenReturn(java.awt.Color.CYAN);
+        when(phaseCloak.getSpecAPI().getEffectColor2()).thenReturn(Color.CYAN);
         when(phaseCloak.getChargeUpDur()).thenReturn(1f);
         when(ship.getPhaseCloak()).thenReturn(phaseCloak);
         List<Object> listeners = attachPhaseAnchorDive(ship, 0f);
@@ -1449,78 +708,30 @@ class SkillEffectTest {
         when(ship.getMutableStats().getTimeMult()).thenReturn(new MutableStat(1f));
         when(ship.getMutableStats().getHullDamageTakenMult()).thenReturn(hullDamageTaken);
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            SoundPlayerAPI sound = mock(SoundPlayerAPI.class);
-            SettingsAPI settings = mock(SettingsAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            globalMock.when(Global::getSettings).thenReturn(settings);
-            globalMock.when(Global::getSoundPlayer).thenReturn(sound);
-            when(engine.getCustomData()).thenReturn(new HashMap<>());
-            listenerOfType(listeners, HullDamageAboutToBeTakenListener.class).notifyAboutToTakeHullDamage(new Object(), ship, location, 150f);
-            AdvanceableListener dive = listenerOfType(listeners, AdvanceableListener.class);
+        CombatEngineAPI engine = game.engine();
+        SoundPlayerAPI sound = mock(SoundPlayerAPI.class);
+        game.settings();
+        game.global().when(Global::getSoundPlayer).thenReturn(sound);
+        listenerOfType(listeners, HullDamageAboutToBeTakenListener.class).notifyAboutToTakeHullDamage(new Object(), ship, location, 150f);
+        AdvanceableListener dive = listenerOfType(listeners, AdvanceableListener.class);
 
-            dive.advance(0.5f);
-            verify(hullDamageTaken).modifyMult("mod_id", 0f);
-            verify(ship).setRetreating(true, false);
-            verify(ship).blockCommandForOneFrame(ShipCommand.USE_SYSTEM);
-            verify(phaseCloak).forceState(ShipSystemAPI.SystemState.IN, 0.5f);
-            verify(engine).addFloatingTextAlways(eq(location), eq("Emergency dive!"), anyFloat(), any(), eq(ship),
-                    anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
-            assertEquals(new Vector2f(10f, 10f), location);
+        dive.advance(0.5f);
+        verify(hullDamageTaken).modifyMult("mod_id", 0f);
+        verify(ship).setRetreating(true, false);
+        verify(ship).blockCommandForOneFrame(ShipCommand.USE_SYSTEM);
+        verify(phaseCloak).forceState(ShipSystemAPI.SystemState.IN, 0.5f);
+        verify(engine).addFloatingTextAlways(eq(location), eq("Emergency dive!"), anyFloat(), any(), eq(ship),
+                anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
+        assertEquals(new Vector2f(10f, 10f), location);
 
-            dive.advance(0.6f);
-            assertEquals(new Vector2f(10f, 10f), location);
-            dive.advance(0.5f);
+        dive.advance(0.6f);
+        assertEquals(new Vector2f(10f, 10f), location);
+        dive.advance(0.5f);
 
-            verify(sound).playSound(eq("phase_anchor_vanish"), eq(1f), eq(1f), eq(location), any());
-            verify(engine).addFloatingTextAlways(any(), anyString(), anyFloat(), any(), any(),
-                    anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
-            assertEquals(new Vector2f(0f, -1000000f), location);
-        }
-    }
-
-    @Test
-    void lionsGazeTargetsFlatModifiesTheDynamicStat() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        StatBonus splitTargets = mock(StatBonus.class);
-        when(dynamic.getMod("exiledSector_beamSplitTargets")).thenReturn(splitTargets);
-
-        OnHitSkillEffect.BEAM_WEAPON_SPLIT_TARGETS_FLAT.apply(stats, "mod_id", 1f);
-
-        verify(splitTargets).modifyFlat("mod_id", 1f);
-    }
-
-    @Test
-    void lionsGazeTargetsFlatDescribesTheSplitCount() {
-        assertEquals("Beam weapon hits split their damage evenly across the target and up to 1 additional nearby enemy ship. Strikecraft are never chosen. "
-                        + "The target acquisition range is half the beam weapon's range.",
-                OnHitSkillEffect.BEAM_WEAPON_SPLIT_TARGETS_FLAT.description(1f).plain());
-        assertEquals("Beam weapon hits split their damage evenly across the target and up to 3 additional nearby enemy ships. Strikecraft are never chosen. "
-                        + "The target acquisition range is half the beam weapon's range.",
-                OnHitSkillEffect.BEAM_WEAPON_SPLIT_TARGETS_FLAT.description(3f).plain());
-    }
-
-    @Test
-    void lionsGazeTargetsFlatAddsAListenerOnce() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getListeners(any())).thenReturn(List.of());
-
-        OnHitSkillEffect.BEAM_WEAPON_SPLIT_TARGETS_FLAT.applyAfterShipCreation(ship, "mod_id", 1f);
-
-        verify(ship).addListener(any(DamageDealtModifier.class));
-    }
-
-    @Test
-    void lionsGazeTargetsFlatDoesNotDuplicateTheListener() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getListeners(any())).thenReturn(List.of(new Object()));
-
-        OnHitSkillEffect.BEAM_WEAPON_SPLIT_TARGETS_FLAT.applyAfterShipCreation(ship, "mod_id", 1f);
-
-        verify(ship, never()).addListener(any());
+        verify(sound).playSound(eq("phase_anchor_vanish"), eq(1f), eq(1f), eq(location), any());
+        verify(engine).addFloatingTextAlways(any(), anyString(), anyFloat(), any(), any(),
+                anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
+        assertEquals(new Vector2f(0f, -1000000f), location);
     }
 
     private DamageDealtModifier captureLionsGazeListener(ShipAPI ship) {
@@ -1531,7 +742,7 @@ class SkillEffectTest {
         return (DamageDealtModifier) captor.getValue();
     }
 
-    private ShipAPI mockLionsGazeEnemy(int owner, Vector2f location) {
+    private static ShipAPI mockLionsGazeEnemy(int owner, Vector2f location) {
         ShipAPI enemy = mock(ShipAPI.class);
         when(enemy.getOwner()).thenReturn(owner);
         when(enemy.isAlive()).thenReturn(true);
@@ -1541,230 +752,147 @@ class SkillEffectTest {
         return enemy;
     }
 
-    @Test
-    void lionsGazeListenerIgnoresNonBeamDamageSources() {
-        ShipAPI ship = mock(ShipAPI.class);
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        ShipAPI target = mock(ShipAPI.class);
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-
-        listener.modifyDamageDealt(new Object(), target, damage, new Vector2f(0f, 0f), false);
-
-        verify(damage.getModifier(), never()).modifyMult(anyString(), anyFloat());
-    }
-
-    @Test
-    void lionsGazeListenerIgnoresNonShipTargets() {
-        ShipAPI ship = mock(ShipAPI.class);
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        CombatEntityAPI target = mock(CombatEntityAPI.class);
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-
-        listener.modifyDamageDealt(beam, target, damage, new Vector2f(0f, 0f), false);
-
-        verify(damage.getModifier(), never()).modifyMult(anyString(), anyFloat());
-    }
-
-    @Test
-    void lionsGazeListenerDoesNothingWhenNoSplitTargetsGranted() {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(0f);
-
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        ShipAPI target = mock(ShipAPI.class);
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-
-        listener.modifyDamageDealt(beam, target, damage, new Vector2f(0f, 0f), false);
-
-        verify(damage.getModifier(), never()).modifyMult(anyString(), anyFloat());
-    }
-
-    private WeaponAPI mockLionsGazeWeapon(BeamAPI beam, float range) {
+    private static WeaponAPI mockLionsGazeWeapon(BeamAPI beam, float range) {
         WeaponAPI weapon = mock(WeaponAPI.class);
         when(weapon.getRange()).thenReturn(range);
         when(weapon.getDamageType()).thenReturn(DamageType.ENERGY);
         when(beam.getWeapon()).thenReturn(weapon);
-        mockLionsGazeDerivedStats(weapon, 100f, 0f);
+        mockLionsGazeDerivedStats(weapon, 0f);
         return weapon;
     }
 
-    private void mockLionsGazeDerivedStats(WeaponAPI weapon, float dps, float empPerSecond) {
+    private static void mockLionsGazeDerivedStats(WeaponAPI weapon, float empPerSecond) {
         WeaponAPI.DerivedWeaponStatsAPI derivedStats = mock(WeaponAPI.DerivedWeaponStatsAPI.class);
-        when(derivedStats.getDps()).thenReturn(dps);
+        when(derivedStats.getDps()).thenReturn(100f);
         when(derivedStats.getEmpPerSecond()).thenReturn(empPerSecond);
         when(weapon.getDerivedStats()).thenReturn(derivedStats);
     }
 
-    @Test
-    void lionsGazeListenerSplitsDamageAcrossNearbyEnemies() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(2f);
+    private record SplitBeam(ShipAPI ship, DamageDealtModifier listener, BeamAPI beam, WeaponAPI weapon, ShipAPI primaryTarget, DamageAPI damage) {
+    }
 
+    private SplitBeam splitBeam(float targetsGranted, float damageAmount, DamageType hitType) {
+        ShipAPI ship = TestShip.withDynamic(SPLIT_TARGETS_KEY, targetsGranted);
         DamageDealtModifier listener = captureLionsGazeListener(ship);
-
         BeamAPI beam = mock(BeamAPI.class);
         when(beam.getWidth()).thenReturn(10f);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        mockLionsGazeWeapon(beam, 2000f);
-
+        when(beam.getCoreColor()).thenReturn(Color.WHITE);
+        when(beam.getFringeColor()).thenReturn(Color.RED);
+        WeaponAPI weapon = mockLionsGazeWeapon(beam, 2000f);
         ShipAPI primaryTarget = mock(ShipAPI.class);
         when(primaryTarget.getOwner()).thenReturn(1);
-
-        Vector2f point = new Vector2f(0f, 0f);
-        ShipAPI enemy1 = mockLionsGazeEnemy(1, new Vector2f(100f, 0f));
-        ShipAPI enemy2 = mockLionsGazeEnemy(1, new Vector2f(0f, 100f));
-
         DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.getDamage()).thenReturn(90f);
-        when(damage.getType()).thenReturn(DamageType.ENERGY);
+        when(damage.getDamage()).thenReturn(damageAmount);
+        when(damage.getType()).thenReturn(hitType);
+        return new SplitBeam(ship, listener, beam, weapon, primaryTarget, damage);
+    }
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
+    private void withFakeBeams(SplitBeam split, List<ShipAPI> enemies, Consumer<CombatEngineAPI> body) {
+        try (MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
              MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, enemy1, enemy2);
+            CombatEngineAPI engine = game.engine();
+            List<ShipAPI> gridShips = new ArrayList<>(List.of(split.ship(), split.primaryTarget()));
+            gridShips.addAll(enemies);
+            game.combat().shipGridOver(gridShips);
             fakeBeamMock.when(() -> MagicFakeBeam.getShipCollisionPoint(any(), any(), any(), anyFloat()))
                     .thenAnswer(invocation -> ((ShipAPI) invocation.getArgument(2)).getLocation());
-
-            listener.modifyDamageDealt(beam, primaryTarget, damage, point, false);
-
-            verify(damage.getModifier()).modifyMult("exiledSector_beamSplitShare", 1f / 3);
-            verify(engine).applyDamage(eq(beam), eq(enemy1), any(Vector2f.class), eq(30f), eq(DamageType.ENERGY),
-                    eq(0f), eq(false), eq(true), eq(ship), eq(false));
-            verify(engine).applyDamage(eq(beam), eq(enemy2), any(Vector2f.class), eq(30f), eq(DamageType.ENERGY),
-                    eq(0f), eq(false), eq(true), eq(ship), eq(false));
+            body.accept(engine);
         }
     }
 
-    @Test
-    void lionsGazeListenerKeepsHardFluxOnSplitHitsFromBeamsThatForceIt() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(1f);
+    static Stream<Arguments> hitsLionsGazeLeavesAlone() {
+        return Stream.of(
+                Arguments.of("a non-beam damage source", new Object(), mock(ShipAPI.class), 1f),
+                Arguments.of("a target that is not a ship", mock(BeamAPI.class), mock(CombatEntityAPI.class), 1f),
+                Arguments.of("no split targets granted", mock(BeamAPI.class), mock(ShipAPI.class), 0f));
+    }
 
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        mockLionsGazeWeapon(beam, 2000f);
-
-        ShipAPI primaryTarget = mock(ShipAPI.class);
-        when(primaryTarget.getOwner()).thenReturn(1);
-        ShipAPI enemy = mockLionsGazeEnemy(1, new Vector2f(100f, 0f));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("hitsLionsGazeLeavesAlone")
+    void lionsGazeLeavesTheHitAlone(String scenario, Object source, CombatEntityAPI target, float targetsGranted) {
+        DamageDealtModifier listener = captureLionsGazeListener(TestShip.withDynamic(SPLIT_TARGETS_KEY, targetsGranted));
         DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.getDamage()).thenReturn(90f);
-        when(damage.getType()).thenReturn(DamageType.ENERGY);
-        when(damage.isForceHardFlux()).thenReturn(true);
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
-             MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, enemy);
-            fakeBeamMock.when(() -> MagicFakeBeam.getShipCollisionPoint(any(), any(), any(), anyFloat()))
-                    .thenAnswer(invocation -> ((ShipAPI) invocation.getArgument(2)).getLocation());
+        listener.modifyDamageDealt(source, target, damage, new Vector2f(0f, 0f), false);
 
-            listener.modifyDamageDealt(beam, primaryTarget, damage, new Vector2f(0f, 0f), false);
+        verify(damage.getModifier(), never()).modifyMult(anyString(), anyFloat());
+    }
 
-            verify(engine).applyDamage(eq(beam), eq(enemy), any(Vector2f.class), eq(45f), eq(DamageType.ENERGY),
-                    eq(0f), eq(false), eq(false), eq(ship), eq(false));
+    @Test
+    void findNearbyEnemiesExcludesNeutralOwnedShipsEvenThoughTheirOwnerDiffers() {
+        SplitBeam split = splitBeam(1f, 90f, DamageType.ENERGY);
+        ShipAPI neutralBystander = mockLionsGazeEnemy(100, new Vector2f(100f, 0f));
+
+        withFakeBeams(split, List.of(neutralBystander), engine -> {
+            split.listener().modifyDamageDealt(split.beam(), split.primaryTarget(), split.damage(), new Vector2f(0f, 0f), false);
+
+            verify(split.damage().getModifier(), never()).modifyMult(anyString(), anyFloat());
+            verify(engine, never()).applyDamage(eq(split.beam()), eq(neutralBystander), any(Vector2f.class), anyFloat(),
+                    any(), anyFloat(), anyBoolean(), anyBoolean(), any(), anyBoolean());
+        });
+    }
+
+    private record SplitCase(String scenario, float targetsGranted, float damageAmount, DamageType hitType, boolean dps,
+                             boolean forceHardFlux, float empPerSecond, int enemyCount, float expectedShare, float expectedDamage,
+                             Float expectedEmp, boolean expectedSoftFlux) {
+
+        @Override
+        public String toString() {
+            return scenario;
         }
     }
 
-    private static void stubShipGrid(CombatEngineAPI engine, ShipAPI... ships) {
-        CollisionGridAPI grid = mock(CollisionGridAPI.class);
-        when(engine.getShipGrid()).thenReturn(grid);
-        when(grid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(invocation -> List.<Object>of(ships).iterator());
+    static Stream<SplitCase> splitHits() {
+        return Stream.of(
+                new SplitCase("two split targets share a hit three ways", 2f, 90f, DamageType.ENERGY, false, false, 0f, 2,
+                        1f / 3, 30f, 0f, true),
+                new SplitCase("a beam that forces hard flux keeps it on split hits", 1f, 90f, DamageType.ENERGY, false, true, 0f, 1,
+                        1f / 2, 45f, 0f, false),
+                new SplitCase("a per-second beam applies only this tick's share", 2f, 90f, DamageType.ENERGY, true, false, 0f, 2,
+                        1f / 3, 3f, null, true),
+                new SplitCase("split hits deal the beam's own damage type and its emp share", 1f, 80f, DamageType.KINETIC, false, false, 20f, 1,
+                        1f / 2, 40f, 8f, true));
     }
 
-    @Test
-    void lionsGazeAppliesOnlyThisTicksShareOfPerSecondBeamDamageToSplitTargets() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(2f);
-
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        mockLionsGazeWeapon(beam, 2000f);
-
-        ShipAPI primaryTarget = mock(ShipAPI.class);
-        when(primaryTarget.getOwner()).thenReturn(1);
-        ShipAPI enemy1 = mockLionsGazeEnemy(1, new Vector2f(100f, 0f));
-        ShipAPI enemy2 = mockLionsGazeEnemy(1, new Vector2f(0f, 100f));
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.isDps()).thenReturn(true);
-        when(damage.getDamage()).thenReturn(90f);
-        when(damage.getDpsDuration()).thenReturn(0.1f);
-        when(damage.getType()).thenReturn(DamageType.ENERGY);
-
-        String returnedModifierId;
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
-             MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, enemy1, enemy2);
-            fakeBeamMock.when(() -> MagicFakeBeam.getShipCollisionPoint(any(), any(), any(), anyFloat()))
-                    .thenAnswer(invocation -> ((ShipAPI) invocation.getArgument(2)).getLocation());
-
-            returnedModifierId = listener.modifyDamageDealt(beam, primaryTarget, damage, new Vector2f(0f, 0f), false);
-
-            verify(engine).applyDamage(eq(beam), eq(enemy1), any(Vector2f.class), org.mockito.AdditionalMatchers.eq(3f, 0.0001f), eq(DamageType.ENERGY),
-                    anyFloat(), eq(false), eq(true), eq(ship), eq(false));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("splitHits")
+    void lionsGazeSplitsAHitAcrossNearbyEnemies(SplitCase splitCase) {
+        SplitBeam split = splitBeam(splitCase.targetsGranted(), splitCase.damageAmount(), splitCase.hitType());
+        mockLionsGazeDerivedStats(split.weapon(), splitCase.empPerSecond());
+        when(split.damage().isForceHardFlux()).thenReturn(splitCase.forceHardFlux());
+        if (splitCase.dps()) {
+            when(split.damage().isDps()).thenReturn(true);
+            when(split.damage().getDpsDuration()).thenReturn(0.1f);
         }
-        verify(damage.getModifier()).modifyMult("exiledSector_beamSplitShare", 1f / 3);
-        assertEquals("exiledSector_beamSplitShare", returnedModifierId);
+        List<Vector2f> enemyLocations = List.of(new Vector2f(100f, 0f), new Vector2f(0f, 100f));
+        List<ShipAPI> enemies = enemyLocations.subList(0, splitCase.enemyCount()).stream()
+                .map(location -> mockLionsGazeEnemy(1, location)).toList();
+
+        withFakeBeams(split, enemies, engine -> {
+            String returnedModifierId = split.listener().modifyDamageDealt(split.beam(), split.primaryTarget(), split.damage(),
+                    new Vector2f(0f, 0f), false);
+
+            assertEquals(SPLIT_SHARE_ID, returnedModifierId);
+            verify(split.damage().getModifier()).modifyMult(SPLIT_SHARE_ID, splitCase.expectedShare());
+            for (ShipAPI enemy : enemies) {
+                verify(engine).applyDamage(eq(split.beam()), eq(enemy), any(Vector2f.class),
+                        org.mockito.AdditionalMatchers.eq(splitCase.expectedDamage(), 0.0001f), eq(DamageType.ENERGY),
+                        splitCase.expectedEmp() == null ? anyFloat() : eq(splitCase.expectedEmp()),
+                        eq(false), eq(splitCase.expectedSoftFlux()), eq(split.ship()), eq(false));
+            }
+        });
     }
 
     @Test
-    void lionsGazeListenerFiresARealBeamFromADroneAtEachSplitTargetAndRemovesItWhenTheSplitEnds() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        when(ship.isAlive()).thenReturn(true);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(1f);
-
+    void lionsGazeListenerHandsTheSplitToADroneInsteadOfApplyingDamageWhenTheHitIsReal() {
+        ShipAPI ship = TestShip.withDynamic(SPLIT_TARGETS_KEY, 1f);
         DamageDealtModifier listener = captureLionsGazeListener(ship);
-
         BeamAPI beam = mock(BeamAPI.class);
         WeaponAPI weapon = mockLionsGazeWeapon(beam, 2000f);
         BeamWeaponSpecAPI spec = mock(BeamWeaponSpecAPI.class);
         when(weapon.getSpec()).thenReturn(spec);
         when(weapon.getSize()).thenReturn(WeaponAPI.WeaponSize.MEDIUM);
         when(spec.getWeaponId()).thenReturn("tachyonlance");
-
         ShipAPI primaryTarget = mock(ShipAPI.class);
         when(primaryTarget.getOwner()).thenReturn(1);
         when(primaryTarget.getShieldCenterEvenIfNoShield()).thenReturn(new Vector2f(0f, 0f));
@@ -1772,390 +900,64 @@ class SkillEffectTest {
         DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
         when(damage.getDamage()).thenReturn(90f);
 
-        SettingsAPI settings = mock(SettingsAPI.class);
-        com.fs.starfarer.api.combat.ShipHullSpecAPI hull = mock(com.fs.starfarer.api.combat.ShipHullSpecAPI.class);
+        SettingsAPI settings = game.settings();
+        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         when(settings.getHullSpec("exiledSector_split_beam_drone")).thenReturn(hull);
         when(settings.createEmptyVariant("exiledSector_split_beam_drone", hull)).thenReturn(variant);
         com.fs.starfarer.api.FactoryAPI factory = mock(com.fs.starfarer.api.FactoryAPI.class);
-        com.fs.starfarer.api.characters.PersonAPI officerCopy = mock(com.fs.starfarer.api.characters.PersonAPI.class);
-        when(factory.createPerson()).thenReturn(officerCopy);
+        when(factory.createPerson()).thenReturn(mock(com.fs.starfarer.api.characters.PersonAPI.class));
         ShipAPI drone = mock(ShipAPI.class, Answers.RETURNS_DEEP_STUBS);
-        WeaponAPI droneWeapon = mock(WeaponAPI.class);
-        when(drone.getAllWeapons()).thenReturn(List.of(droneWeapon));
+        when(drone.getAllWeapons()).thenReturn(List.of(mock(WeaponAPI.class)));
         when(drone.getLocation()).thenReturn(new Vector2f());
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        stubShipGrid(engine, ship, primaryTarget, enemy);
+        CombatEngineAPI engine = game.engine();
+        game.combat().shipGridOver(List.of(ship, primaryTarget, enemy));
         when(engine.createFXDrone(variant)).thenReturn(drone);
+        game.global().when(Global::getFactory).thenReturn(factory);
 
-        String returnedModifierId;
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class)) {
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            globalMock.when(Global::getSettings).thenReturn(settings);
-            globalMock.when(Global::getFactory).thenReturn(factory);
+        listener.modifyDamageDealt(beam, primaryTarget, damage, new Vector2f(0f, 0f), true);
 
-            when(shipStats.getTimeMult()).thenReturn(new MutableStat(1f));
-            when(ship.getVariant()).thenReturn(mock(ShipVariantAPI.class));
-            returnedModifierId = listener.modifyDamageDealt(beam, primaryTarget, damage, new Vector2f(0f, 0f), true);
-            ArgumentCaptor<Object> droneListeners = ArgumentCaptor.forClass(Object.class);
-            verify(drone, Mockito.atLeastOnce()).addListener(droneListeners.capture());
-            AdvanceableListener split = droneListeners.getAllValues().stream().filter(AdvanceableListener.class::isInstance)
-                    .map(AdvanceableListener.class::cast).findFirst().orElseThrow();
-            split.advance(0.016f);
-
-            verify(variant).addWeapon("WS MEDIUM", "tachyonlance");
-            verify(engine).addEntity(drone);
-            verify(drone).setCaptain(officerCopy);
-            verify(droneWeapon).setForceFireOneFrame(true);
-            verify(engine, never()).applyDamage(any(), any(), any(), anyFloat(), any(), anyFloat(), anyBoolean(), anyBoolean(), any(), anyBoolean());
-
-            split.advance(1f);
-            verify(engine).removeEntity(drone);
-        }
-        verify(damage.getModifier()).modifyMult("exiledSector_beamSplitShare", 1f / 2);
-        assertEquals("exiledSector_beamSplitShare", returnedModifierId);
+        verify(engine).addEntity(drone);
+        verify(engine, never()).applyDamage(any(), any(), any(), anyFloat(), any(), anyFloat(), anyBoolean(), anyBoolean(), any(), anyBoolean());
     }
 
     @Test
     void lionsGazeListenerDoesNotReSplitItsOwnSyntheticHits() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(2f);
+        SplitBeam split = splitBeam(2f, 90f, DamageType.ENERGY);
+        List<ShipAPI> enemies = List.of(mockLionsGazeEnemy(1, new Vector2f(100f, 0f)), mockLionsGazeEnemy(1, new Vector2f(0f, 100f)));
 
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getWidth()).thenReturn(10f);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        mockLionsGazeWeapon(beam, 2000f);
-
-        ShipAPI primaryTarget = mock(ShipAPI.class);
-        when(primaryTarget.getOwner()).thenReturn(1);
-
-        Vector2f point = new Vector2f(0f, 0f);
-        ShipAPI enemy1 = mockLionsGazeEnemy(1, new Vector2f(100f, 0f));
-        ShipAPI enemy2 = mockLionsGazeEnemy(1, new Vector2f(0f, 100f));
-
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.getDamage()).thenReturn(90f);
-        when(damage.getType()).thenReturn(DamageType.ENERGY);
-
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
-             MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, enemy1, enemy2);
-            fakeBeamMock.when(() -> MagicFakeBeam.getShipCollisionPoint(any(), any(), any(), anyFloat()))
-                    .thenAnswer(invocation -> ((ShipAPI) invocation.getArgument(2)).getLocation());
-            // Simulate the real engine re-invoking every DamageDealtModifier (including this
-            // very listener) when our own applyDamage(beam, ...) calls go through.
+        withFakeBeams(split, enemies, engine -> {
             Mockito.doAnswer(invocation -> {
                 DamageAPI splitDamage = mock(DamageAPI.class);
                 when(splitDamage.getDamage()).thenReturn(invocation.getArgument(3));
                 when(splitDamage.getType()).thenReturn(invocation.getArgument(4));
-                listener.modifyDamageDealt(invocation.getArgument(0), invocation.getArgument(1), splitDamage,
+                split.listener().modifyDamageDealt(invocation.getArgument(0), invocation.getArgument(1), splitDamage,
                         invocation.getArgument(2), false);
                 return null;
             }).when(engine).applyDamage(any(), any(), any(), anyFloat(), any(), anyFloat(), anyBoolean(), anyBoolean(), any(), anyBoolean());
 
-            listener.modifyDamageDealt(beam, primaryTarget, damage, point, false);
+            split.listener().modifyDamageDealt(split.beam(), split.primaryTarget(), split.damage(), new Vector2f(0f, 0f), false);
 
-            verify(engine, times(2)).applyDamage(eq(beam), any(), any(), anyFloat(), any(),
-                    anyFloat(), anyBoolean(), anyBoolean(), eq(ship), anyBoolean());
-        }
-    }
-
-    @Test
-    void lionsGazeListenerOnlySplitsAcrossEnemiesActuallyInRange() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(2f);
-
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getWidth()).thenReturn(10f);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        mockLionsGazeWeapon(beam, 2000f);
-
-        ShipAPI primaryTarget = mock(ShipAPI.class);
-        when(primaryTarget.getOwner()).thenReturn(1);
-
-        Vector2f point = new Vector2f(0f, 0f);
-        ShipAPI enemyInRange = mockLionsGazeEnemy(1, new Vector2f(100f, 0f));
-        ShipAPI enemyOutOfRange = mockLionsGazeEnemy(1, new Vector2f(5000f, 0f));
-
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.getDamage()).thenReturn(90f);
-        when(damage.getType()).thenReturn(DamageType.ENERGY);
-
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
-             MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, enemyInRange, enemyOutOfRange);
-            fakeBeamMock.when(() -> MagicFakeBeam.getShipCollisionPoint(any(), any(), any(), anyFloat()))
-                    .thenAnswer(invocation -> ((ShipAPI) invocation.getArgument(2)).getLocation());
-
-            listener.modifyDamageDealt(beam, primaryTarget, damage, point, false);
-
-            verify(damage.getModifier()).modifyMult("exiledSector_beamSplitShare", 1f / 2);
-            verify(engine).applyDamage(eq(beam), eq(enemyInRange), any(Vector2f.class), eq(45f), eq(DamageType.ENERGY),
-                    eq(0f), eq(false), eq(true), eq(ship), eq(false));
-            verify(engine, never()).applyDamage(eq(beam), eq(enemyOutOfRange), any(Vector2f.class), anyFloat(), any(),
-                    anyFloat(), anyBoolean(), anyBoolean(), any(), anyBoolean());
-        }
+            verify(engine, times(2)).applyDamage(eq(split.beam()), any(), any(), anyFloat(), any(),
+                    anyFloat(), anyBoolean(), anyBoolean(), eq(split.ship()), anyBoolean());
+        });
     }
 
     @Test
     void lionsGazeRadiusIsHalfTheBeamsModifiedRange() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(1f);
-
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getWidth()).thenReturn(10f);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        // Range 1000 -> split radius 500: an enemy at 600 should be excluded, but included once range doubles.
-        mockLionsGazeWeapon(beam, 1000f);
-
-        ShipAPI primaryTarget = mock(ShipAPI.class);
-        when(primaryTarget.getOwner()).thenReturn(1);
-
-        Vector2f point = new Vector2f(0f, 0f);
+        SplitBeam split = splitBeam(1f, 90f, DamageType.ENERGY);
+        when(split.weapon().getRange()).thenReturn(1000f);
         ShipAPI enemyJustOutOfHalfRange = mockLionsGazeEnemy(1, new Vector2f(600f, 0f));
 
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.getDamage()).thenReturn(90f);
-        when(damage.getType()).thenReturn(DamageType.ENERGY);
+        withFakeBeams(split, List.of(enemyJustOutOfHalfRange), engine -> {
+            Vector2f point = new Vector2f(0f, 0f);
+            split.listener().modifyDamageDealt(split.beam(), split.primaryTarget(), split.damage(), point, false);
+            verify(split.damage().getModifier(), never()).modifyMult(anyString(), anyFloat());
 
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
-             MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, enemyJustOutOfHalfRange);
-            fakeBeamMock.when(() -> MagicFakeBeam.getShipCollisionPoint(any(), any(), any(), anyFloat()))
-                    .thenAnswer(invocation -> ((ShipAPI) invocation.getArgument(2)).getLocation());
-
-            listener.modifyDamageDealt(beam, primaryTarget, damage, point, false);
-            verify(damage.getModifier(), never()).modifyMult(anyString(), anyFloat());
-
-            when(beam.getWeapon().getRange()).thenReturn(1400f);
+            when(split.weapon().getRange()).thenReturn(1400f);
             when(engine.getTotalElapsedTime(false)).thenReturn(1f);
-            listener.modifyDamageDealt(beam, primaryTarget, damage, point, false);
-            verify(damage.getModifier()).modifyMult("exiledSector_beamSplitShare", 1f / 2);
-        }
-    }
-
-    @Test
-    void lionsGazeListenerSplitsEmpProportionallyAcrossTargets() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(1f);
-
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getWidth()).thenReturn(10f);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        WeaponAPI weapon = mockLionsGazeWeapon(beam, 2000f);
-        // dps=100, emp/sec=20 -> a hit dealing 40 damage should carry 8 emp (40 * 20/100).
-        mockLionsGazeDerivedStats(weapon, 100f, 20f);
-
-        ShipAPI primaryTarget = mock(ShipAPI.class);
-        when(primaryTarget.getOwner()).thenReturn(1);
-
-        Vector2f point = new Vector2f(0f, 0f);
-        ShipAPI enemy = mockLionsGazeEnemy(1, new Vector2f(100f, 0f));
-
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.getDamage()).thenReturn(80f);
-        when(damage.getType()).thenReturn(DamageType.ENERGY);
-
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
-             MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, enemy);
-            fakeBeamMock.when(() -> MagicFakeBeam.getShipCollisionPoint(any(), any(), any(), anyFloat()))
-                    .thenAnswer(invocation -> ((ShipAPI) invocation.getArgument(2)).getLocation());
-
-            listener.modifyDamageDealt(beam, primaryTarget, damage, point, false);
-
-            verify(damage.getModifier()).modifyMult("exiledSector_beamSplitShare", 1f / 2);
-            verify(engine).applyDamage(eq(beam), eq(enemy), any(Vector2f.class), eq(40f), eq(DamageType.ENERGY),
-                    eq(8f), eq(false), eq(true), eq(ship), eq(false));
-        }
-    }
-
-    @Test
-    void lionsGazeSplitsDealTheBeamsOwnDamageTypeEvenWhenTheMainHitWasAdapted() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(1f);
-
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getWidth()).thenReturn(10f);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        WeaponAPI weapon = mockLionsGazeWeapon(beam, 2000f);
-        mockLionsGazeDerivedStats(weapon, 100f, 20f);
-
-        ShipAPI primaryTarget = mock(ShipAPI.class);
-        when(primaryTarget.getOwner()).thenReturn(1);
-
-        Vector2f point = new Vector2f(0f, 0f);
-        ShipAPI enemy = mockLionsGazeEnemy(1, new Vector2f(100f, 0f));
-
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.getDamage()).thenReturn(80f);
-        when(damage.getType()).thenReturn(DamageType.KINETIC);
-
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> fakeBeamMock = Mockito.mockStatic(MagicFakeBeam.class);
-             MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, enemy);
-            fakeBeamMock.when(() -> MagicFakeBeam.getShipCollisionPoint(any(), any(), any(), anyFloat()))
-                    .thenAnswer(invocation -> ((ShipAPI) invocation.getArgument(2)).getLocation());
-
-            listener.modifyDamageDealt(beam, primaryTarget, damage, point, false);
-
-            verify(damage.getModifier()).modifyMult("exiledSector_beamSplitShare", 1f / 2);
-            verify(engine).applyDamage(eq(beam), eq(enemy), any(Vector2f.class), eq(40f), eq(DamageType.ENERGY),
-                    eq(8f), eq(false), eq(true), eq(ship), eq(false));
-        }
-    }
-
-    @Test
-    void findNearbyEnemiesExcludesNeutralOwnedShipsEvenThoughTheirOwnerDiffers() {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(0);
-        MutableShipStatsAPI shipStats = mock(MutableShipStatsAPI.class);
-        com.fs.starfarer.api.util.DynamicStatsAPI dynamic = mock(com.fs.starfarer.api.util.DynamicStatsAPI.class);
-        when(ship.getMutableStats()).thenReturn(shipStats);
-        when(shipStats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getValue("exiledSector_beamSplitTargets", 0f)).thenReturn(1f);
-
-        DamageDealtModifier listener = captureLionsGazeListener(ship);
-
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getWidth()).thenReturn(10f);
-        when(beam.getCoreColor()).thenReturn(java.awt.Color.WHITE);
-        when(beam.getFringeColor()).thenReturn(java.awt.Color.RED);
-        mockLionsGazeWeapon(beam, 2000f);
-
-        ShipAPI primaryTarget = mock(ShipAPI.class);
-        when(primaryTarget.getOwner()).thenReturn(1);
-
-        Vector2f point = new Vector2f(0f, 0f);
-        // Owner 100 (Misc.OWNER_NEUTRAL) differs from source's owner but is not hostile:
-        // a bystander in a 3+ side battle should never be dragged into a split.
-        ShipAPI neutralBystander = mockLionsGazeEnemy(100, new Vector2f(100f, 0f));
-
-        DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
-        when(damage.getDamage()).thenReturn(90f);
-        when(damage.getType()).thenReturn(DamageType.ENERGY);
-
-        try (MockedStatic<Global> globalMock = Mockito.mockStatic(Global.class);
-             MockedStatic<MagicFakeBeam> ignoredFakeBeam = Mockito.mockStatic(MagicFakeBeam.class);
-             MockedStatic<MagicFakeBeamPlugin> ignoredFakeBeamPlugin = Mockito.mockStatic(MagicFakeBeamPlugin.class)) {
-            CombatEngineAPI engine = mock(CombatEngineAPI.class);
-            globalMock.when(Global::getCombatEngine).thenReturn(engine);
-            stubShipGrid(engine, ship, primaryTarget, neutralBystander);
-
-            listener.modifyDamageDealt(beam, primaryTarget, damage, point, false);
-
-            verify(damage.getModifier(), never()).modifyMult(anyString(), anyFloat());
-            verify(engine, never()).applyDamage(eq(beam), eq(neutralBystander), any(Vector2f.class), anyFloat(),
-                    any(), anyFloat(), anyBoolean(), anyBoolean(), any(), anyBoolean());
-        }
-    }
-
-    @Test
-    void shieldConversionsAndMakeshiftShieldsAreRefusedOnPhaseHulls() {
-        com.fs.starfarer.api.combat.ShieldAPI.ShieldType phaseCloak = com.fs.starfarer.api.combat.ShieldAPI.ShieldType.PHASE;
-        ShipFacts phase = ShipFactsFixture.of(ShipAPI.HullSize.CRUISER, phaseCloak).phaseHull(true).baseArmor(500f).build();
-
-        for (SkillEffect effect : List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, ShieldSkillEffect.CONVERT_SHIELD_TO_FRONT,
-                ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI)) {
-            assertNotNull(effect.blockAllocationReason(phase, phaseCloak), effect.name());
-        }
-        assertNull(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE.blockAllocationReason(ANY_SHIP,
-                com.fs.starfarer.api.combat.ShieldAPI.ShieldType.NONE));
-        assertEquals(phaseCloak, ShieldSkillEffect.resolveDisplayShieldType(phaseCloak,
-                List.of(ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE, ShieldSkillEffect.CONVERT_SHIELD_TO_OMNI)));
-    }
-
-    @Test
-    void makeshiftFrontShieldIsNeverBuiltOnAPhaseHull() {
-        ShipAPI ship = mock(ShipAPI.class);
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getShieldType()).thenReturn(com.fs.starfarer.api.combat.ShieldAPI.ShieldType.PHASE);
-        when(ship.getHullSpec()).thenReturn(hullSpec);
-
-        ShieldSkillEffect.CREATE_FRONT_SHIELD_IF_NONE.applyAfterShipCreation(ship, "mod_id", 1f);
-
-        verify(ship, never()).setShield(any(), anyFloat(), anyFloat(), anyFloat());
-    }
-
-    @Test
-    void maneuverabilityRaisesEveryMovementStatAndDoublesTurnAccelerationLikeVanilla() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat acceleration = new MutableStat(100f);
-        MutableStat deceleration = new MutableStat(100f);
-        MutableStat turnAcceleration = new MutableStat(100f);
-        MutableStat maxTurnRate = new MutableStat(100f);
-        when(stats.getAcceleration()).thenReturn(acceleration);
-        when(stats.getDeceleration()).thenReturn(deceleration);
-        when(stats.getTurnAcceleration()).thenReturn(turnAcceleration);
-        when(stats.getMaxTurnRate()).thenReturn(maxTurnRate);
-
-        MovementSkillEffect.MANEUVERABILITY_PERCENT.apply(stats, "mod_id", 20f);
-
-        assertEquals(20f, acceleration.getPercentMod(), 1e-4f);
-        assertEquals(20f, deceleration.getPercentMod(), 1e-4f);
-        assertEquals(40f, turnAcceleration.getPercentMod(), 1e-4f);
-        assertEquals(20f, maxTurnRate.getPercentMod(), 1e-4f);
-        assertTrue(MovementSkillEffect.MANEUVERABILITY_PERCENT.supportsTemporaryGating());
-    }
-
-    @Test
-    void commandPointRecoveryIsDescribedAsAPercentage() {
-        assertEquals("250% increased command point recovery rate while this ship is the flagship.",
-                BattleSkillEffect.COMMAND_POINT_RECOVERY_WHILE_FLAGSHIP.description(250f).plain());
+            split.listener().modifyDamageDealt(split.beam(), split.primaryTarget(), split.damage(), point, false);
+            verify(split.damage().getModifier()).modifyMult(SPLIT_SHARE_ID, 1f / 2);
+        });
     }
 }

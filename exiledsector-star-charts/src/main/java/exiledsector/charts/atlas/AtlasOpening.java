@@ -78,14 +78,6 @@ public final class AtlasOpening {
         return withOfficer(state, cell, runNode(generator, state, cell, AtlasAnomalies.effective(generator, state, cell)));
     }
 
-    public static AtlasRunNode openedRunNode(AtlasGenerator generator, AtlasState state, AtlasCell cell, long chartSeed) {
-        return openedRunNode(generator, state, cell, chartSeed, List.of());
-    }
-
-    public static AtlasRunNode openedRunNode(AtlasGenerator generator, AtlasState state, AtlasCell cell, long chartSeed, List<String> catalystAnomalyIds) {
-        return openedRunNode(generator, state, cell, chartSeed, catalystAnomalyIds, List.of());
-    }
-
     public static AtlasRunNode openedRunNode(AtlasGenerator generator, AtlasState state, AtlasCell cell, long chartSeed, List<String> catalystAnomalyIds,
                                              List<ChartGenContext.AppliedEffect> treeLines) {
         List<String> anomalyIds = new ArrayList<>(AtlasAnomalies.effective(generator, state, cell));

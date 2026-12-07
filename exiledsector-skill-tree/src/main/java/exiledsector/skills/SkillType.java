@@ -36,7 +36,6 @@ public class SkillType {
     private final String flavour;
     private final String flavourAutomated;
     private final List<String> effectText;
-    private final String todo;
     private final List<String> choiceOptionIds;
     private final Set<String> choiceOptionIdSet;
     private final List<String> exclusiveHullModIds;
@@ -67,7 +66,6 @@ public class SkillType {
         this.flavour = builder.flavour == null || builder.flavour.isBlank() ? null : builder.flavour;
         this.flavourAutomated = builder.flavourAutomated == null || builder.flavourAutomated.isBlank() ? null : builder.flavourAutomated;
         this.effectText = builder.effectText == null ? Collections.emptyList() : builder.effectText;
-        this.todo = builder.todo;
         this.choiceOptionIds = builder.choiceOptionIds == null ? Collections.emptyList() : builder.choiceOptionIds;
         this.choiceOptionIdSet = Collections.unmodifiableSet(new HashSet<>(choiceOptionIds));
         this.exclusiveHullModIds = builder.exclusiveHullModIds == null ? Collections.emptyList() : builder.exclusiveHullModIds;
@@ -99,7 +97,6 @@ public class SkillType {
         this.flavour = source.flavour;
         this.flavourAutomated = source.flavourAutomated;
         this.effectText = source.effectText;
-        this.todo = source.todo;
         this.choiceOptionIds = source.choiceOptionIds;
         this.choiceOptionIdSet = source.choiceOptionIdSet;
         this.exclusiveHullModIds = source.exclusiveHullModIds;
@@ -134,7 +131,6 @@ public class SkillType {
         private String flavour;
         private String flavourAutomated;
         private List<String> effectText = Collections.emptyList();
-        private String todo;
         private List<String> choiceOptionIds = Collections.emptyList();
         private List<String> exclusiveHullModIds = Collections.emptyList();
         private List<String> phantomHullModIds = Collections.emptyList();
@@ -202,11 +198,6 @@ public class SkillType {
             return this;
         }
 
-        public Builder todo(String todo) {
-            this.todo = todo;
-            return this;
-        }
-
         public Builder choiceOptionIds(List<String> choiceOptionIds) {
             this.choiceOptionIds = choiceOptionIds;
             return this;
@@ -266,10 +257,6 @@ public class SkillType {
 
     public String getFlavourText() {
         return flavour == null ? null : Translation.data(KEY_PREFIX + id + ".flavour", flavour);
-    }
-
-    public String getFlavourSource() {
-        return flavour;
     }
 
     public String getFlavourText(boolean automated) {
@@ -338,10 +325,6 @@ public class SkillType {
 
     public boolean allowsHullSize(HullSize hullSize) {
         return requiredHullSizes.isEmpty() || requiredHullSizes.contains(hullSize);
-    }
-
-    public String getTodo() {
-        return todo;
     }
 
     public List<String> getChoiceOptionIds() {
@@ -461,10 +444,6 @@ public class SkillType {
     private static boolean keepsADrawbackOnTheParent(SkillTypeEffect effect) {
         return !reachesModules(effect) && !(effect.effect() instanceof StationModuleSkillEffect) && !ModuleShares.isShipMovement(effect.effect())
                 && effect.isDrawback();
-    }
-
-    public ModuleShareExtent moduleShareExtent(HullSize hullSize) {
-        return moduleShareExtent(hullSize, false);
     }
 
     public ModuleShareExtent moduleShareExtent(HullSize hullSize, boolean integrated) {

@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.flux;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -22,10 +23,7 @@ import static org.mockito.Mockito.when;
 class UndershieldFallbackListenerTest {
 
     private static ShipAPI ship(float pool) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getMutableStats().getDynamic().getValue(UndershieldFallbackListener.ABSORBED_DAMAGE_KEY, 0f)).thenReturn(pool);
-        return ship;
+        return TestShip.ship().dynamic(UndershieldFallbackListener.ABSORBED_DAMAGE_KEY, pool).build();
     }
 
     private static DamageAPI hit(float amount) {
@@ -65,16 +63,15 @@ class UndershieldFallbackListenerTest {
         UndershieldFallbackListener listener = new UndershieldFallbackListener(ship);
         listener.advance(0.1f);
         take(listener, ship, hit(600f));
-        assertEquals(400f, listener.poolLeft(), 1e-4f);
+        assertEquals(0.4f, listener.poolShare(), 1e-4f);
 
         when(ship.getFluxTracker().isOverloaded()).thenReturn(false);
         listener.advance(0.1f);
-        assertEquals(400f, listener.poolLeft(), 1e-4f);
+        assertEquals(0.4f, listener.poolShare(), 1e-4f);
         assertNull(take(listener, ship, hit(100f)));
 
         when(ship.getFluxTracker().isOverloaded()).thenReturn(true);
         listener.advance(0.1f);
-        assertEquals(400f, listener.poolLeft(), 1e-4f);
         assertEquals(0.4f, listener.poolShare(), 1e-4f);
     }
 
@@ -91,11 +88,12 @@ class UndershieldFallbackListenerTest {
 
         UndershieldBubble bubble = new UndershieldBubble(ship, listener);
         bubble.advance(UndershieldBubble.FADE_SECONDS);
-        assertEquals(1f, bubble.presence(), 1e-4f);
+        assertFalse(bubble.isExpired());
 
         take(listener, ship, hit(500f));
         assertFalse(listener.bubbleRaised());
         bubble.advance(UndershieldBubble.FADE_SECONDS);
-        assertEquals(0f, bubble.presence(), 1e-4f);
+        when(ship.isAlive()).thenReturn(false);
+        assertTrue(bubble.isExpired());
     }
 }

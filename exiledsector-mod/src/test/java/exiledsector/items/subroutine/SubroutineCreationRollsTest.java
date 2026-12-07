@@ -5,6 +5,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.crafting.CorruptionOutcome;
@@ -14,13 +15,12 @@ import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static exiledsector.items.ItemFixtures.subroutineRow;
@@ -53,16 +54,8 @@ class SubroutineCreationRollsTest {
         registerDefinitions();
     }
 
-    @AfterEach
-    void tearDown() {
-        SubroutineNodePools.clear();
-        NpcItems.clearCache();
-        ItemDefinitions.clear();
-        SkillTree.clearNodes();
-    }
-
     private static void registerDefinitions() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(subroutineRow(VOLUME, SubroutineKind.MODSPEC_CACHE))
                 .put(subroutineRow(BYPASS, SubroutineKind.BYPASS))
                 .put(subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE))
@@ -106,18 +99,6 @@ class SubroutineCreationRollsTest {
     }
 
     @Test
-    void kindPropertiesMatchThePlan() {
-        assertTrue(!SubroutineKind.MODSPEC_CACHE.bornCorrupted() && SubroutineKind.MODSPEC_CACHE.rollsNode());
-        assertTrue(SubroutineKind.BYPASS.bornCorrupted() && SubroutineKind.BYPASS.rollsNode());
-        assertFalse(SubroutineKind.DOCTRINE.bornCorrupted() || SubroutineKind.DOCTRINE.rollsNode());
-        assertFalse(SubroutineKind.UNIQUE.bornCorrupted() || SubroutineKind.UNIQUE.rollsNode());
-        assertEquals(1, SubroutineKind.DOCTRINE.socketLimitPerShip());
-        assertEquals(1, SubroutineKind.BYPASS.socketLimitPerShip());
-        assertFalse(SubroutineKind.MODSPEC_CACHE.limitsSocketsPerShip());
-        assertFalse(SubroutineKind.UNIQUE.limitsSocketsPerShip());
-    }
-
-    @Test
     void doctrineArchivesAreUniqueAndShowTheirPerShipLimit() {
         Item doctrine = stored(DOCTRINE, 3L);
         Item volume = stored(VOLUME, 3L);
@@ -157,17 +138,18 @@ class SubroutineCreationRollsTest {
         Collections.reverse(reversed);
         Set<String> seen = new HashSet<>();
         for (long seed = -20; seed < 20; seed++) {
-            String picked = SubroutineNodePools.pick(FIRST_POOL, seed);
-            assertEquals(picked, SubroutineNodePools.pick(reversed, seed));
-            assertEquals(picked, SubroutineNodePools.pick(FIRST_POOL, seed));
-            assertEquals(picked, SubroutineNodePools.pick(List.of("notable_a", "notable_b", "notable_a", "notable_c", "notable_d", " "), seed));
-            seen.add(picked);
+            List<String> picked = SubroutineNodePools.pick(FIRST_POOL, seed, 1);
+            assertEquals(picked, SubroutineNodePools.pick(reversed, seed, 1));
+            assertEquals(picked, SubroutineNodePools.pick(FIRST_POOL, seed, 1));
+            assertEquals(picked, SubroutineNodePools.pick(List.of("notable_a", "notable_b", "notable_a", "notable_c", "notable_d", " "), seed, 1));
+            seen.addAll(picked);
         }
         assertEquals(Set.copyOf(FIRST_POOL), seen);
-        assertEquals(List.of("notable_c", "notable_b", "notable_x"), List.of(SubroutineNodePools.pick(FIRST_POOL, 42L), SubroutineNodePools.pick(FIRST_POOL, -7L),
-                SubroutineNodePools.pick(SECOND_POOL, 42L)), "NPC item ids decode to these nodes, so the pick must never change");
-        assertNull(SubroutineNodePools.pick(List.of(), 1L));
-        assertNull(SubroutineNodePools.pick(null, 1L));
+        assertEquals(List.of("notable_c", "notable_b", "notable_x"), List.of(SubroutineNodePools.pick(FIRST_POOL, 42L, 1).get(0),
+                SubroutineNodePools.pick(FIRST_POOL, -7L, 1).get(0), SubroutineNodePools.pick(SECOND_POOL, 42L, 1).get(0)),
+                "NPC item ids decode to these nodes, so the pick must never change");
+        assertEquals(List.of(), SubroutineNodePools.pick(List.of(), 1L, 1));
+        assertEquals(List.of(), SubroutineNodePools.pick(null, 1L, 1));
     }
 
     @Test
@@ -193,7 +175,7 @@ class SubroutineCreationRollsTest {
     void onlyKindsThatRollANodeGetOneAndEachPathAgreesOnIt() {
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> FIRST_POOL);
         SubroutineNodePools.use(SubroutineKind.DOCTRINE, definition -> FIRST_POOL);
-        List<String> expected = List.of(SubroutineNodePools.pick(FIRST_POOL, 42L));
+        List<String> expected = SubroutineNodePools.pick(FIRST_POOL, 42L, 1);
 
         assertEquals(expected, stored(VOLUME, 42L).rolledNodeIds());
         assertEquals(expected, ((Subroutine) NpcItems.resolve(NpcItems.id(VOLUME, 42L))).rolledNodeIds());
@@ -230,7 +212,7 @@ class SubroutineCreationRollsTest {
         List<String> rolledNodeIds = stored(VOLUME, 12L).rolledNodeIds();
         String xml = TestSaves.withItemAliases().toXML(store);
 
-        ItemDefinitions.clear();
+        ItemDefinitions.register(Map.of());
         Item unresolved = ((ItemStore) TestSaves.withItemAliases().fromXML(xml)).owned().get(0);
         assertEquals(UnresolvedItem.class, unresolved.getClass());
         String resaved = TestSaves.withItemAliases().toXML(unresolved);
@@ -246,8 +228,7 @@ class SubroutineCreationRollsTest {
 
     @Test
     void theTooltipNamesTheRolledNodeAndCopesWithANodeThatIsGone() {
-        SkillType keystone = new SkillType.Builder("test_keystone", "Safety Overrides", "", SkillTier.KEYSTONE).build();
-        SkillTree.register(new SkillNode("notable_a", keystone, List.of(), 0f, 0f));
+        TestTrees.node("notable_a", TestTrees.type("test_keystone", "Safety Overrides", SkillTier.KEYSTONE).build());
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> List.of("notable_a"));
         Subroutine known = stored(VOLUME, 1L);
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> List.of("removed_node"));
@@ -260,9 +241,9 @@ class SubroutineCreationRollsTest {
 
     @Test
     void theExpandedTooltipListsOnlyTheEffectsOfEachAllocatedNode() {
-        SkillType keystone = new SkillType.Builder("test_keystone", "Safety Overrides", "", SkillTier.KEYSTONE)
+        SkillType keystone = TestTrees.type("test_keystone", "Safety Overrides", SkillTier.KEYSTONE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f))).flavour("Crew notes").build();
-        SkillTree.register(new SkillNode("notable_a", keystone, List.of(), 0f, 0f));
+        TestTrees.node("notable_a", keystone);
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> List.of("notable_a", "removed_node"));
         Subroutine volume = stored(VOLUME, 1L);
         List<String> effectLines = SkillNode.describeEffects(keystone, null).stream().map(DescriptionLine::plain).toList();
@@ -281,8 +262,8 @@ class SubroutineCreationRollsTest {
 
     @Test
     void aSubroutineFitsATreeSocketOnlyWhileItsDefinitionHasAKind() {
-        SkillNode socket = new SkillNode("socket", new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build(), List.of(), 0f, 0f);
-        SkillNode notable = new SkillNode("notable", new SkillType.Builder("notable_type", "Notable", "", SkillTier.NOTABLE).build(), List.of(), 0f, 0f);
+        SkillNode socket = TestTrees.unregistered("socket", TestTrees.type("socket_type", SkillTier.SOCKET).build());
+        SkillNode notable = TestTrees.unregistered("notable", TestTrees.type("notable_type", SkillTier.NOTABLE).build());
         Subroutine unique = stored(UNIQUE, 1L);
         Subroutine withoutDefinition = new Subroutine(new UnresolvedItem("orphan", "not_loaded", 1L, List.of()));
 

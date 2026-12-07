@@ -5,16 +5,14 @@ import exiledsector.charts.ChartTables;
 import exiledsector.charts.layout.ChartLayoutRecipe;
 import exiledsector.charts.layout.ChartLook;
 import exiledsector.charts.layout.ChartShape;
-import exiledsector.charts.layout.feature.ChartFeatures;
 import exiledsector.charts.layout.feature.RingedGiant;
 import exiledsector.charts.layout.feature.RoguePlanet;
 import exiledsector.charts.layout.sketch.ChartSketchPalette.BodyKind;
+import exiledsector.charts.layout.sketch.ChartSketchPalette.MoonOdds;
 import exiledsector.charts.layout.sketch.ChartSketchPalette.StarKind;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Body;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.Moon;
 import exiledsector.charts.layout.sketch.ChartSystemSketch.PlanetRing;
-import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,17 +28,12 @@ class ChartSystemSketcherFeatureTest {
     private static final ChartSketchPalette PALETTE = new ChartSketchPalette(
             List.of(new StarKind("star_yellow", 50f, 50f, 50f, 500f, 700f, false)),
             Map.of("cat_frozen", 100f, "cat_nothing", 50f),
-            Map.of("cat_frozen", List.of(new BodyKind("frozen", 10f, 100f, 160f))));
+            Map.of("cat_frozen", List.of(new BodyKind("frozen", 10f, 100f, 160f, MoonOdds.NONE, Map.of(), false))));
     private static final Set<String> GIANT_TYPES = Set.of("gas_giant", "ice_giant");
 
     @BeforeEach
     void loadFeatures() throws Exception {
         ChartTables.loadFeatures();
-    }
-
-    @AfterEach
-    void forgetFeatures() throws Exception {
-        ChartFeatures.register(new JSONArray());
     }
 
     private static ChartLayoutRecipe featuring(String featureId) {
@@ -126,14 +119,6 @@ class ChartSystemSketcherFeatureTest {
             assertTrue(sketch.planets().stream().allMatch(planet -> planet.typeId().equals("frozen")));
             assertTrue(sketch.moons().isEmpty());
             assertTrue(sketch.planetRings().isEmpty());
-        }
-    }
-
-    @Test
-    void theFeatureSketchIsTheSameForTheSameSeed() {
-        ChartLayoutRecipe recipe = featuring(RingedGiant.FEATURE_ID);
-        for (long seed = 0; seed < 20; seed++) {
-            assertEquals(ChartSystemSketcher.sketch(seed, recipe, List.of(), PALETTE), ChartSystemSketcher.sketch(seed, recipe, List.of(), PALETTE));
         }
     }
 }

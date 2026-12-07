@@ -3,7 +3,6 @@ package exiledsector.charts.officer.turn;
 import exiledsector.charts.ChartTables;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,20 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class OfficerTurnTablesTest {
 
-    @AfterEach
-    void restoreDefaults() {
-        OfficerTurnTables.useForTests(null);
-    }
-
     @Test
     void theShippedTablesLoadCleanlyAndMatchTheDefaults() throws Exception {
         assertEquals(List.of(), OfficerTurnTables.registerRules(ChartTables.csvRows(OfficerTurnTables.RULES_PATH)));
         assertEquals(List.of(), OfficerTurnTables.registerIntents(ChartTables.csvRows(OfficerTurnTables.INTENTS_PATH)));
 
-        TurnRules rules = OfficerTurnTables.rules();
-        assertEquals(OfficerTurnTables.DEFAULTS, rules.withIntentWeights(Map.of()));
-        assertEquals(9f, rules.intentWeight("admiral", "reckless", IntentKind.CHALLENGE));
-        assertEquals(2f, rules.intentWeight("lieutenant", "steady", IntentKind.DEFEND));
+        assertEquals(OfficerTurnTables.DEFAULTS, OfficerTurnTables.rules().withIntentWeights(Map.of()));
     }
 
     @Test

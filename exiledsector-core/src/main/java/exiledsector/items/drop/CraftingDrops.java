@@ -75,27 +75,11 @@ public final class CraftingDrops {
         TABLE.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        TABLE.register(rows);
-    }
-
     private static Table parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Drop> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ITEM_COLUMN, (itemId, row) ->
                 loaded.put(itemId, new Drop(itemId, csv.number(row, "weight", 0f, itemId), csv.flag(row, "chart_only", false, itemId))));
         return Table.of(loaded);
-    }
-
-    public static void clear() {
-        TABLE.clear();
-    }
-
-    public static List<Drop> all() {
-        return List.copyOf(TABLE.get().drops().values());
-    }
-
-    public static boolean covers(String itemId) {
-        return TABLE.get().get(itemId) != null;
     }
 
     public static float weight(String itemId) {

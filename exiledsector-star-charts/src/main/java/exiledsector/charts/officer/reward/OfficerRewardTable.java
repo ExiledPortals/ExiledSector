@@ -46,10 +46,6 @@ public final class OfficerRewardTable {
         TABLE.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        TABLE.register(rows);
-    }
-
     private static Table parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<RewardKind, Float> shares = new EnumMap<>(RewardKind.class);
         Map<String, Entry> items = new LinkedHashMap<>();
@@ -105,10 +101,6 @@ public final class OfficerRewardTable {
         }
         csv.skipRow(id, "category must be crafting_item, inhibitor, feedstock or doctrine_archive");
         return null;
-    }
-
-    public static void clear() {
-        TABLE.clear();
     }
 
     public static Map<RewardKind, Float> shares() {

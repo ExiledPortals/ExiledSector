@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -35,9 +36,14 @@ class RadialBandMathsTest {
     @Test
     void wobbleIsClampedSoTheRingNeverFoldsOverItself() {
         RadialBand thinBand = new RadialBand(new Vector2f(), 100f, 110f);
-        assertEquals(10f * 0.06f, RadialBandMaths.wobbleAmplitude(thinBand, 6f), 1e-5f);
         RadialBand thickBand = new RadialBand(new Vector2f(), 0f, 100f);
-        assertEquals(100f * 0.3f / 10f, RadialBandMaths.wobbleAmplitude(thickBand, 10f), 1e-5f);
+        for (RadialBand band : new RadialBand[]{thinBand, thickBand}) {
+            float amplitude = RadialBandMaths.wobbleAmplitude(band, 10f);
+            float thickness = band.outerRadius() - band.innerRadius();
+            assertTrue(amplitude > 0f && amplitude < thickness / 2f, "amplitude " + amplitude + " of thickness " + thickness);
+            assertTrue(amplitude * 10f < band.outerRadius(), "amplitude " + amplitude + " folds at radius " + band.outerRadius());
+        }
+        assertTrue(RadialBandMaths.wobbleAmplitude(thickBand, 20f) < RadialBandMaths.wobbleAmplitude(thickBand, 10f));
     }
 
     @Test

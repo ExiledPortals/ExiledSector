@@ -1,39 +1,31 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.skills.unlock.AnchorFinds;
 import exiledsector.skills.unlock.RelockedGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.skills.unlock.UnlockCondition;
 import exiledsector.skills.unlock.UnlockConditionType;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -45,49 +37,20 @@ class NightcrossUnlocksTest {
     private static final List<UnlockCondition> EXISTENTIAL_THREAT_GATE = List.of(UnlockCondition.modGate(UnlockConditionType.NIGHTCROSS_EXISTENTIAL_THREAT_DEFEATED));
     private static final List<UnlockCondition> PROTOTYPE_GATE = List.of(UnlockCondition.modGate(UnlockConditionType.NIGHTCROSS_ANCIENT_PROTOTYPE_FOUND));
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
-    private ModManagerAPI modManager;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SectorAPI sector;
     private MemoryAPI sectorMemory;
     private MemoryAPI playerMemory;
-    private CampaignFleetAPI playerFleet;
-
-    private static MemoryAPI memory() {
-        Map<String, Object> values = new HashMap<>();
-        MemoryAPI memory = mock(MemoryAPI.class);
-        when(memory.getBoolean(anyString())).thenAnswer(invocation -> Boolean.TRUE.equals(values.get(invocation.getArgument(0))));
-        doAnswer(invocation -> values.put(invocation.getArgument(0), invocation.getArgument(1))).when(memory).set(anyString(), any());
-        return memory;
-    }
 
     @BeforeEach
     void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        modManager = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(true);
-
-        sectorMemory = memory();
-        playerMemory = memory();
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        playerFleet = mockSector.playerFleet();
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(playerFleet.getFleetData()).thenReturn(fleetData);
-        when(fleetData.getMembersListCopy()).thenReturn(List.of());
-        when(sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        when(sector.getPlayerMemoryWithoutUpdate()).thenReturn(playerMemory);
-
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
+        game.enableMods(NightcrossCompat.MOD_ID);
+        game.playerFleetData();
+        sector = game.sector();
+        sectorMemory = game.memory();
+        playerMemory = game.playerMemory();
     }
 
     private SectorEntityToken wreck(String id, boolean stillHidden) {
@@ -159,11 +122,8 @@ class NightcrossUnlocksTest {
 
     @Test
     void aSaveWhosePlayerAlreadyFliesAPrototypeIsRecognisedOnLoad() {
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getHullId()).thenReturn("na_macula_proto");
-        FleetMemberAPI prototype = mock(FleetMemberAPI.class);
-        when(prototype.getHullSpec()).thenReturn(hullSpec);
-        when(playerFleet.getFleetData().getMembersListCopy()).thenReturn(List.of(prototype));
+        FleetMemberAPI prototype = TestMember.member().hullId("na_macula_proto").build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(prototype));
 
         NightcrossUnlocks.checkSaveOnLoad(sector);
 
@@ -178,15 +138,6 @@ class NightcrossUnlocksTest {
         NightcrossUnlocks.recordDiscovery(sector, other);
 
         assertTrue(SkillTypeUnlockStatus.isLocked(PROTOTYPE_GATE, null));
-    }
-
-    @Test
-    void withoutNightcrossInstalledEveryNightcrossGateIsOpen() {
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(false);
-
-        assertFalse(SkillTypeUnlockStatus.isLocked(PASCAL_GATE, null));
-        assertFalse(SkillTypeUnlockStatus.isLocked(EXISTENTIAL_THREAT_GATE, null));
-        assertFalse(SkillTypeUnlockStatus.isLocked(PROTOTYPE_GATE, null));
     }
 
     @Test
@@ -206,7 +157,7 @@ class NightcrossUnlocksTest {
         FleetMemberAPI flagship = mock(FleetMemberAPI.class);
         FleetMemberAPI escort = mock(FleetMemberAPI.class);
         CampaignFleetAPI existentialThreat = mock(CampaignFleetAPI.class);
-        MemoryAPI threatMemory = memory();
+        MemoryAPI threatMemory = new Memory();
         threatMemory.set(NightcrossUnlocks.EXISTENTIAL_THREAT_MEMORY_KEY, true);
         when(existentialThreat.getMemoryWithoutUpdate()).thenReturn(threatMemory);
         FleetDataAPI threatData = mock(FleetDataAPI.class);

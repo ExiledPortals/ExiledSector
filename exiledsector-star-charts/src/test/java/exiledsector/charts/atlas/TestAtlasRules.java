@@ -2,8 +2,12 @@ package exiledsector.charts.atlas;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class TestAtlasRules {
+
+    public static final AtlasUnlocks NO_UNLOCKS = new AtlasUnlocks(modId -> false, Set.of());
+    public static final AtlasMemory NO_MEMORY = siteKey -> null;
 
     private final List<AtlasRegion> regions;
     private Map<String, Float> layoutWeights = Map.of("compact", 1f);

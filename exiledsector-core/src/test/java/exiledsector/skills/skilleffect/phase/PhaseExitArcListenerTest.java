@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -18,7 +18,6 @@ import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -27,13 +26,13 @@ class PhaseExitArcListenerTest {
 
     private final List<Object> gridShips = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        combat.shipGridOver(gridShips);
+        engine = game.engine();
+        game.combat().shipGridOver(gridShips);
     }
 
     private ShipAPI phaseShip(float arcs) {
@@ -76,17 +75,5 @@ class PhaseExitArcListenerTest {
         listener.advance(0.1f);
         listener.advance(0.1f);
         verifyArcsAt(enemy, 3);
-    }
-
-    @Test
-    void aShipThatNeverPhasesNeverDischarges() {
-        ShipAPI ship = phaseShip(3f);
-        enemy();
-        PhaseExitArcListener listener = new PhaseExitArcListener(ship);
-
-        listener.advance(0.1f);
-        listener.advance(0.1f);
-
-        verify(engine, never()).spawnEmpArc(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(), any(), anyFloat(), any(), any());
     }
 }

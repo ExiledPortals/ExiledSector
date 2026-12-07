@@ -45,10 +45,6 @@ public final class OfficerRanks {
         RANKS.load();
     }
 
-    static List<String> register(JSONArray rows) throws JSONException {
-        return RANKS.register(rows);
-    }
-
     private static Ranks parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         List<OfficerRank> loaded = new ArrayList<>();
         Map<String, StartingItemOdds> loadedOdds = new LinkedHashMap<>();
@@ -103,9 +99,5 @@ public final class OfficerRanks {
             }
         }
         return 0;
-    }
-
-    public static void useForTests(List<OfficerRank> testRanks) {
-        RANKS.set(testRanks.isEmpty() ? DEFAULT_RANKS : new Ranks(List.copyOf(testRanks), DEFAULT_STARTING_ODDS));
     }
 }

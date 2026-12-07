@@ -9,9 +9,15 @@ final class AuxiliaryScreenListener extends AuraSourceListener {
 
     AuxiliaryScreenListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         AuxiliaryScreenField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(AuxiliaryScreenField.RANGE, magnitude(RANGE_FLAT_KEY), 0f);
     }

@@ -1,6 +1,5 @@
 package exiledsector.charts.loot;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -14,16 +13,16 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.loot.DropType;
 import exiledsector.loot.EncounterSalvage;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Map;
@@ -45,24 +44,19 @@ class ChartShipSalvageTest {
 
     private static final ChartShipSalvage.Rates EVERY_FITTING = new ChartShipSalvage.Rates(1f, 1f, 0f, 0f, 1f);
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private WeaponSpecAPI noDropWeapon;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getWeaponSpec(anyString())).thenReturn(mock(WeaponSpecAPI.class));
         noDropWeapon = mock(WeaponSpecAPI.class);
         when(noDropWeapon.hasTag(Tags.NO_DROP)).thenReturn(true);
         when(settings.getWeaponSpec("unique_gun")).thenReturn(noDropWeapon);
         when(settings.getFighterWingSpec(anyString())).thenReturn(mock(FighterWingSpecAPI.class));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private static ChartGenContext context(ChartModifier effect, float value) {
@@ -78,10 +72,7 @@ class ChartShipSalvageTest {
     }
 
     private static FleetMemberAPI member(ShipVariantAPI variant, int fleetPoints) {
-        FleetMemberAPI member = MockShips.member().variant(variant).build();
-        when(member.getFleetPointCost()).thenReturn(fleetPoints);
-        when(member.getHullSpec()).thenReturn(mock(ShipHullSpecAPI.class));
-        return member;
+        return TestMember.member().variant(variant).hullSpec(mock(ShipHullSpecAPI.class)).fleetPoints(fleetPoints).build();
     }
 
     private static CargoStackAPI commodityStack(String commodityId, float size, boolean aiCore) {

@@ -3,8 +3,7 @@ package exiledsector.items.crafting.material;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.crafting.ItemDisassembly;
-import exiledsector.items.starchart.StarChartFixtures;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestLuna;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,12 +16,6 @@ class MaterialItemPluginTest {
     @BeforeEach
     void setUp() {
         StarChartCipher.registerAll();
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.unregisterCraftingItems();
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
     }
 
     @Test
@@ -39,7 +32,7 @@ class MaterialItemPluginTest {
 
     @Test
     void withStarChartsOffNoKernelMentionsThem() {
-        StarChartSettings.setEnabledForTests(false);
+        switchStarChartsOff();
 
         for (Nanoswarm kernel : Nanoswarm.values()) {
             assertFalse(MaterialItemPlugin.alsoWorksOnStarCharts(kernel.itemId()), kernel.name());
@@ -52,7 +45,7 @@ class MaterialItemPluginTest {
             assertTrue(ItemUnlock.craftingItemUsable(cipher.itemId(), null), cipher.name());
         }
 
-        StarChartSettings.setEnabledForTests(false);
+        switchStarChartsOff();
 
         for (StarChartCipher cipher : StarChartCipher.values()) {
             assertFalse(ItemUnlock.craftingItemUsable(cipher.itemId(), null), cipher.name());
@@ -61,7 +54,7 @@ class MaterialItemPluginTest {
 
     @Test
     void infusedFeedstocksAreCraftingMaterialsInTheirOwnColourEvenWithStarChartsOff() {
-        StarChartSettings.setEnabledForTests(false);
+        switchStarChartsOff();
 
         for (InfusedFeedstock feedstock : InfusedFeedstock.values()) {
             assertTrue(MaterialItems.isMaterial(feedstock.itemId()), feedstock.name());
@@ -74,5 +67,12 @@ class MaterialItemPluginTest {
     void nanoswarmsAreNotFeedstock() {
         assertTrue(MaterialItems.isFeedstock(ItemDisassembly.FEEDSTOCK_ITEM_ID));
         assertFalse(MaterialItems.isFeedstock(Nanoswarm.TUNING.itemId()));
+    }
+
+    private static void switchStarChartsOff() {
+        try (TestLuna luna = new TestLuna()) {
+            luna.set(StarChartSettings.ENABLED_FIELD_ID, false);
+            StarChartSettings.reloadSettings();
+        }
     }
 }

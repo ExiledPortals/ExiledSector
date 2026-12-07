@@ -1,28 +1,20 @@
 package exiledsector.charts.layout.feature;
 
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ChartFeaturesTest {
 
-    @AfterEach
-    void tearDown() {
-        ChartFeatures.resetForTests();
-    }
-
     @Test
-    void theShippedFeatureTableListsEveryBuiltFeatureWithoutProblems() throws Exception {
-        assertEquals(List.of(), ChartFeatures.register(ChartTables.csvRows(ChartFeatures.PATH)));
+    void theShippedFeatureTableListsEveryBuiltFeature() throws Exception {
+        ChartTables.loadFeatures();
 
         for (ChartFeature feature : ChartFeatures.BUILT_IN) {
             assertNotNull(ChartFeatures.byId(feature.id()), feature.id());
@@ -31,11 +23,10 @@ class ChartFeaturesTest {
 
     @Test
     void aFeatureIsOnlyUsedWhileItHasARowAndRowsWithoutAClassAreSkipped() throws Exception {
-        List<String> problems = ChartFeatures.register(new JSONArray().put(new JSONObject().put("id", "crystal_spire")));
+        TestCsv.load("id", ChartFeatures.PATH, new JSONArray().put(new JSONObject().put("id", "crystal_spire")), ChartFeatures::load);
 
-        assertEquals(1, problems.size());
         assertNull(ChartFeatures.byId(RingedGiant.FEATURE_ID));
-        ChartFeatures.register(new JSONArray().put(new JSONObject().put("id", RingedGiant.FEATURE_ID)));
+        TestCsv.load("id", ChartFeatures.PATH, new JSONArray().put(new JSONObject().put("id", RingedGiant.FEATURE_ID)), ChartFeatures::load);
         assertSame(RingedGiant.INSTANCE, ChartFeatures.byId(RingedGiant.FEATURE_ID));
     }
 }

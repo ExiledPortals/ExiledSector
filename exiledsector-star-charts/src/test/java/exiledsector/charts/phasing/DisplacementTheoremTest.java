@@ -1,12 +1,14 @@
 package exiledsector.charts.phasing;
 
+import exiledsector.ExiledSector;
+import exiledsector.TestCsv;
 import exiledsector.charts.generation.ChartTiers;
-import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
-import org.junit.jupiter.api.AfterEach;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,11 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DisplacementTheoremTest {
 
     private static final int ROLLS = 2000;
-
-    @AfterEach
-    void restoreRanks() {
-        OfficerRanks.useForTests(List.of());
-    }
 
     private static int drops(String rankId, int tier) {
         Random random = new Random(7L);
@@ -33,22 +30,27 @@ class DisplacementTheoremTest {
         return dropped;
     }
 
+    private static JSONObject rank(String rankId) throws JSONException {
+        return new JSONObject().put("id", rankId).put("boss_size", "0").put("fleet_strength", "0").put("actions", "1").put("places", "1");
+    }
+
     @Test
-    void onlyTheTopRankCounts() {
+    void onlyTheTopRankCounts() throws Exception {
         assertTrue(DisplacementTheorem.isTopRank("admiral"));
         assertFalse(DisplacementTheorem.isTopRank("commodore"));
         assertFalse(DisplacementTheorem.isTopRank(null));
-        OfficerRanks.useForTests(List.of(new OfficerRank("ensign", 0, 0, 1, 1), new OfficerRank("grand_admiral", 0, 0, 1, 1)));
+        JSONArray ranks = new JSONArray().put(rank("ensign")).put(rank("grand_admiral"));
+        TestCsv.load("id", ExiledSector.configPath("atlas_officer_ranks.csv"), ranks, OfficerRanks::load);
         assertTrue(DisplacementTheorem.isTopRank("grand_admiral"));
         assertFalse(DisplacementTheorem.isTopRank("admiral"));
     }
 
     @Test
-    void admiralsDropItFromTierFifteenUpAtAboutThirtyPercent() {
-        int highest = drops("admiral", ChartTiers.HIGHEST_DROP_TIER);
-        int corrupted = drops("admiral", ChartTiers.HIGHEST_TIER);
-        assertTrue(highest > ROLLS * 0.25f && highest < ROLLS * 0.35f, String.valueOf(highest));
-        assertTrue(corrupted > ROLLS * 0.25f && corrupted < ROLLS * 0.35f, String.valueOf(corrupted));
+    void admiralsDropItFromTheHighestDropTierUpAtItsDropChance() {
+        float highest = drops("admiral", ChartTiers.HIGHEST_DROP_TIER) / (float) ROLLS;
+        float corrupted = drops("admiral", ChartTiers.HIGHEST_TIER) / (float) ROLLS;
+        assertEquals(DisplacementTheorem.DROP_CHANCE, highest, 0.05f);
+        assertEquals(DisplacementTheorem.DROP_CHANCE, corrupted, 0.05f);
     }
 
     @Test

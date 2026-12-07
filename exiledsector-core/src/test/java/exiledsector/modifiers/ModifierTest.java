@@ -15,20 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ModifierTest {
 
     @Test
-    void prefixesAndSuffixesSitUnderTheExplicitCategory() {
-        assertEquals(ModifierCategory.IMPLICIT, ModifierSlot.IMPLICIT.category());
-        assertEquals(ModifierCategory.EXPLICIT, ModifierSlot.PREFIX.category());
-        assertEquals(ModifierCategory.EXPLICIT, ModifierSlot.SUFFIX.category());
-    }
-
-    @Test
-    void onlyImplicitsAreNotExplicit() {
-        assertFalse(ModifierSlot.IMPLICIT.isExplicit());
-        assertTrue(ModifierSlot.PREFIX.isExplicit());
-        assertTrue(ModifierSlot.SUFFIX.isExplicit());
-    }
-
-    @Test
     void aSingleLineModifierIsNamedAfterItsEffect() {
         ModifierLine armor = ModifierLine.range("ARMOR_PERCENT", 10f, 5f);
         Modifier modifier = Modifier.single(ModifierSlot.IMPLICIT, armor);
@@ -75,7 +61,7 @@ class ModifierTest {
         ModifierLine.Parsed weighted = ModifierLine.parse("ARMOR_FLAT:10/15/20/30:750");
         ModifierLine.Parsed plain = ModifierLine.parse("HULL_PERCENT:4:6");
 
-        assertEquals(List.of(10f, 15f, 20f, 30f), weighted.line().hullValues());
+        assertEquals(List.of(10f, 15f, 20f, 30f), weighted.line().scaledValues());
         assertEquals("750", weighted.trailingField());
         assertNull(plain.trailingField());
     }

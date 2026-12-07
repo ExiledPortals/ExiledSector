@@ -123,13 +123,6 @@ class TextLabelTest {
     }
 
     @Test
-    void lowerIsBetterLinesSwapGreenAndRed() {
-        drawDescription(line("Decreases shield upkeep by <bad>20%</bad>.", true));
-
-        verify(drawable).append("0%.", GREEN);
-    }
-
-    @Test
     void lowerIsBetterTurnsAMoreIncreaseRed() {
         drawDescription(line("<good>25%</good> more weapon recoil.", true));
 

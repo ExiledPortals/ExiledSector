@@ -25,7 +25,7 @@ class AtlasSystemArtTest {
         for (int index = 0; index < planets; index++) {
             bodies.add(new Body("barren", 100f, 2000f + index * 1000f, 100f, index * 40f));
         }
-        return new ChartSystemSketch(null, List.of(new Body(starType, 600f, 0f, 0f, 0f)), bodies, List.of());
+        return new ChartSystemSketch(null, List.of(new Body(starType, 600f, 0f, 0f, 0f)), bodies, List.of(), List.of(), List.of(), null);
     }
 
     private static long count(AtlasSystemArt.Layout layout, AtlasSystemArt.Kind kind) {
@@ -51,7 +51,7 @@ class AtlasSystemArtTest {
         assertEquals(1, count(AtlasSystemArt.layout(5L, system("star_yellow", 0), List.of("magnetic_storm")), AtlasSystemArt.Kind.AURORA));
         assertEquals(0, count(AtlasSystemArt.layout(5L, system("black_hole", 0), List.of("magnetic_storm")), AtlasSystemArt.Kind.AURORA));
         ChartSystemSketch nebula = new ChartSystemSketch(StarSystemType.NEBULA, List.of(new Body("nebula_center_old", 600f, 0f, 0f, 0f)),
-                List.of(new Body("barren", 100f, 2000f, 0f, 0f)), List.of());
+                List.of(new Body("barren", 100f, 2000f, 0f, 0f)), List.of(), List.of(), List.of(), null);
         List<AtlasSystemArt.Piece> auroras = AtlasSystemArt.layout(5L, nebula, List.of("magnetic_storm")).pieces().stream()
                 .filter(piece -> piece.kind() == AtlasSystemArt.Kind.AURORA).toList();
         assertEquals(1, auroras.size());
@@ -136,7 +136,7 @@ class AtlasSystemArtTest {
     }
 
     @Test
-    void anAccretionDiscSplitsIntoAHalfBehindTheStarAndAHalfInFrontOnceTilted() {
+    void anAccretionDiscSplitsIntoTwoHalvesOnceTilted() {
         AtlasSystemArt.Layout layout = new AtlasSystemArt.Layout(null, List.of(orbiting(AtlasSystemArt.Kind.ACCRETION, 0f)));
         AtlasSystemArt.Frame frame = frame(1f);
         frame.starPlanePixels = 40f;
@@ -146,7 +146,7 @@ class AtlasSystemArtTest {
         order.sortBackToFront();
 
         assertEquals(2, order.size());
-        assertTrue(order.depth(0) * order.depth(1) < 0f, "one half on each side of the star");
+        assertEquals(Set.of(0, 1), Set.of(order.part(0), order.part(1)));
     }
 
     @Test

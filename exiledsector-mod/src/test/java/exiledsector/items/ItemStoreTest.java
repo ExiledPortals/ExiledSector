@@ -3,11 +3,11 @@ package exiledsector.items;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
-import exiledsector.MockSector;
 import exiledsector.items.modifier.ItemRoller;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -22,19 +22,14 @@ import static org.mockito.Mockito.when;
 
 class ItemStoreTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private ItemDefinition military;
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         military = HullItemRows.registerMilitary();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        ItemDefinitions.clear();
     }
 
     private static CargoStackAPI stack(SpecialItemData special, float size) {
@@ -49,7 +44,7 @@ class ItemStoreTest {
         ItemStore store = ItemStore.get();
 
         assertTrue(store.owned().isEmpty());
-        assertSame(store, mockSector.persistentData.get(ItemStore.dataKey()));
+        assertSame(store, game.persistentData().get(ItemStore.dataKey()));
         assertSame(store, ItemStore.get());
     }
 

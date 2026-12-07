@@ -10,11 +10,12 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
-import exiledsector.MockSector;
 import exiledsector.skills.PhantomHullModStatus;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
@@ -168,36 +169,26 @@ class PhantomHullModRefitHiderTest {
         return list;
     }
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private Core core;
-    private MockSector mockSector;
     private SectorAPI sector;
     private CampaignState campaignState;
 
     @BeforeEach
     void setUp() {
-        PhantomHullModRefitHider.resetForTests();
-        PhantomHullModStatus.clear();
         PhantomHullModStatus.markActive("safetyoverrides");
         PhantomHullModStatus.markActive("heavyarmor");
         core = new Core();
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.hasTag("exiledSector_installed_safetyoverrides")).thenReturn(true);
-        when(variant.hasTag("exiledSector_installed_inactive_phantom")).thenReturn(true);
-        core.tab.refitPanel.shipDisplay.variant = variant;
+        core.tab.refitPanel.shipDisplay.variant = TestVariant.variant()
+                .tags("exiledSector_installed_safetyoverrides", "exiledSector_installed_inactive_phantom").build();
 
         campaignState = mock(CampaignState.class, withSettings().defaultAnswer(CALLS_REAL_METHODS));
         campaignState.core = core;
         doReturn(null).when(campaignState).getCurrentInteractionDialog();
-        mockSector = new MockSector();
-        sector = mockSector.sector;
+        sector = game.sector();
         when(sector.getCampaignUI()).thenReturn(campaignState);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        PhantomHullModRefitHider.resetForTests();
-        PhantomHullModStatus.clear();
     }
 
     private static Row row(String id) {
@@ -283,7 +274,7 @@ class PhantomHullModRefitHiderTest {
 
     @Test
     void aListRebuiltWithAPhantomInItIsHiddenByOneScheduledPassWhateverRebuiltIt() {
-        mockSector.global.when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
         refitMods().list.items.add(row("safetyoverrides"));
 
         PhantomHullModRefitHider.requestRefresh();
@@ -301,7 +292,7 @@ class PhantomHullModRefitHiderTest {
 
     @Test
     void aRebuildAfterThePassRanSchedulesAnotherOne() {
-        mockSector.global.when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
         when(sector.hasTransientScript(any())).thenReturn(true);
         PhantomHullModRefitHider.requestRefresh();
         scheduledHide().advance(0f);
@@ -313,7 +304,7 @@ class PhantomHullModRefitHiderTest {
 
     @Test
     void aPassLostWithAReloadedSaveIsScheduledAgain() {
-        mockSector.global.when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
         PhantomHullModRefitHider.requestRefresh();
 
         PhantomHullModRefitHider.requestRefresh();
@@ -323,7 +314,7 @@ class PhantomHullModRefitHiderTest {
 
     @Test
     void nothingIsScheduledOutsideTheCampaign() {
-        mockSector.global.when(Global::getCurrentState).thenReturn(GameState.COMBAT);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.COMBAT);
 
         PhantomHullModRefitHider.requestRefresh();
 

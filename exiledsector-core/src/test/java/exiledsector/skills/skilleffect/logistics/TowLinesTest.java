@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.logistics;
 
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -36,10 +35,6 @@ class TowLinesTest {
 
     private static FleetMemberAPI ship(HullSize hullSize, float burnLevel) {
         return ship(hullSize, burnLevel, 0f, false);
-    }
-
-    private static CampaignFleetAPI fleet(List<FleetMemberAPI> members) {
-        return FleetContributors.fleetOf(members);
     }
 
     private static float burnLevel(FleetMemberAPI member) {
@@ -105,7 +100,7 @@ class TowLinesTest {
         FleetMemberAPI tug = tug(HullSize.CRUISER, 9f);
         FleetMemberAPI first = ship(HullSize.FRIGATE, 6f);
         FleetMemberAPI second = ship(HullSize.FRIGATE, 7f);
-        CampaignFleetAPI fleet = fleet(List.of(tug, first, second));
+        List<FleetMemberAPI> fleet = List.of(tug, first, second);
 
         TowLines.apply(fleet);
         assertEquals(7f, burnLevel(first), EPSILON);

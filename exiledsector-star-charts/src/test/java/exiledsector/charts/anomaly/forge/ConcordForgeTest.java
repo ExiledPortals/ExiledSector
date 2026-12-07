@@ -7,18 +7,18 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ghosts.BaseSensorGhost;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.ProjectFiles;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.content.ChartSites;
-import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.i18n.Translation;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.nio.charset.StandardCharsets;
@@ -45,7 +45,8 @@ import static org.mockito.Mockito.when;
 
 class ConcordForgeTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private MemoryAPI sectorMemory;
     private StarSystemAPI system;
     private final List<SectorEntityToken> added = new ArrayList<>();
@@ -53,9 +54,7 @@ class ConcordForgeTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        sectorMemory = FakeChartContentEngine.memory();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
+        sectorMemory = game.memory();
         system = mock(StarSystemAPI.class);
         PlanetAPI star = mock(PlanetAPI.class);
         when(star.getLocation()).thenReturn(new Vector2f());
@@ -71,17 +70,12 @@ class ConcordForgeTest {
         when(system.getScripts()).thenAnswer(invocation -> new ArrayList<>(scripts));
     }
 
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
-
     private SectorEntityToken entity() {
         Set<String> tags = new HashSet<>();
         CustomCampaignEntityAPI entity = mock(CustomCampaignEntityAPI.class);
         doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(entity).addTag(anyString());
         when(entity.hasTag(anyString())).thenAnswer(invocation -> tags.contains((String) invocation.getArgument(0)));
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        MemoryAPI memory = new Memory();
         when(entity.getMemoryWithoutUpdate()).thenReturn(memory);
         when(entity.getLocation()).thenReturn(new Vector2f(3000f, 0f));
         when(entity.getContainingLocation()).thenReturn(system);
@@ -176,7 +170,7 @@ class ConcordForgeTest {
 
         ConcordForge.silence(forge);
 
-        assertTrue(glow.silenced());
+        assertEquals(0f, glow.brightness());
         assertTrue(ghosts().isEmpty());
     }
 

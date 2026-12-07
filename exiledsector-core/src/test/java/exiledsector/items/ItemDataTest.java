@@ -33,10 +33,8 @@ class ItemDataTest {
 
     @Test
     void aDefinitionIsAHullItemOnlyWhenItFitsAHullSection() {
-        ItemDefinition plate = new ItemDefinition("plate", ItemKind.ARMOR_PLATING, "Plate", ItemDefinition.FALLBACK_ICON, 20f, false, "",
-                List.of(), List.of(), null);
-        ItemDefinition chart = new ItemDefinition("chart", null, "Chart", ItemDefinition.FALLBACK_ICON, 20f, false, "",
-                List.of(), List.of(), null, ItemType.STAR_CHART, null, List.of(), ItemDefinition.NO_SOCKET_LIMIT);
+        ItemDefinition plate = TestItemDefinition.definition("plate", ItemKind.ARMOR_PLATING).build();
+        ItemDefinition chart = TestItemDefinition.definition("chart").type(ItemType.STAR_CHART).build();
 
         assertTrue(plate.isHullItem());
         assertFalse(chart.isHullItem());

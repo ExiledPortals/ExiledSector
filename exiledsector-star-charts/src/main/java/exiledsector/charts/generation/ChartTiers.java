@@ -127,15 +127,6 @@ public final class ChartTiers {
         return TIERS.get().extrasByTier().getOrDefault(clamp(tier), ChartTierExtras.MISSING);
     }
 
-    public static int firstColonyItemTier() {
-        for (int tier = LOWEST_TIER; tier <= HIGHEST_TIER; tier++) {
-            if (colonyItemChance(tier) > 0f) {
-                return tier;
-            }
-        }
-        return 0;
-    }
-
     public static int tierForLevel(int level) {
         int matchingTier = LOWEST_TIER;
         for (int tier = LOWEST_TIER; tier <= HIGHEST_DROP_TIER; tier++) {
@@ -182,9 +173,5 @@ public final class ChartTiers {
 
     static int scaledLevel(int level, int strengthBonusPercent) {
         return Math.round(level * (1f + strengthBonusPercent / ChartTier.PERCENT));
-    }
-
-    public static void resetForTests() {
-        TIERS.clear();
     }
 }

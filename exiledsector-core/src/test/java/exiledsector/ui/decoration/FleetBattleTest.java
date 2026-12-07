@@ -31,23 +31,23 @@ class FleetBattleTest {
             BattleEffects effects = new BattleEffects();
             FleetBattle battle = FleetBattle.start(west, east, random);
             assertFalse(west.isFree());
-            int mostEffects = 0;
+            boolean sawEffects = false;
             boolean metNearTheMiddle = false;
             for (int frame = 0; frame < 60 * 400 && !battle.isOver(); frame++) {
                 west.advance(FRAME_SECONDS);
                 east.advance(FRAME_SECONDS);
                 battle.advance(FRAME_SECONDS, random, effects);
                 effects.advance(FRAME_SECONDS);
-                mostEffects = Math.max(mostEffects, effects.size());
-                if (battle.isFighting()) {
+                sawEffects |= !effects.isEmpty();
+                if (west.flight().isAtHold() && east.flight().isAtHold()) {
                     metNearTheMiddle |= Math.abs(west.flight().positionX()) < 400f && Math.abs(east.flight().positionX()) < 400f;
                 }
             }
 
             assertTrue(battle.isOver(), "seed " + seed);
             assertTrue(metNearTheMiddle, "seed " + seed);
-            assertTrue(mostEffects > 0, "seed " + seed);
-            FactionFleet winner = battle.winner();
+            assertTrue(sawEffects, "seed " + seed);
+            FactionFleet winner = battle.loser() == west ? east : west;
             assertTrue(battle.loser().isDestroyed(), "seed " + seed);
             assertFalse(winner.isDestroyed());
             assertSame(winner == west ? westFlagship : eastFlagship, winner.ships().get(0));
@@ -64,7 +64,7 @@ class FleetBattleTest {
         for (int battle = 0; battle < 400; battle++) {
             FactionFleet strong = fleet("hegemony", WEST, random, HullSize.CAPITAL_SHIP, HullSize.CRUISER, HullSize.DESTROYER);
             FactionFleet weak = fleet("pirates", EAST, random, HullSize.FRIGATE);
-            if (FleetBattle.start(strong, weak, random).winner() == strong) {
+            if (FleetBattle.start(strong, weak, random).loser() == weak) {
                 strongWins++;
             }
         }

@@ -1,24 +1,23 @@
 package exiledsector.compat;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.MockSector;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestStats;
+import exiledsector.testkit.TestVariant;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import second_in_command.SCUtils;
 
 import java.util.List;
@@ -34,47 +33,39 @@ import static org.mockito.Mockito.when;
 
 class SecondInCommandCompatTest {
 
-    private MockSector mockSector;
-    private ModManagerAPI modManager;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SettingsAPI settings;
     private FleetMemberAPI member;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        modManager = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
+        settings = game.settings();
         when(settings.getScriptClassLoader()).thenReturn(getClass().getClassLoader());
 
-        mockSector = new MockSector();
-        CampaignFleetAPI playerFleet = mockSector.playerFleet();
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
+        FleetDataAPI fleetData = game.playerFleetData();
         member = mock(FleetMemberAPI.class);
         when(member.getFleetData()).thenReturn(fleetData);
-        when(fleetData.getFleet()).thenReturn(playerFleet);
-        when(playerFleet.getFleetData()).thenReturn(fleetData);
+        when(fleetData.getFleet()).thenReturn(game.playerFleet());
         when(fleetData.getMembersListCopy()).thenReturn(List.of(member));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
         SCUtils.ACTIVE_SKILLS.clear();
         SCUtils.failure = null;
-        SecondInCommandCompat.clearCachedLookups();
     }
 
     @AfterEach
     void tearDown() {
-        mockSector.close();
         SCUtils.ACTIVE_SKILLS.clear();
         SCUtils.failure = null;
-        SecondInCommandCompat.clearCachedLookups();
     }
 
     private void enableSecondInCommandWith(String... activeSkillIds) {
-        when(modManager.isModEnabled(SecondInCommandCompat.MOD_ID)).thenReturn(true);
+        game.enableMods(SecondInCommandCompat.MOD_ID);
         SCUtils.ACTIVE_SKILLS.addAll(List.of(activeSkillIds));
     }
 
     private MutableShipStatsAPI mockStats() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, Answers.RETURNS_DEEP_STUBS);
+        MutableShipStatsAPI stats = TestStats.create();
         when(stats.getFleetMember()).thenReturn(member);
         return stats;
     }
@@ -122,8 +113,7 @@ class SecondInCommandCompatTest {
 
     @Test
     void detectsAHullModParkedAsADeactivatedSMod() {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.hasTag("sc_inactive_smods_hbi")).thenReturn(true);
+        ShipVariantAPI variant = TestVariant.variant().tags("sc_inactive_smods_hbi").build();
 
         assertTrue(SecondInCommandCompat.hasDeactivatedSMod(variant, "hbi"));
         assertFalse(SecondInCommandCompat.hasDeactivatedSMod(variant, "heavyarmor"));
@@ -170,7 +160,7 @@ class SecondInCommandCompatTest {
 
         FighterSkillEffect.CONVERTED_HANGAR_MIN_CREW_FLAT.apply(stats, "node", 20f);
 
-        verify(stats.getMinCrewMod()).modifyFlat("node", 20f);
+        assertEquals(20f, stats.getMinCrewMod().getFlatBonus("node").value);
     }
 
     @Test
@@ -180,26 +170,17 @@ class SecondInCommandCompatTest {
 
         FighterSkillEffect.CONVERTED_HANGAR_MIN_CREW_FLAT.apply(stats, "node", 20f);
 
-        verify(stats.getMinCrewMod()).modifyFlat("node", 0f);
+        assertEquals(0f, stats.getMinCrewMod().computeEffective(0f));
     }
 
     @Test
     void convertedHangarPenaltyIsWaivedByTheVanillaWaiverStat() {
         MutableShipStatsAPI stats = mockStats();
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class, Answers.RETURNS_DEEP_STUBS);
-        StatBonus waiver = mock(StatBonus.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(Stats.CONVERTED_HANGAR_NO_CREW_INCREASE)).thenReturn(waiver);
-        when(waiver.computeEffective(0f)).thenReturn(1f);
+        stats.getDynamic().getMod(Stats.CONVERTED_HANGAR_NO_CREW_INCREASE).modifyFlat("waiver", 1f);
 
         FighterSkillEffect.CONVERTED_HANGAR_MIN_CREW_FLAT.apply(stats, "node", 20f);
 
-        verify(stats.getMinCrewMod()).modifyFlat("node", 0f);
-    }
-
-    @Test
-    void convertedHangarPenaltiesSupportTemporaryGating() {
-        assertTrue(FighterSkillEffect.CONVERTED_HANGAR_REFIT_TIME_MULT.supportsTemporaryGating());
+        assertEquals(0f, stats.getMinCrewMod().computeEffective(0f));
     }
 
     @Test

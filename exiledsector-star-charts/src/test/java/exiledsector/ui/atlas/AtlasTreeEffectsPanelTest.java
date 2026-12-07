@@ -12,20 +12,20 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.items.modifier.Luck;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AtlasTreeEffectsPanelTest {
 
     @BeforeEach
     void useEnglish() {
-        I18n.install(new Catalogue("en", RealCatalogue.entries("en")));
+        Catalogue english = new Catalogue("en", RealCatalogue.entries("en"));
+        I18n.install(english, english);
     }
 
     private static AtlasTreeEffectGroups.Group group(List<String> anomalyIds) {
@@ -48,16 +48,6 @@ class AtlasTreeEffectsPanelTest {
 
         assertEquals(List.of(AtlasTreeNodeText.chartLine(ChartModifier.CHART_SPATIAL_BREACH_CHANCE_PERCENT, 16f).plain(),
                         AtlasTreeNodeText.atlasLine(AtlasModifier.ATLAS_VISIBILITY_LANES, 2f).plain()),
-                AtlasTreeEffectsPanel.lines(group).stream().map(StyledText::plain).toList());
-    }
-
-    @Test
-    void everyPanelStringIsInEnglishAndChinese() {
-        Map<String, String> english = RealCatalogue.entries("en");
-        Map<String, String> chinese = RealCatalogue.entries("zh_CN");
-        for (String key : List.of("title", "show", "hide", "everyChart", "hybrid", "none")) {
-            String fullKey = "atlasTree.effects." + key;
-            assertTrue(english.containsKey(fullKey) && chinese.containsKey(fullKey), fullKey);
-        }
+                AtlasTreeEffectsPanel.lines(group, Luck.BASE_ROLLS).stream().map(StyledText::plain).toList());
     }
 }

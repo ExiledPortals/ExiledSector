@@ -42,10 +42,6 @@ public enum RewardGroup {
         return kind;
     }
 
-    public CraftingTier tier() {
-        return tier;
-    }
-
     public String labelKey() {
         return LABEL_KEY_PREFIX + id;
     }

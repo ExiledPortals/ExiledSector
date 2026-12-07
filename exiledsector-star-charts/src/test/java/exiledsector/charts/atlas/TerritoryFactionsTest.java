@@ -1,6 +1,5 @@
 package exiledsector.charts.atlas;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,11 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TerritoryFactionsTest {
-
-    @AfterEach
-    void restoreNeutralFactions() {
-        TerritoryExclusions.useForTests(Set.of());
-    }
 
     private static AtlasRegion region(String regionId, Map<String, Float> factionWeights) {
         return TestAtlasRules.region(regionId, 5f, factionWeights);
@@ -40,7 +34,7 @@ class TerritoryFactionsTest {
 
     @Test
     void independentsMercenariesThePlayerAndNeutralFactionsHoldNoTerritory() {
-        TerritoryExclusions.useForTests(Set.of("derelict"));
+        TestTerritories.excludeFromTerritory("derelict");
 
         assertTrue(TerritoryFactions.canHoldTerritory("pirates"));
         assertFalse(TerritoryFactions.canHoldTerritory("independent"));
@@ -52,7 +46,7 @@ class TerritoryFactionsTest {
 
     @Test
     void theBoardDrawsOnEveryTerritoryFactionOfTheNormalPoolAndTheRegionPools() {
-        TerritoryExclusions.useForTests(Set.of("derelict"));
+        TestTerritories.excludeFromTerritory("derelict");
         AtlasRules rules = rules(List.of(region(AtlasRegion.NORMAL, Map.of()), region("badlands", Map.of("luddic_path", 1f, "derelict", 1f))));
 
         assertEquals(Set.of("pirates", "hegemony", "luddic_path"), TerritoryFactions.boardFactions(rules).keySet());
@@ -61,7 +55,7 @@ class TerritoryFactionsTest {
 
     @Test
     void unclaimedSystemsAreIndependentOrMercenaryUnlessTheRegionHasOnlyNeutralFactions() {
-        TerritoryExclusions.useForTests(Set.of("derelict"));
+        TestTerritories.excludeFromTerritory("derelict");
         AtlasRegion normal = region(AtlasRegion.NORMAL, Map.of());
         AtlasRegion graveyard = region("graveyard", Map.of("derelict", 1f));
         AtlasRules rules = rules(List.of(normal, graveyard));
@@ -85,7 +79,7 @@ class TerritoryFactionsTest {
 
     @Test
     void theNormalRegionAndRegionsWithoutTerritoryFactionsHaveNoHoldouts() {
-        TerritoryExclusions.useForTests(Set.of("remnant"));
+        TestTerritories.excludeFromTerritory("remnant");
         AtlasCell cell = new AtlasCell(4, -2);
 
         assertNull(TerritoryFactions.holdoutFaction(7L, region(AtlasRegion.NORMAL, Map.of("pirates", 1f, "hegemony", 1f)), cell, "tritachyon"));

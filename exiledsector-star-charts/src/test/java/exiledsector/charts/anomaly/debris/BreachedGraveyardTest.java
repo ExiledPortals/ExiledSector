@@ -3,14 +3,14 @@ package exiledsector.charts.anomaly.debris;
 import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -28,21 +28,16 @@ class BreachedGraveyardTest {
 
     private static final ChartGenContext GRAVEYARD = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_ANOMALOUS_DEBRIS_BREACH_FIELD, 1f)));
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private final List<CampaignTerrainAPI> terrains = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         when(system.getTerrainCopy()).thenAnswer(invocation -> new ArrayList<>(terrains));
         when(system.getFleets()).thenReturn(new ArrayList<>());
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private AnomalyContentSite site(ChartGenContext context) {

@@ -1,5 +1,7 @@
 package exiledsector.console;
 
+import exiledsector.ExiledSector;
+import exiledsector.TestCsv;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.officer.scar.ScarTable;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +20,8 @@ class GrantScarsCommandTest {
 
     @BeforeEach
     void loadScars() throws Exception {
-        ScarTable.register(ChartTables.csvRows("data/config/exiledSector/atlas_officer_scars.csv"));
+        String scarsPath = ExiledSector.configPath("atlas_officer_scars.csv");
+        TestCsv.load("id", scarsPath, ChartTables.csvRows(scarsPath), ScarTable::load);
     }
 
     @Test

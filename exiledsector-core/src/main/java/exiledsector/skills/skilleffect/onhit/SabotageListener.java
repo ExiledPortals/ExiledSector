@@ -39,10 +39,6 @@ final class SabotageListener extends ShipCombatListener implements DamageDealtMo
         IntrusionListener.ensureOn(ownerShip);
     }
 
-    float remainingSeconds() {
-        return buff.secondsLeft();
-    }
-
     @Override
     public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         if (target instanceof ShipAPI targetShip && !targetShip.isFighter() && watchedTargets.add(targetShip)) {

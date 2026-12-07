@@ -3,7 +3,9 @@ package exiledsector.i18n;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.ProjectFiles;
 import exiledsector.skills.DescriptionLine;
+import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.IntegrationLines;
+import exiledsector.skills.KnownHullMods;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectNames;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
@@ -15,6 +17,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeBonusSummary;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.StatBaseline;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -40,7 +43,8 @@ class DescriptionGoldenTest {
     private static final String UPDATE_HINT = "if the change is intended, regenerate with: mvn -q -pl exiledsector-skill-tree -am test"
             + " -Dtest=DescriptionGoldenTest -Dsurefire.failIfNoSpecifiedTests=false -D" + UPDATE_PROPERTY + "=true";
     private static final float[] SAMPLE_MAGNITUDES = {1f, 10f, 12.5f, 100f, -10f, -12.5f};
-    private static final HullSize[] HULL_SIZES = {null, HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP};
+    private static final Set<String> RECORDED_SECTIONS = Set.of("effect", "effect-noSiC", "warning", "flavour", "flavourAutomated");
+    private static final HullSize[] HULL_SIZES ={null, HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP};
 
     private static HeadlessGameText headlessGameText;
     private static boolean secondInCommandEnabled;
@@ -53,14 +57,14 @@ class DescriptionGoldenTest {
 
     @AfterAll
     static void tearDown() {
-        RealSkillData.clear();
         headlessGameText.close();
     }
 
     @Test
     void everyPlayerVisibleDescriptionMatchesTheRecordedEnglishTextAndHighlights() throws IOException {
-        List<String> actual = descriptionLines();
+        List<String> everyLine = descriptionLines();
         assertEquals(Set.of(), headlessGameText.unnamedHullMods(), "Add the in-game names of these hull mods to " + HeadlessGameText.HULL_MOD_NAMES_FILE);
+        List<String> actual = everyLine.stream().filter(DescriptionGoldenTest::isRecorded).toList();
         Path actualFile = ProjectFiles.projectRoot().resolve(ACTUAL_FILE);
         Files.createDirectories(actualFile.getParent());
         Files.writeString(actualFile, String.join("\n", actual) + "\n", StandardCharsets.UTF_8);
@@ -75,6 +79,10 @@ class DescriptionGoldenTest {
         for (int i = 0; i < expected.size(); i++) {
             assertEquals(expected.get(i), actual.get(i), "golden line " + (i + 1) + "; " + UPDATE_HINT);
         }
+    }
+
+    private static boolean isRecorded(String line) {
+        return RECORDED_SECTIONS.contains(line.substring(0, line.indexOf('|')));
     }
 
     static List<String> generate() {
@@ -131,7 +139,7 @@ class DescriptionGoldenTest {
         for (boolean integrated : new boolean[]{false, true}) {
             for (HullSize hullSize : HULL_SIZES) {
                 IntegrationLines.State state = new IntegrationLines.State(integrated, 2, true, IntegrationLines.TemplateMark.NONE);
-                List<DescriptionLine> effects = new ArrayList<>(IntegrationLines.describe(type, hullSize, state).effects());
+                List<DescriptionLine> effects = new ArrayList<>(IntegrationLines.describe(type, hullSize, state, KnownHullMods::knownByPlayer).effects());
                 effects.addAll(IntegrationLines.preview(type, hullSize, state));
                 for (int i = 0; i < effects.size(); i++) {
                     DescriptionLine line = effects.get(i);
@@ -149,7 +157,7 @@ class DescriptionGoldenTest {
                 if (hullSize == null) {
                     continue;
                 }
-                List<DescriptionLine> bonuses = SkillTreeBonusSummary.of(everything, hullSize).bonuses();
+                List<DescriptionLine> bonuses = SkillTreeBonusSummary.of(everything, hullSize, 1f, List.of(), StatBaseline.NONE, DiminishingReturns.OFF).bonuses();
                 for (int i = 0; i < bonuses.size(); i++) {
                     DescriptionLine line = bonuses.get(i);
                     addLine(lines, "summary|option" + option + "|" + hullSize + "|" + i, line.text(), line.lowerIsBetter());

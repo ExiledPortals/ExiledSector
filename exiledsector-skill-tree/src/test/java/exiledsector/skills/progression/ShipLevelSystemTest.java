@@ -1,23 +1,18 @@
 package exiledsector.skills.progression;
 
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillType;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -25,11 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ShipLevelSystemTest {
 
     private static final float XP_BASE = 100f;
@@ -37,15 +28,15 @@ class ShipLevelSystemTest {
     private static final int NO_GROWTH_CUTOFF = 50;
     private static final int OP_COST_PER_NODE = 3;
 
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private static ShipLevelSystem.LevelCurve curve(int growthCutoffLevel, int maxLevel) {
         return new ShipLevelSystem.LevelCurve(XP_BASE, XP_GROWTH, growthCutoffLevel, 0f, 1, maxLevel);
     }
 
     private static SkillNode node(String id) {
-        SkillType type = new SkillType.Builder(id, id, "a.png", SkillTier.SMALL)
-                .effects(List.of())
-                .build();
-        return new SkillNode(id, type, List.of(), 0f, 0f);
+        return TestTrees.unregistered(id, TestTrees.type(id, id, SkillTier.SMALL).build());
     }
 
     @Test
@@ -101,16 +92,17 @@ class ShipLevelSystemTest {
 
     @Test
     void theDefaultCurveGrowsSteadilyUntilTheRampThenEachLevelOutgrowsTheOneBefore() {
+        float defaultGrowth = 1f + ShipLevelConfig.DEFAULT_XP_GROWTH_PERCENT / 100f;
         ShipLevelSystem.LevelCurve defaultCurve = new ShipLevelSystem.LevelCurve(ShipLevelConfig.DEFAULT_XP_BASE,
-                1f + ShipLevelConfig.DEFAULT_XP_GROWTH_PERCENT / 100f, ShipLevelConfig.DEFAULT_XP_GROWTH_CUTOFF_LEVEL,
+                defaultGrowth, ShipLevelConfig.DEFAULT_XP_GROWTH_CUTOFF_LEVEL,
                 ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_PERCENT / 100f, ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_START_LEVEL,
                 ShipLevelConfig.DEFAULT_MAX_LEVEL);
         int rampStart = ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_START_LEVEL;
 
         for (int level = 1; level < rampStart; level++) {
-            assertEquals(1.13f, defaultCurve.xpToReachNextLevel(level) / defaultCurve.xpToReachNextLevel(level - 1), 1e-4f);
+            assertEquals(defaultGrowth, defaultCurve.xpToReachNextLevel(level) / defaultCurve.xpToReachNextLevel(level - 1), 1e-4f);
         }
-        float previousGrowth = 1.13f;
+        float previousGrowth = defaultGrowth;
         for (int level = rampStart; level < ShipLevelConfig.DEFAULT_MAX_LEVEL; level++) {
             float growth = defaultCurve.xpToReachNextLevel(level) / defaultCurve.xpToReachNextLevel(level - 1);
             assertTrue(growth > previousGrowth, "level " + level);
@@ -224,35 +216,22 @@ class ShipLevelSystemTest {
 
     @Test
     void awardXpToFleetAwardsXpToEveryMember() {
-        try (MockedStatic<LunaSettings> lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-             MockSector mockSector = new MockSector()) {
-            lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(null);
+        game.sector();
 
-            CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-            FleetDataAPI fleetData = mock(FleetDataAPI.class);
-            when(fleet.getFleetData()).thenReturn(fleetData);
-            FleetMemberAPI memberA = mockMember("ship-a");
-            FleetMemberAPI memberB = mockMember("ship-b");
-            when(fleetData.getMembersListCopy()).thenReturn(List.of(memberA, memberB));
+        ShipLevelSystem.awardXpToFleet(TestFleet.of(member("ship-a"), member("ship-b")), 40f);
 
-            ShipLevelSystem.awardXpToFleet(fleet, 40f);
-
-            assertEquals(40f, ShipSkillDataManager.get("ship-a").getXp());
-            assertEquals(40f, ShipSkillDataManager.get("ship-b").getXp());
-        }
+        assertEquals(40f, ShipSkillDataManager.get("ship-a").getXp());
+        assertEquals(40f, ShipSkillDataManager.get("ship-b").getXp());
     }
 
     @Test
     void awardXpToMemberAwardsXpToThatShipOnly() {
-        try (MockedStatic<LunaSettings> lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-             MockSector mockSector = new MockSector()) {
-            lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(null);
+        game.sector();
 
-            ShipLevelSystem.awardXpToMember(mockMember("ship-a"), 40f);
+        ShipLevelSystem.awardXpToMember(member("ship-a"), 40f);
 
-            assertEquals(40f, ShipSkillDataManager.get("ship-a").getXp());
-            assertEquals(0f, ShipSkillDataManager.get("ship-b").getXp());
-        }
+        assertEquals(40f, ShipSkillDataManager.get("ship-a").getXp());
+        assertEquals(0f, ShipSkillDataManager.get("ship-b").getXp());
     }
 
     @Test
@@ -262,50 +241,30 @@ class ShipLevelSystemTest {
 
     @Test
     void shipsBelowTheFleetsHighestLevelShipEarnCatchUpXp() {
-        try (MockedStatic<LunaSettings> lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-             MockSector mockSector = new MockSector()) {
-            lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(null);
-            lunaSettingsMock.when(() -> LunaSettings.getFloat(anyString(), anyString())).thenReturn(null);
-            ShipLevelSystem.raiseToLevel(ShipSkillDataManager.get("veteran"), 20, List.of());
-            ShipLevelSystem.raiseToLevel(ShipSkillDataManager.get("middling"), 15, List.of());
+        game.sector();
+        ShipLevelSystem.raiseToLevel(ShipSkillDataManager.get("veteran"), 20, List.of());
+        ShipLevelSystem.raiseToLevel(ShipSkillDataManager.get("middling"), 15, List.of());
 
-            CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-            FleetDataAPI fleetData = mock(FleetDataAPI.class);
-            when(fleet.getFleetData()).thenReturn(fleetData);
-            List<FleetMemberAPI> members = List.of(mockMember("veteran"), mockMember("middling"), mockMember("fresh"));
-            when(fleetData.getMembersListCopy()).thenReturn(members);
+        float highest = ShipLevelSystem.awardXpToFleet(TestFleet.of(member("veteran"), member("middling"), member("fresh")), 10f);
 
-            float highest = ShipLevelSystem.awardXpToFleet(fleet, 10f);
-
-            assertEquals(10f, ShipSkillDataManager.get("veteran").getXp(), 0.001f);
-            assertEquals(15f, ShipSkillDataManager.get("middling").getXp(), 0.001f);
-            assertEquals(30f, ShipSkillDataManager.get("fresh").getXp(), 0.001f);
-            assertEquals(3f, highest, 0.001f);
-        }
+        assertEquals(10f, ShipSkillDataManager.get("veteran").getXp(), 0.001f);
+        assertEquals(15f, ShipSkillDataManager.get("middling").getXp(), 0.001f);
+        assertEquals(30f, ShipSkillDataManager.get("fresh").getXp(), 0.001f);
+        assertEquals(3f, highest, 0.001f);
     }
 
     @Test
     void aShipAboveTheMaxLevelSetsTheCatchUpAsIfItWereAtTheMax() {
-        try (MockedStatic<LunaSettings> lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-             MockSector mockSector = new MockSector()) {
-            lunaSettingsMock.when(() -> LunaSettings.getInt(anyString(), anyString())).thenReturn(null);
-            lunaSettingsMock.when(() -> LunaSettings.getFloat(anyString(), anyString())).thenReturn(null);
-            ShipSkillData overLevelled = ShipSkillDataManager.get("captured");
-            for (int level = 0; level < ShipLevelConfig.DEFAULT_MAX_LEVEL + 9; level++) {
-                overLevelled.incrementLevel();
-            }
-            ShipLevelSystem.raiseToLevel(ShipSkillDataManager.get("middling"), ShipLevelConfig.DEFAULT_MAX_LEVEL - 5, List.of());
-
-            CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-            FleetDataAPI fleetData = mock(FleetDataAPI.class);
-            when(fleet.getFleetData()).thenReturn(fleetData);
-            List<FleetMemberAPI> members = List.of(mockMember("captured"), mockMember("middling"));
-            when(fleetData.getMembersListCopy()).thenReturn(members);
-
-            ShipLevelSystem.awardXpToFleet(fleet, 10f);
-
-            assertEquals(15f, ShipSkillDataManager.get("middling").getXp(), 0.001f);
+        game.sector();
+        ShipSkillData overLevelled = ShipSkillDataManager.get("captured");
+        for (int level = 0; level < ShipLevelConfig.DEFAULT_MAX_LEVEL + 9; level++) {
+            overLevelled.incrementLevel();
         }
+        ShipLevelSystem.raiseToLevel(ShipSkillDataManager.get("middling"), ShipLevelConfig.DEFAULT_MAX_LEVEL - 5, List.of());
+
+        ShipLevelSystem.awardXpToFleet(TestFleet.of(member("captured"), member("middling")), 10f);
+
+        assertEquals(15f, ShipSkillDataManager.get("middling").getXp(), 0.001f);
     }
 
     @Test
@@ -348,7 +307,7 @@ class ShipLevelSystemTest {
         assertEquals(3, data.getLevel());
     }
 
-    private static FleetMemberAPI mockMember(String id) {
-        return MockShips.member(id).hullSize(HullSize.FRIGATE).build();
+    private static FleetMemberAPI member(String id) {
+        return TestMember.member(id).hullSize(HullSize.FRIGATE).build();
     }
 }

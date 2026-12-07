@@ -1,18 +1,18 @@
 package exiledsector.skills.skilleffect.movement;
 
 import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.EngineSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -21,48 +21,41 @@ class FlagshipPaceListenerTest {
     private static final float EPSILON = 1e-4f;
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
-    private static ShipAPI ship(int owner, PersonAPI captain, float hullTopSpeed) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.getCaptain()).thenReturn(captain);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.isFighter()).thenReturn(false);
-        when(ship.getHullSize()).thenReturn(ShipAPI.HullSize.CRUISER);
-        when(ship.getHullSpec().getEngineSpec().getMaxSpeed()).thenReturn(hullTopSpeed);
+    private static ShipAPI ship(TestShip builder, PersonAPI captain, float hullTopSpeed) {
+        ShipAPI ship = builder.hullSize(ShipAPI.HullSize.CRUISER).captain(captain).build();
+        EngineSpecAPI engineSpec = mock(EngineSpecAPI.class);
+        when(engineSpec.getMaxSpeed()).thenReturn(hullTopSpeed);
+        when(ship.getHullSpec().getEngineSpec()).thenReturn(engineSpec);
         return ship;
     }
 
-    private static ShipAPI escort(PersonAPI commander, MutableStat topSpeed) {
-        ShipAPI escort = ship(0, mock(PersonAPI.class), 60f);
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getFleetCommanderForStats()).thenReturn(commander);
-        when(escort.getMutableStats().getFleetMember()).thenReturn(member);
-        when(escort.getMutableStats().getDynamic().getValue(FlagshipPaceListener.FLAGSHIP_SPEED_SHARE_PERCENT_KEY, 0f)).thenReturn(50f);
-        when(escort.getMutableStats().getMaxSpeed()).thenReturn(topSpeed);
-        return escort;
+    private static ShipAPI ship(int owner, PersonAPI captain, float hullTopSpeed) {
+        return ship(TestShip.ship().owner(owner), captain, hullTopSpeed);
     }
 
-    private void deployed(List<ShipAPI> ships) {
-        when(combat.engine().getShips()).thenReturn(ships);
+    private static ShipAPI escort(PersonAPI commander) {
+        FleetMemberAPI member = mock(FleetMemberAPI.class);
+        when(member.getFleetCommanderForStats()).thenReturn(commander);
+        return ship(TestShip.ship().member(member).stat(MutableShipStatsAPI::getMaxSpeed, 60f)
+                .dynamic(FlagshipPaceListener.FLAGSHIP_SPEED_SHARE_PERCENT_KEY, 50f), mock(PersonAPI.class), 60f);
     }
 
     @Test
     void addsHalfTheDeployedFlagshipsHullTopSpeedUntilItIsGone() {
         PersonAPI commander = mock(PersonAPI.class);
-        MutableStat topSpeed = new MutableStat(60f);
-        ShipAPI escort = escort(commander, topSpeed);
+        ShipAPI escort = escort(commander);
+        MutableStat topSpeed = escort.getMutableStats().getMaxSpeed();
         ShipAPI flagship = ship(0, commander, 30f);
-        List<ShipAPI> ships = new ArrayList<>(List.of(escort, flagship, ship(1, commander, 300f)));
         FlagshipPaceListener listener = new FlagshipPaceListener(escort);
-        deployed(ships);
+        game.combat().add(escort, flagship, ship(1, commander, 300f));
 
         listener.advance(FlagshipPaceListener.SCAN_INTERVAL_SECONDS);
         assertEquals(75f, topSpeed.getModifiedValue(), EPSILON);
 
-        ships.remove(flagship);
+        game.combat().ships().remove(flagship);
+        game.combat().advance(FlagshipPaceListener.SCAN_INTERVAL_SECONDS);
         listener.advance(FlagshipPaceListener.SCAN_INTERVAL_SECONDS);
         assertEquals(60f, topSpeed.getModifiedValue(), EPSILON);
     }
@@ -70,25 +63,25 @@ class FlagshipPaceListenerTest {
     @Test
     void capsTheBonusByTheEscortsHullSize() {
         PersonAPI commander = mock(PersonAPI.class);
-        MutableStat topSpeed = new MutableStat(60f);
-        ShipAPI escort = escort(commander, topSpeed);
+        ShipAPI escort = escort(commander);
         when(escort.getHullSize()).thenReturn(ShipAPI.HullSize.CAPITAL_SHIP);
         ShipAPI flagship = ship(0, commander, 100f);
-        deployed(List.of(escort, flagship));
+        game.combat().add(escort, flagship);
 
         new FlagshipPaceListener(escort).advance(FlagshipPaceListener.SCAN_INTERVAL_SECONDS);
-        assertEquals(75f, topSpeed.getModifiedValue(), EPSILON);
+        float capitalCap = Float.parseFloat(FlagshipPaceListener.speedBonusCap(ShipAPI.HullSize.CAPITAL_SHIP));
+        assertTrue(capitalCap < 50f);
+        assertEquals(60f + capitalCap, escort.getMutableStats().getMaxSpeed().getModifiedValue(), EPSILON);
     }
 
     @Test
     void theFlagshipItselfGainsNothing() {
         PersonAPI commander = mock(PersonAPI.class);
-        MutableStat topSpeed = new MutableStat(60f);
-        ShipAPI flagship = escort(commander, topSpeed);
+        ShipAPI flagship = escort(commander);
         when(flagship.getCaptain()).thenReturn(commander);
-        deployed(List.of(flagship));
+        game.combat().add(flagship);
 
         new FlagshipPaceListener(flagship).advance(FlagshipPaceListener.SCAN_INTERVAL_SECONDS);
-        assertEquals(60f, topSpeed.getModifiedValue(), EPSILON);
+        assertEquals(60f, flagship.getMutableStats().getMaxSpeed().getModifiedValue(), EPSILON);
     }
 }

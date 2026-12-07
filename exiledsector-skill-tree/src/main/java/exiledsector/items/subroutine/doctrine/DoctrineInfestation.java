@@ -7,10 +7,6 @@ public enum DoctrineInfestation {
     THREAT,
     SHROUD;
 
-    public String dataKey() {
-        return EnumKeys.key(this);
-    }
-
     public static DoctrineInfestation byDataKeyOrNull(String dataKey) {
         return EnumKeys.parse(DoctrineInfestation.class, dataKey);
     }

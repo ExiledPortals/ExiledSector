@@ -1,20 +1,16 @@
 package exiledsector.skills.unlock;
 
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.layout.SkillNodeDecoration;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestGame;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Map;
@@ -23,39 +19,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class NodeGatesTest {
 
     private static final String GATE_TAG = "gate_test";
     private static final String FLAG = "$test_gateOpen";
-    private static final SkillType SMALL = new SkillType.Builder("small", "Small", "a.png", SkillTier.SMALL).build();
+    private static final SkillType SMALL = TestTrees.type("small", "Small", SkillTier.SMALL).build();
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
-    private MemoryAPI sectorMemory;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        sectorMemory = mock(MemoryAPI.class);
-        mockSector = new MockSector();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
         NodeGates.register(new JSONObject("{\"" + GATE_TAG + "\": {\"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \"" + FLAG + "\"}]}}"));
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-        NodeGates.register(new JSONObject("{}"));
-        mockSector.close();
-        lunaSettingsMock.close();
-    }
-
     private static SkillNode node(String... tags) {
-        return new SkillNode("node", SMALL, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of(tags));
+        return TestTrees.unregistered("node", SMALL, List.of(tags));
     }
 
     @Test
@@ -65,7 +45,7 @@ class NodeGatesTest {
         assertTrue(NodeGates.isLocked(gated, null));
         assertTrue(NodeGates.isHidden(gated, null));
 
-        when(sectorMemory.getBoolean(FLAG)).thenReturn(true);
+        game.memory().set(FLAG, true);
 
         assertFalse(NodeGates.isLocked(gated, null));
         assertFalse(NodeGates.isHidden(gated, null));
@@ -78,14 +58,14 @@ class NodeGatesTest {
                 + "\"}]}, \"gate_second\": {\"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \"" + secondFlag + "\"}]}}"));
         SkillNode twiceGated = node("stargazer", GATE_TAG, "gate_second");
 
-        when(sectorMemory.getBoolean(FLAG)).thenReturn(true);
+        game.memory().set(FLAG, true);
         assertTrue(NodeGates.isHidden(twiceGated, null));
 
-        when(sectorMemory.getBoolean(FLAG)).thenReturn(false);
-        when(sectorMemory.getBoolean(secondFlag)).thenReturn(true);
+        game.memory().set(FLAG, false);
+        game.memory().set(secondFlag, true);
         assertTrue(NodeGates.isHidden(twiceGated, null));
 
-        when(sectorMemory.getBoolean(FLAG)).thenReturn(true);
+        game.memory().set(FLAG, true);
         assertFalse(NodeGates.isHidden(twiceGated, null));
     }
 
@@ -97,7 +77,7 @@ class NodeGatesTest {
 
     @Test
     void theShowHiddenNodesSettingRevealsAGatedNodeButKeepsItLocked() {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_showHiddenNodesByDefault")).thenReturn(true);
+        game.luna().set("exiledSector_showHiddenNodesByDefault", true);
         SkillNode gated = node("abyss", GATE_TAG);
 
         assertTrue(NodeGates.isLocked(gated, null));
@@ -115,7 +95,7 @@ class NodeGatesTest {
         assertFalse(NodeGates.isConcealed(node("threat", "gate_ghost"), null));
         assertTrue(NodeGates.isHidden(node("threat", "gate_ghost"), null));
 
-        when(sectorMemory.getBoolean(FLAG)).thenReturn(true);
+        game.memory().set(FLAG, true);
         assertFalse(NodeGates.isConcealed(concealed, null));
     }
 
@@ -123,9 +103,9 @@ class NodeGatesTest {
     void anAllocatedNodeIsShownEvenWhileItsGateOrUnlockIsStillClosed() throws Exception {
         NodeGates.register(new JSONObject("{\"" + GATE_TAG + "\": {\"concealed\": true, \"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \""
                 + FLAG + "\"}]}}"));
-        SkillType lockedType = new SkillType.Builder("locked", "Locked", "a.png", SkillTier.NOTABLE)
+        SkillType lockedType = TestTrees.type("locked", "Locked", SkillTier.NOTABLE)
                 .unlockConditions(List.of(UnlockCondition.memoryFlag(FLAG))).build();
-        SkillNode lockedNode = new SkillNode("node", lockedType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
+        SkillNode lockedNode = TestTrees.unregistered("node", lockedType);
         SkillNode concealed = node("omega", GATE_TAG);
         ShipSkillData recovered = new ShipSkillData();
 
@@ -142,7 +122,7 @@ class NodeGatesTest {
 
     @Test
     void theShowHiddenNodesSettingAlsoRevealsAConcealedNode() throws Exception {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", "exiledSector_showHiddenNodesByDefault")).thenReturn(true);
+        game.luna().set("exiledSector_showHiddenNodesByDefault", true);
         NodeGates.register(new JSONObject("{\"" + GATE_TAG + "\": {\"concealed\": true, \"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \""
                 + FLAG + "\"}]}}"));
 
@@ -192,7 +172,7 @@ class NodeGatesTest {
         assertFalse(NodeGates.withholdsAnchor(node("hegemony")));
         assertFalse(NodeGates.withholdsAnchor(null));
 
-        when(sectorMemory.getBoolean(FLAG)).thenReturn(true);
+        game.memory().set(FLAG, true);
 
         assertFalse(NodeGates.withholdsAnchor(node("abyss", GATE_TAG)));
     }

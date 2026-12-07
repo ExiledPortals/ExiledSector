@@ -42,6 +42,13 @@ public record AuraOverflow(float requestedPercent, float reservedPercent, List<S
         return !switchedOffAuras.isEmpty() || FluxReservation.exceedsLimit(reservedPercent);
     }
 
+    public static EffectTotals withinLimit(ShipEffectSource source, List<EffectContribution> contributions,
+                                           Function<List<EffectContribution>, EffectTotals> totalling) {
+        List<SourcedContribution> sourced = new ArrayList<>(contributions.size());
+        contributions.forEach(contribution -> sourced.add(new SourcedContribution(source, contribution)));
+        return resolve(sourced, totalling).totals();
+    }
+
     static Resolution resolve(List<SourcedContribution> contributions, Function<List<EffectContribution>, EffectTotals> totalling) {
         EffectTotals totals = totalling.apply(plain(contributions));
         float requestedPercent = FluxReservation.reservedPercent(ResolvedTree.permanentTotals(totals));

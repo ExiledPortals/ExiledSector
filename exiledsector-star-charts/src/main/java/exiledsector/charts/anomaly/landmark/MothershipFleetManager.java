@@ -36,12 +36,4 @@ public final class MothershipFleetManager extends SourceBasedFleetManager implem
     public boolean belongsToRun(String wantedRunId) {
         return launches.belongsToRun(wantedRunId);
     }
-
-    int fleetsLost() {
-        return fleetsLost;
-    }
-
-    int maxFleets() {
-        return maxFleets;
-    }
 }

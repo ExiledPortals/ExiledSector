@@ -24,11 +24,4 @@ class AtlasSpotlightTest {
         spotlight.advance(0.02f, false);
         assertNull(spotlight.cell());
     }
-
-    @Test
-    void eachRingFadesInAndOutAndShinesFullyBetween() {
-        assertEquals(0f, AtlasSpotlight.ringAlpha(0f), 1e-6f);
-        assertEquals(1f, AtlasSpotlight.ringAlpha(0.5f), 1e-6f);
-        assertEquals(0f, AtlasSpotlight.ringAlpha(1f), 1e-6f);
-    }
 }

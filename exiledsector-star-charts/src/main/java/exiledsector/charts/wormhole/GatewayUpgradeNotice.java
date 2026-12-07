@@ -5,6 +5,7 @@ import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.charts.run.CampaignScreen;
 import exiledsector.skills.skilleffect.TickTimer;
 
 import java.util.List;
@@ -48,8 +49,7 @@ final class GatewayUpgradeNotice implements EveryFrameScript {
 
     static boolean canShow(SectorAPI sector) {
         CampaignUIAPI campaignUi = sector.getCampaignUI();
-        return Global.getCurrentState() == GameState.CAMPAIGN && campaignUi != null && sector.getPlayerFleet() != null
-                && !sector.isInFastAdvance() && !sector.isInNewGameAdvance() && !campaignUi.isShowingDialog() && !campaignUi.isShowingMenu()
-                && campaignUi.getCurrentCoreTab() == null;
+        return Global.getCurrentState() == GameState.CAMPAIGN && sector.getPlayerFleet() != null && !sector.isInFastAdvance()
+                && !sector.isInNewGameAdvance() && CampaignScreen.isClear(campaignUi);
     }
 }

@@ -6,6 +6,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -24,12 +26,10 @@ class RefitModuleTabsTest {
 
     @Test
     void aMemberSharingTheFleetDataButMissingFromItsMembersIsAModuleTab() {
-        FleetMemberAPI parent = mock(FleetMemberAPI.class);
-        FleetMemberAPI module = mock(FleetMemberAPI.class);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
+        FleetMemberAPI parent = TestMember.member().fleetData(fleetData).build();
+        FleetMemberAPI module = TestMember.member().fleetData(fleetData).build();
         when(fleetData.getMembersListCopy()).thenReturn(List.of(parent));
-        when(parent.getFleetData()).thenReturn(fleetData);
-        when(module.getFleetData()).thenReturn(fleetData);
 
         assertFalse(RefitModuleTabs.isModuleTab(parent));
         assertTrue(RefitModuleTabs.isModuleTab(module));
@@ -37,7 +37,7 @@ class RefitModuleTabsTest {
 
     @Test
     void aMemberWithoutFleetDataOrNoMemberIsNotAModuleTab() {
-        assertFalse(RefitModuleTabs.isModuleTab(mock(FleetMemberAPI.class)));
+        assertFalse(RefitModuleTabs.isModuleTab(TestMember.create()));
         assertFalse(RefitModuleTabs.isModuleTab(null));
     }
 
@@ -76,12 +76,10 @@ class RefitModuleTabsTest {
     void aPlainModuleATagWithoutATreeOrAShipInTheFleetKeepsItsId() {
         FleetMemberAPI plainModule = moduleTab();
         FleetMemberAPI untreedModule = moduleTab();
-        FleetMemberAPI fleetMember = mock(FleetMemberAPI.class);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
+        FleetMemberAPI fleetMember = TestMember.member().fleetData(fleetData).build();
         when(fleetData.getMembersListCopy()).thenReturn(List.of(fleetMember));
-        when(fleetMember.getFleetData()).thenReturn(fleetData);
-        ShipVariantAPI plainVariant = mock(ShipVariantAPI.class);
-        when(plainVariant.getTags()).thenReturn(List.of());
+        ShipVariantAPI plainVariant = TestVariant.create();
 
         try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
             records.when(() -> ShipSkillDataManager.find("docked-core")).thenReturn(new ShipSkillData());
@@ -100,14 +98,10 @@ class RefitModuleTabsTest {
     }
 
     private static FleetMemberAPI moduleTab() {
-        FleetMemberAPI moduleTab = mock(FleetMemberAPI.class);
-        when(moduleTab.getFleetData()).thenReturn(mock(FleetDataAPI.class));
-        return moduleTab;
+        return TestMember.member().fleetData(mock(FleetDataAPI.class)).build();
     }
 
     private static ShipVariantAPI taggedVariant(String shipId) {
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getTags()).thenReturn(List.of(ShipRecords.SHIP_TAG_PREFIX + shipId));
-        return variant;
+        return TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + shipId).build();
     }
 }

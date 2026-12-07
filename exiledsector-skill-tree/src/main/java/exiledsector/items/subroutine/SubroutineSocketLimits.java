@@ -35,10 +35,6 @@ public final class SubroutineSocketLimits {
         return item != null && reachedLimit(item.definition(), item.id(), socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf) != null;
     }
 
-    public static boolean limitReached(ItemDefinition definition, String socketNodeId, Map<String, String> socketedItemIds) {
-        return reachedLimit(definition, null, socketNodeId, socketedItemIds, SubroutineSocketLimits::definitionOf) != null;
-    }
-
     static SocketPeers.Limit reachedLimit(ItemDefinition definition, String itemId, String socketNodeId, Map<String, String> socketedItemIds,
                                            Function<String, ItemDefinition> definitionLookup) {
         return SocketPeers.reachedLimit(limitsOf(definition), itemId, socketNodeId, socketedItemIds,

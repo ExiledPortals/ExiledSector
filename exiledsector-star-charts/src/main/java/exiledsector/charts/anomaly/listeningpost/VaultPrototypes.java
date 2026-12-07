@@ -23,10 +23,6 @@ public final class VaultPrototypes {
     private VaultPrototypes() {
     }
 
-    static List<ItemData> offered(SectorAPI sector, long vaultSeed) {
-        return offered(sector, vaultSeed, PICKS);
-    }
-
     static List<ItemData> offered(SectorAPI sector, long vaultSeed, int count) {
         return ItemUnlock.available(ItemType.HULL_ITEM, sector) ? roll(count, vaultSeed, definition -> ItemUnlock.canDrop(definition, sector)) : List.of();
     }
@@ -34,16 +30,6 @@ public final class VaultPrototypes {
     static List<ItemData> dropped(SectorAPI sector, int count, Random random) {
         return ItemUnlock.available(ItemType.HULL_ITEM, sector) && count > 0
                 ? roll(count, random.nextLong(), definition -> ItemUnlock.canDrop(definition, sector)) : List.of();
-    }
-
-    static ItemData leftAfterAlarm(SectorAPI sector, long vaultSeed) {
-        List<ItemData> left = ItemUnlock.available(ItemType.HULL_ITEM, sector) ? roll(1, vaultSeed, definition -> ItemUnlock.canDrop(definition, sector))
-                : List.of();
-        return left.isEmpty() ? null : left.get(0);
-    }
-
-    static List<ItemData> roll(int count, long vaultSeed) {
-        return roll(count, vaultSeed, definition -> true);
     }
 
     static List<ItemData> roll(int count, long vaultSeed, Predicate<ItemDefinition> canDrop) {

@@ -33,10 +33,6 @@ final class ConvoyFeedstock {
         AMOUNTS.load();
     }
 
-    static List<String> register(JSONArray rows) throws JSONException {
-        return AMOUNTS.register(rows);
-    }
-
     private static Map<String, TierCurve> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, TierCurve> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, FEEDSTOCK_COLUMN, (feedstock, row) -> {
@@ -47,10 +43,6 @@ final class ConvoyFeedstock {
             loaded.put(feedstock, TierCurve.parse(csv, row, feedstock));
         });
         return Map.copyOf(loaded);
-    }
-
-    static void clear() {
-        AMOUNTS.clear();
     }
 
     static boolean hasRows() {
@@ -112,14 +104,6 @@ final class ConvoyFeedstock {
             }
         }
         return lastLikely;
-    }
-
-    static float total(Map<String, Float> feedstock) {
-        float total = 0f;
-        for (float amount : feedstock.values()) {
-            total += amount;
-        }
-        return total;
     }
 
     static void add(CargoAPI cargo, Map<String, Float> feedstock, float share, Random random) {

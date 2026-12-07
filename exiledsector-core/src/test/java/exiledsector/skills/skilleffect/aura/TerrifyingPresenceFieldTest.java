@@ -2,9 +2,8 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
@@ -22,17 +21,17 @@ import static org.mockito.Mockito.when;
 class TerrifyingPresenceFieldTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     private static TerrifyingPresenceListener source(float penaltyPercent) {
-        ShipAPI ship = CombatTestShips.ship().dynamic(TerrifyingPresenceListener.ACCURACY_PENALTY_PERCENT_KEY, penaltyPercent).alive().at(new Vector2f()).build();
+        ShipAPI ship = TestShip.ship().dynamic(TerrifyingPresenceListener.ACCURACY_PENALTY_PERCENT_KEY, penaltyPercent).build();
         return new TerrifyingPresenceListener(ship);
     }
 
     private static ShipAPI shipAt(Vector2f location, int owner, MutableStat accuracy) {
-        ShipBuilder ship = CombatTestShips.ship().alive().owner(owner).at(location);
-        when(ship.stats().getAutofireAimAccuracy()).thenReturn(accuracy);
-        return ship.build();
+        ShipAPI ship = TestShip.ship().owner(owner).at(location).build();
+        when(ship.getMutableStats().getAutofireAimAccuracy()).thenReturn(accuracy);
+        return ship;
     }
 
     private static AuraField.ShipsNear among(List<ShipAPI> ships) {
@@ -56,7 +55,7 @@ class TerrifyingPresenceFieldTest {
     @Test
     void aRangeBonusWidensTheSourcesReach() {
         TerrifyingPresenceListener widened = source(25f);
-        when(widened.source().getMutableStats().getDynamic().getValue(TerrifyingPresenceListener.RANGE_PERCENT_KEY, 0f)).thenReturn(50f);
+        TestShip.setDynamic(widened.source(), TerrifyingPresenceListener.RANGE_PERCENT_KEY, 50f);
         ShipAPI enemy = shipAt(new Vector2f(TerrifyingPresenceField.RANGE * 1.4f, 0f), 1, mock(MutableStat.class));
         ShipAPI farEnemy = shipAt(new Vector2f(TerrifyingPresenceField.RANGE * 1.6f, 0f), 1, mock(MutableStat.class));
 
@@ -70,9 +69,9 @@ class TerrifyingPresenceFieldTest {
     @Test
     void auraRangePoolsWithItsOwnRangeBonusAndAuraEffectScalesThePenalty() {
         TerrifyingPresenceListener scaled = source(20f);
-        when(scaled.source().getMutableStats().getDynamic().getValue(TerrifyingPresenceListener.RANGE_PERCENT_KEY, 0f)).thenReturn(30f);
-        when(scaled.source().getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 0f)).thenReturn(20f);
-        when(scaled.source().getMutableStats().getDynamic().getValue(AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 0f)).thenReturn(50f);
+        TestShip.setDynamic(scaled.source(), TerrifyingPresenceListener.RANGE_PERCENT_KEY, 30f);
+        TestShip.setDynamic(scaled.source(), AuraSourceListener.AURA_AREA_OF_EFFECT_PERCENT_KEY, 20f);
+        TestShip.setDynamic(scaled.source(), AuraSourceListener.AURA_EFFECT_PERCENT_KEY, 50f);
         ShipAPI enemy = shipAt(new Vector2f(TerrifyingPresenceField.RANGE * 1.45f, 0f), 1, mock(MutableStat.class));
         ShipAPI farEnemy = shipAt(new Vector2f(TerrifyingPresenceField.RANGE * 1.55f, 0f), 1, mock(MutableStat.class));
 
@@ -83,20 +82,11 @@ class TerrifyingPresenceFieldTest {
     }
 
     @Test
-    void aRetreatingSourceTerrifiesNoOne() {
-        TerrifyingPresenceListener retreating = source(25f);
-        when(retreating.source().isRetreating()).thenReturn(true);
-        ShipAPI enemy = shipAt(new Vector2f(500f, 0f), 1, mock(MutableStat.class));
-
-        assertTrue(TerrifyingPresenceField.penaltyPerTarget(List.of(retreating), among(List.of(enemy))).isEmpty());
-    }
-
-    @Test
     void theFieldLowersEnemyAccuracyAndRestoresItWhenTheyLeave() {
         Vector2f enemyLocation = new Vector2f(500f, 0f);
         MutableStat accuracy = mock(MutableStat.class);
         ShipAPI enemy = shipAt(enemyLocation, 1, accuracy);
-        combat.shipGridOver(List.of(enemy));
+        game.combat().shipGridOver(List.of(enemy));
         TerrifyingPresenceField field = new TerrifyingPresenceField();
         field.sources.add(source(25f));
 

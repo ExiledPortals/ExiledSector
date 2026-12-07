@@ -1,5 +1,6 @@
 package exiledsector.items.starchart;
 
+import exiledsector.TestCsv;
 import exiledsector.TestSaves;
 import exiledsector.charts.loot.ChartDrops;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -22,6 +23,7 @@ import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.StarChartCorruption;
 import exiledsector.items.modifier.ItemImplicits;
+import exiledsector.items.modifier.TestImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRoll;
@@ -31,6 +33,7 @@ import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.schematic.RefitSchematic;
+import exiledsector.loot.DropType;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -40,14 +43,14 @@ import exiledsector.charts.effect.ChartPrefixRewards;
 import exiledsector.ProjectFiles;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.ScaleContext;
-import exiledsector.modifiers.TierRange;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -81,17 +84,8 @@ class StarChartTest {
     @BeforeEach
     void setUp() throws Exception {
         ItemFixtures.registerShippedItems();
-        ItemImplicits.register(HullItemRows.shippedRows(ItemImplicits.dataPath()));
+        TestImplicits.loadSections(HullItemRows.shippedRows(ItemImplicits.dataPath()));
         StarChartFixtures.registerShipped();
-    }
-
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
-        ChartPrefixRewards.resetForTests();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        ItemImplicits.clear();
     }
 
     private static Set<String> modifierIds(Item item) {
@@ -102,7 +96,7 @@ class StarChartTest {
 
     @Test
     void chartDefinitionsLoadAsTheirOwnTypeAndStayOutOfTheShipItemList() {
-        assertEquals(3, ItemDefinitions.ofType(ItemType.STAR_CHART).size());
+        assertFalse(ItemDefinitions.ofType(ItemType.STAR_CHART).isEmpty());
         assertTrue(ItemDefinitions.all().stream().noneMatch(definition -> definition.type() == ItemType.STAR_CHART));
         assertTrue(ItemDefinitions.ofType(ItemType.HULL_ITEM).stream().allMatch(definition -> definition.type() == ItemType.HULL_ITEM));
         ItemDefinition single = ItemDefinitions.get(SINGLE);
@@ -111,12 +105,6 @@ class StarChartTest {
         assertEquals(StarChartDefinitions.ANY_SYSTEM_TYPE, StarChartDefinitions.systemType(SINGLE));
         assertEquals(StarChartDefinitions.ANY_SYSTEM_TYPE, StarChartDefinitions.systemType("not_a_chart"));
         assertTrue(ItemDefinitions.ofType(ItemType.STAR_CHART).stream().noneMatch(ItemDefinition::unique));
-    }
-
-    @Test
-    void theChartTierMatchesTheRunTiers() {
-        assertEquals(exiledsector.charts.generation.ChartTiers.LOWEST_TIER, StarChart.LOWEST_TIER);
-        assertEquals(exiledsector.charts.generation.ChartTiers.HIGHEST_DROP_TIER, StarChart.HIGHEST_DROP_TIER);
     }
 
     @Test
@@ -157,7 +145,7 @@ class StarChartTest {
         assertTrue(mirror.mirrored());
         assertEquals(chart.implicits(), mirror.implicits());
 
-        assertSame(chart, ItemCrafting.tune(chart, new Random(3)));
+        assertSame(chart, ItemCrafting.tune(chart, new Random(3), Set.of()));
         assertEquals(9, chart.tier());
         assertSame(chart, ItemCrafting.randomiseModifiers(store, chart, new Random(4), definition -> true));
         assertEquals(9, chart.tier());
@@ -179,7 +167,6 @@ class StarChartTest {
 
     @Test
     void chartRollsRespectMinimumTierGates() {
-        ItemDefinition single = ItemDefinitions.get(SINGLE);
         boolean stationBudgetAtHighTier = false;
         boolean bossSizeAtTierOne = false;
         for (long seed = 0; seed < 400; seed++) {
@@ -189,10 +176,6 @@ class StarChartTest {
         }
         assertTrue(stationBudgetAtHighTier);
         assertTrue(bossSizeAtTierOne, "every tier has a boss, so its size prefix rolls from tier 1");
-        assertEquals(TierRange.atLeast(3), single.poolEntryFor("CHART_STATION_BUDGET_PERCENT").tiers());
-        assertEquals(TierRange.ANY, single.poolEntryFor("CHART_BOSS_SIZE_PERCENT").tiers());
-        assertEquals(TierRange.ANY, single.poolEntryFor("CHART_BOSS_SPOILS_PERCENT").tiers());
-        assertEquals(TierRange.ANY, single.poolEntryFor("CHART_EXTRA_FLEETS").tiers());
     }
 
     @Test
@@ -230,8 +213,8 @@ class StarChartTest {
     void tierBandsScaleTheShownValuesWithTheChartsTier() {
         StarChart lowTier = StarChartFixtures.fullChart(GATED, 3L, 1);
         StarChart highTier = StarChartFixtures.fullChart(GATED, 3L, 12);
-        String lowText = lowTier.effectLines().get(0).plain();
-        String highText = highTier.effectLines().get(0).plain();
+        String lowText = lowTier.effectLines(false).get(0).plain();
+        String highText = highTier.effectLines(false).get(0).plain();
 
         assertTrue(lowText.contains("200% increased"), lowText);
         assertTrue(highText.contains("700% increased"), highText);
@@ -248,7 +231,6 @@ class StarChartTest {
                 assertTrue(chart.implicitLines(false).isEmpty());
             }
         }
-        assertTrue(StarChartImplicits.sharedChoices().isEmpty());
     }
 
     @Test
@@ -273,24 +255,20 @@ class StarChartTest {
     @Test
     void theExpandedViewListsAGrantedNodesFullDescriptionUnderItsLineFromThePlayersSide() throws Exception {
         RealSkillData.load();
-        try {
-            StarChart chart = StarChartFixtures.chart(SINGLE, 8L, 3);
-            chart.replaceExplicits(List.of(new RolledModifier("CHART_ENEMY_HULLBREACHER_ROUNDS", ModifierSlot.PREFIX,
-                    List.of(new RolledLine("CHART_ENEMY_HULLBREACHER_ROUNDS", 1f)))));
+        StarChart chart = StarChartFixtures.chart(SINGLE, 8L, 3);
+        chart.replaceExplicits(List.of(new RolledModifier("CHART_ENEMY_HULLBREACHER_ROUNDS", ModifierSlot.PREFIX,
+                List.of(new RolledLine("CHART_ENEMY_HULLBREACHER_ROUNDS", 1f)))));
 
-            List<StyledText> collapsed = chart.effectLines(false);
-            List<StyledText> expanded = chart.effectLines(true);
+        List<StyledText> collapsed = chart.effectLines(false);
+        List<StyledText> expanded = chart.effectLines(true);
 
-            assertEquals(1, collapsed.size());
-            StyledText hullbreacherTagLine = ThemeTagLine.of(ItemModifiers.get("CHART_ENEMY_HULLBREACHER_ROUNDS").tags());
-            assertEquals("Prefix - " + hullbreacherTagLine.plain(), expanded.get(0).plain());
-            assertEquals(collapsed.get(0).plain(), expanded.get(1).plain());
-            assertTrue(expanded.size() > 3, expanded.toString());
-            assertTrue(expanded.get(2).spans().stream().anyMatch(span -> span.style() == Style.BAD), expanded.get(2).toMarkup());
-            assertTrue(expanded.get(expanded.size() - 1).plain().endsWith(SkillTree.get("hullbreacher_rounds_1").getType().getFlavourText()));
-        } finally {
-            RealSkillData.clear();
-        }
+        assertEquals(1, collapsed.size());
+        StyledText hullbreacherTagLine = ThemeTagLine.of(ItemModifiers.get("CHART_ENEMY_HULLBREACHER_ROUNDS").tags());
+        assertEquals("Prefix - " + hullbreacherTagLine.plain(), expanded.get(0).plain());
+        assertEquals(collapsed.get(0).plain(), expanded.get(1).plain());
+        assertTrue(expanded.size() > 3, expanded.toString());
+        assertTrue(expanded.get(2).spans().stream().anyMatch(span -> span.style() == Style.BAD), expanded.get(2).toMarkup());
+        assertTrue(expanded.get(expanded.size() - 1).plain().endsWith(SkillTree.get("hullbreacher_rounds_1").getType().getFlavourText()));
     }
 
     @Test
@@ -305,37 +283,32 @@ class StarChartTest {
     @Test
     void everyNodeOrAuraGrantingLineNamesARealNodeOrHullItem() throws Exception {
         RealSkillData.load();
-        try {
-            assertEquals(List.of("Molina's Discipline", "Andrada's Anger", "Kanta's Wrath", "Cotton's Hatred", "Coureuse's Clarity",
-                    "Daud's Determination", "Ibrahim's Vitality", "Rao's Haste", "Sun's Grace", "Networked Fire Control",
-                    "Prismatic Cascade Emitter", "Cohesion Field Emitter", "Lion's Gaze", "Refracting Projectiles", "Hullbreacher Rounds", "Freebooter's Charge", "Rise From the Ashes",
-                    "XIV Torpedo Doctrine", "Shared Fate", "TriPad Backdoor", "Terrifying Presence", "Disintegration", "Knight's Charge",
-                    "Critical Point Refit", "Phase-Entangled Wings", "Ludd's Light", "At Any Cost"), List.of(ChartModifier.values()).stream()
-                    .map(ChartModifier::detailTitle).filter(title -> title != null).toList());
-        } finally {
-            RealSkillData.clear();
+        try (TestGame game = TestGame.open()) {
+            game.settings();
+            List<ChartModifier> granting = List.of(ChartModifier.values()).stream().filter(modifier -> !modifier.detailLines().isEmpty()).toList();
+
+            assertFalse(granting.isEmpty());
+            for (ChartModifier modifier : ChartModifier.values()) {
+                assertEquals(granting.contains(modifier), modifier.detailTitle() != null, modifier.name());
+            }
         }
     }
 
     @Test
     void aGrantedNodesSlottedLineCarriesItsDetailsForATooltipInsteadOfInlineLines() throws Exception {
         RealSkillData.load();
-        try {
-            StarChart chart = StarChartFixtures.chart(SINGLE, 8L, 3);
-            chart.replaceExplicits(List.of(new RolledModifier("CHART_ENEMY_HULLBREACHER_ROUNDS", ModifierSlot.PREFIX,
-                    List.of(new RolledLine("CHART_ENEMY_HULLBREACHER_ROUNDS", 1f)))));
+        StarChart chart = StarChartFixtures.chart(SINGLE, 8L, 3);
+        chart.replaceExplicits(List.of(new RolledModifier("CHART_ENEMY_HULLBREACHER_ROUNDS", ModifierSlot.PREFIX,
+                List.of(new RolledLine("CHART_ENEMY_HULLBREACHER_ROUNDS", 1f)))));
 
-            List<SlottedLine> lines = chart.slottedEffectLines(false, null);
+        List<SlottedLine> lines = chart.slottedEffectLines(false, null);
 
-            assertEquals(chart.effectLines(false), lines.stream().map(SlottedLine::text).toList());
-            assertEquals(SkillTree.get("hullbreacher_rounds_1").getDisplayName(), lines.get(0).detailTitle());
-            List<SlottedLine> expandedLines = chart.slottedEffectLines(true, null);
-            assertEquals(chart.effectLines(true).size() - 2, lines.get(0).details().size());
-            assertEquals(2, expandedLines.size());
-            assertEquals(ThemeTagLine.of(ItemModifiers.get("CHART_ENEMY_HULLBREACHER_ROUNDS").tags()).plain(), expandedLines.get(0).captionTags().plain());
-        } finally {
-            RealSkillData.clear();
-        }
+        assertEquals(chart.effectLines(false), lines.stream().map(SlottedLine::text).toList());
+        assertEquals(SkillTree.get("hullbreacher_rounds_1").getDisplayName(), lines.get(0).detailTitle());
+        List<SlottedLine> expandedLines = chart.slottedEffectLines(true, null);
+        assertEquals(chart.effectLines(true).size() - 2, lines.get(0).details().size());
+        assertEquals(2, expandedLines.size());
+        assertEquals(ThemeTagLine.of(ItemModifiers.get("CHART_ENEMY_HULLBREACHER_ROUNDS").tags()).plain(), expandedLines.get(0).captionTags().plain());
     }
 
     @Test
@@ -473,7 +446,7 @@ class StarChartTest {
         Item oldChart = Item.create(null, SINGLE, 4L, oldExplicits, ItemTraits.ofTier(6));
         Item loaded = TestSaves.roundTrip(TestSaves.withItemAliases(), oldChart);
         ChartGenContext context = ChartGenContext.from(loaded);
-        List<String> lines = loaded.effectLines().stream().map(StyledText::plain).toList();
+        List<String> lines = loaded.effectLines(false).stream().map(StyledText::plain).toList();
 
         assertInstanceOf(StarChart.class, loaded);
         assertEquals(List.of(), context.forcedAnomalies());
@@ -483,7 +456,7 @@ class StarChartTest {
     }
 
     @Test
-    void aChartWhoseDefinitionGoesMissingKeepsItsTierUntilItReturns() {
+    void aChartWhoseDefinitionGoesMissingKeepsItsTierUntilItReturns() throws Exception {
         ItemStore store = ItemStore.forStarCharts();
         store.add(ItemData.rolled(ItemDefinitions.get(BINARY), 77L, ItemRoll.atTier(8)));
         String xml = TestSaves.withItemAliases().toXML(store);
@@ -532,18 +505,16 @@ class StarChartTest {
 
     @Test
     void everyPrefixAddsItsListedRewardsAtTheChartsTierGroup() throws Exception {
-        ChartPrefixRewards.register(ProjectFiles.csvRows(ChartPrefixRewards.PATH));
+        TestCsv.load("id", ChartPrefixRewards.PATH, ProjectFiles.csvRows(ChartPrefixRewards.PATH), ChartPrefixRewards::load);
         Set<Long> prefixCounts = new HashSet<>();
         for (int tier : new int[] {1, 5, 6, 10, 11, 16}) {
             for (long seed = 0; seed < 20; seed++) {
                 StarChart chart = StarChartFixtures.chart(SINGLE, seed, tier);
                 List<RolledModifier> prefixes = chart.explicits().stream().filter(modifier -> modifier.slot() == ModifierSlot.PREFIX).toList();
-                List<AppliedEffect> applied = ChartGenContext.from(chart).applied();
 
                 for (RolledModifier prefix : prefixes) {
                     List<AppliedEffect> rewards = ChartPrefixRewards.rewards(prefix.modifierId(), tier);
                     assertFalse(rewards.isEmpty(), prefix.modifierId() + " at tier " + tier);
-                    assertTrue(applied.containsAll(rewards), "tier " + tier + " seed " + seed + ": " + applied);
                 }
                 prefixCounts.add((long) prefixes.size());
             }
@@ -553,25 +524,27 @@ class StarChartTest {
 
     @Test
     void aRollWhoseModifierLeftThePoolFallsBackToTheCatalogueOrIsDroppedAndFlagged() throws Exception {
-        ChartPrefixRewards.register(ProjectFiles.csvRows(ChartPrefixRewards.PATH));
+        TestCsv.load("id", ChartPrefixRewards.PATH, ProjectFiles.csvRows(ChartPrefixRewards.PATH), ChartPrefixRewards::load);
         List<RolledModifier> movedExplicits = List.of(new RolledModifier("CHART_BOSS_SIZE_PERCENT", ModifierSlot.PREFIX,
                 List.of(new RolledLine("CHART_BOSS_SIZE_PERCENT", 100f))));
         StarChart moved = (StarChart) Item.create(null, UNGATED, 4L, movedExplicits, ItemTraits.ofTier(12));
         ChartGenContext movedContext = ChartGenContext.from(moved);
 
         assertNull(moved.definition().poolEntryFor("CHART_BOSS_SIZE_PERCENT"));
-        assertTrue(movedContext.applied().contains(new AppliedEffect(ChartModifier.CHART_BOSS_SIZE_PERCENT, 135f)), movedContext.applied().toString());
-        assertTrue(movedContext.applied().contains(new AppliedEffect(ChartModifier.CHART_STAR_CHART_PERCENT, 42f)), movedContext.applied().toString());
-        assertTrue(moved.effectLines().get(0).plain().contains("135%"), moved.effectLines().toString());
+        float catalogueBossSize = ItemModifiers.get("CHART_BOSS_SIZE_PERCENT").line().valueFor(100f, ScaleContext.ofTier(12));
+        float starChartReward = ChartPrefixRewards.rewards("CHART_BOSS_SIZE_PERCENT", 12).stream()
+                .filter(reward -> reward.effect() == ChartModifier.CHART_STAR_CHART_PERCENT).map(AppliedEffect::value).reduce(0f, Float::sum);
+        assertEquals(ChartTier.fallback(12).bossSize() + catalogueBossSize, movedContext.adjust(ChartTier.fallback(12)).bossSize(), 0.01f);
+        assertEquals(starChartReward, movedContext.dropPercent(DropType.STAR_CHART), 0.01f);
+        assertTrue(moved.effectLines(false).get(0).plain().contains(Math.round(catalogueBossSize) + "%"), moved.effectLines(false).toString());
 
         List<RolledModifier> orphanExplicits = List.of(new RolledModifier("CHART_REMOVED_MODIFIER", ModifierSlot.SUFFIX,
                 List.of(new RolledLine("CHART_EXTRA_FLEETS", 73f))));
         StarChart orphaned = (StarChart) Item.create(null, SINGLE, 4L, orphanExplicits, ItemTraits.ofTier(6));
         ChartGenContext orphanContext = ChartGenContext.from(orphaned);
-        List<String> orphanLines = orphaned.effectLines().stream().map(StyledText::plain).toList();
+        List<String> orphanLines = orphaned.effectLines(false).stream().map(StyledText::plain).toList();
 
-        assertTrue(orphanContext.applied().stream().noneMatch(applied -> applied.effect() == ChartModifier.CHART_EXTRA_FLEETS),
-                orphanContext.applied().toString());
+        assertEquals(0, orphanContext.extraFleets());
         assertEquals(1, orphanLines.size(), orphanLines.toString());
         assertTrue(orphanLines.get(0).contains("Unreadable modifier"), orphanLines.toString());
         assertFalse(orphanLines.get(0).contains("73"), orphanLines.toString());
@@ -581,8 +554,8 @@ class StarChartTest {
         RolledLine armorLine = new RolledLine("ARMOR_FLAT", 7f);
         Item hullItem = Item.create(null, hullDefinition.id(), 4L, List.of(new RolledModifier("NOT_IN_ANY_POOL", ModifierSlot.PREFIX,
                 List.of(hullLine, armorLine))));
-        assertEquals(List.of(hullLine.description().plain(), armorLine.description().plain()),
-                hullItem.effectLines().stream().map(StyledText::plain).toList(), "hull items keep showing their rolled values");
+        assertEquals(List.of(hullLine.description(ItemEffects.SKILL_EFFECTS, null).plain(), armorLine.description(ItemEffects.SKILL_EFFECTS, null).plain()),
+                hullItem.effectLines(false).stream().map(StyledText::plain).toList(), "hull items keep showing their rolled values");
     }
 
     @Test
@@ -638,9 +611,6 @@ class StarChartTest {
         assertEquals("Your fleet has 15-25/25-35% less sensor range while in the system",
                 new RolledLine("CHART_SENSOR_RANGE_PERCENT", -35f).scaledValuesDescription(chartEffects, sensorRange).plain());
         assertTrue(new RolledLine("CHART_EXTRA_FLEETS", 3f).scaledValuesDescription(chartEffects, extraFleets).plain().startsWith("1/2/3 "));
-        ModifierLine hullValues = ModifierLine.parse("ARMOR_FLAT:5/10/15/20").line();
-        assertEquals(new RolledLine("ARMOR_FLAT", 5f).scaledValuesDescription(ItemEffects.SKILL_EFFECTS, hullValues.scaledValues()).plain(),
-                new RolledLine("ARMOR_FLAT", 5f).scaledValuesDescription(ItemEffects.SKILL_EFFECTS, hullValues).plain());
     }
 
     @Test

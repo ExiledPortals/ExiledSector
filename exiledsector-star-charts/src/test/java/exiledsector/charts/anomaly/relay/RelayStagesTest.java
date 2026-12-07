@@ -6,20 +6,19 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.atlas.AtlasAnomalies;
 import exiledsector.charts.atlas.AtlasAnomalyRecord;
 import exiledsector.charts.atlas.AtlasCell;
-import exiledsector.charts.atlas.AtlasData;
+import exiledsector.charts.atlas.TestAtlasData;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasRegion;
 import exiledsector.charts.atlas.AtlasRules;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.AtlasUnlocks;
+import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,18 +45,12 @@ class RelayStagesTest {
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadAnomalies();
-        AtlasData.registerNodeEffects(new JSONArray().put(new JSONObject().put("id", RelayStages.STAGE_EFFECTS_ID)
+        TestAtlasData.loadNodeEffects(new JSONArray().put(new JSONObject().put("id", RelayStages.STAGE_EFFECTS_ID)
                 .put("effects", "CHART_FLEET_SIZE_PERCENT:20; CHART_QUANTITY_PERCENT:25")));
         state = new AtlasState(SEED);
         AtlasRules rules = TestAtlasRules.over(TestAtlasRules.region(AtlasRegion.NORMAL, 1f)).build();
-        generator = new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
+        generator = new AtlasGenerator(SEED, rules, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         start = generator.lanes(AtlasCell.ORIGIN).get(0);
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        AtlasData.registerNodeEffects(new JSONArray());
-        ChartTables.resetAnomalies();
     }
 
     private int insertAtStart(AtlasAnomalyRecord.Chain chain) {
@@ -65,28 +58,15 @@ class RelayStagesTest {
     }
 
     private static void everyNetworkCarriesOneExtraStage() {
-        ChartTables.useAnomalies(List.of(RelayNetwork.INSTANCE), List.of(new ChartAnomalies.Definition(RelayNetwork.ANOMALY_ID, 1f, 1, 15, "", "", true, Set.of(),
-                false, List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_RELAY_CHAIN_STAGES, 1f)))));
-    }
-
-    @Test
-    void theRelayNetworkCanBeInsertedSoTheChainCanMoveIt() {
-        assertTrue(AtlasAnomalies.canInsert(generator, state, start, RelayNetwork.ANOMALY_ID, null).allows());
-    }
-
-    @Test
-    void aChainRunsThroughThreeSystems() {
-        insertAtStart(null);
-
-        assertEquals(3, RelayRules.STAGES);
-        assertEquals(new AtlasAnomalyRecord.Chain(1, 3, null), RelayStages.stageAt(generator, state, start));
+        ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition(RelayNetwork.ANOMALY_ID, 1f, 1, 15, "", "", true, Set.of(),
+                false, List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_RELAY_CHAIN_STAGES, 1f)), Set.of(), 0f)));
     }
 
     @Test
     void completingAFirstStageWithEveryRelayAwakeStartsTheChainFurtherOut() {
         state.add(start, AtlasState.COMPLETED);
 
-        AtlasCell target = RelayStages.settle(generator, state, start, true, true);
+        AtlasCell target = settle(generator, state, start, true, true);
 
         assertNotNull(target);
         AtlasAnomalyRecord moved = RelayStages.recordAt(state, target);
@@ -101,7 +81,7 @@ class RelayStagesTest {
         int recordId = insertAtStart(new AtlasAnomalyRecord.Chain(2, 4, AtlasCell.ORIGIN));
         state.add(start, AtlasState.COMPLETED);
 
-        AtlasCell target = RelayStages.settle(generator, state, start, true, true);
+        AtlasCell target = settle(generator, state, start, true, true);
 
         assertEquals(target, state.anomalyRecord(recordId).cell());
         assertEquals(new AtlasAnomalyRecord.Chain(3, 4, start), state.anomalyRecord(recordId).chain());
@@ -163,7 +143,7 @@ class RelayStagesTest {
     void aDormantRelayLosesTheTrace() {
         int recordId = insertAtStart(new AtlasAnomalyRecord.Chain(2, 4, AtlasCell.ORIGIN));
 
-        assertNull(RelayStages.settle(generator, state, start, true, false));
+        assertNull(settle(generator, state, start, true, false));
         assertNull(state.anomalyRecord(recordId));
     }
 
@@ -171,7 +151,7 @@ class RelayStagesTest {
     void aMiddleStageMovesOnWithoutTheBossDying() {
         int recordId = insertAtStart(new AtlasAnomalyRecord.Chain(2, 4, AtlasCell.ORIGIN));
 
-        AtlasCell target = RelayStages.settle(generator, state, start, true, true);
+        AtlasCell target = settle(generator, state, start, true, true);
 
         assertNotNull(target);
         assertEquals(new AtlasAnomalyRecord.Chain(3, 4, start), state.anomalyRecord(recordId).chain());
@@ -182,7 +162,7 @@ class RelayStagesTest {
         int recordId = insertAtStart(new AtlasAnomalyRecord.Chain(2, 4, AtlasCell.ORIGIN));
         state.add(start, AtlasState.COMPLETED);
 
-        AtlasCell target = RelayStages.settle(generator, state, start, false, false);
+        AtlasCell target = settle(generator, state, start, false, false);
 
         assertNotNull(target);
         assertEquals(new AtlasAnomalyRecord.Chain(2, 4, start), state.anomalyRecord(recordId).chain());
@@ -194,7 +174,7 @@ class RelayStagesTest {
         insertAtStart(new AtlasAnomalyRecord.Chain(3, 3, AtlasCell.ORIGIN));
         state.add(start, AtlasState.COMPLETED);
 
-        assertNull(RelayStages.settle(generator, state, start, true, true));
+        assertNull(settle(generator, state, start, true, true));
         assertEquals(List.of(), state.anomalyRecords());
     }
 
@@ -221,7 +201,7 @@ class RelayStagesTest {
             assertEquals(RelayStages.stageEffects(chain.stage()), RelayStages.join(new AtlasRunNode(cell.pack(), "pirates", List.of(),
                     List.of(RelayNetwork.ANOMALY_ID)), generator, state, cell).effects());
             state.add(cell, AtlasState.COMPLETED);
-            cell = RelayStages.settle(generator, state, cell, true, true);
+            cell = settle(generator, state, cell, true, true);
             settled++;
         }
 
@@ -259,7 +239,7 @@ class RelayStagesTest {
         insertAtStart(new AtlasAnomalyRecord.Chain(3, 4, AtlasCell.ORIGIN));
         assertEquals(RelayStages.stageEffects(3), RelayStages.join(node, generator, state, start).effects());
         AtlasRunNode plain = new AtlasRunNode(start.pack(), "pirates", List.of(), List.of());
-        assertSame(plain, ChartAnomalies.joinRunNode(plain, generator, state, start, null));
+        assertSame(plain, ChartAnomalies.joinRunNode(plain, generator, state, start));
     }
 
     @Test
@@ -282,5 +262,10 @@ class RelayStagesTest {
         insertAtStart(null);
         AtlasRunNode first = RelayStages.join(node, generator, state, start);
         assertEquals(List.of(), first.effects());
+    }
+
+    private static AtlasCell settle(AtlasGenerator generator, AtlasState state, AtlasCell cell, boolean placed, boolean allWoken) {
+        List<AtlasCell> targets = RelayStages.settle(generator, state, cell, AtlasAnomalies.effective(generator, state, cell), placed, allWoken, 1);
+        return targets.isEmpty() ? null : targets.get(0);
     }
 }

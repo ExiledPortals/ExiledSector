@@ -2,11 +2,9 @@ package exiledsector.harness;
 
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,21 +31,12 @@ class CampaignStepTest {
         }
     }
 
-    private MockedStatic<Global> global;
-
-    @BeforeEach
-    void mockTheGame() {
-        global = Mockito.mockStatic(Global.class);
-    }
-
-    @AfterEach
-    void releaseTheGame() {
-        global.close();
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void outsideTheCampaignTheStepFailsUnderItsFullNameWithoutAdvancing() throws Throwable {
-        global.when(Global::getCurrentState).thenReturn(GameState.COMBAT);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.COMBAT);
         CountingStep step = new CountingStep();
 
         StepOutcome outcome = step.advance(HarnessStepsTest.context(new HarnessLog(), 0, 0f));
@@ -60,7 +49,7 @@ class CampaignStepTest {
 
     @Test
     void inTheCampaignEveryFrameAdvancesTheStep() throws Throwable {
-        global.when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
         CountingStep step = new CountingStep();
         HarnessLog log = new HarnessLog();
 
@@ -73,12 +62,12 @@ class CampaignStepTest {
 
     @Test
     void leavingTheCampaignMidStepFailsTheNextFrame() throws Throwable {
-        global.when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
         CountingStep step = new CountingStep();
         HarnessLog log = new HarnessLog();
 
         step.advance(HarnessStepsTest.context(log, 0, 0f));
-        global.when(Global::getCurrentState).thenReturn(GameState.TITLE);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.TITLE);
         StepOutcome afterLeaving = step.advance(HarnessStepsTest.context(log, 1, 0f));
 
         assertFalse(afterLeaving.passed());

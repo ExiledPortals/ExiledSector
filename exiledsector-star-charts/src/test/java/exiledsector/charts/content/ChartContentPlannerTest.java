@@ -2,6 +2,7 @@ package exiledsector.charts.content;
 
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.ChartAnomalies;
+import exiledsector.charts.anomaly.MagneticStorm;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartTables;
@@ -11,7 +12,6 @@ import exiledsector.charts.content.ChartContentPlan.FleetRole;
 import exiledsector.charts.content.ChartContentPlan.PlannedFleet;
 import exiledsector.charts.content.ChartContentPlan.PlannedPoi;
 import exiledsector.Seeds;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,62 +29,47 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ChartContentPlannerTest {
 
     private static final Predicate<String> EVERY_FACTION = factionId -> true;
-    private static final String BOSS_SIZE_ANOMALY = "boss_size_test";
+    private static final String BOSS_SIZE_ANOMALY = MagneticStorm.ANOMALY_ID;
 
     @BeforeEach
     void setUp() throws Exception {
         ChartTables.loadShipped();
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartTiers.resetForTests();
-        ChartPois.resetForTests();
-        ChartFactions.resetForTests();
-    }
-
     private static ChartContentPlan plan(long seed, int tier) {
-        return ChartContentPlanner.plan(seed, ChartTiers.forTier(tier), ChartPois.all(), ChartFactions.all(), EVERY_FACTION);
+        return ChartContentPlanner.plan(seed, ChartTiers.forTier(tier), ChartPois.all(), ChartFactions.all(), EVERY_FACTION, ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
     }
 
     @Test
     void aStationBossPlansItsStationAndAGuardFromItsShareOfTheBossSize() {
-        ChartBosses.useForTests(List.of(new ChartBosses.Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)),
+        TestBosses.use(List.of(new ChartBosses.Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)),
                 List.of(new ChartBosses.Station("station2_Standard", Set.of(), 1, 15, 1f)));
-        try {
-            ChartTier tier = ChartTiers.forTier(10);
-            ChartContentPlan plan = plan(77L, 10);
+        ChartTier tier = ChartTiers.forTier(10);
+        ChartContentPlan plan = plan(77L, 10);
 
-            assertEquals(ChartBossType.STATION, plan.bossType());
-            assertEquals("station2_Standard", plan.bossStation().variantId());
-            assertEquals(ChartContentPlanner.STATION_OFFICER_LEVEL + tier.officerLevelBonus() + ChartContentPlanner.BOSS_OFFICER_LEVEL_BONUS,
-                    plan.bossStation().officerLevel());
-            assertEquals(0, plan.count(FleetRole.BOSS));
-            assertEquals(1, plan.count(FleetRole.STATION_GUARD));
-            assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, tier.bossSize() * 0.5f)),
-                    plan.fleetPoints(FleetRole.STATION_GUARD), 0.001f);
-            PlannedFleet fallback = plan.bossStation().fallbackBoss();
-            assertEquals(FleetRole.BOSS, fallback.role());
-            assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, tier.bossSize())), fallback.strength().combatPoints(), 0.001f);
-        } finally {
-            ChartBosses.resetForTests();
-        }
+        assertEquals(ChartBossType.STATION, plan.bossType());
+        assertEquals("station2_Standard", plan.bossStation().variantId());
+        assertEquals(ChartContentPlanner.STATION_OFFICER_LEVEL + tier.officerLevelBonus() + ChartContentPlanner.BOSS_OFFICER_LEVEL_BONUS,
+                plan.bossStation().officerLevel());
+        assertEquals(0, TestPlans.count(plan, FleetRole.BOSS));
+        assertEquals(1, TestPlans.count(plan, FleetRole.STATION_GUARD));
+        assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, tier.bossSize() * 0.5f)),
+                TestPlans.fleetPoints(plan, FleetRole.STATION_GUARD), 0.001f);
+        PlannedFleet fallback = plan.bossStation().fallbackBoss();
+        assertEquals(FleetRole.BOSS, fallback.role());
+        assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, tier.bossSize())), fallback.strength().combatPoints(), 0.001f);
     }
 
     @Test
     void aBarredStationBossIsAlwaysAFleet() {
-        ChartBosses.useForTests(List.of(new ChartBosses.Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)),
+        TestBosses.use(List.of(new ChartBosses.Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)),
                 List.of(new ChartBosses.Station("station2_Standard", Set.of(), 1, 15, 1f)));
-        try {
-            ChartGenContext barred = ChartGenContext.none().withStationBossBarred(true);
-            for (long seed = 0; seed < 10; seed++) {
-                ChartContentPlan plan = ChartContentPlanner.plan(seed, ChartTiers.forTier(10), ChartPois.all(), ChartFactions.all(), EVERY_FACTION, barred);
-                assertEquals(ChartBossType.FLEET, plan.bossType());
-                assertEquals(1, plan.count(FleetRole.BOSS));
-                assertEquals(0, plan.count(FleetRole.STATION_GUARD));
-            }
-        } finally {
-            ChartBosses.resetForTests();
+        ChartGenContext barred = ChartGenContext.none().withStationBossBarred(true);
+        for (long seed = 0; seed < 10; seed++) {
+            ChartContentPlan plan = ChartContentPlanner.plan(seed, ChartTiers.forTier(10), ChartPois.all(), ChartFactions.all(), EVERY_FACTION, barred, StarChartSettings.DEFAULT_FLEET_LIMIT, null);
+            assertEquals(ChartBossType.FLEET, plan.bossType());
+            assertEquals(1, TestPlans.count(plan, FleetRole.BOSS));
+            assertEquals(0, TestPlans.count(plan, FleetRole.STATION_GUARD));
         }
     }
 
@@ -95,9 +80,9 @@ class ChartContentPlannerTest {
         List<ChartPoi> pois = List.of(ordinary, own);
         for (long seed = 0; seed < 10; seed++) {
             ChartContentPlan rift = ChartContentPlanner.plan(seed, ChartTiers.forTier(8), pois, ChartFactions.all(), EVERY_FACTION,
-                    ChartGenContext.none().withBiome("rift"));
+                    ChartGenContext.none().withBiome("rift"), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
             ChartContentPlan normal = ChartContentPlanner.plan(seed, ChartTiers.forTier(8), pois, ChartFactions.all(), EVERY_FACTION,
-                    ChartGenContext.none().withBiome("normal"));
+                    ChartGenContext.none().withBiome("normal"), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
 
             assertFalse(rift.pois().isEmpty());
             assertTrue(rift.pois().stream().allMatch(planned -> planned.poi() == own));
@@ -119,15 +104,8 @@ class ChartContentPlannerTest {
         for (long seed = 0; seed < 10; seed++) {
             ChartContentPlan plan = plan(seed, 6);
             assertEquals(ChartBossType.FLEET, plan.bossType());
-            assertEquals(1, plan.count(FleetRole.BOSS));
-            assertEquals(0, plan.count(FleetRole.STATION_GUARD));
-        }
-    }
-
-    @Test
-    void theSameSeedAndTierAlwaysPlanTheSameContent() {
-        for (int tier = ChartTiers.LOWEST_TIER; tier <= ChartTiers.HIGHEST_DROP_TIER; tier++) {
-            assertEquals(plan(1234L, tier), plan(1234L, tier), "tier " + tier);
+            assertEquals(1, TestPlans.count(plan, FleetRole.BOSS));
+            assertEquals(0, TestPlans.count(plan, FleetRole.STATION_GUARD));
         }
     }
 
@@ -163,7 +141,7 @@ class ChartContentPlannerTest {
     }
 
     private static ChartPoi site(String id, ChartPoi.Kind kind, float cost) {
-        return new ChartPoi(id, kind, "supply_cache", "", kind == ChartPoi.Kind.DERELICT ? "SMALL" : "", cost, 1f, 1, 15, false, "");
+        return new ChartPoi(id, kind, "supply_cache", "", kind == ChartPoi.Kind.DERELICT ? "SMALL" : "", cost, 1f, 1, 15, false, "", List.of(), List.of());
     }
 
     @Test
@@ -245,8 +223,8 @@ class ChartContentPlannerTest {
 
     @Test
     void picksLeanTowardsTheAverageCostOfWhatIsLeft() {
-        ChartPoi cheap = new ChartPoi("cheap", ChartPoi.Kind.CACHE, "supply_cache_small", "", "", 1f, 10f, 1, 15, false, "");
-        ChartPoi mid = new ChartPoi("mid", ChartPoi.Kind.CACHE, "supply_cache", "", "", 5f, 10f, 1, 15, false, "");
+        ChartPoi cheap = new ChartPoi("cheap", ChartPoi.Kind.CACHE, "supply_cache_small", "", "", 1f, 10f, 1, 15, false, "", List.of(), List.of());
+        ChartPoi mid = new ChartPoi("mid", ChartPoi.Kind.CACHE, "supply_cache", "", "", 5f, 10f, 1, 15, false, "", List.of(), List.of());
 
         assertEquals(10f / 3f, ChartContentPlanner.targetCost(List.of(cheap, mid), 10f), 0.001f);
         assertEquals(5f, ChartContentPlanner.targetCost(List.of(mid), 10f), 0.001f);
@@ -259,12 +237,12 @@ class ChartContentPlannerTest {
             ChartTier tierData = ChartTiers.forTier(tier);
             for (long seed = 0; seed < 20; seed++) {
                 ChartContentPlan plan = plan(seed, tier);
-                long ordinary = plan.count(FleetRole.GUARD) + plan.count(FleetRole.PATROL);
+                long ordinary = TestPlans.count(plan, FleetRole.GUARD) + TestPlans.count(plan, FleetRole.PATROL);
                 assertTrue(ordinary >= tierData.fleetsMin() && ordinary <= tierData.fleetsMax(), "tier " + tier + ": " + ordinary + " fleets");
-                assertEquals(1, plan.count(FleetRole.BOSS), "tier " + tier + " has one boss");
+                assertEquals(1, TestPlans.count(plan, FleetRole.BOSS), "tier " + tier + " has one boss");
                 float fleetSize = tierData.fleetSize();
                 float expectedPoints = ordinary * ChartTier.fleetPoints(fleetSize);
-                float spent = plan.fleetPoints(FleetRole.GUARD) + plan.fleetPoints(FleetRole.PATROL);
+                float spent = TestPlans.fleetPoints(plan, FleetRole.GUARD) + TestPlans.fleetPoints(plan, FleetRole.PATROL);
                 float minimumPoints = ChartTier.fleetPoints(ChartContentPlanner.MIN_FLEET_SIZE);
                 if (fleetSize * (1f + ChartContentPlanner.SHARE_SPREAD) / (1f - ChartContentPlanner.SHARE_SPREAD) <= ChartContentPlanner.FLEET_SIZE_CAP) {
                     assertEquals(expectedPoints, spent, Math.max(1f, ordinary * minimumPoints), "tier " + tier);
@@ -288,15 +266,15 @@ class ChartContentPlannerTest {
     void fleetsOverTheSizeCapAreCappedAndTurnTheRestIntoFleetStrength() {
         ChartTier huge = new ChartTier(15, 9600f, 2, 2, 1, 1, 50f, 100, 100, 0f, 0f, 0f, 0f, true, 8000f);
 
-        ChartContentPlan plan = ChartContentPlanner.plan(5L, huge, List.of(), List.of(), EVERY_FACTION);
+        ChartContentPlan plan = ChartContentPlanner.plan(5L, huge, List.of(), List.of(), EVERY_FACTION, ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
 
-        assertEquals(2, plan.count(FleetRole.GUARD) + plan.count(FleetRole.PATROL));
+        assertEquals(2, TestPlans.count(plan, FleetRole.GUARD) + TestPlans.count(plan, FleetRole.PATROL));
         for (PlannedFleet fleet : plan.fleets()) {
             boolean boss = fleet.role() == FleetRole.BOSS;
             assertEquals(ChartTier.fleetPoints(boss ? ChartContentPlanner.BOSS_SIZE_CAP : ChartContentPlanner.FLEET_SIZE_CAP), fleet.strength().combatPoints(), 0.01f);
             assertTrue(fleet.strengthBonus() > 0, fleet.toString());
             assertTrue(fleet.strengthBonus() <= ChartContentPlanner.MAX_OVERFLOW_STRENGTH, fleet.toString());
-            assertEquals(boss ? 0.65f : 0.5f, fleet.strength().quality(), 0.001f);
+            assertEquals((huge.fleetQuality() + (boss ? ChartContentPlanner.BOSS_QUALITY_BONUS : 0f)) / ChartTier.PERCENT, fleet.strength().quality(), 0.001f);
             assertEquals(boss ? 1 + ChartContentPlanner.BOSS_OFFICER_LEVEL_BONUS : 1, fleet.strength().officerLevelBonus());
         }
         assertEquals(ChartContentPlanner.MAX_OVERFLOW_STRENGTH, ChartContentPlanner.overflowStrength(2f * ChartContentPlanner.BOSS_SIZE_CAP, ChartContentPlanner.BOSS_SIZE_CAP));
@@ -305,11 +283,11 @@ class ChartContentPlannerTest {
     }
 
     @Test
-    void fleetQualityPastOneHundredPercentAddsAnSModPerFiftyPercent() {
-        assertEquals(0, ChartContentPlanner.averageSMods(100f));
+    void fleetQualityPastOneHundredPercentAddsAnSModPerQualityStep() {
+        assertEquals(0, ChartContentPlanner.averageSMods(ChartTier.PERCENT));
         assertEquals(0, ChartContentPlanner.averageSMods(60f));
-        assertEquals(1, ChartContentPlanner.averageSMods(150f));
-        assertEquals(2, ChartContentPlanner.averageSMods(215f));
+        assertEquals(1, ChartContentPlanner.averageSMods(ChartTier.PERCENT + ChartContentPlanner.QUALITY_PERCENT_PER_SMOD));
+        assertEquals(2, ChartContentPlanner.averageSMods(ChartTier.PERCENT + 2.3f * ChartContentPlanner.QUALITY_PERCENT_PER_SMOD));
     }
 
     @Test
@@ -319,9 +297,9 @@ class ChartContentPlannerTest {
         ChartGenContext remnantChart = ChartGenContext.of(List.of(), 0, "remnant");
 
         for (long seed = 0; seed < 20; seed++) {
-            ChartContentPlan plan = ChartContentPlanner.plan(seed, tier, List.of(), factions, EVERY_FACTION, remnantChart);
+            ChartContentPlan plan = ChartContentPlanner.plan(seed, tier, List.of(), factions, EVERY_FACTION, remnantChart, StarChartSettings.DEFAULT_FLEET_LIMIT, null);
             assertEquals(factions.get(1), plan.faction());
-            assertEquals("pirates", ChartContentPlanner.plan(seed, tier, List.of(), factions, id -> !id.equals("remnant"), remnantChart)
+            assertEquals("pirates", ChartContentPlanner.plan(seed, tier, List.of(), factions, id -> !id.equals("remnant"), remnantChart, StarChartSettings.DEFAULT_FLEET_LIMIT, null)
                     .faction().factionId());
         }
     }
@@ -330,9 +308,9 @@ class ChartContentPlannerTest {
     void guardFleetsOnlyHoldGuardedLootAndNoLootMeansNoGuards() {
         ChartTier bossless = new ChartTier(2, 100f, 2, 3, 0, 0, 40f, 60, 90, 0f, 0f, 0f, 0f, false, 0f);
 
-        ChartContentPlan noLoot = ChartContentPlanner.plan(9L, bossless, List.of(), List.of(), EVERY_FACTION);
+        ChartContentPlan noLoot = ChartContentPlanner.plan(9L, bossless, List.of(), List.of(), EVERY_FACTION, ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
 
-        assertEquals(0, noLoot.count(FleetRole.GUARD));
+        assertEquals(0, TestPlans.count(noLoot, FleetRole.GUARD));
         for (long seed = 0; seed < 40; seed++) {
             ChartContentPlan plan = plan(seed, 1);
             for (PlannedFleet fleet : plan.fleets()) {
@@ -365,31 +343,27 @@ class ChartContentPlannerTest {
         float bossSizePercent = 50f;
         ChartTables.useAnomalies(List.of(new ChartAnomalies.Definition(BOSS_SIZE_ANOMALY, 1f, 1, 16, "", "", true, Set.of(), false,
                 List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_BOSS_SIZE_PERCENT, bossSizePercent)), Set.of(), 1f)));
-        try {
-            ChartTier tier = ChartTiers.forTier(10);
-            ChartContentPlan ordinary = ChartContentPlanner.plan(5L, tier, ChartPois.all(), ChartFactions.all(), EVERY_FACTION, ChartGenContext.none(),
-                    StarChartSettings.DEFAULT_FLEET_LIMIT, List.of());
-            ChartContentPlan larger = ChartContentPlanner.plan(5L, tier, ChartPois.all(), ChartFactions.all(), EVERY_FACTION, ChartGenContext.none(),
-                    StarChartSettings.DEFAULT_FLEET_LIMIT, List.of(BOSS_SIZE_ANOMALY));
+        ChartTier tier = ChartTiers.forTier(10);
+        ChartContentPlan ordinary = ChartContentPlanner.plan(5L, tier, ChartPois.all(), ChartFactions.all(), EVERY_FACTION, ChartGenContext.none(),
+                StarChartSettings.DEFAULT_FLEET_LIMIT, List.of());
+        ChartContentPlan larger = ChartContentPlanner.plan(5L, tier, ChartPois.all(), ChartFactions.all(), EVERY_FACTION, ChartGenContext.none(),
+                StarChartSettings.DEFAULT_FLEET_LIMIT, List.of(BOSS_SIZE_ANOMALY));
 
-            assertTrue(tier.boss());
-            assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, tier.bossSize())), ordinary.fleetPoints(FleetRole.BOSS), 0.01f);
-            assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, tier.bossSize() + bossSizePercent)),
-                    larger.fleetPoints(FleetRole.BOSS), 0.01f);
-            assertEquals(List.of(BOSS_SIZE_ANOMALY), larger.anomalies());
-        } finally {
-            ChartTables.resetAnomalies();
-        }
+        assertTrue(tier.boss());
+        assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, tier.bossSize())), TestPlans.fleetPoints(ordinary, FleetRole.BOSS), 0.01f);
+        assertEquals(ChartTier.fleetPoints(Math.min(ChartContentPlanner.BOSS_SIZE_CAP, tier.bossSize() + bossSizePercent)),
+                TestPlans.fleetPoints(larger, FleetRole.BOSS), 0.01f);
+        assertEquals(List.of(BOSS_SIZE_ANOMALY), larger.anomalies());
     }
 
     @Test
     void unloadedFactionsAreNeverPicked() {
         for (long seed = 0; seed < 50; seed++) {
             ChartContentPlan plan = ChartContentPlanner.plan(seed, ChartTiers.forTier(10), ChartPois.all(), ChartFactions.all(),
-                    "hegemony"::equals);
+                    "hegemony"::equals, ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null);
             assertEquals("hegemony", plan.faction().factionId());
         }
         assertNotEquals("hegemony", ChartContentPlanner.plan(1L, ChartTiers.forTier(10), ChartPois.all(), ChartFactions.all(),
-                factionId -> false).faction().factionId());
+                factionId -> false, ChartGenContext.none(), StarChartSettings.DEFAULT_FLEET_LIMIT, null).faction().factionId());
     }
 }

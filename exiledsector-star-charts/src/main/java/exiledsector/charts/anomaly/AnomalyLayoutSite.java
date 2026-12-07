@@ -1,14 +1,13 @@
 package exiledsector.charts.anomaly;
 
 import com.fs.starfarer.api.campaign.PlanetAPI;
-import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import exiledsector.Seeds;
 
 import java.util.List;
 import java.util.Random;
 
-public record AnomalyLayoutSite(StarSystemAPI system, SectorEntityToken centre, List<PlanetAPI> stars, Random random) {
+public record AnomalyLayoutSite(StarSystemAPI system, List<PlanetAPI> stars, Random random) {
 
     public AnomalyLayoutSite {
         stars = List.copyOf(stars);

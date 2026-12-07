@@ -8,9 +8,15 @@ final class MalfunctionAuraListener extends AuraSourceListener {
 
     MalfunctionAuraListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         MalfunctionAuraField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(MalfunctionAuraField.RANGE);
     }

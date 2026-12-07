@@ -1,7 +1,6 @@
 package exiledsector.items.subroutine.doctrine;
 
 import exiledsector.Seeds;
-import exiledsector.data.WeightedPick;
 import exiledsector.items.modifier.ModifierPool;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.modifiers.ModifierLine;
@@ -22,7 +21,7 @@ public final class DoctrineRewriter {
     private static final long NODE_SPREAD = 0x9E3779B97F4A7C15L;
     private static final long CANDIDATE_SPREAD = 0xC2B2AE3D27D4EB4FL;
 
-    public record AugmentLine(String modifierId, ModifierLine line, float rolledMagnitude) {
+    public record AugmentLine(ModifierLine line, float rolledMagnitude) {
     }
 
     private record RankedCandidate(String typeId, long rank) {
@@ -57,7 +56,7 @@ public final class DoctrineRewriter {
         List<AugmentLine> lines = new ArrayList<>();
         ModifierPool.draw(pool, lineCount, List.of(), TagWeights.NONE, random, entry -> {
             for (ModifierLine line : entry.modifier().lines()) {
-                lines.add(new AugmentLine(entry.modifier().id(), line, line.roll(random)));
+                lines.add(new AugmentLine(line, line.roll(random)));
             }
         });
         return List.copyOf(lines);

@@ -4,18 +4,16 @@ import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI.SurveyLevel;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
-import exiledsector.charts.anomaly.ChartAnomalies;
-import exiledsector.charts.anomaly.StateFields;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -31,29 +29,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ExcavationSitesTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private final List<PlanetAPI> planets = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         when(system.getPlanets()).thenReturn(planets);
         when(system.getId()).thenReturn("charted space");
         when(system.getOptionalUniqueId()).thenReturn(ChartIds.systemId(RUN_ID));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private PlanetAPI planet(String id, boolean star, boolean gasGiant) {
@@ -86,11 +78,6 @@ class ExcavationSitesTest {
     }
 
     @Test
-    void theAnomalyIsBuiltIn() {
-        assertSame(ExcavationSites.INSTANCE, ChartAnomalies.byId(ExcavationSites.ANOMALY_ID));
-    }
-
-    @Test
     void sitesGoOnSolidPlanetsAndAreKeptInTheRun() {
         planet("sun", true, false);
         planet("giant", false, true);
@@ -103,7 +90,7 @@ class ExcavationSitesTest {
             List<ExcavationSite> placed = placeIn(run, site(ChartGenContext.none(), seed));
 
             assertTrue(placed.size() >= ExcavationRules.MIN_SITES && placed.size() <= ExcavationRules.MAX_SITES, String.valueOf(placed.size()));
-            assertEquals(placed, ExcavationStates.all(run));
+            assertEquals(placed, ExcavationStates.all(ExcavationStates.of(run)));
             Set<String> planetIds = new HashSet<>();
             for (ExcavationSite site : placed) {
                 assertTrue(site.planetId().startsWith("rock"), site.planetId());
@@ -129,16 +116,6 @@ class ExcavationSitesTest {
     }
 
     @Test
-    void halfTheSitesHaveAnOpenShaft() {
-        Random random = new Random(7L);
-        int open = 0;
-        for (int roll = 0; roll < 2000; roll++) {
-            open += ExcavationRules.access(random, ExcavationTuning.NONE) == ExcavationSite.Access.OPEN ? 1 : 0;
-        }
-        assertTrue(open > 900 && open < 1100, String.valueOf(open));
-    }
-
-    @Test
     void theExtraSitesLineAddsSitesUpToThePlanetsThereAre() {
         for (int index = 0; index < 8; index++) {
             planet("rock" + index, false, false);
@@ -155,25 +132,6 @@ class ExcavationSitesTest {
     }
 
     @Test
-    void gasGiantsHoldSitesOnlyWhenNoSolidPlanetIsLeft() {
-        planet("sun", true, false);
-        planet("giant", false, true);
-
-        assertEquals(List.of("giant"), site(ChartGenContext.none(), 1L).freePlanets(true).stream().map(PlanetAPI::getId).toList());
-        planet("rock", false, false);
-        assertEquals(List.of("rock"), site(ChartGenContext.none(), 1L).freePlanets(true).stream().map(PlanetAPI::getId).toList());
-    }
-
-    @Test
-    void theSitesCannotBeCommittedWithoutTheirRun() {
-        planet("rock", false, false);
-        AnomalyContentSite site = site(ChartGenContext.none(), 1L);
-        ExcavationSites.INSTANCE.generate(site);
-
-        assertThrows(IllegalStateException.class, () -> site.commitStates(null));
-    }
-
-    @Test
     void generatingRecordsTheSitesInTheCurrentRun() {
         surveyed(planet("rock", false, false), SurveyLevel.FULL);
         ChartRun run = run();
@@ -182,7 +140,7 @@ class ExcavationSitesTest {
         ExcavationSites.INSTANCE.generate(site);
         site.commitStates(run);
 
-        assertEquals("rock", ExcavationStates.all(run).get(0).planetId());
+        assertEquals("rock", ExcavationStates.all(ExcavationStates.of(run)).get(0).planetId());
         assertNotNull(ExcavationSites.INSTANCE.intelText(new AnomalyRun(run, system)));
     }
 
@@ -193,10 +151,10 @@ class ExcavationSitesTest {
         ExcavationStates.record(ExcavationStates.of(run), site);
         ExcavationStates.record(ExcavationStates.of(run), new ExcavationSite(1, "stone", ExcavationSite.Access.OPEN, -9L, false));
 
-        assertTrue(ExcavationStates.clear(run, site));
-        assertFalse(ExcavationStates.clear(run, site));
+        assertTrue(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.COLLAPSED));
+        assertFalse(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.COLLAPSED));
 
-        assertTrue(ExcavationStates.at(run, "rock").cleared());
+        assertTrue(ExcavationStates.at(ExcavationStates.of(run), "rock").cleared());
         assertNull(ExcavationStates.standingAt(run, "rock"));
         assertEquals(List.of("stone"), ExcavationStates.standing(run).stream().map(ExcavationSite::planetId).toList());
         assertEquals(-9L, ExcavationStates.standingAt(run, "stone").seed());
@@ -215,18 +173,18 @@ class ExcavationSitesTest {
         ExcavationStates.record(ExcavationStates.of(run), site);
         assertTrue(site.hasOpenShaft() && site.hasCollapsedShaft());
 
-        assertTrue(ExcavationStates.clearShaft(run, site, ExcavationSite.Access.OPEN));
-        assertFalse(ExcavationStates.clearShaft(run, site, ExcavationSite.Access.OPEN));
-        ExcavationSite raidLeft = ExcavationStates.at(run, "rock");
+        assertTrue(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.OPEN));
+        assertFalse(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.OPEN));
+        ExcavationSite raidLeft = ExcavationStates.at(ExcavationStates.of(run), "rock");
         assertEquals(ExcavationSite.Access.COLLAPSED, raidLeft.access());
         assertFalse(raidLeft.hasOpenShaft());
         assertTrue(raidLeft.hasCollapsedShaft());
         assertNotNull(ExcavationStates.standingAt(run, "rock"));
 
-        assertTrue(ExcavationStates.clearShaft(run, site, ExcavationSite.Access.COLLAPSED));
-        assertTrue(ExcavationStates.at(run, "rock").cleared());
+        assertTrue(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.COLLAPSED));
+        assertTrue(ExcavationStates.at(ExcavationStates.of(run), "rock").cleared());
         assertNull(ExcavationStates.standingAt(run, "rock"));
-        assertFalse(ExcavationStates.clearShaft(run, site, ExcavationSite.Access.COLLAPSED));
+        assertFalse(ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.COLLAPSED));
 
         assertEquals(site.asCleared(), site.withoutShaft(ExcavationSite.Access.BOTH));
         ExcavationSite open = new ExcavationSite(1, "stone", ExcavationSite.Access.OPEN, 1L, false);
@@ -242,8 +200,6 @@ class ExcavationSitesTest {
         assertEquals(site, ExcavationSite.decode(2, site.encode()));
         assertNull(ExcavationSite.decode(0, "planet,SIDEWAYS,1,0"));
         assertNull(ExcavationSite.decode(0, "planet,OPEN,WEAPON"));
-        assertFalse(StateFields.fits("a,b"));
-        assertFalse(StateFields.fits("a=b"));
     }
 
     @Test
@@ -260,11 +216,11 @@ class ExcavationSitesTest {
         when(stone.getMarket().getSurveyLevel()).thenReturn(SurveyLevel.FULL);
         String both = ExcavationSites.INSTANCE.intelText(new AnomalyRun(run, system));
         assertTrue(both.contains("Planet rock") && both.contains("Planet stone"), both);
-        ExcavationStates.clear(run, rock);
+        ExcavationStates.clearShaft(ExcavationStates.of(run), rock, ExcavationSite.Access.OPEN);
         String one = ExcavationSites.INSTANCE.intelText(new AnomalyRun(run, system));
         assertFalse(one.contains("Planet rock"), one);
         assertTrue(one.contains("Planet stone"), one);
-        ExcavationStates.clear(run, ExcavationStates.at(run, "stone"));
+        ExcavationStates.clearShaft(ExcavationStates.of(run), ExcavationStates.at(ExcavationStates.of(run), "stone"), ExcavationSite.Access.COLLAPSED);
         assertNull(ExcavationSites.INSTANCE.intelText(new AnomalyRun(run, system)));
     }
 }

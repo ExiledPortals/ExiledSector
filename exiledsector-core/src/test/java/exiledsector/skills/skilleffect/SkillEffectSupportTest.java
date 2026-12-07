@@ -1,7 +1,5 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
@@ -9,25 +7,22 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import com.fs.starfarer.api.loading.HullModSpecAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestStats;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-
-import java.util.List;
-import java.util.stream.IntStream;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class SkillEffectSupportTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void multFromConvertsAPercentMagnitudeIntoAMultiplier() {
@@ -69,52 +64,33 @@ class SkillEffectSupportTest {
 
     @Test
     void applyDModEffectMultSetsTheVanillaStatAndReappliesOnlyDMods() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        MutableStat dmodEffectMult = mock(MutableStat.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        HullModSpecAPI dmodSpec = mock(HullModSpecAPI.class);
-        HullModSpecAPI otherSpec = mock(HullModSpecAPI.class);
+        MutableShipStatsAPI stats = TestStats.create();
+        ShipVariantAPI variant = TestVariant.variant().hullSize(HullSize.CRUISER).mods("degraded_engines", "heavyarmor").build();
+        when(stats.getVariant()).thenReturn(variant);
         HullModEffect dmodEffect = mock(HullModEffect.class);
         HullModEffect otherEffect = mock(HullModEffect.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getStat(Stats.DMOD_EFFECT_MULT)).thenReturn(dmodEffectMult);
-        when(stats.getVariant()).thenReturn(variant);
-        when(variant.getHullMods()).thenReturn(List.of("degraded_engines", "heavyarmor"));
-        when(variant.getHullSize()).thenReturn(HullSize.CRUISER);
-        when(settings.getHullModSpec("degraded_engines")).thenReturn(dmodSpec);
-        when(settings.getHullModSpec("heavyarmor")).thenReturn(otherSpec);
-        when(dmodSpec.hasTag(Tags.HULLMOD_DMOD)).thenReturn(true);
-        when(dmodSpec.getEffect()).thenReturn(dmodEffect);
-        when(dmodSpec.getId()).thenReturn("degraded_engines");
-        when(otherSpec.getEffect()).thenReturn(otherEffect);
+        game.dMods("degraded_engines");
+        when(game.hullMod("degraded_engines").getEffect()).thenReturn(dmodEffect);
+        when(game.hullMod("heavyarmor").getEffect()).thenReturn(otherEffect);
 
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(settings);
+        SkillEffectSupport.applyDModEffectMult(stats, "mod_id", -5f);
 
-            SkillEffectSupport.applyDModEffectMult(stats, "mod_id", -5f);
-        }
-
-        verify(dmodEffectMult).modifyMult("mod_id", 0.95f);
+        assertEquals(0.95f, stats.getDynamic().getStat(Stats.DMOD_EFFECT_MULT).getMultStatMod("mod_id").getValue(), 0.0001f);
         verify(dmodEffect).applyEffectsBeforeShipCreation(HullSize.CRUISER, stats, "degraded_engines");
         verifyNoInteractions(otherEffect);
     }
 
-    private static float compoundMultWithDMods(int dModCount, float magnitudePerDMod) {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        HullModSpecAPI dmodSpec = mock(HullModSpecAPI.class);
-        when(stats.getVariant()).thenReturn(variant);
-        when(variant.getHullMods()).thenReturn(IntStream.range(0, dModCount).mapToObj(i -> "dmod_" + i).toList());
-        when(settings.getHullModSpec(anyString())).thenReturn(dmodSpec);
-        when(dmodSpec.hasTag(Tags.HULLMOD_DMOD)).thenReturn(true);
-
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getSettings).thenReturn(settings);
-            return SkillEffectSupport.compoundMultPerDMod(stats, magnitudePerDMod);
+    private float compoundMultWithDMods(int dModCount, float magnitudePerDMod) {
+        TestVariant variantBuilder = TestVariant.variant();
+        for (int index = 0; index < dModCount; index++) {
+            String dModId = "dmod_" + index;
+            variantBuilder.mods(dModId);
+            game.dMods(dModId);
         }
+        ShipVariantAPI variant = variantBuilder.build();
+        MutableShipStatsAPI stats = TestStats.create();
+        when(stats.getVariant()).thenReturn(variant);
+        return SkillEffectSupport.compoundMultPerDMod(stats, magnitudePerDMod);
     }
 
     @Test
@@ -123,10 +99,11 @@ class SkillEffectSupportTest {
     }
 
     @Test
-    void perDModMultipliersCountAtMostFiveDMods() {
-        assertEquals(5, SkillEffectSupport.MAX_COUNTED_DMODS);
-        assertEquals((float) Math.pow(1.02, 5), compoundMultWithDMods(7, 2f), 0.0001f);
-        assertEquals((float) Math.pow(0.98, 5), compoundMultWithDMods(7, -2f), 0.0001f);
+    void perDModMultipliersStopCountingAtTheCap() {
+        int cap = SkillEffectSupport.MAX_COUNTED_DMODS;
+
+        assertEquals((float) Math.pow(1.02, cap), compoundMultWithDMods(cap + 2, 2f), 0.0001f);
+        assertEquals((float) Math.pow(0.98, cap), compoundMultWithDMods(cap + 2, -2f), 0.0001f);
     }
 
     @Test
@@ -137,14 +114,5 @@ class SkillEffectSupportTest {
     @Test
     void pctMoreDescribesANegativeMagnitudeAsLess() {
         assertEquals("<bad>20%</bad> less flux dissipation.", StatMode.MULT.description(-20f, "flux dissipation").toMarkup());
-    }
-
-    @Test
-    void multAndPercentEffectsOnTheSameStatDescribeThemselvesDifferently() {
-        String percentText = FluxSkillEffect.FLUX_DISSIPATION_PERCENT.description(30f).plain();
-        String multText = FluxSkillEffect.FLUX_DISSIPATION_MULT.description(30f).plain();
-
-        assertEquals("30% increased flux dissipation.", percentText);
-        assertEquals("30% more flux dissipation.", multText);
     }
 }

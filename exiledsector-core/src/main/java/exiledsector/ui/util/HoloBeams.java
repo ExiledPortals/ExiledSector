@@ -68,24 +68,8 @@ public final class HoloBeams {
             return Math.round(channel + (255f - channel) * CORE_WHITENING);
         }
 
-        int red() {
-            return red;
-        }
-
-        int green() {
-            return green;
-        }
-
-        int blue() {
-            return blue;
-        }
-
         int glAlpha() {
             return (int) (colorAlpha * alphaMult);
-        }
-
-        float halfWidth() {
-            return halfWidth;
         }
 
         void apply() {

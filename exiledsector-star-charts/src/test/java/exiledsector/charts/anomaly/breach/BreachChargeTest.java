@@ -66,7 +66,7 @@ class BreachChargeTest {
     void everyFleetThatCanMoveChargesTheBreachAheadOfItsOwnOrders() {
         CampaignFleetAPI patrol = fleet(List.of(assignment(FleetAssignment.PATROL_SYSTEM, mock(SectorEntityToken.class))));
 
-        BreachCharge.rally(system, breach);
+        BreachCharge.rally(system, breach, false, false);
 
         verify(patrol).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartContentGenerator.ASSIGNMENT_DAYS),
                 anyString(), any());
@@ -76,7 +76,7 @@ class BreachChargeTest {
     void aFleetAlreadyChargingIsNotGivenTheOrderAgain() {
         CampaignFleetAPI charging = fleet(List.of(assignment(BreachCharge.ASSIGNMENT, breach)));
 
-        BreachCharge.rally(system, breach);
+        BreachCharge.rally(system, breach, false, false);
 
         verify(charging, never()).addAssignmentAtStart(any(), any(), anyFloat(), anyString(), any());
     }
@@ -97,7 +97,7 @@ class BreachChargeTest {
         CampaignFleetAPI unpowered = mock(CampaignFleetAPI.class);
         fleets.add(unpowered);
 
-        BreachCharge.rally(system, breach);
+        BreachCharge.rally(system, breach, false, false);
 
         for (CampaignFleetAPI fleet : List.of(player, station, leaving, dormant, unpowered)) {
             assertFalse(BreachCharge.canCharge(fleet));
@@ -121,10 +121,10 @@ class BreachChargeTest {
         CampaignFleetAPI guard = fleet(List.of());
         when(guard.hasTag(BreachIncursion.GUARD_TAG)).thenReturn(true);
 
-        BreachCharge.rally(system, breach);
+        BreachCharge.rally(system, breach, false, false);
         verify(dormant, never()).addAssignmentAtStart(any(), any(), anyFloat(), anyString(), any());
 
-        BreachCharge.rally(system, breach, true);
+        BreachCharge.rally(system, breach, true, false);
 
         assertFalse(DormantFleets.isDormant(dormant));
         verify(dormant).addAssignmentAtStart(eq(FleetAssignment.ATTACK_LOCATION), eq(breach), eq(ChartContentGenerator.ASSIGNMENT_DAYS), anyString(), any());
@@ -140,7 +140,7 @@ class BreachChargeTest {
         when(memory.getBoolean(ChartIds.AVENGER_MEMORY_KEY)).thenReturn(true);
         when(avenger.getMemoryWithoutUpdate()).thenReturn(memory);
 
-        BreachCharge.rally(system, breach);
+        BreachCharge.rally(system, breach, false, false);
 
         assertFalse(BreachCharge.canCharge(avenger));
         verify(avenger, never()).addAssignmentAtStart(any(), any(), anyFloat(), anyString(), any());

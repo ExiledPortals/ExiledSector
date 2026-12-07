@@ -4,7 +4,6 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.data.EnumKeys;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.charts.generation.ChartGenerated;
 import exiledsector.charts.content.ChartPoi;
 import exiledsector.charts.anomaly.stormfront.StormRules;
 import exiledsector.effects.GrantedNodes;
@@ -479,14 +478,6 @@ public enum ChartModifier implements ModifierEffect {
         return flag;
     }
 
-    public ChartFleetStat fleetStat() {
-        return fleetStat;
-    }
-
-    public DropType dropType() {
-        return dropType;
-    }
-
     public String anomalyTuningKey() {
         return anomalyTuningKey;
     }
@@ -575,9 +566,6 @@ public enum ChartModifier implements ModifierEffect {
 
     public void beforeGeneration(ChartGenContext context, float value) {
         contribution.addTo(context, value);
-    }
-
-    public void afterGeneration(ChartGenerated generated, float value) {
     }
 
     public static ChartModifier byNameOrNull(String effectName) {

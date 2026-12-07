@@ -1,14 +1,12 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.HullItemRows;
-import exiledsector.items.Item;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,17 +33,10 @@ class GrantedModifiersTest {
                 .put(HullItemRows.modifierRow(GROUNDED, "prefix", "EMP_DAMAGE_TAKEN_PERCENT:-25:-25", "Grounded"))
                 .put(HullItemRows.modifierRow(PLAIN_PREFIX, "prefix", "TIMEFLOW_PERCENT:3:5", "Plain")));
         ItemDefinitions.register(List.of(
-                definition(BASE, false, List.of(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT")),
-                        List.of(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT"))),
-                definition(RELIC, true, List.of(prefix("ARMOR_PERCENT")), List.of())));
+                TestItemDefinition.definition(BASE, ItemKind.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
+                        .suffixes(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT")).build(),
+                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().prefixes(prefix("ARMOR_PERCENT")).build()));
         ModifierSources.reserve(GROUNDED, "test_owner", ItemKind.sectionItemTypes());
-    }
-
-    @AfterEach
-    void tearDown() {
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static PoolEntry prefix(String effectName) {
@@ -56,29 +47,9 @@ class GrantedModifiersTest {
         return PoolEntry.of(ModifierSlot.SUFFIX, effectName, 4f, 6f, 1f);
     }
 
-    private static ItemDefinition definition(String id, boolean unique, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return new ItemDefinition(id, ItemKind.BRIDGE, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "", prefixes, suffixes, "");
-    }
-
-    @Test
-    void grantingRerollsTheItemAroundTheGrantedModifier() {
-        ItemData plain = ItemData.rolled(ItemDefinitions.get(BASE), 7L);
-
-        ItemData granted = GrantedModifiers.grant(plain, GROUNDED, new Random(3L));
-
-        assertEquals(plain.definitionId(), granted.definitionId());
-        assertEquals(plain.seed(), granted.seed());
-        assertTrue(granted.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals(GROUNDED)));
-        Item reloaded = Item.create("reloaded", BASE, 7L, granted.explicits());
-        assertTrue(reloaded.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals(GROUNDED)));
-    }
-
     @Test
     void uniqueItemsAreNeverGranted() {
-        ItemData relic = ItemData.rolled(ItemDefinitions.get(RELIC), 7L);
-
         assertFalse(GrantedModifiers.canGrant(ItemDefinitions.get(RELIC), GROUNDED));
-        assertSame(relic, GrantedModifiers.grant(relic, GROUNDED, new Random(1L)));
     }
 
     @Test

@@ -54,7 +54,7 @@ class ChartLootContextTest {
 
         assertEquals(1.5f, loot.quantityMult(DropType.FEEDSTOCK), EPSILON);
         assertEquals(1.5f * 2f, loot.multipliers(2f).quantity(DropType.FEEDSTOCK), EPSILON);
-        assertEquals(1f, ChartLootContext.outsideRuns().multipliers(1f).quantity(DropType.FEEDSTOCK), EPSILON);
+        assertEquals(1f, ChartLootContext.of(null).multipliers(1f).quantity(DropType.FEEDSTOCK), EPSILON);
     }
 
     @Test

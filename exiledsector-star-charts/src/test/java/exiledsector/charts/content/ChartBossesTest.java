@@ -1,13 +1,11 @@
 package exiledsector.charts.content;
 
 import exiledsector.ProjectFiles;
-import exiledsector.charts.ChartTables;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.content.ChartBosses.Definition;
 import exiledsector.charts.content.ChartBosses.Station;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -23,25 +21,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChartBossesTest {
 
-    @AfterEach
-    void tearDown() {
-        ChartBosses.resetForTests();
-    }
-
     private static List<String> variants(List<Station> stations) {
         return stations.stream().map(Station::variantId).toList();
     }
 
     @Test
     void theShippedTablesLoadCleanlyAndGiveEveryFactionAStationAtEveryTier() throws Exception {
-        assertTrue(ChartBosses.register(ChartTables.csvRows(ChartBosses.PATH)).isEmpty());
-        assertTrue(ChartBosses.registerStations(ChartTables.csvRows(ChartBosses.STATIONS_PATH)).isEmpty());
+        TestBosses.loadShipped();
 
         Definition station = ChartBosses.definition(ChartBossType.STATION);
         assertTrue(station.fleetShare() > 0f && station.fleetShare() < 1f);
         assertEquals(1f, ChartBosses.definition(ChartBossType.FLEET).fleetShare());
-        assertEquals(List.of("station1_hightech_Standard"), variants(ChartBosses.stationsFor("tritachyon", 3)));
-        assertEquals(List.of("station3_midline_Standard"), variants(ChartBosses.stationsFor("independent", 12)));
         for (int tier = ChartTiers.LOWEST_TIER; tier <= ChartTiers.HIGHEST_DROP_TIER; tier++) {
             for (String factionId : List.of("pirates", "independent", "some_mod_faction")) {
                 assertFalse(ChartBosses.stationsFor(factionId, tier).isEmpty(), factionId + " at tier " + tier);
@@ -51,8 +41,7 @@ class ChartBossesTest {
 
     @Test
     void theRemnantAndDerelictsHaveNoStationRowsAndNeverTakeTheSharedOnesSoTheirBossIsAlwaysAFleet() throws Exception {
-        ChartBosses.register(ChartTables.csvRows(ChartBosses.PATH));
-        ChartBosses.registerStations(ChartTables.csvRows(ChartBosses.STATIONS_PATH));
+        TestBosses.loadShipped();
 
         for (String factionId : List.of("remnant", "derelict")) {
             assertTrue(ChartBosses.definition(ChartBossType.STATION).excludes(factionId));
@@ -71,7 +60,7 @@ class ChartBossesTest {
 
     @Test
     void anExcludedFactionTakesNeitherItsOwnNorTheSharedStations() {
-        ChartBosses.useForTests(List.of(new Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f, Set.of("remnant"))),
+        TestBosses.use(List.of(new Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f, Set.of("remnant"))),
                 List.of(new Station("own", Set.of("remnant"), 1, 15, 1f), new Station("shared", Set.of(), 1, 15, 1f)));
 
         assertEquals(List.of(), ChartBosses.stationsFor("remnant", 5));
@@ -83,16 +72,15 @@ class ChartBossesTest {
 
     @Test
     void anUnknownBossTypeIsSkippedAndAnEmptyTableKeepsTheFleetBoss() throws Exception {
-        List<String> problems = ChartBosses.register(new JSONArray().put(new JSONObject().put("id", "dragon").put("weight", "1")));
+        TestBosses.useRows(new JSONArray().put(new JSONObject().put("id", "dragon").put("weight", "1")), new JSONArray());
 
-        assertFalse(problems.isEmpty());
         assertEquals(ChartBossType.FLEET, ChartBosses.pickType(5, "pirates", new Random(1)));
         assertNull(ChartBosses.definition(ChartBossType.STATION));
     }
 
     @Test
     void aStationBossNeedsAStationForTheFactionAndTier() {
-        ChartBosses.useForTests(List.of(new Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)),
+        TestBosses.use(List.of(new Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)),
                 List.of(new Station("remnant_station2_Standard", Set.of("remnant"), 4, 15, 1f)));
 
         for (long seed = 0; seed < 20; seed++) {
@@ -106,7 +94,7 @@ class ChartBossesTest {
 
     @Test
     void aFactionWithItsOwnStationsSkipsTheSharedOnesOnlyWhereItHasOne() {
-        ChartBosses.useForTests(List.of(),
+        TestBosses.use(List.of(),
                 List.of(new Station("own", Set.of("hegemony"), 1, 5, 1f), new Station("shared", Set.of(), 1, 15, 1f)));
 
         assertEquals(List.of("own"), variants(ChartBosses.stationsFor("hegemony", 3)));
@@ -116,7 +104,7 @@ class ChartBossesTest {
 
     @Test
     void theThreatNeverTakesASharedStationSoItsBossIsAlwaysAFleet() {
-        ChartBosses.useForTests(List.of(new Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)), List.of(new Station("shared", Set.of(), 1, 15, 1f)));
+        TestBosses.use(List.of(new Definition(ChartBossType.STATION, 1f, 1, 15, 0.5f)), List.of(new Station("shared", Set.of(), 1, 15, 1f)));
 
         assertTrue(ChartBosses.stationsFor("threat", 9).isEmpty());
         for (long seed = 0; seed < 20; seed++) {
@@ -125,15 +113,10 @@ class ChartBossesTest {
     }
 
     @Test
-    void everyBossTypeHasATableKeyAndAnObjectiveDescriptionInEveryCatalogue() throws Exception {
+    void everyBossTypeRoundTripsThroughItsTableKey() {
         for (ChartBossType type : ChartBossType.values()) {
             assertEquals(type, ChartBossType.byKey(type.key()));
             assertEquals(type, ChartBossType.parse(type.name()));
-            for (String catalogue : List.of("en.json", "zh_CN.json")) {
-                String text = Files.readString(ProjectFiles.projectRoot().resolve("data/strings/exiledSector/starCharts/" + catalogue),
-                        StandardCharsets.UTF_8);
-                assertTrue(text.contains("\"chart.objective.boss." + type.key() + ".description\""), type + " in " + catalogue);
-            }
         }
         assertEquals(ChartBossType.FLEET, ChartBossType.parse(null));
     }

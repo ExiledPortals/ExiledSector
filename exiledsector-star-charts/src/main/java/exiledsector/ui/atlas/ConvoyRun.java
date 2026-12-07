@@ -22,10 +22,6 @@ final class ConvoyRun {
     private final float cycleSeconds;
     private final float phaseSeconds;
 
-    ConvoyRun(float portX, float portY, float worldX, float worldY, int order, int count) {
-        this(ConvoyRoute.through(new float[]{portX, worldX}, new float[]{portY, worldY}), order, count);
-    }
-
     ConvoyRun(ConvoyRoute route, int order, int count) {
         this.route = route;
         int points = route.size();
@@ -59,10 +55,6 @@ final class ConvoyRun {
             return 0f;
         }
         return (alongX ? deltaX : deltaY) / size;
-    }
-
-    float cycleSeconds() {
-        return cycleSeconds;
     }
 
     float length() {

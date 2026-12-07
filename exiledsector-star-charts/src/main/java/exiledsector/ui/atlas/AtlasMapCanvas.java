@@ -75,7 +75,7 @@ final class AtlasMapCanvas {
     static final float TRACE_WIDTH_SHARE = 0.6f;
     static final float TRACE_ALPHA = 0.8f;
     static final Color TRACE_COLOUR = new Color(120, 200, 255);
-    static final int LOOK_STATES = 4;
+    static final int LOOK_STATES = 2;
 
     static final float PING_START_SHARE = 1.1f;
     static final float PING_REACH_PER_STAGE = 0.45f;
@@ -93,10 +93,6 @@ final class AtlasMapCanvas {
 
         AnomalyIcon(AtlasCell cell, String anomalyId, String iconPath, int slot, boolean fogged, AtlasAnomalyRecord.Chain chain) {
             this(cell, anomalyId, iconPath, slot, fogged, chain, null, null);
-        }
-
-        AnomalyIcon(AtlasCell cell, String anomalyId, String iconPath, int slot) {
-            this(cell, anomalyId, iconPath, slot, false, null);
         }
 
         static AnomalyIcon officer(AtlasCell cell, AtlasOfficer officer, int slot) {
@@ -141,19 +137,10 @@ final class AtlasMapCanvas {
     private final float[] laneBend = new float[3];
     private TreeViewport lensView;
     private DepthLens lens;
-    private Color lookAccent;
     private TermSearch<AtlasCell> search = new TermSearch<>();
     private AtlasCell catalystCell;
     private List<String> catalystAnomalyIds = List.of();
     private AtlasSystemPreview.Prepared catalystSketch;
-
-    AtlasMapCanvas(AtlasGenerator generator, AtlasState state) {
-        this(generator, state, new AtlasScenery(generator.seed()));
-    }
-
-    AtlasMapCanvas(AtlasGenerator generator, AtlasState state, AtlasScenery scenery) {
-        this(generator, state, scenery, null);
-    }
 
     AtlasMapCanvas(AtlasGenerator generator, AtlasState state, AtlasScenery scenery, ChartSystemSketch gatewaySketch) {
         this(generator, state, scenery, gatewaySketch, new NodeRingArt(), new AtlasSystemPreview());
@@ -242,10 +229,6 @@ final class AtlasMapCanvas {
         return cells;
     }
 
-    float elapsedSeconds() {
-        return ringArt.elapsedSeconds();
-    }
-
     AtlasMapCanvas rebuilt() {
         return new AtlasMapCanvas(generator, state, scenery, gatewaySketch, ringArt, preview);
     }
@@ -286,20 +269,12 @@ final class AtlasMapCanvas {
         return anomaly == null || state.isCompleted(cell) ? null : AtlasRule.of(anomaly).chainAt(generator, state, cell);
     }
 
-    List<Trace> traces() {
-        return traces;
-    }
-
     AtlasScenery scenery() {
         return scenery;
     }
 
     Set<AtlasCell> visibleCells() {
         return visible;
-    }
-
-    boolean isShown(AtlasCell cell) {
-        return shown.contains(cell);
     }
 
     Set<AtlasCell> nodeCells() {
@@ -442,10 +417,6 @@ final class AtlasMapCanvas {
         return nearest;
     }
 
-    List<AnomalyIcon> anomalyIcons() {
-        return anomalyIcons;
-    }
-
     AnomalyIcon anomalyAt(TreeViewport view, float x, float y) {
         for (AnomalyIcon icon : anomalyIcons) {
             float footprint = footprint(view, icon.cell());
@@ -518,7 +489,7 @@ final class AtlasMapCanvas {
         slipstreams.render(SlipstreamProjection.of(view, depthLens::place), sceneryAlpha);
         scenery.renderOverlays(depthLens, sceneryAlpha);
         drawLanes(view, accent, alphaMult);
-        drawNodes(view, accent, alphaMult, hiddenPreview);
+        drawNodes(view, alphaMult, hiddenPreview);
         drawAnomalies(view, alphaMult);
         scenery.renderAbove(depthLens, sceneryAlpha);
     }
@@ -620,7 +591,7 @@ final class AtlasMapCanvas {
         lens(view).place(middleX, middleY + 2f * laneLift(from, to), bendDepth, laneBend);
     }
 
-    private void drawNodes(TreeViewport view, Color accent, float mapAlpha, AtlasCell hiddenPreview) {
+    private void drawNodes(TreeViewport view, float mapAlpha, AtlasCell hiddenPreview) {
         for (AtlasCell cell : drawOrder) {
             AtlasNode node = nodes.get(cell);
             if (node.isVoid()) {
@@ -643,7 +614,7 @@ final class AtlasMapCanvas {
             Color tint = ringTint(cell, node);
             float openness = openness(cell);
             float innerRadius = NodeMetrics.donutRadius(footprint) * WormholeArt.visualScale(openness);
-            NodeRingArt.NotableLook look = notableLook(lit, open, tint, accent);
+            NodeRingArt.NotableLook look = notableLook(lit, tint);
             if (openness > 0f) {
                 ringArt.drawPortalRings(x, y, innerRadius, nodeKey(cell), look, openness * alphaMult);
             }
@@ -717,15 +688,11 @@ final class AtlasMapCanvas {
         return Fade.cycle(elapsedSeconds / seconds + ping / (float) pings, 1f);
     }
 
-    private NodeRingArt.NotableLook notableLook(boolean lit, boolean open, Color tint, Color accent) {
-        if (!accent.equals(lookAccent)) {
-            notableLooks.clear();
-            lookAccent = accent;
-        }
+    private NodeRingArt.NotableLook notableLook(boolean lit, Color tint) {
         NodeRingArt.NotableLook[] byState = notableLooks.computeIfAbsent(tint, key -> new NodeRingArt.NotableLook[LOOK_STATES]);
-        int index = (lit ? 2 : 0) + (open ? 1 : 0);
+        int index = lit ? 1 : 0;
         if (byState[index] == null) {
-            byState[index] = new NodeRingArt.NotableLook(lit, open, tint, tint, accent);
+            byState[index] = new NodeRingArt.NotableLook(lit, tint, tint);
         }
         return byState[index];
     }

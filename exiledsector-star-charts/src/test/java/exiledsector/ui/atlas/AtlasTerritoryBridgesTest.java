@@ -72,9 +72,9 @@ class AtlasTerritoryBridgesTest {
         cells.add(WEST.pack());
         cells.add(EAST.pack());
 
-        List<AtlasTerritoryBorders.Region> unbridged = AtlasTerritoryBorders.build(1L, Set.of(WEST.pack(), EAST.pack()), territories, lanes::containsKey);
+        List<AtlasTerritoryBorders.Region> unbridged = AtlasTerritoryBorders.build(1L, Set.of(WEST.pack(), EAST.pack()), territories, lanes::containsKey, Map.of());
         List<AtlasTerritoryBorders.Region> bridged = AtlasTerritoryBorders.build(1L, cells,
-                cell -> territories.apply(cell) != null ? territories.apply(cell) : bridges.cells().get(cell.pack()), lanes::containsKey);
+                cell -> territories.apply(cell) != null ? territories.apply(cell) : bridges.cells().get(cell.pack()), lanes::containsKey, Map.of());
 
         assertEquals(2, unbridged.size());
         assertEquals(1, bridged.size());
@@ -86,7 +86,7 @@ class AtlasTerritoryBridgesTest {
         Set<Long> cells = Set.of(WEST.pack(), DIAGONAL.pack(), SIDE_EAST.pack(), SIDE_NORTH.pack());
         Map<Long, String> corners = Map.of(AtlasTerritoryBorders.cornerBetween(WEST, DIAGONAL), "held");
 
-        List<AtlasTerritoryBorders.Region> apart = AtlasTerritoryBorders.build(1L, cells, AtlasTerritoryBridgesTest::squeezed, cell -> true);
+        List<AtlasTerritoryBorders.Region> apart = AtlasTerritoryBorders.build(1L, cells, AtlasTerritoryBridgesTest::squeezed, cell -> true, Map.of());
         List<AtlasTerritoryBorders.Region> joined = AtlasTerritoryBorders.build(1L, cells, AtlasTerritoryBridgesTest::squeezed, cell -> true, corners);
 
         assertEquals(2, apart.stream().filter(region -> region.groupId().equals("held")).count());

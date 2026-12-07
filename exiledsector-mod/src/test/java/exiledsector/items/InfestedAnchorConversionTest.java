@@ -1,14 +1,10 @@
 package exiledsector.items;
 
 import exiledsector.items.crafting.CorruptionOutcome;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.npc.build.RealSkillData;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -18,23 +14,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class InfestedAnchorConversionTest {
 
     @BeforeEach
     void setUp() throws Exception {
         RealSkillData.load();
-        ItemIdAliases.register(HullItemRows.shippedRows(ItemIdAliases.dataPath()));
+        ItemFixtures.loadShippedItemIdAliases();
         ItemFixtures.registerShippedItems();
         DoctrineArchives.register(HullItemRows.shippedRows(DoctrineArchives.DATA_PATH));
-    }
-
-    @AfterEach
-    void tearDown() {
-        DoctrineArchives.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        ItemIdAliases.clear();
     }
 
     @ParameterizedTest

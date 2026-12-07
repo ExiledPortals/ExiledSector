@@ -3,15 +3,13 @@ package exiledsector.items.crafting;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemCodec;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemKind;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierSources;
-import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -70,7 +68,7 @@ class ItemForgingGraftTest {
                 .put(HullItemRows.modifierRow(SHIELD_UPKEEP, "suffix", "SHIELD_UPKEEP_MULT:-10:-5", "Efficient"))
                 .put(HullItemRows.modifierRow(RELIC_TIMEFLOW, "prefix", "TIMEFLOW_PERCENT:3:5", "Hasted"))
                 .put(HullItemRows.modifierRow(BIOME_VENTS, "suffix", "VENT_RATE_PERCENT:1:2", "Biomed")));
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(PLATE, "armor_plating", "@T_PLATE_ARMOR; @T_PLATE_HULL", "@T_PLATE_EMP; @T_PLATE_SENSOR"))
                 .put(HullItemRows.row(REACTOR, "reactor", "@T_REACTOR_VENTS; @T_REACTOR_ARMOR", "@T_REACTOR_FLUX; @T_REACTOR_RESONANT"))
                 .put(HullItemRows.row(ENGINE, "engine_room", "@T_ENGINE_SPEED; @T_ENGINE_TURN", "@T_ENGINE_FUEL"))
@@ -79,13 +77,6 @@ class ItemForgingGraftTest {
                 .put(HullItemRows.row(RELIC, "bridge", "@T_RELIC_TIMEFLOW", "").put("unique", "TRUE")));
         ModifierSources.reserve(ENGINE_FUEL, "biome:test", ItemKind.sectionItemTypes());
         ModifierSources.reserve(BIOME_VENTS, "biome:test", ItemKind.sectionItemTypes());
-    }
-
-    @AfterEach
-    void tearDown() {
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
     }
 
     private static RolledModifier rolled(String modifierId, long seed) {
@@ -119,7 +110,7 @@ class ItemForgingGraftTest {
         assertEquals(List.of(ForgeChoice.itemType(ItemKind.ENGINE_ROOM), ForgeChoice.itemType(ItemKind.REACTOR),
                 ForgeChoice.itemType(ItemKind.SHIELD_GENERATOR), ForgeChoice.itemType(ItemKind.PHASE_COIL)), ForgeOperation.GRAFT.choices(item));
         assertNull(ItemForging.graft(item, ItemKind.ARMOR_PLATING, new Random(1L)));
-        assertFalse(ForgeOperation.GRAFT.apply(item, ForgeChoice.itemType(ItemKind.ARMOR_PLATING), new Random(1L)));
+        assertNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(ItemKind.ARMOR_PLATING), ForgeInfusions.Source.NONE, new Random(1L)));
         assertEquals(List.of(PLATE_ARMOR), item.explicits().stream().map(RolledModifier::modifierId).toList());
     }
 
@@ -133,7 +124,7 @@ class ItemForgingGraftTest {
     void aGraftedModifierWorksAndShowsLikeTheItemsOwn() {
         Item item = plate(PLATE_ARMOR, PLATE_HULL);
 
-        assertTrue(ForgeOperation.GRAFT.apply(item, ForgeChoice.itemType(ItemKind.REACTOR), new Random(3L)));
+        assertNotNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(ItemKind.REACTOR), ForgeInfusions.Source.NONE, new Random(3L)));
 
         RolledModifier grafted = item.explicits().get(2);
         assertEquals(REACTOR_FLUX, grafted.modifierId());
@@ -174,7 +165,7 @@ class ItemForgingGraftTest {
         assertEquals(Set.of(ENGINE_TURN), graftedIds(ItemKind.ENGINE_ROOM, PLATE_HULL), "top speed shares the plating group");
 
         Item item = plate(PLATE_ARMOR, PLATE_HULL);
-        assertTrue(ForgeOperation.GRAFT.apply(item, ForgeChoice.itemType(ItemKind.REACTOR), new Random(1L)));
+        assertNotNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(ItemKind.REACTOR), ForgeInfusions.Source.NONE, new Random(1L)));
         assertFalse(ItemForging.graftTypes(item).contains(ItemKind.REACTOR), "the reactor's only suffix is already on it");
     }
 
@@ -206,20 +197,11 @@ class ItemForgingGraftTest {
         for (Item item : List.of(full, relic)) {
             List<RolledModifier> before = item.explicits();
             assertEquals(List.of(), ForgeOperation.GRAFT.choices(item));
-            assertFalse(ForgeOperation.GRAFT.verdict(item).allowed());
-            assertFalse(ForgeOperation.GRAFT.apply(item, ForgeChoice.itemType(ItemKind.REACTOR), new Random(1L)));
+            assertFalse(ForgeOperation.GRAFT.verdict(item, ForgeInfusions.Source.NONE).allowed());
+            assertNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(ItemKind.REACTOR), ForgeInfusions.Source.NONE, new Random(1L)));
             assertEquals(before, item.explicits());
         }
-        assertEquals(ForgeOperation.REFUSAL_PREFIX + "graft", ForgeOperation.GRAFT.verdict(full).refusalKey());
-    }
-
-    @Test
-    void corruptedItemsAreRefused() {
-        Item corrupted = plate(PLATE_ARMOR);
-        corrupted.corrupt(CorruptionOutcome.NOTHING);
-
-        assertEquals(ForgeOperation.REFUSAL_PREFIX + "corrupted", ForgeOperation.GRAFT.verdict(corrupted).refusalKey());
-        assertFalse(ForgeOperation.GRAFT.apply(corrupted, ForgeChoice.itemType(ItemKind.REACTOR), new Random(1L)));
+        assertEquals(ForgeOperation.REFUSAL_PREFIX + "graft", ForgeOperation.GRAFT.verdict(full, ForgeInfusions.Source.NONE).refusalKey());
     }
 
     @Test

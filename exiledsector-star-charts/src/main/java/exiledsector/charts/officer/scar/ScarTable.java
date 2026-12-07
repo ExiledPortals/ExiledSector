@@ -39,10 +39,6 @@ public final class ScarTable {
         SCARS.load();
     }
 
-    public static List<String> register(JSONArray rows) throws JSONException {
-        return SCARS.register(rows);
-    }
-
     private static Scars parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, ScarRow> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (id, row) -> {
@@ -74,16 +70,13 @@ public final class ScarTable {
             }
         }
         List<String> dModIds = new ArrayList<>();
-        boolean randomDMod = false;
         for (String dModId : CsvRows.entries(ModCsv.text(row, "dmods"))) {
-            if (RANDOM_DMOD.equals(dModId)) {
-                randomDMod = true;
-            } else {
+            if (!RANDOM_DMOD.equals(dModId)) {
                 dModIds.add(dModId);
             }
         }
-        return new ScarRow(id, detector, csv.number(row, "threshold", 0f, id), ModCsv.text(row, "theme_tag"), List.copyOf(effects),
-                List.copyOf(dModIds), randomDMod, Math.max(0, csv.integer(row, "extra_levels", 0, id)));
+        return new ScarRow(id, detector, csv.number(row, "threshold", 0f, id), List.copyOf(effects),
+                List.copyOf(dModIds), Math.max(0, csv.integer(row, "extra_levels", 0, id)));
     }
 
     static ScarRow.Effect effect(String entry) {
@@ -106,10 +99,6 @@ public final class ScarTable {
         } catch (IllegalArgumentException e) {
             return null;
         }
-    }
-
-    public static void clear() {
-        SCARS.clear();
     }
 
     public static List<ScarRow> rows() {

@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.Chance;
+import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 
 import java.util.Random;
@@ -17,6 +18,7 @@ public final class CriticalHits {
     public static final String LUCKY_CHANCE_KEY = "exiledSector_CRITICAL_HIT_LUCKY_CHANCE";
     public static final String UNSTABLE_FRAGMENT_KEY = "exiledSector_CRITICAL_HIT_UNSTABLE_FRAGMENT";
     public static final String NO_EXTRA_DAMAGE_KEY = "exiledSector_CRITICAL_HIT_NO_EXTRA_DAMAGE";
+    public static final String STRIKECRAFT_USE_CARRIER_KEY = "exiledSector_CRITICAL_HIT_STRIKECRAFT_USE_CARRIER";
 
     private static final WeaponScope[] SCOPES = WeaponScope.values();
 
@@ -60,10 +62,6 @@ public final class CriticalHits {
         SkillEffectSupport.ensureListener(ship, CriticalHitListener.class, CriticalHitListener::new);
     }
 
-    public static float chancePercent(MutableShipStatsAPI stats, WeaponAPI weapon) {
-        return chancePercent(stats, weapon, null);
-    }
-
     public static float chancePercent(MutableShipStatsAPI stats, WeaponAPI weapon, CombatEntityAPI target) {
         float targetFlat = target instanceof ShipAPI ship && HelplessShipDamageListener.isHelpless(ship)
                 ? pooledPercent(stats, weapon, Stat.CHANCE_AGAINST_HELPLESS) : 0f;
@@ -90,12 +88,16 @@ public final class CriticalHits {
         return Math.max(0f, 1f + increasedPercent / 100f) * more;
     }
 
-    public static float damageMult(MutableShipStatsAPI stats, WeaponAPI weapon) {
-        return 1f + damageBonusPercent(stats, weapon) / 100f;
-    }
-
     public static float damageBonusPercent(MutableShipStatsAPI stats, WeaponAPI weapon) {
         return Math.max(0f, pooledPercent(stats, weapon, Stat.DAMAGE_BONUS));
+    }
+
+    static MutableShipStatsAPI chanceAndMultiplierStats(ShipAPI dealer) {
+        ShipAPI carrier = dealer.isFighter() ? CombatQueries.carrierOf(dealer) : null;
+        if (carrier != null && carrier.getMutableStats().getDynamic().getMod(STRIKECRAFT_USE_CARRIER_KEY).getFlatBonus() > 0f) {
+            return carrier.getMutableStats();
+        }
+        return dealer.getMutableStats();
     }
 
     static boolean hasLuckyChance(MutableShipStatsAPI stats) {

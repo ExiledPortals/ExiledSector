@@ -2,11 +2,10 @@ package exiledsector.loot;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -16,29 +15,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class FleetLossTallyTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static FleetMemberAPI ship(float deploymentPoints) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        when(member.getDeploymentPointsCost()).thenReturn(deploymentPoints);
-        return member;
+        return TestMember.member().deploymentPoints(deploymentPoints).build();
     }
 
     private static BattleEngagement engagement(CampaignFleetAPI fleet, float difficultyMultiplier, FleetMemberAPI... lostShips) {

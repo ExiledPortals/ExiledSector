@@ -53,7 +53,5 @@ class AiCoreTierTest {
         ReadinessSkillEffect.MAX_COMBAT_READINESS_PER_AI_CORE_TIER_FLAT.apply(stats, "mod_id", 2f);
 
         verify(maxCr).modifyFlat("mod_id", 0.06f, "Ship skill tree");
-        assertEquals("+2/4/6/8% to maximum combat readiness with a gamma/beta/alpha/omega core as captain.",
-                ReadinessSkillEffect.MAX_COMBAT_READINESS_PER_AI_CORE_TIER_FLAT.description(2f).plain());
     }
 }

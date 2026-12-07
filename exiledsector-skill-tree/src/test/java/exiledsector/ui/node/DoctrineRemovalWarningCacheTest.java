@@ -3,7 +3,7 @@ package exiledsector.ui.node;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -27,8 +27,7 @@ class DoctrineRemovalWarningCacheTest {
     }
 
     private static SkillNode socket(String id) {
-        SkillType type = new SkillType.Builder(id, id, "", SkillTier.SOCKET).build();
-        return new SkillNode(id + "_1", type, List.of(), 0f, 0f);
+        return TestTrees.unregistered(id + "_1", TestTrees.type(id, id, SkillTier.SOCKET).build());
     }
 
     @Test

@@ -284,7 +284,8 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return EffectText.signed(this, magnitude).styled();
         }
     },
-    AURAS_RESERVE_FRAGMENTS(flag(FluxReservation.FRAGMENTS_KEY));
+    AURAS_RESERVE_FRAGMENTS(flag(FluxReservation.FRAGMENTS_KEY)),
+    AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE(flag(AuraSourceListener.OWN_STRIKECRAFT_AT_ANY_DISTANCE_KEY));
 
     static final String FLUX_RESERVED_KEY = "aura.fluxReserved";
 

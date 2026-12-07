@@ -85,10 +85,6 @@ final class ResearchStationView {
         this(orbit, ResearchStationNodes.subsystems());
     }
 
-    ResearchStationView(SkillNode stationNode, List<SkillNode> subsystems) {
-        this(new ResearchStationOrbit(stationNode, 0f), subsystems);
-    }
-
     private ResearchStationView(ResearchStationOrbit orbit, List<SkillNode> subsystems) {
         this.orbit = orbit;
         this.stationNode = orbit.stationNode();
@@ -153,18 +149,6 @@ final class ResearchStationView {
         }
         integrated = stationIntegrated;
         holdProgress = stationIntegrated ? 0f : Fade.unit(stationHoldProgress);
-    }
-
-    float wakeLevel() {
-        return wakeLevel;
-    }
-
-    float flashLevel() {
-        return flashLevel;
-    }
-
-    float expansion() {
-        return expansion;
     }
 
     boolean isSpiralling() {

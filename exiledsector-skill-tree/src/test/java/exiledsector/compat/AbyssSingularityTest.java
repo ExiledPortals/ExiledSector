@@ -1,13 +1,9 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
@@ -15,28 +11,20 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.ShipRecoverySpecial;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.skills.unlock.DefeatedHullGate;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.skills.unlock.UnlockCondition;
 import exiledsector.skills.unlock.UnlockConditionType;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -44,52 +32,29 @@ class AbyssSingularityTest {
 
     private static final List<UnlockCondition> ABYSS_GATE = List.of(UnlockCondition.modGate(UnlockConditionType.RAT_SINGULARITY_DEFEATED));
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private SectorAPI sector;
     private MutableCharacterStatsAPI playerStats;
     private StarSystemAPI abyssSystem;
 
     @BeforeEach
     void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        ModManagerAPI modManager = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(settings.getHullSpec(RandomAssortmentCompat.GENESIS_HULL_ID)).thenReturn(mock(ShipHullSpecAPI.class));
-        AbyssSingularity.clearCachedDetection();
-        when(modManager.isModEnabled(RandomAssortmentCompat.MOD_ID)).thenReturn(true);
+        when(game.settings().getHullSpec(RandomAssortmentCompat.GENESIS_HULL_ID)).thenReturn(mock(ShipHullSpecAPI.class));
+        game.enableMods(RandomAssortmentCompat.MOD_ID);
 
-        Map<String, Object> memoryValues = new HashMap<>();
-        MemoryAPI memory = mock(MemoryAPI.class);
-        when(memory.getBoolean(anyString())).thenAnswer(invocation -> Boolean.TRUE.equals(memoryValues.get(invocation.getArgument(0))));
-        doAnswer(invocation -> memoryValues.put(invocation.getArgument(0), invocation.getArgument(1))).when(memory).set(anyString(), any());
         playerStats = mock(MutableCharacterStatsAPI.class);
         PersonAPI player = mock(PersonAPI.class);
         when(player.getStats()).thenReturn(playerStats);
         abyssSystem = mock(StarSystemAPI.class);
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        when(sector.getMemoryWithoutUpdate()).thenReturn(memory);
+        sector = game.sector();
         when(sector.getPlayerPerson()).thenReturn(player);
         when(sector.getStarSystems()).thenReturn(List.of(mock(StarSystemAPI.class), abyssSystem));
-
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        AbyssSingularity.clearCachedDetection();
-        mockSector.close();
-        lunaSettingsMock.close();
     }
 
     private static FleetMemberAPI shipOfHull(String hullId) {
-        MockShips.MemberBuilder member = MockShips.member();
-        when(member.hullSpec().getHullId()).thenReturn(hullId);
-        when(member.hullSpec().getBaseHullId()).thenReturn(hullId);
-        return member.build();
+        return TestMember.member().hullId(hullId).build();
     }
 
     private static EngagementResultAPI battle(boolean playerWon, List<FleetMemberAPI> destroyed, List<FleetMemberAPI> disabled) {
@@ -126,8 +91,7 @@ class AbyssSingularityTest {
 
     @Test
     void ifRatRenamesTheGenesisHullTheAbyssUnlocksBecauseTheWinCanNoLongerBeSeen() {
-        when(Global.getSettings().getHullSpec(RandomAssortmentCompat.GENESIS_HULL_ID)).thenReturn(null);
-        AbyssSingularity.clearCachedDetection();
+        when(game.settings().getHullSpec(RandomAssortmentCompat.GENESIS_HULL_ID)).thenReturn(null);
 
         assertFalse(SkillTypeUnlockStatus.isLocked(ABYSS_GATE, null));
     }

@@ -8,11 +8,11 @@ public class EnglishCatalogueExtension implements BeforeAllCallback, BeforeEachC
 
     @Override
     public void beforeAll(ExtensionContext context) {
-        I18n.install(RealCatalogue.english());
+        I18n.install(RealCatalogue.english(), RealCatalogue.english());
     }
 
     @Override
     public void beforeEach(ExtensionContext context) {
-        I18n.install(RealCatalogue.english());
+        I18n.install(RealCatalogue.english(), RealCatalogue.english());
     }
 }

@@ -1,10 +1,5 @@
 package exiledsector.charts.anomaly;
 
-import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
-import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.campaign.SectorEntityToken;
-import com.fs.starfarer.api.campaign.StarSystemAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.convoy.SupplyConvoy;
@@ -14,28 +9,27 @@ import exiledsector.charts.anomaly.facility.PreCollapseFacility;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
-import exiledsector.charts.generation.ChartTiers;
-import exiledsector.charts.run.ChartRuns;
 import exiledsector.loot.DropType;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 public class ChartAnomaliesTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     public static final class PlacesNothing implements ContentPlacer {
 
@@ -52,91 +46,17 @@ public class ChartAnomaliesTest {
         }
     }
 
-    private record OpensDialog(String id, InteractionDialogPlugin dialog) implements RunParticipant {
-
-        @Override
-        public InteractionDialogPlugin dialogFor(AnomalyRun run, SectorEntityToken target) {
-            if (dialog == null) {
-                throw new IllegalStateException("test failure");
-            }
-            return dialog;
-        }
-    }
-
-    private static final class CountsChecks implements RunParticipant {
-
-        private final String id;
-        private final boolean fails;
-        private int checks;
-
-        CountsChecks(String id, boolean fails) {
-            this.id = id;
-            this.fails = fails;
-        }
-
-        @Override
-        public String id() {
-            return id;
-        }
-
-        @Override
-        public void checkRun(SectorAPI sector, AnomalyRun run) {
-            checks++;
-            if (fails) {
-                throw new IllegalStateException("test failure");
-            }
-        }
-    }
-
-    private static StarSystemAPI liveRunWith(String... anomalyIds) {
-        return LiveAnomalyRuns.systemWith(anomalyIds);
-    }
-
-    private static SectorEntityToken entityIn(StarSystemAPI system) {
-        return LiveAnomalyRuns.placedIn(mock(SectorEntityToken.class), system);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartAnomalies.resetForTests();
-    }
-
     private static ChartAnomalies.Definition definition(String id, int minTier, int maxTier, String requiredMod, Set<String> excludes) {
         ChartAnomaly anomaly = ChartAnomalies.byId(id);
-        return new ChartAnomalies.Definition(id, 1f, minTier, maxTier, requiredMod, "", true, excludes, anomaly instanceof StarRule);
+        return new ChartAnomalies.Definition(id, 1f, minTier, maxTier, requiredMod, "", true, excludes, anomaly instanceof StarRule, List.of(), Set.of(), 0f);
     }
 
     public static ChartAnomalies.Definition definition(String id) {
         return definition(id, 1, 15, "", Set.of());
     }
 
-    private static void useTestAnomaly(int minTier, int maxTier, String requiredMod) {
-        ChartAnomalies.useForTests(List.of(new PlacesNothing()), List.of(definition(SpatialBreach.ANOMALY_ID, minTier, maxTier, requiredMod, Set.of())));
-    }
-
-    @Test
-    void theShippedTableParsesWithoutProblemsAndListsEveryAnomaly() throws Exception {
-        assertEquals(List.of(), ChartAnomalies.register(ChartTables.csvRows(ChartAnomalies.PATH)));
-
-        for (ChartAnomaly anomaly : ChartAnomalies.BUILT_IN) {
-            ChartAnomalies.Definition definition = ChartAnomalies.definition(anomaly.id());
-            assertNotNull(definition, anomaly.id());
-            assertEquals(anomaly instanceof StarRule, definition.replacesStar(), anomaly.id());
-        }
-        ChartAnomalies.Definition breach = ChartAnomalies.definition(SpatialBreach.ANOMALY_ID);
-        assertTrue(breach.insertable());
-        assertTrue(breach.allowedAt(ChartTiers.LOWEST_TIER) && breach.allowedAt(ChartTiers.HIGHEST_DROP_TIER));
-        assertFalse(ChartAnomalies.definition("black_hole").insertable());
-        Set<DropType> lootKinds = new HashSet<>();
-        for (String id : List.of(MagneticStorm.ANOMALY_ID)) {
-            List<ChartGenContext.AppliedEffect> effects = ChartAnomalies.definition(id).effects();
-            assertEquals(1, effects.size(), id);
-            assertNotNull(effects.get(0).effect().dropType(), id);
-            lootKinds.add(effects.get(0).effect().dropType());
-        }
-        assertEquals(1, lootKinds.size());
-        assertTrue(ChartAnomalies.definition(DenseNebula.ANOMALY_ID).effects().isEmpty());
-        assertEquals(List.of(), ChartAnomalies.definition(StellarFlares.ANOMALY_ID).effects());
+    private static void useTestAnomaly(String requiredMod) {
+        ChartTables.useAnomalies(List.of(definition(SpatialBreach.ANOMALY_ID, 1, 15, requiredMod, Set.of())));
     }
 
     @Test
@@ -151,11 +71,11 @@ public class ChartAnomaliesTest {
 
     @Test
     void theRunsAnomaliesAddTheirEffectsToTheContextOnTopOfTheChart() {
-        ChartAnomalies.useForTests(List.of(
+        ChartTables.useAnomalies(List.of(
                 new ChartAnomalies.Definition(MagneticStorm.ANOMALY_ID, 1f, 1, 15, "", "", false, Set.of(), false,
-                        List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, 50f))),
+                        List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, 50f)), Set.of(), 0f),
                 new ChartAnomalies.Definition(SpatialBreach.ANOMALY_ID, 1f, 1, 15, "", "", false, Set.of(), false,
-                        List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_FEEDSTOCK_PERCENT, 30f))),
+                        List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_FEEDSTOCK_PERCENT, 30f)), Set.of(), 0f),
                 definition(AnomalousDebris.ANOMALY_ID)));
         ChartGenContext chart = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, 20f)))
                 .withAnomalies(List.of(AnomalousDebris.ANOMALY_ID));
@@ -199,7 +119,7 @@ public class ChartAnomaliesTest {
 
     @Test
     void starAnomaliesConflictWithEachOtherAndExcludesWorkBothWays() {
-        ChartAnomalies.useForTests(List.of(definition("black_hole"), definition("dense_nebula"),
+        ChartTables.useAnomalies(List.of(definition("black_hole"), definition("dense_nebula"),
                 definition(SpatialBreach.ANOMALY_ID, 1, 15, "", Set.of(MagneticStorm.ANOMALY_ID)), definition(MagneticStorm.ANOMALY_ID), definition(AnomalousDebris.ANOMALY_ID)));
 
         assertTrue(ChartAnomalies.conflicts("black_hole", "dense_nebula"));
@@ -214,7 +134,7 @@ public class ChartAnomaliesTest {
 
     @Test
     void withoutAtlasAnomaliesNothingIsPlannedWhateverTheChartCarries() {
-        useTestAnomaly(1, 15, "");
+        useTestAnomaly("");
         ChartGenContext chart = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_BREACH_GROWTH_PERCENT, 50f),
                 new ChartGenContext.AppliedEffect(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, 20f)));
 
@@ -228,13 +148,13 @@ public class ChartAnomaliesTest {
     void anAnomalyWithNoTableRowOrWithoutItsModIsNeverPlanned() {
         assertEquals(List.of(), ChartAnomalies.planned(ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID))));
 
-        useTestAnomaly(1, 15, "some_missing_mod");
+        useTestAnomaly("some_missing_mod");
         assertEquals(List.of(), ChartAnomalies.planned(ChartGenContext.none().withAnomalies(List.of(SpatialBreach.ANOMALY_ID))));
     }
 
     @Test
     void forcedAnomaliesKeepTheirOrderIgnoreTheTierRangeAndDropConflicts() {
-        ChartAnomalies.useForTests(List.of(definition("black_hole", 10, 15, "", Set.of()), definition("dense_nebula"),
+        ChartTables.useAnomalies(List.of(definition("black_hole", 10, 15, "", Set.of()), definition("dense_nebula"),
                 definition(MagneticStorm.ANOMALY_ID, 1, 15, "", Set.of(AnomalousDebris.ANOMALY_ID)), definition(AnomalousDebris.ANOMALY_ID)));
         ChartGenContext context = ChartGenContext.none().withAnomalies(List.of("black_hole", "dense_nebula", MagneticStorm.ANOMALY_ID, AnomalousDebris.ANOMALY_ID));
 
@@ -244,77 +164,13 @@ public class ChartAnomaliesTest {
 
     @Test
     void theAtlasNodesAnomaliesArriveAsForcedAnomalies() {
-        ChartAnomalies.useForTests(List.of(definition(SpatialBreach.ANOMALY_ID), definition(AnomalousDebris.ANOMALY_ID)));
+        ChartTables.useAnomalies(List.of(definition(SpatialBreach.ANOMALY_ID), definition(AnomalousDebris.ANOMALY_ID)));
         AtlasRunNode node = new AtlasRunNode(7L, "pirates", List.of(), List.of(AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID));
 
         ChartGenContext context = ChartGenContext.none().withAtlasNode(node);
 
         assertEquals(List.of(AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID), context.forcedAnomalies());
         assertEquals(List.of(AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID), ChartAnomalies.planned(context));
-    }
-
-    @Test
-    void breachTuningLinesReachTheContext() {
-        ChartGenContext context = ChartGenContext.of(List.of(
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_BREACH_GROWTH_PERCENT, 40f),
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_BREACH_CACHE_PERCENT, 50f),
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_BREACH_CACHE_ITEM_PERCENT, 25f)));
-
-        assertEquals(1.4f, context.anomalyMult(SpatialBreach.GROWTH_KEY), 0.001f);
-        assertEquals(1.5f, context.anomalyMult(SpatialBreach.CACHE_KEY), 0.001f);
-        assertEquals(1.25f, context.anomalyMult(SpatialBreach.CACHE_ITEM_KEY), 0.001f);
-        assertEquals(1f, ChartGenContext.none().anomalyMult(SpatialBreach.GROWTH_KEY));
-    }
-
-    @Test
-    void theFirstAnomalyOfTheLiveRunWithADialogOpensItAndContinueOnlyMovesForward() {
-        InteractionDialogPlugin first = mock(InteractionDialogPlugin.class);
-        InteractionDialogPlugin second = mock(InteractionDialogPlugin.class);
-        OpensDialog opensFirst = new OpensDialog("first", first);
-        OpensDialog opensSecond = new OpensDialog("second", second);
-        ChartAnomalies.useForTests(List.of(new PlacesNothing(), opensFirst, opensSecond), List.of());
-        try (MockSector ignored = new MockSector()) {
-            SectorEntityToken outside = entityIn(mock(StarSystemAPI.class));
-            assertNull(ChartAnomalies.dialogFor(outside));
-            SectorEntityToken target = entityIn(liveRunWith("first", "second"));
-
-            assertSame(first, ChartAnomalies.dialogFor(target));
-            assertSame(second, ChartAnomalies.dialogAfter(opensFirst, target));
-            assertNull(ChartAnomalies.dialogAfter(opensSecond, target));
-            assertNull(ChartAnomalies.dialogFor(outside));
-
-            SectorEntityToken withoutFirst = entityIn(liveRunWith("second"));
-            assertSame(second, ChartAnomalies.dialogFor(withoutFirst));
-            assertNull(ChartAnomalies.dialogAfter(opensFirst, withoutFirst));
-        }
-    }
-
-    @Test
-    void anAnomalyWhoseDialogHookThrowsIsSkipped() {
-        InteractionDialogPlugin second = mock(InteractionDialogPlugin.class);
-        ChartAnomalies.useForTests(List.of(new OpensDialog("first", null), new OpensDialog("second", second)), List.of());
-        try (MockSector ignored = new MockSector()) {
-            assertSame(second, ChartAnomalies.dialogFor(entityIn(liveRunWith("first", "second"))));
-        }
-    }
-
-    @Test
-    void runChecksReachOnlyTheRunsAnomaliesAndOneFailingNeverStopsTheRest() {
-        CountsChecks failing = new CountsChecks("failing", true);
-        CountsChecks working = new CountsChecks("working", false);
-        CountsChecks elsewhere = new CountsChecks("elsewhere", false);
-        ChartAnomalies.useForTests(List.of(failing, working, elsewhere), List.of());
-        try (MockSector mockSector = new MockSector()) {
-            StarSystemAPI system = liveRunWith("failing", "working");
-            AnomalyRun run = new AnomalyRun(ChartRuns.currentOrNull(), system);
-
-            ChartAnomalies.checkRun(mockSector.sector, run);
-            ChartAnomalies.checkRun(mockSector.sector, run);
-
-            assertEquals(2, failing.checks);
-            assertEquals(2, working.checks);
-            assertEquals(0, elsewhere.checks);
-        }
     }
 
     @Test

@@ -5,11 +5,9 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
-import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
 import exiledsector.skills.skilleffect.KillWatch;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
@@ -29,16 +27,11 @@ import static org.mockito.Mockito.when;
 class EngramHitListenersTest {
 
     private static ShipAPI ship(int owner, String key, float value) {
-        ShipBuilder builder = CombatTestShips.ship().owner(owner).alive();
+        TestShip builder = TestShip.ship().owner(owner).stat(MutableShipStatsAPI::getMaxSpeed, 100f);
         if (key != null) {
             builder.dynamic(key, value);
         }
-        ShipAPI ship = builder.build();
-        MutableShipStatsAPI stats = builder.stats();
-        when(stats.getMaxSpeed()).thenReturn(new MutableStat(100f));
-        when(stats.getShieldDamageTakenMult()).thenReturn(new MutableStat(1f));
-        when(ship.getHitpoints()).thenReturn(1000f);
-        return ship;
+        return builder.build();
     }
 
     private static <T> T addedListener(ShipAPI target, Class<T> type) {

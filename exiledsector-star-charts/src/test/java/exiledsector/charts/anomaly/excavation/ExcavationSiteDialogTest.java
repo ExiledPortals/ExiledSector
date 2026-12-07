@@ -1,7 +1,5 @@
 package exiledsector.charts.anomaly.excavation;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
@@ -20,8 +18,8 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl.OptionId;
 import com.fs.starfarer.api.impl.campaign.rulecmd.FireAll;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.debris.AnomalousDebris;
 import exiledsector.charts.content.ChartContent;
@@ -34,20 +32,20 @@ import exiledsector.charts.run.ChartRuns;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.material.Engrams;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.loot.Loot;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,24 +72,19 @@ class ExcavationSiteDialogTest {
     private static final String RUN_ID = "run1";
     private static final String ENGRAM = "exiledSector_test_excavationEngram";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private ChartRun run;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         when(system.getId()).thenReturn("charted space");
         when(system.getOptionalUniqueId()).thenReturn(ChartIds.systemId(RUN_ID));
         run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         run.recordContent(new ChartContent(4, "pirates", null, 3, 2, List.of(ExcavationSites.ANOMALY_ID)));
         ChartRuns.store(run);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private PlanetAPI planet(String id, StarSystemAPI location) {
@@ -108,11 +101,11 @@ class ExcavationSiteDialogTest {
         ExcavationStates.record(ExcavationStates.of(run), rock);
         ExcavationStates.record(ExcavationStates.of(run), ice);
 
-        assertTrue(ExcavationStates.scout(run, rock));
-        assertFalse(ExcavationStates.scout(run, rock));
-        assertTrue(ExcavationStates.scout(run, ice));
-        assertFalse(ExcavationStates.scout(run, ice));
-        assertEquals(List.of(rock, ice), ExcavationStates.all(run));
+        assertTrue(ExcavationStates.scout(ExcavationStates.of(run), rock));
+        assertFalse(ExcavationStates.scout(ExcavationStates.of(run), rock));
+        assertTrue(ExcavationStates.scout(ExcavationStates.of(run), ice));
+        assertFalse(ExcavationStates.scout(ExcavationStates.of(run), ice));
+        assertEquals(List.of(rock, ice), ExcavationStates.all(ExcavationStates.of(run)));
     }
 
     @Test
@@ -149,16 +142,16 @@ class ExcavationSiteDialogTest {
                 new ChartGenContext.AppliedEffect(ChartModifier.CHART_EXCAVATION_CORRUPTIBLE_GUARDIANS, 1f))));
         ChartRun withDebris = LiveAnomalyRuns.run(4, ExcavationSites.ANOMALY_ID, AnomalousDebris.ANOMALY_ID);
 
-        assertFalse(ExcavationCorruption.offered(run, corruptible, rock));
-        assertFalse(ExcavationCorruption.offered(withDebris, ExcavationTuning.NONE, rock));
-        assertFalse(ExcavationCorruption.offered(null, corruptible, rock));
-        assertTrue(ExcavationCorruption.offered(withDebris, corruptible, rock));
+        assertFalse(offered(run, corruptible, rock));
+        assertFalse(offered(withDebris, ExcavationTuning.NONE, rock));
+        assertFalse(offered(null, corruptible, rock));
+        assertTrue(offered(withDebris, corruptible, rock));
 
         CampaignFleetAPI held = mock(CampaignFleetAPI.class);
         stored.put(ExcavationFleets.SITE_FLEET_KEY, held);
-        assertFalse(ExcavationCorruption.offered(withDebris, corruptible, rock));
+        assertFalse(offered(withDebris, corruptible, rock));
         when(held.isEmpty()).thenReturn(true);
-        assertTrue(ExcavationCorruption.offered(withDebris, corruptible, rock));
+        assertTrue(offered(withDebris, corruptible, rock));
     }
 
     @Test
@@ -167,29 +160,23 @@ class ExcavationSiteDialogTest {
                 .put("scopes", "hull_item").put("lines", "HULL_PERCENT:15:15").put("name", "Revenant")));
         Engrams.register(new JSONArray().put(new JSONObject().put("id", ENGRAM).put("name", "Engram")
                 .put("modifier", "HULL_PERCENT_EXCAVATION_TEST").put("item_types", "hull_item").put("min_tier", "1").put("weight", "1")));
-        try {
-            Map<String, Object> stored = new HashMap<>();
-            MemoryAPI memory = memory(stored);
-            CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-            when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
-            when(fleet.hasTag(ExcavationFleets.FLEET_TAG)).thenReturn(true);
+        Map<String, Object> stored = new HashMap<>();
+        MemoryAPI memory = memory(stored);
+        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
+        when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
+        when(fleet.hasTag(ExcavationFleets.FLEET_TAG)).thenReturn(true);
 
-            assertEquals(ExcavationGuardians.FIRST_CAVERN, ExcavationFleets.guardiansOf(fleet));
-            assertEquals(ExcavationGuardians.FIRST_CAVERN, ExcavationFleets.guardiansOf(null));
-            stored.put(ExcavationFleets.SECOND_CAVERN_KEY, true);
-            stored.put(ExcavationFleets.CORRUPTED_KEY, true);
-            assertEquals(new ExcavationGuardians(true, true), ExcavationFleets.guardiansOf(fleet));
+        assertEquals(ExcavationGuardians.FIRST_CAVERN, ExcavationFleets.guardiansOf(fleet));
+        assertEquals(ExcavationGuardians.FIRST_CAVERN, ExcavationFleets.guardiansOf(null));
+        stored.put(ExcavationFleets.SECOND_CAVERN_KEY, true);
+        stored.put(ExcavationFleets.CORRUPTED_KEY, true);
+        assertEquals(new ExcavationGuardians(true, true), ExcavationFleets.guardiansOf(fleet));
 
-            Loot loot = ExcavationLoot.fleetItems(fleet, ChartLootContext.atTier(4), 0, 1f, new Random(1L));
-            assertEquals(1, loot.materials().getOrDefault(ENGRAM, 0));
-            Loot again = ExcavationLoot.fleetItems(fleet, ChartLootContext.atTier(4), 0, 1f, new Random(1L));
-            assertTrue(!again.materials().containsKey(ENGRAM));
-            assertNull(ExcavationLoot.engramOnce(null, 4, new Random(1L)));
-        } finally {
-            Engrams.unregisterAll();
-            ModifierSources.clear();
-            ItemModifiers.clear();
-        }
+        Loot loot = ExcavationLoot.fleetItems(fleet, ChartLootContext.atTier(4), 0, 1f, new Random(1L));
+        assertEquals(1, loot.materials().getOrDefault(ENGRAM, 0));
+        Loot again = ExcavationLoot.fleetItems(fleet, ChartLootContext.atTier(4), 0, 1f, new Random(1L));
+        assertTrue(!again.materials().containsKey(ENGRAM));
+        assertNull(ExcavationLoot.engramOnce(null, 4, new Random(1L)));
     }
 
     private static MemoryAPI memory(Map<String, Object> stored) {
@@ -226,7 +213,7 @@ class ExcavationSiteDialogTest {
 
     @Test
     void theSiteIsOfferedInThePlanetMenuOnlyOnceThePlanetIsFullySurveyed() {
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
+        game.settings();
         ExcavationSite site = new ExcavationSite(0, "rock", ExcavationSite.Access.OPEN, 1L, false);
         ExcavationStates.record(ExcavationStates.of(run), site);
         PlanetAPI rock = surveyedPlanet("rock", SurveyLevel.SEEN);
@@ -235,42 +222,42 @@ class ExcavationSiteDialogTest {
         for (SurveyLevel unsurveyed : List.of(SurveyLevel.NONE, SurveyLevel.SEEN, SurveyLevel.PRELIMINARY)) {
             when(rock.getMarket().getSurveyLevel()).thenReturn(unsurveyed);
             InteractionDialogAPI dialog = planetDialog(rock);
-            assertFalse(ExcavationSiteDialog.addPlanetOption(run, dialog), unsurveyed.name());
-            assertFalse(ExcavationSiteDialog.openFromPlanet(run, dialog), unsurveyed.name());
+            assertFalse(addPlanetOption(run, dialog), unsurveyed.name());
+            assertFalse(openFromPlanet(run, dialog), unsurveyed.name());
             verify(dialog.getOptionPanel(), never()).addOption(anyString(), any());
         }
 
         when(rock.getMarket().getSurveyLevel()).thenReturn(SurveyLevel.FULL);
         InteractionDialogAPI justSurveyed = planetDialog(rock);
-        assertTrue(ExcavationSiteDialog.addPlanetOption(run, justSurveyed));
+        assertTrue(addPlanetOption(run, justSurveyed));
         verifyPara(justSurveyed.getTextPanel(), planetText("chart.anomaly.excavation_sites.dialog.found"));
         verify(justSurveyed.getOptionPanel()).addOption(Translation.gameText("chart.anomaly.excavation_sites.dialog.option.investigate"),
                 ExcavationSiteDialog.PLANET_OPTION);
 
-        ExcavationStates.scout(run, site);
+        ExcavationStates.scout(ExcavationStates.of(run), site);
         InteractionDialogAPI scouted = planetDialog(rock);
-        assertTrue(ExcavationSiteDialog.addPlanetOption(run, scouted));
+        assertTrue(addPlanetOption(run, scouted));
         verifyPara(scouted.getTextPanel(), planetText(ExcavationSiteDialog.descriptionKey(ExcavationSite.Access.OPEN)));
         verify(scouted.getOptionPanel()).addOption(Translation.gameText("chart.anomaly.excavation_sites.dialog.option.explore"),
                 ExcavationSiteDialog.PLANET_OPTION);
 
-        assertFalse(ExcavationSiteDialog.addPlanetOption(run, planetDialog(surveyedPlanet("bare", SurveyLevel.FULL))));
-        assertFalse(ExcavationSiteDialog.addPlanetOption(run, planetDialog(mock(CampaignFleetAPI.class))));
-        assertFalse(ExcavationSiteDialog.addPlanetOption(null, planetDialog(rock)));
+        assertFalse(addPlanetOption(run, planetDialog(surveyedPlanet("bare", SurveyLevel.FULL))));
+        assertFalse(addPlanetOption(run, planetDialog(mock(CampaignFleetAPI.class))));
+        assertFalse(addPlanetOption(null, planetDialog(rock)));
 
-        ExcavationStates.clear(run, site);
+        ExcavationStates.clearShaft(ExcavationStates.of(run), site, ExcavationSite.Access.BOTH);
         InteractionDialogAPI cleared = planetDialog(rock);
-        assertTrue(ExcavationSiteDialog.addPlanetOption(run, cleared));
+        assertTrue(addPlanetOption(run, cleared));
         verifyPara(cleared.getTextPanel(), planetText("chart.anomaly.excavation_sites.dialog.cleared"));
         verify(cleared.getOptionPanel(), never()).addOption(anyString(), any());
-        assertFalse(ExcavationSiteDialog.openFromPlanet(run, cleared));
+        assertFalse(openFromPlanet(run, cleared));
         verify(cleared, never()).setPlugin(any());
     }
 
     @Test
     void theSiteOpensFromThePlanetMenuAndGoesBackToIt() {
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-        when(mockSector.sector.getCharacterData()).thenReturn(mock(CharacterDataAPI.class));
+        game.settings();
+        when(game.sector().getCharacterData()).thenReturn(mock(CharacterDataAPI.class));
         ExcavationSite site = new ExcavationSite(0, "rock", ExcavationSite.Access.COLLAPSED, 1L, false);
         ExcavationStates.record(ExcavationStates.of(run), site);
         PlanetAPI rock = surveyedPlanet("rock", SurveyLevel.FULL);
@@ -280,11 +267,11 @@ class ExcavationSiteDialogTest {
         when(planetMenu.getMemoryMap()).thenReturn(planetMemory);
         when(dialog.getPlugin()).thenReturn(planetMenu);
 
-        assertTrue(ExcavationSiteDialog.openFromPlanet(run, dialog));
+        assertTrue(openFromPlanet(run, dialog));
         ArgumentCaptor<InteractionDialogPlugin> opened = ArgumentCaptor.forClass(InteractionDialogPlugin.class);
         verify(dialog).setPlugin(opened.capture());
         ExcavationSiteDialog excavation = assertInstanceOf(ExcavationSiteDialog.class, opened.getValue());
-        assertTrue(ExcavationStates.scouted(run, site));
+        assertTrue(ExcavationStates.scouted(ExcavationStates.of(run), site));
         verifyPara(dialog.getTextPanel(), Translation.gameText(ExcavationSiteDialog.scoutedKey(ExcavationSite.Access.COLLAPSED)));
         verify(dialog.getOptionPanel()).addOption(Translation.gameText("chart.anomaly.excavation_sites.dialog.option.raid"), ExcavationSiteDialog.RAID_OPTION);
         verify(dialog.getOptionPanel()).addOption(Translation.gameText("chart.anomaly.excavation_sites.dialog.option.back"), ExcavationSiteDialog.BACK);
@@ -321,44 +308,49 @@ class ExcavationSiteDialogTest {
 
     @Test
     void pressingOnIsGreyedOutOnceNoFrigateOrDestroyerCanFight() {
-        mockSector.global.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
+        game.settings();
         FleetMemberAPI civilianDestroyer = ExcavationBattleTest.ship(HullSize.DESTROYER);
         when(civilianDestroyer.isCivilian()).thenReturn(true);
         OptionPanelAPI options = mock(OptionPanelAPI.class);
         when(options.hasOption(OptionId.ENGAGE)).thenReturn(true);
 
-        ExcavationEncounterDialog.disableEngageWithoutExcavationShips(options, fleetOf(ExcavationBattleTest.ship(HullSize.FRIGATE)), ExcavationRules.MAX_SHIP_SIZE);
+        ExcavationEncounterDialog.disableEngageWithoutExcavationShips(options, TestFleet.of(ExcavationBattleTest.ship(HullSize.FRIGATE)), ExcavationRules.MAX_SHIP_SIZE);
         verify(options, never()).setEnabled(OptionId.ENGAGE, false);
 
-        ExcavationEncounterDialog.disableEngageWithoutExcavationShips(options, fleetOf(civilianDestroyer, ExcavationBattleTest.ship(HullSize.CAPITAL_SHIP)), ExcavationRules.MAX_SHIP_SIZE);
+        ExcavationEncounterDialog.disableEngageWithoutExcavationShips(options, TestFleet.of(civilianDestroyer, ExcavationBattleTest.ship(HullSize.CAPITAL_SHIP)), ExcavationRules.MAX_SHIP_SIZE);
         verify(options).setEnabled(OptionId.ENGAGE, false);
-    }
-
-    private static CampaignFleetAPI fleetOf(FleetMemberAPI... members) {
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getCombatReadyMembersListCopy()).thenReturn(new ArrayList<>(List.of(members)));
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        when(fleet.getFleetData()).thenReturn(fleetData);
-        return fleet;
     }
 
     @Test
     void theSiteFleetLosesAnyLargeHull() {
         FleetMemberAPI frigate = ExcavationBattleTest.ship(HullSize.FRIGATE);
         FleetMemberAPI capital = ExcavationBattleTest.ship(HullSize.CAPITAL_SHIP);
-        List<FleetMemberAPI> members = new ArrayList<>(List.of(frigate, capital));
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        when(fleetData.getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(members));
-        doAnswer(invocation -> members.remove((FleetMemberAPI) invocation.getArgument(0))).when(fleetData).removeFleetMember(capital);
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        when(fleet.getFleetData()).thenReturn(fleetData);
-        when(fleet.isEmpty()).thenAnswer(invocation -> members.isEmpty());
+        CampaignFleetAPI fleet = TestFleet.of(frigate, capital);
+        FleetDataAPI fleetData = fleet.getFleetData();
+        when(fleet.isEmpty()).thenAnswer(invocation -> fleetData.getNumMembers() == 0);
 
         assertFalse(ExcavationFleets.dropLargeHulls(fleet, ExcavationRules.MAX_SHIP_SIZE));
-        assertEquals(List.of(frigate), members);
+        assertEquals(List.of(frigate), fleetData.getMembersListCopy());
 
         assertFalse(ExcavationFleets.isExcavationFleet(fleet));
         when(fleet.hasTag(ExcavationFleets.FLEET_TAG)).thenReturn(true);
         assertTrue(ExcavationFleets.isExcavationFleet(fleet));
+    }
+
+    private static AnomalyRun host(ChartRun run, InteractionDialogAPI dialog) {
+        SectorEntityToken target = dialog.getInteractionTarget();
+        return AnomalyRun.of(run, target == null ? null : target.getContainingLocation());
+    }
+
+    private static boolean addPlanetOption(ChartRun run, InteractionDialogAPI dialog) {
+        return ExcavationSiteDialog.addPlanetOptionIn(host(run, dialog), dialog);
+    }
+
+    private static boolean openFromPlanet(ChartRun run, InteractionDialogAPI dialog) {
+        return ExcavationSiteDialog.openFromPlanetIn(host(run, dialog), dialog);
+    }
+
+    private static boolean offered(ChartRun run, ExcavationTuning tuning, PlanetAPI planet) {
+        return ExcavationCorruption.offeredBy(AnomalyRun.of(run, planet.getContainingLocation()), tuning, planet);
     }
 }

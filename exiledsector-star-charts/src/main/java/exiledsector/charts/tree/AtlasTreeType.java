@@ -7,7 +7,7 @@ import exiledsector.skills.SkillTier;
 
 import java.util.List;
 
-public record AtlasTreeType(String id, String name, String iconPath, SkillTier tier, List<ChartGenContext.AppliedEffect> effects,
+public record AtlasTreeType(String id, String name, SkillTier tier, List<ChartGenContext.AppliedEffect> effects,
                             List<AtlasEffects.Line> atlasEffects, String flavour, List<String> tags) {
 
     private static final String KEY_PREFIX = "atlasTree.type.";

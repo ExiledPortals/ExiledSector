@@ -3,6 +3,8 @@ package exiledsector.charts.tree;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Map;
+
 final class AtlasTreeFixtures {
 
     static final String TYPES = """
@@ -41,9 +43,17 @@ final class AtlasTreeFixtures {
         return parse(TYPES, TREE);
     }
 
+    static Map<String, AtlasTreeType> types(String typesJson) {
+        try {
+            return AtlasTreeData.parseTypes(new JSONObject(typesJson));
+        } catch (JSONException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
     static AtlasTreeData parse(String typesJson, String treeJson) {
         try {
-            return AtlasTreeData.parse(new JSONObject(typesJson), new JSONObject(treeJson));
+            return AtlasTreeData.parse(new JSONObject(typesJson), new JSONObject(treeJson), null);
         } catch (JSONException e) {
             throw new IllegalArgumentException(e);
         }

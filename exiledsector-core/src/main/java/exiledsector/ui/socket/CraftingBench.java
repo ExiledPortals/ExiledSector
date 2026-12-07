@@ -28,7 +28,7 @@ public final class CraftingBench {
 
     private final CustomPanelAPI hostPanel;
     private final Listener bayListener;
-    private Function<Item, String> installedShipLookup;
+    private final Function<Item, String> installedShipLookup;
     private CraftingBenchPanel benchPanel;
     private BenchModeSupport.PickerSession picker;
     private SocketPanelPlacement drawerPlacement;
@@ -61,11 +61,6 @@ public final class CraftingBench {
         bay.hullItemsOnly = true;
         bay.layOut(area);
         return bay;
-    }
-
-    public static CraftingBench openMode(CustomPanelAPI hostPanel, SocketPanelPlacement area, BenchMode mode, Function<Item, String> installedShipLookup,
-                                           Listener bayListener) {
-        return openMode(hostPanel, area, mode, installedShipLookup, null, bayListener);
     }
 
     public static CraftingBench openMode(CustomPanelAPI hostPanel, SocketPanelPlacement area, BenchMode mode, Function<Item, String> installedShipLookup,
@@ -292,26 +287,12 @@ public final class CraftingBench {
         });
     }
 
-    public void refresh(Function<Item, String> lookup) {
-        installedShipLookup = lookup;
-        if (picker != null) {
-            picker.refresh();
-        }
-        if (benchPanel != null) {
-            benchPanel.refresh();
-        }
-    }
-
     public boolean contains(float x, float y) {
         return (benchPanel != null && benchPanel.contains(x, y)) || (picker != null && picker.contains(x, y));
     }
 
     public boolean isOpen() {
         return !closing;
-    }
-
-    public BenchMode mode() {
-        return benchMode;
     }
 
     public Item craftedItem() {

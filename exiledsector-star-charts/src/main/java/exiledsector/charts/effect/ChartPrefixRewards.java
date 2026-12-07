@@ -35,10 +35,6 @@ public final class ChartPrefixRewards {
         REWARDS_BY_PREFIX.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        REWARDS_BY_PREFIX.register(rows);
-    }
-
     private static Map<String, List<Reward>> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, List<Reward>> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (prefixId, row) -> {
@@ -72,10 +68,6 @@ public final class ChartPrefixRewards {
             }
         }
         return applied;
-    }
-
-    public static void resetForTests() {
-        REWARDS_BY_PREFIX.clear();
     }
 
     private static Map<String, ChartModifier> rewardColumns() {

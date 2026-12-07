@@ -60,10 +60,6 @@ final class ThreatSwarm {
         return clamp(flock.orbitShare() + weave, INNERMOST_SHARE, OUTERMOST_SHARE);
     }
 
-    List<Flock> flocks() {
-        return flocks;
-    }
-
     void emit(FragmentSink sink, float atSeconds, boolean overNodes) {
         float worldRadius = geometry.worldRadius();
         for (Flock flock : flocks) {

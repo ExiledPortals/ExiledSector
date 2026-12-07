@@ -2,7 +2,6 @@ package exiledsector.ui.hyperspace;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.decoration.Decoration;
 import exiledsector.skills.decoration.Decorations;
@@ -15,9 +14,13 @@ import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.layout.TreeTopology;
 import exiledsector.skills.tags.SkillTags;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,11 +29,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HyperspaceTest {
 
     private static Star star(String id, float x, float y, String volume) {
-        return new Star(id, x, y, 400f, "star_yellow", null, SkillTags.treeTags(volume == null ? List.of() : List.of(volume)));
+        return new Star(id, x, y, 400f, "star_yellow", null, null, true, SkillTags.treeTags(volume == null ? List.of() : List.of(volume)));
     }
 
     private static StaticImage image(String id, String volume) {
-        return new StaticImage(id, 3000f, 7000f, new StaticImage.Shape(3400f, 2000f, "a.png", new Rotation(0f, 0f)), SkillTags.treeTags(List.of(volume)));
+        return new StaticImage(id, 3000f, 7000f, new StaticImage.Shape(3400f, 2000f, "a.png", new Rotation(0f, 0f)), new StaticImage.Depth(false, 1f), SkillTags.treeTags(List.of(volume)));
     }
 
     private static List<HyperspaceAnchor> anchorsOf(Decoration... decorations) {
@@ -45,32 +48,29 @@ class HyperspaceTest {
         assertEquals("sindrian_dictat", anchors.get(1).volume());
     }
 
-    @Test
-    void aVolumeWithoutAStarIsAnchoredOnItsFirstImage() {
-        List<HyperspaceAnchor> anchors = anchorsOf(star("sun", 0f, 0f, "core"), image("cloud", "core"), image("luddic_nebula", "luddic"),
-                image("luddic_wisp", "luddic"));
-
-        assertEquals(List.of("sun", "luddic_nebula"), anchors.stream().map(HyperspaceAnchor::id).toList());
-        assertEquals(500f, anchors.get(1).radius());
+    static Stream<Arguments> starlessVolumes() {
+        return Stream.of(
+                Arguments.of("a volume without a star is anchored on its first image",
+                        List.of(star("sun", 0f, 0f, "core"), image("cloud", "core"), image("luddic_nebula", "luddic"), image("luddic_wisp", "luddic")),
+                        List.of("sun", "luddic_nebula"), 500f),
+                Arguments.of("a starless volume is anchored on its threat unit before any image",
+                        List.of(star("sun", 0f, 0f, "core"), new ThreatUnit("fabricator", 100f, 200f, ThreatUnit.FABRICATOR, 600f, 0f,
+                                SkillTags.treeTags(List.of("kesteven"))), image("kesteven_cloud", "kesteven")),
+                        List.of("sun", "fabricator"), 300f),
+                Arguments.of("a starless volume is anchored on its shrouded maw before any image",
+                        List.of(image("kesteven_cloud", "kesteven"), new ShroudedMaw("maw", 100f, 200f, 620f, 0f, SkillTags.treeTags(List.of("kesteven")))),
+                        List.of("maw"), 310f));
     }
 
-    @Test
-    void aStarlessVolumeIsAnchoredOnItsThreatUnitBeforeAnyImage() {
-        List<HyperspaceAnchor> anchors = anchorsOf(star("sun", 0f, 0f, "core"),
-                new ThreatUnit("fabricator", 100f, 200f, ThreatUnit.FABRICATOR, 600f, 0f, SkillTags.treeTags(List.of("kesteven"))), image("kesteven_cloud", "kesteven"));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("starlessVolumes")
+    void aStarlessVolumeIsAnchoredOnItsBestDecoration(String scenario, List<Decoration> decorations, List<String> expectedIds, float expectedRadius) {
+        List<HyperspaceAnchor> anchors = HyperspaceAnchor.collect(new Decorations(decorations));
+        HyperspaceAnchor starlessAnchor = anchors.get(anchors.size() - 1);
 
-        assertEquals(List.of("sun", "fabricator"), anchors.stream().map(HyperspaceAnchor::id).toList());
-        assertEquals(300f, anchors.get(1).radius());
-        assertFalse(anchors.get(1).isStar());
-    }
-
-    @Test
-    void aStarlessVolumeIsAnchoredOnItsShroudedMawBeforeAnyImage() {
-        List<HyperspaceAnchor> anchors = anchorsOf(image("kesteven_cloud", "kesteven"), new ShroudedMaw("maw", 100f, 200f, 620f, 0f, SkillTags.treeTags(List.of("kesteven"))));
-
-        assertEquals(List.of("maw"), anchors.stream().map(HyperspaceAnchor::id).toList());
-        assertEquals(310f, anchors.get(0).radius());
-        assertFalse(anchors.get(0).isStar());
+        assertEquals(expectedIds, anchors.stream().map(HyperspaceAnchor::id).toList());
+        assertEquals(expectedRadius, starlessAnchor.radius());
+        assertFalse(starlessAnchor.isStar());
     }
 
     @Test

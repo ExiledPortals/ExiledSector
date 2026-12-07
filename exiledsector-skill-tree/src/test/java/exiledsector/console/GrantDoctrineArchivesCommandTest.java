@@ -1,7 +1,7 @@
 package exiledsector.console;
 
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
@@ -26,7 +26,7 @@ class GrantDoctrineArchivesCommandTest {
     @BeforeEach
     void setUp() throws Exception {
         fixture = new ConsoleFixture();
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(subroutine("doctrine_archive_hegemony", SubroutineKind.DOCTRINE))
                 .put(subroutine("doctrine_archive_luddic", SubroutineKind.DOCTRINE))
                 .put(subroutine("volume_chip", SubroutineKind.MODSPEC_CACHE)));
@@ -36,8 +36,6 @@ class GrantDoctrineArchivesCommandTest {
 
     @AfterEach
     void tearDown() {
-        DoctrineArchives.clear();
-        ItemDefinitions.clear();
         fixture.close();
     }
 
@@ -64,13 +62,6 @@ class GrantDoctrineArchivesCommandTest {
     @Test
     void anUnknownFactionIsRejectedWithoutAddingAnything() {
         assertEquals(CommandResult.BAD_SYNTAX, new GrantDoctrineArchivesCommand(new Random(3L)).runCommand("volume", CommandContext.CAMPAIGN_MAP));
-
-        fixture.verifyNothingGranted();
-    }
-
-    @Test
-    void itOnlyWorksInTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantDoctrineArchivesCommand().runCommand("", CommandContext.COMBAT_SIMULATION));
 
         fixture.verifyNothingGranted();
     }

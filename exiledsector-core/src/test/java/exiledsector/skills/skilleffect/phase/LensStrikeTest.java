@@ -61,7 +61,8 @@ class LensStrikeTest {
     @Test
     void closerTargetsWeighMoreBeyondTheCloseDistance() {
         assertEquals(1f, LensStrike.weight(0f));
-        assertEquals(1f, LensStrike.weight(100f));
-        assertEquals(0.25f, LensStrike.weight(400f));
+        assertEquals(LensStrike.weight(0f), LensStrike.weight(1f));
+        assertEquals(LensStrike.weight(LensStrike.RANGE / 2f) / 2f, LensStrike.weight(LensStrike.RANGE), 1e-6f);
+        assertTrue(LensStrike.weight(LensStrike.RANGE) < 1f);
     }
 }

@@ -62,7 +62,7 @@ public final class HullItemRows {
     }
 
     public static ItemDefinition registerMilitary() throws JSONException {
-        ItemDefinitions.register(new JSONArray().put(row(MILITARY, MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES)));
+        TestItemRows.register(new JSONArray().put(row(MILITARY, MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES)));
         return ItemDefinitions.get(MILITARY);
     }
 }

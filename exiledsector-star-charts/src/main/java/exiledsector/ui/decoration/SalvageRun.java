@@ -39,10 +39,6 @@ final class SalvageRun implements EscortPath {
         return new SalvageRun(home, fieldRadius, cycleSeconds, random.nextFloat() * cycleSeconds, random.nextInt());
     }
 
-    float cycleSeconds() {
-        return cycleSeconds;
-    }
-
     private float shifted(float seconds) {
         return seconds + phaseSeconds;
     }

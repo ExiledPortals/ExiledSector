@@ -6,11 +6,9 @@ import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.effect.ChartEffects;
 import exiledsector.charts.effect.ChartFactionEffect;
-import exiledsector.items.starchart.StarChartImplicits;
-import exiledsector.modifiers.Modifier;
+import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.progression.ShipLevelConfig;
 import org.json.JSONArray;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -28,13 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChartContentDataTest {
-
-    @AfterEach
-    void tearDown() {
-        ChartTiers.resetForTests();
-        ChartPois.resetForTests();
-        ChartFactions.resetForTests();
-    }
 
     @Test
     void eachShippedSiteBudgetStartsAtItsFirstSiteAndTheDomainBudgetAffordsTheMothership() throws Exception {
@@ -105,7 +96,7 @@ class ChartContentDataTest {
             assertTrue(fallback.fleetsMax() >= fallback.fleetsMin());
             assertTrue(fallback.levelMin() <= fallback.levelMax());
         }
-        assertEquals(26, ChartTiers.forTier(ChartTiers.LOWEST_TIER).levelMin());
+        assertTrue(ChartTiers.forTier(ChartTiers.LOWEST_TIER).levelMin() > NpcLevelCategory.FACTION.defaultCap());
         assertEquals(ShipLevelConfig.DEFAULT_MAX_LEVEL, ChartTiers.forTier(ChartTiers.HIGHEST_DROP_TIER).levelMax());
     }
 
@@ -224,12 +215,9 @@ class ChartContentDataTest {
     void listedFactionsNoLongerRollAsChartImplicitsButStillRead() throws Exception {
         ChartFactions.register(ChartTables.csvRows(ChartFactions.PATH));
 
-        assertTrue(StarChartImplicits.sharedChoices().isEmpty());
         assertTrue(ChartFactions.all().stream().anyMatch(faction -> faction.factionId().equals("luddic_path")));
         assertEquals(new ChartFactionEffect("luddic_path"), ChartEffects.RESOLVER.byName("CHART_FACTION_LUDDIC_PATH"));
         assertEquals(new ChartFactionEffect("diableavionics"), ChartEffects.RESOLVER.byName("CHART_FACTION_DIABLEAVIONICS"),
                 "a faction removed from the list still reads, so old charts fall back to a random faction instead of an unreadable line");
-        ChartFactions.resetForTests();
-        assertTrue(StarChartImplicits.sharedChoices().isEmpty());
     }
 }

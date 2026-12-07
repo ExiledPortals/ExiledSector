@@ -12,10 +12,10 @@ import com.fs.starfarer.api.campaign.ai.CampaignFleetAIAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
 import exiledsector.charts.anomaly.SectorHostSystems;
+import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.anomaly.excavation.ExcavationSites;
 import exiledsector.charts.anomaly.sector.SectorAnomalies;
 import exiledsector.charts.anomaly.sector.SectorSystems;
@@ -24,13 +24,13 @@ import exiledsector.charts.loot.ChartFleetFixtures;
 import exiledsector.charts.loot.ChartFleetLoot;
 import exiledsector.items.crafting.material.Engrams;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.loot.Loot;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -61,25 +61,19 @@ class AnomalousDebrisSectorFieldsTest {
     private record Made(String runId, int tier, ChartGenContext context, CampaignFleetAPI fleet) {
     }
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         ItemModifiers.register(new JSONArray().put(new JSONObject().put("id", "HULL_PERCENT_ANOMALOUS_DEBRIS").put("affix", "prefix")
                 .put("scopes", "hull_item").put("lines", "HULL_PERCENT:15:15").put("name", "Revenant")));
         Engrams.register(new JSONArray().put(new JSONObject().put("id", ENGRAM).put("name", "Engram")
                 .put("modifier", "HULL_PERCENT_ANOMALOUS_DEBRIS").put("item_types", "hull_item").put("min_tier", "1").put("weight", "1")));
-        SectorAnomalies.enableAllForTests();
-    }
-
-    @AfterEach
-    void tearDown() {
-        Engrams.unregisterAll();
-        ModifierSources.clear();
-        ItemModifiers.clear();
-        SectorAnomalies.resetForTests();
-        mockSector.close();
+        for (String anomalyId : List.of(ExcavationSites.ANOMALY_ID, AnomalousDebris.ANOMALY_ID, SpatialBreach.ANOMALY_ID)) {
+            game.luna().set(SectorAnomalies.byId(anomalyId).settingFieldId(), true);
+        }
+        SectorAnomalies.reloadSettings();
     }
 
     private static CampaignFleetAPI taggedFleet(String fleetId) {
@@ -145,17 +139,17 @@ class AnomalousDebrisSectorFieldsTest {
         when(dormant.getId()).thenReturn(DormantFleets.FACTION_ID);
         FactionAPI pirates = mock(FactionAPI.class);
         when(pirates.getId()).thenReturn("pirates");
-        when(mockSector.sector.getFaction(DormantFleets.FACTION_ID)).thenReturn(dormant);
-        when(mockSector.sector.getAllFactions()).thenReturn(List.of(dormant, pirates));
+        when(game.sector().getFaction(DormantFleets.FACTION_ID)).thenReturn(dormant);
+        when(game.sector().getAllFactions()).thenReturn(List.of(dormant, pirates));
         StarSystemAPI sitesOnly = SectorHostSystems.hosting("sites", ExcavationSites.ANOMALY_ID);
-        when(mockSector.sector.getStarSystems()).thenReturn(List.of(sitesOnly));
+        when(game.sector().getStarSystems()).thenReturn(List.of(sitesOnly));
 
-        SectorAnomalies.onGameLoad(mockSector.sector, false);
+        SectorAnomalies.onGameLoad(game.sector(), false);
         verify(dormant, never()).setRelationship(anyString(), any(RepLevel.class));
 
         StarSystemAPI debris = SectorHostSystems.hosting("debris", AnomalousDebris.ANOMALY_ID);
-        when(mockSector.sector.getStarSystems()).thenReturn(List.of(sitesOnly, debris));
-        SectorAnomalies.onGameLoad(mockSector.sector, false);
+        when(game.sector().getStarSystems()).thenReturn(List.of(sitesOnly, debris));
+        SectorAnomalies.onGameLoad(game.sector(), false);
 
         verify(dormant).setRelationship("pirates", RepLevel.NEUTRAL);
         verify(dormant).setRelationship("player", RepLevel.NEUTRAL);
@@ -166,7 +160,7 @@ class AnomalousDebrisSectorFieldsTest {
         StarSystemAPI system = SectorHostSystems.hosting("corvus", AnomalousDebris.ANOMALY_ID);
         when(system.createToken(anyFloat(), anyFloat())).thenReturn(mock(SectorEntityToken.class));
         FactoryAPI factory = mock(FactoryAPI.class);
-        mockSector.global.when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getFactory).thenReturn(factory);
         CampaignFleetAIAPI ai = mock(CampaignFleetAIAPI.class);
         CampaignFleetAPI fleet = ChartFleetFixtures.chartFleet("dormant", ChartIds.sectorHostId(system), 40f);
         when(factory.createFleetAI(fleet)).thenReturn(ai);
@@ -182,12 +176,16 @@ class AnomalousDebrisSectorFieldsTest {
         DormantFleets.markCorrupted(fleet, 1);
 
         assertTrue(memory.getBoolean(MemFlags.MEMORY_KEY_MAKE_HOSTILE));
-        assertFalse(DormantFleets.isHidden(fleet));
+        assertFalse(hidden(fleet));
         verify(fleet).setAI(ai);
         verify(fleet).addAssignment(eq(FleetAssignment.ORBIT_AGGRESSIVE), any(SectorEntityToken.class), anyFloat());
-        Loot loot = ChartFleetLoot.roll(mockSector.sector, fleet, 40f, new ChartFleetLoot.Battle(40f, 1f, List.of()), new Random(1L));
+        Loot loot = ChartFleetLoot.roll(game.sector(), fleet, 40f, new ChartFleetLoot.Battle(40f, 1f, List.of(), 1f), new Random(1L));
         assertEquals(Map.of(ENGRAM, 1), loot.materials());
         assertTrue(loot.items().isEmpty());
-        assertEquals(Loot.NONE, ChartFleetLoot.roll(mockSector.sector, fleet, 40f, new ChartFleetLoot.Battle(40f, 1f, List.of()), new Random(1L)));
+        assertEquals(Loot.NONE, ChartFleetLoot.roll(game.sector(), fleet, 40f, new ChartFleetLoot.Battle(40f, 1f, List.of(), 1f), new Random(1L)));
+    }
+
+    private static boolean hidden(CampaignFleetAPI fleet) {
+        return fleet.getDetectedRangeMod().computeEffective(1f) == 0f;
     }
 }

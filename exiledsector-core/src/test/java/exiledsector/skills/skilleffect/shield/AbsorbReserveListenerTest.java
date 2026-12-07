@@ -6,8 +6,8 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -26,19 +26,19 @@ class AbsorbReserveListenerTest {
     private final List<Object> gridShips = new ArrayList<>();
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     private CombatEngineAPI combatEngine;
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
+        CombatEngineAPI engine = game.engine();
         combatEngine = engine;
-        combat.shipGridOver(gridShips);
+        game.combat().shipGridOver(gridShips);
     }
 
     private static ShipAPI ship(String id, float x, Map<String, Float> dynamicValues) {
-        ShipAPI ship = CombatTestShips.ship().id(id).dynamic(dynamicValues).at(new Vector2f(x, 0f)).alive().build();
+        ShipAPI ship = TestShip.ship(id).dynamic(dynamicValues).at(x, 0f).build();
         when(ship.getVelocity()).thenReturn(new Vector2f());
         return ship;
     }
@@ -66,19 +66,19 @@ class AbsorbReserveListenerTest {
         AbsorbReserveListener listener = new AbsorbReserveListener(ship);
 
         listener.reportDamageApplied(null, mock(ShipAPI.class), shieldHit(400f));
-        listener.reportDamageApplied(null, ship, shieldHit(250f));
+        listener.reportDamageApplied(null, ship, shieldHit(AbsorbReserveListener.FULL_RESERVE * 0.4f + AbsorbReserveListener.DRAIN_PER_SECOND * 0.5f));
         listener.advance(0.5f);
 
         verify(energyRof).modifyPercent("exiledSector_absorbReserve_a", 20f);
         verify(energyFlux).modifyMult("exiledSector_absorbReserve_a", 100f / 120f);
         verify(beamFlux).modifyMult("exiledSector_absorbReserve_a", 1f / (100f / 120f));
 
-        listener.reportDamageApplied(null, ship, shieldHit(5000f));
+        listener.reportDamageApplied(null, ship, shieldHit(AbsorbReserveListener.MAX_RESERVE * 5f));
         listener.advance(1f);
 
         verify(ballisticRof).modifyPercent("exiledSector_absorbReserve_a", 50f);
 
-        listener.advance(10f);
+        listener.advance(AbsorbReserveListener.MAX_RESERVE / AbsorbReserveListener.DRAIN_PER_SECOND);
 
         verify(ballisticRof).unmodify("exiledSector_absorbReserve_a");
         verify(energyFlux).unmodify("exiledSector_absorbReserve_a");
@@ -98,8 +98,8 @@ class AbsorbReserveListenerTest {
         when(stats.getBeamWeaponFluxCostMult()).thenReturn(mock(MutableStat.class));
         AbsorbReserveListener listener = new AbsorbReserveListener(ship);
 
-        listener.reportDamageApplied(null, ship, shieldHit(5000f));
-        listener.advance(12.5f);
+        listener.reportDamageApplied(null, ship, shieldHit(AbsorbReserveListener.MAX_RESERVE * 5f));
+        listener.advance((AbsorbReserveListener.maxReserve(50f) - AbsorbReserveListener.FULL_RESERVE / 2f) / AbsorbReserveListener.DRAIN_PER_SECOND);
 
         verify(ballisticRof).modifyPercent("exiledSector_absorbReserve_a", 25f);
     }

@@ -1,53 +1,35 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
-import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.progression.ShipLevelSystem;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
 
 class PlayerTreePowerTest {
 
-    private static final SkillType SMALL = new SkillType.Builder("small", "Small", "a.png", SkillTier.SMALL).effects(List.of()).build();
+    private static final SkillType SMALL = TestTrees.type("small", "Small", SkillTier.SMALL).effects(List.of()).build();
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        MasterSchematic.requiredWhen(null);
-        mockSector.close();
-        lunaSettingsMock.close();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @Test
     void aShipsTreePowerIsItsLevelPlusItsPaidNodes() {
         ShipSkillData shipData = levelled("veteran", 3);
         for (int node = 0; node < 5; node++) {
-            ShipTrees.allocate(shipData, new SkillNode("node_" + node, SMALL, List.of(), 0f, 0f), 1);
+            ShipTrees.allocate(shipData, TestTrees.unregistered("node_" + node, SMALL), 1);
         }
 
         assertEquals(2, ShipTrees.paidNodeCount(shipData));
@@ -58,12 +40,12 @@ class PlayerTreePowerTest {
     void atZeroOpPerNodeTheTreeIsCountedOnceRatherThanOnTopOfTheLevel() {
         ShipSkillData shipData = levelled("free-nodes", 10);
         for (int node = 0; node < 10; node++) {
-            ShipTrees.allocate(shipData, new SkillNode("node_" + node, SMALL, List.of(), 0f, 0f), 0);
+            ShipTrees.allocate(shipData, TestTrees.unregistered("node_" + node, SMALL), 0);
         }
 
         assertEquals(10, PlayerTreePower.shipPower(shipData, 0, 0));
         for (int node = 10; node < 14; node++) {
-            ShipTrees.allocate(shipData, new SkillNode("node_" + node, SMALL, List.of(), 0f, 0f), 0);
+            ShipTrees.allocate(shipData, TestTrees.unregistered("node_" + node, SMALL), 0);
         }
         assertEquals(14, PlayerTreePower.shipPower(shipData, 0, 0));
     }
@@ -83,18 +65,15 @@ class PlayerTreePowerTest {
     void onlyCombatShipsCountAndTheirPowersComeBackSorted() {
         levelled("veteran", 40);
         levelled("rookie", 10);
-        FleetMemberAPI freighter = member("freighter");
-        when(freighter.isCivilian()).thenReturn(true);
-        FleetMemberAPI mothballed = member("mothballed");
-        when(mothballed.isMothballed()).thenReturn(true);
+        FleetMemberAPI freighter = TestMember.member("freighter").civilian().build();
+        FleetMemberAPI mothballed = TestMember.member("mothballed").mothballed().build();
 
         assertEquals(List.of(10, 40), PlayerTreePower.of(List.of(member("veteran"), member("rookie"), freighter, mothballed), 0));
     }
 
     @Test
     void aFleetWithNoCombatShipsCountsAsOneShipAtTheLevelFloor() {
-        FleetMemberAPI freighter = member("freighter");
-        when(freighter.isCivilian()).thenReturn(true);
+        FleetMemberAPI freighter = TestMember.member("freighter").civilian().build();
 
         assertEquals(List.of(12), PlayerTreePower.of(List.of(freighter), 12));
     }
@@ -113,8 +92,7 @@ class PlayerTreePowerTest {
     @Test
     void whileMasterSchematicsAreRequiredAFleetWithNoCombatShipsCountsAsNoTree() {
         MasterSchematic.requiredWhen(() -> true);
-        FleetMemberAPI freighter = member("freighter");
-        when(freighter.isCivilian()).thenReturn(true);
+        FleetMemberAPI freighter = TestMember.member("freighter").civilian().build();
 
         assertEquals(List.of(0), PlayerTreePower.of(List.of(freighter), 12));
     }
@@ -132,6 +110,6 @@ class PlayerTreePowerTest {
     }
 
     private static FleetMemberAPI member(String shipId) {
-        return MockShips.member(shipId).build();
+        return TestMember.member(shipId).build();
     }
 }

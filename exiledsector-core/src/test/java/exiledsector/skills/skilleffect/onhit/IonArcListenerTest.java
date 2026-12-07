@@ -1,20 +1,18 @@
 package exiledsector.skills.skilleffect.onhit;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.Map;
 import java.util.Random;
@@ -25,7 +23,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -33,8 +30,11 @@ import static org.mockito.Mockito.when;
 
 class IonArcListenerTest {
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCombat();
+
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).at(new Vector2f()).build();
     }
 
     private static ShipAPI fluxedTarget(float hardFluxLevel) {
@@ -44,7 +44,7 @@ class IonArcListenerTest {
     private static ShipAPI fluxedTarget(float hardFluxLevel, float shieldPiercedMult) {
         ShipAPI target = ship("target", 1, Map.of());
         when(target.getHardFluxLevel()).thenReturn(hardFluxLevel);
-        when(target.getMutableStats().getDynamic().getValue(Stats.SHIELD_PIERCED_MULT)).thenReturn(shieldPiercedMult);
+        target.getMutableStats().getDynamic().getStat(Stats.SHIELD_PIERCED_MULT).setBaseValue(shieldPiercedMult);
         return target;
     }
 
@@ -74,18 +74,15 @@ class IonArcListenerTest {
         when(shot.getWeapon()).thenReturn(weapon);
         DamageAPI damage = mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(200f);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(engine);
+        CombatEngineAPI engine = game.engine();
 
-            assertNull(ion.modifyDamageDealt(shot, target, damage, new Vector2f(), false));
-            verify(engine, never()).spawnEmpArcPierceShields(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(),
-                    anyString(), anyFloat(), any(), any());
+        assertNull(ion.modifyDamageDealt(shot, target, damage, new Vector2f(), false));
+        verify(engine, never()).spawnEmpArcPierceShields(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(),
+                anyString(), anyFloat(), any(), any());
 
-            ion.modifyDamageDealt(shot, target, damage, new Vector2f(), true);
-            verify(engine).spawnEmpArcPierceShields(eq(ship), any(), eq(target), eq(target), eq(DamageType.ENERGY), eq(50f), eq(100f),
-                    anyFloat(), anyString(), anyFloat(), any(), any());
-        }
+        ion.modifyDamageDealt(shot, target, damage, new Vector2f(), true);
+        verify(engine).spawnEmpArcPierceShields(eq(ship), any(), eq(target), eq(target), eq(DamageType.ENERGY), eq(200f * IonArcListener.ARC_DAMAGE_FRACTION), eq(200f * IonArcListener.ARC_EMP_FRACTION),
+                anyFloat(), anyString(), anyFloat(), any(), any());
     }
 
     @Test
@@ -102,18 +99,15 @@ class IonArcListenerTest {
         when(shot.getWeapon()).thenReturn(weapon);
         DamageAPI damage = mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(200f);
-        CombatEngineAPI engine = mock(CombatEngineAPI.class);
-        try (MockedStatic<Global> global = Mockito.mockStatic(Global.class)) {
-            global.when(Global::getCombatEngine).thenReturn(engine);
+        CombatEngineAPI engine = game.engine();
 
-            ion.modifyDamageDealt(shot, target, damage, new Vector2f(), true);
-            verify(engine, never()).spawnEmpArcPierceShields(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(),
-                    anyString(), anyFloat(), any(), any());
+        ion.modifyDamageDealt(shot, target, damage, new Vector2f(), true);
+        verify(engine, never()).spawnEmpArcPierceShields(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(),
+                anyString(), anyFloat(), any(), any());
 
-            when(ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY).computeEffective(0f)).thenReturn(1f);
-            ion.modifyDamageDealt(shot, target, damage, new Vector2f(), true);
-            verify(engine).spawnEmpArcPierceShields(eq(ship), any(), eq(target), eq(target), eq(DamageType.ENERGY), eq(50f), eq(100f),
-                    anyFloat(), anyString(), anyFloat(), any(), any());
-        }
+        ship.getMutableStats().getDynamic().getMod(BallisticAsEnergy.KEY).modifyFlat("test", 1f);
+        ion.modifyDamageDealt(shot, target, damage, new Vector2f(), true);
+        verify(engine).spawnEmpArcPierceShields(eq(ship), any(), eq(target), eq(target), eq(DamageType.ENERGY), eq(200f * IonArcListener.ARC_DAMAGE_FRACTION), eq(200f * IonArcListener.ARC_EMP_FRACTION),
+                anyFloat(), anyString(), anyFloat(), any(), any());
     }
 }

@@ -100,10 +100,6 @@ final class ChipFlow {
         return placeInRow(label, chipId, colors, checked, chipWidth);
     }
 
-    void placeInRow(String label, Object chipId, Colors colors, boolean checked) {
-        placeInRow(label, chipId, colors, checked, width(label));
-    }
-
     private ButtonAPI placeInRow(String label, Object chipId, Colors colors, boolean checked, float chipWidth) {
         ButtonAPI chip = element.addAreaCheckbox(label, chipId, colors.base(), colors.dark(), colors.bright(), chipWidth, CHIP_HEIGHT, 0f);
         chip.setChecked(checked);
@@ -115,10 +111,5 @@ final class ChipFlow {
     void nextRow() {
         chipLeft = 0f;
         chipRow++;
-    }
-
-    void startRow(int row) {
-        chipLeft = 0f;
-        chipRow = row;
     }
 }

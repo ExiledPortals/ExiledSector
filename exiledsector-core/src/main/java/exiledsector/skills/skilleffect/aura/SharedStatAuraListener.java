@@ -8,9 +8,15 @@ final class SharedStatAuraListener extends AuraSourceListener {
 
     SharedStatAuraListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         SharedStatAuraField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(RANGE);
     }

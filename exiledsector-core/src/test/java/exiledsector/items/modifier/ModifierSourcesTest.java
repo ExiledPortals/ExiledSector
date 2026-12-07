@@ -1,7 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.ItemKind;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,11 +18,6 @@ class ModifierSourcesTest {
     private static final String MODIFIER = "TIMEFLOW_PERCENT_TEST";
     private static final String OWNER = "biome:test";
 
-    @AfterEach
-    void clear() {
-        ModifierSources.clear();
-    }
-
     @Test
     void aReservationKeepsItsOwnerAndJoinsThePartsItsOwnerAdds() {
         ModifierSources.reserve(MODIFIER, OWNER, List.of(ItemKind.BRIDGE));
@@ -31,7 +25,7 @@ class ModifierSourcesTest {
 
         assertTrue(ModifierSources.isReserved(MODIFIER));
         assertEquals(OWNER, ModifierSources.owner(MODIFIER));
-        assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.REACTOR), ModifierSources.parts(MODIFIER));
+        assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.REACTOR), ModifierSources.all().get(MODIFIER).parts());
     }
 
     @Test
@@ -39,7 +33,7 @@ class ModifierSourcesTest {
         ModifierSources.reserve(MODIFIER, OWNER, List.of(ItemKind.BRIDGE));
 
         assertThrows(IllegalArgumentException.class, () -> ModifierSources.reserve(MODIFIER, "biome:other", List.of(ItemKind.BRIDGE)));
-        assertEquals(Set.of(ItemKind.BRIDGE), ModifierSources.parts(MODIFIER));
+        assertEquals(Set.of(ItemKind.BRIDGE), ModifierSources.all().get(MODIFIER).parts());
     }
 
     @Test
@@ -55,7 +49,6 @@ class ModifierSourcesTest {
         ModifierSources.release(OWNER);
 
         assertFalse(ModifierSources.isReserved(MODIFIER));
-        assertEquals(Set.of(), ModifierSources.parts(MODIFIER));
-        assertEquals(Set.copyOf(ItemKind.sectionItemTypes()), ModifierSources.parts("OTHER_TEST"));
+        assertEquals(Set.copyOf(ItemKind.sectionItemTypes()), ModifierSources.all().get("OTHER_TEST").parts());
     }
 }

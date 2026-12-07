@@ -102,14 +102,6 @@ public final class OverReservedBanner {
         }
     }
 
-    public void hide() {
-        if (shownWarning != null || shownRefusal != null) {
-            shownWarning = null;
-            shownRefusal = null;
-            rewrap();
-        }
-    }
-
     public boolean isShown() {
         return (shownWarning != null || shownRefusal != null) && !label.isEmpty();
     }

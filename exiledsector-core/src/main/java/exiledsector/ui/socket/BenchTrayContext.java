@@ -3,7 +3,6 @@ package exiledsector.ui.socket;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.CraftingMaterials;
@@ -16,8 +15,6 @@ import java.util.Set;
 public interface BenchTrayContext {
 
     Item loaded();
-
-    ItemStore store();
 
     CraftingMaterials materials();
 

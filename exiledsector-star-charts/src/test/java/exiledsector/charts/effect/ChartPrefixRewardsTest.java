@@ -1,11 +1,11 @@
 package exiledsector.charts.effect;
 
+import exiledsector.TestCsv;
 import exiledsector.ModCsv;
 import exiledsector.ProjectFiles;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -23,15 +23,10 @@ class ChartPrefixRewardsTest {
     private static final int MID_TIER = 8;
     private static final int HIGH_TIER = 13;
 
-    @AfterEach
-    void tearDown() {
-        ChartPrefixRewards.resetForTests();
-    }
-
     @Test
     void aPrefixGrantsEachListedRewardAtItsTierGroupValue() throws Exception {
-        ChartPrefixRewards.register(new JSONArray().put(new JSONObject().put("id", "TEST_PREFIX")
-                .put("item_rarity", "low=2/mid=7/high=11").put("hull_items", "low=6/mid=17/high=29")));
+        TestCsv.load("id", ChartPrefixRewards.PATH, new JSONArray().put(new JSONObject().put("id", "TEST_PREFIX")
+                .put("item_rarity", "low=2/mid=7/high=11").put("hull_items", "low=6/mid=17/high=29")), ChartPrefixRewards::load);
 
         assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_ITEM_RARITY_PERCENT, 2f), new AppliedEffect(ChartModifier.CHART_ITEM_PERCENT, 6f)),
                 ChartPrefixRewards.rewards("TEST_PREFIX", LOW_TIER));
@@ -41,7 +36,7 @@ class ChartPrefixRewardsTest {
 
     @Test
     void aRewardWithoutAValueForTheChartsTierGroupGrantsNothing() throws Exception {
-        ChartPrefixRewards.register(new JSONArray().put(new JSONObject().put("id", "TEST_PREFIX").put("star_charts", "mid=18/high=30")));
+        TestCsv.load("id", ChartPrefixRewards.PATH, new JSONArray().put(new JSONObject().put("id", "TEST_PREFIX").put("star_charts", "mid=18/high=30")), ChartPrefixRewards::load);
 
         assertEquals(List.of(), ChartPrefixRewards.rewards("TEST_PREFIX", LOW_TIER));
         assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_STAR_CHART_PERCENT, 18f)), ChartPrefixRewards.rewards("TEST_PREFIX", MID_TIER));
@@ -49,8 +44,8 @@ class ChartPrefixRewardsTest {
 
     @Test
     void unlistedPrefixesAndUnreadableCellsGrantNothing() throws Exception {
-        ChartPrefixRewards.register(new JSONArray().put(new JSONObject().put("id", "TEST_PREFIX").put("catalysts", "high=lots")
-                .put("fleet_size", "high=15")));
+        TestCsv.load("id", ChartPrefixRewards.PATH, new JSONArray().put(new JSONObject().put("id", "TEST_PREFIX").put("catalysts", "high=lots")
+                .put("fleet_size", "high=15")), ChartPrefixRewards::load);
 
         assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_FLEET_SIZE_PERCENT, 15f)), ChartPrefixRewards.rewards("TEST_PREFIX", HIGH_TIER));
         assertEquals(List.of(), ChartPrefixRewards.rewards("UNLISTED_PREFIX", HIGH_TIER));
@@ -59,7 +54,7 @@ class ChartPrefixRewardsTest {
 
     @Test
     void everyShippedStarChartPrefixHasARewardAtEveryTierGroupItRollsIn() throws Exception {
-        ChartPrefixRewards.register(ProjectFiles.csvRows(ChartPrefixRewards.PATH));
+        TestCsv.load("id", ChartPrefixRewards.PATH, ProjectFiles.csvRows(ChartPrefixRewards.PATH), ChartPrefixRewards::load);
         Set<String> prefixIds = new LinkedHashSet<>();
         JSONArray modifiers = ProjectFiles.csvRows(MODIFIERS_PATH);
         List<String> unrewarded = new ArrayList<>();

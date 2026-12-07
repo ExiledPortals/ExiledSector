@@ -39,19 +39,19 @@ public class NpcFleetSweepScript implements EveryFrameScript {
 
     @Override
     public boolean runWhilePaused() {
-        return false;
+        return true;
     }
 
     @Override
     public void advance(float amount) {
         if (checkTimer.advance(amount)) {
-            forEachFleetAround(PlayerFleet.orNull(), SWEEP_RANGE, this::queueIfMembershipChanged);
+            queueAround(PlayerFleet.orNull());
         }
         levelQueuedFleets();
     }
 
-    static void sweepAround(CampaignFleetAPI playerFleet, float sweepRange) {
-        forEachFleetAround(playerFleet, sweepRange, NpcFleetLeveller::ensure);
+    void queueAround(CampaignFleetAPI playerFleet) {
+        forEachFleetAround(playerFleet, SWEEP_RANGE, this::queueIfMembershipChanged);
     }
 
     private void queueIfMembershipChanged(CampaignFleetAPI nearbyFleet) {

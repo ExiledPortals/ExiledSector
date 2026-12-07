@@ -1,6 +1,7 @@
 package exiledsector.skills.tags;
 
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import org.json.JSONArray;
 import org.json.JSONException;
 
@@ -16,6 +17,6 @@ public final class RealThemeTags {
     }
 
     public static void load() throws IOException, JSONException {
-        ThemeTags.register(rows());
+        TestCsv.load(ThemeTags.TAG_COLUMN, ThemeTags.PATH, rows(), ThemeTags::load);
     }
 }

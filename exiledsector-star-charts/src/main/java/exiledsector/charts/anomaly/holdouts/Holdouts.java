@@ -9,7 +9,6 @@ import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasLine;
 import exiledsector.charts.atlas.AtlasOpening;
-import exiledsector.charts.atlas.AtlasRunChoice;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasTraits;
@@ -67,7 +66,7 @@ public final class Holdouts implements AtlasRule, RunParticipant, ContentPlacer 
     }
 
     @Override
-    public AtlasRunNode joinRunNode(AtlasRunNode node, AtlasGenerator generator, AtlasState state, AtlasCell cell, AtlasRunChoice choice) {
+    public AtlasRunNode joinRunNode(AtlasRunNode node, AtlasGenerator generator, AtlasState state, AtlasCell cell) {
         String holdoutFactionId = holdoutFactionAt(generator, state, cell);
         return holdoutFactionId == null ? node : node.withAnomalyData(ANOMALY_ID, holdoutFactionId);
     }

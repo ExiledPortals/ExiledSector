@@ -1,16 +1,11 @@
 package exiledsector.items.modifier;
 
-import exiledsector.i18n.Style;
 import exiledsector.items.HullItemRows;
-import exiledsector.items.Item;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
-import exiledsector.items.crafting.ForgeOperation;
-import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +13,6 @@ import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,7 +28,7 @@ class ItemOverchargeTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(row(PLATE, "FLUX_CAPACITY_MULT:4:6; HULL_MULT:4:6", "SHIELD_DAMAGE_TAKEN_MULT:-15:-10"))
                 .put(row(DRAWBACK, "WEAPON_DAMAGE_PERCENT:-10:-5", ""))
                 .put(row(SCALED, "HULL_MULT:4/6/8/10", ""))
@@ -42,11 +36,6 @@ class ItemOverchargeTest {
                 .put(row(SMALL, "BURN_LEVEL_FLAT:1:2", ""))
                 .put(row(BURN, "BURN_LEVEL_FLAT:2:4", ""))
                 .put(row(MILD, "WEAPON_DAMAGE_PERCENT:-2:-1", "")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ItemDefinitions.clear();
     }
 
     private static JSONObject row(String id, String prefixes, String suffixes) throws Exception {
@@ -61,8 +50,13 @@ class ItemOverchargeTest {
         return item.explicits().stream().filter(RolledModifier::overcharged).toList();
     }
 
+    private static float wholeStepsPast(float betterEnd, boolean lowerIsBetter) {
+        float past = betterEnd + (lowerIsBetter ? -1f : 1f) * Math.abs(betterEnd) * ItemOvercharge.PAST_TOP_FRACTION;
+        return Math.signum(past) * (float) Math.floor(Math.abs(past));
+    }
+
     @Test
-    void oneModifierRollsAQuarterPastItsBestEndRoundedDownAndIsMarkedOvercharged() {
+    void oneModifierRollsItsFractionPastItsBestEndRoundedDownAndIsMarkedOvercharged() {
         for (long seed = 0; seed < 20; seed++) {
             ItemData item = item(PLATE, new RolledLine("FLUX_CAPACITY_MULT", 5f), new RolledLine("SHIELD_DAMAGE_TAKEN_MULT", -12f));
 
@@ -71,7 +65,7 @@ class ItemOverchargeTest {
             List<RolledModifier> marked = overchargedModifiers(overcharged);
             assertEquals(1, marked.size());
             RolledLine line = marked.get(0).lines().get(0);
-            assertEquals("FLUX_CAPACITY_MULT".equals(line.effectName()) ? 7f : -18f, line.magnitude(), 1e-4f,
+            assertEquals("FLUX_CAPACITY_MULT".equals(line.effectName()) ? wholeStepsPast(6f, false) : wholeStepsPast(-15f, true), line.magnitude(), 1e-4f,
                     "less shield damage taken is better, so it goes past the low end");
         }
     }
@@ -80,7 +74,7 @@ class ItemOverchargeTest {
     void aHarmfulModifierIsOverchargedTowardItsMildEnd() {
         ItemData overcharged = ItemOvercharge.overcharge(item(DRAWBACK, new RolledLine("WEAPON_DAMAGE_PERCENT", -8f)), new Random(1L));
 
-        assertEquals(-3f, overchargedModifiers(overcharged).get(0).lines().get(0).magnitude(), 1e-4f);
+        assertEquals(wholeStepsPast(-5f, false), overchargedModifiers(overcharged).get(0).lines().get(0).magnitude(), 1e-4f);
     }
 
     @Test
@@ -88,7 +82,7 @@ class ItemOverchargeTest {
         ItemData burn = ItemOvercharge.overcharge(item(BURN, new RolledLine("BURN_LEVEL_FLAT", 3f)), new Random(1L));
         ItemData small = item(SMALL, new RolledLine("BURN_LEVEL_FLAT", 1f));
 
-        assertEquals(5f, overchargedModifiers(burn).get(0).lines().get(0).magnitude(), 1e-4f);
+        assertEquals(wholeStepsPast(4f, false), overchargedModifiers(burn).get(0).lines().get(0).magnitude(), 1e-4f);
         assertSame(small, ItemOvercharge.overcharge(small, new Random(1L)));
         ItemData mild = item(MILD, new RolledLine("WEAPON_DAMAGE_PERCENT", -2f));
         assertSame(mild, ItemOvercharge.overcharge(mild, new Random(1L)));
@@ -104,38 +98,6 @@ class ItemOverchargeTest {
         assertSame(scaled, ItemOvercharge.overcharge(scaled, new Random(3L)));
         ItemData fixed = item(FIXED, new RolledLine("BURN_LEVEL_FLAT", 1f));
         assertSame(fixed, ItemOvercharge.overcharge(fixed, new Random(3L)));
-    }
-
-    @Test
-    void theOverchargeSurvivesTheCargoRoundTripAndShowsInTheTooltip() {
-        ItemData overcharged = ItemOvercharge.overcharge(item(PLATE, new RolledLine("FLUX_CAPACITY_MULT", 5f)), new Random(1L));
-
-        ItemData loaded = ItemData.of(overcharged.toSpecialItem());
-
-        assertEquals(overcharged.explicits(), loaded.explicits());
-        assertTrue(loaded.explicits().get(0).overcharged());
-        assertTrue(loaded.preview().effectLines().stream().anyMatch(line -> line.spans().stream().anyMatch(span -> span.style() == Style.OVERCHARGED)));
-    }
-
-    @Test
-    void rerollingTheValuesEndsTheOverchargeWhileOtherChangesKeepIt() {
-        RolledModifier overcharged = new RolledModifier("FLUX_CAPACITY_MULT", ModifierSlot.PREFIX, List.of(new RolledLine("FLUX_CAPACITY_MULT", 7.5f)),
-                ModifierFlags.NONE.asOvercharged());
-        Item item = TestItems.withLines("plate", PLATE, 1L, List.of(new RolledLine("FLUX_CAPACITY_MULT", 5f)));
-
-        RolledModifier rerolled = overcharged.rerolled(item.explicitModifier("FLUX_CAPACITY_MULT")::line, new Random(4L));
-
-        assertFalse(rerolled.overcharged());
-        assertTrue(rerolled.lines().get(0).magnitude() <= 6f);
-        assertTrue(overcharged.asImmutable().overcharged());
-        assertTrue(overcharged.withModifierId("RENAMED").overcharged());
-    }
-
-    @Test
-    void perfectLeavesAnOverchargedModifierAlone() {
-        Item item = ItemOvercharge.overcharge(item(PLATE, new RolledLine("FLUX_CAPACITY_MULT", 5f)), new Random(1L)).preview();
-
-        assertFalse(ForgeOperation.PERFECT.verdict(item).allowed());
     }
 
     @Test

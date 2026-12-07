@@ -2,46 +2,30 @@ package exiledsector.charts.anomaly.facility;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.run.ChartRun;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static exiledsector.charts.anomaly.LiveAnomalyRuns.RUN_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
 
 class FacilityGuardsTest {
 
     private static final float GUARD_DEPLOYMENT_POINTS = 30f;
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        MemoryAPI globalMemory = FakeChartContentEngine.memory();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(globalMemory);
         FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing().withShips(GUARD_DEPLOYMENT_POINTS));
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        lunaSettingsMock.close();
-        mockSector.close();
     }
 
     @Test

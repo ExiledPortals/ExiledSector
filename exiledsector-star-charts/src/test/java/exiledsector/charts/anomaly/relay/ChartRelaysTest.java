@@ -1,6 +1,5 @@
 package exiledsector.charts.anomaly.relay;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -14,7 +13,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.content.ChartContent;
@@ -23,9 +22,10 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -43,26 +43,19 @@ class ChartRelaysTest {
 
     private static final float HUNDREDTHS = 100f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private CampaignClockAPI clock;
     private long now;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getBaseTravelSpeed()).thenReturn(10f);
         when(settings.getSpeedPerBurnLevel()).thenReturn(20f);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        clock = mock(CampaignClockAPI.class);
+        clock = game.clock();
         when(clock.getTimestamp()).thenAnswer(invocation -> now);
         when(clock.getElapsedDaysSince(anyLong())).thenAnswer(invocation -> (now - (long) invocation.getArgument(0)) / HUNDREDTHS);
-        when(mockSector.sector.getClock()).thenReturn(clock);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     private static ChartRun run() {
@@ -261,10 +254,10 @@ class ChartRelaysTest {
         ChartRun run = liveRelayRun();
         ChartRuns.store(run);
         StarSystemAPI system = mock(StarSystemAPI.class);
-        when(mockSector.sector.getStarSystem(run.systemId())).thenReturn(system);
+        when(game.sector().getStarSystem(run.systemId())).thenReturn(system);
         CampaignFleetAPI player = RelayFixtures.fleet(true, new Vector2f(500f, 0f));
         when(player.getContainingLocation()).thenReturn(system);
-        when(mockSector.sector.getPlayerFleet()).thenReturn(player);
+        when(game.sector().getPlayerFleet()).thenReturn(player);
         AbilityPlugin burst = mock(AbilityPlugin.class);
         when(burst.isActiveOrInProgress()).thenReturn(true);
         when(player.getAbility(Abilities.SENSOR_BURST)).thenReturn(burst);
@@ -273,13 +266,13 @@ class ChartRelaysTest {
         when(system.getEntitiesWithTag(RelayNetwork.RELAY_TAG)).thenReturn(List.of(array, buoy));
         RelayStates.add(run, RelaySlot.of(RelayKind.SENSOR_ARRAY), RelayStates.PAID);
 
-        assertTrue(ChartRelays.check(mockSector.sector, new AnomalyRun(run, system)));
+        assertTrue(ChartRelays.check(game.sector(), new AnomalyRun(run, system)));
 
         assertTrue(RelayStates.isWoken(run, RelaySlot.of(RelayKind.SENSOR_ARRAY)));
         assertFalse(RelayStates.has(run, RelaySlot.of(RelayKind.NAV_BUOY), RelayStates.SYNCED));
-        assertFalse(ChartRelays.check(mockSector.sector, new AnomalyRun(run, system)));
+        assertFalse(ChartRelays.check(game.sector(), new AnomalyRun(run, system)));
         when(player.getContainingLocation()).thenReturn(mock(StarSystemAPI.class));
-        assertFalse(ChartRelays.check(mockSector.sector, new AnomalyRun(run, system)));
+        assertFalse(ChartRelays.check(game.sector(), new AnomalyRun(run, system)));
     }
 
     @Test
@@ -301,27 +294,27 @@ class ChartRelaysTest {
         ChartRun run = fullArrayRun();
         ChartRuns.store(run);
         StarSystemAPI system = mock(StarSystemAPI.class);
-        when(mockSector.sector.getStarSystem(run.systemId())).thenReturn(system);
+        when(game.sector().getStarSystem(run.systemId())).thenReturn(system);
         CampaignFleetAPI player = RelayFixtures.fleet(true, new Vector2f());
         when(player.getContainingLocation()).thenReturn(system);
-        when(mockSector.sector.getPlayerFleet()).thenReturn(player);
+        when(game.sector().getPlayerFleet()).thenReturn(player);
         CampaignFleetAPI defenders = RelayFixtures.fleet(false, new Vector2f(7000f, 0f));
         when(system.getFleets()).thenReturn(List.of(player, defenders));
         RelayStates.add(run, RelaySlot.of(RelayKind.COMM_RELAY), RelayStates.WOKEN);
         RelayStates.add(run, RelaySlot.of(RelayKind.NAV_BUOY), RelayStates.WOKEN);
 
-        ChartRelays.check(mockSector.sector, new AnomalyRun(run, system));
+        ChartRelays.check(game.sector(), new AnomalyRun(run, system));
         verify(defenders, never()).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
 
         RelayStates.add(run, RelaySlot.of(RelayKind.SENSOR_ARRAY), RelayStates.WOKEN);
-        ChartRelays.check(mockSector.sector, new AnomalyRun(run, system));
+        ChartRelays.check(game.sector(), new AnomalyRun(run, system));
 
         verify(defenders).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
     }
 
     @Test
     void theHoldClockResetsWhenTheConditionBreaks() {
-        MemoryAPI memory = RelayFixtures.memory();
+        MemoryAPI memory = new Memory();
 
         assertFalse(ChartRelays.held(clock, memory, true, 1f));
         assertTrue(memory.contains(ChartRelays.SYNC_SINCE_MEMORY_KEY));

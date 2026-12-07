@@ -2,12 +2,12 @@ package exiledsector.loot;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import org.junit.jupiter.api.Test;
 
-import java.util.EnumMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -15,33 +15,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DropTypeTest {
 
-    private static Map<DropType, List<DropType>> expectedChains() {
-        Map<DropType, List<DropType>> chains = new EnumMap<>(DropType.class);
-        chains.put(DropType.ITEM, List.of(DropType.ITEM));
-        chains.put(DropType.HULL_ITEM, List.of(DropType.HULL_ITEM, DropType.ITEM));
-        for (DropType section : List.of(DropType.BRIDGE, DropType.CREW_QUARTERS, DropType.ENGINE_ROOM, DropType.REACTOR,
-                DropType.ARMOR_PLATING, DropType.WEAPON_MOUNT, DropType.SHIELD_GENERATOR, DropType.PHASE_COIL, DropType.FLIGHT_DECK)) {
-            chains.put(section, List.of(section, DropType.HULL_ITEM, DropType.ITEM));
-        }
-        for (DropType category : List.of(DropType.SUBROUTINE, DropType.STAR_CHART, DropType.SCHEMATIC, DropType.CRAFTING_ITEM,
-                DropType.FEEDSTOCK, DropType.CATALYST, DropType.WEAPON, DropType.RESOURCE, DropType.BLUEPRINT, DropType.AI_CORE,
-                DropType.COLONY_ITEM)) {
-            chains.put(category, List.of(category, DropType.ITEM));
-        }
-        for (DropType subcategory : List.of(DropType.BASIC_CRAFTING_ITEM, DropType.ENGRAM, DropType.INHIBITOR)) {
-            chains.put(subcategory, List.of(subcategory, DropType.CRAFTING_ITEM, DropType.ITEM));
-        }
-        return chains;
-    }
-
     @Test
-    void everyDropTypeAddsUpThroughTheQuantityTree() {
-        Map<DropType, List<DropType>> expected = expectedChains();
-
-        assertEquals(DropType.values().length, expected.size());
+    void everyDropTypeAddsUpThroughItsParentsToTheItemRoot() {
         for (DropType type : DropType.values()) {
-            assertEquals(expected.get(type), type.chain(), type.name());
-            assertEquals(type.chain().size() > 1 ? type.chain().get(1) : null, type.parent(), type.name());
+            List<DropType> chain = type.chain();
+            assertEquals(type, chain.get(0), type.name());
+            assertEquals(DropType.ITEM, chain.get(chain.size() - 1), type.name());
+            if (type == DropType.ITEM) {
+                assertNull(type.parent());
+            } else {
+                List<DropType> expectedChain = new ArrayList<>(List.of(type));
+                expectedChain.addAll(type.parent().chain());
+                assertEquals(expectedChain, chain, type.name());
+            }
         }
     }
 
@@ -73,7 +59,7 @@ class DropTypeTest {
     }
 
     private static ItemDefinition definition(ItemKind kind) {
-        return new ItemDefinition("test_" + kind.name(), kind, "test", ItemDefinition.FALLBACK_ICON, 10f, false, "", List.of(), List.of(), null);
+        return TestItemDefinition.definition("test_" + kind.name(), kind).build();
     }
 
     @Test

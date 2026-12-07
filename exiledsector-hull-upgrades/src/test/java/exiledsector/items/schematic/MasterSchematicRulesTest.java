@@ -1,54 +1,37 @@
 package exiledsector.items.schematic;
 
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.MockSector;
 import exiledsector.items.ItemStore;
 import exiledsector.items.hull.HullUpgradeRules;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class MasterSchematicRulesTest {
 
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private final ItemStore store = new ItemStore();
-    private MockSector mockSector;
-    private final Map<String, Object> sectorMemory = new HashMap<>();
 
     @BeforeEach
     void setUp() {
         MasterSchematic.requiredWhen(HullUpgradesSetting::masterSchematicsRequired);
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(true);
-        mockSector = new MockSector();
-        MemoryAPI memory = mock(MemoryAPI.class);
-        when(memory.getBoolean(anyString())).thenAnswer(invocation -> Boolean.TRUE.equals(sectorMemory.get((String) invocation.getArgument(0))));
-        doAnswer(invocation -> sectorMemory.put(invocation.getArgument(0), invocation.getArgument(1))).when(memory).set(anyString(), any());
-        doAnswer(invocation -> sectorMemory.remove((String) invocation.getArgument(0))).when(memory).unset(anyString());
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(memory);
+        requireMasterSchematics(true);
     }
 
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        MasterSchematic.requiredWhen(null);
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(HullUpgradesSetting.DEFAULT_MASTER_SCHEMATICS_REQUIRED);
-        HullUpgradesSetting.setEnabledForTests(HullUpgradesSetting.DEFAULT_ENABLED);
+    private void requireMasterSchematics(boolean required) {
+        game.luna().set(HullUpgradesSetting.MASTER_SCHEMATICS_FIELD_ID, required);
+        HullUpgradesSetting.reloadSettings();
     }
 
     private static ShipSkillData shipWithNodes(int nodeCount) {
@@ -63,7 +46,8 @@ class MasterSchematicRulesTest {
     void masterSchematicsAreOnlyRequiredWhileHullUpgradesAreOn() {
         assertTrue(MasterSchematic.required());
 
-        HullUpgradesSetting.setEnabledForTests(false);
+        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
+        HullUpgradesSetting.reloadSettings();
 
         assertFalse(MasterSchematic.required());
         assertTrue(MasterSchematic.treeOpen(new ShipSkillData()));
@@ -91,7 +75,7 @@ class MasterSchematicRulesTest {
         assertEquals(HullUpgradeRules.MasterSchematicBlock.NONE_IN_STORAGE, HullUpgradeRules.masterSchematicBlock(shipData, 0));
         assertFalse(HullUpgradeRules.applyMasterSchematic(shipData, store));
 
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(false);
+        requireMasterSchematics(false);
         store.addMasterSchematics(1);
         assertEquals(HullUpgradeRules.MasterSchematicBlock.NOT_REQUIRED, HullUpgradeRules.masterSchematicBlock(shipData, 1));
         assertFalse(HullUpgradeRules.applyMasterSchematic(shipData, store));
@@ -117,13 +101,13 @@ class MasterSchematicRulesTest {
     void aSaveWithNoUnlockedShipGetsOneStarterMasterSchematicOnce() {
         ShipSkillDataManager.put("fresh", shipWithNodes(1));
 
-        MasterSchematicActivation.sync(mockSector.sector);
+        MasterSchematicActivation.sync(game.sector());
         assertEquals(1, ItemStore.get().masterSchematicCount());
 
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(false);
-        MasterSchematicActivation.sync(mockSector.sector);
-        HullUpgradesSetting.setMasterSchematicsRequiredForTests(true);
-        MasterSchematicActivation.sync(mockSector.sector);
+        requireMasterSchematics(false);
+        MasterSchematicActivation.sync(game.sector());
+        requireMasterSchematics(true);
+        MasterSchematicActivation.sync(game.sector());
 
         assertEquals(1, ItemStore.get().masterSchematicCount());
     }
@@ -133,7 +117,7 @@ class MasterSchematicRulesTest {
         ShipSkillData built = shipWithNodes(4);
         ShipSkillDataManager.put("veteran", built);
 
-        MasterSchematicActivation.sync(mockSector.sector);
+        MasterSchematicActivation.sync(game.sector());
 
         assertTrue(built.isMasterSchematicd());
         assertEquals(0, ItemStore.get().masterSchematicCount());
@@ -141,11 +125,11 @@ class MasterSchematicRulesTest {
 
     @Test
     void aShipCapturedWhileMasterSchematicsAreOnIsNotUnlockedByALaterLoad() {
-        MasterSchematicActivation.sync(mockSector.sector);
+        MasterSchematicActivation.sync(game.sector());
         ShipSkillData captured = shipWithNodes(5);
         ShipSkillDataManager.put("captured", captured);
 
-        MasterSchematicActivation.sync(mockSector.sector);
+        MasterSchematicActivation.sync(game.sector());
 
         assertFalse(captured.isMasterSchematicd());
     }

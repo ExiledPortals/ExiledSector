@@ -15,10 +15,6 @@ public record ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean ph
                         boolean limitedSystemCharges, Predicate<String> hasHullMod, boolean onlyBuiltInWings, String hullId,
                         Predicate<String> hasFixedHullMod, boolean hasModules, boolean concordShift) {
 
-    public static ShipFacts of(ShipHullSpecAPI hullSpec, Predicate<String> hasHullMod) {
-        return of(hullSpec, hasHullMod, hasHullMod);
-    }
-
     public static ShipFacts of(ShipHullSpecAPI hullSpec, Predicate<String> hasHullMod, Predicate<String> hasFixedHullMod) {
         return new ShipFacts(hullSpec.getHullSize(), hullSpec.getShieldType(), hullSpec.isPhase(), hullSpec.getArmorRating(),
                 ShipSystemCharges.limited(hullSpec), hasHullMod, onlyBuiltInWings(hullSpec), hullSpec.getHullId(), hasFixedHullMod,

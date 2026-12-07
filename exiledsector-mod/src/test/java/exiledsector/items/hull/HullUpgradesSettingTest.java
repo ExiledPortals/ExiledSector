@@ -2,37 +2,19 @@ package exiledsector.items.hull;
 
 import exiledsector.items.drop.LevelGateSetting;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HullUpgradesSettingTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-        HullUpgradesSetting.setEnabledForTests(HullUpgradesSetting.DEFAULT_ENABLED);
-        HullUpgradesSetting.setUnlockLevelForTests(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
-        UniqueSubroutinesSetting.setUnlockLevelForTests(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL);
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private void configure(Integer hullUpgradesLevel, Integer uniqueSubroutinesLevel) {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", HullUpgradesSetting.ENABLED_FIELD_ID)).thenReturn(null);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID)).thenReturn(hullUpgradesLevel);
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID))
-                .thenReturn(uniqueSubroutinesLevel);
+        game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, hullUpgradesLevel).set(UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID, uniqueSubroutinesLevel);
         HullUpgradesSetting.reloadSettings();
         UniqueSubroutinesSetting.reloadSettings();
     }
@@ -41,8 +23,8 @@ class HullUpgradesSettingTest {
     void bothUnlockLevelsDefaultToFifteen() {
         configure(null, null);
 
-        assertEquals(15, HullUpgradesSetting.unlockLevel());
-        assertEquals(15, UniqueSubroutinesSetting.unlockLevel());
+        assertEquals(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, HullUpgradesSetting.unlockLevel());
+        assertEquals(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL, UniqueSubroutinesSetting.unlockLevel());
     }
 
     @Test

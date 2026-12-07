@@ -3,7 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.crafting.material.Engram;
 import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierSlot;
@@ -24,16 +23,6 @@ public final class GrantedModifiers {
         return definition != null && granted != null && !definition.unique() && !definition.keepsOneModifier()
                 && granted.slot() != ModifierSlot.IMPLICIT && ItemModifiers.itemTypes(modifierId).contains(definition.type())
                 && AffixLayout.rollableAt(definition.type(), List.of(new PoolEntry(granted, 1f)), TierRange.NO_TIER).size() == 1;
-    }
-
-    public static ItemData grant(ItemData item, String modifierId, Random random) {
-        ItemDefinition definition = item == null ? null : item.definition();
-        if (!canGrant(definition, modifierId)) {
-            return item;
-        }
-        List<RolledModifier> explicits = Engram.reroll(definition, ItemModifiers.get(modifierId), List.of(),
-                AffixLayout.dropLimits(definition.type()), random);
-        return item.withExplicits(explicits, ItemNames.freeze(definition, item.seed(), explicits));
     }
 
     public static ItemData add(ItemData item, String modifierId, AffixLayout.Limits limits, Random random) {

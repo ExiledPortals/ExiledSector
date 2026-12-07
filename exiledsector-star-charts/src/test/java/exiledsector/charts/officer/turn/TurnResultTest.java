@@ -17,8 +17,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TurnResultTest {
@@ -79,19 +77,15 @@ class TurnResultTest {
     void aStandingWrittenBeforeSeatsDecodesUnseated() {
         TurnResult result = TurnResult.decode(List.of("turn,1,FORCED,0", "standing,1,commander,4,captain,6"));
 
-        assertEquals(new Standing("commander", 4, AtlasOfficer.UNSEATED), result.standingChange(1).before());
-        assertEquals(new Standing("captain", 6, AtlasOfficer.UNSEATED), result.standingChange(1).after());
+        assertEquals(new Standing("commander", 4, AtlasOfficer.UNSEATED), result.standingChanges().get(0).before());
+        assertEquals(new Standing("captain", 6, AtlasOfficer.UNSEATED), result.standingChanges().get(0).after());
     }
 
     @Test
-    void theLookupsFindTheirOfficer() {
+    void rankChangesListOnlyTheOfficersWhoseRankChanged() {
         TurnResult result = fullResult();
 
         assertEquals(1, result.rankChanges().size());
-        assertTrue(result.standingChange(1).rankChanged());
-        assertFalse(result.standingChange(9).rankChanged());
-        assertTrue(result.lossOf(4).died());
-        assertEquals(1, result.lossOf(3).winnerRecordId());
-        assertNull(result.lossOf(1));
+        assertEquals(1, result.rankChanges().get(0).recordId());
     }
 }

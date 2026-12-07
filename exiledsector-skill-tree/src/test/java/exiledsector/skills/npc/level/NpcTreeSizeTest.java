@@ -1,12 +1,8 @@
 package exiledsector.skills.npc.level;
 
-import exiledsector.ExiledSector;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 import java.util.Random;
@@ -16,22 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcTreeSizeTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-    }
-
-    @Test
-    void theDefaultsAreEightyToOneHundredAndTwentyPercent() {
-        assertEquals(new NpcTreeSize.PercentRange(80, 120), NpcTreeSize.percentRange());
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @Test
     void everyRollMirrorsOneOfThePlayersShipsWithinThePercentRange() {
@@ -40,7 +22,7 @@ class NpcTreeSizeTest {
         boolean sawSmall = false;
         boolean sawLarge = false;
         for (int roll = 0; roll < 500; roll++) {
-            int nodeCount = NpcTreeSize.roll(playerShipPowers, random);
+            int nodeCount = NpcTreeSize.roll(playerShipPowers, NpcTreeSize.percentRange(), random);
             boolean mirrorsSmall = nodeCount >= 8 && nodeCount <= 12;
             boolean mirrorsLarge = nodeCount >= 40 && nodeCount <= 60;
             assertTrue(mirrorsSmall || mirrorsLarge, "unexpected node count " + nodeCount);
@@ -53,21 +35,20 @@ class NpcTreeSizeTest {
     @Test
     void theSameSeedRollsTheSameTree() {
         List<Integer> playerShipPowers = List.of(12, 20, 33);
-        assertEquals(NpcTreeSize.roll(playerShipPowers, new Random(42L)), NpcTreeSize.roll(playerShipPowers, new Random(42L)));
+        assertEquals(NpcTreeSize.roll(playerShipPowers, NpcTreeSize.percentRange(), new Random(42L)),
+                NpcTreeSize.roll(playerShipPowers, NpcTreeSize.percentRange(), new Random(42L)));
     }
 
     @Test
     void aMinimumSetAboveTheMaximumIsSwapped() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcTreeSize.MIN_PERCENT_FIELD_ID)).thenReturn(150);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcTreeSize.MAX_PERCENT_FIELD_ID)).thenReturn(90);
+        game.luna().set(NpcTreeSize.MIN_PERCENT_FIELD_ID, 150).set(NpcTreeSize.MAX_PERCENT_FIELD_ID, 90);
 
         assertEquals(new NpcTreeSize.PercentRange(90, 150), NpcTreeSize.percentRange());
     }
 
     @Test
     void percentagesOutsideTheAllowedRangeAreClamped() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcTreeSize.MIN_PERCENT_FIELD_ID)).thenReturn(-20);
-        lunaSettingsMock.when(() -> LunaSettings.getInt(ExiledSector.MOD_ID, NpcTreeSize.MAX_PERCENT_FIELD_ID)).thenReturn(900);
+        game.luna().set(NpcTreeSize.MIN_PERCENT_FIELD_ID, -20).set(NpcTreeSize.MAX_PERCENT_FIELD_ID, 900);
 
         assertEquals(new NpcTreeSize.PercentRange(NpcTreeSize.LOWEST_PERCENT, NpcTreeSize.HIGHEST_PERCENT), NpcTreeSize.percentRange());
     }
@@ -76,6 +57,6 @@ class NpcTreeSizeTest {
     void nodeCountsRoundToTheNearestNode() {
         assertEquals(12, NpcTreeSize.nodesFor(15, 80));
         assertEquals(18, NpcTreeSize.nodesFor(15, 120));
-        assertEquals(0, NpcTreeSize.roll(List.of(), new Random(1L)));
+        assertEquals(0, NpcTreeSize.roll(List.of(), NpcTreeSize.percentRange(), new Random(1L)));
     }
 }

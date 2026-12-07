@@ -6,7 +6,6 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -26,11 +25,6 @@ class RootCircuitTest {
     static void loadRealData() throws Exception {
         RealSkillData.load();
         circuit = RootCircuit.parse(ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(RootCircuit.DATA_PATH)));
-    }
-
-    @AfterAll
-    static void clear() {
-        RealSkillData.clear();
     }
 
     private static double turnDegrees(RootCircuit.Trace trace, int corner) {

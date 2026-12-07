@@ -102,7 +102,6 @@ public final class SkillTypeLoader {
                 .flavour(typeJson.optString("flavour", null))
                 .flavourAutomated(typeJson.optString("flavourAutomated", null))
                 .effectText(TreeJson.stringList(typeJson.optJSONArray("effectText")))
-                .todo(typeJson.optString("todo", null))
                 .choiceOptionIds(choiceOptionIds)
                 .exclusiveHullModIds(exclusiveHullModIds)
                 .phantomHullModIds(phantomHullModIds)

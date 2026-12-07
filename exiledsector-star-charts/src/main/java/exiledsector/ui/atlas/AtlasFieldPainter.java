@@ -40,7 +40,6 @@ final class AtlasFieldPainter {
     private static final float SPARK_SLOT_SECONDS = 0.6f;
     private static final float SPARK_CHANCE_MULT = 0.5f;
     private static final float SPARK_SIZE = 0.7f;
-    private static final int SPARK_SALT = 23;
 
     private final SpriteCache sprites = new SpriteCache(AtlasFieldPainter.class);
     private final Vector2f bandCentre = new Vector2f();

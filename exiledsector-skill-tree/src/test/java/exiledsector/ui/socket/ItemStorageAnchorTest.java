@@ -6,13 +6,10 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -24,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ItemStorageAnchorTest {
 
     private static final String ANCHOR_ID = "wormhole_anchor_abyss";
@@ -42,17 +38,11 @@ class ItemStorageAnchorTest {
         anchor = ItemData.rolled(ItemDefinitions.get(ANCHOR_ID), 5L).preview();
     }
 
-    @AfterEach
-    void tearDown() {
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
-    }
-
     @Test
     void aKindlessAnchorBuildsAStorageRowSearchableByItsNoun() {
-        ItemStorageRow row = ItemStorageRow.of(anchor, 0, item -> null);
+        ItemStorageRow row = ItemStorageRow.of(anchor, 0, null, 1);
 
-        assertEquals("Abyss Wormhole Anchor", row.name());
+        assertEquals("abyss wormhole anchor", row.searchLines().get(0));
         assertTrue(row.searchLines().stream().anyMatch(line -> line.contains("wormhole anchor")), row.searchLines().toString());
         assertTrue(row.searchLines().stream().anyMatch(line -> line.contains("opens a wormhole to the abyss volume")), row.searchLines().toString());
         assertNull(row.installedShipName());

@@ -17,20 +17,19 @@ import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl.FIDCo
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.VariantSource;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.anomaly.AnomalyEncounters;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.loot.DropType;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -40,7 +39,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -48,38 +46,22 @@ import static org.mockito.Mockito.when;
 
 class DormantFleetsTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FactoryAPI factory;
     private StarSystemAPI system;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         factory = mock(FactoryAPI.class);
-        mockSector.global.when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getFactory).thenReturn(factory);
         system = mock(StarSystemAPI.class);
         when(system.createToken(anyFloat(), anyFloat())).thenReturn(mock(SectorEntityToken.class));
     }
 
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
-
-    private static MemoryAPI memory() {
-        Map<String, Object> stored = new HashMap<>();
-        MemoryAPI memory = mock(MemoryAPI.class);
-        doAnswer(invocation -> stored.put(invocation.getArgument(0), invocation.getArgument(1))).when(memory).set(anyString(), any());
-        doAnswer(invocation -> stored.remove((String) invocation.getArgument(0))).when(memory).unset(anyString());
-        when(memory.getBoolean(anyString())).thenAnswer(invocation -> Boolean.TRUE.equals(stored.get((String) invocation.getArgument(0))));
-        when(memory.contains(anyString())).thenAnswer(invocation -> stored.containsKey((String) invocation.getArgument(0)));
-        when(memory.getInt(anyString())).thenAnswer(invocation -> stored.get((String) invocation.getArgument(0)) instanceof Integer count ? count : 0);
-        return memory;
-    }
-
     private CampaignFleetAPI dormantFleet() {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        MemoryAPI memory = memory();
+        MemoryAPI memory = new Memory();
         memory.set(DormantFleets.DORMANT_KEY, true);
         memory.set(MemFlags.MEMORY_KEY_MAKE_ALLOW_DISENGAGE, true);
         memory.set(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT, true);
@@ -125,12 +107,12 @@ class DormantFleetsTest {
         assertTrue(memory.getBoolean(MemFlags.MEMORY_KEY_NO_REP_IMPACT));
         assertTrue(memory.getBoolean(MemFlags.MEMORY_KEY_IGNORE_PLAYER_COMMS));
         assertFalse(memory.contains(MemFlags.MEMORY_KEY_ALLOW_LONG_PURSUIT));
-        assertFalse(DormantFleets.isHidden(attacked));
+        assertFalse(hidden(attacked));
         verify(attacked).setAI(ai);
         verify(attacked).addAssignment(eq(FleetAssignment.ORBIT_AGGRESSIVE), any(SectorEntityToken.class), anyFloat());
         verify(system).createToken(100f, 200f);
         assertTrue(DormantFleets.isDormant(other));
-        assertTrue(DormantFleets.isHidden(other));
+        assertTrue(hidden(other));
         verify(other, never()).setAI(any());
         assertFalse(DormantFleets.wake(attacked));
     }
@@ -253,5 +235,9 @@ class DormantFleetsTest {
         assertFalse(first.pullInStations);
         assertFalse(first.impactsEnemyReputation);
         assertFalse(first.showWarningDialogWhenNotHostile);
+    }
+
+    private static boolean hidden(CampaignFleetAPI fleet) {
+        return fleet.getDetectedRangeMod().computeEffective(1f) == 0f;
     }
 }

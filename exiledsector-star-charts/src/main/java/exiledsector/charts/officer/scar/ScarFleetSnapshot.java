@@ -46,8 +46,6 @@ public final class ScarFleetSnapshot {
 
     public record WeaponOp(float total, float beam, float kinetic, float missile, float emp) {
 
-        static final WeaponOp NONE = new WeaponOp(0f, 0f, 0f, 0f, 0f);
-
         static WeaponOp of(ShipAPI ship) {
             float total = 0f;
             float beam = 0f;

@@ -24,14 +24,6 @@ public final class LuckyRolls {
     private LuckyRolls() {
     }
 
-    public static ItemData withLuckyModifier(ItemData item) {
-        return withLuck(item, Luck.ONE_MODIFIER);
-    }
-
-    public static ItemData withLuck(ItemData item, Luck luck) {
-        return withLuck(item, luck, rolled -> false);
-    }
-
     public static ItemData withLuck(ItemData item, Luck luck, Predicate<RolledModifier> alreadyLucky) {
         Item preview = hullItemPreview(item);
         if (preview == null || luck == null || luck.isNone()) {

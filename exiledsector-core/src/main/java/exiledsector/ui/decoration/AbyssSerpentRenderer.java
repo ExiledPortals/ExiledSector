@@ -66,10 +66,6 @@ public final class AbyssSerpentRenderer implements DecorationRenderer {
                 width, height, behindHead, imageBackOffset);
     }
 
-    List<Serpent> serpents() {
-        return serpents;
-    }
-
     @Override
     public void advance(float amount) {
         if (!serpents.isEmpty()) {

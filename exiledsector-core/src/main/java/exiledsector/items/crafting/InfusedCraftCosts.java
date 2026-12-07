@@ -39,10 +39,6 @@ public final class InfusedCraftCosts {
         COSTS_BY_TAG.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        COSTS_BY_TAG.register(rows);
-    }
-
     private static Map<String, TagCosts> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, TagCosts> loaded = new LinkedHashMap<>();
         CsvRows.forEachIdRow(rows, TAG_COLUMN, (tag, row) -> {
@@ -82,14 +78,5 @@ public final class InfusedCraftCosts {
 
     public static List<String> tags(InfusedCraft craft) {
         return COSTS_BY_TAG.get().entrySet().stream().filter(entry -> entry.getValue().amounts().containsKey(craft)).map(Map.Entry::getKey).toList();
-    }
-
-    public static List<String> feedstocksFor(String tag) {
-        TagCosts costs = tag == null ? null : COSTS_BY_TAG.get().get(tag);
-        return costs == null ? List.of() : costs.feedstockIds();
-    }
-
-    public static void clear() {
-        COSTS_BY_TAG.clear();
     }
 }

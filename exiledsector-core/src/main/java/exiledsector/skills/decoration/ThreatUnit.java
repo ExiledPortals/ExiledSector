@@ -18,11 +18,6 @@ public class ThreatUnit extends Decoration {
         this.rotationDegrees = rotationDegrees;
     }
 
-    @Override
-    public DecorationKind kind() {
-        return DecorationKind.THREAT_UNIT;
-    }
-
     public String getUnitType() {
         return unitType;
     }

@@ -1,26 +1,22 @@
 package exiledsector.skills.skilleffect;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
-import com.fs.starfarer.api.fleet.RepairTrackerAPI;
 import com.fs.starfarer.api.impl.hullmods.PhaseField;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.MockSector;
+import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
-import exiledsector.effects.SkillTreeHullMod;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -36,37 +32,28 @@ import static org.mockito.Mockito.when;
 
 class FleetWideEffectsTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private CampaignFleetAPI playerFleet;
     private StatBonus detectedRange;
     private FleetDataAPI fleetData;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        playerFleet = mockSector.playerFleet();
+        playerFleet = game.playerFleet();
+        fleetData = game.playerFleetData();
         MutableFleetStatsAPI fleetStats = mock(MutableFleetStatsAPI.class);
         detectedRange = mock(StatBonus.class);
-        fleetData = mock(FleetDataAPI.class);
         when(playerFleet.getStats()).thenReturn(fleetStats);
-        when(playerFleet.getFleetData()).thenReturn(fleetData);
-        when(playerFleet.isPlayerFleet()).thenReturn(true);
         when(playerFleet.isTransponderOn()).thenReturn(true);
         when(fleetStats.getDetectedRangeMod()).thenReturn(detectedRange);
         when(fleetStats.getSensorStrengthMod()).thenReturn(new com.fs.starfarer.api.combat.StatBonus());
         when(fleetData.getMembersListCopy()).thenReturn(List.of());
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getInt("maxSensorShips")).thenReturn(6);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        when(game.settings().getInt("maxSensorShips")).thenReturn(6);
 
         FleetWideEffects.markPhaseFieldStale();
         FleetWideEffects.recomputeExtendedPhaseFieldIfStale();
         clearInvocations(detectedRange);
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
     }
 
     @Test
@@ -129,23 +116,11 @@ class FleetWideEffectsTest {
     }
 
     private static FleetMemberAPI member(float sensorProfile, float sensorStrength, float contributionPercent, float cr) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat profile = mock(MutableStat.class);
-        MutableStat strength = mock(MutableStat.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        RepairTrackerAPI repair = mock(RepairTrackerAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(member.getStats()).thenReturn(stats);
-        when(member.getRepairTracker()).thenReturn(repair);
-        when(member.getVariant()).thenReturn(variant);
-        when(stats.getSensorProfile()).thenReturn(profile);
-        when(stats.getSensorStrength()).thenReturn(strength);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(profile.getModifiedValue()).thenReturn(sensorProfile);
-        when(strength.getModifiedValue()).thenReturn(sensorStrength);
-        when(dynamic.getValue("exiledSector_phaseFieldContributionPercent", 0f)).thenReturn(contributionPercent);
-        when(repair.getCR()).thenReturn(cr);
+        FleetMemberAPI member = TestMember.member().cr(cr).build();
+        MutableShipStatsAPI stats = member.getStats();
+        stats.getSensorProfile().setBaseValue(sensorProfile);
+        stats.getSensorStrength().setBaseValue(sensorStrength);
+        stats.getDynamic().getMod("exiledSector_phaseFieldContributionPercent").modifyFlat("test", contributionPercent);
         return member;
     }
 

@@ -40,10 +40,6 @@ public final class Scars {
         }
     }
 
-    public static Map<String, Integer> scarsOf(CampaignFleetAPI fleet) {
-        return fleet == null ? Map.of() : ScarMemory.scars(fleet.getMemoryWithoutUpdate());
-    }
-
     public static String flagshipIdOf(CampaignFleetAPI fleet) {
         return fleet == null ? null : ScarMemory.flagshipId(fleet.getMemoryWithoutUpdate());
     }

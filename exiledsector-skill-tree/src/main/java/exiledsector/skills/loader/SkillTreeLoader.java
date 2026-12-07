@@ -46,14 +46,6 @@ public final class SkillTreeLoader {
         }
     }
 
-    public static Map<String, ConnectorCurve> parseConnectorCurves(JSONObject treeJson) {
-        return TreeLayoutReader.parseConnectorCurves(treeJson, DATA_PATH);
-    }
-
-    public static Set<String> parseHiddenConnectors(JSONObject treeJson) {
-        return TreeLayoutReader.parseHiddenConnectors(treeJson, DATA_PATH);
-    }
-
     public static List<SkillNode> parseNodes(JSONObject treeJson, Map<String, SkillType> skillTypes) throws JSONException {
         return TreeLayoutReader.parseNodes(treeJson, DATA_PATH, SkillTags::isVolume, nodeFactory(skillTypes));
     }

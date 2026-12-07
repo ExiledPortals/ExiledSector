@@ -1,9 +1,7 @@
 package exiledsector.items.blueprint;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.SoundPlayerAPI;
-import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
@@ -12,23 +10,20 @@ import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.impl.campaign.submarkets.BaseSubmarketPlugin;
-import exiledsector.MockSector;
-import exiledsector.skills.ClearedSkillTreeExtension;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.unlock.BlueprintCategory;
 import exiledsector.skills.unlock.UnlockCondition;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,44 +33,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NodeBlueprintsTest {
 
-    private MockSector mockSector;
-    private final Map<String, Object> sectorValues = new HashMap<>();
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        MemoryAPI sectorMemory = memory(sectorValues);
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        SoundPlayerAPI soundPlayer = mock(SoundPlayerAPI.class);
-        mockSector.global.when(Global::getSoundPlayer).thenReturn(soundPlayer);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getColor(anyString())).thenReturn(Color.WHITE);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        SkillTreeSetting.setEnabledForTests(true);
-    }
-
-    @AfterEach
-    void tearDown() {
-        SkillTreeSetting.setEnabledForTests(true);
-        mockSector.close();
-    }
-
-    private static MemoryAPI memory(Map<String, Object> values) {
-        MemoryAPI memory = mock(MemoryAPI.class);
-        when(memory.getBoolean(anyString())).thenAnswer(call -> Boolean.TRUE.equals(values.get(call.<String>getArgument(0))));
-        when(memory.contains(anyString())).thenAnswer(call -> values.containsKey(call.<String>getArgument(0)));
-        when(memory.getLong(anyString())).thenAnswer(call -> (Long) values.get(call.<String>getArgument(0)));
-        doAnswer(call -> values.put(call.getArgument(0), call.getArgument(1))).when(memory).set(anyString(), any());
-        return memory;
+        game.global().when(Global::getSoundPlayer).thenReturn(mock(SoundPlayerAPI.class));
+        when(game.settings().getColor(anyString())).thenReturn(Color.WHITE);
     }
 
     private static SkillType blueprintNode(String id, UnlockCondition... conditions) {
@@ -154,8 +125,7 @@ class NodeBlueprintsTest {
         when(oldListing.isSpecialStack()).thenReturn(true);
         when(oldListing.getSpecialDataIfSpecial()).thenReturn(NodeBlueprints.item("rationing"));
         SubmarketAPI military = restockedSubmarket(Submarkets.GENERIC_MILITARY, oldListing);
-        CampaignClockAPI clock = mock(CampaignClockAPI.class);
-        when(mockSector.sector.getClock()).thenReturn(clock);
+        game.clock();
         Random alwaysLists = mock(Random.class);
         when(alwaysLists.nextFloat()).thenReturn(0f);
 
@@ -179,7 +149,7 @@ class NodeBlueprintsTest {
     private static SubmarketAPI restockedSubmarket(String specId, CargoStackAPI... stacks) {
         SubmarketAPI submarket = mock(SubmarketAPI.class);
         MarketAPI market = mock(MarketAPI.class);
-        MemoryAPI marketMemory = memory(new HashMap<>());
+        MemoryAPI marketMemory = new Memory();
         when(market.getMemoryWithoutUpdate()).thenReturn(marketMemory);
         CargoAPI cargo = mock(CargoAPI.class);
         when(cargo.getStacksCopy()).thenReturn(List.of(stacks));

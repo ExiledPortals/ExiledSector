@@ -7,20 +7,19 @@ import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class TexturedQuadBatchTest {
 
-    private final List<String> calls = new ArrayList<>();
     private final SpriteAPI texture = mock(SpriteAPI.class);
-    private GlScope.Backend previousScopeBackend;
-    private TexturedQuadBatch.Backend previousQuadBackend;
+    private RecordingGl recorder;
+    private List<String> calls;
 
     @BeforeEach
     void useRecorders() {
@@ -28,14 +27,14 @@ class TexturedQuadBatchTest {
         when(texture.getTexY()).thenReturn(0f);
         when(texture.getTexWidth()).thenReturn(0.5f);
         when(texture.getTexHeight()).thenReturn(0.25f);
-        previousScopeBackend = GlScope.useBackend(new RecordingScopeBackend());
-        previousQuadBackend = TexturedQuadBatch.useBackend(new RecordingQuadBackend());
+        recorder = new RecordingGl();
+        calls = recorder.calls;
+        doAnswer(invocation -> calls.add("bind")).when(texture).bindTexture();
     }
 
     @AfterEach
-    void restoreBackends() {
-        GlScope.useBackend(previousScopeBackend);
-        TexturedQuadBatch.useBackend(previousQuadBackend);
+    void closeRecorders() {
+        recorder.close();
     }
 
     @Test
@@ -170,76 +169,5 @@ class TexturedQuadBatchTest {
     private static String rounded(String vertexCall) {
         String[] parts = vertexCall.split(" ");
         return parts[0] + " " + (float) Math.round(Float.parseFloat(parts[1])) + " " + (float) Math.round(Float.parseFloat(parts[2]));
-    }
-
-    private final class RecordingQuadBackend implements TexturedQuadBatch.Backend {
-
-        @Override
-        public void bindTexture(SpriteAPI boundTexture) {
-            calls.add("bind");
-        }
-
-        @Override
-        public void beginQuads() {
-            calls.add("begin");
-        }
-
-        @Override
-        public void color(byte red, byte green, byte blue, byte alpha) {
-            calls.add("color " + (red & 0xFF) + " " + (green & 0xFF) + " " + (blue & 0xFF) + " " + (alpha & 0xFF));
-        }
-
-        @Override
-        public void texCoord(float textureX, float textureY) {
-            calls.add("tex " + textureX + " " + textureY);
-        }
-
-        @Override
-        public void vertex(float x, float y) {
-            calls.add("vertex " + x + " " + y);
-        }
-
-        @Override
-        public void end() {
-            calls.add("end");
-        }
-    }
-
-    private final class RecordingScopeBackend implements GlScope.Backend {
-
-        @Override
-        public void pushAttrib(int attribMask) {
-            calls.add("push " + attribMask);
-        }
-
-        @Override
-        public void popAttrib() {
-            calls.add("pop");
-        }
-
-        @Override
-        public void enable(int capability) {
-            calls.add("enable " + capability);
-        }
-
-        @Override
-        public void disable(int capability) {
-            calls.add("disable " + capability);
-        }
-
-        @Override
-        public void blendFunc(int sourceFactor, int destinationFactor) {
-            calls.add("blend " + sourceFactor + " " + destinationFactor);
-        }
-
-        @Override
-        public void lineWidth(float lineWidth) {
-            calls.add("lineWidth " + lineWidth);
-        }
-
-        @Override
-        public void scissor(int scissorX, int scissorY, int scissorWidth, int scissorHeight) {
-            calls.add("scissor " + scissorX + " " + scissorY + " " + scissorWidth + " " + scissorHeight);
-        }
     }
 }

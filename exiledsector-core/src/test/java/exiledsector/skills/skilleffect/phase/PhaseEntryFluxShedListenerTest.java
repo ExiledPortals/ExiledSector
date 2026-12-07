@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.phase;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -16,7 +16,7 @@ class PhaseEntryFluxShedListenerTest {
 
     @Test
     void enteringPhaseTurnsItsShareOfHardFluxSoftOncePerEntry() {
-        ShipAPI ship = CombatTestShips.withDynamic(PhaseEntryFluxShedListener.SHED_PERCENT_KEY, 20f);
+        ShipAPI ship = TestShip.withDynamic(PhaseEntryFluxShedListener.SHED_PERCENT_KEY, 20f);
         FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
         when(ship.getFluxTracker()).thenReturn(flux);
         when(flux.getHardFlux()).thenReturn(500f);

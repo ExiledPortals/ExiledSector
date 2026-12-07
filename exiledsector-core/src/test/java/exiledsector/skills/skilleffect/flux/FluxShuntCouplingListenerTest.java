@@ -2,13 +2,12 @@ package exiledsector.skills.skilleffect.flux;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -16,11 +15,9 @@ import static org.mockito.Mockito.when;
 class FluxShuntCouplingListenerTest {
 
     private static ShipAPI ship(float currentFlux, float hardFlux, float softPercent, float hardPercent) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.getMutableStats().getDynamic().getValue(FluxShuntCouplingListener.SOFT_FLUX_VENTED_PERCENT_KEY, 0f)).thenReturn(softPercent);
-        when(ship.getMutableStats().getDynamic().getValue(FluxShuntCouplingListener.HARD_FLUX_VENTED_PERCENT_KEY, 0f)).thenReturn(hardPercent);
+        ShipAPI ship = TestShip.ship().system()
+                .dynamic(FluxShuntCouplingListener.SOFT_FLUX_VENTED_PERCENT_KEY, softPercent)
+                .dynamic(FluxShuntCouplingListener.HARD_FLUX_VENTED_PERCENT_KEY, hardPercent).build();
         FluxTrackerAPI flux = ship.getFluxTracker();
         when(flux.getCurrFlux()).thenReturn(currentFlux);
         when(flux.getHardFlux()).thenReturn(hardFlux);
@@ -45,7 +42,6 @@ class FluxShuntCouplingListenerTest {
     void softFluxDrainsEvenlyAcrossTheVent() {
         ShipAPI ship = ship(1000f, 600f, 25f, 0f);
         FluxShuntCouplingListener listener = activated(ship);
-        assertEquals(FluxShuntCouplingListener.VENT_SECONDS, listener.ventRemaining(), 1e-4f);
 
         listener.advance(1f);
 
@@ -70,7 +66,6 @@ class FluxShuntCouplingListenerTest {
         ShipAPI ship = ship(1000f, 600f, 25f, 0f);
         FluxShuntCouplingListener listener = activated(ship);
         listener.advance(FluxShuntCouplingListener.VENT_SECONDS);
-        assertEquals(0f, listener.ventRemaining(), 1e-4f);
         clearInvocations(ship.getFluxTracker());
 
         listener.advance(1f);
@@ -79,14 +74,14 @@ class FluxShuntCouplingListenerTest {
         when(ship.getSystem().isActive()).thenReturn(false);
         listener.advance(1f);
         when(ship.getSystem().isActive()).thenReturn(true);
-        listener.advance(0f);
-        assertEquals(0f, listener.ventRemaining(), 1e-4f);
+        listener.advance(1f);
+        verify(ship.getFluxTracker(), never()).setCurrFlux(anyFloat());
 
         when(ship.getSystem().isActive()).thenReturn(false);
         listener.advance(FluxShuntCouplingListener.COOLDOWN_SECONDS);
         when(ship.getSystem().isActive()).thenReturn(true);
-        listener.advance(0f);
-        assertEquals(FluxShuntCouplingListener.VENT_SECONDS, listener.ventRemaining(), 1e-4f);
+        listener.advance(1f);
+        verify(ship.getFluxTracker()).setCurrFlux(1000f - 100f / FluxShuntCouplingListener.VENT_SECONDS);
     }
 
     @Test
@@ -94,9 +89,10 @@ class FluxShuntCouplingListenerTest {
         ShipAPI ship = ship(1000f, 0f, 25f, 0f);
         FluxShuntCouplingListener listener = activated(ship);
         listener.advance(FluxShuntCouplingListener.COOLDOWN_SECONDS + 1f);
-        listener.advance(0f);
+        clearInvocations(ship.getFluxTracker());
+        listener.advance(1f);
 
-        assertEquals(0f, listener.ventRemaining(), 1e-4f);
+        verify(ship.getFluxTracker(), never()).setCurrFlux(anyFloat());
     }
 
     @Test
@@ -106,6 +102,12 @@ class FluxShuntCouplingListenerTest {
         listener.advance(1f);
 
         verify(ship.getFluxTracker(), never()).setCurrFlux(anyFloat());
-        assertEquals(0f, listener.cooldownRemaining(), 1e-4f);
+
+        when(ship.getFluxTracker().getCurrFlux()).thenReturn(1000f);
+        when(ship.getSystem().isActive()).thenReturn(false);
+        listener.advance(0f);
+        when(ship.getSystem().isActive()).thenReturn(true);
+        listener.advance(1f);
+        verify(ship.getFluxTracker()).setCurrFlux(1000f - 125f / FluxShuntCouplingListener.VENT_SECONDS);
     }
 }

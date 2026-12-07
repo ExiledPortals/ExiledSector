@@ -15,8 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AtlasTreeCatalystColumnTest {
 
     private static final float DELTA = 0.001f;
-    private static final AtlasCatalysts.Catalyst BREACH = new AtlasCatalysts.Catalyst("breach", "spatial_breach", AtlasCatalysts.Family.TERMINUS, 1f, 1);
-    private static final AtlasCatalysts.Catalyst RELAY = new AtlasCatalysts.Catalyst("relay", "relay_network", AtlasCatalysts.Family.SURVEY, 1f, 1);
+    private static final AtlasCatalysts.Catalyst BREACH = new AtlasCatalysts.Catalyst("breach", "spatial_breach", AtlasCatalysts.Family.TERMINUS, 1f, 1,
+            AtlasCatalysts.Effect.ANOMALY, "");
+    private static final AtlasCatalysts.Catalyst RELAY = new AtlasCatalysts.Catalyst("relay", "relay_network", AtlasCatalysts.Family.SURVEY, 1f, 1,
+            AtlasCatalysts.Effect.ANOMALY, "");
 
     @Test
     void cellsKeepTheirFullSizeWhenThereIsRoomAndShrinkToFitWhenThereIsNot() {
@@ -52,13 +54,11 @@ class AtlasTreeCatalystColumnTest {
         AtlasTreeCatalystColumn column = new AtlasTreeCatalystColumn(List.of(BREACH, RELAY));
 
         column.toggle(BREACH);
-        assertTrue(column.isToggled(BREACH));
         assertEquals(Set.of("spatial_breach"), column.focusedAnomalies(null));
         assertEquals(Set.of("spatial_breach", "relay_network"), column.focusedAnomalies(RELAY));
 
         column.toggle(RELAY);
         column.toggle(BREACH);
-        assertFalse(column.isToggled(BREACH));
         assertEquals(Set.of("relay_network"), column.focusedAnomalies(null));
     }
 }

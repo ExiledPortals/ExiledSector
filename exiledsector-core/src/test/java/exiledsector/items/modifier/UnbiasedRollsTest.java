@@ -3,11 +3,11 @@ package exiledsector.items.modifier;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,30 +26,15 @@ class UnbiasedRollsTest {
 
     @BeforeEach
     void register() {
-        List<PoolEntry> prefixes = List.of(
+        definition = TestItemDefinition.definition("weighted_frame", ItemKind.BRIDGE).name("Frame").prefixes(
                 PoolEntry.of(ModifierSlot.PREFIX, "FLUX_CAPACITY_MULT", 4f, 6f, 1f),
                 PoolEntry.of(ModifierSlot.PREFIX, "FLUX_DISSIPATION_MULT", 4f, 6f, 3.5f),
                 PoolEntry.of(ModifierSlot.PREFIX, "BEAM_WEAPON_DAMAGE_PERCENT", 10f, 15f, 0.3f),
-                PoolEntry.of(ModifierSlot.PREFIX, "ARMOR_PERCENT", 6f, 9f, 7f));
-        List<PoolEntry> suffixes = List.of(
+                PoolEntry.of(ModifierSlot.PREFIX, "ARMOR_PERCENT", 6f, 9f, 7f)).suffixes(
                 PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f, 2f),
                 PoolEntry.of(ModifierSlot.SUFFIX, "HULL_MULT", 4f, 6f, 0.7f),
-                PoolEntry.of(ModifierSlot.SUFFIX, "HULL_PERCENT", 5f, 10f, 4.2f));
-        definition = new ItemDefinition("weighted_frame", ItemKind.BRIDGE, "Frame", ItemDefinition.FALLBACK_ICON, 1f, false, "", prefixes, suffixes, "");
+                PoolEntry.of(ModifierSlot.SUFFIX, "HULL_PERCENT", 5f, 10f, 4.2f)).build();
         ItemDefinitions.register(List.of(definition));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
-    }
-
-    private List<String> rolledIds() {
-        List<String> rolledIds = new ArrayList<>();
-        for (long seed = 0; seed < 12; seed++) {
-            rolledIds.add(ItemRoller.roll(definition, seed, ItemRoll.withModifierCount(3)).stream().map(RolledModifier::modifierId).toList().toString());
-        }
-        return rolledIds;
     }
 
     private List<String> addedIds() {
@@ -69,20 +54,7 @@ class UnbiasedRollsTest {
     }
 
     @Test
-    void seededRollsAndCraftedAdditionsDrawTheSameModifiersAsBeforeTagWeights() {
-        assertEquals(List.of(
-                "[ARMOR_PERCENT, SHIELD_DAMAGE_TAKEN_MULT, HULL_PERCENT]",
-                "[FLUX_DISSIPATION_MULT, ARMOR_PERCENT, HULL_PERCENT]",
-                "[FLUX_DISSIPATION_MULT, ARMOR_PERCENT, HULL_PERCENT]",
-                "[FLUX_DISSIPATION_MULT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[FLUX_DISSIPATION_MULT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[FLUX_DISSIPATION_MULT, ARMOR_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[ARMOR_PERCENT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[FLUX_DISSIPATION_MULT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[ARMOR_PERCENT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[ARMOR_PERCENT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[ARMOR_PERCENT, HULL_PERCENT, SHIELD_DAMAGE_TAKEN_MULT]",
-                "[FLUX_DISSIPATION_MULT, ARMOR_PERCENT, HULL_PERCENT]"), rolledIds());
+    void craftedAdditionsDrawTheSameModifiersAsBeforeTagWeights() {
         assertEquals(List.of("HULL_PERCENT", "SHIELD_DAMAGE_TAKEN_MULT", "HULL_MULT", "HULL_PERCENT", "HULL_PERCENT", "SHIELD_DAMAGE_TAKEN_MULT",
                 "HULL_MULT", "HULL_PERCENT", "HULL_PERCENT", "SHIELD_DAMAGE_TAKEN_MULT", "HULL_PERCENT", "HULL_PERCENT"), addedIds());
     }

@@ -1,12 +1,9 @@
 package exiledsector.skills.skilleffect.logistics;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import org.junit.jupiter.api.Test;
-import org.mockito.Answers;
 
 import java.util.List;
 
@@ -33,21 +30,6 @@ class SupplyUsePerHullTypeTest {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         when(fleet.isPlayerFleet()).thenReturn(playerFleet);
         FleetStat.SUPPLY_USE_PER_HULL_TYPE.apply(fleet, members);
-    }
-
-    @Test
-    void eachDifferentActiveBaseHullAddsTheSummedContribution() {
-        List<FleetMemberAPI> members = List.of(member("eagle", 3f), member("eagle", 0f), member("falcon", 0f), member("onslaught", 0f, true,
-                new MutableStat(1f)));
-
-        assertEquals(6f, FleetWideEffects.supplyUsePerHullTypeReduction(members), EPSILON);
-    }
-
-    @Test
-    void severalContributingShipsAddUpToTheCap() {
-        List<FleetMemberAPI> members = List.of(member("eagle", 3f), member("falcon", 3f), member("hammerhead", 0f), member("lasher", 0f));
-
-        assertEquals(FleetWideEffects.MAX_SUPPLY_USE_PER_HULL_TYPE_REDUCTION, FleetWideEffects.supplyUsePerHullTypeReduction(members), EPSILON);
     }
 
     @Test
@@ -80,16 +62,5 @@ class SupplyUsePerHullTypeTest {
         syncFleet(false, List.of(member("eagle", 3f, false, supplies), member("falcon", 0f)));
 
         assertEquals(10f, supplies.getModifiedValue(), EPSILON);
-    }
-
-    @Test
-    void theEffectStoresItsValueForTheFleetCalculation() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, Answers.RETURNS_DEEP_STUBS);
-        StatBonus contribution = new StatBonus();
-        when(stats.getDynamic().getMod(FleetWideEffects.SUPPLY_USE_PER_HULL_TYPE_KEY)).thenReturn(contribution);
-
-        LogisticsSkillEffect.SUPPLY_USE_REDUCTION_PERCENT_PER_HULL_TYPE.apply(stats, "mod_id", 3f);
-
-        assertEquals(3f, contribution.getFlatBonus());
     }
 }

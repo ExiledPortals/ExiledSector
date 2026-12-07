@@ -51,10 +51,6 @@ final class SkillTreeWormholeGhostFlights {
         return pairs.value();
     }
 
-    int activeFlightCount() {
-        return flights.size();
-    }
-
     private void scheduleFlights(TreeTopology.WormholePair<SkillNode> pair, float amount) {
         GhostFlightPool.LaunchTimer timer = launchTimers.get(pair.first().getId());
         if (timer == null) {

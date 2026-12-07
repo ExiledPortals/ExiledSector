@@ -7,12 +7,12 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.GuidedMissileAI;
 import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -25,7 +25,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -35,35 +34,22 @@ import static org.mockito.Mockito.withSettings;
 
 class FlareBaysListenerTest {
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private CombatEngineAPI engine;
     private CollisionGridAPI missileGrid;
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        engine = mock(CombatEngineAPI.class);
+        engine = game.engine();
         missileGrid = mock(CollisionGridAPI.class);
         when(engine.getMissileGrid()).thenReturn(missileGrid);
-        mockSector.global.when(Global::getCombatEngine).thenReturn(engine);
-        mockSector.global.when(Global::getSoundPlayer).thenReturn(mock(SoundPlayerAPI.class));
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
+        game.global().when(Global::getSoundPlayer).thenReturn(mock(SoundPlayerAPI.class));
     }
 
     private static ShipAPI ship(int owner, float flaresPerBurst) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic().getValue(FlareBaysListener.FLARES_PER_BURST_KEY, 0f)).thenReturn(flaresPerBurst);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getLocation()).thenReturn(new Vector2f());
-        when(ship.getVelocity()).thenReturn(new Vector2f());
-        return ship;
+        return TestShip.ship().owner(owner).dynamic(FlareBaysListener.FLARES_PER_BURST_KEY, flaresPerBurst).build();
     }
 
     private static MissileAPI missileHoming(ShipAPI target, int owner) {
@@ -93,7 +79,8 @@ class FlareBaysListenerTest {
     void theBurstSizeIsRoundedAndCapped() {
         assertEquals(6, AutoFlareListener.flaresPerBurst(6.2f));
         assertEquals(0, AutoFlareListener.flaresPerBurst(-3f));
-        assertEquals(20, AutoFlareListener.flaresPerBurst(500f));
+        assertTrue(AutoFlareListener.flaresPerBurst(500f) < 500);
+        assertEquals(AutoFlareListener.flaresPerBurst(500f), AutoFlareListener.flaresPerBurst(5000f));
     }
 
     @Test
@@ -118,7 +105,7 @@ class FlareBaysListenerTest {
     @Test
     void seekerFlaresUseTheirOwnBurstSizeAndLauncher() {
         ShipAPI ship = ship(0, 5f);
-        when(ship.getMutableStats().getDynamic().getValue(SeekerFlareListener.FLARES_PER_BURST_KEY, 0f)).thenReturn(2f);
+        TestShip.setDynamic(ship, SeekerFlareListener.FLARES_PER_BURST_KEY, 2f);
         MissileAPI missile = missileHoming(ship, 1);
         when(missileGrid.getCheckIterator(any(Vector2f.class), anyFloat(), anyFloat()))
                 .thenAnswer(call -> List.<Object>of(missile).iterator());

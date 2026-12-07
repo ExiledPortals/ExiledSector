@@ -3,7 +3,6 @@ package exiledsector.charts.run;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import com.thoughtworks.xstream.XStream;
-import exiledsector.MockSector;
 import exiledsector.TestSaves;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.ChartBossType;
@@ -11,9 +10,9 @@ import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.layout.ChartLayout;
 import exiledsector.charts.objective.ChartObjectiveIntel;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
@@ -28,17 +27,8 @@ import static org.mockito.Mockito.when;
 
 class ChartRunTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static ChartRun run(int entries) {
         return new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 100f, 200f, entries);
@@ -60,10 +50,10 @@ class ChartRunTest {
     void theRunsSystemIsTheSectorSystemWithItsSystemId() {
         ChartRun run = run(1);
         StarSystemAPI system = mock(StarSystemAPI.class);
-        when(mockSector.sector.getStarSystem(run.systemId())).thenReturn(system);
+        when(game.sector().getStarSystem(run.systemId())).thenReturn(system);
 
-        assertSame(system, run.system(mockSector.sector));
-        assertNull(new ChartRun("other", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1).system(mockSector.sector));
+        assertSame(system, run.system(game.sector()));
+        assertNull(new ChartRun("other", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1).system(game.sector()));
     }
 
     @Test
@@ -185,7 +175,7 @@ class ChartRunTest {
         assertTrue(ChartRuns.hasRun());
         ChartRuns.delete("abc");
         assertNull(ChartRuns.currentOrNull());
-        assertFalse(mockSector.persistentData.containsKey(ChartRuns.DATA_KEY));
+        assertFalse(game.persistentData().containsKey(ChartRuns.DATA_KEY));
     }
 
     @Test
@@ -193,7 +183,7 @@ class ChartRunTest {
         ChartRun run = new ChartRun("abc", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         assertFalse(run.hasLayout());
 
-        run.recordLayout(new ChartLayout(-9L, StarSystemType.TRINARY_2CLOSE, true, new Vector2f(), null));
+        run.recordLayout(new ChartLayout(-9L, StarSystemType.TRINARY_2CLOSE, true, new Vector2f(), null, List.of()));
 
         assertTrue(run.hasLayout());
         assertEquals(-9L, run.layoutSeed());

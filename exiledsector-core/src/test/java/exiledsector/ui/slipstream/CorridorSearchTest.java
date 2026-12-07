@@ -50,29 +50,17 @@ class CorridorSearchTest {
     }
 
     @Test
-    void routesStartAndEndOutsideTheViewAndCrossIt() {
-        CorridorGrid grid = CorridorGrid.covering(VIEW, WIDTH);
-        SlipstreamRoute route = CorridorSearch.route(grid, VIEW, WIDTH, new Random(3));
-
-        assertNotNull(route);
-        Vector2f start = route.points().get(0);
-        Vector2f end = route.points().get(route.points().size() - 1);
-        assertFalse(VIEW.contains(start.x, start.y));
-        assertFalse(VIEW.contains(end.x, end.y));
-        assertTrue(CorridorSearch.isAcceptable(route.points(), VIEW, WIDTH));
-    }
-
-    @Test
     void routesComeFromFarOffScreenAndLeaveFarOffScreen() {
         float farOff = Math.max(VIEW.width(), VIEW.height()) * 2.5f;
         ViewWindow nearView = VIEW.expanded(farOff);
         for (int seed = 0; seed < 10; seed++) {
             SlipstreamRoute route = CorridorSearch.route(CorridorGrid.covering(VIEW, WIDTH), VIEW, WIDTH, new Random(seed));
             assertNotNull(route);
-            Vector2f start = route.points().get(0);
-            Vector2f end = route.points().get(route.points().size() - 1);
+            Vector2f start = route.pointAt(0f);
+            Vector2f end = route.pointAt(route.length());
             assertFalse(nearView.contains(start.x, start.y), "started at " + start);
             assertFalse(nearView.contains(end.x, end.y), "ended at " + end);
+            assertTrue(route.firstDistanceInside(VIEW) > 0f, "seed " + seed + " never crosses the view");
         }
     }
 
@@ -164,13 +152,15 @@ class CorridorSearchTest {
             if (route == null) {
                 continue;
             }
-            for (int i = 1; i < route.points().size(); i++) {
-                Vector2f from = route.points().get(i - 1);
-                Vector2f to = route.points().get(i);
+            float step = WIDTH / 8f;
+            Vector2f from = route.pointAt(0f);
+            for (float distance = step; distance < route.length() + step; distance += step) {
+                Vector2f to = route.pointAt(distance);
                 if ((from.x < 0f) != (to.x < 0f)) {
                     float crossingY = from.y + (to.y - from.y) * (0f - from.x) / (to.x - from.x);
                     assertTrue(Math.abs(crossingY - gapCenterY) < gapHalfHeight, "crossed the wall at " + crossingY);
                 }
+                from = to;
             }
         }
     }

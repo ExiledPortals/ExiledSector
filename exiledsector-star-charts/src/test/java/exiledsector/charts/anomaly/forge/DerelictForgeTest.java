@@ -7,14 +7,12 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
-import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.VanillaDefenders;
 import exiledsector.charts.content.ChartSpot;
-import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.BiomeModifiers;
@@ -23,12 +21,12 @@ import exiledsector.charts.run.ChartRuns;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.ForgeOperation;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.modifier.ModifierSources;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -42,7 +40,6 @@ import static exiledsector.charts.anomaly.LiveAnomalyRuns.run;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -59,7 +56,8 @@ class DerelictForgeTest {
     private static final String BIOME = "storm_belt";
     private static final String BIOME_MODIFIER = "TIMEFLOW_PERCENT_TEST_BIOME";
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private PlanetAPI star;
     private final List<SectorEntityToken> added = new ArrayList<>();
@@ -68,7 +66,6 @@ class DerelictForgeTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockSector = new MockSector();
         ForgeProgramsTest.registerShipped();
         system = mock(StarSystemAPI.class);
         star = mock(PlanetAPI.class);
@@ -85,21 +82,12 @@ class DerelictForgeTest {
         });
     }
 
-    @AfterEach
-    void tearDown() {
-        ForgePrograms.resetForTests();
-        BiomeModifiers.unregisterAll();
-        ModifierSources.clear();
-        ItemModifiers.clear();
-        mockSector.close();
-    }
-
     private static SectorEntityToken entity() {
         Set<String> tags = new HashSet<>();
         CustomCampaignEntityAPI entity = mock(CustomCampaignEntityAPI.class);
         doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(entity).addTag(anyString());
         when(entity.hasTag(anyString())).thenAnswer(invocation -> tags.contains((String) invocation.getArgument(0)));
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        MemoryAPI memory = new Memory();
         when(entity.getMemoryWithoutUpdate()).thenReturn(memory);
         return entity;
     }
@@ -233,13 +221,8 @@ class DerelictForgeTest {
 
     @Test
     void everyProgramHasARoute() {
-        for (ForgePrograms.Program program : ForgePrograms.all()) {
-            assertTrue(Translation.has(ForgeTexts.routeKey(program)), program.id());
+        for (ForgeOperation operation : ForgeOperation.values()) {
+            assertTrue(Translation.has(ForgeTexts.routeKey(ForgePrograms.of(operation))), operation.id());
         }
-    }
-
-    @Test
-    void theForgeIsABuiltInAnomaly() {
-        assertSame(DerelictForge.INSTANCE, ChartAnomalies.byId(DerelictForge.ANOMALY_ID));
     }
 }

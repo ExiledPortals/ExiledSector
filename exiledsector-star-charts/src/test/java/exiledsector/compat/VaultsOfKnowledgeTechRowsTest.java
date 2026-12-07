@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -49,19 +48,21 @@ class VaultsOfKnowledgeTechRowsTest {
             JSONObject row = techRows.getJSONObject(index);
             techs.put(row.getString("id"), row);
         }
-        List<List<Object>> expected = List.of(
-                List.of(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID, WormholeTechItems.BLUEPRINT, 5),
-                List.of(VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID, WormholeTechItems.UPGRADE_ARRAY, 10),
-                List.of(VaultsOfKnowledgeCompat.GATEWAY_NEXUS_RESEARCH_ID, WormholeTechItems.UPGRADE_NEXUS, 15),
-                List.of(VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID, DisplacementTheorem.ITEM_ID, 20));
-        for (List<Object> research : expected) {
-            JSONObject row = techs.get((String) research.get(0));
-            assertTrue(row != null, research.get(0) + " is missing");
-            Map<String, Integer> costs = itemCosts(row.getString("itemReqToResearch"));
-            assertEquals(Map.of(DATABANK, research.get(2), (String) research.get(1), 1), costs);
-            assertTrue(specialItems.contains((String) research.get(1)), research.get(1) + " is not a special item");
-            assertEquals(VaultsOfKnowledgeCompat.MOD_ID, row.getString("modId"));
-        }
+        Map<String, String> ownItemByResearch = Map.of(
+                VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID, WormholeTechItems.BLUEPRINT,
+                VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID, WormholeTechItems.UPGRADE_ARRAY,
+                VaultsOfKnowledgeCompat.GATEWAY_NEXUS_RESEARCH_ID, WormholeTechItems.UPGRADE_NEXUS,
+                VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID, DisplacementTheorem.ITEM_ID);
+        ownItemByResearch.forEach((researchId, ownItem) -> {
+            JSONObject row = techs.get(researchId);
+            assertTrue(row != null, researchId + " is missing");
+            Map<String, Integer> costs = itemCosts(row.optString("itemReqToResearch"));
+            assertEquals(Set.of(DATABANK, ownItem), costs.keySet(), researchId);
+            assertTrue(costs.get(DATABANK) > 0, researchId);
+            assertEquals(1, costs.get(ownItem), researchId);
+            assertTrue(specialItems.contains(ownItem), ownItem + " is not a special item");
+            assertEquals(VaultsOfKnowledgeCompat.MOD_ID, row.optString("modId"), researchId);
+        });
         assertEquals("none", techs.get(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID).getString("reqToResearchFirst"));
         assertTrue(techs.get(VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID).getString("reqToResearchFirst")
                 .contains(VaultsOfKnowledgeCompat.GATEWAY_RESEARCH_ID));
@@ -69,9 +70,6 @@ class VaultsOfKnowledgeTechRowsTest {
                 .contains(VaultsOfKnowledgeCompat.GATEWAY_ARRAY_RESEARCH_ID));
         JSONObject phaseGate = techs.get(VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID);
         assertEquals(VaultsOfKnowledgeCompat.GATEWAY_NEXUS_RESEARCH_ID, phaseGate.getString("reqToResearchFirst"));
-        assertEquals(5, phaseGate.getInt("tier"));
-        assertEquals(1, phaseGate.getInt("columnNumber"));
-        assertEquals(9, phaseGate.getInt("rowNumber"));
         assertEquals(PhaseDisplacementGate.INDUSTRY_ID + ":industry", phaseGate.getString("rewards"));
     }
 

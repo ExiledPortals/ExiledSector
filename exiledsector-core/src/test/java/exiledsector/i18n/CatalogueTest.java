@@ -24,7 +24,8 @@ class CatalogueTest {
 
     @Test
     void higherLayersOverrideLowerOnesKeyByKey() {
-        I18n.install(Catalogue.layered("zh_CN", List.of(ENGLISH, CHINESE)));
+        Catalogue catalogue = Catalogue.layered("zh_CN", List.of(ENGLISH, CHINESE));
+        I18n.install(catalogue, catalogue);
 
         assertEquals("你好舰长", Translation.msg("greeting").arg("name", "舰长").text());
         assertEquals("Only English", Translation.text("only.english"));
@@ -32,7 +33,8 @@ class CatalogueTest {
 
     @Test
     void missingKeysRenderAsVisibleMarkers() {
-        I18n.install(new Catalogue("en", ENGLISH));
+        Catalogue catalogue = new Catalogue("en", ENGLISH);
+        I18n.install(catalogue, catalogue);
 
         assertEquals("[[no.such.key]]", Translation.text("no.such.key"));
         assertFalse(Translation.has("no.such.key"));
@@ -41,7 +43,8 @@ class CatalogueTest {
 
     @Test
     void englishPicksOneOrOtherByCount() {
-        I18n.install(new Catalogue("en", ENGLISH));
+        Catalogue catalogue = new Catalogue("en", ENGLISH);
+        I18n.install(catalogue, catalogue);
 
         assertEquals("1 node", Translation.msg("nodes").count(1).text());
         assertEquals("2 nodes", Translation.msg("nodes").count(2).text());
@@ -50,14 +53,16 @@ class CatalogueTest {
 
     @Test
     void chineseAlwaysUsesOtherEvenForOne() {
-        I18n.install(Catalogue.layered("zh_CN", List.of(ENGLISH, CHINESE)));
+        Catalogue catalogue = Catalogue.layered("zh_CN", List.of(ENGLISH, CHINESE));
+        I18n.install(catalogue, catalogue);
 
         assertEquals("1个节点", Translation.msg("nodes").count(1).text());
     }
 
     @Test
     void listsUseTheLocaleSeparator() {
-        I18n.install(Catalogue.layered("zh_CN", List.of(ENGLISH, CHINESE)));
+        Catalogue catalogue = Catalogue.layered("zh_CN", List.of(ENGLISH, CHINESE));
+        I18n.install(catalogue, catalogue);
 
         StyledText list = Translation.list(List.of(StyledText.of("甲"), StyledText.styled("乙", Style.NODE)));
 
@@ -66,7 +71,8 @@ class CatalogueTest {
 
     @Test
     void dataTextFallsBackToTheEnglishSourceAndParsesItsMarkup() {
-        I18n.install(Catalogue.layered("zh_CN", List.of(ENGLISH, Map.of("skillType.armor.name", "装甲"))));
+        Catalogue catalogue = Catalogue.layered("zh_CN", List.of(ENGLISH, Map.of("skillType.armor.name", "装甲")));
+        I18n.install(catalogue, catalogue);
 
         assertEquals("装甲", Translation.data("skillType.armor.name", "Armor"));
         assertEquals("Hull", Translation.data("skillType.hull.name", "Hull"));
@@ -79,20 +85,16 @@ class CatalogueTest {
                 ? Map.of("meta.font", "graphics/fonts/orbitron20aabold.fnt", "a", "Text")
                 : Map.of());
 
-        assertEquals("graphics/fonts/orbitron20aabold.fnt", pseudo.raw("meta.font"));
-        assertEquals("[Text~]", pseudo.raw("a"));
-    }
+        I18n.install(pseudo, pseudo);
 
-    @Test
-    void englishAndThePseudoLocaleLeaveTheFontSettingsToTheCodeDefaults() {
-        for (Catalogue catalogue : List.of(RealCatalogue.english(), RealCatalogue.of(PseudoLocale.LOCALE))) {
-            assertFalse(catalogue.has("meta.font"));
-        }
+        assertEquals("graphics/fonts/orbitron20aabold.fnt", Translation.text("meta.font"));
+        assertEquals("[Text~]", Translation.text("a"));
     }
 
     @Test
     void numbersFormatTheSameInEveryLocale() {
-        I18n.install(Catalogue.layered("zh_CN", List.of(Map.of("value", "{value}"))));
+        Catalogue catalogue = Catalogue.layered("zh_CN", List.of(Map.of("value", "{value}")));
+        I18n.install(catalogue, catalogue);
 
         assertEquals("12.5", Translation.msg("value").arg("value", 12.5f).text());
         assertEquals("10", Translation.msg("value").arg("value", 10f).text());

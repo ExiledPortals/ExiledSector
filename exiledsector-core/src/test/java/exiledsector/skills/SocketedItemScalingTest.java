@@ -1,7 +1,6 @@
 package exiledsector.skills;
 
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.skilleffect.SkillEffectNames;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
 import exiledsector.skills.skilleffect.special.SlotItemEffect;
@@ -11,9 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SocketedItemScalingTest {
 
@@ -125,7 +122,6 @@ class SocketedItemScalingTest {
         assertEquals(25f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
         assertSame(slotEffect, SlotItemEffect.register(SocketedItem.HULL_ITEM, "test_slot", () -> "Renamed"));
         assertSame(slotEffect, SkillEffect.byName("TEST_SLOT_ITEM_EFFECT_PERCENT"));
-        assertTrue(SkillEffectNames.all().contains("TEST_SLOT_ITEM_EFFECT_PERCENT"));
     }
 
     @Test
@@ -147,12 +143,5 @@ class SocketedItemScalingTest {
 
         assertEquals(20f + 4f - 1f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
         assertEquals(100f, total(scaled, SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT), 1e-4f);
-    }
-
-    @Test
-    void onlyTheTargetedScopeTargetsAnotherItem() {
-        assertTrue(SpecialSkillEffect.TARGETED_HULL_ITEM_EFFECT_PERCENT.targetsSocketedItem());
-        assertFalse(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT.targetsSocketedItem());
-        assertTrue(SpecialSkillEffect.SOCKETED_HULL_ITEM_DRAWBACK_EFFECT_PERCENT.lowerIsBetter());
     }
 }

@@ -1,5 +1,6 @@
 package exiledsector.effects;
 
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
@@ -11,6 +12,7 @@ import java.util.List;
 public final class ModuleLinks {
 
     public static final String PARENT_TAG_PREFIX = "exiledSector_moduleOf_";
+    public static final String SLOT_TAG_PREFIX = "exiledSector_moduleSlot_";
 
     private ModuleLinks() {
     }
@@ -37,6 +39,26 @@ public final class ModuleLinks {
         return linkTag == null ? null : linkTag.substring(PARENT_TAG_PREFIX.length());
     }
 
+    public static String slotId(ShipVariantAPI moduleVariant) {
+        String slotTag = moduleVariant == null ? null : tagStartingWith(moduleVariant, SLOT_TAG_PREFIX);
+        return slotTag == null ? null : slotTag.substring(SLOT_TAG_PREFIX.length());
+    }
+
+    public static String moduleRecordId(ShipVariantAPI moduleVariant) {
+        String taggedId = ShipRecords.taggedShipId(moduleVariant);
+        if (taggedId != null) {
+            return ShipRecords.isModuleRecordId(taggedId) ? taggedId : null;
+        }
+        String parentId = parentId(moduleVariant);
+        String slotId = slotId(moduleVariant);
+        return parentId == null || slotId == null ? null : ShipRecords.moduleRecordId(parentId, slotId);
+    }
+
+    public static HullSize moduleHullSize(ShipVariantAPI moduleVariant, HullSize parentHullSize) {
+        HullSize moduleHullSize = moduleVariant == null ? null : moduleVariant.getHullSize();
+        return moduleHullSize == null || moduleHullSize == HullSize.DEFAULT || moduleHullSize == HullSize.FIGHTER ? parentHullSize : moduleHullSize;
+    }
+
     static boolean hasModules(ShipVariantAPI variant) {
         return variant != null && variant.getStationModules() != null && !variant.getStationModules().isEmpty();
     }
@@ -52,8 +74,8 @@ public final class ModuleLinks {
             }
             if (ShipRecords.taggedTree(moduleVariant) != null) {
                 unlink(moduleVariant);
-            } else if (!isLinked(moduleVariant, parentMemberId)) {
-                link(ownedModuleVariant(parentVariant, slotId, moduleVariant), parentMemberId);
+            } else if (!isLinked(moduleVariant, parentMemberId, slotId)) {
+                link(ownedModuleVariant(parentVariant, slotId, moduleVariant), parentMemberId, slotId);
             }
         }
     }
@@ -68,13 +90,15 @@ public final class ModuleLinks {
         return owned;
     }
 
-    private static boolean isLinked(ShipVariantAPI moduleVariant, String parentMemberId) {
-        return moduleVariant.getPermaMods().contains(ModuleHullMod.ID) && (PARENT_TAG_PREFIX + parentMemberId).equals(linkTag(moduleVariant));
+    private static boolean isLinked(ShipVariantAPI moduleVariant, String parentMemberId, String slotId) {
+        return moduleVariant.getPermaMods().contains(ModuleHullMod.ID) && (PARENT_TAG_PREFIX + parentMemberId).equals(linkTag(moduleVariant))
+                && slotId.equals(slotId(moduleVariant));
     }
 
-    private static void link(ShipVariantAPI moduleVariant, String parentMemberId) {
+    private static void link(ShipVariantAPI moduleVariant, String parentMemberId, String slotId) {
         removeLinkTags(moduleVariant);
         moduleVariant.addTag(PARENT_TAG_PREFIX + parentMemberId);
+        moduleVariant.addTag(SLOT_TAG_PREFIX + slotId);
         if (!moduleVariant.getPermaMods().contains(ModuleHullMod.ID)) {
             moduleVariant.addPermaMod(ModuleHullMod.ID);
         }
@@ -90,7 +114,7 @@ public final class ModuleLinks {
     private static void removeLinkTags(ShipVariantAPI variant) {
         List<String> linkTags = new ArrayList<>();
         for (String tag : variant.getTags()) {
-            if (tag.startsWith(PARENT_TAG_PREFIX)) {
+            if (tag.startsWith(PARENT_TAG_PREFIX) || tag.startsWith(SLOT_TAG_PREFIX)) {
                 linkTags.add(tag);
             }
         }
@@ -98,8 +122,12 @@ public final class ModuleLinks {
     }
 
     private static String linkTag(ShipVariantAPI variant) {
+        return tagStartingWith(variant, PARENT_TAG_PREFIX);
+    }
+
+    private static String tagStartingWith(ShipVariantAPI variant, String prefix) {
         for (String tag : variant.getTags()) {
-            if (tag.startsWith(PARENT_TAG_PREFIX)) {
+            if (tag.startsWith(prefix)) {
                 return tag;
             }
         }

@@ -13,11 +13,10 @@ class SkillTreeStatPanelTest {
     void theStatsStartClosedAndTheButtonTogglesThem() {
         SkillTreeStatPanel panel = panel();
 
-        assertFalse(panel.isOpen());
         panel.toggle();
-        assertTrue(panel.isOpen());
+        assertFalse(panel.openCompact());
         panel.toggle();
-        assertFalse(panel.isOpen());
+        assertTrue(panel.openCompact());
     }
 
     @Test
@@ -27,7 +26,7 @@ class SkillTreeStatPanelTest {
         panel.toggle();
         panel.close();
         panel.close();
-        assertFalse(panel.isOpen());
+        assertTrue(panel.openCompact());
     }
 
     @Test
@@ -42,7 +41,7 @@ class SkillTreeStatPanelTest {
         assertTrue(panel.isExpanded());
         assertTrue(panel.collapse());
         assertFalse(panel.isExpanded());
-        assertTrue(panel.isOpen());
+        assertFalse(panel.openCompact());
         assertFalse(panel.collapse());
     }
 

@@ -3,23 +3,21 @@ package exiledsector.charts.anomaly;
 import com.fs.starfarer.api.FactoryAPI;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
-import com.fs.starfarer.api.fleet.RepairTrackerAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.ChartContent;
-import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.run.ChartRun;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestFleet;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -30,7 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -38,44 +35,27 @@ class SettlingDustFleetsTest {
 
     private static final float TOLERANCE = 0.01f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         FactoryAPI factory = mock(FactoryAPI.class);
-        mockSector.global.when(Global::getFactory).thenReturn(factory);
+        game.global().when(Global::getFactory).thenReturn(factory);
         when(factory.createFleetMember(eq(FleetMemberType.SHIP), any(ShipVariantAPI.class)))
                 .thenAnswer(invocation -> member(5, 7f, false));
     }
 
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
-
     private static FleetMemberAPI member(int fleetPoints, float deploymentPoints, boolean flagship) {
-        FleetMemberAPI member = mock(FleetMemberAPI.class);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.clone()).thenReturn(mock(ShipVariantAPI.class));
-        when(member.getVariant()).thenReturn(variant);
-        when(member.getFleetPointCost()).thenReturn(fleetPoints);
-        when(member.getDeploymentPointsCost()).thenReturn(deploymentPoints);
-        when(member.isFlagship()).thenReturn(flagship);
-        when(member.getRepairTracker()).thenReturn(mock(RepairTrackerAPI.class));
-        return member;
+        TestMember member = TestMember.member().fleetPoints(fleetPoints).deploymentPoints(deploymentPoints);
+        return (flagship ? member.flagship() : member).build();
     }
 
-    private static CampaignFleetAPI chartFleet(String runId, List<FleetMemberAPI> members, float startFleetPoints) {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        MemoryAPI memory = FakeChartContentEngine.memory();
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
+    private static CampaignFleetAPI chartFleet(String runId, float startFleetPoints, FleetMemberAPI... members) {
+        CampaignFleetAPI fleet = TestFleet.of(members);
+        MemoryAPI memory = fleet.getMemoryWithoutUpdate();
         when(fleet.getId()).thenReturn("guard");
-        when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);
-        when(fleet.getFleetData()).thenReturn(fleetData);
-        when(fleetData.getMembersListCopy()).thenAnswer(invocation -> new ArrayList<>(members));
-        when(fleetData.pickShipName(any(FleetMemberAPI.class), any(Random.class))).thenReturn("Copy");
-        doAnswer(invocation -> members.add(invocation.getArgument(0))).when(fleetData).addFleetMember(any(FleetMemberAPI.class));
+        when(fleet.getFleetData().pickShipName(any(FleetMemberAPI.class), any(Random.class))).thenReturn("Copy");
         memory.set(ChartIds.fleetRunKey(runId), true);
         memory.set(MemFlags.MEMORY_KEY_MAKE_HOSTILE, true);
         memory.set(ChartIds.START_FP_MEMORY_KEY, startFleetPoints);
@@ -98,17 +78,16 @@ class SettlingDustFleetsTest {
 
     @Test
     void eachStackGrowsTheFleetTowardsItsShareOfTheStartingSize() {
-        List<FleetMemberAPI> members = new ArrayList<>(List.of(member(5, 7f, false)));
-        CampaignFleetAPI fleet = chartFleet(LiveAnomalyRuns.RUN_ID, members, 20f);
+        CampaignFleetAPI fleet = chartFleet(LiveAnomalyRuns.RUN_ID, 20f, member(5, 7f, false));
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
 
         SettlingDustFleets.growTo(fleet, 30f);
-        assertEquals(2, members.size());
+        assertEquals(2, fleet.getFleetData().getNumMembers());
         assertEquals(25f, memory.getFloat(ChartIds.START_FP_MEMORY_KEY), TOLERANCE);
         assertEquals(37f, memory.getFloat(ChartIds.START_DP_MEMORY_KEY), TOLERANCE);
 
         SettlingDustFleets.growTo(fleet, 60f);
-        assertEquals(3, members.size());
+        assertEquals(3, fleet.getFleetData().getNumMembers());
         assertEquals(10f, memory.getFloat(SettlingDustFleets.ADDED_FLEET_POINTS_KEY), TOLERANCE);
         assertEquals(30f, memory.getFloat(ChartIds.START_FP_MEMORY_KEY), TOLERANCE);
     }
@@ -116,13 +95,13 @@ class SettlingDustFleetsTest {
     @Test
     void onlyHostileChartFleetsOfTheRunGrowAndNeverTheBoss() {
         ChartRun run = LiveAnomalyRuns.run();
-        CampaignFleetAPI guard = chartFleet(run.runId(), new ArrayList<>(), 20f);
-        CampaignFleetAPI otherRun = chartFleet("run2", new ArrayList<>(), 20f);
-        CampaignFleetAPI looted = chartFleet(run.runId(), new ArrayList<>(), 20f);
+        CampaignFleetAPI guard = chartFleet(run.runId(), 20f);
+        CampaignFleetAPI otherRun = chartFleet("run2", 20f);
+        CampaignFleetAPI looted = chartFleet(run.runId(), 20f);
         looted.getMemoryWithoutUpdate().set(ChartIds.LOOT_SPENT_MEMORY_KEY, true);
-        CampaignFleetAPI friendly = chartFleet(run.runId(), new ArrayList<>(), 20f);
+        CampaignFleetAPI friendly = chartFleet(run.runId(), 20f);
         friendly.getMemoryWithoutUpdate().unset(MemFlags.MEMORY_KEY_MAKE_HOSTILE);
-        CampaignFleetAPI bossDefenders = chartFleet(run.runId(), new ArrayList<>(), 20f);
+        CampaignFleetAPI bossDefenders = chartFleet(run.runId(), 20f);
         bossDefenders.getMemoryWithoutUpdate().set(ChartIds.BOSS_MEMORY_KEY, true);
 
         assertTrue(SettlingDustFleets.grows(guard, run));
@@ -137,7 +116,7 @@ class SettlingDustFleetsTest {
     void theBossFleetNeverGrows() {
         ChartRun run = LiveAnomalyRuns.run();
         run.recordContent(new ChartContent(1, LiveAnomalyRuns.PIRATES, "boss", 3, 2, List.of()));
-        CampaignFleetAPI boss = chartFleet(run.runId(), new ArrayList<>(), 20f);
+        CampaignFleetAPI boss = chartFleet(run.runId(), 20f);
         when(boss.getId()).thenReturn("boss");
 
         assertFalse(SettlingDustFleets.grows(boss, run));
@@ -146,7 +125,7 @@ class SettlingDustFleetsTest {
     @Test
     void fleetsWithoutItemDropsNeverGrow() {
         ChartRun run = LiveAnomalyRuns.run();
-        CampaignFleetAPI stationLaunch = chartFleet(run.runId(), new ArrayList<>(), 20f);
+        CampaignFleetAPI stationLaunch = chartFleet(run.runId(), 20f);
         stationLaunch.getMemoryWithoutUpdate().unset(ChartIds.START_DP_MEMORY_KEY);
 
         assertFalse(SettlingDustFleets.grows(stationLaunch, run));

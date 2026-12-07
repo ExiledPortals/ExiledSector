@@ -16,10 +16,6 @@ public record FleetLoss(float deploymentPoints, float averageDifficulty, float a
         itemQuantityMult = itemQuantityMult > 0f ? itemQuantityMult : 1f;
     }
 
-    public FleetLoss(float deploymentPoints, float averageDifficulty, float averageShipLevel, FleetLootRules rules) {
-        this(deploymentPoints, averageDifficulty, averageShipLevel, rules, 1f);
-    }
-
     public static float totalDeploymentPoints(List<FleetLoss> losses) {
         float total = 0f;
         for (FleetLoss loss : losses) {

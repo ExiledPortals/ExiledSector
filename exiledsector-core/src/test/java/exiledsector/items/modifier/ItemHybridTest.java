@@ -6,18 +6,20 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierCategory;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.SkillTypeEffect;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import exiledsector.skills.tags.TagWeights;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -32,19 +34,12 @@ class ItemHybridTest {
     private static final Modifier CAPACITY = Modifier.single(ModifierSlot.PREFIX, ModifierLine.range("FLUX_CAPACITY_MULT", 4f, 6f));
     private static final Modifier SHIELDING = Modifier.single(ModifierSlot.SUFFIX, ModifierLine.range("SHIELD_DAMAGE_TAKEN_MULT", -6f, -4f));
 
-    private static final ItemDefinition FRAME = new ItemDefinition("frame", ItemKind.BRIDGE, "Frame", ItemDefinition.FALLBACK_ICON,
-            1f, false, "", List.of(new PoolEntry(PLATED_FRAME, 1f), new PoolEntry(CAPACITY, 1f)),
-            List.of(new PoolEntry(FORTITUDE, 1f), new PoolEntry(SHIELDING, 1f)), "");
+    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+            .prefixes(PLATED_FRAME, CAPACITY).suffixes(FORTITUDE, SHIELDING).build();
 
     @BeforeEach
     void register() {
         ItemDefinitions.register(List.of(FRAME));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
-        ModifierSources.clear();
     }
 
     private static Item item(List<RolledModifier> explicits) {
@@ -62,7 +57,7 @@ class ItemHybridTest {
             RolledModifier rolled = RolledModifier.roll(PLATED_FRAME, new Random(seed));
 
             assertEquals("plated_frame", rolled.modifierId());
-            assertTrue(rolled.isHybrid());
+            assertEquals(2, rolled.lines().size());
             assertTrue(rolled.lines().get(0).magnitude() >= 5f && rolled.lines().get(0).magnitude() <= 10f);
             assertTrue(rolled.lines().get(1).magnitude() >= 3f && rolled.lines().get(1).magnitude() <= 6f);
         }
@@ -75,9 +70,9 @@ class ItemHybridTest {
 
         assertEquals(ItemRarity.COMMON, item.rarity());
         assertEquals(List.of("ARMOR_PERCENT", "HULL_PERCENT", "HULL_MULT"), applied.stream().map(effect -> effect.effect().name()).toList());
-        assertEquals(3, item.effectLines().size());
+        assertEquals(3, item.effectLines(false).size());
         assertEquals(List.of(ModifierSlot.PREFIX, ModifierSlot.PREFIX, ModifierSlot.SUFFIX),
-                item.rolls(ModifierCategory.EXPLICIT).stream().map(SlottedRoll::slot).toList());
+                item.rolls().stream().filter(roll -> roll.category() == ModifierCategory.EXPLICIT).map(SlottedRoll::slot).toList());
     }
 
     @Test
@@ -169,7 +164,7 @@ class ItemHybridTest {
 
         for (long seed = 0; seed < 20; seed++) {
             List<RolledModifier> before = item.explicits();
-            assertSame(item, ItemCrafting.tune(item, new Random(seed)));
+            assertSame(item, ItemCrafting.tune(item, new Random(seed), Set.of()));
             assertNotEquals(before, item.explicits());
             assertEquals("plated_frame", item.explicits().get(0).modifierId());
             assertEquals(2, item.explicits().get(0).lines().size());
@@ -181,7 +176,7 @@ class ItemHybridTest {
         Item item = item(List.of(RolledModifier.single(ModifierSlot.SUFFIX, new RolledLine("HULL_MULT", 5f))));
 
         for (long seed = 0; seed < 50 && item.explicits().size() < 3; seed++) {
-            ItemCrafting.augment(item, new Random(seed));
+            ItemCrafting.augment(item, new Random(seed), TagWeights.NONE);
         }
 
         List<RolledModifier> explicits = item.explicits();
@@ -196,7 +191,7 @@ class ItemHybridTest {
         boolean sawHybrid = false;
         for (long seed = 0; seed < 200; seed++) {
             for (RolledModifier rolled : ItemRoller.roll(FRAME, seed)) {
-                sawHybrid |= rolled.isHybrid();
+                sawHybrid |= rolled.lines().size() > 1;
                 assertEquals(rolled.modifierId().equals("plated_frame") || rolled.modifierId().equals("FLUX_CAPACITY_MULT"),
                         rolled.slot() == ModifierSlot.PREFIX);
             }

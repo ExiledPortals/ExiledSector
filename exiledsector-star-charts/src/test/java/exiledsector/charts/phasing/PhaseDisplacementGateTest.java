@@ -1,7 +1,5 @@
 package exiledsector.charts.phasing;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.econ.EconomyAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
@@ -9,14 +7,14 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.loading.IndustrySpecAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -34,15 +32,15 @@ import static org.mockito.Mockito.when;
 
 class PhaseDisplacementGateTest {
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private MockedStatic<HypershuntPower> hypershuntMock;
     private final List<MarketAPI> markets = new ArrayList<>();
     private final MemoryAPI sectorMemory = mock(MemoryAPI.class);
 
     @BeforeEach
     void setUp() {
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         List<String> industryIds = new ArrayList<>(WormholeGateway.INDUSTRY_IDS);
         industryIds.add(PhaseDisplacementGate.INDUSTRY_ID);
         for (String industryId : industryIds) {
@@ -50,14 +48,10 @@ class PhaseDisplacementGateTest {
             when(spec.getId()).thenReturn(industryId);
             when(settings.getIndustrySpec(industryId)).thenReturn(spec);
         }
-        when(settings.getModManager()).thenReturn(mock(ModManagerAPI.class));
-        mockSector = new MockSector();
         EconomyAPI economy = mock(EconomyAPI.class);
         when(economy.getMarketsCopy()).thenAnswer(invocation -> new ArrayList<>(markets));
-        when(mockSector.sector.getEconomy()).thenReturn(economy);
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        lunaMock = Mockito.mockStatic(LunaSettings.class);
+        when(game.sector().getEconomy()).thenReturn(economy);
+        when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
         hypershuntMock = Mockito.mockStatic(HypershuntPower.class, Mockito.CALLS_REAL_METHODS);
         hypershuntMock.when(() -> HypershuntPower.reaches(any())).thenReturn(true);
     }
@@ -65,8 +59,6 @@ class PhaseDisplacementGateTest {
     @AfterEach
     void tearDown() {
         hypershuntMock.close();
-        lunaMock.close();
-        mockSector.close();
     }
 
     private MarketAPI colonyWithGateway(String gatewayId) {
@@ -119,7 +111,7 @@ class PhaseDisplacementGateTest {
 
         assertFalse(gate.isAvailableToBuild());
         assertTrue(gate.showWhenUnavailable());
-        assertEquals("Requires a Wormhole Gateway at this colony.", gate.getUnavailableReason());
+        assertEquals(PhaseDisplacementGate.unavailableText(PhaseGateRules.Blocker.NO_GATEWAY), gate.getUnavailableReason());
     }
 
     @Test
@@ -129,20 +121,17 @@ class PhaseDisplacementGateTest {
         PhaseDisplacementGate gate = gateOn(colonyWithGateway(WormholeGateway.ARRAY_INDUSTRY_ID));
 
         assertFalse(gate.isAvailableToBuild());
-        assertEquals("Requires a working coronal hypershunt within 10 light-years.", gate.getUnavailableReason());
+        assertEquals(PhaseDisplacementGate.unavailableText(PhaseGateRules.Blocker.NO_HYPERSHUNT), gate.getUnavailableReason());
     }
 
     @Test
     void switchingStarChartsOffHidesIt() {
         unlockWithTheTheorem();
         PhaseDisplacementGate gate = gateOn(colonyWithGateway(WormholeGateway.INDUSTRY_ID));
-        StarChartSettings.setEnabledForTests(false);
-        try {
-            assertFalse(gate.isAvailableToBuild());
-            assertFalse(gate.showWhenUnavailable());
-        } finally {
-            StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-        }
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
+        assertFalse(gate.isAvailableToBuild());
+        assertFalse(gate.showWhenUnavailable());
     }
 
     @Test
@@ -156,7 +145,7 @@ class PhaseDisplacementGateTest {
 
             compat.when(() -> VaultsOfKnowledgeCompat.isResearchedAt(VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID, arrayColony)).thenReturn(true);
             assertEquals(PhaseGateRules.Blocker.NO_GATEWAY, PhaseGateRules.blocker(arrayColony));
-            assertEquals("Requires a Gateway Nexus at this colony.", gateOn(arrayColony).getUnavailableReason());
+            assertEquals(PhaseDisplacementGate.unavailableText(PhaseGateRules.Blocker.NO_GATEWAY), gateOn(arrayColony).getUnavailableReason());
 
             MarketAPI nexusColony = colonyWithGateway(WormholeGateway.NEXUS_INDUSTRY_ID);
             compat.when(() -> VaultsOfKnowledgeCompat.isResearchedAt(VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID, nexusColony)).thenReturn(true);
@@ -170,7 +159,7 @@ class PhaseDisplacementGateTest {
         MarketAPI with = colonyWithGateway(WormholeGateway.INDUSTRY_ID);
         when(with.hasIndustry(PhaseDisplacementGate.INDUSTRY_ID)).thenReturn(true);
 
-        assertSame(with, PhaseDisplacementGate.playerGateMarket(mockSector.sector));
+        assertSame(with, PhaseDisplacementGate.playerGateMarket(game.sector()));
         assertFalse(without.hasIndustry(PhaseDisplacementGate.INDUSTRY_ID));
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.items;
 
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
@@ -52,7 +53,7 @@ class ConsumablesTest {
         stored.put(CONSUMABLE_ID, consumables);
         stored.put(INHIBITOR_ID, inhibitors);
         stored.put(UNUSED_INHIBITOR_ID, unusedInhibitors);
-        return new CraftingMaterials(null, stored, true);
+        return TestCraftingMaterials.stored(stored);
     }
 
     @Test

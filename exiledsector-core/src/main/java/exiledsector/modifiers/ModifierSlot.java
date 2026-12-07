@@ -17,10 +17,6 @@ public enum ModifierSlot {
         return category;
     }
 
-    public boolean isExplicit() {
-        return category == ModifierCategory.EXPLICIT;
-    }
-
     public String id() {
         return EnumKeys.key(this);
     }

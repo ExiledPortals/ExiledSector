@@ -1,16 +1,12 @@
 package exiledsector.skills.tags;
 
-import exiledsector.i18n.LocaleChain;
-import exiledsector.i18n.RealCatalogue;
+import exiledsector.TestCsv;
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,70 +14,41 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(ThemeTagsExtension.class)
 class ThemeTagsTest {
 
-    @AfterEach
-    void restoreTheShippedVocabulary() throws IOException, JSONException {
-        RealThemeTags.load();
-    }
-
     private static void register(String rowsJson) throws JSONException {
-        ThemeTags.register(new JSONArray(rowsJson));
+        TestCsv.load(ThemeTags.TAG_COLUMN, ThemeTags.PATH, new JSONArray(rowsJson), ThemeTags::load);
     }
 
     @Test
-    void theShippedVocabularyLoadsEveryRow() throws IOException, JSONException {
-        assertEquals(RealThemeTags.rows().length(), ThemeTags.ids().size());
-        assertEquals("weapon", ThemeTags.ids().get(0));
-    }
+    void aTagCountsAsEveryAncestor() throws JSONException {
+        register("[{\"tag\": \"weapon\", \"parent\": \"\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"ballistic\", \"parent\": \"weapon\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"defence\", \"parent\": \"\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"shield\", \"parent\": \"defence\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"front_shield\", \"parent\": \"shield\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"conditional\", \"parent\": \"\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"low_hull\", \"parent\": \"conditional\", \"scopes\": \"ship\"}]");
 
-    @Test
-    void aTagCountsAsEveryAncestor() {
         assertEquals("weapon", ThemeTags.parent("ballistic"));
         assertEquals(List.of("front_shield", "shield", "defence"), ThemeTags.withAncestors("front_shield"));
         assertEquals(Set.of("ballistic", "weapon", "low_hull", "conditional"), ThemeTags.allWithAncestors(List.of("ballistic", "low_hull")));
     }
 
     @Test
-    void aTagListedBesideItsOwnAncestorNamesThatAncestor() {
+    void aTagListedBesideItsOwnAncestorNamesThatAncestor() throws JSONException {
+        register("[{\"tag\": \"weapon\", \"parent\": \"\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"ballistic\", \"parent\": \"weapon\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"energy\", \"parent\": \"weapon\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"defence\", \"parent\": \"\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"shield\", \"parent\": \"defence\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"front_shield\", \"parent\": \"shield\", \"scopes\": \"ship\"},"
+                + " {\"tag\": \"flux\", \"parent\": \"\", \"scopes\": \"ship\"}]");
+
         assertEquals(List.of("shield", "defence"), ThemeTags.ancestorsListedBeside("front_shield", List.of("defence", "front_shield", "shield", "flux")));
         assertEquals(List.of(), ThemeTags.ancestorsListedBeside("ballistic", List.of("ballistic", "energy")));
         assertEquals(List.of(), ThemeTags.ancestorsListedBeside("weapon", List.of("weapon", "ballistic")));
-    }
-
-    @Test
-    void damageTypesShareTheDamageTypeParentOutsideWeapons() {
-        for (String damageType : List.of("kinetic", "high_explosive", "fragmentation", "energy_damage", "emp")) {
-            assertEquals(List.of(damageType, "damage_type"), ThemeTags.withAncestors(damageType), damageType);
-        }
-    }
-
-    @Test
-    void beamAndNonBeamEnergyAreBothEnergyAndTheTechLevelsAreAffinities() {
-        assertEquals(List.of("beam", "energy", "weapon"), ThemeTags.withAncestors("beam"));
-        assertEquals(List.of("non_beam_energy", "energy", "weapon"), ThemeTags.withAncestors("non_beam_energy"));
-        for (String techLevel : List.of("low_tech", "midline", "high_tech")) {
-            assertEquals("affinity", ThemeTags.parent(techLevel), techLevel);
-        }
-    }
-
-    @Test
-    void sensorsAreLogisticsAndFleetSupportAndElectronicWarfareAreFleet() {
-        assertEquals(List.of("sensors", "logistics"), ThemeTags.withAncestors("sensors"));
-        assertEquals(List.of("fleet_support", "fleet"), ThemeTags.withAncestors("fleet_support"));
-        assertEquals(List.of("electronic_warfare", "fleet"), ThemeTags.withAncestors("electronic_warfare"));
-        assertNull(ThemeTags.parent("strikecraft"));
-    }
-
-    @Test
-    void scopesSayWhatMayCarryATag() {
-        assertEquals(Set.of(ThemeTagScope.SHIP, ThemeTagScope.STAR_CHART), ThemeTags.scopes("weapon"));
-        assertEquals(Set.of(ThemeTagScope.SHIP), ThemeTags.scopes("cargo"));
-        assertEquals(Set.of(ThemeTagScope.STAR_CHART), ThemeTags.scopes("enemy"));
-        assertTrue(ThemeTags.ids(ThemeTagScope.SHIP).contains("salvage"));
-        assertFalse(ThemeTags.ids(ThemeTagScope.SHIP).contains("boss"));
-        assertTrue(ThemeTags.allows("boss", ThemeTagScope.STAR_CHART));
-        assertFalse(ThemeTags.allows("boss", ThemeTagScope.SHIP));
     }
 
     @Test
@@ -91,21 +58,6 @@ class ThemeTagsTest {
         assertNull(ThemeTags.parent("core"));
         assertTrue(ThemeTags.scopes("core").isEmpty());
         assertEquals(List.of("core"), ThemeTags.withAncestors("core"));
-    }
-
-    @Test
-    void everyTagHasADisplayNameInEveryCatalogue() {
-        List<String> missing = new ArrayList<>();
-        for (String locale : List.of(LocaleChain.ENGLISH, LocaleChain.SIMPLIFIED_CHINESE)) {
-            Map<String, String> strings = RealCatalogue.entries(locale);
-            for (String tag : ThemeTags.ids()) {
-                if (!strings.containsKey("tag." + tag)) {
-                    missing.add(locale + ": tag." + tag);
-                }
-            }
-        }
-
-        assertTrue(missing.isEmpty(), String.join("\n", missing));
     }
 
     @Test

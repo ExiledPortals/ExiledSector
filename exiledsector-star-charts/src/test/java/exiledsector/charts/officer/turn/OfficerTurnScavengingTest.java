@@ -59,7 +59,7 @@ class OfficerTurnScavengingTest {
         TurnResult result = scavengingTurn(state, rules, LOOT_ROLL);
 
         assertTrue(OfficerTurn.decodeIntents(state.declaredIntents()).stream()
-                .anyMatch(intent -> intent.kind() == IntentKind.PUSH && intent.targets(PUSHED_OFFICER)));
+                .anyMatch(intent -> intent.kind() == IntentKind.PUSH && intent.targetRecordId() == PUSHED_OFFICER));
         assertEquals(List.of(IDLE_OFFICER), result.scavengerRecordIds());
         assertEquals(List.of(LOOT), state.officer(IDLE_OFFICER).carried());
         assertFalse(state.officer(PUSHING_OFFICER).carried().contains(LOOT));
@@ -91,7 +91,8 @@ class OfficerTurnScavengingTest {
             TurnResult result = scavengingTurn(state, OfficerTurnTables.DEFAULTS, LOOT_ROLL);
             List<Intent> declared = OfficerTurn.decodeIntents(state.declaredIntents());
             for (int recordId : result.scavengerRecordIds()) {
-                assertTrue(declared.stream().noneMatch(intent -> intent.officerRecordId() == recordId || intent.targets(recordId)));
+                assertTrue(declared.stream().noneMatch(intent -> intent.officerRecordId() == recordId
+                        || intent.kind().isConflict() && intent.targetRecordId() == recordId));
                 scavenges++;
             }
         }

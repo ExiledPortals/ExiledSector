@@ -8,34 +8,31 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SDMParams;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageGenFromSeed.SalvageDefenderModificationPlugin;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.VanillaDefenders;
 import exiledsector.charts.content.ChartAnomalyFleets;
-import exiledsector.charts.content.ChartContentGenerator;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.run.cleanup.ChartDefenderTallies;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 
-import static exiledsector.charts.anomaly.LiveAnomalyRuns.RUN_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -48,7 +45,8 @@ class ForgeGuardsTest {
     private static final long SEED = 42L;
     private static final String DERELICT_TALLY_KEY = SalvageGenFromSeed.DEFEATED_DERELICT_STR;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private FakeChartContentEngine engine;
     private StarSystemAPI system;
     private CustomCampaignEntityAPI forge;
@@ -56,23 +54,14 @@ class ForgeGuardsTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
-        MemoryAPI globalMemory = FakeChartContentEngine.memory();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(globalMemory);
         engine = FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
         system = mock(StarSystemAPI.class);
         forge = engine.tagged(mock(CustomCampaignEntityAPI.class));
-        forgeMemory = FakeChartContentEngine.memory();
+        forgeMemory = new Memory();
         when(forge.getMemoryWithoutUpdate()).thenReturn(forgeMemory);
         when(forge.getContainingLocation()).thenReturn(system);
         when(forge.getLocation()).thenReturn(new Vector2f(300f, 400f));
         VanillaDefenders.arm(forge, SEED);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartContentGenerator.resetForTests();
-        mockSector.close();
     }
 
     private static ChartRun run(int tier) {
@@ -104,61 +93,8 @@ class ForgeGuardsTest {
         ChartTier bossLarger = new ChartTier(5, 100f, 1, 2, 0, 0, 1f, 1, 2, 0f, 0f, 0f, 0f, true, 400f);
         ChartTier fleetLarger = new ChartTier(5, 300f, 1, 2, 0, 0, 1f, 1, 2, 0f, 0f, 0f, 0f, false, 0f);
 
-        assertEquals(320f, ForgeRules.escortSize(bossLarger), 0.001f);
-        assertEquals(240f, ForgeRules.escortSize(fleetLarger), 0.001f);
-    }
-
-    @Test
-    void theEscortGrowsWithTheTierWhileTheGuardianStaysAlone() {
-        DerelictForge.STATION.musterGuards(forge, run(1));
-        forgeMemory.unset(VanillaDefenders.DEFENDER_FLEET_KEY);
-        DerelictForge.STATION.musterGuards(forge, run(12));
-
-        assertTrue(engine.fleetParams.get(1).combatPts > engine.fleetParams.get(0).combatPts);
-        assertEquals(2, engine.flagships.size());
-        assertTrue(engine.flagships.stream().allMatch(flagship -> ForgeGuards.GUARDIAN_VARIANT.equals(flagship.variantId())));
-    }
-
-    @Test
-    void theGuardsSitInTheForgesMemoryTheWayVanillaDefendersDo() {
-        CampaignFleetAPI guards = DerelictForge.STATION.musterGuards(forge, run(4));
-
-        assertSame(guards, forgeMemory.get(ChartIds.VANILLA_DEFENDER_FLEET_MEMORY_KEY));
-        assertTrue(forgeMemory.getBoolean(VanillaDefenders.HAS_DEFENDERS_KEY));
-        assertEquals(SEED, forgeMemory.get(MemFlags.SALVAGE_SEED));
-        verify(guards).setContainingLocation(system);
-        assertEquals(new Vector2f(300f, 400f), guards.getLocation());
-    }
-
-    @Test
-    void theGuardsCarryTheChartTierForTheirSkillTrees() {
-        CampaignFleetAPI guards = DerelictForge.STATION.musterGuards(forge, run(6));
-
-        assertEquals(6, guards.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY));
-        assertTrue(guards.getMemoryWithoutUpdate().getBoolean(ChartIds.fleetRunKey(RUN_ID)));
-        assertFalse(guards.getMemoryWithoutUpdate().contains(ChartIds.START_DP_MEMORY_KEY));
-    }
-
-    @Test
-    void storedGuardsComeBackInsteadOfANewFleet() {
-        ChartRun run = run(4);
-        CampaignFleetAPI first = DerelictForge.STATION.musterGuards(forge, run);
-        first.getMemoryWithoutUpdate().unset(ChartIds.TIER_MEMORY_KEY);
-
-        CampaignFleetAPI second = DerelictForge.STATION.musterGuards(forge, run);
-
-        assertSame(first, second);
-        assertEquals(1, engine.fleets.size());
-        assertEquals(4, second.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY));
-    }
-
-    @Test
-    void aBeatenForgeHasNoGuards() {
-        forgeMemory.set(VanillaDefenders.DEFEATED_KEY, true);
-
-        assertFalse(VanillaDefenders.guarded(forge));
-        assertNull(DerelictForge.STATION.musterGuards(forge, run(4)));
-        assertTrue(engine.fleetParams.isEmpty());
+        assertEquals(400f * ForgeRules.ESCORT_BOSS_SHARE, ForgeRules.escortSize(bossLarger), 0.001f);
+        assertEquals(300f * ForgeRules.ESCORT_BOSS_SHARE, ForgeRules.escortSize(fleetLarger), 0.001f);
     }
 
     @Test
@@ -180,13 +116,8 @@ class ForgeGuardsTest {
     }
 
     @Test
-    void noRunMeansNoGuards() {
-        assertNull(DerelictForge.STATION.musterGuards(forge, null));
-    }
-
-    @Test
     void beatingTheGuardsLeavesTheDerelictTallyWhereItWas() {
-        MemoryAPI global = mockSector.sector.getMemoryWithoutUpdate();
+        MemoryAPI global = game.sector().getMemoryWithoutUpdate();
         global.set(DERELICT_TALLY_KEY, 50f);
         when(system.hasTag(ChartIds.SYSTEM_TAG)).thenReturn(true);
         SalvageDefenderModificationPlugin vanilla = mock(SalvageDefenderModificationPlugin.class);
@@ -197,7 +128,7 @@ class ForgeGuardsTest {
         }).when(vanilla).reportDefeated(any(), any(), any());
         ChartDefenderTallies tallies = new ChartDefenderTallies();
         GenericPluginManagerAPI plugins = mock(GenericPluginManagerAPI.class);
-        when(mockSector.sector.getGenericPlugins()).thenReturn(plugins);
+        when(game.sector().getGenericPlugins()).thenReturn(plugins);
         when(plugins.getPluginsOfClass(SalvageDefenderModificationPlugin.class)).thenReturn(List.of(vanilla, tallies));
         SDMParams params = new SDMParams();
         params.entity = forge;

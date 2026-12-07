@@ -1,10 +1,10 @@
 package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,11 +32,9 @@ class PartDisableWatchTest {
     }
 
     private static ShipAPI ship(int owner, List<WeaponAPI> weapons, List<ShipEngineAPI> engines) {
-        ShipAPI ship = CombatTestShips.ship().owner(owner).alive().build();
+        ShipAPI ship = TestShip.ship().owner(owner).build();
         when(ship.getAllWeapons()).thenReturn(weapons);
-        ShipEngineControllerAPI engineController = mock(ShipEngineControllerAPI.class);
-        when(engineController.getShipEngines()).thenReturn(engines);
-        when(ship.getEngineController()).thenReturn(engineController);
+        when(ship.getEngineController().getShipEngines()).thenReturn(engines);
         return ship;
     }
 
@@ -57,7 +55,7 @@ class PartDisableWatchTest {
         assertTrue(PartDisableWatch.hasDisabledPart(ship(1, List.of(weapon(false)), List.of(engine(true)))));
         assertTrue(PartDisableWatch.hasDisabledPart(ship(1, List.of(weapon(false), weapon(true)), List.of())));
         assertFalse(PartDisableWatch.hasDisabledPart(ship(1, List.of(weapon(false)), List.of(engine(false)))));
-        assertFalse(PartDisableWatch.hasDisabledPart(CombatTestShips.ship().build()));
+        assertFalse(PartDisableWatch.hasDisabledPart(TestShip.create()));
     }
 
     @Test

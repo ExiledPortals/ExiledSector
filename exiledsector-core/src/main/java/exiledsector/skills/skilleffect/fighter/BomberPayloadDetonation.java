@@ -433,10 +433,6 @@ final class BomberPayloadDetonation implements AdvanceableListener {
         }
     }
 
-    static DamagingExplosionSpec blast(float damage, float emp, DamageType damageType, float radius, Color color) {
-        return blast(damage, emp, damageType, radius, color, false);
-    }
-
     static DamagingExplosionSpec blast(float damage, float emp, DamageType damageType, float radius, Color color, boolean sparesAllies) {
         CollisionClass hits = sparesAllies ? CollisionClass.PROJECTILE_NO_FF : CollisionClass.HITS_SHIPS_AND_ASTEROIDS;
         DamagingExplosionSpec spec = new DamagingExplosionSpec(BLAST_SECONDS, radius, radius * BLAST_CORE_SHARE, damage,

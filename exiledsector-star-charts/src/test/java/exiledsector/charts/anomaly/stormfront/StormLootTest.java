@@ -1,6 +1,5 @@
 package exiledsector.charts.anomaly.stormfront;
 
-import exiledsector.MockSector;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
 import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.effect.ChartModifier;
@@ -11,17 +10,18 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemKind;
+import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.LuckyRolls;
-import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierSlot;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StormLootTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static final String RIFT = "abyssal_rift";
     private static final String BELT = "storm_belt";
@@ -61,14 +64,6 @@ class StormLootTest {
                 .put(biomeRow(PLASMATIC, RIFT, "shield_generator")));
     }
 
-    @AfterEach
-    void tearDown() {
-        BiomeModifiers.unregisterAll();
-        ModifierSources.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
-
     private static JSONObject modifierRow(String id, String lines, String name) throws Exception {
         return new JSONObject().put("id", id).put("affix", "prefix").put("scopes", "hull_item").put("lines", lines).put("name", name);
     }
@@ -78,8 +73,8 @@ class StormLootTest {
     }
 
     private static ItemDefinition definition(String id, ItemKind kind, boolean unique) {
-        return new ItemDefinition(id, kind, id, ItemDefinition.FALLBACK_ICON, 1f, unique, "",
-                List.of(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)), List.of(), "");
+        TestItemDefinition definition = TestItemDefinition.definition(id, kind).prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f));
+        return (unique ? definition.unique() : definition).build();
     }
 
     private static ItemData dropped(String definitionId, long seed) {
@@ -116,23 +111,22 @@ class StormLootTest {
 
     @Test
     void goldenHourRollsASolarFrontsBiomeModifierAsOftenAsTheFlares() {
-        try (MockSector ignored = new MockSector()) {
-            ChartRun run = LiveAnomalyRuns.run(LiveAnomalyRuns.SITE_TIER, StellarFlares.ANOMALY_ID, StormFront.ANOMALY_ID);
-            run.recordAtlasTreeLines(List.of(new AppliedEffect(ChartModifier.CHART_STORM_FRONT_LUCKY_BIOME_MODIFIERS, 1f),
-                    new AppliedEffect(ChartModifier.CHART_STELLAR_FLARES_LUCKY_ROLLS, 4f)));
-            Predicate<RolledModifier> biomeModifier = rolled -> BiomeModifiers.isBiomeModifier(rolled.modifierId());
-            int luckier = 0;
-            for (long seed = 0L; seed < 100L; seed++) {
-                ItemData item = StormLoot.withBiomeModifier(dropped(BRIDGE, seed), RIFT, EVERY_BIOME_OPEN);
+        game.sector();
+        ChartRun run = LiveAnomalyRuns.run(LiveAnomalyRuns.SITE_TIER, StellarFlares.ANOMALY_ID, StormFront.ANOMALY_ID);
+        run.recordAtlasTreeLines(List.of(new AppliedEffect(ChartModifier.CHART_STORM_FRONT_LUCKY_BIOME_MODIFIERS, 1f),
+                new AppliedEffect(ChartModifier.CHART_STELLAR_FLARES_LUCKY_ROLLS, 4f)));
+        Predicate<RolledModifier> biomeModifier = rolled -> BiomeModifiers.isBiomeModifier(rolled.modifierId());
+        int luckier = 0;
+        for (long seed = 0L; seed < 100L; seed++) {
+            ItemData item = StormLoot.withBiomeModifier(dropped(BRIDGE, seed), RIFT, EVERY_BIOME_OPEN);
 
-                ItemData solar = StormLoot.shapedByFront(item, run, true, 0f);
+            ItemData solar = StormLoot.shapedByFront(item, run, true, 0f);
 
-                assertEquals(LuckyRolls.withLuckyModifiers(item, biomeModifier, 4), solar);
-                assertEquals(ownModifier(item), ownModifier(solar));
-                luckier += solar.equals(StormLoot.shapedByFront(item, null, true, 0f)) ? 0 : 1;
-            }
-            assertTrue(luckier > 0, "luckier " + luckier);
+            assertEquals(LuckyRolls.withLuckyModifiers(item, biomeModifier, 4), solar);
+            assertEquals(ownModifier(item), ownModifier(solar));
+            luckier += solar.equals(StormLoot.shapedByFront(item, null, true, 0f)) ? 0 : 1;
         }
+        assertTrue(luckier > 0, "luckier " + luckier);
     }
 
     @Test

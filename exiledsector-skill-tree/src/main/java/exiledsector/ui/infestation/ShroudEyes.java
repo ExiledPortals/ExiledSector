@@ -53,10 +53,6 @@ final class ShroudEyes {
         return Fade.unit(Math.min(opening, closing));
     }
 
-    List<Eye> eyes() {
-        return eyes;
-    }
-
     void emitSockets(PuffSink sink, float atSeconds) {
         for (Eye eye : eyes) {
             float openness = opennessAt(eye, atSeconds);

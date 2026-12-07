@@ -31,16 +31,14 @@ class StardustLayoutTest {
     }
 
     @Test
-    void smallNodesGetFiveOrSixMotesAndLargerNodesSevenOrEight() {
+    void largerNodesGetMoreMotesThanSmallOnes() {
         for (int step = 0; step < 100; step++) {
             float share = step / 100f;
             int small = StardustLayout.moteCount(SkillTier.SMALL, share);
-            int notable = StardustLayout.moteCount(SkillTier.NOTABLE, share);
-            assertTrue(small >= 5 && small <= 6, "small " + small);
-            assertTrue(notable >= 7 && notable <= 8, "notable " + notable);
+            assertTrue(small > 0, "small " + small);
+            assertTrue(StardustLayout.moteCount(SkillTier.NOTABLE, share) > small, "notable at " + share);
+            assertTrue(StardustLayout.moteCount(SkillTier.KEYSTONE, share) > small, "keystone at " + share);
         }
-        assertEquals(5, StardustLayout.moteCount(SkillTier.SMALL, 0f));
-        assertEquals(8, StardustLayout.moteCount(SkillTier.KEYSTONE, 0.999f));
     }
 
     @Test

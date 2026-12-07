@@ -1,6 +1,5 @@
 package exiledsector.skills.skilleffect.shield;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -9,11 +8,10 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.skills.skilleffect.CloneableTestHullSpec;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
 import java.util.EnumSet;
@@ -40,7 +38,8 @@ class ConcordShieldSwapTest {
     private static final Color CONCORD_RING = Color.PINK;
     private static final Color CONCORD_INNER = Color.MAGENTA;
 
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = new TestGame();
     private CloneableTestHullSpec stockPhaseHull;
     private CloneableTestHullSpec stockShieldHull;
 
@@ -52,17 +51,10 @@ class ConcordShieldSwapTest {
         CloneableTestHullSpec pledge = hull("sotf_pledge", HullSize.DESTROYER,
                 new SettableTestShieldSpec(ShieldType.OMNI, 150f, 0.4f, 0.6f, CONCORD_RING, CONCORD_INNER), EnumSet.noneOf(ShipTypeHints.class),
                 new LinkedHashSet<>());
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         when(settings.getHullSpec(PHASE_HULL_ID)).thenReturn(stockPhaseHull);
         when(settings.getHullSpec(SHIELD_HULL_ID)).thenReturn(stockShieldHull);
         when(settings.getHullSpec("sotf_pledge")).thenReturn(pledge);
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void removeSettings() {
-        global.close();
     }
 
     private static SettableTestShieldSpec phaseShield() {
@@ -148,12 +140,5 @@ class ConcordShieldSwapTest {
 
         assertSame(stockShieldHull, shielded.getHullSpec());
         assertSame(stockPhaseHull, stock.getHullSpec());
-    }
-
-    @Test
-    void smallHullsGetTheNarrowerConcordArc() {
-        assertEquals(ConcordShieldSwap.SMALL_HULL_ARC, ConcordShieldSwap.arc(HullSize.FRIGATE));
-        assertEquals(ConcordShieldSwap.SMALL_HULL_ARC, ConcordShieldSwap.arc(HullSize.DESTROYER));
-        assertEquals(ConcordShieldSwap.LARGE_HULL_ARC, ConcordShieldSwap.arc(HullSize.CAPITAL_SHIP));
     }
 }

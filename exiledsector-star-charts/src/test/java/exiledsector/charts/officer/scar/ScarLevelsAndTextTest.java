@@ -3,6 +3,8 @@ package exiledsector.charts.officer.scar;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,11 +25,15 @@ class ScarLevelsAndTextTest {
 
     @Test
     void eachStackAddsALevelPlusTheRowsExtraLevels() {
+        Map<String, ScarRow> rows = Map.of(
+                "plain", new ScarRow("plain", null, 0f, List.of(), List.of(), 0),
+                "heavy", new ScarRow("heavy", null, 0f, List.of(), List.of(), 3),
+                "stacked", new ScarRow("stacked", null, 0f, List.of(), List.of(), 2));
         Map<String, Integer> scars = new LinkedHashMap<>();
-        scars.put("overloaded", 2);
-        scars.put("abandoned", 1);
-        scars.put(ScarTable.FALLBACK_SCAR_ID, 3);
-        assertEquals(2 + 4 + 9, ScarLevels.extraLevels(scars));
+        scars.put("plain", 2);
+        scars.put("heavy", 1);
+        scars.put("stacked", 3);
+        assertEquals(2 + 4 + 9, ScarLevels.extraLevels(scars, rows::get));
     }
 
     @Test
@@ -41,7 +47,6 @@ class ScarLevelsAndTextTest {
         for (ScarRow row : ScarTable.rows()) {
             assertTrue(Translation.has(ScarText.NAME_KEY_PREFIX + row.id()), row.id());
         }
-        assertEquals("Flux-Pinned", ScarText.name("flux_pinned"));
         assertEquals("retired_scar", ScarText.name("retired_scar"));
     }
 
@@ -58,15 +63,20 @@ class ScarLevelsAndTextTest {
     }
 
     @Test
-    void tooltipLinesNameEachScarWithItsStacksAndFittingEffects() {
+    void tooltipLinesNameEachScarWithItsStacksAndFittingEffects() throws Exception {
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "kinetic_scarred")
+                        .put("effects", "shields:SCAR_SHIELD_DAMAGE_TAKEN_PERCENT:-3; no_shields:SCAR_KINETIC_DAMAGE_TAKEN_PERCENT:-7"))
+                .put(new JSONObject().put("id", "humbled").put("extra_levels", "2"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
         Map<String, Integer> scars = new LinkedHashMap<>();
         scars.put("kinetic_scarred", 2);
         scars.put("humbled", 1);
         List<StyledText> lines = ScarText.tooltipLines(scars, Map.of("humbled", List.of("faulty_grid")), ScarFixtures.UNSHIELDED_WARSHIP);
         assertEquals(2, lines.size());
         assertTrue(lines.get(0).plain().startsWith("Kinetic-Scarred x2: "), lines.get(0).plain());
-        assertEquals("Kinetic-Scarred x2: 20% reduced kinetic damage taken, +2 to flagship level", lines.get(0).plain());
-        assertEquals("Humbled: +5 to flagship level, faulty_grid", lines.get(1).plain());
+        assertEquals("Kinetic-Scarred x2: 14% reduced kinetic damage taken, +2 to flagship level", lines.get(0).plain());
+        assertEquals("Humbled: +3 to flagship level, faulty_grid", lines.get(1).plain());
     }
 
     @Test

@@ -3,6 +3,8 @@ package exiledsector.charts.officer.scar;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.scar.ScarSkillEffect;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,29 +24,37 @@ class ScarEffectSourceTest {
 
     @Test
     void effectsScaleWithStacks() {
-        List<SkillTypeEffect> effects = ScarEffectSource.effects(ScarTable.row("flak_scarred"), 3, ScarFixtures.SHIELDED_WARSHIP);
+        ScarRow row = ScarFixtures.row("test_scar", null, 0f,
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_PD_DAMAGE_TO_MISSILES_PERCENT, 15f),
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_MISSILE_DAMAGE_TAKEN_PERCENT, -10f));
+        List<SkillTypeEffect> effects = ScarEffectSource.effects(row, 3, ScarFixtures.SHIELDED_WARSHIP);
         assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_PD_DAMAGE_TO_MISSILES_PERCENT, 45f),
                 new SkillTypeEffect(ScarSkillEffect.SCAR_MISSILE_DAMAGE_TAKEN_PERCENT, -30f)), effects);
     }
 
     @Test
     void onlyEffectsFittingTheHullApply() {
-        ScarRow kinetic = ScarTable.row("kinetic_scarred");
+        ScarRow row = ScarFixtures.row("test_scar", null, 0f,
+                new ScarRow.Effect(HullFeature.SHIELDS, ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_PERCENT, -8f),
+                new ScarRow.Effect(HullFeature.NO_SHIELDS, ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_PERCENT, -10f));
         assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_PERCENT, -8f)),
-                ScarEffectSource.effects(kinetic, 1, ScarFixtures.SHIELDED_WARSHIP));
+                ScarEffectSource.effects(row, 1, ScarFixtures.SHIELDED_WARSHIP));
         assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_PERCENT, -10f)),
-                ScarEffectSource.effects(kinetic, 1, ScarFixtures.UNSHIELDED_WARSHIP));
+                ScarEffectSource.effects(row, 1, ScarFixtures.UNSHIELDED_WARSHIP));
     }
 
     @Test
-    void shieldShapeDecidesWhichBackstabbedEffectApplies() {
-        ScarRow backstabbed = ScarTable.row("backstabbed");
+    void shieldShapeDecidesWhichEffectApplies() {
+        ScarRow row = ScarFixtures.row("test_scar", null, 0f,
+                new ScarRow.Effect(HullFeature.FRONT_SHIELD, ScarSkillEffect.SCAR_SHIELD_ARC_PERCENT, 15f),
+                new ScarRow.Effect(HullFeature.OMNI_SHIELD, ScarSkillEffect.SCAR_SHIELD_TURN_RATE_PERCENT, 20f),
+                new ScarRow.Effect(HullFeature.NO_SHIELDS, ScarSkillEffect.SCAR_MANEUVERABILITY_PERCENT, 15f));
         assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_SHIELD_ARC_PERCENT, 15f)),
-                ScarEffectSource.effects(backstabbed, 1, ScarFixtures.SHIELDED_WARSHIP));
+                ScarEffectSource.effects(row, 1, ScarFixtures.SHIELDED_WARSHIP));
         assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_SHIELD_TURN_RATE_PERCENT, 20f)),
-                ScarEffectSource.effects(backstabbed, 1, ScarFixtures.OMNI_CARRIER));
+                ScarEffectSource.effects(row, 1, ScarFixtures.OMNI_CARRIER));
         assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_MANEUVERABILITY_PERCENT, 15f)),
-                ScarEffectSource.effects(backstabbed, 1, ScarFixtures.PHASE_SHIP));
+                ScarEffectSource.effects(row, 1, ScarFixtures.PHASE_SHIP));
     }
 
     @Test
@@ -62,17 +72,22 @@ class ScarEffectSourceTest {
     }
 
     @Test
-    void eachScarIsItsOwnContributionAndEffectlessScarsAddNone() {
+    void eachScarIsItsOwnContributionAndEffectlessScarsAddNone() throws Exception {
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "doubled").put("effects", "any:SCAR_ARMOR_PERCENT:8"))
+                .put(new JSONObject().put("id", "effectless"))
+                .put(new JSONObject().put("id", "single").put("effects", "any:SCAR_HULL_PERCENT:5"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
         Map<String, Integer> scars = new LinkedHashMap<>();
-        scars.put("blast_scarred", 2);
-        scars.put("humbled", 1);
-        scars.put("rammed", 1);
+        scars.put("doubled", 2);
+        scars.put("effectless", 1);
+        scars.put("single", 1);
         scars.put("no_such_scar", 1);
         List<EffectContribution> contributions = ScarEffectSource.contributions(scars, ScarFixtures.SHIELDED_WARSHIP);
         assertEquals(2, contributions.size());
-        assertEquals(new ScarOrigin("blast_scarred"), contributions.get(0).origin());
-        assertEquals(ScarEffectSource.MOD_ID_PREFIX + "blast_scarred_", contributions.get(0).modIdPrefix());
+        assertEquals(new ScarOrigin("doubled"), contributions.get(0).origin());
+        assertEquals(ScarEffectSource.MOD_ID_PREFIX + "doubled_", contributions.get(0).modIdPrefix());
         assertEquals(16f, contributions.get(0).effects().get(0).magnitude());
-        assertEquals(new ScarOrigin("rammed"), contributions.get(1).origin());
+        assertEquals(new ScarOrigin("single"), contributions.get(1).origin());
     }
 }

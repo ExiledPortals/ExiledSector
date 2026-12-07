@@ -12,10 +12,10 @@ import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.listeners.FleetEventListener;
 import com.fs.starfarer.api.characters.AbilityPlugin;
-import com.thoughtworks.xstream.XStream;
 import exiledsector.charts.anomaly.breach.BreachCorePlugin;
 import exiledsector.charts.anomaly.breach.BreachSupplyBuff;
 import exiledsector.charts.anomaly.breach.BreachTerrainPlugin;
+import exiledsector.charts.anomaly.convoy.ConvoyIntel;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.objective.ChartObjectiveIntel;
 import exiledsector.charts.run.ChartContentListener;
@@ -23,6 +23,9 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunState;
 import exiledsector.charts.wormhole.ChartWormholePlugin;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -42,8 +45,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class ChartPersistenceGuardTest {
 
@@ -174,26 +176,26 @@ class ChartPersistenceGuardTest {
         assertEquals(List.of(), offending);
     }
 
-    @Test
-    void registersEveryAliasWithXStream() {
-        XStream xstream = mock(XStream.class);
-
-        ChartSaveAliases.register(xstream);
-
-        ChartSaveAliases.ALIASES.forEach((alias, type) -> verify(xstream).alias(alias, type));
+    static Stream<Arguments> idOnlyIntel() {
+        return Stream.of(
+                arguments(ChartObjectiveIntel.class.getSimpleName(), ChartObjectiveIntel.class, List.of("runId: String")),
+                arguments(ConvoyIntel.class.getSimpleName(), ConvoyIntel.class, List.of("runId: String", "convoyIndex: int")));
     }
 
-    @Test
-    void theObjectiveIntelSavesOnlyItsRunIdSoItNeverHoldsTheSystem() {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("idOnlyIntel")
+    void theIntelSavesOnlyItsIdsSoItNeverHoldsTheSystem(String name, Class<?> intelClass, List<String> expectedFields) {
         List<String> saved = new ArrayList<>();
-        for (Class<?> declaring = ChartObjectiveIntel.class; declaring.getName().startsWith("exiledsector."); declaring = declaring.getSuperclass()) {
+        for (Class<?> declaring = intelClass; declaring.getName().startsWith("exiledsector."); declaring = declaring.getSuperclass()) {
+            List<String> declared = new ArrayList<>();
             for (Field field : declaring.getDeclaredFields()) {
                 if (!Modifier.isStatic(field.getModifiers()) && !Modifier.isTransient(field.getModifiers())) {
-                    saved.add(field.getName() + ": " + field.getType().getSimpleName());
+                    declared.add(field.getName() + ": " + field.getType().getSimpleName());
                 }
             }
+            saved.addAll(0, declared);
         }
-        assertEquals(List.of("runId: String"), saved);
+        assertEquals(expectedFields, saved);
     }
 
     @Test

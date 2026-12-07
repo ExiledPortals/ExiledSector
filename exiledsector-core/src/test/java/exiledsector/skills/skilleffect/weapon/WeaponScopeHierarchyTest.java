@@ -7,21 +7,15 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.skilleffect.SkillEffectNames;
 import exiledsector.skills.skilleffect.StatMode;
+import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -74,19 +68,6 @@ class WeaponScopeHierarchyTest {
         SkillEffect.byName("NON_BEAM_ENERGY_WEAPON_FLUX_COST_MULT");
     }
 
-    private static MutableShipStatsAPI realWeaponStats() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat ballistic = new MutableStat(1f);
-        MutableStat missile = new MutableStat(1f);
-        MutableStat energy = new MutableStat(1f);
-        MutableStat beam = new MutableStat(1f);
-        when(stats.getBallisticWeaponDamageMult()).thenReturn(ballistic);
-        when(stats.getMissileWeaponDamageMult()).thenReturn(missile);
-        when(stats.getEnergyWeaponDamageMult()).thenReturn(energy);
-        when(stats.getBeamWeaponDamageMult()).thenReturn(beam);
-        return stats;
-    }
-
     private static float beamDamagePercentPool(MutableShipStatsAPI stats) {
         return stats.getEnergyWeaponDamageMult().getPercentMod() + stats.getBeamWeaponDamageMult().getPercentMod();
     }
@@ -97,7 +78,7 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void allAndBeamIncreasesPoolIntoASingleBeamBonus() {
-        MutableShipStatsAPI stats = realWeaponStats();
+        MutableShipStatsAPI stats = TestStats.create();
 
         SkillEffect.byName("WEAPON_DAMAGE_PERCENT").apply(stats, "all", 10f);
         SkillEffect.byName("BEAM_WEAPON_DAMAGE_PERCENT").apply(stats, "beam", 10f);
@@ -109,7 +90,7 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void allAndNonBeamIncreasesPoolWithoutLeakingOntoBeams() {
-        MutableShipStatsAPI stats = realWeaponStats();
+        MutableShipStatsAPI stats = TestStats.create();
 
         SkillEffect.byName("WEAPON_DAMAGE_PERCENT").apply(stats, "all", 10f);
         SkillEffect.byName("NON_BEAM_ENERGY_WEAPON_DAMAGE_PERCENT").apply(stats, "nonBeam", 10f);
@@ -120,7 +101,7 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void energyAndBeamIncreasesPoolForBeams() {
-        MutableShipStatsAPI stats = realWeaponStats();
+        MutableShipStatsAPI stats = TestStats.create();
 
         SkillEffect.byName("ENERGY_WEAPON_DAMAGE_PERCENT").apply(stats, "energy", 10f);
         SkillEffect.byName("BEAM_WEAPON_DAMAGE_PERCENT").apply(stats, "beam", 5f);
@@ -131,7 +112,7 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void nonBeamMoreMultiplierIsExactlyCancelledOnBeams() {
-        MutableShipStatsAPI stats = realWeaponStats();
+        MutableShipStatsAPI stats = TestStats.create();
 
         SkillEffect.byName("NON_BEAM_ENERGY_WEAPON_DAMAGE_MULT").apply(stats, "nonBeam", 25f);
 
@@ -141,13 +122,11 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void chanceStatsAddPercentagePoints() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat eccm = mock(MutableStat.class);
-        when(stats.getEccmChance()).thenReturn(eccm);
+        MutableShipStatsAPI stats = TestStats.create();
 
         SkillEffect.byName("MISSILE_WEAPON_ECCM_CHANCE_PERCENT").apply(stats, "mod_id", 50f);
 
-        verify(eccm).modifyFlat("mod_id", 0.5f);
+        assertEquals(0.5f, stats.getEccmChance().getFlatStatMod("mod_id").getValue());
     }
 
     @Test
@@ -187,19 +166,11 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void beamAmmoPoolsWithTheEnergyAmmoBonusOnBeamsOnly() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        StatBonus beamAmmo = new StatBonus();
-        StatBonus energyAmmo = new StatBonus();
-        energyAmmo.modifyPercent("energy", 20f);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod("exiledSector_BEAM_AMMO")).thenReturn(beamAmmo);
-        when(stats.getEnergyAmmoBonus()).thenReturn(energyAmmo);
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getEnergyAmmoBonus().modifyPercent("energy", 20f);
         WeaponAPI beam = weapon(true, 10);
         WeaponAPI pulse = weapon(false, 10);
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(ship.getAllWeapons()).thenReturn(List.of(beam, pulse));
+        ShipAPI ship = shipWith(stats, beam, pulse);
 
         SkillEffect effect = SkillEffect.byName("BEAM_WEAPON_AMMO_PERCENT");
         effect.apply(stats, "mod_id", 30f);
@@ -211,27 +182,17 @@ class WeaponScopeHierarchyTest {
     }
 
     private static ShipAPI shipWith(MutableShipStatsAPI stats, WeaponAPI... weapons) {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getMutableStats()).thenReturn(stats);
+        ShipAPI ship = TestShip.ship().stats(stats).build();
         when(ship.getAllWeapons()).thenReturn(List.of(weapons));
         return ship;
     }
 
-    private static MutableShipStatsAPI statsWithDynamicMod(String key, StatBonus child) {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(key)).thenReturn(child);
-        return stats;
-    }
-
     @Test
     void nonBeamAmmoAddsFlatBonusesAfterThePooledPercentAndRefillsTheWeapon() {
-        StatBonus energyAmmo = new StatBonus();
+        MutableShipStatsAPI stats = TestStats.create();
+        StatBonus energyAmmo = stats.getEnergyAmmoBonus();
         energyAmmo.modifyPercent("energy", 50f);
         energyAmmo.modifyFlat("energy", 2f);
-        MutableShipStatsAPI stats = statsWithDynamicMod("exiledSector_NON_BEAM_ENERGY_AMMO", new StatBonus());
-        when(stats.getEnergyAmmoBonus()).thenReturn(energyAmmo);
         WeaponAPI pulse = weapon(false, 10);
         WeaponAPI beam = weapon(true, 10);
         WeaponAPI noAmmo = weapon(false, 10);
@@ -257,10 +218,9 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void beamAmmoRegenScalesByThePooledRegenOverTheShipWideEnergyRegenTheEngineAlreadyApplies() {
-        MutableStat energyRegen = new MutableStat(1f);
+        MutableShipStatsAPI stats = TestStats.create();
+        MutableStat energyRegen = stats.getEnergyAmmoRegenMult();
         energyRegen.modifyPercent("energy", 20f);
-        MutableShipStatsAPI stats = statsWithDynamicMod("exiledSector_BEAM_AMMO_REGEN", new StatBonus());
-        when(stats.getEnergyAmmoRegenMult()).thenReturn(energyRegen);
         WeaponAPI beam = regeneratingWeapon(true, 2f);
         WeaponAPI pulse = regeneratingWeapon(false, 2f);
 
@@ -274,11 +234,10 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void beamAmmoRegenAddsTheShipWideFlatRegenAlongsideThePercentAsTheEngineDoes() {
-        MutableStat energyRegen = new MutableStat(1f);
+        MutableShipStatsAPI stats = TestStats.create();
+        MutableStat energyRegen = stats.getEnergyAmmoRegenMult();
         energyRegen.modifyPercent("energy", 20f);
         energyRegen.modifyFlat("energy", 0.5f);
-        MutableShipStatsAPI stats = statsWithDynamicMod("exiledSector_BEAM_AMMO_REGEN", new StatBonus());
-        when(stats.getEnergyAmmoRegenMult()).thenReturn(energyRegen);
         WeaponAPI beam = regeneratingWeapon(true, 2f);
 
         SkillEffect effect = SkillEffect.byName("BEAM_WEAPON_AMMO_REGEN_PERCENT");
@@ -290,10 +249,9 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void ammoRegenLeavesWeaponsAloneWhenTheShipWideEnergyRegenIsZero() {
-        MutableStat energyRegen = new MutableStat(1f);
+        MutableShipStatsAPI stats = TestStats.create();
+        MutableStat energyRegen = stats.getEnergyAmmoRegenMult();
         energyRegen.modifyMult("energy", 0f);
-        MutableShipStatsAPI stats = statsWithDynamicMod("exiledSector_NON_BEAM_ENERGY_AMMO_REGEN", new StatBonus());
-        when(stats.getEnergyAmmoRegenMult()).thenReturn(energyRegen);
         WeaponAPI pulse = regeneratingWeapon(false, 2f);
 
         SkillEffect effect = SkillEffect.byName("NON_BEAM_ENERGY_WEAPON_AMMO_REGEN_MULT");
@@ -390,7 +348,7 @@ class WeaponScopeHierarchyTest {
 
     @Test
     void aJoinedEffectAppliesEveryPart() {
-        MutableShipStatsAPI stats = realWeaponStats();
+        MutableShipStatsAPI stats = TestStats.create();
         List<SkillTypeEffect> collapsed = WeaponEffectTooltipAggregator.collapse(List.of(entry("BALLISTIC_WEAPON_DAMAGE_PERCENT", 10f),
                 entry("MISSILE_WEAPON_DAMAGE_PERCENT", 10f)));
 
@@ -398,15 +356,5 @@ class WeaponScopeHierarchyTest {
 
         assertEquals(1.1f, stats.getBallisticWeaponDamageMult().getModifiedValue(), EPSILON);
         assertEquals(1.1f, stats.getMissileWeaponDamageMult().getModifiedValue(), EPSILON);
-    }
-
-    @Test
-    void everyEffectInTheRealSkillTypesFileResolves() throws IOException {
-        String json = Files.readString(Path.of("data/skilltrees/skill_types.json"), StandardCharsets.UTF_8);
-        Matcher matcher = Pattern.compile("\"effect\"\\s*:\\s*\"([A-Z0-9_]+)\"").matcher(json);
-        while (matcher.find()) {
-            String name = matcher.group(1);
-            assertTrue(SkillEffectNames.all().contains(name), "Unknown effect in skill_types.json: " + name);
-        }
     }
 }

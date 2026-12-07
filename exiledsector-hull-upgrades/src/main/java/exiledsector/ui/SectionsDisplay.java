@@ -284,8 +284,7 @@ final class SectionsDisplay {
         SectorAPI sector = Global.getSector();
         HullUpgradePanel.ChartProgress chartProgress = HullUpgradePoints.schematicsInUse() ? null
                 : new HullUpgradePanel.ChartProgress(HullUpgradePoints.chartsEnabled(), HullUpgradePoints.nextChartTier(sector));
-        return new HullUpgradePanel.View(sectionEditor.hullUpgradePoints(), sectionEditor.unspentHullUpgradePoints(), HullUpgradePoints.maxPoints(),
-                List.copyOf(schematicEntries), chartProgress, List.copyOf(sectionEntries), masterSchematicEntry());
+        return new HullUpgradePanel.View(sectionEditor.hullUpgradePoints(), HullUpgradePoints.maxPoints(), List.copyOf(schematicEntries), chartProgress, List.copyOf(sectionEntries), masterSchematicEntry());
     }
 
     private HullUpgradePanel.MasterSchematicEntry masterSchematicEntry() {
@@ -304,16 +303,14 @@ final class SectionsDisplay {
                     itemIcon = unlocked.item().iconPath();
                 }
             }
-            return new HullUpgradePanel.SectionEntry(section, HullUpgradePanel.SectionState.UNLOCKED, null, itemIcon);
+            return new HullUpgradePanel.SectionEntry(section, HullUpgradePanel.SectionState.UNLOCKED, itemIcon);
         }
-        String unmetRequirement = sectionEditor.unmetRequirement(section);
-        if (unmetRequirement != null) {
-            return new HullUpgradePanel.SectionEntry(section, HullUpgradePanel.SectionState.RESTRICTED,
-                    RefitSchematicTooltip.requirementText(unmetRequirement), null);
+        if (sectionEditor.unmetRequirement(section) != null) {
+            return new HullUpgradePanel.SectionEntry(section, HullUpgradePanel.SectionState.RESTRICTED, null);
         }
         HullUpgradePanel.SectionState state = sectionEditor.unspentHullUpgradePoints() > 0 ? HullUpgradePanel.SectionState.AVAILABLE
                 : HullUpgradePanel.SectionState.NO_POINTS;
-        return new HullUpgradePanel.SectionEntry(section, state, null, null);
+        return new HullUpgradePanel.SectionEntry(section, state, null);
     }
 
     void render(InspectedShip ship, ShipAnchors sectionAnchors, SectionLayout.ShipExtent extent, float alpha, SectionBounds bounds,

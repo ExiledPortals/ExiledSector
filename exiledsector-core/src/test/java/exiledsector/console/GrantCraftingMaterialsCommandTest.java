@@ -1,6 +1,5 @@
 package exiledsector.console;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
@@ -30,8 +29,7 @@ class GrantCraftingMaterialsCommandTest {
     @BeforeEach
     void setUp() {
         fixture = new ConsoleFixture();
-        settings = mock(SettingsAPI.class);
-        fixture.global.when(Global::getSettings).thenReturn(settings);
+        settings = fixture.game.settings();
         when(settings.getSpecialItemSpec(anyString())).thenReturn(mock(SpecialItemSpecAPI.class));
     }
 

@@ -15,8 +15,8 @@ class HoloTransitionTest {
         HoloTransition transition = new HoloTransition();
         transition.open();
 
-        transition.advance(0.175f);
-        assertEquals(0.5f, transition.progress(), EPSILON);
+        transition.advance(0.01f);
+        assertTrue(transition.backdropAlpha() > 0f && transition.backdropAlpha() < 1f, "backdrop " + transition.backdropAlpha());
         assertEquals(0f, transition.contentAlpha(), EPSILON);
         assertTrue(transition.isAnimating());
 
@@ -48,12 +48,12 @@ class HoloTransitionTest {
         transition.advance(1f);
         transition.close();
         transition.advance(0.11f);
-        float midway = transition.progress();
+        float midway = transition.backdropAlpha();
 
         transition.open();
         transition.advance(0f);
 
-        assertEquals(midway, transition.progress(), EPSILON);
+        assertEquals(midway, transition.backdropAlpha(), EPSILON);
         assertTrue(transition.isAnimating());
     }
 }

@@ -47,10 +47,6 @@ public final class NodeRadii {
         DISTANCES_BY_SIZE.set(Map.copyOf(distancesBySize));
     }
 
-    public static void reset() {
-        DISTANCES_BY_SIZE.set(UNCONFIGURED);
-    }
-
     public static Map<RadiusSize, Float> distances() {
         return DISTANCES_BY_SIZE.get();
     }

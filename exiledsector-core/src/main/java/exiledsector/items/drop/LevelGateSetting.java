@@ -28,10 +28,6 @@ public final class LevelGateSetting {
         return level;
     }
 
-    public void setForTests(int level) {
-        this.level = level;
-    }
-
     private static int clamp(int level) {
         return Math.max(MIN_LEVEL, Math.min(MAX_LEVEL, level));
     }

@@ -1,5 +1,7 @@
 package exiledsector.skills.skilleffect;
 
+import com.fs.starfarer.api.GameState;
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
@@ -10,6 +12,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.combat.systems.EmpArcEntity;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -41,7 +44,7 @@ import static org.mockito.Mockito.when;
 class EmpOnlyHitsTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private EmpOnlyHits router;
     private ShipAPI dealer;
@@ -49,7 +52,7 @@ class EmpOnlyHitsTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         router = new EmpOnlyHits();
         dealer = dealerWith(resolvers);
         router.addDealer(dealer);
@@ -315,6 +318,7 @@ class EmpOnlyHitsTest {
     @Test
     void registeringOutsideCombatAddsNoRecorder() {
         ShipAPI ship = dealerWith(resolvers);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
 
         EmpOnlyHits.register(ship);
 

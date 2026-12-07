@@ -200,14 +200,16 @@ public final class SocketCustody {
     static String formerShipId(FleetMemberAPI member) {
         String taggedShipId = ShipRecords.taggedShipId(member.getVariant());
         boolean wreckOfAnotherShip = taggedShipId != null && !taggedShipId.equals(member.getId());
-        return wreckOfAnotherShip && ShipSkillDataManager.find(taggedShipId) != null && ShipSkillDataManager.find(member.getId()) == null
+        return wreckOfAnotherShip && ShipSkillDataManager.hasRecordOrModuleRecords(taggedShipId) && ShipSkillDataManager.find(member.getId()) == null
                 ? taggedShipId : null;
     }
 
     static void moveRecord(String formerShipId, String recoveredShipId, Set<String> lostShipIds) {
         ShipSkillData shipData = ShipSkillDataManager.find(formerShipId);
-        ShipSkillDataManager.remove(formerShipId);
-        ShipSkillDataManager.put(recoveredShipId, shipData);
+        if (shipData != null) {
+            ShipSkillDataManager.remove(formerShipId);
+            ShipSkillDataManager.put(recoveredShipId, shipData);
+        }
         custodies().forEach(custody -> custody.moveShip(formerShipId, recoveredShipId));
         lostShipIds.remove(formerShipId);
         LOG.info("[ExiledSector] Moved the skill tree of " + formerShipId + " onto its recovered wreck " + recoveredShipId);

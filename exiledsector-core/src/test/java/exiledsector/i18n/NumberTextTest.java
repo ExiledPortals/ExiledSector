@@ -1,6 +1,8 @@
 package exiledsector.i18n;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.Locale;
 
@@ -8,24 +10,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class NumberTextTest {
 
-    @Test
-    void wholeNumbersDropTheDecimalPoint() {
-        assertEquals("10", NumberText.format(10f));
-        assertEquals("-10", NumberText.format(-10f));
-        assertEquals("0", NumberText.format(0f));
-    }
-
-    @Test
-    void fractionsKeepTheirShortestFloatForm() {
-        assertEquals("12.5", NumberText.format(12.5f));
-        assertEquals("34.21", NumberText.format(34.21f));
-    }
-
-    @Test
-    void neverUsesScientificNotation() {
-        assertEquals("0.0001", NumberText.format(1e-4f));
-        assertEquals("3000000000", NumberText.format(3e9f));
-        assertEquals("-0.00025", NumberText.format(-2.5e-4f));
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource({
+            "10, 10",
+            "-10, -10",
+            "0, 0",
+            "12.5, 12.5",
+            "34.21, 34.21",
+            "1e-4, 0.0001",
+            "3e9, 3000000000",
+            "-2.5e-4, -0.00025"
+    })
+    void wholeNumbersDropTheDecimalPointAndNothingUsesScientificNotation(float value, String expected) {
+        assertEquals(expected, NumberText.format(value));
     }
 
     @Test

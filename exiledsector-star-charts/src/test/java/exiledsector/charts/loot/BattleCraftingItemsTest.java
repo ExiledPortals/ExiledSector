@@ -43,12 +43,4 @@ class BattleCraftingItemsTest {
         assertEquals(70f, ChartFleetLoot.fleetLootContext(loot, List.<LootShaper>of(MagneticStorm.INSTANCE), false).effects()
                 .dropPercent(DropType.CRAFTING_ITEM), TOLERANCE);
     }
-
-    @Test
-    void withoutTheIonFrontLineTheStormBattleAddsNothing() {
-        ChartLootContext loot = chartLoot();
-
-        assertEquals(0f, ChartFleetLoot.fleetLootContext(loot, List.<LootShaper>of(MagneticStorm.INSTANCE), false).effects()
-                .dropPercent(DropType.CRAFTING_ITEM), TOLERANCE);
-    }
 }

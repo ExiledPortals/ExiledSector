@@ -1,7 +1,9 @@
 package exiledsector.console;
 
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import exiledsector.charts.ChartTables;
 import exiledsector.charts.atlas.AtlasCatalysts;
+import exiledsector.charts.atlas.TestAtlasData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,7 +11,6 @@ import org.lazywizard.console.BaseCommand.CommandContext;
 import org.lazywizard.console.BaseCommand.CommandResult;
 import org.mockito.ArgumentCaptor;
 
-import java.util.HashMap;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,22 +26,21 @@ import static org.mockito.Mockito.when;
 class GrantAtlasCatalystsCommandTest {
 
     private static final AtlasCatalysts.Catalyst BREACH = new AtlasCatalysts.Catalyst("exiledSector_breach_terminus", "spatial_breach",
-            AtlasCatalysts.Family.TERMINUS, 1f, 1);
+            AtlasCatalysts.Family.TERMINUS, 1f, 1, AtlasCatalysts.Effect.ANOMALY, "");
     private static final AtlasCatalysts.Catalyst CONVOY = new AtlasCatalysts.Catalyst("exiledSector_convoy_orders", "supply_convoy",
-            AtlasCatalysts.Family.ORDERS, 1f, 1);
+            AtlasCatalysts.Family.ORDERS, 1f, 1, AtlasCatalysts.Effect.ANOMALY, "");
 
     private ConsoleFixture fixture;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         fixture = new ConsoleFixture();
-        when(fixture.sector.getPersistentData()).thenReturn(new HashMap<>());
-        AtlasCatalysts.useForTests(List.of(BREACH, CONVOY));
+        ChartTables.loadAnomalies();
+        TestAtlasData.useCatalysts(BREACH, CONVOY);
     }
 
     @AfterEach
     void tearDown() {
-        AtlasCatalysts.resetForTests();
         fixture.close();
     }
 
@@ -81,7 +81,7 @@ class GrantAtlasCatalystsCommandTest {
     @Test
     void badArgumentsOrNoLoadedCatalystsGrantNothing() {
         assertEquals(CommandResult.BAD_SYNTAX, new GrantAtlasCatalystsCommand().runCommand("unknown_orders", campaign()));
-        AtlasCatalysts.resetForTests();
+        TestAtlasData.useCatalysts();
         assertEquals(CommandResult.ERROR, new GrantAtlasCatalystsCommand().runCommand("", campaign()));
         fixture.verifyNothingGranted();
     }

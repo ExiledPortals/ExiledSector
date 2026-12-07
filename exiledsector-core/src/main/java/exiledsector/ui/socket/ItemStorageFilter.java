@@ -55,14 +55,6 @@ public final class ItemStorageFilter {
         query = value == null ? "" : value;
     }
 
-    boolean isDefault() {
-        return isDefault(true);
-    }
-
-    boolean isDefault(boolean withModifierSearch) {
-        return isDefault(withModifierSearch, true);
-    }
-
     boolean isDefault(boolean withModifierSearch, boolean withSocketItemTypes) {
         return statuses.equals(EnumSet.of(Status.FREE)) && query.isBlank() && sort == Sort.NEWEST && rarities.isEmpty() && sectionKinds.isEmpty()
                 && (!withSocketItemTypes || socketItemTypes.equals(DEFAULT_SOCKET_ITEM_TYPES)) && (!withModifierSearch || modifierSearch.isDefault());

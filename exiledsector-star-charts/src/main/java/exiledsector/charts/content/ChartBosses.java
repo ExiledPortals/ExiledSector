@@ -87,10 +87,6 @@ public final class ChartBosses {
         STATIONS.set(List.copyOf(loaded));
     }
 
-    static List<String> register(JSONArray rows) throws JSONException {
-        return DEFINITIONS.register(rows);
-    }
-
     private static Map<ChartBossType, Definition> parseDefinitions(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Definition> loaded = BuiltInTable.rows(rows, csv, "boss type", id -> ChartBossType.byKey(id) != null, ChartBosses::parse);
         Map<ChartBossType, Definition> byType = new EnumMap<>(ChartBossType.class);
@@ -105,10 +101,6 @@ public final class ChartBosses {
         BuiltInTable.TierRange tiers = BuiltInTable.TierRange.parse(csv, row, id);
         return new Definition(ChartBossType.byKey(id), csv.number(row, "weight", 1f, id), tiers.minTier(), tiers.maxTier(),
                 csv.number(row, "fleet_share", 1f, id), new LinkedHashSet<>(CsvRows.entries(ModCsv.text(row, "excluded_factions"))));
-    }
-
-    static List<String> registerStations(JSONArray rows) throws JSONException {
-        return STATIONS.register(rows);
     }
 
     private static List<Station> parseStations(CsvRows csv, JSONArray rows) throws JSONException {
@@ -162,17 +154,5 @@ public final class ChartBosses {
     static String pickStation(String factionId, int tier, Random random) {
         Station picked = WeightedPick.pick(stationsFor(factionId, tier), Station::weight, random);
         return picked == null ? null : picked.variantId();
-    }
-
-    public static void useForTests(List<Definition> testDefinitions, List<Station> testStations) {
-        Map<ChartBossType, Definition> byType = new EnumMap<>(ChartBossType.class);
-        testDefinitions.forEach(definition -> byType.put(definition.type(), definition));
-        DEFINITIONS.set(Collections.unmodifiableMap(byType));
-        STATIONS.set(List.copyOf(testStations));
-    }
-
-    public static void resetForTests() {
-        DEFINITIONS.clear();
-        STATIONS.clear();
     }
 }

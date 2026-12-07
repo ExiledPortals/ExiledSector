@@ -9,7 +9,7 @@ import java.util.Random;
 
 public final class ExoshipVoyage {
 
-    public enum Phase { ORBITING, TURNING, BURNING, WARPING, ARRIVING }
+    private enum Phase { ORBITING, TURNING, BURNING, WARPING, ARRIVING }
 
     public interface Events {
 
@@ -257,10 +257,6 @@ public final class ExoshipVoyage {
         return fromDeg + Math.signum(difference) * maxStep;
     }
 
-    public Phase phase() {
-        return phase;
-    }
-
     public float shipX() {
         return shipX;
     }
@@ -302,9 +298,5 @@ public final class ExoshipVoyage {
 
     public boolean escortsLaunched() {
         return phase == Phase.ORBITING || phase == Phase.ARRIVING && phaseSeconds >= ESCORT_LAUNCH_DELAY_SECONDS;
-    }
-
-    public Anchor currentAnchor() {
-        return anchors.isEmpty() ? null : anchors.get(anchorIndex);
     }
 }

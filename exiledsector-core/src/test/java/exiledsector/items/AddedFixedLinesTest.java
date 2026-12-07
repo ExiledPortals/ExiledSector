@@ -1,13 +1,11 @@
 package exiledsector.items;
 
 import exiledsector.items.modifier.ModifierFlags;
-import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,14 +25,8 @@ class AddedFixedLinesTest {
 
     @BeforeEach
     void register() {
-        ItemDefinitions.register(List.of(new ItemDefinition("suite", ItemKind.WEAPON_MOUNT, "Suite", ItemDefinition.FALLBACK_ICON, 1f, false,
-                "", List.of(new PoolEntry(PRISMATIC, 1f)), List.of(new PoolEntry(HARDENED, 1f)), "", null, null, List.of(),
-                ItemDefinition.NO_SOCKET_LIMIT)));
-    }
-
-    @AfterEach
-    void clear() {
-        ItemDefinitions.clear();
+        ItemDefinitions.register(List.of(TestItemDefinition.definition("suite", ItemKind.WEAPON_MOUNT).name("Suite")
+                .prefixes(PRISMATIC).suffixes(HARDENED).build()));
     }
 
     @Test

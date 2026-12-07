@@ -4,15 +4,15 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -22,16 +22,19 @@ import static org.mockito.Mockito.when;
 class TerminalDescentListenerTest {
 
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).build();
     }
 
     @Test
-    void terminalDescentEntersBelowAQuarterHullAndLeavesOnlyAboveFortyPercent() {
-        assertFalse(TerminalDescentListener.nextDescentState(false, 0.3f));
-        assertTrue(TerminalDescentListener.nextDescentState(false, 0.2f));
-        assertTrue(TerminalDescentListener.nextDescentState(true, 0.35f));
-        assertTrue(TerminalDescentListener.nextDescentState(true, 0.4f));
-        assertFalse(TerminalDescentListener.nextDescentState(true, 0.41f));
+    void terminalDescentEntersBelowTheEntryHullLevelAndLeavesOnlyAboveTheHigherExitLevel() {
+        float enter = TerminalDescentListener.ENTER_BELOW_HULL_FRACTION;
+        float leave = TerminalDescentListener.LEAVE_ABOVE_HULL_FRACTION;
+        float between = (enter + leave) / 2f;
+        assertFalse(TerminalDescentListener.nextDescentState(false, between));
+        assertTrue(TerminalDescentListener.nextDescentState(false, enter - 0.05f));
+        assertTrue(TerminalDescentListener.nextDescentState(true, between));
+        assertTrue(TerminalDescentListener.nextDescentState(true, leave));
+        assertFalse(TerminalDescentListener.nextDescentState(true, leave + 0.01f));
     }
 
     @Test
@@ -47,23 +50,22 @@ class TerminalDescentListenerTest {
         String modId = "exiledSector_terminalDescent_nightmare";
 
         descent.advance(0.1f);
-        assertFalse(descent.inDescent());
+        verify(ship, never()).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
 
         hull[0] = 200f;
         descent.advance(0.1f);
         descent.advance(0.1f);
-        assertTrue(descent.inDescent());
-        verify(stats.getHullDamageTakenMult()).modifyPercent(modId, -25f);
-        verify(stats.getFluxDissipation()).modifyPercent(modId, 17f);
-        verify(stats.getSystemRegenBonus()).modifyPercent(modId, 17f);
-        verify(stats.getShieldDamageTakenMult()).modifyPercent(modId, 10f);
-        verify(stats.getPeakCRDuration()).modifyMult(modId, 0f);
+        assertEquals(-25f, stats.getHullDamageTakenMult().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(17f, stats.getFluxDissipation().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(17f, stats.getSystemRegenBonus().getPercentBonus(modId).getValue(), 1e-4f);
+        assertEquals(10f, stats.getShieldDamageTakenMult().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(0f, stats.getPeakCRDuration().getMultBonus(modId).getValue(), 1e-4f);
         verify(ship, times(2)).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
 
         hull[0] = 450f;
         descent.advance(0.1f);
-        assertFalse(descent.inDescent());
-        verify(stats.getPeakCRDuration()).unmodify(modId);
+        verify(ship, times(2)).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
+        assertNull(stats.getPeakCRDuration().getMultBonus(modId));
     }
 
     @Test
@@ -75,14 +77,13 @@ class TerminalDescentListenerTest {
         TerminalDescentListener descent = new TerminalDescentListener(ship);
 
         descent.advance(0.1f);
-        assertFalse(descent.inDescent());
         verify(ship, never()).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
 
         hull[0] = 300f;
         descent.advance(0.1f);
         hull[0] = 200f;
         descent.advance(0.1f);
-        assertTrue(descent.inDescent());
+        verify(ship).blockCommandForOneFrame(ShipCommand.VENT_FLUX);
     }
 
     @Test

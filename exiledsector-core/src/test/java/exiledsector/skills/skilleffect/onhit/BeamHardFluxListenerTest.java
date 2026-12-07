@@ -10,9 +10,9 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -39,7 +39,7 @@ class BeamHardFluxListenerTest {
     private final List<ShipAPI> ships = new ArrayList<>();
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
 
     private CombatEngineAPI engine;
 
@@ -47,7 +47,7 @@ class BeamHardFluxListenerTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
         when(engine.getShips()).thenReturn(ships);
         shipGrid = mock(CollisionGridAPI.class);
         when(engine.getShipGrid()).thenReturn(shipGrid);
@@ -56,7 +56,7 @@ class BeamHardFluxListenerTest {
     }
 
     private static ShipAPI ship(String statKey, float statValue) {
-        ShipAPI ship = CombatTestShips.ship().dynamic(statKey, statValue).alive().at(new Vector2f(0f, 0f)).build();
+        ShipAPI ship = TestShip.ship().dynamic(statKey, statValue).at(new Vector2f(0f, 0f)).build();
         when(ship.getFluxTracker()).thenReturn(mock(FluxTrackerAPI.class));
         return ship;
     }

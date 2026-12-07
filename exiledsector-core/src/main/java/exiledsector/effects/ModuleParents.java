@@ -1,10 +1,11 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.LiveCombat;
+import exiledsector.PlayerFleet;
 import exiledsector.persistence.CombatData;
 import exiledsector.persistence.ShipRecords;
 
@@ -29,12 +30,43 @@ public final class ModuleParents {
             List<FleetMemberAPI> fleetMembers = fleetData.getMembersListCopy();
             return fleetMembers.contains(moduleMember) ? null : refitParent(fleetMembers, parentMemberId);
         }
-        CombatEngineAPI engine = Global.getCombatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         return engine == null ? null : combatRegistry(engine).get(parentMemberId);
     }
 
+    public static FleetMemberAPI playerParentOfOwnTree(ShipVariantAPI moduleVariant) {
+        String taggedShipId = ShipRecords.taggedShipId(moduleVariant);
+        if (taggedShipId == null) {
+            return null;
+        }
+        if (ShipRecords.isModuleRecordId(taggedShipId)) {
+            return PlayerFleet.member(ShipRecords.moduleParentId(taggedShipId));
+        }
+        if (PlayerFleet.member(taggedShipId) != null) {
+            return null;
+        }
+        for (FleetMemberAPI member : PlayerFleet.members()) {
+            if (holdsModuleTaggedWith(member.getVariant(), taggedShipId)) {
+                return member;
+            }
+        }
+        return null;
+    }
+
+    private static boolean holdsModuleTaggedWith(ShipVariantAPI parentVariant, String taggedShipId) {
+        if (!ModuleLinks.hasModules(parentVariant)) {
+            return false;
+        }
+        for (String slotId : parentVariant.getModuleSlots()) {
+            if (taggedShipId.equals(ShipRecords.taggedShipId(parentVariant.getModuleVariant(slotId)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static void register(ShipEffectContext parentContext, ResolvedTree parentTree) {
-        CombatEngineAPI engine = Global.getCombatEngine();
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
         ShipVariantAPI parentVariant = parentContext.variant();
         if (engine != null && parentContext.member() != null && ModuleLinks.hasModules(parentVariant)) {
             combatRegistry(engine).put(parentContext.member().getId(), new ModuleParent(parentContext, parentTree));

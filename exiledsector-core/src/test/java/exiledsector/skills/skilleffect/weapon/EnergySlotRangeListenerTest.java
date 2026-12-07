@@ -1,18 +1,14 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.lwjgl.util.vector.Vector2f;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,24 +17,16 @@ import static org.mockito.Mockito.when;
 
 class EnergySlotRangeListenerTest {
 
-    private final List<Object> gridShips = new ArrayList<>();
-
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
-
-    private CombatEngineAPI combatEngine;
+    final TestGame game = TestGame.inCombat();
 
     @BeforeEach
     void setUp() {
-        CombatEngineAPI engine = combat.engine();
-        combatEngine = engine;
-        combat.shipGridOver(gridShips);
+        game.combat().shipGrid();
     }
 
     private static ShipAPI ship(String id, float x, Map<String, Float> dynamicValues) {
-        ShipAPI ship = CombatTestShips.ship().id(id).dynamic(dynamicValues).at(new Vector2f(x, 0f)).alive().build();
-        when(ship.getVelocity()).thenReturn(new Vector2f());
-        return ship;
+        return TestShip.ship(id).dynamic(dynamicValues).at(x, 0f).build();
     }
 
     private static WeaponAPI weaponIn(WeaponAPI.WeaponType slotType, WeaponAPI.WeaponSize slotSize) {

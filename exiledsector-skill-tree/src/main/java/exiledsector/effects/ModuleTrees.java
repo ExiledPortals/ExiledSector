@@ -65,10 +65,6 @@ public final class ModuleTrees {
         return member != null && isModuleRecordId(member.getId());
     }
 
-    public static FleetMemberAPI parentOf(FleetMemberAPI moduleMember) {
-        return isModule(moduleMember) ? PlayerFleet.member(parentIdOf(moduleMember.getId())) : null;
-    }
-
     public static String slotOf(FleetMemberAPI moduleMember) {
         return isModule(moduleMember) ? slotIdOf(moduleMember.getId()) : null;
     }
@@ -123,6 +119,37 @@ public final class ModuleTrees {
             }
         }
         return shipIdsBySlot;
+    }
+
+    public static String slotHolding(String parentMemberId, ShipVariantAPI parentVariant, ShipVariantAPI moduleVariant) {
+        if (moduleVariant == null || !ModuleLinks.hasModules(parentVariant)) {
+            return null;
+        }
+        List<String> slotIds = parentVariant.getModuleSlots();
+        for (String slotId : slotIds) {
+            if (parentVariant.getModuleVariant(slotId) == moduleVariant) {
+                return slotId;
+            }
+        }
+        String taggedId = ShipRecords.taggedShipId(moduleVariant);
+        if (isModuleRecordId(taggedId) && parentIdOf(taggedId).equals(parentMemberId) && slotIds.contains(slotIdOf(taggedId))) {
+            return slotIdOf(taggedId);
+        }
+        return onlySlotWithHull(parentVariant, moduleVariant.getHullSpec() == null ? null : moduleVariant.getHullSpec().getHullId());
+    }
+
+    private static String onlySlotWithHull(ShipVariantAPI parentVariant, String hullId) {
+        String match = null;
+        for (String slotId : parentVariant.getModuleSlots()) {
+            ShipVariantAPI slotVariant = parentVariant.getModuleVariant(slotId);
+            if (hullId != null && slotVariant != null && slotVariant.getHullSpec() != null && hullId.equals(slotVariant.getHullSpec().getHullId())) {
+                if (match != null) {
+                    return null;
+                }
+                match = slotId;
+            }
+        }
+        return match;
     }
 
     public static FleetMemberAPI dockedParentOf(String dockedShipId) {

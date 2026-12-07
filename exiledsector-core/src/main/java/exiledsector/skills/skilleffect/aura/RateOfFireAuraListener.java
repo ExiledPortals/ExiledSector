@@ -8,9 +8,15 @@ final class RateOfFireAuraListener extends AuraSourceListener {
 
     RateOfFireAuraListener(ShipAPI ownerShip) {
         super(ownerShip);
+        registerField();
+    }
+
+    @Override
+    void registerField() {
         RateOfFireAuraField.register(this);
     }
 
+    @Override
     float range() {
         return auraRange(RateOfFireAuraField.RANGE);
     }

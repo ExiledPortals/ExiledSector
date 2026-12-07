@@ -110,10 +110,6 @@ public enum BiomeCraft implements HullItemCraft {
                 .toList();
     }
 
-    static List<RolledModifier> adapt(Item item, Set<ModifierSlot> inhibited, Random random) {
-        return adapt(item, inhibited, TagWeights.NONE, random);
-    }
-
     static List<RolledModifier> adapt(Item item, Set<ModifierSlot> inhibited, TagWeights tagWeights, Random random) {
         ItemDefinition definition = item.definition();
         List<String> grants = adaptiveGrants(item, inhibited);

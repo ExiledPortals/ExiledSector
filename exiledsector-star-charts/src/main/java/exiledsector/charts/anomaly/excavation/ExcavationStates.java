@@ -26,10 +26,6 @@ public final class ExcavationStates {
         state.put(Integer.toString(site.index()), site.encode());
     }
 
-    public static List<ExcavationSite> all(ChartRun run) {
-        return all(of(run));
-    }
-
     public static List<ExcavationSite> all(AnomalyState state) {
         List<ExcavationSite> sites = new ArrayList<>();
         for (int index = 0; ; index++) {
@@ -50,10 +46,6 @@ public final class ExcavationStates {
 
     public static List<ExcavationSite> standing(AnomalyState state) {
         return all(state).stream().filter(site -> !site.cleared()).toList();
-    }
-
-    public static ExcavationSite at(ChartRun run, String planetId) {
-        return at(of(run), planetId);
     }
 
     public static ExcavationSite at(AnomalyState state, String planetId) {
@@ -77,37 +69,12 @@ public final class ExcavationStates {
         return site == null || site.cleared() ? null : site;
     }
 
-    static boolean scouted(ChartRun run, ExcavationSite site) {
-        return scouted(of(run), site);
-    }
-
     static boolean scouted(AnomalyState state, ExcavationSite site) {
         return state.listHas(SCOUTED_FIELD, site.planetId());
     }
 
-    static boolean scout(ChartRun run, ExcavationSite site) {
-        return scout(of(run), site);
-    }
-
     static boolean scout(AnomalyState state, ExcavationSite site) {
         return state.addToList(SCOUTED_FIELD, site.planetId());
-    }
-
-    static boolean clear(ChartRun run, ExcavationSite site) {
-        return run != null && clear(of(run), site);
-    }
-
-    static boolean clear(AnomalyState state, ExcavationSite site) {
-        ExcavationSite current = site == null ? null : at(state, site.planetId());
-        if (current == null || current.cleared()) {
-            return false;
-        }
-        record(state, current.asCleared());
-        return true;
-    }
-
-    static boolean clearShaft(ChartRun run, ExcavationSite site, ExcavationSite.Access shaft) {
-        return run != null && clearShaft(of(run), site, shaft);
     }
 
     static boolean clearShaft(AnomalyState state, ExcavationSite site, ExcavationSite.Access shaft) {

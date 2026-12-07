@@ -22,14 +22,6 @@ public final class ShipTreeLookup {
                         StatBaseline statBaseline) {
             this(skillData, buildThemes, bonusScale, variant, statBaseline, null);
         }
-
-        public ShipTree(ShipSkillData skillData, List<String> buildThemes) {
-            this(skillData, buildThemes, 1f);
-        }
-
-        public ShipTree(ShipSkillData skillData, List<String> buildThemes, float bonusScale) {
-            this(skillData, buildThemes, bonusScale, null, StatBaseline.NONE);
-        }
     }
 
     private ShipTreeLookup() {

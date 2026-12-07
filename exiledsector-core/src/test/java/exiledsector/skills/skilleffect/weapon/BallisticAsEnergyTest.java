@@ -1,12 +1,10 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,15 +17,9 @@ import static org.mockito.Mockito.when;
 class BallisticAsEnergyTest {
 
     private static ShipAPI ship(boolean ballisticCountsAsEnergy) {
-        ShipAPI ship = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        DynamicStatsAPI dynamic = mock(DynamicStatsAPI.class);
-        StatBonus flag = new StatBonus();
-        when(ship.getMutableStats()).thenReturn(stats);
-        when(stats.getDynamic()).thenReturn(dynamic);
-        when(dynamic.getMod(BallisticAsEnergy.KEY)).thenReturn(flag);
+        ShipAPI ship = TestShip.create();
         if (ballisticCountsAsEnergy) {
-            WeaponSkillEffect.BALLISTIC_COUNTS_AS_ENERGY.apply(stats, "fafnir", 0f);
+            WeaponSkillEffect.BALLISTIC_COUNTS_AS_ENERGY.apply(ship.getMutableStats(), "fafnir", 0f);
         }
         return ship;
     }

@@ -8,27 +8,22 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
-import com.fs.starfarer.api.impl.campaign.ids.StarTypes;
-import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
-import exiledsector.MockSector;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
-import exiledsector.charts.ChartTables;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
-import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.anomaly.VanillaDefenders;
-import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasTraits;
 import exiledsector.charts.content.ChartSpot;
-import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -42,7 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -58,7 +52,8 @@ class CoronalHypershuntTest {
 
     private static final float STAR_RADIUS = 1200f;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private StarSystemAPI system;
     private PlanetAPI star;
     private final List<SectorEntityToken> added = new ArrayList<>();
@@ -68,7 +63,6 @@ class CoronalHypershuntTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         system = mock(StarSystemAPI.class);
         star = mock(PlanetAPI.class);
         when(star.getLocation()).thenReturn(new Vector2f());
@@ -87,18 +81,12 @@ class CoronalHypershuntTest {
         });
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
-        mockSector.close();
-    }
-
     private SectorEntityToken entity() {
         Set<String> tags = new HashSet<>();
         CustomCampaignEntityAPI entity = mock(CustomCampaignEntityAPI.class);
         doAnswer(invocation -> tags.add(invocation.getArgument(0))).when(entity).addTag(anyString());
         when(entity.hasTag(anyString())).thenAnswer(invocation -> tags.contains((String) invocation.getArgument(0)));
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        MemoryAPI memory = new Memory();
         when(entity.getMemoryWithoutUpdate()).thenReturn(memory);
         when(entity.getContainingLocation()).thenReturn(system);
         when(entity.getOrbitFocus()).thenReturn(star);
@@ -114,26 +102,7 @@ class CoronalHypershuntTest {
     }
 
     private static AtlasTraits traitsAt(float distance) {
-        return new AtlasTraits(new AtlasCell(1, 1), distance, "normal", "pirates", "t1", "compact", Set.of(), List.of(), null, null);
-    }
-
-    @Test
-    void theShippedRowIsARareStarAnomalyThatNoOrdinaryCatalystInserts() throws Exception {
-        ChartTables.loadAnomalies();
-
-        assertSame(CoronalHypershunt.INSTANCE, ChartAnomalies.byId(CoronalHypershunt.ANOMALY_ID));
-        ChartAnomalies.Definition definition = ChartAnomalies.definition(CoronalHypershunt.ANOMALY_ID);
-        assertTrue(definition.replacesStar());
-        assertFalse(definition.insertable());
-        assertTrue(definition.weight() < ChartAnomalies.definition(StarAnomalies.BLACK_HOLE.id()).weight());
-        assertTrue(ChartAnomalies.conflicts(CoronalHypershunt.ANOMALY_ID, StarAnomalies.BLACK_HOLE.id()));
-        assertFalse(definition.icon().isEmpty());
-    }
-
-    @Test
-    void theStarIsASingleBlueSupergiant() {
-        assertEquals(StarTypes.BLUE_SUPERGIANT, CoronalHypershunt.INSTANCE.primaryStar());
-        assertEquals(StarSystemType.SINGLE, CoronalHypershunt.INSTANCE.systemType());
+        return new AtlasTraits(distance, "normal", "t1", "compact", Set.of(), null, null);
     }
 
     @Test

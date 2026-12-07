@@ -1,16 +1,13 @@
 package exiledsector.skills.loader;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import exiledsector.skills.SkillType;
+import exiledsector.testkit.TestGame;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Map;
 
@@ -21,20 +18,12 @@ import static org.mockito.Mockito.when;
 
 class SkillTypeLoaderItemCostTest {
 
-    private MockedStatic<Global> globalMock;
-    private SettingsAPI settings;
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        when(settings.getCommoditySpec("lobster")).thenReturn(mock(CommoditySpecAPI.class));
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
+        when(game.settings().getCommoditySpec("lobster")).thenReturn(mock(CommoditySpecAPI.class));
     }
 
     private static SkillType typeCosting(String itemId) throws Exception {
@@ -54,7 +43,7 @@ class SkillTypeLoaderItemCostTest {
 
     @Test
     void anItemCostInASpecialItemTheGameHasIsKept() throws Exception {
-        when(settings.getSpecialItemSpec("fragment_fabricator")).thenReturn(mock(SpecialItemSpecAPI.class));
+        when(game.settings().getSpecialItemSpec("fragment_fabricator")).thenReturn(mock(SpecialItemSpecAPI.class));
 
         assertEquals("fragment_fabricator", typeCosting("fragment_fabricator").getItemCost().itemId());
     }

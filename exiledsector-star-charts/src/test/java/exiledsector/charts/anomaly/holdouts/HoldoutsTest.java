@@ -8,10 +8,9 @@ import exiledsector.charts.atlas.AtlasRegion;
 import exiledsector.charts.atlas.AtlasRules;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.AtlasUnlocks;
+import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.atlas.TestTerritories;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -39,12 +38,7 @@ class HoldoutsTest {
                 TestAtlasRules.region("badlands", 4f, Map.of("pirates", 5f, "independent", 1f)));
         AtlasRules rules = TestAtlasRules.over(regions).factionWeights(Map.of("pirates", 5f, "hegemony", 3f, "luddic_church", 2f)).build();
         state = new AtlasState(SEED);
-        generator = new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, state);
-    }
-
-    @AfterEach
-    void tearDown() {
-        ChartTables.resetAnomalies();
+        generator = new AtlasGenerator(SEED, rules, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
     }
 
     private AtlasCell systemIn(String regionId) {
@@ -69,7 +63,7 @@ class HoldoutsTest {
         assertEquals("pirates", Holdouts.holdoutFactionAt(generator, state, cell));
         assertFalse(Holdouts.INSTANCE.atlasLines(generator, state, cell).isEmpty());
         AtlasRunNode joined = Holdouts.INSTANCE.joinRunNode(new AtlasRunNode(cell.pack(), "luddic_church", List.of(), List.of(Holdouts.ANOMALY_ID)),
-                generator, state, cell, null);
+                generator, state, cell);
         assertEquals("pirates", joined.anomalyData(Holdouts.ANOMALY_ID));
     }
 

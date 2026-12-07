@@ -4,6 +4,7 @@ import exiledsector.items.Item;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.modifiers.ModifierSlot;
 import org.junit.jupiter.api.Test;
 
@@ -67,7 +68,7 @@ class HullItemCraftTest {
         Map<String, Integer> counts = new HashMap<>(Map.of(FEEDSTOCK_A, feedstockEach, FEEDSTOCK_B, feedstockEach,
                 CraftCost.reshapingId(), reshapingCount, CraftingInhibitor.PREFIX.itemId(), prefixInhibitors,
                 CraftingInhibitor.SUFFIX.itemId(), 1));
-        return CraftingMaterials.storedForTests(counts);
+        return TestCraftingMaterials.stored(counts);
     }
 
     @Test

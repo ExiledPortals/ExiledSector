@@ -1,10 +1,8 @@
 package exiledsector.i18n;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public final class Template {
 
@@ -20,7 +18,7 @@ public final class Template {
     private record Open(Style style) implements Part {
     }
 
-    private record Close(Style style) implements Part {
+    private record Close() implements Part {
     }
 
     private final List<Part> parts;
@@ -64,7 +62,7 @@ public final class Template {
         if (style == null) {
             return null;
         }
-        return closing ? new Close(style) : new Open(style);
+        return closing ? new Close() : new Open(style);
     }
 
     private static boolean isIdentifier(String text) {
@@ -78,46 +76,6 @@ public final class Template {
             }
         }
         return true;
-    }
-
-    public Set<String> placeholders() {
-        Set<String> names = new LinkedHashSet<>();
-        for (Part part : parts) {
-            if (part instanceof Placeholder placeholder) {
-                names.add(placeholder.name());
-            }
-        }
-        return names;
-    }
-
-    public List<String> tagSequence() {
-        List<String> tags = new ArrayList<>();
-        for (Part part : parts) {
-            if (part instanceof Open open) {
-                tags.add(open.style().tag());
-            } else if (part instanceof Close close) {
-                tags.add("/" + close.style().tag());
-            }
-        }
-        return tags;
-    }
-
-    public boolean hasBalancedTags() {
-        Style open = null;
-        for (Part part : parts) {
-            if (part instanceof Open tag) {
-                if (open != null) {
-                    return false;
-                }
-                open = tag.style();
-            } else if (part instanceof Close tag) {
-                if (open != tag.style()) {
-                    return false;
-                }
-                open = null;
-            }
-        }
-        return open == null;
     }
 
     public StyledText render(Map<String, StyledText> args) {

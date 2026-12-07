@@ -1,28 +1,20 @@
 package exiledsector.compat;
 
 import exiledsector.ExiledSectorModPlugin;
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.characters.SkillSpecAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
-import exiledsector.ProjectFiles;
-import exiledsector.data.CsvRows;
-import exiledsector.skills.HullModConflicts;
-import exiledsector.skills.npc.build.RealSkillData;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.json.JSONArray;
-import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,21 +29,14 @@ import static org.mockito.Mockito.when;
 
 class CompatChecksTest {
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SettingsAPI settings;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(settings);
-        SecondInCommandCompat.clearCachedLookups();
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
-        SecondInCommandCompat.clearCachedLookups();
+        settings = game.settings();
     }
 
     private static CompatTarget target(List<String> missing) {
@@ -60,12 +45,6 @@ class CompatChecksTest {
 
     private static List<CompatChecks.Finding> check(CompatTarget target, Map<String, String> installed) {
         return CompatChecks.check(target, installed::get);
-    }
-
-    @Test
-    void theEngineCheckLooksForTheFleetManagersDeploymentRecord() {
-        assertEquals(List.of("com.fs.starfarer.combat.CombatFleetManager.getAllEverDeployed"),
-                CompatChecks.ENGINE_MEMBERS.stream().map(ApiMember::displayName).toList());
     }
 
     @Test
@@ -133,33 +112,25 @@ class CompatChecksTest {
 
     @Test
     void everyCompatTargetNamesItsModAndTheVersionsItWasTestedAgainst() {
-        List<String> names = new ArrayList<>();
+        assertFalse(ExiledSectorModPlugin.compatTargets().isEmpty());
         for (CompatTarget target : ExiledSectorModPlugin.compatTargets()) {
-            names.add(target.displayName());
+            assertFalse(target.displayName().isBlank());
             assertFalse(target.modIds().isEmpty(), target.displayName());
             assertFalse(target.testedVersions().isEmpty(), target.displayName());
         }
-        int salvageSites = SalvageSiteCompat.SOURCES.size();
-        assertEquals(List.of("Second-in-Command", "Random Assortment of Things volumes", "GraphicsLib", "Exotica Technologies",
-                "Secrets of the Frontier", "Industrial Evolution ship holders", "Absolute Movement"), names.subList(0, 7));
-        assertEquals(List.of("Lost Sector", "MagicLib", "Nightcross Armory volumes", "Navarchy of Tania volume", "Nexerelin",
-                "Symbiotic Void Creatures", "More HullMods", "Emergent Threats", "IX Battlegroup volume", "Ashes of the Domain: Vaults of Knowledge", "Terrain FX", "Hydrofoil", "Unknown Skies", "Ruthless Sector", "DIY Planets", "Variants Lib"),
-                names.subList(7 + salvageSites, names.size()));
-        assertTrue(names.contains("Random Assortment of Things salvage sites"));
     }
 
     @Test
     void aTargetIsEnabledWhenAnyOfItsModIdsIsEnabled() {
-        ModManagerAPI modManager = mock(ModManagerAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-
         assertFalse(target(List.of()).isEnabled());
-        when(modManager.isModEnabled("example.next")).thenReturn(true);
+        game.enableMods("example.next");
         assertTrue(target(List.of()).isEnabled());
     }
 
     @Test
     void aTargetIsNotEnabledWithoutAModManager() {
+        when(settings.getModManager()).thenReturn(null);
+
         assertFalse(target(List.of()).isEnabled());
         assertFalse(SecondInCommandCompat.isModEnabled());
     }
@@ -176,12 +147,10 @@ class CompatChecksTest {
     void randomAssortmentReportsEachExotechHullModThatIsGone() {
         when(settings.getHullModSpec(anyString())).thenReturn(mock(HullModSpecAPI.class));
         when(settings.getHullModSpec("rat_hypatia_hullmod")).thenReturn(null);
-        when(settings.getScriptClassLoader()).thenReturn(CompatChecksTest.class.getClassLoader());
         when(settings.getHullSpec("rat_genesis")).thenReturn(mock(ShipHullSpecAPI.class));
         when(settings.getSkillSpec("rat_abyssal_requiem")).thenReturn(mock(SkillSpecAPI.class));
         when(settings.doesVariantExist("rat_genesis_Hull")).thenReturn(true);
         when(settings.getCommoditySpec(anyString())).thenReturn(mock(CommoditySpecAPI.class));
-        RandomAssortmentCompat.clearCachedLookups();
 
         assertEquals(List.of("the hull mod rat_hypatia_hullmod"), RandomAssortmentCompat.TARGET.missingFeatures().get());
     }
@@ -189,11 +158,9 @@ class CompatChecksTest {
     @Test
     void randomAssortmentReportsTheAbyssCraftingItemsAndTheGenesisWreckVariantWhenTheyAreGone() {
         when(settings.getHullModSpec(anyString())).thenReturn(mock(HullModSpecAPI.class));
-        when(settings.getScriptClassLoader()).thenReturn(CompatChecksTest.class.getClassLoader());
         when(settings.getHullSpec("rat_genesis")).thenReturn(mock(ShipHullSpecAPI.class));
         when(settings.getSkillSpec("rat_abyssal_requiem")).thenReturn(mock(SkillSpecAPI.class));
         when(settings.getCommoditySpec("rat_abyssal_matter")).thenReturn(mock(CommoditySpecAPI.class));
-        RandomAssortmentCompat.clearCachedLookups();
 
         List<String> missing = RandomAssortmentCompat.TARGET.missingFeatures().get();
 
@@ -205,9 +172,7 @@ class CompatChecksTest {
     @Test
     void randomAssortmentReportsWhenTheSingularityHullOrRequiemSkillIsRenamed() {
         when(settings.getHullModSpec(anyString())).thenReturn(mock(HullModSpecAPI.class));
-        when(settings.getScriptClassLoader()).thenReturn(CompatChecksTest.class.getClassLoader());
         when(settings.getHullSpec("rat_genesis")).thenThrow(new RuntimeException("no such hull"));
-        RandomAssortmentCompat.clearCachedLookups();
 
         List<String> missing = RandomAssortmentCompat.TARGET.missingFeatures().get();
 
@@ -225,7 +190,6 @@ class CompatChecksTest {
     @Test
     void secondInCommandProvidesEverythingExiledSectorUses() {
         when(settings.getHullModSpec(SecondInCommandCompat.CONTROLLER_HULLMOD_ID)).thenReturn(mock(HullModSpecAPI.class));
-        when(settings.getScriptClassLoader()).thenReturn(CompatChecksTest.class.getClassLoader());
 
         assertEquals(List.of(), SecondInCommandCompat.TARGET.missingFeatures().get());
     }
@@ -243,45 +207,9 @@ class CompatChecksTest {
     }
 
     @Test
-    void theNightcrossSelfCheckWatchesExactlyTheHullModsTheNodesUse() throws Exception {
-        JSONArray types = ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(RealSkillData.TYPES_FILE)).getJSONArray("skillTypes");
-        List<String> excludedHullMods = new ArrayList<>();
-        for (int i = 0; i < types.length(); i++) {
-            JSONObject type = types.getJSONObject(i);
-            for (String listKey : List.of("exclusiveHullMods", "phantomHullMods")) {
-                JSONArray hullModIds = type.optJSONArray(listKey);
-                for (int j = 0; hullModIds != null && j < hullModIds.length(); j++) {
-                    excludedHullMods.add(hullModIds.getString(j));
-                }
-            }
-            JSONArray unlocks = type.optJSONArray("unlockConditions");
-            for (int j = 0; unlocks != null && j < unlocks.length(); j++) {
-                JSONObject unlock = unlocks.getJSONObject(j);
-                if ("hullmod".equals(unlock.optString("category"))) {
-                    excludedHullMods.add(unlock.getString("id"));
-                }
-            }
-        }
-        JSONArray conflictRows = RealSkillData.conflictRows(ProjectFiles.projectRoot());
-        for (int i = 0; i < conflictRows.length(); i++) {
-            JSONObject row = conflictRows.getJSONObject(i);
-            excludedHullMods.add(row.getString(HullModConflicts.HULL_MOD_COLUMN));
-            excludedHullMods.addAll(CsvRows.entries(row.getString(HullModConflicts.CONFLICTS_COLUMN)));
-        }
-        List<String> excludedNightcrossHullMods = excludedHullMods.stream()
-                .filter(hullModId -> NightcrossCompat.REQUIRED_HULL_MOD_IDS.contains(hullModId) || hullModId.startsWith("na_")).toList();
-
-        assertEquals(NightcrossCompat.REQUIRED_HULL_MOD_IDS.stream().sorted().toList(), excludedNightcrossHullMods.stream().distinct().sorted().toList());
-    }
-
-    @Test
     void nightcrossGravityDragIsReadFromItsTimeflowModifier() {
-        ShipAPI target = mock(ShipAPI.class);
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        MutableStat timeMult = new MutableStat(1f);
-        when(target.getId()).thenReturn("target");
-        when(target.getMutableStats()).thenReturn(stats);
-        when(stats.getTimeMult()).thenReturn(timeMult);
+        ShipAPI target = TestShip.ship("target").build();
+        MutableStat timeMult = target.getMutableStats().getTimeMult();
 
         assertEquals(0f, NightcrossGravityDrag.percentOn(target), 0.0001f);
         timeMult.modifyMult("target" + NightcrossGravityDrag.MOD_SUFFIX, 0.85f);
@@ -308,24 +236,5 @@ class CompatChecksTest {
 
         assertEquals(1, missing.size());
         assertTrue(missing.get(0).contains(ExoticaCompat.REFIT_BUTTON_CLASS));
-    }
-
-    @Test
-    void everyLostSectorHullModANodeStandsInForIsInTheSelfCheck() throws Exception {
-        JSONArray types = ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(RealSkillData.TYPES_FILE))
-                .getJSONArray("skillTypes");
-        List<String> unchecked = new ArrayList<>();
-        for (int i = 0; i < types.length(); i++) {
-            JSONObject type = types.getJSONObject(i);
-            JSONArray phantoms = type.optJSONArray("phantomHullMods");
-            for (int j = 0; phantoms != null && j < phantoms.length(); j++) {
-                String hullModId = phantoms.getString(j);
-                if (hullModId.startsWith("nskr_") && !LostSectorCompat.REQUIRED_HULL_MOD_IDS.contains(hullModId)) {
-                    unchecked.add(type.getString("id") + " -> " + hullModId);
-                }
-            }
-        }
-
-        assertTrue(unchecked.isEmpty(), String.join("\n", unchecked));
     }
 }

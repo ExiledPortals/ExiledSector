@@ -114,10 +114,4 @@ public final class StarChartDefinitions {
     public static boolean rollsAtTier(String definitionId, int tier) {
         return minTier(definitionId) <= StarChart.clampTier(tier);
     }
-
-    public static void clear() {
-        SYSTEM_TYPE_BY_ID.set(Map.of());
-        MIN_TIER_BY_ID.set(Map.of());
-        ItemDefinitions.clearOwnType(ItemType.STAR_CHART);
-    }
 }

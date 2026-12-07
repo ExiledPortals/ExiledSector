@@ -6,23 +6,22 @@ import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.SkillTreeBonusSummary.Summary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 
 import static exiledsector.skills.TestTrees.node;
 import static exiledsector.skills.TestTrees.registered;
+import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class SkillTreeBonusSummaryTest {
 
     private ShipSkillData data;
 
     @BeforeEach
     void setUp() {
-        SkillNode root = register("root_1", new SkillType.Builder("root", "Low Tech", "a.png", SkillTier.ROOT)
+        SkillNode root = register("root_1", type("root", "Low Tech", SkillTier.ROOT)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f))).build());
         data = new ShipSkillData();
         ShipTrees.chooseStartingRoot(data, root);
@@ -33,11 +32,15 @@ class SkillTreeBonusSummaryTest {
     }
 
     private static SkillType small(String id, SkillTypeEffect... effects) {
-        return new SkillType.Builder(id, id, "a.png", SkillTier.SMALL).effects(List.of(effects)).build();
+        return type(id, id, SkillTier.SMALL).effects(List.of(effects)).build();
     }
 
     private void allocate(String nodeId, SkillType type) {
         ShipTrees.allocate(data, register(nodeId, type), 0);
+    }
+
+    private Summary summary(HullSize hullSize) {
+        return SkillTreeBonusSummary.of(data, hullSize, 1f, List.of(), StatBaseline.NONE, DiminishingReturns.OFF);
     }
 
     private static List<String> texts(Summary summary) {
@@ -50,7 +53,7 @@ class SkillTreeBonusSummaryTest {
         allocate("hull_1", hull);
         allocate("hull_2", hull);
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
+        Summary summary = summary(HullSize.CRUISER);
 
         assertEquals(List.of(DefenseSkillEffect.HULL_PERCENT.description(20f).plain()), texts(summary));
     }
@@ -61,7 +64,7 @@ class SkillTreeBonusSummaryTest {
         allocate("flux_1", flux);
         allocate("flux_2", flux);
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
+        Summary summary = summary(HullSize.CRUISER);
 
         assertTrue(texts(summary).contains(FluxSkillEffect.FLUX_CAPACITY_MULT.description(4.04f).plain()), texts(summary).toString());
     }
@@ -71,7 +74,7 @@ class SkillTreeBonusSummaryTest {
         allocate("more_1", small("more", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, 25f)));
         allocate("less_1", small("less", new SkillTypeEffect(FluxSkillEffect.FLUX_CAPACITY_MULT, -20f)));
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
+        Summary summary = summary(HullSize.CRUISER);
 
         assertTrue(texts(summary).stream().noneMatch(text -> text.contains("flux capacity")), texts(summary).toString());
     }
@@ -82,7 +85,7 @@ class SkillTreeBonusSummaryTest {
         allocate("flux_1", flux);
         allocate("flux_2", flux);
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
+        Summary summary = summary(HullSize.CRUISER);
 
         assertTrue(texts(summary).contains(FluxSkillEffect.FLUX_CAPACITY_MULT.description(-84f).plain()), texts(summary).toString());
     }
@@ -95,7 +98,7 @@ class SkillTreeBonusSummaryTest {
         allocate("energy_1", energy);
         allocate("energy_2", energy);
 
-        List<String> texts = texts(SkillTreeBonusSummary.of(data, HullSize.CRUISER));
+        List<String> texts = texts(summary(HullSize.CRUISER));
 
         assertTrue(texts.contains(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT.description(-DamageTakenCaps.MAX_REDUCTION_PERCENT).plain()), texts.toString());
         assertTrue(texts.contains(DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT.description(-DamageTakenCaps.MAX_REDUCTION_PERCENT).plain()),
@@ -108,7 +111,7 @@ class SkillTreeBonusSummaryTest {
         allocate("emp_1", small("emp_percent", new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -20f)));
         allocate("emp_2", small("emp_mult", new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -20f)));
 
-        List<String> texts = texts(SkillTreeBonusSummary.of(data, HullSize.CRUISER));
+        List<String> texts = texts(summary(HullSize.CRUISER));
 
         assertTrue(texts.contains(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT.description(-20f).plain()), texts.toString());
         assertTrue(texts.contains(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT.description(-20f).plain()), texts.toString());
@@ -116,21 +119,21 @@ class SkillTreeBonusSummaryTest {
 
     @Test
     void hullSizeEffectsUseTheShipsHullSize() {
-        allocate("armor_1", new SkillType.Builder("armor", "Armor", "a.png", SkillTier.SMALL)
+        allocate("armor_1", type("armor", "Armor", SkillTier.SMALL)
                 .hullSizeEffects(List.of(new HullSizeSkillEffect(DefenseSkillEffect.ARMOR_FLAT, 30f, 50f, 100f, 125f))).build());
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.DESTROYER);
+        Summary summary = summary(HullSize.DESTROYER);
 
         assertTrue(texts(summary).contains(DefenseSkillEffect.ARMOR_FLAT.description(50f).plain()), texts(summary).toString());
     }
 
     @Test
     void temporaryEffectsAreListedSeparatelyWithTheirDuration() {
-        allocate("temp_1", new SkillType.Builder("temp", "Temp", "a.png", SkillTier.SMALL)
+        allocate("temp_1", type("temp", "Temp", SkillTier.SMALL)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 30f)))
                 .temporaryAfterDeploymentSeconds(60f).build());
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
+        Summary summary = summary(HullSize.CRUISER);
 
         assertEquals(List.of(DefenseSkillEffect.HULL_PERCENT.description(10f).plain(),
                 "For the first 60 seconds after deployment: " + DefenseSkillEffect.HULL_PERCENT.description(30f).plain()), texts(summary));
@@ -139,12 +142,12 @@ class SkillTreeBonusSummaryTest {
     @Test
     void theRootIsReportedSeparatelyFromTheNodeCountAndNotablesAreListed() {
         allocate("hull_1", small("hull", new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 5f)));
-        SkillType notable = new SkillType.Builder("heavyarmor", "Heavy Armor", "a.png", SkillTier.NOTABLE).build();
-        SkillType keystone = new SkillType.Builder("rangefinder", "Ballistic Rangefinder", "a.png", SkillTier.KEYSTONE).build();
+        SkillType notable = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE).build();
+        SkillType keystone = type("rangefinder", "Ballistic Rangefinder", SkillTier.KEYSTONE).build();
         allocate("heavy_armor_1", notable);
         allocate("rangefinder_1", keystone);
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
+        Summary summary = summary(HullSize.CRUISER);
 
         assertEquals("Low Tech", summary.root().getDisplayName());
         assertEquals(3, summary.nodeCount());
@@ -156,11 +159,11 @@ class SkillTreeBonusSummaryTest {
     void aChoiceNodeContributesItsChosenOption() {
         SkillType hullOption = small("hull_option", new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 2f));
         SkillTree.registerType(hullOption);
-        SkillNode choice = register("optional_1", new SkillType.Builder("optional", "Optional", "a.png", SkillTier.SMALL)
+        SkillNode choice = register("optional_1", type("optional", "Optional", SkillTier.SMALL)
                 .choiceOptionIds(List.of("hull_option")).build());
         ShipTrees.selectOption(data, choice, hullOption, 0);
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
+        Summary summary = summary(HullSize.CRUISER);
 
         assertEquals(List.of(DefenseSkillEffect.HULL_PERCENT.description(12f).plain()), texts(summary));
     }
@@ -171,7 +174,7 @@ class SkillTreeBonusSummaryTest {
                 new SkillTypeEffect(DefenseSkillEffect.SHIP_RECOVERY_CHANCE_BONUS, 1000f)));
         data.markNpcBuild();
 
-        Summary summary = SkillTreeBonusSummary.of(data, HullSize.CRUISER);
+        Summary summary = summary(HullSize.CRUISER);
 
         assertEquals(List.of(DefenseSkillEffect.HULL_PERCENT.description(10f).plain()), texts(summary));
     }
@@ -181,6 +184,6 @@ class SkillTreeBonusSummaryTest {
         data.incrementLevel();
         data.incrementLevel();
 
-        assertEquals(2, SkillTreeBonusSummary.of(data, HullSize.FRIGATE).level());
+        assertEquals(2, summary(HullSize.FRIGATE).level());
     }
 }

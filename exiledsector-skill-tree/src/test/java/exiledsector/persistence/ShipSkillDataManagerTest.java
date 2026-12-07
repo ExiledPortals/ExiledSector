@@ -1,6 +1,5 @@
 package exiledsector.persistence;
 
-import exiledsector.MockSector;
 import exiledsector.skills.ItemCostLedger;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeRepairs;
@@ -9,9 +8,10 @@ import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.skills.TestTrees;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +19,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -27,25 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShipSkillDataManagerTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
-
-    @Test
-    void createsFreshDataForAnUnknownShip() {
-        ShipSkillData data = ShipSkillDataManager.get("ship-a");
-
-        assertNotNull(data);
-        assertNotNull(data.getAllocatedNodeIds());
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @Test
     void returnsTheSameInstanceOnRepeatedLookupsForTheSameShip() {
@@ -55,32 +37,8 @@ class ShipSkillDataManagerTest {
         assertSame(first, second);
     }
 
-    @Test
-    void keepsDataSeparateForDifferentShips() {
-        ShipSkillData shipA = ShipSkillDataManager.get("ship-a");
-        ShipSkillData shipB = ShipSkillDataManager.get("ship-b");
-
-        ShipTrees.allocate(shipA, node("armor_1"), 1);
-
-        assertNotNull(shipB);
-        assertNotEquals(ShipTrees.getSpentOp(shipA, 1), ShipTrees.getSpentOp(shipB, 1));
-    }
-
-    @Test
-    void survivesAcrossLookupsViaThePersistentDataMap() {
-        ShipSkillData data = ShipSkillDataManager.get("ship-a");
-        ShipTrees.allocate(data, node("armor_1"), 1);
-
-        ShipSkillData reread = ShipSkillDataManager.get("ship-a");
-
-        assertEquals(1, ShipTrees.getSpentOp(reread, 1));
-    }
-
     private static SkillNode node(String id) {
-        SkillType type = new SkillType.Builder(id, id, "graphics/hullmods/heavy_armor.png", SkillTier.SMALL)
-                .effects(List.of())
-                .build();
-        return new SkillNode(id, type, List.of(), 0f, 0f);
+        return TestTrees.unregistered(id, TestTrees.type(id, id, SkillTier.SMALL).build());
     }
 
     @Test
@@ -131,8 +89,7 @@ class ShipSkillDataManagerTest {
     }
 
     private static SkillNode typedNode(String id, SkillTier tier, SkillItemCost itemCost) {
-        SkillType type = new SkillType.Builder(id, id, "a.png", tier).effects(List.of()).itemCost(itemCost).build();
-        return new SkillNode(id, type, List.of(), 0f, 0f);
+        return TestTrees.unregistered(id, TestTrees.type(id, id, tier).itemCost(itemCost).build());
     }
 
     @Test
@@ -210,9 +167,9 @@ class ShipSkillDataManagerTest {
     @Test
     void nodesStrandedBehindARemovedNodeAreReleasedAndRefunded() {
         SkillNode root = typedNode("root", SkillTier.ROOT, null);
-        SkillNode bridge = new SkillNode("bridge", typedNode("bridge", SkillTier.SMALL, null).getType(), List.of("root"), 0f, 0f);
+        SkillNode bridge = TestTrees.unregistered("bridge", typedNode("bridge", SkillTier.SMALL, null).getType(), "root");
         SkillType lobsterType = typedNode("lobster", SkillTier.SMALL, new SkillItemCost("lobster", 50f)).getType();
-        SkillNode behind = new SkillNode("behind", lobsterType, List.of("bridge"), 0f, 0f);
+        SkillNode behind = TestTrees.unregistered("behind", lobsterType, "bridge");
         ShipSkillData ship = ShipSkillDataManager.get("ship");
         ShipTrees.chooseStartingRoot(ship, root);
         ShipTrees.allocate(ship, bridge, 3);

@@ -97,8 +97,4 @@ public final class OfficerTurnTables {
     public static TurnRules rules() {
         return rules;
     }
-
-    public static void useForTests(TurnRules testRules) {
-        rules = testRules == null ? DEFAULTS : testRules;
-    }
 }

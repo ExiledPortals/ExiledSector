@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 
@@ -51,8 +52,8 @@ class AtlasGeneratorTest {
                 .voidRule(new AtlasAnomalyChance(0.5f, 0f, 0.5f))
                 .anomalyRule(new AtlasAnomalyChance(0.15f, 0.01f, 0.5f))
                 .specials(SPECIALS)
-                .anomalies(List.of(new AtlasAnomalyCandidate("relay", 1f, ""), new AtlasAnomalyCandidate("hunter", 1f, ""),
-                        new AtlasAnomalyCandidate("black_hole", 1f, "", true, Set.of(), null), new AtlasAnomalyCandidate("flares", 1f, "")))
+                .anomalies(List.of(new AtlasAnomalyCandidate("relay", 1f, "", false, Set.of(), null, null, Set.of()), new AtlasAnomalyCandidate("hunter", 1f, "", false, Set.of(), null, null, Set.of()),
+                        new AtlasAnomalyCandidate("black_hole", 1f, "", true, Set.of(), null, null, Set.of()), new AtlasAnomalyCandidate("flares", 1f, "", false, Set.of(), null, null, Set.of())))
                 .build();
     }
 
@@ -61,7 +62,7 @@ class AtlasGeneratorTest {
     }
 
     private static AtlasGenerator generator(AtlasRules rules) {
-        return new AtlasGenerator(SEED, rules, AtlasUnlocks.NONE, AtlasMemory.NONE);
+        return new AtlasGenerator(SEED, rules, TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, TestAtlasRules.NO_MEMORY);
     }
 
     private static AtlasRules withAnomalies(AtlasRules rules, List<AtlasAnomalyCandidate> anomalies) {
@@ -84,13 +85,10 @@ class AtlasGeneratorTest {
     private static List<AtlasBiome> biomes(AtlasGenerator generator) {
         List<AtlasBiome> biomes = new ArrayList<>();
         Set<Long> seen = new HashSet<>();
-        int chunks = SCAN_RADIUS / AtlasCell.CHUNK_SIZE + 1;
-        for (int chunkX = -chunks; chunkX < chunks; chunkX++) {
-            for (int chunkY = -chunks; chunkY < chunks; chunkY++) {
-                for (AtlasBiome biome : generator.biomesAround(chunkX, chunkY)) {
-                    if (seen.add(biome.siteKey())) {
-                        biomes.add(biome);
-                    }
+        for (AtlasCell cell : AtlasCell.ORIGIN.around(SCAN_RADIUS)) {
+            for (AtlasBiome biome : generator.biomeContenders(cell)) {
+                if (seen.add(biome.siteKey())) {
+                    biomes.add(biome);
                 }
             }
         }
@@ -123,39 +121,24 @@ class AtlasGeneratorTest {
     }
 
     @Test
-    void theSameSeedBuildsTheSameNodesWhetherAskedByCellOrByChunk() {
-        AtlasGenerator first = generator(rules());
-        AtlasGenerator second = generator(rules());
-
-        for (int chunkX = -2; chunkX <= 1; chunkX++) {
-            for (int chunkY = -2; chunkY <= 1; chunkY++) {
-                List<AtlasNode> chunk = first.chunk(chunkX, chunkY);
-                assertEquals(AtlasCell.CHUNK_SIZE * AtlasCell.CHUNK_SIZE, chunk.size());
-                for (AtlasNode node : chunk) {
-                    assertEquals(node, second.node(node.cell()));
-                }
-            }
-        }
-    }
-
-    @Test
     void anotherSeedBuildsAnotherAtlas() {
-        assertNotEquals(scan(generator(rules())), scan(new AtlasGenerator(SEED + 1, rules(), AtlasUnlocks.NONE, AtlasMemory.NONE)));
+        assertNotEquals(scan(generator(rules())), scan(new AtlasGenerator(SEED + 1, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, TestAtlasRules.NO_MEMORY)));
     }
 
     @Test
     void theOriginIsAnOpenGatewayInNormalSpaceWithNoMarkers() {
-        AtlasNode origin = generator(rules()).node(AtlasCell.ORIGIN);
+        AtlasGenerator generator = generator(rules());
+        AtlasNode origin = generator.node(AtlasCell.ORIGIN);
 
         assertTrue(origin.isOrigin());
         assertFalse(origin.isVoid());
-        assertEquals(0f, origin.mapX());
-        assertEquals(0f, origin.mapY());
+        assertEquals(0f, generator.mapX(AtlasCell.ORIGIN));
+        assertEquals(0f, generator.mapY(AtlasCell.ORIGIN));
         assertEquals(AtlasRegion.NORMAL, origin.regionId());
         assertNull(origin.layoutId());
         assertEquals(List.of(), origin.anomalyIds());
         assertNull(origin.specialId());
-        assertFalse(origin.lanes().isEmpty());
+        assertFalse(generator.lanes(AtlasCell.ORIGIN).isEmpty());
     }
 
     @Test
@@ -165,14 +148,14 @@ class AtlasGeneratorTest {
         int laneEnds = 0;
         for (AtlasNode node : scan(generator)) {
             if (node.isVoid()) {
-                assertTrue(node.lanes().isEmpty());
+                assertTrue(generator.lanes(node.cell()).isEmpty());
                 continue;
             }
             systems.add(node.cell());
-            for (AtlasCell other : node.lanes()) {
+            for (AtlasCell other : generator.lanes(node.cell())) {
                 laneEnds++;
                 assertTrue(generator.lanes(other).contains(node.cell()), node.cell() + " and " + other + " disagree");
-                float length = (float) Math.hypot(generator.mapX(other) - node.mapX(), generator.mapY(other) - node.mapY());
+                float length = (float) distance(generator, node.cell(), other);
                 assertTrue(length < AtlasGenerator.LONGEST_LANE);
             }
         }
@@ -261,7 +244,8 @@ class AtlasGeneratorTest {
 
     @Test
     void anAnomalyHookReadingTerritoryBordersStillOnlyMovesWithTheSitesANewRegionTakes() {
-        AtlasAnomalyCandidate borderLoving = new AtlasAnomalyCandidate("relay", 1f, "", (traits, weight) -> traits.bordersOtherTerritory() ? weight * 4f : 0f);
+        AtlasAnomalyCandidate borderLoving = new AtlasAnomalyCandidate("relay", 1f, "", false, Set.of(), (traits, weight) -> traits.neighbourTerritoryIds()
+                .stream().anyMatch(neighbour -> !Objects.equals(neighbour, traits.territoryId())) ? weight * 4f : 0f, null, Set.of());
         List<AtlasRegion> withExtra = new ArrayList<>(REGIONS);
         withExtra.add(region("furnace", 6f, 0, "", "", Map.of("hegemony", 1f), Map.of()));
         AtlasState state = new AtlasState(SEED);
@@ -272,8 +256,8 @@ class AtlasGeneratorTest {
                 TestTerritories.establish(state, node.cell(), index % 2 == 0 ? "hegemony" : "pirates");
             }
         }
-        List<AtlasNode> before = scan(new AtlasGenerator(SEED, withAnomalies(rules(), List.of(borderLoving)), AtlasUnlocks.NONE, state));
-        List<AtlasNode> after = scan(new AtlasGenerator(SEED, withAnomalies(rules(withExtra), List.of(borderLoving)), AtlasUnlocks.NONE, state));
+        List<AtlasNode> before = scan(new AtlasGenerator(SEED, withAnomalies(rules(), List.of(borderLoving)), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state));
+        List<AtlasNode> after = scan(new AtlasGenerator(SEED, withAnomalies(rules(withExtra), List.of(borderLoving)), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state));
         int bordered = 0;
         for (int index = 0; index < before.size(); index++) {
             AtlasNode was = before.get(index);
@@ -299,8 +283,8 @@ class AtlasGeneratorTest {
                 continue;
             }
             float nearest = Float.POSITIVE_INFINITY;
-            for (AtlasCell other : node.lanes()) {
-                nearest = Math.min(nearest, (float) Math.hypot(generator.mapX(other) - node.mapX(), generator.mapY(other) - node.mapY()));
+            for (AtlasCell other : generator.lanes(node.cell())) {
+                nearest = Math.min(nearest, (float) distance(generator, node.cell(), other));
             }
             shortest = Math.min(shortest, nearest);
             longest = Math.max(longest, nearest);
@@ -323,7 +307,7 @@ class AtlasGeneratorTest {
             }
             AtlasBiome owner = generator.biomeOf(node.cell());
             AtlasBiome nearest = sites.stream().min(Comparator.comparingDouble(
-                    site -> Math.hypot(site.centreX() - node.mapX(), site.centreY() - node.mapY()))).orElseThrow();
+                    site -> Math.hypot(site.centreX() - generator.mapX(node.cell()), site.centreY() - generator.mapY(node.cell())))).orElseThrow();
 
             assertEquals(nearest.siteKey(), owner.siteKey(), node.cell().toString());
             assertEquals(owner.regionId(), node.regionId(), node.cell().toString());
@@ -408,7 +392,7 @@ class AtlasGeneratorTest {
         int hots = 0;
         int colds = 0;
         for (long seed = 1; seed <= 6; seed++) {
-            AtlasGenerator generator = new AtlasGenerator(seed, rules(regions), AtlasUnlocks.NONE, AtlasMemory.NONE);
+            AtlasGenerator generator = new AtlasGenerator(seed, rules(regions), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, TestAtlasRules.NO_MEMORY);
             for (AtlasCell cell : AtlasCell.ORIGIN.around(SCAN_RADIUS)) {
                 String regionId = generator.biomeOf(cell).regionId();
                 hots += "hot".equals(regionId) ? 1 : 0;
@@ -498,7 +482,7 @@ class AtlasGeneratorTest {
         List<AtlasRegion> walled = List.of(clouded(AtlasRegion.NORMAL, 0.9f, 1f), clouded("storm", 1f, 1f), clouded("calm", 0.8f, 1f));
         int radius = 40;
         for (long seed : new long[] {SEED, 41L}) {
-            AtlasGenerator generator = new AtlasGenerator(seed, rules(walled), AtlasUnlocks.NONE, AtlasMemory.NONE);
+            AtlasGenerator generator = new AtlasGenerator(seed, rules(walled), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, TestAtlasRules.NO_MEMORY);
             Set<Long> reached = new HashSet<>(Set.of(AtlasCell.ORIGIN.pack()));
             ArrayDeque<AtlasCell> queue = new ArrayDeque<>(List.of(AtlasCell.ORIGIN));
             while (!queue.isEmpty()) {
@@ -559,23 +543,19 @@ class AtlasGeneratorTest {
         int held = 0;
         Set<String> unclaimedFactions = new HashSet<>();
         Set<String> territoryFactions = new HashSet<>();
-        TerritoryExclusions.useForTests(Set.of("derelict"));
-        try {
-            for (AtlasNode node : scan(generator)) {
-                if (node.isVoid() || node.isOrigin()) {
-                    continue;
-                }
-                assertEquals(node.factionId(), generator.factionAt(node.cell()));
-                if ("graveyard".equals(node.regionId())) {
-                    held++;
-                    assertEquals("derelict", node.factionId(), node.cell().toString());
-                } else {
-                    unclaimedFactions.add(node.factionId());
-                    territoryFactions.addAll(generator.territoryWeights(node.cell()).keySet());
-                }
+        TestTerritories.excludeFromTerritory("derelict");
+        for (AtlasNode node : scan(generator)) {
+            if (node.isVoid() || node.isOrigin()) {
+                continue;
             }
-        } finally {
-            TerritoryExclusions.useForTests(Set.of());
+            String factionId = generator.factionAt(node.cell());
+            if ("graveyard".equals(node.regionId())) {
+                held++;
+                assertEquals("derelict", factionId, node.cell().toString());
+            } else {
+                unclaimedFactions.add(factionId);
+                territoryFactions.addAll(generator.territoryWeights(node.cell()).keySet());
+            }
         }
 
         assertTrue(held > 20);
@@ -627,8 +607,8 @@ class AtlasGeneratorTest {
         AtlasGenerator before = generator(rules(regions));
         List<AtlasCell> revealed = AtlasCell.ORIGIN.around(12);
         state.recordReveal(before, revealed);
-        AtlasGenerator after = new AtlasGenerator(SEED, rules(regions), new AtlasUnlocks(RAT::equals, Set.of(THREAT_FLAG)), state);
-        AtlasGenerator fresh = new AtlasGenerator(SEED, rules(regions), new AtlasUnlocks(RAT::equals, Set.of(THREAT_FLAG)), AtlasMemory.NONE);
+        AtlasGenerator after = new AtlasGenerator(SEED, rules(regions), new AtlasUnlocks(RAT::equals, Set.of(THREAT_FLAG)), AtlasEffects.NONE, state);
+        AtlasGenerator fresh = new AtlasGenerator(SEED, rules(regions), new AtlasUnlocks(RAT::equals, Set.of(THREAT_FLAG)), AtlasEffects.NONE, TestAtlasRules.NO_MEMORY);
         int changedElsewhere = 0;
 
         for (AtlasCell cell : revealed) {
@@ -651,12 +631,12 @@ class AtlasGeneratorTest {
         List<AtlasRegion> removed = List.of(region(AtlasRegion.NORMAL, 10f, 0, "", "", Map.of("pirates", 1f), Map.of()),
                 region("graveyard", 10f, 0, "", "", Map.of("derelict", 1f), Map.of()));
         AtlasState state = new AtlasState(SEED);
-        AtlasGenerator original = new AtlasGenerator(SEED, rules(before), AtlasUnlocks.NONE, state);
+        AtlasGenerator original = new AtlasGenerator(SEED, rules(before), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
         AtlasCell held = AtlasCell.ORIGIN.around(3).stream().filter(cell -> !original.isVoid(cell) && !cell.equals(AtlasCell.ORIGIN)).findFirst().orElseThrow();
         TestTerritories.establish(state, held, "hegemony");
 
-        AtlasGenerator withKesteven = new AtlasGenerator(SEED, rules(added), AtlasUnlocks.NONE, state);
-        AtlasGenerator withoutHegemony = new AtlasGenerator(SEED, rules(removed), AtlasUnlocks.NONE, state);
+        AtlasGenerator withKesteven = new AtlasGenerator(SEED, rules(added), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
+        AtlasGenerator withoutHegemony = new AtlasGenerator(SEED, rules(removed), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, state);
 
         assertEquals("hegemony", withKesteven.factionAt(held));
         assertEquals("hegemony", withoutHegemony.factionAt(held));
@@ -670,7 +650,7 @@ class AtlasGeneratorTest {
     @Test
     void lockedBiomesTakeTheirRunnerUpUnlessRevealedAfterTheUnlock() {
         AtlasGenerator locked = generator(rules());
-        AtlasGenerator unlocked = new AtlasGenerator(SEED, rules(), new AtlasUnlocks(RAT::equals, Set.of(THREAT_FLAG)), AtlasMemory.NONE);
+        AtlasGenerator unlocked = new AtlasGenerator(SEED, rules(), new AtlasUnlocks(RAT::equals, Set.of(THREAT_FLAG)), AtlasEffects.NONE, TestAtlasRules.NO_MEMORY);
         int opened = 0;
         Map<Long, String> unlockedSites = new HashMap<>();
         for (AtlasBiome biome : biomes(unlocked)) {
@@ -681,7 +661,7 @@ class AtlasGeneratorTest {
             assertNotEquals("rift", node.regionId());
             assertNotEquals("expanse", node.regionId());
             assertEquals(node.isVoid(), unlocked.isVoid(node.cell()));
-            assertEquals(node.lanes(), unlocked.lanes(node.cell()));
+            assertEquals(locked.lanes(node.cell()), unlocked.lanes(node.cell()));
             String after = unlocked.node(node.cell()).regionId();
             if (!after.equals(node.regionId())) {
                 opened++;
@@ -689,8 +669,8 @@ class AtlasGeneratorTest {
                         node.cell() + " became " + after);
             }
         }
-        AtlasGenerator remembered = new AtlasGenerator(SEED, rules(), new AtlasUnlocks(RAT::equals, Set.of()), unlockedSites::get);
-        AtlasGenerator modRemoved = new AtlasGenerator(SEED, rules(), AtlasUnlocks.NONE, unlockedSites::get);
+        AtlasGenerator remembered = new AtlasGenerator(SEED, rules(), new AtlasUnlocks(RAT::equals, Set.of()), AtlasEffects.NONE, unlockedSites::get);
+        AtlasGenerator modRemoved = new AtlasGenerator(SEED, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, unlockedSites::get);
         int expanses = 0;
 
         assertTrue(opened > 0);
@@ -724,23 +704,20 @@ class AtlasGeneratorTest {
     void aRegionWithAFactionPoolWeightsItsTerritoriesToThatPoolWhileItsUnclaimedSystemsStayIndependent() {
         AtlasGenerator generator = generator(rules());
         int graveyardSystems = 0;
-        TerritoryExclusions.useForTests(Set.of("derelict", "remnant"));
-        try {
-            for (AtlasNode node : scan(generator)) {
-                if (node.isVoid() || node.isOrigin()) {
-                    continue;
-                }
-                if ("badlands".equals(node.regionId())) {
-                    assertEquals(Set.of("pirates"), generator.territoryWeights(node.cell()).keySet());
-                }
-                if ("graveyard".equals(node.regionId())) {
-                    graveyardSystems++;
-                    assertEquals(Set.of("pirates"), generator.territoryWeights(node.cell()).keySet());
-                    assertTrue(Set.of("independent", "mercenary").contains(node.factionId()), node.factionId());
-                }
+        TestTerritories.excludeFromTerritory("derelict", "remnant");
+        for (AtlasNode node : scan(generator)) {
+            if (node.isVoid() || node.isOrigin()) {
+                continue;
             }
-        } finally {
-            TerritoryExclusions.useForTests(Set.of());
+            if ("badlands".equals(node.regionId())) {
+                assertEquals(Set.of("pirates"), generator.territoryWeights(node.cell()).keySet());
+            }
+            if ("graveyard".equals(node.regionId())) {
+                graveyardSystems++;
+                assertEquals(Set.of("pirates"), generator.territoryWeights(node.cell()).keySet());
+                String factionId = generator.factionAt(node.cell());
+                assertTrue(Set.of("independent", "mercenary").contains(factionId), factionId);
+            }
         }
 
         assertTrue(graveyardSystems > 0);
@@ -777,9 +754,11 @@ class AtlasGeneratorTest {
     void addingAnAnomalyMovesNoOtherRoll() {
         AtlasRules base = rules();
         List<AtlasAnomalyCandidate> moreAnomalies = new ArrayList<>(base.anomalies());
-        moreAnomalies.add(new AtlasAnomalyCandidate("convoy", 1f, ""));
-        List<AtlasNode> before = scan(generator(base));
-        List<AtlasNode> after = scan(generator(withAnomalies(base, moreAnomalies)));
+        moreAnomalies.add(new AtlasAnomalyCandidate("convoy", 1f, "", false, Set.of(), null, null, Set.of()));
+        AtlasGenerator beforeGenerator = generator(base);
+        AtlasGenerator afterGenerator = generator(withAnomalies(base, moreAnomalies));
+        List<AtlasNode> before = scan(beforeGenerator);
+        List<AtlasNode> after = scan(afterGenerator);
         int convoys = 0;
         for (int index = 0; index < before.size(); index++) {
             AtlasNode was = before.get(index);
@@ -790,10 +769,10 @@ class AtlasGeneratorTest {
             }
             assertEquals(was.anomalyIds(), withoutConvoy, was.cell().toString());
             assertEquals(was.regionId(), now.regionId());
-            assertEquals(was.factionId(), now.factionId());
+            assertEquals(beforeGenerator.factionAt(was.cell()), afterGenerator.factionAt(now.cell()));
             assertEquals(was.layoutId(), now.layoutId());
             assertEquals(was.specialId(), now.specialId());
-            assertEquals(was.lanes(), now.lanes());
+            assertEquals(beforeGenerator.lanes(was.cell()), afterGenerator.lanes(now.cell()));
         }
 
         assertTrue(convoys > 0);
@@ -801,9 +780,9 @@ class AtlasGeneratorTest {
 
     @Test
     void aNodeRollsSeveralAnomaliesButNeverTwoThatConflict() {
-        List<AtlasAnomalyCandidate> anomalies = List.of(new AtlasAnomalyCandidate("relay", 1f, ""),
-                new AtlasAnomalyCandidate("hunter", 1f, "", false, Set.of("relay"), null), new AtlasAnomalyCandidate("flares", 1f, ""),
-                new AtlasAnomalyCandidate("black_hole", 1f, "", true, Set.of(), null), new AtlasAnomalyCandidate("neutron", 1f, "", true, Set.of(), null));
+        List<AtlasAnomalyCandidate> anomalies = List.of(new AtlasAnomalyCandidate("relay", 1f, "", false, Set.of(), null, null, Set.of()),
+                new AtlasAnomalyCandidate("hunter", 1f, "", false, Set.of("relay"), null, null, Set.of()), new AtlasAnomalyCandidate("flares", 1f, "", false, Set.of(), null, null, Set.of()),
+                new AtlasAnomalyCandidate("black_hole", 1f, "", true, Set.of(), null, null, Set.of()), new AtlasAnomalyCandidate("neutron", 1f, "", true, Set.of(), null, null, Set.of()));
         int several = 0;
         int hunters = 0;
         int neutrons = 0;
@@ -828,20 +807,22 @@ class AtlasGeneratorTest {
         int nearCount = 0;
         int far = 0;
         int farCount = 0;
-        for (AtlasNode node : scan(generator(rules()))) {
+        AtlasGenerator generator = generator(rules());
+        for (AtlasNode node : scan(generator)) {
             if (node.isVoid() || node.isOrigin()) {
                 continue;
             }
             int marked = node.anomalyIds().isEmpty() ? 0 : 1;
-            if (node.distance() <= 10f) {
+            double distance = distance(generator, AtlasCell.ORIGIN, node.cell());
+            if (distance <= 10f) {
                 nearCount++;
                 near += marked;
-            } else if (node.distance() >= 25f) {
+            } else if (distance >= 25f) {
                 farCount++;
                 far += marked;
             }
         }
-        for (AtlasNode node : scan(generator(withAnomalies(rules(), List.of(new AtlasAnomalyCandidate("relay", 1f, RAT)))))) {
+        for (AtlasNode node : scan(generator(withAnomalies(rules(), List.of(new AtlasAnomalyCandidate("relay", 1f, RAT, false, Set.of(), null, null, Set.of())))))) {
             assertEquals(List.of(), node.anomalyIds());
         }
 
@@ -850,8 +831,8 @@ class AtlasGeneratorTest {
 
     @Test
     void theAnomalyHookShapesTheRoll() {
-        AtlasRules vetoed = withAnomalies(rules(), List.of(new AtlasAnomalyCandidate("relay", 1f, "",
-                (traits, weight) -> "badlands".equals(traits.regionId()) ? weight : 0f)));
+        AtlasRules vetoed = withAnomalies(rules(), List.of(new AtlasAnomalyCandidate("relay", 1f, "", false, Set.of(),
+                (traits, weight) -> "badlands".equals(traits.regionId()) ? weight : 0f, null, Set.of())));
         int inBadlands = 0;
         for (AtlasNode node : scan(generator(vetoed))) {
             if (!node.anomalyIds().isEmpty()) {
@@ -866,13 +847,14 @@ class AtlasGeneratorTest {
     @Test
     void bastionsSitAtFixedBearingsInEverySave() {
         for (long seed = 1; seed <= 3; seed++) {
-            AtlasGenerator generator = new AtlasGenerator(seed, rules(), AtlasUnlocks.NONE, AtlasMemory.NONE);
+            AtlasGenerator generator = new AtlasGenerator(seed, rules(), TestAtlasRules.NO_UNLOCKS, AtlasEffects.NONE, TestAtlasRules.NO_MEMORY);
             for (int index = 0; index < 3; index++) {
                 double bearing = Math.PI / 2.0 + 2.0 * Math.PI * index / 3;
-                AtlasNode bastion = generator.node(AtlasCell.nearest((float) (25 * Math.cos(bearing)), (float) (25 * Math.sin(bearing))));
+                AtlasCell cell = AtlasCell.nearest((float) (25 * Math.cos(bearing)), (float) (25 * Math.sin(bearing)));
+                AtlasNode bastion = generator.node(cell);
                 assertEquals("bastion", bastion.specialId());
                 assertFalse(bastion.isVoid());
-                assertEquals(25f, bastion.distance(), 1f);
+                assertEquals(25f, distance(generator, AtlasCell.ORIGIN, cell), 1f);
             }
         }
     }
@@ -886,11 +868,11 @@ class AtlasGeneratorTest {
         for (AtlasNode node : nodes) {
             if ("sensor".equals(node.specialId())) {
                 sensors++;
-                assertTrue(node.distance() >= 4f);
+                assertTrue(distance(generator, AtlasCell.ORIGIN, node.cell()) >= 4f);
             }
             if ("nexus".equals(node.specialId())) {
                 nexuses.add(node);
-                assertTrue(node.distance() >= 6f);
+                assertTrue(distance(generator, AtlasCell.ORIGIN, node.cell()) >= 6f);
             }
             if (node.specialId() != null) {
                 assertFalse(node.isVoid());
@@ -901,7 +883,7 @@ class AtlasGeneratorTest {
             if (node.isVoid() || !inside(node.cell(), SCAN_RADIUS - 3)) {
                 continue;
             }
-            boolean nearNexus = nexuses.stream().anyMatch(nexus -> Math.hypot(nexus.mapX() - node.mapX(), nexus.mapY() - node.mapY()) <= 2.5);
+            boolean nearNexus = nexuses.stream().anyMatch(nexus -> distance(generator, nexus.cell(), node.cell()) <= 2.5);
             assertEquals(nearNexus, node.infestationId() != null, node.cell().toString());
             infested += nearNexus ? 1 : 0;
         }
@@ -913,7 +895,7 @@ class AtlasGeneratorTest {
     @Test
     void anAnomalyWithItsOwnChanceRollsOnItInPlaceOfTheSharedOne() {
         List<AtlasAnomalyCandidate> anomalies = new ArrayList<>(rules().anomalies());
-        anomalies.add(new AtlasAnomalyCandidate("powerful", 1f, "", false, Set.of(), null, new AtlasAnomalyChance(0.25f, 0f, 0.25f)));
+        anomalies.add(new AtlasAnomalyCandidate("powerful", 1f, "", false, Set.of(), null, new AtlasAnomalyChance(0.25f, 0f, 0.25f), Set.of()));
         List<AtlasNode> withShared = scan(generator(withAnomalies(rules(), anomalies)));
         List<AtlasNode> withoutShared = scan(generator(withAnomalies(rules(), AtlasAnomalyChance.NEVER, anomalies)));
         int open = 0;

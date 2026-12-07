@@ -27,11 +27,6 @@ public final class WormholeAnchorSocketLimits {
         return reached == null ? UseVerdict.ALLOW : reached.refusal().get();
     }
 
-    static boolean volumeTaken(String volume, String itemId, String socketNodeId, Map<String, String> socketedItemIds,
-                               Function<String, String> volumeLookup) {
-        return reachedLimit(volume, itemId, socketNodeId, socketedItemIds, volumeLookup) != null;
-    }
-
     private static SocketPeers.Limit reachedLimit(String volume, String itemId, String socketNodeId, Map<String, String> socketedItemIds,
                                                   Function<String, String> volumeLookup) {
         return SocketPeers.reachedLimit(limitsOf(volume), itemId, socketNodeId, socketedItemIds,

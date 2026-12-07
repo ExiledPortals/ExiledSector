@@ -17,8 +17,4 @@ public final class PhantomHullModStatus {
     public static void markActive(String hullModId) {
         ACTIVE.add(hullModId);
     }
-
-    public static void clear() {
-        ACTIVE.clear();
-    }
 }

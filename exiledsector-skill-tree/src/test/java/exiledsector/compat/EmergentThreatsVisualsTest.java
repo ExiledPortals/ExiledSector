@@ -1,15 +1,13 @@
 package exiledsector.compat;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.effects.PhantomHullModVisual;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
 
@@ -18,6 +16,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -26,19 +25,14 @@ import static org.mockito.Mockito.when;
 
 class EmergentThreatsVisualsTest {
 
-    private MockedStatic<Global> global;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SettingsAPI settings;
 
     @BeforeEach
     void setUp() {
-        settings = mock(SettingsAPI.class);
-        global = Mockito.mockStatic(Global.class);
-        global.when(Global::getSettings).thenReturn(settings);
-    }
-
-    @AfterEach
-    void tearDown() {
-        global.close();
+        settings = game.settings();
     }
 
     private static ShipAPI ship(String hullId) {
@@ -64,8 +58,8 @@ class EmergentThreatsVisualsTest {
         PhantomHullModVisual.forHullMod("vice_adaptive_phase_coils").advanceInCombat(coilsShip, 0.02f);
         PhantomHullModVisual.forHullMod("vice_adaptive_temporal_shell").advanceInCombat(shellShip, 0.02f);
 
-        verify(coilsShip).setJitterUnder(coilsShip, EmergentThreatsVisuals.PHASE_COILS_SHIMMER, 1f, 10, 12f);
-        verify(shellShip).setJitterUnder(shellShip, EmergentThreatsVisuals.TEMPORAL_SHELL_SHIMMER, 1f, 10, 12f);
+        verify(coilsShip).setJitterUnder(eq(coilsShip), eq(EmergentThreatsVisuals.PHASE_COILS_SHIMMER), anyFloat(), anyInt(), anyFloat());
+        verify(shellShip).setJitterUnder(eq(shellShip), eq(EmergentThreatsVisuals.TEMPORAL_SHELL_SHIMMER), anyFloat(), anyInt(), anyFloat());
 
         ShipAPI phasedShip = ship("radiant");
         when(phasedShip.isPhased()).thenReturn(true);

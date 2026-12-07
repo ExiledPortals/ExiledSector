@@ -3,9 +3,9 @@ package exiledsector.charts.anomaly.stormfront;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.ShipRoles;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashSet;
@@ -21,10 +21,7 @@ import static org.mockito.Mockito.when;
 class RedactedFrontTest {
 
     private static void variant(SettingsAPI settings, String variantId, HullSize hullSize) {
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        when(hull.getHullSize()).thenReturn(hullSize);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class);
-        when(variant.getHullSpec()).thenReturn(hull);
+        ShipVariantAPI variant = TestVariant.of(hullSize);
         when(settings.doesVariantExist(variantId)).thenReturn(true);
         when(settings.getVariant(variantId)).thenReturn(variant);
     }

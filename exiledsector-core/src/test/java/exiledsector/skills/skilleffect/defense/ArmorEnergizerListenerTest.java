@@ -8,16 +8,20 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
+import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.AdditionalMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ArmorEnergizerListenerTest {
+
+    private static final float MAX_CHARGE = ArmorEnergizerListener.MAX_CHARGE.of(HullSize.FRIGATE);
 
     private final FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
     private final ShieldAPI shield = mock(ShieldAPI.class);
@@ -37,6 +41,16 @@ class ArmorEnergizerListenerTest {
         return ship;
     }
 
+    private static float grantedArmor(ShipAPI ship) {
+        ArgumentCaptor<Float> armor = ArgumentCaptor.forClass(Float.class);
+        verify(ship.getMutableStats().getEffectiveArmorBonus(), atLeastOnce()).modifyFlat(anyString(), armor.capture());
+        return armor.getValue();
+    }
+
+    private static float armorAtCharge(float charge) {
+        return 300f * (float) Math.sqrt(charge / MAX_CHARGE);
+    }
+
     private static DamageAPI damage(float amount) {
         DamageAPI damage = mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(amount);
@@ -45,23 +59,24 @@ class ArmorEnergizerListenerTest {
 
     @Test
     void hardFluxGainedChargesTheMatrixUpToItsLimit() {
-        ArmorEnergizerListener listener = new ArmorEnergizerListener(ship());
-        when(flux.getHardFlux()).thenReturn(0f, 400f, 300f, 2000f);
+        ShipAPI ship = ship();
+        ArmorEnergizerListener listener = new ArmorEnergizerListener(ship);
+        when(flux.getHardFlux()).thenReturn(0f, MAX_CHARGE * 0.4f, MAX_CHARGE * 0.3f, MAX_CHARGE * 2f);
 
         listener.advance(0.1f);
         listener.advance(0.1f);
-        assertEquals(400f, listener.charge(), 1e-3f);
+        assertEquals(armorAtCharge(MAX_CHARGE * 0.4f), grantedArmor(ship), 1e-3f);
         listener.advance(0.1f);
-        assertEquals(400f, listener.charge(), 1e-3f);
+        assertEquals(armorAtCharge(MAX_CHARGE * 0.4f), grantedArmor(ship), 1e-3f);
         listener.advance(0.1f);
-        assertEquals(1000f, listener.charge(), 1e-3f);
+        assertEquals(armorAtCharge(MAX_CHARGE), grantedArmor(ship), 1e-3f);
     }
 
     @Test
     void aFullChargeGrantsTheWholeArmorAndDamageReduction() {
         ShipAPI ship = ship();
         ArmorEnergizerListener listener = new ArmorEnergizerListener(ship);
-        when(flux.getHardFlux()).thenReturn(0f, 1000f);
+        when(flux.getHardFlux()).thenReturn(0f, MAX_CHARGE);
 
         listener.advance(0.1f);
         listener.advance(0.1f);
@@ -74,7 +89,7 @@ class ArmorEnergizerListenerTest {
     void aQuarterChargeGrantsHalfThroughTheSquareRoot() {
         ShipAPI ship = ship();
         ArmorEnergizerListener listener = new ArmorEnergizerListener(ship);
-        when(flux.getHardFlux()).thenReturn(0f, 250f);
+        when(flux.getHardFlux()).thenReturn(0f, MAX_CHARGE / 4f);
 
         listener.advance(0.1f);
         listener.advance(0.1f);
@@ -84,28 +99,31 @@ class ArmorEnergizerListenerTest {
 
     @Test
     void theChargeDecaysWhileShieldsAreDown() {
-        ArmorEnergizerListener listener = new ArmorEnergizerListener(ship());
-        when(flux.getHardFlux()).thenReturn(0f, 500f, 500f);
+        ShipAPI ship = ship();
+        ArmorEnergizerListener listener = new ArmorEnergizerListener(ship);
+        when(flux.getHardFlux()).thenReturn(0f, MAX_CHARGE / 2f, MAX_CHARGE / 2f);
         listener.advance(0.1f);
         listener.advance(0.1f);
 
         when(shield.isOn()).thenReturn(false);
         listener.advance(2f);
 
-        assertEquals(480f, listener.charge(), 1e-3f);
+        assertEquals(armorAtCharge(MAX_CHARGE / 2f - 2f * ArmorEnergizerListener.DECAY_PER_SECOND), grantedArmor(ship), 1e-3f);
     }
 
     @Test
     void hitsNotTakenByShieldsDrainTheCharge() {
         ShipAPI ship = ship();
         ArmorEnergizerListener listener = new ArmorEnergizerListener(ship);
-        when(flux.getHardFlux()).thenReturn(0f, 500f);
+        when(flux.getHardFlux()).thenReturn(0f, MAX_CHARGE / 2f);
         listener.advance(0.1f);
         listener.advance(0.1f);
 
         listener.modifyDamageTaken(null, ship, damage(100f), new Vector2f(), true);
-        assertEquals(500f, listener.charge(), 1e-3f);
+        listener.advance(0f);
+        assertEquals(armorAtCharge(MAX_CHARGE / 2f), grantedArmor(ship), 1e-3f);
         listener.modifyDamageTaken(null, ship, damage(100f), new Vector2f(), false);
-        assertEquals(430f, listener.charge(), 1e-3f);
+        listener.advance(0f);
+        assertEquals(armorAtCharge(MAX_CHARGE / 2f - 100f * ArmorEnergizerListener.HIT_DRAIN_PERCENT / 100f), grantedArmor(ship), 1e-3f);
     }
 }

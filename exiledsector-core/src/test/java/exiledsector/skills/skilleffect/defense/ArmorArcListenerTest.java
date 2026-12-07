@@ -5,7 +5,7 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -14,7 +14,6 @@ import org.lwjgl.util.vector.Vector2f;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -25,15 +24,16 @@ import static org.mockito.Mockito.when;
 
 class ArmorArcListenerTest {
 
+    private static final float SHARE = ArmorArcListener.ARMOR_DAMAGE_PER_DISCHARGE;
     private final List<Object> gridShips = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        combat.shipGridOver(gridShips);
+        engine = game.engine();
+        game.combat().shipGridOver(gridShips);
     }
 
     private static ShipAPI plated(float arcs) {
@@ -72,12 +72,16 @@ class ArmorArcListenerTest {
         addEnemy();
         ArmorArcListener listener = new ArmorArcListener(ship);
 
-        listener.reportDamageApplied(null, ship, armorHit(300f));
+        listener.reportDamageApplied(null, ship, armorHit(SHARE * 0.6f));
         verifyArcCount(0);
 
-        listener.reportDamageApplied(null, ship, armorHit(1300f));
+        listener.reportDamageApplied(null, ship, armorHit(SHARE * 2.6f));
         verifyArcCount(6);
-        assertEquals(100f, listener.armorDamageTowardDischarge(), 0.001f);
+
+        listener.reportDamageApplied(null, ship, armorHit(SHARE * 0.8f - 1f));
+        verifyArcCount(6);
+        listener.reportDamageApplied(null, ship, armorHit(1f));
+        verifyArcCount(8);
     }
 
     @Test
@@ -85,14 +89,17 @@ class ArmorArcListenerTest {
         ShipAPI ship = plated(1f);
         ArmorArcListener listener = new ArmorArcListener(ship);
 
-        listener.reportDamageApplied(null, ship, armorHit(1700f));
+        listener.reportDamageApplied(null, ship, armorHit(SHARE * 3.4f));
         verifyArcCount(0);
-        assertEquals(ArmorArcListener.ARMOR_DAMAGE_PER_DISCHARGE, listener.armorDamageTowardDischarge(), 0.001f);
 
         addEnemy();
-        listener.reportDamageApplied(null, ship, armorHit(50f));
+        listener.reportDamageApplied(null, ship, armorHit(SHARE * 0.1f));
         verifyArcCount(1);
-        assertEquals(50f, listener.armorDamageTowardDischarge(), 0.001f);
+
+        listener.reportDamageApplied(null, ship, armorHit(SHARE * 0.9f - 1f));
+        verifyArcCount(1);
+        listener.reportDamageApplied(null, ship, armorHit(1f));
+        verifyArcCount(2);
     }
 
     @Test
@@ -100,8 +107,10 @@ class ArmorArcListenerTest {
         ShipAPI ship = plated(1f);
         ArmorArcListener listener = new ArmorArcListener(ship);
 
-        listener.reportDamageApplied(null, mock(ShipAPI.class), armorHit(900f));
+        listener.reportDamageApplied(null, mock(ShipAPI.class), armorHit(SHARE * 1.8f));
+        addEnemy();
+        listener.reportDamageApplied(null, ship, armorHit(SHARE - 1f));
 
-        assertEquals(0f, listener.armorDamageTowardDischarge());
+        verifyArcCount(0);
     }
 }

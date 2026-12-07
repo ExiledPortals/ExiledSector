@@ -2,11 +2,10 @@ package exiledsector.charts.anomaly.breach;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.MockSector;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.util.vector.Vector2f;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
 import java.util.List;
@@ -27,24 +26,11 @@ import static org.mockito.Mockito.when;
 
 class BreachLightningPluginTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static ShipAPI ship(int owner) {
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.getLocation()).thenReturn(new Vector2f());
-        return ship;
+        return TestShip.ship().owner(owner).build();
     }
 
     @Test
@@ -86,7 +72,6 @@ class BreachLightningPluginTest {
         plugin.init(engine);
         plugin.advance(BreachRules.LIGHTNING_INTERVAL_SECONDS * 3f, List.of());
 
-        assertFalse(plugin.isActive());
         verify(engine, never()).spawnEmpArcPierceShields(any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat(), anyString(), anyFloat(),
                 any(), any());
     }

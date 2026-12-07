@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.Sphere;
 import org.mockito.InOrder;
+import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -16,7 +17,6 @@ import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -25,6 +25,7 @@ class UnitSphereTest {
 
     private MockedStatic<GL11> gl;
     private MockedStatic<GLListManager> lists;
+    private MockedConstruction<Sphere> spheres;
     private Sphere geometry;
     private UnitSphere sphere;
 
@@ -33,13 +34,15 @@ class UnitSphereTest {
         gl = Mockito.mockStatic(GL11.class);
         lists = Mockito.mockStatic(GLListManager.class);
         GLListManager.buildingList = false;
-        geometry = mock(Sphere.class);
-        sphere = new UnitSphere(geometry);
+        spheres = Mockito.mockConstruction(Sphere.class);
+        sphere = new UnitSphere();
+        geometry = spheres.constructed().get(0);
     }
 
     @AfterEach
     void tearDown() {
         GLListManager.buildingList = false;
+        spheres.close();
         lists.close();
         gl.close();
     }

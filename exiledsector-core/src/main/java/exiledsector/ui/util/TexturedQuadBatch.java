@@ -8,55 +8,6 @@ import java.awt.Color;
 
 public final class TexturedQuadBatch implements AutoCloseable {
 
-    interface Backend {
-
-        void bindTexture(SpriteAPI texture);
-
-        void beginQuads();
-
-        void color(byte red, byte green, byte blue, byte alpha);
-
-        void texCoord(float textureX, float textureY);
-
-        void vertex(float x, float y);
-
-        void end();
-    }
-
-    private static final Backend LWJGL_BACKEND = new Backend() {
-        @Override
-        public void bindTexture(SpriteAPI texture) {
-            texture.bindTexture();
-        }
-
-        @Override
-        public void beginQuads() {
-            GL11.glBegin(GL11.GL_QUADS);
-        }
-
-        @Override
-        public void color(byte red, byte green, byte blue, byte alpha) {
-            GL11.glColor4ub(red, green, blue, alpha);
-        }
-
-        @Override
-        public void texCoord(float textureX, float textureY) {
-            GL11.glTexCoord2f(textureX, textureY);
-        }
-
-        @Override
-        public void vertex(float x, float y) {
-            GL11.glVertex2f(x, y);
-        }
-
-        @Override
-        public void end() {
-            GL11.glEnd();
-        }
-    };
-
-    private static Backend backend = LWJGL_BACKEND;
-
     private float textureLeft;
     private float textureBottom;
     private float textureRight;
@@ -81,8 +32,8 @@ public final class TexturedQuadBatch implements AutoCloseable {
         textureTop = textureBottom + texture.getTexHeight();
         GlScope.textured(sourceFactor, destinationFactor);
         drawing = true;
-        backend.bindTexture(texture);
-        backend.beginQuads();
+        texture.bindTexture();
+        GL11.glBegin(GL11.GL_QUADS);
         return this;
     }
 
@@ -120,12 +71,12 @@ public final class TexturedQuadBatch implements AutoCloseable {
     }
 
     public void color(Color tint, float alphaMult) {
-        backend.color((byte) tint.getRed(), (byte) tint.getGreen(), (byte) tint.getBlue(), (byte) (int) (tint.getAlpha() * alphaMult));
+        GL11.glColor4ub((byte) tint.getRed(), (byte) tint.getGreen(), (byte) tint.getBlue(), (byte) (int) (tint.getAlpha() * alphaMult));
     }
 
     public void meshVertex(float spriteFractionX, float spriteFractionY, float x, float y) {
-        backend.texCoord(Fade.lerp(textureLeft, textureRight, spriteFractionX), Fade.lerp(textureBottom, textureTop, spriteFractionY));
-        backend.vertex(x, y);
+        GL11.glTexCoord2f(Fade.lerp(textureLeft, textureRight, spriteFractionX), Fade.lerp(textureBottom, textureTop, spriteFractionY));
+        GL11.glVertex2f(x, y);
     }
 
     private void quad(float centerX, float centerY, float quadWidth, float quadHeight, float angleDeg, Color tint, float alphaMult,
@@ -148,8 +99,8 @@ public final class TexturedQuadBatch implements AutoCloseable {
 
     private static void corner(float centerX, float centerY, float offsetX, float offsetY, float cos, float sin, float textureX,
                                float textureY) {
-        backend.texCoord(textureX, textureY);
-        backend.vertex(centerX + offsetX * cos - offsetY * sin, centerY + offsetX * sin + offsetY * cos);
+        GL11.glTexCoord2f(textureX, textureY);
+        GL11.glVertex2f(centerX + offsetX * cos - offsetY * sin, centerY + offsetX * sin + offsetY * cos);
     }
 
     @Override
@@ -159,15 +110,9 @@ public final class TexturedQuadBatch implements AutoCloseable {
         }
         drawing = false;
         try {
-            backend.end();
+            GL11.glEnd();
         } finally {
             GlScope.restore();
         }
-    }
-
-    static Backend useBackend(Backend replacement) {
-        Backend previous = backend;
-        backend = replacement;
-        return previous;
     }
 }

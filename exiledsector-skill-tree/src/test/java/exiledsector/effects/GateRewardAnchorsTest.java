@@ -1,8 +1,5 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -11,8 +8,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
@@ -21,7 +17,6 @@ import exiledsector.items.anchor.JanusDevice;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -29,21 +24,17 @@ import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.unlock.NodeGates;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,14 +42,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class GateRewardAnchorsTest {
 
     private static final String ABYSS_GATE = "gate_singularity_defeated";
@@ -66,30 +54,19 @@ class GateRewardAnchorsTest {
     private static final String ABYSS_ANCHOR = "wormhole_anchor_abyss";
     private static final String STARGAZER_ANCHOR = "wormhole_anchor_stargazer";
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-    private MockSector mockSector;
-    private final Map<String, Object> memoryValues = new HashMap<>();
-    private final ModManagerAPI modManager = mock(ModManagerAPI.class);
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private SectorAPI sector;
     private CargoAPI playerCargo;
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
-        memoryValues.put(JanusDevice.FLAG, true);
-        MemoryAPI sectorMemory = memory(memoryValues);
-        MemoryAPI playerMemory = memory(new HashMap<>());
-        mockSector = new MockSector();
-        sector = mockSector.sector;
-        when(sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        when(sector.getPlayerMemoryWithoutUpdate()).thenReturn(playerMemory);
+        sector = game.sector();
+        playerCargo = game.cargo();
+        game.memory().set(JanusDevice.FLAG, true);
         when(sector.getSeedString()).thenReturn("seed");
-        playerCargo = mockSector.cargo();
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(modManager);
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(true);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
+        game.enableMods(NightcrossCompat.MOD_ID);
         NodeGates.register(new JSONObject("{\"" + ABYSS_GATE + "\": {\"rewardAnchor\": true, \"unlockConditions\": [{\"type\": \"ratSingularityDefeated\"}]},"
                 + " \"" + EXISTENTIAL_THREAT_GATE + "\": {\"rewardAnchor\": true, \"unlockConditions\": [{\"type\": \"nightcrossExistentialThreatDefeated\"}]}}"));
 
@@ -101,26 +78,8 @@ class GateRewardAnchorsTest {
                 .put(AnchorRows.row(STARGAZER_ANCHOR, "stargazer", "stargazer_wormhole_1")));
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-        SkillTreeSetting.setEnabledForTests(SkillTreeSetting.DEFAULT_ENABLED);
-        WormholeAnchorDefinitions.clear();
-        NodeGates.register(new JSONObject("{}"));
-        mockSector.close();
-        lunaSettingsMock.close();
-    }
-
-    private static MemoryAPI memory(Map<String, Object> values) {
-        MemoryAPI memory = mock(MemoryAPI.class);
-        when(memory.getBoolean(anyString())).thenAnswer(call -> Boolean.TRUE.equals(values.get(call.<String>getArgument(0))));
-        doAnswer(call -> values.put(call.getArgument(0), call.getArgument(1))).when(memory).set(anyString(), any());
-        return memory;
-    }
-
     private static FleetMemberAPI member(String hullId) {
-        MockShips.MemberBuilder member = MockShips.member();
-        when(member.hullSpec().getHullId()).thenReturn(hullId);
-        return member.build();
+        return TestMember.member().hullId(hullId).build();
     }
 
     private static BattleLoot wonBattle() {
@@ -140,7 +99,10 @@ class GateRewardAnchorsTest {
     }
 
     private static CampaignFleetAPI fleet(boolean existentialThreat, List<FleetMemberAPI> members) {
-        MemoryAPI fleetMemory = memory(new HashMap<>(existentialThreat ? Map.of("$SDFStargazerLunarFleet", true) : Map.of()));
+        MemoryAPI fleetMemory = new Memory();
+        if (existentialThreat) {
+            fleetMemory.set("$SDFStargazerLunarFleet", true);
+        }
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         when(fleet.getMemoryWithoutUpdate()).thenReturn(fleetMemory);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
@@ -214,7 +176,7 @@ class GateRewardAnchorsTest {
         GateRewardAnchors.grantMissed(sector);
         verify(playerCargo, never()).addSpecial(any(), anyFloat());
 
-        memoryValues.put("$na_defeated_macula", true);
+        game.memory().set("$na_defeated_macula", true);
         GateRewardAnchors.grantMissed(sector);
         GateRewardAnchors.grantMissed(sector);
 
@@ -225,7 +187,7 @@ class GateRewardAnchorsTest {
 
     @Test
     void aGateWhoseModIsMissingNeverGrantsAFallbackAnchor() {
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(false);
+        when(game.modManager().isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(false);
 
         GateRewardAnchors.grantMissed(sector);
 
@@ -234,7 +196,7 @@ class GateRewardAnchorsTest {
 
     @Test
     void savesThatAlreadyBeatTheBossGetNoRewardAfterTheUpdate() {
-        memoryValues.put("$na_defeated_macula", true);
+        game.memory().set("$na_defeated_macula", true);
 
         GateRewardAnchors.markOpenGatesGrantedOnce(sector);
         GateRewardAnchors.grantMissed(sector);
@@ -245,12 +207,12 @@ class GateRewardAnchorsTest {
 
     @Test
     void aGateWhoseModWasMissingAtTheUpdateStillGrantsOnceTheModIsAddedAndTheBossBeaten() {
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(false);
+        when(game.modManager().isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(false);
         GateRewardAnchors.markOpenGatesGrantedOnce(sector);
         assertFalse(GateRewardAnchors.granted(sector, EXISTENTIAL_THREAT_GATE));
 
-        when(modManager.isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(true);
-        memoryValues.put("$na_defeated_macula", true);
+        when(game.modManager().isModEnabled(NightcrossCompat.MOD_ID)).thenReturn(true);
+        game.memory().set("$na_defeated_macula", true);
         GateRewardAnchors.grantMissed(sector);
 
         verify(playerCargo).addSpecial(any(), anyFloat());
@@ -258,7 +220,7 @@ class GateRewardAnchorsTest {
 
     @Test
     void withTheSkillTreeOffNoMissedRewardIsGrantedOrSpent() {
-        memoryValues.put("$na_defeated_macula", true);
+        game.memory().set("$na_defeated_macula", true);
         SkillTreeSetting.setEnabledForTests(false);
 
         GateRewardAnchors.grantMissed(sector);

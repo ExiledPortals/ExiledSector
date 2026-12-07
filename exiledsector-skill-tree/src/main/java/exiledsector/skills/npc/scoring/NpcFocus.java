@@ -43,24 +43,6 @@ public final class NpcFocus {
         BY_PERSONALITY.load();
     }
 
-    public static void registerFactions(JSONArray rows) throws JSONException {
-        BY_FACTION.register(rows);
-    }
-
-    public static void registerShipSystems(JSONArray rows) throws JSONException {
-        BY_SHIP_SYSTEM.register(rows);
-    }
-
-    public static void registerPersonalities(JSONArray rows) throws JSONException {
-        BY_PERSONALITY.register(rows);
-    }
-
-    public static void clear() {
-        BY_FACTION.clear();
-        BY_SHIP_SYSTEM.clear();
-        BY_PERSONALITY.clear();
-    }
-
     public static Map<String, Float> ofPersonality(String personalityId) {
         return lookup(BY_PERSONALITY.get(), personalityId);
     }

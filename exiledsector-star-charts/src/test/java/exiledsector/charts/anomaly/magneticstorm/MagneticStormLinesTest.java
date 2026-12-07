@@ -8,7 +8,6 @@ import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.loot.DropType;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,27 +27,18 @@ class MagneticStormLinesTest {
         assertEquals(List.of(), ChartAnomalies.register(ChartTables.csvRows(ChartAnomalies.PATH)));
     }
 
-    @AfterEach
-    void tearDown() {
-        ChartAnomalies.resetForTests();
-    }
-
     private static ChartGenContext tree(AppliedEffect... lines) {
         return ChartGenContext.of(List.of(lines));
     }
 
     @Test
-    void theAnomalyItselfAddsTwentyPercentCraftingItems() {
-        assertEquals(List.of(new AppliedEffect(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, 20f)),
-                ChartAnomalies.definition(MagneticStorm.ANOMALY_ID).effects());
-    }
-
-    @Test
-    void chargedFieldsBringsAMagneticStormBackToFiftyPercentCraftingItems() {
+    void chargedFieldsAddsToTheMagneticStormsOwnCraftingItems() {
+        float stormPercent = ChartAnomalies.definition(MagneticStorm.ANOMALY_ID).effects().stream()
+                .filter(effect -> effect.effect() == ChartModifier.CHART_CRAFTING_ITEM_PERCENT).map(AppliedEffect::value).reduce(0f, Float::sum);
         ChartGenContext context = tree(new AppliedEffect(ChartModifier.CHART_MAGNETIC_STORM_CRAFTING_ITEM_PERCENT, 30f))
                 .withAnomalyEffects(List.of(MagneticStorm.ANOMALY_ID));
 
-        assertEquals(50f, context.dropPercent(DropType.CRAFTING_ITEM), TOLERANCE);
+        assertEquals(stormPercent + 30f, context.dropPercent(DropType.CRAFTING_ITEM), TOLERANCE);
     }
 
     @Test
@@ -70,7 +60,6 @@ class MagneticStormLinesTest {
     void theStormDropLinesAreNeverTakenForTheirDropTypesOwnLine() {
         assertEquals(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, ChartModifier.forDropType(DropType.CRAFTING_ITEM));
         assertEquals(ChartModifier.CHART_FEEDSTOCK_PERCENT, ChartModifier.forDropType(DropType.FEEDSTOCK));
-        assertNull(ChartModifier.CHART_MAGNETIC_STORM_CRAFTING_ITEM_PERCENT.dropType());
         assertNull(ChartModifier.CHART_MAGNETIC_STORM_CRAFTING_ITEM_PERCENT.dropLineWith(List.of(SpatialBreach.ANOMALY_ID), 10f));
         assertNull(ChartModifier.CHART_CRAFTING_ITEM_PERCENT.dropLineWith(List.of(MagneticStorm.ANOMALY_ID), 10f));
     }

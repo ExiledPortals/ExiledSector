@@ -1,19 +1,16 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FleetEncounterContextPlugin.DataForEncounterSide;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.fleet.CrewCompositionAPI;
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
-import exiledsector.MockSector;
 import exiledsector.skills.skilleffect.logistics.FleetCrewLedger.CrewChange;
-import exiledsector.skills.skilleffect.logistics.FleetCrewLedger;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -25,21 +22,10 @@ import static org.mockito.Mockito.when;
 
 class FleetCrewLedgerSettlementTest {
 
-    private MockSector mockSector;
-    private CargoAPI cargo;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-        cargo = mock(CargoAPI.class);
-        FleetCrewLedger.drain();
-    }
-
-    @AfterEach
-    void tearDown() {
-        FleetCrewLedger.drain();
-        mockSector.close();
-    }
+    private final CargoAPI cargo = mock(CargoAPI.class);
 
     @Test
     void aNetGainJoinsTheFleetOnlyUpToItsFreeCrewSpace() {
@@ -83,9 +69,7 @@ class FleetCrewLedgerSettlementTest {
         when(plugin.getContext()).thenReturn(context);
         InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
         when(dialog.getPlugin()).thenReturn(plugin);
-        CampaignUIAPI campaignUI = mock(CampaignUIAPI.class);
-        when(campaignUI.getCurrentInteractionDialog()).thenReturn(dialog);
-        when(mockSector.sector.getCampaignUI()).thenReturn(campaignUI);
+        when(game.campaignUI().getCurrentInteractionDialog()).thenReturn(dialog);
         return playerFleet;
     }
 
@@ -101,7 +85,7 @@ class FleetCrewLedgerSettlementTest {
         CampaignFleetAPI lost = encounterWithRecoverableCrew(false, 60);
         assertEquals(0, FleetCrewLedgerSettlement.crewStillToBeRecovered(lost));
 
-        when(mockSector.sector.getCampaignUI().getCurrentInteractionDialog()).thenReturn(null);
+        when(game.campaignUI().getCurrentInteractionDialog()).thenReturn(null);
         assertEquals(0, FleetCrewLedgerSettlement.crewStillToBeRecovered(lost));
     }
 
@@ -109,6 +93,6 @@ class FleetCrewLedgerSettlementTest {
     void aBattleWithoutStealingOrSacrificesSchedulesNothing() {
         FleetCrewLedgerSettlement.schedule();
 
-        verify(mockSector.sector, never()).addTransientScript(any());
+        verify(game.sector(), never()).addTransientScript(any());
     }
 }

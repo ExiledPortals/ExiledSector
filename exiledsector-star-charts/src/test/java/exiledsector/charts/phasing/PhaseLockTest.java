@@ -10,7 +10,6 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI.SurveyLevel;
 import com.fs.starfarer.api.campaign.econ.MarketConditionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MarketConditionSpecAPI;
-import exiledsector.MockSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.AnomalyState;
@@ -20,9 +19,10 @@ import exiledsector.charts.anomaly.excavation.ExcavationStates;
 import exiledsector.charts.content.ChartContent;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,7 +47,8 @@ class PhaseLockTest {
     private static final String RUN_ID = "run1";
     private static final int TIER = 12;
 
-    private MockSector mockSector;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private final Map<String, Object> gateMemory = new HashMap<>();
     private MarketAPI gateMarket;
     private Industry gate;
@@ -58,7 +59,6 @@ class PhaseLockTest {
 
     @BeforeEach
     void setUp() {
-        mockSector = new MockSector();
         gate = mock(Industry.class);
         gateMarket = mock(MarketAPI.class);
         when(gateMarket.isPlayerOwned()).thenReturn(true);
@@ -69,7 +69,7 @@ class PhaseLockTest {
         when(gateMarket.getMemoryWithoutUpdate()).thenReturn(memory);
         EconomyAPI economy = mock(EconomyAPI.class);
         when(economy.getMarketsCopy()).thenAnswer(invocation -> new ArrayList<>(List.of(gateMarket)));
-        when(mockSector.sector.getEconomy()).thenReturn(economy);
+        when(game.sector().getEconomy()).thenReturn(economy);
 
         chartSystem = mock(StarSystemAPI.class);
         when(chartSystem.getId()).thenReturn(ChartIds.systemId(RUN_ID));
@@ -80,18 +80,10 @@ class PhaseLockTest {
         run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         run.recordContent(new ChartContent(TIER, "pirates", "boss", 3, 2, List.of("black_hole")));
         ChartRuns.store(run);
-        PhasedPlanetTraits.use(List.of(
-                new PhasedPlanetTrait("crust", "exiledSector_time_slipped_crust", 1f, Map.of(), Map.of(), Set.of()),
-                new PhasedPlanetTrait("throat", "exiledSector_residual_wormhole_throat", 1f, Map.of(), Map.of(), Set.of()),
-                new PhasedPlanetTrait("husks", "exiledSector_fabricator_husks", 1f, Map.of(), Map.of(), Set.of())));
-    }
-
-    @AfterEach
-    void tearDown() {
-        PhasedPlanetTraits.use(List.of());
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-        ChartRuns.delete(RUN_ID);
-        mockSector.close();
+        PhasedPlanetTraitsTest.use(
+                new PhasedPlanetTrait("crust", "exiledSector_time_slipped_crust", 1f, Map.of(), Map.of(), Set.of(), Set.of(), Set.of()),
+                new PhasedPlanetTrait("throat", "exiledSector_residual_wormhole_throat", 1f, Map.of(), Map.of(), Set.of(), Set.of(), Set.of()),
+                new PhasedPlanetTrait("husks", "exiledSector_fabricator_husks", 1f, Map.of(), Map.of(), Set.of(), Set.of(), Set.of()));
     }
 
     static MemoryAPI mapMemory(Map<String, Object> values) {
@@ -137,8 +129,8 @@ class PhaseLockTest {
 
     @Test
     void aSurveyedRunPlanetIsOfferedWhileTheGateIsIdle() {
-        assertEquals(PhaseLock.Offer.AVAILABLE, PhaseLock.offerFor(mockSector.sector, planet));
-        assertEquals(PhaseLock.Offer.NOT_SURVEYED, PhaseLock.offerFor(mockSector.sector, chartPlanet("planet_4", SurveyLevel.SEEN)));
+        assertEquals(PhaseLock.Offer.AVAILABLE, PhaseLock.offerFor(game.sector(), planet));
+        assertEquals(PhaseLock.Offer.NOT_SURVEYED, PhaseLock.offerFor(game.sector(), chartPlanet("planet_4", SurveyLevel.SEEN)));
     }
 
     @Test
@@ -152,34 +144,35 @@ class PhaseLockTest {
         when(homeSystem.getId()).thenReturn("home");
         when(elsewhere.getContainingLocation()).thenReturn(homeSystem);
 
-        assertNull(PhaseLock.offerFor(mockSector.sector, star));
-        assertNull(PhaseLock.offerFor(mockSector.sector, site));
-        assertNull(PhaseLock.offerFor(mockSector.sector, elsewhere));
-        assertNull(PhaseLock.offerFor(mockSector.sector, null));
+        assertNull(PhaseLock.offerFor(game.sector(), star));
+        assertNull(PhaseLock.offerFor(game.sector(), site));
+        assertNull(PhaseLock.offerFor(game.sector(), elsewhere));
+        assertNull(PhaseLock.offerFor(game.sector(), null));
     }
 
     @Test
     void aBoltHolePlanetIsOfferedOnlyOnceItsSiteIsCleared() {
         AnomalyState excavations = AnomalyState.of(run, ExcavationSites.ANOMALY_ID);
         ExcavationStates.record(excavations, new ExcavationSite(0, planet.getId(), ExcavationSite.Access.BOTH, 1L, false));
-        assertNull(PhaseLock.offerFor(mockSector.sector, planet));
+        assertNull(PhaseLock.offerFor(game.sector(), planet));
 
         ExcavationStates.record(excavations, new ExcavationSite(0, planet.getId(), ExcavationSite.Access.BOTH, 1L, true));
-        assertEquals(PhaseLock.Offer.AVAILABLE, PhaseLock.offerFor(mockSector.sector, planet));
+        assertEquals(PhaseLock.Offer.AVAILABLE, PhaseLock.offerFor(game.sector(), planet));
     }
 
     @Test
     void nothingIsOfferedWithoutAnIdleGateOrWithTheDomainOff() {
         when(gate.isBuilding()).thenReturn(true);
-        assertNull(PhaseLock.offerFor(mockSector.sector, planet));
+        assertNull(PhaseLock.offerFor(game.sector(), planet));
 
         when(gate.isBuilding()).thenReturn(false);
         PhaseGateState.startJob(gateMarket, PhaseLock.recordOf(planet, run, null));
-        assertNull(PhaseLock.offerFor(mockSector.sector, planet));
+        assertNull(PhaseLock.offerFor(game.sector(), planet));
 
         PhaseGateState.clearJob(gateMarket);
-        StarChartSettings.setEnabledForTests(false);
-        assertNull(PhaseLock.offerFor(mockSector.sector, planet));
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
+        assertNull(PhaseLock.offerFor(game.sector(), planet));
     }
 
     @Test
@@ -194,14 +187,14 @@ class PhaseLockTest {
             conditions.add(condition(invocation.getArgument(0), false));
             return invocation.getArgument(0);
         });
-        PhasedPlanetTraits.use(List.of(new PhasedPlanetTrait("throat", throatId, 0f, Map.of(), Map.of(), Set.of(), Set.of("black_hole"), Set.of())));
+        PhasedPlanetTraitsTest.use(new PhasedPlanetTrait("throat", throatId, 0f, Map.of(), Map.of(), Set.of(), Set.of("black_hole"), Set.of()));
 
         ChartPlanetTraits.seed(chartSystem, run, null);
 
         MarketConditionAPI throat = conditions.get(conditions.size() - 1);
         assertEquals(throatId, throat.getId());
         verify(throat).setSurveyed(false);
-        PhasedPlanetRecord lock = PhaseLock.lock(mockSector.sector, planet);
+        PhasedPlanetRecord lock = PhaseLock.lock(game.sector(), planet);
         assertNotNull(lock);
         assertEquals(List.of(throatId), lock.traitConditionIds());
         assertEquals(List.of("cold", "ore_moderate"), lock.conditionIds());
@@ -209,7 +202,7 @@ class PhaseLockTest {
 
     @Test
     void lockingRecordsThePlanetWithItsKeptConditionsAndRolledTraits() {
-        PhasedPlanetRecord lock = PhaseLock.lock(mockSector.sector, planet);
+        PhasedPlanetRecord lock = PhaseLock.lock(game.sector(), planet);
 
         assertNotNull(lock);
         assertEquals(lock, PhaseGateState.lock(gateMarket));
@@ -224,34 +217,34 @@ class PhaseLockTest {
         assertEquals(TIER, lock.tier());
         int traits = lock.traitConditionIds().size();
         assertTrue(traits >= 2 && traits <= 3, String.valueOf(traits));
-        assertEquals(PhaseLock.Offer.LOCKED, PhaseLock.offerFor(mockSector.sector, planet));
+        assertEquals(PhaseLock.Offer.LOCKED, PhaseLock.offerFor(game.sector(), planet));
     }
 
     @Test
     void theTraitRollIsSeededByTheRunAndPlanet() {
-        PhasedPlanetRecord first = PhaseLock.lock(mockSector.sector, planet);
+        PhasedPlanetRecord first = PhaseLock.lock(game.sector(), planet);
         PhaseGateState.clearLock(gateMarket);
-        PhasedPlanetRecord again = PhaseLock.lock(mockSector.sector, planet);
+        PhasedPlanetRecord again = PhaseLock.lock(game.sector(), planet);
 
         assertEquals(first.traitConditionIds(), again.traitConditionIds());
     }
 
     @Test
     void lockingAnotherPlanetReplacesTheLock() {
-        PhaseLock.lock(mockSector.sector, planet);
-        PhasedPlanetRecord replaced = PhaseLock.lock(mockSector.sector, chartPlanet("planet_5", SurveyLevel.FULL));
+        PhaseLock.lock(game.sector(), planet);
+        PhasedPlanetRecord replaced = PhaseLock.lock(game.sector(), chartPlanet("planet_5", SurveyLevel.FULL));
 
         assertEquals("planet_5", PhaseGateState.lock(gateMarket).planetId());
         assertEquals(replaced, PhaseLock.currentLock(gateMarket));
-        assertEquals(PhaseLock.Offer.AVAILABLE, PhaseLock.offerFor(mockSector.sector, planet));
+        assertEquals(PhaseLock.Offer.AVAILABLE, PhaseLock.offerFor(game.sector(), planet));
     }
 
     @Test
     void aCompletedRunTurnsTheLockIntoAPullJob() {
-        PhasedPlanetRecord lock = PhaseLock.lock(mockSector.sector, planet);
+        PhasedPlanetRecord lock = PhaseLock.lock(game.sector(), planet);
         assertTrue(run.markObjectiveComplete());
 
-        assertTrue(PhaseLock.runClosing(mockSector.sector, run));
+        assertTrue(PhaseLock.runClosing(game.sector(), run));
 
         assertEquals(lock, PhaseGateState.job(gateMarket));
         assertEquals(0f, PhaseGateState.jobDays(gateMarket));
@@ -260,9 +253,9 @@ class PhaseLockTest {
 
     @Test
     void aFailedRunClearsTheLock() {
-        PhaseLock.lock(mockSector.sector, planet);
+        PhaseLock.lock(game.sector(), planet);
 
-        assertFalse(PhaseLock.runClosing(mockSector.sector, run));
+        assertFalse(PhaseLock.runClosing(game.sector(), run));
 
         assertNull(PhaseGateState.lock(gateMarket));
         assertFalse(PhaseGateState.hasJob(gateMarket));
@@ -270,17 +263,17 @@ class PhaseLockTest {
 
     @Test
     void anotherRunsCloseLeavesTheLockAlone() {
-        PhaseLock.lock(mockSector.sector, planet);
+        PhaseLock.lock(game.sector(), planet);
         ChartRun other = new ChartRun("run2", ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
 
-        assertFalse(PhaseLock.runClosing(mockSector.sector, other));
+        assertFalse(PhaseLock.runClosing(game.sector(), other));
 
         assertNotNull(PhaseGateState.lock(gateMarket));
     }
 
     @Test
     void aLockWhoseRunIsGoneIsForgotten() {
-        PhaseLock.lock(mockSector.sector, planet);
+        PhaseLock.lock(game.sector(), planet);
         ChartRuns.delete(RUN_ID);
 
         assertNull(PhaseLock.currentLock(gateMarket));

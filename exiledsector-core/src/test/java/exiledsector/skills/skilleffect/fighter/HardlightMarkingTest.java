@@ -1,10 +1,9 @@
 package exiledsector.skills.skilleffect.fighter;
 
 import com.fs.starfarer.api.combat.DamageAPI;
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -12,7 +11,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -20,7 +18,7 @@ import static org.mockito.Mockito.when;
 class HardlightMarkingTest {
 
     private static ShipAPI ship(String id, int owner, Map<String, Float> magnitudes) {
-        return CombatTestShips.ship(mock(MutableShipStatsAPI.class, RETURNS_DEEP_STUBS)).id(id).owner(owner).dynamic(magnitudes).alive().at(new Vector2f()).build();
+        return TestShip.ship(id).owner(owner).dynamic(magnitudes).build();
     }
 
     @Test
@@ -41,8 +39,8 @@ class HardlightMarkingTest {
         for (int hit = 0; hit < 20; hit++) {
             firstFighter.modifyDamageDealt(null, enemy, damage, new Vector2f(), false);
         }
-        assertEquals(30f, marks.markPercent(enemy), 0.0001f);
-        assertEquals(0f, marks.markPercent(ship("other", 1, Map.of())), 0.0001f);
+        assertEquals(30f, marks.hit(enemy, 0f), 0.0001f);
+        assertEquals(0f, marks.hit(ship("other", 1, Map.of()), 0f), 0.0001f);
     }
 
     @Test
@@ -60,7 +58,7 @@ class HardlightMarkingTest {
             beamFighter.modifyDamageDealt(null, enemy, beamTick, new Vector2f(), false);
         }
 
-        assertEquals(2f, marks.markPercent(enemy), 0.001f);
+        assertEquals(2f, marks.hit(enemy, 0f), 0.001f);
     }
 
     @Test
@@ -71,6 +69,6 @@ class HardlightMarkingTest {
 
         new HardlightMarking.FighterHits(marks).modifyDamageDealt(null, ally, mock(DamageAPI.class), new Vector2f(), false);
 
-        assertEquals(0f, marks.markPercent(ally), 0.0001f);
+        assertEquals(0f, marks.hit(ally, 0f), 0.0001f);
     }
 }

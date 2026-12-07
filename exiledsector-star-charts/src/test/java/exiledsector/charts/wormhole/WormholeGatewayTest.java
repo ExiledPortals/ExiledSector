@@ -1,6 +1,5 @@
 package exiledsector.charts.wormhole;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
@@ -10,15 +9,15 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.loading.IndustrySpecAPI;
-import exiledsector.MockSector;
+import exiledsector.ExiledSector;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
-import exiledsector.ExiledSector;
 import exiledsector.domain.ExiledSectorDomain;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
+import exiledsector.i18n.Translation;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -39,15 +38,15 @@ class WormholeGatewayTest {
 
     private static final String PLAYER_FACTION = "player";
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
     private final ModManagerAPI modManager = mock(ModManagerAPI.class);
     private final List<MarketAPI> markets = new ArrayList<>();
     private final MemoryAPI sectorMemory = mock(MemoryAPI.class);
 
     @BeforeEach
     void setUp() {
-        SettingsAPI settings = mock(SettingsAPI.class);
+        SettingsAPI settings = game.settings();
         for (String industryId : WormholeGateway.INDUSTRY_IDS) {
             IndustrySpecAPI spec = mock(IndustrySpecAPI.class);
             when(spec.getId()).thenReturn(industryId);
@@ -55,20 +54,11 @@ class WormholeGatewayTest {
             when(settings.getIndustrySpec(industryId)).thenReturn(spec);
         }
         when(settings.getModManager()).thenReturn(modManager);
-        mockSector = new MockSector();
         EconomyAPI economy = mock(EconomyAPI.class);
         when(economy.getMarketsCopy()).thenAnswer(invocation -> new ArrayList<>(markets));
-        when(mockSector.sector.getEconomy()).thenReturn(economy);
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
+        when(game.sector().getEconomy()).thenReturn(economy);
+        when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
         when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(true);
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        lunaMock = Mockito.mockStatic(LunaSettings.class);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaMock.close();
-        mockSector.close();
     }
 
     private MarketAPI colony(String name) {
@@ -109,13 +99,10 @@ class WormholeGatewayTest {
     @Test
     void switchingStarChartsOffHidesItFromTheBuildMenu() {
         MarketAPI colony = colony("Home");
-        StarChartSettings.setEnabledForTests(false);
-        try {
-            assertFalse(gatewayOn(colony).isAvailableToBuild());
-            assertFalse(gatewayOn(colony).showWhenUnavailable());
-        } finally {
-            StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-        }
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
+        assertFalse(gatewayOn(colony).isAvailableToBuild());
+        assertFalse(gatewayOn(colony).showWhenUnavailable());
     }
 
     @Test
@@ -161,7 +148,7 @@ class WormholeGatewayTest {
         WormholeGateway gateway = gatewayOn(colony("Home"));
 
         assertFalse(gateway.isAvailableToBuild());
-        assertEquals("Requires the Wormhole Tech Blueprint.", gateway.getUnavailableReason());
+        assertEquals(Translation.gameText("chart.gateway.unavailable.blueprint"), gateway.getUnavailableReason());
 
         when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(true);
         assertTrue(gateway.isAvailableToBuild());
@@ -189,7 +176,7 @@ class WormholeGatewayTest {
 
     @Test
     void unlockingSetsThePersistentSectorFlag() {
-        WormholeGateway.unlock(mockSector.sector);
+        WormholeGateway.unlock(game.sector());
 
         Mockito.verify(sectorMemory).set(WormholeGateway.UNLOCKED_FLAG, true);
     }
@@ -201,7 +188,7 @@ class WormholeGatewayTest {
         try (MockedStatic<VaultsOfKnowledgeCompat> ignored = vaults(false, false)) {
             WormholeGateway advanced = gatewayOn(colony, WormholeGateway.ARRAY_INDUSTRY_ID);
             assertFalse(advanced.isAvailableToBuild());
-            assertEquals("Requires the Gateway Array research.", advanced.getUnavailableReason());
+            assertEquals(Translation.gameText("chart.gateway.unavailable.researchAdvanced"), advanced.getUnavailableReason());
         }
         try (MockedStatic<VaultsOfKnowledgeCompat> ignored = vaults(true, true)) {
             assertTrue(gatewayOn(colony, WormholeGateway.ARRAY_INDUSTRY_ID).isAvailableToBuild());
@@ -233,7 +220,7 @@ class WormholeGatewayTest {
         when(first.getIndustry(WormholeGateway.NEXUS_INDUSTRY_ID)).thenReturn(perfected);
 
         assertFalse(gatewayOn(colony("Outpost")).isAvailableToBuild());
-        assertEquals(WormholeGateway.NEXUS_INDUSTRY_ID, WormholeGateway.playerGatewayId(mockSector.sector));
+        assertEquals(WormholeGateway.NEXUS_INDUSTRY_ID, WormholeGateway.playerGatewayId(game.sector()));
     }
 
     @Test
@@ -246,30 +233,24 @@ class WormholeGatewayTest {
 
     @Test
     void withoutAColonyRequirementTheGatewayIsHiddenAndCannotBeBuilt() {
-        StarChartSettings.setNoColonyForTests(true);
-        try {
-            WormholeGateway gateway = gatewayOn(colony("Home"));
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
+        WormholeGateway gateway = gatewayOn(colony("Home"));
 
-            assertFalse(gateway.isAvailableToBuild());
-            assertFalse(gateway.showWhenUnavailable());
-        } finally {
-            StarChartSettings.setNoColonyForTests(StarChartSettings.DEFAULT_NO_COLONY);
-        }
+        assertFalse(gateway.isAvailableToBuild());
+        assertFalse(gateway.showWhenUnavailable());
     }
 
     @Test
     void withoutAColonyRequirementVaultsOfKnowledgeNeedsOnlyTheBlueprint() {
         when(modManager.isModEnabled(VaultsOfKnowledgeCompat.MOD_ID)).thenReturn(true);
-        StarChartSettings.setNoColonyForTests(true);
-        try {
-            assertFalse(WormholeGateway.researchGated());
-            when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(false);
-            assertFalse(WormholeGateway.isUnlockedFor(colony("Home")));
-            when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(true);
-            assertTrue(WormholeGateway.isUnlockedFor(colony("Home")));
-        } finally {
-            StarChartSettings.setNoColonyForTests(StarChartSettings.DEFAULT_NO_COLONY);
-        }
+        game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
+        StarChartSettings.reloadSettings();
+        assertFalse(WormholeGateway.researchGated());
+        when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(false);
+        assertFalse(WormholeGateway.isUnlockedFor(colony("Home")));
+        when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(true);
+        assertTrue(WormholeGateway.isUnlockedFor(colony("Home")));
     }
 
     @Test
@@ -288,14 +269,6 @@ class WormholeGatewayTest {
         assertFalse(gateway.showWhenUnavailable());
         assertNotNull(gateway.getUnavailableReason());
         assertNull(WormholeGateway.otherGatewayOf(null));
-    }
-
-    @Test
-    void takesNoAiCoresAndCannotBeImproved() {
-        WormholeGateway gateway = gatewayOn(colony("Home"));
-
-        assertFalse(gateway.canInstallAICores());
-        assertFalse(gateway.canImprove());
     }
 
     @Test

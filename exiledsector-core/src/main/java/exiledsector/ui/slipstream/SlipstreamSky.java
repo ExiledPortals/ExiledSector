@@ -82,17 +82,4 @@ public final class SlipstreamSky {
             event.render(painter, projection, alphaMult);
         }
     }
-
-    public boolean isActive() {
-        return event != null;
-    }
-
-    public void clear() {
-        event = null;
-        untilNext = Seeds.between(random, pace.minFirstSeconds(), pace.maxFirstSeconds());
-    }
-
-    SlipstreamEvent event() {
-        return event;
-    }
 }

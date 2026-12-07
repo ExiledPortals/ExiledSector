@@ -24,7 +24,9 @@ class TemporaryGatingSupportTest {
             "ARMOR_PERCENT",
             "SHIELD_ARC_PERCENT",
             "CARGO_CAPACITY_FLAT",
-            "SHIP_RECOVERY_CHANCE_BONUS"
+            "SHIP_RECOVERY_CHANCE_BONUS",
+            "FIGHTER_CREW_LOSS_PERCENT",
+            "FIGHTER_ROLE_TOP_SPEED_PERCENT"
     })
     void effectsTheGameCannotUndoMidBattleDoNotClaimTemporaryGating(String name) {
         SkillEffect effect = SkillEffect.byName(name);
@@ -44,7 +46,8 @@ class TemporaryGatingSupportTest {
             "ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD",
             "WEAPON_DAMAGE_MULT_PER_DMOD",
             "TOP_SPEED_MULT_PER_DMOD",
-            "FIGHTER_REFIT_TIME_MULT"
+            "FIGHTER_REFIT_TIME_MULT",
+            "CONVERTED_HANGAR_REFIT_TIME_MULT"
     })
     void effectsOnStatsTheGameKeepsReadingInCombatOptIn(String name) {
         SkillEffect effect = SkillEffect.byName(name);

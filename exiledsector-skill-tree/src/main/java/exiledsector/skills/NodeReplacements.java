@@ -110,8 +110,4 @@ public final class NodeReplacements {
         String renamed = renamedTypes.get(typeId);
         return renamed != null && known.test(renamed) ? renamed : typeId;
     }
-
-    public static void clear() {
-        LOOKUP.set(Lookup.EMPTY);
-    }
 }

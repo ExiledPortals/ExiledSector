@@ -70,11 +70,6 @@ public final class ModifierSources {
         return source == null ? null : source.ownerId();
     }
 
-    public static Set<ItemKind> parts(String modifierId) {
-        Source source = modifierId == null ? null : SOURCES_BY_MODIFIER.get().get(modifierId);
-        return source == null ? Set.of() : source.parts();
-    }
-
     public static String headerKey(String modifierId) {
         Source source = modifierId == null ? null : SOURCES_BY_MODIFIER.get().get(modifierId);
         return source == null ? null : source.headerKey();
@@ -82,9 +77,5 @@ public final class ModifierSources {
 
     public static Map<String, Source> all() {
         return SOURCES_BY_MODIFIER.get();
-    }
-
-    public static void clear() {
-        SOURCES_BY_MODIFIER.set(Map.of());
     }
 }

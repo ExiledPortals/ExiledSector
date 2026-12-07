@@ -29,10 +29,6 @@ final class FurorListener extends HitSideEffectListener implements AdvanceableLi
         super(ownerShip, MOD_ID_PREFIX);
     }
 
-    float furorPercent() {
-        return furorPercent;
-    }
-
     static float countedDamage(DamageAPI damage, boolean shieldHit) {
         float hitDamage = CombatQueries.hitDamage(damage);
         if (shieldHit) {

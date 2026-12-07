@@ -80,7 +80,7 @@ class SpatialBreachTest {
         BreachTerrainPlugin.Params opened = (BreachTerrainPlugin.Params) params.getValue();
         assertEquals("run1", opened.runId());
         assertEquals(5, opened.tier());
-        assertEquals(BreachRules.growth(5, 2f), opened.growth());
+        assertEquals(BreachRules.growth(5, 2f, 0f), opened.growth());
         assertEquals(BreachRules.cacheCount(5, 2f), opened.caches().size());
         assertEquals(1.5f, opened.cacheItemMult(), 0.001f);
     }
@@ -125,7 +125,7 @@ class SpatialBreachTest {
     @Test
     void theFullyGrownBreachNeverReachesTheEntryWormhole() {
         Vector2f entry = new Vector2f(2600f, 0f);
-        float maxRadius = BreachRules.growth(5, 1f).maxRadius();
+        float maxRadius = BreachRules.growth(5, 1f, 0f).maxRadius();
 
         for (long seed = 0; seed < 20; seed++) {
             Vector2f centre = SpatialBreach.pickCentre(site(ChartGenContext.none(), entry, point -> true), maxRadius, new Random(seed));

@@ -23,10 +23,6 @@ public record LootMultipliers(ItemChances chances, float tierCraftingRarity) {
         return chances.quantity(type);
     }
 
-    public float rarity(DropType type) {
-        return chances.rarity(type);
-    }
-
     public float craftingRarity(DropType craftingSubcategory) {
         return tierCraftingRarity * chances.rarity(craftingSubcategory);
     }

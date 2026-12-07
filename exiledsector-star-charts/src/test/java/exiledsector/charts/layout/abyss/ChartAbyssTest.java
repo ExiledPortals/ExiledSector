@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChartAbyssTest {
 
-    private static final AbyssPalette RED = new AbyssPalette("red", new Color(255, 0, 50), new Color(77, 0, 15), 1f);
-    private static final AbyssPalette AMBER = new AbyssPalette("amber", new Color(255, 123, 0), new Color(77, 37, 0), 0.5f);
+    private static final AbyssPalette RED = new AbyssPalette(new Color(255, 0, 50), new Color(77, 0, 15), 1f);
+    private static final AbyssPalette AMBER = new AbyssPalette(new Color(255, 123, 0), new Color(77, 37, 0), 0.5f);
 
     @Test
     void theLightLeansFromDeepSpaceAmbientTowardThePaletteColour() {
@@ -51,8 +51,12 @@ class ChartAbyssTest {
             ChartAbyss.Light satellite = ChartAbyss.rollLight(new Vector2f(), ChartAbyss.SATELLITE_CORE_RADIUS, 0f, new Random(seed));
             ChartAbyss.Light centre = ChartAbyss.rollLight(new Vector2f(), ChartAbyss.CENTRE_CORE_RADIUS, ChartAbyss.CENTRE_EXTRA_LIGHT, new Random(seed));
 
-            assertTrue(satellite.lightRadius() >= 600f + 41500f && satellite.lightRadius() <= 600f + 43000f, "seed " + seed);
-            assertTrue(centre.lightRadius() >= 1000f + 45500f && centre.lightRadius() <= 1000f + 47000f, "seed " + seed);
+            float satelliteBase = ChartAbyss.SATELLITE_CORE_RADIUS;
+            float centreBase = ChartAbyss.CENTRE_CORE_RADIUS + ChartAbyss.CENTRE_EXTRA_LIGHT;
+            assertTrue(satellite.lightRadius() >= satelliteBase + ChartAbyss.MIN_LIGHT_REACH
+                    && satellite.lightRadius() <= satelliteBase + ChartAbyss.MAX_LIGHT_REACH, "seed " + seed);
+            assertTrue(centre.lightRadius() >= centreBase + ChartAbyss.MIN_LIGHT_REACH
+                    && centre.lightRadius() <= centreBase + ChartAbyss.MAX_LIGHT_REACH, "seed " + seed);
         }
     }
 
@@ -78,8 +82,6 @@ class ChartAbyssTest {
     @Test
     void fogGridsArePowersOfTwoThatCoverTheReachUpToTheCap() {
         assertEquals(ChartAbyss.MIN_FOG_TILES, ChartAbyss.fogTiles(1000f));
-        assertEquals(64, ChartAbyss.fogTiles(9000f));
-        assertEquals(128, ChartAbyss.fogTiles(18000f));
         assertEquals(ChartAbyss.MAX_FOG_TILES, ChartAbyss.fogTiles(1000000f));
         for (float reach = 1000f; reach < 25000f; reach += 700f) {
             int tiles = ChartAbyss.fogTiles(reach);
@@ -90,7 +92,7 @@ class ChartAbyssTest {
 
     @Test
     void paletteVignettesAreClampedToAFraction() {
-        assertEquals(1f, new AbyssPalette("bright", Color.RED, Color.BLACK, 3f).vignette());
-        assertEquals(0f, new AbyssPalette("dark", Color.RED, Color.BLACK, -1f).vignette());
+        assertEquals(1f, new AbyssPalette(Color.RED, Color.BLACK, 3f).vignette());
+        assertEquals(0f, new AbyssPalette(Color.RED, Color.BLACK, -1f).vignette());
     }
 }

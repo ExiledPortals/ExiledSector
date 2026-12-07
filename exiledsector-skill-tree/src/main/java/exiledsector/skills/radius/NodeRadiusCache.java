@@ -77,10 +77,6 @@ public final class NodeRadiusCache {
         return builtDistances == distancesBySize;
     }
 
-    public boolean isCentre(String nodeId) {
-        return nodeIdsWithinBySize.get(SIZES[0]).containsKey(nodeId);
-    }
-
     public Set<String> nodeIdsWithin(String centreId, RadiusSize size) {
         return nodeIdsWithinBySize.get(size).getOrDefault(centreId, Set.of());
     }

@@ -19,7 +19,7 @@ final class NpcNodeBudget {
     NpcNodeBudget(NpcBuildContext context, int freeNodeCount, NpcFreedOp freedOp) {
         this.context = context;
         this.freeNodeCount = freeNodeCount;
-        this.maxNodes = Math.min(freedOp.maxNodeCount(), NpcSkillTreeBuilder.MAX_NODE_COUNT);
+        this.maxNodes = freedOp.maxNodeCount();
         this.opCostPerNode = freedOp.opCostPerNode();
         this.nodeBudget = Math.min(freeNodeCount, maxNodes);
     }

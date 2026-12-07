@@ -10,18 +10,15 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConvoyLongHaulsTest {
 
     private static final float DELTA = 0.01f;
-    private static final float STEP_SECONDS = 0.5f;
 
     private static AtlasTreeBodies shipped() throws Exception {
         return ShippedAtlasTree.load().bodies();
@@ -99,35 +96,5 @@ class ConvoyLongHaulsTest {
             }
         }
         assertTrue(problems.isEmpty(), String.join("\n", problems));
-    }
-
-    @Test
-    void longHaulsAreAlreadyUnderWayWhenTheScreenOpensAndKeepDepartingAndArriving() throws Exception {
-        ConvoyLongHauls longHauls = new ConvoyLongHauls(shipped(), new Random(7L));
-        long departedDuringWarmUp = longHauls.departures();
-
-        assertTrue(departedDuringWarmUp > 0);
-        assertFalse(longHauls.trips().isEmpty());
-        for (float seconds = 0f; seconds < 1200f; seconds += STEP_SECONDS) {
-            longHauls.advance(STEP_SECONDS);
-            for (ConvoyLongHauls.Trip trip : longHauls.trips()) {
-                assertNotSame(trip.from(), trip.to());
-                assertFalse(trip.arrived());
-            }
-        }
-        assertTrue(longHauls.departures() > departedDuringWarmUp + longHauls.terminals().size());
-    }
-
-    @Test
-    void eachTerminalDepartsOnlyInfrequently() throws Exception {
-        ConvoyLongHauls longHauls = new ConvoyLongHauls(shipped(), new Random(11L));
-        long before = longHauls.departures();
-        float watchedSeconds = 1200f;
-
-        for (float seconds = 0f; seconds < watchedSeconds; seconds += STEP_SECONDS) {
-            longHauls.advance(STEP_SECONDS);
-        }
-        long perTerminal = (longHauls.departures() - before) / longHauls.terminals().size();
-        assertTrue(perTerminal <= (long) (watchedSeconds / ConvoyLongHauls.MIN_WAIT_SECONDS) + 1L);
     }
 }

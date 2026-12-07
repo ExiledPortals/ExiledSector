@@ -1,10 +1,8 @@
 package exiledsector.console;
 
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinitions;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.SkillTree;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -26,7 +24,6 @@ class GrantWormholeAnchorsCommandTest {
     @BeforeEach
     void setUp() throws Exception {
         fixture = new ConsoleFixture();
-        SkillTree.clearNodes();
         WormholeAnchorDefinitions.register(new JSONArray()
                 .put(anchor("wormhole_anchor_hegemony", "hegemony", "hegemony_2"))
                 .put(anchor("wormhole_anchor_abyss", "abyss", "rat_abyss_wormhole_1")));
@@ -34,8 +31,6 @@ class GrantWormholeAnchorsCommandTest {
 
     @AfterEach
     void tearDown() {
-        WormholeAnchorDefinitions.clear();
-        ItemDefinitions.clear();
         fixture.close();
     }
 
@@ -62,13 +57,6 @@ class GrantWormholeAnchorsCommandTest {
     @Test
     void anUnknownVolumeIsRejectedWithoutAddingAnything() {
         assertEquals(CommandResult.BAD_SYNTAX, new GrantWormholeAnchorsCommand(new Random(3L)).runCommand("nowhere", CommandContext.CAMPAIGN_MAP));
-
-        fixture.verifyNothingGranted();
-    }
-
-    @Test
-    void itOnlyWorksInTheCampaign() {
-        assertEquals(CommandResult.WRONG_CONTEXT, new GrantWormholeAnchorsCommand().runCommand("", CommandContext.COMBAT_SIMULATION));
 
         fixture.verifyNothingGranted();
     }

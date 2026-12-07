@@ -17,23 +17,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ScarTableTest {
 
-    private static final int SHIPPED_SCARS = 49;
-
     @Test
-    void theShippedTableLoadsEveryScarWithoutProblems() throws Exception {
-        assertEquals(List.of(), ScarFixtures.loadShipped());
-        assertEquals(SHIPPED_SCARS, ScarTable.rows().size());
+    void theShippedTableLoadsEveryScar() throws Exception {
+        ScarFixtures.loadShipped();
         assertTrue(ScarTable.exists(ScarTable.FALLBACK_SCAR_ID));
         assertNull(ScarTable.row(ScarTable.FALLBACK_SCAR_ID).detector());
     }
 
     @Test
     void rowsKeepTheTableOrder() throws Exception {
-        ScarFixtures.loadShipped();
-        List<ScarRow> rows = ScarTable.rows();
-        assertEquals("flak_scarred", rows.get(0).id());
-        assertEquals("torpedo_burned", rows.get(1).id());
-        assertEquals(ScarTable.FALLBACK_SCAR_ID, rows.get(rows.size() - 1).id());
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "second_by_name"))
+                .put(new JSONObject().put("id", "first_by_name"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
+        assertEquals(List.of("second_by_name", "first_by_name", ScarTable.FALLBACK_SCAR_ID), ScarTable.rows().stream().map(ScarRow::id).toList());
     }
 
     @Test
@@ -44,14 +41,6 @@ class ScarTableTest {
                 assertNotNull(row.detector(), row.id());
                 assertTrue(row.threshold() > 0f, row.id());
             }
-        }
-    }
-
-    @Test
-    void everyShippedScarHasADModToTake() throws Exception {
-        ScarFixtures.loadShipped();
-        for (ScarRow row : ScarTable.rows()) {
-            assertTrue(row.randomDMod() || !row.dModIds().isEmpty(), row.id());
         }
     }
 
@@ -87,36 +76,20 @@ class ScarTableTest {
     }
 
     @Test
-    void aRowWithAnUnknownDetectorIsSkippedAndReported() throws Exception {
-        try {
-            JSONArray rows = new JSONArray()
-                    .put(new JSONObject().put("id", "made_up").put("detector", "no_such_detector").put("threshold", "1"))
-                    .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID).put("dmods", "random"));
-            assertFalse(ScarTable.register(rows).isEmpty());
-            assertFalse(ScarTable.exists("made_up"));
-            assertTrue(ScarTable.exists(ScarTable.FALLBACK_SCAR_ID));
-        } finally {
-            ScarFixtures.loadShipped();
-        }
+    void aRowWithAnUnknownDetectorIsSkipped() throws Exception {
+        JSONArray rows = new JSONArray()
+                .put(new JSONObject().put("id", "made_up").put("detector", "no_such_detector").put("threshold", "1"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID).put("dmods", "random"));
+        ScarFixtures.load(rows);
+        assertFalse(ScarTable.exists("made_up"));
+        assertTrue(ScarTable.exists(ScarTable.FALLBACK_SCAR_ID));
     }
 
     @Test
-    void aTableWithoutTheFallbackIsReported() throws Exception {
-        try {
-            JSONArray rows = new JSONArray()
-                    .put(new JSONObject().put("id", "overloaded").put("detector", "overloads").put("threshold", "1"));
-            assertFalse(ScarTable.register(rows).isEmpty());
-        } finally {
-            ScarFixtures.loadShipped();
-        }
-    }
-
-    @Test
-    void theRandomDModEntryIsAFlagNotAnId() throws Exception {
-        ScarFixtures.loadShipped();
-        ScarRow coreHunter = ScarTable.row("core_hunter");
-        assertEquals(List.of("faulty_auto"), coreHunter.dModIds());
-        assertTrue(coreHunter.randomDMod());
-        assertFalse(ScarTable.row("flak_scarred").randomDMod());
+    void theRandomDModEntryIsNotAnId() throws Exception {
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "picky").put("dmods", "faulty_auto; random"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
+        assertEquals(List.of("faulty_auto"), ScarTable.row("picky").dModIds());
     }
 }

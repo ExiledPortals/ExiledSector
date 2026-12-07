@@ -1,47 +1,40 @@
 package exiledsector.ui.anchor;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.ModManagerAPI;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.RepLevel;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SpecialItemData;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.characters.RelationshipAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.impl.campaign.rulecmd.FireAll;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.MutableValue;
-import exiledsector.MockSector;
 import exiledsector.items.ItemData;
 import exiledsector.items.anchor.AnchorRows;
 import exiledsector.items.anchor.JanusDevice;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.unlock.NodeGates;
-import lunalib.lunaSettings.LunaSettings;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -53,13 +46,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ExiledSectorAnchorSaleOptionTest {
 
     private static final String ANCHOR = "wormhole_anchor_redacted";
@@ -67,11 +58,11 @@ class ExiledSectorAnchorSaleOptionTest {
     private static final String WITHHELD_FLAG = "$test_remnantFought";
     private static final int PRICE = 200000;
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private MockedStatic<AddRemoveCommodity> addRemoveMock;
     private MockedStatic<FireAll> fireAllMock;
-    private MockSector mockSector;
-    private final Map<String, Object> memoryValues = new HashMap<>();
     private final MutableValue credits = new MutableValue(PRICE);
     private CargoAPI cargo;
     private InteractionDialogAPI dialog;
@@ -81,30 +72,19 @@ class ExiledSectorAnchorSaleOptionTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean(anyString(), anyString())).thenReturn(null);
         addRemoveMock = Mockito.mockStatic(AddRemoveCommodity.class);
         fireAllMock = Mockito.mockStatic(FireAll.class);
-        memoryValues.put(JanusDevice.FLAG, true);
-        memoryValues.put(WITHHELD_FLAG, true);
-        MemoryAPI sectorMemory = mock(MemoryAPI.class);
-        when(sectorMemory.getBoolean(anyString())).thenAnswer(call -> Boolean.TRUE.equals(memoryValues.get(call.<String>getArgument(0))));
-        doAnswer(call -> memoryValues.put(call.getArgument(0), call.getArgument(1))).when(sectorMemory).set(anyString(), any());
-        mockSector = new MockSector();
-        when(mockSector.sector.getMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        when(mockSector.sector.getPlayerMemoryWithoutUpdate()).thenReturn(sectorMemory);
-        SettingsAPI settings = mock(SettingsAPI.class);
-        when(settings.getModManager()).thenReturn(mock(ModManagerAPI.class));
-        mockSector.global.when(Global::getSettings).thenReturn(settings);
-        cargo = mockSector.cargo();
+        when(game.sector().getPlayerMemoryWithoutUpdate()).thenReturn(game.memory());
+        game.memory().set(JanusDevice.FLAG, true);
+        game.memory().set(WITHHELD_FLAG, true);
+        game.settings();
+        cargo = game.cargo();
         when(cargo.getCredits()).thenReturn(credits);
         when(cargo.getStacksCopy()).thenReturn(List.of());
         NodeGates.register(new JSONObject("{\"gate_remnant_fought\": {\"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \""
                 + WITHHELD_FLAG + "\"}]}}"));
-        SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
-        SkillTree.registerType(exitType);
-        SkillTree.register(new SkillNode("REDACTED_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE,
-                List.of("REDACTED", "gate_remnant_fought")));
+        SkillTree.register(new SkillNode("REDACTED_2", TestTrees.registered(TestTrees.type("wormhole_exit", "Wormhole Exit", SkillTier.WORMHOLE_EXIT).build()),
+                List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("REDACTED", "gate_remnant_fought")));
         WormholeAnchorDefinitions.register(new JSONArray().put(AnchorRows.row(ANCHOR, "REDACTED", "REDACTED_2").put("price", String.valueOf(PRICE))));
         dialog = mock(InteractionDialogAPI.class);
         options = mock(OptionPanelAPI.class);
@@ -120,14 +100,9 @@ class ExiledSectorAnchorSaleOptionTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
-        SkillTreeSetting.setEnabledForTests(SkillTreeSetting.DEFAULT_ENABLED);
-        WormholeAnchorDefinitions.clear();
-        NodeGates.register(new JSONObject("{}"));
-        mockSector.close();
+    void tearDown() {
         fireAllMock.close();
         addRemoveMock.close();
-        lunaSettingsMock.close();
     }
 
     private boolean run(String... params) {
@@ -156,10 +131,10 @@ class ExiledSectorAnchorSaleOptionTest {
 
     @Test
     void nothingIsOfferedWhileTheAnchorIsWithheldOrTheSkillTreeIsOff() {
-        memoryValues.put(WITHHELD_FLAG, false);
+        game.memory().set(WITHHELD_FLAG, false);
         assertFalse(run(ANCHOR, "FRIENDLY"));
 
-        memoryValues.put(WITHHELD_FLAG, true);
+        game.memory().set(WITHHELD_FLAG, true);
         SkillTreeSetting.setEnabledForTests(false);
         assertFalse(run(ANCHOR, "FRIENDLY"));
 

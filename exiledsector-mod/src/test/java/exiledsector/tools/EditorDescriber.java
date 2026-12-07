@@ -1,12 +1,15 @@
 package exiledsector.tools;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.LocaleChain;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.items.modifier.Luck;
 import exiledsector.charts.effect.ChartEffects;
 import exiledsector.charts.tree.AtlasTreeData;
 import exiledsector.charts.tree.AtlasTreeType;
@@ -62,12 +65,12 @@ public final class EditorDescriber {
     private JSONObject describeWithStrings(JSONObject request, JSONObject strings) throws JSONException {
         Catalogue previousCatalogue = I18n.catalogue();
         Catalogue requestCatalogue = new Catalogue(LocaleChain.ENGLISH, I18n.flatten(strings));
-        I18n.install(requestCatalogue);
+        I18n.install(requestCatalogue, requestCatalogue);
         try {
             JSONObject response = describe(request);
             return response.put("keys", new JSONArray(requestCatalogue.requestedKeys()));
         } finally {
-            I18n.install(previousCatalogue);
+            I18n.install(previousCatalogue, previousCatalogue);
         }
     }
 
@@ -153,7 +156,7 @@ public final class EditorDescriber {
     private static JSONObject describeAtlasTypeOrError(AtlasTreeType type) throws JSONException {
         try {
             JSONArray body = new JSONArray();
-            for (StyledText line : AtlasTreeNodeText.tooltipBody(type)) {
+            for (StyledText line : AtlasTreeNodeText.tooltipBody(type, Luck.BASE_ROLLS)) {
                 body.put(line.toMarkup());
             }
             return new JSONObject()
@@ -247,7 +250,8 @@ public final class EditorDescriber {
         }
         String themeTagsCsv = projectFileText(ThemeTags.PATH);
         if (!themeTagsCsv.equals(registeredTableTexts.put(ThemeTags.PATH, themeTagsCsv))) {
-            ThemeTags.register(ProjectFiles.csvRowsOf(themeTagsCsv));
+            TestCsv.serve(Global.getSettings(), "tag", ThemeTags.PATH, ProjectFiles.csvRowsOf(themeTagsCsv));
+            ThemeTags.load();
         }
     }
 

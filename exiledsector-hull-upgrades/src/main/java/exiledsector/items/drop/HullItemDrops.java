@@ -1,10 +1,8 @@
 package exiledsector.items.drop;
 
-import com.fs.starfarer.api.Global;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemKind;
-import exiledsector.items.ItemUnlock;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.schematic.RefitSchematic;
@@ -29,10 +27,6 @@ public final class HullItemDrops {
     public static List<ShipSchematic> rollMasterSchematic(String siteId, Random random, float chanceMult) {
         SalvageSiteDrops.Rule rule = SalvageSiteDrops.activeRule(siteId);
         return rule == null || rule.chances().isEmpty() ? List.of() : MasterSchematic.rollSalvage(rule.chances().get(0) * chanceMult, random);
-    }
-
-    public static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {
-        return rollHullItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
     }
 
     public static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances, Predicate<ItemDefinition> uniqueAllowed) {

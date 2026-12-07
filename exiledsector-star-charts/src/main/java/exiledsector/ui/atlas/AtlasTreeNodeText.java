@@ -22,17 +22,9 @@ public final class AtlasTreeNodeText {
     private AtlasTreeNodeText() {
     }
 
-    public static List<StyledText> tooltipBody(AtlasTreeType type) {
-        return tooltipBody(type, Luck.BASE_ROLLS);
-    }
-
     public static List<StyledText> tooltipBody(AtlasTreeType type, int luckyRolls) {
         return body(type, type.tier() == SkillTier.ROOT
                 ? Translation.msg("atlasTree.pointsSource").arg("max", AtlasState.MAX_ATLAS_SKILL_POINTS).styled() : null, luckyRolls);
-    }
-
-    static List<StyledText> body(AtlasTreeType type, StyledText extraLine) {
-        return body(type, extraLine, Luck.BASE_ROLLS);
     }
 
     static List<StyledText> body(AtlasTreeType type, StyledText extraLine, int luckyRolls) {

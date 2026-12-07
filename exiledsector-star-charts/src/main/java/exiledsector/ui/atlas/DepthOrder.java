@@ -63,8 +63,4 @@ final class DepthOrder<K> {
     int part(int rank) {
         return parts[drawOrder[rank]];
     }
-
-    float depth(int rank) {
-        return depths[drawOrder[rank]];
-    }
 }

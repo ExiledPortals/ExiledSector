@@ -10,8 +10,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
-import exiledsector.skills.skilleffect.CombatTestShips;
-import exiledsector.skills.skilleffect.CombatTestShips.ShipBuilder;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -35,11 +34,9 @@ class ConcussionShellListenerTest {
 
     @BeforeEach
     void setUp() {
-        ShipBuilder shooter = CombatTestShips.ship().owner(0).dynamic(ConcussionShellListener.CHANCE_PERCENT_KEY, 10f);
-        ship = shooter.build();
-        dynamic = shooter.dynamicStats();
-        ballisticRateOfFire = new MutableStat(1f);
-        when(shooter.stats().getBallisticRoFMult()).thenReturn(ballisticRateOfFire);
+        ship = TestShip.ship().owner(0).dynamic(ConcussionShellListener.CHANCE_PERCENT_KEY, 10f).build();
+        dynamic = ship.getMutableStats().getDynamic();
+        ballisticRateOfFire = ship.getMutableStats().getBallisticRoFMult();
 
         enemy = mock(ShipAPI.class);
         when(enemy.getOwner()).thenReturn(1);
@@ -120,7 +117,7 @@ class ConcussionShellListenerTest {
 
     @Test
     void mediumBallisticHitsRollTheirOwnChance() {
-        when(dynamic.getValue(ConcussionShellListener.MEDIUM_CHANCE_PERCENT_KEY, 0f)).thenReturn(10f);
+        dynamic.getMod(ConcussionShellListener.MEDIUM_CHANCE_PERCENT_KEY).modifyFlat("test", 10f);
 
         hit(0.5, shotFrom(WeaponSize.MEDIUM, WeaponType.BALLISTIC), new Vector2f(), false);
         hit(0.05, shotFrom(WeaponSize.SMALL, WeaponType.BALLISTIC), new Vector2f(), false);

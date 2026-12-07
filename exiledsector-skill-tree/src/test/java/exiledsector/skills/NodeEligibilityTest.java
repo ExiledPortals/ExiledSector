@@ -7,7 +7,6 @@ import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 import java.util.Set;
@@ -17,7 +16,6 @@ import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NodeEligibilityTest {
 
     private static final ShipFacts FRONT_SHIELDED_FRIGATE = facts(ShieldType.FRONT, Set.of());
@@ -37,9 +35,7 @@ class NodeEligibilityTest {
     }
 
     private static SkillNode node(String id, SkillType type) {
-        SkillNode node = new SkillNode(id, type, List.of("root"), 0f, 0f);
-        SkillTree.register(node);
-        return node;
+        return TestTrees.node(id, type, "root");
     }
 
     private static SkillType effectType(String id, SkillEffect effect) {
@@ -51,7 +47,7 @@ class NodeEligibilityTest {
     }
 
     private NodeEligibility.Block check(SkillNode node, SkillType option, ShipFacts ship) {
-        return NodeEligibility.check(node, option, NodeEligibility.Context.of(data, ship, null));
+        return NodeEligibility.check(node, option, NodeEligibility.Context.of(data, ship, null, null));
     }
 
     @Test
@@ -60,7 +56,7 @@ class NodeEligibilityTest {
         SkillNode slot = choiceNode("slot", type("slot_type", SkillTier.SMALL), hull);
 
         NodeEligibility.Block unlocked = check(slot, null, FRONT_SHIELDED_FRIGATE);
-        NodeEligibility.Block locked = NodeEligibility.check(slot, null, NodeEligibility.Context.of(data, FRONT_SHIELDED_FRIGATE, type -> true));
+        NodeEligibility.Block locked = NodeEligibility.check(slot, null, NodeEligibility.Context.of(data, FRONT_SHIELDED_FRIGATE, type -> true, null));
 
         for (NodeEligibility.Block block : List.of(unlocked, locked)) {
             assertEquals(NodeEligibility.Kind.INVALID_OPTION, block.kind());

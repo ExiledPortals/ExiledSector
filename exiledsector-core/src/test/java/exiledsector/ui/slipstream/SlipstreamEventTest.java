@@ -2,6 +2,7 @@ package exiledsector.ui.slipstream;
 
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.Random;
@@ -9,6 +10,10 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class SlipstreamEventTest {
 
@@ -22,12 +27,12 @@ class SlipstreamEventTest {
     void theStreamIsLaidBehindTheGhostsAndCoversTheRouteOnceTheyCross() {
         SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, SlipstreamShade.NONE, new Random(4));
         advance(event, CROSSING_SECONDS / 2f);
-        float halfway = event.stream().laidLength();
+        float halfway = streamOf(event).laidLength();
         assertTrue(halfway > ROUTE.length() * 0.4f && halfway < ROUTE.length() * 0.6f, "laid " + halfway);
 
         advance(event, CROSSING_SECONDS);
-        assertEquals(ROUTE.length(), event.stream().laidLength(), 0.01f);
-        assertTrue(event.stream().alphaAt(ROUTE.length() / 2f) > 0.9f);
+        assertEquals(ROUTE.length(), streamOf(event).laidLength(), 0.01f);
+        assertTrue(streamOf(event).alphaAt(ROUTE.length() / 2f) > 0.9f);
     }
 
     @Test
@@ -35,7 +40,7 @@ class SlipstreamEventTest {
         SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, SlipstreamShade.NONE, new Random(9));
         float lingerFloor = CROSSING_SECONDS + SlipstreamEvent.LINGER_SECONDS - SlipstreamEvent.LINGER_JITTER_SECONDS;
         advance(event, lingerFloor - 0.1f);
-        assertFalse(event.stream().isDissolving());
+        assertFalse(streamOf(event).isDissolving());
         assertFalse(event.isOver());
 
         float elapsed = lingerFloor;
@@ -53,7 +58,7 @@ class SlipstreamEventTest {
     void theEndsOfTheStreamAreAlwaysInvisible() {
         SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, SlipstreamShade.NONE, new Random(2));
         advance(event, CROSSING_SECONDS * 2f);
-        Slipstream stream = event.stream();
+        Slipstream stream = streamOf(event);
 
         assertEquals(0f, stream.alphaOf(0));
         assertEquals(0f, stream.alphaOf(stream.segments().size() - 1));
@@ -64,12 +69,12 @@ class SlipstreamEventTest {
         float startDistance = ROUTE.length() / 2f;
         SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, startDistance, SlipstreamShade.NONE, new Random(6));
         event.advance(STEP);
-        assertTrue(event.stream().laidLength() >= startDistance - ROUTE.width(), "laid " + event.stream().laidLength());
+        assertTrue(streamOf(event).laidLength() >= startDistance - ROUTE.width(), "laid " + streamOf(event).laidLength());
 
         float lingerFloor = CROSSING_SECONDS / 2f + SlipstreamEvent.LINGER_SECONDS - SlipstreamEvent.LINGER_JITTER_SECONDS;
         advance(event, lingerFloor - 0.1f);
-        assertEquals(ROUTE.length(), event.stream().laidLength(), 0.01f);
-        assertFalse(event.stream().isDissolving());
+        assertEquals(ROUTE.length(), streamOf(event).laidLength(), 0.01f);
+        assertFalse(streamOf(event).isDissolving());
     }
 
     @Test
@@ -77,7 +82,7 @@ class SlipstreamEventTest {
         SlipstreamShade darkerEastward = (x, y) -> Math.max(0f, Math.min(1f, -x / 4000f + 0.5f));
         SlipstreamEvent event = new SlipstreamEvent(ROUTE, SPEED, 0f, darkerEastward, new Random(4));
         advance(event, CROSSING_SECONDS * 1.5f);
-        Slipstream stream = event.stream();
+        Slipstream stream = streamOf(event);
 
         float west = stream.alphaAt(ROUTE.length() * 0.25f);
         float middle = stream.alphaAt(ROUTE.length() * 0.5f);
@@ -97,6 +102,14 @@ class SlipstreamEventTest {
         }
         assertEquals(0f, minimum, 0.0001f);
         assertEquals(1f, maximum, 0.0001f);
+    }
+
+    private static Slipstream streamOf(SlipstreamEvent event) {
+        SlipstreamPainter painter = mock(SlipstreamPainter.class);
+        event.render(painter, mock(SlipstreamProjection.class), 1f);
+        ArgumentCaptor<Slipstream> painted = ArgumentCaptor.forClass(Slipstream.class);
+        verify(painter).paintStream(painted.capture(), any(), anyFloat());
+        return painted.getValue();
     }
 
     private static void advance(SlipstreamEvent event, float seconds) {

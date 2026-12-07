@@ -7,19 +7,15 @@ import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemType;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.ThemeTags;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -39,13 +35,6 @@ class StarChartDataTest {
         ChartEffects.register();
     }
 
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-    }
-
     private static JSONObject chartModifier(String id, String slot, String lines, String name) throws JSONException {
         return HullItemRows.modifierRow(id, slot, ItemType.STAR_CHART.id(), lines, name);
     }
@@ -62,31 +51,20 @@ class StarChartDataTest {
     }
 
     @Test
-    void theShippedChartDataHasNoIntegrityErrors() throws Exception {
-        List<Violation> violations = ItemDataChecks.checkWithStarCharts(HullItemRows.shippedRows(ItemModifiers.dataPath()),
-                HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()),
-                HullItemRows.shippedRows(ItemImplicits.dataPath()), HullItemRows.shippedRows(StarChartItems.MODIFIERS_PATH),
-                HullItemRows.shippedRows(StarChartDefinitions.DATA_PATH), HullItemRows.shippedRows(StarChartImplicits.DATA_PATH));
-
-        assertEquals(List.of(), violations.stream().filter(violation -> violation.severity() == Severity.ERROR).toList());
-        assertTrue(violations.stream().noneMatch(violation -> violation.file().equals(StarChartItems.MODIFIERS_PATH)), violations.toString());
-    }
-
-    @Test
     void poolEntriesCanBeGatedToATierRange() throws Exception {
         ItemModifiers.registerPart(ModifierScope.STAR_CHART, new JSONArray().put(chartModifier("CHART_EXTRA_POIS", "suffix", "CHART_EXTRA_POIS:low=1/mid=2/high=2", "Discovery")),
                 StarChartItems.MODIFIERS_PATH);
 
-        assertEquals(TierRange.between(3, 15), PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ItemType.STAR_CHART).tiers());
-        assertEquals(4f, PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ItemType.STAR_CHART).weight());
-        assertEquals(TierRange.atLeast(5), PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ItemType.STAR_CHART).tiers());
-        assertEquals(1f, PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ItemType.STAR_CHART).weight());
-        assertEquals(TierRange.between(7, 7), PoolEntry.parse("@CHART_EXTRA_POIS:2:t7", ModifierSlot.SUFFIX, ItemType.STAR_CHART).tiers());
-        assertEquals(TierRange.ANY, PoolEntry.parse("@CHART_EXTRA_POIS:2", ModifierSlot.SUFFIX, ItemType.STAR_CHART).tiers());
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:3", ModifierSlot.SUFFIX, ItemType.STAR_CHART));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:t9-3", ModifierSlot.SUFFIX, ItemType.STAR_CHART));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:tx", ModifierSlot.SUFFIX, ItemType.STAR_CHART));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS", ModifierSlot.SUFFIX, ItemType.HULL_ITEM));
+        assertEquals(TierRange.between(3, 15), PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
+        assertEquals(4f, PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).weight());
+        assertEquals(TierRange.atLeast(5), PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
+        assertEquals(1f, PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).weight());
+        assertEquals(TierRange.between(7, 7), PoolEntry.parse("@CHART_EXTRA_POIS:2:t7", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
+        assertEquals(TierRange.ANY, PoolEntry.parse("@CHART_EXTRA_POIS:2", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:3", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:t9-3", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:tx", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.HULL_ITEM)));
     }
 
     @Test

@@ -2,12 +2,9 @@ package exiledsector.charts;
 
 import exiledsector.items.starchart.StarChart;
 import exiledsector.modifiers.TierRange;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,57 +12,47 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StarChartSettingsTest {
 
-    private MockedStatic<LunaSettings> lunaSettingsMock;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class);
-    }
-
-    @AfterEach
-    void tearDown() {
-        lunaSettingsMock.close();
-    }
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private void configure(StarChartSettings.WormholeEntries setting, Integer entries) {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", setting.fieldId())).thenReturn(entries);
+        game.luna().set(setting.fieldId(), entries);
+    }
+
+    private static int defaultEntries(int groupIndex) {
+        return StarChartSettings.ENTRIES.get(groupIndex).defaultEntries();
     }
 
     @Test
     void starChartsAreOnUnlessSwitchedOff() {
-        try {
-            lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", StarChartSettings.ENABLED_FIELD_ID)).thenReturn(null);
-            StarChartSettings.reloadSettings();
-            assertTrue(StarChartSettings.enabled());
+        StarChartSettings.reloadSettings();
+        assertTrue(StarChartSettings.enabled());
 
-            lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", StarChartSettings.ENABLED_FIELD_ID)).thenReturn(false);
-            StarChartSettings.reloadSettings();
-            assertFalse(StarChartSettings.enabled());
-        } finally {
-            StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-        }
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
+        assertFalse(StarChartSettings.enabled());
     }
 
     @Test
-    void eachTierGroupHasItsOwnEntriesDefaultingToSixThreeAndOne() {
-        StarChartSettings.ENTRIES.forEach(setting -> configure(setting, null));
-
-        assertEquals(6, StarChartSettings.wormholeEntries(1));
-        assertEquals(6, StarChartSettings.wormholeEntries(5));
-        assertEquals(3, StarChartSettings.wormholeEntries(6));
-        assertEquals(3, StarChartSettings.wormholeEntries(10));
-        assertEquals(1, StarChartSettings.wormholeEntries(11));
-        assertEquals(1, StarChartSettings.wormholeEntries(StarChart.HIGHEST_TIER));
-        assertEquals(6, StarChartSettings.wormholeEntries(TierRange.NO_TIER), "a tierless open counts as the lowest tier");
+    void eachTierGroupHasItsOwnEntriesDefaultingToItsGroupsDefault() {
+        int low = defaultEntries(0);
+        int mid = defaultEntries(1);
+        int high = defaultEntries(2);
+        assertEquals(low, StarChartSettings.wormholeEntries(1));
+        assertEquals(low, StarChartSettings.wormholeEntries(5));
+        assertEquals(mid, StarChartSettings.wormholeEntries(6));
+        assertEquals(mid, StarChartSettings.wormholeEntries(10));
+        assertEquals(high, StarChartSettings.wormholeEntries(11));
+        assertEquals(high, StarChartSettings.wormholeEntries(StarChart.HIGHEST_TIER));
+        assertEquals(low, StarChartSettings.wormholeEntries(TierRange.NO_TIER), "a tierless open counts as the lowest tier");
     }
 
     @Test
     void readsTheConfiguredEntriesOfTheChartsGroup() {
-        StarChartSettings.ENTRIES.forEach(setting -> configure(setting, null));
         configure(StarChartSettings.entriesFor(7), 4);
 
         assertEquals(4, StarChartSettings.wormholeEntries(7));
-        assertEquals(6, StarChartSettings.wormholeEntries(2));
+        assertEquals(defaultEntries(0), StarChartSettings.wormholeEntries(2));
     }
 
     @Test
@@ -79,26 +66,24 @@ class StarChartSettingsTest {
     }
 
     @Test
-    void readsTheFleetLimitWithinItsRangeAndDefaultsToFourteen() {
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", StarChartSettings.FLEET_LIMIT_FIELD_ID)).thenReturn(null);
-        assertEquals(14, StarChartSettings.fleetLimit());
+    void readsTheFleetLimitWithinItsRangeAndDefaultsToItsDefault() {
+        assertEquals(StarChartSettings.DEFAULT_FLEET_LIMIT, StarChartSettings.fleetLimit());
 
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", StarChartSettings.FLEET_LIMIT_FIELD_ID)).thenReturn(4);
+        game.luna().set(StarChartSettings.FLEET_LIMIT_FIELD_ID, 4);
         assertEquals(4, StarChartSettings.fleetLimit());
 
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", StarChartSettings.FLEET_LIMIT_FIELD_ID)).thenReturn(0);
+        game.luna().set(StarChartSettings.FLEET_LIMIT_FIELD_ID, 0);
         assertEquals(StarChartSettings.MIN_FLEET_LIMIT, StarChartSettings.fleetLimit());
 
-        lunaSettingsMock.when(() -> LunaSettings.getInt("exiledSector", StarChartSettings.FLEET_LIMIT_FIELD_ID)).thenReturn(99);
+        game.luna().set(StarChartSettings.FLEET_LIMIT_FIELD_ID, 99);
         assertEquals(StarChartSettings.MAX_FLEET_LIMIT, StarChartSettings.fleetLimit());
     }
 
     @Test
     void showsTheDebugToolsOnlyWhenTheirSwitchIsOn() {
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", StarChartSettings.DEBUG_TOOLS_FIELD_ID)).thenReturn(null);
         assertFalse(StarChartSettings.debugTools());
 
-        lunaSettingsMock.when(() -> LunaSettings.getBoolean("exiledSector", StarChartSettings.DEBUG_TOOLS_FIELD_ID)).thenReturn(true);
+        game.luna().set(StarChartSettings.DEBUG_TOOLS_FIELD_ID, true);
         assertTrue(StarChartSettings.debugTools());
     }
 }

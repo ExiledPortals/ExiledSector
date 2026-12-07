@@ -1,29 +1,25 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.MockSector;
+import exiledsector.skills.DamageTakenCaps;
 import exiledsector.skills.NpcBonusScaling;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashMap;
 import java.util.List;
@@ -34,28 +30,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NpcBonusScalingTest {
 
     private static final float TOLERANCE = 0.001f;
 
-    private MockSector mockSector;
-    private MockedStatic<LunaSettings> lunaSettingsMock;
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
     private int nodeCount;
-
-    @BeforeEach
-    void setUp() {
-        lunaSettingsMock = Mockito.mockStatic(LunaSettings.class, invocation -> null);
-        mockSector = new MockSector();
-        ResolvedTree.clearCache();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        lunaSettingsMock.close();
-        ResolvedTree.clearCache();
-    }
 
     @Test
     void bonusesAreMultipliedWhileDrawbacksStayAsWritten() {
@@ -122,7 +104,7 @@ class NpcBonusScalingTest {
 
         Map<String, Float> magnitudes = magnitudesByModId(ResolvedTrees.of(shipData, HullSize.CRUISER, 3f), DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT);
 
-        assertEquals(Map.of("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT", -80f), magnitudes);
+        assertEquals(Map.of("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT", -DamageTakenCaps.MAX_REDUCTION_PERCENT), magnitudes);
     }
 
     @Test
@@ -181,7 +163,7 @@ class NpcBonusScalingTest {
         nodeCount++;
         SkillType type = new SkillType.Builder("type_" + nodeCount, "Type", "a.png", SkillTier.SMALL)
                 .effects(List.of(effect)).tags(tags).build();
-        SkillNode node = new SkillNode("node_" + nodeCount, type, List.of(), 0f, 0f);
+        SkillNode node = new SkillNode("node_" + nodeCount, type, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
         SkillTree.register(node);
         ShipTrees.allocate(shipData, node, 1);
     }

@@ -45,7 +45,7 @@ public final class HullUpgradePanel extends HoloPanel {
 
     public enum SectionState {UNLOCKED, AVAILABLE, RESTRICTED, NO_POINTS}
 
-    public record SectionEntry(ShipSection section, SectionState state, String requirementText, String itemIconPath) {
+    public record SectionEntry(ShipSection section, SectionState state, String itemIconPath) {
     }
 
     public record SchematicEntry(RefitSchematic schematic, int inStorage, HullUpgradeRules.UpgradeBlock block) {
@@ -57,11 +57,10 @@ public final class HullUpgradePanel extends HoloPanel {
     public record ChartProgress(boolean chartsEnabled, int nextTier) {
     }
 
-    public record View(int points, int unspentPoints, int maxPoints, List<SchematicEntry> schematics, ChartProgress chartProgress,
+    public record View(int points, int maxPoints, List<SchematicEntry> schematics, ChartProgress chartProgress,
                        List<SectionEntry> sections, MasterSchematicEntry masterSchematic) {
     }
 
-    public static final float WIDTH = ItemStoragePanel.WIDTH;
     private static final int SECTION_COLUMNS = 3;
     private static final float UPGRADE_TILE_SIZE = 64f;
     private static final float POINTS_WIDTH = 80f;

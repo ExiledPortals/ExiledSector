@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.skills.skilleffect.ShipDestructionWatch.DestroyedShip;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -31,7 +32,7 @@ class ShipDestructionWatchTest {
 
     private final List<ShipAPI> battleShips = new ArrayList<>();
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
     private DestructionWatchHarness destructionWatch;
 
@@ -62,8 +63,8 @@ class ShipDestructionWatchTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        destructionWatch = new DestructionWatchHarness(combat.global(), engine, battleShips);
+        engine = game.engine();
+        destructionWatch = new DestructionWatchHarness(game.global(), engine, battleShips);
     }
 
     private ShipAPI ship(int owner) {
@@ -195,7 +196,7 @@ class ShipDestructionWatchTest {
         verify(engine, times(1)).addPlugin(any(ShipDestructionWatch.class));
 
         engine.getCustomData().clear();
-        combat.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
         new RecordingSubscriber(ship(PLAYER));
         assertFalse(engine.getCustomData().containsKey(ShipDestructionWatch.CUSTOM_DATA_KEY));
     }

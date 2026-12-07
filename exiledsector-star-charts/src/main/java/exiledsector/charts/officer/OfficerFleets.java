@@ -134,10 +134,6 @@ public final class OfficerFleets {
         }
     }
 
-    static void dress(CampaignFleetAPI fleet, AtlasOfficer officer, FactionAPI faction) {
-        dress(fleet, officer, faction, 0);
-    }
-
     static void dress(CampaignFleetAPI fleet, AtlasOfficer officer, FactionAPI faction, int bonusLevels) {
         PersonAPI commander = fleet.getCommander();
         FleetMemberAPI flagship = officer.hasFlagship() ? addFlagship(fleet, officer, commander, faction) : fleet.getFlagship();

@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ScarScoringTest {
 
-    private static final ScarRow MISSILES = ScarFixtures.row("flak_scarred", ScarDetector.MISSILE_SHARE, 0.35f, "missile");
-    private static final ScarRow BEAMS = ScarFixtures.row("beam_seared", ScarDetector.BEAM_SHARE, 0.35f, "beam");
-    private static final ScarRow OVERLOADS = ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f, "flux");
-    private static final ScarRow SHIELDS_ONLY = ScarFixtures.row("kinetic_scarred", ScarDetector.KINETIC_SHARE, 0.4f, "kinetic",
+    private static final ScarRow MISSILES = ScarFixtures.row("flak_scarred", ScarDetector.MISSILE_SHARE, 0.35f);
+    private static final ScarRow BEAMS = ScarFixtures.row("beam_seared", ScarDetector.BEAM_SHARE, 0.35f);
+    private static final ScarRow OVERLOADS = ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f);
+    private static final ScarRow SHIELDS_ONLY = ScarFixtures.row("kinetic_scarred", ScarDetector.KINETIC_SHARE, 0.4f,
             new ScarRow.Effect(HullFeature.SHIELDS, ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_PERCENT, -8f));
     private static final List<ScarRow> ROWS = List.of(MISSILES, BEAMS, OVERLOADS, SHIELDS_ONLY, ScarFixtures.fallback());
 
@@ -59,8 +59,8 @@ class ScarScoringTest {
 
     @Test
     void tiesKeepTheTableOrder() {
-        ScarRow firstOverloads = ScarFixtures.row("first", ScarDetector.OVERLOADS, 1f, "flux");
-        ScarRow secondOverloads = ScarFixtures.row("second", ScarDetector.OVERLOADS, 1f, "flux");
+        ScarRow firstOverloads = ScarFixtures.row("first", ScarDetector.OVERLOADS, 1f);
+        ScarRow secondOverloads = ScarFixtures.row("second", ScarDetector.OVERLOADS, 1f);
         ScarEvidence evidence = new ScarEvidence();
         evidence.countOverload();
         evidence.countOverload();

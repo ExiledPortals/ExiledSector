@@ -7,9 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IntentTest {
 
@@ -30,15 +28,6 @@ class IntentTest {
         assertNull(Intent.decode("challenge,one,,2"));
         assertNull(Intent.decode("challenge,1,,2,extra"));
         assertEquals(List.of(Intent.defend(4)), OfficerTurn.decodeIntents(List.of("defend,4,,0", "nonsense")));
-    }
-
-    @Test
-    void onlyPushesAndChallengesTargetAnOfficer() {
-        assertTrue(Intent.push(1, new AtlasCell(0, 1), 2).targets(2));
-        assertTrue(Intent.challenge(1, 2).targets(2));
-        assertFalse(Intent.challenge(1, 2).targets(1));
-        assertFalse(Intent.expand(1, new AtlasCell(0, 1)).targets(Intent.NO_OFFICER));
-        assertFalse(Intent.defend(2).targets(2));
     }
 
     @Test

@@ -87,14 +87,6 @@ final class StormOverlay extends BaseCombatLayeredRenderingPlugin {
         flashes.add(new Flash(new Vector2f(point)));
     }
 
-    int flashCount() {
-        return flashes.size();
-    }
-
-    List<Cloud> clouds() {
-        return clouds;
-    }
-
     @Override
     public EnumSet<CombatEngineLayers> getActiveLayers() {
         return LAYERS;

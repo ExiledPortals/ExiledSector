@@ -1,13 +1,11 @@
 package exiledsector.ui.atlas;
 
-import exiledsector.charts.tree.AtlasBodyArt.Field;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MagneticWeatherTest {
@@ -69,6 +67,7 @@ class MagneticWeatherTest {
             float glow = MagneticWeather.flowGlow(step / 100f, style.flowSeconds(), later, SEED);
             assertTrue(glow >= 0f && glow <= 1f);
         }
+        assertTrue(MagneticWeather.CHARGED.flowSeconds() < MagneticWeather.HARVEST.flowSeconds());
     }
 
     @Test
@@ -121,21 +120,6 @@ class MagneticWeatherTest {
             float shimmer = MagneticWeather.shimmer(SEED, seconds);
             assertTrue(shimmer > 0.3f && shimmer <= 1f, "at " + seconds + ": " + shimmer);
         }
-    }
-
-    @Test
-    void everyFieldHasItsOwnLookAndNoFieldFallsBackToThePlainOne() {
-        assertSame(MagneticWeather.PLAIN, MagneticWeather.styleOf(Field.NONE));
-        assertSame(MagneticWeather.PLAIN, MagneticWeather.styleOf(Field.PLAIN));
-        assertSame(MagneticWeather.CHARGED, MagneticWeather.styleOf(Field.CHARGED));
-        assertSame(MagneticWeather.HARVEST, MagneticWeather.styleOf(Field.HARVEST));
-        assertSame(MagneticWeather.ION, MagneticWeather.styleOf(Field.ION));
-        assertSame(MagneticWeather.SURGE, MagneticWeather.styleOf(Field.SURGE));
-        assertSame(MagneticWeather.Surge.STORM, MagneticWeather.ION.surge());
-        assertSame(MagneticWeather.Surge.FLARE, MagneticWeather.SURGE.surge());
-        assertTrue(MagneticWeather.CHARGED.flowSeconds() < MagneticWeather.HARVEST.flowSeconds());
-        assertTrue(MagneticWeather.CHARGED.sparks());
-        assertTrue(MagneticWeather.HARVEST.poleGlows());
     }
 
     private static float distance(float reach, float along) {

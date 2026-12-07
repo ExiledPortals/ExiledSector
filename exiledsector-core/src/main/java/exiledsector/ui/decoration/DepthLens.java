@@ -54,10 +54,6 @@ public final class DepthLens {
         return view;
     }
 
-    public float zoom() {
-        return view.zoom();
-    }
-
     public float depthAt(float worldX, float worldY) {
         return field.depth(worldX * sampleShare, worldY * sampleShare);
     }

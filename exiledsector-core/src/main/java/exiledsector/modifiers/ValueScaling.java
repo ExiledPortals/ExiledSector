@@ -23,10 +23,6 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
         return new PerHullSize(hullValues);
     }
 
-    static ValueScaling perTierGroup(List<TierGroup> groups, List<Float> groupValues) {
-        return new PerTierGroup(groups, groupValues);
-    }
-
     static ValueScaling perTierGroup(List<TierGroup> groups, List<Float> groupLowValues, List<Float> groupHighValues) {
         return new PerTierGroup(groups, groupLowValues, groupHighValues);
     }
@@ -81,10 +77,6 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
                 throw new IllegalArgumentException("tier groups must run in order from their lowest group up to " + TierGroup.HIGH.id()
                         + " without gaps, but " + groups.stream().map(TierGroup::id).toList() + " does not");
             }
-        }
-
-        public PerTierGroup(List<TierGroup> groups, List<Float> values) {
-            this(groups, values, values);
         }
 
         @Override

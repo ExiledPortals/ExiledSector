@@ -24,7 +24,7 @@ class FlareLuckTest {
 
     @Test
     void theFlaresAloneGiveOneLuckyModifierRolledTwice() {
-        assertEquals(Luck.ONE_MODIFIER, FlareLuck.dropLuck(ChartGenContext.none(), FLARES));
+        assertEquals(new Luck(1, false, false, Luck.BASE_ROLLS), FlareLuck.dropLuck(ChartGenContext.none(), FLARES));
         assertEquals(Luck.BASE_ROLLS, FlareLuck.rolls(ChartGenContext.none(), FLARES));
     }
 

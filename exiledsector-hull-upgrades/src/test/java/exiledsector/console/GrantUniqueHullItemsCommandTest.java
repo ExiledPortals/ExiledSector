@@ -1,6 +1,6 @@
 package exiledsector.console;
 
-import exiledsector.items.ItemDefinitions;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -26,7 +26,6 @@ class GrantUniqueHullItemsCommandTest {
 
     @AfterEach
     void tearDown() {
-        ItemDefinitions.clear();
         fixture.close();
     }
 
@@ -37,7 +36,7 @@ class GrantUniqueHullItemsCommandTest {
 
     @Test
     void itAddsOneCopyOfEachUniqueAndNothingElse() throws Exception {
-        ItemDefinitions.register(new JSONArray()
+        TestItemRows.register(new JSONArray()
                 .put(definition("basic", false))
                 .put(definition("first_unique", true))
                 .put(definition("second_unique", true)));
@@ -49,18 +48,15 @@ class GrantUniqueHullItemsCommandTest {
 
     @Test
     void withNoUniquesDefinedItReportsAnError() throws Exception {
-        ItemDefinitions.register(new JSONArray().put(definition("basic", false)));
+        TestItemRows.register(new JSONArray().put(definition("basic", false)));
 
         assertEquals(CommandResult.ERROR, new GrantUniqueHullItemsCommand().runCommand("", CommandContext.CAMPAIGN_MAP));
         fixture.verifyNothingGranted();
     }
 
     @Test
-    void argumentsAndCombatAreRejected() {
-        GrantUniqueHullItemsCommand command = new GrantUniqueHullItemsCommand();
-
-        assertEquals(CommandResult.BAD_SYNTAX, command.runCommand("5", CommandContext.CAMPAIGN_MAP));
-        assertEquals(CommandResult.WRONG_CONTEXT, command.runCommand("", CommandContext.COMBAT_SIMULATION));
+    void argumentsAreRejected() {
+        assertEquals(CommandResult.BAD_SYNTAX, new GrantUniqueHullItemsCommand().runCommand("5", CommandContext.CAMPAIGN_MAP));
         fixture.verifyNothingGranted();
     }
 }

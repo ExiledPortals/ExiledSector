@@ -6,8 +6,8 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.combat.listeners.CombatListenerManagerAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -22,7 +22,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -32,15 +31,13 @@ import static org.mockito.Mockito.when;
 class DawnstarRewiringListenerTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
-        CombatListenerManagerAPI listeners = mock(CombatListenerManagerAPI.class);
-        when(engine.getListenerManager()).thenReturn(listeners);
-        when(listeners.getListeners(any())).thenReturn(List.of());
+        engine = game.engine();
+        game.combat().listeners();
     }
 
     private static WeaponAPI weapon(String id, boolean beam, boolean burst) {
@@ -52,17 +49,12 @@ class DawnstarRewiringListenerTest {
     }
 
     private static ShipAPI ship(int owner, String modeHullMod, List<WeaponAPI> weapons) {
-        ShipAPI ship = mock(ShipAPI.class, RETURNS_DEEP_STUBS);
-        when(ship.getOwner()).thenReturn(owner);
-        when(ship.isAlive()).thenReturn(true);
-        when(ship.isHulk()).thenReturn(false);
-        when(ship.getVariant().hasHullMod(any())).thenReturn(false);
+        TestShip builder = TestShip.ship().owner(owner).dynamic(DawnstarRewiringListener.BONUS_PERCENT_KEY, 100f);
         if (modeHullMod != null) {
-            when(ship.getVariant().hasHullMod(modeHullMod)).thenReturn(true);
+            builder.mods(modeHullMod);
         }
-        when(ship.getMutableStats().getDynamic().getValue(DawnstarRewiringListener.BONUS_PERCENT_KEY, 0f)).thenReturn(100f);
+        ShipAPI ship = builder.build();
         when(ship.getAllWeapons()).thenReturn(weapons);
-        when(ship.getShield()).thenReturn(null);
         return ship;
     }
 
@@ -88,8 +80,8 @@ class DawnstarRewiringListenerTest {
 
     @Test
     void bonusesScaleWithTheMagnitudePercent() {
-        assertEquals(30f, DawnstarRewiringListener.scaled(DawnstarRewiringListener.PROTON_DAMAGE, 100f), 1e-4f);
-        assertEquals(225f, DawnstarRewiringListener.scaled(DawnstarRewiringListener.ELECTRON_EMP, 150f), 1e-4f);
+        assertEquals(DawnstarRewiringListener.PROTON_DAMAGE, DawnstarRewiringListener.scaled(DawnstarRewiringListener.PROTON_DAMAGE, 100f), 1e-4f);
+        assertEquals(DawnstarRewiringListener.ELECTRON_EMP * 1.5f, DawnstarRewiringListener.scaled(DawnstarRewiringListener.ELECTRON_EMP, 150f), 1e-4f);
     }
 
     @Test
@@ -116,7 +108,7 @@ class DawnstarRewiringListenerTest {
         listener.advance(0.6f);
         listener.advance(1f);
 
-        verify(engine, times(2)).applyDamage(eq(target), any(), eq(30f), eq(DamageType.HIGH_EXPLOSIVE), eq(0f), eq(false), eq(false), eq(owner));
+        verify(engine, times(2)).applyDamage(eq(target), any(), eq(DawnstarRewiringListener.PROTON_DAMAGE), eq(DamageType.HIGH_EXPLOSIVE), eq(0f), eq(false), eq(false), eq(owner));
     }
 
     @Test

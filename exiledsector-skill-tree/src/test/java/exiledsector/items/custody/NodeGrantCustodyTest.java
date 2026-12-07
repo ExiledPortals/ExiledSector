@@ -5,12 +5,9 @@ import exiledsector.skills.NodeGrants;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.SkillTier;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -25,7 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class NodeGrantCustodyTest {
 
     private static final String CACHE_ID = "item_cache";
@@ -53,11 +49,6 @@ class NodeGrantCustodyTest {
                 return 0;
             }
         });
-    }
-
-    @AfterEach
-    void tearDown() {
-        NodeGrants.install(null);
     }
 
     private ShipSkillData shipWithGrant() {

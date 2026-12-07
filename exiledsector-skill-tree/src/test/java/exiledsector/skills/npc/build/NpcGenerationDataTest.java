@@ -12,7 +12,6 @@ import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.SkillTags;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -43,12 +42,6 @@ class NpcGenerationDataTest {
         NpcTestAnchors.install();
     }
 
-    @AfterAll
-    static void clear() {
-        NpcTestAnchors.uninstall();
-        RealSkillData.clear();
-    }
-
     private static List<String> factions() {
         List<String> factions = new ArrayList<>();
         factions.add(null);
@@ -69,7 +62,7 @@ class NpcGenerationDataTest {
                             .designType(designType).factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build()),
                             new Random(label.hashCode()));
                     check(label, build, archetype, faction, problems);
-                    long charged = build.steps().stream().filter(NpcBuildStep::isCharged).count();
+                    long charged = build.steps().stream().filter(NpcBuildSimulator::isCharged).count();
                     if (charged != count) {
                         problems.add(label + ": allocated " + charged + " of " + count);
                     }
@@ -131,7 +124,7 @@ class NpcGenerationDataTest {
                         .freedOp(new NpcFreedOp(OP_PER_NODE, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT)).build()),
                         new Random(label.hashCode()));
                 check(label, build, archetype, null, problems);
-                long charged = build.steps().stream().filter(NpcBuildStep::isCharged).count();
+                long charged = build.steps().stream().filter(NpcBuildSimulator::isCharged).count();
                 List<String> stripped = NpcBuildSimulator.convertedHullModIds(build);
                 long expected = Math.min(NpcSkillTreeBuilder.MAX_NODE_COUNT, count + (long) stripped.size() * HULLMOD_OP / OP_PER_NODE);
                 if (charged != expected) {
@@ -195,7 +188,7 @@ class NpcGenerationDataTest {
     private static boolean hasUsableNotable(String faction, Archetype archetype) {
         for (SkillNode node : SkillTree.topology().sortedById()) {
             if (faction.equals(node.getVolume()) && (node.getType().getTier() == SkillTier.NOTABLE || node.getType().getTier() == SkillTier.KEYSTONE)
-                    && NodeRequirements.firstUnmet(node.effectiveTags((SkillType) null), archetype.profile()) == null) {
+                    && NodeRequirements.firstUnmet(node.effectiveTags(null), archetype.profile()) == null) {
                 return true;
             }
         }

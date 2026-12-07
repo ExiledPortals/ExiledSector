@@ -104,10 +104,6 @@ public final class IntegrationLines {
     private IntegrationLines() {
     }
 
-    public static NodeDescription describe(SkillType type, HullSize hullSize, State state) {
-        return describe(type, hullSize, state, KnownHullMods::knownByPlayer);
-    }
-
     public static NodeDescription describe(SkillType type, HullSize hullSize, State state, Predicate<String> listsConflictingHullMod) {
         if (!type.isIntegrable()) {
             return SkillNode.describeMechanics(type, hullSize, false, listsConflictingHullMod);
@@ -131,10 +127,6 @@ public final class IntegrationLines {
         }
         comparison.droppedLines().forEach(dropped -> lines.add(removedLine(dropped)));
         return lines.size() == 1 ? List.of() : lines;
-    }
-
-    static NodeDescription integrated(SkillType type, HullSize hullSize) {
-        return integrated(type, hullSize, KnownHullMods::knownByPlayer);
     }
 
     private static NodeDescription integrated(SkillType type, HullSize hullSize, Predicate<String> listsConflictingHullMod) {

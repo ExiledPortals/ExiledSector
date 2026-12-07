@@ -1,30 +1,23 @@
 package exiledsector.ui.inspect;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
-import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.effects.ModuleShareSetting;
-import exiledsector.skills.ClearedSkillTreeExtension;
 import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SkillTree;
-import exiledsector.skills.SkillType;
+import exiledsector.skills.StatBaseline;
+import exiledsector.skills.TestTrees;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import exiledsector.ui.SkillTreePanelStyle;
-import lunalib.lunaSettings.LunaSettings;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.MockedStatic;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.Mockito;
 
 import java.awt.Color;
@@ -33,15 +26,17 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class ShipTreeSummaryRendererTest {
 
-    private MockedStatic<Global> globalMock;
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
     private TooltipMakerAPI info;
     private LabelAPI label;
     private FleetMemberAPI member;
@@ -49,50 +44,36 @@ class ShipTreeSummaryRendererTest {
 
     @BeforeEach
     void setUp() {
-        globalMock = Mockito.mockStatic(Global.class);
-        globalMock.when(Global::getSettings).thenReturn(mock(SettingsAPI.class));
-        SkillNode root = new SkillNode("root_1", new SkillType.Builder("root", "Low Tech", "a.png", SkillTier.ROOT).build(), List.of(), 0f, 0f);
-        SkillNode armor = new SkillNode("heavy_armor_1", new SkillType.Builder("heavyarmor", "Heavy Armor", "a.png", SkillTier.NOTABLE)
-                .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f))).build(), List.of("root_1"), 0f, 0f);
-        SkillTree.register(root);
-        SkillTree.register(armor);
-        data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
-        ShipTrees.allocate(data, armor, 0);
-        data.incrementLevel();
+        game.settings();
+        SkillNode root = TestTrees.root("root_1", "Low Tech");
+        SkillNode armor = TestTrees.node("heavy_armor_1", TestTrees.typeWithEffect("heavyarmor", "Heavy Armor", SkillTier.NOTABLE,
+                DefenseSkillEffect.HULL_PERCENT, 10f), "root_1");
+        data = TestTrees.allocated(root, armor);
 
         info = mock(TooltipMakerAPI.class);
         label = mock(LabelAPI.class);
         when(info.addPara(anyString(), anyFloat(), (Color) any(), any(String[].class))).thenReturn(label);
         when(info.addPara(anyString(), anyFloat(), (Color) any(), (Color) any(), any(String[].class))).thenReturn(label);
-        member = mock(FleetMemberAPI.class);
-        ShipHullSpecAPI hullSpec = mock(ShipHullSpecAPI.class);
-        when(hullSpec.getHullSize()).thenReturn(HullSize.CRUISER);
-        when(member.getHullSpec()).thenReturn(hullSpec);
-    }
-
-    @AfterEach
-    void tearDown() {
-        globalMock.close();
+        member = TestMember.of(HullSize.CRUISER);
     }
 
     @Test
     void showsLevelBuildThemesStartAndNodeCountOnOneLine() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of("ballistic", "armour")), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of("ballistic", "armour"), 1f), 5f);
 
         verify(info).addPara(eq("%s"), eq(5f), (Color) any(), (Color) any(), eq("Level 1  |  Ballistic / Armor build  |  Low Tech start  |  1 node"));
     }
 
     @Test
     void leavesTheBuildOutWhenTheTreeHasNoThemes() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
 
         verify(info).addPara(eq("%s"), eq(5f), (Color) any(), (Color) any(), eq("Level 1  |  Low Tech start  |  1 node"));
     }
 
     @Test
     void highlightsNotableNamesAndColoursBonusNumbers() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of("ballistic", "armour")), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of("ballistic", "armour"), 1f), 5f);
 
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq("Notables and keystones: Heavy Armor"));
         verify(label).setHighlight("Heavy Armor");
@@ -107,15 +88,13 @@ class ShipTreeSummaryRendererTest {
         when(member.getHullSpec().getAllWeaponSlotsCopy()).thenReturn(List.of(moduleSlot));
         String shareLine = "This ship's modules have 30% of its flux, hull, armor and weapon bonuses.";
 
-        try (MockedStatic<LunaSettings> lunaSettings = Mockito.mockStatic(LunaSettings.class)) {
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.FIELD_ID)).thenReturn(30);
-            ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
-            verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq(shareLine));
+        game.luna().set(ModuleShareSetting.FIELD_ID, 30);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
+        verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq(shareLine));
 
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.FIELD_ID)).thenReturn(0);
-            ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
-            verify(info, Mockito.times(1)).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq(shareLine));
-        }
+        game.luna().set(ModuleShareSetting.FIELD_ID, 0);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
+        verify(info, Mockito.times(1)).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq(shareLine));
     }
 
     @Test
@@ -124,12 +103,9 @@ class ShipTreeSummaryRendererTest {
         when(moduleSlot.isStationModule()).thenReturn(true);
         when(member.getHullSpec().getAllWeaponSlotsCopy()).thenReturn(List.of(moduleSlot));
         when(member.isStation()).thenReturn(true);
+        game.luna().set(ModuleShareSetting.FIELD_ID, 30);
 
-        try (MockedStatic<LunaSettings> lunaSettings = Mockito.mockStatic(LunaSettings.class)) {
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.FIELD_ID)).thenReturn(30);
-            lunaSettings.when(() -> LunaSettings.getInt("exiledSector", ModuleShareSetting.STATION_FIELD_ID)).thenReturn(null);
-            ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
-        }
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
 
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(),
                 eq("This ship's modules share its flux, hull, armor and weapon bonuses."));
@@ -137,17 +113,25 @@ class ShipTreeSummaryRendererTest {
 
     @Test
     void shipsWithoutModuleSlotsNeverShowTheModuleShare() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of()), 5f);
+        when(member.getHullSpec().getAllWeaponSlotsCopy()).thenReturn(List.of());
+        game.luna().set(ModuleShareSetting.FIELD_ID, 30);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
 
-        verify(info, Mockito.never()).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(),
-                eq("This ship's modules share its weapon, flux and defense bonuses."));
+        game.luna().set(ModuleShareSetting.FIELD_ID, ModuleShareSetting.MAX_PERCENT);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 1f), 5f);
+
+        verify(info, Mockito.never()).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), contains("This ship's modules"));
     }
 
     @Test
     void scaledNpcTreesShowTheMultiplierAndTheScaledBonuses() {
-        ShipTreeSummaryRenderer.render(info, member, new ShipTreeLookup.ShipTree(data, List.of(), 2.5f), 5f);
+        ShipTreeSummaryRenderer.render(info, member, shipTree(data, List.of(), 2.5f), 5f);
 
         verify(info).addPara(eq("%s"), eq(5f), (Color) any(), (Color) any(), eq("Level 1  |  Low Tech start  |  1 node  |  2.5x bonuses"));
         verify(info).addPara(eq("%s"), anyFloat(), (Color) any(), (Color) any(), eq("    - " + DefenseSkillEffect.HULL_PERCENT.description(25f).plain()));
+    }
+
+    private static ShipTreeLookup.ShipTree shipTree(ShipSkillData skillData, List<String> buildThemes, float bonusScale) {
+        return new ShipTreeLookup.ShipTree(skillData, buildThemes, bonusScale, null, StatBaseline.NONE);
     }
 }

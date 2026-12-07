@@ -1,40 +1,30 @@
 package exiledsector.items.subroutine;
 
-import exiledsector.MockSector;
-import exiledsector.items.ItemDefinitions;
-import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
-import exiledsector.skills.NodeGrants;
-import exiledsector.skills.SkillTree;
+import exiledsector.TestCsv;
 import exiledsector.skills.TestTrees;
-import exiledsector.skills.radius.NodeRadii;
+import exiledsector.testkit.TestGame;
+import org.json.JSONArray;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 public class SocketTreeFixture implements BeforeEachCallback, AfterEachCallback {
 
-    private MockSector mockSector;
+    private TestGame game;
 
     @Override
     public void beforeEach(ExtensionContext context) throws Exception {
-        mockSector = new MockSector();
-        SkillTree.clear();
+        game = TestGame.openInCampaign();
         TestTrees.standardRadii();
     }
 
     @Override
     public void afterEach(ExtensionContext context) {
-        NodeGrants.install(null);
-        DoctrineOverrides.clearCache();
-        RadiusUniques.clearCache();
-        DoctrineArchives.clear();
-        UniqueSubroutineRadii.clear();
-        ItemDefinitions.clear();
-        ItemModifiers.clear();
-        SkillTree.clear();
-        NodeRadii.reset();
-        mockSector.close();
+        game.close();
+    }
+
+    public void loadUniqueRadii(JSONArray rows) {
+        TestCsv.serve(game.settings(), UniqueSubroutineRadii.ID_COLUMN, SubroutineDefinitions.dataPath(), rows);
+        UniqueSubroutineRadii.load();
     }
 }

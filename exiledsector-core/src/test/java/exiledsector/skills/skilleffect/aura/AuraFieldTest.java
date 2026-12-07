@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatEngineExtension;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.when;
 class AuraFieldTest {
 
     @RegisterExtension
-    final CombatEngineExtension combat = new CombatEngineExtension();
+    final TestGame game = TestGame.inCombat();
     private CombatEngineAPI engine;
 
     private static final class RecordingSource implements AuraField.Source {
@@ -56,7 +56,7 @@ class AuraFieldTest {
 
     @BeforeEach
     void setUp() {
-        engine = combat.engine();
+        engine = game.engine();
     }
 
     private static ShipAPI liveShip() {
@@ -122,7 +122,7 @@ class AuraFieldTest {
         List<ShipAPI> removed = new ArrayList<>();
         AppliedAuraValues exact = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
         AppliedAuraValues loose = new AppliedAuraValues(AppliedAuraValues.Change.beyond(0.01f));
-        AppliedAuraValues always = new AppliedAuraValues(AppliedAuraValues.Change.ALWAYS);
+        AppliedAuraValues always = new AppliedAuraValues((appliedValue, wantedValue) -> true);
         AppliedAuraValues.Apply recordApplied = (target, value) -> applied.computeIfAbsent(target, ignored -> new ArrayList<>()).add(value);
         for (AppliedAuraValues values : List.of(exact, loose, always)) {
             values.update(Map.of(first, 1f, second, 2f), removed::add, recordApplied);

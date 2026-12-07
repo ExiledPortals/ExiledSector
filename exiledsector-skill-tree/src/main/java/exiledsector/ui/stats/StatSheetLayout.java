@@ -66,15 +66,13 @@ public final class StatSheetLayout {
     private final List<Placed> labels;
     private final List<Bar> bars;
     private final List<Region> regions;
-    private final float width;
     private final float height;
     private boolean disposed;
 
-    private StatSheetLayout(List<Placed> labels, List<Bar> bars, List<Region> regions, float width, float height) {
+    private StatSheetLayout(List<Placed> labels, List<Bar> bars, List<Region> regions, float height) {
         this.labels = labels;
         this.bars = bars;
         this.regions = regions;
-        this.width = width;
         this.height = height;
     }
 
@@ -100,15 +98,11 @@ public final class StatSheetLayout {
         for (float columnHeight : columnHeights) {
             tallest = Math.max(tallest, columnHeight);
         }
-        return new StatSheetLayout(List.copyOf(labels), List.copyOf(bars), List.copyOf(regions), width, tallest);
+        return new StatSheetLayout(List.copyOf(labels), List.copyOf(bars), List.copyOf(regions), tallest);
     }
 
     public static float minWidth(int columnCount) {
         return MIN_COLUMN_WIDTH * columnCount + COLUMN_GAP * (columnCount - 1);
-    }
-
-    public float width() {
-        return width;
     }
 
     public float height() {

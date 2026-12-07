@@ -103,10 +103,6 @@ final class OfficerBoardShuffle {
         return to.row() < from.row() ? RankMark.ROSE : RankMark.FELL;
     }
 
-    OfficerBoardLayout before() {
-        return before;
-    }
-
     OfficerBoardLayout after() {
         return after;
     }

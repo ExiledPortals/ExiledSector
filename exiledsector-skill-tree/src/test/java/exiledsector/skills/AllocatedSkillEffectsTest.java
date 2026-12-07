@@ -1,16 +1,12 @@
 package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.MockSector;
-import exiledsector.MockShips;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.persistence.ShipSkillDataManager;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
 
@@ -19,24 +15,10 @@ import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(ClearedSkillTreeExtension.class)
 class AllocatedSkillEffectsTest {
 
-    private MockSector mockSector;
-
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-    }
-
-    private FleetMemberAPI memberWithHullSize(HullSize hullSize) {
-        return MockShips.member("ship-a").hullSize(hullSize).build();
-    }
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     @Test
     void includesHullSizeScaledEffectsNotJustFlatEffects() {
@@ -46,10 +28,10 @@ class AllocatedSkillEffectsTest {
                 .hullSizeEffects(List.of(hullSizeEffect))
                 .build());
 
-        FleetMemberAPI member = memberWithHullSize(HullSize.CRUISER);
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 1);
+        ShipSkillData data = ShipSkillDataManager.get("ship-a");
+        ShipTrees.allocate(data, node, 1);
 
-        List<SkillEffect> effects = AllocatedSkillEffects.forMember(member);
+        List<SkillEffect> effects = AllocatedSkillEffects.forData(data, HullSize.CRUISER);
 
         assertTrue(effects.contains(DefenseSkillEffect.HULL_PERCENT));
         assertTrue(effects.contains(DefenseSkillEffect.ARMOR_PERCENT));
@@ -62,19 +44,17 @@ class AllocatedSkillEffectsTest {
                 .vanillaHullModId("some_vanilla_hullmod")
                 .build());
 
-        FleetMemberAPI member = memberWithHullSize(HullSize.CRUISER);
-        ShipTrees.allocate(ShipSkillDataManager.get("ship-a"), node, 1);
+        ShipSkillData data = ShipSkillDataManager.get("ship-a");
+        ShipTrees.allocate(data, node, 1);
 
-        List<SkillEffect> effects = AllocatedSkillEffects.forMember(member);
+        List<SkillEffect> effects = AllocatedSkillEffects.forData(data, HullSize.CRUISER);
 
         assertTrue(effects.contains(DefenseSkillEffect.HULL_PERCENT));
     }
 
     @Test
     void returnsAnEmptyListWhenNothingIsAllocated() {
-        FleetMemberAPI member = memberWithHullSize(HullSize.FRIGATE);
-
-        List<SkillEffect> effects = AllocatedSkillEffects.forMember(member);
+        List<SkillEffect> effects = AllocatedSkillEffects.forData(ShipSkillDataManager.get("ship-a"), HullSize.FRIGATE);
 
         assertEquals(0, effects.size());
     }

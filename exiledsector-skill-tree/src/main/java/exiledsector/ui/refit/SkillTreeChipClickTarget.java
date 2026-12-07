@@ -61,10 +61,6 @@ final class SkillTreeChipClickTarget extends BaseCustomUIPanelPlugin {
         return null;
     }
 
-    static void resetForTests() {
-        GUARD.reset();
-    }
-
     @Override
     public void processInput(List<InputEventAPI> events) {
         if (GUARD.failed()) return;

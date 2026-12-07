@@ -45,10 +45,6 @@ public final class ThemeTags {
         TAGS_BY_ID.load();
     }
 
-    public static void register(JSONArray rows) throws JSONException {
-        TAGS_BY_ID.register(rows);
-    }
-
     private static Map<String, ThemeTag> parseTable(JSONArray rows) throws JSONException {
         Map<String, ThemeTag> tagsById = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, PATH, LOG, (index, row) -> {
@@ -61,16 +57,8 @@ public final class ThemeTags {
         return Collections.unmodifiableMap(tagsById);
     }
 
-    public static void clear() {
-        TAGS_BY_ID.clear();
-    }
-
     public static List<String> ids() {
         return List.copyOf(TAGS_BY_ID.get().keySet());
-    }
-
-    public static List<String> ids(ThemeTagScope scope) {
-        return TAGS_BY_ID.get().values().stream().filter(tag -> tag.scopes().contains(scope)).map(ThemeTag::id).toList();
     }
 
     public static boolean isThemeTag(String tag) {

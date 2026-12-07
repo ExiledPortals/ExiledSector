@@ -12,6 +12,7 @@ import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.crafting.material.MaterialTier;
 import exiledsector.items.crafting.material.Nanoswarm;
@@ -19,13 +20,13 @@ import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChartFixtures;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -99,14 +100,6 @@ class StarChartCraftingTest {
         chart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 8L, ItemRoll.atTier(6)));
     }
 
-    @AfterEach
-    void tearDown() {
-        StarChartFixtures.unregisterCraftingItems();
-        CraftingMaterialFamilies.unregister(survey);
-        CraftingMaterialFamilies.unregister(copier);
-        StarChartFixtures.clear();
-    }
-
     private void owns(String itemId, float quantity) {
         when(cargo.getQuantity(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(itemId))).thenReturn(quantity);
     }
@@ -135,34 +128,34 @@ class StarChartCraftingTest {
     @Test
     void eachChartCraftingItemExplainsWhyItCannotBeUsed() {
         StarChartCipher.registerAll();
-        CraftingMaterials materials = CraftingMaterials.cargoOnly(cargo);
+        CraftingMaterials materials = TestCraftingMaterials.cargoOnly(cargo);
         when(cargo.getQuantity(eq(CargoAPI.CargoItemType.SPECIAL), any())).thenReturn(100f);
         Item topTier = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 3L, ItemRoll.atTier(15)));
 
-        assertEquals(StarChartCrafting.MAX_TIER, StarChartCrafting.refusal(StarChartCipher.CARTOGRAPHY, topTier, store, materials, definition -> true));
-        assertEquals(StarChartCrafting.CANNOT_USE, StarChartCrafting.refusal(Nanoswarm.METAMORPH, chart, store, materials, definition -> true));
+        assertEquals(StarChartCrafting.MAX_TIER, StarChartCrafting.refusal(StarChartCipher.CARTOGRAPHY, topTier, store, materials, definition -> true, Set.of()));
+        assertEquals(StarChartCrafting.CANNOT_USE, StarChartCrafting.refusal(Nanoswarm.METAMORPH, chart, store, materials, definition -> true, Set.of()));
         assertEquals(StarChartCrafting.INHIBITOR_BLOCKS, StarChartCrafting.refusal(StarChartCipher.ERASURE, chart, store, materials, definition -> true,
                 List.of(CraftingInhibitor.PREFIX, CraftingInhibitor.SUFFIX)));
         Random random = new Random(4L);
-        while (StarChartCrafting.use(StarChartCipher.ERASURE, chart, store, materials, random, definition -> true) != null) {
+        while (StarChartCrafting.use(StarChartCipher.ERASURE, chart, store, materials, random, definition -> true, Set.of()) != null) {
             assertTrue(chart.explicits().size() < 6);
         }
-        assertEquals(StarChartCrafting.NO_MODIFIERS, StarChartCrafting.refusal(StarChartCipher.ERASURE, chart, store, materials, definition -> true));
-        while (StarChartCrafting.use(Nanoswarm.AUGMENTATION, chart, store, materials, random, definition -> true) != null) {
+        assertEquals(StarChartCrafting.NO_MODIFIERS, StarChartCrafting.refusal(StarChartCipher.ERASURE, chart, store, materials, definition -> true, Set.of()));
+        while (StarChartCrafting.use(Nanoswarm.AUGMENTATION, chart, store, materials, random, definition -> true, Set.of()) != null) {
             assertTrue(chart.explicits().size() <= 6);
         }
         assertEquals(6, chart.explicits().size());
-        assertEquals(StarChartCrafting.FULL, StarChartCrafting.refusal(Nanoswarm.AUGMENTATION, chart, store, materials, definition -> true));
+        assertEquals(StarChartCrafting.FULL, StarChartCrafting.refusal(Nanoswarm.AUGMENTATION, chart, store, materials, definition -> true, Set.of()));
     }
 
     @Test
     void aChartCraftingItemKeepsTheChartSelected() {
         StarChartCipher.registerAll();
-        CraftingMaterials materials = CraftingMaterials.cargoOnly(cargo);
+        CraftingMaterials materials = TestCraftingMaterials.cargoOnly(cargo);
         owns(StarChartCipher.CARTOGRAPHY.itemId(), 1f);
 
         StarChartCrafting.Used raised = StarChartCrafting.use(StarChartCipher.CARTOGRAPHY, chart, store, materials, new Random(1L),
-                definition -> true);
+                definition -> true, Set.of());
 
         assertSame(chart, raised.selectedAfter());
         assertEquals(7, chart.tier());
@@ -170,18 +163,18 @@ class StarChartCraftingTest {
 
     private UseVerdict refusalWithOne(CraftingMaterialFamily craftingItem) {
         owns(craftingItem.itemId(), 1f);
-        return StarChartCrafting.refusal(craftingItem, chart, store, CraftingMaterials.cargoOnly(cargo), definition -> true);
+        return StarChartCrafting.refusal(craftingItem, chart, store, TestCraftingMaterials.cargoOnly(cargo), definition -> true, Set.of());
     }
 
     @Test
     void aRegisteredChartCraftingItemJoinsTheRowAndApplies() {
         CraftingMaterialFamilies.register(survey);
         owns(SURVEY_ID, 2f);
-        CraftingMaterials materials = CraftingMaterials.cargoOnly(cargo);
+        CraftingMaterials materials = TestCraftingMaterials.cargoOnly(cargo);
 
         assertEquals(List.of(survey), StarChartCrafting.craftingItems());
-        assertEquals(UseVerdict.ALLOW, StarChartCrafting.refusal(survey, chart, store, materials, definition -> true));
-        StarChartCrafting.Used used = StarChartCrafting.use(survey, chart, store, materials, new Random(1L), definition -> true);
+        assertEquals(UseVerdict.ALLOW, StarChartCrafting.refusal(survey, chart, store, materials, definition -> true, Set.of()));
+        StarChartCrafting.Used used = StarChartCrafting.use(survey, chart, store, materials, new Random(1L), definition -> true, Set.of());
 
         assertSame(chart, used.result());
         assertSame(chart, used.selectedAfter());
@@ -194,8 +187,8 @@ class StarChartCraftingTest {
         CraftingMaterialFamilies.register(copier);
         owns(COPY_ID, 1f);
 
-        StarChartCrafting.Used used = StarChartCrafting.use(copier, chart, store, CraftingMaterials.cargoOnly(cargo), new Random(1L),
-                definition -> true);
+        StarChartCrafting.Used used = StarChartCrafting.use(copier, chart, store, TestCraftingMaterials.cargoOnly(cargo), new Random(1L),
+                definition -> true, Set.of());
 
         assertSame(chart, used.selectedAfter());
         assertNotSame(chart, used.result());
@@ -206,19 +199,19 @@ class StarChartCraftingTest {
     @Test
     void refusalsExplainWhyACraftingItemCannotBeUsed() throws Exception {
         CraftingMaterialFamilies.register(survey);
-        CraftingMaterials materials = CraftingMaterials.cargoOnly(cargo);
+        CraftingMaterials materials = TestCraftingMaterials.cargoOnly(cargo);
 
-        assertEquals(StarChartCrafting.NONE_OWNED, StarChartCrafting.refusal(survey, chart, store, materials, definition -> true));
-        assertNull(StarChartCrafting.use(survey, chart, store, materials, new Random(1L), definition -> true));
+        assertEquals(StarChartCrafting.NONE_OWNED, StarChartCrafting.refusal(survey, chart, store, materials, definition -> true, Set.of()));
+        assertNull(StarChartCrafting.use(survey, chart, store, materials, new Random(1L), definition -> true, Set.of()));
         verify(cargo, never()).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(SURVEY_ID), 1);
 
         owns(SURVEY_ID, 1f);
-        assertEquals(StarChartCrafting.NO_CHART, StarChartCrafting.refusal(survey, null, store, materials, definition -> true));
+        assertEquals(StarChartCrafting.NO_CHART, StarChartCrafting.refusal(survey, null, store, materials, definition -> true, Set.of()));
         Item loose = ItemData.rolled(ItemDefinitions.get("star_chart"), 9L, ItemRoll.atTier(2)).preview();
-        assertEquals(StarChartCrafting.NO_CHART, StarChartCrafting.refusal(survey, loose, store, materials, definition -> true));
-        assertEquals(StarChartCrafting.NO_CHART, StarChartCrafting.refusal(survey, chart, new ItemStore(), materials, definition -> true));
-        assertEquals(StarChartCrafting.CORRUPTED, StarChartCrafting.refusal(survey, withFlag("c", "NOTHING"), store, materials, definition -> true));
-        assertEquals(StarChartCrafting.MIRRORED, StarChartCrafting.refusal(survey, withFlag("m", Boolean.TRUE), store, materials, definition -> true));
+        assertEquals(StarChartCrafting.NO_CHART, StarChartCrafting.refusal(survey, loose, store, materials, definition -> true, Set.of()));
+        assertEquals(StarChartCrafting.NO_CHART, StarChartCrafting.refusal(survey, chart, new ItemStore(), materials, definition -> true, Set.of()));
+        assertEquals(StarChartCrafting.CORRUPTED, StarChartCrafting.refusal(survey, withFlag("c", "NOTHING"), store, materials, definition -> true, Set.of()));
+        assertEquals(StarChartCrafting.MIRRORED, StarChartCrafting.refusal(survey, withFlag("m", Boolean.TRUE), store, materials, definition -> true, Set.of()));
     }
 
     private Item withFlag(String key, Object value) throws Exception {

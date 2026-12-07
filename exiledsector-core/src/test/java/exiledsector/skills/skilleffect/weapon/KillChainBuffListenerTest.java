@@ -1,26 +1,20 @@
 package exiledsector.skills.skilleffect.weapon;
 
-import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class KillChainBuffListenerTest {
 
-    private final MutableStat ballisticRateOfFire = new MutableStat(1f);
+    private final MutableStat ballisticRateOfFire;
     private final KillChainBuffListener buff;
 
     KillChainBuffListenerTest() {
-        MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class);
-        when(stats.getBallisticRoFMult()).thenReturn(ballisticRateOfFire);
-        when(stats.getMissileRoFMult()).thenReturn(new MutableStat(1f));
-        when(stats.getEnergyRoFMult()).thenReturn(new MutableStat(1f));
-        ShipAPI ship = mock(ShipAPI.class);
-        when(ship.getMutableStats()).thenReturn(stats);
+        ShipAPI ship = TestShip.create();
+        ballisticRateOfFire = ship.getMutableStats().getBallisticRoFMult();
         buff = new KillChainBuffListener(ship);
     }
 

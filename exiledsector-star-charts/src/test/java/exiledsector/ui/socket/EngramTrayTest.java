@@ -1,13 +1,13 @@
 package exiledsector.ui.socket;
 
-import exiledsector.MockSector;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.crafting.material.Engram;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
 import java.util.List;
@@ -22,26 +22,17 @@ class EngramTrayTest {
 
     private static final Engram REVENANT = engram("exiledSector_test_revenant");
     private static final Engram VIGIL = engram("exiledSector_test_vigil");
-    private MockSector mockSector;
+
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
 
     private static Engram engram(String itemId) {
         return new Engram(itemId, itemId, "HULL_PERCENT", Set.of(ItemType.HULL_ITEM), 1, 1f, Color.WHITE);
     }
 
-    @BeforeEach
-    void setUp() {
-        mockSector = new MockSector();
-    }
-
-    @AfterEach
-    void tearDown() {
-        mockSector.close();
-        StarChartSettings.setEnabledForTests(StarChartSettings.DEFAULT_ENABLED);
-    }
-
     @Test
     void theEngramTrayListsOnlyTheEngramsYouHoldAsCraftingItems() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(Map.of(VIGIL.itemId(), 3));
+        CraftingMaterials materials = TestCraftingMaterials.stored(Map.of(VIGIL.itemId(), 3));
         BenchTrayContext context = mock(BenchTrayContext.class);
         when(context.materials()).thenReturn(materials);
 
@@ -53,7 +44,7 @@ class EngramTrayTest {
 
     @Test
     void theEngramTraySplitsHeldEngramsIntoAPrefixAndASuffixColumn() {
-        CraftingMaterials materials = CraftingMaterials.storedForTests(Map.of(VIGIL.itemId(), 3, REVENANT.itemId(), 1));
+        CraftingMaterials materials = TestCraftingMaterials.stored(Map.of(VIGIL.itemId(), 3, REVENANT.itemId(), 1));
         BenchTrayEntry vigil = new CraftingItemTrayEntry(VIGIL);
 
         List<BenchTray.Column> columns = EngramTray.sided(List.of(REVENANT, VIGIL), materials, vigil::equals);
@@ -86,7 +77,8 @@ class EngramTrayTest {
     void theHullCraftingBenchOffersTheChartTraysOnlyWhileStarChartsAreOn() {
         assertEquals(List.of(InhibitorTray.INSTANCE, EngramTray.INSTANCE, InfusedCraftingTray.INSTANCE), HullCraftingBench.INSTANCE.trays());
 
-        StarChartSettings.setEnabledForTests(false);
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
 
         assertEquals(List.of(InhibitorTray.INSTANCE), HullCraftingBench.INSTANCE.trays());
     }

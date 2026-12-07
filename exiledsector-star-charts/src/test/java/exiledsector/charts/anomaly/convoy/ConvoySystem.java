@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.generation.ChartGenContext;
@@ -73,7 +74,7 @@ final class ConvoySystem {
         when(planet.getLocation()).thenReturn(new Vector2f(x, y));
         when(planet.getRadius()).thenReturn(100f);
         when(planet.getContainingLocation()).thenReturn(system);
-        MemoryAPI memory = FakeChartContentEngine.memory();
+        MemoryAPI memory = new Memory();
         when(planet.getMemoryWithoutUpdate()).thenReturn(memory);
         entities.put(id, planet);
         planets.add(planet);

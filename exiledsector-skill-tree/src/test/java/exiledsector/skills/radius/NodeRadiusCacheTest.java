@@ -4,7 +4,7 @@ import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.tags.SkillTags;
 import org.junit.jupiter.api.Test;
 
@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NodeRadiusCacheTest {
 
-    private static final SkillType HULL = new SkillType.Builder("hull", "Hull", "a.png", SkillTier.SMALL).build();
-    private static final SkillType EXOSHIP = new SkillType.Builder(ExoshipNodes.EXOSHIP_TYPE_ID, "Exoship", "a.png", SkillTier.SMALL).build();
+    private static final SkillType HULL = TestTrees.type("hull", "Hull", SkillTier.SMALL).build();
+    private static final SkillType EXOSHIP = TestTrees.type(ExoshipNodes.EXOSHIP_TYPE_ID, "Exoship", SkillTier.SMALL).build();
     private static final Map<RadiusSize, Float> DISTANCES = Map.of(RadiusSize.LARGE, 100f, RadiusSize.EXTRA_LARGE, 200f);
 
     @Test
@@ -54,8 +54,8 @@ class NodeRadiusCacheTest {
 
     @Test
     void theExoshipAndTheNodesItCarriesAreNeverCentresAndNeverInsideARadius() {
-        SkillNode exoship = new SkillNode("exoship", EXOSHIP, List.of(), 0f, 0f);
-        SkillNode carried = new SkillNode("carried", HULL, List.of(), 5f, 0f, SkillNodeDecoration.NONE, List.of(SkillTags.EXOTECH_VOLUME));
+        SkillNode exoship = TestTrees.unregistered("exoship", EXOSHIP);
+        SkillNode carried = TestTrees.placedUnregistered("carried", HULL, 5f, 0f, List.of(SkillTags.EXOTECH_VOLUME));
         NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("centre", 0f, 0f), exoship, carried), DISTANCES);
 
         for (RadiusSize size : RadiusSize.values()) {
@@ -63,9 +63,6 @@ class NodeRadiusCacheTest {
             assertEquals(Set.of(), cache.nodeIdsWithin("exoship", size), size.name());
             assertEquals(Set.of(), cache.nodeIdsWithin("carried", size), size.name());
         }
-        assertTrue(cache.isCentre("centre"));
-        assertFalse(cache.isCentre("exoship"));
-        assertFalse(cache.isCentre("carried"));
     }
 
     @Test
@@ -82,7 +79,6 @@ class NodeRadiusCacheTest {
         NodeRadiusCache cache = NodeRadiusCache.of(List.of(node("centre", 0f, 0f)), DISTANCES);
 
         assertEquals(Set.of(), cache.nodeIdsWithin("missing", RadiusSize.LARGE));
-        assertFalse(cache.isCentre("missing"));
     }
 
     @Test
@@ -110,6 +106,6 @@ class NodeRadiusCacheTest {
     }
 
     private static SkillNode node(String id, float treeX, float treeY) {
-        return new SkillNode(id, HULL, List.of(), treeX, treeY);
+        return TestTrees.placedUnregistered(id, HULL, treeX, treeY);
     }
 }

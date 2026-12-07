@@ -1,8 +1,10 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.DamageAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.KillWatch;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
 import org.mockito.ArgumentCaptor;
@@ -37,8 +39,9 @@ class HelplessKillFrenzyListenerTest {
 
     private static ShipAPI raider(float stacksPerKill) {
         ShipAPI raider = ship("raider", 0, false);
-        when(raider.getMutableStats().getDynamic().getValue(HelplessKillFrenzyListener.STACKS_KEY, 0f)).thenReturn(stacksPerKill);
-        when(raider.getMutableStats().getDynamic().getValue(PirateFrenzy.EXTRA_SECONDS_KEY, 0f)).thenReturn(0f);
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getDynamic().getMod(HelplessKillFrenzyListener.STACKS_KEY).modifyFlat("test", stacksPerKill);
+        when(raider.getMutableStats()).thenReturn(stats);
         return raider;
     }
 
@@ -52,7 +55,7 @@ class HelplessKillFrenzyListenerTest {
     void destroyingAHelplessShipGrantsPirateFrenzyStacks() {
         ShipAPI raider = raider(2f);
         HelplessKillFrenzyListener listener = new HelplessKillFrenzyListener(raider);
-        PirateFrenzy frenzy = addedListener(raider, PirateFrenzy.class);
+        addedListener(raider, PirateFrenzy.class);
         when(raider.getListeners(KillWatch.KillReaction.class)).thenReturn(List.of(listener));
         ShipAPI victim = ship("victim", 1, true);
 
@@ -61,20 +64,20 @@ class HelplessKillFrenzyListenerTest {
         when(victim.getHitpoints()).thenReturn(0f);
         watch.reportDamageApplied(raider, victim, null);
 
-        assertEquals(2, frenzy.stacks());
+        assertEquals(2, PirateFrenzyTest.stacks(raider));
     }
 
     @Test
     void readyShipsAreNotWatchedAndGrantNoStacks() {
         ShipAPI raider = raider(1f);
         HelplessKillFrenzyListener listener = new HelplessKillFrenzyListener(raider);
-        PirateFrenzy frenzy = addedListener(raider, PirateFrenzy.class);
+        addedListener(raider, PirateFrenzy.class);
         ShipAPI ready = ship("ready", 1, false);
 
         listener.modifyDamageDealt(null, ready, mock(DamageAPI.class), new Vector2f(), false);
         listener.onKill(ready);
 
         verify(ready, never()).addListener(any());
-        assertEquals(0, frenzy.stacks());
+        assertEquals(0, PirateFrenzyTest.stacks(raider));
     }
 }

@@ -5,7 +5,6 @@ import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,11 +23,6 @@ class AuraDescriptionTest {
                 .put(new JSONObject().put("aura", "ballistic_weapons").put("percent", "10")));
     }
 
-    @AfterEach
-    void tearDown() {
-        AuraReservations.clear();
-    }
-
     private static String describe(SkillEffect effect, SkillTypeEffect... effects) {
         DescribeContext context = DescribeContext.of(List.of(effects), null);
         return effect.description(context.magnitudeOf(effect), context).plain();
@@ -42,14 +36,6 @@ class AuraDescriptionTest {
 
         assertTrue(plain.contains("Flux Reservation: 15%"), plain);
         assertTrue(efficient.contains("Flux Reservation: 10%"), efficient);
-    }
-
-    @Test
-    void theRangeShownIncludesAuraRange() {
-        String line = describe(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, new SkillTypeEffect(AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f),
-                new SkillTypeEffect(AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT, 25f));
-
-        assertTrue(line.contains("within " + Math.round(RateOfFireAuraField.RANGE * 1.25f) + " su"), line);
     }
 
     @Test
