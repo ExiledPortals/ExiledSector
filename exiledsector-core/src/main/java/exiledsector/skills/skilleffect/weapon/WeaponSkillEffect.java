@@ -215,17 +215,17 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     HIT_STRENGTH_PERCENT(statEffect(PERCENT, liveBonus(MutableShipStatsAPI::getHitStrengthBonus), "stat.hitStrength", false)),
     DAMAGE_TO_SHIELDS_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getDamageToTargetShieldsMult), "stat.damageToShields", false)),
     PROJECTILE_SPEED_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getProjectileSpeedMult), "stat.projectileSpeed", false)),
-    HARDLIGHT_FOCUS_BEAM_DAMAGE_MULT(listener(HardlightFocusListener.DAMAGE_PERCENT_PER_RANGE_KEY, HardlightFocusListener.class,
+    HARDLIGHT_FOCUS_BEAM_DAMAGE_MULT(listener(HardlightFocus.DAMAGE_PERCENT_PER_RANGE_KEY, HardlightFocusListener.class,
             HardlightFocusListener::new)) {
         @Override
         public StyledText description(float magnitude) {
             return EffectText.msg(this).arg("value", magnitude)
-                    .arg("medium", oneDecimal(magnitude * HardlightFocusListener.MEDIUM_DAMAGE_SHARE))
-                    .arg("large", oneDecimal(magnitude * HardlightFocusListener.LARGE_DAMAGE_SHARE))
-                    .arg("smallCap", Math.round(HardlightFocusListener.SMALL_RANGE_CAP))
-                    .arg("mediumCap", Math.round(HardlightFocusListener.MEDIUM_RANGE_CAP))
-                    .arg("largeCap", Math.round(HardlightFocusListener.LARGE_RANGE_CAP))
-                    .arg("step", Math.round(HardlightFocusListener.RANGE_STEP)).styled();
+                    .arg("medium", oneDecimal(magnitude * HardlightFocus.MEDIUM_DAMAGE_SHARE))
+                    .arg("large", oneDecimal(magnitude * HardlightFocus.LARGE_DAMAGE_SHARE))
+                    .arg("smallCap", Math.round(HardlightFocus.SMALL_RANGE_CAP))
+                    .arg("mediumCap", Math.round(HardlightFocus.MEDIUM_RANGE_CAP))
+                    .arg("largeCap", Math.round(HardlightFocus.LARGE_RANGE_CAP))
+                    .arg("step", Math.round(HardlightFocus.RANGE_STEP)).styled();
         }
     },
     MISSILE_PREFABRICATED_AMMO_SECONDS_FLAT {
