@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect.aura;
 
+import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -124,5 +126,21 @@ class SharedStatAuraFieldTest {
         SharedStat.BEAM_WEAPON_HARD_FLUX.remove(target);
 
         assertEquals(0f, hardFluxPercent.computeEffective(0f), EPSILON);
+    }
+
+    @Test
+    void aSourceThatCoversItsOwnStrikecraftReachesThemAtAnyDistanceButNotOtherShipsStrikecraft() {
+        ShipAPI carrier = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f, AuraSourceListener.OWN_STRIKECRAFT_AT_ANY_DISTANCE_KEY, 1f));
+        ShipAPI ownStrikecraft = TestShip.fighter().at(100000f, 0f).build();
+        ShipAPI otherStrikecraft = TestShip.fighter().at(100000f, 0f).build();
+        FighterWingAPI wing = mock(FighterWingAPI.class);
+        when(wing.getWingMembers()).thenReturn(List.of(ownStrikecraft));
+        when(carrier.getAllWings()).thenReturn(List.of(wing));
+
+        Map<ShipAPI, Float> bonuses = SharedStatAuraField.strongestPerCoveredShip(List.of(auraSource(carrier)),
+                among(carrier, ownStrikecraft, otherStrikecraft), DAMAGE);
+
+        assertEquals(10f, bonuses.get(ownStrikecraft), EPSILON);
+        assertFalse(bonuses.containsKey(otherStrikecraft));
     }
 }

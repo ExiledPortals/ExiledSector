@@ -151,7 +151,24 @@ public enum FighterSkillEffect implements BackedSkillEffect {
     FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT(new StrikecraftCritical(StatMode.FLAT, CriticalHits.Stat.CHANCE)),
     FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT(new StrikecraftCritical(StatMode.PERCENT, CriticalHits.Stat.CHANCE)),
     FIGHTER_CRITICAL_STRIKE_MULTIPLIER_FLAT(new StrikecraftCritical(StatMode.FLAT, CriticalHits.Stat.DAMAGE_BONUS)),
+    STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER(flag(CriticalHits.STRIKECRAFT_USE_CARRIER_KEY)) {
+        @Override
+        public void applyToFighterSpawnedByShip(ShipAPI fighter, ShipAPI parentShip, String modId, float magnitude) {
+            CriticalHits.install(fighter);
+        }
+
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).styled();
+        }
+    },
     FIGHTER_DAMAGE_TAKEN_MULT(RoleStat.DAMAGE_TAKEN),
+    FIGHTER_DAMAGE_TAKEN_PERCENT(RoleStat.DAMAGE_TAKEN_PERCENT) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
+        }
+    },
     STRIKECRAFT_GAIN_AFFINITY_BONUSES {
         @Override
         public StyledText description(float magnitude) {
@@ -161,6 +178,8 @@ public enum FighterSkillEffect implements BackedSkillEffect {
     FIGHTER_RATE_OF_FIRE_PERCENT(RoleStat.RATE_OF_FIRE),
     FIGHTER_ENGAGEMENT_RANGE_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getFighterWingRange), "stat.fighterEngagementRange", false)),
     FIGHTER_ENGAGEMENT_RANGE_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getFighterWingRange), "stat.fighterEngagementRange", false)),
+    FIGHTER_ENGAGEMENT_RANGE_FROM_WEAPON_RANGE_PERCENT(listener(WeaponRangeEngagementListener.SHARE_PERCENT_KEY, WeaponRangeEngagementListener.class,
+            WeaponRangeEngagementListener::new)),
     FIGHTER_WEAPON_RANGE_FLAT(RoleStat.WEAPON_RANGE),
     FIGHTER_WEAPON_RANGE_PERCENT(RoleStat.WEAPON_RANGE_PERCENT),
     FIGHTER_ROLE_DAMAGE_PERCENT(WingRole.FIGHTER, RoleStat.WEAPON_DAMAGE),
@@ -272,6 +291,8 @@ public enum FighterSkillEffect implements BackedSkillEffect {
             return EffectText.signed(this, magnitude).styled();
         }
     },
+    STRIKECRAFT_WING_OP_COST_FLAT(statEffect(FLAT, all(dynamicMod(Stats.FIGHTER_COST_MOD), dynamicMod(Stats.BOMBER_COST_MOD),
+            dynamicMod(Stats.INTERCEPTOR_COST_MOD), dynamicMod(Stats.SUPPORT_COST_MOD)), "stat.ordnancePointCostOfStrikecraftWings", true)),
     STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT {
         @Override
         public boolean lowerIsBetter() {
@@ -534,6 +555,8 @@ public enum FighterSkillEffect implements BackedSkillEffect {
         SHIELD_DAMAGE_TAKEN(new SimpleStatEffect(PERCENT, stat(MutableShipStatsAPI::getShieldDamageTakenMult), "stat.damageTakenByShields", true)),
         DAMAGE_TAKEN(new SimpleStatEffect(MULT, all(stat(MutableShipStatsAPI::getHullDamageTakenMult), stat(MutableShipStatsAPI::getArmorDamageTakenMult),
                 stat(MutableShipStatsAPI::getShieldDamageTakenMult)), "stat.damageTaken", true)),
+        DAMAGE_TAKEN_PERCENT(new SimpleStatEffect(PERCENT, all(stat(MutableShipStatsAPI::getHullDamageTakenMult),
+                stat(MutableShipStatsAPI::getArmorDamageTakenMult), stat(MutableShipStatsAPI::getShieldDamageTakenMult)), "stat.damageTaken", true)),
         RATE_OF_FIRE(PERCENT, WeaponStatFamily.RATE_OF_FIRE.target(WeaponScope.ALL), "weapon.stat.RATE_OF_FIRE"),
         WEAPON_RANGE(FLAT, all(bonus(MutableShipStatsAPI::getBallisticWeaponRangeBonus), bonus(MutableShipStatsAPI::getEnergyWeaponRangeBonus)),
                 "weapon.stat.RANGE"),

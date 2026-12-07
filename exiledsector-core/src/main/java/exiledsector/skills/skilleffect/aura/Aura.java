@@ -56,6 +56,7 @@ public enum Aura {
     private static final Map<SkillEffect, Aura> BY_MAIN_EFFECT = new HashMap<>();
     private static final Set<SkillEffect> AURA_MODIFIERS = Set.of(AuraSkillEffect.AURA_EFFECT_PERCENT, AuraSkillEffect.AURA_AREA_OF_EFFECT_PERCENT,
             AuraSkillEffect.AURA_AREA_OF_EFFECT_FLAT, AuraSkillEffect.FLUX_RESERVATION_EFFICIENCY_PERCENT, AuraSkillEffect.AURAS_RESERVE_FRAGMENTS,
+            AuraSkillEffect.AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE,
             AuraSkillEffect.TERRIFYING_PRESENCE_RANGE_PERCENT, AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_RANGE_FLAT,
             AuraSkillEffect.ENTROPY_PROJECTOR_CHAIN_CHANCE_PERCENT);
 

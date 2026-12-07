@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.aura;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
+import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import exiledsector.LiveCombat;
@@ -26,6 +27,10 @@ abstract class AuraField<S extends AuraField.Source> extends BaseEveryFrameComba
 
     interface Source {
         ShipAPI source();
+
+        default boolean coversOwnStrikecraftAtAnyDistance() {
+            return false;
+        }
     }
 
     interface ShipsNear {
@@ -92,8 +97,22 @@ abstract class AuraField<S extends AuraField.Source> extends BaseEveryFrameComba
                     && CombatQueries.withinRadius(other.getLocation(), sourceShip.getLocation(), range))) {
                 strongest.merge(covered, sourceStrength, Float::max);
             }
+            if (source.coversOwnStrikecraftAtAnyDistance()) {
+                coverOwnStrikecraft(sourceShip, sourceStrength, covers, strongest);
+            }
         }
         return strongest;
+    }
+
+    private static void coverOwnStrikecraft(ShipAPI sourceShip, float sourceStrength, BiPredicate<ShipAPI, ShipAPI> covers,
+                                            Map<ShipAPI, Float> strongest) {
+        for (FighterWingAPI wing : sourceShip.getAllWings()) {
+            for (ShipAPI strikecraft : wing.getWingMembers()) {
+                if (covers.test(sourceShip, strikecraft)) {
+                    strongest.merge(strikecraft, sourceStrength, Float::max);
+                }
+            }
+        }
     }
 
     static boolean isHostileShip(ShipAPI sourceShip, ShipAPI other) {

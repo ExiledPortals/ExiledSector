@@ -12,6 +12,7 @@ abstract class AuraSourceListener extends ShipCombatListener implements AuraFiel
     static final String AURA_EFFECT_PERCENT_KEY = "exiledSector_auraEffectPercent";
     static final String AURA_AREA_OF_EFFECT_PERCENT_KEY = "exiledSector_auraAreaOfEffectPercent";
     static final String AURA_AREA_OF_EFFECT_FLAT_KEY = "exiledSector_auraAreaOfEffectFlat";
+    static final String OWN_STRIKECRAFT_AT_ANY_DISTANCE_KEY = "exiledSector_aurasCoverOwnStrikecraftAtAnyDistance";
     static final float WHOLE_BATTLE = Float.POSITIVE_INFINITY;
 
     private boolean connectedInCombat;
@@ -43,6 +44,11 @@ abstract class AuraSourceListener extends ShipCombatListener implements AuraFiel
     }
 
     abstract float range();
+
+    @Override
+    public final boolean coversOwnStrikecraftAtAnyDistance() {
+        return magnitude(OWN_STRIKECRAFT_AT_ANY_DISTANCE_KEY) > 0f;
+    }
 
     boolean auraActive() {
         return true;

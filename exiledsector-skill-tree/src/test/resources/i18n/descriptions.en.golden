@@ -172,6 +172,12 @@ effect|AUGMENTED_SYSTEM_REGEN_PERCENT|12.5	0	On hulls with Augmented Systems, <g
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|100.0	0	On hulls with Augmented Systems, <good>100%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-10.0	0	On hulls with Augmented Systems, <good>-10%</good> increased ship system charge regeneration.
 effect|AUGMENTED_SYSTEM_REGEN_PERCENT|-12.5	0	On hulls with Augmented Systems, <good>-12.5%</good> increased ship system charge regeneration.
+effect|AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE|1.0	0	Strikecraft launched from this ship are affected by this ship's auras at any distance.
+effect|AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE|10.0	0	Strikecraft launched from this ship are affected by this ship's auras at any distance.
+effect|AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE|12.5	0	Strikecraft launched from this ship are affected by this ship's auras at any distance.
+effect|AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE|100.0	0	Strikecraft launched from this ship are affected by this ship's auras at any distance.
+effect|AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE|-10.0	0	Strikecraft launched from this ship are affected by this ship's auras at any distance.
+effect|AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE|-12.5	0	Strikecraft launched from this ship are affected by this ship's auras at any distance.
 effect|AURAS_RESERVE_FRAGMENTS|1.0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
 effect|AURAS_RESERVE_FRAGMENTS|10.0	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
 effect|AURAS_RESERVE_FRAGMENTS|12.5	0	This ship's auras reserve fragment swarm size instead of flux capacity while it has a Fragment Swarm.
@@ -1690,6 +1696,18 @@ effect|FIGHTER_DAMAGE_TAKEN_MULT_PER_AFFINITY|12.5	1	Strikecraft launched from t
 effect|FIGHTER_DAMAGE_TAKEN_MULT_PER_AFFINITY|100.0	1	Strikecraft launched from this ship take <good>100%</good> more damage for every <hl>15</hl> affinity.
 effect|FIGHTER_DAMAGE_TAKEN_MULT_PER_AFFINITY|-10.0	1	Strikecraft launched from this ship take <bad>10%</bad> less damage for every <hl>15</hl> affinity.
 effect|FIGHTER_DAMAGE_TAKEN_MULT_PER_AFFINITY|-12.5	1	Strikecraft launched from this ship take <bad>12.5%</bad> less damage for every <hl>15</hl> affinity.
+effect|FIGHTER_DAMAGE_TAKEN_PERCENT|1.0	1	Strikecraft launched from this ship take <good>1%</good> increased damage.
+effect|FIGHTER_DAMAGE_TAKEN_PERCENT|10.0	1	Strikecraft launched from this ship take <good>10%</good> increased damage.
+effect|FIGHTER_DAMAGE_TAKEN_PERCENT|12.5	1	Strikecraft launched from this ship take <good>12.5%</good> increased damage.
+effect|FIGHTER_DAMAGE_TAKEN_PERCENT|100.0	1	Strikecraft launched from this ship take <good>100%</good> increased damage.
+effect|FIGHTER_DAMAGE_TAKEN_PERCENT|-10.0	1	Strikecraft launched from this ship take <bad>10%</bad> reduced damage.
+effect|FIGHTER_DAMAGE_TAKEN_PERCENT|-12.5	1	Strikecraft launched from this ship take <bad>12.5%</bad> reduced damage.
+effect|FIGHTER_ENGAGEMENT_RANGE_FROM_WEAPON_RANGE_PERCENT|1.0	0	Increases and reductions to ballistic and energy weapon range also apply to strikecraft engagement range at <good>1%</good> of their value.
+effect|FIGHTER_ENGAGEMENT_RANGE_FROM_WEAPON_RANGE_PERCENT|10.0	0	Increases and reductions to ballistic and energy weapon range also apply to strikecraft engagement range at <good>10%</good> of their value.
+effect|FIGHTER_ENGAGEMENT_RANGE_FROM_WEAPON_RANGE_PERCENT|12.5	0	Increases and reductions to ballistic and energy weapon range also apply to strikecraft engagement range at <good>12.5%</good> of their value.
+effect|FIGHTER_ENGAGEMENT_RANGE_FROM_WEAPON_RANGE_PERCENT|100.0	0	Increases and reductions to ballistic and energy weapon range also apply to strikecraft engagement range at <good>100%</good> of their value.
+effect|FIGHTER_ENGAGEMENT_RANGE_FROM_WEAPON_RANGE_PERCENT|-10.0	0	Increases and reductions to ballistic and energy weapon range also apply to strikecraft engagement range at <good>-10%</good> of their value.
+effect|FIGHTER_ENGAGEMENT_RANGE_FROM_WEAPON_RANGE_PERCENT|-12.5	0	Increases and reductions to ballistic and energy weapon range also apply to strikecraft engagement range at <good>-12.5%</good> of their value.
 effect|FIGHTER_ENGAGEMENT_RANGE_MULT|1.0	0	<good>1%</good> more strikecraft engagement range.
 effect|FIGHTER_ENGAGEMENT_RANGE_MULT|10.0	0	<good>10%</good> more strikecraft engagement range.
 effect|FIGHTER_ENGAGEMENT_RANGE_MULT|12.5	0	<good>12.5%</good> more strikecraft engagement range.
@@ -3472,12 +3490,12 @@ effect|PIRATE_FRENZY_SECONDS_FLAT|12.5	0	<good>+12.5</good> seconds to Pirate Fr
 effect|PIRATE_FRENZY_SECONDS_FLAT|100.0	0	<good>+100</good> seconds to Pirate Frenzy duration.
 effect|PIRATE_FRENZY_SECONDS_FLAT|-10.0	0	<good>+-10</good> seconds to Pirate Frenzy duration.
 effect|PIRATE_FRENZY_SECONDS_FLAT|-12.5	0	<good>+-12.5</good> seconds to Pirate Frenzy duration.
-effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|1.0	0	Synergy weapons fire <good>1%</good> faster, except sustained beams.
-effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|10.0	0	Synergy weapons fire <good>10%</good> faster, except sustained beams.
-effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|12.5	0	Synergy weapons fire <good>12.5%</good> faster, except sustained beams.
-effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|100.0	0	Synergy weapons fire <good>100%</good> faster, except sustained beams.
-effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|-10.0	0	Synergy weapons fire <good>-10%</good> faster, except sustained beams.
-effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|-12.5	0	Synergy weapons fire <good>-12.5%</good> faster, except sustained beams.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|1.0	0	Synergy weapons fire <good>1%</good> faster.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|10.0	0	Synergy weapons fire <good>10%</good> faster.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|12.5	0	Synergy weapons fire <good>12.5%</good> faster.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|100.0	0	Synergy weapons fire <good>100%</good> faster.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|-10.0	0	Synergy weapons fire <good>-10%</good> faster.
+effect|PLASMA_AGGREGATOR_FIRE_RATE_MULT|-12.5	0	Synergy weapons fire <good>-12.5%</good> faster.
 effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|1.0	0	Synergy weapons and weapons in synergy mounts use <good>1%</good> less flux.
 effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|10.0	0	Synergy weapons and weapons in synergy mounts use <good>10%</good> less flux.
 effect|PLASMA_AGGREGATOR_FLUX_COST_MULT|12.5	0	Synergy weapons and weapons in synergy mounts use <good>12.5%</good> less flux.
@@ -4360,6 +4378,12 @@ effect|STEADY_AI|12.5	0	This ship's AI core fights as Steady.
 effect|STEADY_AI|100.0	0	This ship's AI core fights as Steady.
 effect|STEADY_AI|-10.0	0	This ship's AI core fights as Steady.
 effect|STEADY_AI|-12.5	0	This ship's AI core fights as Steady.
+effect|STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER|1.0	0	Strikecraft launched from this ship have critical strike chance and critical strike multiplier equal to this ship's.
+effect|STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER|10.0	0	Strikecraft launched from this ship have critical strike chance and critical strike multiplier equal to this ship's.
+effect|STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER|12.5	0	Strikecraft launched from this ship have critical strike chance and critical strike multiplier equal to this ship's.
+effect|STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER|100.0	0	Strikecraft launched from this ship have critical strike chance and critical strike multiplier equal to this ship's.
+effect|STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER|-10.0	0	Strikecraft launched from this ship have critical strike chance and critical strike multiplier equal to this ship's.
+effect|STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER|-12.5	0	Strikecraft launched from this ship have critical strike chance and critical strike multiplier equal to this ship's.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|1.0	0	Strikecraft launched from this ship deal <good>1%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|10.0	0	Strikecraft launched from this ship deal <good>10%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
 effect|STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT|12.5	0	Strikecraft launched from this ship deal <good>12.5%</good> increased damage for each strikecraft this ship lost in the last <hl>20</hl> seconds, up to a maximum of <hl>20</hl> strikecraft.
@@ -4396,12 +4420,12 @@ effect|STRIKECRAFT_EMP_DAMAGE_PERCENT|12.5	0	Strikecraft launched from this ship
 effect|STRIKECRAFT_EMP_DAMAGE_PERCENT|100.0	0	Strikecraft launched from this ship deal extra EMP damage equal to <good>100%</good> of each hit's damage.
 effect|STRIKECRAFT_EMP_DAMAGE_PERCENT|-10.0	0	Strikecraft launched from this ship deal extra EMP damage equal to <good>-10%</good> of each hit's damage.
 effect|STRIKECRAFT_EMP_DAMAGE_PERCENT|-12.5	0	Strikecraft launched from this ship deal extra EMP damage equal to <good>-12.5%</good> of each hit's damage.
-effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|1.0	0	Strikecraft launched from this ship gain all of its affinity bonuses except logistics ones.
-effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|10.0	0	Strikecraft launched from this ship gain all of its affinity bonuses except logistics ones.
-effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|12.5	0	Strikecraft launched from this ship gain all of its affinity bonuses except logistics ones.
-effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|100.0	0	Strikecraft launched from this ship gain all of its affinity bonuses except logistics ones.
-effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|-10.0	0	Strikecraft launched from this ship gain all of its affinity bonuses except logistics ones.
-effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|-12.5	0	Strikecraft launched from this ship gain all of its affinity bonuses except logistics ones.
+effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|1.0	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
+effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|10.0	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
+effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|12.5	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
+effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|100.0	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
+effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|-10.0	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
+effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|-12.5	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
 effect|STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT|1.0	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
 effect|STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT|10.0	1	<good>+10</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+10</good>. Combat readiness lost per deployment rises with it.
 effect|STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT|12.5	1	<good>+12.5</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+12.5</good>. Combat readiness lost per deployment rises with it.
@@ -4438,6 +4462,12 @@ effect|STRIKECRAFT_WEAPON_DAMAGE_PER_NEARBY_STRIKECRAFT_MAX_FLAT|12.5	0	<good>+1
 effect|STRIKECRAFT_WEAPON_DAMAGE_PER_NEARBY_STRIKECRAFT_MAX_FLAT|100.0	0	<good>+100%</good> to the maximum weapon damage strikecraft launched from this ship gain from nearby allied strikecraft.
 effect|STRIKECRAFT_WEAPON_DAMAGE_PER_NEARBY_STRIKECRAFT_MAX_FLAT|-10.0	0	<good>+-10%</good> to the maximum weapon damage strikecraft launched from this ship gain from nearby allied strikecraft.
 effect|STRIKECRAFT_WEAPON_DAMAGE_PER_NEARBY_STRIKECRAFT_MAX_FLAT|-12.5	0	<good>+-12.5%</good> to the maximum weapon damage strikecraft launched from this ship gain from nearby allied strikecraft.
+effect|STRIKECRAFT_WING_OP_COST_FLAT|1.0	1	<good>+1</good> to ordnance point cost of strikecraft wings.
+effect|STRIKECRAFT_WING_OP_COST_FLAT|10.0	1	<good>+10</good> to ordnance point cost of strikecraft wings.
+effect|STRIKECRAFT_WING_OP_COST_FLAT|12.5	1	<good>+12.5</good> to ordnance point cost of strikecraft wings.
+effect|STRIKECRAFT_WING_OP_COST_FLAT|100.0	1	<good>+100</good> to ordnance point cost of strikecraft wings.
+effect|STRIKECRAFT_WING_OP_COST_FLAT|-10.0	1	<bad>-10</bad> to ordnance point cost of strikecraft wings.
+effect|STRIKECRAFT_WING_OP_COST_FLAT|-12.5	1	<bad>-12.5</bad> to ordnance point cost of strikecraft wings.
 effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|1.0	0	Missile and synergy weapons fire and reload <good>1%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
 effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|10.0	0	Missile and synergy weapons fire and reload <good>10%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
 effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|12.5	0	Missile and synergy weapons fire and reload <good>12.5%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.

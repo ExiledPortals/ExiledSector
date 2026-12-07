@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect.weapon;
 
+import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
@@ -21,6 +22,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -204,5 +206,24 @@ class CriticalHitsTest {
                 return values[next++];
             }
         };
+    }
+
+    @Test
+    void strikecraftUseTheirCarriersChanceAndMultiplierOnlyWhenTheCarrierLinksThem() {
+        ShipAPI linkingCarrier = TestShip.withDynamic(CriticalHits.STRIKECRAFT_USE_CARRIER_KEY, 1f);
+        ShipAPI linked = strikecraftLaunchedFrom(linkingCarrier);
+        ShipAPI unlinked = strikecraftLaunchedFrom(TestShip.create());
+
+        assertSame(linkingCarrier.getMutableStats(), CriticalHits.chanceAndMultiplierStats(linked));
+        assertSame(unlinked.getMutableStats(), CriticalHits.chanceAndMultiplierStats(unlinked));
+        assertSame(linkingCarrier.getMutableStats(), CriticalHits.chanceAndMultiplierStats(linkingCarrier));
+    }
+
+    private static ShipAPI strikecraftLaunchedFrom(ShipAPI carrier) {
+        ShipAPI strikecraft = TestShip.fighter().build();
+        FighterWingAPI wing = mock(FighterWingAPI.class);
+        when(wing.getSourceShip()).thenReturn(carrier);
+        when(strikecraft.getWing()).thenReturn(wing);
+        return strikecraft;
     }
 }

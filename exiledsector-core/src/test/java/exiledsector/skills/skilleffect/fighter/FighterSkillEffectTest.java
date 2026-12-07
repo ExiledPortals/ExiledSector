@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.StatBonus;
+import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.loading.WingRole;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
@@ -198,5 +199,17 @@ class FighterSkillEffectTest {
         assertEquals(3f, chance.getPercentMod(), EPSILON);
         assertEquals(6f, multiplier.getFlatBonus(), EPSILON);
         verify(fighter, atLeastOnce()).addListener(any());
+    }
+
+    @Test
+    void wingOpCostReductionLowersTheCostOfEveryWingRole() {
+        List<StatBonus> roleCosts = List.of(realDynamicMod(Stats.FIGHTER_COST_MOD), realDynamicMod(Stats.BOMBER_COST_MOD),
+                realDynamicMod(Stats.INTERCEPTOR_COST_MOD), realDynamicMod(Stats.SUPPORT_COST_MOD));
+
+        FighterSkillEffect.STRIKECRAFT_WING_OP_COST_FLAT.apply(stats, "mod_id", -4f);
+
+        for (StatBonus roleCost : roleCosts) {
+            assertEquals(6f, roleCost.computeEffective(10f), EPSILON);
+        }
     }
 }
