@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.StatBonus;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
@@ -71,5 +72,18 @@ class HarmonicTuningFieldTest {
 
         assertTrue(HarmonicTuningField.strongestPerTarget(List.of(tuned), List.of(tunedShip, ally)).isEmpty());
         assertTrue(HarmonicTuningField.strongestPerTarget(List.of(tuned), List.of(tunedShip, ally, sierra(1))).isEmpty());
+    }
+
+    @Test
+    void tuningPastAllOfThePhaseUpkeepStopsAtZeroAndTheFloorLiftsWhenTuningEnds() {
+        ShipAPI target = ship(0, Map.of());
+        StatBonus upkeep = target.getMutableStats().getPhaseCloakUpkeepCostBonus();
+        upkeep.modifyPercent("tree", -90f);
+
+        HarmonicTuningField.apply(target, 30f);
+        assertEquals(0f, upkeep.computeEffective(100f), EPSILON);
+
+        HarmonicTuningField.remove(target);
+        assertEquals(10f, upkeep.computeEffective(100f), EPSILON);
     }
 }

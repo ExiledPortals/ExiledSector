@@ -982,6 +982,20 @@ class SkillTreeHullModTest {
     }
 
     @Test
+    void repeatedCrewLossAndPhaseCostReductionsStopAtZero() {
+        SkillType volunteers = typeWithEffects("volunteers", SkillTier.NOTABLE, new SkillTypeEffect(LogisticsSkillEffect.CREW_LOSS_PERCENT, -25f),
+                new SkillTypeEffect(PhaseSkillEffect.PHASE_CLOAK_ACTIVATION_COST_PERCENT, -30f));
+        for (int copy = 1; copy <= 5; copy++) {
+            allocateOnShipA(TestTrees.node("volunteers_" + copy, volunteers));
+        }
+
+        MutableShipStatsAPI stats = statsAfterBeforeShipCreation("ship-a", HullSize.FRIGATE);
+
+        assertEquals(0f, stats.getCrewLossMult().getModifiedValue(), 1e-4f);
+        assertEquals(0f, stats.getPhaseCloakActivationCostBonus().computeEffective(100f), 1e-4f);
+    }
+
+    @Test
     void empDamageTakenReductionsUnderTheCapApplyAsUsual() {
         MutableStat empTaken = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, -30f),
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -10f)).getEmpDamageTakenMult();

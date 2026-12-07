@@ -20,6 +20,7 @@ import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.EffectTotals;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.StatFloors;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.ui.VanillaText;
 
@@ -63,6 +64,7 @@ public class ModuleHullMod extends BaseHullMod {
         applyTotals(stats, totals, modIdPrefix, true);
         FluxReservation.apply(stats, totals);
         sources.forEach(source -> source.applyToModule(parent.context(), stats));
+        StatFloors.apply(stats);
     }
 
     static void applyAfterCreation(ShipAPI module, List<ShipEffectSource> sources) {

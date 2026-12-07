@@ -69,6 +69,19 @@ class SharedStatAuraFieldTest {
     }
 
     @Test
+    void sharedPhaseCostReductionsStopAtZeroAndTheFloorLiftsWhenTheAuraLeaves() {
+        ShipAPI target = TestShip.ship().build();
+        StatBonus activationCost = target.getMutableStats().getPhaseCloakActivationCostBonus();
+        activationCost.modifyPercent("tree", -90f);
+
+        SharedStat.PHASE_CLOAK_ACTIVATION_COST.apply(target, 30f);
+        assertEquals(0f, activationCost.computeEffective(100f), EPSILON);
+
+        SharedStat.PHASE_CLOAK_ACTIVATION_COST.remove(target);
+        assertEquals(10f, activationCost.computeEffective(100f), EPSILON);
+    }
+
+    @Test
     void maneuverabilityRaisesTurnAccelerationMoreThanTheOtherManeuverabilityStats() {
         ShipAPI target = TestShip.ship().stat(MutableShipStatsAPI::getTurnAcceleration, 100f).build();
 
