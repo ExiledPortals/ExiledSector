@@ -30,6 +30,10 @@ public record NpcFreedOp(int opCostPerNode, Map<String, Integer> hullModOpCosts,
     }
 
     public static NpcFreedOp of(FleetMemberAPI member, NpcHullMods hullMods) {
+        return of(member, hullMods, ShipLevelConfig.maxAllocatedNodesBesidesRoot());
+    }
+
+    public static NpcFreedOp of(FleetMemberAPI member, NpcHullMods hullMods, int maxNodeCount) {
         HullSize hullSize = ShipHullSizes.of(member);
         SettingsAPI settings = Global.getSettings();
         MutableStat fighterBayStat = member.getStats() == null ? null : member.getStats().getNumFighterBays();
@@ -45,7 +49,6 @@ public record NpcFreedOp(int opCostPerNode, Map<String, Integer> hullModOpCosts,
                 fighterBays.put(hullModId, Math.round(addedBays.getValue()));
             }
         }
-        return new NpcFreedOp(SkillNodeOpCost.perNode(member.getHullSpec()), opCostsByHullMod, fighterBays,
-                ShipLevelConfig.maxAllocatedNodesBesidesRoot());
+        return new NpcFreedOp(SkillNodeOpCost.perNode(member.getHullSpec()), opCostsByHullMod, fighterBays, maxNodeCount);
     }
 }

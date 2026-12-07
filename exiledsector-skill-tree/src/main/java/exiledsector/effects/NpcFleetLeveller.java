@@ -245,9 +245,11 @@ public final class NpcFleetLeveller {
             return null;
         }
         NpcLevelLimit levelLimit = fleetContext.levelLimit();
+        int maxNodes = NpcElite.nodeCap(ShipLevelConfig.maxAllocatedNodesBesidesRoot(), fleetContext.eliteShare());
         int nodeCount = memberChartLevels != null ? memberChartLevels.roll(random)
-                : levelLimit.nodeCount(levelLimit.isFixed() ? levelLimit.rollFixed(random) : NpcTreeSize.roll(fleetContext.playerShipPowers(), NpcElite.treeSizeRange(fleetContext.eliteShare()), random),
-                        ShipLevelConfig.maxAllocatedNodesBesidesRoot(), member.isFlagship());
+                : levelLimit.nodeCount(levelLimit.isFixed() ? levelLimit.rollFixed(random)
+                        : NpcTreeSize.roll(fleetContext.playerShipPowers(), NpcElite.treeSizeRange(fleetContext.eliteShare()), random),
+                        maxNodes, member.isFlagship());
         if (nodeCount <= 0 && memberChartLevels == null && MasterSchematic.required()) {
             return null;
         }
@@ -260,7 +262,7 @@ public final class NpcFleetLeveller {
         if (!fleetContext.chartFocus().isEmpty()) {
             focusSources.add(fleetContext.chartFocus());
         }
-        return new NpcBuildRequest(shipProfile, designType, factionVolume, hullMods, NpcFreedOp.of(member, hullMods), nodeCount,
+        return new NpcBuildRequest(shipProfile, designType, factionVolume, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
                 NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources,
                 fleetContext.grantedNodeIds())
                 .withFleetBuild(NpcWeaponShare.of(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))

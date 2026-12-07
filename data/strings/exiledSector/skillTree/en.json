@@ -651,6 +651,8 @@
     "settings.npcElite.otherShipChance.tooltip": "Percent chance for each other combat ship in an elite fleet to get a skill tree.",
     "settings.npcElite.bonusMultiplier.name": "Bonus Multiplier",
     "settings.npcElite.bonusMultiplier.tooltip": "Multiplies elite ships' node bonuses on top of NPC Bonus Scaling. Drawbacks, logistics and campaign stats don't scale. 1 turns it off.",
+    "settings.npcElite.nodeCapBonus.name": "Node Cap Bonus (Percent)",
+    "settings.npcElite.nodeCapBonus.tooltip": "Lets elite ships allocate this many percent more nodes than your ships can. Ships you recover from elite fleets keep only as many nodes as their level allows.",
     "codex.title": "Exiled Sector skill tree",
     "codex.socketables.category": "Hull Items",
     "codex.socketables.uniqueSubtitle": "{socket}, unique",

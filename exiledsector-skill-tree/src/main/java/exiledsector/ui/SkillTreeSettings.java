@@ -193,5 +193,7 @@ public final class SkillTreeSettings {
                 NpcElite.DEFAULT_OTHER_SHIP_CHANCE_PERCENT, 0, 100);
         npcPage.doubleSetting(NpcElite.BONUS_MULTIPLIER_FIELD_ID, "settings.npcElite.bonusMultiplier",
                 NpcElite.DEFAULT_BONUS_MULTIPLIER, 1.0, 10.0);
+        npcPage.intSetting(NpcElite.NODE_CAP_BONUS_PERCENT_FIELD_ID, "settings.npcElite.nodeCapBonus",
+                NpcElite.DEFAULT_NODE_CAP_BONUS_PERCENT, 0, NpcElite.MAX_NODE_CAP_BONUS_PERCENT);
     }
 }

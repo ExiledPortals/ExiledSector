@@ -146,7 +146,7 @@ public final class NpcLevelCaps {
 
     public static NpcLevelLimit limitFor(CampaignFleetAPI fleet) {
         if (fleet == null) {
-            return withMode(null, NpcLevelCategory.FACTION, NpcLevelLimit.of(capFor(null, false, false)));
+            return withMode(null, NpcLevelCategory.FACTION, NpcLevelLimit.of(capFor(null, false, false)), 0f);
         }
         if (isChartFleet(fleet.getMemoryWithoutUpdate())) {
             return NpcLevelLimit.UNCAPPED;
@@ -155,7 +155,8 @@ public final class NpcLevelCaps {
         NpcBounties.Bounty bounty = NpcBounties.find(fleet);
         NpcLevelCategory category = categoryFor(fleet, bounty);
         int categoryCap = capFor(factionId, category);
-        return withMode(factionId, category, bounty == null ? NpcLevelLimit.of(categoryCap) : bountyLimit(categoryCap, bounty.difficulty()));
+        return withMode(factionId, category, bounty == null ? NpcLevelLimit.of(categoryCap) : bountyLimit(categoryCap, bounty.difficulty()),
+                eliteShare(factionId, category, bounty));
     }
 
     private static String factionIdOf(CampaignFleetAPI fleet) {
@@ -171,13 +172,13 @@ public final class NpcLevelCaps {
                 commander != null && commander.isAICore());
     }
 
-    private static NpcLevelLimit withMode(String factionId, NpcLevelCategory category, NpcLevelLimit limit) {
+    private static NpcLevelLimit withMode(String factionId, NpcLevelCategory category, NpcLevelLimit limit, float eliteShare) {
         Boolean fixed = resolve(factionId, category, LevelRule::fixed);
         if (fixed == null ? !NpcTreeConfig.fixedLevels() : !fixed) {
             if (NpcTreeConfig.levelCaps()) {
                 return limit;
             }
-            int maxLevelCap = clampToMaxLevel(UNCAPPED);
+            int maxLevelCap = NpcElite.nodeCap(clampToMaxLevel(UNCAPPED), eliteShare);
             return new NpcLevelLimit(maxLevelCap, maxLevelCap, limit.flagshipLevels());
         }
         Integer min = resolve(factionId, category, LevelRule::min);
@@ -196,7 +197,11 @@ public final class NpcLevelCaps {
             return 0f;
         }
         NpcBounties.Bounty bounty = NpcBounties.find(fleet);
-        Integer elitePercent = resolve(factionIdOf(fleet), categoryFor(fleet, bounty), LevelRule::elitePercent);
+        return eliteShare(factionIdOf(fleet), categoryFor(fleet, bounty), bounty);
+    }
+
+    private static float eliteShare(String factionId, NpcLevelCategory category, NpcBounties.Bounty bounty) {
+        Integer elitePercent = resolve(factionId, category, LevelRule::elitePercent);
         float factionShare = elitePercent == null ? 0f : elitePercent / (float) FULL_ELITE_PERCENT;
         return Math.max(factionShare, bounty == null ? 0f : bounty.difficulty());
     }

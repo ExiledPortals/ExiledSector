@@ -104,7 +104,7 @@ class NpcLevelCapsTest {
     }
 
     @Test
-    void withCapsSwitchedOffShipsFollowYourFleetUpToTheMaxLevelButFixedRangesKeepTheirCaps() throws Exception {
+    void withCapsSwitchedOffShipsFollowYourFleetUpToTheMaxLevelElitesGoPastItAndFixedRangesKeepTheirCaps() throws Exception {
         TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS
                 .replace("]", ",{\"id\": \"elite_guard\", \"category\": \"\", \"cap\": \"30\", \"min\": \"20\", \"mode\": \"fixed\"}]")));
         capsSwitchedOn(false);
@@ -115,7 +115,8 @@ class NpcLevelCapsTest {
         assertEquals(NpcLevelLimit.of(maxLevelCap), NpcLevelCaps.limitFor(fleet("pirates", true, false)));
         assertEquals(NpcLevelLimit.of(maxLevelCap), NpcLevelCaps.limitFor(fleet("remnant", false, false)));
         assertEquals(NpcLevelLimit.of(maxLevelCap), NpcLevelCaps.limitFor((CampaignFleetAPI) null));
-        assertEquals(new NpcLevelLimit(maxLevelCap, maxLevelCap, FLAGSHIP_LEVELS), NpcLevelCaps.limitFor(pirateBounty));
+        int eliteCap = NpcElite.nodeCap(maxLevelCap, 1f);
+        assertEquals(new NpcLevelLimit(eliteCap, eliteCap, FLAGSHIP_LEVELS), NpcLevelCaps.limitFor(pirateBounty));
         assertEquals(new NpcLevelLimit(30, 30, 0, 20), NpcLevelCaps.limitFor(fleet("elite_guard", false, false)));
     }
 
@@ -321,6 +322,18 @@ class NpcLevelCapsTest {
 
         assertEquals(bountyLimitWithTopCap(PIRATE_CAP), NpcLevelCaps.limitFor(neutralBounty));
         assertEquals(PIRATE_CAP + FLAGSHIP_LEVELS, NpcLevelCaps.capFor(flagship));
+    }
+
+    @Test
+    void withCapsSwitchedOffAnEliteFleetGoesPastYourNodeCapButCapsStillHoldIt() throws Exception {
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
+        int playerNodeCap = ShipLevelConfig.maxAllocatedNodesBesidesRoot();
+        int eliteCap = Math.round(playerNodeCap * (1f + NpcElite.DEFAULT_NODE_CAP_BONUS_PERCENT / 100f));
+
+        assertEquals(NpcLevelLimit.of(AI_CAP), NpcLevelCaps.limitFor(fleet("omega", false, false)));
+        capsSwitchedOn(false);
+        assertEquals(NpcLevelLimit.of(eliteCap), NpcLevelCaps.limitFor(fleet("omega", false, false)));
+        assertTrue(eliteCap > playerNodeCap);
     }
 
     @Test

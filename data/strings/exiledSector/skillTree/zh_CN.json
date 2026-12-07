@@ -696,6 +696,8 @@
     "settings.npcElite.otherShipChance.tooltip": "精英舰队中其余每艘作战舰船获得技能树的百分比几率。",
     "settings.npcElite.bonusMultiplier.name": "加成倍数",
     "settings.npcElite.bonusMultiplier.tooltip": "在NPC加成缩放之外再放大精英舰船的节点加成。缺点、后勤和战役属性不会被放大。设为1即关闭。",
+    "settings.npcElite.nodeCapBonus.name": "节点上限加成（百分比）",
+    "settings.npcElite.nodeCapBonus.tooltip": "精英舰船可分配的节点数比你的舰船上限多出此百分比。从精英舰队回收的舰船只保留其等级所允许的节点数。",
     "codex.title": "Exiled Sector 技能树",
     "codex.socketables.category": "船体物品",
     "codex.socketables.uniqueSubtitle": "{socket}，独特",

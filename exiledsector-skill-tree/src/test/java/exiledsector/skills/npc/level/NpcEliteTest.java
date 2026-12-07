@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.level;
 
+import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -41,6 +42,17 @@ class NpcEliteTest {
         assertEquals(regularChance, NpcElite.otherShipChance(0f), TOLERANCE);
         assertEquals((regularChance + eliteChance) / 2f, NpcElite.otherShipChance(0.5f), TOLERANCE);
         assertEquals(eliteChance, NpcElite.otherShipChance(1f), TOLERANCE);
+    }
+
+    @Test
+    void theNodeCapMovesFromTheRegularCapToTheBonusAboveYourNodeCapAndNeverDropsBelowTheRegularCap() {
+        assertEquals(50, NpcElite.nodeCap(50, 59, 25, 0f));
+        assertEquals(62, NpcElite.nodeCap(50, 59, 25, 0.5f));
+        assertEquals(74, NpcElite.nodeCap(50, 59, 25, 1f));
+        assertEquals(50, NpcElite.nodeCap(50, 30, 0, 1f));
+        assertEquals(50, NpcElite.nodeCap(50, 0f));
+        assertEquals(Math.round(ShipLevelConfig.maxAllocatedNodesBesidesRoot() * (1f + NpcElite.DEFAULT_NODE_CAP_BONUS_PERCENT / 100f)),
+                NpcElite.nodeCap(50, 1f));
     }
 
     @Test

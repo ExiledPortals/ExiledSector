@@ -36,6 +36,7 @@ import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcLevelCategory;
+import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeRecords;
@@ -863,6 +864,24 @@ class NpcFleetLevellerTest {
         assertEquals(1f, NpcLevelCaps.eliteShareOf(eliteCrew.getVariant()));
         assertEquals(NpcTreeRecords.NOT_LEVELLED, records(regularFleet).get("m1"));
         assertEquals(0f, NpcLevelCaps.eliteShareOf(regularCrew.getVariant()));
+    }
+
+    @Test
+    void withLevelCapsSwitchedOffAnEliteTreeGrowsPastYourNodeCap() throws Exception {
+        game.luna().set(NpcTreeConfig.LEVEL_CAPS_FIELD_ID, false).set(ShipLevelConfig.MAX_ALLOCATED_NODES_FIELD_ID, 10);
+        TestLevelCaps.load(game.settings(), new JSONArray("[{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]"));
+        registerLongChain();
+        when(playerStats.getLevel()).thenReturn(45);
+        int playerNodeCap = ShipLevelConfig.maxAllocatedNodesBesidesRoot();
+        FleetMemberAPI eliteCrew = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI eliteFleet = fleetOf(eliteCrew);
+        when(eliteFleet.getFaction().getId()).thenReturn("omega");
+
+        NpcFleetLeveller.ensure(eliteFleet);
+
+        assertEquals(playerNodeCap, nodesBesidesRoot(treeForFaction(false, false)));
+        assertEquals(Math.round(playerNodeCap * (1f + NpcElite.DEFAULT_NODE_CAP_BONUS_PERCENT / 100f)),
+                nodesBesidesRoot(NpcTreeTag.find(eliteCrew.getVariant())));
     }
 
     @Test
