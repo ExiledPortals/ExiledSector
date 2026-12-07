@@ -375,10 +375,53 @@ class NpcFleetLevellerTest {
         CampaignFleetAPI farFleet = fleet("far-fleet", List.of(far), location, new Vector2f(5000f, 0f));
         when(location.getFleets()).thenReturn(List.of(playerFleet, nearFleet, farFleet));
 
-        NpcFleetSweepScript.sweepAround(playerFleet, NpcFleetSweepScript.SWEEP_RANGE);
+        new NpcFleetSweepScript(() -> 0L).advance(0f);
 
         assertNotNull(NpcTreeTag.find(near.getVariant()));
         assertNull(NpcTreeTag.find(far.getVariant()));
+    }
+
+    @Test
+    void aDialogWithAnNpcFleetLevelsItAtOnceAndLeavesTheFleetsAroundItToTheTimedSweep() {
+        FleetMemberAPI met = member("met", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        FleetMemberAPI nearby = member("nearby", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI metFleet = fleet("met-fleet", List.of(met), location, new Vector2f(100f, 0f));
+        CampaignFleetAPI nearbyFleet = fleet("nearby-fleet", List.of(nearby), location, new Vector2f(200f, 0f));
+        NpcFleetSweepScript sweep = sweepPastItsFirstCheck();
+        when(location.getFleets()).thenReturn(List.of(playerFleet, metFleet, nearbyFleet));
+
+        new NpcFleetDialogListener(sweep).reportShownInteractionDialog(dialogWith(metFleet));
+
+        assertNotNull(NpcTreeTag.find(met.getVariant()));
+        assertNull(NpcTreeTag.find(nearby.getVariant()));
+        sweep.advance(0f);
+        assertNotNull(NpcTreeTag.find(nearby.getVariant()));
+    }
+
+    @Test
+    void aDialogAimedAtThePlayerFleetLevelsNothing() {
+        FleetMemberAPI nearby = member("nearby", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI nearbyFleet = fleet("nearby-fleet", List.of(nearby), location, new Vector2f(200f, 0f));
+        NpcFleetSweepScript sweep = sweepPastItsFirstCheck();
+        when(location.getFleets()).thenReturn(List.of(playerFleet, nearbyFleet));
+
+        new NpcFleetDialogListener(sweep).reportShownInteractionDialog(dialogWith(playerFleet));
+        sweep.advance(0f);
+
+        assertNull(NpcTreeTag.find(nearby.getVariant()));
+    }
+
+    private NpcFleetSweepScript sweepPastItsFirstCheck() {
+        when(location.getFleets()).thenReturn(List.of(playerFleet));
+        NpcFleetSweepScript sweep = new NpcFleetSweepScript(() -> 0L);
+        sweep.advance(0f);
+        return sweep;
+    }
+
+    private static InteractionDialogAPI dialogWith(CampaignFleetAPI target) {
+        InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
+        when(dialog.getInteractionTarget()).thenReturn(target);
+        return dialog;
     }
 
     @Test
@@ -391,7 +434,7 @@ class NpcFleetLevellerTest {
         script.advance(0f);
         assertNotNull(NpcTreeTag.find(near.getVariant()));
         assertFalse(script.isDone());
-        assertFalse(script.runWhilePaused());
+        assertTrue(script.runWhilePaused());
     }
 
     @Test
@@ -584,27 +627,16 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void openingAnEncounterDialogWithAFleetLevelsTheFleetsAroundThePlayer() {
-        FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI target = fleet("target", List.of(near), location, new Vector2f(50f, 0f));
-        when(location.getFleets()).thenReturn(List.of(target));
-        InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
-        when(dialog.getInteractionTarget()).thenReturn(target);
-
-        new NpcFleetDialogListener().reportShownInteractionDialog(dialog);
-
-        assertNotNull(NpcTreeTag.find(near.getVariant()));
-    }
-
-    @Test
     void openingADialogWithSomethingOtherThanAFleetDoesNothing() {
         FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearby = fleet("nearby", List.of(near), location, new Vector2f(50f, 0f));
+        NpcFleetSweepScript sweep = sweepPastItsFirstCheck();
         when(location.getFleets()).thenReturn(List.of(nearby));
         InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
         when(dialog.getInteractionTarget()).thenReturn(mock(SectorEntityToken.class));
 
-        new NpcFleetDialogListener().reportShownInteractionDialog(dialog);
+        new NpcFleetDialogListener(sweep).reportShownInteractionDialog(dialog);
+        sweep.advance(0f);
 
         assertNull(NpcTreeTag.find(near.getVariant()));
     }

@@ -25,6 +25,7 @@ import org.apache.log4j.Logger;
 public class ChartRunScript implements EveryFrameScript {
 
     static final float OBJECTIVE_CHECK_SECONDS = 1f;
+    static final long CLOSE_BUDGET_NANOS = 2_000_000L;
 
     private final FirstFailureLog failures = FirstFailureLog.errors(Logger.getLogger(ChartRunScript.class));
     private String cachedRunId;
@@ -34,6 +35,7 @@ public class ChartRunScript implements EveryFrameScript {
     private boolean effectsApplied;
     private transient ChartGenContext appliedContext;
     private transient Boolean stationModeInside;
+    private transient ChartRunCloser.Closing closing;
     private String sensorSourceText;
     private boolean transverseJumpSwapped;
 
@@ -147,17 +149,21 @@ public class ChartRunScript implements EveryFrameScript {
     }
 
     private void closeWhenClear(SectorAPI sector, ChartRun run, boolean inside) {
-        if (inside || sector.getCampaignUI() != null && sector.getCampaignUI().isShowingDialog()) {
+        if (inside || sector.getCampaignUI() != null && !CampaignScreen.isClear(sector.getCampaignUI())) {
             closeArmed = false;
             return;
         }
-        if (!closeArmed) {
-            closeArmed = true;
-            return;
+        if (closing == null) {
+            if (!closeArmed) {
+                closeArmed = true;
+                return;
+            }
+            closeArmed = false;
+            closing = ChartRunCloser.beginClosing(sector, run);
         }
-        closeArmed = false;
-        ChartRunCloser.close(sector, run);
-        forget();
+        if (closing.advance(System::nanoTime, CLOSE_BUDGET_NANOS)) {
+            forget();
+        }
     }
 
     private StarSystemAPI systemFor(SectorAPI sector, ChartRun run) {
@@ -205,6 +211,7 @@ public class ChartRunScript implements EveryFrameScript {
         cachedSystem = null;
         closeArmed = false;
         stationModeInside = null;
+        closing = null;
     }
 
     private void restoreTransverseJump(CampaignFleetAPI playerFleet) {

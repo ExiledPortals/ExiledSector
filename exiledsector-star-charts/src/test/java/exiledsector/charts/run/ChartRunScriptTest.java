@@ -2,6 +2,7 @@ package exiledsector.charts.run;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
+import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -194,10 +195,40 @@ class ChartRunScriptTest {
         when(campaignUi.isShowingDialog()).thenReturn(false);
         watchdog.advance(0.1f);
         verify(sector, never()).removeStarSystemNextFrame(any());
-        watchdog.advance(0.1f);
+        advanceUntilClosed();
 
         verify(sector).removeStarSystemNextFrame(system);
         assertNull(ChartRuns.currentOrNull());
+    }
+
+    @Test
+    void anOpenCoreTabOrMenuHoldsTheCloseLikeADialog() {
+        ChartRun run = storeRun(3);
+        playerIn(system);
+        watchdog.advance(0.1f);
+        playerIn(hyperspace);
+        when(campaignUi.getCurrentCoreTab()).thenReturn(CoreUITabId.MAP);
+        watchdog.advance(0.1f);
+        watchdog.advance(0.1f);
+        watchdog.advance(0.1f);
+        when(campaignUi.getCurrentCoreTab()).thenReturn(null);
+        when(campaignUi.isShowingMenu()).thenReturn(true);
+        watchdog.advance(0.1f);
+        watchdog.advance(0.1f);
+        verify(sector, never()).removeStarSystemNextFrame(any());
+        assertEquals(ChartRunState.CLOSING, run.runState());
+
+        when(campaignUi.isShowingMenu()).thenReturn(false);
+        advanceUntilClosed();
+
+        verify(sector).removeStarSystemNextFrame(system);
+        assertNull(ChartRuns.currentOrNull());
+    }
+
+    private void advanceUntilClosed() {
+        for (int frame = 0; frame < 40 && ChartRuns.currentOrNull() != null; frame++) {
+            watchdog.advance(0.1f);
+        }
     }
 
     @Test
@@ -213,13 +244,13 @@ class ChartRunScriptTest {
     }
 
     @Test
-    void aCollapsedRunClosesOnTheSecondFrameAfterward() {
+    void aCollapsedRunStartsClosingOnTheSecondFrameAfterward() {
         ChartRun run = storeRun(1);
         run.collapseOuter();
 
         watchdog.advance(0f);
         verify(sector, never()).removeStarSystemNextFrame(any());
-        watchdog.advance(0f);
+        advanceUntilClosed();
 
         verify(sector).removeStarSystemNextFrame(system);
         assertNull(ChartRuns.currentOrNull());

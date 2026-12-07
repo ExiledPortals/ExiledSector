@@ -249,8 +249,9 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         SkillTreeTemplateStore.pruneAssignments(ShipSkillDataManager::hasProgress);
         SectorAPI sector = Global.getSector();
         sector.addTransientScript(new SkillTreeInstaller());
-        sector.addTransientScript(new NpcFleetSweepScript());
-        sector.addTransientListener(new NpcFleetDialogListener());
+        NpcFleetSweepScript npcFleetSweep = new NpcFleetSweepScript();
+        sector.addTransientScript(npcFleetSweep);
+        sector.addTransientListener(new NpcFleetDialogListener(npcFleetSweep));
         sector.getListenerManager().addListener(new NpcFleetInflationListener(), true);
         sector.getListenerManager().addListener(new NpcTreeInspectInput(), true);
         sector.getListenerManager().addListener(new SkillTreeCodexListener(), true);

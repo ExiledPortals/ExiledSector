@@ -42,6 +42,7 @@ import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -141,6 +142,23 @@ class ChartRunCloserTest {
         order.verify(system).removeEntity(inner);
         order.verify(hyperspace).removeEntity(outer);
         order.verify(sector).removeStarSystemNextFrame(system);
+        assertNull(ChartRuns.currentOrNull());
+    }
+
+    @Test
+    void aClosingPastItsTimeBudgetRunsOneStepPerFrame() {
+        AtomicLong clockNanos = new AtomicLong();
+        ChartRunCloser.Closing closing = ChartRunCloser.beginClosing(sector, run);
+
+        assertFalse(closing.advance(() -> clockNanos.addAndGet(10L), 10L));
+        verify(systemFleet, never()).despawn(any(), any());
+        int frames = 1;
+        while (!closing.advance(() -> clockNanos.addAndGet(10L), 10L)) {
+            frames++;
+        }
+
+        assertEquals(ChartRunCloser.STEPS.size(), frames + 1);
+        verify(sector).removeStarSystemNextFrame(system);
         assertNull(ChartRuns.currentOrNull());
     }
 
