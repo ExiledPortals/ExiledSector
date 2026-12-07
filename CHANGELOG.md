@@ -1,5 +1,31 @@
 # Exiled Sector Changelog
 
+Version 0.15.2 (2026-12-07)
+
+Save compatible.
+
+- Elite NPC fleets: Endgame factions and bounty fleets (in proportion to their difficulty) get bigger trees, a tree on more ships and stronger node bonuses. The boosts are LunaLib settings.
+- Elite ships can go past your node cap, up to a Node Cap Bonus above your ships' node limit (25% by default, a LunaLib setting). Elite ships you recover are capped to your tree size limit.
+- The X fleet inspection shows elite fleet detail.
+- Modules now get their parent's hull items at full effect, including modules with their own skill tree, and also get their drawbacks.
+- New Module Hull Items setting: each module holds its own hull items from its refit tab. Switching it off returns them to storage. Ships docked into a module slot, such as Arma Armatura core units, keep their own hull items.
+- A parent's aura hull items don't propagate to its modules. An aura hull item placed on a module with Module Hull Items switched on works specifically on that module.
+- The Hull Items button on a module tab switches to the parent ship when in share mode.
+- With Module Skill Trees on, the Skill Tree button on a module tab opens that module's own tree.
+- Star Chart drawbacks and battle rules now apply to player modules and their fighters, and enemy chart modules and their fighters get chart effects. This was an oversight in the original design.
+- Ships projecting an aura show a pulsing glow in the aura's colour and a ring at the aura's radius in combat. A LunaLib setting hides the rings, and an unbound hotkey shows or hides all aura visuals while in combat to avoid clutter.
+- Auras now work in the simulator.
+- Added four strikecraft related unique hull items.
+- Launch Assembly can roll strikecraft crit chance and multi modifiers.
+- Hardlight Focus tooltips show a Fitted beams table with each fitted beam's range cut and damage bonus.
+- Renamed the Engine Room hull item socket to Engines and Flight Deck to Hangars.
+- Aura node blueprints have proper icons.
+- The crafting confirmation is shorter.
+- Removed the Crafting Bench button from the inventory and market screens.
+- Improved star chart closing code to avoid stuttering.
+- Opening a dialog with an NPC fleet builds only that fleet's skill trees straight away.
+- Fixed a crash when changing a Socket Items filter while a filter dropdown was open (hopefully).
+
 Version 0.15.1 (2026-12-05)
 
 Save compatible.
