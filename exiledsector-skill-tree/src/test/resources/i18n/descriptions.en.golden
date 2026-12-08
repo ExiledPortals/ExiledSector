@@ -1012,6 +1012,12 @@ effect|CRITICAL_STRIKE_CHANCE_PERCENT|12.5	0	<good>12.5%</good> increased critic
 effect|CRITICAL_STRIKE_CHANCE_PERCENT|100.0	0	<good>100%</good> increased critical strike chance.
 effect|CRITICAL_STRIKE_CHANCE_PERCENT|-10.0	0	<bad>10%</bad> reduced critical strike chance.
 effect|CRITICAL_STRIKE_CHANCE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced critical strike chance.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|1.0	0	<bad>1%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|10.0	0	<bad>10%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|12.5	0	<bad>12.5%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|100.0	0	<bad>100%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|-10.0	0	<good>10%</good> less extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|-12.5	0	<good>12.5%</good> less extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EMP_PERCENT|1.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>1%</good> of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|10.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>10%</good> of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|12.5	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>12.5%</good> of their damage.
@@ -5292,6 +5298,8 @@ flavourAutomated|perseverance_through_faith	0	Strength in hardship.
 flavour|phantom_wake	0	A phase coil dropped into p-space too sharply leaves an echo of the hull behind.
 flavour|phase_ambush_doctrine	0	Tri-Tachyon phase doctrine holds that the first shot out of p-space decides the engagement.
 flavour|phase_entangled_wings	0	Tri-Tachyon's phase labs entangle a whole wing's coils into one shared state.
+flavour|predictor_calibration	0	A slaved delta core dynamically identifies flaws in your gunner's targets and feeds firing solutions directly to their implants.
+flavourAutomated|predictor_calibration	0	The core maps the flaws in each target and routes firing solutions straight to the mounts.
 flavourAutomated|phase_entangled_wings	0	Tri-Tachyon's phase labs entangle a whole wing's coils into one shared state.
 flavour|phase_fed_magazines	0	The ammunition feeders run through the phase coils, a routing the crew picked up from an Exo-Tech armorer.
 flavourAutomated|phase_fed_magazines	0	The ammunition feeders run through the phase coils, a routing the refit crew picked up from an Exo-Tech armorer.
@@ -5299,6 +5307,8 @@ flavour|pick_off_the_stragglers	0	A convoy is only as safe as its slowest freigh
 flavour|plasma_aggregator	0	Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The crew copies the layout from a captured NCA refit manual.
 flavourAutomated|plasma_aggregator	0	Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The refit crew copies the layout from a captured NCA refit manual.
 flavour|refracting_projectiles	0	Tri-Tachyon tunes its energy converters so a bolt off a shield finds a second target.
+flavour|resonance_targeting	0	Shields buckle much faster if your gunners know how to place shots where the resonance will hurt the generator most.
+flavourAutomated|resonance_targeting	0	The core places each shot where the resonance will hurt the shield generator most.
 flavourAutomated|refracting_projectiles	0	Tri-Tachyon tunes its energy converters so a bolt off a shield finds a second target.
 flavour|relay_protocols	0	Remnant battlegroups keep station through relay protocols that are only dimly understood.
 flavour|reloader	0	Wider feed lines from the ammunition stores, with an extra loader motor on every gun.
@@ -5329,6 +5339,8 @@ flavour|sindrian_shielding	0	Sindria's solar arrays soak up radiation that would
 flavourAutomated|sindrian_shielding	0	Sindria's solar arrays soak up radiation that would burn out an ordinary emitter.
 flavour|siren_song	0	"// my own little siren song"
 flavourAutomated|siren_song	0	"// my own little siren song"
+flavour|stress_fracture_charts	0	Hit hard. Hit once.
+flavourAutomated|stress_fracture_charts	0	Optimal shot count per target: one.
 flavour|spark_rift	0	"Recovered three of the little ones intact. By the time the bench clamps were on, there were two."\n- Hegemony salvage inventory, amended
 flavour|split_chamber	0	Every firing chamber is split down the middle and fed alternately. Gunners say it sounds like Jangala rain on a hull.
 flavourAutomated|split_chamber	0	Every firing chamber is split down the middle and fed alternately. Gunners say it sounds like Jangala rain on a hull.
@@ -5356,6 +5368,8 @@ flavourAutomated|tripad_backdoor	0	Most nav buoys run TriPad firmware, including
 flavour|undershield_fallback	0	The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. After deconstructing a wreck, your crew attempts the same design here.
 flavourAutomated|undershield_fallback	0	The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. The ship's core maps every circuit of a deconstructed wreck, then directs the refit crew to attempt the same design here.
 flavour|unified_targeting_core	0	A specialised targeting core that serves the weapons of both a carrier and its fighters.
+flavour|weak_point_bracing	0	Your gunner crew's experience blowing others up helps the refit crew shore the hull against the same exploits.
+flavourAutomated|weak_point_bracing	0	Every hull the core has destroyed tells it where this one will be hit. The refit crew braces there.
 flavour|unstable_shields	0	The crew overcharges the shield emitters. Held up too long, the field starts to buckle.
 flavourAutomated|unstable_shields	0	The crew overcharges the shield emitters. Held up too long, the field starts to buckle.
 flavour|voltage_regulation_system	0	Regulators from a mining platform's cutting lasers, wired into every beam emitter.

@@ -171,6 +171,7 @@
     {"name": "CRITICAL_STRIKE_CHANCE_FLAT", "statMode": "FLAT", "lowerIsBetter": false},
     {"name": "CRITICAL_STRIKE_CHANCE_LUCKY", "statMode": null, "lowerIsBetter": false},
     {"name": "CRITICAL_STRIKE_CHANCE_PERCENT", "statMode": "PERCENT", "lowerIsBetter": false},
+    {"name": "CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT", "statMode": "MULT", "lowerIsBetter": true},
     {"name": "CRITICAL_STRIKE_EMP_PERCENT", "statMode": "FLAT", "lowerIsBetter": false},
     {"name": "CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT", "statMode": "PERCENT", "lowerIsBetter": true},
     {"name": "CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT", "statMode": null, "lowerIsBetter": false},

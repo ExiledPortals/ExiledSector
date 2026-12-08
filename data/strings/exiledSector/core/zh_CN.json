@@ -1575,6 +1575,8 @@
     "effect.CRITICAL_STRIKE_EMP_PERCENT.less": "暴击命中装甲和船体时，按其伤害比例计算的EMP伤害减少<bad>{value}%</bad>。",
     "effect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.more": "受到暴击时的额外伤害提高<bad>{value}%</bad>。",
     "effect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.less": "受到暴击时的额外伤害降低<good>{value}%</good>。",
+    "effect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT.more": "受到暴击时的额外伤害提高<bad>{value}%</bad>（乘算）。",
+    "effect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT.less": "受到暴击时的额外伤害降低<good>{value}%</good>（乘算）。",
     "effect.SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.more": "护盾受到暴击时的额外伤害提高<bad>{value}%</bad>。",
     "effect.SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.less": "护盾受到暴击时的额外伤害降低<good>{value}%</good>。",
     "effect.CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT": "暴击时，移除相当于该次暴击额外伤害<good>{value}%</good>的硬幅能。",

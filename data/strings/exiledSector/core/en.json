@@ -1062,6 +1062,8 @@
     "effect.CRITICAL_STRIKE_EMP_PERCENT.less": "Critical strikes on armor and hull deal <bad>{value}%</bad> less EMP damage, as a share of their damage.",
     "effect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.more": "<bad>{value}%</bad> increased extra damage taken from critical strikes.",
     "effect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.less": "<good>{value}%</good> reduced extra damage taken from critical strikes.",
+    "effect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT.more": "<bad>{value}%</bad> more extra damage taken from critical strikes.",
+    "effect.CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT.less": "<good>{value}%</good> less extra damage taken from critical strikes.",
     "effect.SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.more": "<bad>{value}%</bad> increased extra damage taken from critical strikes on shields.",
     "effect.SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT.less": "<good>{value}%</good> reduced extra damage taken from critical strikes on shields.",
     "effect.CRITICAL_STRIKE_HARD_FLUX_VENT_PERCENT": "Critical strikes dissipate hard flux equal to <good>{value}%</good> of their extra damage.",
