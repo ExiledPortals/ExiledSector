@@ -15,8 +15,8 @@ import java.util.function.Predicate;
 record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSetup newGame, List<String> skippedCases) {
 
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
-            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, spawnFleet, autopilot, followShip, expectPhased, speed, recordStats, recordDamage, recordModules, endSimulation, "
-            + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
+            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, spawnFleet, autopilot, followShip, expectPhased, speed, recordStats, recordDamage, recordModules, recordHelixBeams, endSimulation, "
+            + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, grantNodes, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
             + "expectPhasedPlanet";
     static final int DEFAULT_COLONY_SIZE = 4;
     static final long DEFAULT_CHART_SEED = 1L;
@@ -84,11 +84,16 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
                     step.optBoolean("untilNoEnemies", false), (float) step.optDouble("minEnemyDamage", 0d));
             case "recordModules" -> new RecordModulesStep(step.optString("name", "modules"),
                     (float) step.optDouble("seconds", RecordModulesStep.DEFAULT_COMBAT_SECONDS), (float) step.optDouble("maxShake", RecordModulesStep.NO_LIMIT));
+            case "recordHelixBeams" -> new RecordHelixBeamsStep(step.optString("ship", CombatShips.PLAYER), step.optString("name", "helixBeams"),
+                    (float) step.optDouble("seconds", RecordHelixBeamsStep.DEFAULT_COMBAT_SECONDS), new RecordHelixBeamsStep.Expectations(
+                    (float) step.optDouble("minSweepDegrees", RecordHelixBeamsStep.DEFAULT_MIN_SWEEP_DEGREES), step.optInt("minArmorCells", 0),
+                    step.optInt("splitDrones", RecordHelixBeamsStep.NO_DRONE_CHECK)));
             case "endSimulation" -> new EndSimulationStep();
             case "addShip" -> new AddShipStep(step.getString("variant"), step.optInt("count", 1), AddShipStep.Loadout.parse(step));
             case "levelShip" -> new LevelShipStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), step.getInt("level"));
             case "buildTree" -> new BuildTreeStep(step.getString("root"), strings(step.getJSONArray("goals")), step.optInt("nodes", 0),
                     step.optBoolean("fill", true));
+            case "grantNodes" -> new GrantNodesStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), strings(step.getJSONArray("nodes")));
             case "clearFleets" -> new ClearFleetsStep((float) step.optDouble("radius", 0d));
             case "readyFleet" -> new ReadyFleetStep((float) step.optDouble("suppliesShare", READY_SUPPLIES_SHARE), step.optBoolean("clearCargo", false));
             case "saveGame" -> new SaveGameStep();

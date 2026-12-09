@@ -120,7 +120,10 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"expectPhasedPlanet\"}", "expectPhasedPlanet"),
                 Arguments.of("{\"step\": \"openSkillTree\"}", "openSkillTree " + OpenSkillTreeStep.FLAGSHIP),
                 Arguments.of("{\"step\": \"addShip\", \"variant\": \"sotf_pledge_Base\", \"name\": \"Voidwretch\", \"captain\": \"sotf_sierra\"}", "addShip 1 sotf_pledge_Base as Voidwretch captained by sotf_sierra"),
-                Arguments.of("{\"step\": \"key\", \"key\": \"f1\"}", "key F1")
+                Arguments.of("{\"step\": \"key\", \"key\": \"f1\"}", "key F1"),
+                Arguments.of("{\"step\": \"grantNodes\", \"nodes\": [\"split_chamber_1\", \"lions_gaze_1\"]}", "grantNodes [split_chamber_1, lions_gaze_1] to " + OpenSkillTreeStep.FLAGSHIP),
+                Arguments.of("{\"step\": \"recordHelixBeams\"}", "recordHelixBeams helixBeams on player for 20.0 combat s"),
+                Arguments.of("{\"step\": \"recordHelixBeams\", \"ship\": \"enemy\", \"name\": \"burst\", \"seconds\": 8, \"splitDrones\": 2}", "recordHelixBeams burst on enemy for 8.0 combat s")
         );
     }
 
@@ -187,6 +190,9 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"key\", \"key\": \"F13\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"key\", \"key\": \"ctrl\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"expectPhased\", \"seconds\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"grantNodes\", \"nodes\": []}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"grantNodes\"}", JSONException.class),
+                Arguments.of("{\"step\": \"recordHelixBeams\", \"seconds\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"foundColony\", \"size\": 2}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"passDays\", \"days\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"passDays\"}", JSONException.class),
