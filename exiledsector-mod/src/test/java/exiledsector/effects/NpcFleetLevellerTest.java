@@ -74,6 +74,8 @@ import static org.mockito.Mockito.when;
 
 class NpcFleetLevellerTest {
 
+    private final AtomicLong sweepClockNanos = new AtomicLong();
+
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
 
@@ -521,15 +523,15 @@ class NpcFleetLevellerTest {
         assertNotEquals(levelFifteenTag, secondMemberTagOfAFreshlyLevelledFleet());
     }
 
-    private static NpcFleetSweepScript oneStepPerFrameSweep() {
-        AtomicLong clockNanos = new AtomicLong();
-        return new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
+    private NpcFleetSweepScript oneStepPerFrameSweep() {
+        return new NpcFleetSweepScript(() -> sweepClockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
     }
 
-    private static int advanceUntilTagged(NpcFleetSweepScript script, FleetMemberAPI member) {
+    private int advanceUntilTagged(NpcFleetSweepScript script, FleetMemberAPI member) {
         int frames = 0;
         while (NpcTreeTag.find(member.getVariant()) == null) {
             assertTrue(frames < 10_000, "tree never finished growing");
+            sweepClockNanos.addAndGet(NpcFleetSweepScript.BUDGET_REFILL_NANOS);
             script.advance(0.01f);
             frames++;
         }

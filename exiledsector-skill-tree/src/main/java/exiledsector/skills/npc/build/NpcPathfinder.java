@@ -29,38 +29,40 @@ final class NpcPathfinder {
         this.fit = fit;
         this.factionVolume = factionVolume;
         this.scoring = scoring;
-        this.choiceOptions = new NpcChoiceOptions(context, scoring);
+        this.choiceOptions = new NpcChoiceOptions(context);
     }
 
-    NpcReach searchCurrentFit() {
-        return search(fit.currentInstalled());
+    NpcReach searchCurrentFit(int maxNodes) {
+        return search(fit.currentInstalled(), maxNodes);
     }
 
-    NpcReach search(Set<String> fitInstalled) {
+    NpcReach search(Set<String> fitInstalled, int maxNodes) {
         ShipSkillData shipData = context.shipData();
         NpcFitState fitState = fit.stateFor(fitInstalled);
         Map<String, SkillType> pickedOptions = new HashMap<>();
+        NpcNodeScoring.SearchScores scores = scoring.newSearchScores();
         Set<String> seeds = new TreeSet<>(shipData.getAllocatedNodeIds());
         seeds.removeAll(ShipTrees.grantOnlyNodeIds(shipData, context.topology(), context.rootId()));
         TreeSearch treeSearch = TreeSearch.weighted(context.topology(), seeds,
-                candidate -> traversable(candidate, fitState, pickedOptions),
+                candidate -> traversable(candidate, fitState, pickedOptions, scores),
                 this::jumpTarget,
-                candidate -> scoring.stepCost(candidate, pickedOptions.get(candidate.getId())));
-        return new NpcReach(treeSearch, context, fitInstalled, pickedOptions);
+                candidate -> scores.stepCost(candidate, pickedOptions.get(candidate.getId())), maxNodes);
+        return new NpcReach(treeSearch, context, fitInstalled, pickedOptions, scores);
     }
 
     boolean placeable(NpcPathStep step, NpcFitState fitState) {
         return stillLegal(step.node(), step.option(), fitState) && fitState.allowsAllocating(step.node(), step.option());
     }
 
-    private boolean traversable(SkillNode node, NpcFitState fitState, Map<String, SkillType> pickedOptions) {
+    private boolean traversable(SkillNode node, NpcFitState fitState, Map<String, SkillType> pickedOptions,
+                                NpcNodeScoring.SearchScores scores) {
         if (context.shipData().isAllocated(node.getId()) || !factionVolume.allows(node.getVolume())) {
             return false;
         }
         if (node.getType().getTier().isWormhole() || context.neverTaken(node.getType())) {
             return false;
         }
-        SkillType chosenOption = choiceOptions.pick(node, fitState, pickedOptions);
+        SkillType chosenOption = choiceOptions.pick(node, fitState, pickedOptions, scores);
         if (node.getType().isChoice() && chosenOption == null) {
             return false;
         }

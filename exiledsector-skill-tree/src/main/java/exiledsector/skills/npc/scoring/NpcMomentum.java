@@ -28,6 +28,9 @@ public final class NpcMomentum {
             "req_missile", "missile", "req_energy", "energy", "req_beam", "beam", "req_offensive_beam", "beam",
             "req_non_beam_energy", "non_beam_energy");
 
+    private static SkillTreeTopology countedTopology;
+    private static Map<String, Integer> countedNodesByKey;
+
     private final Map<String, Integer> nodeCountByKey;
     private final Map<String, Set<String>> linkKeysByTypeId = new HashMap<>();
     private final Map<String, Float> multiplierByKey = new HashMap<>();
@@ -41,6 +44,14 @@ public final class NpcMomentum {
     }
 
     public static NpcMomentum over(SkillTreeTopology topology) {
+        if (topology != countedTopology) {
+            countedNodesByKey = nodeCountsByKey(topology);
+            countedTopology = topology;
+        }
+        return new NpcMomentum(countedNodesByKey);
+    }
+
+    private static Map<String, Integer> nodeCountsByKey(SkillTreeTopology topology) {
         Map<String, Integer> nodeCountByKey = new HashMap<>();
         for (SkillNode node : topology.sortedById()) {
             Set<String> nodeKeys = new LinkedHashSet<>(linkKeys(node.getType()));
@@ -49,7 +60,7 @@ public final class NpcMomentum {
             }
             nodeKeys.forEach(key -> nodeCountByKey.merge(key, 1, Integer::sum));
         }
-        return new NpcMomentum(nodeCountByKey);
+        return Collections.unmodifiableMap(nodeCountByKey);
     }
 
     public static Set<String> linkKeys(SkillType type) {

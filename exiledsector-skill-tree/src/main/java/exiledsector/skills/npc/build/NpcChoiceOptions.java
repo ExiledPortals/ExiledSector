@@ -22,18 +22,16 @@ import java.util.Set;
 final class NpcChoiceOptions {
 
     private final NpcBuildContext context;
-    private final NpcNodeScoring scoring;
     private final Set<SkillEffect> rootAffinities;
     private final Map<SkillType, Boolean> rootAffinityByOption = new HashMap<>();
 
-    NpcChoiceOptions(NpcBuildContext context, NpcNodeScoring scoring) {
+    NpcChoiceOptions(NpcBuildContext context) {
         this.context = context;
-        this.scoring = scoring;
         SkillNode root = context.node(context.rootId());
         this.rootAffinities = root == null ? Set.of() : affinitiesOf(root.getType());
     }
 
-    SkillType pick(SkillNode node, NpcFitState fitState, Map<String, SkillType> pickedOptions) {
+    SkillType pick(SkillNode node, NpcFitState fitState, Map<String, SkillType> pickedOptions, NpcNodeScoring.SearchScores scores) {
         if (!node.getType().isChoice()) {
             return null;
         }
@@ -42,7 +40,7 @@ final class NpcChoiceOptions {
             return pickedOption;
         }
         List<SkillType> options = usableOptions(node, fitState);
-        pickedOption = WeightedPick.pickOrUniform(options, optionType -> scoring.score(node, optionType), context.random());
+        pickedOption = WeightedPick.pickOrUniform(options, optionType -> scores.score(node, optionType), context.random());
         if (pickedOption != null) {
             pickedOptions.put(node.getId(), pickedOption);
         }

@@ -71,6 +71,12 @@ public final class TreeSearch {
 
     public static <N extends TreeNode> TreeSearch weighted(TreeTopology<N> topology, Collection<String> seeds, Predicate<? super N> enterable,
                                                            Function<? super N, String> jumpTarget, ToDoubleFunction<? super N> stepCost) {
+        return weighted(topology, seeds, enterable, jumpTarget, stepCost, Integer.MAX_VALUE);
+    }
+
+    public static <N extends TreeNode> TreeSearch weighted(TreeTopology<N> topology, Collection<String> seeds, Predicate<? super N> enterable,
+                                                           Function<? super N, String> jumpTarget, ToDoubleFunction<? super N> stepCost,
+                                                           int maxDistance) {
         TreeSearch search = new TreeSearch();
         PriorityQueue<Frontier> frontier = new PriorityQueue<>(Frontier.CHEAPEST_FIRST);
         Map<String, Boolean> enterableById = new HashMap<>();
@@ -97,6 +103,9 @@ public final class TreeSearch {
                 frontier.add(new Frontier(jump, current.cost(), order++));
             }
             int nextDistance = search.distances.get(currentId) + 1;
+            if (nextDistance > maxDistance) {
+                continue;
+            }
             for (N candidate : topology.dependents(currentId)) {
                 String id = candidate.getId();
                 if (settled.contains(id) || !enterableById.computeIfAbsent(id, key -> enterable.test(candidate))) {

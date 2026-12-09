@@ -18,18 +18,21 @@ public class NpcFleetSweepScript implements EveryFrameScript {
     static final float CHECK_INTERVAL_SECONDS = 1f;
     static final float SWEEP_RANGE = 4000f;
     static final long GENERATION_BUDGET_NANOS = 2_000_000L;
+    static final long BUDGET_REFILL_NANOS = 16_666_667L;
+    static final long MIN_BALANCE_TO_START_NANOS = GENERATION_BUDGET_NANOS / 4;
+    static final long MAX_DEBT_NANOS = BUDGET_REFILL_NANOS;
 
     private final TickTimer checkTimer = TickTimer.dueOnFirstAdvance(CHECK_INTERVAL_SECONDS);
     private final SweptFleetMemberships sweptMemberships = new SweptFleetMemberships();
     private final Map<CampaignFleetAPI, NpcFleetLeveller.FleetLevelling> queuedFleets = new LinkedHashMap<>();
-    private final LongSupplier nanoClock;
+    private final GenerationBudget generationBudget;
 
     public NpcFleetSweepScript() {
         this(System::nanoTime);
     }
 
     NpcFleetSweepScript(LongSupplier nanoClock) {
-        this.nanoClock = nanoClock;
+        this.generationBudget = new GenerationBudget(nanoClock);
     }
 
     @Override
@@ -67,7 +70,15 @@ public class NpcFleetSweepScript implements EveryFrameScript {
 
     private void levelQueuedFleets() {
         if (queuedFleets.isEmpty()) return;
-        FrameBudget frameBudget = new FrameBudget(nanoClock);
+        generationBudget.startSpending();
+        try {
+            levelQueuedFleetsWithinBudget();
+        } finally {
+            generationBudget.stopSpending();
+        }
+    }
+
+    private void levelQueuedFleetsWithinBudget() {
         Iterator<Map.Entry<CampaignFleetAPI, NpcFleetLeveller.FleetLevelling>> queued = queuedFleets.entrySet().iterator();
         while (queued.hasNext()) {
             Map.Entry<CampaignFleetAPI, NpcFleetLeveller.FleetLevelling> queuedEntry = queued.next();
@@ -75,7 +86,7 @@ public class NpcFleetSweepScript implements EveryFrameScript {
             if (!NpcFleetLeveller.appliesTo(queuedFleet)) {
                 sweptMemberships.forget(queuedFleet);
                 queued.remove();
-            } else if (queuedEntry.getValue().levelMembers(frameBudget::allowsGeneration)) {
+            } else if (queuedEntry.getValue().levelMembers(generationBudget::allowsGeneration)) {
                 sweptMemberships.remember(queuedFleet);
                 queued.remove();
             } else {
@@ -107,23 +118,47 @@ public class NpcFleetSweepScript implements EveryFrameScript {
         return dx * dx + dy * dy <= range * range;
     }
 
-    private static final class FrameBudget {
+    static final class GenerationBudget {
 
         private final LongSupplier nanoClock;
-        private final long frameStartNanos;
-        private boolean generatedThisFrame;
+        private long balanceNanos = GENERATION_BUDGET_NANOS;
+        private long refilledAtNanos;
+        private boolean refilledOnce;
+        private long spendingStartNanos;
+        private boolean askedThisCall;
+        private boolean generatedThisCall;
 
-        FrameBudget(LongSupplier nanoClock) {
+        GenerationBudget(LongSupplier nanoClock) {
             this.nanoClock = nanoClock;
-            this.frameStartNanos = nanoClock.getAsLong();
+        }
+
+        void startSpending() {
+            long nowNanos = nanoClock.getAsLong();
+            if (refilledOnce) {
+                long elapsedNanos = Math.min(Math.max(0L, nowNanos - refilledAtNanos), BUDGET_REFILL_NANOS);
+                balanceNanos = Math.min(GENERATION_BUDGET_NANOS, balanceNanos + elapsedNanos * GENERATION_BUDGET_NANOS / BUDGET_REFILL_NANOS);
+            }
+            refilledOnce = true;
+            refilledAtNanos = nowNanos;
+            spendingStartNanos = nowNanos;
+            askedThisCall = false;
+            generatedThisCall = false;
         }
 
         boolean allowsGeneration() {
-            if (generatedThisFrame && nanoClock.getAsLong() - frameStartNanos >= GENERATION_BUDGET_NANOS) {
-                return false;
+            if (!askedThisCall) {
+                askedThisCall = true;
+                generatedThisCall = balanceNanos >= MIN_BALANCE_TO_START_NANOS;
+                return generatedThisCall;
             }
-            generatedThisFrame = true;
-            return true;
+            return generatedThisCall && nanoClock.getAsLong() - spendingStartNanos < balanceNanos;
+        }
+
+        void stopSpending() {
+            if (generatedThisCall) {
+                long spentNanos = Math.max(0L, nanoClock.getAsLong() - spendingStartNanos);
+                balanceNanos = Math.max(-MAX_DEBT_NANOS, balanceNanos - spentNanos);
+            }
         }
     }
 }

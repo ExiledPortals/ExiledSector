@@ -16,9 +16,12 @@ final class NpcReach {
     private final Set<String> fitInstalled;
     private final Map<String, SkillType> options;
     private final List<String> reached;
+    private final NpcNodeScoring.SearchScores scores;
 
-    NpcReach(TreeSearch treeSearch, NpcBuildContext context, Set<String> fitInstalled, Map<String, SkillType> options) {
+    NpcReach(TreeSearch treeSearch, NpcBuildContext context, Set<String> fitInstalled, Map<String, SkillType> options,
+             NpcNodeScoring.SearchScores scores) {
         this.treeSearch = treeSearch;
+        this.scores = scores;
         this.context = context;
         this.fitInstalled = fitInstalled;
         this.options = options;
@@ -41,6 +44,10 @@ final class NpcReach {
 
     SkillType option(String nodeId) {
         return options.get(nodeId);
+    }
+
+    double score(String nodeId) {
+        return scores.score(context.node(nodeId), option(nodeId));
     }
 
     boolean reaches(String nodeId) {
