@@ -12984,6 +12984,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "predictor_calibration"
+				}
+			],
 			"flavour": "A slaved delta core dynamically identifies flaws in your gunner's targets and feeds firing solutions directly to their implants.",
 			"flavourAutomated": "The core maps the flaws in each target and routes firing solutions straight to the mounts.",
 			"tags": [
@@ -13017,6 +13024,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "resonance_targeting"
+				}
+			],
 			"flavour": "Shields buckle much faster if your gunners know how to place shots where the resonance will hurt the generator most.",
 			"flavourAutomated": "The core places each shot where the resonance will hurt the shield generator most.",
 			"tags": [
@@ -13050,6 +13064,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "weak_point_bracing"
+				}
+			],
 			"flavour": "Your gunner crew's experience blowing others up helps the refit crew shore the hull against the same exploits.",
 			"flavourAutomated": "Every hull the core has destroyed tells it where this one will be hit. The refit crew braces there.",
 			"tags": [
@@ -13076,6 +13097,13 @@
 					}
 				]
 			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "stress_fracture_charts"
+				}
+			],
 			"flavour": "Hit hard. Hit once.",
 			"flavourAutomated": "Optimal shot count per target: one.",
 			"tags": [
