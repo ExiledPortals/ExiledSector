@@ -634,12 +634,6 @@ effect|BEAM_WEAPON_FLUX_COST_MULT|12.5	1	<good>12.5%</good> more beam weapon flu
 effect|BEAM_WEAPON_FLUX_COST_MULT|100.0	1	<good>100%</good> more beam weapon flux cost.
 effect|BEAM_WEAPON_FLUX_COST_MULT|-10.0	1	<bad>10%</bad> less beam weapon flux cost.
 effect|BEAM_WEAPON_FLUX_COST_MULT|-12.5	1	<bad>12.5%</bad> less beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|1.0	1	<good>1%</good> increased beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|10.0	1	<good>10%</good> increased beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|12.5	1	<good>12.5%</good> increased beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|100.0	1	<good>100%</good> increased beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|-10.0	1	<bad>10%</bad> reduced beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|-12.5	1	<bad>12.5%</bad> reduced beam weapon flux cost.
 effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|1.0	0	Beam weapon hits split to up to <good>1</good> additional nearby enemy ship <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|10.0	0	Beam weapon hits split to up to <good>10</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|12.5	0	Beam weapon hits split to up to <good>12.5</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
@@ -1012,18 +1006,18 @@ effect|CRITICAL_STRIKE_CHANCE_PERCENT|12.5	0	<good>12.5%</good> increased critic
 effect|CRITICAL_STRIKE_CHANCE_PERCENT|100.0	0	<good>100%</good> increased critical strike chance.
 effect|CRITICAL_STRIKE_CHANCE_PERCENT|-10.0	0	<bad>10%</bad> reduced critical strike chance.
 effect|CRITICAL_STRIKE_CHANCE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced critical strike chance.
-effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|1.0	0	<bad>1%</bad> more extra damage taken from critical strikes.
-effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|10.0	0	<bad>10%</bad> more extra damage taken from critical strikes.
-effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|12.5	0	<bad>12.5%</bad> more extra damage taken from critical strikes.
-effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|100.0	0	<bad>100%</bad> more extra damage taken from critical strikes.
-effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|-10.0	0	<good>10%</good> less extra damage taken from critical strikes.
-effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|-12.5	0	<good>12.5%</good> less extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EMP_PERCENT|1.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>1%</good> of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|10.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>10%</good> of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|12.5	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>12.5%</good> of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|100.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>100%</good> of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|-10.0	0	Critical strikes on armor and hull deal <bad>10%</bad> less EMP damage, as a share of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|-12.5	0	Critical strikes on armor and hull deal <bad>12.5%</bad> less EMP damage, as a share of their damage.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|1.0	0	<bad>1%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|10.0	0	<bad>10%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|12.5	0	<bad>12.5%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|100.0	0	<bad>100%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|-10.0	0	<good>10%</good> less extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|-12.5	0	<good>12.5%</good> less extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|1.0	0	<bad>1%</bad> increased extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|10.0	0	<bad>10%</bad> increased extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|12.5	0	<bad>12.5%</bad> increased extra damage taken from critical strikes.
@@ -5316,23 +5310,23 @@ flavourAutomated|perseverance_through_faith	0	Strength in hardship.
 flavour|phantom_wake	0	A phase coil dropped into p-space too sharply leaves an echo of the hull behind.
 flavour|phase_ambush_doctrine	0	Tri-Tachyon phase doctrine holds that the first shot out of p-space decides the engagement.
 flavour|phase_entangled_wings	0	Tri-Tachyon's phase labs entangle a whole wing's coils into one shared state.
-flavour|predictor_calibration	0	A slaved delta core dynamically identifies flaws in your gunner's targets and feeds firing solutions directly to their implants.
-flavourAutomated|predictor_calibration	0	The core maps the flaws in each target and routes firing solutions straight to the mounts.
 flavourAutomated|phase_entangled_wings	0	Tri-Tachyon's phase labs entangle a whole wing's coils into one shared state.
 flavour|phase_fed_magazines	0	The ammunition feeders run through the phase coils, a routing the crew picked up from an Exo-Tech armorer.
 flavourAutomated|phase_fed_magazines	0	The ammunition feeders run through the phase coils, a routing the refit crew picked up from an Exo-Tech armorer.
 flavour|pick_off_the_stragglers	0	A convoy is only as safe as its slowest freighter.
 flavour|plasma_aggregator	0	Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The crew copies the layout from a captured NCA refit manual.
 flavourAutomated|plasma_aggregator	0	Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The refit crew copies the layout from a captured NCA refit manual.
+flavour|predictor_calibration	0	A slaved delta core dynamically identifies flaws in your gunner's targets and feeds firing solutions directly to their implants.
+flavourAutomated|predictor_calibration	0	The core maps the flaws in each target and routes firing solutions straight to the mounts.
 flavour|refracting_projectiles	0	Tri-Tachyon tunes its energy converters so a bolt off a shield finds a second target.
-flavour|resonance_targeting	0	Shields buckle much faster if your gunners know how to place shots where the resonance will hurt the generator most.
-flavourAutomated|resonance_targeting	0	The core places each shot where the resonance will hurt the shield generator most.
 flavourAutomated|refracting_projectiles	0	Tri-Tachyon tunes its energy converters so a bolt off a shield finds a second target.
 flavour|relay_protocols	0	Remnant battlegroups keep station through relay protocols that are only dimly understood.
 flavour|reloader	0	Wider feed lines from the ammunition stores, with an extra loader motor on every gun.
 flavourAutomated|reloader	0	Wider feed lines from the ammunition stores, with an extra loader motor on every gun.
 flavour|repair_coordinator	0	The wreck of an NCA Occator holds the delta-level coordinator that once steered its repair drones between damaged hulls. The crew wires it into the ship's damage-control network, drones and all.
 flavourAutomated|repair_coordinator	0	The wreck of an NCA Occator holds the delta-level coordinator that once steered its repair drones between damaged hulls. The refit crew wires it into the ship's damage-control network, drones and all.
+flavour|resonance_targeting	0	Shields buckle much faster if your gunners know how to place shots where the resonance will hurt the generator most.
+flavourAutomated|resonance_targeting	0	The core places each shot where the resonance will hurt the shield generator most.
 flavour|resonator_payload	0	"Ordnance asks that it be noted, again, that the ballast is humming."\n- Quartermaster's memo, recovered from Alpha Site
 flavour|restriction_breeds_creativity	0	Freebooters keep a battered ship fighting by bracing its broken frames and patched plates around the damage. The crew learns some tricks from captured pirate hulls.
 flavourAutomated|restriction_breeds_creativity	0	Freebooters keep a battered ship fighting by bracing its broken frames and patched plates around the damage. The core learns some tricks from captured pirate hulls.
@@ -5357,14 +5351,14 @@ flavour|sindrian_shielding	0	Sindria's solar arrays soak up radiation that would
 flavourAutomated|sindrian_shielding	0	Sindria's solar arrays soak up radiation that would burn out an ordinary emitter.
 flavour|siren_song	0	"// my own little siren song"
 flavourAutomated|siren_song	0	"// my own little siren song"
-flavour|stress_fracture_charts	0	Hit hard. Hit once.
-flavourAutomated|stress_fracture_charts	0	Optimal shot count per target: one.
 flavour|spark_rift	0	"Recovered three of the little ones intact. By the time the bench clamps were on, there were two."\n- Hegemony salvage inventory, amended
 flavour|split_chamber	0	Every firing chamber is split down the middle and fed alternately. Gunners say it sounds like Jangala rain on a hull.
 flavourAutomated|split_chamber	0	Every firing chamber is split down the middle and fed alternately. Gunners say it sounds like Jangala rain on a hull.
 flavour|stiff_mounts	0	Extra bracing welded onto every mount until the guns barely kick.
 flavourAutomated|stiff_mounts	0	Extra bracing welded onto every mount until the guns barely kick.
 flavour|strategic_fuel_reserve	0	Diktat burn tables treat every unit of fuel aboard as state property on loan.
+flavour|stress_fracture_charts	0	Hit hard. Hit once.
+flavourAutomated|stress_fracture_charts	0	Optimal shot count per target: one.
 flavour|subroutine_socket	0	A stripped-out compartment wired straight into the ship's computer core.
 flavour|superconducting_conduits	0	Superconducting cable off a Nightcross missile tender goes to the launchers first.
 flavourAutomated|superconducting_conduits	0	The refit crew strips superconducting cable from a Nightcross missile tender, launchers first.
@@ -5386,14 +5380,14 @@ flavourAutomated|tripad_backdoor	0	Most nav buoys run TriPad firmware, including
 flavour|undershield_fallback	0	The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. After deconstructing a wreck, your crew attempts the same design here.
 flavourAutomated|undershield_fallback	0	The IX Battlegroup Flourish carried a novel design into the Sector: a second shield emitter wired to its own plasma core for power. The ship's core maps every circuit of a deconstructed wreck, then directs the refit crew to attempt the same design here.
 flavour|unified_targeting_core	0	A specialised targeting core that serves the weapons of both a carrier and its fighters.
-flavour|weak_point_bracing	0	Your gunner crew's experience blowing others up helps the refit crew shore the hull against the same exploits.
-flavourAutomated|weak_point_bracing	0	Every hull the core has destroyed tells it where this one will be hit. The refit crew braces there.
 flavour|unstable_shields	0	The crew overcharges the shield emitters. Held up too long, the field starts to buckle.
 flavourAutomated|unstable_shields	0	The crew overcharges the shield emitters. Held up too long, the field starts to buckle.
 flavour|voltage_regulation_system	0	Regulators from a mining platform's cutting lasers, wired into every beam emitter.
 flavourAutomated|voltage_regulation_system	0	Regulators from a mining platform's cutting lasers, wired into every beam emitter.
 flavour|waste_not	0	Freebooters who signed on at a pirate base taught the crew to strip every wreck to the frame and to patch the ship back to fighting trim from whatever a battle leaves behind. Nothing is wasted, least of all the dead.
 flavourAutomated|waste_not	0	The ship's core logs how freebooters strip every wreck to the frame and patch their ships back to fighting trim from whatever a battle leaves behind. Its repair drones do the same. Nothing is wasted, least of all the dead.
+flavour|weak_point_bracing	0	Your gunner crew's experience blowing others up helps the refit crew shore the hull against the same exploits.
+flavourAutomated|weak_point_bracing	0	Every hull the core has destroyed tells it where this one will be hit. The refit crew braces there.
 flavour|weapon_inhibitor	0	Governor blocks out of a civilian mass driver, adapted to cap the power draw on every ballistic mount.
 flavourAutomated|weapon_inhibitor	0	Governor blocks out of a civilian mass driver, adapted to cap the power draw on every ballistic mount.
 flavour|xiv_torpedo_doctrine	0	XIV strike manuals hold that a torpedo which cannot turn must not miss.

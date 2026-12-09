@@ -45,7 +45,7 @@ public enum WeaponStatFamily {
             Targets.typed(liveBonus(MutableShipStatsAPI::getBallisticWeaponFluxCostMod),
                             liveBonus(MutableShipStatsAPI::getMissileWeaponFluxCostMod),
                             liveBonus(MutableShipStatsAPI::getEnergyWeaponFluxCostMod))
-                    .with(BEAM, liveStat(MutableShipStatsAPI::getBeamWeaponFluxCostMult))
+                    .with(BEAM, StatTarget.limitedTo(liveStat(MutableShipStatsAPI::getBeamWeaponFluxCostMult), EnumSet.of(MULT)))
                     .with(NON_BEAM_ENERGY, new StatTarget.Compensated(liveBonus(MutableShipStatsAPI::getEnergyWeaponFluxCostMod),
                             liveStat(MutableShipStatsAPI::getBeamWeaponFluxCostMult), EnumSet.of(MULT)))),
     RATE_OF_FIRE(true, EnumSet.of(PERCENT, MULT),

@@ -153,7 +153,7 @@
     "socketable.modifier.BALLISTIC_WEAPON_AMMO_PERCENT_WEAPON_MOUNT": "弹药",
     "socketable.modifier.BALLISTIC_WEAPON_FLUX_COST_MULT_REACTOR": "克制",
     "socketable.modifier.BALLISTIC_WEAPON_RANGE_PERCENT_WEAPON_MOUNT": "射程",
-    "socketable.modifier.BEAM_WEAPON_FLUX_COST_PERCENT_REACTOR": "冷却",
+    "socketable.modifier.BEAM_WEAPON_FLUX_COST_MULT_REACTOR": "冷却",
     "socketable.modifier.BEAM_WEAPON_RANGE_PERCENT": "准直",
     "socketable.modifier.DAMAGE_TO_CAPITAL_PERCENT_CREW_QUARTERS": "巨陨",
     "socketable.modifier.DAMAGE_TO_CRUISER_PERCENT_CREW_QUARTERS": "破阵",
