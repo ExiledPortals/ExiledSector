@@ -2194,6 +2194,12 @@ effect|HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT|12.5	0	Strikecraft marks grant up to
 effect|HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT|100.0	0	Strikecraft marks grant up to a maximum of <good>100%</good> increased damage taken.
 effect|HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT|-10.0	0	Strikecraft marks grant up to a maximum of <good>-10%</good> increased damage taken.
 effect|HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT|-12.5	0	Strikecraft marks grant up to a maximum of <good>-12.5%</good> increased damage taken.
+effect|HARDPOINT_WEAPONS_DISABLED|1.0	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|10.0	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|12.5	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|100.0	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|-10.0	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|-12.5	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
 effect|HARD_FLUX_DISSIPATION_MULT|1.0	0	<good>1%</good> more hard flux dissipation while shields are active.
 effect|HARD_FLUX_DISSIPATION_MULT|10.0	0	<good>10%</good> more hard flux dissipation while shields are active.
 effect|HARD_FLUX_DISSIPATION_MULT|12.5	0	<good>12.5%</good> more hard flux dissipation while shields are active.
@@ -4642,12 +4648,12 @@ effect|TERRIFYING_PRESENCE_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased ran
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|100.0	0	<good>100%</good> increased range of the target leading accuracy penalty on enemy autofiring weapons.
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|-10.0	0	<bad>10%</bad> reduced range of the target leading accuracy penalty on enemy autofiring weapons.
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced range of the target leading accuracy penalty on enemy autofiring weapons.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|1.0	0	Turret weapons have <good>1%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|10.0	0	Turret weapons have <good>10%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|12.5	0	Turret weapons have <good>12.5%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|100.0	0	Turret weapons have <good>100%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|-10.0	0	Turret weapons have <good>-10%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|-12.5	0	Turret weapons have <good>-12.5%</good> reduced flux cost. Hardpoint weapons can't fire.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|1.0	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>1%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|10.0	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>10%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|12.5	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>12.5%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|100.0	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>100%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|-10.0	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>-10%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|-12.5	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>-12.5%</hl>.
 effect|TIMEFLOW_AT_TOP_SPEED_PERCENT|1.0	0	<good>1%</good> increased time flow while at top speed.
 effect|TIMEFLOW_AT_TOP_SPEED_PERCENT|10.0	0	<good>10%</good> increased time flow while at top speed.
 effect|TIMEFLOW_AT_TOP_SPEED_PERCENT|12.5	0	<good>12.5%</good> increased time flow while at top speed.

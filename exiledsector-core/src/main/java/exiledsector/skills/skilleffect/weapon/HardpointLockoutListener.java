@@ -9,11 +9,11 @@ import exiledsector.skills.skilleffect.ShipCombatListener;
 import java.util.ArrayList;
 import java.util.List;
 
-final class ThermoAcceleratorListener extends ShipCombatListener implements AdvanceableListener {
+final class HardpointLockoutListener extends ShipCombatListener implements AdvanceableListener {
 
     private final List<WeaponAPI> hardpointWeapons;
 
-    ThermoAcceleratorListener(ShipAPI ownerShip) {
+    HardpointLockoutListener(ShipAPI ownerShip) {
         super(ownerShip);
         hardpointWeapons = hardpointWeapons(ownerShip.getAllWeapons());
     }

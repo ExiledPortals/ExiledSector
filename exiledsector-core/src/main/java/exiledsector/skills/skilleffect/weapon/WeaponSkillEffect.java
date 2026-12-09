@@ -328,12 +328,21 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
                     .arg("decay", FurorListener.DECAY_PERCENT_PER_SECOND).styled();
         }
     },
-    THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT(listener(ThermoAcceleratorListener.class, ThermoAcceleratorListener::new)) {
+    THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL).apply(stats, modId, PERCENT, -magnitude);
+            float reduction = TurretFluxCost.reductionPercent(stats.getVariant(), magnitude);
+            if (reduction > 0f) {
+                WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL).apply(stats, modId, MULT, -reduction);
+            }
+        }
+
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("value", TurretFluxCost.REDUCTION_PERCENT_PER_HARDPOINT).arg("max", magnitude).styled();
         }
     },
+    HARDPOINT_WEAPONS_DISABLED(listener(HardpointLockoutListener.class, HardpointLockoutListener::new)),
     SOLARIS_OVERDRIVE_SECONDS_FLAT(listener(SolarisOverdriveListener.SECONDS_KEY, SolarisOverdriveListener.class, SolarisOverdriveListener::new)) {
         @Override
         public StyledText description(float magnitude) {
