@@ -12940,9 +12940,9 @@
 			]
 		},
 		{
-			"id": "firing_solutions",
-			"name": "Firing Solutions",
-			"icon": "graphics/exiledSector/tree/base/firing_solutions.png",
+			"id": "critical_strike_chance",
+			"name": "Critical Strike Chance",
+			"icon": "graphics/exiledSector/tree/base/critical_strike_chance.png",
 			"effects": [
 				{
 					"effect": "CRITICAL_STRIKE_CHANCE_PERCENT",
@@ -12954,9 +12954,9 @@
 			]
 		},
 		{
-			"id": "weak_point_survey",
-			"name": "Weak Point Survey",
-			"icon": "graphics/exiledSector/tree/base/weak_point_survey.png",
+			"id": "critical_strike_multiplier",
+			"name": "Critical Strike Multiplier",
+			"icon": "graphics/exiledSector/tree/base/critical_strike_multiplier.png",
 			"effects": [
 				{
 					"effect": "CRITICAL_STRIKE_MULTIPLIER_FLAT",
