@@ -502,39 +502,23 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT",
-					"magnitude": 100
+					"effect": "WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY",
+					"magnitude": 1
 				},
 				{
-					"effect": "ENERGY_WEAPON_RANGE_PERCENT",
-					"magnitude": 5
-				},
-				{
-					"effect": "BALLISTIC_WEAPON_RANGE_PERCENT",
-					"magnitude": 5
-				},
-				{
-					"effect": "BEAM_WEAPON_RANGE_PERCENT",
-					"magnitude": 5
+					"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY",
+					"magnitude": 2
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT",
-						"magnitude": 100
+						"effect": "WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY",
+						"magnitude": 2
 					},
 					{
-						"effect": "ENERGY_WEAPON_RANGE_PERCENT",
-						"magnitude": 10
-					},
-					{
-						"effect": "BALLISTIC_WEAPON_RANGE_PERCENT",
-						"magnitude": 10
-					},
-					{
-						"effect": "BEAM_WEAPON_RANGE_PERCENT",
-						"magnitude": 10
+						"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY",
+						"magnitude": 2
 					}
 				]
 			},

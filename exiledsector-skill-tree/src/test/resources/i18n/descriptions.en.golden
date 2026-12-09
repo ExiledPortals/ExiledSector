@@ -4834,6 +4834,12 @@ effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT|12.5	0	<good>12.5%</good> increased targ
 effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT|100.0	0	<good>100%</good> increased target leading accuracy of autofiring weapons.
 effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT|-10.0	0	<bad>10%</bad> reduced target leading accuracy of autofiring weapons.
 effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced target leading accuracy of autofiring weapons.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|1.0	0	<good>1%</good> increased target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|10.0	0	<good>10%</good> increased target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|12.5	0	<good>12.5%</good> increased target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|100.0	0	<good>100%</good> increased target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
 effect|WEAPON_DAMAGE_AND_RATE_OF_FIRE_PERCENT_PER_NEARBY_ALLY_LOST|1.0	0	Whenever an allied ship is destroyed within <hl>1500</hl> su, this ship gains <good>1%</good> increased weapon damage and rate of fire until the end of combat, up to a maximum of <hl>5</hl> allied ships.
 effect|WEAPON_DAMAGE_AND_RATE_OF_FIRE_PERCENT_PER_NEARBY_ALLY_LOST|10.0	0	Whenever an allied ship is destroyed within <hl>1500</hl> su, this ship gains <good>10%</good> increased weapon damage and rate of fire until the end of combat, up to a maximum of <hl>5</hl> allied ships.
 effect|WEAPON_DAMAGE_AND_RATE_OF_FIRE_PERCENT_PER_NEARBY_ALLY_LOST|12.5	0	Whenever an allied ship is destroyed within <hl>1500</hl> su, this ship gains <good>12.5%</good> increased weapon damage and rate of fire until the end of combat, up to a maximum of <hl>5</hl> allied ships.
@@ -4978,6 +4984,12 @@ effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|12.5	0	<good>12.5%</good> increased wea
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|100.0	0	<good>100%</good> increased weapon range for every <hl>10</hl> affinity.
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|-10.0	0	<bad>10%</bad> reduced weapon range for every <hl>10</hl> affinity.
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced weapon range for every <hl>10</hl> affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|1.0	0	<good>1%</good> increased weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|10.0	0	<good>10%</good> increased weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|12.5	0	<good>12.5%</good> increased weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|100.0	0	<good>100%</good> increased weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced weapon range for every <hl>20</hl> High Tech Affinity.
 effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|1.0	0	<good>1%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|10.0	0	<good>10%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|12.5	0	<good>12.5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
