@@ -3,7 +3,7 @@ param(
     [string]$Save,
     [string]$Resolution = "1920x1080",
     [int]$TimeoutSeconds = 600,
-    [string]$GameDir = "E:\Dev\Starsector",
+    [string]$GameDir = "E:\Dev\Starsector Installs\Starsector",
     [string]$Group,
     [string]$Case,
     [string]$Tag,

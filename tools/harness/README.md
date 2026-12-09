@@ -1,18 +1,18 @@
 # Game harness
 
-Launches the test install (`E:\Dev\Starsector`), loads a copy of a save, runs a scenario of steps against Exiled Sector screens, writes results and screenshots, and quits. The harness code in `exiledsector.harness` stays dormant unless the game starts with `-Dexiledsector.harness.save` or `-Dexiledsector.harness.newGame`, which only `run-harness.ps1` passes.
+Launches the test install (`E:\Dev\Starsector Installs\Starsector`), loads a copy of a save, runs a scenario of steps against Exiled Sector screens, writes results and screenshots, and quits. The harness code in `exiledsector.harness` stays dormant unless the game starts with `-Dexiledsector.harness.save` or `-Dexiledsector.harness.newGame`, which only `run-harness.ps1` passes.
 
 ```powershell
 .\tools\harness\run-harness.ps1 -Scenario tools\harness\examples\open-screens.json
 ```
 
-`-Save` picks a save folder name under `E:\Dev\Starsector\saves` (or an absolute path); without it the scenario's `"save"` field is used, then the fixture save `harness_fixture`. The run works on copies in `E:\Dev\Starsector\harness-runs\<timestamp>\`, so real saves are never touched. That folder ends up holding `results.json`, `starsector.log`, the JVM's `console.log`, `scenario.json` and `screenshots\*.png`. The script prints one PASS or FAIL line per step and exits 0 when every step passed, 1 when a step failed, 2 when no results were written (the game crashed or never loaded the save) and 3 when it timed out (`-TimeoutSeconds`, default 600).
+`-Save` picks a save folder name under `E:\Dev\Starsector Installs\Starsector\saves` (or an absolute path); without it the scenario's `"save"` field is used, then the fixture save `harness_fixture`. The run works on copies in `E:\Dev\Starsector Installs\Starsector\harness-runs\<timestamp>\`, so real saves are never touched. That folder ends up holding `results.json`, `starsector.log`, the JVM's `console.log`, `scenario.json` and `screenshots\*.png`. The script prints one PASS or FAIL line per step and exits 0 when every step passed, 1 when a step failed, 2 when no results were written (the game crashed or never loaded the save) and 3 when it timed out (`-TimeoutSeconds`, default 600).
 
 The game always runs windowed, never full screen, because the engine's screenshots break in full screen. `-Resolution` defaults to 1920x1080, the most common player resolution, and the script refuses anything above it.
 
 The save must load with the current build: saves made before Exiled Sector 0.10.0 don't, and the script warns about them. `-GameDir C:\Games\Starsector-0.98.5a-RC9` runs the playthrough install instead, with its own mods and saves (still on copies). An install with `starsector-core\fr.vmparams` is launched like `fr.bat`, from those JVM options, so Fast Rendering works; otherwise the script uses `vmparams`.
 
-The game runs whatever is deployed to `E:\Dev\Starsector\mods\ExiledSector`, so deploy first; the script prints the deployed jar time.
+The game runs whatever is deployed to `E:\Dev\Starsector Installs\Starsector\mods\ExiledSector`, so deploy first; the script prints the deployed jar time.
 
 ## Fixture save
 

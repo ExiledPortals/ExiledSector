@@ -13,7 +13,7 @@ import java.util.Map;
 
 public final class WormholeAnchorIcons {
 
-    private static final String DEFAULT_SOURCE = "E:/Dev/Starsector/starsector-core/graphics/icons/cargo/wormhole_anchor.png";
+    private static final String DEFAULT_SOURCE = "E:/Dev/Starsector Installs/Starsector/starsector-core/graphics/icons/cargo/wormhole_anchor.png";
     private static final String DEFAULT_CSV = "data/config/exiledSector/wormhole_anchors.csv";
     private static final String DEFAULT_OUTPUT_DIR = "graphics/exiledSector/items/anchors";
     private static final String FILE_PREFIX = "wormhole_anchor_";
