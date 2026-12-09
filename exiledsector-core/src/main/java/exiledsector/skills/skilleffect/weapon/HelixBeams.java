@@ -25,19 +25,27 @@ public final class HelixBeams {
     }
 
     public static Strand strandOf(BeamAPI beam) {
-        WeaponAPI weapon = beam == null ? null : beam.getWeapon();
+        HelixBeamWeapon helix = beam == null ? null : helixOf(beam.getWeapon());
+        return helix == null ? Strand.PLAIN : helix.strandOf(beam);
+    }
+
+    public static boolean firesHelix(WeaponAPI weapon) {
+        return helixOf(weapon) != null;
+    }
+
+    private static HelixBeamWeapon helixOf(WeaponAPI weapon) {
         ShipAPI ship = weapon == null ? null : weapon.getShip();
         if (ship == null || !ship.hasListenerOfClass(HelixBeamSweep.class)) {
-            return Strand.PLAIN;
+            return null;
         }
         for (HelixBeamSweep sweep : ship.getListeners(HelixBeamSweep.class)) {
             for (HelixBeamWeapon helix : sweep.weapons()) {
                 if (helix.weapon() == weapon) {
-                    return helix.strandOf(beam);
+                    return helix;
                 }
             }
         }
-        return Strand.PLAIN;
+        return null;
     }
 
     public static boolean active(MutableShipStatsAPI stats) {

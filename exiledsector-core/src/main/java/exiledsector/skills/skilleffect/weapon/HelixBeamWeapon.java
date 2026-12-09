@@ -18,17 +18,16 @@ import java.util.List;
 
 final class HelixBeamWeapon {
 
-    static final float MIN_AMPLITUDE = 12f;
-    static final float AMPLITUDE_PER_BEAM_WIDTH = 0.75f;
+    static final float MIN_AMPLITUDE = 3.6f;
+    static final float AMPLITUDE_PER_BEAM_WIDTH = 0.225f;
     static final float WAVELENGTH_PER_AMPLITUDE = 8f;
     static final float SPIN_TURNS_PER_SECOND = 1.5f;
     static final float OPEN_SECONDS = 0.2f;
     static final float MIN_SWEEP_LENGTH = 50f;
     static final float MUZZLE_RAMP_PER_AMPLITUDE = 3f;
     static final float IMPACT_RAMP_PER_AMPLITUDE = 2f;
-    static final float STRAND_WIDTH_SHARE = 0.75f;
-    static final float BACK_SHADE = 0.45f;
-    static final float BACK_WIDTH = 0.6f;
+    static final float BACK_SHADE = 0.8f;
+    static final float BACK_WIDTH = 0.85f;
     static final float TEXELS_PER_TILE = 128f;
     static final String DEFAULT_FRINGE_TEXTURE = "graphics/fx/beamfringe.png";
     static final String DEFAULT_CORE_TEXTURE = "graphics/fx/beamcore.png";
@@ -195,7 +194,7 @@ final class HelixBeamWeapon {
         Vector2f to = beam.getTo();
         float length = (to.x - from.x) * axisX + (to.y - from.y) * axisY;
         float brightness = beam.getBrightness();
-        float width = beam.getWidth() * brightness * STRAND_WIDTH_SHARE;
+        float width = beam.getWidth() * brightness;
         if (length <= 1f || width <= 0f) {
             return;
         }
@@ -222,7 +221,7 @@ final class HelixBeamWeapon {
         for (int index = 0; index < hiddenBeams.size(); index++) {
             BeamAPI beam = hiddenBeams.get(index);
             float glowBrightness = Math.min(beam.getHitGlowBrightness(), beam.getBrightness());
-            float radius = beam.getHitGlowRadius() * STRAND_WIDTH_SHARE;
+            float radius = beam.getHitGlowRadius();
             Vector2f to = beam.getTo();
             if (glowBrightness <= 0f || radius <= 0f || !viewport.isNearViewport(to, radius)) {
                 continue;

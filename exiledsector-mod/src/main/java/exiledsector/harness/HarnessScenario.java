@@ -87,7 +87,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "recordHelixBeams" -> new RecordHelixBeamsStep(step.optString("ship", CombatShips.PLAYER), step.optString("name", "helixBeams"),
                     (float) step.optDouble("seconds", RecordHelixBeamsStep.DEFAULT_COMBAT_SECONDS), new RecordHelixBeamsStep.Expectations(
                     (float) step.optDouble("minSweepDegrees", RecordHelixBeamsStep.DEFAULT_MIN_SWEEP_DEGREES), step.optInt("minArmorCells", 0),
-                    step.optInt("splitDrones", RecordHelixBeamsStep.NO_DRONE_CHECK)));
+                    step.optInt("splitDrones", RecordHelixBeamsStep.NO_DRONE_CHECK), step.optInt("splitDroneBeams", RecordHelixBeamsStep.NO_DRONE_CHECK)));
             case "endSimulation" -> new EndSimulationStep();
             case "addShip" -> new AddShipStep(step.getString("variant"), step.optInt("count", 1), AddShipStep.Loadout.parse(step));
             case "levelShip" -> new LevelShipStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), step.getInt("level"));

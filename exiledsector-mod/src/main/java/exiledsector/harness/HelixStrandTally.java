@@ -55,7 +55,7 @@ final class HelixStrandTally implements DamageDealtModifier {
             }
             return null;
         }
-        StrandHits strandHits = hitsByStrand.computeIfAbsent(new StrandKey(weapon.getId(), HelixBeams.strandOf(beam).index()), key -> new StrandHits());
+        StrandHits strandHits = hitsByStrand.computeIfAbsent(new StrandKey(label(weapon), HelixBeams.strandOf(beam).index()), key -> new StrandHits());
         strandHits.hits++;
         strandHits.damage += dealt;
         if (shieldHit) {
@@ -68,6 +68,10 @@ final class HelixStrandTally implements DamageDealtModifier {
             }
         }
         return null;
+    }
+
+    static String label(WeaponAPI weapon) {
+        return weapon.getSlot() == null ? weapon.getId() : weapon.getSlot().getId() + " " + weapon.getId();
     }
 
     float damage(String weaponId, int strand) {

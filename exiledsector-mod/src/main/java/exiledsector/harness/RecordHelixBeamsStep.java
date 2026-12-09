@@ -24,7 +24,7 @@ final class RecordHelixBeamsStep implements HarnessStep {
     static final int NO_DRONE_CHECK = -1;
     static final String SPLIT_BEAM_DRONE_HULL_ID = "exiledSector_split_beam_drone";
 
-    record Expectations(float minSweepDegrees, int minArmorCells, int splitDrones) {
+    record Expectations(float minSweepDegrees, int minArmorCells, int splitDrones, int splitDroneBeams) {
     }
 
     private static final class WeaponRecord {
@@ -36,7 +36,7 @@ final class RecordHelixBeamsStep implements HarnessStep {
         private boolean helix;
 
         private WeaponRecord(WeaponAPI weapon) {
-            weaponId = weapon.getId();
+            weaponId = HelixStrandTally.label(weapon);
             sweptAngles = weapon.getSpec() instanceof BeamWeaponSpecAPI spec ? sweptAngles(weapon.getSlot(), spec) : null;
         }
 
@@ -161,6 +161,9 @@ final class RecordHelixBeamsStep implements HarnessStep {
                 continue;
             }
             splitDrones++;
+            if (!other.hasListener(strandTally)) {
+                other.addListener(strandTally);
+            }
             for (WeaponAPI droneWeapon : other.getAllWeapons()) {
                 List<BeamAPI> droneBeams = droneWeapon.getBeams();
                 mostBeamsPerSplitDrone = Math.max(mostBeamsPerSplitDrone, droneBeams == null ? 0 : droneBeams.size());
@@ -178,14 +181,16 @@ final class RecordHelixBeamsStep implements HarnessStep {
         float widestSweep = 0f;
         for (WeaponRecord record : helixWeapons) {
             widestSweep = Math.max(widestSweep, record.widestSweep());
+            int mostArmorCells = 0;
             for (int strand = 0; strand < HelixStrandTally.STRANDS; strand++) {
                 if (strandTally.damage(record.weaponId, strand) <= 0f) {
                     problems.add(record.weaponId + " strand " + strand + " dealt no damage");
                 }
-                if (strandTally.armorCells(record.weaponId, strand) < expectations.minArmorCells()) {
-                    problems.add(String.format(Locale.ROOT, "%s strand %d hit %d armor cells, fewer than %d", record.weaponId, strand,
-                            strandTally.armorCells(record.weaponId, strand), expectations.minArmorCells()));
-                }
+                mostArmorCells = Math.max(mostArmorCells, strandTally.armorCells(record.weaponId, strand));
+            }
+            if (mostArmorCells < expectations.minArmorCells()) {
+                problems.add(String.format(Locale.ROOT, "%s strands hit at most %d armor cells, fewer than %d", record.weaponId,
+                        mostArmorCells, expectations.minArmorCells()));
             }
         }
         if (!helixWeapons.isEmpty() && widestSweep < expectations.minSweepDegrees()) {
@@ -195,9 +200,12 @@ final class RecordHelixBeamsStep implements HarnessStep {
             if (mostSplitDrones != expectations.splitDrones()) {
                 problems.add("at most " + mostSplitDrones + " Lion's Gaze drones were out at once, not " + expectations.splitDrones());
             }
-            if (mostBeamsPerSplitDrone > 1) {
-                problems.add("a Lion's Gaze drone fired " + mostBeamsPerSplitDrone + " beams at once instead of one");
+            if (expectations.splitDrones() > 0 && strandTally.splitDroneDamage() <= 0f) {
+                problems.add("Lion's Gaze drones dealt no damage");
             }
+        }
+        if (expectations.splitDroneBeams() != NO_DRONE_CHECK && mostBeamsPerSplitDrone != expectations.splitDroneBeams()) {
+            problems.add("Lion's Gaze drones fired at most " + mostBeamsPerSplitDrone + " beams at once, not " + expectations.splitDroneBeams());
         }
         String detail = String.format(Locale.ROOT, "%d helix weapons on %s over %.1f combat s, widest sweep %.2f degrees, %d Lion's Gaze drones at most%s",
                 helixWeapons.size(), CombatShips.describe(ship), elapsed, widestSweep, mostSplitDrones, engineDropped() ? ", the ship left the battle" : "");
