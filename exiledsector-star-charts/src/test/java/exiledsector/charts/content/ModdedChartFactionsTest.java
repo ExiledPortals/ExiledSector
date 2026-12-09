@@ -7,6 +7,7 @@ import exiledsector.charts.anomaly.convoy.ConvoyRules;
 import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.charts.anomaly.RunFactionDress;
 import exiledsector.testkit.TestGame;
+import exiledsector.ui.market.MarketBench;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,11 +94,11 @@ class ModdedChartFactionsTest {
     }
 
     @Test
-    void ourRunOnlyFactionsAreListedForNexerelinButNeverTakenAsChartFactions() throws Exception {
+    void ourHiddenFactionsAreListedForNexerelinButNeverTakenAsChartFactions() throws Exception {
         List<String> listed = new ArrayList<>(Files.readAllLines(ProjectFiles.projectRoot().resolve(ModdedChartFactions.MOD_FACTIONS_PATH)));
         assertEquals(ModdedChartFactions.FACTION_COLUMN, listed.remove(0).trim());
         assertEquals(List.of(ConvoyRules.FACTION_ID, DormantFleets.FACTION_ID, RunFactionDress.ALLY_FACTION_ID, RunFactionDress.ATTACKER_FACTION_ID,
-                RunFactionDress.DEFENDER_FACTION_ID), listed.stream().map(String::trim).toList());
+                RunFactionDress.DEFENDER_FACTION_ID, MarketBench.SUBMARKET_ID), listed.stream().map(String::trim).toList());
         JSONArray rows = new JSONArray();
         for (String factionId : listed) {
             rows.put(row(factionId.trim()));

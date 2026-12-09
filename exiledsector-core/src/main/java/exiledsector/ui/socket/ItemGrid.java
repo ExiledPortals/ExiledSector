@@ -1,14 +1,18 @@
 package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.LabelAPI;
+import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ui.VanillaText;
+import exiledsector.ui.util.GLDraw;
 
+import java.awt.Color;
 import java.util.List;
 import java.util.function.Function;
 
@@ -19,6 +23,7 @@ final class ItemGrid {
     private static final float COLUMN_FIT_SLACK = 0.5f;
     private static final float BADGE_INSET = 5f;
     private static final float BADGE_HEIGHT = 18f;
+    private static final float VANILLA_CELL_INSET = 6f;
 
     private ItemGrid() {
     }
@@ -58,6 +63,76 @@ final class ItemGrid {
             element.addCustom(rowPanel, start == 0 ? 0f : HoloPanel.GAP);
         }
         return element;
+    }
+
+    static int vanillaColumns(float gridWidth) {
+        return Math.max(1, Math.round((gridWidth - SCROLLBAR_ROOM) / HoloPanel.VANILLA_CELL_SIZE));
+    }
+
+    static <T> TooltipMakerAPI buildVanillaCells(CustomPanelAPI root, float gridWidth, float gridHeight, List<T> items,
+                                                 Function<T, CustomUIPanelPlugin> cellFor, Function<T, String> badgeFor, String emptyText,
+                                                 Color lineColor) {
+        float cellsWidth = gridWidth - SCROLLBAR_ROOM;
+        int columns = vanillaColumns(gridWidth);
+        float cellSize = cellsWidth / columns;
+        int rows = Math.max((items.size() + columns - 1) / columns, (int) (gridHeight / cellSize));
+        TooltipMakerAPI element = root.createUIElement(gridWidth, gridHeight, true);
+        for (int row = 0; row < rows; row++) {
+            CustomPanelAPI rowPanel = Global.getSettings().createCustom(cellsWidth, cellSize, new CellLines(columns, cellSize, lineColor));
+            for (int column = 0; column < columns; column++) {
+                int index = row * columns + column;
+                if (index >= items.size()) {
+                    break;
+                }
+                float cellLeft = column * cellSize;
+                float iconSize = cellSize - VANILLA_CELL_INSET * 2f;
+                CustomPanelAPI cellPanel = Global.getSettings().createCustom(iconSize, iconSize, cellFor.apply(items.get(index)));
+                rowPanel.addComponent(cellPanel).inTL(cellLeft + VANILLA_CELL_INSET, VANILLA_CELL_INSET);
+                String badge = badgeFor.apply(items.get(index));
+                if (badge != null) {
+                    addBadge(rowPanel, badge, cellLeft + VANILLA_CELL_INSET, iconSize);
+                }
+            }
+            if (row == 0 && items.isEmpty()) {
+                TooltipMakerAPI emptyElement = rowPanel.createUIElement(cellsWidth - VANILLA_CELL_INSET * 2f, cellSize, false);
+                VanillaText.plainPara(emptyElement, emptyText, 0f, Misc.getGrayColor());
+                rowPanel.addUIElement(emptyElement).inTL(VANILLA_CELL_INSET, VANILLA_CELL_INSET);
+            }
+            element.addCustom(rowPanel, 0f);
+        }
+        return element;
+    }
+
+    private static final class CellLines extends BaseCustomUIPanelPlugin {
+
+        private final int columns;
+        private final float cellSize;
+        private final Color lineColor;
+        private PositionAPI rowPosition;
+
+        private CellLines(int columns, float cellSize, Color lineColor) {
+            this.columns = columns;
+            this.cellSize = cellSize;
+            this.lineColor = lineColor;
+        }
+
+        @Override
+        public void positionChanged(PositionAPI position) {
+            rowPosition = position;
+        }
+
+        @Override
+        public void renderBelow(float alphaMult) {
+            if (rowPosition == null) {
+                return;
+            }
+            float left = rowPosition.getX();
+            float bottom = rowPosition.getY();
+            GLDraw.fillQuad(left, bottom + cellSize - 1f, rowPosition.getWidth(), 1f, lineColor, alphaMult);
+            for (int column = 1; column <= columns; column++) {
+                GLDraw.fillQuad(left + column * cellSize - 1f, bottom, 1f, cellSize, lineColor, alphaMult);
+            }
+        }
     }
 
     private static void addBadge(CustomPanelAPI rowPanel, String badge, float cellLeft, float cellSize) {

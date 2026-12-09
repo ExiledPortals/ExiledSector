@@ -3,7 +3,9 @@ package exiledsector.ui.socket;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.input.InputEventAPI;
+import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
+import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.Fonts;
 import com.fs.starfarer.api.ui.LabelAPI;
@@ -25,10 +27,12 @@ import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.FramedPanelPlugin;
+import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.HoloFrame;
 import exiledsector.ui.util.Rects;
 import org.lwjgl.input.Keyboard;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -53,6 +57,23 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     private static final float NARROW_TAB_TEXT_PADDING = 16f;
     static final List<String> TAB_FONTS = List.of(Fonts.ORBITRON_20AABOLD, Fonts.ORBITRON_20AA, Fonts.ORBITRON_12);
     static final float FEEDSTOCK_ROOM = 80f;
+    static final float VANILLA_TAB_HEIGHT = 18f;
+    static final float VANILLA_TAB_WIDTH = 140f;
+    static final float VANILLA_TAB_HIGHLIGHT = 0.85f;
+    static final float VANILLA_TAB_GAP = 1f;
+    private static final float VANILLA_COUNTS_PAD = 12f;
+    private static final float VANILLA_BODY_ALPHA = 0.65f;
+    static final float VANILLA_CELL_SIZE = 100f;
+
+    record CountStyle(float iconSize, float textTop, float iconTop) {
+        static final CountStyle STANDARD = new CountStyle(FEEDSTOCK_ICON_SIZE, FEEDSTOCK_TEXT_TOP, 0f);
+        static final CountStyle COMPACT = new CountStyle(16f, 2f, 1f);
+    }
+
+    private enum VanillaTab {
+        TITLE,
+        COUNTS
+    }
 
     private record TabButton(SocketPanelTab tab) {
     }
@@ -83,14 +104,40 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     private CustomPanelAPI confirmBlocker;
     private ConfirmDialog openDialog;
     private boolean closing;
+    private boolean closeButtonShown = true;
     private Consumer<SocketPanelTab> tabListener;
     private Set<SocketPanelTab> shownTabs = EnumSet.allOf(SocketPanelTab.class);
     private ButtonAPI activeTabButton;
+    private VanillaLook vanillaLook;
 
     HoloPanel(CustomPanelAPI hostPanel) {
         this.hostPanel = hostPanel;
         this.hoverTooltip = new ItemHoverTooltip(hostPanel);
         this.panelFrame = new HoloFrame(HoloFrame.Look.VANILLA_HOST);
+    }
+
+    final void hideCloseButton() {
+        closeButtonShown = false;
+    }
+
+    final void useVanillaLook(VanillaLook look) {
+        vanillaLook = look;
+    }
+
+    final boolean looksVanilla() {
+        return vanillaLook != null;
+    }
+
+    final VanillaLook vanillaLook() {
+        return vanillaLook;
+    }
+
+    final float headerBottom() {
+        return vanillaLook != null ? VANILLA_TAB_HEIGHT : PAD + HEADER_HEIGHT;
+    }
+
+    final float closeButtonRoom() {
+        return closeButtonShown ? CLOSE_BUTTON_WIDTH + GAP : 0f;
     }
 
     final void attach(float left, float top, float width, float height, boolean instantly) {
@@ -303,6 +350,13 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         if (panelPosition == null || !drawsFrame()) {
             return;
         }
+        if (vanillaLook != null) {
+            float alpha = alphaMult * panelFrame.contentAlpha();
+            float bodyHeight = panelPosition.getHeight() - VANILLA_TAB_HEIGHT;
+            GLDraw.fillQuad(panelPosition.getX(), panelPosition.getY(), panelPosition.getWidth(), bodyHeight, Color.BLACK, VANILLA_BODY_ALPHA * alpha);
+            GLDraw.strokeQuad(panelPosition.getX(), panelPosition.getY(), panelPosition.getWidth(), bodyHeight, vanillaLook.grid(), 1f, alpha);
+            return;
+        }
         panelFrame.render(panelPosition.getX(), panelPosition.getY(), panelPosition.getWidth(), panelPosition.getHeight(),
                 SkillTreePanelStyle.GLOW_COLOR, alphaMult, null);
     }
@@ -358,6 +412,9 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     }
 
     final TooltipMakerAPI startHeader(String titleKey, String closeKey, Object closeId) {
+        if (vanillaLook != null) {
+            return startVanillaHeader(titleKey);
+        }
         TooltipMakerAPI element = panelRoot.createUIElement(panelWidth - PAD * 2f, HEADER_HEIGHT, false);
         activeTabButton = null;
         if (tabListener == null) {
@@ -368,14 +425,40 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         } else {
             addTabs(element);
         }
-        if (closeKey != null) {
+        if (closeKey != null && closeButtonShown) {
             element.addButton(Translation.text(closeKey), closeId, CLOSE_BUTTON_WIDTH, HEADER_BUTTON_HEIGHT, 0f).getPosition().inTR(0f, 0f);
         }
         return element;
     }
 
     final UIComponentAPI finishHeader(TooltipMakerAPI element, UIComponentAPI previousHeader) {
-        return replaceElement(previousHeader, element, PAD, PAD);
+        float inset = vanillaLook != null ? 0f : PAD;
+        return replaceElement(previousHeader, element, inset, inset);
+    }
+
+    private TooltipMakerAPI startVanillaHeader(String titleKey) {
+        TooltipMakerAPI element = panelRoot.createUIElement(panelWidth, VANILLA_TAB_HEIGHT, false);
+        activeTabButton = null;
+        if (titleKey != null) {
+            String title = Translation.text(titleKey);
+            float tabWidth = Math.max(VANILLA_TAB_WIDTH, Global.getSettings().computeStringWidth(title, Fonts.ORBITRON_12) + TAB_TEXT_PADDING * 2f);
+            ButtonAPI tab = element.addButton(title, VanillaTab.TITLE, vanillaLook.base(), vanillaLook.dark(), Alignment.MID, CutStyle.TOP, tabWidth,
+                    VANILLA_TAB_HEIGHT, 0f);
+            tab.getPosition().inTL(0f, 0f);
+            tab.setHighlightBrightness(VANILLA_TAB_HIGHLIGHT);
+            tab.highlight();
+        }
+        return element;
+    }
+
+    final float addVanillaCraftingBenchCounts(TooltipMakerAPI element) {
+        float countsWidth = craftingBenchCountsWidth(CountStyle.COMPACT) + VANILLA_COUNTS_PAD * 2f;
+        ButtonAPI backdrop = element.addButton("", VanillaTab.COUNTS, vanillaLook.base(), vanillaLook.dark(), Alignment.RMID, CutStyle.BL_TR, countsWidth,
+                VANILLA_TAB_HEIGHT - 1f, 0f);
+        backdrop.getPosition().inTR(0f, 0f);
+        backdrop.setClickable(false);
+        addCraftingBenchFeedstockCounts(element, VANILLA_COUNTS_PAD - GAP, CountStyle.COMPACT);
+        return countsWidth;
     }
 
     record TabRowFit(List<String> labels, int fontIndex) {
@@ -392,7 +475,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
                 shortLabels.add(panelTab.shortLabel());
             }
         }
-        float tabRoom = panelWidth - PAD * 2f - CLOSE_BUTTON_WIDTH - GAP - headerToolsWidth();
+        float tabRoom = panelWidth - PAD * 2f - closeButtonRoom() - headerToolsWidth();
         TabRowFit rowFit = fittingTabRow(fullLabels, shortLabels, tabRoom, (label, font) -> Global.getSettings().computeStringWidth(label, font));
         List<String> labels = rowFit.labels();
         int fontIndex = rowFit.fontIndex();
@@ -614,18 +697,42 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     }
 
     static float addFeedstockCount(TooltipMakerAPI element, float countRight) {
+        return addFeedstockCount(element, countRight, CountStyle.STANDARD);
+    }
+
+    private static float addFeedstockCount(TooltipMakerAPI element, float countRight, CountStyle style) {
         String feedstockName = MaterialItems.displayName(ItemDisassembly.FEEDSTOCK_ITEM_ID);
-        return addMaterialCount(element, ItemDisassembly.FEEDSTOCK_ITEM_ID, countRight,
+        return addMaterialCount(element, ItemDisassembly.FEEDSTOCK_ITEM_ID, countRight, style,
                 tooltip -> VanillaText.plainPara(tooltip, Translation.msg("ui.socketStorage.feedstock.tooltip").arg("name", feedstockName).text(),
                         0f, Misc.getTextColor()));
     }
 
     static float addCraftingBenchFeedstockCounts(TooltipMakerAPI element, float countRight) {
-        float nextRight = addFeedstockCount(element, countRight);
+        return addCraftingBenchFeedstockCounts(element, countRight, CountStyle.STANDARD);
+    }
+
+    private static float craftingBenchCountsWidth(CountStyle style) {
+        List<String> itemIds = new ArrayList<>();
+        itemIds.add(ItemDisassembly.FEEDSTOCK_ITEM_ID);
+        itemIds.addAll(DOMAIN_FEEDSTOCKS.all());
+        float countsWidth = 0f;
+        for (String itemId : itemIds) {
+            countsWidth += countPairWidth(itemId, style) + GAP * 2f;
+        }
+        return Math.max(0f, countsWidth - GAP * 2f);
+    }
+
+    private static float countPairWidth(String itemId, CountStyle style) {
+        float countWidth = Global.getSettings().computeStringWidth(String.valueOf(playerMaterials().count(itemId)), Fonts.ORBITRON_12) + LINE_PAD;
+        return MaterialItems.loadedIconPath(itemId) == null ? countWidth : countWidth + LINE_PAD + style.iconSize();
+    }
+
+    private static float addCraftingBenchFeedstockCounts(TooltipMakerAPI element, float countRight, CountStyle style) {
+        float nextRight = addFeedstockCount(element, countRight, style);
         for (String feedstockId : DOMAIN_FEEDSTOCKS.all()) {
             String feedstockName = MaterialItems.displayName(feedstockId);
             StyledText description = Translation.dataStyled(MaterialItems.descriptionKey(feedstockId), null);
-            nextRight = addMaterialCount(element, feedstockId, nextRight, tooltip -> {
+            nextRight = addMaterialCount(element, feedstockId, nextRight, style, tooltip -> {
                 VanillaText.plainPara(tooltip, Translation.msg("ui.craftingBench.heldFeedstock.tooltip").arg("name", feedstockName).text(),
                         0f, Misc.getTextColor());
                 if (description != null) {
@@ -636,18 +743,19 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         return nextRight;
     }
 
-    private static float addMaterialCount(TooltipMakerAPI element, String itemId, float countRight, Consumer<TooltipMakerAPI> tooltipBody) {
+    private static float addMaterialCount(TooltipMakerAPI element, String itemId, float countRight, CountStyle style,
+                                          Consumer<TooltipMakerAPI> tooltipBody) {
         String iconPath = MaterialItems.loadedIconPath(itemId);
         String countText = String.valueOf(playerMaterials().count(itemId));
         float countWidth = Global.getSettings().computeStringWidth(countText, Fonts.ORBITRON_12) + LINE_PAD;
         element.setParaFont(Fonts.ORBITRON_12);
         LabelAPI countLabel = VanillaText.plainPara(element, countText, 0f, Misc.getTextColor());
-        countLabel.autoSizeToWidth(countWidth).inTR(countRight, FEEDSTOCK_TEXT_TOP);
+        countLabel.autoSizeToWidth(countWidth).inTR(countRight, style.textTop());
         float pairWidth = countWidth;
         if (iconPath != null) {
-            element.addCustom(Global.getSettings().createCustom(FEEDSTOCK_ICON_SIZE, FEEDSTOCK_ICON_SIZE, CargoLookIcon.forMaterial(itemId, iconPath)), 0f);
-            element.getPrev().getPosition().inTR(countRight + countWidth + LINE_PAD, 0f);
-            pairWidth += LINE_PAD + FEEDSTOCK_ICON_SIZE;
+            element.addCustom(Global.getSettings().createCustom(style.iconSize(), style.iconSize(), CargoLookIcon.forMaterial(itemId, iconPath)), 0f);
+            element.getPrev().getPosition().inTR(countRight + countWidth + LINE_PAD, style.iconTop());
+            pairWidth += LINE_PAD + style.iconSize();
         }
         element.addTooltipToPrevious(new GameTextTooltip(FEEDSTOCK_TOOLTIP_WIDTH, tooltipBody), TooltipMakerAPI.TooltipLocation.BELOW);
         return countRight + pairWidth + GAP * 2f;

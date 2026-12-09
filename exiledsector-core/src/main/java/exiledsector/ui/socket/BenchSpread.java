@@ -8,16 +8,32 @@ record BenchSpread(float artWidth, float socketX, float columnLeft, float contro
     }
 
     static BenchSpread full(BenchMode mode, float scale, Contents contents) {
+        return full(OrbitShape.arc(mode), scale, contents);
+    }
+
+    static BenchSpread contracted(BenchMode mode, float scale, Contents contents) {
+        return contracted(OrbitShape.arc(mode), scale, contents);
+    }
+
+    static BenchSpread trayOpen(BenchMode mode, float scale, Contents contents, float wantedTrayWidth) {
+        return trayOpen(OrbitShape.arc(mode), scale, contents, wantedTrayWidth);
+    }
+
+    static float maxTrayWidth(BenchMode mode, float scale, Contents contents) {
+        return maxTrayWidth(OrbitShape.arc(mode), scale, contents);
+    }
+
+    static BenchSpread full(OrbitShape mode, float scale, Contents contents) {
         float artWidth = BenchScene.ART_WIDTH * scale;
-        float tileSize = BenchScene.tileSize(scale);
+        float tileSize = mode.tileSize(scale);
         float gap = BenchScene.COLUMN_GAP * scale;
         float controlsLeft = artWidth - tileSize;
         float columnLeft = contents.trays() ? controlsLeft - gap - tileSize : artWidth - BenchScene.COLUMN_RIGHT_MARGIN * scale - tileSize;
         return new BenchSpread(artWidth, mode.socketX() * scale, columnLeft, controlsLeft, controlsLeft - gap, 0f, 0f);
     }
 
-    static BenchSpread contracted(BenchMode mode, float scale, Contents contents) {
-        float tileSize = BenchScene.tileSize(scale);
+    static BenchSpread contracted(OrbitShape mode, float scale, Contents contents) {
+        float tileSize = mode.tileSize(scale);
         float gap = BenchScene.COLUMN_GAP * scale;
         float sideReach = sideReach(mode, scale, contents);
         float socketX = gap + sideReach;
@@ -29,9 +45,9 @@ record BenchSpread(float artWidth, float socketX, float columnLeft, float contro
         return new BenchSpread(artWidth, socketX, columnLeft, controlsLeft, controlsLeft - gap, 0f, socketX - mode.socketX() * scale);
     }
 
-    static BenchSpread trayOpen(BenchMode mode, float scale, Contents contents, float wantedTrayWidth) {
+    static BenchSpread trayOpen(OrbitShape mode, float scale, Contents contents, float wantedTrayWidth) {
         BenchSpread full = full(mode, scale, contents);
-        float tileSize = BenchScene.tileSize(scale);
+        float tileSize = mode.tileSize(scale);
         float gap = BenchScene.COLUMN_GAP * scale;
         float sideReach = sideReach(mode, scale, contents);
         float trayRight = full.controlsLeft() - gap;
@@ -44,8 +60,8 @@ record BenchSpread(float artWidth, float socketX, float columnLeft, float contro
         return new BenchSpread(full.artWidth(), socketX, columnLeft, full.controlsLeft(), trayLeft, trayWidth, 0f);
     }
 
-    static float maxTrayWidth(BenchMode mode, float scale, Contents contents) {
-        float tileSize = BenchScene.tileSize(scale);
+    static float maxTrayWidth(OrbitShape mode, float scale, Contents contents) {
+        float tileSize = mode.tileSize(scale);
         float gap = BenchScene.COLUMN_GAP * scale;
         float sideReach = sideReach(mode, scale, contents);
         float packedSocketRight = gap + sideReach * 2f;
@@ -53,12 +69,12 @@ record BenchSpread(float artWidth, float socketX, float columnLeft, float contro
         return Math.max(0f, full(mode, scale, contents).controlsLeft() - gap - packedContentRight - gap);
     }
 
-    private static float sideReach(BenchMode mode, float scale, Contents contents) {
-        float tileSize = BenchScene.tileSize(scale);
+    private static float sideReach(OrbitShape mode, float scale, Contents contents) {
+        float tileSize = mode.tileSize(scale);
         float plateHalf = BenchScene.DETAILS_WIDTH / 2f * scale + CraftingBenchPanel.PLATE_PAD;
         float orbitHalf = contents.orbit()
-                ? mode.orbitRadiusX() * scale * (float) Math.cos(BenchScene.ORBIT_DROP_RADIANS) + tileSize / 2f
-                : BenchScene.SLOT_RADIUS * BenchScene.SOCKET_GLOW_SHARE * scale;
+                ? mode.sideReach(scale, tileSize)
+                : mode.slotRadius(scale) * BenchScene.SOCKET_GLOW_SHARE;
         return Math.max(plateHalf, orbitHalf);
     }
 

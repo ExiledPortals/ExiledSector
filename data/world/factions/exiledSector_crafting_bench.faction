@@ -1,0 +1,27 @@
+{
+	id:"exiledSector_crafting_bench",
+	"color":[155,114,255,255],
+	"baseUIColor":[155,114,255,255],
+	"darkUIColor":[62,46,102,175],
+	"gridUIColor":[155,114,255,75],
+	"brightUIColor":[205,185,255,255],
+	"displayName":"Crafting Bench",
+	"displayNameWithArticle":"the Crafting Bench",
+	"displayNameIsOrAre":"is",
+	"logo":"graphics/exiledSector/ui/crafting_bench_submarket.png",
+	"crest":"graphics/exiledSector/ui/crafting_bench_submarket.png",
+	"showInIntelTab":false,
+	"names":{
+	},
+	"portraits":{
+	},
+	"music":{
+		"theme":"music_none",
+		"market_neutral":"music_none",
+		"market_hostile":"music_none",
+		"market_friendly":"music_none",
+		"encounter_neutral":"music_none",
+		"encounter_hostile":"music_none",
+		"encounter_friendly":"music_none",
+	},
+}

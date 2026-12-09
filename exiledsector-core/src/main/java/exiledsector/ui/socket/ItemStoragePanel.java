@@ -2,8 +2,10 @@ package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
+import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.Fonts;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TextFieldAPI;
@@ -29,6 +31,7 @@ import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.cargo.CargoIconLooks;
+import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.ScrollMemory;
 
 import java.awt.Color;
@@ -122,6 +125,7 @@ public final class ItemStoragePanel extends HoloPanel {
     private final ItemStorageFilter storageFilter = ItemStorageFilter.SESSION;
     private final FilterMenu filterMenu = new FilterMenu(this::buttonPressed, () -> queue(this::closeFilterMenu));
     private final Map<Menu, ButtonAPI> menuButtons = new EnumMap<>(Menu.class);
+    private final Map<Menu, FilterMenu.Anchor> vanillaTabAnchors = new EnumMap<>(Menu.class);
 
     private Function<Item, String> installedShipLookup;
     private CraftingBenchPanel craftingBenchPanel;
@@ -197,6 +201,16 @@ public final class ItemStoragePanel extends HoloPanel {
         ItemStoragePanel storagePanel = new ItemStoragePanel(hostPanel, installedShipLookup, storageListener, null);
         storagePanel.pickerMode = true;
         storagePanel.sectionItemsOnly = sectionItemsOnly;
+        storagePanel.attachFresh(placement);
+        return storagePanel;
+    }
+
+    public static ItemStoragePanel openDocked(CustomPanelAPI hostPanel, SocketPanelPlacement placement, VanillaLook look,
+                                              Function<Item, String> installedShipLookup, Listener storageListener) {
+        ItemStoragePanel storagePanel = new ItemStoragePanel(hostPanel, installedShipLookup, storageListener, null);
+        storagePanel.pickerMode = true;
+        storagePanel.hideCloseButton();
+        storagePanel.useVanillaLook(look);
         storagePanel.attachFresh(placement);
         return storagePanel;
     }
@@ -566,6 +580,14 @@ public final class ItemStoragePanel extends HoloPanel {
         syncAdvancedSearchButton();
     }
 
+    public void closeAdvancedSearchPane() {
+        queue(() -> {
+            if (advancedSearchPane != null || advancedSearchOpening) {
+                closeAdvancedSearch();
+            }
+        });
+    }
+
     private void closeAdvancedSearch() {
         AdvancedSearchPane closingPane = advancedSearchPane;
         advancedSearchPane = null;
@@ -588,7 +610,17 @@ public final class ItemStoragePanel extends HoloPanel {
 
     private void syncAdvancedSearchButton() {
         if (advancedSearchButton != null) {
-            advancedSearchButton.setChecked(advancedSearchPane != null || advancedSearchOpening);
+            showActive(advancedSearchButton, advancedSearchPane != null || advancedSearchOpening);
+        }
+    }
+
+    private void showActive(ButtonAPI button, boolean active) {
+        if (!looksVanilla()) {
+            button.setChecked(active);
+        } else if (active && !button.isHighlighted()) {
+            button.highlight();
+        } else if (!active && button.isHighlighted()) {
+            button.unhighlight();
         }
     }
 
@@ -662,12 +694,15 @@ public final class ItemStoragePanel extends HoloPanel {
             return;
         }
         forgetHover();
-        int columns = controlColumns(menus);
-        float buttonWidth = menuButtonWidth(columns);
-        float buttonLeft = PAD + (menuIndex % columns) * (buttonWidth + GAP);
-        float buttonTop = controlsTop() + (menuIndex / columns) * (ChipFlow.CHIP_HEIGHT + GAP);
-        filterMenu.open(panelRoot, panelWidth, panelHeight, menu, new FilterMenu.Anchor(buttonLeft, buttonTop + ChipFlow.CHIP_HEIGHT + LINE_PAD, buttonWidth),
-                menuOptions(menu));
+        FilterMenu.Anchor anchor = vanillaTabAnchors.get(menu);
+        if (anchor == null) {
+            int columns = controlColumns(menus);
+            float buttonWidth = menuButtonWidth(columns);
+            float buttonLeft = PAD + (menuIndex % columns) * (buttonWidth + GAP);
+            float buttonTop = controlsTop() + (menuIndex / columns) * (ChipFlow.CHIP_HEIGHT + GAP);
+            anchor = new FilterMenu.Anchor(buttonLeft, buttonTop + ChipFlow.CHIP_HEIGHT + LINE_PAD, buttonWidth);
+        }
+        filterMenu.open(panelRoot, panelWidth, panelHeight, menu, anchor, menuOptions(menu));
         syncMenuButtons();
         refreshOpacity();
     }
@@ -678,7 +713,7 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void syncMenuButtons() {
-        menuButtons.forEach((menu, button) -> button.setChecked(filterMenu.isOpen(menu)));
+        menuButtons.forEach((menu, button) -> showActive(button, filterMenu.isOpen(menu)));
     }
 
     private void disassemblyModePressed() {
@@ -860,6 +895,16 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     @Override
+    public void renderBelow(float alphaMult) {
+        super.renderBelow(alphaMult);
+        if (looksVanilla() && panelPosition != null && gridElement != null) {
+            float lineWidth = panelWidth - 2f - ItemGrid.SCROLLBAR_ROOM;
+            GLDraw.fillQuad(panelPosition.getX() + 1f, panelPosition.getY() + panelHeight - gridTop - 1f, lineWidth, 1f, vanillaLook().grid(),
+                    alphaMult * contentAlpha());
+        }
+    }
+
+    @Override
     protected void build() {
         rebuildHeader();
         buildSearch();
@@ -870,14 +915,20 @@ public final class ItemStoragePanel extends HoloPanel {
     @Override
     protected void rebuildHeader() {
         closeConfirm();
+        if (looksVanilla()) {
+            return;
+        }
         headerElement = finishHeader(startHeader(titleKey,"ui.socketStorage.close", Control.CLOSE), headerElement);
         rebuildFeedstock();
     }
 
     private void rebuildFeedstock() {
+        if (looksVanilla()) {
+            return;
+        }
         TooltipMakerAPI element = panelRoot.createUIElement(FEEDSTOCK_ROOM, HEADER_HEIGHT, false);
         addFeedstockCount(element, 0f);
-        feedstockElement = replaceElement(feedstockElement, element, PAD + innerWidth() - CLOSE_BUTTON_WIDTH - GAP - FEEDSTOCK_ROOM, PAD);
+        feedstockElement = replaceElement(feedstockElement, element, PAD + innerWidth() - closeButtonRoom() - FEEDSTOCK_ROOM, PAD);
         refreshOpacity();
     }
 
@@ -897,7 +948,7 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void buildSearch() {
-        float searchWidth = innerWidth();
+        float searchWidth = looksVanilla() ? innerWidth() - DisassemblySelection.widestModeButton() - GAP : innerWidth();
         TooltipMakerAPI element = panelRoot.createUIElement(searchWidth, FIELD_HEIGHT, false);
         VanillaText.plainPara(element, Translation.text("ui.socketStorage.search"), 0f, Misc.getGrayColor())
                 .getPosition().inTL(0f, LINE_PAD * 2f);
@@ -907,7 +958,7 @@ public final class ItemStoragePanel extends HoloPanel {
         searchField.getPosition().inTL(LABEL_WIDTH, 0f);
         searchField.setText(storageFilter.query);
         typedQuery = storageFilter.query;
-        panelRoot.addUIElement(element).inTL(PAD, PAD + HEADER_HEIGHT + GAP);
+        panelRoot.addUIElement(element).inTL(PAD, headerBottom() + GAP);
         searchRowElement = element;
     }
 
@@ -993,7 +1044,7 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private float controlsTop() {
-        return PAD + HEADER_HEIGHT + GAP + FIELD_HEIGHT + GAP;
+        return headerBottom() + GAP + FIELD_HEIGHT + GAP;
     }
 
     private List<FilterMenu.Option> menuOptions(Menu menu) {
@@ -1026,6 +1077,10 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void rebuildControls() {
+        if (looksVanilla()) {
+            rebuildVanillaTabs();
+            return;
+        }
         List<Menu> menus = menus();
         int columns = controlColumns(menus);
         int rows = (controlSlots(menus) + columns - 1) / columns;
@@ -1056,6 +1111,52 @@ public final class ItemStoragePanel extends HoloPanel {
         rebuildGrid();
     }
 
+    private void rebuildVanillaTabs() {
+        VanillaLook look = vanillaLook();
+        TooltipMakerAPI element = panelRoot.createUIElement(panelWidth, VANILLA_TAB_HEIGHT, false);
+        menuButtons.clear();
+        vanillaTabAnchors.clear();
+        float tabLeft = 0f;
+        for (Menu menu : menus()) {
+            String label = menuButtonLabel(menu, VANILLA_TAB_WIDTH);
+            float tabWidth = vanillaTabWidth(label);
+            boolean sort = menu == Menu.SORT;
+            ButtonAPI tab = element.addButton(label, new MenuButton(menu), look.base(), look.dark(), sort ? Alignment.RMID : Alignment.MID,
+                    sort ? CutStyle.BL_TR : CutStyle.TOP, tabWidth, sort ? VANILLA_TAB_HEIGHT - 1f : VANILLA_TAB_HEIGHT, 0f);
+            tab.setHighlightBrightness(VANILLA_TAB_HIGHLIGHT);
+            float left = sort ? panelWidth - tabWidth : tabLeft;
+            tab.getPosition().inTL(left, 0f);
+            vanillaTabAnchors.put(menu, new FilterMenu.Anchor(left, VANILLA_TAB_HEIGHT + LINE_PAD, tabWidth));
+            menuButtons.put(menu, tab);
+            if (!sort) {
+                tabLeft += tabWidth + VANILLA_TAB_GAP;
+            }
+        }
+        advancedSearchButton = null;
+        if (offersAdvancedSearch()) {
+            String label = Translation.text("ui.advancedSearch.button");
+            float tabWidth = vanillaTabWidth(label);
+            advancedSearchButton = element.addButton(label, Control.ADVANCED_SEARCH, look.base(), look.dark(), Alignment.MID, CutStyle.TOP, tabWidth,
+                    VANILLA_TAB_HEIGHT, 0f);
+            advancedSearchButton.setHighlightBrightness(VANILLA_TAB_HIGHLIGHT);
+            advancedSearchButton.getPosition().inTL(tabLeft, 0f);
+            tabLeft += tabWidth + VANILLA_TAB_GAP;
+            syncAdvancedSearchButton();
+        }
+        String resetLabel = Translation.text("ui.socketStorage.resetFilters");
+        resetFiltersButton = element.addButton(resetLabel, Control.RESET_FILTERS, look.base(), look.dark(), Alignment.MID, CutStyle.TOP,
+                vanillaTabWidth(resetLabel), VANILLA_TAB_HEIGHT, 0f);
+        resetFiltersButton.getPosition().inTL(tabLeft, 0f);
+        syncMenuButtons();
+        controlsElement = replaceElement(controlsElement, element, 0f, 0f);
+        gridTop = headerBottom() + GAP + FIELD_HEIGHT + GAP + NOTICE_HEIGHT;
+        rebuildGrid();
+    }
+
+    private static float vanillaTabWidth(String label) {
+        return Math.max(VANILLA_TAB_WIDTH, Global.getSettings().computeStringWidth(label, Fonts.ORBITRON_12) + BUTTON_TEXT_PADDING);
+    }
+
     static Color typeColor(ItemKind sectionKind) {
         Color kindColor = CargoIconLooks.kindColor(sectionKind);
         return kindColor != null ? kindColor : Misc.getBasePlayerColor();
@@ -1074,11 +1175,20 @@ public final class ItemStoragePanel extends HoloPanel {
             resetFiltersButton.setEnabled(!storageFilter.isDefault(offersAdvancedSearch(), offersSocketItemTypes()));
         }
         List<ItemStorageRow> matching = spotlightFirst(ItemStorageQuery.apply(storageRows, storageFilter, offersAdvancedSearch()));
-        int columns = ItemGrid.columnsFor(panelWidth);
-        float gridHeight = Math.max(ItemGrid.cellSize(innerWidth(), columns), panelHeight - PAD - FOOTER_HEIGHT - GAP - gridTop);
-        TooltipMakerAPI element = ItemGrid.build(panelRoot, innerWidth(), gridHeight, columns, matching, this::cellFor,
-                row -> row.stacked() ? String.valueOf(row.stackSize()) : null, emptyText());
-        gridElement = replaceElement(placedComponent(gridElement), element, PAD, gridTop);
+        TooltipMakerAPI element;
+        float gridHeight;
+        if (looksVanilla()) {
+            gridHeight = Math.max(VANILLA_CELL_SIZE, panelHeight - gridTop - 1f);
+            element = ItemGrid.buildVanillaCells(panelRoot, panelWidth - 2f, gridHeight, matching, this::cellFor,
+                    row -> row.stacked() ? String.valueOf(row.stackSize()) : null, emptyText(), vanillaLook().grid());
+            gridElement = replaceElement(placedComponent(gridElement), element, 1f, gridTop);
+        } else {
+            int columns = ItemGrid.columnsFor(panelWidth);
+            gridHeight = Math.max(ItemGrid.cellSize(innerWidth(), columns), panelHeight - PAD - FOOTER_HEIGHT - GAP - gridTop);
+            element = ItemGrid.build(panelRoot, innerWidth(), gridHeight, columns, matching, this::cellFor,
+                    row -> row.stacked() ? String.valueOf(row.stackSize()) : null, emptyText());
+            gridElement = replaceElement(placedComponent(gridElement), element, PAD, gridTop);
+        }
         ScrollMemory.restore(element, restoredScroll, gridHeight);
         rebuildFooter();
     }
@@ -1129,6 +1239,14 @@ public final class ItemStoragePanel extends HoloPanel {
         }
         noticeElement = replaceElement(noticeElement, newNotice, PAD, gridTop - NOTICE_HEIGHT);
 
+        if (looksVanilla()) {
+            float modeRoom = DisassemblySelection.widestModeButton();
+            TooltipMakerAPI modeElement = panelRoot.createUIElement(modeRoom, FIELD_HEIGHT, false);
+            disassembly.addModeButton(modeElement, Control.DISASSEMBLY_MODE, FIELD_HEIGHT, storageRows.stream().anyMatch(row -> !row.installed()));
+            footerElement = replaceElement(footerElement, modeElement, PAD + innerWidth() - modeRoom, headerBottom() + GAP);
+            filterMenu.raise();
+            return;
+        }
         TooltipMakerAPI newFooter = panelRoot.createUIElement(innerWidth(), FOOTER_HEIGHT, false);
         craftingBenchButton = null;
         if (!pickerMode && !disassembly.active()) {

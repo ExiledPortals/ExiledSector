@@ -83,6 +83,13 @@ public final class CraftingBenchPanel extends HoloPanel {
         default void debugActionApplied() {
         }
 
+        default void trayOpened() {
+        }
+
+        default boolean showsNotice(String text, boolean warning) {
+            return false;
+        }
+
         default void reshaped(float panelLeft) {
         }
 
@@ -110,6 +117,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     static final float FRAME_INSET = 8f;
     static final float TRAY_SIDE_INSET = 20f;
     static final float PLATE_PAD = 6f;
+    static final float SIDE_DETAILS_MIN_WIDTH = 220f;
     private static final float COUNT_INSET = 4f;
     private static final float PLATE_ALPHA = 0.62f;
     private static final float CONTRACT_SECONDS = 0.3f;
@@ -169,6 +177,9 @@ public final class CraftingBenchPanel extends HoloPanel {
     private boolean trayBuiltWithLargeText;
     private final WormholeButtonFx openFx = new WormholeButtonFx();
     private BenchLayout embeddedLayout;
+    private float sideDetailsWidth;
+    private FreeArea trayPane;
+    private boolean docked;
     private BenchMaterialsPanel materialsPanel;
     private boolean openAllowed;
     private String noticeText;
@@ -203,18 +214,40 @@ public final class CraftingBenchPanel extends HoloPanel {
         return open(hostPanel, area, centred, BenchMode.HULL_ITEMS, craftingBenchListener);
     }
 
+    public static CraftingBenchPanel openDocked(CustomPanelAPI hostPanel, SocketPanelPlacement area, BenchMode mode, VanillaLook look,
+                                                FreeArea trayPane, Listener craftingBenchListener) {
+        CraftingBenchPanel craftingBenchPanel = new CraftingBenchPanel(hostPanel, craftingBenchListener);
+        craftingBenchPanel.hideCloseButton();
+        craftingBenchPanel.useVanillaLook(look);
+        craftingBenchPanel.docked = true;
+        craftingBenchPanel.trayPane = trayPane;
+        craftingBenchPanel.benchMode = mode;
+        craftingBenchPanel.sceneScale = dockedScale(area.panelWidth(), area.panelHeight());
+        craftingBenchPanel.sideDetailsWidth = area.panelWidth() - sizeFor(craftingBenchPanel.sceneScale, BenchScene.ART_WIDTH);
+        craftingBenchPanel.refreshSpreadContents();
+        craftingBenchPanel.attach(area);
+        return craftingBenchPanel;
+    }
+
+    static float dockedScale(float areaWidth, float areaHeight) {
+        return BenchScene.scaleFor(areaWidth - SIDE_DETAILS_MIN_WIDTH - FRAME_INSET * 2f, areaHeight - VANILLA_TAB_HEIGHT - FRAME_INSET * 2f);
+    }
+
     public static CraftingBenchPanel open(CustomPanelAPI hostPanel, SocketPanelPlacement area, boolean centred, BenchMode mode,
                                             Listener craftingBenchListener) {
-        CraftingBenchPanel craftingBenchPanel = new CraftingBenchPanel(hostPanel, craftingBenchListener);
-        craftingBenchPanel.benchMode = mode;
-        craftingBenchPanel.sceneScale = scaleFor(area.panelWidth(), area.panelHeight());
-        craftingBenchPanel.refreshSpreadContents();
-        float width = sizeFor(craftingBenchPanel.sceneScale, BenchScene.ART_WIDTH);
-        float height = sizeFor(craftingBenchPanel.sceneScale, BenchScene.ART_HEIGHT);
+        return new CraftingBenchPanel(hostPanel, craftingBenchListener).attachIn(area, centred, mode);
+    }
+
+    private CraftingBenchPanel attachIn(SocketPanelPlacement area, boolean centred, BenchMode mode) {
+        benchMode = mode;
+        sceneScale = scaleFor(area.panelWidth(), area.panelHeight());
+        refreshSpreadContents();
+        float width = sizeFor(sceneScale, BenchScene.ART_WIDTH) + sideDetailsWidth;
+        float height = sizeFor(sceneScale, BenchScene.ART_HEIGHT);
         float left = centred ? area.panelLeft() + (area.panelWidth() - width) / 2f : area.panelLeft();
         float top = centred ? area.panelTop() + (area.panelHeight() - height) / 2f : area.panelTop();
-        craftingBenchPanel.attach(left, top, width, height, area.instantly());
-        return craftingBenchPanel;
+        attach(left, top, width, height, area.instantly());
+        return this;
     }
 
     static float scaleFor(float areaWidth, float areaHeight) {
@@ -241,19 +274,63 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private float artY(float artPixels) {
-        return FRAME_INSET + artPixels * sceneScale;
+        return sceneTop() + artPixels * sceneScale;
+    }
+
+    private float sceneLeft() {
+        return FRAME_INSET + sideDetailsWidth;
+    }
+
+    private float sceneTop() {
+        return docked ? VANILLA_TAB_HEIGHT + FRAME_INSET : FRAME_INSET;
+    }
+
+    private ItemHoverTooltip.Placement tilePlacement() {
+        return docked ? ItemHoverTooltip.Placement.CURSOR : ItemHoverTooltip.Placement.BELOW;
+    }
+
+    private OrbitShape orbitShape() {
+        return docked ? OrbitShape.circle(benchMode) : OrbitShape.arc(benchMode);
     }
 
     private float tileSize() {
-        return BenchScene.tileSize(sceneScale);
+        return orbitShape().tileSize(sceneScale);
     }
 
     private float slotRadius() {
-        return embeddedLayout != null ? embeddedLayout.socketRadius() : BenchScene.SLOT_RADIUS * sceneScale;
+        return embeddedLayout != null ? embeddedLayout.socketRadius() : orbitShape().slotRadius(sceneScale);
+    }
+
+    private boolean traysBeside() {
+        return trayPane != null && embeddedLayout == null;
+    }
+
+    private CustomPanelAPI trayParent() {
+        return traysBeside() ? hostPanel : panelRoot;
     }
 
     private float socketScreenX() {
-        return panelPosition.getX() + (embeddedLayout != null ? embeddedLayout.socketX() : FRAME_INSET + spread.socketX());
+        return panelPosition.getX() + (embeddedLayout != null ? embeddedLayout.socketX() : sceneLeft() + spread.socketX());
+    }
+
+    private boolean detailsBeside() {
+        return sideDetailsWidth > 0f;
+    }
+
+    private float detailsLeft() {
+        return detailsBeside() ? FRAME_INSET + PLATE_PAD : detailsLeftX();
+    }
+
+    private float detailsTop() {
+        return detailsBeside() ? headerBottom() + FRAME_INSET : artY(BenchScene.detailsTop(benchMode));
+    }
+
+    private float detailsWidth() {
+        return detailsBeside() ? sideDetailsWidth - FRAME_INSET * 2f - PLATE_PAD : BenchScene.DETAILS_WIDTH * sceneScale;
+    }
+
+    private float detailsHeight() {
+        return detailsBeside() ? panelHeight - detailsTop() - FRAME_INSET : detailsArtHeight() * sceneScale;
     }
 
     private float detailsLeftX() {
@@ -261,7 +338,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private float socketScreenY() {
-        return panelPosition.getY() + panelHeight - (embeddedLayout != null ? embeddedLayout.socketY() : artY(benchMode.socketY()));
+        return panelPosition.getY() + panelHeight - (embeddedLayout != null ? embeddedLayout.socketY() : artY(orbitShape().socketY()));
     }
 
     public void runDebugAction() {
@@ -308,8 +385,8 @@ public final class CraftingBenchPanel extends HoloPanel {
             return null;
         }
         ScreenRect bounds = null;
-        float recipesLeft = panelPosition.getX() + FRAME_INSET;
-        float recipesTop = panelPosition.getY() + panelHeight - FRAME_INSET;
+        float recipesLeft = panelPosition.getX() + sceneLeft();
+        float recipesTop = panelPosition.getY() + panelHeight - sceneTop();
         for (TileSpot spot : tileSpots) {
             if (wanted.test(spot)) {
                 ScreenRect tile = new ScreenRect(recipesLeft + spot.left().in(spread), recipesTop - spot.top() - spot.size(), spot.size(), spot.size());
@@ -355,9 +432,13 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private BenchSpread currentSpread() {
-        BenchSpread full = BenchSpread.full(benchMode, sceneScale, spreadContents);
-        BenchSpread contracted = full.towards(BenchSpread.contracted(benchMode, sceneScale, spreadContents), Fade.smooth(contractProgress));
-        return contracted.towards(BenchSpread.trayOpen(benchMode, sceneScale, spreadContents, shownTrayWidth()), Fade.smooth(trayProgress));
+        OrbitShape shape = orbitShape();
+        BenchSpread full = BenchSpread.full(shape, sceneScale, spreadContents);
+        BenchSpread contracted = full.towards(BenchSpread.contracted(shape, sceneScale, spreadContents), Fade.smooth(contractProgress));
+        if (traysBeside()) {
+            return contracted;
+        }
+        return contracted.towards(BenchSpread.trayOpen(shape, sceneScale, spreadContents, shownTrayWidth()), Fade.smooth(trayProgress));
     }
 
     private float shownTrayWidth() {
@@ -368,7 +449,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         if (tray.iconColumns() > 0) {
             return TRAY_SIDE_INSET * 2f + BenchTrayList.tileColumnsWidth(tray.iconColumns(), tileSize());
         }
-        return BenchSpread.maxTrayWidth(benchMode, sceneScale, spreadContents);
+        return BenchSpread.maxTrayWidth(orbitShape(), sceneScale, spreadContents);
     }
 
     private float contractTarget() {
@@ -435,13 +516,13 @@ public final class CraftingBenchPanel extends HoloPanel {
         }
         placeTiles();
         if (detailsElement != null) {
-            detailsElement.getPosition().inTL(detailsLeftX(), artY(BenchScene.detailsTop(benchMode)));
+            detailsElement.getPosition().inTL(detailsLeft(), detailsTop());
         }
         if (openElement != null) {
             openElement.getPosition().inTL(detailsLeftX(), openButtonTop());
         }
         if (spread.artWidth() != previousArtWidth) {
-            float width = spread.artWidth() + FRAME_INSET * 2f;
+            float width = spread.artWidth() + FRAME_INSET * 2f + sideDetailsWidth;
             reshape(panelLeft + panelWidth - width, width);
             buildHeader();
             rebuildNotice();
@@ -465,6 +546,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     @Override
     protected void onClose() {
         hoverTooltip.hide();
+        removeTrayElement();
         closeMaterials();
         reportBurstMessage();
         craftingBenchListener.closed();
@@ -517,6 +599,20 @@ public final class CraftingBenchPanel extends HoloPanel {
             renderEmbedded(contentAlpha);
             return;
         }
+        if (docked) {
+            float bodyLeft = panelPosition.getX() + 1f;
+            float bodyBottom = panelPosition.getY() + 1f;
+            float bodyWidth = panelWidth - 2f;
+            float bodyHeight = panelHeight - VANILLA_TAB_HEIGHT - 2f;
+            GLDraw.fillQuad(bodyLeft, bodyBottom, bodyWidth, bodyHeight, PLATE_COLOR, contentAlpha);
+            starfield.renderWindow(bodyLeft, bodyBottom, bodyWidth, bodyHeight, 0f, bodyWidth, contentAlpha);
+            GLDraw.innerGlow(bodyLeft, bodyBottom, bodyWidth, bodyHeight, Math.min(bodyWidth, bodyHeight) * VIGNETTE_SHARE, PLATE_COLOR, contentAlpha);
+            GLDraw.fillQuad(panelPosition.getX() + detailsLeft() - PLATE_PAD, panelPosition.getY() + panelHeight - detailsTop() - detailsHeight() - PLATE_PAD,
+                    detailsWidth() + PLATE_PAD * 2f, detailsHeight() + PLATE_PAD * 2f, PLATE_COLOR, PLATE_ALPHA * contentAlpha);
+            drawTrayPlate(contentAlpha);
+            renderSocket(contentAlpha);
+            return;
+        }
         float artLeft = panelPosition.getX() + FRAME_INSET;
         float artBottom = panelPosition.getY() + FRAME_INSET;
         float artWidth = spread.artWidth();
@@ -532,22 +628,38 @@ public final class CraftingBenchPanel extends HoloPanel {
         }
         float vignette = Math.min(fullArtWidth, artHeight) * VIGNETTE_SHARE;
         GLDraw.innerGlow(artLeft, artBottom, artWidth, artHeight, vignette, PLATE_COLOR, contentAlpha);
-        drawPlate(detailsLeftX(), BenchScene.detailsTop(benchMode), BenchScene.DETAILS_WIDTH, detailsArtHeight(), contentAlpha);
+        GLDraw.fillQuad(panelPosition.getX() + detailsLeft() - PLATE_PAD, panelPosition.getY() + panelHeight - detailsTop() - detailsHeight() - PLATE_PAD,
+                detailsWidth() + PLATE_PAD * 2f, detailsHeight() + PLATE_PAD * 2f, PLATE_COLOR, PLATE_ALPHA * contentAlpha);
         drawTrayPlate(contentAlpha);
+        renderSocket(contentAlpha);
+    }
+
+    private void renderSocket(float alpha) {
         Color subjectColor = loadedItem == null ? null : loadedItem.frameColor();
         socketFlair.render(socketScreenX(), socketScreenY(), slotRadius(), SkillTreePanelStyle.GLOW_COLOR, subjectColor,
-                loadedItem == null ? null : loadedItem.iconPath(), loadedLook, contentAlpha);
-        itemBurst.render(socketScreenX(), socketScreenY(), slotRadius(), contentAlpha);
-        inhibitorOrbit.render(socketScreenX(), socketScreenY(), slotRadius(), appliedInhibitors(), contentAlpha);
+                loadedItem == null ? null : loadedItem.iconPath(), loadedLook, alpha);
+        itemBurst.render(socketScreenX(), socketScreenY(), slotRadius(), alpha);
+        inhibitorOrbit.render(socketScreenX(), socketScreenY(), slotRadius(), appliedInhibitors(), alpha);
     }
 
     private void drawTrayPlate(float alpha) {
+        if (traysBeside()) {
+            if (trayProgress > 0f) {
+                PositionAPI host = hostPanel.getPosition();
+                float paneLeft = host.getX() + trayPane.left();
+                float paneBottom = host.getY() + host.getHeight() - trayPane.bottom();
+                float paneAlpha = alpha * Fade.smooth(trayProgress);
+                GLDraw.fillQuad(paneLeft, paneBottom, trayPane.width(), trayPane.height(), Color.BLACK, paneAlpha);
+                BorderedPanel.draw(paneLeft, paneBottom, trayPane.width(), trayPane.height(), paneAlpha);
+            }
+            return;
+        }
         float trayWidth = spread.trayWidth();
         if (trayWidth <= 0f) {
             return;
         }
         float trayBottom = panelPosition.getY() + panelHeight - trayPlateTop() - trayHeight();
-        BorderedPanel.draw(panelPosition.getX() + FRAME_INSET + spread.trayLeft(), trayBottom, trayWidth, trayHeight(), alpha);
+        BorderedPanel.draw(panelPosition.getX() + sceneLeft() + spread.trayLeft(), trayBottom, trayWidth, trayHeight(), alpha);
     }
 
     private void renderEmbedded(float alpha) {
@@ -562,14 +674,6 @@ public final class CraftingBenchPanel extends HoloPanel {
         socketFlair.render(socketScreenX(), socketScreenY(), slotRadius(), SkillTreePanelStyle.GLOW_COLOR, subjectColor,
                 loadedItem == null ? null : loadedItem.iconPath(), loadedLook, alpha);
         itemBurst.render(socketScreenX(), socketScreenY(), slotRadius(), alpha);
-    }
-
-    private void drawPlate(float contentLeft, float artTop, float artWidth, float artHeight, float alpha) {
-        float plateWidth = artWidth * sceneScale + PLATE_PAD * 2f;
-        float plateHeight = artHeight * sceneScale + PLATE_PAD * 2f;
-        float plateLeft = panelPosition.getX() + contentLeft - PLATE_PAD;
-        float plateBottom = panelPosition.getY() + panelHeight - artY(artTop) - artHeight * sceneScale - PLATE_PAD;
-        GLDraw.fillQuad(plateLeft, plateBottom, plateWidth, plateHeight, PLATE_COLOR, PLATE_ALPHA * alpha);
     }
 
     @Override
@@ -664,6 +768,10 @@ public final class CraftingBenchPanel extends HoloPanel {
         } else if (id == Control.DEBUG_ACTION) {
             debugPressed();
         }
+    }
+
+    public boolean isTyping() {
+        return trayFilterBar != null && trayFilterBar.field().hasFocus();
     }
 
     public boolean escape() {
@@ -858,7 +966,14 @@ public final class CraftingBenchPanel extends HoloPanel {
             return;
         }
         TooltipMakerAPI element = startHeader(support().titleKey(), "ui.craftingBench.close", Control.CLOSE);
-        float feedstockRight = CLOSE_BUTTON_WIDTH + GAP * 2f;
+        if (looksVanilla()) {
+            float countsWidth = addVanillaCraftingBenchCounts(element);
+            headerNoticeLeft = PAD;
+            headerNoticeRight = Math.max(headerNoticeLeft, panelWidth - countsWidth - PAD);
+            headerElement = finishHeader(element, headerElement);
+            return;
+        }
+        float feedstockRight = closeButtonRoom() + GAP;
         if (craftingBenchListener.offersTutorial()) {
             element.addButton(Translation.text("ui.tutorial.replayButton"), Control.TUTORIAL, HEADER_BUTTON_HEIGHT, HEADER_BUTTON_HEIGHT, 0f)
                     .getPosition().inTR(feedstockRight, 0f);
@@ -1111,11 +1226,12 @@ public final class CraftingBenchPanel extends HoloPanel {
         List<CraftingMaterialFamily> orbitCraftingItems = shownCraftingItems.stream().filter(support::inOrbit).toList();
         List<CraftingMaterialFamily> columnCraftingItems = shownCraftingItems.stream().filter(craftingItem -> !support.inOrbit(craftingItem)).toList();
         float tileSize = tileSize();
-        float socketY = benchMode.socketY() * sceneScale;
+        OrbitShape shape = orbitShape();
+        float socketY = shape.socketY() * sceneScale;
         for (int i = 0; i < orbitCraftingItems.size(); i++) {
-            float angle = tileAngle(i, orbitCraftingItems.size());
-            float socketOffsetX = benchMode.orbitRadiusX() * sceneScale * (float) Math.cos(angle) - tileSize / 2f;
-            float tileCentreY = socketY - benchMode.orbitRadiusY() * sceneScale * (float) Math.sin(angle);
+            float angle = shape.tileAngle(i, orbitCraftingItems.size());
+            float socketOffsetX = shape.radiusX() * sceneScale * (float) Math.cos(angle) - tileSize / 2f;
+            float tileCentreY = socketY - shape.radiusY() * sceneScale * (float) Math.sin(angle);
             addTile(element, orbitCraftingItems.get(i), placed -> placed.socketX() + socketOffsetX, tileCentreY - tileSize / 2f, tileSize, materials, TileGroup.ORBIT);
         }
         float columnGap = BenchScene.COLUMN_GAP * sceneScale;
@@ -1128,7 +1244,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             float tileTop = columnTileTop(i, offeredTrays.size(), socketY, tileSize, columnGap, artHeight);
             addTrayControl(element, offeredTrays.get(i), tileTop, tileSize);
         }
-        recipesElement = replaceElement(recipesElement, element, FRAME_INSET, FRAME_INSET);
+        recipesElement = replaceElement(recipesElement, element, sceneLeft(), sceneTop());
     }
 
     private void addTrayControl(TooltipMakerAPI element, BenchTray tray, float tileTop, float tileSize) {
@@ -1149,6 +1265,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         float shownWidth = shownTrayWidth();
         trays.toggle(tray);
         if (trays.isOpen()) {
+            craftingBenchListener.trayOpened();
             float wantedWidth = wantedTrayWidth(trays.open());
             trayFromWidth = trayProgress > 0f ? shownWidth : wantedWidth;
             trayToWidth = wantedWidth;
@@ -1162,14 +1279,26 @@ public final class CraftingBenchPanel extends HoloPanel {
         refreshOpacity();
     }
 
+    public void closeTrays() {
+        queue(this::closeTray);
+    }
+
     private void closeTray() {
         trays.close();
         removeTrayElement();
     }
 
+    private TooltipMakerAPI placeTrayElement(TooltipMakerAPI element, float left, float top) {
+        if (trayElement != null) {
+            trayParent().removeComponent(placedComponent(trayElement));
+        }
+        trayParent().addUIElement(element).inTL(left, top);
+        return element;
+    }
+
     private void removeTrayElement() {
         if (trayElement != null) {
-            panelRoot.removeComponent(placedComponent(trayElement));
+            trayParent().removeComponent(placedComponent(trayElement));
             trayElement = null;
         }
         removeTrayFilter();
@@ -1178,7 +1307,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     private void removeTrayFilter() {
         if (trayFilterBar != null) {
             trayFilterText = trayFilterBar.field().getText();
-            panelRoot.removeComponent(trayFilterBar.element());
+            trayParent().removeComponent(trayFilterBar.element());
             trayFilterBar = null;
         }
     }
@@ -1192,9 +1321,9 @@ public final class CraftingBenchPanel extends HoloPanel {
         trayBuiltWithLargeText = TooltipTextSize.large();
         if (openTray.iconColumns() > 0) {
             removeTrayFilter();
-            TooltipMakerAPI element = BenchTrayList.tiles(panelRoot, trayListWidth(), trayHeight() - PAD * 2f, openTray, trayContext,
+            TooltipMakerAPI element = BenchTrayList.tiles(trayParent(), trayListWidth(), trayHeight() - PAD * 2f, openTray, trayContext,
                     this::trayEntryHandler, tileSize());
-            trayElement = replaceElement(placedComponent(trayElement), element, trayLeft(), trayTop());
+            trayElement = placeTrayElement(element, trayLeft(), trayTop());
             return;
         }
         rebuildTrayFilter();
@@ -1202,15 +1331,24 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private float trayPlateTop() {
-        return PAD + HEADER_HEIGHT + GAP;
+        if (traysBeside()) {
+            return trayPane.top();
+        }
+        return headerBottom() + GAP;
     }
 
     private float trayHeight() {
+        if (traysBeside()) {
+            return trayPane.height();
+        }
         return artY(BenchScene.TRAY_BOTTOM) - trayPlateTop();
     }
 
     private float trayLeft() {
-        return FRAME_INSET + spread.trayLeft() + TRAY_SIDE_INSET;
+        if (traysBeside()) {
+            return trayPane.left() + TRAY_SIDE_INSET;
+        }
+        return sceneLeft() + spread.trayLeft() + TRAY_SIDE_INSET;
     }
 
     private float trayTop() {
@@ -1218,6 +1356,9 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private float trayListWidth() {
+        if (traysBeside()) {
+            return trayPane.width() - TRAY_SIDE_INSET * 2f;
+        }
         return spread.trayWidth() - TRAY_SIDE_INSET * 2f;
     }
 
@@ -1229,8 +1370,8 @@ public final class CraftingBenchPanel extends HoloPanel {
         }
         typedTrayFilter = trayFilterText;
         trayFilterDelay = 0f;
-        trayFilterBar = BenchTrayList.filterBar(panelRoot, trayListWidth(), trayFilterText);
-        panelRoot.addUIElement(trayFilterBar.element()).inTL(trayLeft(), trayTop());
+        trayFilterBar = BenchTrayList.filterBar(trayParent(), trayListWidth(), trayFilterText);
+        trayParent().addUIElement(trayFilterBar.element()).inTL(trayLeft(), trayTop());
         if (focused) {
             trayFilterBar.field().grabFocus();
         }
@@ -1239,9 +1380,9 @@ public final class CraftingBenchPanel extends HoloPanel {
     private void rebuildTrayList(BenchTray openTray, boolean keepScroll) {
         float restoredScroll = keepScroll ? ScrollMemory.offsetOf(trayElement) : 0f;
         float listHeight = trayHeight() - PAD * 2f - BenchTrayList.FILTER_HEIGHT - GAP;
-        TooltipMakerAPI element = BenchTrayList.rows(panelRoot, trayListWidth(), listHeight, openTray, trayContext,
+        TooltipMakerAPI element = BenchTrayList.rows(trayParent(), trayListWidth(), listHeight, openTray, trayContext,
                 this::trayEntryHandler, this::trayMaterialHandler, trayFilterText);
-        trayElement = replaceElement(placedComponent(trayElement), element, trayLeft(), trayTop() + BenchTrayList.FILTER_HEIGHT + GAP);
+        trayElement = placeTrayElement(element, trayLeft(), trayTop() + BenchTrayList.FILTER_HEIGHT + GAP);
         ScrollMemory.restore(element, restoredScroll, listHeight);
     }
 
@@ -1277,7 +1418,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private void showMaterialTooltip(Object tooltipKey, String materialId, PositionAPI anchor) {
         hoverTooltip.show(tooltipKey, itemTooltipWidth(), (element, expanded) -> MaterialItemPlugin.writeTooltip(element, materialId), anchor,
-                ItemHoverTooltip.Placement.BELOW, PAD);
+                tilePlacement(), PAD);
     }
 
     private void useTrayEntry(BenchTrayEntry entry, boolean skipConfirm, boolean alternate) {
@@ -1297,7 +1438,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             return;
         }
         hoverTooltip.show(entry, itemTooltipWidth(), (element, expanded) -> entry.writeTooltip(element, trayContext), anchor,
-                ItemHoverTooltip.Placement.BELOW, PAD);
+                tilePlacement(), PAD);
     }
 
     private void showTrayControlTooltip(BenchTray tray, PositionAPI anchor) {
@@ -1307,7 +1448,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             TooltipTextSize.applyBodyFont(element);
             VanillaText.plainPara(element, Translation.text(trays.isOpen(tray) ? "ui.craftingBench.tray.close" : "ui.craftingBench.tray.open"), GAP,
                     Misc.getGrayColor());
-        }, anchor, ItemHoverTooltip.Placement.BELOW, PAD);
+        }, anchor, tilePlacement(), PAD);
     }
 
     private void placeTiles() {
@@ -1346,7 +1487,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     private void addSpot(TooltipMakerAPI element, CustomPanelAPI tilePanel, CraftingMaterialFamily craftingItem, TileLeft tileLeft, float tileTop,
                          float tileSize, CraftingMaterials materials, TileGroup group) {
         PositionAPI tile = element.addCustom(tilePanel, 0f).getPosition();
-        PositionAPI count = addCount(element, craftingItem.itemId(), tileSize, materials);
+        PositionAPI count = addCount(element, craftingItem.itemId(), tileSize, materials, docked ? Fonts.ORBITRON_20AA : Fonts.ORBITRON_12);
         tileSpots.add(new TileSpot(tile, count, tileLeft, tileTop, tileSize, group));
         float left = tileLeft.in(spread);
         tile.inTL(left, tileTop);
@@ -1396,10 +1537,10 @@ public final class CraftingBenchPanel extends HoloPanel {
         });
     }
 
-    private static PositionAPI addCount(TooltipMakerAPI element, String itemId, float tileSize, CraftingMaterials materials) {
+    private static PositionAPI addCount(TooltipMakerAPI element, String itemId, float tileSize, CraftingMaterials materials, String font) {
         int ownedCount = materials.count(itemId);
         Color countColor = ownedCount > 0 ? Misc.getBrightPlayerColor() : Misc.getGrayColor();
-        element.setParaFont(Fonts.ORBITRON_12);
+        element.setParaFont(font);
         LabelAPI countLabel = VanillaText.plainPara(element, String.valueOf(ownedCount), 0f, countColor);
         countLabel.setAlignment(Alignment.RMID);
         PositionAPI count = countLabel.autoSizeToWidth(tileSize - COUNT_INSET * 2f);
@@ -1419,7 +1560,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private void showTooltip(CraftingMaterialFamily craftingItem, PositionAPI anchor) {
         hoverTooltip.show(craftingItem, itemTooltipWidth(), (element, expanded) -> writeTooltip(element, craftingItem), anchor,
-                ItemHoverTooltip.Placement.BELOW, PAD);
+                tilePlacement(), PAD);
     }
 
     private void writeTooltip(TooltipMakerAPI element, CraftingMaterialFamily craftingItem) {
@@ -1477,8 +1618,8 @@ public final class CraftingBenchPanel extends HoloPanel {
     private void rebuildDetails() {
         loadedLook = CargoIconLooks.forItem(loadedItem);
         detailsShowRollRanges = TooltipExpansion.isExpandedOrHeld();
-        float detailsWidth = embeddedLayout != null ? embeddedLayout.details().width() : BenchScene.DETAILS_WIDTH * sceneScale;
-        float detailsHeight = embeddedLayout != null ? embeddedLayout.details().height() : detailsArtHeight() * sceneScale;
+        float detailsWidth = embeddedLayout != null ? embeddedLayout.details().width() : detailsWidth();
+        float detailsHeight = embeddedLayout != null ? embeddedLayout.details().height() : detailsHeight();
         TooltipMakerAPI element = panelRoot.createUIElement(detailsWidth, detailsHeight, true);
         TooltipTextSize.applyBodyFont(element);
         if (loadedItem == null) {
@@ -1513,8 +1654,8 @@ public final class CraftingBenchPanel extends HoloPanel {
                 addDetailSection(element, "item.tooltip.explicit", loadedItem.slottedEffectLines(false, null), paraPad);
             }
         }
-        float detailsLeft = embeddedLayout != null ? embeddedLayout.details().left() : detailsLeftX();
-        float detailsTop = embeddedLayout != null ? embeddedLayout.details().top() : artY(BenchScene.detailsTop(benchMode));
+        float detailsLeft = embeddedLayout != null ? embeddedLayout.details().left() : detailsLeft();
+        float detailsTop = embeddedLayout != null ? embeddedLayout.details().top() : detailsTop();
         detailsElement = placedComponent(replaceElement(detailsElement, element, detailsLeft, detailsTop));
     }
 
@@ -1569,7 +1710,8 @@ public final class CraftingBenchPanel extends HoloPanel {
     private void rebuildNotice() {
         BenchLayout.Rect notice = embeddedLayout != null ? embeddedLayout.notice() : benchNotice();
         TooltipMakerAPI element = panelRoot.createUIElement(notice.width(), notice.height(), false);
-        if (noticeText != null) {
+        boolean hostShowsNotice = craftingBenchListener.showsNotice(noticeText, noticeIsWarning);
+        if (noticeText != null && !hostShowsNotice) {
             Color noticeColor = noticeIsWarning ? Misc.getNegativeHighlightColor() : Misc.getPositiveHighlightColor();
             centred(VanillaText.plainPara(element, noticeText, 0f, noticeColor));
         }
@@ -1577,6 +1719,9 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     private BenchLayout.Rect benchNotice() {
+        if (looksVanilla()) {
+            return new BenchLayout.Rect(headerNoticeLeft, 0f, headerNoticeRight - headerNoticeLeft, VANILLA_TAB_HEIGHT);
+        }
         return new BenchLayout.Rect(headerNoticeLeft, PAD + FEEDSTOCK_TEXT_TOP, headerNoticeRight - headerNoticeLeft, HEADER_HEIGHT - FEEDSTOCK_TEXT_TOP);
     }
 
