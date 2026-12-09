@@ -149,6 +149,59 @@ class BeamStrokeTest {
     }
 
     @Test
+    void envelopedHelixLeavesTheMuzzleOnTheLineAndLandsAtItsImpactShare() {
+        BeamStroke.LinePath line = new BeamStroke.LinePath();
+        line.set(0f, 0f, 300f, 0f);
+        BeamStroke.Helix helix = new BeamStroke.Helix(15f, 120f, 0.7f, 0.45f, 0.6f, new BeamStroke.Envelope(45f, 30f, 0.5f));
+        BeamStroke.HelixPath path = new BeamStroke.HelixPath();
+        path.set(line, helix, 0f);
+        float[] muzzle = new float[4];
+        float[] middle = new float[4];
+        float[] impact = new float[4];
+        path.at(0f, muzzle);
+        path.at(150f, middle);
+        path.at(300f, impact);
+
+        assertEquals(0f, muzzle[1], 0.001f);
+        assertEquals(helix.offset(150f), middle[1], 0.001f);
+        assertEquals(0.5f * helix.offset(300f), impact[1], 0.001f);
+    }
+
+    @Test
+    void helixWithoutAnEnvelopeKeepsItsFullAmplitudeEverywhere() {
+        BeamStroke.Envelope none = BeamStroke.Envelope.NONE;
+
+        assertEquals(1f, none.share(0f, 100f), 0.0001f);
+        assertEquals(1f, none.share(100f, 100f), 0.0001f);
+        assertEquals(0f, none.slope(50f, 100f), 0.0001f);
+        assertEquals(none, new BeamStroke.Helix(5f, 20f, 0f, 0.3f, 1f).envelope());
+    }
+
+    @Test
+    void envelopeSlopeMatchesHowFastItsShareChanges() {
+        BeamStroke.Envelope envelope = new BeamStroke.Envelope(40f, 40f, 0.25f);
+        float step = 0.01f;
+
+        for (float distance : new float[]{10f, 20f, 30f, 170f, 180f, 190f}) {
+            float measured = (envelope.share(distance + step, 200f) - envelope.share(distance - step, 200f)) / (2f * step);
+            assertEquals(measured, envelope.slope(distance, 200f), 0.001f);
+        }
+    }
+
+    @Test
+    void endShiftMovesOnlyTheImpactEndOntoTheGivenOffset() {
+        BeamStroke.Envelope envelope = new BeamStroke.Envelope(40f, 40f, 0.25f).withEndShift(12f);
+        float step = 0.01f;
+
+        assertEquals(0f, envelope.shift(100f, 200f), 0.0001f);
+        assertEquals(12f, envelope.shift(200f, 200f), 0.0001f);
+        for (float distance : new float[]{165f, 180f, 195f}) {
+            float measured = (envelope.shift(distance + step, 200f) - envelope.shift(distance - step, 200f)) / (2f * step);
+            assertEquals(measured, envelope.shiftSlope(distance, 200f), 0.001f);
+        }
+    }
+
+    @Test
     void ringPiecesTrackScreenSizeWithinBounds() {
         assertEquals(1f, BeamStroke.ringPiece(12f), 0.0001f);
         assertEquals(8f, BeamStroke.ringPiece(200f), 0.0001f);

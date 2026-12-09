@@ -622,6 +622,12 @@ effect|BEAM_WEAPON_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased beam weapo
 effect|BEAM_WEAPON_DAMAGE_PERCENT|100.0	0	<good>100%</good> increased beam weapon damage.
 effect|BEAM_WEAPON_DAMAGE_PERCENT|-10.0	0	<bad>10%</bad> reduced beam weapon damage.
 effect|BEAM_WEAPON_DAMAGE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced beam weapon damage.
+effect|BEAM_WEAPON_DOUBLE_HELIX|1.0	0	Beam weapons fire a double helix of two beams that sweep across the target. Continuous beams deal <good>full damage</good> with each beam, while burst beams split their damage between them.
+effect|BEAM_WEAPON_DOUBLE_HELIX|10.0	0	Beam weapons fire a double helix of two beams that sweep across the target. Continuous beams deal <good>full damage</good> with each beam, while burst beams split their damage between them.
+effect|BEAM_WEAPON_DOUBLE_HELIX|12.5	0	Beam weapons fire a double helix of two beams that sweep across the target. Continuous beams deal <good>full damage</good> with each beam, while burst beams split their damage between them.
+effect|BEAM_WEAPON_DOUBLE_HELIX|100.0	0	Beam weapons fire a double helix of two beams that sweep across the target. Continuous beams deal <good>full damage</good> with each beam, while burst beams split their damage between them.
+effect|BEAM_WEAPON_DOUBLE_HELIX|-10.0	0	Beam weapons fire a double helix of two beams that sweep across the target. Continuous beams deal <good>full damage</good> with each beam, while burst beams split their damage between them.
+effect|BEAM_WEAPON_DOUBLE_HELIX|-12.5	0	Beam weapons fire a double helix of two beams that sweep across the target. Continuous beams deal <good>full damage</good> with each beam, while burst beams split their damage between them.
 effect|BEAM_WEAPON_EMP_PERCENT|1.0	0	Beam weapon hits on armor and hull deal extra EMP damage equal to <good>1%</good> of their damage.
 effect|BEAM_WEAPON_EMP_PERCENT|10.0	0	Beam weapon hits on armor and hull deal extra EMP damage equal to <good>10%</good> of their damage.
 effect|BEAM_WEAPON_EMP_PERCENT|12.5	0	Beam weapon hits on armor and hull deal extra EMP damage equal to <good>12.5%</good> of their damage.

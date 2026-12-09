@@ -271,6 +271,12 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             InstantBeams.apply(ship);
         }
     },
+    BEAM_WEAPON_DOUBLE_HELIX(flag(HelixBeams.KEY)) {
+        @Override
+        public void applyAfterShipCreation(ShipAPI ship, String modId, float magnitude) {
+            HelixBeams.apply(ship);
+        }
+    },
     PD_DAMAGE_TO_MISSILES_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getDamageToMissiles),
             "stat.pointDefenseDamageToMissiles", false)),
     PD_RECLASSIFY_SMALL_WEAPONS {

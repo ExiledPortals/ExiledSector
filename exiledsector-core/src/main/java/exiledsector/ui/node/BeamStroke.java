@@ -17,7 +17,71 @@ public final class BeamStroke {
     public record Style(String fringeTexture, String coreTexture, float fringeWidth, float coreWidth, float tileLengthPerWidth, float scrollSpeed) {
     }
 
-    public record Helix(float amplitude, float wavelength, float phase, float backShade, float backWidth) {
+    public record Envelope(float startRamp, float endRamp, float endShare, float endShift) {
+
+        public static final Envelope NONE = new Envelope(0f, 0f, 1f);
+
+        public Envelope(float startRamp, float endRamp, float endShare) {
+            this(startRamp, endRamp, endShare, 0f);
+        }
+
+        public Envelope withEndShift(float shift) {
+            return new Envelope(startRamp, endRamp, endShare, shift);
+        }
+
+        public float shift(float distance, float length) {
+            float ramp = Math.min(endRamp, length / 2f);
+            return ramp > 0f ? endShift * smoothStep((distance - length + ramp) / ramp) : 0f;
+        }
+
+        public float shiftSlope(float distance, float length) {
+            float ramp = Math.min(endRamp, length / 2f);
+            return ramp > 0f ? endShift * smoothStepSlope((distance - length + ramp) / ramp) / ramp : 0f;
+        }
+
+        public float share(float distance, float length) {
+            return startShare(distance, length) * endShare(distance, length);
+        }
+
+        public float slope(float distance, float length) {
+            return startSlope(distance, length) * endShare(distance, length) + startShare(distance, length) * endSlope(distance, length);
+        }
+
+        private float startShare(float distance, float length) {
+            float ramp = Math.min(startRamp, length / 2f);
+            return ramp > 0f ? smoothStep(distance / ramp) : 1f;
+        }
+
+        private float startSlope(float distance, float length) {
+            float ramp = Math.min(startRamp, length / 2f);
+            return ramp > 0f ? smoothStepSlope(distance / ramp) / ramp : 0f;
+        }
+
+        private float endShare(float distance, float length) {
+            float ramp = Math.min(endRamp, length / 2f);
+            return ramp > 0f ? 1f - (1f - endShare) * smoothStep((distance - length + ramp) / ramp) : 1f;
+        }
+
+        private float endSlope(float distance, float length) {
+            float ramp = Math.min(endRamp, length / 2f);
+            return ramp > 0f ? -(1f - endShare) * smoothStepSlope((distance - length + ramp) / ramp) / ramp : 0f;
+        }
+
+        private static float smoothStep(float progress) {
+            float clamped = Fade.unit(progress);
+            return clamped * clamped * (3f - 2f * clamped);
+        }
+
+        private static float smoothStepSlope(float progress) {
+            return progress <= 0f || progress >= 1f ? 0f : 6f * progress * (1f - progress);
+        }
+    }
+
+    public record Helix(float amplitude, float wavelength, float phase, float backShade, float backWidth, Envelope envelope) {
+
+        public Helix(float amplitude, float wavelength, float phase, float backShade, float backWidth) {
+            this(amplitude, wavelength, phase, backShade, backWidth, Envelope.NONE);
+        }
 
         public float offset(float distance) {
             return amplitude * (float) Math.sin(angle(distance));
@@ -442,8 +506,11 @@ public final class BeamStroke {
         public void at(float distance, float[] out) {
             base.at(distance, out);
             float along = distanceOffset + distance;
-            float offset = helix.offset(along);
-            float slope = helix.slope(along);
+            float length = base.length();
+            float share = helix.envelope().share(distance, length);
+            float offset = share * helix.offset(along) + helix.envelope().shift(distance, length);
+            float slope = share * helix.slope(along) + helix.envelope().slope(distance, length) * helix.offset(along)
+                    + helix.envelope().shiftSlope(distance, length);
             float normalX = out[2];
             float normalY = out[3];
             float width = helix.width(along) / (float) Math.sqrt(1f + slope * slope);

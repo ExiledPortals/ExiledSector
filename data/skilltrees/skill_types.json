@@ -9784,6 +9784,10 @@
 					"magnitude": -50
 				},
 				{
+					"effect": "BEAM_WEAPON_DOUBLE_HELIX",
+					"magnitude": 1
+				},
+				{
 					"effect": "BALLISTIC_WEAPON_DAMAGE_MULT",
 					"magnitude": -40
 				},
@@ -9825,6 +9829,10 @@
 					{
 						"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 						"magnitude": -60
+					},
+					{
+						"effect": "BEAM_WEAPON_DOUBLE_HELIX",
+						"magnitude": 1
 					},
 					{
 						"effect": "BALLISTIC_WEAPON_DAMAGE_MULT",

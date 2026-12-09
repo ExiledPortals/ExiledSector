@@ -298,7 +298,7 @@ class LionsGazeListenerTest {
             assertNull(listener.modifyDamageDealt(beamFrom(weapon), primary, damage, new Vector2f(100f, 0f), true));
             assertNull(listener.modifyDamageDealt(beamFrom(weapon), mock(CombatEntityAPI.class), damage, new Vector2f(100f, 0f), true));
 
-            verify(constructed.constructed().get(0), Mockito.times(2)).claim(any(BeamAPI.class), eq(List.of()));
+            verify(constructed.constructed().get(0), Mockito.times(2)).claim(any(BeamAPI.class), eq(0), eq(List.of()));
         }
         assertEquals(1f, damage.getModifier().getModifiedValue(), 1e-6f);
     }

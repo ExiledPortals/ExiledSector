@@ -105,6 +105,7 @@
     {"name": "BEAM_WEAPON_DAMAGE_FLAT", "statMode": "FLAT", "lowerIsBetter": false},
     {"name": "BEAM_WEAPON_DAMAGE_MULT", "statMode": "MULT", "lowerIsBetter": false},
     {"name": "BEAM_WEAPON_DAMAGE_PERCENT", "statMode": "PERCENT", "lowerIsBetter": false},
+    {"name": "BEAM_WEAPON_DOUBLE_HELIX", "statMode": null, "lowerIsBetter": false},
     {"name": "BEAM_WEAPON_EMP_PERCENT", "statMode": null, "lowerIsBetter": false},
     {"name": "BEAM_WEAPON_FLUX_COST_MULT", "statMode": "MULT", "lowerIsBetter": true},
     {"name": "BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT", "statMode": null, "lowerIsBetter": false},

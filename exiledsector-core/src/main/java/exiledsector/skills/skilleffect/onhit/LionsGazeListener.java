@@ -14,6 +14,7 @@ import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lwjgl.util.vector.Vector2f;
@@ -84,8 +85,9 @@ final class LionsGazeListener extends ShipCombatListener implements DamageDealtM
             return null;
         }
         WeaponAPI weapon = beam.getWeapon();
+        HelixBeams.Strand strand = HelixBeams.strandOf(beam);
         if (!(target instanceof ShipAPI primaryTarget)) {
-            drones.claim(beam, List.of());
+            drones.claim(beam, strand.index(), List.of());
             return null;
         }
         int sharedSplitCount = Math.max(0, Math.round(magnitude(TARGETS_KEY)));
@@ -94,15 +96,15 @@ final class LionsGazeListener extends ShipCombatListener implements DamageDealtM
         List<ShipAPI> splitTargets = splitCount <= 0 ? List.of()
                 : splitTargets(beam, primaryTarget, point, splitCount);
         if (splitTargets.isEmpty()) {
-            drones.claim(beam, splitTargets);
+            drones.claim(beam, strand.index(), splitTargets);
             return null;
         }
 
         DamageShares shares = DamageShares.of(splitTargets.size(), fullDamageSplitCount);
         if (WeaponDroneFactory.supportsBeam(weapon)) {
-            drones.claim(beam, splitTargets);
+            drones.claim(beam, strand.index(), splitTargets);
             for (int index = 0; index < splitTargets.size(); index++) {
-                drones.refresh(weapon, primaryTarget, splitTargets.get(index), point, shares.ofSplit(index));
+                drones.refresh(weapon, strand.index(), primaryTarget, splitTargets.get(index), point, shares.ofSplit(index) * strand.damageShare());
             }
         } else {
             simulateSplit(beam, damage, point, splitTargets, shares);

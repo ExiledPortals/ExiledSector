@@ -36,8 +36,8 @@ final class LionsGazeDrones {
         this.firingShip = firingShip;
     }
 
-    void refresh(WeaponAPI weapon, ShipAPI primaryTarget, ShipAPI splitTarget, Vector2f impactPoint, float share) {
-        SplitKey key = new SplitKey(weapon, splitTarget);
+    void refresh(WeaponAPI weapon, int strand, ShipAPI primaryTarget, ShipAPI splitTarget, Vector2f impactPoint, float share) {
+        SplitKey key = new SplitKey(weapon, strand, splitTarget);
         SplitDrone split = drones.get(key);
         if (split == null || !split.isInPlay()) {
             split = start(key, weapon);
@@ -49,7 +49,7 @@ final class LionsGazeDrones {
         split.retarget(impactPoint, Refraction.origin(primaryTarget, impactPoint, splitTarget.getLocation()), share);
     }
 
-    void claim(BeamAPI beam, List<ShipAPI> splitTargets) {
+    void claim(BeamAPI beam, int strand, List<ShipAPI> splitTargets) {
         CombatEngineAPI engine = Global.getCombatEngine();
         if (engine == null || splitTargets.isEmpty() && drones.isEmpty()) {
             claimsByBeam.remove(beam);
@@ -59,6 +59,7 @@ final class LionsGazeDrones {
         WeaponAPI weapon = beam.getWeapon();
         BeamClaim claim = claimsByBeam.computeIfAbsent(beam, key -> new BeamClaim());
         claim.weapon = weapon;
+        claim.strand = strand;
         claim.splitTargets = List.copyOf(splitTargets);
         claim.claimedAt = now;
         Iterator<BeamClaim> claims = claimsByBeam.values().iterator();
@@ -68,15 +69,15 @@ final class LionsGazeDrones {
             }
         }
         for (SplitDrone split : drones.values()) {
-            if (split.splitKey.weapon() == weapon && !isClaimed(weapon, split.splitTarget)) {
+            if (split.splitKey.weapon() == weapon && !isClaimed(weapon, split.splitKey.strand(), split.splitTarget)) {
                 split.stopSharing();
             }
         }
     }
 
-    private boolean isClaimed(WeaponAPI weapon, ShipAPI splitTarget) {
+    private boolean isClaimed(WeaponAPI weapon, int strand, ShipAPI splitTarget) {
         for (BeamClaim claim : claimsByBeam.values()) {
-            if (claim.weapon == weapon && claim.splitTargets.contains(splitTarget)) {
+            if (claim.weapon == weapon && claim.strand == strand && claim.splitTargets.contains(splitTarget)) {
                 return true;
             }
         }
@@ -97,11 +98,12 @@ final class LionsGazeDrones {
         return split;
     }
 
-    private record SplitKey(WeaponAPI weapon, ShipAPI splitTarget) {
+    private record SplitKey(WeaponAPI weapon, int strand, ShipAPI splitTarget) {
     }
 
     private static final class BeamClaim {
         private WeaponAPI weapon;
+        private int strand;
         private List<ShipAPI> splitTargets = List.of();
         private float claimedAt;
     }

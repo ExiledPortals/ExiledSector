@@ -1072,6 +1072,7 @@
     "effect.AUTO_SEEKER_FLARES_PER_BURST_FLAT": "当<hl>{range}</hl> su内有敌方导弹追踪本舰时，本舰发射<good>{value}</good>枚追踪照明弹，每<hl>{seconds}</hl>秒最多一次。",
     "effect.PD_BEST_TARGET_LEADING": "无论战备值如何，点防御武器都具有最佳的目标预判。",
     "effect.BEAM_WEAPON_INSTANT_TRAVEL": "光束武器瞬间抵达目标。",
+    "effect.BEAM_WEAPON_DOUBLE_HELIX": "光束武器改为发射两道呈双螺旋的光束，并在目标上来回扫过。持续光束的每道光束均造成<good>全额伤害</good>，脉冲光束则由两道光束平分伤害。",
     "effect.PD_RECLASSIFY_SMALL_WEAPONS": "所有小型的非导弹、非打击型武器都会被视为点防御武器，自动瞄准导弹，并受点防御属性修正的影响。",
     "effect.BALLISTIC_COUNTS_AS_ENERGY": "实弹武器同样受本舰能量武器属性修正的影响。",
     "effect.BALLISTIC_SLOTS_HYBRID": "实弹武器槽位改为混合槽位。",

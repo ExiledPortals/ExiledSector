@@ -553,6 +553,7 @@
     "effect.AUTO_SEEKER_FLARES_PER_BURST_FLAT": "When an enemy missile within <hl>{range}</hl> su homes in on this ship, this ship fires <good>{value}</good> seeker flares, at most once every <hl>{seconds}</hl> seconds.",
     "effect.PD_BEST_TARGET_LEADING": "Point-defense weapons get the best possible target leading, regardless of combat readiness.",
     "effect.BEAM_WEAPON_INSTANT_TRAVEL": "Beam weapons reach their target instantly.",
+    "effect.BEAM_WEAPON_DOUBLE_HELIX": "Beam weapons fire a double helix of two beams that sweep across the target. Continuous beams deal <good>full damage</good> with each beam, while burst beams split their damage between them.",
     "effect.PD_RECLASSIFY_SMALL_WEAPONS": "All small non-missile, non-strike weapons are classified as point-defense, automatically target missiles and are affected by point-defense stat modifiers.",
     "effect.BALLISTIC_COUNTS_AS_ENERGY": "Ballistic weapons also gain this ship's energy weapon modifiers.",
     "effect.BALLISTIC_SLOTS_HYBRID": "Ballistic weapon mounts become hybrid mounts.",
