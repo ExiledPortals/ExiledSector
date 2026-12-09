@@ -210,7 +210,7 @@ class HelixBeamsTest {
     }
 
     @Test
-    void eachBeamKnowsItsHelixStrandAndBurstStrandsCarryHalfTheDamage() {
+    void eachBeamKnowsItsHelixStrandAndBurstStrandsCarryHalfTheDamageWhilePerBeamEffectsAlwaysHalve() {
         ShipAPI ship = TestShip.create();
         WeaponAPI continuous = beamWeapon(beamSpec(false), true);
         WeaponAPI burst = beamWeapon(beamSpec(true), true);
@@ -223,9 +223,9 @@ class HelixBeamsTest {
         continuousBeams.forEach(beam -> when(beam.getWeapon()).thenReturn(continuous));
         burstBeams.forEach(beam -> when(beam.getWeapon()).thenReturn(burst));
 
-        assertEquals(new HelixBeams.Strand(0, 1f), HelixBeams.strandOf(continuousBeams.get(0)));
-        assertEquals(new HelixBeams.Strand(1, 1f), HelixBeams.strandOf(continuousBeams.get(1)));
-        assertEquals(new HelixBeams.Strand(1, 0.5f), HelixBeams.strandOf(burstBeams.get(1)));
+        assertEquals(new HelixBeams.Strand(0, 1f, 0.5f), HelixBeams.strandOf(continuousBeams.get(0)));
+        assertEquals(new HelixBeams.Strand(1, 1f, 0.5f), HelixBeams.strandOf(continuousBeams.get(1)));
+        assertEquals(new HelixBeams.Strand(1, 0.5f, 0.5f), HelixBeams.strandOf(burstBeams.get(1)));
     }
 
     @Test

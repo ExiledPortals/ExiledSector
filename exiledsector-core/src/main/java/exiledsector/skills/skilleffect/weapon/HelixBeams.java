@@ -16,9 +16,9 @@ public final class HelixBeams {
 
     public static final String KEY = "exiledSector_helixBeams";
 
-    public record Strand(int index, float damageShare) {
+    public record Strand(int index, float damageShare, float perBeamEffectShare) {
 
-        public static final Strand PLAIN = new Strand(0, 1f);
+        public static final Strand PLAIN = new Strand(0, 1f, 1f);
     }
 
     private HelixBeams() {

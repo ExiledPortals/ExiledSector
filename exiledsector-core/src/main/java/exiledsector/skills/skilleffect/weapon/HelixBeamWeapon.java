@@ -35,6 +35,7 @@ final class HelixBeamWeapon {
     private static final String TEXTURE_TYPE_GETTER = "getTextureType";
     private static final String TEXTURE_FOLDER = "graphics/";
     private static final Logger LOG = Logger.getLogger(HelixBeamWeapon.class);
+    private static final float PER_BEAM_EFFECT_SHARE = 0.5f;
     private static final double TWO_PI = 2.0 * Math.PI;
     private static final float HALF_TURN = (float) Math.PI;
 
@@ -78,8 +79,8 @@ final class HelixBeamWeapon {
         this.phaseOffset = phaseOffset;
         this.openShares = new float[pairs];
         float strandDamageShare = spec.isBurstBeam() ? 0.5f : 1f;
-        this.firstStrand = new HelixBeams.Strand(0, strandDamageShare);
-        this.secondStrand = new HelixBeams.Strand(1, strandDamageShare);
+        this.firstStrand = new HelixBeams.Strand(0, strandDamageShare, PER_BEAM_EFFECT_SHARE);
+        this.secondStrand = new HelixBeams.Strand(1, strandDamageShare, PER_BEAM_EFFECT_SHARE);
     }
 
     HelixBeams.Strand strandOf(BeamAPI beam) {

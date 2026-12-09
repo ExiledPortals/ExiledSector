@@ -9,11 +9,14 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.motes.MoteKind;
 import exiledsector.motes.Motes;
+import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -83,6 +86,37 @@ class StardustMoteListenerTest {
             corrosion.modifyDamageDealt(beam, enemy, tick, new Vector2f(), false);
         }
         verify(engine, times(2)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
+    }
+
+    @Test
+    void eachBeamOfASplitChamberHelixNeedsTwiceTheContactPerMote() {
+        ShipAPI ship = ship("corrosion", 0, Map.of(StardustMoteListener.MOTE_DAMAGE_KEY, 200f));
+        ShipAPI enemy = ship("enemy", 1, Map.of());
+        StardustMoteListener corrosion = new StardustMoteListener(ship, new Random(1));
+        BeamAPI strand = mock(BeamAPI.class);
+        WeaponAPI weapon = mock(WeaponAPI.class);
+        when(weapon.getLocation()).thenReturn(new Vector2f());
+        when(strand.getWeapon()).thenReturn(weapon);
+        DamageAPI tick = mock(DamageAPI.class);
+        when(tick.isDps()).thenReturn(true);
+        when(tick.getDpsDuration()).thenReturn(0.125f);
+        CombatEngineAPI engine = game.engine();
+        MissileAPI mote = mock(MissileAPI.class, RETURNS_DEEP_STUBS);
+        when(mote.getActiveLayers()).thenReturn(EnumSet.noneOf(CombatEngineLayers.class));
+        when(engine.spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any())).thenReturn(mote);
+        int plainTicksPerMote = Math.round(StardustMoteListener.CONTACT_SECONDS_PER_MOTE / 0.125f);
+
+        try (MockedStatic<HelixBeams> helix = Mockito.mockStatic(HelixBeams.class)) {
+            helix.when(() -> HelixBeams.strandOf(strand)).thenReturn(new HelixBeams.Strand(1, 1f, 0.5f));
+            for (int ticks = 0; ticks < 2 * plainTicksPerMote - 1; ticks++) {
+                corrosion.modifyDamageDealt(strand, enemy, tick, new Vector2f(), false);
+            }
+            verify(engine, never()).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
+
+            corrosion.modifyDamageDealt(strand, enemy, tick, new Vector2f(), false);
+        }
+
+        verify(engine).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
     }
 
     @Test
