@@ -129,6 +129,7 @@ class NpcFleetLevellerTest {
         when(fleet.getId()).thenReturn(id);
         when(fleet.getContainingLocation()).thenReturn(location);
         when(fleet.getLocation()).thenReturn(position);
+        when(fleet.getVisibilityLevelToPlayerFleet()).thenReturn(SectorEntityToken.VisibilityLevel.SENSOR_CONTACT);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
         when(fleetData.getMembersListCopy()).thenReturn(members);
         when(fleet.getFleetData()).thenReturn(fleetData);
@@ -371,11 +372,12 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void theSweepOnlyLevelsFleetsWithinRangeOfThePlayer() {
+    void theSweepOnlyLevelsFleetsThePlayerCanSense() {
         FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         FleetMemberAPI far = member("far", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(3000f, 0f));
         CampaignFleetAPI farFleet = fleet("far-fleet", List.of(far), location, new Vector2f(5000f, 0f));
+        when(farFleet.getVisibilityLevelToPlayerFleet()).thenReturn(SectorEntityToken.VisibilityLevel.NONE);
         when(location.getFleets()).thenReturn(List.of(playerFleet, nearFleet, farFleet));
 
         new NpcFleetSweepScript(() -> 0L).advance(0f);

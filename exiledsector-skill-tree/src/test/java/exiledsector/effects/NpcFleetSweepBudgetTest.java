@@ -9,7 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcFleetSweepBudgetTest {
 
-    private static final long MILLI = 1_000_000L;
+    private static final long BUDGET = NpcFleetSweepScript.GENERATION_BUDGET_NANOS;
+    private static final long FRAME = NpcFleetSweepScript.BUDGET_REFILL_NANOS;
 
     private final AtomicLong clockNanos = new AtomicLong();
     private final NpcFleetSweepScript.GenerationBudget budget = new NpcFleetSweepScript.GenerationBudget(clockNanos::get);
@@ -27,16 +28,16 @@ class NpcFleetSweepBudgetTest {
     void aSecondSweepInTheSameFrameWaitsUntilTheBudgetRefills() {
         budget.startSpending();
         assertTrue(budget.allowsGeneration());
-        clockNanos.set(2 * MILLI + MILLI / 10);
+        clockNanos.set(BUDGET + BUDGET / 10);
         assertFalse(budget.allowsGeneration());
         budget.stopSpending();
 
-        clockNanos.addAndGet(MILLI / 10);
+        clockNanos.addAndGet(BUDGET / 20);
         budget.startSpending();
         assertFalse(budget.allowsGeneration());
         budget.stopSpending();
 
-        clockNanos.addAndGet(NpcFleetSweepScript.BUDGET_REFILL_NANOS);
+        clockNanos.addAndGet(FRAME);
         budget.startSpending();
         assertTrue(budget.allowsGeneration());
     }
@@ -45,7 +46,7 @@ class NpcFleetSweepBudgetTest {
     void anOverrunIsPaidBackBeforeGenerationResumes() {
         budget.startSpending();
         assertTrue(budget.allowsGeneration());
-        clockNanos.set(10 * MILLI);
+        clockNanos.set(5 * BUDGET);
         budget.stopSpending();
 
         int framesWaited = 0;
@@ -65,7 +66,7 @@ class NpcFleetSweepBudgetTest {
     void aVeryLongPauseDuringGenerationOnlyHoldsItBackBriefly() {
         budget.startSpending();
         assertTrue(budget.allowsGeneration());
-        clockNanos.set(3_600_000 * MILLI);
+        clockNanos.set(3_600_000_000_000L);
         budget.stopSpending();
 
         int framesWaited = 0;
@@ -76,7 +77,7 @@ class NpcFleetSweepBudgetTest {
             allowed = budget.allowsGeneration();
             budget.stopSpending();
             framesWaited++;
-            assertTrue(framesWaited <= 10, "still waiting after " + framesWaited + " frames");
+            assertTrue(framesWaited <= NpcFleetSweepScript.MAX_DEBT_NANOS / BUDGET + 2, "still waiting after " + framesWaited + " frames");
         }
     }
 }
