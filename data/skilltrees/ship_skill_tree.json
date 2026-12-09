@@ -10684,8 +10684,8 @@
 				"critical_strike_multiplier_2",
 				"affinity_184"
 			],
-			"x": -3555,
-			"y": -4374,
+			"x": -3643,
+			"y": -4188,
 			"orbitAnchorId": "resonance_targeting_anchor",
 			"orbitAngle": 270,
 			"tags": [
@@ -10699,8 +10699,8 @@
 				"critical_strike_chance_2",
 				"resonance_targeting_1"
 			],
-			"x": -3365,
-			"y": -4184,
+			"x": -3453,
+			"y": -3998,
 			"orbitAnchorId": "resonance_targeting_anchor",
 			"orbitAngle": 0,
 			"tags": [
@@ -10713,8 +10713,8 @@
 			"connectedTo": [
 				"critical_strike_multiplier_2"
 			],
-			"x": -3555,
-			"y": -3994,
+			"x": -3643,
+			"y": -3808,
 			"orbitAnchorId": "resonance_targeting_anchor",
 			"orbitAngle": 90,
 			"tags": [
@@ -11449,10 +11449,10 @@
 				"affinity_22",
 				"beam_weapon_damage_10"
 			],
-			"x": -3678,
-			"y": -3492,
+			"x": -3727,
+			"y": -2992,
 			"orbitAnchorId": "voltage_regulation_system_anchor",
-			"orbitAngle": 15.5,
+			"orbitAngle": 74.3,
 			"tags": [
 				"core"
 			]
@@ -11464,10 +11464,10 @@
 				"beam_weapon_damage_9",
 				"voltage_regulation_system_1"
 			],
-			"x": -3979,
-			"y": -3414,
+			"x": -3950,
+			"y": -3209,
 			"orbitAnchorId": "voltage_regulation_system_anchor",
-			"orbitAngle": 135.5,
+			"orbitAngle": -165.70000000000002,
 			"tags": [
 				"core"
 			]
@@ -11478,10 +11478,10 @@
 			"connectedTo": [
 				"beam_weapon_damage_10"
 			],
-			"x": -3896,
-			"y": -3714,
+			"x": -3650,
+			"y": -3294,
 			"orbitAnchorId": "voltage_regulation_system_anchor",
-			"orbitAngle": 255.5,
+			"orbitAngle": -45.69999999999997,
 			"tags": [
 				"core"
 			]
@@ -13906,8 +13906,8 @@
 				"aura_area_of_effect_1",
 				"affinity_183"
 			],
-			"x": -4513,
-			"y": -3465,
+			"x": -4427,
+			"y": -3395,
 			"orbitAnchorId": "field_coil_array_anchor",
 			"orbitAngle": -107.02842168828298,
 			"tags": [
@@ -13921,8 +13921,8 @@
 				"greater_flux_reservation_efficiency_1",
 				"field_coil_array_1"
 			],
-			"x": -4632,
-			"y": -3222,
+			"x": -4546,
+			"y": -3152,
 			"orbitAnchorId": "field_coil_array_anchor",
 			"orbitAngle": 159.205084269863,
 			"tags": [
@@ -13935,8 +13935,8 @@
 			"connectedTo": [
 				"aura_area_of_effect_1"
 			],
-			"x": -4393,
-			"y": -3115,
+			"x": -4307,
+			"y": -3045,
 			"orbitAnchorId": "field_coil_array_anchor",
 			"orbitAngle": 68.98425808589509,
 			"tags": [
@@ -17020,14 +17020,14 @@
 		{
 			"a": "beam_weapon_damage_9",
 			"b": "beam_weapon_damage_10",
-			"controlX": -3828,
-			"controlY": -3453
+			"controlX": -3839,
+			"controlY": -3101
 		},
 		{
 			"a": "beam_weapon_damage_10",
 			"b": "voltage_regulation_system_1",
-			"controlX": -3938,
-			"controlY": -3564
+			"controlX": -3800,
+			"controlY": -3252
 		},
 		{
 			"a": "beam_weapon_damage_11",
@@ -17134,14 +17134,14 @@
 		{
 			"a": "critical_strike_chance_2",
 			"b": "critical_strike_multiplier_2",
-			"controlX": -3421,
-			"controlY": -4318
+			"controlX": -3509,
+			"controlY": -4132
 		},
 		{
 			"a": "critical_strike_multiplier_2",
 			"b": "resonance_targeting_1",
-			"controlX": -3421,
-			"controlY": -4050
+			"controlX": -3509,
+			"controlY": -3864
 		},
 		{
 			"a": "critical_strike_chance_3",
@@ -17920,14 +17920,14 @@
 		{
 			"a": "greater_flux_reservation_efficiency_1",
 			"b": "aura_area_of_effect_1",
-			"controlX": -4625,
-			"controlY": -3369
+			"controlX": -4539,
+			"controlY": -3299
 		},
 		{
 			"a": "aura_area_of_effect_1",
 			"b": "field_coil_array_1",
-			"controlX": -4535,
-			"controlY": -3119
+			"controlX": -4449,
+			"controlY": -3049
 		},
 		{
 			"a": "flux_reservation_efficiency_1",
@@ -18783,11 +18783,11 @@
 		},
 		{
 			"id": "voltage_regulation_system_anchor",
-			"x": -3851,
-			"y": -3540,
+			"x": -3776,
+			"y": -3165,
 			"radius": 180,
 			"shape": "triangle",
-			"rotation": 345.5
+			"rotation": 44.3
 		},
 		{
 			"id": "hardlight_focus_anchor",
@@ -18857,8 +18857,8 @@
 		},
 		{
 			"id": "resonance_targeting_anchor",
-			"x": -3555,
-			"y": -4184,
+			"x": -3643,
+			"y": -3998,
 			"radius": 190
 		},
 		{
@@ -18929,8 +18929,8 @@
 		},
 		{
 			"id": "field_coil_array_anchor",
-			"x": -4459,
-			"y": -3288,
+			"x": -4373,
+			"y": -3218,
 			"radius": 185
 		},
 		{
