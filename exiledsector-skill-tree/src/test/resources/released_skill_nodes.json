@@ -921,7 +921,6 @@
     "weapon_fire_rate_2",
     "weapon_fire_rate_3",
     "weapon_fire_rate_4",
-    "weapon_fire_rate_5",
     "weapon_fire_rate_6",
     "weapon_fire_rate_7",
     "weapon_fire_rate_8",
@@ -1278,6 +1277,7 @@
     "turretgyros_1",
     "violence_of_action_1",
     "warpfield_1",
+    "weapon_fire_rate_5",
     "wing_scramble_1"
   ]
 }

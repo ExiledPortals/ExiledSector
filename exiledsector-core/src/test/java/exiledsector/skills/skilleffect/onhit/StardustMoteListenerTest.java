@@ -107,7 +107,7 @@ class StardustMoteListenerTest {
         int plainTicksPerMote = Math.round(StardustMoteListener.CONTACT_SECONDS_PER_MOTE / 0.125f);
 
         try (MockedStatic<HelixBeams> helix = Mockito.mockStatic(HelixBeams.class)) {
-            helix.when(() -> HelixBeams.strandOf(strand)).thenReturn(new HelixBeams.Strand(1, 1f, 0.5f));
+            helix.when(() -> HelixBeams.strandOf(strand)).thenReturn(new HelixBeams.Strand(1, 0.5f));
             for (int ticks = 0; ticks < 2 * plainTicksPerMote - 1; ticks++) {
                 corrosion.modifyDamageDealt(strand, enemy, tick, new Vector2f(), false);
             }

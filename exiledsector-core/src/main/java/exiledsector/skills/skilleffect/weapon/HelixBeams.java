@@ -16,9 +16,9 @@ public final class HelixBeams {
 
     public static final String KEY = "exiledSector_helixBeams";
 
-    public record Strand(int index, float damageShare, float perBeamEffectShare) {
+    public record Strand(int index, float perBeamEffectShare) {
 
-        public static final Strand PLAIN = new Strand(0, 1f, 1f);
+        public static final Strand PLAIN = new Strand(0, 1f);
     }
 
     private HelixBeams() {
@@ -87,11 +87,7 @@ public final class HelixBeams {
         duplicate(spec.getHardpointAngleOffsets(), UnaryOperator.identity());
         duplicate(spec.getTurretAngleOffsets(), UnaryOperator.identity());
         duplicate(spec.getHiddenAngleOffsets(), UnaryOperator.identity());
-        if (spec.isBurstBeam()) {
-            spec.setEMPPerSecond(spec.getEMPPerSecond() / 2f);
-        } else {
-            spec.setDamagePerSecond(spec.getDamagePerSecond() * 2f);
-        }
+        spec.setDamagePerSecond(spec.getDamagePerSecond() * 2f);
         return new HelixBeamWeapon(weapon, spec, pairs, sweptAngles(slot, spec), phaseOffset);
     }
 

@@ -121,7 +121,7 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"openSkillTree\"}", "openSkillTree " + OpenSkillTreeStep.FLAGSHIP),
                 Arguments.of("{\"step\": \"addShip\", \"variant\": \"sotf_pledge_Base\", \"name\": \"Voidwretch\", \"captain\": \"sotf_sierra\"}", "addShip 1 sotf_pledge_Base as Voidwretch captained by sotf_sierra"),
                 Arguments.of("{\"step\": \"key\", \"key\": \"f1\"}", "key F1"),
-                Arguments.of("{\"step\": \"grantNodes\", \"nodes\": [\"split_chamber_1\", \"lions_gaze_1\"]}", "grantNodes [split_chamber_1, lions_gaze_1] to " + OpenSkillTreeStep.FLAGSHIP),
+                Arguments.of("{\"step\": \"grantNodes\", \"nodes\": [\"split_optics_1\", \"lions_gaze_1\"]}", "grantNodes [split_optics_1, lions_gaze_1] to " + OpenSkillTreeStep.FLAGSHIP),
                 Arguments.of("{\"step\": \"recordHelixBeams\"}", "recordHelixBeams helixBeams on player for 20.0 combat s"),
                 Arguments.of("{\"step\": \"recordHelixBeams\", \"ship\": \"enemy\", \"name\": \"burst\", \"seconds\": 8, \"splitDrones\": 2}", "recordHelixBeams burst on enemy for 8.0 combat s")
         );

@@ -46,6 +46,7 @@
 			"cold_reserve_banks":"graphics/exiledSector/items/node_blueprints/cold_reserve_banks.png",
 			"reactor_signal_tuning":"graphics/exiledSector/items/node_blueprints/reactor_signal_tuning.png",
 			"tuned_projector_housings":"graphics/exiledSector/items/node_blueprints/tuned_projector_housings.png",
+			"split_optics":"graphics/exiledSector/items/node_blueprints/split_optics.png",
 			"predictor_calibration":"graphics/exiledSector/items/node_blueprints/predictor_calibration.png",
 			"resonance_targeting":"graphics/exiledSector/items/node_blueprints/resonance_targeting.png",
 			"weak_point_bracing":"graphics/exiledSector/items/node_blueprints/weak_point_bracing.png",

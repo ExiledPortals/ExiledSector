@@ -13,21 +13,21 @@
 
     {"step": "levelShip", "ship": "ISS Twin Coil", "level": 30},
     {"step": "openSkillTree", "ship": "ISS Twin Coil"},
-    {"step": "buildTree", "root": "root_high_tech", "goals": ["split_chamber"], "fill": false},
+    {"step": "buildTree", "root": "root_high_tech", "goals": ["split_optics"], "fill": false},
     {"step": "closeScreen"},
-    {"step": "grantNodes", "ship": "ISS Twin Coil", "nodes": ["split_chamber_1"]},
+    {"step": "grantNodes", "ship": "ISS Twin Coil", "nodes": ["split_optics_1"]},
 
     {"step": "levelShip", "ship": "ISS Split Lance", "level": 30},
     {"step": "openSkillTree", "ship": "ISS Split Lance"},
-    {"step": "buildTree", "root": "root_high_tech", "goals": ["split_chamber"], "fill": false},
+    {"step": "buildTree", "root": "root_high_tech", "goals": ["split_optics"], "fill": false},
     {"step": "closeScreen"},
-    {"step": "grantNodes", "ship": "ISS Split Lance", "nodes": ["split_chamber_1"]},
+    {"step": "grantNodes", "ship": "ISS Split Lance", "nodes": ["split_optics_1"]},
 
     {"step": "levelShip", "ship": "ISS Lion's Coil", "level": 30},
     {"step": "openSkillTree", "ship": "ISS Lion's Coil"},
-    {"step": "buildTree", "root": "root_high_tech", "goals": ["split_chamber"], "fill": false},
+    {"step": "buildTree", "root": "root_high_tech", "goals": ["split_optics"], "fill": false},
     {"step": "closeScreen"},
-    {"step": "grantNodes", "ship": "ISS Lion's Coil", "nodes": ["split_chamber_1", "lions_gaze_1"]},
+    {"step": "grantNodes", "ship": "ISS Lion's Coil", "nodes": ["split_optics_1", "lions_gaze_1"]},
 
     {"step": "readyFleet"},
     {"step": "expectNoErrors"},

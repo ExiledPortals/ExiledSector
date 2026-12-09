@@ -9784,10 +9784,6 @@
 					"magnitude": -50
 				},
 				{
-					"effect": "BEAM_WEAPON_DOUBLE_HELIX",
-					"magnitude": 1
-				},
-				{
 					"effect": "BALLISTIC_WEAPON_DAMAGE_MULT",
 					"magnitude": -40
 				},
@@ -9831,10 +9827,6 @@
 						"magnitude": -60
 					},
 					{
-						"effect": "BEAM_WEAPON_DOUBLE_HELIX",
-						"magnitude": 1
-					},
-					{
 						"effect": "BALLISTIC_WEAPON_DAMAGE_MULT",
 						"magnitude": -50
 					},
@@ -9860,6 +9852,57 @@
 				"ballistic",
 				"energy",
 				"rate_of_fire"
+			]
+		},
+		{
+			"id": "split_optics",
+			"name": "Split Optics",
+			"icon": "graphics/exiledSector/tree/base/split_optics.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "BEAM_WEAPON_DOUBLE_HELIX",
+					"magnitude": 1
+				},
+				{
+					"effect": "BEAM_WEAPON_FLUX_COST_MULT",
+					"magnitude": -10
+				},
+				{
+					"effect": "BEAM_WEAPON_DAMAGE_MULT",
+					"magnitude": -50
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "BEAM_WEAPON_DOUBLE_HELIX",
+						"magnitude": 1
+					},
+					{
+						"effect": "BEAM_WEAPON_FLUX_COST_MULT",
+						"magnitude": -20
+					},
+					{
+						"effect": "BEAM_WEAPON_DAMAGE_MULT",
+						"magnitude": -45
+					}
+				]
+			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "split_optics"
+				}
+			],
+			"exclusiveHullMods": [
+				"mhmods_splitChamber"
+			],
+			"flavour": "Lenses optimised for dispersion and refraction lower the flux cost and damage of each beam, but allows the weapon to fire a helix that can be devastating to the right target.",
+			"tags": [
+				"beam",
+				"req_beam"
 			]
 		},
 		{

@@ -66,13 +66,13 @@ class HelixBeamsTest {
     }
 
     @Test
-    void splittingABurstBeamSharesItsDamageAndEmpBetweenBothBeams() {
+    void splittingABurstBeamGivesEachBeamTheFullDamage() {
         BeamWeaponSpecAPI spec = beamSpec(true);
 
         HelixBeams.split(beamWeapon(spec, true), 0f);
 
-        verify(spec, never()).setDamagePerSecond(anyFloat());
-        verify(spec).setEMPPerSecond(50f);
+        verify(spec).setDamagePerSecond(600f);
+        verify(spec, never()).setEMPPerSecond(anyFloat());
     }
 
     @Test
@@ -223,9 +223,9 @@ class HelixBeamsTest {
         continuousBeams.forEach(beam -> when(beam.getWeapon()).thenReturn(continuous));
         burstBeams.forEach(beam -> when(beam.getWeapon()).thenReturn(burst));
 
-        assertEquals(new HelixBeams.Strand(0, 1f, 0.5f), HelixBeams.strandOf(continuousBeams.get(0)));
-        assertEquals(new HelixBeams.Strand(1, 1f, 0.5f), HelixBeams.strandOf(continuousBeams.get(1)));
-        assertEquals(new HelixBeams.Strand(1, 0.5f, 0.5f), HelixBeams.strandOf(burstBeams.get(1)));
+        assertEquals(new HelixBeams.Strand(0, 0.5f), HelixBeams.strandOf(continuousBeams.get(0)));
+        assertEquals(new HelixBeams.Strand(1, 0.5f), HelixBeams.strandOf(continuousBeams.get(1)));
+        assertEquals(new HelixBeams.Strand(1, 0.5f), HelixBeams.strandOf(burstBeams.get(1)));
     }
 
     @Test

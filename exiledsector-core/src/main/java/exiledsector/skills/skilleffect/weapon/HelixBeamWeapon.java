@@ -77,9 +77,8 @@ final class HelixBeamWeapon {
         this.wavelength = amplitude * WAVELENGTH_PER_AMPLITUDE;
         this.phaseOffset = phaseOffset;
         this.openShares = new float[pairs];
-        float strandDamageShare = spec.isBurstBeam() ? 0.5f : 1f;
-        this.firstStrand = new HelixBeams.Strand(0, strandDamageShare, PER_BEAM_EFFECT_SHARE);
-        this.secondStrand = new HelixBeams.Strand(1, strandDamageShare, PER_BEAM_EFFECT_SHARE);
+        this.firstStrand = new HelixBeams.Strand(0, PER_BEAM_EFFECT_SHARE);
+        this.secondStrand = new HelixBeams.Strand(1, PER_BEAM_EFFECT_SHARE);
     }
 
     HelixBeams.Strand strandOf(BeamAPI beam) {

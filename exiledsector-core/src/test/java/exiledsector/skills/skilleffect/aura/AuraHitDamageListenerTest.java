@@ -109,7 +109,7 @@ class AuraHitDamageListenerTest {
         HitMix.Hit hit = hitBy(strand, ship(1, Map.of()));
 
         try (MockedStatic<HelixBeams> helix = Mockito.mockStatic(HelixBeams.class)) {
-            helix.when(() -> HelixBeams.strandOf(strand)).thenReturn(new HelixBeams.Strand(1, 1f, 0.5f));
+            helix.when(() -> HelixBeams.strandOf(strand)).thenReturn(new HelixBeams.Strand(1, 0.5f));
             new AuraHitDamageListener(ally).resolve(hit);
         }
 
