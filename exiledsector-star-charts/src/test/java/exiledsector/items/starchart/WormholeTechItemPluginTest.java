@@ -49,6 +49,20 @@ class WormholeTechItemPluginTest {
     }
 
     @Test
+    void whileStarChartsAreOffTheBlueprintCannotBeUsedOrUsedUp() {
+        game.luna().set(StarChartSettings.ENABLED_FIELD_ID, false);
+        StarChartSettings.reloadSettings();
+        WormholeTechItemPlugin blueprint = plugin(WormholeTechItems.BLUEPRINT);
+
+        assertFalse(blueprint.hasRightClickAction());
+        assertFalse(blueprint.shouldRemoveOnRightClickAction());
+        blueprint.performRightClickAction();
+        assertFalse(WormholeGateway.isUnlocked(game.sector()));
+        assertEquals("wormholeTech.tooltip.disabled", WormholeTechItemPlugin.tooltipKey(WormholeTechItems.BLUEPRINT, false));
+        assertTrue(Translation.has(WormholeTechItemPlugin.tooltipKey(WormholeTechItems.BLUEPRINT, false)));
+    }
+
+    @Test
     void withVaultsOfKnowledgeTheBlueprintHasNoRightClickAction() {
         game.enableMods(VaultsOfKnowledgeCompat.MOD_ID);
         WormholeTechItemPlugin blueprint = plugin(WormholeTechItems.BLUEPRINT);

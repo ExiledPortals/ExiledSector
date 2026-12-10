@@ -320,6 +320,7 @@
     "wormholeTech.tooltip.upgrade.advanced": "Store in a Research Facility to research the Gateway Array, then upgrade your gateway.",
     "wormholeTech.tooltip.upgrade.perfected": "Store in a Research Facility to research the Gateway Nexus, then upgrade your gateway.",
     "wormholeTech.tooltip.upgrade.noResearch": "Only used by Vaults of Knowledge research.",
+    "wormholeTech.tooltip.disabled": "Star Charts are switched off in LunaLib settings. Switch them back on to use this.",
     "wormholeTech.unlocked": "The Wormhole Gateway can now be built at your colonies.",
     "wormholeTech.unlocked.atlas": "The Outer Reach Atlas ability has been added.",
     "wormholeTech.tooltip.blueprint.atlas": "Right-click to unlock the Outer Reach Atlas ability.",
