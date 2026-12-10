@@ -179,6 +179,17 @@ class ItemForgingGraftTest {
         assertEquals(Set.of(REACTOR_FLUX), Set.copyOf(graftedFrom(biome, ItemKind.REACTOR)));
     }
 
+    @Test
+    void addingAModifierThatKeepsTheRarityStillNamesTheItemByIt() {
+        Item item = plate(PLATE_ARMOR);
+        item.freezeName();
+
+        item.addExplicit(rolled(PLATE_EMP, 1L));
+
+        assertEquals(PLATE_EMP, item.frozenName().suffixModifierId());
+        assertEquals(PLATE_ARMOR, item.frozenName().prefixModifierId());
+    }
+
     private static List<String> graftedFrom(Item source, ItemKind sourceType) {
         List<String> seen = new ArrayList<>();
         Random random = new Random(1L);
