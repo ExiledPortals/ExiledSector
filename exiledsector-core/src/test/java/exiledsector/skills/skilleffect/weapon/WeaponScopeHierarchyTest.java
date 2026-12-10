@@ -61,7 +61,7 @@ class WeaponScopeHierarchyTest {
     void combinationsTheEngineCannotSupportCleanlyAreNotGenerated() {
         for (String name : List.of("NON_BEAM_ENERGY_WEAPON_RATE_OF_FIRE_PERCENT", "BEAM_WEAPON_RATE_OF_FIRE_PERCENT",
                 "BALLISTIC_WEAPON_TURN_RATE_PERCENT", "ENERGY_WEAPON_TURN_RATE_PERCENT",
-                "NON_BEAM_ENERGY_WEAPON_FLUX_COST_PERCENT", "WEAPON_AUTOFIRE_ACCURACY_FLAT",
+                "NON_BEAM_ENERGY_WEAPON_FLUX_COST_PERCENT", "WEAPON_FLUX_COST_PERCENT", "WEAPON_AUTOFIRE_ACCURACY_FLAT",
                 "MISSILE_WEAPON_ECCM_CHANCE_MULT", "BEAM_WEAPON_AMMO_REGEN_FLAT")) {
             assertThrows(IllegalArgumentException.class, () -> SkillEffect.byName(name), name);
         }

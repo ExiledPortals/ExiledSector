@@ -82,6 +82,58 @@ class StatFloorsTest {
     }
 
     @Test
+    void damageTakenReductionsStopAtEightyPercentOnEveryDamageTakenStat() {
+        stats.getHullDamageTakenMult().modifyPercent("tree", -70f);
+        stats.getHullDamageTakenMult().modifyPercent("aura", -40f);
+        stats.getEnergyShieldDamageTakenMult().modifyPercent("tree", -95f);
+        stats.getArmorDamageTakenMult().modifyPercent("tree", -50f);
+
+        StatFloors.apply(stats);
+
+        assertEquals(0.2f, stats.getHullDamageTakenMult().getModifiedValue(), EPSILON);
+        assertEquals(0.2f, stats.getEnergyShieldDamageTakenMult().getModifiedValue(), EPSILON);
+        assertEquals(0.5f, stats.getArmorDamageTakenMult().getModifiedValue(), EPSILON);
+    }
+
+    @Test
+    void theDamageTakenFloorFollowsAReductionRemovedMidCombat() {
+        stats.getHullDamageTakenMult().modifyPercent("tree", -60f);
+        stats.getHullDamageTakenMult().modifyPercent("listener", -40f);
+        StatFloors.floorDamageTaken(stats);
+        assertEquals(0.2f, stats.getHullDamageTakenMult().getModifiedValue(), EPSILON);
+
+        stats.getHullDamageTakenMult().unmodify("listener");
+        StatFloors.floorDamageTaken(stats);
+
+        assertEquals(0.4f, stats.getHullDamageTakenMult().getModifiedValue(), EPSILON);
+    }
+
+    @Test
+    void theDamageTakenFloorLeavesDeliberateInvulnerabilityAlone() {
+        stats.getHullDamageTakenMult().modifyPercent("tree", -30f);
+        stats.getHullDamageTakenMult().modifyMult("afterimage", 0f);
+
+        StatFloors.apply(stats);
+
+        assertEquals(0f, stats.getHullDamageTakenMult().getModifiedValue(), EPSILON);
+    }
+
+    @Test
+    void systemCooldownReductionsStopAtSeventyFivePercent() {
+        stats.getSystemCooldownBonus().modifyPercent("tree", -60f);
+        stats.getSystemCooldownBonus().modifyPercent("scar", -30f);
+
+        StatFloors.apply(stats);
+
+        assertEquals(2.5f, stats.getSystemCooldownBonus().computeEffective(10f), EPSILON);
+
+        stats.getSystemCooldownBonus().unmodify("scar");
+        StatFloors.apply(stats);
+
+        assertEquals(4f, stats.getSystemCooldownBonus().computeEffective(10f), EPSILON);
+    }
+
+    @Test
     void shipsThatCostNothingAndDeliberatelyFreeCopiesAreLeftAlone() {
         deploymentPoints().modifyPercent("tree", -50f);
         StatFloors.apply(stats);

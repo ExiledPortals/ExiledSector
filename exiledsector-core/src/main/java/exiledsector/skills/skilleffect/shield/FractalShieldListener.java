@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.StatFloors;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.TickTimer;
@@ -52,6 +53,8 @@ final class FractalShieldListener extends ShipCombatListener implements DamageLi
     }
 
     private void applyReduction(float percent) {
-        shieldDamageReduction.apply(ownerShip.getMutableStats(), modId, percent);
+        if (shieldDamageReduction.apply(ownerShip.getMutableStats(), modId, percent)) {
+            StatFloors.floorDamageTaken(ownerShip.getMutableStats().getShieldDamageTakenMult());
+        }
     }
 }

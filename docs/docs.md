@@ -18,8 +18,8 @@ multiply with that total and with each other, so two nodes with 20% more damage 
 less damage taken give 51% less.
 
 Weapon bonuses add up across every group a weapon belongs to: an all weapons bonus, an energy weapons bonus and a beam
-weapons bonus all add together on a beam. Beam flux cost is the exception, as it multiplies with energy flux cost, so
-10% reduced and 10% reduced give 19% less rather than 20%. Damage type bonuses, such as increased kinetic damage, are
+weapons bonus all add together on a beam. Weapon flux cost is the exception: every flux cost bonus is a less bonus, so
+they multiply across groups, and 10% less and 10% less give 19% less rather than 20%. Damage type bonuses, such as increased kinetic damage, are
 separate from weapon damage bonuses and multiply with them.
 
 ### Affinity
@@ -33,8 +33,8 @@ other two affinities into one. An exchange therefore takes the raised values wit
 
 ### Diminishing returns
 
-Bonuses to armor, hull, flux capacity, flux dissipation, top speed and weapon range from the tree and hull items weaken
-once their total passes a threshold: past it, only half of each further bonus counts by default. Thresholds are a
+Bonuses to armor, hull, flux capacity, flux dissipation, top speed and weapon range, and reductions to ship system
+cooldown, from the tree and hull items weaken once their total passes a threshold: past it, only half of each further bonus counts by default. Thresholds are a
 percent of the hull's base value, and flat bonuses count as the percent they add, so +100 armor on a hull with 500
 base armor counts as 20%.
 

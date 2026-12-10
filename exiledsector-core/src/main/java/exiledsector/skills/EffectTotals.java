@@ -23,11 +23,11 @@ public final class EffectTotals {
 
     private final List<EffectContribution> contributions;
     private final Map<SkillEffect, Float> pooledMultipliers;
-    private final List<DamageTakenCaps.Cap> reachedCaps;
+    private final DamageTakenCaps.Reached reachedCaps;
     private final Set<DiminishedStat> diminishedStats;
     private final List<Group> groups;
 
-    private EffectTotals(List<EffectContribution> contributions, Map<SkillEffect, Float> pooledMultipliers, List<DamageTakenCaps.Cap> reachedCaps,
+    private EffectTotals(List<EffectContribution> contributions, Map<SkillEffect, Float> pooledMultipliers, DamageTakenCaps.Reached reachedCaps,
                          Set<DiminishedStat> diminishedStats, List<Group> groups) {
         this.contributions = contributions;
         this.pooledMultipliers = pooledMultipliers;
@@ -72,12 +72,12 @@ public final class EffectTotals {
                 pooledMultipliers.put(effect, total);
             }
         });
-        List<DamageTakenCaps.Cap> reachedCaps = DamageTakenCaps.reachedBy(permanentTotals);
+        DamageTakenCaps.Reached reachedCaps = DamageTakenCaps.reachedBy(permanentTotals);
         List<Group> groups = new ArrayList<>();
         totalsByDuration.forEach((duration, durationTotals) -> groups.add(PERMANENT.equals(duration)
                 ? new Group(null, Collections.unmodifiableMap(DamageTakenCaps.capped(permanentTotals, reachedCaps)))
                 : new Group(duration.temporarySeconds(), Collections.unmodifiableMap(durationTotals))));
-        return new EffectTotals(List.copyOf(resolvedContributions), Collections.unmodifiableMap(pooledMultipliers), List.copyOf(reachedCaps),
+        return new EffectTotals(List.copyOf(resolvedContributions), Collections.unmodifiableMap(pooledMultipliers), reachedCaps,
                 diminishedStatsOf(diminishingRatios), List.copyOf(groups));
     }
 
@@ -93,8 +93,9 @@ public final class EffectTotals {
 
     private static void addSigned(DiminishingReturns.Sums sums, List<SkillTypeEffect> effects) {
         for (SkillTypeEffect effect : effects) {
-            if (DiminishedStat.of(effect.effect()) != null) {
-                (effect.magnitude() > 0f ? sums.bonuses() : sums.drawbacks()).merge(effect.effect(), effect.magnitude(), Float::sum);
+            DiminishedStat stat = DiminishedStat.of(effect.effect());
+            if (stat != null) {
+                (stat.isBonus(effect.magnitude()) ? sums.bonuses() : sums.drawbacks()).merge(effect.effect(), effect.magnitude(), Float::sum);
             }
         }
     }
@@ -111,7 +112,8 @@ public final class EffectTotals {
         }
         List<SkillTypeEffect> diminishedEffects = new ArrayList<>(effects.size());
         for (SkillTypeEffect effect : effects) {
-            Float ratio = effect.magnitude() > 0f ? diminishingRatios.get(effect.effect()) : null;
+            DiminishedStat stat = DiminishedStat.of(effect.effect());
+            Float ratio = stat != null && stat.isBonus(effect.magnitude()) ? diminishingRatios.get(effect.effect()) : null;
             diminishedEffects.add(ratio == null ? effect : new SkillTypeEffect(effect.effect(), effect.magnitude() * ratio));
         }
         return Collections.unmodifiableList(diminishedEffects);
@@ -156,7 +158,11 @@ public final class EffectTotals {
     }
 
     public List<DamageTakenCaps.Cap> reachedCaps() {
-        return reachedCaps;
+        return reachedCaps.caps();
+    }
+
+    public Map<SkillEffect, Float> capAdjustments() {
+        return reachedCaps.adjustments();
     }
 
     public Set<DiminishedStat> diminishedStats() {

@@ -53,8 +53,7 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     WEAPON_DAMAGE_MULT_PER_DMOD(new PerDModMultEffect(WeaponStatFamily.DAMAGE.target(WeaponScope.ALL), "stat.weaponDamagePerDMod", false)),
     WEAPON_RATE_OF_FIRE_PERCENT_PER_DMOD(PerCountPercentEffect.perDMod(WeaponStatFamily.RATE_OF_FIRE.target(WeaponScope.ALL),
             "stat.weaponRateOfFirePerDMod", false)),
-    WEAPON_FLUX_COST_PERCENT_PER_DMOD(PerCountPercentEffect.perDMod(WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL),
-            "stat.weaponFluxCostPerDMod", true)),
+    WEAPON_FLUX_COST_MULT_PER_DMOD(new PerDModMultEffect(WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL), "stat.weaponFluxCostPerDMod", true)),
     BALLISTIC_WEAPON_DAMAGE_PER_BURN_LEVEL_MULT(new DerivedStatEffect(WeaponSkillEffect::applyBurnDamage, StatMode.MULT, true)),
     WEAPON_DAMAGE_PER_MAX_CREW_PERCENT(new DerivedStatEffect(WeaponSkillEffect::applyCrewDamage, StatMode.PERCENT, true)) {
         @Override

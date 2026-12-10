@@ -104,7 +104,8 @@ class NpcBonusScalingTest {
 
         Map<String, Float> magnitudes = magnitudesByModId(ResolvedTrees.of(shipData, HullSize.CRUISER, 3f), DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT);
 
-        assertEquals(Map.of("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT", -DamageTakenCaps.MAX_REDUCTION_PERCENT), magnitudes);
+        assertEquals(-DamageTakenCaps.MAX_REDUCTION_PERCENT, (float) magnitudes.values().stream().mapToDouble(Float::doubleValue).sum(), 1e-3f);
+        assertTrue(magnitudes.containsKey("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT"));
     }
 
     @Test

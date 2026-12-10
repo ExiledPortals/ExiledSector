@@ -60,8 +60,8 @@ class AppliedAndShownTotalsTest {
         Map<SkillEffect, Float> applied = appliedPermanentTotals(ResolvedTrees.of(shipData, HullSize.CRUISER));
 
         assertEquals(-DamageTakenCaps.MAX_REDUCTION_PERCENT, applied.get(DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT), TOLERANCE);
-        assertEquals(-DamageTakenCaps.MAX_REDUCTION_PERCENT, applied.get(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT), TOLERANCE);
-        assertFalse(applied.containsKey(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT));
+        assertEquals(-70f, applied.get(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT), TOLERANCE);
+        assertEquals(-100f / 3f, applied.get(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT), TOLERANCE);
         assertShownTotalsMatchApplied(HullSize.CRUISER, 1f);
     }
 

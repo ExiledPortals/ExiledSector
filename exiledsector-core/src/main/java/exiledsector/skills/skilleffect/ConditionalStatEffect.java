@@ -3,14 +3,42 @@ package exiledsector.skills.skilleffect;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.i18n.StyledText;
 
+import java.util.Map;
 import java.util.function.Predicate;
 
-public record ConditionalStatEffect(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition)
+public record ConditionalStatEffect(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition, boolean floorsDamageTaken)
         implements EffectBacking {
+
+    private static final String ACTIVE_KEY_PREFIX = "exiledSector_conditionalActive_";
+
+    public ConditionalStatEffect(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition) {
+        this(mode, target, statKey, condition, false);
+    }
+
+    public static ConditionalStatEffect damageTaken(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition) {
+        return new ConditionalStatEffect(mode, target, statKey, condition, mode == StatMode.PERCENT);
+    }
 
     @Override
     public void advanceInCombat(ShipAPI ship, String modId, float magnitude) {
-        target.apply(ship.getMutableStats(), modId, mode, condition.test(ship) ? magnitude : 0f);
+        boolean active = condition.test(ship);
+        target.apply(ship.getMutableStats(), modId, mode, active ? magnitude : 0f);
+        if (floorsDamageTaken && toggled(ship, modId, active)) {
+            StatFloors.floorDamageTaken(ship.getMutableStats());
+        }
+    }
+
+    private static boolean toggled(ShipAPI ship, String modId, boolean active) {
+        Map<String, Object> customData = ship.getCustomData();
+        if (customData == null) {
+            return true;
+        }
+        String key = ACTIVE_KEY_PREFIX + modId;
+        if (customData.get(key) instanceof Boolean wasActive && wasActive == active) {
+            return false;
+        }
+        ship.setCustomData(key, active);
+        return true;
     }
 
     @Override

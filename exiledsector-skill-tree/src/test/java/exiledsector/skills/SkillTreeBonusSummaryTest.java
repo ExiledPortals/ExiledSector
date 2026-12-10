@@ -100,10 +100,11 @@ class SkillTreeBonusSummaryTest {
 
         List<String> texts = texts(summary(HullSize.CRUISER));
 
-        assertTrue(texts.contains(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT.description(-DamageTakenCaps.MAX_REDUCTION_PERCENT).plain()), texts.toString());
+        assertTrue(texts.contains(DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT.description(-70f).plain()), texts.toString());
+        assertTrue(texts.contains(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT.description(-33.33f).plain()), texts.toString());
         assertTrue(texts.contains(DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT.description(-DamageTakenCaps.MAX_REDUCTION_PERCENT).plain()),
                 texts.toString());
-        assertEquals(3, texts.size(), texts.toString());
+        assertEquals(4, texts.size(), texts.toString());
     }
 
     @Test

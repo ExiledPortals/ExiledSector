@@ -41,7 +41,7 @@ public enum Aura {
     HATRED("hatred", Reservation.RESERVES, new Color(70, 235, 220), AuraSkillEffect.AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT),
     CLARITY("clarity", Reservation.RESERVES, new Color(200, 245, 255), AuraSkillEffect.AURA_FLUX_DISSIPATION_PERCENT),
     DETERMINATION("determination", Reservation.RESERVES, new Color(235, 190, 85), AuraSkillEffect.AURA_ARMOR_DAMAGE_TAKEN_PERCENT),
-    VITALITY("vitality", Reservation.RESERVES, new Color(255, 105, 140), AuraSkillEffect.AURA_HULL_DAMAGE_TAKEN_PERCENT),
+    VITALITY("vitality", Reservation.RESERVES, new Color(255, 105, 140), AuraSkillEffect.AURA_HULL_DAMAGE_TAKEN_MULT),
     HASTE("haste", Reservation.RESERVES, new Color(130, 255, 190), AuraSkillEffect.AURA_TOP_SPEED_PERCENT, AuraSkillEffect.AURA_MANEUVERABILITY_PERCENT),
     GRACE("grace", Reservation.RESERVES, new Color(80, 205, 115), AuraSkillEffect.AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT,
             AuraSkillEffect.AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT),

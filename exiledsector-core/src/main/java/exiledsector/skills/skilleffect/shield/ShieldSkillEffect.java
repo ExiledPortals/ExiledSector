@@ -119,6 +119,7 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
     SHIELD_ARC_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getShieldArcBonus), StatNames.SHIELD_ARC, false)),
     SHIELD_ABSORPTION_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getShieldAbsorptionMult), StatNames.DAMAGE_TAKEN_BY_SHIELDS, true)),
     SHIELD_DAMAGE_TAKEN_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult), StatNames.DAMAGE_TAKEN_BY_SHIELDS, true)),
+    SHIELD_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult), StatNames.DAMAGE_TAKEN_BY_SHIELDS, true)),
     SHIELD_DAMAGE_TAKEN_WITHOUT_CAPTAIN_MULT(GatedStatEffect.withoutCaptain(MULT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult), true)),
     UNSTABLE_SHIELD_DAMAGE_TAKEN_MULT(multiplierListener(UnstableShieldsListener.DAMAGE_TAKEN_PERCENT_KEY, UnstableShieldsListener.class,
             UnstableShieldsListener::new)) {
@@ -149,7 +150,7 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
                     .arg("delay", timings.recoveryDelaySeconds()).arg("recover", timings.recoverySeconds()).styled();
         }
     },
-    SHIELD_DAMAGE_TAKEN_AT_SPEED_PERCENT(new ConditionalStatEffect(PERCENT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult),
+    SHIELD_DAMAGE_TAKEN_AT_SPEED_PERCENT(ConditionalStatEffect.damageTaken(PERCENT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult),
             StatNames.DAMAGE_TAKEN_BY_SHIELDS, ShieldSkillEffect::isMovingFast)) {
         @Override
         public boolean lowerIsBetter() {

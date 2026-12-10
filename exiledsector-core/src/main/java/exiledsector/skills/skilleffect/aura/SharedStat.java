@@ -96,18 +96,24 @@ enum SharedStat {
     }
 
     void apply(ShipAPI target, float percent) {
-        percentTarget.apply(target.getMutableStats(), modId(), StatMode.PERCENT, percent);
-        floorPhaseCosts(target);
+        percentTarget.apply(target.getMutableStats(), modId(), mode(), percent);
+        applyFloors(target);
     }
 
     void remove(ShipAPI target) {
         percentTarget.remove(target.getMutableStats(), modId());
-        floorPhaseCosts(target);
+        applyFloors(target);
     }
 
-    private void floorPhaseCosts(ShipAPI target) {
+    StatMode mode() {
+        return this == HULL_DAMAGE_TAKEN ? StatMode.MULT : StatMode.PERCENT;
+    }
+
+    private void applyFloors(ShipAPI target) {
         if (this == PHASE_CLOAK_ACTIVATION_COST || this == PHASE_CLOAK_UPKEEP_COST) {
             StatFloors.floorPhaseCosts(target.getMutableStats());
+        } else if (this == ENERGY_DAMAGE_TAKEN || this == ARMOR_DAMAGE_TAKEN) {
+            StatFloors.floorDamageTaken(target.getMutableStats());
         }
     }
 }

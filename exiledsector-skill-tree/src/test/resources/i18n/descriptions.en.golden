@@ -112,6 +112,12 @@ effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|12.5	1	<good>12.5%</good> more armor dam
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|100.0	1	<good>100%</good> more armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|-10.0	1	<bad>10%</bad> less armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|-12.5	1	<bad>12.5%</bad> less armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|ARMOR_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased armor damage taken.
+effect|ARMOR_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased armor damage taken.
+effect|ARMOR_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased armor damage taken.
+effect|ARMOR_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased armor damage taken.
+effect|ARMOR_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced armor damage taken.
+effect|ARMOR_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced armor damage taken.
 effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|1.0	0	<good>1%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
 effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|10.0	0	<good>10%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
 effect|ARMOR_ENERGIZER_DAMAGE_TAKEN_PERCENT|12.5	0	<good>12.5%</good> reduced hull, weapon and engine damage taken at full armor matrix charge.
@@ -274,12 +280,12 @@ effect|AURA_FLUX_DISSIPATION_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.
 effect|AURA_FLUX_DISSIPATION_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> increased flux dissipation.
 effect|AURA_FLUX_DISSIPATION_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> increased flux dissipation.
 effect|AURA_FLUX_DISSIPATION_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> increased flux dissipation.
-effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> reduced hull damage taken.
-effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> reduced hull damage taken.
-effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> reduced hull damage taken.
-effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> reduced hull damage taken.
-effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> reduced hull damage taken.
-effect|AURA_HULL_DAMAGE_TAKEN_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> reduced hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_MULT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> less hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_MULT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> less hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_MULT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> less hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_MULT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> less hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_MULT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> less hull damage taken.
+effect|AURA_HULL_DAMAGE_TAKEN_MULT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> less hull damage taken.
 effect|AURA_MANEUVERABILITY_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased maneuverability.
 effect|AURA_MANEUVERABILITY_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased maneuverability.
 effect|AURA_MANEUVERABILITY_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased maneuverability.
@@ -478,12 +484,6 @@ effect|BALLISTIC_WEAPON_FLUX_COST_MULT|12.5	1	<good>12.5%</good> more ballistic 
 effect|BALLISTIC_WEAPON_FLUX_COST_MULT|100.0	1	<good>100%</good> more ballistic weapon flux cost.
 effect|BALLISTIC_WEAPON_FLUX_COST_MULT|-10.0	1	<bad>10%</bad> less ballistic weapon flux cost.
 effect|BALLISTIC_WEAPON_FLUX_COST_MULT|-12.5	1	<bad>12.5%</bad> less ballistic weapon flux cost.
-effect|BALLISTIC_WEAPON_FLUX_COST_PERCENT|1.0	1	<good>1%</good> increased ballistic weapon flux cost.
-effect|BALLISTIC_WEAPON_FLUX_COST_PERCENT|10.0	1	<good>10%</good> increased ballistic weapon flux cost.
-effect|BALLISTIC_WEAPON_FLUX_COST_PERCENT|12.5	1	<good>12.5%</good> increased ballistic weapon flux cost.
-effect|BALLISTIC_WEAPON_FLUX_COST_PERCENT|100.0	1	<good>100%</good> increased ballistic weapon flux cost.
-effect|BALLISTIC_WEAPON_FLUX_COST_PERCENT|-10.0	1	<bad>10%</bad> reduced ballistic weapon flux cost.
-effect|BALLISTIC_WEAPON_FLUX_COST_PERCENT|-12.5	1	<bad>12.5%</bad> reduced ballistic weapon flux cost.
 effect|BALLISTIC_WEAPON_LARGE_OP_COST_FLAT|1.0	1	<good>+1</good> to ordnance point cost of large ballistic weapons.
 effect|BALLISTIC_WEAPON_LARGE_OP_COST_FLAT|10.0	1	<good>+10</good> to ordnance point cost of large ballistic weapons.
 effect|BALLISTIC_WEAPON_LARGE_OP_COST_FLAT|12.5	1	<good>+12.5</good> to ordnance point cost of large ballistic weapons.
@@ -778,18 +778,18 @@ effect|BOMBER_ROLE_TOP_SPEED_PERCENT|12.5	0	Bombers launched from this ship have
 effect|BOMBER_ROLE_TOP_SPEED_PERCENT|100.0	0	Bombers launched from this ship have <good>100%</good> increased top speed.
 effect|BOMBER_ROLE_TOP_SPEED_PERCENT|-10.0	0	Bombers launched from this ship have <bad>10%</bad> reduced top speed.
 effect|BOMBER_ROLE_TOP_SPEED_PERCENT|-12.5	0	Bombers launched from this ship have <bad>12.5%</bad> reduced top speed.
-effect|BORROWED_GRACE_MAX_STACKS_FLAT|1.0	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>1</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_MAX_STACKS_FLAT|10.0	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>10</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_MAX_STACKS_FLAT|12.5	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>12.5</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_MAX_STACKS_FLAT|100.0	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>100</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_MAX_STACKS_FLAT|-10.0	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>-10</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_MAX_STACKS_FLAT|-12.5	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>-12.5</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|1.0	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>1</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|10.0	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>10</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|12.5	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>12.5</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|100.0	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>100</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|-10.0	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>-10</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
-effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|-12.5	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>-12.5</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> reduced weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_MAX_STACKS_FLAT|1.0	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>1</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_MAX_STACKS_FLAT|10.0	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>10</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_MAX_STACKS_FLAT|12.5	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>12.5</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_MAX_STACKS_FLAT|100.0	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>100</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_MAX_STACKS_FLAT|-10.0	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>-10</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_MAX_STACKS_FLAT|-12.5	0	Every <hl>100</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>-12.5</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|1.0	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>1</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|10.0	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>10</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|12.5	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>12.5</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|100.0	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>100</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|-10.0	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>-10</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
+effect|BORROWED_GRACE_SLOW_MAX_STACKS_FLAT|-12.5	0	Every <hl>150</hl> armor and hull damage this ship takes grants a stack of Borrowed Grace lasting <hl>15</hl> seconds, up to <good>-12.5</good> stacks. Each stack grants <good>1%</good> increased top speed, flux dissipation and weapon rate of fire, and <good>1%</good> less weapon flux cost and damage taken. Stack timers pause while the ship is phased.
 effect|BREAK_PROBABILITY_PERCENT|1.0	1	<good>1%</good> increased chance of this ship breaking apart when destroyed.
 effect|BREAK_PROBABILITY_PERCENT|10.0	1	<good>10%</good> increased chance of this ship breaking apart when destroyed.
 effect|BREAK_PROBABILITY_PERCENT|12.5	1	<good>12.5%</good> increased chance of this ship breaking apart when destroyed.
@@ -994,12 +994,12 @@ effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|12.5	0	When this ship deals a c
 effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|100.0	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>100%</good> increased weapon rate of fire for <hl>3</hl> seconds.
 effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|-10.0	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>-10%</good> increased weapon rate of fire for <hl>3</hl> seconds.
 effect|CRITICAL_STRIKE_ALLY_RATE_OF_FIRE_PERCENT|-12.5	0	When this ship deals a critical strike, allied ships within <hl>1000</hl> su gain <good>-12.5%</good> increased weapon rate of fire for <hl>3</hl> seconds.
-effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|1.0	0	Critical strikes reload <good>1</good> round into the weapon that dealt them.
-effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|10.0	0	Critical strikes reload <good>10</good> rounds into the weapon that dealt them.
-effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|12.5	0	Critical strikes reload <good>13</good> rounds into the weapon that dealt them.
-effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|100.0	0	Critical strikes reload <good>100</good> rounds into the weapon that dealt them.
-effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|-10.0	0	Critical strikes reload <good>-10</good> rounds into the weapon that dealt them.
-effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|-12.5	0	Critical strikes reload <good>-12</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|1.0	0	Critical strikes from non-missile weapons reload <good>1</good> round into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|10.0	0	Critical strikes from non-missile weapons reload <good>10</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|12.5	0	Critical strikes from non-missile weapons reload <good>13</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|100.0	0	Critical strikes from non-missile weapons reload <good>100</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|-10.0	0	Critical strikes from non-missile weapons reload <good>-10</good> rounds into the weapon that dealt them.
+effect|CRITICAL_STRIKE_AMMO_RELOAD_FLAT|-12.5	0	Critical strikes from non-missile weapons reload <good>-12</good> rounds into the weapon that dealt them.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|1.0	0	<good>+1%</good> to critical strike chance against overloaded, venting or flamed-out ships.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|10.0	0	<good>+10%</good> to critical strike chance against overloaded, venting or flamed-out ships.
 effect|CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT|12.5	0	<good>+12.5%</good> to critical strike chance against overloaded, venting or flamed-out ships.
@@ -1108,12 +1108,12 @@ effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|12.5	0	<good>12.5%</good> reduced dama
 effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|100.0	0	<good>100%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
 effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|-10.0	0	<good>10%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
 effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|-12.5	0	<good>12.5%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
-effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT|1.0	0	<good>1%</good> reduced damage taken while within <hl>1500</hl> su of a combat objective your side holds.
-effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT|10.0	0	<good>10%</good> reduced damage taken while within <hl>1500</hl> su of a combat objective your side holds.
-effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT|12.5	0	<good>12.5%</good> reduced damage taken while within <hl>1500</hl> su of a combat objective your side holds.
-effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT|100.0	0	<good>100%</good> reduced damage taken while within <hl>1500</hl> su of a combat objective your side holds.
-effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT|-10.0	0	<good>10%</good> reduced damage taken while within <hl>1500</hl> su of a combat objective your side holds.
-effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT|-12.5	0	<good>12.5%</good> reduced damage taken while within <hl>1500</hl> su of a combat objective your side holds.
+effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|1.0	0	<good>1%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
+effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|10.0	0	<good>10%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
+effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|12.5	0	<good>12.5%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
+effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|100.0	0	<good>100%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
+effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|-10.0	0	<good>10%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
+effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|-12.5	0	<good>12.5%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
 effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_RANGE_FLAT|1.0	0	<good>+1</good> to the range within which a combat objective your side holds reduces damage taken.
 effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_RANGE_FLAT|10.0	0	<good>+10</good> to the range within which a combat objective your side holds reduces damage taken.
 effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_RANGE_FLAT|12.5	0	<good>+12.5</good> to the range within which a combat objective your side holds reduces damage taken.
@@ -1510,12 +1510,6 @@ effect|ENERGY_WEAPON_FLUX_COST_MULT|12.5	1	<good>12.5%</good> more energy weapon
 effect|ENERGY_WEAPON_FLUX_COST_MULT|100.0	1	<good>100%</good> more energy weapon flux cost.
 effect|ENERGY_WEAPON_FLUX_COST_MULT|-10.0	1	<bad>10%</bad> less energy weapon flux cost.
 effect|ENERGY_WEAPON_FLUX_COST_MULT|-12.5	1	<bad>12.5%</bad> less energy weapon flux cost.
-effect|ENERGY_WEAPON_FLUX_COST_PERCENT|1.0	1	<good>1%</good> increased energy weapon flux cost.
-effect|ENERGY_WEAPON_FLUX_COST_PERCENT|10.0	1	<good>10%</good> increased energy weapon flux cost.
-effect|ENERGY_WEAPON_FLUX_COST_PERCENT|12.5	1	<good>12.5%</good> increased energy weapon flux cost.
-effect|ENERGY_WEAPON_FLUX_COST_PERCENT|100.0	1	<good>100%</good> increased energy weapon flux cost.
-effect|ENERGY_WEAPON_FLUX_COST_PERCENT|-10.0	1	<bad>10%</bad> reduced energy weapon flux cost.
-effect|ENERGY_WEAPON_FLUX_COST_PERCENT|-12.5	1	<bad>12.5%</bad> reduced energy weapon flux cost.
 effect|ENERGY_WEAPON_PROJECTILE_SPEED_MULT|1.0	0	<good>1%</good> more energy weapon projectile speed.
 effect|ENERGY_WEAPON_PROJECTILE_SPEED_MULT|10.0	0	<good>10%</good> more energy weapon projectile speed.
 effect|ENERGY_WEAPON_PROJECTILE_SPEED_MULT|12.5	0	<good>12.5%</good> more energy weapon projectile speed.
@@ -2284,12 +2278,12 @@ effect|HEARTLESS_RADIATION_EMP_FLAT|12.5	0	Each new Heartless stack sets off a r
 effect|HEARTLESS_RADIATION_EMP_FLAT|100.0	0	Each new Heartless stack sets off a radiation surge that deals <bad>100</bad> EMP damage to a random weapon and to a random engine on this ship.
 effect|HEARTLESS_RADIATION_EMP_FLAT|-10.0	0	Each new Heartless stack sets off a radiation surge that deals <bad>-10</bad> EMP damage to a random weapon and to a random engine on this ship.
 effect|HEARTLESS_RADIATION_EMP_FLAT|-12.5	0	Each new Heartless stack sets off a radiation surge that deals <bad>-12.5</bad> EMP damage to a random weapon and to a random engine on this ship.
-effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|1.0	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>1</good> Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|10.0	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>10</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|12.5	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>13</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|100.0	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>100</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|-10.0	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>-10</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|-12.5	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>-12</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
+effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|1.0	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>1</good> Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|10.0	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>10</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|12.5	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>13</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|100.0	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>100</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|-10.0	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>-10</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|HELPLESS_KILL_PIRATE_FRENZY_STACKS_FLAT|-12.5	0	Whenever this ship destroys an overloaded, venting or flamed-out ship, it gains <good>-12</good> Pirate Frenzy stacks for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
 effect|HIGHEST_AFFINITY_FLAT_PER_S_MOD|1.0	0	<good>+1</good> to your highest affinity for each s-mod on this ship.
 effect|HIGHEST_AFFINITY_FLAT_PER_S_MOD|10.0	0	<good>+10</good> to your highest affinity for each s-mod on this ship.
 effect|HIGHEST_AFFINITY_FLAT_PER_S_MOD|12.5	0	<good>+12.5</good> to your highest affinity for each s-mod on this ship.
@@ -2938,12 +2932,6 @@ effect|MISSILE_WEAPON_FLUX_COST_MULT|12.5	1	<good>12.5%</good> more missile weap
 effect|MISSILE_WEAPON_FLUX_COST_MULT|100.0	1	<good>100%</good> more missile weapon flux cost.
 effect|MISSILE_WEAPON_FLUX_COST_MULT|-10.0	1	<bad>10%</bad> less missile weapon flux cost.
 effect|MISSILE_WEAPON_FLUX_COST_MULT|-12.5	1	<bad>12.5%</bad> less missile weapon flux cost.
-effect|MISSILE_WEAPON_FLUX_COST_PERCENT|1.0	1	<good>1%</good> increased missile weapon flux cost.
-effect|MISSILE_WEAPON_FLUX_COST_PERCENT|10.0	1	<good>10%</good> increased missile weapon flux cost.
-effect|MISSILE_WEAPON_FLUX_COST_PERCENT|12.5	1	<good>12.5%</good> increased missile weapon flux cost.
-effect|MISSILE_WEAPON_FLUX_COST_PERCENT|100.0	1	<good>100%</good> increased missile weapon flux cost.
-effect|MISSILE_WEAPON_FLUX_COST_PERCENT|-10.0	1	<bad>10%</bad> reduced missile weapon flux cost.
-effect|MISSILE_WEAPON_FLUX_COST_PERCENT|-12.5	1	<bad>12.5%</bad> reduced missile weapon flux cost.
 effect|MISSILE_WEAPON_GUIDANCE_FLAT|1.0	0	Significantly improved missile guidance algorithm.
 effect|MISSILE_WEAPON_GUIDANCE_FLAT|10.0	0	Significantly improved missile guidance algorithm.
 effect|MISSILE_WEAPON_GUIDANCE_FLAT|12.5	0	Significantly improved missile guidance algorithm.
@@ -3502,12 +3490,12 @@ effect|PIRATE_FRENZY_FLUX_DISSIPATION_PERCENT_PER_STACK|12.5	0	<good>12.5%</good
 effect|PIRATE_FRENZY_FLUX_DISSIPATION_PERCENT_PER_STACK|100.0	0	<good>100%</good> increased flux dissipation for each Pirate Frenzy stack.
 effect|PIRATE_FRENZY_FLUX_DISSIPATION_PERCENT_PER_STACK|-10.0	0	<good>-10%</good> increased flux dissipation for each Pirate Frenzy stack.
 effect|PIRATE_FRENZY_FLUX_DISSIPATION_PERCENT_PER_STACK|-12.5	0	<good>-12.5%</good> increased flux dissipation for each Pirate Frenzy stack.
-effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|1.0	0	Whenever an enemy ship is destroyed within <good>1</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|10.0	0	Whenever an enemy ship is destroyed within <good>10</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|12.5	0	Whenever an enemy ship is destroyed within <good>12.5</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|100.0	0	Whenever an enemy ship is destroyed within <good>100</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|-10.0	0	Whenever an enemy ship is destroyed within <good>-10</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
-effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|-12.5	0	Whenever an enemy ship is destroyed within <good>-12.5</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> reduced weapon flux cost for each Pirate Frenzy stack.
+effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|1.0	0	Whenever an enemy ship is destroyed within <good>1</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|10.0	0	Whenever an enemy ship is destroyed within <good>10</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|12.5	0	Whenever an enemy ship is destroyed within <good>12.5</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|100.0	0	Whenever an enemy ship is destroyed within <good>100</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|-10.0	0	Whenever an enemy ship is destroyed within <good>-10</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
+effect|PIRATE_FRENZY_ON_NEARBY_DESTRUCTION_RANGE_FLAT|-12.5	0	Whenever an enemy ship is destroyed within <good>-12.5</good> su, this ship gains a Pirate Frenzy stack for <hl>10</hl> seconds. Ships can hold up to <hl>5</hl> Pirate Frenzy stacks.\n<good>5%</good> increased weapon rate of fire for each Pirate Frenzy stack.\n<good>5%</good> less weapon flux cost for each Pirate Frenzy stack.
 effect|PIRATE_FRENZY_SECONDS_FLAT|1.0	0	<good>+1</good> seconds to Pirate Frenzy duration.
 effect|PIRATE_FRENZY_SECONDS_FLAT|10.0	0	<good>+10</good> seconds to Pirate Frenzy duration.
 effect|PIRATE_FRENZY_SECONDS_FLAT|12.5	0	<good>+12.5</good> seconds to Pirate Frenzy duration.
@@ -3736,18 +3724,18 @@ effect|SCAR_DAMAGE_AND_SPEED_WHILE_ALONE_PERCENT|12.5	0	<good>12.5%</good> incre
 effect|SCAR_DAMAGE_AND_SPEED_WHILE_ALONE_PERCENT|100.0	0	<good>100%</good> increased weapon damage and top speed while no allied ship is within <hl>1000</hl> su.
 effect|SCAR_DAMAGE_AND_SPEED_WHILE_ALONE_PERCENT|-10.0	0	<good>10%</good> increased weapon damage and top speed while no allied ship is within <hl>1000</hl> su.
 effect|SCAR_DAMAGE_AND_SPEED_WHILE_ALONE_PERCENT|-12.5	0	<good>12.5%</good> increased weapon damage and top speed while no allied ship is within <hl>1000</hl> su.
-effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_PERCENT|1.0	0	<good>1%</good> reduced damage taken while below <hl>50%</hl> hull.
-effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_PERCENT|10.0	0	<good>10%</good> reduced damage taken while below <hl>50%</hl> hull.
-effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_PERCENT|12.5	0	<good>12.5%</good> reduced damage taken while below <hl>50%</hl> hull.
-effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_PERCENT|100.0	0	<good>100%</good> reduced damage taken while below <hl>50%</hl> hull.
-effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_PERCENT|-10.0	0	<good>10%</good> reduced damage taken while below <hl>50%</hl> hull.
-effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_PERCENT|-12.5	0	<good>12.5%</good> reduced damage taken while below <hl>50%</hl> hull.
-effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_PERCENT|1.0	0	<good>1%</good> reduced damage taken while an allied ship is within <hl>1000</hl> su.
-effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_PERCENT|10.0	0	<good>10%</good> reduced damage taken while an allied ship is within <hl>1000</hl> su.
-effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_PERCENT|12.5	0	<good>12.5%</good> reduced damage taken while an allied ship is within <hl>1000</hl> su.
-effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_PERCENT|100.0	0	<good>100%</good> reduced damage taken while an allied ship is within <hl>1000</hl> su.
-effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_PERCENT|-10.0	0	<good>10%</good> reduced damage taken while an allied ship is within <hl>1000</hl> su.
-effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_PERCENT|-12.5	0	<good>12.5%</good> reduced damage taken while an allied ship is within <hl>1000</hl> su.
+effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_MULT|1.0	0	<good>1%</good> less damage taken while below <hl>50%</hl> hull.
+effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_MULT|10.0	0	<good>10%</good> less damage taken while below <hl>50%</hl> hull.
+effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_MULT|12.5	0	<good>12.5%</good> less damage taken while below <hl>50%</hl> hull.
+effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_MULT|100.0	0	<good>100%</good> less damage taken while below <hl>50%</hl> hull.
+effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_MULT|-10.0	0	<good>10%</good> less damage taken while below <hl>50%</hl> hull.
+effect|SCAR_DAMAGE_TAKEN_AT_LOW_HULL_MULT|-12.5	0	<good>12.5%</good> less damage taken while below <hl>50%</hl> hull.
+effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_MULT|1.0	0	<good>1%</good> less damage taken while an allied ship is within <hl>1000</hl> su.
+effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_MULT|10.0	0	<good>10%</good> less damage taken while an allied ship is within <hl>1000</hl> su.
+effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_MULT|12.5	0	<good>12.5%</good> less damage taken while an allied ship is within <hl>1000</hl> su.
+effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_MULT|100.0	0	<good>100%</good> less damage taken while an allied ship is within <hl>1000</hl> su.
+effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_MULT|-10.0	0	<good>10%</good> less damage taken while an allied ship is within <hl>1000</hl> su.
+effect|SCAR_DAMAGE_TAKEN_NEAR_ALLIES_MULT|-12.5	0	<good>12.5%</good> less damage taken while an allied ship is within <hl>1000</hl> su.
 effect|SCAR_DAMAGE_TO_AUTOMATED_SHIPS_PERCENT|1.0	0	<good>1%</good> increased damage to automated ships.
 effect|SCAR_DAMAGE_TO_AUTOMATED_SHIPS_PERCENT|10.0	0	<good>10%</good> increased damage to automated ships.
 effect|SCAR_DAMAGE_TO_AUTOMATED_SHIPS_PERCENT|12.5	0	<good>12.5%</good> increased damage to automated ships.
@@ -4180,6 +4168,12 @@ effect|SHIELD_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more damage taken by s
 effect|SHIELD_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more damage taken by shields.
 effect|SHIELD_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less damage taken by shields.
 effect|SHIELD_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less damage taken by shields.
+effect|SHIELD_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased damage taken by shields.
+effect|SHIELD_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased damage taken by shields.
+effect|SHIELD_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage taken by shields.
+effect|SHIELD_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased damage taken by shields.
+effect|SHIELD_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced damage taken by shields.
+effect|SHIELD_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced damage taken by shields.
 effect|SHIELD_DAMAGE_TAKEN_WITHOUT_CAPTAIN_MULT|1.0	1	<good>1%</good> more damage taken by shields while this ship has no captain.
 effect|SHIELD_DAMAGE_TAKEN_WITHOUT_CAPTAIN_MULT|10.0	1	<good>10%</good> more damage taken by shields while this ship has no captain.
 effect|SHIELD_DAMAGE_TAKEN_WITHOUT_CAPTAIN_MULT|12.5	1	<good>12.5%</good> more damage taken by shields while this ship has no captain.
@@ -4606,6 +4600,12 @@ effect|SYSTEM_CHARGE_REGEN_PERCENT|12.5	0	<good>12.5%</good> increased ship syst
 effect|SYSTEM_CHARGE_REGEN_PERCENT|100.0	0	<good>100%</good> increased ship system charge regeneration.
 effect|SYSTEM_CHARGE_REGEN_PERCENT|-10.0	0	<bad>10%</bad> reduced ship system charge regeneration.
 effect|SYSTEM_CHARGE_REGEN_PERCENT|-12.5	0	<bad>12.5%</bad> reduced ship system charge regeneration.
+effect|SYSTEM_COOLDOWN_MULT|1.0	1	<good>1%</good> more ship system cooldown.
+effect|SYSTEM_COOLDOWN_MULT|10.0	1	<good>10%</good> more ship system cooldown.
+effect|SYSTEM_COOLDOWN_MULT|12.5	1	<good>12.5%</good> more ship system cooldown.
+effect|SYSTEM_COOLDOWN_MULT|100.0	1	<good>100%</good> more ship system cooldown.
+effect|SYSTEM_COOLDOWN_MULT|-10.0	1	<bad>10%</bad> less ship system cooldown.
+effect|SYSTEM_COOLDOWN_MULT|-12.5	1	<bad>12.5%</bad> less ship system cooldown.
 effect|SYSTEM_COOLDOWN_PERCENT|1.0	1	<good>1%</good> increased ship system cooldown.
 effect|SYSTEM_COOLDOWN_PERCENT|10.0	1	<good>10%</good> increased ship system cooldown.
 effect|SYSTEM_COOLDOWN_PERCENT|12.5	1	<good>12.5%</good> increased ship system cooldown.
@@ -4624,12 +4624,12 @@ effect|TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT|12.5	0	<good>12.5%</good> incre
 effect|TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT|100.0	0	<good>100%</good> increased flux dissipation during Terminal Descent.
 effect|TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT|-10.0	0	<good>-10%</good> increased flux dissipation during Terminal Descent.
 effect|TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT|-12.5	0	<good>-12.5%</good> increased flux dissipation during Terminal Descent.
-effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT|1.0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>1%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT|10.0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>10%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT|12.5	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>12.5%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT|100.0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>100%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT|-10.0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>10%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
-effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT|-12.5	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>12.5%</good> reduced hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
+effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT|1.0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>1%</good> less hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
+effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT|10.0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>10%</good> less hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
+effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT|12.5	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>12.5%</good> less hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
+effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT|100.0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>100%</good> less hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
+effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT|-10.0	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>10%</good> less hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
+effect|TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT|-12.5	0	When its hull drops below <hl>25%</hl> during a battle, the ship enters Terminal Descent until its hull is back above <hl>40%</hl>. During Terminal Descent, <good>12.5%</good> less hull damage taken, but peak performance time stops and <bad>venting is blocked</bad>.
 effect|TERMINAL_DESCENT_SHIELD_DAMAGE_TAKEN_PERCENT|1.0	0	<bad>1%</bad> increased damage taken by shields during Terminal Descent.
 effect|TERMINAL_DESCENT_SHIELD_DAMAGE_TAKEN_PERCENT|10.0	0	<bad>10%</bad> increased damage taken by shields during Terminal Descent.
 effect|TERMINAL_DESCENT_SHIELD_DAMAGE_TAKEN_PERCENT|12.5	0	<bad>12.5%</bad> increased damage taken by shields during Terminal Descent.
@@ -4936,18 +4936,12 @@ effect|WEAPON_FLUX_COST_MULT|12.5	1	<good>12.5%</good> more weapon flux cost.
 effect|WEAPON_FLUX_COST_MULT|100.0	1	<good>100%</good> more weapon flux cost.
 effect|WEAPON_FLUX_COST_MULT|-10.0	1	<bad>10%</bad> less weapon flux cost.
 effect|WEAPON_FLUX_COST_MULT|-12.5	1	<bad>12.5%</bad> less weapon flux cost.
-effect|WEAPON_FLUX_COST_PERCENT|1.0	1	<good>1%</good> increased weapon flux cost.
-effect|WEAPON_FLUX_COST_PERCENT|10.0	1	<good>10%</good> increased weapon flux cost.
-effect|WEAPON_FLUX_COST_PERCENT|12.5	1	<good>12.5%</good> increased weapon flux cost.
-effect|WEAPON_FLUX_COST_PERCENT|100.0	1	<good>100%</good> increased weapon flux cost.
-effect|WEAPON_FLUX_COST_PERCENT|-10.0	1	<bad>10%</bad> reduced weapon flux cost.
-effect|WEAPON_FLUX_COST_PERCENT|-12.5	1	<bad>12.5%</bad> reduced weapon flux cost.
-effect|WEAPON_FLUX_COST_PERCENT_PER_DMOD|1.0	1	<good>1%</good> increased weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
-effect|WEAPON_FLUX_COST_PERCENT_PER_DMOD|10.0	1	<good>10%</good> increased weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
-effect|WEAPON_FLUX_COST_PERCENT_PER_DMOD|12.5	1	<good>12.5%</good> increased weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
-effect|WEAPON_FLUX_COST_PERCENT_PER_DMOD|100.0	1	<good>100%</good> increased weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
-effect|WEAPON_FLUX_COST_PERCENT_PER_DMOD|-10.0	1	<bad>10%</bad> reduced weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
-effect|WEAPON_FLUX_COST_PERCENT_PER_DMOD|-12.5	1	<bad>12.5%</bad> reduced weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|WEAPON_FLUX_COST_MULT_PER_DMOD|1.0	1	<good>1%</good> more weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|WEAPON_FLUX_COST_MULT_PER_DMOD|10.0	1	<good>10%</good> more weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|WEAPON_FLUX_COST_MULT_PER_DMOD|12.5	1	<good>12.5%</good> more weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|WEAPON_FLUX_COST_MULT_PER_DMOD|100.0	1	<good>100%</good> more weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|WEAPON_FLUX_COST_MULT_PER_DMOD|-10.0	1	<bad>10%</bad> less weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|WEAPON_FLUX_COST_MULT_PER_DMOD|-12.5	1	<bad>12.5%</bad> less weapon flux cost for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|WEAPON_MALFUNCTION_PERCENT|1.0	1	<good>1%</good> increased weapon malfunction chance.
 effect|WEAPON_MALFUNCTION_PERCENT|10.0	1	<good>10%</good> increased weapon malfunction chance.
 effect|WEAPON_MALFUNCTION_PERCENT|12.5	1	<good>12.5%</good> increased weapon malfunction chance.

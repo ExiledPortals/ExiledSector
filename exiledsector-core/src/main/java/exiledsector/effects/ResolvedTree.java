@@ -4,7 +4,6 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
-import exiledsector.skills.DamageTakenCaps;
 import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
@@ -17,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,28 +93,10 @@ public final class ResolvedTree {
         }
         totals.pooledMultipliers().forEach((effect, addedMultiplier) ->
                 resolvedEntries.add(new EffectEntry(effect, MULTIPLIER_MOD_ID_PREFIX + effect.name(), addedMultiplier)));
-        Set<EffectEntry> temporaryEntries = Collections.newSetFromMap(new IdentityHashMap<>());
-        resolvedTemporaryNodes.forEach(temporaryNode -> temporaryEntries.addAll(temporaryNode.effects()));
-        totals.reachedCaps().forEach(reductionCap -> replaceWithCap(reductionCap, resolvedEntries, temporaryEntries));
+        totals.capAdjustments().forEach((effect, adjustment) ->
+                resolvedEntries.add(new EffectEntry(effect, REDUCTION_CAP_MOD_ID_PREFIX + effect.name(), adjustment)));
         this.entries = List.copyOf(resolvedEntries);
         this.temporaryNodes = List.copyOf(resolvedTemporaryNodes);
-    }
-
-    private static void replaceWithCap(DamageTakenCaps.Cap reductionCap, List<Entry> resolvedEntries, Set<EffectEntry> temporaryEntries) {
-        int firstContributorIndex = 0;
-        while (firstContributorIndex < resolvedEntries.size()
-                && !isCapContributor(resolvedEntries.get(firstContributorIndex), reductionCap, temporaryEntries)) {
-            firstContributorIndex++;
-        }
-        resolvedEntries.removeIf(entry -> isCapContributor(entry, reductionCap, temporaryEntries));
-        SkillEffect cappedEffect = reductionCap.cappedEffect();
-        resolvedEntries.add(Math.min(firstContributorIndex, resolvedEntries.size()),
-                new EffectEntry(cappedEffect, REDUCTION_CAP_MOD_ID_PREFIX + cappedEffect.name(), -DamageTakenCaps.MAX_REDUCTION_PERCENT));
-    }
-
-    private static boolean isCapContributor(Entry entry, DamageTakenCaps.Cap reductionCap, Set<EffectEntry> temporaryEntries) {
-        return entry instanceof EffectEntry effectEntry && !temporaryEntries.contains(effectEntry)
-                && reductionCap.contributingEffects().contains(effectEntry.effect());
     }
 
     private static void addVanillaEntry(String vanillaHullModId, List<Entry> resolvedEntries) {
@@ -280,11 +260,13 @@ public final class ResolvedTree {
             String modId = MULTIPLIER_MOD_ID_PREFIX + effect.name();
             modifiers.put(modId, new AppliedModifier(modId, effect, List.copyOf(sources), false));
         });
-        for (DamageTakenCaps.Cap reductionCap : totals.reachedCaps()) {
+        for (SkillEffect adjustedEffect : totals.capAdjustments().keySet()) {
+            Set<SkillEffect> contributors = new HashSet<>();
+            totals.reachedCaps().stream().filter(cap -> cap.adjusts(adjustedEffect)).forEach(cap -> contributors.addAll(cap.contributingEffects()));
             List<EffectContribution> sources = totals.contributions().stream().filter(contribution -> contribution.permanent()
-                    && contribution.effects().stream().anyMatch(effect -> reductionCap.contributingEffects().contains(effect.effect()))).toList();
-            String modId = REDUCTION_CAP_MOD_ID_PREFIX + reductionCap.cappedEffect().name();
-            modifiers.put(modId, new AppliedModifier(modId, reductionCap.cappedEffect(), sources, true));
+                    && contribution.effects().stream().anyMatch(effect -> contributors.contains(effect.effect()))).toList();
+            String modId = REDUCTION_CAP_MOD_ID_PREFIX + adjustedEffect.name();
+            modifiers.put(modId, new AppliedModifier(modId, adjustedEffect, sources, true));
         }
         return Collections.unmodifiableMap(modifiers);
     }

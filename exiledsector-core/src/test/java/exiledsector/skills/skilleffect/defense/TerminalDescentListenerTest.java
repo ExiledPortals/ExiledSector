@@ -39,7 +39,7 @@ class TerminalDescentListenerTest {
 
     @Test
     void terminalDescentAppliesItsPackageAndBlocksVentingWhileActive() {
-        ShipAPI ship = ship("nightmare", 0, Map.of(TerminalDescentListener.HULL_DAMAGE_TAKEN_PERCENT_KEY, -25f,
+        ShipAPI ship = ship("nightmare", 0, Map.of(TerminalDescentListener.HULL_DAMAGE_TAKEN_MULT_KEY, -25f,
                 TerminalDescentListener.FLUX_DISSIPATION_PERCENT_KEY, 17f, TerminalDescentListener.SYSTEM_REGEN_PERCENT_KEY, 17f,
                 TerminalDescentListener.SHIELD_DAMAGE_TAKEN_PERCENT_KEY, 10f));
         float[] hull = {1000f};
@@ -55,7 +55,7 @@ class TerminalDescentListenerTest {
         hull[0] = 200f;
         descent.advance(0.1f);
         descent.advance(0.1f);
-        assertEquals(-25f, stats.getHullDamageTakenMult().getPercentStatMod(modId).getValue(), 1e-4f);
+        assertEquals(0.75f, stats.getHullDamageTakenMult().getMultStatMod(modId).getValue(), 1e-4f);
         assertEquals(17f, stats.getFluxDissipation().getPercentStatMod(modId).getValue(), 1e-4f);
         assertEquals(17f, stats.getSystemRegenBonus().getPercentBonus(modId).getValue(), 1e-4f);
         assertEquals(10f, stats.getShieldDamageTakenMult().getPercentStatMod(modId).getValue(), 1e-4f);
@@ -70,7 +70,7 @@ class TerminalDescentListenerTest {
 
     @Test
     void terminalDescentWaitsForTheHullToDropDuringTheBattle() {
-        ShipAPI ship = ship("battered", 0, Map.of(TerminalDescentListener.HULL_DAMAGE_TAKEN_PERCENT_KEY, -25f));
+        ShipAPI ship = ship("battered", 0, Map.of(TerminalDescentListener.HULL_DAMAGE_TAKEN_MULT_KEY, -25f));
         float[] hull = {200f};
         when(ship.getMaxHitpoints()).thenReturn(1000f);
         when(ship.getHitpoints()).thenAnswer(call -> hull[0]);
@@ -88,7 +88,7 @@ class TerminalDescentListenerTest {
 
     @Test
     void terminalDescentStopsAVentAlreadyRunning() {
-        ShipAPI ship = ship("venting", 0, Map.of(TerminalDescentListener.HULL_DAMAGE_TAKEN_PERCENT_KEY, -25f));
+        ShipAPI ship = ship("venting", 0, Map.of(TerminalDescentListener.HULL_DAMAGE_TAKEN_MULT_KEY, -25f));
         float[] hull = {1000f};
         when(ship.getMaxHitpoints()).thenReturn(1000f);
         when(ship.getHitpoints()).thenAnswer(call -> hull[0]);

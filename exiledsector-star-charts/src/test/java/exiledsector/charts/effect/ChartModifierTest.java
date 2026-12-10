@@ -18,6 +18,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ChartModifierTest {
 
     @Test
+    void theOldTerminalDescentNameStillLoadsAsTheLessMultiplier() {
+        assertEquals(ChartModifier.CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT,
+                ChartModifier.byNameOrNull("CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT"));
+        assertEquals(ChartModifier.CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT,
+                ChartModifier.byNameOrNull("CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT"));
+    }
+
+    @Test
     void everyAnomalyLineTunesItsOwnKey() {
         Set<String> keys = new HashSet<>();
         for (ChartModifier effect : ChartModifier.values()) {

@@ -29,7 +29,7 @@ public final class PirateFrenzy extends ShipCombatListener implements Advanceabl
     private static final String MOD_ID_PREFIX = "exiledSector_pirateFrenzy_";
     private static final ScaledBonus FRENZY_BONUS = new ScaledBonus(
             fixed(WeaponStatFamily.RATE_OF_FIRE.target(WeaponScope.ALL), StatMode.PERCENT, RATE_OF_FIRE_PERCENT_PER_STACK),
-            fixed(scaled(WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL), -1f), StatMode.PERCENT, FLUX_COST_REDUCTION_PERCENT_PER_STACK),
+            fixed(scaled(WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL), -1f), StatMode.MULT, FLUX_COST_REDUCTION_PERCENT_PER_STACK),
             percent(liveStat(MutableShipStatsAPI::getFluxDissipation), FLUX_DISSIPATION_PERCENT_PER_STACK_KEY));
 
     private final ExpiringStacks frenzyStacks;

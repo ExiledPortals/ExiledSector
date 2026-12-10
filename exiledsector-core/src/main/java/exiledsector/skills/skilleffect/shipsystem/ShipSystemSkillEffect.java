@@ -19,6 +19,7 @@ import java.util.Set;
 import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
+import static exiledsector.skills.skilleffect.StatMode.MULT;
 import static exiledsector.skills.skilleffect.StatMode.PERCENT;
 import static exiledsector.skills.skilleffect.StatTarget.bonus;
 import static exiledsector.skills.skilleffect.StatTarget.dynamicMod;
@@ -28,6 +29,7 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
 
     SYSTEM_CHARGES_FLAT(statEffect(FLAT, bonus(MutableShipStatsAPI::getSystemUsesBonus), "stat.systemCharges", false)),
     SYSTEM_COOLDOWN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
+    SYSTEM_COOLDOWN_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
     SYSTEM_CHARGE_REGEN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemRegenBonus), "stat.shipSystemChargeRegeneration", false)),
     REPLACE_SYSTEM_WITH_CONCORD_SHIFT(new SystemSwapBacking(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID)),
     REPLACE_SYSTEM_WITH_FLEET_JUMP(new SystemSwapBacking(EmergentThreatsSubsystems.FLEET_JUMP_SYSTEM_ID)),
