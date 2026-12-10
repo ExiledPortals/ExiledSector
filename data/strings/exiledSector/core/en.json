@@ -589,7 +589,7 @@
     "effect.NON_BEAM_ENERGY_WEAPON_REFRACTION_FALLOFF_MULT": "Each refraction deals <bad>{value}%</bad> less damage than the shot before it.",
     "effect.BALLISTIC_HARDPOINT_KINETIC_TO_HIGH_EXPLOSIVE": "Kinetic damage from weapons in ballistic hardpoints is converted to high explosive damage.",
     "effect.BEAM_ENERGY_TO_HIGH_EXPLOSIVE": "Energy damage from beam weapons is converted to high explosive damage.",
-    "effect.ARMOR_BEAM_HIT_REFLECTION": "Beam hits on armor are reflected to the nearest enemy ship within half the beam's range that did not fire the beam, dealing <hl>{less}%</hl> less damage. Strikecraft are never chosen.",
+    "effect.ARMOR_BEAM_HIT_REFLECTION": "Beam hits on hull or armor are reflected to a random non-strikecraft enemy ship within half the beam's range, dealing <hl>{less}%</hl> less damage.",
     "effect.SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP": "All damage from weapons in small energy mounts is converted to EMP damage.",
     "effect.BALLISTIC_WEAPON_PIERCE_CHANCE_PERCENT": "Ballistic projectile hits on an enemy ship's armor or hull have a <good>{value}%</good> chance to pierce.",
     "effect.BALLISTIC_WEAPON_ADDITIONAL_PIERCES_FLAT.one": "Pierced ballistic shots can pierce <good>{value}</good> additional time.",

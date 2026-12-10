@@ -19,6 +19,7 @@ import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -69,22 +70,63 @@ class BeamReflectionListenerTest {
         return beam;
     }
 
+    private static float seventyPercentLess() {
+        return Mockito.floatThat(share -> Math.abs(share - 0.3f) < 1e-6f);
+    }
+
+    private static Random picking(int... indices) {
+        int[] next = {0};
+        return new Random() {
+            @Override
+            public int nextInt(int bound) {
+                return indices[next[0]++];
+            }
+        };
+    }
+
     @Test
-    void aBeamHitOnArmorIsReflectedAtSeventyPercentLessDamageToTheNearestEnemyThatDidNotFireIt() {
+    void aBeamHitOnHullOrArmorIsReflectedAtSeventyPercentLessDamageToARandomEnemyWhichMayBeTheFiringShip() {
         ShipAPI reflecting = reflectingShipAt(0f);
         ShipAPI firing = shipAt(100f, 1);
-        ShipAPI nearOther = shipAt(250f, 1);
-        ShipAPI farOther = shipAt(400f, 1);
-        ships.addAll(List.of(reflecting, firing, farOther, nearOther));
+        ShipAPI other = shipAt(250f, 1);
+        ships.addAll(List.of(reflecting, firing, other, shipAt(900f, 1), shipAt(150f, 0)));
+        Vector2f impact = new Vector2f(50f, 0f);
+        BeamAPI firstBeam = beamFiredBy(firing);
+        BeamAPI secondBeam = beamFiredBy(firing);
+
+        try (MockedConstruction<LionsGazeDrones> constructed = Mockito.mockConstruction(LionsGazeDrones.class)) {
+            BeamReflectionListener listener = new BeamReflectionListener(reflecting, picking(0, 1));
+            assertNull(listener.modifyDamageTaken(firstBeam, reflecting, mock(DamageAPI.class), impact, false));
+            listener.modifyDamageTaken(secondBeam, reflecting, mock(DamageAPI.class), impact, false);
+
+            LionsGazeDrones drones = constructed.constructed().get(0);
+            verify(drones).claim(firstBeam, List.of(firing));
+            verify(drones).refresh(eq(weapon), eq(reflecting), eq(firing), eq(impact), seventyPercentLess());
+            verify(drones).claim(secondBeam, List.of(other));
+            verify(drones).refresh(eq(weapon), eq(reflecting), eq(other), eq(impact), seventyPercentLess());
+        }
+    }
+
+    @Test
+    void aBeamKeepsReflectingAtTheSameShipUntilThatShipDies() {
+        ShipAPI reflecting = reflectingShipAt(0f);
+        ShipAPI firing = shipAt(100f, 1);
+        ShipAPI other = shipAt(250f, 1);
+        ships.addAll(List.of(reflecting, firing, other));
         BeamAPI beam = beamFiredBy(firing);
         Vector2f impact = new Vector2f(50f, 0f);
 
         try (MockedConstruction<LionsGazeDrones> constructed = Mockito.mockConstruction(LionsGazeDrones.class)) {
-            assertNull(new BeamReflectionListener(reflecting).modifyDamageTaken(beam, reflecting, mock(DamageAPI.class), impact, false));
+            BeamReflectionListener listener = new BeamReflectionListener(reflecting, picking(1, 0));
+            listener.modifyDamageTaken(beam, reflecting, mock(DamageAPI.class), impact, false);
+            listener.modifyDamageTaken(beam, reflecting, mock(DamageAPI.class), impact, false);
+            when(other.isAlive()).thenReturn(false);
+            ships.remove(other);
+            listener.modifyDamageTaken(beam, reflecting, mock(DamageAPI.class), impact, false);
 
             LionsGazeDrones drones = constructed.constructed().get(0);
-            verify(drones).claim(beam, List.of(nearOther));
-            verify(drones).refresh(eq(weapon), eq(reflecting), eq(nearOther), eq(impact), Mockito.floatThat(share -> Math.abs(share - 0.3f) < 1e-6f));
+            verify(drones, Mockito.times(2)).claim(beam, List.of(other));
+            verify(drones).claim(beam, List.of(firing));
         }
     }
 

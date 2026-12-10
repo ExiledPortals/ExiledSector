@@ -113,6 +113,15 @@ final class WeaponDroneFactory {
         return drone;
     }
 
+    static ShipAPI createReflection(ShipAPI reflectingShip, ShipAPI statsShip, WeaponAPI weapon, DamageDealtModifier firstListener) {
+        ShipAPI drone = Global.getCombatEngine().createFXDrone(variantFor(weapon));
+        setUp(reflectingShip, statsShip, drone);
+        drone.addListener(firstListener);
+        DealtDamage.creditDroneTo(drone, reflectingShip);
+        Global.getCombatEngine().addEntity(drone);
+        return drone;
+    }
+
     static <T> T createSingleShot(ShipAPI firingShip, WeaponAPI weapon, Function<ShipAPI, T> controllerFactory) {
         ShipVariantAPI variant = variantFor(weapon);
         ProjectileWeaponSpecAPI shared = (ProjectileWeaponSpecAPI) Global.getSettings().getWeaponSpec(weapon.getSpec().getWeaponId());
@@ -153,16 +162,20 @@ final class WeaponDroneFactory {
     }
 
     private static void setUp(ShipAPI firingShip, ShipAPI drone) {
+        setUp(firingShip, firingShip, drone);
+    }
+
+    private static void setUp(ShipAPI ownerShip, ShipAPI statsShip, ShipAPI drone) {
         drone.setLayer(CombatEngineLayers.ABOVE_SHIPS_AND_MISSILES_LAYER);
-        drone.setOwner(firingShip.getOwner());
+        drone.setOwner(ownerShip.getOwner());
         drone.setDrone(true);
-        drone.getAIFlags().setFlag(AIFlags.DRONE_MOTHERSHIP, MOTHERSHIP_FLAG_DURATION, firingShip);
+        drone.getAIFlags().setFlag(AIFlags.DRONE_MOTHERSHIP, MOTHERSHIP_FLAG_DURATION, ownerShip);
         drone.setCollisionClass(CollisionClass.NONE);
         drone.giveCommand(ShipCommand.SELECT_GROUP, null, 0);
         drone.getMutableStats().getHullDamageTakenMult().modifyMult(INVULNERABLE_MOD_ID, 0f);
-        assignCaptain(drone, firingShip.getCaptain());
-        WeaponDroneStats.mirror(firingShip.getMutableStats(), drone.getMutableStats());
-        if (InstantBeams.active(firingShip.getMutableStats())) {
+        assignCaptain(drone, statsShip.getCaptain());
+        WeaponDroneStats.mirror(statsShip.getMutableStats(), drone.getMutableStats());
+        if (InstantBeams.active(statsShip.getMutableStats())) {
             InstantBeams.apply(drone);
         }
     }

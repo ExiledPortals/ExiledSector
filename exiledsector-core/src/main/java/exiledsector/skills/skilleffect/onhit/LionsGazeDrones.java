@@ -30,11 +30,26 @@ final class LionsGazeDrones {
     private static final String SHARE_MOD_ID = "exiledSector_splitBeamDroneShare";
 
     private final ShipAPI firingShip;
+    private final boolean usesBeamOwnerStats;
     private final Map<SplitKey, SplitDrone> drones = new HashMap<>();
     private final Map<BeamAPI, BeamClaim> claimsByBeam = new HashMap<>();
 
     LionsGazeDrones(ShipAPI firingShip) {
+        this(firingShip, false);
+    }
+
+    private LionsGazeDrones(ShipAPI firingShip, boolean usesBeamOwnerStats) {
         this.firingShip = firingShip;
+        this.usesBeamOwnerStats = usesBeamOwnerStats;
+    }
+
+    static LionsGazeDrones reflections(ShipAPI reflectingShip) {
+        return new LionsGazeDrones(reflectingShip, true);
+    }
+
+    private ShipAPI statsShipFor(WeaponAPI weapon) {
+        ShipAPI beamOwner = usesBeamOwnerStats ? weapon.getShip() : null;
+        return beamOwner != null ? beamOwner : firingShip;
     }
 
     void refresh(WeaponAPI weapon, ShipAPI primaryTarget, ShipAPI splitTarget, Vector2f impactPoint, float share) {
@@ -86,7 +101,10 @@ final class LionsGazeDrones {
 
     private SplitDrone start(SplitKey key, WeaponAPI weapon) {
         ShareListener shareListener = new ShareListener();
-        ShipAPI droneShip = WeaponDroneShell.buildOrMarkUnsupported(() -> WeaponDroneFactory.create(firingShip, weapon, shareListener),
+        ShipAPI statsShip = statsShipFor(weapon);
+        ShipAPI droneShip = WeaponDroneShell.buildOrMarkUnsupported(() -> statsShip == firingShip
+                        ? WeaponDroneFactory.create(firingShip, weapon, shareListener)
+                        : WeaponDroneFactory.createReflection(firingShip, statsShip, weapon, shareListener),
                 weapon, weapon.getId(), WeaponDroneFactory::markBeamUnsupported, LOG, "Beam splitting", "splits without a drone");
         if (droneShip == null) {
             return null;
@@ -94,9 +112,9 @@ final class LionsGazeDrones {
         if (HelixBeams.firesHelix(weapon)) {
             HelixBeams.apply(droneShip);
         }
-        SplitDrone split = new SplitDrone(key, droneShip, shareListener);
+        SplitDrone split = new SplitDrone(key, droneShip, shareListener, statsShip);
         split.markSourceMount(weapon);
-        WeaponDroneStats.mirrorTimeMult(firingShip.getMutableStats(), droneShip.getMutableStats());
+        WeaponDroneStats.mirrorTimeMult(statsShip.getMutableStats(), droneShip.getMutableStats());
         split.droneShip.addListener(split);
         return split;
     }
@@ -116,22 +134,24 @@ final class LionsGazeDrones {
         private final WeaponAPI droneWeapon;
         private final ShipAPI splitTarget;
         private final ShareListener shareListener;
+        private final ShipAPI statsShip;
         private final Vector2f impactPoint = new Vector2f();
         private final Vector2f origin = new Vector2f();
         private float secondsSinceRefresh;
         private float secondsSinceMirror;
 
-        private SplitDrone(SplitKey splitKey, ShipAPI droneShip, ShareListener shareListener) {
+        private SplitDrone(SplitKey splitKey, ShipAPI droneShip, ShareListener shareListener, ShipAPI statsShip) {
             super(droneShip);
             this.splitKey = splitKey;
             this.droneWeapon = droneShip.getAllWeapons().get(0);
             this.splitTarget = splitKey.splitTarget();
             this.shareListener = shareListener;
+            this.statsShip = statsShip;
         }
 
         @Override
         ShipAPI firingShip() {
-            return firingShip;
+            return statsShip;
         }
 
         private void retarget(Vector2f newImpactPoint, Vector2f newOrigin, float share) {
@@ -149,8 +169,9 @@ final class LionsGazeDrones {
         @Override
         void advanceState(float amount) {
             boolean firingShipGone = !firingShip.isAlive();
-            if (!firingShipGone) {
-                WeaponDroneStats.mirrorTimeMult(firingShip.getMutableStats(), droneShip.getMutableStats());
+            boolean statsShipAlive = statsShip.isAlive();
+            if (statsShipAlive) {
+                WeaponDroneStats.mirrorTimeMult(statsShip.getMutableStats(), droneShip.getMutableStats());
             }
             secondsSinceRefresh += amount;
             boolean sharing = secondsSinceRefresh <= SPLIT_TIMEOUT_SECONDS;
@@ -163,8 +184,8 @@ final class LionsGazeDrones {
                 return;
             }
             secondsSinceMirror += amount;
-            if (!firingShipGone && secondsSinceMirror >= STAT_MIRROR_INTERVAL_SECONDS) {
-                WeaponDroneStats.mirror(firingShip.getMutableStats(), droneShip.getMutableStats());
+            if (statsShipAlive && secondsSinceMirror >= STAT_MIRROR_INTERVAL_SECONDS) {
+                WeaponDroneStats.mirror(statsShip.getMutableStats(), droneShip.getMutableStats());
                 secondsSinceMirror = 0f;
             }
             float angle = VectorUtils.getAngle(origin, splitTarget.getLocation());

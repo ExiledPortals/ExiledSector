@@ -126,6 +126,30 @@ class SplitBeamDronesTest {
         }
     }
 
+    @Test
+    void reflectionDronesFightForTheReflectingShipWithTheStatsOfTheShipThatFiredTheBeam() {
+        game.engine();
+        ShipAPI reflecting = liveFiringShip(1f);
+        ShipAPI beamOwner = liveFiringShip(1f);
+        WeaponAPI beamWeapon = mock(WeaponAPI.class);
+        when(beamWeapon.getShip()).thenReturn(beamOwner);
+        ShipAPI drone = droneWith(mock(WeaponAPI.class));
+
+        try (MockedStatic<WeaponDroneFactory> factory = Mockito.mockStatic(WeaponDroneFactory.class)) {
+            factory.when(() -> WeaponDroneFactory.createReflection(Mockito.eq(reflecting), Mockito.eq(beamOwner), Mockito.eq(beamWeapon), any()))
+                    .thenReturn(drone);
+            LionsGazeDrones.reflections(reflecting).refresh(beamWeapon, shieldedShipAtOrigin(100f), liveTarget(new Vector2f(500f, 0f)),
+                    new Vector2f(100f, 0f), 0.3f);
+            Mockito.clearInvocations(reflecting, beamOwner);
+
+            selfTickingListenerOn(drone).advance(0.26f);
+
+            factory.verify(() -> WeaponDroneFactory.create(any(), any(), any()), never());
+            verify(beamOwner, Mockito.atLeastOnce()).getMutableStats();
+            verify(reflecting, never()).getMutableStats();
+        }
+    }
+
     private static float shareDealtBy(DamageDealtModifier shareListener) {
         DamageAPI beamHit = mock(DamageAPI.class);
         MutableStat modifier = new MutableStat(1f);
