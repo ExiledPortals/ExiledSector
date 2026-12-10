@@ -13,7 +13,7 @@ import java.util.Map;
 final class FamiliarFoeListener extends DamageTakenReductionListener {
 
     static final String PERCENT_PER_HIT_KEY = "exiledSector_familiarFoePercentPerHit";
-    static final float MAX_REDUCTION_PERCENT = 30f;
+    static final float MAX_REDUCTION_PERCENT = 20f;
     static final float BEAM_COUNT_SECONDS = 1f;
     private static final String MOD_ID_PREFIX = "exiledSector_familiarFoe_";
 

@@ -210,4 +210,61 @@ class SkillTypeDataTest {
         }
         assertEquals(List.of(), violations);
     }
+
+    private static float magnitude(JSONArray effects, String effectName) throws Exception {
+        float total = 0f;
+        for (int index = 0; effects != null && index < effects.length(); index++) {
+            JSONObject effect = effects.getJSONObject(index);
+            if (effectName.equals(effect.getString("effect"))) {
+                total += (float) effect.getDouble("magnitude");
+            }
+        }
+        return total;
+    }
+
+    private static float baseMagnitude(String typeId, String effectName) throws Exception {
+        return magnitude(typesById.get(typeId).getJSONArray("effects"), effectName);
+    }
+
+    private static float integratedMagnitude(String typeId, String effectName) throws Exception {
+        return magnitude(typesById.get(typeId).getJSONObject("integrated").getJSONArray("effects"), effectName);
+    }
+
+    @Test
+    void phaseAnchorBoostsLikeVanillaPhaseAnchorsOneAndAHalfTimesMultiplier() throws Exception {
+        assertEquals(50f, baseMagnitude("phase_anchor", "COMBAT_BOOST_WHILE_PHASED"));
+        assertEquals(50f, integratedMagnitude("phase_anchor", "COMBAT_BOOST_WHILE_PHASED"));
+    }
+
+    @Test
+    void theResistantFluxConduitsWheelAddsUpToVanillaResistantFluxConduitsVentRate() throws Exception {
+        JSONObject notable = treeNodes.stream().filter(node -> "resistant_flux_conduits".equals(node.optString("type"))).findFirst().orElseThrow();
+        String wheelAnchor = notable.getString("orbitAnchorId");
+        float ventRate = 0f;
+        int wheelNodes = 0;
+        for (JSONObject node : treeNodes) {
+            if (wheelAnchor.equals(node.optString("orbitAnchorId"))) {
+                ventRate += baseMagnitude(node.getString("type"), "VENT_RATE_PERCENT");
+                wheelNodes++;
+            }
+        }
+
+        assertEquals(4, wheelNodes);
+        assertEquals(25f, ventRate);
+        assertEquals(10f, baseMagnitude("resistant_flux_conduits", "VENT_RATE_PERCENT"));
+    }
+
+    @Test
+    void hypatiaPatternWarpfieldGrantsIncreasedEnergyDamageAndRateOfFire() throws Exception {
+        assertEquals(5f, baseMagnitude("hypatia_pattern_warpfield", "ENERGY_WEAPON_DAMAGE_PERCENT"));
+        assertEquals(15f, baseMagnitude("hypatia_pattern_warpfield", "ENERGY_WEAPON_RATE_OF_FIRE_PERCENT"));
+        assertEquals(10f, integratedMagnitude("hypatia_pattern_warpfield", "ENERGY_WEAPON_DAMAGE_PERCENT"));
+        assertEquals(20f, integratedMagnitude("hypatia_pattern_warpfield", "ENERGY_WEAPON_RATE_OF_FIRE_PERCENT"));
+    }
+
+    @Test
+    void haveWeDoneThisBeforeReducesDamageByHalfAPercentForEachHit() throws Exception {
+        assertEquals(0.5f, baseMagnitude("have_we_done_this_before", "DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT"));
+        assertEquals(0.75f, integratedMagnitude("have_we_done_this_before", "DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT"));
+    }
 }

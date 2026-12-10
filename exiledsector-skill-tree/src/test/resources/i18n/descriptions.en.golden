@@ -1126,12 +1126,12 @@ effect|DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage taken.
 effect|DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased damage taken.
 effect|DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced damage taken.
 effect|DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced damage taken.
-effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|1.0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
-effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|10.0	0	<good>10%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
-effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|12.5	0	<good>12.5%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
-effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|100.0	0	<good>100%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
-effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|-10.0	0	<good>-10%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
-effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|-12.5	0	<good>-12.5%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>30%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|1.0	0	<good>1%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|10.0	0	<good>10%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|12.5	0	<good>12.5%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|100.0	0	<good>100%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|-10.0	0	<good>-10%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
+effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|-12.5	0	<good>-12.5%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
 effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|1.0	0	<good>1%</good> reduced damage taken while retreating.
 effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|10.0	0	<good>10%</good> reduced damage taken while retreating.
 effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|12.5	0	<good>12.5%</good> reduced damage taken while retreating.
