@@ -27,6 +27,14 @@ public final class BallisticAsEnergy {
         return weapon.getType() == WeaponAPI.WeaponType.BALLISTIC && ship != null && active(ship.getMutableStats());
     }
 
+    public static boolean nonBeamCountsAsEnergy(WeaponAPI weapon) {
+        return weapon != null && !weapon.isBeam() && countsAsEnergy(weapon);
+    }
+
+    public static boolean beamCountsAsEnergy(WeaponAPI weapon) {
+        return weapon != null && weapon.isBeam() && countsAsEnergy(weapon);
+    }
+
     public static ScopedWeaponEffect ballisticCounterpart(SkillEffect effect) {
         if (!(effect instanceof ScopedWeaponEffect weaponEffect)
                 || (weaponEffect.scope() != WeaponScope.ENERGY && weaponEffect.scope() != WeaponScope.NON_BEAM_ENERGY)) {

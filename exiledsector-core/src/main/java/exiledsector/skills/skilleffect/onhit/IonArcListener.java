@@ -5,7 +5,6 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.EmpArcEntityAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.compat.CombatGlow;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
@@ -50,16 +49,12 @@ final class IonArcListener extends HitSideEffectListener {
     protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         ShipAPI hitShip = CombatQueries.hostileShip(ownerShip, target);
         if (!shieldHit || !(param instanceof DamagingProjectileAPI projectile) || hitShip == null
-                || !isEnergyProjectile(projectile.getWeapon()) || !ownerIsAliveNotHulk()) {
+                || !BallisticAsEnergy.nonBeamCountsAsEnergy(projectile.getWeapon()) || !ownerIsAliveNotHulk()) {
             return;
         }
         if (random.nextFloat() < arcChance(magnitude(CHANCE_AT_FULL_HARD_FLUX_KEY), hitShip)) {
             arc(hitShip, point, damage.getDamage());
         }
-    }
-
-    private static boolean isEnergyProjectile(WeaponAPI weapon) {
-        return weapon != null && !weapon.isBeam() && BallisticAsEnergy.countsAsEnergy(weapon);
     }
 
     private void arc(ShipAPI hitShip, Vector2f point, float shotDamage) {

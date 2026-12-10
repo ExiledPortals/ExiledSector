@@ -34,7 +34,7 @@ public final class RiftStrike {
     }
 
     public static boolean firesRifts(WeaponAPI weapon) {
-        return weapon != null && !weapon.isBeam() && BallisticAsEnergy.countsAsEnergy(weapon);
+        return BallisticAsEnergy.nonBeamCountsAsEnergy(weapon);
     }
 
     public static boolean beamFiresRifts(WeaponSpecAPI weaponSpec, boolean ballisticCountsAsEnergy) {
@@ -46,7 +46,7 @@ public final class RiftStrike {
     }
 
     public static boolean beamFiresRifts(WeaponAPI weapon) {
-        return weapon != null && weapon.isBeam() && BallisticAsEnergy.countsAsEnergy(weapon);
+        return BallisticAsEnergy.beamCountsAsEnergy(weapon);
     }
 
     public static float baseRiftDamage(WeaponSpecAPI weaponSpec) {
