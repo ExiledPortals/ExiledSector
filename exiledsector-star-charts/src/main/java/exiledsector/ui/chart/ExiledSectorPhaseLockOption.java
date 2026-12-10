@@ -9,7 +9,6 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MarketConditionSpecAPI;
-import com.fs.starfarer.api.impl.campaign.rulecmd.BaseCommandPlugin;
 import com.fs.starfarer.api.impl.campaign.rulecmd.FireAll;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.phasing.PhaseLock;
@@ -22,20 +21,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public final class ExiledSectorPhaseLockOption extends BaseCommandPlugin {
+public final class ExiledSectorPhaseLockOption extends OrderedOptionCommand {
 
     public static final String OPTION_ID = "exiledSector_phaseLock";
     static final String LOCK = "lock";
     static final int OPTION_ORDER = 5;
 
-    @Override
-    public boolean doesCommandAddOptions() {
-        return true;
-    }
-
-    @Override
-    public int getOptionOrder(List<Misc.Token> params, Map<String, MemoryAPI> memoryMap) {
-        return OPTION_ORDER;
+    public ExiledSectorPhaseLockOption() {
+        super(OPTION_ORDER);
     }
 
     @Override
@@ -49,7 +42,7 @@ public final class ExiledSectorPhaseLockOption extends BaseCommandPlugin {
         if (offer == null) {
             return false;
         }
-        if (params != null && !params.isEmpty() && LOCK.equals(params.get(0).getString(memoryMap))) {
+        if (firstParamIs(LOCK, params, memoryMap)) {
             PhasedPlanetRecord lock = PhaseLock.lock(sector, (PlanetAPI) target);
             if (lock != null) {
                 VanillaText.plainPara(dialog.getTextPanel(), lockedText(lock, PhaseLock.idleGateMarket(sector)));
