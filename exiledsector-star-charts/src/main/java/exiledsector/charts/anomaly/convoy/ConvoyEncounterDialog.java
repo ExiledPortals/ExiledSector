@@ -26,10 +26,8 @@ public class ConvoyEncounterDialog extends AnomalyDialog {
         VanillaText.plainPara(text(), I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.encounter.description")
                 .arg("fleet", fleetName).text()));
         if (script != null) {
-            int tier = script.tier();
             ConvoyState convoy = ConvoyScript.convoyOf(fleet);
-            VanillaText.addPara(text(), I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.intel.manifest")
-                    .arg("cargo", ConvoyCargo.manifest(tier, convoy)).styled()), Misc.getTextColor());
+            VanillaText.addPara(text(), ConvoyCargo.manifestLine(script.tier(), convoy), Misc.getTextColor());
         }
         OptionPanelAPI options = options();
         options.clearOptions();

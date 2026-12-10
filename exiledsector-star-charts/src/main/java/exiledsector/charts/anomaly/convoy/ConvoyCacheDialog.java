@@ -56,13 +56,11 @@ public class ConvoyCacheDialog extends AnomalyDialog {
         if (caches.isEmpty()) {
             VanillaText.plainPara(text(), I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.cache.empty").arg("planet", planetName).text()));
         } else {
-            int tier = script.tier();
             Set<String> feedstockIds = new HashSet<>();
             caches.forEach(convoy -> feedstockIds.addAll(convoy.feedstock().keySet()));
             VanillaText.plainPara(text(), I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.cache.description")
                     .arg("planet", planetName).text()));
-            VanillaText.addPara(text(), I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.intel.manifest")
-                    .arg("cargo", ConvoyCargo.manifest(tier, feedstockIds)).styled()), Misc.getTextColor());
+            VanillaText.addPara(text(), ConvoyCargo.manifestLine(script.tier(), feedstockIds), Misc.getTextColor());
             options.addOption(Translation.gameText("chart.anomaly.supply_convoy.cache.option.raid"), RAID_OPTION);
         }
         options.addOption(Translation.gameText("chart.anomaly.supply_convoy.cache.option.continue"), CONTINUE);

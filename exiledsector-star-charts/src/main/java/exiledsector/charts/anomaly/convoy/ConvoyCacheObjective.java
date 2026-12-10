@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.MarketCMD.RaidDangerLevel;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.ChartRaidObjective;
 import exiledsector.ui.VanillaText;
@@ -32,11 +31,9 @@ public class ConvoyCacheObjective extends ChartRaidObjective {
 
     @Override
     protected void describe(TooltipMakerAPI tooltip) {
-        int tier = script.tier();
         ConvoyState convoy = script.convoy(convoyIndex);
         VanillaText.plainPara(tooltip, Translation.gameText("chart.anomaly.supply_convoy.cache.objective.tooltip"), 0f, Misc.getTextColor());
-        VanillaText.addPara(tooltip, I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.intel.manifest").arg("cargo", ConvoyCargo.manifest(tier, convoy))
-                .styled()), ConvoyIntel.PARAGRAPH_PAD, Misc.getTextColor());
+        VanillaText.addPara(tooltip, ConvoyCargo.manifestLine(script.tier(), convoy), ConvoyIntel.PARAGRAPH_PAD, Misc.getTextColor());
     }
 
     @Override
