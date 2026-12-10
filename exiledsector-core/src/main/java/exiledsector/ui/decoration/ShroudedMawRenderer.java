@@ -88,6 +88,7 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
     private static final Color DARKNESS = new Color(6, 0, 3);
 
     private final TexturedQuadBatch quadBatch = new TexturedQuadBatch();
+    private final Puff[] shroudPuffs = new Puff[SHROUD_PUFFS];
 
     ShroudedMawRenderer(List<ShroudedMaw> maws) {
         super(maws);
@@ -116,7 +117,8 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
         if (sheet != null) {
             try (TexturedQuadBatch quads = quadBatch.beginNormal(sheet)) {
                 for (int index = 0; index < SHROUD_PUFFS; index++) {
-                    drawPuff(quads, placement, shroudPuff(index, elapsedSeconds), 1f, SHROUD, alphaMult * SHROUD_ALPHA);
+                    shroudPuffs[index] = shroudPuff(index, elapsedSeconds);
+                    drawPuff(quads, placement, shroudPuffs[index], 1f, SHROUD, alphaMult * SHROUD_ALPHA);
                 }
                 for (int index = 0; index < DARK_PUFFS; index++) {
                     drawPuff(quads, placement, darkPuff(index, elapsedSeconds), 1f, DARKNESS, alphaMult * DARK_ALPHA);
@@ -140,8 +142,7 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
         }
         if (sheet != null) {
             try (TexturedQuadBatch quads = quadBatch.beginAdditive(sheet)) {
-                for (int index = 0; index < SHROUD_PUFFS; index++) {
-                    Puff puff = shroudPuff(index, elapsedSeconds);
+                for (Puff puff : shroudPuffs) {
                     if (puff.flash() > 0f) {
                         drawPuff(quads, placement, puff, FLASH_SIZE_MULT, SHROUD_FLASH, alphaMult * puff.flash());
                     }
