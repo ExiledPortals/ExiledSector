@@ -118,8 +118,20 @@ public interface SkillEffect extends ModifierEffect {
         return statMode() == StatMode.MULT;
     }
 
+    default boolean combinesAsReduction() {
+        return false;
+    }
+
+    default boolean isPooled() {
+        return isMultiplicative() || combinesAsReduction();
+    }
+
     static float addedMultiplier(float totalMagnitude) {
         return Math.max(totalMagnitude, -100f);
+    }
+
+    static float combinedReduction(float totalMagnitude) {
+        return Math.min(totalMagnitude, 100f);
     }
 
     static SkillEffect byName(String name) {

@@ -29,6 +29,7 @@ import java.util.List;
 
 import static exiledsector.skills.skilleffect.Backings.flagListener;
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 
 public enum SpecialSkillEffect implements BackedSkillEffect {
 
@@ -53,7 +54,7 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
         }
     },
     HEARTLESS_ARMOR_RESTORE_PERCENT(listener(HeartlessStacks.ARMOR_RESTORE_PERCENT_KEY, HeartlessStacks.class, HeartlessStacks::new)),
-    HEARTLESS_ARMOR_MULT_PER_STACK(listener(HeartlessStacks.ARMOR_PERCENT_PER_STACK_KEY, HeartlessStacks.class, HeartlessStacks::new)),
+    HEARTLESS_ARMOR_MULT_PER_STACK(multiplierListener(HeartlessStacks.ARMOR_PERCENT_PER_STACK_KEY, HeartlessStacks.class, HeartlessStacks::new)),
     HEARTLESS_MOBILITY_PENALTY_PERCENT_PER_STACK(listener(HeartlessStacks.MOBILITY_PENALTY_PERCENT_PER_STACK_KEY,
             HeartlessStacks.class, HeartlessStacks::new)),
     HEARTLESS_FLUX_DISSIPATION_PERCENT_PER_STACK(listener(HeartlessStacks.FLUX_DISSIPATION_PERCENT_PER_STACK_KEY,
@@ -113,7 +114,7 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
                     EffectText.msg(this, "bullet").arg("value", magnitude).arg("range", SacrificeListener.RANGE).styled()));
         }
     },
-    SACRIFICE_DAMAGE_TAKEN_MULT(listener(SacrificeListener.DAMAGE_TAKEN_PERCENT_KEY, SacrificeListener.class, SacrificeListener::new)) {
+    SACRIFICE_DAMAGE_TAKEN_MULT(multiplierListener(SacrificeListener.DAMAGE_TAKEN_PERCENT_KEY, SacrificeListener.class, SacrificeListener::new)) {
         @Override
         public StyledText description(float magnitude) {
             return EffectText.signed(this, magnitude).arg("seconds", SacrificeListener.WARD_SECONDS).styled();

@@ -68,7 +68,7 @@ public final class EffectTotals {
         Map<SkillEffect, Float> permanentTotals = permanentTotals(totalsByDuration.getOrDefault(PERMANENT, Map.of()));
         Map<SkillEffect, Float> pooledMultipliers = new LinkedHashMap<>();
         permanentTotals.forEach((effect, total) -> {
-            if (effect.isMultiplicative()) {
+            if (effect.isPooled()) {
                 pooledMultipliers.put(effect, total);
             }
         });
@@ -119,16 +119,32 @@ public final class EffectTotals {
 
     public static Map<SkillEffect, Float> permanentTotals(Map<SkillEffect, Float> sums) {
         Map<SkillEffect, Float> totals = new LinkedHashMap<>();
-        sums.forEach((effect, sum) -> totals.put(effect, effect.isMultiplicative() ? SkillEffect.addedMultiplier(sum) : sum));
+        sums.forEach((effect, sum) -> totals.put(effect, permanentTotal(effect, sum)));
         return totals;
     }
 
+    private static float permanentTotal(SkillEffect effect, float sum) {
+        if (effect.isMultiplicative()) {
+            return SkillEffect.addedMultiplier(sum);
+        }
+        return effect.combinesAsReduction() ? SkillEffect.combinedReduction(sum) : sum;
+    }
+
     public static float combined(SkillEffect effect, float firstMagnitude, float secondMagnitude) {
-        return effect.isMultiplicative() ? compounded(firstMagnitude, secondMagnitude) : firstMagnitude + secondMagnitude;
+        if (effect.isMultiplicative()) {
+            return compounded(firstMagnitude, secondMagnitude);
+        }
+        return effect.combinesAsReduction() ? reduced(firstMagnitude, secondMagnitude) : firstMagnitude + secondMagnitude;
     }
 
     static float compounded(float firstMultiplier, float secondMultiplier) {
         return ((1f + firstMultiplier / 100f) * (1f + secondMultiplier / 100f) - 1f) * 100f;
+    }
+
+    static float reduced(float firstReduction, float secondReduction) {
+        float firstKept = 1f - SkillEffect.combinedReduction(firstReduction) / 100f;
+        float secondKept = 1f - SkillEffect.combinedReduction(secondReduction) / 100f;
+        return (1f - firstKept * secondKept) * 100f;
     }
 
     public List<EffectContribution> contributions() {

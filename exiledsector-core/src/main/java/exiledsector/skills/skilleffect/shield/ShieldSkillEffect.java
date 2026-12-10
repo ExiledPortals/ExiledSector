@@ -25,6 +25,8 @@ import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.reductionListener;
+import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.MULT;
@@ -118,7 +120,7 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
     SHIELD_ABSORPTION_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getShieldAbsorptionMult), StatNames.DAMAGE_TAKEN_BY_SHIELDS, true)),
     SHIELD_DAMAGE_TAKEN_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult), StatNames.DAMAGE_TAKEN_BY_SHIELDS, true)),
     SHIELD_DAMAGE_TAKEN_WITHOUT_CAPTAIN_MULT(GatedStatEffect.withoutCaptain(MULT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult), true)),
-    UNSTABLE_SHIELD_DAMAGE_TAKEN_MULT(listener(UnstableShieldsListener.DAMAGE_TAKEN_PERCENT_KEY, UnstableShieldsListener.class,
+    UNSTABLE_SHIELD_DAMAGE_TAKEN_MULT(multiplierListener(UnstableShieldsListener.DAMAGE_TAKEN_PERCENT_KEY, UnstableShieldsListener.class,
             UnstableShieldsListener::new)) {
         @Override
         public StyledText description(float magnitude) {
@@ -231,7 +233,7 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
     BALLISTIC_SHIELD_PHASE_THROUGH_CHANCE_PERCENT(listener(ShieldPhaseThroughListener.BALLISTIC_CHANCE_PERCENT_KEY,
             ShieldPhaseThroughListener.class, ShieldPhaseThroughListener::new)),
     SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT(CriticalHitStatEffect.criticalTaken(PERCENT, CriticalHits.Stat.EXTRA_DAMAGE_TAKEN_ON_SHIELDS)),
-    SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT(listener(AutomatedShieldDamageListener.REDUCTION_PERCENT_KEY,
+    SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT(reductionListener(AutomatedShieldDamageListener.REDUCTION_PERCENT_KEY,
             AutomatedShieldDamageListener.class, AutomatedShieldDamageListener::new)),
     SHIELD_ABSORB_RATE_OF_FIRE_PERCENT(listener(AbsorbReserveListener.RATE_OF_FIRE_PERCENT_KEY,
             AbsorbReserveListener.class, AbsorbReserveListener::new)) {

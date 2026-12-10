@@ -59,9 +59,7 @@ public final class ChartRelays {
             if (synced(sector.getClock(), playerFleet, relay, slot.kind())) {
                 RelayStates.add(run, slot, RelayStates.SYNCED);
                 announce("chart.anomaly.relay_network.message.synced", relay);
-                if (wakeIfReady(run, system, relay, slot)) {
-                    RelayLogIntel.report(sector, run);
-                }
+                wakeIfReady(run, system, relay, slot);
                 changed = true;
             }
         }
@@ -133,6 +131,7 @@ public final class ChartRelays {
         if (!RelayStates.readyToWake(run, slot) || !wake(run, system, relay, slot)) {
             return false;
         }
+        RelayLogIntel.report(Global.getSector(), run);
         for (String message : RelayText.wokenMessages(run, relay.getName(), RelayStages.liveStage(Global.getSector(), run))) {
             CampaignMessages.plain(message, MESSAGE_COLOUR);
         }

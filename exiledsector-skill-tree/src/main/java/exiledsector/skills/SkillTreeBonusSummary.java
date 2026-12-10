@@ -81,7 +81,7 @@ public final class SkillTreeBonusSummary {
             List<SkillTypeEffect> effects = new ArrayList<>();
             group.totals().forEach((effect, total) -> {
                 float shownTotal = rounded(total);
-                if ((!effect.isMultiplicative() || shownTotal != 0f) && (!permanent || permanentShown.test(effect))) {
+                if ((!effect.isPooled() || shownTotal != 0f) && (!permanent || permanentShown.test(effect))) {
                     effects.add(new SkillTypeEffect(effect, shownTotal));
                 }
             });

@@ -4,19 +4,23 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.run.diagnostics.ChartCensus;
 import exiledsector.items.ItemStore;
+import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.ShipSkillData;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 final class HarnessBaseline {
 
-    private record MemberState(FleetMemberAPI member, float combatReadiness, float hullFraction) {
+    private record MemberState(FleetMemberAPI member, ShipVariantAPI variant, float combatReadiness, float hullFraction) {
     }
 
     private final LocationAPI fleetLocation;
@@ -26,6 +30,7 @@ final class HarnessBaseline {
     private final CargoAPI cargo;
     private final List<MemberState> members;
     private final List<PersistentSnapshot> persistentState;
+    private final Map<String, ShipSkillData> shipRecords;
     private final ChartCensus census;
 
     private HarnessBaseline(CampaignFleetAPI playerFleet, List<PersistentSnapshot> persistentState, ChartCensus census) {
@@ -36,10 +41,17 @@ final class HarnessBaseline {
         this.cargo = playerFleet.getCargo().createCopy();
         this.members = new ArrayList<>();
         for (FleetMemberAPI member : playerFleet.getFleetData().getMembersListCopy()) {
-            members.add(new MemberState(member, member.getRepairTracker().getCR(), member.getStatus().getHullFraction()));
+            members.add(new MemberState(member, member.getVariant().clone(), member.getRepairTracker().getCR(), member.getStatus().getHullFraction()));
         }
         this.persistentState = persistentState;
+        this.shipRecords = copiesOf(ShipSkillDataManager.all());
         this.census = census;
+    }
+
+    private static Map<String, ShipSkillData> copiesOf(Map<String, ShipSkillData> records) {
+        Map<String, ShipSkillData> copies = new LinkedHashMap<>();
+        records.forEach((shipId, shipData) -> copies.put(shipId, shipData.fullCopy()));
+        return copies;
     }
 
     static List<String> persistentKeys() {
@@ -64,6 +76,7 @@ final class HarnessBaseline {
         HarnessCampaign.movePlayerFleetTo(sector, fleetLocation, fleetX, fleetY);
         playerFleet.setVelocity(0f, 0f);
         playerFleet.setTransponderOn(transponderOn);
+        restoreShipRecords();
         restoreMembers(playerFleet);
         playerFleet.getCargo().clear();
         playerFleet.getCargo().addAll(cargo.createCopy());
@@ -72,6 +85,13 @@ final class HarnessBaseline {
             snapshot.restore(persistentData);
         }
         AtlasRuntime.invalidate();
+    }
+
+    private void restoreShipRecords() {
+        for (String shipId : List.copyOf(ShipSkillDataManager.all().keySet())) {
+            ShipSkillDataManager.remove(shipId);
+        }
+        copiesOf(shipRecords).forEach(ShipSkillDataManager::put);
     }
 
     private void restoreMembers(CampaignFleetAPI playerFleet) {
@@ -85,6 +105,7 @@ final class HarnessBaseline {
             if (!playerFleet.getFleetData().getMembersListCopy().contains(state.member())) {
                 playerFleet.getFleetData().addFleetMember(state.member());
             }
+            state.member().setVariant(state.variant().clone(), false, true);
             if (state.hullFraction() >= 1f) {
                 state.member().getStatus().repairFully();
             } else {

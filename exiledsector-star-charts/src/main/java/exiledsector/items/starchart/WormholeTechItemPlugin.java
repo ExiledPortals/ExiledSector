@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CargoTransferHandlerAPI;
 import com.fs.starfarer.api.campaign.impl.items.BaseSpecialItemPlugin;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.charts.wormhole.ColonyFreeAtlas;
 import exiledsector.i18n.Translation;
@@ -22,9 +23,12 @@ public class WormholeTechItemPlugin extends BaseSpecialItemPlugin {
         if (description != null && !description.isEmpty()) {
             VanillaText.plainPara(tooltip, description, TOOLTIP_PAD, Misc.getGrayColor());
         }
-        VanillaText.plainPara(tooltip, Translation.text(usageKey(itemId, WormholeGateway.researchGated(), ColonyFreeAtlas.active())), TOOLTIP_PAD,
-                Misc.getHighlightColor());
+        VanillaText.plainPara(tooltip, Translation.text(tooltipKey(itemId, StarChartSettings.enabled())), TOOLTIP_PAD, Misc.getHighlightColor());
         addCostLabel(tooltip, TOOLTIP_PAD, transferHandler, stackSource);
+    }
+
+    static String tooltipKey(String itemId, boolean starChartsEnabled) {
+        return starChartsEnabled ? usageKey(itemId, WormholeGateway.researchGated(), ColonyFreeAtlas.active()) : "wormholeTech.tooltip.disabled";
     }
 
     static String usageKey(String itemId, boolean researchMod, boolean colonyFree) {
@@ -44,7 +48,7 @@ public class WormholeTechItemPlugin extends BaseSpecialItemPlugin {
 
     @Override
     public boolean hasRightClickAction() {
-        return WormholeTechItems.BLUEPRINT.equals(itemId) && !WormholeGateway.researchGated();
+        return WormholeTechItems.BLUEPRINT.equals(itemId) && StarChartSettings.enabled() && !WormholeGateway.researchGated();
     }
 
     @Override

@@ -19,18 +19,22 @@ public final class OverchargeBreath extends BaseCustomUIPanelPlugin {
     static final float BREATH_SECONDS = 2.4f;
     static final float CALM_DEPTH = 0.5f;
     static final Color GLOW_PEAK = new Color(220, 255, 250);
+    static final int GLOW_STEPS = 64;
     private static final float ANCHOR_SIZE = 1f;
 
     private final LabelAPI label;
     private final Color[] baseColors;
     private final Color[] shownColors;
     private final int[] breathingSpans;
+    private final Color[][] breathedSteps;
+    private int shownStep = -1;
 
     private OverchargeBreath(LabelAPI label, Color[] colors, int[] breathingSpans) {
         this.label = label;
         this.baseColors = colors.clone();
         this.shownColors = colors.clone();
         this.breathingSpans = breathingSpans;
+        this.breathedSteps = new Color[breathingSpans.length][];
     }
 
     static void attach(TooltipMakerAPI tooltip, LabelAPI label, VanillaText.Prepared prepared) {
@@ -66,14 +70,35 @@ public final class OverchargeBreath extends BaseCustomUIPanelPlugin {
         return Math.round(Fade.lerp(from, to, fraction));
     }
 
+    static int glowStep(float glow) {
+        return Math.round(Math.max(0f, Math.min(1f, glow)) * GLOW_STEPS);
+    }
+
     @Override
     public void render(float alphaMult) {
-        float glow = glow(IconFxClock.seconds(), ItemAnimationSetting.mode());
-        for (int spanIndex : breathingSpans) {
+        int step = glowStep(glow(IconFxClock.seconds(), ItemAnimationSetting.mode()));
+        if (step == shownStep) {
+            return;
+        }
+        shownStep = step;
+        for (int span = 0; span < breathingSpans.length; span++) {
+            int spanIndex = breathingSpans[span];
             if (spanIndex < shownColors.length) {
-                shownColors[spanIndex] = breathed(baseColors[spanIndex], glow);
+                shownColors[spanIndex] = breathedStep(span, spanIndex, step);
             }
         }
         label.setHighlightColors(shownColors);
+    }
+
+    private Color breathedStep(int span, int spanIndex, int step) {
+        Color[] steps = breathedSteps[span];
+        if (steps == null) {
+            steps = new Color[GLOW_STEPS + 1];
+            breathedSteps[span] = steps;
+        }
+        if (steps[step] == null) {
+            steps[step] = breathed(baseColors[spanIndex], step / (float) GLOW_STEPS);
+        }
+        return steps[step];
     }
 }

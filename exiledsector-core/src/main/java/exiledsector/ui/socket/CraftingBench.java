@@ -258,12 +258,16 @@ public final class CraftingBench {
 
             @Override
             public void picked(Item item) {
-                benchPanel.load(item);
-                if (drawer && item != null) {
-                    picker.close();
-                } else {
-                    picker.changed(item);
-                }
+                benchPanel.load(item, loaded -> {
+                    if (picker == null) {
+                        return;
+                    }
+                    if (drawer && item != null && loaded == item) {
+                        picker.close();
+                    } else {
+                        picker.changed(loaded);
+                    }
+                });
             }
 
             @Override

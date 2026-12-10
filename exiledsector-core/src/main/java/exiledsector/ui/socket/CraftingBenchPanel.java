@@ -397,15 +397,20 @@ public final class CraftingBenchPanel extends HoloPanel {
     }
 
     public void load(Item item) {
+        load(item, settledItem -> {
+        });
+    }
+
+    public void load(Item item, Consumer<Item> settled) {
         queue(() -> {
-            if (item == loadedItem || (item != null && !support().accepts(item)) || itemBurst.started()) {
-                return;
+            if (item != loadedItem && (item == null || support().accepts(item)) && !itemBurst.started()) {
+                closeConfirm();
+                loadedItem = item;
+                noticeText = null;
+                socketFlair.restartLoad();
+                rebuildContent();
             }
-            closeConfirm();
-            loadedItem = item;
-            noticeText = null;
-            socketFlair.restartLoad();
-            rebuildContent();
+            settled.accept(loadedItem);
         });
     }
 

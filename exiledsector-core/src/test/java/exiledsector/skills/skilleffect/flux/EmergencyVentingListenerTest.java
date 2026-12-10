@@ -5,7 +5,9 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -61,6 +63,40 @@ class EmergencyVentingListenerTest {
 
         verify(flux, times(2)).stopOverload();
         verify(flux, times(2)).beginOverloadWithTotalBaseDuration(2f);
+    }
+
+    @Test
+    void theCutOverloadLastsTheCapAfterTheShipsOverloadTimeModifiers() {
+        FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
+        ShipAPI ship = ship(flux);
+        ship.getMutableStats().getOverloadTimeMod().modifyPercent("test", 50f);
+        EmergencyVentingListener listener = new EmergencyVentingListener(ship);
+        when(flux.isOverloadedOrVenting()).thenReturn(true);
+        when(flux.getOverloadTimeRemaining()).thenReturn(3.5f);
+
+        listener.advance(0.1f);
+
+        ArgumentCaptor<Float> baseSeconds = ArgumentCaptor.forClass(Float.class);
+        verify(flux).beginOverloadWithTotalBaseDuration(baseSeconds.capture());
+        assertEquals(2f, ship.getMutableStats().getOverloadTimeMod().computeEffective(baseSeconds.getValue()), 0.001f);
+    }
+
+    @Test
+    void anOverloadNoLongerThanTheCapIsNotRestarted() {
+        FluxTrackerAPI flux = mock(FluxTrackerAPI.class);
+        ShipAPI ship = ship(flux);
+        ship.getMutableStats().getOverloadTimeMod().modifyFlat("test", 3f);
+        EmergencyVentingListener listener = new EmergencyVentingListener(ship);
+        when(flux.isOverloadedOrVenting()).thenReturn(true);
+        when(flux.getOverloadTimeRemaining()).thenReturn(2.5f);
+        listener.advance(0.1f);
+
+        when(flux.getOverloadTimeRemaining()).thenReturn(2f);
+        ship.getMutableStats().getOverloadTimeMod().unmodify("test");
+        listener.advance(0.1f);
+
+        verify(flux, never()).stopOverload();
+        verify(flux, never()).beginOverloadWithTotalBaseDuration(anyFloat());
     }
 
     @Test

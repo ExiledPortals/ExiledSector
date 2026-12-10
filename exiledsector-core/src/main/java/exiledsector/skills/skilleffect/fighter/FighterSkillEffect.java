@@ -434,6 +434,11 @@ public enum FighterSkillEffect implements BackedSkillEffect {
             WingNumbersDamageListener.class, WingNumbersDamageListener::new)) {
 
         @Override
+        public boolean combinesAsReduction() {
+            return true;
+        }
+
+        @Override
         public StyledText description(float magnitude) {
             return EffectText.msg(this).arg("value", magnitude).arg("max", WingNumbersDamageListener.MAX_REDUCTION_PERCENT).styled();
         }

@@ -5,6 +5,7 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillType;
 import exiledsector.skills.tags.ThemeTags;
 
 import java.util.ArrayList;
@@ -49,10 +50,11 @@ final class NpcBuildLabel {
         }
         for (String nodeId : skillData.getAllocatedNodeIds()) {
             SkillNode node = SkillTree.get(nodeId);
-            if (node == null || node.getType().isChoice() || node.getType().getTier() == SkillTier.ROOT) {
+            SkillType effectiveType = node == null ? null : node.resolveEffectiveType(skillData);
+            if (effectiveType == null || effectiveType.isChoice() || effectiveType.getTier() == SkillTier.ROOT) {
                 continue;
             }
-            for (String tag : node.getType().getTags()) {
+            for (String tag : effectiveType.getTags()) {
                 if (ThemeTags.isThemeTag(tag)) {
                     themeCounts.merge(tag, 1, Integer::sum);
                 }

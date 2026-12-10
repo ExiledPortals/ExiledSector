@@ -311,6 +311,7 @@
     "wormholeTech.tooltip.upgrade.advanced": "存放在研究设施中以研究门户阵列，然后升级你的虫洞门户。",
     "wormholeTech.tooltip.upgrade.perfected": "存放在研究设施中以研究门户枢纽，然后升级你的虫洞门户。",
     "wormholeTech.tooltip.upgrade.noResearch": "仅用于知识宝库的研究。",
+    "wormholeTech.tooltip.disabled": "星图已在LunaLib设置中关闭。重新开启后才能使用此物品。",
     "wormholeTech.unlocked": "现在可以在你的殖民地建造虫洞门户了。",
     "wormholeTech.unlocked.atlas": "已获得外缘星图册能力。",
     "wormholeTech.tooltip.blueprint.atlas": "右键点击以解锁外缘星图册能力。",

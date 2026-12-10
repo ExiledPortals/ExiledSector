@@ -291,7 +291,7 @@ public class ShipSkillData {
         return copy;
     }
 
-    ShipSkillData fullCopy() {
+    public ShipSkillData fullCopy() {
         ShipSkillData copy = new ShipSkillData();
         copy.allocatedNodeIds.addAll(allocatedNodeIds);
         copy.choiceSelections = choiceSelections == null ? null : new LinkedHashMap<>(choiceSelections);

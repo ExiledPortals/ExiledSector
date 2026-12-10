@@ -6,6 +6,8 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
+import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
@@ -33,7 +35,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -227,6 +232,7 @@ class ChartRelaysTest {
 
     @Test
     void restoringPowerTakesTheCostOnceAndWakesASyncedRelay() {
+        IntelManagerAPI intelManager = game.intelManager();
         ChartRun run = run();
         StarSystemAPI system = mock(StarSystemAPI.class);
         SectorEntityToken array = RelayFixtures.relay(RelayKind.SENSOR_ARRAY, new Vector2f());
@@ -237,6 +243,7 @@ class ChartRelaysTest {
 
         assertFalse(ChartRelays.canAfford(cargo, cost));
         assertFalse(ChartRelays.restorePower(run, cargo, system, array, RelaySlot.of(RelayKind.SENSOR_ARRAY), cost));
+        verify(intelManager, never()).addIntel(any(IntelInfoPlugin.class), anyBoolean());
         when(cargo.getCommodityQuantity(Commodities.HEAVY_MACHINERY)).thenReturn(10f);
         RelayStates.add(run, RelaySlot.of(RelayKind.SENSOR_ARRAY), RelayStates.SYNCED);
 
@@ -246,6 +253,7 @@ class ChartRelaysTest {
         verify(cargo).removeCommodity(Commodities.HEAVY_MACHINERY, 10f);
         assertTrue(RelayStates.isWoken(run, RelaySlot.of(RelayKind.SENSOR_ARRAY)));
         verify(array).setFaction(Factions.PLAYER);
+        verify(intelManager).addIntel(any(RelayLogIntel.class), eq(false));
         assertFalse(ChartRelays.restorePower(run, cargo, system, array, RelaySlot.of(RelayKind.SENSOR_ARRAY), cost));
     }
 

@@ -33,6 +33,14 @@ class OverchargeBreathTest {
     }
 
     @Test
+    void theGlowIsSteppedSoEachShadeIsBuiltOnce() {
+        assertEquals(0, OverchargeBreath.glowStep(0f));
+        assertEquals(OverchargeBreath.GLOW_STEPS / 2, OverchargeBreath.glowStep(0.5f));
+        assertEquals(OverchargeBreath.GLOW_STEPS, OverchargeBreath.glowStep(1f));
+        assertEquals(OverchargeBreath.GLOW_STEPS, OverchargeBreath.glowStep(1.2f));
+    }
+
+    @Test
     void onlyOverchargedHighlightsBreathe() {
         StyledText text = StyledText.styled("7%", Style.OVERCHARGED).append(StyledText.styled(" more hull points.", Style.IMMUTABLE));
         VanillaText.Prepared prepared = VanillaText.prepare(text, SkillTreePanelStyle::standardHighlightColor);

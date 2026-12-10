@@ -40,6 +40,10 @@ public interface EffectBacking {
         return false;
     }
 
+    default boolean combinesAsReduction() {
+        return false;
+    }
+
     default boolean appliesToNpcShips() {
         return true;
     }

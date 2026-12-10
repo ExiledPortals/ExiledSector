@@ -32,6 +32,8 @@ import java.util.List;
 import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.reductionListener;
+import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.MULT;
@@ -211,7 +213,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
     WEAPON_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getWeaponDamageTakenMult), "stat.damageTakenByWeapons", true)),
     MISSILE_EJECTION_CHANCE_PERCENT(listener(MissileEjectionListener.CHANCE_PERCENT_KEY, MissileEjectionListener.class,
             MissileEjectionListener::new)),
-    DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT(listener(FamiliarFoeListener.PERCENT_PER_HIT_KEY, FamiliarFoeListener.class,
+    DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT(reductionListener(FamiliarFoeListener.PERCENT_PER_HIT_KEY, FamiliarFoeListener.class,
             FamiliarFoeListener::new)) {
         @Override
         public StyledText description(float magnitude) {
@@ -349,7 +351,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
             RiseFromTheAshesListener::new)),
     RISE_FROM_THE_ASHES_ARMOR_RESTORE_PERCENT(listener(RiseFromTheAshesListener.ARMOR_RESTORE_PERCENT_KEY, RiseFromTheAshesListener.class,
             RiseFromTheAshesListener::new)),
-    RISE_FROM_THE_ASHES_DAMAGE_TAKEN_MULT(listener(RiseFromTheAshesListener.DAMAGE_TAKEN_PERCENT_KEY, RiseFromTheAshesListener.class,
+    RISE_FROM_THE_ASHES_DAMAGE_TAKEN_MULT(multiplierListener(RiseFromTheAshesListener.DAMAGE_TAKEN_PERCENT_KEY, RiseFromTheAshesListener.class,
             RiseFromTheAshesListener::new)) {
         @Override
         public StyledText description(float magnitude) {

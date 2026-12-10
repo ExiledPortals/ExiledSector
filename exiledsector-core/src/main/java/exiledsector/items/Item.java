@@ -231,13 +231,10 @@ public abstract class Item {
     }
 
     public void addExplicit(RolledModifier added) {
-        ItemRarity rarityBefore = rarity();
         List<RolledModifier> modifiers = new ArrayList<>(explicits());
         AffixLayout.insert(modifiers, added);
         replaceExplicits(modifiers);
-        if (rarity() != rarityBefore) {
-            refreezeName();
-        }
+        refreezeName();
     }
 
     public void removeExplicit(RolledModifier removed) {

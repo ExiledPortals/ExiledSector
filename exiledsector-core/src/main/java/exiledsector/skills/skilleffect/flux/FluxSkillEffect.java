@@ -18,6 +18,7 @@ import exiledsector.skills.skilleffect.special.ShroudedCount;
 import java.util.List;
 
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.MULT;
@@ -155,9 +156,9 @@ public enum FluxSkillEffect implements BackedSkillEffect {
             VolatileFluxListener.class, VolatileFluxListener::new)),
     VOLATILE_FLUX_RATE_OF_FIRE_PERCENT(listener(VolatileFluxListener.RATE_OF_FIRE_KEY,
             VolatileFluxListener.class, VolatileFluxListener::new)),
-    FLUX_LEVEL_WEAPON_DAMAGE_MULT(listener(FluxOverdriveListener.DAMAGE_PERCENT_KEY, FluxOverdriveListener.class,
+    FLUX_LEVEL_WEAPON_DAMAGE_MULT(multiplierListener(FluxOverdriveListener.DAMAGE_PERCENT_KEY, FluxOverdriveListener.class,
             FluxOverdriveListener::new)),
-    FLUX_LEVEL_WEAPON_FLUX_COST_MULT(listener(FluxOverdriveListener.FLUX_COST_PERCENT_KEY, FluxOverdriveListener.class,
+    FLUX_LEVEL_WEAPON_FLUX_COST_MULT(multiplierListener(FluxOverdriveListener.FLUX_COST_PERCENT_KEY, FluxOverdriveListener.class,
             FluxOverdriveListener::new)) {
         @Override
         public boolean lowerIsBetter() {
