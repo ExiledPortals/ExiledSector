@@ -2,8 +2,6 @@ package exiledsector.harness;
 
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import exiledsector.ui.refit.RefitShipDisplay;
 import exiledsector.ui.refit.UiReflection;
@@ -26,11 +24,10 @@ final class SimulatorAccess {
     }
 
     static boolean pressRunSimulation() throws Throwable {
-        CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
-        if (campaignUI.getCurrentCoreTab() != CoreUITabId.REFIT) {
+        Object refitTab = RefitShipDisplay.currentRefitTab();
+        if (refitTab == null) {
             return false;
         }
-        Object refitTab = UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab");
         Object designDisplay = UiReflection.call(RefitShipDisplay.refitPanelOf(refitTab), "getDesignDisplay");
         Object runSimulationButton = UiReflection.call(designDisplay, "getRunSimulationButton");
         if (runSimulationButton == null) {
