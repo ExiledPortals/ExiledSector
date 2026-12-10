@@ -17,7 +17,7 @@ final class ExpectLogStep implements HarnessStep {
 
     @Override
     public StepOutcome advance(StepContext context) {
-        String line = context.log().firstLineContaining(expectedText, 0);
+        String line = context.log().firstLineContaining(expectedText, context.caseFirstLogLine());
         if (line != null) {
             return StepOutcome.passed(line);
         }

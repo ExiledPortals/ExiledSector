@@ -16,6 +16,7 @@ final class HarnessLog extends AppenderSkeleton {
     private final List<String> keptLines = new ArrayList<>();
     private final List<String> errors = new ArrayList<>();
     private int droppedLineCount;
+    private int errorCount;
 
     @Override
     protected void append(LoggingEvent event) {
@@ -26,8 +27,11 @@ final class HarnessLog extends AppenderSkeleton {
             droppedLineCount += dropped;
         }
         keptLines.add(line);
-        if (event.getLevel().isGreaterOrEqual(Level.ERROR) && errors.size() < MAX_KEPT_ERRORS) {
-            errors.add(line);
+        if (event.getLevel().isGreaterOrEqual(Level.ERROR)) {
+            errorCount++;
+            if (errors.size() < MAX_KEPT_ERRORS) {
+                errors.add(line);
+            }
         }
     }
 
@@ -39,6 +43,10 @@ final class HarnessLog extends AppenderSkeleton {
 
     synchronized int lineCount() {
         return droppedLineCount + keptLines.size();
+    }
+
+    synchronized int errorCount() {
+        return errorCount;
     }
 
     synchronized List<String> errorsFrom(int firstError) {

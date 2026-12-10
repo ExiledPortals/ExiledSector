@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HarnessStepsTest {
 
     static StepContext context(HarnessLog log, int frame, float seconds) {
-        return new StepContext(frame, seconds, log, 0, null, null);
+        return new StepContext(frame, seconds, log, 0, 0, null, null);
     }
 
     private static final class AtlasTreeScreen implements ZoomableScreen {
@@ -48,6 +48,34 @@ class HarnessStepsTest {
         assertFalse(expectLog.advance(context(log, 2, 2f)).passed());
         log.doAppend(HarnessLogTest.event(Level.INFO, "[perf] Atlas opened"));
         assertTrue(expectLog.advance(context(log, 3, 3f)).passed());
+    }
+
+    @Test
+    void anExpectedLogLineMustAppearAfterTheCaseStarted() {
+        ExpectLogStep expectLog = new ExpectLogStep("[perf] Atlas", 2f);
+        HarnessLog log = new HarnessLog();
+        log.doAppend(HarnessLogTest.event(Level.INFO, "[perf] Atlas opened by an earlier case"));
+        int caseStart = log.lineCount();
+
+        assertFalse(expectLog.advance(new StepContext(0, 0f, log, caseStart, caseStart, null, null)).finished());
+        log.doAppend(HarnessLogTest.event(Level.INFO, "[perf] Atlas opened"));
+        assertTrue(expectLog.advance(new StepContext(1, 1f, log, caseStart, caseStart, null, null)).passed());
+    }
+
+    @Test
+    void expectNoErrorsStillFailsOnErrorsPastTheKeptLimit() {
+        ErrorCheckStep.Cursor cursor = new ErrorCheckStep.Cursor();
+        HarnessLog log = new HarnessLog();
+        for (int error = 0; error < HarnessLog.MAX_KEPT_ERRORS; error++) {
+            log.doAppend(HarnessLogTest.event(Level.ERROR, "error " + error));
+        }
+        ErrorCheckStep.ignoreErrorsSoFar(cursor).advance(context(log, 0, 0f));
+        log.doAppend(HarnessLogTest.event(Level.ERROR, "one more"));
+
+        StepOutcome outcome = ErrorCheckStep.expectNoErrors(cursor).advance(context(log, 0, 0f));
+
+        assertFalse(outcome.passed());
+        assertTrue(outcome.detail().startsWith("1 errors logged"));
     }
 
     @Test

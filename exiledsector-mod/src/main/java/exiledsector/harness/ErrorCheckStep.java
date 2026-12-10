@@ -34,15 +34,20 @@ final class ErrorCheckStep implements HarnessStep {
 
     @Override
     public StepOutcome advance(StepContext context) {
+        int errorCount = context.log().errorCount();
+        int newErrorCount = errorCount - cursor.checkedErrors;
         List<String> newErrors = context.log().errorsFrom(cursor.checkedErrors);
-        cursor.checkedErrors += newErrors.size();
+        cursor.checkedErrors = errorCount;
         if (ignoring) {
-            return StepOutcome.passed("ignoring " + newErrors.size() + " earlier errors");
+            return StepOutcome.passed("ignoring " + newErrorCount + " earlier errors");
         }
-        if (newErrors.isEmpty()) {
+        if (newErrorCount == 0) {
             return StepOutcome.passed("no errors logged");
         }
-        return StepOutcome.failed(newErrors.size() + " errors logged, first: " + String.join(" || ",
+        if (newErrors.isEmpty()) {
+            return StepOutcome.failed(newErrorCount + " errors logged after the first " + HarnessLog.MAX_KEPT_ERRORS + ", whose text isn't kept");
+        }
+        return StepOutcome.failed(newErrorCount + " errors logged, first: " + String.join(" || ",
                 newErrors.subList(0, Math.min(REPORTED_ERRORS, newErrors.size()))));
     }
 }

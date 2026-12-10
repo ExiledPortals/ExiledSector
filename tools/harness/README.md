@@ -66,7 +66,7 @@ A scenario with a `"newGame"` object starts a new game instead of loading a save
 | `expectScreen` | `name`: `atlas`, `atlasTree`, `skillTree`, `craftingBench`, a screen class name or `none` | the top Exiled Sector screen matches |
 | `expectNoErrors` | | no ERROR log line since the last error check |
 | `ignoreErrorsSoFar` | | always; later error checks skip earlier errors |
-| `expectLog` | `contains`, `withinSeconds` (10) | a log line since launch contains the text |
+| `expectLog` | `contains`, `withinSeconds` (10) | a log line since the suite case started (since launch outside a suite) contains the text |
 | `simulate` | `ship`, as for `openSkillTree` | the refit screen ran the combat simulator on that ship and its opponent picker is closed |
 | `spawn` | `variant`, `side`: `enemy` (default) or `ally`, `count` (1), `distance` (2500) | the ships spawned, enemies in a row ahead of the player ship, allies beside it |
 | `autopilot` | `on` (true) | the player ship's autopilot is in that state |

@@ -33,12 +33,17 @@ final class VisitNearestStep extends CampaignStep {
     protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
         if (context.firstFrame()) {
+            if (campaignUI.getCurrentInteractionDialog() != null) {
+                return StepOutcome.failed("an interaction dialog is already open; run closeDialog first");
+            }
             SectorEntityToken nearest = CampaignTargets.entity(target);
             if (nearest == null) {
                 return StepOutcome.failed(CampaignTargets.unknownTargetMessage(target));
             }
             visitedName = nearest.getName();
-            campaignUI.showInteractionDialog(nearest);
+            if (!campaignUI.showInteractionDialog(nearest)) {
+                return StepOutcome.failed("the campaign refused to open a dialog with " + visitedName);
+            }
             return StepOutcome.RUNNING;
         }
         if (campaignUI.getCurrentInteractionDialog() != null) {

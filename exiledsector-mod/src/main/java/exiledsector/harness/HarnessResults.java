@@ -187,7 +187,7 @@ final class HarnessResults {
         }
         json.put("data", dataJson);
         List<String> errors = log.errorsFrom(0);
-        json.put("errorsLogged", errors.size());
+        json.put("errorsLogged", log.errorCount());
         json.put("errorLines", new JSONArray(errors.subList(0, Math.min(MAX_REPORTED_ERRORS, errors.size()))));
         return json;
     }

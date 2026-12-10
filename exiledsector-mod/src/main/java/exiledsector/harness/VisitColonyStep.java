@@ -18,6 +18,9 @@ final class VisitColonyStep extends CampaignStep {
     protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
         if (context.firstFrame()) {
+            if (campaignUI.getCurrentInteractionDialog() != null) {
+                return StepOutcome.failed("an interaction dialog is already open; run closeDialog first");
+            }
             JSONObject colony = context.results().data(FoundColonyStep.COLONY_DATA);
             String marketId = colony == null ? null : colony.optString(FoundColonyStep.MARKET_ID_KEY, null);
             MarketAPI market = marketId == null ? null : Global.getSector().getEconomy().getMarket(marketId);
@@ -25,7 +28,9 @@ final class VisitColonyStep extends CampaignStep {
                 return StepOutcome.failed("visitColony needs a colony founded earlier in this run by foundColony");
             }
             colonyName = market.getName();
-            campaignUI.showInteractionDialog(market.getPrimaryEntity());
+            if (!campaignUI.showInteractionDialog(market.getPrimaryEntity())) {
+                return StepOutcome.failed("the campaign refused to open a dialog with " + colonyName);
+            }
             return StepOutcome.RUNNING;
         }
         if (campaignUI.getCurrentInteractionDialog() != null) {

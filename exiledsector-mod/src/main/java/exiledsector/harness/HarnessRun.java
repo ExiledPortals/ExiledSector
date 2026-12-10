@@ -6,6 +6,7 @@ import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 final class HarnessRun implements EveryFrameScript {
 
@@ -23,6 +24,8 @@ final class HarnessRun implements EveryFrameScript {
     private int stepFrame;
     private long stepStartNanos;
     private int stepFirstLogLine;
+    private String trackedCase;
+    private int caseFirstLogLine;
     private boolean done;
 
     HarnessRun(HarnessScenario scenario, HarnessLog log, HarnessResults results, Runnable quit) {
@@ -64,7 +67,7 @@ final class HarnessRun implements EveryFrameScript {
         String caseId = results.currentCase();
         StepOutcome outcome;
         try {
-            outcome = step.advance(new StepContext(stepFrame, seconds, log, stepFirstLogLine, capture, results));
+            outcome = step.advance(new StepContext(stepFrame, seconds, log, stepFirstLogLine, caseFirstLogLine, capture, results));
         } catch (Throwable e) {
             LOG.error(Harness.LOG_TAG + "step " + stepIndex + " " + step.name() + " threw", e);
             outcome = StepOutcome.failed("threw " + e);
@@ -117,6 +120,11 @@ final class HarnessRun implements EveryFrameScript {
         stepFrame = 0;
         stepStartNanos = System.nanoTime();
         stepFirstLogLine = log.lineCount();
+        String caseId = results.currentCase();
+        if (!Objects.equals(caseId, trackedCase)) {
+            trackedCase = caseId;
+            caseFirstLogLine = caseId == null ? 0 : stepFirstLogLine;
+        }
         if (stepIndex < steps.size()) {
             LOG.info(Harness.LOG_TAG + "step " + stepIndex + " " + steps.get(stepIndex).name());
         }
