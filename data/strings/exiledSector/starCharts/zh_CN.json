@@ -458,6 +458,7 @@
     "atlasTree.effects.none": "已分配的节点尚未提供任何效果。",
     "atlas.modifier.ATLAS_VISIBILITY_LANES.other": "你完成的星系周围的可见范围增加<good>{value}</good>条航道",
     "atlas.modifier.ATLAS_DENSE_NEBULA_CHANCE_PERCENT": "浓密星云在你的星图揭示的星系中出现的几率提高<good>{value}%</good>",
+    "atlasTree.type.atlas_root.name": "虫洞门户",
     "atlasTree.type.travel_boss_star_charts.name": "首领星图",
     "atlasTree.type.travel_catalysts.name": "星图册催化物",
     "atlasTree.type.travel_chart_modifier_effect.name": "星图词缀效果",

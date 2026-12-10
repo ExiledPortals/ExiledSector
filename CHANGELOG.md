@@ -1,5 +1,20 @@
 # Exiled Sector Changelog
 
+Version 0.15.3 (2026-12-10)
+
+Save compatible.
+
+- Docked markets now have a Crafting Bench submarket.
+- Added four critical strike wheels off the outer core ring.
+- New Split Optics notable next to Split Chamber.
+- Changed Thermo-Accelerator to be more interesting and less broken.
+- Machine Precision now gives 1% increased weapon range for every 20 High Tech Affinity and 2% increased autofire target leading accuracy for every 5.
+- Doctrine Archive and chaotic copy picks are frozen on the item, so mod updates no longer rotate them (oops).
+- A Doctrine Archive can give several nodes the same notable or keystone. This might have some broken outcomes - please let me know if you find any.
+- Stacked reductions can no longer push phase cloak costs or crew losses below zero, or deployment points below 1.
+- NPC skill trees generate faster and only for fleets your sensors can see. This reduces campaign stutter.
+- Made some wheel position changes on the tree to make sure each jewel socket has enough nodes and a keystone to replace.
+
 Version 0.15.2 (2026-12-07)
 
 Save compatible.
