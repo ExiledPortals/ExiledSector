@@ -30,9 +30,9 @@ final class SimulateStep implements HarnessStep {
     @Override
     public StepOutcome advance(StepContext context) throws Throwable {
         if (context.firstFrame()) {
-            member = OpenSkillTreeStep.member(Global.getSector().getPlayerFleet(), shipSelector);
+            member = ShipSelector.member(Global.getSector().getPlayerFleet(), shipSelector);
             if (member == null) {
-                return StepOutcome.failed("no fleet member matches \"" + shipSelector + "\"; use flagship, a fleet index, a hull id or a ship name");
+                return ShipSelector.noMatch(shipSelector);
             }
             Global.getSector().getCampaignUI().showCoreUITab(CoreUITabId.REFIT, member);
             return StepOutcome.RUNNING;

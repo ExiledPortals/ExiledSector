@@ -48,8 +48,8 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "showcase" -> new ShowcaseStep(step.optBoolean("hideUI", false), step.optBoolean("paused", false));
             case "openAtlas" -> new OpenOverlayStep(stepType, "AtlasScreen", AtlasScreen::open);
             case "openAtlasTree" -> new OpenOverlayStep(stepType, "AtlasTreeScreen", AtlasTreeScreen::open);
-            case "openSkillTree" -> new OpenSkillTreeStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP));
-            case "openRefit" -> new OpenSkillTreeStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), false);
+            case "openSkillTree" -> new OpenSkillTreeStep(step.optString("ship", ShipSelector.FLAGSHIP));
+            case "openRefit" -> new OpenSkillTreeStep(step.optString("ship", ShipSelector.FLAGSHIP), false);
             case "moveMouse" -> new MoveMouseStep(step.getString("to"), (float) step.optDouble("seconds", 0d));
             case "drag" -> new DragStep(step.getString("to"), (float) step.optDouble("seconds", 0d), step.optString("button", ClickStep.LEFT));
             case "click" -> new ClickStep(step.optString("button", ClickStep.LEFT), step.optBoolean("ctrl", false), step.optBoolean("shift", false),
@@ -65,7 +65,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "expectNoErrors" -> ErrorCheckStep.expectNoErrors(errorCursor);
             case "ignoreErrorsSoFar" -> ErrorCheckStep.ignoreErrorsSoFar(errorCursor);
             case "expectLog" -> new ExpectLogStep(step.getString("contains"), (float) step.optDouble("withinSeconds", DEFAULT_LOG_WAIT_SECONDS));
-            case "simulate" -> new SimulateStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP));
+            case "simulate" -> new SimulateStep(step.optString("ship", ShipSelector.FLAGSHIP));
             case "spawn" -> new SpawnStep(step.getString("variant"), SpawnStep.side(step.optString("side", CombatShips.ENEMY)),
                     (float) step.optDouble("distance", SpawnStep.DEFAULT_DISTANCE), step.optInt("count", 1));
             case "npcFleet" -> new NpcFleetStep(NpcFleetStep.Options.parse(step, defaultSeed));
@@ -90,16 +90,16 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
                     step.optInt("splitDrones", RecordHelixBeamsStep.NO_DRONE_CHECK), step.optInt("splitDroneBeams", RecordHelixBeamsStep.NO_DRONE_CHECK)));
             case "endSimulation" -> new EndSimulationStep();
             case "addShip" -> new AddShipStep(step.getString("variant"), step.optInt("count", 1), AddShipStep.Loadout.parse(step));
-            case "levelShip" -> new LevelShipStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), step.getInt("level"));
+            case "levelShip" -> new LevelShipStep(step.optString("ship", ShipSelector.FLAGSHIP), step.getInt("level"));
             case "buildTree" -> new BuildTreeStep(step.getString("root"), strings(step.getJSONArray("goals")), step.optInt("nodes", 0),
                     step.optBoolean("fill", true));
-            case "grantNodes" -> new GrantNodesStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), strings(step.getJSONArray("nodes")));
+            case "grantNodes" -> new GrantNodesStep(step.optString("ship", ShipSelector.FLAGSHIP), strings(step.getJSONArray("nodes")));
             case "clearFleets" -> new ClearFleetsStep((float) step.optDouble("radius", 0d));
             case "readyFleet" -> new ReadyFleetStep((float) step.optDouble("suppliesShare", READY_SUPPLIES_SHARE), step.optBoolean("clearCargo", false));
             case "saveGame" -> new SaveGameStep();
             case "addItem" -> new AddItemStep(step.getString("item"), step.optInt("count", 1), step.optLong("seed", AddItemStep.ROLL_SEED),
                     step.optInt("modifiers", AddItemStep.RANDOM_MODIFIERS));
-            case "installHullItem" -> new InstallHullItemStep(step.optString("ship", OpenSkillTreeStep.FLAGSHIP), step.getString("item"),
+            case "installHullItem" -> new InstallHullItemStep(step.optString("ship", ShipSelector.FLAGSHIP), step.getString("item"),
                     step.optLong("seed", AddItemStep.ROLL_SEED));
             case "addSpecial" -> new AddSpecialStep(step.getString("item"), step.optString("data", ""), step.optInt("count", 1));
             case "addSchematic" -> new AddSchematicStep(step.getString("tier"), step.optInt("count", 1));

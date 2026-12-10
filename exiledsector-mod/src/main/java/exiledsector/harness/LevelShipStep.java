@@ -31,9 +31,9 @@ final class LevelShipStep extends CampaignStep {
     @Override
     protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
-        FleetMemberAPI member = OpenSkillTreeStep.member(playerFleet, shipSelector);
+        FleetMemberAPI member = ShipSelector.member(playerFleet, shipSelector);
         if (member == null) {
-            return StepOutcome.failed("no fleet member matches \"" + shipSelector + "\"; use flagship, a fleet index, a hull id or a ship name");
+            return ShipSelector.noMatch(shipSelector);
         }
         int targetLevel = Math.min(level, ShipLevelConfig.maxLevel());
         ShipSkillData skillData = ShipSkillDataManager.get(member.getId());
