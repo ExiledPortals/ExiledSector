@@ -1,7 +1,6 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
@@ -374,13 +373,7 @@ public final class AtlasFlagshipScene implements AtlasShipScene {
     }
 
     private RoamingShip ship(ShipHullSpecAPI hull, float jitter, float facingDeg) {
-        String spritePath = hull.getSpriteName();
-        SpriteAPI texture = spritePath == null ? null : spriteCache.texture(spritePath);
-        if (texture == null) {
-            return null;
-        }
-        FleetShipDrift drift = new FleetShipDrift(FleetShipDrift.HullMotion.of(hull.getHullSize()), jitter, facingDeg, random);
-        return new RoamingShip(spritePath, texture.getWidth(), texture.getHeight(), hull.getHullSize(), drift, HullEngines.of(hull));
+        return RoamingShip.of(hull, null, spriteCache, jitter, facingDeg, random);
     }
 
     private static List<ShipHullSpecAPI> hullSpecs(List<String> hullIds) {
