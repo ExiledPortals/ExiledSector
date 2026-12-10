@@ -12,6 +12,14 @@ public record AtlasCell(int gridX, int gridY) {
         return new AtlasCell((int) (packed >> 32), (int) packed);
     }
 
+    public static String encodeNullable(AtlasCell cell) {
+        return cell == null ? "" : Long.toString(cell.pack());
+    }
+
+    public static AtlasCell decodeNullable(String text) {
+        return text.isEmpty() ? null : unpack(Long.parseLong(text));
+    }
+
     public static AtlasCell nearest(float mapX, float mapY) {
         return new AtlasCell(Math.round(mapX), Math.round(mapY));
     }
