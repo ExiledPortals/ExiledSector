@@ -15,6 +15,7 @@ import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.reductionListener;
 import static exiledsector.skills.skilleffect.Backings.magnitudeOnly;
 
 public enum AuraSkillEffect implements BackedSkillEffect {
@@ -93,7 +94,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return Set.of(TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT);
         }
     },
-    GRAVITY_DRAG_TIMEFLOW_MULT(listener(GravityDragListener.TIMEFLOW_PERCENT_KEY, GravityDragListener.class, GravityDragListener::new)) {
+    GRAVITY_DRAG_TIMEFLOW_MULT(reductionListener(GravityDragListener.TIMEFLOW_PERCENT_KEY, GravityDragListener.class, GravityDragListener::new)) {
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
             return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude)).arg("range", auraRange(GravityDragField.RANGE, context))
@@ -101,7 +102,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
                     context);
         }
     },
-    GRAVITY_DRAG_PHASED_TIMEFLOW_MULT(listener(GravityDragListener.PHASED_TIMEFLOW_PERCENT_KEY, GravityDragListener.class,
+    GRAVITY_DRAG_PHASED_TIMEFLOW_MULT(reductionListener(GravityDragListener.PHASED_TIMEFLOW_PERCENT_KEY, GravityDragListener.class,
             GravityDragListener::new)) {
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
@@ -109,7 +110,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
                     .arg("cap", GravityDragField.MAX_TOTAL_REDUCTION_PERCENT).styled(), context);
         }
     },
-    SMALLER_ALLY_DAMAGE_TAKEN_MULT(listener(AuxiliaryScreenListener.DAMAGE_TAKEN_PERCENT_KEY, AuxiliaryScreenListener.class,
+    SMALLER_ALLY_DAMAGE_TAKEN_MULT(reductionListener(AuxiliaryScreenListener.DAMAGE_TAKEN_PERCENT_KEY, AuxiliaryScreenListener.class,
             AuxiliaryScreenListener::new)) {
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
@@ -140,7 +141,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
                     .arg("range", auraRange(DisabledEnemyDamageField.RANGE, context)).styled(), context);
         }
     },
-    RATE_OF_FIRE_AURA_MULT(listener(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY, RateOfFireAuraListener.class,
+    RATE_OF_FIRE_AURA_MULT(reductionListener(RateOfFireAuraListener.RATE_OF_FIRE_PERCENT_KEY, RateOfFireAuraListener.class,
             RateOfFireAuraListener::new)) {
         @Override
         public StyledText description(float magnitude, DescribeContext context) {

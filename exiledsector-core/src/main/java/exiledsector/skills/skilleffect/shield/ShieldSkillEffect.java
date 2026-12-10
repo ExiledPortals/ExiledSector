@@ -25,6 +25,7 @@ import java.util.Set;
 
 import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.reductionListener;
 import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
@@ -232,7 +233,7 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
     BALLISTIC_SHIELD_PHASE_THROUGH_CHANCE_PERCENT(listener(ShieldPhaseThroughListener.BALLISTIC_CHANCE_PERCENT_KEY,
             ShieldPhaseThroughListener.class, ShieldPhaseThroughListener::new)),
     SHIELD_CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT(CriticalHitStatEffect.criticalTaken(PERCENT, CriticalHits.Stat.EXTRA_DAMAGE_TAKEN_ON_SHIELDS)),
-    SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT(listener(AutomatedShieldDamageListener.REDUCTION_PERCENT_KEY,
+    SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT(reductionListener(AutomatedShieldDamageListener.REDUCTION_PERCENT_KEY,
             AutomatedShieldDamageListener.class, AutomatedShieldDamageListener::new)),
     SHIELD_ABSORB_RATE_OF_FIRE_PERCENT(listener(AbsorbReserveListener.RATE_OF_FIRE_PERCENT_KEY,
             AbsorbReserveListener.class, AbsorbReserveListener::new)) {

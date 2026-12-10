@@ -6,8 +6,14 @@ import exiledsector.i18n.StyledText;
 
 import java.util.function.Function;
 
-public record ListenerEffect<T>(String magnitudeKey, Class<T> listenerType, Function<ShipAPI, ? extends T> listenerFactory, boolean multiplicative)
+public record ListenerEffect<T>(String magnitudeKey, Class<T> listenerType, Function<ShipAPI, ? extends T> listenerFactory, Stacking stacking)
         implements EffectBacking {
+
+    public enum Stacking {
+        ADDED,
+        MULTIPLIED,
+        REDUCTION
+    }
 
     @Override
     public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
@@ -25,7 +31,12 @@ public record ListenerEffect<T>(String magnitudeKey, Class<T> listenerType, Func
 
     @Override
     public boolean isMultiplicative() {
-        return multiplicative;
+        return stacking == Stacking.MULTIPLIED;
+    }
+
+    @Override
+    public boolean combinesAsReduction() {
+        return stacking == Stacking.REDUCTION;
     }
 
     @Override

@@ -84,6 +84,11 @@ public interface BackedSkillEffect extends SkillEffect {
     }
 
     @Override
+    default boolean combinesAsReduction() {
+        return backing() != null && backing().combinesAsReduction();
+    }
+
+    @Override
     default boolean invertsDescriptionColours() {
         return lowerIsBetter() && (backing() == null || backing().invertsDescriptionColours());
     }

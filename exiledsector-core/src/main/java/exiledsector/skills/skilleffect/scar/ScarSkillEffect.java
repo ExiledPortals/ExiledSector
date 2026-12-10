@@ -19,6 +19,7 @@ import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
 
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.reductionListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.PERCENT;
@@ -46,9 +47,9 @@ public enum ScarSkillEffect implements BackedSkillEffect {
             liveStat(MutableShipStatsAPI::getMissileShieldDamageTakenMult)), "stat.missileDamageTaken", true)),
     SCAR_BEAM_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, all(liveStat(MutableShipStatsAPI::getBeamDamageTakenMult),
             liveStat(MutableShipStatsAPI::getBeamShieldDamageTakenMult)), "stat.beamDamageTaken", true)),
-    SCAR_MINE_DAMAGE_TAKEN_MULT(listener(MineDamageTakenListener.REDUCTION_PERCENT_KEY, MineDamageTakenListener.class,
+    SCAR_MINE_DAMAGE_TAKEN_MULT(reductionListener(MineDamageTakenListener.REDUCTION_PERCENT_KEY, MineDamageTakenListener.class,
             MineDamageTakenListener::new)),
-    SCAR_COLLISION_DAMAGE_TAKEN_MULT(listener(CollisionDamageTakenListener.REDUCTION_PERCENT_KEY, CollisionDamageTakenListener.class,
+    SCAR_COLLISION_DAMAGE_TAKEN_MULT(reductionListener(CollisionDamageTakenListener.REDUCTION_PERCENT_KEY, CollisionDamageTakenListener.class,
             CollisionDamageTakenListener::new)),
     SCAR_SHIELD_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult), "stat.damageTakenByShields",
             true)),

@@ -33,6 +33,7 @@ import java.util.Set;
 import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.flagListener;
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.reductionListener;
 import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
@@ -388,7 +389,7 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     },
     PLASMA_AGGREGATOR_FIRE_RATE_MULT(multiplierListener(PlasmaAggregatorListener.FIRE_RATE_PERCENT_KEY, PlasmaAggregatorListener.class,
             PlasmaAggregatorListener::new)),
-    PLASMA_AGGREGATOR_FLUX_COST_MULT(listener(PlasmaAggregatorListener.FLUX_COST_PERCENT_KEY, PlasmaAggregatorListener.class,
+    PLASMA_AGGREGATOR_FLUX_COST_MULT(reductionListener(PlasmaAggregatorListener.FLUX_COST_PERCENT_KEY, PlasmaAggregatorListener.class,
             PlasmaAggregatorListener::new)),
     SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT(multiplierListener(SuperconductingConduitsListener.FIRE_RATE_PERCENT_KEY,
             SuperconductingConduitsListener.class, SuperconductingConduitsListener::new)) {

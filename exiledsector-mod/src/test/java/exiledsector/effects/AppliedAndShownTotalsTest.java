@@ -28,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -144,7 +145,7 @@ class AppliedAndShownTotalsTest {
 
     private static void addExpectedLine(List<String> expected, String prefix, SkillEffect effect, float total) {
         float shownTotal = Math.round(total * 100f) / 100f;
-        if (!effect.isMultiplicative() || shownTotal != 0f) {
+        if (!effect.isPooled() || shownTotal != 0f) {
             expected.add(prefix + effect.description(shownTotal).plain());
         }
     }
@@ -154,7 +155,7 @@ class AppliedAndShownTotalsTest {
         Map<SkillEffect, Float> totals = new LinkedHashMap<>();
         for (ResolvedTree.Entry entry : resolvedTree.entries()) {
             if (entry instanceof ResolvedTree.EffectEntry effectEntry && !temporaryEntries.contains(effectEntry)) {
-                assertFalse(effectEntry.effect().isMultiplicative() && totals.containsKey(effectEntry.effect()),
+                assertFalse(effectEntry.effect().isPooled() && totals.containsKey(effectEntry.effect()),
                         "multipliers should be pooled into one entry: " + effectEntry.effect().name());
                 totals.merge(effectEntry.effect(), effectEntry.magnitude(), Float::sum);
             }
@@ -167,12 +168,17 @@ class AppliedAndShownTotalsTest {
         for (ResolvedTree.TemporaryNode temporaryNode : resolvedTree.temporaryNodes()) {
             assertEquals(TEMPORARY_SECONDS, temporaryNode.durationSeconds(), TOLERANCE);
             for (ResolvedTree.EffectEntry effectEntry : temporaryNode.effects()) {
-                totals.merge(effectEntry.effect(), effectEntry.magnitude(), effectEntry.effect().isMultiplicative()
-                        ? (first, second) -> ((1f + first / 100f) * (1f + second / 100f) - 1f) * 100f
-                        : Float::sum);
+                totals.merge(effectEntry.effect(), effectEntry.magnitude(), temporaryMerge(effectEntry.effect()));
             }
         }
         return totals;
+    }
+
+    private static BinaryOperator<Float> temporaryMerge(SkillEffect effect) {
+        if (effect.isMultiplicative()) {
+            return (first, second) -> ((1f + first / 100f) * (1f + second / 100f) - 1f) * 100f;
+        }
+        return effect.combinesAsReduction() ? (first, second) -> (1f - (1f - first / 100f) * (1f - second / 100f)) * 100f : Float::sum;
     }
 
     private static Set<ResolvedTree.EffectEntry> temporaryEntries(ResolvedTree resolvedTree) {
