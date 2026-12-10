@@ -114,8 +114,8 @@ final class SuiteSteps {
                 return StepOutcome.running("closing the interaction dialog");
             }
             if (restoredAtSeconds < 0f) {
-                captured.restore(sector);
                 closeRun(sector);
+                captured.restore(sector);
                 ChartAnomalies.forgetHookFailures();
                 restoredAtSeconds = context.seconds();
                 return StepOutcome.running("restored the baseline");
