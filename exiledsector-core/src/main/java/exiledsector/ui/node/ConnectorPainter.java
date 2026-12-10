@@ -160,10 +160,11 @@ public final class ConnectorPainter {
     }
 
     private void drawWormholeSegmentWithCoreFill(Segment s, float fillStart, float fillEnd, SegmentFade segmentFade) {
-        BeamStroke.Look glow = look(ConnectorKind.GLOW);
-        addTipFadeBeam(s, segmentFade, glow.fringeOnly());
+        ConnectorKind kind = segmentFade.fade().kind();
+        BeamStroke.Look tipLook = look(kind);
+        addTipFadeBeam(s, segmentFade, tipLook.fringeOnly(), kind);
         if (fillEnd <= fillStart || s.progress2 <= s.progress1) return;
-        addTipFadeBeam(scratchPart.setPart(s, fillStart, fillEnd), segmentFade, glow.coreOnly());
+        addTipFadeBeam(scratchPart.setPart(s, fillStart, fillEnd), segmentFade, tipLook.coreOnly(), kind);
     }
 
     private void drawFillPart(Segment s, float from, float to, SegmentFade segmentFade) {
@@ -184,7 +185,7 @@ public final class ConnectorPainter {
             float alpha = segmentFade.alphaMult() * kindAlpha(fade.kind());
             addBeam(s, segmentFade, look(fade.kind()), alpha * endFade(s.progress1, fade), alpha * endFade(s.progress2, fade), false);
         } else if (fade.glowTipFading()) {
-            addTipFadeBeam(s, segmentFade, look(ConnectorKind.GLOW));
+            addTipFadeBeam(s, segmentFade, look(fade.kind()), fade.kind());
         } else {
             drawConnectorSegment(s, fade.kind(), segmentFade);
         }
@@ -340,10 +341,10 @@ public final class ConnectorPainter {
         addBeam(s, segmentFade, look(kind), alpha, alpha, kind == ConnectorKind.GLOW);
     }
 
-    private void addTipFadeBeam(Segment s, SegmentFade segmentFade, BeamStroke.Look look) {
+    private void addTipFadeBeam(Segment s, SegmentFade segmentFade, BeamStroke.Look look, ConnectorKind kind) {
         float alpha = segmentFade.alphaMult();
         addBeam(s, segmentFade, look, alpha * tipFade(s.progress1, segmentFade), alpha * tipFade(s.progress2, segmentFade),
-                look == look(ConnectorKind.GLOW));
+                kind == ConnectorKind.GLOW);
     }
 
     private void addBeam(Segment s, SegmentFade segmentFade, BeamStroke.Look look, float startAlpha, float endAlpha, boolean helixed) {
