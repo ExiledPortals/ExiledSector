@@ -207,7 +207,9 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).styled();
         }
     },
-    EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE(new AffinityTally()),
+    LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE(new AffinityTally()),
+    HIGH_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE(new AffinityTally()),
+    MIDLINE_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE(new AffinityTally()),
     RADIUS_SMALL_NODE_EFFECT_PERCENT(new RadiusRule()),
     RADIUS_NODES_ALLOCATE_UNCONNECTED(new RadiusRule()),
     RADIUS_NOTABLES_COPY_OUTSIDE_NOTABLES(new RadiusRule()),

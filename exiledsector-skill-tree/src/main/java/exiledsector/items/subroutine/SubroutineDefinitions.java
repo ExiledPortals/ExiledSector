@@ -22,6 +22,7 @@ public final class SubroutineDefinitions {
     public static final String UNIQUE_LINES_COLUMN = "lines";
     public static final String UNIQUE_SOURCE_COLUMN = "source";
     public static final String SOCKET_LIMIT_COLUMN = "socket_limit";
+    public static final String MECHANIC_COLUMN = "mechanic";
     private static final Pattern WHOLE_NUMBER = Pattern.compile("\\d{1,9}");
 
     private SubroutineDefinitions() {
@@ -49,6 +50,11 @@ public final class SubroutineDefinitions {
         } else if (!linesText.isEmpty()) {
             throw new IllegalArgumentException(definitionId + " lists lines, but only " + SubroutineKind.UNIQUE.id() + " subroutines have them");
         }
+        String mechanic = ModCsv.text(row, MECHANIC_COLUMN);
+        String mechanicProblem = mechanicProblem(definitionId, subroutineKind, mechanic);
+        if (mechanicProblem != null) {
+            throw new IllegalArgumentException(mechanicProblem);
+        }
         List<UniqueSource> sources = UniqueSource.parseList(row.optString(UNIQUE_SOURCE_COLUMN, ""));
         String socketLimitText = row.optString(SOCKET_LIMIT_COLUMN, "");
         Integer socketLimit = parsedSocketLimit(socketLimitText);
@@ -57,7 +63,15 @@ public final class SubroutineDefinitions {
                     + "\"; expected a whole number of 0 or more, or blank for no limit");
         }
         return ItemDefinition.parseShared(row, ItemKind.SUBROUTINE, ItemType.SUBROUTINE, new ItemDefinition.Pools(uniqueLines, List.of()),
-                subroutineKind, sources).withSocketLimit(socketLimit).withVolume(row.optString(ItemVolumes.VOLUME_COLUMN, ""));
+                subroutineKind, sources).withSocketLimit(socketLimit).withMechanic(mechanic).withVolume(row.optString(ItemVolumes.VOLUME_COLUMN, ""));
+    }
+
+    static String mechanicProblem(String definitionId, SubroutineKind subroutineKind, String mechanic) {
+        if (mechanic.isEmpty() || (subroutineKind == SubroutineKind.UNIQUE && ItemDefinition.ONE_OF_MECHANIC.equals(mechanic))) {
+            return null;
+        }
+        return definitionId + " has mechanic \"" + mechanic + "\"; only " + SubroutineKind.UNIQUE.id() + " subroutines have one, and it must be "
+                + ItemDefinition.ONE_OF_MECHANIC;
     }
 
     static Integer parsedSocketLimit(String socketLimitText) {

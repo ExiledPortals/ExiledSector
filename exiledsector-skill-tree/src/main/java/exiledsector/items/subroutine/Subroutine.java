@@ -18,6 +18,7 @@ import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.CorruptionTier;
+import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.subroutine.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
@@ -367,11 +368,21 @@ public final class Subroutine extends Item implements NodeSocketable {
 
     @Override
     public boolean hasTunableTrait() {
-        return subroutineKind() == SubroutineKind.DOCTRINE || RadiusUniques.copiesNotables(definition());
+        return subroutineKind() == SubroutineKind.DOCTRINE || RadiusUniques.copiesNotables(definition()) || tuningSwapsKeptModifier();
+    }
+
+    @Override
+    public boolean tuningSwapsKeptModifier() {
+        ItemDefinition definition = definition();
+        return definition != null && definition.keepsOneModifier() && definition.pool().size() > 1;
     }
 
     @Override
     public boolean tuneTrait(Random random) {
+        if (tuningSwapsKeptModifier()) {
+            replaceExplicits(ItemRoller.rerollKeptModifier(definition(), explicits(), random));
+            return true;
+        }
         if (!hasTunableTrait()) {
             return false;
         }

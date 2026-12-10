@@ -41,8 +41,7 @@ public final class ItemRoller {
     public static List<RolledModifier> rollResolved(ItemDefinition definition, long seed, ItemRoll resolvedRoll) {
         Random random = Seeds.random(seed);
         if (definition.keepsOneModifier() && !definition.pool().isEmpty()) {
-            PoolEntry kept = definition.pool().get(random.nextInt(definition.pool().size()));
-            return List.of(RolledModifier.roll(kept.modifier(), random));
+            return rollKeptModifier(definition.pool(), random);
         }
         if (definition.unique()) {
             List<RolledModifier> rolledModifiers = new ArrayList<>(definition.pool().size());
@@ -56,6 +55,21 @@ public final class ItemRoller {
         int modifierCount = resolvedRoll.fixesModifierCount() ? resolvedRoll.modifierCount()
                 : AffixLayout.rolledModifierCount(limits, modifierCountRoll, resolvedRoll.rarity());
         return rollAffixes(definition, limits.maxPerSide(), modifierCount, random, resolvedRoll.affixTier(), TagWeights.NONE);
+    }
+
+    public static List<RolledModifier> rollKeptModifier(ItemDefinition definition, long seed) {
+        return rollKeptModifier(definition.pool(), Seeds.random(seed));
+    }
+
+    public static List<RolledModifier> rerollKeptModifier(ItemDefinition definition, List<RolledModifier> kept, Random random) {
+        List<PoolEntry> others = definition.pool().stream()
+                .filter(entry -> kept.stream().noneMatch(modifier -> modifier.modifierId().equals(entry.modifier().id()))).toList();
+        return others.isEmpty() ? kept : rollKeptModifier(others, random);
+    }
+
+    private static List<RolledModifier> rollKeptModifier(List<PoolEntry> pool, Random random) {
+        PoolEntry kept = pool.get(random.nextInt(pool.size()));
+        return List.of(RolledModifier.roll(kept.modifier(), random));
     }
 
     private static List<RolledModifier> rollAffixes(ItemDefinition definition, int maxPerSide, int modifierCount, Random random, int tier,

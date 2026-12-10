@@ -5,6 +5,7 @@ import exiledsector.Seeds;
 import exiledsector.data.CsvRows;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.ItemModifiers;
+import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
@@ -250,7 +251,11 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     }
 
     public List<RolledModifier> withCurrentUniquePool(List<RolledModifier> modifiers, long seed) {
-        if (!unique || keepsOneModifier()) {
+        if (keepsOneModifier()) {
+            return pool().isEmpty() || modifiers.stream().anyMatch(modifier -> poolEntryFor(modifier.modifierId()) != null)
+                    ? modifiers : ItemRoller.rollKeptModifier(this, seed);
+        }
+        if (!unique) {
             return modifiers;
         }
         List<RolledModifier> repaired = new ArrayList<>(modifiers.size());

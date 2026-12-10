@@ -2,7 +2,6 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.subroutine.EmptyShells;
 import exiledsector.items.Item;
@@ -99,9 +98,9 @@ public final class AllocatedSkillEffects {
         }
         if (socketed != null && NodeSocketable.fits(socketed, allocated.node())) {
             for (SkillTypeEffect effect : socketed.skillEffects(hullSize)) {
-                if (effect.effect() == SpecialSkillEffect.EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE) {
-                    float affinity = effect.magnitude() * EmptyShells.emptyShellCount(data, allocated.node().getId());
-                    AffinitySteps.affinities().forEach(type -> applied.add(new SkillTypeEffect(type, affinity)));
+                SkillEffect emptyShellAffinity = EmptyShells.affinityOf(effect.effect());
+                if (emptyShellAffinity != null) {
+                    applied.add(new SkillTypeEffect(emptyShellAffinity, effect.magnitude() * EmptyShells.emptyShellCount(data, allocated.node().getId())));
                 } else if (appliesTo(data, effect.effect())) {
                     applied.add(effect);
                 }

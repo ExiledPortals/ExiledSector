@@ -238,6 +238,7 @@ const SUBROUTINE_COLUMNS: readonly DefinitionColumn[] = [
   { column: 'twice_corrupt_node_chance', field: 'twiceCorruptNodeChance', optional: true },
   { column: 'drop_chance', field: 'dropChance', optional: true },
   { column: 'salvage_chance', field: 'salvageChance', optional: true },
+  { column: 'mechanic', field: 'mechanic', optional: true },
   { ...poolColumn('prefixes'), legacy: true },
   { ...poolColumn('suffixes'), legacy: true },
 ];
@@ -631,9 +632,13 @@ function subroutineIssues(label: string, definition: ItemDefinition, vocabulary:
   }
   issues.push(...modspecCacheIssues(label, definition));
   const radius = (definition.radius ?? '').trim();
+  const mechanic = (definition.mechanic ?? '').trim();
   if (!isUniqueSubroutine(definition)) {
     if ((definition.lines ?? []).length > 0) {
       issues.push(`${label}: only ${UNIQUE_SUBROUTINE_KIND} subroutines have lines; remove them`);
+    }
+    if (mechanic !== '') {
+      issues.push(`${label}: only ${UNIQUE_SUBROUTINE_KIND} subroutines have a mechanic; remove it`);
     }
     if (radius !== '') {
       issues.push(`${label}: only ${UNIQUE_SUBROUTINE_KIND} subroutines read a radius from subroutines.csv; remove it`);
@@ -642,6 +647,9 @@ function subroutineIssues(label: string, definition: ItemDefinition, vocabulary:
   }
   if (radius !== '' && !vocabulary.radiusSizes.includes(radius)) {
     issues.push(`${label}: radius must be blank or one of ${vocabulary.radiusSizes.join(', ')}`);
+  }
+  if (mechanic !== '' && !vocabulary.hullItemMechanics.includes(mechanic)) {
+    issues.push(`${label}: mechanic must be blank or one of ${vocabulary.hullItemMechanics.join(', ')}`);
   }
   if (!isTrueText(definition.unique)) {
     issues.push(`${label}: a ${UNIQUE_SUBROUTINE_KIND} subroutine must be marked unique`);

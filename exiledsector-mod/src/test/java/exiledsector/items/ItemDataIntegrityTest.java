@@ -306,6 +306,22 @@ class ItemDataIntegrityTest {
     }
 
     @Test
+    void onlyAUniqueSubroutineTakesAMechanicAndItMustBeOneOf() throws Exception {
+        JSONArray subroutines = validSubroutines()
+                .put(uniqueSubroutine("keeps_one", "@TOP_SPEED_PERCENT_RELIC", "site:wreck")
+                        .put(SubroutineDefinitions.MECHANIC_COLUMN, ItemDefinition.ONE_OF_MECHANIC))
+                .put(uniqueSubroutine("unknown_mechanic", "@TOP_SPEED_PERCENT_RELIC", "site:wreck")
+                        .put(SubroutineDefinitions.MECHANIC_COLUMN, "two_of"))
+                .put(subroutine("cache_mechanic", "MODSPEC_CACHE").put(SubroutineDefinitions.MECHANIC_COLUMN, ItemDefinition.ONE_OF_MECHANIC));
+
+        List<String> errors = errors(modifiersWithUniqueLines(), subroutines, validImplicits()).stream()
+                .filter(error -> error.contains("mechanic")).toList();
+
+        assertEquals(List.of("unknown_mechanic has mechanic \"two_of\"; only UNIQUE subroutines have one, and it must be one_of",
+                "cache_mechanic has mechanic \"one_of\"; only UNIQUE subroutines have one, and it must be one_of"), errors);
+    }
+
+    @Test
     void hullItemsNameARealSectionAndIdsAreUniqueAcrossBothFiles() throws Exception {
         JSONArray hullItems = validHullItems()
                 .put(hullItem("drifting", "cargo_bay", "@HULL_MULT", ""))

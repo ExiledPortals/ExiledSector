@@ -245,6 +245,14 @@ function SubroutineForm({ document, model, vocabulary, definition, index, kinds,
             onChange={(value) => edit((draft) => void (draft.radius = value ?? ''))}
             allowDeselect={false}
           />
+          <Select
+            label="Mechanic"
+            description="one_of - keeps one of its lines, picked when it drops; a Tuning Nanoswarm swaps it for another"
+            data={[{ value: '', label: 'None' }, ...vocabulary.hullItemMechanics.map((mechanic) => ({ value: mechanic, label: mechanic }))]}
+            value={definition.mechanic ?? ''}
+            allowDeselect={false}
+            onChange={(mechanic) => edit((draft) => void (draft.mechanic = mechanic ?? ''))}
+          />
           <DescriptionNote descriptions={descriptions} />
           <ModifierPool
             title={UNIQUE_LINES_GROUP.label}

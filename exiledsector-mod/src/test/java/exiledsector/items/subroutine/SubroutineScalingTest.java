@@ -65,7 +65,7 @@ class SubroutineScalingTest {
         ItemModifiers.register(new JSONArray().put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:2:2", "")));
         TestItemRows.register(new JSONArray()
                 .put(unique(RELIC, "HULL_PERCENT:10:10"))
-                .put(unique(AXION, "EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE:1:1"))
+                .put(unique(AXION, "LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE:1:1"))
                 .put(ItemFixtures.subroutineRow(AUGMENT, SubroutineKind.DOCTRINE)));
         socketTree.loadUniqueRadii(new JSONArray()
                 .put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "large")));

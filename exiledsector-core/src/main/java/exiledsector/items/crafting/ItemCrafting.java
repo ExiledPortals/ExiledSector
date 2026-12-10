@@ -61,8 +61,11 @@ public final class ItemCrafting {
     public static boolean canUse(CraftingMaterialFamily craftingItem, Item item, Predicate<ItemDefinition> allowedUniques,
                                  Collection<CraftingInhibitor> inhibitors) {
         ItemDefinition definition = item == null ? null : item.definition();
-        if (definition == null || !ItemTypes.takesCraftingItem(definition.type()) || item.mirrored() || item.corrupted() || isLockedFromCraftingItem(definition)
+        if (definition == null || !ItemTypes.takesCraftingItem(definition.type()) || item.mirrored()
                 || !CraftingMaterialFamilies.appliesTo(craftingItem, definition.type())) {
+            return false;
+        }
+        if ((item.corrupted() || isLockedFromCraftingItem(definition)) && !(craftingItem == Nanoswarm.TUNING && item.tuningSwapsKeptModifier())) {
             return false;
         }
         return craftingItem.canUse(item, CraftingContext.withInhibitors(null, allowedUniques, inhibitors));

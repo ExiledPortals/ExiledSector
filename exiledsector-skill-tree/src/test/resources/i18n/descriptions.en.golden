@@ -1606,12 +1606,6 @@ effect|ESCORT_WEAPON_RANGE_BONUS_PERCENT|12.5	0	While within <hl>700</hl> su of 
 effect|ESCORT_WEAPON_RANGE_BONUS_PERCENT|100.0	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>100%</good> increased ballistic and energy weapon range, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
 effect|ESCORT_WEAPON_RANGE_BONUS_PERCENT|-10.0	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>-10%</good> increased ballistic and energy weapon range, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
 effect|ESCORT_WEAPON_RANGE_BONUS_PERCENT|-12.5	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>-12.5%</good> increased ballistic and energy weapon range, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
-effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|1.0	0	Small nodes in its radius grant nothing. <good>+1</good> to every affinity for each small node in its radius.
-effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|10.0	0	Small nodes in its radius grant nothing. <good>+10</good> to every affinity for each small node in its radius.
-effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|12.5	0	Small nodes in its radius grant nothing. <good>+12.5</good> to every affinity for each small node in its radius.
-effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|100.0	0	Small nodes in its radius grant nothing. <good>+100</good> to every affinity for each small node in its radius.
-effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-10.0	0	Small nodes in its radius grant nothing. <bad>-10</bad> to every affinity for each small node in its radius.
-effect|EVERY_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-12.5	0	Small nodes in its radius grant nothing. <bad>-12.5</bad> to every affinity for each small node in its radius.
 effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|1.0	0	Every fourth hit from each non-beam weapon deals <good>1%</good> increased damage.
 effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|10.0	0	Every fourth hit from each non-beam weapon deals <good>10%</good> increased damage.
 effect|EVERY_FOURTH_HIT_DAMAGE_PERCENT|12.5	0	Every fourth hit from each non-beam weapon deals <good>12.5%</good> increased damage.
@@ -2326,6 +2320,12 @@ effect|HIGH_TECH_AFFINITY_FLAT|12.5	0	<good>+12.5</good> to High Tech Affinity.
 effect|HIGH_TECH_AFFINITY_FLAT|100.0	0	<good>+100</good> to High Tech Affinity.
 effect|HIGH_TECH_AFFINITY_FLAT|-10.0	0	<bad>-10</bad> to High Tech Affinity.
 effect|HIGH_TECH_AFFINITY_FLAT|-12.5	0	<bad>-12.5</bad> to High Tech Affinity.
+effect|HIGH_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|1.0	0	Small nodes in its radius grant nothing. <good>+1</good> to High Tech Affinity for each small node in its radius.
+effect|HIGH_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|10.0	0	Small nodes in its radius grant nothing. <good>+10</good> to High Tech Affinity for each small node in its radius.
+effect|HIGH_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|12.5	0	Small nodes in its radius grant nothing. <good>+12.5</good> to High Tech Affinity for each small node in its radius.
+effect|HIGH_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|100.0	0	Small nodes in its radius grant nothing. <good>+100</good> to High Tech Affinity for each small node in its radius.
+effect|HIGH_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-10.0	0	Small nodes in its radius grant nothing. <bad>-10</bad> to High Tech Affinity for each small node in its radius.
+effect|HIGH_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-12.5	0	Small nodes in its radius grant nothing. <bad>-12.5</bad> to High Tech Affinity for each small node in its radius.
 effect|HIGH_TECH_AFFINITY_PERCENT|1.0	0	<good>1%</good> increased High Tech Affinity.
 effect|HIGH_TECH_AFFINITY_PERCENT|10.0	0	<good>10%</good> increased High Tech Affinity.
 effect|HIGH_TECH_AFFINITY_PERCENT|12.5	0	<good>12.5%</good> increased High Tech Affinity.
@@ -2602,6 +2602,12 @@ effect|LOW_TECH_AFFINITY_FLAT|12.5	0	<good>+12.5</good> to Low Tech Affinity.
 effect|LOW_TECH_AFFINITY_FLAT|100.0	0	<good>+100</good> to Low Tech Affinity.
 effect|LOW_TECH_AFFINITY_FLAT|-10.0	0	<bad>-10</bad> to Low Tech Affinity.
 effect|LOW_TECH_AFFINITY_FLAT|-12.5	0	<bad>-12.5</bad> to Low Tech Affinity.
+effect|LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|1.0	0	Small nodes in its radius grant nothing. <good>+1</good> to Low Tech Affinity for each small node in its radius.
+effect|LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|10.0	0	Small nodes in its radius grant nothing. <good>+10</good> to Low Tech Affinity for each small node in its radius.
+effect|LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|12.5	0	Small nodes in its radius grant nothing. <good>+12.5</good> to Low Tech Affinity for each small node in its radius.
+effect|LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|100.0	0	Small nodes in its radius grant nothing. <good>+100</good> to Low Tech Affinity for each small node in its radius.
+effect|LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-10.0	0	Small nodes in its radius grant nothing. <bad>-10</bad> to Low Tech Affinity for each small node in its radius.
+effect|LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-12.5	0	Small nodes in its radius grant nothing. <bad>-12.5</bad> to Low Tech Affinity for each small node in its radius.
 effect|LOW_TECH_AFFINITY_PERCENT|1.0	0	<good>1%</good> increased Low Tech Affinity.
 effect|LOW_TECH_AFFINITY_PERCENT|10.0	0	<good>10%</good> increased Low Tech Affinity.
 effect|LOW_TECH_AFFINITY_PERCENT|12.5	0	<good>12.5%</good> increased Low Tech Affinity.
@@ -2668,6 +2674,12 @@ effect|MIDLINE_AFFINITY_FLAT|12.5	0	<good>+12.5</good> to Midline Affinity.
 effect|MIDLINE_AFFINITY_FLAT|100.0	0	<good>+100</good> to Midline Affinity.
 effect|MIDLINE_AFFINITY_FLAT|-10.0	0	<bad>-10</bad> to Midline Affinity.
 effect|MIDLINE_AFFINITY_FLAT|-12.5	0	<bad>-12.5</bad> to Midline Affinity.
+effect|MIDLINE_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|1.0	0	Small nodes in its radius grant nothing. <good>+1</good> to Midline Affinity for each small node in its radius.
+effect|MIDLINE_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|10.0	0	Small nodes in its radius grant nothing. <good>+10</good> to Midline Affinity for each small node in its radius.
+effect|MIDLINE_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|12.5	0	Small nodes in its radius grant nothing. <good>+12.5</good> to Midline Affinity for each small node in its radius.
+effect|MIDLINE_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|100.0	0	Small nodes in its radius grant nothing. <good>+100</good> to Midline Affinity for each small node in its radius.
+effect|MIDLINE_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-10.0	0	Small nodes in its radius grant nothing. <bad>-10</bad> to Midline Affinity for each small node in its radius.
+effect|MIDLINE_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE|-12.5	0	Small nodes in its radius grant nothing. <bad>-12.5</bad> to Midline Affinity for each small node in its radius.
 effect|MIDLINE_AFFINITY_PERCENT|1.0	0	<good>1%</good> increased Midline Affinity.
 effect|MIDLINE_AFFINITY_PERCENT|10.0	0	<good>10%</good> increased Midline Affinity.
 effect|MIDLINE_AFFINITY_PERCENT|12.5	0	<good>12.5%</good> increased Midline Affinity.
