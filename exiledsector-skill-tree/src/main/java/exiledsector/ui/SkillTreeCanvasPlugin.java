@@ -451,11 +451,15 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         for (int corner = 0; corner < 4; corner++) {
             float x = centreX + (corner % 2 == 0 ? -iconRadius : iconRadius);
             float y = centreY + (corner < 2 ? -iconRadius : iconRadius);
-            if (chrome.contains(canvasPosition, mode, x, y) || shipList.contains(x, y) || shipPartsBlock(x, y)) {
+            if (uiCovers(mode, x, y)) {
                 return true;
             }
         }
-        return chrome.contains(canvasPosition, mode, centreX, centreY) || shipList.contains(centreX, centreY) || shipPartsBlock(centreX, centreY);
+        return uiCovers(mode, centreX, centreY);
+    }
+
+    private boolean uiCovers(CanvasMode mode, float x, float y) {
+        return chrome.contains(canvasPosition, mode, x, y) || shipList.contains(x, y) || shipPartsBlock(x, y);
     }
 
     private boolean keyboardPans(CanvasMode mode) {
@@ -939,8 +943,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         DecorationScene decorationScene = new DecorationScene(viewport, sceneryAlpha, treeAlpha, hyperspaceMode.anchorIds(),
                 new DecorationScene.StarMap(hyperspaceMode.starRadius(), hyperspaceMode.mapAmount(), hyperspaceMode.hiddenStarIds()));
         decorations.renderBehindTree(decorationScene);
-        boolean pointerOverTree = pointerLive && !chrome.contains(canvasPosition, mode, mouseX, mouseY) && !shipList.contains(mouseX, mouseY)
-                && !overReservedBanner.contains(mouseX, mouseY) && !shipPartsBlock(mouseX, mouseY);
+        boolean pointerOverTree = pointerLive && !uiCovers(mode, mouseX, mouseY) && !overReservedBanner.contains(mouseX, mouseY);
         boolean shipHovered = pointerOverTree && mode.hoversTree() && exoshipView.shipContains(viewport, mouseX, mouseY);
         VolumeCompass.Destination hoveredVolume = pointerOverTree ? volumeCompass.destinationAt(mouseX, mouseY) : null;
         boolean treeHovered = pointerOverTree && mode.hoversTree() && !shipHovered && hoveredVolume == null;
