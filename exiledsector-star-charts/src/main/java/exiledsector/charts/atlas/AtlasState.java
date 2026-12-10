@@ -69,6 +69,7 @@ public final class AtlasState implements AtlasMemory {
     private transient Map<Long, AtlasOfficer> activeOfficersByCentre;
     private transient long fillFingerprint;
     private transient List<AtlasEffects> decodedSnapshots;
+    private transient boolean removedAnomaliesPurged;
 
     public AtlasState(long seed) {
         this.seed = seed;
@@ -106,7 +107,10 @@ public final class AtlasState implements AtlasMemory {
         if (anomalyRecords == null) {
             anomalyRecords = new TreeMap<>();
         }
-        anomalyRecords.entrySet().removeIf(entry -> isRemovedAnomaly(AtlasAnomalyRecord.decode(entry.getKey(), entry.getValue())));
+        if (!removedAnomaliesPurged) {
+            anomalyRecords.entrySet().removeIf(entry -> isRemovedAnomaly(AtlasAnomalyRecord.decode(entry.getKey(), entry.getValue())));
+            removedAnomaliesPurged = true;
+        }
         if (territoryClaims == null) {
             territoryClaims = new HashMap<>();
         }
