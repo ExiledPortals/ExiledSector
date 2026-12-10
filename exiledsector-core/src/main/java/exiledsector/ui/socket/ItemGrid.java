@@ -70,12 +70,13 @@ final class ItemGrid {
     }
 
     static <T> TooltipMakerAPI buildVanillaCells(CustomPanelAPI root, float gridWidth, float gridHeight, List<T> items,
-                                                 Function<T, CustomUIPanelPlugin> cellFor, Function<T, String> badgeFor, String emptyText,
-                                                 Color lineColor) {
+                                                 Function<T, CustomUIPanelPlugin> cellFor, Function<T, String> badgeFor, Color lineColor) {
         float cellsWidth = gridWidth - SCROLLBAR_ROOM;
         int columns = vanillaColumns(gridWidth);
         float cellSize = cellsWidth / columns;
-        int rows = Math.max((items.size() + columns - 1) / columns, (int) (gridHeight / cellSize));
+        int itemRows = (items.size() + columns - 1) / columns;
+        int fullRows = (int) (gridHeight / cellSize);
+        int rows = Math.max(itemRows, fullRows);
         TooltipMakerAPI element = root.createUIElement(gridWidth, gridHeight, true);
         for (int row = 0; row < rows; row++) {
             CustomPanelAPI rowPanel = Global.getSettings().createCustom(cellsWidth, cellSize, new CellLines(columns, cellSize, lineColor));
@@ -93,12 +94,11 @@ final class ItemGrid {
                     addBadge(rowPanel, badge, cellLeft + VANILLA_CELL_INSET, iconSize);
                 }
             }
-            if (row == 0 && items.isEmpty()) {
-                TooltipMakerAPI emptyElement = rowPanel.createUIElement(cellsWidth - VANILLA_CELL_INSET * 2f, cellSize, false);
-                VanillaText.plainPara(emptyElement, emptyText, 0f, Misc.getGrayColor());
-                rowPanel.addUIElement(emptyElement).inTL(VANILLA_CELL_INSET, VANILLA_CELL_INSET);
-            }
             element.addCustom(rowPanel, 0f);
+        }
+        float leftoverHeight = gridHeight - rows * cellSize;
+        if (itemRows <= fullRows && leftoverHeight > 1f) {
+            element.addCustom(Global.getSettings().createCustom(cellsWidth, leftoverHeight, new CellLines(columns, cellSize, lineColor)), 0f);
         }
         return element;
     }
@@ -128,9 +128,10 @@ final class ItemGrid {
             }
             float left = rowPosition.getX();
             float bottom = rowPosition.getY();
-            GLDraw.fillQuad(left, bottom + cellSize - 1f, rowPosition.getWidth(), 1f, lineColor, alphaMult);
+            float rowHeight = rowPosition.getHeight();
+            GLDraw.fillQuad(left, bottom + rowHeight - 1f, rowPosition.getWidth(), 1f, lineColor, alphaMult);
             for (int column = 1; column <= columns; column++) {
-                GLDraw.fillQuad(left + column * cellSize - 1f, bottom, 1f, cellSize, lineColor, alphaMult);
+                GLDraw.fillQuad(left + column * cellSize - 1f, bottom, 1f, rowHeight, lineColor, alphaMult);
             }
         }
     }

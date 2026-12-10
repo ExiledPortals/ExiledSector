@@ -82,7 +82,7 @@ public final class ItemCell extends BaseCustomUIPanelPlugin {
         Color idleBorderColor = chargedBorderColor != null ? chargedBorderColor : frameColor;
         float idleBorderWidth = chargedBorderColor != null ? CHARGED_BORDER_WIDTH : BORDER_WIDTH;
         float glowAlpha = look.rarityGlow() ? GLOW_ALPHA : 0f;
-        this.markedFrame = new TileChrome.Frame(frameColor, GLOW_WIDTH, glowAlpha, Misc.getNegativeHighlightColor(), SELECTED_BORDER_WIDTH, 1f);
+        this.markedFrame = new TileChrome.Frame(Misc.getNegativeHighlightColor(), GLOW_WIDTH, GLOW_ALPHA, SELECTED_BORDER_WIDTH, 1f);
         this.selectedFrame = new TileChrome.Frame(frameColor, GLOW_WIDTH, glowAlpha, Misc.getBrightPlayerColor(), SELECTED_BORDER_WIDTH, 1f);
         this.hoverFrame = new TileChrome.Frame(frameColor, GLOW_WIDTH, glowAlpha, idleBorderColor, idleBorderWidth, 1f);
         this.idleFrame = new TileChrome.Frame(frameColor, GLOW_WIDTH, glowAlpha, idleBorderColor, idleBorderWidth, look.idleBorderAlpha());

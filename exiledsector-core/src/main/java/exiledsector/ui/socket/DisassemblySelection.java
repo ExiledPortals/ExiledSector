@@ -90,6 +90,8 @@ public final class DisassemblySelection {
         } else if (marked.isEmpty()) {
             leave();
             host.marksChanged();
+        } else if (panel.looksVanilla()) {
+            host.disassemble(marked(), true);
         } else {
             confirm(marked());
         }
@@ -205,6 +207,9 @@ public final class DisassemblySelection {
         ButtonAPI modeButton = element.addButton(modeLabel, buttonId, modeWidth, buttonHeight, 0f);
         modeButton.getPosition().inTR(0f, 0f);
         modeButton.setEnabled(active || enabled);
+        if (active) {
+            modeButton.highlight();
+        }
         return modeWidth;
     }
 

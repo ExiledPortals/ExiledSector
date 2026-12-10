@@ -1149,8 +1149,16 @@ public final class ItemStoragePanel extends HoloPanel {
         resetFiltersButton.getPosition().inTL(tabLeft, 0f);
         syncMenuButtons();
         controlsElement = replaceElement(controlsElement, element, 0f, 0f);
-        gridTop = headerBottom() + GAP + FIELD_HEIGHT + GAP + NOTICE_HEIGHT;
+        gridTop = headerBottom() + GAP + FIELD_HEIGHT + GAP;
         rebuildGrid();
+    }
+
+    private void rebuildVanillaModeButton() {
+        float modeRoom = DisassemblySelection.widestModeButton();
+        TooltipMakerAPI modeElement = panelRoot.createUIElement(modeRoom, FIELD_HEIGHT, false);
+        disassembly.addModeButton(modeElement, Control.DISASSEMBLY_MODE, FIELD_HEIGHT, storageRows.stream().anyMatch(row -> !row.installed()));
+        footerElement = replaceElement(footerElement, modeElement, PAD + innerWidth() - modeRoom, headerBottom() + GAP);
+        filterMenu.raise();
     }
 
     private static float vanillaTabWidth(String label) {
@@ -1180,7 +1188,7 @@ public final class ItemStoragePanel extends HoloPanel {
         if (looksVanilla()) {
             gridHeight = Math.max(VANILLA_CELL_SIZE, panelHeight - gridTop - 1f);
             element = ItemGrid.buildVanillaCells(panelRoot, panelWidth - 2f, gridHeight, matching, this::cellFor,
-                    row -> row.stacked() ? String.valueOf(row.stackSize()) : null, emptyText(), vanillaLook().grid());
+                    row -> row.stacked() ? String.valueOf(row.stackSize()) : null, vanillaLook().grid());
             gridElement = replaceElement(placedComponent(gridElement), element, 1f, gridTop);
         } else {
             int columns = ItemGrid.columnsFor(panelWidth);
@@ -1217,6 +1225,10 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void rebuildFooter() {
+        if (looksVanilla()) {
+            rebuildVanillaModeButton();
+            return;
+        }
         TooltipMakerAPI newNotice = panelRoot.createUIElement(innerWidth(), NOTICE_HEIGHT, false);
         if (disassembly.active()) {
             VanillaText.plainPara(newNotice, disassembly.hint(), 0f, Misc.getNegativeHighlightColor());
@@ -1239,14 +1251,6 @@ public final class ItemStoragePanel extends HoloPanel {
         }
         noticeElement = replaceElement(noticeElement, newNotice, PAD, gridTop - NOTICE_HEIGHT);
 
-        if (looksVanilla()) {
-            float modeRoom = DisassemblySelection.widestModeButton();
-            TooltipMakerAPI modeElement = panelRoot.createUIElement(modeRoom, FIELD_HEIGHT, false);
-            disassembly.addModeButton(modeElement, Control.DISASSEMBLY_MODE, FIELD_HEIGHT, storageRows.stream().anyMatch(row -> !row.installed()));
-            footerElement = replaceElement(footerElement, modeElement, PAD + innerWidth() - modeRoom, headerBottom() + GAP);
-            filterMenu.raise();
-            return;
-        }
         TooltipMakerAPI newFooter = panelRoot.createUIElement(innerWidth(), FOOTER_HEIGHT, false);
         craftingBenchButton = null;
         if (!pickerMode && !disassembly.active()) {
