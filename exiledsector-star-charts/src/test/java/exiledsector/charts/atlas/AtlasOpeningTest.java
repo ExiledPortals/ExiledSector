@@ -136,9 +136,9 @@ class AtlasOpeningTest {
 
         assertTrue(state.isCompleted(nexus));
         assertTrue(state.has(infested, AtlasState.INFESTATION_CLEARED));
-        assertEquals(1, state.atlasPoints());
+        assertEquals(1, state.earnedAtlasPoints());
         AtlasProgress.complete(generator, state, nexus, 7);
-        assertEquals(1, state.atlasPoints());
+        assertEquals(1, state.earnedAtlasPoints());
     }
 
     @Test

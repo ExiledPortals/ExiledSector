@@ -1,6 +1,7 @@
 package exiledsector.ui.atlas;
 
 import exiledsector.charts.atlas.AtlasEffects;
+import exiledsector.charts.atlas.AtlasPoints;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasModifier;
 import exiledsector.charts.effect.ChartModifier;
@@ -23,8 +24,35 @@ public final class AtlasTreeNodeText {
     }
 
     public static List<StyledText> tooltipBody(AtlasTreeType type, int luckyRolls) {
-        return body(type, type.tier() == SkillTier.ROOT
-                ? Translation.msg("atlasTree.pointsSource").arg("max", AtlasState.MAX_ATLAS_SKILL_POINTS).styled() : null, luckyRolls);
+        return body(type, type.tier() == SkillTier.ROOT ? pointsSourceLine() : null, luckyRolls);
+    }
+
+    public static List<StyledText> tooltipBody(AtlasTreeType type, int luckyRolls, AtlasState state) {
+        if (type.tier() != SkillTier.ROOT) {
+            return body(type, null, luckyRolls);
+        }
+        StyledText heldLine = heldPointsLine(state);
+        int releaseTier = AtlasPoints.releaseTier(state);
+        StyledText sourceLine = heldLine != null || releaseTier == AtlasPoints.NO_RELEASE_TIER ? pointsSourceLine()
+                : Translation.msg("atlasTree.pointsSourceCapped").arg("cap", AtlasPoints.cap(state)).arg("tier", releaseTier).styled();
+        List<StyledText> lines = body(type, sourceLine, luckyRolls);
+        if (heldLine != null) {
+            lines.add(heldLine);
+        }
+        return lines;
+    }
+
+    private static StyledText pointsSourceLine() {
+        return Translation.msg("atlasTree.pointsSource").arg("max", AtlasState.MAX_ATLAS_SKILL_POINTS).styled();
+    }
+
+    static StyledText heldPointsLine(AtlasState state) {
+        int held = AtlasPoints.held(state);
+        int releaseTier = AtlasPoints.releaseTier(state);
+        if (held <= 0 || releaseTier == AtlasPoints.NO_RELEASE_TIER) {
+            return null;
+        }
+        return Translation.msg("atlasTree.pointsHeld").count(held).arg("tier", releaseTier).styled();
     }
 
     static List<StyledText> body(AtlasTreeType type, StyledText extraLine, int luckyRolls) {

@@ -12,12 +12,14 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.anomaly.FlareLuck;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.atlas.AtlasNames;
+import exiledsector.charts.atlas.AtlasPoints;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.tree.AtlasTree;
 import exiledsector.charts.tree.AtlasTreeAllocation;
 import exiledsector.charts.tree.AtlasTreeData;
 import exiledsector.charts.tree.AtlasTreeNode;
 import exiledsector.i18n.I18n;
+import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.SkillTier;
 import exiledsector.ui.CampaignOverlay;
@@ -114,6 +116,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
     private final List<ButtonAPI> loadoutButtons = new ArrayList<>();
     private AtlasTreeAllocation allocation;
     private int unspentPoints;
+    private int availablePoints;
     private String pointsBarLabel;
     private PositionAPI panelPosition;
     private AtlasTreeNode hoveredNode;
@@ -222,7 +225,11 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
 
     private void writeLoadoutTooltip(TooltipMakerAPI tooltip, int loadout) {
         tooltip.addPara(Translation.msg("atlasTree.loadout.spent").arg("spent", AtlasTree.spentPoints(state, loadout))
-                .arg("earned", state.atlasPoints()).text(), 0f);
+                .arg("earned", AtlasPoints.available(state)).text(), 0f);
+        StyledText heldLine = AtlasTreeNodeText.heldPointsLine(state);
+        if (heldLine != null) {
+            tooltip.addPara(heldLine.plain(), 0f);
+        }
         tooltip.addPara(Translation.text("atlasTree.loadout.hint"), Misc.getGrayColor(), ChromeMetrics.CONTROL_HEIGHT / 4f);
     }
 
@@ -257,10 +264,11 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
     private void refreshAllocation() {
         allocation = AtlasTree.allocation(state);
         unspentPoints = AtlasTree.unspentPoints(state, allocation);
+        availablePoints = AtlasPoints.available(state);
     }
 
     private void refreshPointsLabel() {
-        pointsBarLabel = I18n.forGameText(() -> Translation.msg(pointsBarKey(unspentPoints)).arg("earned", state.atlasPoints())
+        pointsBarLabel = I18n.forGameText(() -> Translation.msg(pointsBarKey(unspentPoints)).arg("earned", availablePoints)
                 .arg("max", AtlasState.MAX_ATLAS_SKILL_POINTS).arg("unspent", unspentPoints).text());
     }
 
@@ -439,7 +447,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
         decorations.advance(amount);
         searchBar.advance(amount);
         placeCatalystColumn();
-        pointsBar.advance(amount, state.atlasPoints(), AtlasState.MAX_ATLAS_SKILL_POINTS, mouseKnown && overPointsBar(mouseX, mouseY));
+        pointsBar.advance(amount, availablePoints,AtlasState.MAX_ATLAS_SKILL_POINTS, mouseKnown && overPointsBar(mouseX, mouseY));
         hoveredCatalyst = mouseKnown ? catalystColumn.catalystAt(mouseX, mouseY) : null;
         search.focusAnomalies(catalystColumn.focusedAnomalies(hoveredCatalyst));
         camera.advanceZoom(amount);
@@ -513,7 +521,7 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
     }
 
     private void writeTooltip(AtlasTreeNode node) {
-        titleBodyTooltip.write(node.getDisplayName(), AtlasTreeNodeText.tooltipBody(node.type(), FlareLuck.treeRolls(AtlasTree.chartLines(state))));
+        titleBodyTooltip.write(node.getDisplayName(), AtlasTreeNodeText.tooltipBody(node.type(), FlareLuck.treeRolls(AtlasTree.chartLines(state)), state));
     }
 
     private AtlasTreeNode nodeAt(float screenX, float screenY) {

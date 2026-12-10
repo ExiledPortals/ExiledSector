@@ -42,11 +42,11 @@ public class AtlasCompleteCommand extends AtlasTargetCommand {
             Console.showMessage(AtlasCommandText.cell(cell) + " is already completed.");
             return CommandResult.SUCCESS;
         }
-        int points = state.atlasPoints();
+        int points = state.earnedAtlasPoints();
         int fragments = state.keyFragments();
         AtlasDevTools.complete(generator, state, cell, tier);
         Console.showMessage("Completed " + AtlasCommandText.node(generator, cell, state) + " as a tier " + tier + " run. Atlas points +"
-                + (state.atlasPoints() - points) + ", key fragments +" + (state.keyFragments() - fragments) + ".");
+                + (state.earnedAtlasPoints() - points) + ", key fragments +" + (state.keyFragments() - fragments) + ".");
         return CommandResult.SUCCESS;
     }
 }

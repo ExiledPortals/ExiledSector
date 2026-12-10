@@ -1,6 +1,7 @@
 package exiledsector.console;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.charts.atlas.AtlasPoints;
 import exiledsector.charts.atlas.AtlasState;
 import org.lazywizard.console.Console;
 
@@ -43,7 +44,7 @@ public class AtlasGrantCommand extends CampaignCommand {
         for (int fragment = 0; fragment < arguments.fragments(); fragment++) {
             state.addKeyFragment();
         }
-        Console.showMessage("Atlas points now " + state.atlasPoints() + ", key fragments now " + state.keyFragments() + ".");
+        Console.showMessage("Atlas points now " + state.earnedAtlasPoints() + " (" + AtlasPoints.held(state) + " held), key fragments now " + state.keyFragments() + ".");
         return CommandResult.SUCCESS;
     }
 }

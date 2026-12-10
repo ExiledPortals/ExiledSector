@@ -171,7 +171,7 @@ ability that opens wormholes anywhere outside a chart, with every tier open.
 ### The atlas
 
 Killing a system's boss, its flagship or station, is the only way to complete it, and each completed system gives an
-Atlas Skill Point, up to 100. A run that ends without killing the boss uses up the system's anomalies, except star
+Atlas Skill Point. A run that ends without killing the boss uses up the system's anomalies, except star
 anomalies, so the next run there is an ordinary system. Once the boss falls, the system's other fleets, apart from
 those an anomaly brought, gather where it died and then hunt you down together, attacking you on sight along the way.
 
@@ -179,6 +179,13 @@ The Atlas Tree has three Atlases, each with its own nodes, and switching between
 you had selected when you opened it: the systems it reveals roll their anomalies with that Atlas, and the lanes of
 visibility around it once completed come from that Atlas too. Switching later changes only the charts you open after,
 and systems already on the atlas keep what they have.
+
+### Atlas Skill Points
+
+You can earn up to 100 Atlas Skill Points, but how many you can spend depends on the highest chart tier you have
+completed: up to 33 until you complete a tier 6 chart, up to 66 until you complete a tier 11 chart, then all of them.
+Points earned past that limit are held, not lost, and become usable the moment you complete a chart of the next band,
+so systems cleared on low tiers still count toward the full 100.
 
 ### Rarity
 

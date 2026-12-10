@@ -1,9 +1,12 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.charts.ChartTables;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasModifier;
+import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
+import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.tree.AtlasTreeType;
 import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
@@ -121,5 +124,24 @@ class AtlasTreeNodeTextTest {
 
         assertEquals(List.of(chartLine(ChartModifier.CHART_MAGNETIC_STORM_LUCKY_MODIFIERS, 1f), reminder,
                 chartLine(ChartModifier.CHART_STORM_FRONT_LUCKY_BIOME_MODIFIERS, 1f), reminder), lines);
+    }
+
+    @Test
+    void theRootTellsTheCapUntilTheNextTierBandAndHowManyPointsAreHeld() throws Exception {
+        useEnglishWith(Map.of());
+        ChartTiers.register(ChartTables.csvRows(ChartTiers.PATH));
+        AtlasTreeType root = new AtlasTreeType("root", "Root", SkillTier.ROOT, List.of(), List.of(), null, List.of());
+        AtlasState state = new AtlasState(1L);
+        state.addAtlasPoints(20);
+        state.clearTier(2);
+
+        assertEquals(List.of("Each completed Star Chart grants an Atlas Skill Point, up to 33 until you complete a tier 6 Star Chart."),
+                AtlasTreeNodeText.tooltipBody(root, Luck.BASE_ROLLS, state).stream().map(StyledText::plain).toList());
+
+        state.addAtlasPoints(15);
+
+        assertEquals(List.of("Each completed Star Chart grants an Atlas Skill Point, up to 100.",
+                        "2 Atlas Skill Points held until you complete a tier 6 Star Chart"),
+                AtlasTreeNodeText.tooltipBody(root, Luck.BASE_ROLLS, state).stream().map(StyledText::plain).toList());
     }
 }

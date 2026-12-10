@@ -2,6 +2,7 @@ package exiledsector.charts.tree;
 
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.charts.ChartTables;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasModifier;
@@ -10,6 +11,7 @@ import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
+import exiledsector.charts.generation.ChartTiers;
 import exiledsector.testkit.TestGame;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -178,6 +180,15 @@ class AtlasTreeTest {
     void atlasSkillPointsStopAtOneHundred() {
         state.addAtlasPoints(150);
 
-        assertEquals(AtlasState.MAX_ATLAS_SKILL_POINTS, state.atlasPoints());
+        assertEquals(AtlasState.MAX_ATLAS_SKILL_POINTS, state.earnedAtlasPoints());
+    }
+
+    @Test
+    void onlyThePointsUnderTheCompletedTiersCapCanBeSpent() throws Exception {
+        ChartTiers.register(ChartTables.csvRows(ChartTiers.PATH));
+        state.addAtlasPoints(40);
+        state.clearTier(1);
+
+        assertEquals(33, AtlasTree.unspentPoints(state, AtlasTree.allocation(state)));
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.charts.tree;
 
 import exiledsector.charts.atlas.AtlasEffects;
+import exiledsector.charts.atlas.AtlasPoints;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 
@@ -74,7 +75,7 @@ public final class AtlasTree {
     }
 
     public static int unspentPoints(AtlasState state, AtlasTreeAllocation allocation) {
-        return Math.max(0, state.atlasPoints() - allocation.spentPoints());
+        return Math.max(0, AtlasPoints.available(state) - allocation.spentPoints());
     }
 
     public static boolean allocate(AtlasState state, AtlasTreeNode node) {
