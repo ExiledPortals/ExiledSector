@@ -15,6 +15,7 @@ import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.NpcTreeSize;
 import exiledsector.skills.progression.ShipLevelConfig;
+import exiledsector.skills.tags.VolumeToggle;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
@@ -120,12 +121,12 @@ class ExiledSectorSettingsTest {
                 Arguments.of(ShipLevelConfig.XP_GROWTH_RAMP_PERCENT_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_PERCENT, SKILL_TREE_TAB),
                 Arguments.of(SkillTreeSetting.ENABLED_FIELD_ID, SkillTreeSetting.DEFAULT_ENABLED, SKILL_TREE_TAB),
                 Arguments.of(UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID, UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggles.LOST_SECTOR_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggles.RANDOM_ASSORTMENT_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggles.NIGHTCROSS_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggles.TANIA_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggles.IX_BATTLEGROUP_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
-                Arguments.of(VolumeToggles.SECRETS_OF_THE_FRONTIER_FIELD_ID, VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggle.LOST_SECTOR.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggle.RANDOM_ASSORTMENT.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggle.NIGHTCROSS.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggle.TANIA.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggle.IX_BATTLEGROUP.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
+                Arguments.of(VolumeToggle.SECRETS_OF_THE_FRONTIER.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
                 Arguments.of(IntegrationCostSetting.FIELD_ID, IntegrationCostSetting.EXPONENTIAL, SKILL_TREE_TAB),
                 Arguments.of(IntegrationHoldSetting.FIELD_ID, (double) IntegrationHoldSetting.DEFAULT_SECONDS, SKILL_TREE_TAB),
                 Arguments.of(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_PREVIOUS_KEY, SKILL_TREE_TAB),

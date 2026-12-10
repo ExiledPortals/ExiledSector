@@ -18,6 +18,7 @@ import exiledsector.skills.npc.level.NpcTreeSize;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.skills.template.AutoAllocateSetting;
+import exiledsector.skills.tags.VolumeToggle;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.unlock.HiddenNodeDisplayConfig;
 import exiledsector.skills.unlock.UnlockConditionOverrides;
@@ -129,15 +130,9 @@ public final class SkillTreeSettings {
 
         treePage.header("exiledSector_areasHeader", "settings.volumes.header");
         treePage.text("exiledSector_areasAbout", "settings.volumes.about");
-        treePage.radioSetting(VolumeToggles.LOST_SECTOR_FIELD_ID, "settings.volumes.lostSector", VolumeToggles.AUTO, VolumeToggles.OPTIONS);
-        treePage.radioSetting(VolumeToggles.RANDOM_ASSORTMENT_FIELD_ID, "settings.volumes.randomAssortment", VolumeToggles.AUTO,
-                VolumeToggles.REQUIRED_MOD_OPTIONS);
-        treePage.radioSetting(VolumeToggles.NIGHTCROSS_FIELD_ID, "settings.volumes.nightcross", VolumeToggles.AUTO, VolumeToggles.OPTIONS);
-        treePage.radioSetting(VolumeToggles.TANIA_FIELD_ID, "settings.volumes.tania", VolumeToggles.AUTO, VolumeToggles.REQUIRED_MOD_OPTIONS);
-        treePage.radioSetting(VolumeToggles.IX_BATTLEGROUP_FIELD_ID, "settings.volumes.ixBattlegroup", VolumeToggles.AUTO,
-                VolumeToggles.REQUIRED_MOD_OPTIONS);
-        treePage.radioSetting(VolumeToggles.SECRETS_OF_THE_FRONTIER_FIELD_ID, "settings.volumes.melodic", VolumeToggles.AUTO,
-                VolumeToggles.REQUIRED_MOD_OPTIONS);
+        for (VolumeToggle toggle : VolumeToggle.values()) {
+            treePage.radioSetting(toggle.fieldId(), toggle.settingsKey(), VolumeToggles.AUTO, toggle.options());
+        }
     }
 
     private static void registerNpc() {
