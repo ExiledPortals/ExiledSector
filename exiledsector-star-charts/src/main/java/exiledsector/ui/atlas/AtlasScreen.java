@@ -552,7 +552,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         List<AtlasAnomalyPanel.Entry> system = new ArrayList<>();
         List<String> present = AtlasAnomalies.effective(map.generator(), map.state(), focusedCell);
         for (String anomalyId : present) {
-            system.add(new AtlasAnomalyPanel.Entry(AtlasNames.anomaly(anomalyId), anomalyIcon(anomalyId),
+            system.add(new AtlasAnomalyPanel.Entry(AtlasNames.anomaly(anomalyId), ChartAnomalies.iconPath(anomalyId),
                     AtlasNodeText.anomalyBody(map.generator(), map.state(), focusedCell, anomalyId)));
         }
         AtlasOfficer officer = map.shownOfficerAt(focusedCell);
@@ -574,11 +574,6 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
                     CatalystCargo.look(planned.catalyst().family()), AtlasNodeText.anomalyBody(anomalyId), refusal));
         }
         return new AtlasAnomalyPanel.Listing(system, catalysts);
-    }
-
-    private static String anomalyIcon(String anomalyId) {
-        ChartAnomalies.Definition definition = ChartAnomalies.definition(anomalyId);
-        return definition == null ? "" : definition.icon();
     }
 
     private float focusCentreX() {

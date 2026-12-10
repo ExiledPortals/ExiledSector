@@ -57,8 +57,7 @@ final class ChartInfoText {
     static List<Entry> anomalies(ChartRun run) {
         List<Entry> entries = new ArrayList<>();
         for (String anomalyId : run.anomalyIds()) {
-            ChartAnomalies.Definition definition = ChartAnomalies.definition(anomalyId);
-            entries.add(new Entry(AtlasNames.anomaly(anomalyId), definition == null ? "" : definition.icon(), AtlasNodeText.anomalyBody(anomalyId)));
+            entries.add(new Entry(AtlasNames.anomaly(anomalyId), ChartAnomalies.iconPath(anomalyId), AtlasNodeText.anomalyBody(anomalyId)));
         }
         return entries;
     }

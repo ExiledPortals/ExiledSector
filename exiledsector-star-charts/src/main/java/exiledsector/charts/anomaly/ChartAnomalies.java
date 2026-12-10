@@ -339,6 +339,11 @@ public final class ChartAnomalies {
         return id == null ? null : DEFINITIONS.get().get(id);
     }
 
+    public static String iconPath(String id) {
+        Definition definition = definition(id);
+        return definition == null ? "" : definition.icon();
+    }
+
     public static boolean usable(String id) {
         Definition definition = definition(id);
         return definition != null && byId(id) != null && ChartModGates.met(definition.requiredMod());

@@ -51,8 +51,7 @@ public final class AtlasCatalysts {
             if (!icon.isEmpty()) {
                 return icon;
             }
-            ChartAnomalies.Definition definition = ChartAnomalies.definition(anomalyId);
-            return definition == null ? "" : definition.icon();
+            return ChartAnomalies.iconPath(anomalyId);
         }
     }
 
