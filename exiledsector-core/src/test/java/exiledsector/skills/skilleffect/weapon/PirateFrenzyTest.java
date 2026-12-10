@@ -31,13 +31,13 @@ class PirateFrenzyTest {
 
         frenzy.gain();
         assertEquals(PirateFrenzy.RATE_OF_FIRE_PERCENT_PER_STACK, stats.getBallisticRoFMult().getPercentStatMod(FRENZY_MOD_ID).getValue());
-        assertEquals(-PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK, stats.getEnergyWeaponFluxCostMod().getPercentBonus(FRENZY_MOD_ID).getValue());
+        assertEquals(1f - PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK / 100f, stats.getEnergyWeaponFluxCostMod().getMultBonus(FRENZY_MOD_ID).getValue(), 1e-4f);
 
         frenzy.gain();
         assertEquals(2, stacks(ship));
         assertEquals(2f * PirateFrenzy.RATE_OF_FIRE_PERCENT_PER_STACK, stats.getMissileRoFMult().getPercentStatMod(FRENZY_MOD_ID).getValue());
-        assertEquals(-2f * PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK,
-                stats.getBallisticWeaponFluxCostMod().getPercentBonus(FRENZY_MOD_ID).getValue());
+        assertEquals(1f - 2f * PirateFrenzy.FLUX_COST_REDUCTION_PERCENT_PER_STACK / 100f,
+                stats.getBallisticWeaponFluxCostMod().getMultBonus(FRENZY_MOD_ID).getValue(), 1e-4f);
     }
 
     @Test

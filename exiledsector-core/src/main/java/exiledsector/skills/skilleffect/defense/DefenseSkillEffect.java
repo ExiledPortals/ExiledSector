@@ -206,6 +206,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
     DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, StatTarget.DAMAGE_TAKEN, "stat.damageTaken", true)),
     DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT(GatedStatEffect.withoutPhaseCloak(MULT, StatTarget.DAMAGE_TAKEN, true)),
     HULL_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getHullDamageTakenMult), "stat.hullDamageTaken", true)),
+    ARMOR_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getArmorDamageTakenMult), "stat.armorDamageTaken", true)),
     WEAPON_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getWeaponDamageTakenMult), "stat.damageTakenByWeapons", true)),
     MISSILE_EJECTION_CHANCE_PERCENT(listener(MissileEjectionListener.CHANCE_PERCENT_KEY, MissileEjectionListener.class,
             MissileEjectionListener::new)),
@@ -354,7 +355,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
             return EffectText.signed(this, magnitude).arg("seconds", RiseFromTheAshesListener.DURATION_SECONDS).styled();
         }
     },
-    TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT(listener(TerminalDescentListener.HULL_DAMAGE_TAKEN_PERCENT_KEY, TerminalDescentListener.class,
+    TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT(listener(TerminalDescentListener.HULL_DAMAGE_TAKEN_MULT_KEY, TerminalDescentListener.class,
             TerminalDescentListener::new)) {
         @Override
         public StyledText description(float magnitude) {
@@ -384,7 +385,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
                     .arg("cap", Math.abs(magnitude) * MissingHullDamageListener.MAX_STEPS).styled();
         }
     },
-    ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT(new ConditionalStatEffect(PERCENT, liveStat(MutableShipStatsAPI::getArmorDamageTakenMult),
+    ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT(ConditionalStatEffect.damageTaken(PERCENT, liveStat(MutableShipStatsAPI::getArmorDamageTakenMult),
             "stat.armorDamageTaken", HoldingStation::isHoldingStation)) {
         @Override
         public boolean lowerIsBetter() {
@@ -401,13 +402,13 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).arg("value", Math.abs(magnitude)).arg("speed", HoldingStation.TOP_SPEED_FRACTION * 100f).styled();
         }
     },
-    DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT(ConditionalTemplatedStat.damageTakenWhile(HeldObjective::isNearby, "range",
+    DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT(ConditionalTemplatedStat.lessDamageTakenWhile(HeldObjective::isNearby, "range",
             DefenseSkillEffect::describedHeldObjectiveRange)),
     DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT(ConditionalTemplatedStat.damageTakenWhile(FlagshipGuard::isGuarding, "range", FlagshipGuard.RANGE)),
     DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_RANGE_FLAT(statEffect(FLAT, dynamicMod(HeldObjective.RANGE_BONUS_KEY), "stat.heldObjectiveDamageTakenRange", false)) {
         @Override
         public Set<SkillEffect> refines() {
-            return Set.of(DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT);
+            return Set.of(DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT);
         }
     },
     DAMAGE_TAKEN_WHILE_RETREATING_PERCENT(ConditionalTemplatedStat.damageTakenWhile(ShipAPI::isRetreating)),

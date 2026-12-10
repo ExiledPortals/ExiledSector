@@ -336,16 +336,16 @@ public final class ShipStatSheets {
         };
     }
 
-    private Set<SkillEffect> capContributors(SkillEffect cappedEffect) {
-        if (totals == null) {
-            return Set.of();
-        }
-        for (DamageTakenCaps.Cap cap : totals.reachedCaps()) {
-            if (cap.cappedEffect() == cappedEffect) {
-                return cap.contributingEffects();
+    private Set<SkillEffect> capContributors(SkillEffect adjustedEffect) {
+        Set<SkillEffect> contributors = new HashSet<>();
+        if (totals != null) {
+            for (DamageTakenCaps.Cap cap : totals.reachedCaps()) {
+                if (cap.adjusts(adjustedEffect)) {
+                    contributors.addAll(cap.contributingEffects());
+                }
             }
         }
-        return Set.of();
+        return contributors;
     }
 
     private boolean diminished(SkillEffect effect) {
@@ -358,7 +358,7 @@ public final class ShipStatSheets {
             return false;
         }
         for (DamageTakenCaps.Cap cap : totals.reachedCaps()) {
-            if (cap.cappedEffect() == effect || cap.contributingEffects().contains(effect)) {
+            if (cap.adjusts(effect) || cap.contributingEffects().contains(effect)) {
                 return true;
             }
         }

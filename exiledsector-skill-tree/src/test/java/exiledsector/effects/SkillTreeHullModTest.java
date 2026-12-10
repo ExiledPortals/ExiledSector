@@ -1002,7 +1002,7 @@ class SkillTreeHullModTest {
 
         assertEquals(0.7f, empTaken.getMultStatMod("exiledSector_skillMult_EMP_DAMAGE_TAKEN_MULT").getValue());
         assertEquals(-10f, empTaken.getPercentStatMod("exiledSector_skill_damage_taken_node_1_EMP_DAMAGE_TAKEN_PERCENT").getValue());
-        assertNull(empTaken.getMultStatMod("exiledSector_skillCapped_EMP_DAMAGE_TAKEN_MULT"));
+        assertNull(empTaken.getPercentStatMod("exiledSector_skillCapped_EMP_DAMAGE_TAKEN_PERCENT"));
     }
 
     @Test
@@ -1013,9 +1013,28 @@ class SkillTreeHullModTest {
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -15f),
                 new SkillTypeEffect(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, -15f)).getEmpDamageTakenMult();
 
-        assertEquals(1f - DamageTakenCaps.MAX_REDUCTION_PERCENT / 100f, empTaken.getMultStatMod("exiledSector_skillCapped_EMP_DAMAGE_TAKEN_MULT").getValue(), 0.0001f);
-        assertNull(empTaken.getMultStatMod("exiledSector_skillMult_EMP_DAMAGE_TAKEN_MULT"));
-        assertTrue(empTaken.getPercentMods().isEmpty());
+        assertEquals(1f - DamageTakenCaps.MAX_REDUCTION_PERCENT / 100f, empTaken.getModifiedValue(), 1e-4f);
+        assertNotNull(empTaken.getPercentStatMod("exiledSector_skillCapped_EMP_DAMAGE_TAKEN_PERCENT"));
+        assertEquals(0.3f, empTaken.getMultStatMod("exiledSector_skillMult_EMP_DAMAGE_TAKEN_MULT").getValue(), 1e-4f);
+    }
+
+    @Test
+    void eachDamageTakenStatStopsAtEightyPercentFromEveryEffectThatLowersIt() {
+        MutableShipStatsAPI stats = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.DAMAGE_TAKEN_PERCENT, -60f),
+                new SkillTypeEffect(DefenseSkillEffect.HULL_DAMAGE_TAKEN_PERCENT, -40f));
+
+        assertEquals(1f - DamageTakenCaps.MAX_REDUCTION_PERCENT / 100f, stats.getHullDamageTakenMult().getModifiedValue(), 1e-4f);
+        assertEquals(0.4f, stats.getArmorDamageTakenMult().getModifiedValue(), 1e-4f);
+        assertEquals(0.4f, stats.getShieldDamageTakenMult().getModifiedValue(), 1e-4f);
+    }
+
+    @Test
+    void aShieldSideDamageTypeCapLeavesTheArmorAndHullSideToItsOwnCap() {
+        MutableShipStatsAPI stats = damageTakenAfterAllocating(new SkillTypeEffect(DefenseSkillEffect.KINETIC_DAMAGE_TAKEN_PERCENT, -90f),
+                new SkillTypeEffect(DefenseSkillEffect.KINETIC_ARMOR_HULL_DAMAGE_TAKEN_PERCENT, 30f));
+
+        assertEquals(1f - DamageTakenCaps.MAX_REDUCTION_PERCENT / 100f, stats.getKineticShieldDamageTakenMult().getModifiedValue(), 1e-4f);
+        assertEquals(0.4f, stats.getKineticDamageTakenMult().getModifiedValue(), 1e-4f);
     }
 
     @Test
@@ -1024,8 +1043,8 @@ class SkillTreeHullModTest {
         Arrays.fill(reductions, new SkillTypeEffect(DefenseSkillEffect.ENERGY_DAMAGE_TAKEN_PERCENT, -6f));
         MutableShipStatsAPI stats = damageTakenAfterAllocating(reductions);
 
-        assertEquals(-DamageTakenCaps.MAX_REDUCTION_PERCENT, stats.getEnergyDamageTakenMult().getPercentStatMod("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT").getValue());
-        assertEquals(-DamageTakenCaps.MAX_REDUCTION_PERCENT, stats.getEnergyShieldDamageTakenMult().getPercentStatMod("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT").getValue());
-        assertTrue(stats.getEnergyDamageTakenMult().getPercentMods().keySet().stream().noneMatch(modId -> modId.startsWith("exiledSector_skill_")));
+        assertEquals(1f - DamageTakenCaps.MAX_REDUCTION_PERCENT / 100f, stats.getEnergyDamageTakenMult().getModifiedValue(), 1e-4f);
+        assertEquals(1f - DamageTakenCaps.MAX_REDUCTION_PERCENT / 100f, stats.getEnergyShieldDamageTakenMult().getModifiedValue(), 1e-4f);
+        assertEquals(16f, stats.getEnergyDamageTakenMult().getPercentStatMod("exiledSector_skillCapped_ENERGY_DAMAGE_TAKEN_PERCENT").getValue(), 1e-4f);
     }
 }

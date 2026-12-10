@@ -101,7 +101,7 @@ public final class DiminishingReturns {
             float bonus = 0f;
             float drawback = 0f;
             for (SkillEffect effect : stat.effects()) {
-                float toPercent = percentFactor(effect, baseValue);
+                float toPercent = percentFactor(effect, baseValue) * stat.bonusSign();
                 bonus += sums.bonus(effect) * toPercent;
                 drawback += sums.drawback(effect) * toPercent;
             }

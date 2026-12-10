@@ -17,7 +17,7 @@ import static exiledsector.skills.skilleffect.StatTarget.stat;
 
 final class TerminalDescentListener extends ShipCombatListener implements AdvanceableListener {
 
-    static final String HULL_DAMAGE_TAKEN_PERCENT_KEY = "exiledSector_terminalDescentHullDamageTakenPercent";
+    static final String HULL_DAMAGE_TAKEN_MULT_KEY = "exiledSector_terminalDescentHullDamageTakenMult";
     static final String FLUX_DISSIPATION_PERCENT_KEY = "exiledSector_terminalDescentFluxDissipationPercent";
     static final String SYSTEM_REGEN_PERCENT_KEY = "exiledSector_terminalDescentSystemRegenPercent";
     static final String SHIELD_DAMAGE_TAKEN_PERCENT_KEY = "exiledSector_terminalDescentShieldDamageTakenPercent";
@@ -26,7 +26,7 @@ final class TerminalDescentListener extends ShipCombatListener implements Advanc
     private static final String STATUS_ICON = "graphics/icons/hullsys/damper_field.png";
     private static final String MOD_ID_PREFIX = "exiledSector_terminalDescent_";
     private static final ScaledBonus DESCENT_STATS = new ScaledBonus(
-            percent(stat(MutableShipStatsAPI::getHullDamageTakenMult), HULL_DAMAGE_TAKEN_PERCENT_KEY),
+            new ScaledBonus.Part(stat(MutableShipStatsAPI::getHullDamageTakenMult), HULL_DAMAGE_TAKEN_MULT_KEY, StatMode.MULT, 1f),
             percent(stat(MutableShipStatsAPI::getFluxDissipation), FLUX_DISSIPATION_PERCENT_KEY),
             percent(bonus(MutableShipStatsAPI::getSystemRegenBonus), SYSTEM_REGEN_PERCENT_KEY),
             percent(stat(MutableShipStatsAPI::getShieldDamageTakenMult), SHIELD_DAMAGE_TAKEN_PERCENT_KEY),

@@ -1,6 +1,7 @@
 package exiledsector.data;
 
 import exiledsector.ProjectFiles;
+import exiledsector.TestCsv;
 import exiledsector.i18n.HeadlessGameText;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.EffectAliases;
@@ -23,6 +24,7 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class SkillEffectDataTest {
 
@@ -52,6 +54,19 @@ class SkillEffectDataTest {
         }
 
         assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void effectsRenamedToLessMultipliersStillLoadUnderTheirOldNames() throws Exception {
+        JSONArray rows = ProjectFiles.csvRows(EffectAliases.dataPath());
+        TestCsv.load("alias", EffectAliases.dataPath(), rows, EffectAliases::load);
+        List<String> renamed = List.of("WEAPON_FLUX_COST", "BALLISTIC_WEAPON_FLUX_COST", "ENERGY_WEAPON_FLUX_COST", "MISSILE_WEAPON_FLUX_COST",
+                "TERMINAL_DESCENT_HULL_DAMAGE_TAKEN", "DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE", "AURA_HULL_DAMAGE_TAKEN",
+                "SCAR_DAMAGE_TAKEN_NEAR_ALLIES", "SCAR_DAMAGE_TAKEN_AT_LOW_HULL");
+        for (String stem : renamed) {
+            assertSame(SkillEffect.byName(stem + "_MULT"), SkillEffect.byName(stem + "_PERCENT"), stem);
+        }
+        assertSame(SkillEffect.byName("WEAPON_FLUX_COST_MULT_PER_DMOD"), SkillEffect.byName("WEAPON_FLUX_COST_PERCENT_PER_DMOD"));
     }
 
     @Test

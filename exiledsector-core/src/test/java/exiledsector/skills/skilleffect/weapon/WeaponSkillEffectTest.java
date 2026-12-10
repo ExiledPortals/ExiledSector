@@ -80,7 +80,7 @@ class WeaponSkillEffectTest {
     }
 
     @Test
-    void perDModRateOfFireAndFluxCostAddToTheirOtherPercentsForEachCountedDMod() {
+    void perDModRateOfFireAddsToItsOtherPercentsAndFluxCostMultipliesForEachCountedDMod() {
         giveDMods(SkillEffectSupport.MAX_COUNTED_DMODS + 2);
         MutableStat ballisticRateOfFire = stats.getBallisticRoFMult();
         ballisticRateOfFire.modifyPercent("other", 10f);
@@ -92,15 +92,16 @@ class WeaponSkillEffectTest {
         energyFluxCost.modifyPercent("other", -10f);
 
         WeaponSkillEffect.WEAPON_RATE_OF_FIRE_PERCENT_PER_DMOD.apply(stats, "mod_id", 2f);
-        WeaponSkillEffect.WEAPON_FLUX_COST_PERCENT_PER_DMOD.apply(stats, "mod_id", -2f);
+        WeaponSkillEffect.WEAPON_FLUX_COST_MULT_PER_DMOD.apply(stats, "mod_id", -2f);
 
         assertEquals(1.2f, ballisticRateOfFire.getModifiedValue(), EPSILON);
         assertEquals(1.1f, missileRateOfFire.getModifiedValue(), EPSILON);
         assertEquals(1.1f, energyRateOfFire.getModifiedValue(), EPSILON);
-        assertEquals(90f, ballisticFluxCost.computeEffective(100f), EPSILON);
-        assertEquals(90f, missileFluxCost.computeEffective(100f), EPSILON);
-        assertEquals(80f, energyFluxCost.computeEffective(100f), EPSILON);
-        assertTrue(WeaponSkillEffect.WEAPON_FLUX_COST_PERCENT_PER_DMOD.lowerIsBetter());
+        float fiveDModsLess = (float) Math.pow(0.98, SkillEffectSupport.MAX_COUNTED_DMODS);
+        assertEquals(100f * fiveDModsLess, ballisticFluxCost.computeEffective(100f), EPSILON);
+        assertEquals(100f * fiveDModsLess, missileFluxCost.computeEffective(100f), EPSILON);
+        assertEquals(90f * fiveDModsLess, energyFluxCost.computeEffective(100f), EPSILON);
+        assertTrue(WeaponSkillEffect.WEAPON_FLUX_COST_MULT_PER_DMOD.lowerIsBetter());
     }
 
     private MutableStat ballisticDamageWithBurnLevel(float baseBurn, float burnChange) {

@@ -53,8 +53,8 @@ class BorrowedGraceListenerTest {
         grace.reportDamageApplied(null, ship, hit(0.9f * DAMAGE_PER_STACK, 0.6f * DAMAGE_PER_STACK));
         assertEquals(1, stacks(ship));
         assertEquals(PERCENT_PER_STACK, stats.getMaxSpeed().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
-        assertEquals(-PERCENT_PER_STACK, stats.getHullDamageTakenMult().getPercentStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
-        assertEquals(-PERCENT_PER_STACK, stats.getEnergyWeaponFluxCostMod().getPercentBonus(GRACE_MOD_ID).getValue(), 1e-4f);
+        assertEquals(1f - PERCENT_PER_STACK / 100f, stats.getHullDamageTakenMult().getMultStatMod(GRACE_MOD_ID).getValue(), 1e-4f);
+        assertEquals(1f - PERCENT_PER_STACK / 100f, stats.getEnergyWeaponFluxCostMod().getMultBonus(GRACE_MOD_ID).getValue(), 1e-4f);
 
         grace.reportDamageApplied(null, ship, hit(0f, 0.6f * DAMAGE_PER_STACK));
         assertEquals(2, stacks(ship));

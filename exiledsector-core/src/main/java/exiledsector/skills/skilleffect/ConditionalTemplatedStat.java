@@ -19,7 +19,20 @@ public record ConditionalTemplatedStat(ConditionalStatEffect conditional, boolea
     }
 
     public static ConditionalTemplatedStat damageTakenWhile(Predicate<ShipAPI> condition, String argName, ToDoubleFunction<DescribeContext> argValue) {
-        return new ConditionalTemplatedStat(new ConditionalStatEffect(StatMode.PERCENT, StatTarget.DAMAGE_TAKEN, "stat.damageTaken", condition), true,
+        return damageTakenWhile(StatMode.PERCENT, condition, argName, argValue);
+    }
+
+    public static ConditionalTemplatedStat lessDamageTakenWhile(Predicate<ShipAPI> condition, String argName, float argValue) {
+        return lessDamageTakenWhile(condition, argName, context -> argValue);
+    }
+
+    public static ConditionalTemplatedStat lessDamageTakenWhile(Predicate<ShipAPI> condition, String argName, ToDoubleFunction<DescribeContext> argValue) {
+        return damageTakenWhile(StatMode.MULT, condition, argName, argValue);
+    }
+
+    private static ConditionalTemplatedStat damageTakenWhile(StatMode mode, Predicate<ShipAPI> condition, String argName,
+                                                             ToDoubleFunction<DescribeContext> argValue) {
+        return new ConditionalTemplatedStat(ConditionalStatEffect.damageTaken(mode, StatTarget.DAMAGE_TAKEN, "stat.damageTaken", condition), true,
                 argName, argValue);
     }
 

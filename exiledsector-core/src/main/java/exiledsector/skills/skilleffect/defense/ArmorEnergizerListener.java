@@ -12,6 +12,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.skills.HullSizeTable;
 import exiledsector.skills.skilleffect.PlayerStatus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.StatFloors;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -62,6 +63,7 @@ final class ArmorEnergizerListener extends ShipCombatListener implements Advance
         stats.getHullDamageTakenMult().modifyPercent(modId, -damageTakenPercent);
         stats.getWeaponDamageTakenMult().modifyPercent(modId, -damageTakenPercent);
         stats.getEngineDamageTakenMult().modifyPercent(modId, -damageTakenPercent);
+        StatFloors.floorDamageTaken(stats.getHullDamageTakenMult());
         ownerShip.setJitterUnder(ownerShip, GLOW, GLOW_INTENSITY * charge / maxCharge, GLOW_COPIES, GLOW_RANGE);
         showStatus(armor, damageTakenPercent);
     }
@@ -84,6 +86,7 @@ final class ArmorEnergizerListener extends ShipCombatListener implements Advance
         stats.getHullDamageTakenMult().unmodify(modId);
         stats.getWeaponDamageTakenMult().unmodify(modId);
         stats.getEngineDamageTakenMult().unmodify(modId);
+        StatFloors.floorDamageTaken(stats.getHullDamageTakenMult());
     }
 
     private void showStatus(float armor, float damageTakenPercent) {

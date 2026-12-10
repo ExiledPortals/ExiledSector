@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.EmpOnlyHits;
@@ -14,6 +15,8 @@ import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
@@ -24,7 +27,9 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
     static final String AMMO_RELOAD_KEY = "exiledSector_criticalStrikeAmmoReload";
 
     private final Random random;
+    private final DoubleSupplier clock;
     private final BeamCrits beamCrits;
+    private final Map<WeaponAPI, Float> lastReloadSeconds = new HashMap<>();
     private final KillChainBroadcast killChain;
     private final Supplier<CriticalHitStrength> hitStrengthSource;
     private final LateEmp lateEmp;
@@ -51,6 +56,7 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
                         KillChainBroadcast killChain) {
         super(ownerShip, "exiledSector_criticalHit_");
         this.random = random;
+        this.clock = clock;
         this.beamCrits = new BeamCrits(random, clock);
         this.hitStrengthSource = hitStrengthSource;
         this.lateEmp = lateEmp;
@@ -98,7 +104,10 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
 
     private void reloadFiringWeapon(Object param, WeaponAPI weapon) {
         int rounds = Math.round(magnitude(AMMO_RELOAD_KEY));
-        if (rounds <= 0 || !weapon.usesAmmo() || param instanceof BeamAPI && !beamCrits.claimReload(weapon)) {
+        if (rounds <= 0 || !weapon.usesAmmo() || weapon.getType() == WeaponAPI.WeaponType.MISSILE) {
+            return;
+        }
+        if (param instanceof BeamAPI ? !beamCrits.claimReload(weapon) : !claimProjectileReload(weapon)) {
             return;
         }
         int maxAmmo = weapon.getMaxAmmo();
@@ -106,6 +115,22 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         if (ammo < maxAmmo) {
             weapon.setAmmo(Math.min(maxAmmo, ammo + rounds));
         }
+    }
+
+    private boolean claimProjectileReload(WeaponAPI weapon) {
+        float now = (float) clock.getAsDouble();
+        Float lastReload = lastReloadSeconds.get(weapon);
+        if (lastReload != null && now < lastReload + refireSeconds(weapon)) {
+            return false;
+        }
+        lastReloadSeconds.put(weapon, now);
+        return true;
+    }
+
+    static float refireSeconds(WeaponAPI weapon) {
+        WeaponSpecAPI spec = weapon.getSpec();
+        float burstSeconds = spec != null && spec.getBurstSize() > 1 ? spec.getBurstDuration() : 0f;
+        return Math.max(0f, weapon.getCooldown()) + Math.max(0f, burstSeconds);
     }
 
     private void launchSplinter(Object param, WeaponAPI weapon, CombatEntityAPI target, float damageBonusPercent) {

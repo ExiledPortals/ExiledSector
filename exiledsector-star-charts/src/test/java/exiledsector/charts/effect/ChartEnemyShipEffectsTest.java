@@ -456,14 +456,14 @@ class ChartEnemyShipEffectsTest {
                 new AppliedEffect(ChartModifier.CHART_ENEMY_CRITICAL_STRIKE_EMP_PERCENT, 15f),
                 new AppliedEffect(ChartModifier.CHART_ENEMY_DAMAGE_TO_CREWED_SHIP_PERCENT, 30f),
                 new AppliedEffect(ChartModifier.CHART_ENEMY_DISPLACER_FAILSAFE_HULL_PERCENT, 30f),
-                new AppliedEffect(ChartModifier.CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT, -25f),
+                new AppliedEffect(ChartModifier.CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT, -25f),
                 new AppliedEffect(ChartModifier.CHART_ENEMY_SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT, 30f))));
 
         List<EffectContribution> contributions = ChartEnemyShipEffects.INSTANCE.contributions(new ShipEffectContext(null, member, null, HullSize.CRUISER));
 
         assertEquals(Map.of(SkillEffect.byName("CRITICAL_STRIKE_CHANCE_AGAINST_HELPLESS_SHIP_FLAT"), 20f, SkillEffect.byName("CRITICAL_STRIKE_EMP_PERCENT"), 15f,
                 SkillEffect.byName("DAMAGE_TO_CREWED_SHIP_PERCENT"), 30f, SkillEffect.byName("DISPLACER_FAILSAFE_HULL_PERCENT"), 30f,
-                SkillEffect.byName("TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT"), -25f, SkillEffect.byName("SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT"), 30f),
+                SkillEffect.byName("TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT"), -25f, SkillEffect.byName("SHIELD_DAMAGE_PASSED_TO_ALLY_PERCENT"), 30f),
                 magnitudes(contributions.get(0).effects()));
     }
 }

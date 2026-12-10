@@ -1089,14 +1089,14 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT",
+					"effect": "DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT",
 					"magnitude": -20
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_PERCENT",
+						"effect": "DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT",
 						"magnitude": -20
 					},
 					{
@@ -2951,7 +2951,7 @@
 					"magnitude": 100
 				},
 				{
-					"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+					"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 					"magnitude": -10
 				}
 			],
@@ -2962,7 +2962,7 @@
 						"magnitude": 100
 					},
 					{
-						"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+						"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 						"magnitude": -20
 					}
 				]
@@ -2984,7 +2984,7 @@
 			"icon": "graphics/exiledSector/tree/base/energy_weapon_flux_cost.png",
 			"effects": [
 				{
-					"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+					"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 					"magnitude": -3
 				}
 			],
@@ -3000,11 +3000,11 @@
 			"icon": "graphics/exiledSector/tree/base/synergy_weapon_flux_cost.png",
 			"effects": [
 				{
-					"effect": "MISSILE_WEAPON_FLUX_COST_PERCENT",
+					"effect": "MISSILE_WEAPON_FLUX_COST_MULT",
 					"magnitude": -3
 				},
 				{
-					"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+					"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 					"magnitude": -3
 				}
 			],
@@ -5061,7 +5061,7 @@
 						"magnitude": 2
 					},
 					{
-						"effect": "WEAPON_FLUX_COST_PERCENT_PER_DMOD",
+						"effect": "WEAPON_FLUX_COST_MULT_PER_DMOD",
 						"magnitude": -2
 					}
 				]
@@ -5690,7 +5690,7 @@
 			"icon": "graphics/exiledSector/tree/pirate/weapon_flux_cost.png",
 			"effects": [
 				{
-					"effect": "WEAPON_FLUX_COST_PERCENT",
+					"effect": "WEAPON_FLUX_COST_MULT",
 					"magnitude": -3
 				}
 			],
@@ -7109,7 +7109,7 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+					"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 					"magnitude": -10
 				},
 				{
@@ -7128,7 +7128,7 @@
 			"integrated": {
 				"effects": [
 					{
-						"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+						"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 						"magnitude": -10
 					},
 					{
@@ -8523,7 +8523,7 @@
 					"magnitude": 10
 				},
 				{
-					"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+					"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 					"magnitude": -10
 				}
 			],
@@ -8534,7 +8534,7 @@
 						"magnitude": 15
 					},
 					{
-						"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+						"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 						"magnitude": -10
 					}
 				]
@@ -8691,7 +8691,7 @@
 					"effect": "BALLISTIC_SLOTS_HYBRID"
 				},
 				{
-					"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+					"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 					"magnitude": 25
 				}
 			],
@@ -8701,7 +8701,7 @@
 						"effect": "BALLISTIC_SLOTS_HYBRID"
 					},
 					{
-						"effect": "ENERGY_WEAPON_FLUX_COST_PERCENT",
+						"effect": "ENERGY_WEAPON_FLUX_COST_MULT",
 						"magnitude": 10
 					}
 				]

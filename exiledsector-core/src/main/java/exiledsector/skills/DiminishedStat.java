@@ -6,6 +6,7 @@ import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
 
@@ -31,7 +32,9 @@ public enum DiminishedStat {
     WEAPON_RANGE("diminishingWeaponRange", 30, baseline -> 0f,
             ScopedWeaponEffect.all().stream()
                     .filter(effect -> effect.family() == WeaponStatFamily.RANGE && effect.mode() != StatMode.FLAT)
-                    .collect(Collectors.toUnmodifiableSet()));
+                    .collect(Collectors.toUnmodifiableSet())),
+    SYSTEM_COOLDOWN("diminishingSystemCooldown", 30, baseline -> 0f,
+            Set.of(ShipSystemSkillEffect.SYSTEM_COOLDOWN_PERCENT, ShipSystemSkillEffect.SYSTEM_COOLDOWN_MULT));
 
     private static final Map<SkillEffect, DiminishedStat> BY_EFFECT = byEffect();
 
@@ -82,6 +85,14 @@ public enum DiminishedStat {
 
     Set<SkillEffect> effects() {
         return effects;
+    }
+
+    public float bonusSign() {
+        return this == SYSTEM_COOLDOWN ? -1f : 1f;
+    }
+
+    public boolean isBonus(float magnitude) {
+        return magnitude * bonusSign() > 0f;
     }
 
     float baseValue(StatBaseline baseline) {

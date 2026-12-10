@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.StatFloors;
 import exiledsector.skills.skilleffect.TickTimer;
 
 import java.util.List;
@@ -42,7 +43,9 @@ final class HoldFireShieldListener extends ShipCombatListener implements Advance
             return;
         }
         holdFireLevel = nextHoldFireLevel(holdFireLevel, ownerIsAliveNotHulk() && !anyWeaponFiring(), checkTimer.elapsed());
-        shieldDamageReduction.apply(ownerShip.getMutableStats(), modId, holdFireLevel);
+        if (shieldDamageReduction.apply(ownerShip.getMutableStats(), modId, holdFireLevel)) {
+            StatFloors.floorDamageTaken(ownerShip.getMutableStats().getShieldDamageTakenMult());
+        }
     }
 
     private boolean anyWeaponFiring() {

@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
@@ -341,6 +342,52 @@ class CriticalHitListenerTest {
         listener.modifyDamageDealt(beam, null, damage(10f), new Vector2f(), false);
 
         verify(weapon, times(1)).setAmmo(anyInt());
+    }
+
+    @Test
+    void aProjectileWeaponReloadsOncePerRefireInterval() {
+        float[] now = {10f};
+        CriticalHitListener clocked = new CriticalHitListener(ship, new Random(1L), () -> now[0], () -> hitStrength);
+        reloadsOnCrit(3, 10);
+        when(weapon.getCooldown()).thenReturn(2f);
+        critChance(100f);
+
+        clocked.modifyDamageDealt(shot(), null, damage(10f), new Vector2f(), false);
+        clocked.modifyDamageDealt(shot(), null, damage(10f), new Vector2f(), false);
+        now[0] = 11.9f;
+        clocked.modifyDamageDealt(shot(), null, damage(10f), new Vector2f(), false);
+        verify(weapon, times(1)).setAmmo(anyInt());
+
+        now[0] = 12f;
+        clocked.modifyDamageDealt(shot(), null, damage(10f), new Vector2f(), false);
+        verify(weapon, times(2)).setAmmo(anyInt());
+    }
+
+    @Test
+    void aBurstWeaponWaitsForItsWholeBurstAndCooldown() {
+        WeaponSpecAPI spec = mock(WeaponSpecAPI.class);
+        when(spec.getBurstSize()).thenReturn(4);
+        when(spec.getBurstDuration()).thenReturn(0.5f);
+        when(weapon.getSpec()).thenReturn(spec);
+        when(weapon.getCooldown()).thenReturn(1.5f);
+
+        assertEquals(2f, CriticalHitListener.refireSeconds(weapon), 1e-5f);
+    }
+
+    @Test
+    void aMissileWeaponNeverReloadsOnACrit() {
+        WeaponAPI missileWeapon = CriticalHitsTest.weapon(WeaponType.MISSILE, false);
+        stats.getDynamic().getMod(CriticalHitListener.AMMO_RELOAD_KEY).modifyFlat("test", 1f);
+        when(missileWeapon.usesAmmo()).thenReturn(true);
+        when(missileWeapon.getAmmo()).thenReturn(3);
+        when(missileWeapon.getMaxAmmo()).thenReturn(10);
+        DamagingProjectileAPI missile = mock(DamagingProjectileAPI.class);
+        when(missile.getWeapon()).thenReturn(missileWeapon);
+        critChance(100f);
+
+        listener.modifyDamageDealt(missile, null, damage(100f), new Vector2f(), false);
+
+        verify(missileWeapon, never()).setAmmo(anyInt());
     }
 
     @Test

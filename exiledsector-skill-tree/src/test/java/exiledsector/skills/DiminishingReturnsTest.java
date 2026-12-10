@@ -5,6 +5,7 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import exiledsector.skills.skilleffect.weapon.WeaponStatFamily;
@@ -136,6 +137,30 @@ class DiminishingReturnsTest {
 
         assertEquals(DiminishingReturns.diminished(80f, 50f, 0.5f), totals.groups().get(0).totals().get(DefenseSkillEffect.ARMOR_PERCENT), 0.001f);
         assertEquals(Set.of(DiminishedStat.ARMOR), totals.diminishedStats());
+    }
+
+    @Test
+    void systemCooldownReductionsPastTheThresholdShrinkButLongerCooldownsStayAsWritten() {
+        SkillType.Builder quickCycling = small("quick_cycling", new SkillTypeEffect(ShipSystemSkillEffect.SYSTEM_COOLDOWN_PERCENT, -40f));
+        allocate("quick_cycling_1", quickCycling);
+        allocate("quick_cycling_2", quickCycling);
+
+        EffectTotals totals = totals(HALF_PAST_FIFTY);
+
+        assertEquals(-DiminishingReturns.diminished(80f, 50f, 0.5f), totals.groups().get(0).totals().get(ShipSystemSkillEffect.SYSTEM_COOLDOWN_PERCENT), 0.001f);
+        assertEquals(Set.of(DiminishedStat.SYSTEM_COOLDOWN), totals.diminishedStats());
+    }
+
+    @Test
+    void longerSystemCooldownsNeverCountTowardsTheThreshold() {
+        SkillType.Builder sluggish = small("sluggish", new SkillTypeEffect(ShipSystemSkillEffect.SYSTEM_COOLDOWN_PERCENT, 60f));
+        allocate("sluggish_1", sluggish);
+        allocate("sluggish_2", sluggish);
+
+        EffectTotals totals = totals(HALF_PAST_FIFTY);
+
+        assertEquals(120f, totals.groups().get(0).totals().get(ShipSystemSkillEffect.SYSTEM_COOLDOWN_PERCENT), 0.001f);
+        assertTrue(totals.diminishedStats().isEmpty());
     }
 
     @Test

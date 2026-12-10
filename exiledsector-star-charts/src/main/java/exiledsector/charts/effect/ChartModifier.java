@@ -20,6 +20,7 @@ import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 
 import java.util.List;
+import java.util.Map;
 
 public enum ChartModifier implements ModifierEffect {
 
@@ -139,7 +140,7 @@ public enum ChartModifier implements ModifierEffect {
             return Translation.msg(baseKey).arg("value", magnitude).arg("distance", DefenseSkillEffect.DISPLACER_FAILSAFE_DISTANCE).styled();
         }
     },
-    CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT(DefenseSkillEffect.TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT) {
+    CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT(DefenseSkillEffect.TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT) {
         @Override
         public StyledText description(String baseKey, float magnitude) {
             return Translation.msg(baseKey).arg("value", Math.abs(magnitude)).arg("enter", DefenseSkillEffect.TERMINAL_DESCENT_ENTER_HULL_PERCENT)
@@ -399,6 +400,8 @@ public enum ChartModifier implements ModifierEffect {
     }
 
     private static final float WHOLE_NUMBER_TOLERANCE = 1e-4f;
+    private static final Map<String, String> RENAMED = Map.of(
+            "CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_PERCENT", "CHART_ENEMY_TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT");
 
     private final boolean counted;
     private final DropType dropType;
@@ -569,7 +572,7 @@ public enum ChartModifier implements ModifierEffect {
     }
 
     public static ChartModifier byNameOrNull(String effectName) {
-        return EnumKeys.parse(ChartModifier.class, effectName);
+        return EnumKeys.parse(ChartModifier.class, effectName == null ? null : RENAMED.getOrDefault(effectName.trim(), effectName));
     }
 
     public static ChartModifier forDropType(DropType type) {

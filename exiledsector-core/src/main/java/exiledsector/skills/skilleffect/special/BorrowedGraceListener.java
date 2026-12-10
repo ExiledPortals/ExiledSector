@@ -35,7 +35,7 @@ final class BorrowedGraceListener extends ShipCombatListener implements DamageLi
                     WeaponStatFamily.RATE_OF_FIRE.target(WeaponScope.ALL)), StatMode.PERCENT, PERCENT_PER_STACK),
             fixed(scaled(all(WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL), stat(MutableShipStatsAPI::getArmorDamageTakenMult),
                     stat(MutableShipStatsAPI::getHullDamageTakenMult), stat(MutableShipStatsAPI::getShieldDamageTakenMult),
-                    stat(MutableShipStatsAPI::getEmpDamageTakenMult)), -1f), StatMode.PERCENT, PERCENT_PER_STACK));
+                    stat(MutableShipStatsAPI::getEmpDamageTakenMult)), -1f), StatMode.MULT, PERCENT_PER_STACK));
 
     private final ExpiringStacks graceStacks = new ExpiringStacks(this::maxStacks, STACK_DURATION_SECONDS);
     private final ScaledBonus.Tracker graceBonus = GRACE_BONUS.tracker();
