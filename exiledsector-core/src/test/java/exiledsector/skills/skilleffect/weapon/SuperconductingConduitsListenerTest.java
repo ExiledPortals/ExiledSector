@@ -62,6 +62,23 @@ class SuperconductingConduitsListenerTest {
     }
 
     @Test
+    void theFasterReloadMultipliesTheShipsAmmoRegeneration() {
+        WeaponAPI missile = weapon(WeaponType.MISSILE, 10f);
+        AmmoTrackerAPI ammo = mock(AmmoTrackerAPI.class);
+        when(ammo.getReloadProgress()).thenReturn(0.2f);
+        when(ammo.getAmmoPerSecond()).thenReturn(0.5f);
+        when(ammo.getReloadSize()).thenReturn(1f);
+        when(missile.getAmmoTracker()).thenReturn(ammo);
+        ShipAPI ship = ship(List.of(missile));
+        ship.getMutableStats().getMissileAmmoRegenMult().modifyMult("test", 2f);
+        when(missile.getShip()).thenReturn(ship);
+
+        new SuperconductingConduitsListener(ship).advance(1f);
+
+        verify(ammo).setReloadProgress(eq(0.8f, 1e-5f));
+    }
+
+    @Test
     void tooManyOrdnancePointsOfThemWeakenTheBonus() {
         WeaponAPI first = weapon(WeaponType.MISSILE, 10f);
         WeaponAPI second = weapon(WeaponType.SYNERGY, 10f);

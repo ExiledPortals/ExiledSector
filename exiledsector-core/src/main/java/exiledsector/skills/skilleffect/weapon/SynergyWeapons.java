@@ -1,6 +1,8 @@
 package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.combat.AmmoTrackerAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -62,9 +64,24 @@ final class SynergyWeapons {
         if (ammo == null || ammo.getReloadProgress() <= 0f || ammo.getReloadSize() <= 0f) {
             return;
         }
-        float progressPerSecond = ammo.getAmmoPerSecond() / ammo.getReloadSize();
+        float progressPerSecond = ammo.getAmmoPerSecond() * ammoRegenMult(weapon) / ammo.getReloadSize();
         if (progressPerSecond > 0f) {
             ammo.setReloadProgress(ammo.getReloadProgress() + amount * progressPerSecond * extraRate);
         }
+    }
+
+    static float ammoRegenMult(WeaponAPI weapon) {
+        ShipAPI ship = weapon.getShip();
+        WeaponSpecAPI spec = weapon.getSpec();
+        if (ship == null || spec == null) {
+            return 1f;
+        }
+        MutableShipStatsAPI stats = ship.getMutableStats();
+        return switch (spec.getType()) {
+            case BALLISTIC -> stats.getBallisticAmmoRegenMult().getModifiedValue();
+            case ENERGY -> stats.getEnergyAmmoRegenMult().getModifiedValue();
+            case MISSILE -> stats.getMissileAmmoRegenMult().getModifiedValue();
+            default -> 1f;
+        };
     }
 }
