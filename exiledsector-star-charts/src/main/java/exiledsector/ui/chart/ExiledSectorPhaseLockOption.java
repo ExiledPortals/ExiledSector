@@ -14,6 +14,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.phasing.PhaseLock;
 import exiledsector.charts.phasing.PhasedPlanetRecord;
 import exiledsector.i18n.I18n;
+import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.VanillaText;
 
@@ -88,8 +89,8 @@ public final class ExiledSectorPhaseLockOption extends OrderedOptionCommand {
         if (lock.traitConditionIds().isEmpty()) {
             return locked;
         }
-        String traits = String.join(", ", lock.traitConditionIds().stream().map(ExiledSectorPhaseLockOption::conditionName).toList());
-        return locked + "\n\n" + I18n.forGameText(() -> Translation.msg("chart.phasing.lock.traits").arg("traits", traits).text());
+        List<StyledText> traits = lock.traitConditionIds().stream().map(conditionId -> StyledText.of(conditionName(conditionId))).toList();
+        return locked + "\n\n" + I18n.forGameText(() -> Translation.msg("chart.phasing.lock.traits").arg("traits", Translation.list(traits)).text());
     }
 
     private static String conditionName(String conditionId) {

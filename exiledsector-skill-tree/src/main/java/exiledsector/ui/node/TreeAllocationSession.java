@@ -1,6 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.NodeSocketable;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -323,7 +324,7 @@ public final class TreeAllocationSession {
     private String buildDoctrineRemovalWarning(SkillNode socket) {
         List<String> lostHullModNames = allocator.hullModNamesLostOnDoctrineRemoval(socket);
         return lostHullModNames.isEmpty() ? null
-                : Translation.msg("socketable.doctrine.revertConflict").arg("hullMods", String.join(", ", lostHullModNames)).text();
+                : Translation.msg("socketable.doctrine.revertConflict").arg("hullMods", Translation.list(lostHullModNames.stream().map(StyledText::of).toList())).text();
     }
 
     public String socketHolding(Item item) {
