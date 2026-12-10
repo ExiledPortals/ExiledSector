@@ -74,7 +74,7 @@ public record NotableEffectScaling(int notables) implements EffectBacking {
 
     static float scaledMagnitude(SkillTypeEffect effect, float mult) {
         SkillEffect skillEffect = effect.effect();
-        if (scalingOf(skillEffect) != null || effect.isDrawback() || NpcBonusScaling.UNSCALED_EFFECTS.contains(skillEffect.name())) {
+        if (skillEffect.statMode() == null || scalingOf(skillEffect) != null || effect.isDrawback() || NpcBonusScaling.UNSCALED_EFFECTS.contains(skillEffect.name())) {
             return effect.magnitude();
         }
         return effect.magnitude() * NpcBonusScaling.factor(skillEffect.statMode(), effect.magnitude(), mult);

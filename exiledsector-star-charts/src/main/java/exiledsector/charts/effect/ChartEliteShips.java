@@ -14,7 +14,7 @@ import java.util.Set;
 public final class ChartEliteShips {
 
     public static final int BOOSTED_NOTABLES = ((NotableEffectScaling) SpecialSkillEffect.CHOSEN_NOTABLES_EFFECT_PERCENT.backing()).notables();
-    public static final float NOTABLE_EFFECT_PERCENT = 100f;
+    public static final float NOTABLE_EFFECT_PERCENT = 50f;
     public static final float ITEM_QUANTITY_MORE_PERCENT = 50f;
     static final String MOD_ID_PREFIX = ChartEnemyShipEffects.MOD_ID_PREFIX + "elite_";
 

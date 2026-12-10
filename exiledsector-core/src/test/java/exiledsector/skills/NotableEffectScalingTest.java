@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 class NotableEffectScalingTest {
@@ -94,5 +95,13 @@ class NotableEffectScalingTest {
         assertEquals(-50f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("FIGHTER_BAYS_MULT"), -50f), 2f), 1e-4f);
         assertEquals(1f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("SYSTEM_CHARGES_FLAT"), 1f), 2f), 1e-4f);
         assertEquals(800f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("WEAPON_RANGE_THRESHOLD_FLAT"), 800f), 2f), 1e-4f);
+    }
+
+    @Test
+    void theBoostLeavesProcAndListenerMagnitudesAlone() {
+        SkillEffect listenerEffect = DefenseSkillEffect.MISSILE_EJECTION_CHANCE_PERCENT;
+
+        assertNull(listenerEffect.statMode());
+        assertEquals(30f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(listenerEffect, 30f), 2f), 1e-4f);
     }
 }
