@@ -789,17 +789,17 @@ class SkillTreeHullModTest {
 
     private static TestShip shipWithPhaseAnchor() {
         allocateOnShipA(TestTrees.node("phase_anchor_1", TestTrees.typeWithEffect("phase_anchor", "Phase Anchor", SkillTier.NOTABLE,
-                PhaseSkillEffect.COMBAT_BOOST_WHILE_PHASED, 100f)));
+                PhaseSkillEffect.COMBAT_BOOST_WHILE_PHASED, 50f)));
         return TestShip.ship().member(memberWithId("ship-a"));
     }
 
     @Test
-    void advanceInCombatDoublesStatsWhilePhased() {
+    void advanceInCombatBoostsStatsByHalfWhilePhasedAsVanillaPhaseAnchorDoes() {
         ShipAPI ship = shipWithPhaseAnchor().phased().build();
 
         new SkillTreeHullMod().advanceInCombat(ship, 0.1f);
 
-        assertEquals(2f, ship.getMutableStats().getFluxDissipation().getMultStatMod("exiledSector_skillMult_COMBAT_BOOST_WHILE_PHASED").getValue());
+        assertEquals(1.5f, ship.getMutableStats().getFluxDissipation().getMultStatMod("exiledSector_skillMult_COMBAT_BOOST_WHILE_PHASED").getValue());
     }
 
     @Test

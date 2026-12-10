@@ -41,8 +41,8 @@ describe('skill tree socketables', () => {
     await save('Saved subroutines.csv');
 
     const lines = readProjectFile(SUBROUTINES_FILE).split(/\r?\n/);
-    expect(lines[0]).toMatch(/,radius,volume$/);
-    expect(lines.find((line) => line.startsWith('unique_leap_of_logic,'))).toMatch(/,large,$/);
+    expect(lines[0]).toMatch(/,radius,volume,mechanic$/);
+    expect(lines.find((line) => line.startsWith('unique_leap_of_logic,'))).toMatch(/,large,,$/);
   }, 90000);
 
   it('edits a doctrine archive row and its subroutine together and refuses line counts out of order', async () => {

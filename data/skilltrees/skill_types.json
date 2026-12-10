@@ -3705,7 +3705,7 @@
 				},
 				{
 					"effect": "COMBAT_BOOST_WHILE_PHASED",
-					"magnitude": 100
+					"magnitude": 50
 				},
 				{
 					"effect": "PHASE_ANCHOR_EMERGENCY_DIVE",
@@ -3720,7 +3720,7 @@
 					},
 					{
 						"effect": "COMBAT_BOOST_WHILE_PHASED",
-						"magnitude": 100
+						"magnitude": 50
 					},
 					{
 						"effect": "PHASE_ANCHOR_EMERGENCY_DIVE",
@@ -5560,7 +5560,7 @@
 			"effects": [
 				{
 					"effect": "VENT_RATE_PERCENT",
-					"magnitude": 20
+					"magnitude": 10
 				}
 			],
 			"tags": [
@@ -6980,11 +6980,11 @@
 			"effects": [
 				{
 					"effect": "ENERGY_WEAPON_DAMAGE_PERCENT",
-					"magnitude": 15
+					"magnitude": 5
 				},
 				{
 					"effect": "ENERGY_WEAPON_RATE_OF_FIRE_PERCENT",
-					"magnitude": 20
+					"magnitude": 15
 				},
 				{
 					"effect": "ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT",
@@ -6995,11 +6995,11 @@
 				"effects": [
 					{
 						"effect": "ENERGY_WEAPON_DAMAGE_PERCENT",
-						"magnitude": 20
+						"magnitude": 10
 					},
 					{
 						"effect": "ENERGY_WEAPON_RATE_OF_FIRE_PERCENT",
-						"magnitude": 25
+						"magnitude": 20
 					},
 					{
 						"effect": "ZERO_FLUX_BOOST_FLUX_LEVEL_PERCENT",
@@ -12161,14 +12161,14 @@
 			"effects": [
 				{
 					"effect": "DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT",
-					"magnitude": 1
+					"magnitude": 0.5
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
 						"effect": "DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT",
-						"magnitude": 1.5
+						"magnitude": 0.75
 					}
 				]
 			},

@@ -224,6 +224,28 @@ describe('hull item mechanics', () => {
   });
 });
 
+describe('unique subroutine mechanics', () => {
+  const hullItemsText = 'id,section,name,icon,rarity,unique,description,prefixes,suffixes,unlock\n';
+
+  it('reads and writes back the mechanic column of subroutines.csv', () => {
+    const subroutinesText = 'id,name,icon,rarity,unique,kind,description,lines,unlock,mechanic\nshell,Shell,,10,true,UNIQUE,,HULL_MULT:1:1; ARMOR_FLAT:1:1,,one_of\n';
+    const model = parseItemDefinitions(subroutinesText, hullItemsText);
+
+    expect(model.definitions[0].mechanic).toBe('one_of');
+    expect(serializeSubroutinesCsv(model)).toBe(subroutinesText);
+  });
+
+  it('accepts one_of only on a UNIQUE subroutine', () => {
+    const unique = definition({ id: 'shell', kind: 'subroutine', subroutineKind: 'UNIQUE', unique: 'true', mechanic: 'tripler' });
+    const cache = definition({ id: 'cache', kind: 'subroutine', subroutineKind: 'MODSPEC_CACHE', mechanic: 'one_of' });
+
+    const issues = validateItemDefinitions([unique, cache], vocabulary, catalogue);
+
+    expect(issues).toContain('shell: mechanic must be blank or one of one_of');
+    expect(issues).toContain('cache: only UNIQUE subroutines have a mechanic; remove it');
+  });
+});
+
 describe('hull item crew', () => {
   it('adds the crew column only once a hull item uses it and reads it back', () => {
     const subroutinesText = 'id,name,icon,rarity,unique,kind,description,unlock\n';

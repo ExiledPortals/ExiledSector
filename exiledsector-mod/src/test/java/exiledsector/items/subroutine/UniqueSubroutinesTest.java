@@ -331,7 +331,7 @@ class UniqueSubroutinesTest {
                     || RadiusUniques.carries(unique, SpecialSkillEffect.RADIUS_NODES_ALLOCATE_UNCONNECTED) || RadiusUniques.copiesNotables(unique), unique.id());
             assertEquals(1, unique.socketLimit(), unique.id() + " is limited to one per ship");
             Item item = store.add(ItemData.rolled(unique, 11L));
-            assertEquals(unique.pool().size(), item.skillEffects().size(), unique.id());
+            assertEquals(unique.keepsOneModifier() ? 1 : unique.pool().size(), item.skillEffects().size(), unique.id());
         }
     }
 }

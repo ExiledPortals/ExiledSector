@@ -104,6 +104,10 @@ public final class SubroutineDataRules implements ItemDataRules {
             integrity.error(file, line, definitionId + " has socket limit \"" + socketLimitText
                     + "\"; expected a whole number of 0 or more, or blank for no limit");
         }
+        String mechanicProblem = SubroutineDefinitions.mechanicProblem(definitionId, subroutineKind, ModCsv.text(row, SubroutineDefinitions.MECHANIC_COLUMN));
+        if (mechanicProblem != null) {
+            integrity.error(file, line, mechanicProblem);
+        }
         String radiusText = ModCsv.text(row, UniqueSubroutineRadii.RADIUS_COLUMN);
         if (subroutineKind != SubroutineKind.UNIQUE) {
             if (!radiusText.isEmpty()) {

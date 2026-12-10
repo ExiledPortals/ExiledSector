@@ -398,6 +398,10 @@ public abstract class Item {
         return false;
     }
 
+    public boolean tuningSwapsKeptModifier() {
+        return false;
+    }
+
     public boolean tuneTrait(Random random) {
         return false;
     }
