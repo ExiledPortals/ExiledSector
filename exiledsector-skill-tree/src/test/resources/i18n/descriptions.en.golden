@@ -82,6 +82,12 @@ effect|ARCHAIC_WEAPON_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased archaic 
 effect|ARCHAIC_WEAPON_RANGE_PERCENT|100.0	0	<good>100%</good> increased archaic weapon range.
 effect|ARCHAIC_WEAPON_RANGE_PERCENT|-10.0	0	<good>-10%</good> increased archaic weapon range.
 effect|ARCHAIC_WEAPON_RANGE_PERCENT|-12.5	0	<good>-12.5%</good> increased archaic weapon range.
+effect|ARMOR_BEAM_HIT_REFLECTION|1.0	0	Beam hits on armor are reflected to the nearest enemy ship within half the beam's range that did not fire the beam, dealing <hl>70%</hl> less damage. Strikecraft are never chosen.
+effect|ARMOR_BEAM_HIT_REFLECTION|10.0	0	Beam hits on armor are reflected to the nearest enemy ship within half the beam's range that did not fire the beam, dealing <hl>70%</hl> less damage. Strikecraft are never chosen.
+effect|ARMOR_BEAM_HIT_REFLECTION|12.5	0	Beam hits on armor are reflected to the nearest enemy ship within half the beam's range that did not fire the beam, dealing <hl>70%</hl> less damage. Strikecraft are never chosen.
+effect|ARMOR_BEAM_HIT_REFLECTION|100.0	0	Beam hits on armor are reflected to the nearest enemy ship within half the beam's range that did not fire the beam, dealing <hl>70%</hl> less damage. Strikecraft are never chosen.
+effect|ARMOR_BEAM_HIT_REFLECTION|-10.0	0	Beam hits on armor are reflected to the nearest enemy ship within half the beam's range that did not fire the beam, dealing <hl>70%</hl> less damage. Strikecraft are never chosen.
+effect|ARMOR_BEAM_HIT_REFLECTION|-12.5	0	Beam hits on armor are reflected to the nearest enemy ship within half the beam's range that did not fire the beam, dealing <hl>70%</hl> less damage. Strikecraft are never chosen.
 effect|ARMOR_BURN_DAMAGE_PERCENT|1.0	0	Weapon hits on enemy armor burn it for <good>1%</good> of the hit's damage over <hl>3</hl> seconds.
 effect|ARMOR_BURN_DAMAGE_PERCENT|10.0	0	Weapon hits on enemy armor burn it for <good>10%</good> of the hit's damage over <hl>3</hl> seconds.
 effect|ARMOR_BURN_DAMAGE_PERCENT|12.5	0	Weapon hits on enemy armor burn it for <good>12.5%</good> of the hit's damage over <hl>3</hl> seconds.
@@ -550,6 +556,12 @@ effect|BEAM_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more damage taken from b
 effect|BEAM_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more damage taken from beams.
 effect|BEAM_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less damage taken from beams.
 effect|BEAM_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced damage taken from beams.
+effect|BEAM_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced damage taken from beams.
 effect|BEAM_ENERGY_TO_HIGH_EXPLOSIVE|1.0	0	Energy damage from beam weapons is converted to high explosive damage.
 effect|BEAM_ENERGY_TO_HIGH_EXPLOSIVE|10.0	0	Energy damage from beam weapons is converted to high explosive damage.
 effect|BEAM_ENERGY_TO_HIGH_EXPLOSIVE|12.5	0	Energy damage from beam weapons is converted to high explosive damage.

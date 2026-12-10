@@ -80,6 +80,7 @@
     "socketable.unique_synchrotron_cell.name": "同步加速器单元",
     "socketable.unique_fullerene_spool.name": "富勒烯线轴整合",
     "socketable.unique_vambrace_plating.name": "臂甲装甲板",
+    "socketable.unique_reflective_plates.name": "反射装甲板",
     "socketable.unique_deserter_gunners.name": "逃兵炮手",
     "socketable.unique_gate_hauler_coil.name": "星门运输舰驱动线圈",
     "socketable.unique_planetkiller_circuit.name": "灭星者共振电路",

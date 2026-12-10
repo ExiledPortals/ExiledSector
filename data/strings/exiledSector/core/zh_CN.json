@@ -1105,6 +1105,7 @@
     "effect.NON_BEAM_ENERGY_WEAPON_REFRACTION_FALLOFF_MULT": "每次折射造成的伤害比上一发降低<bad>{value}%</bad>。",
     "effect.BALLISTIC_HARDPOINT_KINETIC_TO_HIGH_EXPLOSIVE": "实弹硬点武器的动能伤害转化为高爆伤害。",
     "effect.BEAM_ENERGY_TO_HIGH_EXPLOSIVE": "光束武器的能量伤害转化为高爆伤害。",
+    "effect.ARMOR_BEAM_HIT_REFLECTION": "命中装甲的光束会被反射至该光束射程一半范围内、未发射该光束的最近敌舰，伤害降低<hl>{less}%</hl>（乘算）。不会选择战机。",
     "effect.SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP": "小型能量槽位武器的全部伤害转化为EMP伤害。",
     "effect.BALLISTIC_WEAPON_PIERCE_CHANCE_PERCENT": "实弹武器的弹丸命中敌舰装甲或船体时，有<good>{value}%</good>的几率贯穿。",
     "effect.BALLISTIC_WEAPON_ADDITIONAL_PIERCES_FLAT.other": "贯穿后的实弹弹丸可再额外贯穿<good>{value}</good>次。",

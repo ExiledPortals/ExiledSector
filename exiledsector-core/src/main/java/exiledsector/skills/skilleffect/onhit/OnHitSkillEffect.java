@@ -60,6 +60,12 @@ public enum OnHitSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).count(Math.round(magnitude)).arg("value", magnitude).styled();
         }
     },
+    ARMOR_BEAM_HIT_REFLECTION(listener(BeamReflectionListener.REFLECTION_KEY, BeamReflectionListener.class, BeamReflectionListener::new)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).arg("less", BeamReflectionListener.REFLECTED_DAMAGE_LESS_PERCENT).styled();
+        }
+    },
     NON_BEAM_ENERGY_WEAPON_REFRACTION_CHANCE_PERCENT(listener(RefractionListener.CHANCE_KEY, RefractionListener.class, RefractionListener::new)) {
         @Override
         public boolean reshapesDealtDamage() {

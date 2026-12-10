@@ -100,6 +100,10 @@ final class WeaponDroneFactory {
         return ExiledSector.key(HULL_NAME);
     }
 
+    static boolean isWeaponDrone(CombatEntityAPI entity) {
+        return entity instanceof ShipAPI ship && ship.getHullSpec() != null && hullId().equals(ship.getHullSpec().getHullId());
+    }
+
     static ShipAPI create(ShipAPI firingShip, WeaponAPI weapon, DamageDealtModifier firstListener) {
         ShipAPI drone = Global.getCombatEngine().createFXDrone(variantFor(weapon));
         setUp(firingShip, drone);
