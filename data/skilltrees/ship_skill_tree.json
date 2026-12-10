@@ -11388,10 +11388,10 @@
 				"weapon_fire_rate_4",
 				"affinity_182"
 			],
-			"x": -4735,
-			"y": -2594,
+			"x": -4733,
+			"y": -2609,
 			"orbitAnchorId": "split_chamber_anchor",
-			"orbitAngle": 185.1,
+			"orbitAngle": 190,
 			"tags": [
 				"core"
 			]
@@ -11401,13 +11401,28 @@
 			"type": "weapon_fire_rate",
 			"connectedTo": [
 				"weapon_fire_rate_3",
+				"weapon_fire_rate_5"
+			],
+			"x": -4587,
+			"y": -2401,
+			"orbitAnchorId": "split_chamber_anchor",
+			"orbitAngle": 100,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "weapon_fire_rate_5",
+			"type": "weapon_fire_rate",
+			"connectedTo": [
+				"weapon_fire_rate_4",
 				"split_chamber_1",
 				"split_optics_1"
 			],
-			"x": -4572,
-			"y": -2399,
+			"x": -4379,
+			"y": -2547,
 			"orbitAnchorId": "split_chamber_anchor",
-			"orbitAngle": 95.1,
+			"orbitAngle": 10,
 			"tags": [
 				"core"
 			]
@@ -11416,10 +11431,10 @@
 			"id": "split_chamber_1",
 			"type": "split_chamber",
 			"connectedTo": [
-				"weapon_fire_rate_4"
+				"weapon_fire_rate_5"
 			],
-			"x": -4400,
-			"y": -2182,
+			"x": -4214,
+			"y": -2323,
 			"tags": [
 				"core"
 			]
@@ -11428,10 +11443,10 @@
 			"id": "split_optics_1",
 			"type": "split_optics",
 			"connectedTo": [
-				"weapon_fire_rate_4"
+				"weapon_fire_rate_5"
 			],
-			"x": -4780,
-			"y": -2216,
+			"x": -4148,
+			"y": -2701,
 			"tags": [
 				"core"
 			]
@@ -16990,8 +17005,14 @@
 		{
 			"a": "weapon_fire_rate_3",
 			"b": "weapon_fire_rate_4",
-			"controlX": -4654,
-			"controlY": -2496
+			"controlX": -4703,
+			"controlY": -2475
+		},
+		{
+			"a": "weapon_fire_rate_4",
+			"b": "weapon_fire_rate_5",
+			"controlX": -4453,
+			"controlY": -2431
 		},
 		{
 			"a": "beam_weapon_damage_9",
@@ -18753,9 +18774,7 @@
 			"id": "split_chamber_anchor",
 			"x": -4556,
 			"y": -2578,
-			"radius": 180,
-			"shape": "square",
-			"rotation": 50.2
+			"radius": 180
 		},
 		{
 			"id": "voltage_regulation_system_anchor",
