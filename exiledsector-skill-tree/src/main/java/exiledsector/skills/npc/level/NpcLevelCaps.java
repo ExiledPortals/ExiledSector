@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import exiledsector.ModCsv;
+import exiledsector.VariantTags;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.loot.FleetDifficulties;
@@ -219,7 +220,7 @@ public final class NpcLevelCaps {
     }
 
     public static int capFor(FleetMemberAPI member, ShipVariantAPI variant) {
-        String capTag = findTag(variant, TAG_PREFIX);
+        String capTag = VariantTags.first(variant, TAG_PREFIX);
         if (capTag != null) {
             try {
                 return Integer.parseInt(capTag.substring(TAG_PREFIX.length()));
@@ -239,7 +240,7 @@ public final class NpcLevelCaps {
     }
 
     public static boolean keepsTreeOnRecovery(ShipVariantAPI variant) {
-        String recoveryTag = findTag(variant, RECOVERY_TAG_PREFIX);
+        String recoveryTag = VariantTags.first(variant, RECOVERY_TAG_PREFIX);
         if (recoveryTag == null) {
             return !NpcTreeConfig.recoveredShipsStartBlank();
         }
@@ -252,7 +253,7 @@ public final class NpcLevelCaps {
     }
 
     public static float eliteShareOf(ShipVariantAPI variant) {
-        String eliteTag = findTag(variant, ELITE_TAG_PREFIX);
+        String eliteTag = VariantTags.first(variant, ELITE_TAG_PREFIX);
         if (eliteTag == null) {
             return 0f;
         }
@@ -265,41 +266,21 @@ public final class NpcLevelCaps {
     }
 
     public static boolean hasTag(ShipVariantAPI variant) {
-        return findTag(variant, TAG_PREFIX) != null;
+        return VariantTags.first(variant, TAG_PREFIX) != null;
     }
 
     public static void removeTag(ShipVariantAPI variant) {
-        removeTags(variant, TAG_PREFIX);
-        removeTags(variant, RECOVERY_TAG_PREFIX);
-        removeTags(variant, ELITE_TAG_PREFIX);
+        VariantTags.removeStartingWith(variant, TAG_PREFIX, RECOVERY_TAG_PREFIX, ELITE_TAG_PREFIX);
     }
 
     private static void replaceTag(ShipVariantAPI variant, String prefix, String wantedTag) {
-        if (wantedTag != null && wantedTag.equals(findTag(variant, prefix))) {
+        if (wantedTag != null && wantedTag.equals(VariantTags.first(variant, prefix))) {
             return;
         }
-        removeTags(variant, prefix);
+        VariantTags.removeStartingWith(variant, prefix);
         if (wantedTag != null) {
             variant.addTag(wantedTag);
         }
-    }
-
-    private static void removeTags(ShipVariantAPI variant, String prefix) {
-        for (String foundTag = findTag(variant, prefix); foundTag != null; foundTag = findTag(variant, prefix)) {
-            variant.removeTag(foundTag);
-        }
-    }
-
-    private static String findTag(ShipVariantAPI variant, String prefix) {
-        if (variant == null || variant.getTags() == null) {
-            return null;
-        }
-        for (String variantTag : variant.getTags()) {
-            if (variantTag.startsWith(prefix)) {
-                return variantTag;
-            }
-        }
-        return null;
     }
 
     public static NpcLevelCategory categoryFor(String factionId, boolean pirateBehavior, boolean aiCommander) {

@@ -4,10 +4,8 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.VariantTags;
 import exiledsector.persistence.ShipRecords;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class ModuleLinks {
 
@@ -40,7 +38,7 @@ public final class ModuleLinks {
     }
 
     public static String slotId(ShipVariantAPI moduleVariant) {
-        String slotTag = moduleVariant == null ? null : tagStartingWith(moduleVariant, SLOT_TAG_PREFIX);
+        String slotTag = moduleVariant == null ? null : VariantTags.first(moduleVariant, SLOT_TAG_PREFIX);
         return slotTag == null ? null : slotTag.substring(SLOT_TAG_PREFIX.length());
     }
 
@@ -112,25 +110,10 @@ public final class ModuleLinks {
     }
 
     private static void removeLinkTags(ShipVariantAPI variant) {
-        List<String> linkTags = new ArrayList<>();
-        for (String tag : variant.getTags()) {
-            if (tag.startsWith(PARENT_TAG_PREFIX) || tag.startsWith(SLOT_TAG_PREFIX)) {
-                linkTags.add(tag);
-            }
-        }
-        linkTags.forEach(variant::removeTag);
+        VariantTags.removeStartingWith(variant, PARENT_TAG_PREFIX, SLOT_TAG_PREFIX);
     }
 
     private static String linkTag(ShipVariantAPI variant) {
-        return tagStartingWith(variant, PARENT_TAG_PREFIX);
-    }
-
-    private static String tagStartingWith(ShipVariantAPI variant, String prefix) {
-        for (String tag : variant.getTags()) {
-            if (tag.startsWith(prefix)) {
-                return tag;
-            }
-        }
-        return null;
+        return VariantTags.first(variant, PARENT_TAG_PREFIX);
     }
 }

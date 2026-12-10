@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
+import exiledsector.VariantTags;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.persistence.ShipRecords;
 import org.apache.log4j.Logger;
@@ -74,11 +75,7 @@ public final class ShipPartViews {
             copy.setModuleVariant(slotId, null);
         }
         copy.getStationModules().clear();
-        for (String tag : new ArrayList<>(copy.getTags())) {
-            if (tag.startsWith(ShipRecords.SHIP_TAG_PREFIX)) {
-                copy.removeTag(tag);
-            }
-        }
+        VariantTags.removeStartingWith(copy, ShipRecords.SHIP_TAG_PREFIX);
         copy.removePermaMod(SkillTreeHullMod.ID);
         return copy;
     }

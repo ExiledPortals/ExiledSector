@@ -7,6 +7,7 @@ import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.ModSettings;
 import exiledsector.PlayerFleet;
+import exiledsector.VariantTags;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
@@ -275,11 +276,7 @@ public final class ModuleTrees {
         OpReserveHullMods.removeAll(moduleVariant);
         PhantomInstallSync.sync(Set.of(), moduleVariant);
         SkillTreeHullMod.restoreVariantRewrites(moduleVariant);
-        for (String tag : new ArrayList<>(moduleVariant.getTags())) {
-            if (tag.startsWith(ShipRecords.SHIP_TAG_PREFIX)) {
-                moduleVariant.removeTag(tag);
-            }
-        }
+        VariantTags.removeStartingWith(moduleVariant, ShipRecords.SHIP_TAG_PREFIX);
         if (moduleVariant.getPermaMods().contains(SkillTreeHullMod.ID)) {
             moduleVariant.removePermaMod(SkillTreeHullMod.ID);
         }
