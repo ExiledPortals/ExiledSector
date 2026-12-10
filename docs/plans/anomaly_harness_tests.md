@@ -83,7 +83,7 @@ Built in order; later ones lean on earlier ones.
 ### A. Foundations
 
 1. `openChart` parameters: `anomalies`, `tier`, `region`, `layout`, `seed`, `anomalyData` and `atlasNodes` (node ids). It fails when a forced anomaly isn't in `run.anomalyIds()`, because conflicting, mod-gated and unshaped anomalies are dropped silently. A scenario can mark an anomaly as needing a mod (AotD Vaults of Knowledge for the facility, RAT for the shipyard, research complex and abyssal storm) so it skips instead of failing. Built: `OpenChartStep.Options`, through the `ChartRunActions.openBesidePlayer` overload that takes tree lines and `AtlasTree.chartLinesOf`; mods are named per group (`requiresMods`).
-2. Log scan: every scenario ends by checking `starsector.log` for `ChartAnomalies` first-failure lines naming its anomalies, since `askSafely` swallows hook exceptions. Built: every suite case ends with `expectNoErrors`, and teardown calls `ChartAnomalies.forgetHookFailures` so a repeat failure in a later case is logged again.
+2. Log scan: every scenario ends by checking `starsector.log` for `ChartAnomalies` first-failure lines naming its anomalies, since `askSafely` swallows hook exceptions. Built: every suite case ends with `expectNoErrors`, and teardown calls `FirstFailureLog.forgetAll` so a repeat failure of any once-per-session log in a later case is logged again.
 3. Checks:
    - `expectAnomalyState` (fields of `AnomalyState.of(run, id)`, polled because staged state is committed later)
    - `expectContext` (tuning values the run sees)

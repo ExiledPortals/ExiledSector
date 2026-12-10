@@ -31,6 +31,24 @@ class FirstFailureLogTest {
     }
 
     @Test
+    void forgettingAllLogsEveryFailureAgainOnce() {
+        Logger log = mock(Logger.class);
+        FirstFailureLog first = FirstFailureLog.errors(log);
+        FirstFailureLog second = FirstFailureLog.warnings(log);
+        RuntimeException cause = new RuntimeException("boom");
+        first.report("first", cause);
+        second.report("second", cause);
+
+        FirstFailureLog.forgetAll();
+
+        assertTrue(first.report("first", cause));
+        assertTrue(second.report("second", cause));
+        assertFalse(first.report("first", cause));
+        verify(log, times(2)).log(Level.ERROR, "first", cause);
+        verify(log, times(2)).log(Level.WARN, "second", cause);
+    }
+
+    @Test
     void repeatsDropToDebug() {
         Logger log = mock(Logger.class);
         FirstFailureLog failures = FirstFailureLog.errors(log);

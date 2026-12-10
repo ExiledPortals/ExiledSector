@@ -7,10 +7,10 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.mission.FleetSide;
 import exiledsector.CurrentDialog;
-import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.run.cleanup.ChartRunCloser;
+import exiledsector.compat.FirstFailureLog;
 
 import java.util.List;
 
@@ -116,7 +116,7 @@ final class SuiteSteps {
             if (restoredAtSeconds < 0f) {
                 closeRun(sector);
                 captured.restore(sector);
-                ChartAnomalies.forgetHookFailures();
+                FirstFailureLog.forgetAll();
                 restoredAtSeconds = context.seconds();
                 return StepOutcome.running("restored the baseline");
             }
