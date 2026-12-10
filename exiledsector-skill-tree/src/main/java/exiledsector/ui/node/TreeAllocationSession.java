@@ -633,7 +633,7 @@ public final class TreeAllocationSession {
 
     private boolean acceptsAnchor(SkillNode socket, AnchorRoute.Anchor anchor) {
         Item item = ItemStore.lookup(anchor.itemId());
-        return NodeSocketable.fits(item, socket) && blockingSocketRefusal(allocator.data(), socket, item).allowed();
+        return socketAccepts(allocator.data(), socket, item);
     }
 
     private void planPath(SkillNode target, List<AllocationPath.Step> path) {
@@ -887,14 +887,17 @@ public final class TreeAllocationSession {
         return SubroutineSocketLimits.refusal(item, node.getId(), skillData.getSocketedItems());
     }
 
+    static boolean socketAccepts(ShipSkillData skillData, SkillNode node, Item item) {
+        return NodeSocketable.fits(item, node) && blockingSocketRefusal(skillData, node, item).allowed();
+    }
+
     public boolean fitsSocket(SkillNode node, Item item) {
-        return node != null && item != null && NodeSocketable.fits(item, node) && blockingSocketRefusal(allocator.data(), node, item).allowed();
+        return node != null && item != null && socketAccepts(allocator.data(), node, item);
     }
 
     public boolean installInSocket(SkillNode node, Item item) {
-        if (isBusy() || node == null || item == null || !NodeSocketable.fits(item, node)
+        if (isBusy() || node == null || item == null || !socketAccepts(allocator.data(), node, item)
                 || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())
-                || !blockingSocketRefusal(allocator.data(), node, item).allowed()
                 || refusedForReservation(allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM))
                 || !confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
             return false;
