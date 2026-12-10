@@ -140,15 +140,6 @@ public final class ArcWeapons {
 
     private static Vector2f hitOffset(EmpArcEntityAPI arc, CombatEntityAPI target) {
         Vector2f hitPoint = arc.getTargetLocation();
-        return hitPoint == null || target.getLocation() == null ? null : inFrameOf(target, hitPoint);
-    }
-
-    static Vector2f inFrameOf(CombatEntityAPI anchor, Vector2f worldPoint) {
-        double radians = Math.toRadians(-anchor.getFacing());
-        float cos = (float) Math.cos(radians);
-        float sin = (float) Math.sin(radians);
-        float deltaX = worldPoint.x - anchor.getLocation().x;
-        float deltaY = worldPoint.y - anchor.getLocation().y;
-        return new Vector2f(deltaX * cos - deltaY * sin, deltaX * sin + deltaY * cos);
+        return hitPoint == null || target.getLocation() == null ? null : ShipFramePoint.localOffset(target, hitPoint);
     }
 }
