@@ -13,7 +13,7 @@ One red-tier prefix line, `CHART_IMPROVISED_HANGARS` (`high=1`, name Improvised)
 - 20 more minimum crew (`getMinCrewMod` +20).
 - Deployment points and supplies to recover up by 1 per 5 OP of fitted wings, rounded up (`deployment_points_mod`, `getSuppliesToRecover`), with CR per deployment raised in proportion (`getCRPerDeploymentPercent` x(1 + DP added / supplies to recover)).
 
-Placeholder magnitudes copy vanilla's; they go to `docs/analysis/balance.csv` review like every other line.
+Placeholder magnitudes copy vanilla's and await balancing like every other line.
 
 ## Where it lives
 

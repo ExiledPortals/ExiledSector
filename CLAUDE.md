@@ -29,7 +29,7 @@ Starsector mod (Java 17, Maven) that gives every ship its own skill tree. Mod id
 
 ## Conventions
 - User-facing text goes through `exiledsector.i18n` (`I18n.forGameText(() -> Translation.msg("key")...)`), keys in the catalogue of the class's part (`data/strings/exiledSector/<part>/`), never literals.
-- Magnitudes are placeholders pending balance (`docs/analysis/balance.csv`); don't treat them as intended.
+- Magnitudes are placeholders pending balance; don't treat them as intended.
 - `docs/docs.md` only covers what a player would find confusing in play, look up, and not learn from a tooltip. Write it for players in in-game terms, with no class names, file paths, data files or code, at most two short paragraphs per section. When a mechanic it covers changes, update that section; most effect changes need no docs.md edit, and a new section only when it passes that test.
 - Read `docs/tooltip_wording.md` before writing or changing any modifier, effect or stat line, and follow it. Keep descriptions short.
 - Show node suggestions (new or changed nodes, notables, keystones) as a single-column table with one row per node: its name, then the effect lines its in-game tooltip would show, written to `docs/tooltip_wording.md`.

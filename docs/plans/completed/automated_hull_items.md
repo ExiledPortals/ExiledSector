@@ -90,7 +90,7 @@ Vanilla's Automated Ships skill gives automated ships up to +100% max CR and shr
 
 ## Automated-only uniques
 
-Working names and directions; numbers go in `../../analysis/balance.csv` later. Sources are Remnant, Omega or derelict drones. Each needs art through the item art process.
+Working names and directions; numbers are balanced later. Sources are Remnant, Omega or derelict drones. Each needs art through the item art process.
 
 | Section | Concept | Effects |
 |---|---|---|
