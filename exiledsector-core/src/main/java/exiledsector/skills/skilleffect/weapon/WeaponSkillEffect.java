@@ -33,6 +33,7 @@ import java.util.Set;
 import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.flagListener;
 import static exiledsector.skills.skilleffect.Backings.listener;
+import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.MULT;
@@ -183,12 +184,12 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
         }
     },
     EMP_DAMAGE_PERCENT(listener(EmpDamageListener.EMP_INCREASED_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
-    EMP_DAMAGE_MULT(listener(EmpDamageListener.EMP_MORE_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
+    EMP_DAMAGE_MULT(multiplierListener(EmpDamageListener.EMP_MORE_PERCENT_KEY, EmpDamageListener.class, EmpDamageListener::new)),
     KINETIC_DAMAGE_PERCENT(damageType(DamageTypeListener.KINETIC_PERCENT_KEY, "stat.kineticDamage")),
     HIGH_EXPLOSIVE_DAMAGE_PERCENT(damageType(DamageTypeListener.HIGH_EXPLOSIVE_PERCENT_KEY, "stat.highExplosiveDamage")),
     ENERGY_DAMAGE_PERCENT(damageType(DamageTypeListener.ENERGY_PERCENT_KEY, "stat.energyDamage")),
     FRAGMENTATION_DAMAGE_PERCENT(damageType(DamageTypeListener.FRAGMENTATION_PERCENT_KEY, "stat.fragmentationDamage")),
-    FRAGMENTATION_DAMAGE_MULT(listener(DamageTypeListener.FRAGMENTATION_MORE_PERCENT_KEY, DamageTypeListener.class, DamageTypeListener::new)) {
+    FRAGMENTATION_DAMAGE_MULT(multiplierListener(DamageTypeListener.FRAGMENTATION_MORE_PERCENT_KEY, DamageTypeListener.class, DamageTypeListener::new)) {
         @Override
         public StyledText description(float magnitude) {
             return StatMode.MULT.describeStat(magnitude, "stat.fragmentationDamage");
@@ -215,7 +216,7 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
     HIT_STRENGTH_PERCENT(statEffect(PERCENT, liveBonus(MutableShipStatsAPI::getHitStrengthBonus), "stat.hitStrength", false)),
     DAMAGE_TO_SHIELDS_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getDamageToTargetShieldsMult), "stat.damageToShields", false)),
     PROJECTILE_SPEED_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getProjectileSpeedMult), "stat.projectileSpeed", false)),
-    HARDLIGHT_FOCUS_BEAM_DAMAGE_MULT(listener(HardlightFocus.DAMAGE_PERCENT_PER_RANGE_KEY, HardlightFocusListener.class,
+    HARDLIGHT_FOCUS_BEAM_DAMAGE_MULT(multiplierListener(HardlightFocus.DAMAGE_PERCENT_PER_RANGE_KEY, HardlightFocusListener.class,
             HardlightFocusListener::new)) {
         @Override
         public StyledText description(float magnitude) {
@@ -385,11 +386,11 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             return Set.of(SOLARIS_OVERDRIVE_SECONDS_FLAT);
         }
     },
-    PLASMA_AGGREGATOR_FIRE_RATE_MULT(listener(PlasmaAggregatorListener.FIRE_RATE_PERCENT_KEY, PlasmaAggregatorListener.class,
+    PLASMA_AGGREGATOR_FIRE_RATE_MULT(multiplierListener(PlasmaAggregatorListener.FIRE_RATE_PERCENT_KEY, PlasmaAggregatorListener.class,
             PlasmaAggregatorListener::new)),
     PLASMA_AGGREGATOR_FLUX_COST_MULT(listener(PlasmaAggregatorListener.FLUX_COST_PERCENT_KEY, PlasmaAggregatorListener.class,
             PlasmaAggregatorListener::new)),
-    SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT(listener(SuperconductingConduitsListener.FIRE_RATE_PERCENT_KEY,
+    SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT(multiplierListener(SuperconductingConduitsListener.FIRE_RATE_PERCENT_KEY,
             SuperconductingConduitsListener.class, SuperconductingConduitsListener::new)) {
         @Override
         public StyledText description(float magnitude) {

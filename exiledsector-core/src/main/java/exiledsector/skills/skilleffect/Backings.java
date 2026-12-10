@@ -14,7 +14,12 @@ public final class Backings {
     }
 
     public static <T> ListenerEffect<T> listener(String magnitudeKey, Class<T> listenerType, Function<ShipAPI, ? extends T> listenerFactory) {
-        return new ListenerEffect<>(magnitudeKey, listenerType, listenerFactory);
+        return new ListenerEffect<>(magnitudeKey, listenerType, listenerFactory, false);
+    }
+
+    public static <T> ListenerEffect<T> multiplierListener(String magnitudeKey, Class<T> listenerType,
+                                                           Function<ShipAPI, ? extends T> listenerFactory) {
+        return new ListenerEffect<>(magnitudeKey, listenerType, listenerFactory, true);
     }
 
     public static <T> ListenerEffect<T> listener(Class<T> listenerType, Function<ShipAPI, ? extends T> listenerFactory) {
@@ -22,7 +27,7 @@ public final class Backings {
     }
 
     public static ListenerEffect<Object> magnitudeOnly(String magnitudeKey) {
-        return new ListenerEffect<>(magnitudeKey, null, null);
+        return new ListenerEffect<>(magnitudeKey, null, null, false);
     }
 
     public static FlagEffect flag(String flagKey) {
