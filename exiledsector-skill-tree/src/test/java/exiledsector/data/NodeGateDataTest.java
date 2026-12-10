@@ -12,7 +12,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.tags.SkillTags;
-import exiledsector.skills.tags.VolumeToggles;
+import exiledsector.skills.tags.VolumeToggle;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.skills.unlock.UnlockCondition;
@@ -195,7 +195,7 @@ class NodeGateDataTest {
 
     @Test
     void nightcrossAndStargazerNodesAreLockedOnAFreshSaveOnlyWhenNightcrossIsInstalled() {
-        List<String> volumeNodes = nodes().stream().filter(node -> VolumeToggles.NIGHTCROSS_VOLUMES.contains(node.getVolume()))
+        List<String> volumeNodes = nodes().stream().filter(node -> VolumeToggle.NIGHTCROSS.volumes().contains(node.getVolume()))
                 .map(SkillNode::getId).sorted().toList();
         List<String> violations = new ArrayList<>();
         lockedNightcrossNodes(false).forEach(nodeId -> violations.add(nodeId + " is locked without Nightcross"));
@@ -213,7 +213,7 @@ class NodeGateDataTest {
                 game.enableMods(NightcrossCompat.MOD_ID);
             }
             return nodes().stream()
-                    .filter(node -> VolumeToggles.NIGHTCROSS_VOLUMES.contains(node.getVolume()))
+                    .filter(node -> VolumeToggle.NIGHTCROSS.volumes().contains(node.getVolume()))
                     .filter(node -> NodeGates.isLocked(node, null))
                     .map(SkillNode::getId).sorted().toList();
         }
@@ -246,7 +246,7 @@ class NodeGateDataTest {
         game.memory().set("$playerCanUseGates", true);
         RealSkillData.load();
         NodeGates.register(ProjectFiles.readJson(ProjectFiles.projectRoot().resolve(NodeGates.DATA_PATH)));
-        return nodes().stream().filter(node -> inOrLeadsInto(node, VolumeToggles.RANDOM_ASSORTMENT_VOLUMES::contains)).toList();
+        return nodes().stream().filter(node -> inOrLeadsInto(node, VolumeToggle.RANDOM_ASSORTMENT.volumes()::contains)).toList();
     }
 
     @Test

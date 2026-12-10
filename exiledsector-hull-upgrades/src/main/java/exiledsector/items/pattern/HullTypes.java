@@ -1,8 +1,8 @@
 package exiledsector.items.pattern;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.GameSpecs;
 
 public final class HullTypes {
 
@@ -19,16 +19,8 @@ public final class HullTypes {
     }
 
     public static String displayName(String hullType) {
-        ShipHullSpecAPI hullSpec = hullType == null ? null : hullSpecOrNull(hullType);
+        ShipHullSpecAPI hullSpec = GameSpecs.hullOrNull(hullType);
         return hullSpec == null ? String.valueOf(hullType) : hullSpec.getHullName();
-    }
-
-    private static ShipHullSpecAPI hullSpecOrNull(String hullId) {
-        try {
-            return Global.getSettings().getHullSpec(hullId);
-        } catch (RuntimeException missingHull) {
-            return null;
-        }
     }
 
     private static ShipHullSpecAPI undamaged(ShipHullSpecAPI hullSpec) {

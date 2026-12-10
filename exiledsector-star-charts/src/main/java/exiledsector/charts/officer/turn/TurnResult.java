@@ -3,6 +3,7 @@ package exiledsector.charts.officer.turn;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.CommissionHandover.Handover;
 import exiledsector.charts.officer.AtlasOfficer;
+import exiledsector.data.TextCodec;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -97,11 +98,11 @@ public record TurnResult(int turn, TurnCause cause, List<StandingChange> standin
         }
         for (ResolvedIntent intent : resolvedIntents) {
             lines.add(join(INTENT_LINE, intent.kind().id(), Integer.toString(intent.attackerRecordId()), Integer.toString(intent.defenderRecordId()),
-                    cell(intent.target()), flag(intent.succeeded()), flag(intent.defended())));
+                    AtlasCell.encodeNullable(intent.target()), TextCodec.encodeFlag(intent.succeeded()), TextCodec.encodeFlag(intent.defended())));
         }
         for (OfficerLoss loss : losses) {
-            lines.add(join(LOSS_LINE, Integer.toString(loss.recordId()), loss.kind().name(), Integer.toString(loss.winnerRecordId()), cell(loss.cell()),
-                    flag(loss.fled()), flag(loss.died())));
+            lines.add(join(LOSS_LINE, Integer.toString(loss.recordId()), loss.kind().name(), Integer.toString(loss.winnerRecordId()), AtlasCell.encodeNullable(loss.cell()),
+                    TextCodec.encodeFlag(loss.fled()), TextCodec.encodeFlag(loss.died())));
         }
         for (Replacement replacement : replacements) {
             lines.add(join(REPLACEMENT_LINE, Integer.toString(replacement.fallenRecordId()), Integer.toString(replacement.replacementRecordId())));
@@ -154,9 +155,9 @@ public record TurnResult(int turn, TurnCause cause, List<StandingChange> standin
             case STANDING_LINE -> standings.add(new StandingChange(Integer.parseInt(fields[1]), standing(fields[2], fields[3], seatField(fields, 6)),
                     standing(fields[4], fields[5], seatField(fields, 7))));
             case INTENT_LINE -> intents.add(new ResolvedIntent(kind(fields[1]),
-                    Integer.parseInt(fields[2]), Integer.parseInt(fields[3]), uncell(fields[4]), unflag(fields[5]), unflag(fields[6])));
+                    Integer.parseInt(fields[2]), Integer.parseInt(fields[3]), AtlasCell.decodeNullable(fields[4]), TextCodec.decodeFlag(fields[5]), TextCodec.decodeFlag(fields[6])));
             case LOSS_LINE -> losses.add(new OfficerLoss(Integer.parseInt(fields[1]), LossKind.valueOf(fields[2]), Integer.parseInt(fields[3]),
-                    uncell(fields[4]), unflag(fields[5]), unflag(fields[6])));
+                    AtlasCell.decodeNullable(fields[4]), TextCodec.decodeFlag(fields[5]), TextCodec.decodeFlag(fields[6])));
             case REPLACEMENT_LINE -> replacements.add(new Replacement(Integer.parseInt(fields[1]), Integer.parseInt(fields[2])));
             case SCAVENGE_LINE -> scavengers.add(Integer.parseInt(fields[1]));
             default -> {
@@ -194,21 +195,5 @@ public record TurnResult(int turn, TurnCause cause, List<StandingChange> standin
 
     private static int seatField(String[] fields, int index) {
         return index < fields.length && !fields[index].isEmpty() ? Integer.parseInt(fields[index]) : AtlasOfficer.UNSEATED;
-    }
-
-    private static String cell(AtlasCell cell) {
-        return cell == null ? "" : Long.toString(cell.pack());
-    }
-
-    private static AtlasCell uncell(String text) {
-        return text.isEmpty() ? null : AtlasCell.unpack(Long.parseLong(text));
-    }
-
-    private static String flag(boolean value) {
-        return value ? "1" : "0";
-    }
-
-    private static boolean unflag(String text) {
-        return "1".equals(text);
     }
 }

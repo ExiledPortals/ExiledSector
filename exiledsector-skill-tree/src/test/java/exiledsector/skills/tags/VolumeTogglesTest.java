@@ -17,14 +17,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VolumeTogglesTest {
 
-    private static final BiFunction<String, Boolean, Set<String>> LOST_SECTOR = VolumeToggles::disabledVolumes;
-    private static final BiFunction<String, Boolean, Set<String>> RANDOM_ASSORTMENT = VolumeToggles::disabledRandomAssortmentVolumes;
-    private static final BiFunction<String, Boolean, Set<String>> NIGHTCROSS = VolumeToggles::disabledNightcrossVolumes;
-    private static final BiFunction<String, Boolean, Set<String>> TANIA = VolumeToggles::disabledTaniaVolumes;
-    private static final BiFunction<String, Boolean, Set<String>> IX_BATTLEGROUP =
-            (setting, installed) -> VolumeToggles.disabledRequiredModVolumes(VolumeToggles.IX_BATTLEGROUP_VOLUMES, setting, installed);
-    private static final BiFunction<String, Boolean, Set<String>> SECRETS_OF_THE_FRONTIER =
-            (setting, installed) -> VolumeToggles.disabledRequiredModVolumes(VolumeToggles.SECRETS_OF_THE_FRONTIER_VOLUMES, setting, installed);
+    private static final BiFunction<String, Boolean, Set<String>> LOST_SECTOR = VolumeToggle.LOST_SECTOR::disabledVolumes;
+    private static final BiFunction<String, Boolean, Set<String>> RANDOM_ASSORTMENT = VolumeToggle.RANDOM_ASSORTMENT::disabledVolumes;
+    private static final BiFunction<String, Boolean, Set<String>> NIGHTCROSS = VolumeToggle.NIGHTCROSS::disabledVolumes;
+    private static final BiFunction<String, Boolean, Set<String>> TANIA = VolumeToggle.TANIA::disabledVolumes;
+    private static final BiFunction<String, Boolean, Set<String>> IX_BATTLEGROUP = VolumeToggle.IX_BATTLEGROUP::disabledVolumes;
+    private static final BiFunction<String, Boolean, Set<String>> SECRETS_OF_THE_FRONTIER = VolumeToggle.SECRETS_OF_THE_FRONTIER::disabledVolumes;
 
     private static Arguments row(String toggleName, BiFunction<String, Boolean, Set<String>> disabled, String setting, boolean installed,
                                  Set<String> expected) {
@@ -33,12 +31,12 @@ class VolumeTogglesTest {
     }
 
     static Stream<Arguments> toggleCases() {
-        Set<String> lostSector = VolumeToggles.LOST_SECTOR_VOLUMES;
-        Set<String> randomAssortment = VolumeToggles.RANDOM_ASSORTMENT_VOLUMES;
-        Set<String> nightcross = VolumeToggles.NIGHTCROSS_VOLUMES;
-        Set<String> tania = VolumeToggles.TANIA_VOLUMES;
-        Set<String> ixBattlegroup = VolumeToggles.IX_BATTLEGROUP_VOLUMES;
-        Set<String> secretsOfTheFrontier = VolumeToggles.SECRETS_OF_THE_FRONTIER_VOLUMES;
+        Set<String> lostSector = VolumeToggle.LOST_SECTOR.volumes();
+        Set<String> randomAssortment = VolumeToggle.RANDOM_ASSORTMENT.volumes();
+        Set<String> nightcross = VolumeToggle.NIGHTCROSS.volumes();
+        Set<String> tania = VolumeToggle.TANIA.volumes();
+        Set<String> ixBattlegroup = VolumeToggle.IX_BATTLEGROUP.volumes();
+        Set<String> secretsOfTheFrontier = VolumeToggle.SECRETS_OF_THE_FRONTIER.volumes();
         return Stream.of(
                 row("Lost Sector", LOST_SECTOR, AUTO, true, Set.of()),
                 row("Lost Sector", LOST_SECTOR, AUTO, false, lostSector),

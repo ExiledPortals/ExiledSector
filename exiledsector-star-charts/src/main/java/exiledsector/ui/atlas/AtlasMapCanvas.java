@@ -176,8 +176,7 @@ final class AtlasMapCanvas {
                 sketches.put(cell, prepare(cell, node, anomalyIds));
                 for (int slot = 0; slot < anomalyIds.size(); slot++) {
                     String anomalyId = anomalyIds.get(slot);
-                    ChartAnomalies.Definition definition = ChartAnomalies.definition(anomalyId);
-                    anomalyIcons.add(new AnomalyIcon(cell, anomalyId, definition == null ? "" : definition.icon(), slot, false, chainAt(cell, anomalyId)));
+                    anomalyIcons.add(new AnomalyIcon(cell, anomalyId, ChartAnomalies.iconPath(anomalyId), slot, false, chainAt(cell, anomalyId)));
                 }
                 AtlasOfficer officer = shownOfficerAt(cell);
                 if (officer != null) {
@@ -258,8 +257,7 @@ final class AtlasMapCanvas {
             }
             if (!shown.contains(record.cell())) {
                 nodes.computeIfAbsent(record.cell(), generator::node);
-                ChartAnomalies.Definition definition = ChartAnomalies.definition(record.anomalyId());
-                anomalyIcons.add(new AnomalyIcon(record.cell(), record.anomalyId(), definition == null ? "" : definition.icon(), 0, true, chain));
+                anomalyIcons.add(new AnomalyIcon(record.cell(), record.anomalyId(), ChartAnomalies.iconPath(record.anomalyId()), 0, true, chain));
             }
         }
     }

@@ -54,7 +54,7 @@ final class RefractionListener extends HitSideEffectListener implements DroneSpa
     }
 
     private static boolean canChainFrom(WeaponAPI weapon) {
-        return weapon != null && !weapon.isBeam() && BallisticAsEnergy.countsAsEnergy(weapon)
+        return BallisticAsEnergy.nonBeamCountsAsEnergy(weapon)
                 && !CsvIdList.REFRACTION_WEAPON_BLOCKLIST.contains(weapon.getId());
     }
 

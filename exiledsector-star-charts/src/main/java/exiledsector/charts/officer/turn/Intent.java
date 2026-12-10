@@ -29,7 +29,7 @@ public record Intent(int officerRecordId, IntentKind kind, AtlasCell target, int
     }
 
     public String encode() {
-        return String.join(SEPARATOR, kind.id(), Integer.toString(officerRecordId), target == null ? "" : Long.toString(target.pack()),
+        return String.join(SEPARATOR, kind.id(), Integer.toString(officerRecordId), AtlasCell.encodeNullable(target),
                 Integer.toString(targetRecordId));
     }
 
@@ -40,7 +40,7 @@ public record Intent(int officerRecordId, IntentKind kind, AtlasCell target, int
             return null;
         }
         try {
-            return new Intent(Integer.parseInt(fields[1]), kind, fields[2].isEmpty() ? null : AtlasCell.unpack(Long.parseLong(fields[2])),
+            return new Intent(Integer.parseInt(fields[1]), kind, AtlasCell.decodeNullable(fields[2]),
                     Integer.parseInt(fields[3]));
         } catch (NumberFormatException e) {
             return null;

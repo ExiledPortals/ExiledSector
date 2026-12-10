@@ -1,11 +1,10 @@
 package exiledsector.skills;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
+import exiledsector.GameSpecs;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 
 import java.util.List;
@@ -26,16 +25,8 @@ public record ShipFacts(HullSize hullSize, ShieldType hullShieldType, boolean ph
     }
 
     public static boolean hasModuleSlots(String hullId) {
-        SettingsAPI settings = Global.getSettings();
-        if (hullId == null || settings == null) {
-            return false;
-        }
-        try {
-            ShipHullSpecAPI hullSpec = settings.getHullSpec(hullId);
-            return hullSpec != null && hasModuleSlots(hullSpec);
-        } catch (RuntimeException e) {
-            return false;
-        }
+        ShipHullSpecAPI hullSpec = GameSpecs.hullOrNull(hullId);
+        return hullSpec != null && hasModuleSlots(hullSpec);
     }
 
     public static boolean hasModuleSlots(ShipHullSpecAPI hullSpec) {

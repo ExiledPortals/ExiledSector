@@ -65,7 +65,7 @@ class ArcWeaponsTest {
         CombatEntityAPI anchor = entityAt(new Vector2f(100f, 200f), 90f);
         Vector2f worldStart = new Vector2f(97f, 230f);
 
-        Vector2f offset = ArcWeapons.inFrameOf(anchor, worldStart);
+        Vector2f offset = ShipFramePoint.localOffset(anchor, worldStart);
         Vector2f placed = placedFrom(anchor, offset);
 
         assertEquals(30f, offset.x, 0.001f);

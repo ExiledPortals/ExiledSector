@@ -15,12 +15,12 @@ import java.util.Map;
 import java.util.Set;
 
 public enum ModCredit {
-    LOST_SECTOR(VolumeToggles.LOST_SECTOR_VOLUMES, "node.modCredit.lostSector"),
-    RANDOM_ASSORTMENT(VolumeToggles.RANDOM_ASSORTMENT_VOLUMES, "node.modCredit.randomAssortment"),
-    NIGHTCROSS(VolumeToggles.NIGHTCROSS_VOLUMES, "node.modCredit.nightcross"),
-    TANIA(VolumeToggles.TANIA_VOLUMES, "node.modCredit.tania"),
-    IX_BATTLEGROUP(VolumeToggles.IX_BATTLEGROUP_VOLUMES, "node.modCredit.ixBattlegroup"),
-    SECRETS_OF_THE_FRONTIER(VolumeToggles.SECRETS_OF_THE_FRONTIER_VOLUMES, "node.modCredit.melodic"),
+    LOST_SECTOR(VolumeToggle.LOST_SECTOR.volumes(), "node.modCredit.lostSector"),
+    RANDOM_ASSORTMENT(VolumeToggle.RANDOM_ASSORTMENT.volumes(), "node.modCredit.randomAssortment"),
+    NIGHTCROSS(VolumeToggle.NIGHTCROSS.volumes(), "node.modCredit.nightcross"),
+    TANIA(VolumeToggle.TANIA.volumes(), "node.modCredit.tania"),
+    IX_BATTLEGROUP(VolumeToggle.IX_BATTLEGROUP.volumes(), "node.modCredit.ixBattlegroup"),
+    SECRETS_OF_THE_FRONTIER(VolumeToggle.SECRETS_OF_THE_FRONTIER.volumes(), "node.modCredit.melodic"),
     MORE_HULLMODS("mhmods_", "node.modCredit.moreHullmods"),
     EMERGENT_THREATS("vice_", "node.modCredit.emergentThreats");
 

@@ -12,6 +12,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.impl.campaign.CargoPodsEntityPlugin;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.data.RandomRounding;
+import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.content.ChartAnomalyFleets;
@@ -66,12 +67,13 @@ final class ConvoyCargo {
         return only == null ? CATEGORY_KEY_PREFIX + "feedstock" : CATEGORY_KEY_PREFIX + "feedstock." + only.name().toLowerCase(Locale.ROOT);
     }
 
-    static StyledText manifest(int tier, Collection<String> feedstockIds) {
-        return Translation.list(manifestKeys(tier, feedstockIds).stream().map(Translation::styled).toList());
+    static StyledText manifestLine(int tier, Collection<String> feedstockIds) {
+        return I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.intel.manifest")
+                .arg("cargo", Translation.list(manifestKeys(tier, feedstockIds).stream().map(Translation::styled).toList())).styled());
     }
 
-    static StyledText manifest(int tier, ConvoyState convoy) {
-        return manifest(tier, convoy == null ? Set.of() : convoy.feedstock().keySet());
+    static StyledText manifestLine(int tier, ConvoyState convoy) {
+        return manifestLine(tier, convoy == null ? Set.of() : convoy.feedstock().keySet());
     }
 
     static float freighterPoints(CampaignFleetAPI fleet, boolean civilianOnly) {

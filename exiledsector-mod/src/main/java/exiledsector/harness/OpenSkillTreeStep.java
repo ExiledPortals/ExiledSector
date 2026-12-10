@@ -1,7 +1,6 @@
 package exiledsector.harness;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -10,11 +9,7 @@ import exiledsector.ui.SkillTreeCanvasPlugin;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.refit.CoreUiDismissal;
 
-import java.util.List;
-
 final class OpenSkillTreeStep implements HarnessStep {
-
-    static final String FLAGSHIP = "flagship";
 
     private final String shipSelector;
     private final boolean openTree;
@@ -39,9 +34,9 @@ final class OpenSkillTreeStep implements HarnessStep {
     @Override
     public StepOutcome advance(StepContext context) {
         if (context.firstFrame()) {
-            member = member(Global.getSector().getPlayerFleet(), shipSelector);
+            member = ShipSelector.member(Global.getSector().getPlayerFleet(), shipSelector);
             if (member == null) {
-                return StepOutcome.failed("no fleet member matches \"" + shipSelector + "\"; use flagship, a fleet index, a hull id or a ship name");
+                return ShipSelector.noMatch(shipSelector);
             }
             CampaignUIAPI campaignUi = Global.getSector().getCampaignUI();
             if (campaignUi.getCurrentCoreTab() != null && !CoreUiDismissal.dismiss(campaignUi)) {
@@ -77,24 +72,5 @@ final class OpenSkillTreeStep implements HarnessStep {
 
     private String shipName() {
         return member.getShipName() + " (" + member.getHullSpec().getHullId() + ")";
-    }
-
-    static FleetMemberAPI member(CampaignFleetAPI fleet, String selector) {
-        if (FLAGSHIP.equalsIgnoreCase(selector)) {
-            return fleet.getFlagship();
-        }
-        List<FleetMemberAPI> members = fleet.getFleetData().getMembersListCopy();
-        if (selector.chars().allMatch(Character::isDigit) && !selector.isEmpty()) {
-            int index = Integer.parseInt(selector);
-            return index < members.size() ? members.get(index) : null;
-        }
-        for (FleetMemberAPI candidate : members) {
-            String hullId = candidate.getHullSpec().getHullId();
-            String baseHullId = candidate.getHullSpec().getBaseHullId();
-            if (selector.equals(hullId) || selector.equals(baseHullId) || selector.equalsIgnoreCase(candidate.getShipName())) {
-                return candidate;
-            }
-        }
-        return null;
     }
 }

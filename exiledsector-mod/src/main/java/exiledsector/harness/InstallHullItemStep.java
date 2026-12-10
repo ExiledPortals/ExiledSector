@@ -36,9 +36,9 @@ final class InstallHullItemStep extends CampaignStep {
 
     @Override
     protected StepOutcome advanceInCampaign(StepContext context) {
-        FleetMemberAPI member = OpenSkillTreeStep.member(Global.getSector().getPlayerFleet(), shipSelector);
+        FleetMemberAPI member = ShipSelector.member(Global.getSector().getPlayerFleet(), shipSelector);
         if (member == null) {
-            return StepOutcome.failed("no fleet member matches \"" + shipSelector + "\"; use flagship, a fleet index, a hull id or a ship name");
+            return ShipSelector.noMatch(shipSelector);
         }
         ItemDefinition definition = ItemDefinitions.get(definitionId);
         if (definition == null) {

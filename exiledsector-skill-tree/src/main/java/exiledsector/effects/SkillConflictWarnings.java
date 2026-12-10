@@ -1,8 +1,7 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-
-import java.util.ArrayList;
+import exiledsector.VariantTags;
 
 final class SkillConflictWarnings {
 
@@ -18,11 +17,7 @@ final class SkillConflictWarnings {
     }
 
     static void clear(ShipVariantAPI variant) {
-        for (String tag : new ArrayList<>(variant.getTags())) {
-            if (tag.startsWith(TAG_PREFIX)) {
-                variant.removeTag(tag);
-            }
-        }
+        VariantTags.removeStartingWith(variant, TAG_PREFIX);
     }
 
     static Removal get(ShipVariantAPI variant) {

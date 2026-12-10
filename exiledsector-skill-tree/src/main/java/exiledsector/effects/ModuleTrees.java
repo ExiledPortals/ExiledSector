@@ -7,6 +7,7 @@ import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.ModSettings;
 import exiledsector.PlayerFleet;
+import exiledsector.VariantTags;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
@@ -16,9 +17,6 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.skilleffect.Flagships;
-import exiledsector.skills.skilleffect.shield.ConcordShieldSwap;
-import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
-import exiledsector.skills.skilleffect.weapon.WeaponSlotConversion;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -277,14 +275,8 @@ public final class ModuleTrees {
         }
         OpReserveHullMods.removeAll(moduleVariant);
         PhantomInstallSync.sync(Set.of(), moduleVariant);
-        WeaponSlotConversion.restore(moduleVariant);
-        ShipSystemSwap.restore(moduleVariant);
-        ConcordShieldSwap.restore(moduleVariant);
-        for (String tag : new ArrayList<>(moduleVariant.getTags())) {
-            if (tag.startsWith(ShipRecords.SHIP_TAG_PREFIX)) {
-                moduleVariant.removeTag(tag);
-            }
-        }
+        SkillTreeHullMod.restoreVariantRewrites(moduleVariant);
+        VariantTags.removeStartingWith(moduleVariant, ShipRecords.SHIP_TAG_PREFIX);
         if (moduleVariant.getPermaMods().contains(SkillTreeHullMod.ID)) {
             moduleVariant.removePermaMod(SkillTreeHullMod.ID);
         }

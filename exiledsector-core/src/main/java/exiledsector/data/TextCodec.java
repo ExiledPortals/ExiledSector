@@ -15,6 +15,14 @@ public final class TextCodec {
     private TextCodec() {
     }
 
+    public static String encodeFlag(boolean value) {
+        return value ? "1" : "0";
+    }
+
+    public static boolean decodeFlag(String text) {
+        return "1".equals(text);
+    }
+
     public static String encodeMap(Map<String, ?> entries, String entrySeparator, String valueSeparator) {
         StringJoiner encoded = new StringJoiner(entrySeparator);
         entries.forEach((key, value) -> encoded.add(key + valueSeparator + value));

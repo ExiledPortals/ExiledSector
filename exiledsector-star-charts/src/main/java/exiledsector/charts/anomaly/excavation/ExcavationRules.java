@@ -24,7 +24,6 @@ public final class ExcavationRules {
     static final float INHIBITORS_PER_GUARDIAN_FLEET = 1f;
     static final float CORRUPTED_SIZE_MULT = 1.5f;
     static final int CORRUPTED_STRENGTH_BONUS_PERCENT = 20;
-    static final int CORRUPTION_COST = 1;
 
     private ExcavationRules() {
     }

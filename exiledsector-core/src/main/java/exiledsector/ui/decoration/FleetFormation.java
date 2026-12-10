@@ -1,9 +1,7 @@
 package exiledsector.ui.decoration;
 
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 
@@ -46,19 +44,10 @@ final class FleetFormation {
     }
 
     RoamingShip ship(ShipHullSpecAPI hull, ShipVariantAPI variant, SpriteCache spriteCache, float startFacingDeg, Random random) {
-        String spritePath = hull.getSpriteName();
-        SpriteAPI texture = spritePath == null ? null : spriteCache.texture(spritePath);
-        if (texture == null) {
-            return null;
-        }
-        HullSize hullSize = hull.getHullSize();
-        float sizeNum = Misc.getSizeNum(hullSize);
+        float sizeNum = Misc.getSizeNum(hull.getHullSize());
         boolean onlyLargest = Float.compare(sizeNum, largestSizeNum) == 0 && largestCount == 1;
-        FleetShipDrift.HullMotion motion = FleetShipDrift.HullMotion.of(hullSize);
         float maxOffset = FleetShipDrift.maxOffset(fleetRadius, largestSizeNum, sizeNum, onlyLargest);
-        FleetShipDrift drift = new FleetShipDrift(motion, maxOffset, startFacingDeg, random);
-        HullEngines engines = variant == null ? HullEngines.of(hull) : HullEngines.of(variant);
-        return new RoamingShip(spritePath, texture.getWidth(), texture.getHeight(), hullSize, drift, engines);
+        return RoamingShip.of(hull, variant, spriteCache, maxOffset, startFacingDeg, random);
     }
 
     List<RoamingShip> shipsLargestFirst(List<ShipHullSpecAPI> hulls, SpriteCache spriteCache, float startFacingDeg, Random random) {

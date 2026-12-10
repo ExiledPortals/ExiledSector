@@ -24,13 +24,11 @@ public final class RefitShipDisplay {
     // java:S1181: UiReflection calls declare Throwable, and a changed refit screen may only cost the slot refresh, never the edit
     @SuppressWarnings("java:S1181")
     public static void rebuildSlots(FleetMemberAPI member, ShipVariantAPI variant) {
-        SectorAPI sector = Global.getSector();
-        CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
-        if (campaignUI == null || campaignUI.getCurrentCoreTab() != CoreUITabId.REFIT) {
-            return;
-        }
         try {
-            rebuildSlots(refitPanelOf(UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab")), member, variant);
+            Object refitTab = currentRefitTab();
+            if (refitTab != null) {
+                rebuildSlots(refitPanelOf(refitTab), member, variant);
+            }
         } catch (Throwable e) {
             FAILURES.report("[ExiledSector] Couldn't rebuild the refit screen's weapon slots; they update once the ship is reselected", e);
         }
@@ -49,6 +47,15 @@ public final class RefitShipDisplay {
             UiReflection.call(refitPanel, SET_FORCE_SET_MEMBER_NEXT_CALL, false);
         }
         return true;
+    }
+
+    public static Object currentRefitTab() throws Throwable {
+        SectorAPI sector = Global.getSector();
+        CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
+        if (campaignUI == null || campaignUI.getCurrentCoreTab() != CoreUITabId.REFIT) {
+            return null;
+        }
+        return UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab");
     }
 
     public static Object refitPanelOf(Object refitTab) throws Throwable {

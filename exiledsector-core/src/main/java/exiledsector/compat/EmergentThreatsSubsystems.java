@@ -1,11 +1,10 @@
 package exiledsector.compat;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.GameSpecs;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSwap;
 
 import java.util.List;
@@ -37,7 +36,7 @@ public final class EmergentThreatsSubsystems {
             return false;
         }
         for (String wingId : variant.getNonBuiltInWings()) {
-            FighterWingSpecAPI wing = wingSpec(wingId);
+            FighterWingSpecAPI wing = GameSpecs.wingOrNull(wingId);
             if (wing != null && wing.getVariant() != null && wing.getVariant().getHullSpec().getMinCrew() != 0f) {
                 return true;
             }
@@ -54,28 +53,7 @@ public final class EmergentThreatsSubsystems {
                 && DRONE_TACTICS_HULL_MOD_IDS.stream().anyMatch(variant::hasHullMod);
     }
 
-    private static FighterWingSpecAPI wingSpec(String wingId) {
-        SettingsAPI settings = Global.getSettings();
-        if (wingId == null || settings == null) {
-            return null;
-        }
-        try {
-            return settings.getFighterWingSpec(wingId);
-        } catch (RuntimeException e) {
-            return null;
-        }
-    }
-
     private static String baseSystemId(String hullId) {
-        SettingsAPI settings = Global.getSettings();
-        if (hullId == null || settings == null) {
-            return null;
-        }
-        try {
-            ShipHullSpecAPI hullSpec = settings.getHullSpec(hullId);
-            return hullSpec == null ? null : ShipSystemSwap.originalSystemId(hullSpec);
-        } catch (RuntimeException e) {
-            return null;
-        }
+        return ShipSystemSwap.originalSystemId(GameSpecs.hullOrNull(hullId));
     }
 }

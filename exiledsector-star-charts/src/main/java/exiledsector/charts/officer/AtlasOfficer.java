@@ -282,10 +282,10 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
 
     public String encode() {
         return String.join(FIELD_SEPARATOR, FORMAT, factionId, seed(nameSeed), seed(portraitSeed), rankId,
-                commandCentre == null ? "" : Long.toString(commandCentre.pack()), traitId, flagshipHullId, flagshipVariantId,
+                AtlasCell.encodeNullable(commandCentre), traitId, flagshipHullId, flagshipVariantId,
                 seed(shipNameSeed), seed(treeSeed), String.join(LIST_SEPARATOR, dmodIds), sortedPairs(scars), String.join(LIST_SEPARATOR, carriedItems),
-                Integer.toString(defeats), flag(lastChance), status.name(), flag(heldCommand), String.join(LIST_SEPARATOR, history),
-                Integer.toString(renown), flag(identified), Integer.toString(seat), portraitPath, sortedPairs(dmodScars));
+                Integer.toString(defeats), TextCodec.encodeFlag(lastChance), status.name(), TextCodec.encodeFlag(heldCommand), String.join(LIST_SEPARATOR, history),
+                Integer.toString(renown), TextCodec.encodeFlag(identified), Integer.toString(seat), portraitPath, sortedPairs(dmodScars));
     }
 
     public static AtlasOfficer decode(int recordId, String text) {
@@ -298,10 +298,10 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
         }
         try {
             return new AtlasOfficer(recordId, fields[1], unseed(fields[2]), unseed(fields[3]), fields[4],
-                    fields[5].isEmpty() ? null : AtlasCell.unpack(Long.parseLong(fields[5])), fields[6], fields[7], fields[8],
+                    AtlasCell.decodeNullable(fields[5]), fields[6], fields[7], fields[8],
                     unseed(fields[9]), unseed(fields[10]), list(fields[11]), uncounts(fields[12]), list(fields[13]),
-                    Integer.parseInt(fields[14]), unflag(fields[15]), Status.valueOf(fields[16]), unflag(fields[17]), list(fields[18]),
-                    Integer.parseInt(fields[19]), unflag(fields[20]), Integer.parseInt(fields[21]), fields[22], unpairs(fields[23]));
+                    Integer.parseInt(fields[14]), TextCodec.decodeFlag(fields[15]), Status.valueOf(fields[16]), TextCodec.decodeFlag(fields[17]), list(fields[18]),
+                    Integer.parseInt(fields[19]), TextCodec.decodeFlag(fields[20]), Integer.parseInt(fields[21]), fields[22], unpairs(fields[23]));
         } catch (IllegalArgumentException e) {
             return null;
         }
@@ -313,14 +313,6 @@ public record AtlasOfficer(int recordId, String factionId, long nameSeed, long p
 
     private static long unseed(String text) {
         return Long.parseLong(text, Character.MAX_RADIX);
-    }
-
-    private static String flag(boolean value) {
-        return value ? "1" : "0";
-    }
-
-    private static boolean unflag(String text) {
-        return "1".equals(text);
     }
 
     private static String sortedPairs(Map<String, ?> pairs) {

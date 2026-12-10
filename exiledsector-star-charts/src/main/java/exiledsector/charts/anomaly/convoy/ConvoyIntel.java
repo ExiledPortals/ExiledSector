@@ -88,9 +88,7 @@ public class ConvoyIntel extends ChartRunIntel {
         if (convoy.isHostile()) {
             VanillaText.addPara(info, I18n.forGameText(() -> Translation.styled("chart.anomaly.supply_convoy.intel.hostile")), PARAGRAPH_PAD, text);
         }
-        int tier = script.tier();
-        VanillaText.addPara(info, I18n.forGameText(() -> Translation.msg("chart.anomaly.supply_convoy.intel.manifest").arg("cargo", ConvoyCargo.manifest(tier, convoy))
-                .styled()), PARAGRAPH_PAD, text);
+        VanillaText.addPara(info, ConvoyCargo.manifestLine(script.tier(), convoy), PARAGRAPH_PAD, text);
     }
 
     private List<StyledText> stopNames(ConvoyState convoy) {

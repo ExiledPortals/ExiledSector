@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.skills.skilleffect.ShipFramePoint;
 import org.lazywizard.lazylib.MathUtils;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -22,10 +23,10 @@ final class PierceDrone extends SingleShotDrone {
     private static final float MIN_TRAVEL_SPEED = 100f;
     private static final Color EXIT_FALLBACK_COLOR = new Color(255, 200, 120);
 
-    private final Vector2f localImpact = new Vector2f();
     private final Vector2f direction = new Vector2f();
     private final Vector2f fireDirection = new Vector2f();
     private ShipAPI hitShip;
+    private ShipFramePoint impact;
     private boolean crossing;
     private float crossingSeconds;
     private float crossedSeconds;
@@ -42,7 +43,7 @@ final class PierceDrone extends SingleShotDrone {
         this.hitShip = hitShip;
         this.shotPierces = shotPierces;
         direction.set(Misc.getUnitVectorAtDegreeAngle(travelFacing));
-        toShipFrame(hitShip, impactPoint, localImpact);
+        impact = ShipFramePoint.of(hitShip, impactPoint);
         updateOrigin();
         float speed = Math.max(MIN_TRAVEL_SPEED, weapon().getProjectileSpeed());
         crossingSeconds = MathUtils.getDistance(impactPoint, origin()) / speed;
@@ -131,7 +132,7 @@ final class PierceDrone extends SingleShotDrone {
         if (hitShip == null || !Global.getCombatEngine().isEntityInPlay(hitShip)) {
             return;
         }
-        Vector2f currentImpact = toWorldFrame(hitShip, localImpact);
+        Vector2f currentImpact = impact.worldPoint();
         float exit = Refraction.exitDistance(hitShip.getLocation(), hitShip.getCollisionRadius(), currentImpact, direction);
         ShieldAPI shield = hitShip.getShield();
         if (shield != null && shield.isOn()) {
@@ -139,19 +140,5 @@ final class PierceDrone extends SingleShotDrone {
         }
         float travel = exit + CLEARANCE;
         origin().set(currentImpact.x + direction.x * travel, currentImpact.y + direction.y * travel);
-    }
-
-    private static void toShipFrame(ShipAPI ship, Vector2f world, Vector2f local) {
-        float radians = (float) Math.toRadians(-ship.getFacing());
-        float dx = world.x - ship.getLocation().x;
-        float dy = world.y - ship.getLocation().y;
-        local.set(dx * (float) Math.cos(radians) - dy * (float) Math.sin(radians), dx * (float) Math.sin(radians) + dy * (float) Math.cos(radians));
-    }
-
-    private static Vector2f toWorldFrame(ShipAPI ship, Vector2f local) {
-        float radians = (float) Math.toRadians(ship.getFacing());
-        float cos = (float) Math.cos(radians);
-        float sin = (float) Math.sin(radians);
-        return new Vector2f(ship.getLocation().x + local.x * cos - local.y * sin, ship.getLocation().y + local.x * sin + local.y * cos);
     }
 }

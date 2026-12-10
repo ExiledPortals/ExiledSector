@@ -24,7 +24,7 @@ public class DormantFleetDialog extends AnomalyDialog {
 
     static final String ENGAGE_OPTION = "exiledSector_debrisEngage";
     static final String CORRUPT = "exiledSector_debrisCorrupt";
-    static final String KERNEL_ID = Nanoswarm.CORRUPTION.itemId();
+    public static final String KERNEL_ID = Nanoswarm.CORRUPTION.itemId();
     static final int KERNEL_COST = 1;
 
     private CampaignFleetAPI dormantFleet;
@@ -111,7 +111,7 @@ public class DormantFleetDialog extends AnomalyDialog {
         return playerFleet != null && playerFleet.getFleetData() != null && !playerFleet.getFleetData().getCombatReadyMembersListCopy().isEmpty();
     }
 
-    static int kernelsHeld(CampaignFleetAPI playerFleet) {
+    public static int kernelsHeld(CampaignFleetAPI playerFleet) {
         CargoAPI cargo = playerFleet == null ? null : playerFleet.getCargo();
         return cargo == null ? 0 : CraftingMaterials.forPlayer(cargo).count(KERNEL_ID);
     }

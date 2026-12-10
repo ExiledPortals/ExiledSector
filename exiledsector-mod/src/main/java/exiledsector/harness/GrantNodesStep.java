@@ -34,9 +34,9 @@ final class GrantNodesStep extends CampaignStep {
     @Override
     protected StepOutcome advanceInCampaign(StepContext context) {
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
-        FleetMemberAPI member = OpenSkillTreeStep.member(playerFleet, shipSelector);
+        FleetMemberAPI member = ShipSelector.member(playerFleet, shipSelector);
         if (member == null) {
-            return StepOutcome.failed("no fleet member matches \"" + shipSelector + "\"; use flagship, a fleet index, a hull id or a ship name");
+            return ShipSelector.noMatch(shipSelector);
         }
         ShipSkillData skillData = ShipSkillDataManager.get(member.getId());
         List<String> granted = new ArrayList<>();

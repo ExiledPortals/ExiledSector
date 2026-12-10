@@ -1,9 +1,5 @@
 package exiledsector.ui.refit;
 
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.ButtonAPI;
@@ -35,7 +31,7 @@ public final class RefitFleetList {
     @SuppressWarnings("java:S1181")
     public static Roster read() {
         try {
-            Object refitTab = refitTab();
+            Object refitTab = RefitShipDisplay.currentRefitTab();
             return refitTab == null ? Roster.EMPTY : roster(refitTab);
         } catch (Throwable e) {
             logFailure(e);
@@ -47,7 +43,7 @@ public final class RefitFleetList {
     @SuppressWarnings("java:S1181")
     public static Shown select(FleetMemberAPI member) {
         try {
-            Object refitTab = refitTab();
+            Object refitTab = RefitShipDisplay.currentRefitTab();
             return refitTab == null ? null : select(refitTab, member);
         } catch (Throwable e) {
             logFailure(e);
@@ -65,7 +61,7 @@ public final class RefitFleetList {
     @SuppressWarnings("java:S1181")
     public static FleetMemberAPI memberAt(float x, float y) {
         try {
-            Object refitTab = refitTab();
+            Object refitTab = RefitShipDisplay.currentRefitTab();
             return refitTab == null ? null : memberAt(refitTab, x, y);
         } catch (Throwable e) {
             logFailure(e);
@@ -97,15 +93,6 @@ public final class RefitFleetList {
         Object shipDisplay = UiReflection.call(refitPanel, RefitShipDisplay.GET_SHIP_DISPLAY);
         return UiReflection.call(shipDisplay, RefitShipDisplay.GET_CURRENT_VARIANT) instanceof ShipVariantAPI variant
                 ? new Shown(member, variant) : null;
-    }
-
-    private static Object refitTab() throws Throwable {
-        SectorAPI sector = Global.getSector();
-        CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
-        if (campaignUI == null || campaignUI.getCurrentCoreTab() != CoreUITabId.REFIT) {
-            return null;
-        }
-        return UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab");
     }
 
     static Roster roster(Object refitTab) throws Throwable {

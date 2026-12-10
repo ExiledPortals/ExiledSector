@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
+import exiledsector.VariantTags;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.skills.ShipSkillData;
 
@@ -69,14 +70,7 @@ public final class ShipRecords {
     }
 
     public static String taggedShipId(ShipVariantAPI variant) {
-        if (variant == null) {
-            return null;
-        }
-        for (String tag : variant.getTags()) {
-            if (tag.startsWith(SHIP_TAG_PREFIX)) {
-                return tag.substring(SHIP_TAG_PREFIX.length());
-            }
-        }
-        return null;
+        String tag = VariantTags.first(variant, SHIP_TAG_PREFIX);
+        return tag == null ? null : tag.substring(SHIP_TAG_PREFIX.length());
     }
 }
