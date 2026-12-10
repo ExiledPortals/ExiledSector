@@ -188,12 +188,9 @@ public final class CampaignOverlay {
         @Override
         public void switchTo(Function<Host, Screen> nextScreen) {
             TransientScripts.nextFrame(Global.getSector(), () -> {
-                performance.closed();
-                ShownScreens.hidden(shownScreen);
-                removeReplacedPanel();
+                detach();
                 CustomPanelAPI shownPanel = overlayPanel;
                 overlayPanel = null;
-                OPEN_HOSTS.remove(this);
                 if (!openOver(hostPanel, nextScreen, afterClose, shownPanel)) {
                     if (shownPanel != null) {
                         hostPanel.removeComponent(shownPanel);
@@ -206,19 +203,23 @@ public final class CampaignOverlay {
         }
 
         private void remove(String wormholeMessage) {
-            performance.closed();
-            ShownScreens.hidden(shownScreen);
-            removeReplacedPanel();
+            detach();
             if (overlayPanel != null) {
                 hostPanel.removeComponent(overlayPanel);
             }
-            OPEN_HOSTS.remove(this);
             if (afterClose != null) {
                 afterClose.run();
             }
             if (wormholeMessage != null) {
                 RefitScreenExit.leave(null, wormholeMessage);
             }
+        }
+
+        private void detach() {
+            performance.closed();
+            ShownScreens.hidden(shownScreen);
+            removeReplacedPanel();
+            OPEN_HOSTS.remove(this);
         }
     }
 }
