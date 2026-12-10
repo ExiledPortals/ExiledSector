@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.FullName;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
 
@@ -68,9 +69,19 @@ public final class Harness {
             sector.getCharacterData().setName(newGame.characterName(), FullName.Gender.ANY);
             sector.getPlayerPerson().setName(characterName);
         }
+        turnOffCampaignHelp(sector);
         LOG.info(LOG_TAG + "campaign ready, running the scenario");
         harness.run = new HarnessRun(harness.scenario, harness.log, harness.results, Harness::quit);
         sector.addTransientScript(harness.run);
+    }
+
+    private static void turnOffCampaignHelp(SectorAPI sector) {
+        try {
+            UiReflection.call(UiReflection.call(sector, "getCampaignHelp"), "setEnabled", false);
+            LOG.info(LOG_TAG + "turned the campaign help popups off");
+        } catch (Throwable e) {
+            LOG.warn(LOG_TAG + "could not turn the campaign help popups off", e);
+        }
     }
 
     static void advanceInCombat() {

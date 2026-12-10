@@ -1,6 +1,6 @@
 # Game harness
 
-Launches the test install (`E:\Dev\Starsector Installs\Starsector`), loads a copy of a save, runs a scenario of steps against Exiled Sector screens, writes results and screenshots, and quits. The harness code in `exiledsector.harness` stays dormant unless the game starts with `-Dexiledsector.harness.save` or `-Dexiledsector.harness.newGame`, which only `run-harness.ps1` passes.
+Launches the test install (`E:\Dev\Starsector Installs\Starsector`), loads a copy of a save, runs a scenario of steps against Exiled Sector screens, writes results and screenshots, and quits. The harness code in `exiledsector.harness` stays dormant unless the game starts with `-Dexiledsector.harness.save` or `-Dexiledsector.harness.newGame`, which only `run-harness.ps1` passes. Every run turns the campaign help popups off, so a tip can't pause the game mid-scenario.
 
 ```powershell
 .\tools\harness\run-harness.ps1 -Scenario tools\harness\examples\open-screens.json
