@@ -60,9 +60,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         ShipSkillData shipData = ShipRecords.resolve(member, variant);
         if (shipData == null) {
             if (!isOpCostPass(stats)) {
-                WeaponSlotConversion.restore(variant);
-                ShipSystemSwap.restore(variant);
-                ConcordShieldSwap.restore(variant);
+                restoreVariantRewrites(variant);
             }
             return;
         }
@@ -74,9 +72,7 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         sources.forEach(source -> source.beforeStatsApplied(context));
         ResolvedTree resolvedTree = ResolvedTree.of(context, StatBaseline.of(variant), DiminishingReturns.current(), sources);
         if (!isOpCostPass(stats)) {
-            WeaponSlotConversion.sync(variant, slotRules(resolvedTree));
-            ShipSystemSwap.sync(variant, swappedSystem(resolvedTree));
-            ConcordShieldSwap.sync(variant, grantsConcordShield(resolvedTree));
+            syncVariantRewrites(variant, resolvedTree);
         }
         for (ResolvedTree.Entry entry : resolvedTree.entries()) {
             if (entry instanceof ResolvedTree.VanillaEntry vanillaEntry) {
@@ -102,7 +98,16 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         if (variant == null) {
             return;
         }
-        ResolvedTree resolvedTree = resolve(ShipRecords.resolve(member, variant), member, variant);
+        syncVariantRewrites(variant, resolve(ShipRecords.resolve(member, variant), member, variant));
+    }
+
+    public static void restoreVariantRewrites(ShipVariantAPI variant) {
+        WeaponSlotConversion.restore(variant);
+        ShipSystemSwap.restore(variant);
+        ConcordShieldSwap.restore(variant);
+    }
+
+    private static void syncVariantRewrites(ShipVariantAPI variant, ResolvedTree resolvedTree) {
         WeaponSlotConversion.sync(variant, resolvedTree == null ? List.of() : slotRules(resolvedTree));
         ShipSystemSwap.sync(variant, resolvedTree == null ? null : swappedSystem(resolvedTree));
         ConcordShieldSwap.sync(variant, resolvedTree != null && grantsConcordShield(resolvedTree));
