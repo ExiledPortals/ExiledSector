@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasDevTools;
 import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasPoints;
 import exiledsector.charts.atlas.AtlasReach;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
@@ -37,7 +38,7 @@ public class AtlasStatusCommand extends CampaignCommand {
                 .append("): ").append(counted(state.completedCells().size(), "completed system", "completed systems")).append(" counting the Gateway, ")
                 .append(reachable.size()).append(" reachable, ").append(AtlasReach.visible(generator, state).size()).append(" visible, ")
                 .append(counted(state.recordedSites(), "biome site", "biome sites")).append(" recorded.")
-                .append("\nAtlas points ").append(state.atlasPoints()).append(", key fragments ").append(state.keyFragments())
+                .append("\nAtlas points ").append(state.earnedAtlasPoints()).append(" (").append(AtlasPoints.held(state)).append(" held), key fragments ").append(state.keyFragments())
                 .append(", cleared tiers ").append(state.clearedTiers().isEmpty() ? "none" : state.clearedTiers().toString())
                 .append(", unlock flags ").append(generator.unlockFlags().isEmpty() ? "none" : new TreeSet<>(generator.unlockFlags()).toString()).append(".");
         text.append("\nNearest special sites (x y, distance, state):");

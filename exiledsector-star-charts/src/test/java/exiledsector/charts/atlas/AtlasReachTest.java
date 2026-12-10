@@ -176,7 +176,7 @@ class AtlasReachTest {
         assertFalse(state.clearTier(3));
         assertTrue(state.clearTier(4));
         assertEquals(Set.of(3, 4), state.clearedTiers());
-        assertEquals(0, state.atlasPoints());
+        assertEquals(0, state.earnedAtlasPoints());
         assertTrue(state.isCompleted(AtlasCell.ORIGIN));
     }
 }

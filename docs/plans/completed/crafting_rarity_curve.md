@@ -52,5 +52,5 @@ items. Above 0% the curve's average drop rarity is higher than the bands' and th
 2. Done: `crafting_rarity` replaces `band_shift` in `star_chart_tiers.csv`, read by `ChartTiers.craftingRarity` and
    `ChartLootContext.tierCraftingRarity`; officer rewards weight crafting items by `CraftingDrops.weightAtRarity`.
    Tests in `ChartTiersTest`, `ChartFleetLootTest`, `OfficerRewardPoolTest` and `SalvageSiteDropsTest`.
-3. Done: `chart_loot_model.js` uses the curve; `crafting_rarity_model.js` sets the tier values; `docs/docs.md` Rarity
+3. Done: `chart_loot_model.js` (since deleted) used the curve; `crafting_rarity_model.js` sets the tier values; `docs/docs.md` Rarity
    section describes the curve.

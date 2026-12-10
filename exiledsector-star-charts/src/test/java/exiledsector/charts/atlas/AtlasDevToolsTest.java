@@ -73,7 +73,7 @@ class AtlasDevToolsTest {
             previous = step;
         }
         assertTrue(generator.lanes(previous).contains(bastion));
-        assertEquals(0, state.atlasPoints());
+        assertEquals(0, state.earnedAtlasPoints());
         assertEquals(List.of(), AtlasDevTools.reach(generator, state, bastion));
     }
 
@@ -86,7 +86,7 @@ class AtlasDevToolsTest {
         AtlasDevTools.complete(generator, state, nexus, 4);
 
         assertTrue(state.isCompleted(nexus));
-        assertEquals(1, state.atlasPoints());
+        assertEquals(1, state.earnedAtlasPoints());
         assertEquals(List.of(4), List.copyOf(state.clearedTiers()));
 
         AtlasCell other = generator.lanes(AtlasCell.ORIGIN).get(0);
@@ -117,7 +117,7 @@ class AtlasDevToolsTest {
 
         assertSame(fresh, AtlasState.get(sector));
         assertEquals(77L, fresh.seed());
-        assertEquals(0, fresh.atlasPoints());
+        assertEquals(0, fresh.earnedAtlasPoints());
         assertNotEquals(old, AtlasDevTools.reset(sector, null));
     }
 }

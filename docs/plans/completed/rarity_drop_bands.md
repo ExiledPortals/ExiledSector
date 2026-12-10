@@ -137,6 +137,6 @@ curve kept for the other rows, one shift for every band above common and vanilla
 7. Done: Treasure in `star_chart_modifiers.csv` at low 10-15 / mid 15-22 / high 22-30 with the `crafting_item` tag, and
    its line and totals text in en and zh_CN name hull items, subroutines and crafting items (star charts and vanilla
    finds don't respond to rarity).
-8. Done: `chart_loot_model.js` reads `crafting_drops.csv`, the `crafting_item` rate and `band_shift`;
+8. Done: `chart_loot_model.js` (since deleted) read `crafting_drops.csv`, the `crafting_item` rate and `band_shift`;
    `rarity_band_model.js` keeps the old amounts in the script. `docs/docs.md` has a Rarity section under Star Charts
    and the outside-chart share in Drops.

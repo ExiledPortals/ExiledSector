@@ -111,7 +111,7 @@ class SaveFixtureTest {
         assertTrue(atlas.has(new AtlasCell(2, -1), AtlasState.FAILED));
         assertTrue(atlas.has(new AtlasCell(-1, 3), AtlasState.ANOMALIES_SPENT));
         assertEquals(Set.of(1, 2), atlas.clearedTiers());
-        assertEquals(5, atlas.atlasPoints());
+        assertEquals(5, atlas.earnedAtlasPoints());
         assertEquals(1, atlas.keyFragments());
         assertEquals("fixture_region", atlas.recordedRegion(77L));
         assertEquals(Boolean.TRUE, atlas.unlockedAtReveal(0L, "fixture_unlock"));

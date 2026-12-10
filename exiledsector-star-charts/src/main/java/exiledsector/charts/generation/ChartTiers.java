@@ -1,6 +1,7 @@
 package exiledsector.charts.generation;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -30,10 +31,11 @@ public final class ChartTiers {
     static final int BOSS_EXTRA_LEVELS = 1;
     static final String TREE_SHARE_COLUMN = "tree_share";
     static final String CRAFTING_RARITY_COLUMN = "crafting_rarity";
+    static final String ATLAS_POINT_CAP_COLUMN = "atlas_point_cap";
     private static final CsvTable<Tiers> TIERS = new CsvTable<>(PATH, TIER_COLUMN, LOG, Tiers.EMPTY, ChartTiers::parseTable);
 
-    private record ChartTierExtras(float colonyItemChance, float treeShare, float craftingRarity) {
-        static final ChartTierExtras MISSING = new ChartTierExtras(0f, 1f, CraftingDrops.BASE_RARITY);
+    private record ChartTierExtras(float colonyItemChance, float treeShare, float craftingRarity, int atlasPointCap) {
+        static final ChartTierExtras MISSING = new ChartTierExtras(0f, 1f, CraftingDrops.BASE_RARITY, AtlasState.MAX_ATLAS_SKILL_POINTS);
     }
 
     private record Tiers(Map<Integer, ChartTier> byTier, Map<Integer, ChartTierExtras> extrasByTier) {
@@ -93,8 +95,12 @@ public final class ChartTiers {
             if (craftingRarity < 0f) {
                 csv.problem(label, CRAFTING_RARITY_COLUMN, craftingRarity + " is below 0");
             }
+            int atlasPointCap = csv.integer(row, ATLAS_POINT_CAP_COLUMN, AtlasState.MAX_ATLAS_SKILL_POINTS, label);
+            if (atlasPointCap < 0 || atlasPointCap > AtlasState.MAX_ATLAS_SKILL_POINTS) {
+                csv.problem(label, ATLAS_POINT_CAP_COLUMN, atlasPointCap + " is outside 0 to " + AtlasState.MAX_ATLAS_SKILL_POINTS);
+            }
             loadedExtras.put(tier, new ChartTierExtras(Math.max(0f, Math.min(MAX_COLONY_ITEM_CHANCE, colonyItemChance)),
-                    Fade.unit(treeShare), Math.max(0f, craftingRarity)));
+                    Fade.unit(treeShare), Math.max(0f, craftingRarity), Math.max(0, Math.min(AtlasState.MAX_ATLAS_SKILL_POINTS, atlasPointCap))));
         });
         return new Tiers(Map.copyOf(loaded), Map.copyOf(loadedExtras));
     }
@@ -117,6 +123,10 @@ public final class ChartTiers {
 
     public static float craftingRarity(int tier) {
         return extrasAt(tier).craftingRarity();
+    }
+
+    public static int atlasPointCap(int tier) {
+        return extrasAt(tier).atlasPointCap();
     }
 
     public static float colonyItemChance(int tier) {

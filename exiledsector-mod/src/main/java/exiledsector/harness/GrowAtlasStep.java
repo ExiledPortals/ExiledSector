@@ -57,7 +57,7 @@ final class GrowAtlasStep extends CampaignStep {
             OfficerSightings.identify(state, hidden);
             identified = hidden.size();
         }
-        return StepOutcome.passed("completed " + completed + " atlas systems (" + state.atlasPoints() + " atlas skill points)"
+        return StepOutcome.passed("completed " + completed + " atlas systems (" + state.earnedAtlasPoints() + " atlas skill points)"
                 + (identifyOfficers ? " and identified " + identified + " officers" : ""));
     }
 }

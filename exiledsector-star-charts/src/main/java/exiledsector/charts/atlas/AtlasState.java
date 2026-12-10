@@ -56,6 +56,7 @@ public final class AtlasState implements AtlasMemory {
     private Map<String, Boolean> decidedContests = new HashMap<>();
     private Set<String> contestsWithLoserBeatenByPlayer = new HashSet<>();
     private int atlasPoints;
+    private Integer pointsSpentBeforeCaps;
     private Set<String> atlasTreeNodeIds;
     private List<TreeSet<String>> atlasTreeLoadouts = emptyLoadouts();
     private int activeAtlasLoadout;
@@ -75,6 +76,7 @@ public final class AtlasState implements AtlasMemory {
         this.seed = seed;
         this.generatorVersion = AtlasGenerator.VERSION;
         this.flagshipRoll = FLAGSHIP_ROLL;
+        this.pointsSpentBeforeCaps = 0;
     }
 
     public static AtlasState get(SectorAPI sector) {
@@ -149,7 +151,14 @@ public final class AtlasState implements AtlasMemory {
             activeCatalystIds = new LinkedHashSet<>();
         }
         atlasPoints = Math.min(MAX_ATLAS_SKILL_POINTS, atlasPoints);
+        if (pointsSpentBeforeCaps == null) {
+            pointsSpentBeforeCaps = Math.min(atlasPoints, mostNodesInALoadout());
+        }
         return this;
+    }
+
+    private int mostNodesInALoadout() {
+        return atlasTreeLoadouts.stream().mapToInt(Set::size).max().orElse(0);
     }
 
     private static List<TreeSet<String>> emptyLoadouts() {
@@ -297,8 +306,12 @@ public final class AtlasState implements AtlasMemory {
         atlasPoints = Math.min(MAX_ATLAS_SKILL_POINTS, atlasPoints + Math.max(0, points));
     }
 
-    public int atlasPoints() {
+    public int earnedAtlasPoints() {
         return atlasPoints;
+    }
+
+    int pointsSpentBeforeCaps() {
+        return pointsSpentBeforeCaps == null ? 0 : pointsSpentBeforeCaps;
     }
 
     public Set<String> atlasTreeNodeIds() {
