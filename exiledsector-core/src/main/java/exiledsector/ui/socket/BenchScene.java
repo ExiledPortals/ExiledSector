@@ -13,6 +13,7 @@ final class BenchScene {
     static final float ORBIT_DROP_RADIANS = (float) Math.toRadians(15.0);
     static final float SLOT_RADIUS = 24f;
     static final float TILE_SIZE = 15f;
+    static final float ORBIT_TILE_ROOM = 17f;
     static final float COLUMN_RIGHT_MARGIN = 12f;
     static final float COLUMN_GAP = 4f;
     static final float SOCKET_GLOW_SHARE = 1.05f;
@@ -45,7 +46,7 @@ final class BenchScene {
     }
 
     static float tileSize(float scale) {
-        return Math.max(44f, Math.min(80f, TILE_SIZE * scale));
+        return Math.min(Math.max(44f, Math.min(80f, TILE_SIZE * scale)), ORBIT_TILE_ROOM * scale);
     }
 
     static float visibleArtLeft(float artShift, float visibleWidth, float scale) {

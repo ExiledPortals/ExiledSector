@@ -1,6 +1,8 @@
 package exiledsector.items;
 
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.items.subroutine.doctrine.FrozenDoctrineNodes;
+
 import java.util.List;
 
 public final class UnresolvedItem extends Item {
@@ -9,6 +11,7 @@ public final class UnresolvedItem extends Item {
     private Integer chartQuantity;
     private List<String> rolledNodeIds;
     private String targetId;
+    private FrozenDoctrineNodes frozenDoctrineNodes;
 
     public UnresolvedItem(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
         super(id, definitionId, seed, explicitModifiers);
@@ -24,6 +27,7 @@ public final class UnresolvedItem extends Item {
         unresolved.keepChart(chartTier, chartQuantity);
         unresolved.keepRolledNodeIds(rolledNodeIds);
         unresolved.keepTarget(targetId);
+        unresolved.keepFrozenDoctrineNodes(frozenDoctrineNodes);
     }
 
     public void keepChart(Integer tier, Integer quantity) {
@@ -33,6 +37,10 @@ public final class UnresolvedItem extends Item {
 
     public void keepRolledNodeIds(List<String> nodeIds) {
         rolledNodeIds = nodeIds;
+    }
+
+    public void keepFrozenDoctrineNodes(FrozenDoctrineNodes kept) {
+        frozenDoctrineNodes = kept;
     }
 
     public void keepTarget(String keptTargetId) {
@@ -58,5 +66,9 @@ public final class UnresolvedItem extends Item {
 
     public List<String> rolledNodeIds() {
         return rolledNodeIds;
+    }
+
+    public FrozenDoctrineNodes frozenDoctrineNodes() {
+        return frozenDoctrineNodes;
     }
 }

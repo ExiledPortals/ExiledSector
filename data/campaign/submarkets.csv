@@ -1,0 +1,3 @@
+id,name,faction,desc,script,icon,order
+exiledSector_crafting_bench,"Crafting
+Bench",exiledSector_crafting_bench,"Modify your hull items with crafting items, and sort or disassemble the ones in storage. Nothing is bought or sold here.",exiledsector.ui.market.CraftingBenchSubmarket,graphics/exiledSector/ui/crafting_bench_submarket.png,1001

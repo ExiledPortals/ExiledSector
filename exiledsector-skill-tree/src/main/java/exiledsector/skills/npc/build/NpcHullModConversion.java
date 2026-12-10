@@ -4,6 +4,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -21,10 +22,17 @@ final class NpcHullModConversion {
     private final Map<String, List<SkillNode>> equivalentsByHullMod;
     private final Set<String> pendingHullModIds;
     private Iterator<String> unweighedHullModIds;
+    private List<Candidate> weighedCandidates;
+    private boolean attemptedThisPass;
+    private boolean progressedThisPass;
     private int convertedOp;
-    private String bestHullModId;
-    private String bestNodeId;
-    private NpcReach bestReach;
+
+    private record Candidate(String hullModId, String nodeId, NpcReach reach) {
+
+        int nodesTo() {
+            return reach.nodesTo(nodeId);
+        }
+    }
 
     NpcHullModConversion(NpcBuildContext context, NpcFit fit, NpcNodeBudget budget, NpcPathfinder pathfinder, NpcPathAllocator allocator) {
         this.context = context;
@@ -50,53 +58,67 @@ final class NpcHullModConversion {
     }
 
     boolean step() {
-        if (unweighedHullModIds == null) {
+        if (unweighedHullModIds == null && weighedCandidates == null) {
             if (pendingHullModIds.isEmpty()) {
                 return false;
             }
             unweighedHullModIds = new ArrayList<>(pendingHullModIds).iterator();
+            weighedCandidates = new ArrayList<>();
+            attemptedThisPass = false;
+            progressedThisPass = false;
         }
-        if (unweighedHullModIds.hasNext()) {
-            weigh(unweighedHullModIds.next());
+        if (unweighedHullModIds != null) {
+            if (unweighedHullModIds.hasNext()) {
+                Candidate candidate = weigh(unweighedHullModIds.next());
+                if (candidate != null) {
+                    weighedCandidates.add(candidate);
+                }
+                return true;
+            }
+            unweighedHullModIds = null;
+            weighedCandidates.sort(Comparator.comparingInt(Candidate::nodesTo));
+        }
+        if (!weighedCandidates.isEmpty()) {
+            convert(weighedCandidates.remove(0));
             return true;
         }
-        unweighedHullModIds = null;
-        return convertBest();
+        weighedCandidates = null;
+        return progressedThisPass && !pendingHullModIds.isEmpty();
     }
 
-    private void weigh(String hullModId) {
+    private Candidate weigh(String hullModId) {
+        int allowance = budget.allowanceWith(convertedOp + fit.opCost(hullModId));
+        if (allowance <= 0) {
+            return null;
+        }
         Set<String> fitInstalled = fit.currentInstalled();
         fitInstalled.remove(hullModId);
-        NpcReach reach = pathfinder.search(fitInstalled);
-        int allowance = budget.allowanceWith(convertedOp + fit.opCost(hullModId));
+        NpcReach reach = pathfinder.search(fitInstalled, allowance);
+        String bestNodeId = null;
         for (SkillNode node : equivalentsByHullMod.get(hullModId)) {
             String nodeId = node.getId();
             if (reach.reaches(nodeId) && !context.isRejected(nodeId) && budget.affordable(reach, nodeId, allowance)
-                    && (bestNodeId == null || reach.nodesTo(nodeId) < bestReach.nodesTo(bestNodeId))) {
-                bestHullModId = hullModId;
+                    && (bestNodeId == null || reach.nodesTo(nodeId) < reach.nodesTo(bestNodeId))) {
                 bestNodeId = nodeId;
-                bestReach = reach;
             }
         }
+        return bestNodeId == null ? null : new Candidate(hullModId, bestNodeId, reach);
     }
 
-    private boolean convertBest() {
-        if (bestHullModId == null) {
-            return false;
+    private void convert(Candidate weighed) {
+        Candidate candidate = attemptedThisPass ? weigh(weighed.hullModId()) : weighed;
+        if (candidate == null) {
+            return;
         }
-        String hullModId = bestHullModId;
-        String nodeId = bestNodeId;
-        NpcReach reach = bestReach;
-        bestHullModId = null;
-        bestNodeId = null;
-        bestReach = null;
-        if (allocator.allocateOrReject(reach, nodeId, NpcBuildStep.CONVERTED_HULLMOD + hullModId,
+        String hullModId = candidate.hullModId();
+        attemptedThisPass = true;
+        progressedThisPass = true;
+        if (allocator.allocateOrReject(candidate.reach(), candidate.nodeId(), NpcBuildStep.CONVERTED_HULLMOD + hullModId,
                 NpcBuildStep.PATH_TO_CONVERTED_HULLMOD + hullModId)) {
             convertedOp += fit.opCost(hullModId);
             fit.strip(hullModId);
             pendingHullModIds.remove(hullModId);
         }
-        return true;
     }
 
     void settleBudget() {

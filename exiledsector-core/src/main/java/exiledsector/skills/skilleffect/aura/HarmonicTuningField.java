@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.skills.skilleffect.StatFloors;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -38,12 +39,14 @@ final class HarmonicTuningField extends AuraField<HarmonicTuningListener> {
         MutableShipStatsAPI stats = target.getMutableStats();
         stats.getShieldUpkeepMult().modifyPercent(MOD_ID, -percent);
         stats.getPhaseCloakUpkeepCostBonus().modifyPercent(MOD_ID, -percent);
+        StatFloors.floorPhaseCosts(stats);
     }
 
     static void remove(ShipAPI target) {
         MutableShipStatsAPI stats = target.getMutableStats();
         stats.getShieldUpkeepMult().unmodifyPercent(MOD_ID);
         stats.getPhaseCloakUpkeepCostBonus().unmodifyPercent(MOD_ID);
+        StatFloors.floorPhaseCosts(stats);
     }
 
     static Map<ShipAPI, Float> strongestPerTarget(List<HarmonicTuningListener> sources, List<ShipAPI> ships) {

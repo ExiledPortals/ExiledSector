@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import org.apache.log4j.Logger;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
@@ -89,6 +90,9 @@ final class LionsGazeDrones {
                 weapon, weapon.getId(), WeaponDroneFactory::markBeamUnsupported, LOG, "Beam splitting", "splits without a drone");
         if (droneShip == null) {
             return null;
+        }
+        if (HelixBeams.firesHelix(weapon)) {
+            HelixBeams.apply(droneShip);
         }
         SplitDrone split = new SplitDrone(key, droneShip, shareListener);
         split.markSourceMount(weapon);

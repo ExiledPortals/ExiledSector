@@ -8,6 +8,7 @@ import exiledsector.skills.skilleffect.aura.FluxReservation;
 import exiledsector.effects.SkillTreeEffectSource;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,9 +16,15 @@ import java.util.function.Predicate;
 
 public final class SkillTreeBonusSummary {
 
-    public record Summary(SkillType root, int level, int nodeCount, List<SkillType> notables, List<DescriptionLine> bonuses,
+    public record Summary(SkillType root, int level, int nodeCount, List<NotableCount> notables, List<DescriptionLine> bonuses,
                           Set<DiminishedStat> diminishedStats, float fluxReservedPercent,
                           Map<SkillEffect, Float> permanentTotals) {
+    }
+
+    public record NotableCount(SkillType type, int count, boolean integrated) {
+    }
+
+    private record NotableKey(String typeId, boolean integrated) {
     }
 
     public record EffectLine(SkillEffect effect, Float temporarySeconds, DescriptionLine line) {
@@ -30,7 +37,7 @@ public final class SkillTreeBonusSummary {
                              StatBaseline statBaseline, DiminishingReturns.Config diminishing) {
         SkillType root = null;
         int nodeCount = 0;
-        List<SkillType> notables = new ArrayList<>();
+        Map<NotableKey, NotableCount> notables = new LinkedHashMap<>();
         List<AllocatedNode> allocatedNodes = AllocatedNode.of(data);
         for (AllocatedNode allocated : allocatedNodes) {
             SkillType type = allocated.effectiveType();
@@ -41,14 +48,16 @@ public final class SkillTreeBonusSummary {
                 nodeCount++;
             }
             if (tier == SkillTier.NOTABLE || tier == SkillTier.KEYSTONE) {
-                notables.add(type);
+                boolean integrated = IntegratedNodes.isIntegrated(data, allocated.node().getId(), type);
+                notables.merge(new NotableKey(type.getId(), integrated), new NotableCount(type, 1, integrated),
+                        (counted, added) -> new NotableCount(counted.type(), counted.count() + 1, integrated));
             }
         }
         List<EffectContribution> contributions = new ArrayList<>(SkillTreeEffectSource.contributions(data, hullSize));
         contributions.addAll(otherContributions);
         EffectTotals effectTotals = EffectTotals.of(contributions, bonusScale, statBaseline, diminishing);
         Map<SkillEffect, Float> permanentTotals = permanentTotals(effectTotals.groups());
-        return new Summary(root, data.getLevel(), nodeCount, notables, describe(effectTotals.groups()), effectTotals.diminishedStats(),
+        return new Summary(root, data.getLevel(), nodeCount, List.copyOf(notables.values()), describe(effectTotals.groups()), effectTotals.diminishedStats(),
                 FluxReservation.reservedPercent(permanentTotals), permanentTotals);
     }
 

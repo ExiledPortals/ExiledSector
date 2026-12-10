@@ -13,7 +13,9 @@ import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -29,6 +31,7 @@ final class NpcBuildContext {
     private final NpcMomentum momentum;
     private final List<NpcBuildStep> steps = new ArrayList<>();
     private final Set<String> rejectedNodeIds = new HashSet<>();
+    private final Map<SkillType, Boolean> neverTakenByType = new IdentityHashMap<>();
 
     NpcBuildContext(NpcBuildRequest request, ShipSkillData shipData, Random random) {
         this.shipData = shipData;
@@ -72,7 +75,7 @@ final class NpcBuildContext {
     }
 
     boolean neverTaken(SkillType type) {
-        return NpcNodeTags.neverTakenBy(type, profile, weaponShare);
+        return neverTakenByType.computeIfAbsent(type, candidateType -> NpcNodeTags.neverTakenBy(candidateType, profile, weaponShare));
     }
 
     boolean isLockedWormhole(SkillType type) {

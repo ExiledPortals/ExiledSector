@@ -1,9 +1,9 @@
 $ErrorActionPreference = "Stop"
 
-$starsectorCore       = "E:\Dev\Starsector-0.98.5a-RC9\starsector-core"
-$oldestStarsectorCore = "E:\Dev\Starsector\starsector-core"
+$starsectorCore       = "E:\Dev\Starsector Installs\Starsector-0.98.5a-RC10\starsector-core"
+$oldestStarsectorCore = "E:\Dev\Starsector Installs\Starsector\starsector-core"
 $oldestGameVersion    = "0.98a-RC8"
-$sourceMods           = "E:\Dev\Starsector\mods"
+$sourceMods           = "E:\Dev\Starsector Installs\Starsector\mods"
 $libs                 = Join-Path $PSScriptRoot "libs"
 $oldestGameLibs       = Join-Path $libs $oldestGameVersion
 

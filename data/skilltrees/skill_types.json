@@ -502,39 +502,23 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT",
-					"magnitude": 100
+					"effect": "WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY",
+					"magnitude": 1
 				},
 				{
-					"effect": "ENERGY_WEAPON_RANGE_PERCENT",
-					"magnitude": 5
-				},
-				{
-					"effect": "BALLISTIC_WEAPON_RANGE_PERCENT",
-					"magnitude": 5
-				},
-				{
-					"effect": "BEAM_WEAPON_RANGE_PERCENT",
-					"magnitude": 5
+					"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY",
+					"magnitude": 2
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT",
-						"magnitude": 100
+						"effect": "WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY",
+						"magnitude": 2
 					},
 					{
-						"effect": "ENERGY_WEAPON_RANGE_PERCENT",
-						"magnitude": 10
-					},
-					{
-						"effect": "BALLISTIC_WEAPON_RANGE_PERCENT",
-						"magnitude": 10
-					},
-					{
-						"effect": "BEAM_WEAPON_RANGE_PERCENT",
-						"magnitude": 10
+						"effect": "WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY",
+						"magnitude": 2
 					}
 				]
 			},
@@ -8877,15 +8861,21 @@
 			"tier": "KEYSTONE",
 			"effects": [
 				{
-					"effect": "THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT",
-					"magnitude": 50
+					"effect": "THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT",
+					"magnitude": 40
+				},
+				{
+					"effect": "HARDPOINT_WEAPONS_DISABLED"
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT",
+						"effect": "THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT",
 						"magnitude": 60
+					},
+					{
+						"effect": "HARDPOINT_WEAPONS_DISABLED"
 					}
 				]
 			},
@@ -9862,6 +9852,57 @@
 				"ballistic",
 				"energy",
 				"rate_of_fire"
+			]
+		},
+		{
+			"id": "split_optics",
+			"name": "Split Optics",
+			"icon": "graphics/exiledSector/tree/base/split_optics.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "BEAM_WEAPON_DOUBLE_HELIX",
+					"magnitude": 1
+				},
+				{
+					"effect": "BEAM_WEAPON_FLUX_COST_MULT",
+					"magnitude": -10
+				},
+				{
+					"effect": "BEAM_WEAPON_DAMAGE_MULT",
+					"magnitude": -50
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "BEAM_WEAPON_DOUBLE_HELIX",
+						"magnitude": 1
+					},
+					{
+						"effect": "BEAM_WEAPON_FLUX_COST_MULT",
+						"magnitude": -20
+					},
+					{
+						"effect": "BEAM_WEAPON_DAMAGE_MULT",
+						"magnitude": -45
+					}
+				]
+			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "split_optics"
+				}
+			],
+			"exclusiveHullMods": [
+				"mhmods_splitChamber"
+			],
+			"flavour": "Lenses optimised for dispersion and refraction lower the flux cost and damage of each beam, but allows the weapon to fire a helix that can be devastating to the right target.",
+			"tags": [
+				"beam",
+				"req_beam"
 			]
 		},
 		{
@@ -12937,6 +12978,187 @@
 				"fleet_support",
 				"flux",
 				"aura"
+			]
+		},
+		{
+			"id": "critical_strike_chance",
+			"name": "Critical Strike Chance",
+			"icon": "graphics/exiledSector/tree/base/critical_strike_chance.png",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_CHANCE_PERCENT",
+					"magnitude": 20
+				}
+			],
+			"tags": [
+				"damage"
+			]
+		},
+		{
+			"id": "critical_strike_multiplier",
+			"name": "Critical Strike Multiplier",
+			"icon": "graphics/exiledSector/tree/base/critical_strike_multiplier.png",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_MULTIPLIER_FLAT",
+					"magnitude": 4
+				}
+			],
+			"tags": [
+				"damage"
+			]
+		},
+		{
+			"id": "predictor_calibration",
+			"name": "Predictor Calibration",
+			"icon": "graphics/exiledSector/tree/base/predictor_calibration.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_CHANCE_PERCENT",
+					"magnitude": 30
+				},
+				{
+					"effect": "CRITICAL_STRIKE_CHANCE_FLAT",
+					"magnitude": 2
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "CRITICAL_STRIKE_CHANCE_PERCENT",
+						"magnitude": 45
+					},
+					{
+						"effect": "CRITICAL_STRIKE_CHANCE_FLAT",
+						"magnitude": 3
+					}
+				]
+			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "predictor_calibration"
+				}
+			],
+			"flavour": "A slaved delta core dynamically identifies flaws in your gunner's targets and feeds firing solutions directly to their implants.",
+			"flavourAutomated": "The core maps the flaws in each target and routes firing solutions straight to the mounts.",
+			"tags": [
+				"damage"
+			]
+		},
+		{
+			"id": "resonance_targeting",
+			"name": "Resonance Targeting",
+			"icon": "graphics/exiledSector/tree/base/resonance_targeting.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_CHANCE_PERCENT",
+					"magnitude": 25
+				},
+				{
+					"effect": "CRITICAL_STRIKE_MULTIPLIER_FLAT",
+					"magnitude": 15
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "CRITICAL_STRIKE_CHANCE_PERCENT",
+						"magnitude": 40
+					},
+					{
+						"effect": "CRITICAL_STRIKE_MULTIPLIER_FLAT",
+						"magnitude": 25
+					}
+				]
+			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "resonance_targeting"
+				}
+			],
+			"flavour": "Shields buckle much faster if your gunners know how to place shots where the resonance will hurt the generator most.",
+			"flavourAutomated": "The core places each shot where the resonance will hurt the shield generator most.",
+			"tags": [
+				"damage"
+			]
+		},
+		{
+			"id": "weak_point_bracing",
+			"name": "Weak Point Bracing",
+			"icon": "graphics/exiledSector/tree/base/weak_point_bracing.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_CHANCE_PERCENT",
+					"magnitude": 25
+				},
+				{
+					"effect": "CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT",
+					"magnitude": -40
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "CRITICAL_STRIKE_CHANCE_PERCENT",
+						"magnitude": 40
+					},
+					{
+						"effect": "CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT",
+						"magnitude": -60
+					}
+				]
+			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "weak_point_bracing"
+				}
+			],
+			"flavour": "Your gunner crew's experience blowing others up helps the refit crew shore the hull against the same exploits.",
+			"flavourAutomated": "Every hull the core has destroyed tells it where this one will be hit. The refit crew braces there.",
+			"tags": [
+				"damage",
+				"damage_taken"
+			]
+		},
+		{
+			"id": "stress_fracture_charts",
+			"name": "Stress Fracture Charts",
+			"icon": "graphics/exiledSector/tree/base/stress_fracture_charts.png",
+			"tier": "NOTABLE",
+			"effects": [
+				{
+					"effect": "CRITICAL_STRIKE_MULTIPLIER_FLAT",
+					"magnitude": 30
+				}
+			],
+			"integrated": {
+				"effects": [
+					{
+						"effect": "CRITICAL_STRIKE_MULTIPLIER_FLAT",
+						"magnitude": 50
+					}
+				]
+			},
+			"unlockConditions": [
+				{
+					"type": "blueprint",
+					"category": "node",
+					"id": "stress_fracture_charts"
+				}
+			],
+			"flavour": "Hit hard. Hit once.",
+			"flavourAutomated": "Optimal shot count per target: one.",
+			"tags": [
+				"damage"
 			]
 		}
 	]

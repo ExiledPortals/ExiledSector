@@ -189,6 +189,14 @@ public final class DisassemblySelection {
         return Translation.msg("ui.socketStorage.disassemblyMarked").arg("count", marked.size()).arg("feedstock", feedstockOf(marked)).text();
     }
 
+    static float widestModeButton() {
+        float widest = 0f;
+        for (String modeKey : List.of("ui.socketStorage.disassemblyMode", "ui.socketStorage.exitDisassemblyMode", "ui.socketStorage.confirmDisassembly")) {
+            widest = Math.max(widest, Global.getSettings().computeStringWidth(Translation.text(modeKey), Fonts.ORBITRON_20AA));
+        }
+        return widest + BUTTON_TEXT_PADDING;
+    }
+
     public float addModeButton(TooltipMakerAPI element, Object buttonId, float buttonHeight, boolean enabled) {
         String modeKey = !active ? "ui.socketStorage.disassemblyMode"
                 : marked.isEmpty() ? "ui.socketStorage.exitDisassemblyMode" : "ui.socketStorage.confirmDisassembly";

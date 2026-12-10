@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.skills.skilleffect.StatFloors;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.movement.Maneuverability;
@@ -96,9 +97,17 @@ enum SharedStat {
 
     void apply(ShipAPI target, float percent) {
         percentTarget.apply(target.getMutableStats(), modId(), StatMode.PERCENT, percent);
+        floorPhaseCosts(target);
     }
 
     void remove(ShipAPI target) {
         percentTarget.remove(target.getMutableStats(), modId());
+        floorPhaseCosts(target);
+    }
+
+    private void floorPhaseCosts(ShipAPI target) {
+        if (this == PHASE_CLOAK_ACTIVATION_COST || this == PHASE_CLOAK_UPKEEP_COST) {
+            StatFloors.floorPhaseCosts(target.getMutableStats());
+        }
     }
 }

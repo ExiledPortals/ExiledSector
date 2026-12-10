@@ -46,7 +46,7 @@ final class NpcGoalPursuit {
         if (primaryRole == null || !budget.canGrow()) {
             return;
         }
-        NpcReach reach = pathfinder.searchCurrentFit();
+        NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
         List<String> candidates = goalCandidates(reach, budget.directionAllowance());
         String pickedNodeId = WeightedPick.pickOrUniform(candidates,
                 nodeId -> NpcNodeScoring.sharpened(payoffWeight(primaryRole, reach, nodeId)), context.random());
@@ -66,7 +66,7 @@ final class NpcGoalPursuit {
         if (!budget.canGrow()) {
             return false;
         }
-        NpcReach reach = pathfinder.searchCurrentFit();
+        NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
         String goalNodeId = pickGoal(reach, nodeId -> takenFirst(reach, nodeId));
         if (goalNodeId == null) {
             return false;
@@ -85,7 +85,7 @@ final class NpcGoalPursuit {
         if (!factionVolume.isOpen() || !budget.canGrow() || factionVolume.takesGoal()) {
             return;
         }
-        NpcReach reach = pathfinder.searchCurrentFit();
+        NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
         String goalNodeId = pickGoal(reach, nodeId -> factionVolume.contains(context.node(nodeId)));
         if (goalNodeId != null) {
             allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.FACTION_GOAL, NpcBuildStep.PATH_TO_GOAL);
@@ -96,7 +96,7 @@ final class NpcGoalPursuit {
         if (!budget.canGrow()) {
             return false;
         }
-        NpcReach reach = pathfinder.searchCurrentFit();
+        NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
         List<String> goals = goalCandidates(reach, budget.remaining());
         if (goals.isEmpty()) {
             return fillOne(reach);

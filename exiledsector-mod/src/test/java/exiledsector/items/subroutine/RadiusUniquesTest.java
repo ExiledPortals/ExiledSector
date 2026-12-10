@@ -9,6 +9,7 @@ import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.subroutine.doctrine.DoctrineRewriter;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.AllocationCheck;
@@ -184,6 +185,23 @@ class RadiusUniquesTest {
         data.unsocketItem(socket.getId());
         assertEquals("original", nearNotable.resolveEffectiveType(data).getId());
         assertTrue(gate(data).allocation(nearNotable).allowed());
+    }
+
+    @Test
+    void chaoticArchiveKeepsItsSourceWhenANotableIsAddedOutsideItsRadius() {
+        ShipSkillData data = shipWith(CHAOTIC);
+        assertEquals(farNotable.getId(), DoctrineOverrides.layer(data).copyPartner(nearNotable.getId()));
+        String newcomerId = "newcomer_0";
+        for (int index = 0; !DoctrineRewriter.candidateOrder(7L, nearNotable.getId(), List.of(farNotable.getId(), newcomerId)).get(0).equals(newcomerId); index++) {
+            newcomerId = "newcomer_" + (index + 1);
+        }
+        SkillTree.registerType(type("newcomer_type", SkillTier.NOTABLE, "ARMOR_PERCENT", 12f));
+        node(newcomerId, "newcomer_type", 6000f, 0f);
+        data.markChanged();
+
+        assertEquals(farNotable.getId(), DoctrineOverrides.layer(data).copyPartner(nearNotable.getId()));
+        assertEquals(newcomerId, DoctrineOverrides.layer(shipWith(CHAOTIC)).copyPartner(nearNotable.getId()),
+                "a chaotic archive first used after the change copies the new notable");
     }
 
     @Test

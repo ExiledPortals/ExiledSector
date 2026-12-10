@@ -3,6 +3,7 @@ package exiledsector.items.subroutine.doctrine;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.custody.SocketedItems;
+import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.skills.ShipFacts;
@@ -11,6 +12,7 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.NodeEligibility;
+import exiledsector.skills.NodeReplacements;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -20,6 +22,8 @@ import exiledsector.skills.layout.SkillNodeDecoration;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -164,18 +168,33 @@ public final class DoctrineOverrides {
 
     private static Map<String, DoctrineRewrite> augmented(ShipSkillData data, List<SkillNode> rangeNodes, Subroutine doctrine,
                                                          DoctrineArchive archive, int revision) {
+        Map<String, List<RolledModifier>> frozenModifiers = byCurrentNodeId(doctrine.frozenDoctrineNodes().augmentModifiers());
         Map<String, DoctrineRewrite> rewrites = new LinkedHashMap<>();
         for (SkillNode node : rangeNodes) {
             SkillType originalType = node.resolveBaseType(data);
             if (originalType.getTemporaryAfterDeploymentSeconds() != null) {
                 continue;
             }
-            List<DoctrineRewriter.AugmentLine> lines = DoctrineRewriter.augmentLines(archive, doctrine.seed(), node.getId());
-            if (!lines.isEmpty()) {
+            List<RolledModifier> frozenRolls = frozenModifiers.get(node.getId());
+            List<DoctrineRewriter.AugmentLine> lines = frozenRolls == null || frozenRolls.isEmpty() ? null : DoctrineRewriter.augmentLines(archive, frozenRolls);
+            if (lines == null) {
+                List<RolledModifier> rolled = DoctrineRewriter.augmentModifiers(archive, doctrine.seed(), node.getId());
+                if (!rolled.isEmpty()) {
+                    doctrine.writableFrozenDoctrineNodes().freezeAugment(node.getId(), rolled);
+                }
+                lines = DoctrineRewriter.augmentLines(archive, rolled);
+            }
+            if (lines != null && !lines.isEmpty()) {
                 rewrites.put(node.getId(), new DoctrineRewrite(node.getId(), archive.definitionId(), revision, originalType, null, lines));
             }
         }
         return rewrites;
+    }
+
+    private static <V> Map<String, V> byCurrentNodeId(Map<String, V> frozenByNodeId) {
+        Map<String, V> byCurrentId = new HashMap<>(frozenByNodeId);
+        frozenByNodeId.forEach((nodeId, value) -> byCurrentId.putIfAbsent(NodeReplacements.current(nodeId), value));
+        return byCurrentId;
     }
 
     private static Map<String, DoctrineRewrite> rewritten(ShipSkillData data, List<SkillNode> rangeNodes, Subroutine doctrine,
@@ -186,11 +205,12 @@ public final class DoctrineOverrides {
                 rewritableIds.add(node.getId());
             }
         }
+        Map<SkillTier, List<String>> frozenPools = frozenPools(doctrine, archive);
         Set<String> keptNodeIds = new HashSet<>();
         while (true) {
             Set<String> unresolvedNodeIds = new HashSet<>();
             Map<String, DoctrineRewrite> rewrites = rewritePass(data, rangeNodes, doctrine, archive, revision, facts, rewritableIds, keptNodeIds,
-                    unresolvedNodeIds);
+                    frozenPools, unresolvedNodeIds);
             if (unresolvedNodeIds.isEmpty()) {
                 return rewrites;
             }
@@ -198,17 +218,34 @@ public final class DoctrineOverrides {
         }
     }
 
+    private static Map<SkillTier, List<String>> frozenPools(Subroutine doctrine, DoctrineArchive archive) {
+        Map<String, List<String>> frozenByTierId = doctrine.frozenDoctrineNodes().replacementPools();
+        Map<SkillTier, List<String>> frozenPools = new EnumMap<>(SkillTier.class);
+        for (SkillTier tier : REWRITTEN_TIERS) {
+            List<String> currentPool = archive.replacementPool(tier);
+            List<String> frozenPool = frozenByTierId.get(tier.name());
+            if (frozenPool == null) {
+                if (currentPool.isEmpty()) {
+                    continue;
+                }
+                doctrine.writableFrozenDoctrineNodes().freezeReplacementPool(tier.name(), currentPool);
+                frozenPool = currentPool;
+            }
+            frozenPools.put(tier, frozenPool.stream().map(NodeReplacements::currentTypeId).distinct().toList());
+        }
+        return frozenPools;
+    }
+
     private static Map<String, DoctrineRewrite> rewritePass(ShipSkillData data, List<SkillNode> rangeNodes, Subroutine doctrine,
                                                              DoctrineArchive archive, int revision, ShipFacts facts, Set<String> rewritableIds,
-                                                             Set<String> keptNodeIds, Set<String> unresolvedNodeIds) {
+                                                             Set<String> keptNodeIds, Map<SkillTier, List<String>> frozenPools,
+                                                             Set<String> unresolvedNodeIds) {
         List<AllocatedNode> context = new ArrayList<>();
-        Set<String> takenTypeIds = new HashSet<>();
         for (String nodeId : data.getAllocatedNodeIds()) {
             SkillNode node = SkillTree.get(nodeId);
             if (node != null && !rewritableIds.contains(nodeId)) {
                 SkillType baseType = node.resolveBaseType(data);
                 context.add(new AllocatedNode(node, baseType));
-                takenTypeIds.add(baseType.getId());
             }
         }
         ShieldType shieldType = facts == null ? null : shieldTypeOf(facts, context);
@@ -216,7 +253,6 @@ public final class DoctrineOverrides {
             if (keptNodeIds.contains(node.getId())) {
                 SkillType baseType = node.resolveBaseType(data);
                 context.add(new AllocatedNode(node, baseType));
-                takenTypeIds.add(baseType.getId());
             }
         }
         Map<String, DoctrineRewrite> rewrites = new LinkedHashMap<>();
@@ -225,13 +261,12 @@ public final class DoctrineOverrides {
                 continue;
             }
             SkillTier tier = node.getType().getTier();
-            boolean uniquePerShip = tier != SkillTier.SMALL;
+            List<String> currentPool = archive.replacementPool(tier);
             SkillType replacement = null;
-            for (String typeId : DoctrineRewriter.candidateOrder(doctrine.seed(), node.getId(), archive.replacementPool(tier))) {
+            for (String typeId : DoctrineRewriter.candidateOrder(doctrine.seed(), node.getId(), frozenPools.getOrDefault(tier, currentPool), currentPool)) {
                 SkillType listedType = SkillTree.getType(typeId);
                 SkillType candidate = listedType == null ? null : listedType.withoutAcquisitionCosts();
-                if (candidate != null && !typeId.equals(node.getType().getId()) && !(uniquePerShip && takenTypeIds.contains(typeId))
-                        && eligible(node, candidate, context, facts, shieldType)) {
+                if (candidate != null && !typeId.equals(node.getType().getId()) && eligible(node, candidate, context, facts, shieldType)) {
                     replacement = candidate;
                     break;
                 }
@@ -240,9 +275,6 @@ public final class DoctrineOverrides {
                 rewrites.put(node.getId(), new DoctrineRewrite(node.getId(), archive.definitionId(), revision, node.resolveBaseType(data), replacement,
                         List.of()));
                 context.add(new AllocatedNode(rewrittenNode(node, replacement), replacement));
-                if (uniquePerShip) {
-                    takenTypeIds.add(replacement.getId());
-                }
             } else {
                 unresolvedNodeIds.add(node.getId());
             }

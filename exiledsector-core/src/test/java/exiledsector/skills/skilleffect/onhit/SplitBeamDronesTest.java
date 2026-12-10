@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -242,6 +243,36 @@ class SplitBeamDronesTest {
 
     private static void split(LionsGazeDrones drones, WeaponAPI primaryWeapon, ShipAPI splitTarget) {
         drones.refresh(primaryWeapon, shieldedShipAtOrigin(100f), splitTarget, new Vector2f(100f, 0f), 0.5f);
+    }
+
+    @Test
+    void aSplitFromAHelixWeaponIsOneDroneThatFiresItsOwnHelix() {
+        ShipAPI firingShip = liveFiringShip(1f);
+        ShipAPI drone = droneWith(mock(WeaponAPI.class));
+        game.combat().add(drone);
+        WeaponAPI helixWeapon = mock(WeaponAPI.class);
+        ShipAPI splitTarget = liveTarget(new Vector2f(500f, 0f));
+
+        try (MockedStatic<HelixBeams> helix = Mockito.mockStatic(HelixBeams.class)) {
+            helix.when(() -> HelixBeams.firesHelix(helixWeapon)).thenReturn(true);
+            withDrones(firingShip, helixWeapon, (drones, engine) -> {
+                split(drones, helixWeapon, splitTarget);
+                split(drones, helixWeapon, splitTarget);
+            }, drone);
+            helix.verify(() -> HelixBeams.apply(drone));
+        }
+    }
+
+    @Test
+    void aSplitFromAPlainBeamKeepsItsDronePlain() {
+        ShipAPI firingShip = liveFiringShip(1f);
+        ShipAPI drone = droneWith(mock(WeaponAPI.class));
+        WeaponAPI plainWeapon = mock(WeaponAPI.class);
+
+        try (MockedStatic<HelixBeams> helix = Mockito.mockStatic(HelixBeams.class)) {
+            withDrones(firingShip, plainWeapon, (drones, engine) -> split(drones, plainWeapon, liveTarget(new Vector2f(500f, 0f))), drone);
+            helix.verify(() -> HelixBeams.apply(any()), never());
+        }
     }
 
     @Test

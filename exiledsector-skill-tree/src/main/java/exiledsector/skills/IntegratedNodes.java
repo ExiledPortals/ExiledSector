@@ -24,18 +24,6 @@ public final class IntegratedNodes {
         return effectiveType.effectsFor(hullSize, isIntegrated(data, nodeId, effectiveType));
     }
 
-    public static boolean holdsIntegrated(ShipSkillData data, SkillType type) {
-        if (data == null || type == null || !type.isIntegrable() || data.getIntegratedNodeIds().isEmpty()) {
-            return false;
-        }
-        for (AllocatedNode allocated : AllocatedNode.of(data)) {
-            if (allocated.effectiveType().getId().equals(type.getId()) && data.isIntegrated(allocated.node().getId())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public static int nextCost(ShipSkillData data) {
         return IntegrationCostSetting.mode().costOf(data.getIntegratedNodeIds().size() + 1);
     }

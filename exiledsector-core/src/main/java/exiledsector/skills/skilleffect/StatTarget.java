@@ -64,6 +64,10 @@ public sealed interface StatTarget {
         return new Scaled(target, factor);
     }
 
+    static StatTarget limitedTo(StatTarget target, Set<StatMode> modes) {
+        return new Limited(target, modes);
+    }
+
     record OfStat(Function<MutableShipStatsAPI, MutableStat> stat, boolean liveInCombat) implements StatTarget {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, StatMode mode, float magnitude) {
@@ -155,6 +159,33 @@ public sealed interface StatTarget {
         @Override
         public boolean supports(StatMode mode) {
             return mode != StatMode.MULT && target.supports(mode);
+        }
+    }
+
+    record Limited(StatTarget target, Set<StatMode> modes) implements StatTarget {
+        @Override
+        public void apply(MutableShipStatsAPI stats, String modId, StatMode mode, float magnitude) {
+            target.apply(stats, modId, mode, magnitude);
+        }
+
+        @Override
+        public void remove(MutableShipStatsAPI stats, String modId) {
+            target.remove(stats, modId);
+        }
+
+        @Override
+        public void applyAfterShipCreation(ShipAPI ship) {
+            target.applyAfterShipCreation(ship);
+        }
+
+        @Override
+        public boolean supportsTemporaryGating() {
+            return target.supportsTemporaryGating();
+        }
+
+        @Override
+        public boolean supports(StatMode mode) {
+            return modes.contains(mode) && target.supports(mode);
         }
     }
 

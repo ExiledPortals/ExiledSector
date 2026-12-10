@@ -333,8 +333,8 @@
 			"connectedTo": [
 				"point_defense_damage_to_missiles_and_fighters_3"
 			],
-			"x": 3757,
-			"y": -1892,
+			"x": 3585,
+			"y": -1959,
 			"orbitAnchorId": "anchor_21",
 			"orbitAngle": 29.99999999999998,
 			"tags": [
@@ -375,8 +375,8 @@
 			"connectedTo": [
 				"affinity_44"
 			],
-			"x": -500,
-			"y": -2665,
+			"x": -582,
+			"y": -2657,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#ec6fe8",
 			"tags": [
@@ -471,8 +471,8 @@
 			"connectedTo": [
 				"ecm_resistance_2"
 			],
-			"x": 2825,
-			"y": -2414,
+			"x": 2782,
+			"y": -2463,
 			"orbitAnchorId": "anchor_15",
 			"orbitAngle": -135.79999999999998,
 			"tags": [
@@ -485,8 +485,8 @@
 			"connectedTo": [
 				"affinity_19"
 			],
-			"x": -4672,
-			"y": 1741,
+			"x": -3773,
+			"y": 1463,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#99ffb3",
 			"tags": [
@@ -598,8 +598,8 @@
 			"connectedTo": [
 				"affinity_43"
 			],
-			"x": -1495,
-			"y": -2188,
+			"x": -2313,
+			"y": -2454,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#85caff",
 			"tags": [
@@ -627,8 +627,8 @@
 			"connectedTo": [
 				"affinity_11"
 			],
-			"x": 3991,
-			"y": 959,
+			"x": 3738,
+			"y": 951,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"tags": [
 				"core"
@@ -866,8 +866,8 @@
 			"connectedTo": [
 				"affinity_101"
 			],
-			"x": 2292,
-			"y": -1139,
+			"x": 2003,
+			"y": -1182,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#ffca80",
 			"tags": [
@@ -878,10 +878,10 @@
 			"id": "converted_fighter_bay_fuel_1",
 			"type": "converted_fighter_bay_fuel",
 			"connectedTo": [
-				"affinity_101"
+				"affinity_9"
 			],
-			"x": 1919,
-			"y": -1096,
+			"x": 3860,
+			"y": -1704,
 			"ringBeltPath": "graphics/planets/aurorae.png",
 			"ringBeltColor": "#ffe680",
 			"tags": [
@@ -1652,7 +1652,8 @@
 				"affinity_28",
 				"affinity_8",
 				"energy_damage_resistance_4",
-				"weapon_flux_cost_3"
+				"weapon_flux_cost_3",
+				"converted_fighter_bay_fuel_1"
 			],
 			"x": 4280,
 			"y": -1391,
@@ -2288,8 +2289,8 @@
 				"affinity_42",
 				"affinity_44",
 				"affinity_23",
-				"shield_conversion_omni_1",
-				"phase_cloak_flux_threshold_1"
+				"phase_cloak_flux_threshold_1",
+				"shield_conversion_omni_1"
 			],
 			"x": -1725,
 			"y": -2454,
@@ -2896,8 +2897,8 @@
 				"point_defense_damage_to_missiles_and_fighters_4",
 				"integrated_point_defense_ai_1"
 			],
-			"x": 3445,
-			"y": -1892,
+			"x": 3273,
+			"y": -1959,
 			"orbitAnchorId": "anchor_21",
 			"orbitAngle": 150.00000000000003,
 			"tags": [
@@ -2911,8 +2912,8 @@
 				"point_defense_damage_to_missiles_and_fighters_3",
 				"affinity_8"
 			],
-			"x": 3601,
-			"y": -2162,
+			"x": 3429,
+			"y": -2229,
 			"orbitAnchorId": "anchor_21",
 			"orbitAngle": 270,
 			"tags": [
@@ -5120,8 +5121,8 @@
 				"affinity_27",
 				"ecm_resistance_2"
 			],
-			"x": 2910,
-			"y": -2114,
+			"x": 2867,
+			"y": -2163,
 			"orbitAnchorId": "anchor_15",
 			"orbitAngle": 104.19999999999996,
 			"tags": [
@@ -5135,8 +5136,8 @@
 				"ecm_resistance_1",
 				"ecm_package_1"
 			],
-			"x": 3127,
-			"y": -2338,
+			"x": 3084,
+			"y": -2387,
 			"orbitAnchorId": "anchor_15",
 			"orbitAngle": -15.800000000000018,
 			"tags": [
@@ -5486,7 +5487,6 @@
 				"affinity_84",
 				"affinity_28",
 				"converted_fighter_bay_cargo_1",
-				"converted_fighter_bay_fuel_1",
 				"maneuverability_9"
 			],
 			"x": 2145,
@@ -10236,7 +10236,8 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_168",
-				"affinity_170"
+				"affinity_170",
+				"critical_strike_chance_1"
 			],
 			"x": 4562,
 			"y": 3897,
@@ -10252,7 +10253,8 @@
 			"connectedTo": [
 				"affinity_169",
 				"affinity_171",
-				"affinity_13"
+				"affinity_13",
+				"critical_strike_chance_3"
 			],
 			"x": 3527,
 			"y": 4854,
@@ -10476,7 +10478,8 @@
 			"connectedTo": [
 				"affinity_183",
 				"affinity_185",
-				"affinity_23"
+				"affinity_23",
+				"critical_strike_chance_2"
 			],
 			"x": -3527,
 			"y": -4854,
@@ -10507,7 +10510,8 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_185",
-				"affinity_187"
+				"affinity_187",
+				"critical_strike_chance_4"
 			],
 			"x": -1247,
 			"y": -5869,
@@ -10625,6 +10629,182 @@
 			"y": -1401,
 			"orbitAnchorId": "ice_ring",
 			"orbitAngle": 346.5,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "critical_strike_chance_1",
+			"type": "critical_strike_chance",
+			"connectedTo": [
+				"affinity_169",
+				"critical_strike_multiplier_1"
+			],
+			"x": 3686,
+			"y": 3834,
+			"orbitAnchorId": "predictor_calibration_anchor",
+			"orbitAngle": 0,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "critical_strike_multiplier_1",
+			"type": "critical_strike_multiplier",
+			"connectedTo": [
+				"critical_strike_chance_1",
+				"predictor_calibration_1"
+			],
+			"x": 3496,
+			"y": 3644,
+			"orbitAnchorId": "predictor_calibration_anchor",
+			"orbitAngle": 270,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "predictor_calibration_1",
+			"type": "predictor_calibration",
+			"connectedTo": [
+				"critical_strike_multiplier_1"
+			],
+			"x": 3306,
+			"y": 3834,
+			"orbitAnchorId": "predictor_calibration_anchor",
+			"orbitAngle": 180,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "critical_strike_chance_2",
+			"type": "critical_strike_chance",
+			"connectedTo": [
+				"critical_strike_multiplier_2",
+				"affinity_184"
+			],
+			"x": -3643,
+			"y": -4188,
+			"orbitAnchorId": "resonance_targeting_anchor",
+			"orbitAngle": 270,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "critical_strike_multiplier_2",
+			"type": "critical_strike_multiplier",
+			"connectedTo": [
+				"critical_strike_chance_2",
+				"resonance_targeting_1"
+			],
+			"x": -3453,
+			"y": -3998,
+			"orbitAnchorId": "resonance_targeting_anchor",
+			"orbitAngle": 0,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "resonance_targeting_1",
+			"type": "resonance_targeting",
+			"connectedTo": [
+				"critical_strike_multiplier_2"
+			],
+			"x": -3643,
+			"y": -3808,
+			"orbitAnchorId": "resonance_targeting_anchor",
+			"orbitAngle": 90,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "critical_strike_chance_3",
+			"type": "critical_strike_chance",
+			"connectedTo": [
+				"critical_strike_multiplier_3",
+				"affinity_170"
+			],
+			"x": 3039,
+			"y": 4728,
+			"orbitAnchorId": "weak_point_bracing_anchor",
+			"orbitAngle": 15.552635497670769,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "critical_strike_multiplier_3",
+			"type": "critical_strike_multiplier",
+			"connectedTo": [
+				"critical_strike_chance_3",
+				"weak_point_bracing_1"
+			],
+			"x": 2808,
+			"y": 4861,
+			"orbitAnchorId": "weak_point_bracing_anchor",
+			"orbitAngle": 104.59987971371879,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "weak_point_bracing_1",
+			"type": "weak_point_bracing",
+			"connectedTo": [
+				"critical_strike_multiplier_3"
+			],
+			"x": 2676,
+			"y": 4616,
+			"orbitAnchorId": "weak_point_bracing_anchor",
+			"orbitAngle": -161.24991003987003,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "critical_strike_chance_4",
+			"type": "critical_strike_chance",
+			"connectedTo": [
+				"affinity_186",
+				"critical_strike_multiplier_4"
+			],
+			"x": -918,
+			"y": -5506,
+			"orbitAnchorId": "stress_fracture_charts_anchor",
+			"orbitAngle": -129.40502179992657,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "critical_strike_multiplier_4",
+			"type": "critical_strike_multiplier",
+			"connectedTo": [
+				"critical_strike_chance_4",
+				"stress_fracture_charts_1"
+			],
+			"x": -937,
+			"y": -5230,
+			"orbitAnchorId": "stress_fracture_charts_anchor",
+			"orbitAngle": 137.2818764227203,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "stress_fracture_charts_1",
+			"type": "stress_fracture_charts",
+			"connectedTo": [
+				"critical_strike_multiplier_4"
+			],
+			"x": -666,
+			"y": -5221,
+			"orbitAnchorId": "stress_fracture_charts_anchor",
+			"orbitAngle": 46.38987875974586,
 			"tags": [
 				"core"
 			]
@@ -10768,8 +10948,8 @@
 				"ammo_capacity_5",
 				"affinity_13"
 			],
-			"x": 2487,
-			"y": 4431,
+			"x": 2163,
+			"y": 4389,
 			"orbitAnchorId": "reloader_anchor",
 			"orbitAngle": 290.1,
 			"tags": [
@@ -10783,8 +10963,8 @@
 				"ammo_capacity_4",
 				"reloader_1"
 			],
-			"x": 2248,
-			"y": 4631,
+			"x": 1924,
+			"y": 4589,
 			"orbitAnchorId": "reloader_anchor",
 			"orbitAngle": 170.1,
 			"tags": [
@@ -10797,8 +10977,8 @@
 			"connectedTo": [
 				"ammo_capacity_5"
 			],
-			"x": 2540,
-			"y": 4738,
+			"x": 2216,
+			"y": 4696,
 			"orbitAnchorId": "reloader_anchor",
 			"orbitAngle": 50.1,
 			"tags": [
@@ -11206,13 +11386,12 @@
 			"type": "weapon_fire_rate",
 			"connectedTo": [
 				"weapon_fire_rate_4",
-				"weapon_fire_rate_5",
 				"affinity_182"
 			],
-			"x": -4735,
-			"y": -2594,
+			"x": -4733,
+			"y": -2609,
 			"orbitAnchorId": "split_chamber_anchor",
-			"orbitAngle": 185.1,
+			"orbitAngle": 190,
 			"tags": [
 				"core"
 			]
@@ -11222,12 +11401,12 @@
 			"type": "weapon_fire_rate",
 			"connectedTo": [
 				"weapon_fire_rate_3",
-				"split_chamber_1"
+				"weapon_fire_rate_5"
 			],
-			"x": -4572,
-			"y": -2399,
+			"x": -4587,
+			"y": -2401,
 			"orbitAnchorId": "split_chamber_anchor",
-			"orbitAngle": 95.1,
+			"orbitAngle": 100,
 			"tags": [
 				"core"
 			]
@@ -11236,13 +11415,14 @@
 			"id": "weapon_fire_rate_5",
 			"type": "weapon_fire_rate",
 			"connectedTo": [
-				"weapon_fire_rate_3",
-				"split_chamber_1"
+				"weapon_fire_rate_4",
+				"split_chamber_1",
+				"split_optics_1"
 			],
-			"x": -4540,
-			"y": -2757,
+			"x": -4379,
+			"y": -2547,
 			"orbitAnchorId": "split_chamber_anchor",
-			"orbitAngle": 275.1,
+			"orbitAngle": 10,
 			"tags": [
 				"core"
 			]
@@ -11251,13 +11431,22 @@
 			"id": "split_chamber_1",
 			"type": "split_chamber",
 			"connectedTo": [
-				"weapon_fire_rate_4",
 				"weapon_fire_rate_5"
 			],
-			"x": -4377,
-			"y": -2562,
-			"orbitAnchorId": "split_chamber_anchor",
-			"orbitAngle": 5.1,
+			"x": -4214,
+			"y": -2323,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "split_optics_1",
+			"type": "split_optics",
+			"connectedTo": [
+				"weapon_fire_rate_5"
+			],
+			"x": -4148,
+			"y": -2701,
 			"tags": [
 				"core"
 			]
@@ -11269,10 +11458,10 @@
 				"affinity_22",
 				"beam_weapon_damage_10"
 			],
-			"x": -3678,
-			"y": -3492,
+			"x": -3727,
+			"y": -2992,
 			"orbitAnchorId": "voltage_regulation_system_anchor",
-			"orbitAngle": 15.5,
+			"orbitAngle": 74.3,
 			"tags": [
 				"core"
 			]
@@ -11284,10 +11473,10 @@
 				"beam_weapon_damage_9",
 				"voltage_regulation_system_1"
 			],
-			"x": -3979,
-			"y": -3414,
+			"x": -3950,
+			"y": -3209,
 			"orbitAnchorId": "voltage_regulation_system_anchor",
-			"orbitAngle": 135.5,
+			"orbitAngle": -165.70000000000002,
 			"tags": [
 				"core"
 			]
@@ -11298,10 +11487,10 @@
 			"connectedTo": [
 				"beam_weapon_damage_10"
 			],
-			"x": -3896,
-			"y": -3714,
+			"x": -3650,
+			"y": -3294,
 			"orbitAnchorId": "voltage_regulation_system_anchor",
-			"orbitAngle": 255.5,
+			"orbitAngle": -45.69999999999997,
 			"tags": [
 				"core"
 			]
@@ -13726,8 +13915,8 @@
 				"aura_area_of_effect_1",
 				"affinity_183"
 			],
-			"x": -4513,
-			"y": -3465,
+			"x": -4427,
+			"y": -3395,
 			"orbitAnchorId": "field_coil_array_anchor",
 			"orbitAngle": -107.02842168828298,
 			"tags": [
@@ -13741,8 +13930,8 @@
 				"greater_flux_reservation_efficiency_1",
 				"field_coil_array_1"
 			],
-			"x": -4632,
-			"y": -3222,
+			"x": -4546,
+			"y": -3152,
 			"orbitAnchorId": "field_coil_array_anchor",
 			"orbitAngle": 159.205084269863,
 			"tags": [
@@ -13755,8 +13944,8 @@
 			"connectedTo": [
 				"aura_area_of_effect_1"
 			],
-			"x": -4393,
-			"y": -3115,
+			"x": -4307,
+			"y": -3045,
 			"orbitAnchorId": "field_coil_array_anchor",
 			"orbitAngle": 68.98425808589509,
 			"tags": [
@@ -14224,14 +14413,14 @@
 		{
 			"a": "point_defense_damage_to_missiles_and_fighters_3",
 			"b": "point_defense_damage_to_missiles_and_fighters_4",
-			"controlX": 3523,
-			"controlY": -2027
+			"controlX": 3351,
+			"controlY": -2094
 		},
 		{
 			"a": "point_defense_damage_to_missiles_and_fighters_3",
 			"b": "integrated_point_defense_ai_1",
-			"controlX": 3601,
-			"controlY": -1892
+			"controlX": 3429,
+			"controlY": -1959
 		},
 		{
 			"a": "auxiliary_thrusters_1",
@@ -14794,14 +14983,14 @@
 		{
 			"a": "ecm_resistance_1",
 			"b": "ecm_resistance_2",
-			"controlX": 3019,
-			"controlY": -2226
+			"controlX": 2976,
+			"controlY": -2275
 		},
 		{
 			"a": "ecm_package_1",
 			"b": "ecm_resistance_2",
-			"controlX": 2976,
-			"controlY": -2376
+			"controlX": 2933,
+			"controlY": -2425
 		},
 		{
 			"a": "automated_repair_unit_1",
@@ -16696,14 +16885,14 @@
 		{
 			"a": "ammo_capacity_4",
 			"b": "ammo_capacity_5",
-			"controlX": 2367,
-			"controlY": 4531
+			"controlX": 2043,
+			"controlY": 4489
 		},
 		{
 			"a": "ammo_capacity_5",
 			"b": "reloader_1",
-			"controlX": 2394,
-			"controlY": 4685
+			"controlX": 2070,
+			"controlY": 4643
 		},
 		{
 			"a": "more_hull_12",
@@ -16816,38 +17005,26 @@
 		{
 			"a": "weapon_fire_rate_3",
 			"b": "weapon_fire_rate_4",
-			"controlX": -4654,
-			"controlY": -2496
+			"controlX": -4703,
+			"controlY": -2475
 		},
 		{
 			"a": "weapon_fire_rate_4",
-			"b": "split_chamber_1",
-			"controlX": -4474,
-			"controlY": -2480
-		},
-		{
-			"a": "weapon_fire_rate_3",
 			"b": "weapon_fire_rate_5",
-			"controlX": -4638,
-			"controlY": -2676
-		},
-		{
-			"a": "weapon_fire_rate_5",
-			"b": "split_chamber_1",
-			"controlX": -4458,
-			"controlY": -2660
+			"controlX": -4453,
+			"controlY": -2431
 		},
 		{
 			"a": "beam_weapon_damage_9",
 			"b": "beam_weapon_damage_10",
-			"controlX": -3828,
-			"controlY": -3453
+			"controlX": -3839,
+			"controlY": -3101
 		},
 		{
 			"a": "beam_weapon_damage_10",
 			"b": "voltage_regulation_system_1",
-			"controlX": -3938,
-			"controlY": -3564
+			"controlX": -3800,
+			"controlY": -3252
 		},
 		{
 			"a": "beam_weapon_damage_11",
@@ -16938,6 +17115,54 @@
 			"b": "stiff_mounts_1",
 			"controlX": 765,
 			"controlY": 5276
+		},
+		{
+			"a": "critical_strike_chance_1",
+			"b": "critical_strike_multiplier_1",
+			"controlX": 3630,
+			"controlY": 3700
+		},
+		{
+			"a": "critical_strike_multiplier_1",
+			"b": "predictor_calibration_1",
+			"controlX": 3362,
+			"controlY": 3700
+		},
+		{
+			"a": "critical_strike_chance_2",
+			"b": "critical_strike_multiplier_2",
+			"controlX": -3509,
+			"controlY": -4132
+		},
+		{
+			"a": "critical_strike_multiplier_2",
+			"b": "resonance_targeting_1",
+			"controlX": -3509,
+			"controlY": -3864
+		},
+		{
+			"a": "critical_strike_chance_3",
+			"b": "critical_strike_multiplier_3",
+			"controlX": 2951,
+			"controlY": 4842
+		},
+		{
+			"a": "critical_strike_multiplier_3",
+			"b": "weak_point_bracing_1",
+			"controlX": 2689,
+			"controlY": 4767
+		},
+		{
+			"a": "critical_strike_chance_4",
+			"b": "critical_strike_multiplier_4",
+			"controlX": -987,
+			"controlY": -5372
+		},
+		{
+			"a": "critical_strike_multiplier_4",
+			"b": "stress_fracture_charts_1",
+			"controlX": -803,
+			"controlY": -5169
 		},
 		{
 			"a": "hyper_engine_upgrade_1",
@@ -17692,14 +17917,14 @@
 		{
 			"a": "greater_flux_reservation_efficiency_1",
 			"b": "aura_area_of_effect_1",
-			"controlX": -4625,
-			"controlY": -3369
+			"controlX": -4539,
+			"controlY": -3299
 		},
 		{
 			"a": "aura_area_of_effect_1",
 			"b": "field_coil_array_1",
-			"controlX": -4535,
-			"controlY": -3119
+			"controlX": -4449,
+			"controlY": -3049
 		},
 		{
 			"a": "flux_reservation_efficiency_1",
@@ -17914,8 +18139,8 @@
 		},
 		{
 			"id": "anchor_15",
-			"x": 2954,
-			"y": -2289,
+			"x": 2911,
+			"y": -2338,
 			"radius": 180,
 			"shape": "triangle",
 			"rotation": 74.2
@@ -17942,8 +18167,8 @@
 		},
 		{
 			"id": "anchor_21",
-			"x": 3601,
-			"y": -1982,
+			"x": 3429,
+			"y": -2049,
 			"radius": 180,
 			"shape": "triangle"
 		},
@@ -18471,8 +18696,8 @@
 		},
 		{
 			"id": "reloader_anchor",
-			"x": 2425,
-			"y": 4600,
+			"x": 2101,
+			"y": 4558,
 			"radius": 180,
 			"shape": "triangle",
 			"rotation": 140.1
@@ -18549,17 +18774,15 @@
 			"id": "split_chamber_anchor",
 			"x": -4556,
 			"y": -2578,
-			"radius": 180,
-			"shape": "square",
-			"rotation": 50.2
+			"radius": 180
 		},
 		{
 			"id": "voltage_regulation_system_anchor",
-			"x": -3851,
-			"y": -3540,
+			"x": -3776,
+			"y": -3165,
 			"radius": 180,
 			"shape": "triangle",
-			"rotation": 345.5
+			"rotation": 44.3
 		},
 		{
 			"id": "hardlight_focus_anchor",
@@ -18622,6 +18845,30 @@
 			"radius": 190
 		},
 		{
+			"id": "predictor_calibration_anchor",
+			"x": 3496,
+			"y": 3834,
+			"radius": 190
+		},
+		{
+			"id": "resonance_targeting_anchor",
+			"x": -3643,
+			"y": -3998,
+			"radius": 190
+		},
+		{
+			"id": "weak_point_bracing_anchor",
+			"x": 2856,
+			"y": 4677,
+			"radius": 190
+		},
+		{
+			"id": "stress_fracture_charts_anchor",
+			"x": -797,
+			"y": -5359,
+			"radius": 190
+		},
+		{
 			"id": "unified_targeting_core_anchor",
 			"x": -2148,
 			"y": 2952,
@@ -18677,8 +18924,8 @@
 		},
 		{
 			"id": "field_coil_array_anchor",
-			"x": -4459,
-			"y": -3288,
+			"x": -4373,
+			"y": -3218,
 			"radius": 185
 		},
 		{

@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $projectRoot = $PSScriptRoot
 $deployCheckouts = @("E:\Dev\ExiledSector-parallel-work", "E:\Dev\ExiledSector")
-$modsFolders = @("E:\Dev\Starsector\mods", "C:\Games\Starsector-0.98.5a-RC9\mods")
+$modsFolders = @("E:\Dev\Starsector Installs\Starsector\mods", "C:\Games\Starsector-0.98.5a-RC9\mods")
 
 $resolvedRoot = [System.IO.Path]::GetFullPath($projectRoot).TrimEnd('\')
 if ($deployCheckouts -notcontains $resolvedRoot) {

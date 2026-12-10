@@ -10,6 +10,7 @@ import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.HitMixListener;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 
 import java.util.Random;
@@ -67,7 +68,7 @@ final class AuraHitDamageListener extends HitMixListener {
         if (highExplosivePerSecond <= 0f && kineticHighPerSecond <= 0f) {
             return;
         }
-        float seconds = hit.param() instanceof BeamAPI ? 1f : secondsPerShot(weapon);
+        float seconds = hit.param() instanceof BeamAPI beam ? HelixBeams.strandOf(beam).perBeamEffectShare() : secondsPerShot(weapon);
         hit.addDamage(DamageType.HIGH_EXPLOSIVE, highExplosivePerSecond * seconds);
         hit.addDamage(DamageType.KINETIC, rolledKinetic(kineticHighPerSecond) * seconds);
     }

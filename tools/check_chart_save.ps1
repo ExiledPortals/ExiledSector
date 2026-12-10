@@ -1,5 +1,5 @@
 param(
-    [string]$SavesDir = "E:\Dev\Starsector\saves",
+    [string]$SavesDir = "E:\Dev\Starsector Installs\Starsector\saves",
     [string]$SaveName = ""
 )
 

@@ -21,10 +21,11 @@ import java.util.function.Function;
 
 public final class ItemHoverTooltip {
 
-    public enum Placement {BESIDE, BELOW}
+    public enum Placement {BESIDE, BELOW, CURSOR}
 
     private static final float PAD = 10f;
     private static final float GAP = 6f;
+    private static final float CURSOR_OFFSET = 16f;
 
     private final CustomPanelAPI hostPanel;
     private CustomPanelAPI shownPanel;
@@ -99,7 +100,13 @@ public final class ItemHoverTooltip {
         float anchorTop = hostPosition.getY() + hostHeight - (anchor.getY() + anchor.getHeight());
         float tooltipLeft;
         float tooltipTop;
-        if (placement == Placement.BELOW) {
+        if (placement == Placement.CURSOR) {
+            float mouseLeft = Global.getSettings().getMouseX() - hostPosition.getX();
+            float mouseTop = hostPosition.getY() + hostHeight - Global.getSettings().getMouseY();
+            boolean fitsRight = mouseLeft + CURSOR_OFFSET + tooltipWidth <= hostWidth;
+            tooltipLeft = Math.max(0f, fitsRight ? mouseLeft + CURSOR_OFFSET : mouseLeft - CURSOR_OFFSET - tooltipWidth);
+            tooltipTop = mouseTop + CURSOR_OFFSET;
+        } else if (placement == Placement.BELOW) {
             tooltipLeft = Math.max(0f, Math.min(anchorLeft, hostWidth - tooltipWidth));
             tooltipTop = anchorTop + anchor.getHeight() + GAP;
         } else if (anchorLeft + anchor.getWidth() + GAP + tooltipWidth <= hostWidth) {

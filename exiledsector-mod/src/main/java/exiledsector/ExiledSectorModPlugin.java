@@ -63,6 +63,7 @@ import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ExiledSectorSettings;
 import exiledsector.ui.CraftingBenchRefitButton;
+import exiledsector.ui.market.MarketBench;
 import exiledsector.ui.ShownScreens;
 import exiledsector.ui.cargo.LootAlertListener;
 import exiledsector.ui.decoration.FleetHulls;
@@ -182,6 +183,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         sector.getListenerManager().addListener(new TechMiningItemListener(), true);
         sector.getListenerManager().addListener(new LootAlertListener(), true);
         sector.getListenerManager().addListener(new MarketItemStock(), true);
+        MarketBench.install(sector);
         RecoveryDModAvoidance.install(sector);
         DOMAINS.forEach(ExiledSectorDomain::afterLootListeners);
         SectionFitMigration.run();
@@ -193,6 +195,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
 
     @Override
     public void beforeGameSave() {
+        MarketBench.beforeGameSave();
         DOMAINS.forEach(ExiledSectorDomain::beforeGameSave);
     }
 }

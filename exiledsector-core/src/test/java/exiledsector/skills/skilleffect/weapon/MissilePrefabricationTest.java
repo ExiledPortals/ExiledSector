@@ -55,8 +55,8 @@ class MissilePrefabricationTest {
         WeaponAPI noReload = missile(false, 0f);
         ShipAPI ship = ship(List.of(missile, builtIn, noReload));
 
-        MissilePrefabrication.stock(ship, 155f);
-        MissilePrefabrication.stock(ship, 155f);
+        MissilePrefabrication.stock(ship, "node_a", 155f);
+        MissilePrefabrication.stock(ship, "node_a", 155f);
 
         verify(missile, times(1)).setMaxAmmo(26);
         verify(missile.getAmmoTracker(), times(1)).setAmmo(26);
@@ -66,16 +66,27 @@ class MissilePrefabricationTest {
     }
 
     @Test
+    void eachNodeAddsItsOwnReloads() {
+        WeaponAPI missile = missile(false, 0.1f);
+        ShipAPI ship = ship(List.of(missile));
+
+        MissilePrefabrication.stock(ship, "node_a", 155f);
+        MissilePrefabrication.stock(ship, "node_b", 155f);
+
+        verify(missile, times(2)).setMaxAmmo(26);
+    }
+
+    @Test
     void keptRegenerationAppliesWhicheverEffectRunsFirst() {
         WeaponAPI stockedFirst = missile(false, 0.2f);
         ShipAPI firstShip = ship(List.of(stockedFirst));
-        MissilePrefabrication.stock(firstShip, 155f);
+        MissilePrefabrication.stock(firstShip, "node_a", 155f);
         MissilePrefabrication.keepRegen(firstShip, 35f);
 
         WeaponAPI keptFirst = missile(false, 0.2f);
         ShipAPI secondShip = ship(List.of(keptFirst));
         MissilePrefabrication.keepRegen(secondShip, 35f);
-        MissilePrefabrication.stock(secondShip, 155f);
+        MissilePrefabrication.stock(secondShip, "node_a", 155f);
 
         verify(stockedFirst.getAmmoTracker()).setAmmoPerSecond(0.2f * 0.35f);
         verify(keptFirst.getAmmoTracker()).setAmmoPerSecond(0.2f * 0.35f);

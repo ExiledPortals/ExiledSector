@@ -152,7 +152,22 @@ class SkillTreeBonusSummaryTest {
         assertEquals("Low Tech", summary.root().getDisplayName());
         assertEquals(3, summary.nodeCount());
         assertEquals(List.of("Heavy Armor", "Ballistic Rangefinder"),
-                summary.notables().stream().map(SkillType::getDisplayName).toList());
+                summary.notables().stream().map(listed -> listed.type().getDisplayName()).toList());
+    }
+
+    @Test
+    void repeatedNotablesAreCountedOnceWithIntegratedCopiesListedApart() {
+        SkillType notable = type("heavyarmor", "Heavy Armor", SkillTier.NOTABLE)
+                .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.ARMOR_PERCENT, 20f)), List.of(), List.of())).build();
+        allocate("heavy_armor_1", notable);
+        allocate("heavy_armor_2", notable);
+        allocate("heavy_armor_3", notable);
+        data.integrate("heavy_armor_3");
+
+        Summary summary = summary(HullSize.CRUISER);
+
+        assertEquals(List.of(new SkillTreeBonusSummary.NotableCount(notable, 2, false), new SkillTreeBonusSummary.NotableCount(notable, 1, true)),
+                summary.notables());
     }
 
     @Test

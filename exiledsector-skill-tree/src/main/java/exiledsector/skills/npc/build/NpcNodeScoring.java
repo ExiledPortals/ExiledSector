@@ -72,15 +72,19 @@ final class NpcNodeScoring {
     }
 
     double value(NpcReach reach, String nodeId) {
-        return score(context.node(nodeId), reach.option(nodeId)) / Math.max(ON_THEME_STEP_COST, reach.travel(nodeId));
+        return reach.score(nodeId) / Math.max(ON_THEME_STEP_COST, reach.travel(nodeId));
+    }
+
+    SearchScores newSearchScores() {
+        return new SearchScores();
     }
 
     static double sharpened(double weight) {
         return Math.pow(Math.max(0d, weight), GOAL_SHARPNESS);
     }
 
-    float stepCost(SkillNode node, SkillType option) {
-        float onTheme = (float) Math.min(1d, score(node, option) / NpcRelevance.FOCUS);
+    static float stepCostFor(double score) {
+        float onTheme = (float) Math.min(1d, score / NpcRelevance.FOCUS);
         return OFF_THEME_STEP_COST - (OFF_THEME_STEP_COST - ON_THEME_STEP_COST) * onTheme;
     }
 
@@ -101,5 +105,27 @@ final class NpcNodeScoring {
 
     private int factionNodeCap() {
         return Math.max(1, Math.round(budget.directionNodes() * FACTION_CAP_SHARE));
+    }
+
+    final class SearchScores {
+
+        private final Map<ChoiceKey, Double> scoreByChoice = new HashMap<>();
+
+        private SearchScores() {
+        }
+
+        double score(SkillNode node, SkillType option) {
+            ChoiceKey choiceKey = new ChoiceKey(node.getId(), option == null ? null : option.getId());
+            Double cachedScore = scoreByChoice.get(choiceKey);
+            if (cachedScore == null) {
+                cachedScore = NpcNodeScoring.this.score(node, option);
+                scoreByChoice.put(choiceKey, cachedScore);
+            }
+            return cachedScore;
+        }
+
+        float stepCost(SkillNode node, SkillType option) {
+            return stepCostFor(score(node, option));
+        }
     }
 }

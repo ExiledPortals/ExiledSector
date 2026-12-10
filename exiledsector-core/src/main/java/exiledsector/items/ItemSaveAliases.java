@@ -3,6 +3,7 @@ package exiledsector.items;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.FrozenName;
+import exiledsector.items.subroutine.doctrine.FrozenDoctrineNodes;
 import exiledsector.modifiers.ModifierSlot;
 import com.thoughtworks.xstream.XStream;
 
@@ -17,7 +18,8 @@ public final class ItemSaveAliases {
             "exiledSector.RolledEffect", RolledLine.class,
             "exiledSector.FrozenName", FrozenName.class,
             "exiledSector.RolledModifier", RolledModifier.class,
-            "exiledSector.ModifierSlot", ModifierSlot.class);
+            "exiledSector.ModifierSlot", ModifierSlot.class,
+            "exiledSector.FrozenDoctrineNodes", FrozenDoctrineNodes.class);
     static final List<FieldAlias> FIELD_ALIASES = List.of(new FieldAlias("locked", RolledModifier.class, "immutable"),
             new FieldAlias("chartQuality", UnresolvedItem.class, "chartQuantity"));
 

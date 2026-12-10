@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 
 public final class DoctrineArchiveIcons {
 
-    private static final String DEFAULT_GAME_CORE = "E:/Dev/Starsector/starsector-core";
+    private static final String DEFAULT_GAME_CORE = "E:/Dev/Starsector Installs/Starsector/starsector-core";
     private static final String SOURCE_ICON = "graphics/icons/cargo/hyperspace_data.png";
     private static final String DEFAULT_CSV = "data/config/exiledSector/doctrine_archives.csv";
     private static final String DEFAULT_OUTPUT_DIR = "graphics/exiledSector/items/doctrine_archives";

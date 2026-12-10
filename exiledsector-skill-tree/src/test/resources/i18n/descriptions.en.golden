@@ -622,6 +622,12 @@ effect|BEAM_WEAPON_DAMAGE_PERCENT|12.5	0	<good>12.5%</good> increased beam weapo
 effect|BEAM_WEAPON_DAMAGE_PERCENT|100.0	0	<good>100%</good> increased beam weapon damage.
 effect|BEAM_WEAPON_DAMAGE_PERCENT|-10.0	0	<bad>10%</bad> reduced beam weapon damage.
 effect|BEAM_WEAPON_DAMAGE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced beam weapon damage.
+effect|BEAM_WEAPON_DOUBLE_HELIX|1.0	0	Beam weapons fire two beams in a helix instead of one.
+effect|BEAM_WEAPON_DOUBLE_HELIX|10.0	0	Beam weapons fire two beams in a helix instead of one.
+effect|BEAM_WEAPON_DOUBLE_HELIX|12.5	0	Beam weapons fire two beams in a helix instead of one.
+effect|BEAM_WEAPON_DOUBLE_HELIX|100.0	0	Beam weapons fire two beams in a helix instead of one.
+effect|BEAM_WEAPON_DOUBLE_HELIX|-10.0	0	Beam weapons fire two beams in a helix instead of one.
+effect|BEAM_WEAPON_DOUBLE_HELIX|-12.5	0	Beam weapons fire two beams in a helix instead of one.
 effect|BEAM_WEAPON_EMP_PERCENT|1.0	0	Beam weapon hits on armor and hull deal extra EMP damage equal to <good>1%</good> of their damage.
 effect|BEAM_WEAPON_EMP_PERCENT|10.0	0	Beam weapon hits on armor and hull deal extra EMP damage equal to <good>10%</good> of their damage.
 effect|BEAM_WEAPON_EMP_PERCENT|12.5	0	Beam weapon hits on armor and hull deal extra EMP damage equal to <good>12.5%</good> of their damage.
@@ -634,12 +640,6 @@ effect|BEAM_WEAPON_FLUX_COST_MULT|12.5	1	<good>12.5%</good> more beam weapon flu
 effect|BEAM_WEAPON_FLUX_COST_MULT|100.0	1	<good>100%</good> more beam weapon flux cost.
 effect|BEAM_WEAPON_FLUX_COST_MULT|-10.0	1	<bad>10%</bad> less beam weapon flux cost.
 effect|BEAM_WEAPON_FLUX_COST_MULT|-12.5	1	<bad>12.5%</bad> less beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|1.0	1	<good>1%</good> increased beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|10.0	1	<good>10%</good> increased beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|12.5	1	<good>12.5%</good> increased beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|100.0	1	<good>100%</good> increased beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|-10.0	1	<bad>10%</bad> reduced beam weapon flux cost.
-effect|BEAM_WEAPON_FLUX_COST_PERCENT|-12.5	1	<bad>12.5%</bad> reduced beam weapon flux cost.
 effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|1.0	0	Beam weapon hits split to up to <good>1</good> additional nearby enemy ship <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|10.0	0	Beam weapon hits split to up to <good>10</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
 effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|12.5	0	Beam weapon hits split to up to <good>12.5</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
@@ -1018,6 +1018,12 @@ effect|CRITICAL_STRIKE_EMP_PERCENT|12.5	0	Critical strikes on armor and hull dea
 effect|CRITICAL_STRIKE_EMP_PERCENT|100.0	0	Critical strikes on armor and hull deal extra EMP damage equal to <good>100%</good> of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|-10.0	0	Critical strikes on armor and hull deal <bad>10%</bad> less EMP damage, as a share of their damage.
 effect|CRITICAL_STRIKE_EMP_PERCENT|-12.5	0	Critical strikes on armor and hull deal <bad>12.5%</bad> less EMP damage, as a share of their damage.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|1.0	0	<bad>1%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|10.0	0	<bad>10%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|12.5	0	<bad>12.5%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|100.0	0	<bad>100%</bad> more extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|-10.0	0	<good>10%</good> less extra damage taken from critical strikes.
+effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_MULT|-12.5	0	<good>12.5%</good> less extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|1.0	0	<bad>1%</bad> increased extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|10.0	0	<bad>10%</bad> increased extra damage taken from critical strikes.
 effect|CRITICAL_STRIKE_EXTRA_DAMAGE_TAKEN_PERCENT|12.5	0	<bad>12.5%</bad> increased extra damage taken from critical strikes.
@@ -2188,6 +2194,12 @@ effect|HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT|12.5	0	Strikecraft marks grant up to
 effect|HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT|100.0	0	Strikecraft marks grant up to a maximum of <good>100%</good> increased damage taken.
 effect|HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT|-10.0	0	Strikecraft marks grant up to a maximum of <good>-10%</good> increased damage taken.
 effect|HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT|-12.5	0	Strikecraft marks grant up to a maximum of <good>-12.5%</good> increased damage taken.
+effect|HARDPOINT_WEAPONS_DISABLED|1.0	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|10.0	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|12.5	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|100.0	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|-10.0	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
+effect|HARDPOINT_WEAPONS_DISABLED|-12.5	0	<bad>Weapons in hardpoint mounts can't fire.</bad>
 effect|HARD_FLUX_DISSIPATION_MULT|1.0	0	<good>1%</good> more hard flux dissipation while shields are active.
 effect|HARD_FLUX_DISSIPATION_MULT|10.0	0	<good>10%</good> more hard flux dissipation while shields are active.
 effect|HARD_FLUX_DISSIPATION_MULT|12.5	0	<good>12.5%</good> more hard flux dissipation while shields are active.
@@ -4636,12 +4648,12 @@ effect|TERRIFYING_PRESENCE_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased ran
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|100.0	0	<good>100%</good> increased range of the target leading accuracy penalty on enemy autofiring weapons.
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|-10.0	0	<bad>10%</bad> reduced range of the target leading accuracy penalty on enemy autofiring weapons.
 effect|TERRIFYING_PRESENCE_RANGE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced range of the target leading accuracy penalty on enemy autofiring weapons.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|1.0	0	Turret weapons have <good>1%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|10.0	0	Turret weapons have <good>10%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|12.5	0	Turret weapons have <good>12.5%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|100.0	0	Turret weapons have <good>100%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|-10.0	0	Turret weapons have <good>-10%</good> reduced flux cost. Hardpoint weapons can't fire.
-effect|THERMO_ACCELERATOR_FLUX_COST_REDUCTION_PERCENT|-12.5	0	Turret weapons have <good>-12.5%</good> reduced flux cost. Hardpoint weapons can't fire.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|1.0	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>1%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|10.0	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>10%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|12.5	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>12.5%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|100.0	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>100%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|-10.0	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>-10%</hl>.
+effect|THERMO_ACCELERATOR_TURRET_FLUX_COST_MULT|-12.5	0	Weapons in turret mounts have <good>10%</good> less flux cost for each hardpoint on the hull, up to a maximum of <hl>-12.5%</hl>.
 effect|TIMEFLOW_AT_TOP_SPEED_PERCENT|1.0	0	<good>1%</good> increased time flow while at top speed.
 effect|TIMEFLOW_AT_TOP_SPEED_PERCENT|10.0	0	<good>10%</good> increased time flow while at top speed.
 effect|TIMEFLOW_AT_TOP_SPEED_PERCENT|12.5	0	<good>12.5%</good> increased time flow while at top speed.
@@ -4828,6 +4840,12 @@ effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT|12.5	0	<good>12.5%</good> increased targ
 effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT|100.0	0	<good>100%</good> increased target leading accuracy of autofiring weapons.
 effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT|-10.0	0	<bad>10%</bad> reduced target leading accuracy of autofiring weapons.
 effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced target leading accuracy of autofiring weapons.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|1.0	0	<good>1%</good> increased target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|10.0	0	<good>10%</good> increased target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|12.5	0	<good>12.5%</good> increased target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|100.0	0	<good>100%</good> increased target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
+effect|WEAPON_AUTOFIRE_ACCURACY_PERCENT_PER_HIGH_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced target leading accuracy of autofiring weapons for every <hl>5</hl> High Tech Affinity.
 effect|WEAPON_DAMAGE_AND_RATE_OF_FIRE_PERCENT_PER_NEARBY_ALLY_LOST|1.0	0	Whenever an allied ship is destroyed within <hl>1500</hl> su, this ship gains <good>1%</good> increased weapon damage and rate of fire until the end of combat, up to a maximum of <hl>5</hl> allied ships.
 effect|WEAPON_DAMAGE_AND_RATE_OF_FIRE_PERCENT_PER_NEARBY_ALLY_LOST|10.0	0	Whenever an allied ship is destroyed within <hl>1500</hl> su, this ship gains <good>10%</good> increased weapon damage and rate of fire until the end of combat, up to a maximum of <hl>5</hl> allied ships.
 effect|WEAPON_DAMAGE_AND_RATE_OF_FIRE_PERCENT_PER_NEARBY_ALLY_LOST|12.5	0	Whenever an allied ship is destroyed within <hl>1500</hl> su, this ship gains <good>12.5%</good> increased weapon damage and rate of fire until the end of combat, up to a maximum of <hl>5</hl> allied ships.
@@ -4972,6 +4990,12 @@ effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|12.5	0	<good>12.5%</good> increased wea
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|100.0	0	<good>100%</good> increased weapon range for every <hl>10</hl> affinity.
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|-10.0	0	<bad>10%</bad> reduced weapon range for every <hl>10</hl> affinity.
 effect|WEAPON_RANGE_PERCENT_PER_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced weapon range for every <hl>10</hl> affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|1.0	0	<good>1%</good> increased weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|10.0	0	<good>10%</good> increased weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|12.5	0	<good>12.5%</good> increased weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|100.0	0	<good>100%</good> increased weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced weapon range for every <hl>20</hl> High Tech Affinity.
+effect|WEAPON_RANGE_PERCENT_PER_HIGH_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced weapon range for every <hl>20</hl> High Tech Affinity.
 effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|1.0	0	<good>1%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|10.0	0	<good>10%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
 effect|WEAPON_RANGE_PERCENT_PER_MESHED_ALLY|12.5	0	<good>12.5%</good> increased weapon range for each other deployed allied ship with Panoptic Mesh, up to <hl>4</hl> ships.
@@ -5298,6 +5322,8 @@ flavourAutomated|phase_fed_magazines	0	The ammunition feeders run through the ph
 flavour|pick_off_the_stragglers	0	A convoy is only as safe as its slowest freighter.
 flavour|plasma_aggregator	0	Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The crew copies the layout from a captured NCA refit manual.
 flavourAutomated|plasma_aggregator	0	Nightcross techs pool the stray plasma from a ship's synergy mounts into one aggregator and feed it back to the guns. The refit crew copies the layout from a captured NCA refit manual.
+flavour|predictor_calibration	0	A slaved delta core dynamically identifies flaws in your gunner's targets and feeds firing solutions directly to their implants.
+flavourAutomated|predictor_calibration	0	The core maps the flaws in each target and routes firing solutions straight to the mounts.
 flavour|refracting_projectiles	0	Tri-Tachyon tunes its energy converters so a bolt off a shield finds a second target.
 flavourAutomated|refracting_projectiles	0	Tri-Tachyon tunes its energy converters so a bolt off a shield finds a second target.
 flavour|relay_protocols	0	Remnant battlegroups keep station through relay protocols that are only dimly understood.
@@ -5305,6 +5331,8 @@ flavour|reloader	0	Wider feed lines from the ammunition stores, with an extra lo
 flavourAutomated|reloader	0	Wider feed lines from the ammunition stores, with an extra loader motor on every gun.
 flavour|repair_coordinator	0	The wreck of an NCA Occator holds the delta-level coordinator that once steered its repair drones between damaged hulls. The crew wires it into the ship's damage-control network, drones and all.
 flavourAutomated|repair_coordinator	0	The wreck of an NCA Occator holds the delta-level coordinator that once steered its repair drones between damaged hulls. The refit crew wires it into the ship's damage-control network, drones and all.
+flavour|resonance_targeting	0	Shields buckle much faster if your gunners know how to place shots where the resonance will hurt the generator most.
+flavourAutomated|resonance_targeting	0	The core places each shot where the resonance will hurt the shield generator most.
 flavour|resonator_payload	0	"Ordnance asks that it be noted, again, that the ballast is humming."\n- Quartermaster's memo, recovered from Alpha Site
 flavour|restriction_breeds_creativity	0	Freebooters keep a battered ship fighting by bracing its broken frames and patched plates around the damage. The crew learns some tricks from captured pirate hulls.
 flavourAutomated|restriction_breeds_creativity	0	Freebooters keep a battered ship fighting by bracing its broken frames and patched plates around the damage. The core learns some tricks from captured pirate hulls.
@@ -5332,9 +5360,12 @@ flavourAutomated|siren_song	0	"// my own little siren song"
 flavour|spark_rift	0	"Recovered three of the little ones intact. By the time the bench clamps were on, there were two."\n- Hegemony salvage inventory, amended
 flavour|split_chamber	0	Every firing chamber is split down the middle and fed alternately. Gunners say it sounds like Jangala rain on a hull.
 flavourAutomated|split_chamber	0	Every firing chamber is split down the middle and fed alternately. Gunners say it sounds like Jangala rain on a hull.
+flavour|split_optics	0	Lenses optimised for dispersion and refraction lower the flux cost and damage of each beam, but allows the weapon to fire a helix that can be devastating to the right target.
 flavour|stiff_mounts	0	Extra bracing welded onto every mount until the guns barely kick.
 flavourAutomated|stiff_mounts	0	Extra bracing welded onto every mount until the guns barely kick.
 flavour|strategic_fuel_reserve	0	Diktat burn tables treat every unit of fuel aboard as state property on loan.
+flavour|stress_fracture_charts	0	Hit hard. Hit once.
+flavourAutomated|stress_fracture_charts	0	Optimal shot count per target: one.
 flavour|subroutine_socket	0	A stripped-out compartment wired straight into the ship's computer core.
 flavour|superconducting_conduits	0	Superconducting cable off a Nightcross missile tender goes to the launchers first.
 flavourAutomated|superconducting_conduits	0	The refit crew strips superconducting cable from a Nightcross missile tender, launchers first.
@@ -5362,6 +5393,8 @@ flavour|voltage_regulation_system	0	Regulators from a mining platform's cutting 
 flavourAutomated|voltage_regulation_system	0	Regulators from a mining platform's cutting lasers, wired into every beam emitter.
 flavour|waste_not	0	Freebooters who signed on at a pirate base taught the crew to strip every wreck to the frame and to patch the ship back to fighting trim from whatever a battle leaves behind. Nothing is wasted, least of all the dead.
 flavourAutomated|waste_not	0	The ship's core logs how freebooters strip every wreck to the frame and patch their ships back to fighting trim from whatever a battle leaves behind. Its repair drones do the same. Nothing is wasted, least of all the dead.
+flavour|weak_point_bracing	0	Your gunner crew's experience blowing others up helps the refit crew shore the hull against the same exploits.
+flavourAutomated|weak_point_bracing	0	Every hull the core has destroyed tells it where this one will be hit. The refit crew braces there.
 flavour|weapon_inhibitor	0	Governor blocks out of a civilian mass driver, adapted to cap the power draw on every ballistic mount.
 flavourAutomated|weapon_inhibitor	0	Governor blocks out of a civilian mass driver, adapted to cap the power draw on every ballistic mount.
 flavour|xiv_torpedo_doctrine	0	XIV strike manuals hold that a torpedo which cannot turn must not miss.

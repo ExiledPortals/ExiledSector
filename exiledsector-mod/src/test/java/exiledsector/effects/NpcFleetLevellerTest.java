@@ -74,6 +74,8 @@ import static org.mockito.Mockito.when;
 
 class NpcFleetLevellerTest {
 
+    private final AtomicLong sweepClockNanos = new AtomicLong();
+
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
 
@@ -127,6 +129,7 @@ class NpcFleetLevellerTest {
         when(fleet.getId()).thenReturn(id);
         when(fleet.getContainingLocation()).thenReturn(location);
         when(fleet.getLocation()).thenReturn(position);
+        when(fleet.getVisibilityLevelToPlayerFleet()).thenReturn(SectorEntityToken.VisibilityLevel.SENSOR_CONTACT);
         FleetDataAPI fleetData = mock(FleetDataAPI.class);
         when(fleetData.getMembersListCopy()).thenReturn(members);
         when(fleet.getFleetData()).thenReturn(fleetData);
@@ -369,11 +372,12 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void theSweepOnlyLevelsFleetsWithinRangeOfThePlayer() {
+    void theSweepOnlyLevelsFleetsThePlayerCanSense() {
         FleetMemberAPI near = member("near", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         FleetMemberAPI far = member("far", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI nearFleet = fleet("near-fleet", List.of(near), location, new Vector2f(3000f, 0f));
         CampaignFleetAPI farFleet = fleet("far-fleet", List.of(far), location, new Vector2f(5000f, 0f));
+        when(farFleet.getVisibilityLevelToPlayerFleet()).thenReturn(SectorEntityToken.VisibilityLevel.NONE);
         when(location.getFleets()).thenReturn(List.of(playerFleet, nearFleet, farFleet));
 
         new NpcFleetSweepScript(() -> 0L).advance(0f);
@@ -521,15 +525,15 @@ class NpcFleetLevellerTest {
         assertNotEquals(levelFifteenTag, secondMemberTagOfAFreshlyLevelledFleet());
     }
 
-    private static NpcFleetSweepScript oneStepPerFrameSweep() {
-        AtomicLong clockNanos = new AtomicLong();
-        return new NpcFleetSweepScript(() -> clockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
+    private NpcFleetSweepScript oneStepPerFrameSweep() {
+        return new NpcFleetSweepScript(() -> sweepClockNanos.addAndGet(NpcFleetSweepScript.GENERATION_BUDGET_NANOS));
     }
 
-    private static int advanceUntilTagged(NpcFleetSweepScript script, FleetMemberAPI member) {
+    private int advanceUntilTagged(NpcFleetSweepScript script, FleetMemberAPI member) {
         int frames = 0;
         while (NpcTreeTag.find(member.getVariant()) == null) {
             assertTrue(frames < 10_000, "tree never finished growing");
+            sweepClockNanos.addAndGet(NpcFleetSweepScript.BUDGET_REFILL_NANOS);
             script.advance(0.01f);
             frames++;
         }

@@ -11,6 +11,7 @@ import exiledsector.motes.Motes;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ParameterBonus;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.Arrays;
@@ -70,7 +71,8 @@ final class StardustMoteListener extends HitSideEffectListener {
         WeaponAPI weapon = beam.getWeapon();
         BarrelContact barrelContact = contactByWeapon.computeIfAbsent(weapon, ignored -> new BarrelContact());
         int barrel = barrelContact.barrelOf(weapon, beam);
-        float contact = barrelContact.seconds[barrel] + (damage.isDps() ? damage.getDpsDuration() : 0f);
+        float contactShare = HelixBeams.strandOf(beam).perBeamEffectShare();
+        float contact = barrelContact.seconds[barrel] + (damage.isDps() ? damage.getDpsDuration() * contactShare : 0f);
         if (contact >= CONTACT_SECONDS_PER_MOTE) {
             contact -= CONTACT_SECONDS_PER_MOTE;
             launchMote(weapon, targetShip);

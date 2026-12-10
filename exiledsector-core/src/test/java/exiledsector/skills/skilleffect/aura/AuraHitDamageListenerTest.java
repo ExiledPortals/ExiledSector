@@ -7,8 +7,11 @@ import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.HitMix;
+import exiledsector.skills.skilleffect.weapon.HelixBeams;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.util.Map;
 import java.util.Random;
@@ -95,6 +98,22 @@ class AuraHitDamageListenerTest {
         new AuraHitDamageListener(ally).resolve(hit);
 
         verify(hit).addDamage(DamageType.HIGH_EXPLOSIVE, 20f);
+    }
+
+    @Test
+    void eachBeamOfASplitChamberHelixAddsHalfTheDamagePerSecond() {
+        ShipAPI ally = ship(0, Map.of(AuraHitDamageListener.ADDED_HIGH_EXPLOSIVE_KEY, 20f));
+        WeaponAPI beamWeapon = weapon(WeaponAPI.WeaponType.ENERGY, WeaponAPI.WeaponSize.MEDIUM, 300f, 300f);
+        BeamAPI strand = mock(BeamAPI.class);
+        when(strand.getWeapon()).thenReturn(beamWeapon);
+        HitMix.Hit hit = hitBy(strand, ship(1, Map.of()));
+
+        try (MockedStatic<HelixBeams> helix = Mockito.mockStatic(HelixBeams.class)) {
+            helix.when(() -> HelixBeams.strandOf(strand)).thenReturn(new HelixBeams.Strand(1, 0.5f));
+            new AuraHitDamageListener(ally).resolve(hit);
+        }
+
+        verify(hit).addDamage(DamageType.HIGH_EXPLOSIVE, 10f);
     }
 
     @Test

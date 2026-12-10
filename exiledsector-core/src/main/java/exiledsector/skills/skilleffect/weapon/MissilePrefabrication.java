@@ -7,6 +7,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.persistence.CombatData;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Set;
 
@@ -17,16 +18,17 @@ final class MissilePrefabrication {
     private MissilePrefabrication() {
     }
 
-    static void stock(ShipAPI ship, float reloadSeconds) {
-        if (reloadSeconds <= 0f) {
+    static void stock(ShipAPI ship, String modId, float reloadSeconds) {
+        StockedWeapons stocked = stockedWeapons(ship);
+        if (reloadSeconds <= 0f || !stocked.modIds.add(modId)) {
             return;
         }
-        StockedWeapons stocked = stockedWeapons(ship);
         float regenMult = ship.getMutableStats().getMissileAmmoRegenMult().getModifiedValue();
         for (WeaponAPI weapon : ship.getAllWeapons()) {
-            if (!qualifies(weapon) || !stocked.weapons.add(weapon)) {
+            if (!qualifies(weapon)) {
                 continue;
             }
+            stocked.weapons.add(weapon);
             int extraAmmo = extraAmmo(weapon.getSpec(), reloadSeconds, regenMult);
             weapon.setMaxAmmo(weapon.getMaxAmmo() + extraAmmo);
             weapon.getAmmoTracker().setAmmo(weapon.getAmmo() + extraAmmo);
@@ -59,6 +61,7 @@ final class MissilePrefabrication {
 
     private static final class StockedWeapons {
         private final Set<WeaponAPI> weapons = Collections.newSetFromMap(new IdentityHashMap<>());
+        private final Set<String> modIds = new HashSet<>();
         private float keptRegenShare;
     }
 }
