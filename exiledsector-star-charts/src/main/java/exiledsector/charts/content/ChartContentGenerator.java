@@ -238,10 +238,10 @@ public final class ChartContentGenerator {
         }
         if (role.bossFleet()) {
             fleet.setName(Translation.gameText(role == FleetRole.STATION_GUARD ? "chart.fleet.bossDefenders.name" : "chart.fleet.boss.name"));
-            PersonAPI commander = fleet.getCommander();
-            if (commander != null && commander.getPersonalityAPI() != null && MEEK_PERSONALITIES.contains(commander.getPersonalityAPI().getId())) {
-                commander.setPersonality(Personalities.AGGRESSIVE);
-            }
+        }
+        PersonAPI commander = fleet.getCommander();
+        if (commander != null && commander.getPersonalityAPI() != null && MEEK_PERSONALITIES.contains(commander.getPersonalityAPI().getId())) {
+            commander.setPersonality(Personalities.AGGRESSIVE);
         }
     }
 

@@ -8,9 +8,12 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.characters.PersonalityAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
+import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.anomaly.ChartAnomalies;
@@ -539,6 +542,34 @@ class ChartContentGeneratorTest {
         ChartContentGenerator.prepareFleet(patrol, RUN_ID, 9, FleetRole.PATROL, 0, 78L);
 
         assertFalse(patrol.getMemoryWithoutUpdate().contains(ChartIds.STRENGTH_BONUS_MEMORY_KEY));
+    }
+
+    @Test
+    void everyChartFleetGetsAnAggressiveCommanderSoItJoinsFightsAtTheOddsOtherFactionsDo() {
+        PersonAPI steady = commanderWith(Personalities.STEADY);
+        PersonAPI reckless = commanderWith(Personalities.RECKLESS);
+
+        ChartContentGenerator.prepareFleet(fleetCommandedBy(steady), RUN_ID, 9, FleetRole.PATROL, 0, 78L);
+        ChartContentGenerator.prepareFleet(fleetCommandedBy(reckless), RUN_ID, 9, FleetRole.GUARD, 0, 79L);
+
+        verify(steady).setPersonality(Personalities.AGGRESSIVE);
+        verify(reckless, never()).setPersonality(anyString());
+    }
+
+    private static PersonAPI commanderWith(String personalityId) {
+        PersonalityAPI personality = mock(PersonalityAPI.class);
+        when(personality.getId()).thenReturn(personalityId);
+        PersonAPI commander = mock(PersonAPI.class);
+        when(commander.getPersonalityAPI()).thenReturn(personality);
+        return commander;
+    }
+
+    private CampaignFleetAPI fleetCommandedBy(PersonAPI commander) {
+        CampaignFleetAPI fleet = engine.tagged(mock(CampaignFleetAPI.class));
+        MemoryAPI fleetMemory = FakeChartContentEngine.memory();
+        when(fleet.getMemoryWithoutUpdate()).thenReturn(fleetMemory);
+        when(fleet.getCommander()).thenReturn(commander);
+        return fleet;
     }
 
     private ChartGenContext certainColonyItem() throws Exception {
