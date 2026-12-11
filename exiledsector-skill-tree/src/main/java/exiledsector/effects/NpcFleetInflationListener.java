@@ -8,6 +8,6 @@ public class NpcFleetInflationListener implements FleetInflationListener {
 
     @Override
     public void reportFleetInflated(CampaignFleetAPI fleet, FleetInflater inflater) {
-        NpcFleetLeveller.ensure(fleet);
+        NpcFleetLeveller.applyGrownTrees(fleet);
     }
 }

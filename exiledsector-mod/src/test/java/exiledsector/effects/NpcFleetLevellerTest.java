@@ -245,6 +245,27 @@ class NpcFleetLevellerTest {
     }
 
     @Test
+    void inflationReappliesGrownTreesAndLeavesMissingOnesToTheSweep() {
+        List<String> grownTags = new ArrayList<>();
+        FleetMemberAPI grown = member("grown", statefulVariant(new LinkedHashSet<>(), grownTags), true);
+        List<FleetMemberAPI> members = new ArrayList<>(List.of(grown));
+        CampaignFleetAPI fleet = fleet("inflating-fleet", members, location, new Vector2f(100f, 0f));
+        NpcFleetLeveller.ensure(fleet);
+        String grownTag = NpcTreeTag.find(grown.getVariant());
+        FleetMemberAPI missing = member("missing", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        members.add(missing);
+        grownTags.clear();
+
+        new NpcFleetInflationListener().reportFleetInflated(fleet, null);
+
+        assertEquals(grownTag, NpcTreeTag.find(grown.getVariant()));
+        assertNull(NpcTreeTag.find(missing.getVariant()));
+        when(location.getFleets()).thenReturn(List.of(playerFleet, fleet));
+        new NpcFleetSweepScript(() -> 0L).advance(0f);
+        assertNotNull(NpcTreeTag.find(missing.getVariant()));
+    }
+
+    @Test
     void anUnchosenShipIsRecordedAsNotLevelledAndLeftUntouched() {
         setOtherShipChance(0);
         Set<String> hullMods = new LinkedHashSet<>(List.of("heavyarmor"));
@@ -644,16 +665,6 @@ class NpcFleetLevellerTest {
         sweep.advance(0f);
 
         assertNull(NpcTreeTag.find(near.getVariant()));
-    }
-
-    @Test
-    void theInflationListenerLevelsTheInflatedFleet() {
-        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
-        CampaignFleetAPI fleet = fleetOf(officered);
-
-        new NpcFleetInflationListener().reportFleetInflated(fleet, null);
-
-        assertNotNull(NpcTreeTag.find(officered.getVariant()));
     }
 
     @Test

@@ -68,6 +68,12 @@ public final class NpcFleetLeveller {
         }
     }
 
+    public static void applyGrownTrees(CampaignFleetAPI npcFleet) {
+        if (appliesTo(npcFleet)) {
+            new FleetLevelling(npcFleet).levelMembers(() -> false);
+        }
+    }
+
     static final class FleetLevelling {
 
         private final CampaignFleetAPI npcFleet;
