@@ -44,10 +44,19 @@ class BenchSceneTest {
     }
 
     @Test
-    void theMarketBenchCircleStartsAtTheTopAndGoesAllTheWayRound() {
+    void theMarketBenchCircleRunsClockwiseFromTheBottomLeftWithTheMiddleTileOnTopLikeTheArch() {
         OrbitShape circle = OrbitShape.circle(BenchMode.HULL_ITEMS);
+        double step = 2.0 * Math.PI / HULL_BENCH_ORBIT_TILES;
 
-        assertEquals(Math.PI / 2.0, circle.tileAngle(0, 8), 0.0001);
-        assertEquals(-Math.PI / 2.0, circle.tileAngle(4, 8), 0.0001);
+        assertEquals(CraftingBenchPanel.tileAngle(4, HULL_BENCH_ORBIT_TILES), circle.tileAngle(4, HULL_BENCH_ORBIT_TILES), 0.0001);
+        assertEquals(Math.PI / 2.0, circle.tileAngle(4, HULL_BENCH_ORBIT_TILES), 0.0001);
+        for (int index = 1; index < HULL_BENCH_ORBIT_TILES; index++) {
+            assertEquals(step, circle.tileAngle(index - 1, HULL_BENCH_ORBIT_TILES) - circle.tileAngle(index, HULL_BENCH_ORBIT_TILES), 0.0001);
+        }
+        double first = circle.tileAngle(0, HULL_BENCH_ORBIT_TILES);
+        double last = circle.tileAngle(HULL_BENCH_ORBIT_TILES - 1, HULL_BENCH_ORBIT_TILES);
+        assertTrue(Math.cos(first) < 0 && Math.sin(first) < 0);
+        assertEquals(-Math.cos(first), Math.cos(last), 0.0001);
+        assertEquals(Math.sin(first), Math.sin(last), 0.0001);
     }
 }
