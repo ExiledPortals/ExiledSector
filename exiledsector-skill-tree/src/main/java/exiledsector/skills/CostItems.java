@@ -7,6 +7,8 @@ import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 
+import java.util.List;
+
 import static com.fs.starfarer.api.campaign.CargoAPI.CargoItemType.SPECIAL;
 
 public final class CostItems {
@@ -35,6 +37,25 @@ public final class CostItems {
             return 0f;
         }
         return isSpecial(itemId) ? cargo.getQuantity(SPECIAL, new SpecialItemData(itemId, null)) : cargo.getCommodityQuantity(itemId);
+    }
+
+    public static float heldAcross(List<CargoAPI> cargoes, String itemId) {
+        float held = 0f;
+        for (CargoAPI cargo : cargoes) {
+            held += held(cargo, itemId);
+        }
+        return held;
+    }
+
+    public static void removeAcross(List<CargoAPI> cargoes, String itemId, float quantity) {
+        float left = quantity;
+        for (CargoAPI cargo : cargoes) {
+            float taken = Math.min(left, held(cargo, itemId));
+            if (taken > 0f) {
+                remove(cargo, itemId, taken);
+                left -= taken;
+            }
+        }
     }
 
     public static void remove(CargoAPI cargo, String itemId, float quantity) {

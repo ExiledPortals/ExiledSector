@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.PlayerFleet;
+import exiledsector.DockedStorage;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -343,7 +343,7 @@ final class SkillTreeNodeTooltipRenderer {
     private float heldOnHover(String hoverKey, String itemId) {
         if (!hoverKey.equals(hoveredCostKey)) {
             hoveredCostKey = hoverKey;
-            hoveredItemsHeld = CostItems.held(PlayerFleet.cargoOrNull(), itemId);
+            hoveredItemsHeld = CostItems.heldAcross(DockedStorage.withPlayerFleetCargo(), itemId);
         }
         return hoveredItemsHeld;
     }

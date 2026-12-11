@@ -65,5 +65,6 @@ class DockedStorageTest {
         misc.when(() -> Misc.playerHasStorageAccess(market)).thenReturn(true);
         assertEquals(List.of(playerCargo, storageCargo), DockedStorage.withPlayerCargo(playerCargo));
         assertEquals(List.of(storageCargo), DockedStorage.withPlayerCargo(null));
+        assertEquals(List.of(playerCargo, storageCargo), DockedStorage.withPlayerFleetCargo());
     }
 }

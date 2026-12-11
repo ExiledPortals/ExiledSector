@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.characters.SkillSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.PlayerFleet;
+import exiledsector.DockedStorage;
 import exiledsector.effects.DoctrineRevertConflicts;
 import exiledsector.effects.DoctrineRevertRelease;
 import exiledsector.effects.FluxReservationPreview;
@@ -251,7 +251,7 @@ final class NodeAllocator {
         int totalOpBudget = OpReserveParity.availableOp(opBudget, reservedOp);
         AllocationCheck.Budget budget = new AllocationCheck.Budget(totalOpBudget, opCostPerNode, ShipLevelConfig.maxAllocatedNodes());
         AllocationCheck gate = AllocationCheck.forPlayerShip(skillData, PlayerShipFacts.of(fleetMember, shipVariant), satisfiedRootId(), budget,
-                NodeAllocator::heldInCargo, LogisticsDocking.canChangeNow())
+                NodeAllocator::heldByPlayer, LogisticsDocking.canChangeNow())
                 .guardingReservation(FluxReservationPreview.guard(fleetMember, shipVariant, skillData));
         Set<String> hiddenNodeIds = new HashSet<>();
         Set<String> concealedNodeIds = new HashSet<>();
@@ -286,7 +286,7 @@ final class NodeAllocator {
         AllocationCheck gate = snapshot.gate();
         SkillItemCost itemCost = gate.itemCost(node, option);
         if (refusedForReservation(gate.allocation(node, option))
-                || !gate.allocation(node, option).allowed() || itemCost != null && heldInCargo(itemCost.itemId()) < itemCost.quantity()) {
+                || !gate.allocation(node, option).allowed() || itemCost != null && heldByPlayer(itemCost.itemId()) < itemCost.quantity()) {
             return false;
         }
         ShipSkillData skillData = snapshot.skillData();
@@ -303,7 +303,7 @@ final class NodeAllocator {
         ShipSkillData skillData = snapshot.skillData();
         SkillItemCost refund = ItemCostLedger.paidItemCost(skillData, node.getId());
         SkillItemCost itemCost = gate.itemCost(node, option);
-        if (itemCost != null && heldInCargo(itemCost.itemId()) + refundOf(refund, itemCost.itemId()) < itemCost.quantity()) {
+        if (itemCost != null && heldByPlayer(itemCost.itemId()) + refundOf(refund, itemCost.itemId()) < itemCost.quantity()) {
             return false;
         }
         if (refund != null) {
@@ -524,9 +524,8 @@ final class NodeAllocator {
         return true;
     }
 
-    private static double heldInCargo(String itemId) {
-        CargoAPI cargo = PlayerFleet.cargoOrNull();
-        return CostItems.held(cargo, itemId);
+    private static double heldByPlayer(String itemId) {
+        return CostItems.heldAcross(DockedStorage.withPlayerFleetCargo(), itemId);
     }
 
     private static float refundOf(SkillItemCost refund, String itemId) {
@@ -534,11 +533,11 @@ final class NodeAllocator {
     }
 
     private static void chargeItems(ShipSkillData skillData, String nodeId, SkillItemCost itemCost) {
-        CargoAPI cargo = PlayerFleet.cargoOrNull();
-        if (itemCost == null || cargo == null) {
+        List<CargoAPI> cargoes = DockedStorage.withPlayerFleetCargo();
+        if (itemCost == null || cargoes.isEmpty()) {
             return;
         }
-        CostItems.remove(cargo, itemCost.itemId(), itemCost.quantity());
+        CostItems.removeAcross(cargoes, itemCost.itemId(), itemCost.quantity());
         ItemCostLedger.recordPaidItemCost(skillData, nodeId, itemCost);
     }
 
@@ -589,7 +588,7 @@ final class NodeAllocator {
             case LOGISTICS_UNDOCKED -> Translation.text("node.block.logisticsUndocked");
             case ITEM_COST -> Translation.msg("node.block.itemCost").arg("quantity", block.itemCost().formattedQuantity())
                     .arg("item", block.itemCost().itemName())
-                    .arg("have", SkillItemCost.formatQuantity((float) heldInCargo(block.itemCost().itemId())
+                    .arg("have", SkillItemCost.formatQuantity((float) heldByPlayer(block.itemCost().itemId())
                             + refundOf(refund, block.itemCost().itemId())))
                     .text();
         };

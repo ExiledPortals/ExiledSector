@@ -13,6 +13,10 @@ public final class DockedStorage {
     private DockedStorage() {
     }
 
+    public static List<CargoAPI> withPlayerFleetCargo() {
+        return withPlayerCargo(PlayerFleet.cargoOrNull());
+    }
+
     public static List<CargoAPI> withPlayerCargo(CargoAPI playerCargo) {
         List<CargoAPI> cargoes = new ArrayList<>();
         if (playerCargo != null) {

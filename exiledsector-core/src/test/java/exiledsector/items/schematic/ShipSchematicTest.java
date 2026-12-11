@@ -4,8 +4,11 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -36,6 +39,24 @@ class ShipSchematicTest {
 
         assertEquals(2, SCHEMATIC.heldIn(cargo));
         assertEquals(0, SCHEMATIC.heldIn(null));
+    }
+
+    @Test
+    void heldAddsUpAcrossCargoesAndTheFirstCargoHoldingOneIsPicked() {
+        CargoAPI emptyFleetCargo = cargoHolding(0f);
+        CargoAPI fleetCargo = cargoHolding(1f);
+        CargoAPI storageCargo = cargoHolding(2f);
+
+        assertEquals(3, SCHEMATIC.heldAcross(List.of(fleetCargo, storageCargo)));
+        assertEquals(fleetCargo, SCHEMATIC.firstHoldingOne(List.of(fleetCargo, storageCargo)));
+        assertEquals(storageCargo, SCHEMATIC.firstHoldingOne(List.of(emptyFleetCargo, storageCargo)));
+        assertNull(SCHEMATIC.firstHoldingOne(List.of(emptyFleetCargo)));
+    }
+
+    private static CargoAPI cargoHolding(float count) {
+        CargoAPI cargo = mock(CargoAPI.class);
+        when(cargo.getQuantity(eq(CargoAPI.CargoItemType.SPECIAL), any())).thenReturn(count);
+        return cargo;
     }
 
     @Test

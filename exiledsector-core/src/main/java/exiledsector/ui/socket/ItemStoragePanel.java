@@ -13,7 +13,6 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.DockedStorage;
-import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -238,7 +237,7 @@ public final class ItemStoragePanel extends HoloPanel {
 
     private static int absorbPlayerCargo() {
         int movedCount = 0;
-        for (CargoAPI cargo : DockedStorage.withPlayerCargo(PlayerFleet.cargoOrNull())) {
+        for (CargoAPI cargo : DockedStorage.withPlayerFleetCargo()) {
             movedCount += ItemStore.get().absorbFrom(cargo);
         }
         return movedCount;

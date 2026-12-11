@@ -3,7 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
-import exiledsector.PlayerFleet;
+import exiledsector.DockedStorage;
 import exiledsector.i18n.Translation;
 import exiledsector.items.schematic.ShipSchematic;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -138,7 +138,8 @@ abstract class SchematicButton {
     }
 
     private void choose(SchematicDialog.Choice choice) {
-        if (choice == SchematicDialog.Choice.CONFIRM && use(PlayerFleet.cargoOrNull(), ShipSkillDataManager.get(memberId))) {
+        if (choice == SchematicDialog.Choice.CONFIRM
+                && use(schematic.firstHoldingOne(DockedStorage.withPlayerFleetCargo()), ShipSkillDataManager.get(memberId))) {
             SkillTreeSounds.socketed();
             refreshHeld();
             refreshCounts();
@@ -149,7 +150,7 @@ abstract class SchematicButton {
     }
 
     private void refreshHeld() {
-        int nowHeld = schematic.heldIn(PlayerFleet.cargoOrNull());
+        int nowHeld = schematic.heldAcross(DockedStorage.withPlayerFleetCargo());
         if (nowHeld != held) {
             held = nowHeld;
             tooltipBody = null;
