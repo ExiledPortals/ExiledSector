@@ -652,12 +652,12 @@ effect|BEAM_WEAPON_FLUX_COST_MULT|12.5	1	<good>12.5%</good> more beam weapon flu
 effect|BEAM_WEAPON_FLUX_COST_MULT|100.0	1	<good>100%</good> more beam weapon flux cost.
 effect|BEAM_WEAPON_FLUX_COST_MULT|-10.0	1	<bad>10%</bad> less beam weapon flux cost.
 effect|BEAM_WEAPON_FLUX_COST_MULT|-12.5	1	<bad>12.5%</bad> less beam weapon flux cost.
-effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|1.0	0	Beam weapon hits split to up to <good>1</good> additional nearby enemy ship <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|10.0	0	Beam weapon hits split to up to <good>10</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|12.5	0	Beam weapon hits split to up to <good>12.5</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|100.0	0	Beam weapon hits split to up to <good>100</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|-10.0	0	Beam weapon hits split to up to <good>-10</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|-12.5	0	Beam weapon hits split to up to <good>-12.5</good> additional nearby enemy ships <good>at full damage</good>. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|1.0	0	Beam weapon hits split to up to <good>1</good> additional nearby non-strikecraft enemy ship <good>at full damage</good>. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|10.0	0	Beam weapon hits split to up to <good>10</good> additional nearby non-strikecraft enemy ships <good>at full damage</good>. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|12.5	0	Beam weapon hits split to up to <good>12.5</good> additional nearby non-strikecraft enemy ships <good>at full damage</good>. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|100.0	0	Beam weapon hits split to up to <good>100</good> additional nearby non-strikecraft enemy ships <good>at full damage</good>. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|-10.0	0	Beam weapon hits split to up to <good>-10</good> additional nearby non-strikecraft enemy ships <good>at full damage</good>. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT|-12.5	0	Beam weapon hits split to up to <good>-12.5</good> additional nearby non-strikecraft enemy ships <good>at full damage</good>. The target acquisition range is half the beam weapon's range.
 effect|BEAM_WEAPON_HARD_FLUX_PERCENT|1.0	0	<good>1%</good> of beam weapon damage to shields is dealt as hard flux.
 effect|BEAM_WEAPON_HARD_FLUX_PERCENT|10.0	0	<good>10%</good> of beam weapon damage to shields is dealt as hard flux.
 effect|BEAM_WEAPON_HARD_FLUX_PERCENT|12.5	0	<good>12.5%</good> of beam weapon damage to shields is dealt as hard flux.
@@ -706,12 +706,12 @@ effect|BEAM_WEAPON_SHIELD_DISRUPTION_PERCENT|12.5	0	Beam weapons disrupt the tar
 effect|BEAM_WEAPON_SHIELD_DISRUPTION_PERCENT|100.0	0	Beam weapons disrupt the target's shields, increasing all shield damage taken by <good>100%</good>.
 effect|BEAM_WEAPON_SHIELD_DISRUPTION_PERCENT|-10.0	0	Beam weapons disrupt the target's shields, increasing all shield damage taken by <good>-10%</good>.
 effect|BEAM_WEAPON_SHIELD_DISRUPTION_PERCENT|-12.5	0	Beam weapons disrupt the target's shields, increasing all shield damage taken by <good>-12.5%</good>.
-effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|1.0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby enemy ship. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|10.0	0	Beam weapon hits split their damage evenly across the target and up to <good>10</good> additional nearby enemy ships. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|12.5	0	Beam weapon hits split their damage evenly across the target and up to <good>12.5</good> additional nearby enemy ships. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|100.0	0	Beam weapon hits split their damage evenly across the target and up to <good>100</good> additional nearby enemy ships. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|-10.0	0	Beam weapon hits split their damage evenly across the target and up to <good>-10</good> additional nearby enemy ships. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
-effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|-12.5	0	Beam weapon hits split their damage evenly across the target and up to <good>-12.5</good> additional nearby enemy ships. Strikecraft are never chosen. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|1.0	0	Beam weapon hits split their damage evenly across the target and up to <good>1</good> additional nearby non-strikecraft enemy ship. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|10.0	0	Beam weapon hits split their damage evenly across the target and up to <good>10</good> additional nearby non-strikecraft enemy ships. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|12.5	0	Beam weapon hits split their damage evenly across the target and up to <good>12.5</good> additional nearby non-strikecraft enemy ships. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|100.0	0	Beam weapon hits split their damage evenly across the target and up to <good>100</good> additional nearby non-strikecraft enemy ships. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|-10.0	0	Beam weapon hits split their damage evenly across the target and up to <good>-10</good> additional nearby non-strikecraft enemy ships. The target acquisition range is half the beam weapon's range.
+effect|BEAM_WEAPON_SPLIT_TARGETS_FLAT|-12.5	0	Beam weapon hits split their damage evenly across the target and up to <good>-12.5</good> additional nearby non-strikecraft enemy ships. The target acquisition range is half the beam weapon's range.
 effect|BEAM_WEAPON_TURN_RATE_MULT|1.0	0	<good>1%</good> more beam weapon turn rate.
 effect|BEAM_WEAPON_TURN_RATE_MULT|10.0	0	<good>10%</good> more beam weapon turn rate.
 effect|BEAM_WEAPON_TURN_RATE_MULT|12.5	0	<good>12.5%</good> more beam weapon turn rate.

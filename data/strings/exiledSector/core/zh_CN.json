@@ -1098,8 +1098,8 @@
     "effect.NO_PHASE_UPKEEP_NEAR_WRECK_RANGE": "位于残骸<good>{value}</good> su范围内时，相位斗篷不消耗幅能维持。",
     "effect.NO_PHASE_UPKEEP_NEAR_WRECK_CAPPED_RANGE": "位于残骸<good>{value}</good> su范围内时，相位斗篷不消耗幅能维持，每次进入相位最多持续<hl>{seconds}</hl>秒。",
 
-    "effect.BEAM_WEAPON_SPLIT_TARGETS_FLAT.other": "光束武器命中时，伤害会平均分摊给目标及附近最多<good>{value}</good>艘额外敌舰，不会选择战机。目标获取范围为该光束武器射程的一半。",
-    "effect.BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT.other": "光束武器命中时，会<good>以全额伤害</good>分裂至附近最多<good>{value}</good>艘额外敌舰，不会选择战机。目标获取范围为该光束武器射程的一半。",
+    "effect.BEAM_WEAPON_SPLIT_TARGETS_FLAT.other": "光束武器命中时，伤害会平均分摊给目标及附近最多<good>{value}</good>艘额外非战机敌舰。目标获取范围为该光束武器射程的一半。",
+    "effect.BEAM_WEAPON_FULL_DAMAGE_SPLIT_TARGETS_FLAT.other": "光束武器命中时，会<good>以全额伤害</good>分裂至附近最多<good>{value}</good>艘额外非战机敌舰。目标获取范围为该光束武器射程的一半。",
     "effect.EXPLODE_ON_DEATH": "本舰被摧毁时会剧烈爆炸，对附近舰船造成最高相当于其最大燃料容量<good>{value}%</good>的高爆伤害，伤害随距离衰减。",
     "effect.EXPLODE_ON_DEATH_AREA_PERCENT": "本舰被摧毁时的爆炸范围提高<good>{value}%</good>。友方舰船依然不能幸免。",
     "effect.NON_BEAM_ENERGY_WEAPON_REFRACTION_CHANCE_PERCENT": "非光束能量武器命中敌方护盾时有<good>{value}%</good>的几率发生折射。",
