@@ -1,5 +1,6 @@
 package exiledsector.data;
 
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.skills.AffinitySteps;
@@ -17,8 +18,11 @@ import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcSynergies;
+import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
+import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.SkillTags;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -45,6 +49,8 @@ class NpcDataTest {
     private static final Set<String> OFFICER_INTENTS = Set.of("expand", "push", "challenge", "defend", "hold");
     private static final Set<String> NEVER_TAKEN = Set.of("ludds_light", "at_any_cost");
     private static final String LONG_RANGE = "long_range";
+    private static final String DEFENSIVE_TARGETING_ARRAY = "defensive_targeting_array";
+    private static final String CARRIER_ROLE = "carrier";
     private static final String STATION_SUBSYSTEM = "station_subsystem";
     private static final String AFFINITY_TYPE = "affinity";
     private static final Set<SkillEffect> AFFINITIES = Set.of(SpecialSkillEffect.LOW_TECH_AFFINITY_FLAT, SpecialSkillEffect.MIDLINE_AFFINITY_FLAT,
@@ -168,6 +174,21 @@ class NpcDataTest {
         List<String> violations = NEVER_TAKEN.stream().sorted().filter(typeId -> !NpcNodeTags.neverTaken(SkillTree.getType(typeId)))
                 .map(typeId -> typeId + " can be taken by NPCs").toList();
         assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void defensiveTargetingArrayFollowsWhetherTheWingsStayWithTheShip() {
+        SkillType defensiveTargetingArray = SkillTree.getType(DEFENSIVE_TARGETING_ARRAY);
+        ShipProfile carrier = ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.FRONT).fighterBays(6).build();
+        NpcWeaponShare roamingWings = new NpcWeaponShare(Map.of(), 0f, Map.of(), 0.5f, 0f);
+        NpcWeaponShare escortWings = new NpcWeaponShare(Map.of(), 0f, Map.of(), 0f, 1f);
+
+        assertEquals(List.of(true, false, false, true, false), List.of(
+                NpcNodeTags.neverTakenBy(defensiveTargetingArray, carrier, roamingWings),
+                NpcNodeTags.takenFirstBy(defensiveTargetingArray, carrier, roamingWings),
+                NpcNodeTags.neverTakenBy(defensiveTargetingArray, carrier, escortWings),
+                NpcNodeTags.takenFirstBy(defensiveTargetingArray, carrier, escortWings),
+                NpcRoles.byId(CARRIER_ROLE).isPayoff(DEFENSIVE_TARGETING_ARRAY)));
     }
 
     @Test

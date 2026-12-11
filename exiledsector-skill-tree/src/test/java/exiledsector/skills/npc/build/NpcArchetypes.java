@@ -83,6 +83,6 @@ public final class NpcArchetypes {
         damageShares.put(DamageType.ENERGY, damage.energy());
         ShipProfile profile = ShipProfileFixture.of(hullSize, shieldType).fighterBays(fighterBays).weaponKinds(EnumSet.copyOf(kindShares.keySet()))
                 .phaseHull(shieldType == ShieldType.PHASE).build();
-        return new Archetype(name, profile, new NpcWeaponShare(kindShares, damage.pointDefense(), damageShares, bomberWingShare));
+        return new Archetype(name, profile, new NpcWeaponShare(kindShares, damage.pointDefense(), damageShares, bomberWingShare, 0f));
     }
 }

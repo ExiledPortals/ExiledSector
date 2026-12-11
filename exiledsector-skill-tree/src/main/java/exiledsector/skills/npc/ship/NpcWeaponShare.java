@@ -15,9 +15,9 @@ import java.util.Map;
 import java.util.Set;
 
 public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefenseShare, Map<DamageType, Float> shareByDamageType,
-                             float bomberWingShare) {
+                             float bomberWingShare, float escortWingShare) {
 
-    public static final NpcWeaponShare NONE = new NpcWeaponShare(Map.of(), 0f, Map.of(), 0f);
+    public static final NpcWeaponShare NONE = new NpcWeaponShare(Map.of(), 0f, Map.of(), 0f, 0f);
     static final float SMALL_MOUNT_WEIGHT = 1f;
     static final float MEDIUM_MOUNT_WEIGHT = 2f;
     static final float LARGE_MOUNT_WEIGHT = 4f;
@@ -53,16 +53,24 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
                 weightByDamageType.merge(weaponSpec.getDamageType(), mountWeight, Float::sum);
             }
         }
-        float bomberWingShare = bomberWingShareOf(variant);
+        WingShares wingShares = wingSharesOf(variant);
         if (totalWeight <= 0f) {
-            return bomberWingShare <= 0f ? NONE : new NpcWeaponShare(Map.of(), 0f, Map.of(), bomberWingShare);
+            return wingShares.none() ? NONE : new NpcWeaponShare(Map.of(), 0f, Map.of(), wingShares.bomber(), wingShares.escort());
         }
-        return shares(weightByKind, weightByDamageType, pointDefenseWeight, totalWeight, bomberWingShare);
+        return shares(weightByKind, weightByDamageType, pointDefenseWeight, totalWeight, wingShares);
     }
 
-    static float bomberWingShareOf(ShipVariantAPI variant) {
+    private record WingShares(float bomber, float escort) {
+
+        boolean none() {
+            return bomber <= 0f && escort <= 0f;
+        }
+    }
+
+    private static WingShares wingSharesOf(ShipVariantAPI variant) {
         int wings = 0;
         int bombers = 0;
+        int escorts = 0;
         int wingSlots = variant.getWings() == null ? 0 : variant.getWings().size();
         for (int wingIndex = 0; wingIndex < wingSlots; wingIndex++) {
             FighterWingSpecAPI wingSpec = variant.getWing(wingIndex);
@@ -73,8 +81,11 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
             if (wingSpec.getRole() == WingRole.BOMBER) {
                 bombers++;
             }
+            if (wingSpec.getRange() <= 0f) {
+                escorts++;
+            }
         }
-        return wings == 0 ? 0f : bombers / (float) wings;
+        return wings == 0 ? new WingShares(0f, 0f) : new WingShares(bombers / (float) wings, escorts / (float) wings);
     }
 
     public static NpcWeaponShare presenceOf(Set<WeaponKind> fittedKinds) {
@@ -82,7 +93,7 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
         for (WeaponKind kind : fittedKinds) {
             shareByKind.put(kind, 1f);
         }
-        return new NpcWeaponShare(shareByKind, 0f, Map.of(), 0f);
+        return new NpcWeaponShare(shareByKind, 0f, Map.of(), 0f, 0f);
     }
 
     public float of(WeaponKind kind) {
@@ -121,12 +132,12 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
     }
 
     private static NpcWeaponShare shares(Map<WeaponKind, Float> weightByKind, Map<DamageType, Float> weightByDamageType, float pointDefenseWeight,
-                                         float totalWeight, float bomberWingShare) {
+                                         float totalWeight, WingShares wingShares) {
         Map<WeaponKind, Float> shareByKind = new EnumMap<>(WeaponKind.class);
         weightByKind.forEach((kind, weight) -> shareByKind.put(kind, weight / totalWeight));
         Map<DamageType, Float> shareByDamageType = new EnumMap<>(DamageType.class);
         weightByDamageType.forEach((damageType, weight) -> shareByDamageType.put(damageType, weight / totalWeight));
-        return new NpcWeaponShare(shareByKind, pointDefenseWeight / totalWeight, shareByDamageType, bomberWingShare);
+        return new NpcWeaponShare(shareByKind, pointDefenseWeight / totalWeight, shareByDamageType, wingShares.bomber(), wingShares.escort());
     }
 
     private static boolean isPointDefense(WeaponSpecAPI weaponSpec) {

@@ -11,6 +11,7 @@ import exiledsector.skills.tags.WeaponKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -23,12 +24,27 @@ class NpcWeaponShareTest {
     private static final ShipProfile CARRIER = ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.FRONT).fighterBays(4)
             .weaponKinds(EnumSet.of(WeaponKind.BALLISTIC)).build();
 
+    private static final float ROAMING_RANGE = 4000f;
+
     private static ShipVariantAPI variantWith(WingRole... roles) {
+        float[] ranges = new float[roles.length];
+        Arrays.fill(ranges, ROAMING_RANGE);
+        return variantWith(roles, ranges);
+    }
+
+    private static ShipVariantAPI variantWithRanges(float... ranges) {
+        WingRole[] roles = new WingRole[ranges.length];
+        Arrays.fill(roles, WingRole.FIGHTER);
+        return variantWith(roles, ranges);
+    }
+
+    private static ShipVariantAPI variantWith(WingRole[] roles, float[] ranges) {
         ShipVariantAPI variant = mock(ShipVariantAPI.class);
         List<String> wingIds = new ArrayList<>();
         for (int wingIndex = 0; wingIndex < roles.length; wingIndex++) {
             FighterWingSpecAPI wing = mock(FighterWingSpecAPI.class);
             when(wing.getRole()).thenReturn(roles[wingIndex]);
+            when(wing.getRange()).thenReturn(ranges[wingIndex]);
             when(variant.getWing(wingIndex)).thenReturn(wing);
             wingIds.add("wing" + wingIndex);
         }
@@ -50,5 +66,29 @@ class NpcWeaponShareTest {
 
         assertEquals(1f, NpcRoleFact.NON_BOMBER_WINGS.valueFor(CARRIER, mixed));
         assertEquals(0f, NpcRoleFact.NON_BOMBER_WINGS.valueFor(CARRIER, bombers));
+    }
+
+    @Test
+    void escortWingShareCountsWingsWithNoEngagementRange() {
+        assertEquals(0.75f, NpcWeaponShare.of(variantWithRanges(0f, 0f, 0f, ROAMING_RANGE)).escortWingShare(), 1e-6f);
+    }
+
+    @Test
+    void carriersWithMostlyEscortWingsHaveEscortWingsAndOthersRoamingWings() {
+        NpcWeaponShare escorts = NpcWeaponShare.of(variantWithRanges(0f, 0f, ROAMING_RANGE));
+        NpcWeaponShare evenSplit = NpcWeaponShare.of(variantWithRanges(0f, ROAMING_RANGE));
+        NpcWeaponShare noWings = NpcWeaponShare.of(variantWithRanges());
+
+        assertEquals(List.of(1f, 0f), List.of(NpcRoleFact.ESCORT_WINGS.valueFor(CARRIER, escorts), NpcRoleFact.ROAMING_WINGS.valueFor(CARRIER, escorts)));
+        assertEquals(List.of(0f, 1f), List.of(NpcRoleFact.ESCORT_WINGS.valueFor(CARRIER, evenSplit), NpcRoleFact.ROAMING_WINGS.valueFor(CARRIER, evenSplit)));
+        assertEquals(List.of(0f, 1f), List.of(NpcRoleFact.ESCORT_WINGS.valueFor(CARRIER, noWings), NpcRoleFact.ROAMING_WINGS.valueFor(CARRIER, noWings)));
+    }
+
+    @Test
+    void shipsWithoutFighterBaysHaveNeitherWingFact() {
+        ShipProfile gunship = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).weaponKinds(EnumSet.of(WeaponKind.BALLISTIC)).build();
+
+        assertEquals(List.of(0f, 0f), List.of(NpcRoleFact.ESCORT_WINGS.valueFor(gunship, NpcWeaponShare.NONE),
+                NpcRoleFact.ROAMING_WINGS.valueFor(gunship, NpcWeaponShare.NONE)));
     }
 }

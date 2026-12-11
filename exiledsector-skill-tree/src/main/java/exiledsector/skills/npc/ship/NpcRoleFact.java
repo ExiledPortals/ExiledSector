@@ -16,6 +16,8 @@ public enum NpcRoleFact {
     POINT_DEFENSE_SHARE,
     FIGHTER_BAYS,
     NON_BOMBER_WINGS,
+    ESCORT_WINGS,
+    ROAMING_WINGS,
     SHIELD,
     NO_SHIELD,
     HEAVY_ARMOUR,
@@ -27,6 +29,7 @@ public enum NpcRoleFact {
 
     public static final int FULL_FIGHTER_BAYS = 3;
     static final float BOMBER_MAJORITY = 0.5f;
+    static final float ESCORT_MAJORITY = 0.5f;
     private static final HullSizeTable HEAVY_ARMOUR_THRESHOLD = new HullSizeTable(Float.MAX_VALUE, 250f, 600f, 1000f, 1400f, Float.MAX_VALUE);
 
     public String id() {
@@ -52,6 +55,8 @@ public enum NpcRoleFact {
             case POINT_DEFENSE_SHARE -> weaponShare.pointDefenseShare();
             case FIGHTER_BAYS -> Math.min(1f, profile.fighterBays() / (float) FULL_FIGHTER_BAYS);
             case NON_BOMBER_WINGS -> profile.fighterBays() > 0 && weaponShare.bomberWingShare() <= BOMBER_MAJORITY ? 1f : 0f;
+            case ESCORT_WINGS -> profile.fighterBays() > 0 && weaponShare.escortWingShare() > ESCORT_MAJORITY ? 1f : 0f;
+            case ROAMING_WINGS -> profile.fighterBays() > 0 && weaponShare.escortWingShare() <= ESCORT_MAJORITY ? 1f : 0f;
             case SHIELD -> isShielded(profile) ? 1f : 0f;
             case NO_SHIELD -> isShielded(profile) ? 0f : 1f;
             case HEAVY_ARMOUR -> heavilyArmoured(profile) ? 1f : 0f;
