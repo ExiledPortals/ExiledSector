@@ -306,6 +306,7 @@ class ChartContentGeneratorTest {
         assertEquals(station.getId() + "-flagship", content.bossFlagshipId());
         assertTrue(inSystem.contains(station));
         verify(station).setAI(null);
+        assertTrue(station.getMemoryWithoutUpdate().getBoolean(ChartStations.IS_HOSTILE_MEMORY_KEY));
         verify(station).setExtendedDetectedAtRange(ChartFleetVisibility.REVEAL_EXTENDED_RANGE);
         assertTrue(station.getMemoryWithoutUpdate().getBoolean(ChartIds.BOSS_MEMORY_KEY));
         assertTrue(station.getMemoryWithoutUpdate().getBoolean(MemFlags.FLEET_FIGHT_TO_THE_LAST));

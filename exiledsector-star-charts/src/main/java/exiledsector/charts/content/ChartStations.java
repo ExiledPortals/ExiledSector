@@ -11,12 +11,18 @@ public final class ChartStations {
 
     public static final String STATION_TAG = ChartIds.PREFIX + "station";
     static final Set<String> RAIDED_FROM_FACTIONS = Set.of(Factions.REMNANTS);
+    static final String IS_HOSTILE_MEMORY_KEY = "$isHostile";
 
     private ChartStations() {
     }
 
     static void mark(CampaignFleetAPI station) {
         station.addTag(STATION_TAG);
+    }
+
+    public static void removeAIStayingHostile(CampaignFleetAPI station) {
+        station.setAI(null);
+        station.getMemoryWithoutUpdate().set(IS_HOSTILE_MEMORY_KEY, true);
     }
 
     public static boolean isStation(CampaignFleetAPI fleet) {

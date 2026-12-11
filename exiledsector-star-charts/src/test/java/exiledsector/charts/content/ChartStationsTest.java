@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.testkit.TestFleet;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -67,6 +68,16 @@ class ChartStationsTest {
         ChartStations.matchStationModeTo(systemWith(joinedThePlayer), false);
 
         verify(joinedThePlayer).setStationMode(true);
+    }
+
+    @Test
+    void aStationWithoutAIStaysHostileWhateverItsFactionThinksOfThePlayer() {
+        CampaignFleetAPI station = TestFleet.fleet().faction(Factions.INDEPENDENT).build();
+
+        ChartStations.removeAIStayingHostile(station);
+
+        verify(station).setAI(null);
+        assertTrue(station.getMemoryWithoutUpdate().getBoolean(ChartStations.IS_HOSTILE_MEMORY_KEY));
     }
 
     @Test

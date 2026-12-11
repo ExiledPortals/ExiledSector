@@ -13,6 +13,7 @@ import exiledsector.charts.anomaly.OrbitSearch;
 import exiledsector.charts.anomaly.RunParticipant;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartSites;
+import exiledsector.charts.content.ChartStations;
 import exiledsector.charts.generation.ChartTier;
 
 import java.util.Random;
@@ -57,7 +58,7 @@ abstract class LaunchingStation implements ContentPlacer, RunParticipant {
             station.getMemoryWithoutUpdate().set(DAMAGED_STATION_KEY, true);
         }
         site.addFleet(station, orbit.position());
-        station.setAI(null);
+        ChartStations.removeAIStayingHostile(station);
         station.setCircularOrbitWithSpin(orbit.focus(), orbit.angle(), orbit.radius(), orbit.days(), StationRules.STATION_SPIN,
                 StationRules.STATION_SPIN);
         site.addScript(manager(station, site.runId(), site.tier(), random.nextLong()));

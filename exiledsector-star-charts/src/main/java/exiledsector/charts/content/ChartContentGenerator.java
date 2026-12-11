@@ -540,7 +540,7 @@ public final class ChartContentGenerator {
                 ChartEnemyShipEffects.grant(station, chartContext);
                 addStationLoot(station);
                 launch(station, FleetRole.STATION_GUARD, () -> {
-                    station.setAI(null);
+                    ChartStations.removeAIStayingHostile(station);
                     anchorStation(station, anchor, stationRandom);
                 });
                 bossFleet = station;

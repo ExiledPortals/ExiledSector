@@ -7,6 +7,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.content.ChartAnomalyFleets;
+import exiledsector.charts.content.ChartStations;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.i18n.Translation;
@@ -48,7 +49,7 @@ final class ArmedPost {
         float radius = post.getRadius() + ListeningPostRules.ARMED_POST_GAP;
         Vector2f at = new Vector2f(post.getLocation().x + radius, post.getLocation().y);
         site.addFleet(station, at);
-        station.setAI(null);
+        ChartStations.removeAIStayingHostile(station);
         station.setCircularOrbitWithSpin(post, angle, radius, ListeningPostRules.ARMED_POST_ORBIT_DAYS, STATION_SPIN, STATION_SPIN);
         station.addEventListener(listener);
         return station;

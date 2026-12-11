@@ -113,6 +113,7 @@ class LaunchingStationTest {
         assertTrue(low.getMemoryWithoutUpdate().getBoolean(ChartIds.fleetRunKey(RUN_ID)));
         verify(system).addEntity(low);
         verify(low).setAI(null);
+        assertTrue(low.getMemoryWithoutUpdate().getBoolean("$isHostile"));
         verify(low).setCircularOrbitWithSpin(eq(star), anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat());
     }
 
