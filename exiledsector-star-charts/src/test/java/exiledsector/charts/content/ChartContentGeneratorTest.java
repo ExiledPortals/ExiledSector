@@ -184,6 +184,17 @@ class ChartContentGeneratorTest {
     }
 
     @Test
+    void fleetsNeverCostReputationAndNeverRecogniseThePlayer() {
+        generate(3L, 6);
+
+        assertFalse(engine.fleets.isEmpty());
+        for (CampaignFleetAPI fleet : engine.fleets) {
+            assertTrue(fleet.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_NO_REP_IMPACT));
+            assertFalse(fleet.getMemoryWithoutUpdate().contains(MemFlags.MEMORY_KEY_SAW_PLAYER_WITH_TRANSPONDER_ON));
+        }
+    }
+
+    @Test
     void fleetsAreHostileStayPutNeverDespawnAndCarryTheirTierAndRun() {
         generate(3L, 6);
 

@@ -36,7 +36,6 @@ public class ChartContentListener implements FleetEventListener {
         if (!ChartRuns.hasRun()) {
             return;
         }
-        runSafely(() -> ChartTransponderReputation.battleOccurred(battle));
         runSafely(() -> OfficerSightings.battleOccurred(battle));
         runSafely(() -> OfficerTurns.battleOccurred(battle, primaryWinner));
     }
