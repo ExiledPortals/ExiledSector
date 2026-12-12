@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.BattleCreationContext;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.mission.FleetSide;
@@ -28,11 +29,13 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
     private TickTimer checkTimer = new TickTimer(CHECK_SECONDS);
     private int maxShipSize = ExcavationRules.MAX_SHIP_SIZE;
     private float sightRadiusPercent;
+    private ShaftDeploymentScreen deploymentScreen = new ShaftDeploymentScreen();
 
     @Override
     public void init(CombatEngineAPI engine) {
         this.engine = isExcavationBattle(engine) ? engine : null;
         checkTimer = new TickTimer(CHECK_SECONDS);
+        deploymentScreen = new ShaftDeploymentScreen();
         if (this.engine == null) {
             return;
         }
@@ -61,10 +64,24 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
         if (engine == null) {
             return;
         }
+        trimDeploymentScreen();
         if (!checkTimer.advance(amount)) {
             return;
         }
         checkField(engine);
+    }
+
+    @Override
+    public void renderInUICoords(ViewportAPI viewport) {
+        if (engine != null) {
+            trimDeploymentScreen();
+        }
+    }
+
+    private void trimDeploymentScreen() {
+        if (engine.isPaused()) {
+            deploymentScreen.holdBackFromCurrentState(maxShipSize);
+        }
     }
 
     static boolean isExcavationBattle(CombatEngineAPI engine) {

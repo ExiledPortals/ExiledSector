@@ -14,6 +14,6 @@ final class GameStates {
     }
 
     static Object current() throws Throwable {
-        return UiReflection.call(appDriver(), "getCurrentState");
+        return UiReflection.currentAppState();
     }
 }

@@ -42,8 +42,24 @@ public final class UiReflection {
     private static final Map<Class<?>, Map<Class<?>, Object>> FIELDS = new HashMap<>();
     private static final Map<Class<?>, Map<String, Object>> FIELDS_BY_NAME = new HashMap<>();
     private static final Map<Class<?>, Map<Class<?>, Object[]>> METHODS_BY_RETURN_TYPE = new HashMap<>();
+    private static final Map<Class<?>, Map<String, List<Object>>> FIELDS_WITH_METHOD = new HashMap<>();
+    private static final String APP_DRIVER = "com.fs.state.AppDriver";
 
     private UiReflection() {
+    }
+
+    public static Object currentAppState() throws Throwable {
+        return call(callStatic(Class.forName(APP_DRIVER), "getInstance"), "getCurrentState");
+    }
+
+    public static List<Object> fieldValuesWithMethod(Object target, String methodName, int parameterCount) throws Throwable {
+        if (target == null) return List.of();
+        List<Object> values = new ArrayList<>();
+        for (Object field : fieldsWithMethod(target.getClass(), methodName, parameterCount)) {
+            Object value = FIELD_GET.invoke(field, target);
+            if (value != null) values.add(value);
+        }
+        return values;
     }
 
     public static Object call(Object target, String name) throws Throwable {
@@ -269,6 +285,25 @@ public final class UiReflection {
             }
         }
         byType.put(valueType, found);
+        return found;
+    }
+
+    private static List<Object> fieldsWithMethod(Class<?> type, String methodName, int parameterCount) throws Throwable {
+        Map<String, List<Object>> byMethod = FIELDS_WITH_METHOD.computeIfAbsent(type, key -> new HashMap<>());
+        String methodKey = methodName + "/" + parameterCount;
+        List<Object> cached = byMethod.get(methodKey);
+        if (cached != null) return cached;
+        List<Object> found = new ArrayList<>();
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Object candidate : (Object[]) GET_DECLARED_FIELDS.invoke(current)) {
+                Class<?> fieldType = (Class<?>) FIELD_TYPE.invoke(candidate);
+                if (((int) FIELD_MODIFIERS.invoke(candidate) & STATIC_MODIFIER) == 0 && !fieldType.isPrimitive()
+                        && method(fieldType, methodName, parameterCount) != NONE && (boolean) FIELD_TRY_SET_ACCESSIBLE.invoke(candidate)) {
+                    found.add(candidate);
+                }
+            }
+        }
+        byMethod.put(methodKey, found);
         return found;
     }
 
