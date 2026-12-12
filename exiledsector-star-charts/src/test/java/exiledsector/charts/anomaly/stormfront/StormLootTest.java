@@ -73,8 +73,9 @@ class StormLootTest {
     }
 
     private static ItemDefinition definition(String id, ItemKind kind, boolean unique) {
-        TestItemDefinition definition = TestItemDefinition.definition(id, kind).prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f));
-        return (unique ? definition.unique() : definition).build();
+        TestItemDefinition definition = TestItemDefinition.definition(id, kind);
+        return (unique ? definition.unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "HULL_PERCENT", 4f, 6f, 1f))
+                : definition.prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f))).build();
     }
 
     private static ItemData dropped(String definitionId, long seed) {

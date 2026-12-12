@@ -61,8 +61,8 @@ class ItemCraftingTest {
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, "bridge", HullItemRows.MILITARY_PREFIXES,
                         HullItemRows.MILITARY_SUFFIXES))
-                .put(HullItemRows.row("relic_a", "reactor", "HULL_MULT:4:6; ARMOR_PERCENT:6:9").put("unique", "TRUE"))
-                .put(HullItemRows.row("relic_b", "crew_quarters", "FLUX_CAPACITY_MULT:4:6").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow("relic_a", "reactor", "HULL_MULT:4:6; ARMOR_PERCENT:6:9"))
+                .put(HullItemRows.uniqueRow("relic_b", "crew_quarters", "FLUX_CAPACITY_MULT:4:6")));
         ItemNames.registerWords(new JSONObject().put(HullItemRows.MILITARY, new JSONObject().put("style", "codename")
                 .put("first", new JSONArray(List.of("Thule"))).put("second", new JSONArray(List.of("Doctrine")))));
     }
@@ -112,13 +112,20 @@ class ItemCraftingTest {
     }
 
     @Test
-    void uniquesCannotBeAugmentedButCanBeTunedAndMetamorphosed() {
+    void uniquesNeverGainLoseSwapOrLockModifiersButCanBeTunedCorruptedAndMetamorphosedUntilCorrupted() {
         Item unique = store.add(ItemDefinitions.get("relic_a"), 5L);
 
-        assertFalse(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, unique, definition -> true));
+        for (Nanoswarm modifierChange : List.of(Nanoswarm.AUGMENTATION, Nanoswarm.RESHAPING, Nanoswarm.ANNULMENT, Nanoswarm.IMMUTABLE)) {
+            assertFalse(ItemCrafting.canUse(modifierChange, unique, definition -> true), modifierChange.name());
+        }
         assertTrue(ItemCrafting.canUse(Nanoswarm.TUNING, unique, definition -> true));
+        assertTrue(ItemCrafting.canUse(Nanoswarm.CORRUPTION, unique, definition -> true));
         assertTrue(ItemCrafting.canUse(Nanoswarm.METAMORPH, unique, definition -> true));
         assertFalse(ItemCrafting.canUse(Nanoswarm.METAMORPH, common(), definition -> true));
+
+        unique.corrupt(CorruptionOutcome.NOTHING);
+        assertFalse(ItemCrafting.canUse(Nanoswarm.METAMORPH, unique, definition -> true));
+        assertEquals("ui.craftingBench.notice.corruptedItem", ItemCrafting.verdict(Nanoswarm.METAMORPH, unique, definition -> true, List.of()).refusalKey());
     }
 
     @Test

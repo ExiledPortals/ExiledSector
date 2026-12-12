@@ -102,7 +102,7 @@ export function dropSourceIssues(model: DropSourcesModel, catalogue: Map<string,
     const modifier = catalogue.get(row.modifierId);
     if (!modifier) {
       issues.push(`${BIOME_MODIFIERS_FILE_NAME} lists ${row.modifierId}, which is not a modifier`);
-    } else if (modifier.slot === 'implicit') {
+    } else if (modifier.slot !== 'prefix' && modifier.slot !== 'suffix') {
       issues.push(`${BIOME_MODIFIERS_FILE_NAME} lists ${modifier.id}, but biome drops need a prefix or suffix`);
     }
   }

@@ -17,7 +17,7 @@ import {
   familyItemTypes,
   idConventionIssue,
   MODIFIER_SLOT_LABELS,
-  MODIFIER_SLOTS,
+  familySlots,
   newModifierLine,
   suggestedModifierId,
   TAGLESS,
@@ -128,7 +128,7 @@ export function ModifierForm({ document, model, vocabulary, family, modifier, in
         />
         <Select
           label="Slot"
-          data={MODIFIER_SLOTS.map((slot) => ({ value: slot, label: MODIFIER_SLOT_LABELS[slot] }))}
+          data={familySlots(family).map((slot) => ({ value: slot, label: MODIFIER_SLOT_LABELS[slot] }))}
           value={modifier.slot}
           onChange={(value) => value && edit((draft) => void (draft.slot = value))}
           allowDeselect={false}

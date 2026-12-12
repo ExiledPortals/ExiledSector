@@ -273,8 +273,9 @@ class WormholeAnchorTest {
 
         assertTrue(hegemony.socketRefusal().allowed());
         assertEquals(ABYSS_ANCHOR + " name can't be installed: it is inert while the Abyss volume is turned off.", abyss.socketRefusal().text(abyss.name()));
-        assertEquals(List.of("Leads to the Hegemony volume."), hegemony.statusLines().stream().map(StyledText::plain).toList());
-        assertEquals(2, abyss.statusLines().size());
+        assertEquals(List.of(), hegemony.statusLines());
+        assertEquals(List.of("Leads to the Hegemony volume."), hegemony.effectLines(false).stream().map(StyledText::plain).toList());
+        assertEquals(1, abyss.statusLines().size());
         assertEquals("wormhole anchor", abyss.kindName());
     }
 
@@ -284,9 +285,9 @@ class WormholeAnchorTest {
         List<String> abyssLines = TestItems.tooltipLines(anchor(ABYSS_ANCHOR)).stream().map(StyledText::plain).toList();
         List<String> beaconLines = TestItems.tooltipLines(anchor(BEACON)).stream().map(StyledText::plain).toList();
 
-        assertEquals(List.of("Opens a wormhole."), hegemonyLines);
+        assertEquals(List.of("Opens a wormhole.", "Leads to the Hegemony volume."), hegemonyLines);
         assertTrue(abyssLines.get(1).startsWith("Inert while the Abyss volume is turned off."), abyssLines.get(1));
-        assertEquals("Inert until you recover or own the Exoship.", beaconLines.get(beaconLines.size() - 1));
+        assertTrue(beaconLines.contains("Inert until you recover or own the Exoship."), beaconLines.toString());
     }
 
     @Test

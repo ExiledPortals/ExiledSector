@@ -47,7 +47,7 @@ class LuckyRollsTest {
                 plate(EMITTER).suffixes(shield).build(),
                 plate(HYBRID).prefixes(hull).suffixes(shield).build(),
                 plate(FIXED).prefixes(PoolEntry.of(ModifierSlot.PREFIX, HULL_EFFECT, 5f, 5f, 1f)).build(),
-                plate(RELIC).unique().prefixes(hull).build()));
+                plate(RELIC).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, HULL_EFFECT, LOWEST_HULL_ROLL, HIGHEST_HULL_ROLL, 1f)).build()));
         TestImplicits.loadSections(new JSONArray().put(new JSONObject().put("section", "armor_plating")
                 .put("implicits", "ARMOR_PERCENT:" + (int) LOWEST_HULL_ROLL + ":" + (int) HIGHEST_HULL_ROLL)));
     }

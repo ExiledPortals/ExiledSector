@@ -58,8 +58,8 @@ class ItemNamesTest {
                         .put("name", "Industrial-grade Bridge"))
                 .put(HullItemRows.row("consumer_bridge", "bridge", "HULL_MULT:4:6")
                         .put("name", "Consumer-grade Bridge"))
-                .put(HullItemRows.row("relic", "reactor", "HULL_MULT:4:6; ARMOR_PERCENT:6:9; FLUX_CAPACITY_MULT:4:6")
-                        .put("name", "Omega Shard").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow("relic", "reactor", "HULL_MULT:4:6; ARMOR_PERCENT:6:9; FLUX_CAPACITY_MULT:4:6")
+                        .put("name", "Omega Shard")));
     }
 
     private static JSONObject words(String style, List<String> firstWords, List<String> secondWords, List<String> models) throws Exception {

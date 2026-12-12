@@ -48,6 +48,7 @@ public final class ItemDataIntegrity {
     static final String HYBRID_ID_PREFIX = "HYBRID_";
     public static final int FIRST_DATA_LINE = 2;
     static final String TAG_BESIDE_ANCESTOR = " beside its ancestor ";
+    private static final List<ModifierScope> UNIQUE_SCOPES = List.of(ModifierScope.HULL_ITEM, ModifierScope.UNIQUE_SUBROUTINE);
     private static final Logger LOG = Logger.getLogger(ItemDataIntegrity.class);
     private static final DomainContributions<ItemDataRules> RULES = DomainContributions.fromEveryDomain(ExiledSectorDomain::itemDataRules);
 
@@ -165,13 +166,17 @@ public final class ItemDataIntegrity {
             String slotText = ModCsv.text(row, "affix");
             ModifierSlot slot = ModifierSlot.byIdOrNull(slotText);
             if (slot == null) {
-                error(file, line, modifierId + " has slot \"" + slotText + "\"; expected implicit, prefix or suffix");
+                error(file, line, modifierId + " has slot \"" + slotText + "\"; expected implicit, prefix, suffix or unique");
             }
             Set<ModifierScope> scopes = checkScopes(file, line, modifierId, ModCsv.text(row, "scopes"));
             checkScopeSlots(file, line, modifierId, scopes, slot);
-            if (scopes.contains(ModifierScope.UNIQUE_SUBROUTINE) && slot != null && slot != ModifierSlot.PREFIX) {
+            if (scopes.contains(ModifierScope.UNIQUE_SUBROUTINE) && slot != null && slot != ModifierSlot.UNIQUE) {
                 error(file, line, modifierId + " rolls on " + ModifierScope.UNIQUE_SUBROUTINE.id() + ", so its slot must be "
-                        + ModifierSlot.PREFIX.id());
+                        + ModifierSlot.UNIQUE.id());
+            }
+            if (slot == ModifierSlot.UNIQUE && !UNIQUE_SCOPES.containsAll(scopes)) {
+                error(file, line, modifierId + " is a unique modifier, so it only rolls on "
+                        + UNIQUE_SCOPES.stream().map(ModifierScope::id).collect(Collectors.joining(" or ")));
             }
             if (scopes.contains(ModifierScope.DOCTRINE) && slot != null && slot != ModifierSlot.PREFIX) {
                 error(file, line, modifierId + " rolls on " + ModifierScope.DOCTRINE.id() + ", so its slot must be " + ModifierSlot.PREFIX.id());
@@ -344,9 +349,26 @@ public final class ItemDataIntegrity {
                 }
             }
             boolean unique = ModCsv.isTrue(row, "unique");
+            String prefixesText = ModCsv.text(row, ItemDefinition.PREFIXES_COLUMN);
+            String suffixesText = ModCsv.text(row, ItemDefinition.SUFFIXES_COLUMN);
+            String linesText = ModCsv.text(row, ItemDefinition.UNIQUE_LINES_COLUMN);
             List<ModifierRow> pool = new ArrayList<>();
-            checkPool(file, line, definitionId, ModCsv.text(row, "prefixes"), ModifierSlot.PREFIX, itemType, unique, pool);
-            checkPool(file, line, definitionId, ModCsv.text(row, "suffixes"), ModifierSlot.SUFFIX, itemType, unique, pool);
+            if (unique) {
+                if (!prefixesText.isEmpty() || !suffixesText.isEmpty()) {
+                    error(file, line, definitionId + " is unique, so its modifiers belong in " + ItemDefinition.UNIQUE_LINES_COLUMN
+                            + ", not in prefixes or suffixes");
+                }
+                checkPool(file, line, definitionId, linesText, ModifierSlot.UNIQUE, itemType, true, pool);
+                if (pool.isEmpty()) {
+                    error(file, line, definitionId + " is unique but has no " + ItemDefinition.UNIQUE_LINES_COLUMN);
+                }
+                return;
+            }
+            if (!linesText.isEmpty()) {
+                error(file, line, definitionId + " lists " + ItemDefinition.UNIQUE_LINES_COLUMN + ", but only uniques have them");
+            }
+            checkPool(file, line, definitionId, prefixesText, ModifierSlot.PREFIX, itemType, false, pool);
+            checkPool(file, line, definitionId, suffixesText, ModifierSlot.SUFFIX, itemType, false, pool);
             if (pool.isEmpty()) {
                 error(file, line, definitionId + " has no prefixes or suffixes");
             }
@@ -378,6 +400,10 @@ public final class ItemDataIntegrity {
             ModifierReference reference = ModifierReference.parse(entryText);
             if (!reference.hasShape(true, true)) {
                 error(file, line, definitionId + " entry \"" + entryText + "\" is not @ID, @ID:weight, @ID:tMIN-MAX or @ID:weight:tMIN-MAX");
+                continue;
+            }
+            if (slot == ModifierSlot.UNIQUE && !reference.hasShape(false, false)) {
+                error(file, line, definitionId + " line \"" + entryText + "\" has a weight or tier range, but a unique rolls every line");
                 continue;
             }
             if (reference.weightText() != null) {
@@ -615,8 +641,9 @@ public final class ItemDataIntegrity {
             }
         });
         for (ModifierRow modifier : modifiersById.values()) {
-            if (modifier.slot() == ModifierSlot.IMPLICIT && modifier.named()) {
-                warning(modifier.file(), modifier.line(), modifier.id() + " is an implicit, and implicits never show a name");
+            if (modifier.slot() != null && !modifier.slot().isAffix() && modifier.named()) {
+                warning(modifier.file(), modifier.line(), modifier.id() + " is " + (modifier.slot() == ModifierSlot.UNIQUE ? "a unique modifier" : "an implicit")
+                        + ", and only prefixes and suffixes show a name");
             }
         }
     }
@@ -627,7 +654,7 @@ public final class ItemDataIntegrity {
             error(file, line, ownerId + " reserves " + modifierId + ", which is not in " + ItemModifiers.dataPath());
             return;
         }
-        if (modifier.slot() == ModifierSlot.IMPLICIT) {
+        if (modifier.slot() != null && !modifier.slot().isAffix()) {
             error(file, line, ownerId + " reserves " + modifierId + ", but only a prefix or suffix can be reserved");
         }
         for (ModifierScope scope : scopes) {

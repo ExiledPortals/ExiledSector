@@ -3,6 +3,7 @@ package exiledsector.charts.effect;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ProjectFiles;
+import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.PoolEntry;
@@ -68,10 +69,10 @@ class ChartEnemyAurasTest {
 
     @Test
     void anAuraCarriesEveryLineOfItsHullItemAtItsHullSize() {
-        ItemDefinitions.register(List.of(TestItemDefinition.definition("unique_haste")
-                .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "AURA_TOP_SPEED_PERCENT", 2.5f, 2.5f, 1f),
-                        PoolEntry.of(ModifierSlot.PREFIX, "AURA_MANEUVERABILITY_PERCENT", 2f, 4f, 1f),
-                        PoolEntry.of(ModifierSlot.PREFIX, "NOT_AN_EFFECT", 1f, 1f, 1f)).build()));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition("unique_haste").unique()
+                .uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "AURA_TOP_SPEED_PERCENT", 2.5f, 2.5f, 1f),
+                        PoolEntry.of(ModifierSlot.UNIQUE, "AURA_MANEUVERABILITY_PERCENT", 2f, 4f, 1f),
+                        PoolEntry.of(ModifierSlot.UNIQUE, "NOT_AN_EFFECT", 1f, 1f, 1f)).build()));
 
         List<SkillTypeEffect> effects = ChartEnemyAuras.effects("unique_haste", HullSize.CRUISER);
         assertTrue(ChartEnemyAuras.effects("unique_missing", HullSize.CRUISER).isEmpty());
@@ -86,8 +87,8 @@ class ChartEnemyAurasTest {
         ChartModifier modifier = ChartModifier.CHART_ENEMY_ANGER_AURA_SHIPS;
 
         assertFalse(modifier.canRoll());
-        ItemDefinitions.register(List.of(TestItemDefinition.definition("unique_anger").name("Andrada's Anger")
-                .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT", 7f, 7f, 1f)).build()));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition("unique_anger").name("Andrada's Anger").unique()
+                .uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "AURA_ADDED_HIGH_EXPLOSIVE_DAMAGE_FLAT", 7f, 7f, 1f)).build()));
 
         assertTrue(modifier.canRoll());
         assertEquals("3 ships in each enemy fleet have the aura of Andrada's Anger", modifier.description(3f).plain());
@@ -114,8 +115,9 @@ class ChartEnemyAurasTest {
             String auraName = name.substring(ENEMY_AURA_MODIFIER_PREFIX.length(), name.length() - ENEMY_AURA_MODIFIER_SUFFIX.length());
             JSONObject hullItem = hullItems.get("unique_" + auraName.toLowerCase());
             assertTrue(hullItem != null && "true".equals(hullItem.optString("unique", "")), name + " names a unique hull item");
-            assertTrue(hullItem.optString("suffixes", "").isBlank(), name + " names a hull item without suffixes");
-            for (String reference : hullItem.optString("prefixes", "").split(";")) {
+            assertTrue(hullItem.optString("prefixes", "").isBlank() && hullItem.optString("suffixes", "").isBlank(),
+                    name + " names a hull item without prefixes or suffixes");
+            for (String reference : hullItem.optString(ItemDefinition.UNIQUE_LINES_COLUMN, "").split(";")) {
                 assertTrue(reference.trim().startsWith("@AURA_"), name + " names a hull item with only aura modifiers, found " + reference);
             }
         }

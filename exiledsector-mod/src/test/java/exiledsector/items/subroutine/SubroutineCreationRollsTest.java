@@ -13,6 +13,7 @@ import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.ItemRarity;
+import exiledsector.items.modifier.SlottedLine;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TestTrees;
@@ -68,6 +69,10 @@ class SubroutineCreationRollsTest {
 
     private static List<String> plainLines(Item item) {
         return item.headerLines().stream().map(StyledText::plain).toList();
+    }
+
+    private static List<String> explicitLines(Item item) {
+        return item.effectLines(false).stream().map(StyledText::plain).toList();
     }
 
     @Test
@@ -159,7 +164,7 @@ class SubroutineCreationRollsTest {
 
         assertEquals(List.of(), volume.rolledNodeIds());
         assertEquals(List.of(), stored(BYPASS, 3L).rolledNodeIds());
-        assertTrue(plainLines(volume).stream().noneMatch(line -> line.startsWith("Allocates")), plainLines(volume).toString());
+        assertTrue(explicitLines(volume).stream().noneMatch(line -> line.startsWith("Allocates")), explicitLines(volume).toString());
     }
 
     @Test
@@ -234,13 +239,14 @@ class SubroutineCreationRollsTest {
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> List.of("removed_node"));
         Subroutine orphaned = stored(VOLUME, 2L);
 
-        assertTrue(plainLines(known).contains("Allocates Safety Overrides"), plainLines(known).toString());
+        assertTrue(explicitLines(known).contains("Allocates Safety Overrides"), explicitLines(known).toString());
+        assertTrue(plainLines(known).stream().noneMatch(line -> line.startsWith("Allocates")), plainLines(known).toString());
         assertEquals(List.of("removed_node"), orphaned.rolledNodeIds());
-        assertTrue(plainLines(orphaned).contains("Allocates an unknown node (no longer in the skill tree)"), plainLines(orphaned).toString());
+        assertTrue(explicitLines(orphaned).contains("Allocates an unknown node (no longer in the skill tree)"), explicitLines(orphaned).toString());
     }
 
     @Test
-    void theExpandedTooltipListsOnlyTheEffectsOfEachAllocatedNode() {
+    void eachAllocatedNodeIsAnExplicitLineWhoseDetailsAreOnlyThatNodesEffects() {
         SkillType keystone = TestTrees.type("test_keystone", "Safety Overrides", SkillTier.KEYSTONE)
                 .effects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f))).flavour("Crew notes").build();
         TestTrees.node("notable_a", keystone);
@@ -248,16 +254,20 @@ class SubroutineCreationRollsTest {
         Subroutine volume = stored(VOLUME, 1L);
         List<String> effectLines = SkillNode.describeEffects(keystone, null).stream().map(DescriptionLine::plain).toList();
 
-        List<Subroutine.AllocatedNodeEffects> allocated = volume.allocatedNodeEffects(null);
-        List<String> expandedLines = volume.allocationLines(List.of(), true, null).stream().map(StyledText::plain).toList();
+        List<SlottedLine> explicit = volume.slottedEffectLines(false, null);
+        List<String> expandedLines = volume.effectLines(true).stream().map(StyledText::plain).toList();
+        List<String> idleLines = volume.effectLines(false, null, List.of(NodeGrantStatus.of("notable_a", NodeGrantStatus.State.BY_PATH)))
+                .stream().map(StyledText::plain).toList();
 
-        assertEquals(1, allocated.size());
-        assertEquals("Safety Overrides", allocated.get(0).nodeName());
-        assertEquals(effectLines, allocated.get(0).effectLines().stream().map(StyledText::plain).toList());
+        assertEquals(List.of("Allocates Safety Overrides"),
+                explicit.stream().map(line -> line.text().plain()).toList());
+        assertEquals("Safety Overrides", explicit.get(0).detailTitle());
+        assertEquals(effectLines, explicit.get(0).details().stream().map(StyledText::plain).toList());
         assertFalse(effectLines.isEmpty());
-        assertTrue(expandedLines.containsAll(effectLines.stream().map(line -> "| " + line).toList()), expandedLines.toString());
+        assertTrue(expandedLines.containsAll(effectLines.stream().map(line -> "- " + line).toList()), expandedLines.toString());
         assertTrue(expandedLines.stream().noneMatch(line -> line.contains("Crew notes")), expandedLines.toString());
-        assertTrue(stored(BYPASS, 1L).allocatedNodeEffects(null).isEmpty());
+        assertEquals("Allocates Safety Overrides (idle: already allocated)", idleLines.get(0));
+        assertTrue(explicitLines(stored(BYPASS, 1L)).stream().noneMatch(line -> line.startsWith("Allocates")));
     }
 
     @Test

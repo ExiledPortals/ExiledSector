@@ -76,8 +76,7 @@ public final class ItemCrafting {
             return UseVerdict.ALLOW;
         }
         if (canUse(craftingItem, item, allowedUniques)) {
-            return UseVerdict.refused(craftingItem == Nanoswarm.METAMORPH
-                    ? "ui.craftingBench.notice.inhibitorBlocksMetamorph" : "ui.craftingBench.notice.inhibitorBlocks");
+            return UseVerdict.refused("ui.craftingBench.notice.inhibitorBlocks");
         }
         if (item == null) {
             return UseVerdict.refused("ui.craftingBench.notice.loadFirst");
@@ -104,10 +103,6 @@ public final class ItemCrafting {
 
     public static boolean isLockedFromCraftingItem(ItemDefinition definition) {
         return definition != null && ItemTypes.lockedFromCraftingItem(definition);
-    }
-
-    public static boolean inhibitorBlocksMetamorph(Item item, Set<ModifierSlot> inhibited) {
-        return item != null && item.explicits().stream().anyMatch(rolled -> inhibited.contains(rolled.slot()));
     }
 
     public static Set<CraftingInhibitor> inhibitorsSpentBy(CraftingMaterialFamily craftingItem, Item item, Collection<CraftingInhibitor> inhibitors) {
@@ -282,14 +277,16 @@ public final class ItemCrafting {
     }
 
     public static boolean canMakeImmutable(Item item, Set<ModifierSlot> inhibited) {
-        return item.explicits().size() >= MIN_IMMUTABLE_MODIFIERS && !item.hasImmutableModifier() && !immutableCandidates(item.explicits(), inhibited).isEmpty();
+        ItemDefinition definition = item.definition();
+        return definition != null && !definition.unique() && item.explicits().size() >= MIN_IMMUTABLE_MODIFIERS && !item.hasImmutableModifier()
+                && !immutableCandidates(item.explicits(), inhibited).isEmpty();
     }
 
     public static Item makeImmutable(Item item, Random random, Set<ModifierSlot> inhibited) {
-        List<Integer> candidates = immutableCandidates(item.explicits(), inhibited);
-        if (item.explicits().size() < MIN_IMMUTABLE_MODIFIERS || item.hasImmutableModifier() || candidates.isEmpty()) {
+        if (!canMakeImmutable(item, inhibited)) {
             return null;
         }
+        List<Integer> candidates = immutableCandidates(item.explicits(), inhibited);
         List<RolledModifier> modifiers = new ArrayList<>(item.explicits());
         int lockedIndex = candidates.get(random.nextInt(candidates.size()));
         modifiers.set(lockedIndex, modifiers.get(lockedIndex).asImmutable());

@@ -173,7 +173,7 @@ public final class RadiusUniques {
         if (definition == null) {
             return false;
         }
-        for (PoolEntry entry : definition.prefixes()) {
+        for (PoolEntry entry : definition.uniqueModifiers()) {
             for (ModifierLine line : entry.modifier().lines()) {
                 if (effect.name().equals(line.effectName())) {
                     return true;

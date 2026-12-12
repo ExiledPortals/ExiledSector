@@ -14,7 +14,6 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierSlot;
 import exiledsector.i18n.StyledText;
 import exiledsector.ui.inspect.CodexModifierTable;
 import org.apache.log4j.Logger;
@@ -77,7 +76,7 @@ public final class Engrams {
     static Engram parse(CsvRows csv, JSONObject row, String id) {
         String modifierId = ModCsv.text(row, "modifier");
         Modifier modifier = ItemModifiers.get(modifierId);
-        if (modifier == null || modifier.slot() == ModifierSlot.IMPLICIT) {
+        if (modifier == null || !modifier.slot().isAffix()) {
             csv.skipRow(id, "modifier " + modifierId + " is not a prefix or suffix in " + ItemModifiers.dataPath());
             return null;
         }

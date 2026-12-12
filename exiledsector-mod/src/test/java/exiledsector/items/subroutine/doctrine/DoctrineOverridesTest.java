@@ -3,6 +3,7 @@ package exiledsector.items.subroutine.doctrine;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.TestSaves;
+import exiledsector.i18n.StyledText;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -118,6 +119,23 @@ class DoctrineOverridesTest {
 
     private static void registerType(SkillType type) {
         SkillTree.registerType(type);
+    }
+
+    private static List<String> plainLines(List<StyledText> lines) {
+        return lines.stream().map(StyledText::plain).toList();
+    }
+
+    @Test
+    void anArchivesRevisionAndWhatItDoesAreExplicitLinesWhileItsRadiusStaysAProperty() {
+        Subroutine rewrite = (Subroutine) ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(REWRITE), 3L));
+        Subroutine augment = (Subroutine) ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(AUGMENT), 3L));
+
+        assertEquals(List.of(DoctrineText.revisionLine(REWRITE, rewrite.firmwareRevision()).plain(),
+                "Rewrites small nodes in its radius into doctrine small nodes.", "Rewrites notables in its radius into doctrine notables.",
+                "Rewrites keystones in its radius into doctrine keystones."), plainLines(rewrite.effectLines(false)));
+        assertEquals("Grants 1 to 2 additional doctrine lines to each node in its radius.", plainLines(augment.effectLines(false)).get(1));
+        assertEquals(List.of(SubroutineRadius.radiusLine(exiledsector.skills.radius.RadiusSize.LARGE).plain()), plainLines(rewrite.kindLines()));
+        assertEquals(4, rewrite.slottedEffectLines(true, null).stream().filter(line -> line.caption() && line.text().plain().equals("Unique")).count());
     }
 
     private static JSONObject archiveRow(String id, String behaviour, String radius) throws Exception {
@@ -605,6 +623,9 @@ class DoctrineOverridesTest {
         assertEquals("Firmware revision: Rev. 7", DoctrineText.revisionLine(REWRITE, 7).plain());
         assertEquals("Fragment pattern: 7", DoctrineText.revisionLine("seed", 7).plain());
         assertEquals("Frequency: 7", DoctrineText.revisionLine("graft", 7).plain());
+        assertEquals(List.of("Rewrites notables in its radius into doctrine notables."), plainLines(DoctrineText.effectLines(DoctrineArchives.get(REWRITE))));
+        assertEquals(List.of("Converts notables in its radius into Threat notables."), plainLines(DoctrineText.effectLines(DoctrineArchives.get("seed"))));
+        assertEquals(List.of("Converts notables in its radius into Shrouded notables."), plainLines(DoctrineText.effectLines(DoctrineArchives.get("graft"))));
         assertEquals("codex.doctrine.rewrites", DoctrineText.rewritesCodexKey(DoctrineArchives.get(REWRITE)));
         assertEquals("codex.doctrine.converts", DoctrineText.rewritesCodexKey(DoctrineArchives.get("seed")));
 
@@ -668,11 +689,12 @@ class DoctrineOverridesTest {
     }
 
     @Test
-    void theItemTooltipShowsTheFirmwareRevision() {
+    void theItemTooltipShowsTheFirmwareRevisionAsAnExplicitLine() {
         Item doctrine = ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(REWRITE), 4471L));
-        List<String> lines = new ArrayList<>();
-        doctrine.headerLines().forEach(line -> lines.add(line.toMarkup()));
+        String revision = String.valueOf(DoctrineRewriter.revision(4471L));
+        List<String> explicitLines = plainLines(doctrine.effectLines(false));
 
-        assertTrue(lines.stream().anyMatch(line -> line.contains(String.valueOf(DoctrineRewriter.revision(4471L)))), lines.toString());
+        assertTrue(explicitLines.stream().anyMatch(line -> line.contains(revision)), explicitLines.toString());
+        assertTrue(plainLines(doctrine.headerLines()).stream().noneMatch(line -> line.contains("Rev.")), doctrine.headerLines().toString());
     }
 }

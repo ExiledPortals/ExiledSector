@@ -23,7 +23,6 @@ import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierSlot;
 import exiledsector.ui.inspect.CodexModifierTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -103,7 +102,7 @@ public final class BiomeModifiers {
 
     private static Key parse(CsvRows csv, JSONObject row, String modifierId) {
         Modifier modifier = ItemModifiers.get(modifierId);
-        if (modifier == null || modifier.slot() == ModifierSlot.IMPLICIT || !ItemModifiers.scopes(modifierId).contains(ModifierScope.HULL_ITEM)) {
+        if (modifier == null || !modifier.slot().isAffix() || !ItemModifiers.scopes(modifierId).contains(ModifierScope.HULL_ITEM)) {
             csv.skipRow(modifierId, "it is not a hull item prefix or suffix in " + ItemModifiers.dataPath());
             return null;
         }

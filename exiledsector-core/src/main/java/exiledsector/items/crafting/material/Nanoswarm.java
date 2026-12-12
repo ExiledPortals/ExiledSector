@@ -86,8 +86,7 @@ public enum Nanoswarm implements CraftingMaterialFamily {
     METAMORPH("exiledSector_metamorph_nanoswarm", 150, MaterialTier.RARE, new Color(255, 140, 50)) {
         @Override
         public boolean canUse(Item item, CraftingContext context) {
-            return !ItemCrafting.inhibitorBlocksMetamorph(item, context.inhibitedSlots())
-                    && ItemCrafting.canMetamorph(item.definition(), item.tier(), context.allowedUniques());
+            return ItemCrafting.canMetamorph(item.definition(), item.tier(), context.allowedUniques());
         }
 
         @Override

@@ -155,7 +155,7 @@ public final class SubroutineDataRules implements ItemDataRules {
                     + "\" has a weight or tier range, but every unique subroutine line always rolls");
             return null;
         }
-        return integrity.referencedModifier(file, line, definitionId, reference.id(), ModifierSlot.PREFIX, ModifierScope.UNIQUE_SUBROUTINE);
+        return integrity.referencedModifier(file, line, definitionId, reference.id(), ModifierSlot.UNIQUE, ModifierScope.UNIQUE_SUBROUTINE);
     }
 
     private static ItemDataIntegrity.ModifierRow inlineUniqueLine(ItemDataIntegrity integrity, String file, int line, String definitionId,
@@ -175,7 +175,7 @@ public final class SubroutineDataRules implements ItemDataRules {
         }
         String effectName = parsed.line().effectName();
         integrity.checkEffectName(file, line, definitionId, ItemEffects.forType(ItemType.SUBROUTINE), effectName);
-        return new ItemDataIntegrity.ModifierRow(effectName, ModifierSlot.PREFIX, Set.of(ModifierScope.UNIQUE_SUBROUTINE), List.of(effectName),
+        return new ItemDataIntegrity.ModifierRow(effectName, ModifierSlot.UNIQUE, Set.of(ModifierScope.UNIQUE_SUBROUTINE), List.of(effectName),
                 false, line, file);
     }
 

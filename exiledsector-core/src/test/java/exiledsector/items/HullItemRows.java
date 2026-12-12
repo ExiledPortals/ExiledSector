@@ -40,6 +40,10 @@ public final class HullItemRows {
                 .put("section", section);
     }
 
+    public static JSONObject uniqueRow(String id, String section, String lines) throws JSONException {
+        return row(id, section, "", "").put(ItemDefinition.UNIQUE_LINES_COLUMN, lines).put("unique", "true");
+    }
+
     public static JSONObject modifierRow(String id, String slot, String lines, String name) throws JSONException {
         return modifierRow(id, slot, EVERY_ITEM_TYPE, lines, name);
     }

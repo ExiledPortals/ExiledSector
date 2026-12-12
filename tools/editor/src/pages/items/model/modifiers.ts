@@ -8,9 +8,9 @@ import { DOCTRINE_TYPE } from './doctrines.ts';
 import { familyEffectNames, familyTagScope, isFamilyEffect, MODIFIER_FILE_NAMES, type ItemFamily } from './itemFamily.ts';
 
 export const TAGLESS = 'none';
-export const MODIFIER_SLOTS = ['implicit', 'prefix', 'suffix'] as const;
+export const MODIFIER_SLOTS = ['implicit', 'prefix', 'suffix', 'unique'] as const;
 export type ModifierSlot = (typeof MODIFIER_SLOTS)[number];
-export const MODIFIER_SLOT_LABELS: Record<ModifierSlot, string> = { implicit: 'Implicit', prefix: 'Prefix', suffix: 'Suffix' };
+export const MODIFIER_SLOT_LABELS: Record<ModifierSlot, string> = { implicit: 'Implicit', prefix: 'Prefix', suffix: 'Suffix', unique: 'Unique' };
 export const HYBRID_ID_PREFIX = 'HYBRID_';
 export const MODIFIER_REFERENCE_MARK = '@';
 export const HULL_SIZE_LABELS = ['Frigate', 'Destroyer', 'Cruiser', 'Capital'];
@@ -18,6 +18,7 @@ export const STAR_CHART_TYPE = 'star_chart';
 export const SUBROUTINE_TYPE = 'subroutine';
 export const UNIQUE_SUBROUTINE_TYPE = 'unique_subroutine';
 const SHIP_ITEM_TYPE = 'hull_item';
+const UNIQUE_ITEM_TYPES = [SHIP_ITEM_TYPE, UNIQUE_SUBROUTINE_TYPE];
 const MODIFIER_ID_PATTERN = /^[A-Za-z0-9_]+$/;
 const TIER_GROUP_TEXT = /^([^=]*)=(-?[^-]*)(?:-(.*))?$/;
 const TIER_GROUP_NUMBER = /^-?\d+(?:\.\d+)?$/;
@@ -301,8 +302,15 @@ export function rolledValuesIssues(label: string, values: RolledValues, vocabula
   return Number.parseFloat(values.min) > Number.parseFloat(values.max) ? [`${label} has a min above its max`] : [];
 }
 
+export function familySlots(family: ItemFamily): readonly ModifierSlot[] {
+  return family === 'chart' ? MODIFIER_SLOTS.filter((slot) => slot !== 'unique') : MODIFIER_SLOTS;
+}
+
 function itemTypeIssues(label: string, modifier: ItemModifier, vocabulary: Vocabulary, family: ItemFamily): string[] {
   if (family === 'chart') {
+    if (modifier.slot === 'unique') {
+      return [`${label}: star charts have no unique modifiers`];
+    }
     return modifier.itemTypes.length === 1 && modifier.itemTypes[0] === STAR_CHART_TYPE
       ? []
       : [`${label}: star chart modifiers must list only ${STAR_CHART_TYPE} as their item type`];
@@ -319,8 +327,11 @@ function itemTypeIssues(label: string, modifier: ItemModifier, vocabulary: Vocab
       issues.push(`${label}: unknown item type ${itemType}`);
     }
   }
-  if (modifier.itemTypes.includes(UNIQUE_SUBROUTINE_TYPE) && modifier.slot !== 'prefix') {
-    issues.push(`${label}: unique subroutine lines are prefixes, so a modifier for ${UNIQUE_SUBROUTINE_TYPE} must be a prefix`);
+  if (modifier.itemTypes.includes(UNIQUE_SUBROUTINE_TYPE) && modifier.slot !== 'unique') {
+    issues.push(`${label}: unique subroutine lines are unique modifiers, so a modifier for ${UNIQUE_SUBROUTINE_TYPE} must be unique`);
+  }
+  if (modifier.slot === 'unique' && modifier.itemTypes.some((itemType) => !UNIQUE_ITEM_TYPES.includes(itemType))) {
+    issues.push(`${label}: a unique modifier only rolls on ${UNIQUE_ITEM_TYPES.join(' or ')}`);
   }
   if (modifier.itemTypes.includes(DOCTRINE_TYPE) && modifier.slot !== 'prefix') {
     issues.push(`${label}: doctrine lines are prefixes, so a modifier for ${DOCTRINE_TYPE} must be a prefix`);

@@ -87,9 +87,9 @@ class ItemTooltipTest {
     }
 
     @Test
-    void aUniqueItemNeverCaptionsItsModifiersAsPrefixesOrSuffixes() throws Exception {
-        TestItemRows.register(new org.json.JSONArray().put(HullItemRows.row("unique_plating", "bridge", "HULL_MULT:5:5", "ARMOR_PERCENT:7:7")
-                .put("unique", "true")));
+    void aUniqueItemCaptionsEveryModifierAsUniqueInsteadOfAPrefixOrSuffix() throws Exception {
+        TestItemRows.register(new org.json.JSONArray().put(HullItemRows.uniqueRow("unique_plating", "bridge",
+                "HULL_MULT:5:5; ARMOR_PERCENT:7:7")));
         Item item = TestItems.withLines("socketable_8", "unique_plating", 1L,
                 List.of(new RolledLine("HULL_MULT", 5f), new RolledLine("ARMOR_PERCENT", 7f)));
 
@@ -97,6 +97,8 @@ class ItemTooltipTest {
 
         assertTrue(expanded.contains("5% more hull points."), expanded.toString());
         assertFalse(expanded.contains("Prefix") || expanded.contains("Suffix"), expanded.toString());
+        assertEquals(List.of("Unique", "Unique"), item.slottedEffectLines(true, null).stream().filter(SlottedLine::caption)
+                .map(line -> line.text().plain()).toList());
     }
 
     @Test

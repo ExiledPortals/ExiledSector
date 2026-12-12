@@ -23,7 +23,7 @@ class ModifierPartsTest {
 
     private static final String BRIDGE_PREFIX = "HULL_PERCENT_TEST";
     private static final String SHARED_SUFFIX = "ARMOR_PERCENT_TEST";
-    private static final String UNIQUE_PREFIX = "FLUX_CAPACITY_MULT_TEST";
+    private static final String UNIQUE_MODIFIER = "FLUX_CAPACITY_MULT_TEST";
     private static final String BRIDGE_IMPLICIT = "TOP_SPEED_PERCENT_TEST_IMPLICIT";
     private static final String CORRUPTION_IMPLICIT = "CARGO_CAPACITY_PERCENT_TEST_IMPLICIT";
     private static final String RESERVED = "TIMEFLOW_PERCENT_TEST";
@@ -36,7 +36,7 @@ class ModifierPartsTest {
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow(BRIDGE_PREFIX, "prefix", "HULL_PERCENT:4:6", "Sturdy"))
                 .put(HullItemRows.modifierRow(SHARED_SUFFIX, "suffix", "ARMOR_PERCENT:4:6", "Plating"))
-                .put(HullItemRows.modifierRow(UNIQUE_PREFIX, "prefix", "FLUX_CAPACITY_MULT:4:6", ""))
+                .put(HullItemRows.modifierRow(UNIQUE_MODIFIER, "unique", "FLUX_CAPACITY_MULT:4:6", ""))
                 .put(HullItemRows.modifierRow(BRIDGE_IMPLICIT, "implicit", "TOP_SPEED_PERCENT:4:6", ""))
                 .put(HullItemRows.modifierRow(CORRUPTION_IMPLICIT, "implicit", "CARGO_CAPACITY_PERCENT:4:6", ""))
                 .put(HullItemRows.modifierRow(RESERVED, "prefix", "TIMEFLOW_PERCENT:3:5", "Chronal"))
@@ -44,7 +44,7 @@ class ModifierPartsTest {
         ItemDefinitions.register(List.of(
                 TestItemDefinition.definition("test_bridge", ItemKind.BRIDGE).prefixes(modifier(BRIDGE_PREFIX)).suffixes(modifier(SHARED_SUFFIX)).build(),
                 TestItemDefinition.definition("test_reactor", ItemKind.REACTOR).suffixes(modifier(SHARED_SUFFIX)).build(),
-                TestItemDefinition.definition("test_relic", ItemKind.ARMOR_PLATING).unique().prefixes(modifier(UNIQUE_PREFIX)).build()));
+                TestItemDefinition.definition("test_relic", ItemKind.ARMOR_PLATING).unique().uniqueModifiers(modifier(UNIQUE_MODIFIER)).build()));
     }
 
     private static Modifier modifier(String modifierId) {
@@ -64,7 +64,7 @@ class ModifierPartsTest {
     void eachPoolAndUniqueDefinitionAddsItsOwnPart() {
         assertEquals(Set.of(ItemKind.BRIDGE), partsOf(BRIDGE_PREFIX));
         assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.REACTOR), partsOf(SHARED_SUFFIX));
-        assertEquals(Set.of(ItemKind.ARMOR_PLATING), partsOf(UNIQUE_PREFIX));
+        assertEquals(Set.of(ItemKind.ARMOR_PLATING), partsOf(UNIQUE_MODIFIER));
         assertEquals(Set.of(), partsOf(UNUSED));
         assertTrue(ModifierParts.index().modifiers(ItemKind.REACTOR).stream().anyMatch(modifier -> modifier.id().equals(SHARED_SUFFIX)));
     }

@@ -49,12 +49,12 @@ class ItemUnlockTest {
         when(sector.getPlayerStats()).thenReturn(player);
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
-                .put(HullItemRows.row("open_unique", "crew_quarters", "HULL_MULT:4:6").put("unique", "true"))
-                .put(HullItemRows.row("vambrace", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "found_onslaught_mk1"))
-                .put(HullItemRows.row("coil", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "found_gate_hauler"))
-                .put(HullItemRows.row("circuit", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "found_planetkiller"))
-                .put(HullItemRows.row("survivor", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "defeated_ziggurat"))
-                .put(HullItemRows.row("mystery", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "found_something_else")));
+                .put(HullItemRows.uniqueRow("open_unique", "crew_quarters", "HULL_MULT:4:6"))
+                .put(HullItemRows.uniqueRow("vambrace", "bridge", "HULL_MULT:4:6").put("unlock", "found_onslaught_mk1"))
+                .put(HullItemRows.uniqueRow("coil", "bridge", "HULL_MULT:4:6").put("unlock", "found_gate_hauler"))
+                .put(HullItemRows.uniqueRow("circuit", "bridge", "HULL_MULT:4:6").put("unlock", "found_planetkiller"))
+                .put(HullItemRows.uniqueRow("survivor", "bridge", "HULL_MULT:4:6").put("unlock", "defeated_ziggurat"))
+                .put(HullItemRows.uniqueRow("mystery", "bridge", "HULL_MULT:4:6").put("unlock", "found_something_else")));
     }
 
     private void unlockHullItemsAtLevel(int level) {
@@ -87,7 +87,7 @@ class ItemUnlockTest {
     @Test
     void uniqueHullItemsFollowTheHullUpgradesLevelAndUniqueSubroutinesTheirOwn() throws Exception {
         TestItemRows.register(new JSONArray()
-                .put(HullItemRows.row("open_unique", "crew_quarters", "HULL_MULT:4:6").put("unique", "true"))
+                .put(HullItemRows.uniqueRow("open_unique", "crew_quarters", "HULL_MULT:4:6"))
                 .put(ItemFixtures.subroutineRow("unique_subroutine", SubroutineKind.UNIQUE).put("unique", "true")));
         when(player.getLevel()).thenReturn(5);
         unlockHullItemsAtLevel(5);
@@ -180,7 +180,7 @@ class ItemUnlockTest {
     void clearingAStarChartTierUnlocksUniquesThatAskForItAndStaysLatched() throws Exception {
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
-                .put(HullItemRows.row("charted", "bridge", "HULL_MULT:4:6").put("unique", "true").put("unlock", "cleared_chart_tier_4")));
+                .put(HullItemRows.uniqueRow("charted", "bridge", "HULL_MULT:4:6").put("unlock", "cleared_chart_tier_4")));
         ItemDefinition charted = ItemDefinitions.get("charted");
 
         assertFalse(ItemUnlock.unlockConditionMet(charted, sector));

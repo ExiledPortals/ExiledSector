@@ -44,8 +44,9 @@ class GrantHullItemsCommandTest {
     }
 
     private static JSONObject definition(String id, String sectionKind, boolean unique) throws Exception {
-        return new JSONObject().put("id", id).put("section", sectionKind).put("prefixes", "HULL_MULT:4:6").put("suffixes", "ARMOR_PERCENT:6:9")
-                .put("unique", Boolean.toString(unique));
+        JSONObject row = new JSONObject().put("id", id).put("section", sectionKind).put("unique", Boolean.toString(unique));
+        return unique ? row.put(ItemDefinition.UNIQUE_LINES_COLUMN, "HULL_MULT:4:6; ARMOR_PERCENT:6:9")
+                : row.put("prefixes", "HULL_MULT:4:6").put("suffixes", "ARMOR_PERCENT:6:9");
     }
 
     private static Set<String> grantedIds(List<ItemData> items) {

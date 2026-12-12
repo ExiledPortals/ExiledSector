@@ -66,7 +66,7 @@ class ItemForgingGraftTest {
                 .put(HullItemRows.modifierRow(ENGINE_TURN, "prefix", "MANEUVERABILITY_PERCENT:5:10", "Nimble"))
                 .put(HullItemRows.modifierRow(ENGINE_FUEL, "suffix", "FUEL_USE_MULT:-10:-5", "Frugal"))
                 .put(HullItemRows.modifierRow(SHIELD_UPKEEP, "suffix", "SHIELD_UPKEEP_MULT:-10:-5", "Efficient"))
-                .put(HullItemRows.modifierRow(RELIC_TIMEFLOW, "prefix", "TIMEFLOW_PERCENT:3:5", "Hasted"))
+                .put(HullItemRows.modifierRow(RELIC_TIMEFLOW, "unique", "TIMEFLOW_PERCENT:3:5", "Hasted"))
                 .put(HullItemRows.modifierRow(BIOME_VENTS, "suffix", "VENT_RATE_PERCENT:1:2", "Biomed")));
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(PLATE, "armor_plating", "@T_PLATE_ARMOR; @T_PLATE_HULL", "@T_PLATE_EMP; @T_PLATE_SENSOR"))
@@ -74,7 +74,7 @@ class ItemForgingGraftTest {
                 .put(HullItemRows.row(ENGINE, "engine_room", "@T_ENGINE_SPEED; @T_ENGINE_TURN", "@T_ENGINE_FUEL"))
                 .put(HullItemRows.row(SHIELDS, "shield_generator", "", "@T_SHIELD_UPKEEP"))
                 .put(HullItemRows.row(PHASE, "phase_coil", INLINE_COOLDOWN + ":-10:-5"))
-                .put(HullItemRows.row(RELIC, "bridge", "@T_RELIC_TIMEFLOW", "").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow(RELIC, "bridge", "@T_RELIC_TIMEFLOW")));
         ModifierSources.reserve(ENGINE_FUEL, "biome:test", ItemKind.sectionItemTypes());
         ModifierSources.reserve(BIOME_VENTS, "biome:test", ItemKind.sectionItemTypes());
     }

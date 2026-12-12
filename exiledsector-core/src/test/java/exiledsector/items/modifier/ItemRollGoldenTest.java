@@ -13,6 +13,7 @@ import exiledsector.items.ItemTypes;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.name.ItemNames;
+import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.function.Function;
@@ -56,9 +58,9 @@ class ItemRollGoldenTest {
 
     private static final ItemDefinition SUBROUTINE = golden("golden_chip", "Chip", PREFIXES, SUFFIXES).kind(ItemKind.SUBROUTINE).build();
     private static final ItemDefinition HULL_ITEM = golden("golden_plate", "Plate", PREFIXES, SUFFIXES).kind(ItemKind.ARMOR_PLATING).build();
-    private static final ItemDefinition UNIQUE = golden("golden_relic", "Relic", PREFIXES.subList(0, 2), SUFFIXES.subList(0, 2))
-            .kind(ItemKind.REACTOR).unique().build();
-    private static final ItemDefinition KEEPS_ONE = golden("golden_one_of", "One Of", PREFIXES, SUFFIXES).kind(ItemKind.BRIDGE).unique()
+    private static final ItemDefinition UNIQUE = goldenUnique("golden_relic", "Relic", PREFIXES.subList(0, 2), SUFFIXES.subList(0, 2))
+            .kind(ItemKind.REACTOR).build();
+    private static final ItemDefinition KEEPS_ONE = goldenUnique("golden_one_of", "One Of", PREFIXES, SUFFIXES).kind(ItemKind.BRIDGE)
             .mechanic(ItemDefinition.ONE_OF_MECHANIC).build();
     private static final ItemDefinition CHART = chart("golden_chart");
     private static final ItemDefinition CHART_FROM_TIER_FIVE = chart(CHART_WITH_MINIMUM_TIER);
@@ -74,6 +76,23 @@ class ItemRollGoldenTest {
 
     private static TestItemDefinition golden(String definitionId, String name, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
         return TestItemDefinition.definition(definitionId).name(name).prefixes(prefixes).suffixes(suffixes);
+    }
+
+    private static TestItemDefinition goldenUnique(String definitionId, String name, List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
+        List<PoolEntry> uniqueModifiers = new ArrayList<>();
+        for (PoolEntry entry : prefixes) {
+            uniqueModifiers.add(inUniqueSlot(entry));
+        }
+        for (PoolEntry entry : suffixes) {
+            uniqueModifiers.add(inUniqueSlot(entry));
+        }
+        return TestItemDefinition.definition(definitionId).name(name).unique().uniqueModifiers(uniqueModifiers);
+    }
+
+    private static PoolEntry inUniqueSlot(PoolEntry entry) {
+        Modifier modifier = entry.modifier();
+        return new PoolEntry(new Modifier(modifier.id(), ModifierSlot.UNIQUE, modifier.lines(), modifier.tags(), modifier.tagless()), entry.weight(),
+                entry.tiers());
     }
 
     private static ItemDefinition chart(String definitionId) {
@@ -123,34 +142,34 @@ class ItemRollGoldenTest {
 
     static Stream<Arguments> goldens() {
         return Stream.of(
-                golden("a plain roll", () -> modifierRolls((definition, seed) -> ItemRoller.roll(definition, seed)), "35fae2fdec0fd2100ca2105b"),
+                golden("a plain roll", () -> modifierRolls((definition, seed) -> ItemRoller.roll(definition, seed)), "aedbf0cf422a2545db1b4221"),
                 golden("a roll at a raw tier", () -> over(TIERS, tier -> modifierRolls((definition, seed) ->
-                        ItemRoller.rollResolved(definition, seed, ItemRoll.atTier(tier)))), "7d564176578e141dbb64740a"),
+                        ItemRoller.rollResolved(definition, seed, ItemRoll.atTier(tier)))), "1970a42e567709f1afcac6cc"),
                 golden("a roll at a tier", () -> over(TIERS, tier -> modifierRolls((definition, seed) ->
-                        ItemRoller.roll(definition, seed, ItemRoll.atTier(tier)))), "2d8fc6cc9fcf5d441f6ad55c"),
+                        ItemRoller.roll(definition, seed, ItemRoll.atTier(tier)))), "021552fa379fe51a235ef488"),
                 golden("a roll at a rarity with drop limits", () -> over(RARITIES, rarity -> modifierRolls((definition, seed) ->
-                        ItemRoller.roll(definition, seed, ItemRoll.dropAtRarity(rarity)))), "47306a99ecc22a6564ba6d56"),
+                        ItemRoller.roll(definition, seed, ItemRoll.dropAtRarity(rarity)))), "4a667735514756f85348a90d"),
                 golden("a roll at a tier and rarity with affix limits", () -> over(TIERS, tier -> over(RARITIES, rarity -> modifierRolls((definition, seed) ->
-                        ItemRoller.roll(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))))), "0fb677aafffb12a05debfdb9"),
+                        ItemRoller.roll(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))))), "1ab31bdde0386b522c99f417"),
                 golden("a roll with a modifier count", () -> over(MODIFIER_COUNTS, modifierCount -> modifierRolls((definition, seed) ->
-                        ItemRoller.roll(definition, seed, ItemRoll.withModifierCount(modifierCount)))), "b17e56208f98b20dd730b4c7"),
+                        ItemRoller.roll(definition, seed, ItemRoll.withModifierCount(modifierCount)))), "9c812b3e29436416abf5c104"),
                 golden("a roll past the limits", () -> over(TIERS, tier -> over(List.of(4, 6), modifierCount -> over(List.of(2, 3), maxPerSide ->
                         modifierRolls((definition, seed) -> ItemRoller.rollPastLimits(definition, seed, tier, modifierCount, maxPerSide))))),
-                        "f9b17485eb52ad0a70f0716c"),
-                golden("a plain item", () -> itemRolls((definition, seed) -> ItemData.rolled(definition, seed)), "77b95d7d258e36fe5902726b"),
+                        "6df57dd0fc3ea6495c754b9c"),
+                golden("a plain item", () -> itemRolls((definition, seed) -> ItemData.rolled(definition, seed)), "868dc25adf490f823d1cd7d0"),
                 golden("an item at a rarity with drop limits", () -> over(RARITIES, rarity -> itemRolls((definition, seed) ->
-                        ItemData.rolled(definition, seed, ItemRoll.dropAtRarity(rarity)))), "0e959616f2e1253dd4a5ae5a"),
+                        ItemData.rolled(definition, seed, ItemRoll.dropAtRarity(rarity)))), "4b863322f3860c575741e56d"),
                 golden("an item with a modifier count", () -> over(MODIFIER_COUNTS, modifierCount -> itemRolls((definition, seed) ->
-                        ItemData.rolled(definition, seed, ItemRoll.withModifierCount(modifierCount)))), "d97e0257300f4f54bcdb6f3e"),
+                        ItemData.rolled(definition, seed, ItemRoll.withModifierCount(modifierCount)))), "fdb8d0b42b1f650ad7a5b843"),
                 golden("an item at a tier", () -> over(TIERS, tier -> itemRolls((definition, seed) ->
-                        ItemData.rolled(definition, seed, ItemRoll.atTier(tier)))), "3a6f4db279144215ca8da8b7"),
+                        ItemData.rolled(definition, seed, ItemRoll.atTier(tier)))), "fabd80c0ecae463e6ebd2413"),
                 golden("an item at a tier and rarity with affix limits", () -> over(TIERS, tier -> over(RARITIES, rarity -> itemRolls((definition, seed) ->
-                        ItemData.rolled(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))))), "8316832d35763f7d4d872357"),
+                        ItemData.rolled(definition, seed, ItemRoll.atTier(tier).withRarity(rarity))))), "42a026be7671d6098a7b74ca"),
                 golden("a saved item without modifiers rerolling them from its seed", () -> itemRolls((definition, seed) ->
                                 ItemData.of(new ItemData(definition.id(), seed).preview()))
                         .append(over(TIERS, tier -> itemRolls((definition, seed) ->
                                 ItemData.of(new ItemData(definition.id(), seed, null, null, ItemTraits.ofTier(tier)).preview())))),
-                        "360817f5889405eaf55a57ab"));
+                        "7751fa013a99fd436f509d3d"));
     }
 
     private static Arguments golden(String name, Supplier<CharSequence> rolls, String expectedDigest) {

@@ -5,7 +5,8 @@ import exiledsector.data.EnumKeys;
 public enum ModifierSlot {
     IMPLICIT(ModifierCategory.IMPLICIT),
     PREFIX(ModifierCategory.EXPLICIT),
-    SUFFIX(ModifierCategory.EXPLICIT);
+    SUFFIX(ModifierCategory.EXPLICIT),
+    UNIQUE(ModifierCategory.EXPLICIT);
 
     private final ModifierCategory category;
 
@@ -15,6 +16,10 @@ public enum ModifierSlot {
 
     public ModifierCategory category() {
         return category;
+    }
+
+    public boolean isAffix() {
+        return this == PREFIX || this == SUFFIX;
     }
 
     public String id() {

@@ -8,7 +8,6 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierExclusivity;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierSlot;
 
 import java.util.List;
 import java.util.Locale;
@@ -74,7 +73,7 @@ public final class ForgeInfusions {
 
     private static Block block(Item item, ItemDefinition definition, Source source, String modifierId) {
         Modifier modifier = modifierId == null ? null : ItemModifiers.get(modifierId);
-        if (modifier == null || modifier.slot() == ModifierSlot.IMPLICIT || !ItemModifiers.itemTypes(modifierId).contains(definition.type())) {
+        if (modifier == null || !modifier.slot().isAffix() || !ItemModifiers.itemTypes(modifierId).contains(definition.type())) {
             return Block.NONE;
         }
         List<RolledModifier> present = item.explicits();

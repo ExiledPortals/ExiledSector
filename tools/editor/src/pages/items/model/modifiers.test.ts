@@ -140,7 +140,7 @@ describe('item modifiers', () => {
       'HULL_MULT: subroutines only roll corrupted implicits, so remove subroutine from its item types or make it an implicit',
       'HULL_MULT: a hull_item rolls it, so item types must include hull_item',
       'bad id: id must use only letters, digits and underscores',
-      'bad id: slot must be one of implicit, prefix, suffix',
+      'bad id: slot must be one of implicit, prefix, suffix, unique',
       'bad id: it has no lines',
       'bad id: pick at least one item type it rolls on',
       'STURDY: HULL_MULT has a weight; weights belong on the pool entry',
@@ -219,9 +219,9 @@ describe('item modifiers', () => {
     expect(usage.get('HULL_MULT_RELIC')).toEqual({ items: ['lattice'], nonUniqueItems: [], itemTypes: ['unique_subroutine'], implicitSections: [] });
     expect(validateModifiers(modifiers, withUniques, usage)).toEqual([
       'HULL_MULT_RELIC: a unique_subroutine rolls it, so item types must include unique_subroutine',
-      'HULL_MULT_SUFFIX: unique subroutine lines are prefixes, so a modifier for unique_subroutine must be a prefix',
+      'HULL_MULT_SUFFIX: unique subroutine lines are unique modifiers, so a modifier for unique_subroutine must be unique',
     ]);
-    expect(referenceIssues(items, [], modifierById(modifiers))).toEqual(['lattice lists HULL_MULT_RELIC as a prefix, but it is a suffix']);
+    expect(referenceIssues(items, [], modifierById(modifiers))).toEqual(['lattice lists HULL_MULT_RELIC as a unique, but it is a suffix']);
     expect(renameModifierReferences(items, [], 'HULL_MULT_RELIC', 'HULL_MULT_SALVAGED')).toBe(1);
     expect(items[0].lines).toEqual([{ modifierId: 'HULL_MULT_SALVAGED', weight: '' }, { modifierId: '', weight: '', inlineText: 'HULL_MULT:1:1' }]);
   });

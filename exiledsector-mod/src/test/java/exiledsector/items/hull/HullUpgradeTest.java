@@ -55,7 +55,7 @@ class HullUpgradeTest {
         store = ItemStore.get();
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("officer", "bridge", "HULL_PERCENT:10:10"))
-                .put(HullItemRows.row("warranty", "bridge", "HULL_PERCENT:1:1; TARGETED_HULL_ITEM_EFFECT_PERCENT:100:100").put("unique", "true"))
+                .put(HullItemRows.uniqueRow("warranty", "bridge", "HULL_PERCENT:1:1; TARGETED_HULL_ITEM_EFFECT_PERCENT:100:100"))
                 .put(HullItemRows.row("veteran", "bridge", "HULL_PERCENT:10:10").put("crew", "crewed"))
                 .put(HullItemRows.row("relay", "bridge", "HULL_PERCENT:10:10").put("crew", "automated"))
                 .put(ItemFixtures.subroutineRow("chip")));

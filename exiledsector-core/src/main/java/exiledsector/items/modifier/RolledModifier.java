@@ -119,6 +119,10 @@ public final class RolledModifier {
         return new RolledModifier(currentId, slot, lines(), flags());
     }
 
+    public RolledModifier inSlot(ModifierSlot currentSlot) {
+        return currentSlot == slot ? this : new RolledModifier(modifierId, currentSlot, lines(), flags());
+    }
+
     public Set<String> effectNames() {
         Set<String> effectNames = new LinkedHashSet<>();
         lines().forEach(line -> effectNames.add(line.effectName()));

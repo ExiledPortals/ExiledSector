@@ -161,7 +161,7 @@ public final class ItemModifiers {
         String slotText = ModCsv.text(row, "affix");
         ModifierSlot slot = ModifierSlot.byIdOrNull(slotText);
         if (slot == null) {
-            throw new IllegalArgumentException(modifierId + " has slot \"" + slotText + "\"; expected implicit, prefix or suffix");
+            throw new IllegalArgumentException(modifierId + " has slot \"" + slotText + "\"; expected implicit, prefix, suffix or unique");
         }
         ModifierEffects effects = effectsForListedTypes(ModCsv.text(row, "scopes"));
         List<ModifierLine> lines = parseLines(modifierId, slot, effects, ModCsv.text(row, "lines"));

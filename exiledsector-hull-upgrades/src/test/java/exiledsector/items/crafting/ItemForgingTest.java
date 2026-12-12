@@ -32,7 +32,7 @@ class ItemForgingTest {
         TestItemRows.register(new JSONArray()
                 .put(row(PLATE, "FLUX_CAPACITY_MULT:4:6; FLUX_DISSIPATION_MULT:4:6; HULL_MULT:4:6",
                         "SHIELD_DAMAGE_TAKEN_MULT:-15:-10; ARMOR_PERCENT:6:9"))
-                .put(row(RELIC, "HULL_MULT:4:6; ARMOR_PERCENT:6:9", "").put("unique", "TRUE"))
+                .put(HullItemRows.uniqueRow(RELIC, "armor_plating", "HULL_MULT:4:6; ARMOR_PERCENT:6:9"))
                 .put(row(DRAWBACK, "WEAPON_DAMAGE_PERCENT:-10:-5", "")));
         TestImplicits.loadSections(new JSONArray().put(new JSONObject().put("section", "armor_plating").put("implicits", "ARMOR_PERCENT:10:20")));
     }

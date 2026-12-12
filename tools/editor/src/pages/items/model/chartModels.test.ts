@@ -12,6 +12,7 @@ import {
 } from './definitions.ts';
 import { parseStarChartImplicitsCsv, serializeStarChartImplicitsCsv } from './implicits.ts';
 import {
+  familySlots,
   formatModifierLines,
   lineSummary,
   modifierById,
@@ -133,6 +134,14 @@ describe('star chart modifiers', () => {
     ]);
     setTierGroupEnabled(lines[0], GROUP_IDS, 'low', true);
     expect(formatModifierLines([lines[0]])).toBe('CHART_POI_BUDGET_PERCENT:low=1/mid=1/high=2/low=5-');
+  });
+
+  it('offers no unique slot for star chart modifiers and rejects one', () => {
+    const modifier = { ...parseModifiersCsv(CHART_MODIFIERS_CSV).modifiers[0], slot: 'unique' };
+
+    expect(familySlots('chart')).toEqual(['implicit', 'prefix', 'suffix']);
+    expect(familySlots('ship')).toContain('unique');
+    expect(validateModifiers([modifier], vocabulary, new Map(), 'chart')).toContain(`${modifier.id}: star charts have no unique modifiers`);
   });
 
   it('accepts the shipped kind of chart modifier', () => {

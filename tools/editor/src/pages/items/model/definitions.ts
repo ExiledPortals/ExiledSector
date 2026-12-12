@@ -60,11 +60,11 @@ export const AFFIX_GROUPS: { key: AffixGroup; label: string; singular: 'prefix' 
   { key: 'prefixes', label: 'Prefixes', singular: 'prefix' },
   { key: 'suffixes', label: 'Suffixes', singular: 'suffix' },
 ];
-export const UNIQUE_LINES_GROUP: { key: PoolGroup; label: string; singular: 'prefix' } = { key: 'lines', label: 'Lines', singular: 'prefix' };
+export const UNIQUE_LINES_GROUP: { key: PoolGroup; label: string; singular: 'unique' } = { key: 'lines', label: 'Unique modifiers', singular: 'unique' };
 
 export interface ReferenceGroup {
   key: PoolGroup;
-  singular: 'prefix' | 'suffix';
+  singular: 'prefix' | 'suffix' | 'unique';
   itemType: string;
 }
 
@@ -163,7 +163,7 @@ export function referenceGroups(definition: ItemDefinition): ReferenceGroup[] {
   const itemType = itemTypeOfKind(definition.kind);
   return [
     ...AFFIX_GROUPS.map((group) => ({ key: group.key, singular: group.singular, itemType })),
-    { key: UNIQUE_LINES_GROUP.key, singular: UNIQUE_LINES_GROUP.singular, itemType: UNIQUE_SUBROUTINE_TYPE },
+    { key: UNIQUE_LINES_GROUP.key, singular: UNIQUE_LINES_GROUP.singular, itemType: itemType === SUBROUTINE_TYPE ? UNIQUE_SUBROUTINE_TYPE : itemType },
   ];
 }
 
@@ -253,6 +253,7 @@ const HULL_ITEM_COLUMNS: readonly DefinitionColumn[] = [
   { column: 'description', field: 'description' },
   poolColumn('prefixes'),
   poolColumn('suffixes'),
+  { ...poolColumn('lines'), optional: true },
   { column: 'unlock', field: 'unlock' },
   { column: 'source', field: 'source', optional: true },
   { column: 'mechanic', field: 'mechanic', optional: true },
@@ -432,8 +433,9 @@ function poolIssues(label: string, definition: ItemDefinition, catalogue: Map<st
   const listed: ItemModifier[] = [];
   const itemType = itemTypeOfKind(definition.kind);
   const fileName = MODIFIER_FILE_NAMES[family];
-  for (const group of AFFIX_GROUPS) {
-    for (const entry of definition[group.key]) {
+  const groups: { key: PoolGroup; singular: string }[] = itemType === HULL_ITEM_TYPE ? [...AFFIX_GROUPS, UNIQUE_LINES_GROUP] : AFFIX_GROUPS;
+  for (const group of groups) {
+    for (const entry of poolEntries(definition, group.key)) {
       if (entry.inlineText !== undefined) {
         issues.push(`${label}: "${entry.inlineText}" is written inline; pick a modifier instead`);
         continue;
@@ -457,7 +459,7 @@ function poolIssues(label: string, definition: ItemDefinition, catalogue: Map<st
         continue;
       }
       if (modifier.slot !== group.singular) {
-        issues.push(`${label}: ${modifier.id} is a ${modifier.slot}, so it cannot be one of its ${group.key}`);
+        issues.push(`${label}: ${modifier.id} is a ${modifier.slot}, so it cannot be one of its ${group.key === UNIQUE_LINES_GROUP.key ? 'unique modifiers' : group.key}`);
       }
       if (!modifier.itemTypes.includes(itemType)) {
         issues.push(`${label}: ${modifier.id} only rolls on ${modifier.itemTypes.join(', ') || 'no item type'}, not ${itemType}`);
@@ -550,7 +552,7 @@ function referencedLineIssues(label: string, entry: PoolEntry, catalogue: Map<st
     return { issues, listed: null };
   }
   if (modifier.slot !== UNIQUE_LINES_GROUP.singular) {
-    issues.push(`${label}: ${modifier.id} is a ${modifier.slot}, but unique subroutine lines are prefixes`);
+    issues.push(`${label}: ${modifier.id} is a ${modifier.slot}, but unique subroutine lines are unique modifiers`);
   }
   if (!modifier.itemTypes.includes(UNIQUE_SUBROUTINE_TYPE)) {
     issues.push(`${label}: ${modifier.id} only rolls on ${modifier.itemTypes.join(', ') || 'no item type'}, not ${UNIQUE_SUBROUTINE_TYPE}`);
@@ -614,6 +616,20 @@ function modspecCacheIssues(label: string, definition: ItemDefinition): string[]
     ...chanceIssue(label, 'drop chance', definition.dropChance),
     ...chanceIssue(label, 'salvage chance', definition.salvageChance),
   );
+  return issues;
+}
+
+function uniqueHullItemIssues(label: string, definition: ItemDefinition): string[] {
+  const issues: string[] = [];
+  if (definition.prefixes.length > 0 || definition.suffixes.length > 0) {
+    issues.push(`${label}: a unique lists its modifiers as unique modifiers, not prefixes or suffixes`);
+  }
+  if ((definition.lines ?? []).length === 0) {
+    issues.push(`${label}: it is unique but has no unique modifiers`);
+  }
+  if ((definition.lines ?? []).some((entry) => entry.weight.trim() !== '' || (entry.tiers ?? '').trim() !== '')) {
+    issues.push(`${label}: a unique rolls every unique modifier, so remove their weights and tier ranges`);
+  }
   return issues;
 }
 
@@ -692,6 +708,10 @@ export function validateItemDefinitions(
     }
     if (itemTypeOfKind(definition.kind) === SUBROUTINE_TYPE) {
       issues.push(...subroutineIssues(label, definition, vocabulary, catalogue));
+    } else if (family === 'ship' && isTrueText(definition.unique)) {
+      issues.push(...uniqueHullItemIssues(label, definition));
+    } else if ((definition.lines ?? []).length > 0) {
+      issues.push(`${label}: only uniques have unique modifiers; remove them`);
     } else if (definition.prefixes.length === 0 && definition.suffixes.length === 0) {
       issues.push(`${label}: it has no prefixes or suffixes`);
     }

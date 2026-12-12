@@ -19,7 +19,7 @@ public final class SubroutineDefinitions {
 
     static final String DATA_FILE = "subroutines.csv";
     public static final String SUBROUTINE_KIND_COLUMN = "kind";
-    public static final String UNIQUE_LINES_COLUMN = "lines";
+    public static final String UNIQUE_LINES_COLUMN = ItemDefinition.UNIQUE_LINES_COLUMN;
     public static final String UNIQUE_SOURCE_COLUMN = "source";
     public static final String SOCKET_LIMIT_COLUMN = "socket_limit";
     public static final String MECHANIC_COLUMN = "mechanic";
@@ -45,7 +45,7 @@ public final class SubroutineDefinitions {
             if (!ModCsv.isTrue(row, "unique")) {
                 throw new IllegalArgumentException(definitionId + " is a " + SubroutineKind.UNIQUE.id() + " subroutine, so unique must be true");
             }
-            uniqueLines = ItemDefinition.parsePool(definitionId, linesText, ModifierSlot.PREFIX, ModifierScope.UNIQUE_SUBROUTINE);
+            uniqueLines = ItemDefinition.parsePool(definitionId, linesText, ModifierSlot.UNIQUE, ModifierScope.UNIQUE_SUBROUTINE);
             ItemDefinition.rejectRepeats(uniqueLines, List.of());
         } else if (!linesText.isEmpty()) {
             throw new IllegalArgumentException(definitionId + " lists lines, but only " + SubroutineKind.UNIQUE.id() + " subroutines have them");
@@ -62,7 +62,7 @@ public final class SubroutineDefinitions {
             throw new IllegalArgumentException(definitionId + " has socket limit \"" + socketLimitText.trim()
                     + "\"; expected a whole number of 0 or more, or blank for no limit");
         }
-        return ItemDefinition.parseShared(row, ItemKind.SUBROUTINE, ItemType.SUBROUTINE, new ItemDefinition.Pools(uniqueLines, List.of()),
+        return ItemDefinition.parseShared(row, ItemKind.SUBROUTINE, ItemType.SUBROUTINE, ItemDefinition.Pools.unique(uniqueLines),
                 subroutineKind, sources).withSocketLimit(socketLimit).withMechanic(mechanic).withVolume(row.optString(ItemVolumes.VOLUME_COLUMN, ""));
     }
 

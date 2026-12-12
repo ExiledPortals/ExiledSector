@@ -56,7 +56,7 @@ class HullPatternsTest {
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, HullItemRows.MILITARY_SECTION, HullItemRows.MILITARY_PREFIXES))
                 .put(HullItemRows.row("test_engine", "engine_room", HullItemRows.MILITARY_PREFIXES))
-                .put(HullItemRows.row(UNIQUE, "bridge", HullItemRows.MILITARY_PREFIXES).put("unique", "true")));
+                .put(HullItemRows.uniqueRow(UNIQUE, "bridge", HullItemRows.MILITARY_PREFIXES)));
         bridgeItem = ItemStore.get().add(ItemDefinitions.get(HullItemRows.MILITARY), 1L);
         engineItem = ItemStore.get().add(ItemDefinitions.get("test_engine"), 2L);
         patternShip = ship("pattern", HULL_TYPE);

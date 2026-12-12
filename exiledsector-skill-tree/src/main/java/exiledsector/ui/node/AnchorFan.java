@@ -245,6 +245,7 @@ public final class AnchorFan {
         }
         WormholeAnchor anchor = hovered.anchor();
         List<StyledText> lines = new ArrayList<>(anchor.detailLines());
+        lines.addAll(anchor.effectLines(false));
         lines.add(refusal == null ? Translation.styled("ui.anchorFan.install") : StyledText.styled(refusal, Style.BAD));
         tooltip.write(anchor.name(), lines);
     }

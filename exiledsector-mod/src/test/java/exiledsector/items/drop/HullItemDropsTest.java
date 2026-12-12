@@ -20,6 +20,7 @@ import java.util.Random;
 import java.util.Set;
 
 import static exiledsector.items.HullItemRows.row;
+import static exiledsector.items.HullItemRows.uniqueRow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -35,7 +36,7 @@ class HullItemDropsTest {
                 .put(ItemFixtures.subroutineRow("chip"))
                 .put(row("bridge_basic", "bridge", "HULL_PERCENT:4:6"))
                 .put(row("emitter_basic", "shield_generator", "HULL_PERCENT:4:6"))
-                .put(row("bridge_relic", "bridge", "HULL_PERCENT:4:6").put("unique", "true")));
+                .put(uniqueRow("bridge_relic", "bridge", "HULL_PERCENT:4:6")));
         SalvageSiteDrops.register(new JSONArray()
                 .put(new JSONObject().put("site", "station").put("chances", "1;0.5").put("hullItemUniqueChance", "0"))
                 .put(new JSONObject().put("site", "empty").put("chances", "").put("hullItemUniqueChance", "0.5")));

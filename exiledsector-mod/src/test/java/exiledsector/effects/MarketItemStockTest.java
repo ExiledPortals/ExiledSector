@@ -15,6 +15,7 @@ import exiledsector.ExiledSector;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.items.ItemData;
+import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.anchor.JanusDevice;
@@ -93,7 +94,7 @@ class MarketItemStockTest {
                 .put(new JSONObject().put("id", "bridge_basic").put("section", "bridge").put("rarity", "10")
                         .put("prefixes", "HULL_PERCENT:4:6; ARMOR_PERCENT:4:6").put("suffixes", "FLUX_CAPACITY_MULT:4:6"))
                 .put(new JSONObject().put("id", "bridge_relic").put("section", "bridge").put("rarity", "10").put("unique", "true")
-                        .put("prefixes", "HULL_PERCENT:4:6")));
+                        .put(ItemDefinition.UNIQUE_LINES_COLUMN, "HULL_PERCENT:4:6")));
         when(game.settings().getMergedSpreadsheetDataForMod("submarket", MarketHullItems.DATA_PATH, ExiledSector.MOD_ID)).thenReturn(new JSONArray()
                 .put(new JSONObject().put("submarket", Submarkets.SUBMARKET_BLACK).put("min_count", "3").put("max_count", "3")));
         MarketHullItems.load();

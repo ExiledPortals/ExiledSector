@@ -2,6 +2,7 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.items.ItemDefinition;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.drop.NpcItems;
@@ -36,7 +37,7 @@ class ShipSectionsTest {
                 .put(definition("bridge_item", "bridge", "HULL_PERCENT:5:5"))
                 .put(definition("emitter", "shield_generator", "HULL_PERCENT:10:10"))
                 .put(definition("chip", "reactor", "HULL_PERCENT:20:20"))
-                .put(definition("warranty", "bridge", "HULL_PERCENT:1:1; TARGETED_HULL_ITEM_EFFECT_PERCENT:100:100").put("unique", "true"))
+                .put(uniqueDefinition("warranty", "bridge", "HULL_PERCENT:1:1; TARGETED_HULL_ITEM_EFFECT_PERCENT:100:100"))
                 .put(definition("vault", "bridge", "HIGHEST_AFFINITY_FLAT_PER_S_MOD:3:3"))
                 .put(definition("veteran", "bridge", "HULL_PERCENT:7:7").put("crew", "crewed"))
                 .put(definition("core_link", "bridge", "HULL_PERCENT:7:7").put("crew", "automated"))
@@ -50,6 +51,11 @@ class ShipSectionsTest {
 
     private static JSONObject definition(String id, String kind, String prefixes) throws Exception {
         return new JSONObject().put("id", id).put("name", id).put("rarity", "10").put("prefixes", prefixes).put("section", kind);
+    }
+
+    private static JSONObject uniqueDefinition(String id, String kind, String lines) throws Exception {
+        return new JSONObject().put("id", id).put("name", id).put("rarity", "10").put("unique", "true").put(ItemDefinition.UNIQUE_LINES_COLUMN, lines)
+                .put("section", kind);
     }
 
     private static ShipProfile fit(ShieldType shieldType) {

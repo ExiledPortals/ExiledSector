@@ -55,7 +55,7 @@ class AffixLayoutTest {
         assertEquals(ItemRarity.RARE, AffixLayout.rarityFor(military, 3));
         assertEquals(ItemRarity.RARE, AffixLayout.rarityFor(military, 4));
         assertEquals(ItemRarity.COMMON, AffixLayout.rarityFor(null, 2));
-        TestItemRows.register(new JSONArray().put(HullItemRows.row("relic", "reactor", "HULL_MULT:4:6").put("unique", "TRUE")));
+        TestItemRows.register(new JSONArray().put(HullItemRows.uniqueRow("relic", "reactor", "HULL_MULT:4:6")));
         assertEquals(ItemRarity.UNIQUE, AffixLayout.rarityFor(ItemDefinitions.get("relic"), 1));
     }
 

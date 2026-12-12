@@ -41,7 +41,7 @@ class SectionFitMigrationTest {
         secondSocket = TestTrees.node("socket_b", sectionKind);
         TestItemRows.register(new JSONArray()
                 .put(ItemFixtures.subroutineRow("chip"))
-                .put(HullItemRows.row("gunners", "weapon_mount", "HULL_MULT:4:6").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow("gunners", "weapon_mount", "HULL_MULT:4:6")));
     }
 
     private ShipSkillData shipWith(Item inFirst, Item inSecond) {

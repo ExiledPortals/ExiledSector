@@ -2,6 +2,7 @@ package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.BasicItemTypeSupport;
@@ -19,6 +20,7 @@ import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.items.modifier.SlottedLine;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
@@ -244,26 +246,28 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
         if (description != null) {
             lines.add(description);
         }
-        lines.addAll(statusLines(description == null));
+        lines.addAll(statusLines());
+        return lines;
+    }
+
+    @Override
+    protected List<SlottedLine> kindEffectLines(boolean withRollRanges, HullSize hullSize) {
+        String volume = volume();
+        if (volume == null) {
+            return List.of();
+        }
+        List<SlottedLine> lines = new ArrayList<>();
+        SlottedLine caption = withRollRanges ? kindEffectCaption(null) : null;
+        if (caption != null) {
+            lines.add(caption);
+        }
+        lines.add(new SlottedLine(Translation.msg("socketable.anchor.volume").arg("volume", volumeName(volume)).styled()));
         return lines;
     }
 
     public List<StyledText> statusLines() {
-        return statusLines(true);
-    }
-
-    private List<StyledText> statusLines(boolean includeVolumeLine) {
-        List<StyledText> lines = new ArrayList<>();
-        String volume = volume();
-        if (volume != null && includeVolumeLine) {
-            lines.add(Translation.msg("socketable.anchor.volume").arg("volume", volumeName(volume)).styled());
-        }
-        SectorAPI sector = Global.getSector();
-        Inertness inertness = inertness(sector);
-        if (inertness != null) {
-            lines.add(inertLine(inertness, volume));
-        }
-        return lines;
+        Inertness inertness = inertness(Global.getSector());
+        return inertness == null ? List.of() : List.of(inertLine(inertness, volume()));
     }
 
     public List<StyledText> socketStatusLines(ShipSkillData shipData, String socketNodeId) {
@@ -274,7 +278,6 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
         List<StyledText> lines = new ArrayList<>();
         String volume = volume();
         String volumeName = volumeName(volume);
-        lines.add(Translation.msg("socketable.anchor.volume").arg("volume", volumeName).styled());
         boolean linked = exitNodeId.equals(ShipTreeLinks.anchorExit(shipData, socketNodeId));
         Inertness inertness = inertness(Global.getSector());
         if (linked && shipData.isAllocated(exitNodeId)) {

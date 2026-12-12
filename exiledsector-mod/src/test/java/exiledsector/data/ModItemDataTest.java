@@ -131,10 +131,10 @@ class ModItemDataTest {
             if (SubroutineKind.of(definition) == null) {
                 violations.add(definition.id() + " has no subroutine kind");
             }
-            if (!definition.suffixes().isEmpty()) {
-                violations.add(definition.id() + " rolls suffixes");
+            if (!definition.prefixes().isEmpty() || !definition.suffixes().isEmpty()) {
+                violations.add(definition.id() + " rolls prefixes or suffixes");
             }
-            if (SubroutineKind.isUnique(definition) == definition.prefixes().isEmpty()) {
+            if (SubroutineKind.isUnique(definition) == definition.uniqueModifiers().isEmpty()) {
                 violations.add(definition.id() + " lists fixed lines only if it is a unique subroutine");
             }
         }

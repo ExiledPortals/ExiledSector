@@ -41,7 +41,7 @@ class ForgeInfusionsTest {
                 .put(modifierRow(CLASHING_INFUSION, "FLUX_CAPACITY_MULT:5:5")));
         TestItemRows.register(new JSONArray()
                 .put(row(PLATE, "FLUX_CAPACITY_MULT:4:6; FLUX_DISSIPATION_MULT:4:6; HULL_MULT:4:6", "SHIELD_DAMAGE_TAKEN_MULT:-15:-10; ARMOR_PERCENT:6:9"))
-                .put(row(RELIC, "HULL_MULT:4:6", "").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow(RELIC, "armor_plating", "HULL_MULT:4:6")));
     }
 
     private static JSONObject modifierRow(String id, String lines) throws Exception {

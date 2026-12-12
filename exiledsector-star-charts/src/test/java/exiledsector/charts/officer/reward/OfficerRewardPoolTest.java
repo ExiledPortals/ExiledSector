@@ -52,6 +52,7 @@ class OfficerRewardPoolTest {
     private static final int DRAWS = 20000;
     private static final double TOLERANCE = 0.02;
     private static final PoolEntry HULL_PREFIX = PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f);
+    private static final PoolEntry HULL_UNIQUE = PoolEntry.of(ModifierSlot.UNIQUE, "HULL_PERCENT", 4f, 6f, 1f);
 
     private static RewardCandidate candidate(RewardKind kind, String id, float weight) {
         return new RewardCandidate(CarriedItem.of(kind, id), weight);
@@ -266,7 +267,7 @@ class OfficerRewardPoolTest {
     }
 
     private static ItemDefinition unique(String id, String unlock) {
-        return TestItemDefinition.definition(id, ItemKind.BRIDGE).unique().prefixes(HULL_PREFIX).unlock(unlock).build();
+        return TestItemDefinition.definition(id, ItemKind.BRIDGE).unique().uniqueModifiers(HULL_UNIQUE).unlock(unlock).build();
     }
 
     private static List<String> ids(List<CarriedItem> items) {

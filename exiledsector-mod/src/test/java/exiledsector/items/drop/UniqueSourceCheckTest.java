@@ -33,7 +33,7 @@ class UniqueSourceCheckTest {
         TestItemRows.register(new JSONArray()
                 .put(uniqueRow("fleet_relic", "faction:pirates; faction:missing_faction"))
                 .put(uniqueRow("site_relic", "site:station; site:probe; site:nowhere"))
-                .put(HullItemRows.row("hull_relic", "reactor", "HULL_MULT:4:6").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow("hull_relic", "reactor", "HULL_MULT:4:6")));
         SalvageSiteDrops.register(new JSONArray()
                 .put(new JSONObject().put("site", "station").put("chances", "1").put("hullItemUniqueChance", "0.2").put("subroutineUniqueChance", "0.2"))
                 .put(new JSONObject().put("site", "probe").put("chances", "0.5").put("hullItemUniqueChance", "0").put("subroutineUniqueChance", "0")));

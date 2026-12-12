@@ -40,6 +40,7 @@ import java.util.stream.Stream;
 import static exiledsector.items.HullItemRows.MILITARY_PREFIXES;
 import static exiledsector.items.HullItemRows.MILITARY_SUFFIXES;
 import static exiledsector.items.HullItemRows.row;
+import static exiledsector.items.HullItemRows.uniqueRow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -61,7 +62,7 @@ class BattleItemDropsTest {
                 .put(row(FULL_BRIDGE, "bridge", MILITARY_PREFIXES, MILITARY_SUFFIXES))
                 .put(row(THIN_BRIDGE, "bridge", "HULL_PERCENT:4:6"))
                 .put(row(FULL_REACTOR, "reactor", MILITARY_PREFIXES, MILITARY_SUFFIXES))
-                .put(row(HULL_RELIC, "weapon_mount", "HULL_PERCENT:4:6").put("unique", "true")));
+                .put(uniqueRow(HULL_RELIC, "weapon_mount", "HULL_PERCENT:4:6")));
         TestCsv.load("drop", BattleLootRates.DATA_PATH, new JSONArray()
                 .put(rateRow("hull_item", "0.6", "linear"))
                 .put(rateRow("refit_schematic", "0.1", "linear"))

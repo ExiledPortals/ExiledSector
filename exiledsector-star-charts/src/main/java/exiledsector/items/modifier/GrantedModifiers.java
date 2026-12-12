@@ -21,7 +21,7 @@ public final class GrantedModifiers {
     public static boolean canGrant(ItemDefinition definition, String modifierId) {
         Modifier granted = ItemModifiers.get(modifierId);
         return definition != null && granted != null && !definition.unique() && !definition.keepsOneModifier()
-                && granted.slot() != ModifierSlot.IMPLICIT && ItemModifiers.itemTypes(modifierId).contains(definition.type())
+                && granted.slot().isAffix() && ItemModifiers.itemTypes(modifierId).contains(definition.type())
                 && AffixLayout.rollableAt(definition.type(), List.of(new PoolEntry(granted, 1f)), TierRange.NO_TIER).size() == 1;
     }
 

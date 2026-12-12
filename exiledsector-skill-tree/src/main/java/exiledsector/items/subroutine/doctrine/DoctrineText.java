@@ -1,13 +1,20 @@
 package exiledsector.items.subroutine.doctrine;
 
+import exiledsector.i18n.NumberText;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.skills.SkillTier;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class DoctrineText {
+
+    private static final List<SkillTier> REWRITTEN_TIERS = List.of(SkillTier.SMALL, SkillTier.NOTABLE, SkillTier.KEYSTONE);
 
     private DoctrineText() {
     }
@@ -34,6 +41,32 @@ public final class DoctrineText {
             key = rewrite.rewritten() ? "socketable.doctrine.rewrittenBy" : "socketable.doctrine.augmentedBy";
         }
         return Translation.msg(key).arg("doctrine", doctrineName).arg("revision", String.valueOf(rewrite.revision())).styled();
+    }
+
+    public static List<StyledText> effectLines(DoctrineArchive archive) {
+        if (archive.augments()) {
+            return List.of(Translation.msg("socketable.doctrine.augments").count(archive.maxLines()).arg("lines", lineCountText(archive)).styled());
+        }
+        List<StyledText> lines = new ArrayList<>();
+        for (SkillTier tier : REWRITTEN_TIERS) {
+            if (archive.replacementPool(tier).isEmpty()) {
+                continue;
+            }
+            String tierName = Translation.text("socketable.doctrine.tier." + tier.name());
+            lines.add(archive.infested()
+                    ? Translation.msg("socketable.doctrine.converts").arg("tier", tierName)
+                    .arg("infestation", Translation.text("socketable.doctrine.infestation." + archive.infestation().name())).styled()
+                    : Translation.msg("socketable.doctrine.rewrites").arg("tier", tierName).styled());
+        }
+        return lines;
+    }
+
+    public static String lineCountText(DoctrineArchive archive) {
+        String fewest = NumberText.format(archive.minLines());
+        if (archive.minLines() == archive.maxLines()) {
+            return fewest;
+        }
+        return Translation.msg("codex.socketables.range").arg("low", fewest).arg("high", NumberText.format(archive.maxLines())).text();
     }
 
     public static String rewritesCodexKey(DoctrineArchive archive) {

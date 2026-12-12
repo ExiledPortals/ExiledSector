@@ -10,7 +10,6 @@ import {
   readProjectFile,
   readProjectFiles,
   save,
-  saveButton,
   setUpItemsProject,
 } from '../../test/itemsPageHarness.ts';
 import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
@@ -69,16 +68,15 @@ describe('hull item types', () => {
 });
 
 describe('hull item validation', () => {
-  it('refuses to give a common item a modifier without a name for its common name', async () => {
-    const before = readProjectFile(HULL_ITEMS_FILE);
+  it('adds a unique modifier to a unique hull item and saves it to its lines', async () => {
     const itemTypes = await openItems('Item types');
-    fireEvent.click(await within(itemTypes).findByText('Launch Assembly', undefined, LOAD_TIMEOUT));
+    fireEvent.click(await within(itemTypes).findByText('Back-Alley Cyber-Surgeon', undefined, LOAD_TIMEOUT));
+    expect(queryLabelled('Add to prefixes', itemTypes)).toBeNull();
 
-    await pickOption(itemTypes, 'Add to prefixes', 'min crew', /min crew percent.*MIN_CREW_PERCENT$/);
-    fireEvent.click(saveButton());
+    await pickOption(itemTypes, 'Add to unique modifiers', 'min crew', /min crew percent.*MIN_CREW_PERCENT$/);
+    await save('Saved hull_items.csv');
 
-    const refusal = await screen.findByRole('dialog', undefined, LOAD_TIMEOUT);
-    expect(within(refusal).getByText('MIN_CREW_PERCENT: launch_assembly can roll it, so it needs a name for their common names')).toBeTruthy();
-    expect(readProjectFile(HULL_ITEMS_FILE)).toBe(before);
+    const surgeon = readProjectFile(HULL_ITEMS_FILE).split(/\r?\n/).find((line) => line.startsWith('unique_back_alley_surgeon,'));
+    expect(surgeon).toContain(',,,@CREW_LOSS_PERCENT_BACK_ALLEY_SURGEON; @MAX_COMBAT_READINESS_PERCENT_BACK_ALLEY_SURGEON; @MIN_CREW_PERCENT,');
   }, 90000);
 });

@@ -1,7 +1,6 @@
 package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -9,7 +8,6 @@ import exiledsector.items.BasicItemTypeSupport;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemTooltip;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.NodeSocketable;
@@ -20,6 +18,7 @@ import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.subroutine.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
 import exiledsector.items.subroutine.doctrine.DoctrineRewriter;
@@ -36,6 +35,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.radius.RadiusSize;
+import exiledsector.skills.tags.ThemeTagLine;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -44,9 +44,6 @@ import java.util.Random;
 import java.util.SplittableRandom;
 
 public final class Subroutine extends Item implements NodeSocketable {
-
-    public record AllocatedNodeEffects(String nodeName, List<StyledText> effectLines) {
-    }
 
     public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(ItemType.SUBROUTINE, Subroutine.class, "exiledSector.Subroutine",
             Subroutine::new, Subroutine::new) {
@@ -191,15 +188,6 @@ public final class Subroutine extends Item implements NodeSocketable {
     }
 
     @Override
-    public void writeTooltipSections(TooltipMakerAPI tooltip, HullSize hullSize, boolean showRollRanges) {
-        if (showRollRanges) {
-            for (AllocatedNodeEffects allocated : allocatedNodeEffects(hullSize)) {
-                ItemTooltip.addSection(tooltip, allocated.nodeName(), allocated.effectLines());
-            }
-        }
-    }
-
-    @Override
     public ItemType type() {
         return ItemType.SUBROUTINE;
     }
@@ -272,52 +260,51 @@ public final class Subroutine extends Item implements NodeSocketable {
     @Override
     public List<StyledText> detailLines() {
         List<StyledText> lines = new ArrayList<>(super.detailLines());
-        lines.addAll(allocationLines(NodeGrantStatus.lastKnown(id())));
         lines.addAll(kindLines());
         return lines;
     }
 
-    public List<StyledText> allocationLines(List<NodeGrantStatus> statuses) {
-        return allocationLines(statuses, false, null);
+    @Override
+    protected List<SlottedLine> kindEffectLines(boolean withRollRanges, HullSize hullSize) {
+        return kindEffectLines(NodeGrantStatus.lastKnown(id()), withRollRanges, hullSize);
     }
 
-    public List<StyledText> allocationLines(List<NodeGrantStatus> statuses, boolean withNodeEffects, HullSize hullSize) {
-        if (subroutineKind() != SubroutineKind.MODSPEC_CACHE) {
-            return List.of();
-        }
-        List<StyledText> lines = new ArrayList<>();
-        for (String nodeId : currentNodeIds()) {
-            NodeGrantStatus status = NodeGrantStatus.find(statuses, nodeId);
-            addAllocationLines(lines, nodeId, status != null ? status : idleStatus(nodeId));
-            if (withNodeEffects) {
-                for (StyledText effectLine : nodeEffectLines(nodeId, hullSize)) {
-                    lines.add(Translation.msg("subroutine.grant.effectLine").arg("line", effectLine).styled());
-                }
+    public List<StyledText> effectLines(boolean withRollRanges, HullSize hullSize, List<NodeGrantStatus> grantStatuses) {
+        return effectLinesLedBy(kindEffectLines(grantStatuses, withRollRanges, hullSize), withRollRanges, hullSize);
+    }
+
+    private List<SlottedLine> kindEffectLines(List<NodeGrantStatus> grantStatuses, boolean withRollRanges, HullSize hullSize) {
+        SubroutineKind kind = subroutineKind();
+        List<SlottedLine> lines = new ArrayList<>();
+        if (kind == SubroutineKind.ROOT_CONDUIT) {
+            addKindEffect(lines, Translation.msg("socketable.rootConduit.line").arg("value", Math.round(RootConduits.AFFINITY_PER_NODE))
+                    .arg("affinity", Translation.text("affinity." + conduitAffinity().name() + ".name")).styled(), withRollRanges);
+        } else if (kind == SubroutineKind.MODSPEC_CACHE) {
+            for (String nodeId : currentNodeIds()) {
+                NodeGrantStatus status = NodeGrantStatus.find(grantStatuses, nodeId);
+                addAllocationLines(lines, nodeId, status != null ? status : idleStatus(nodeId), withRollRanges, hullSize);
             }
+        } else if (kind == SubroutineKind.DOCTRINE) {
+            DoctrineArchive archive = DoctrineArchives.get(definitionId());
+            if (archive != null) {
+                addKindEffect(lines, DoctrineText.revisionLine(definitionId(), firmwareRevision()), withRollRanges);
+                DoctrineText.effectLines(archive).forEach(effectLine -> addKindEffect(lines, effectLine, withRollRanges));
+            }
+        } else if (RadiusUniques.copiesNotables(definition())) {
+            addKindEffect(lines, DoctrineText.revisionLine(definitionId(), firmwareRevision()), withRollRanges);
         }
         return lines;
     }
 
-    public List<AllocatedNodeEffects> allocatedNodeEffects(HullSize hullSize) {
-        if (subroutineKind() != SubroutineKind.MODSPEC_CACHE) {
-            return List.of();
+    private void addKindEffect(List<SlottedLine> lines, StyledText effectLine, boolean withRollRanges) {
+        SlottedLine caption = withRollRanges ? kindEffectCaption(null) : null;
+        if (caption != null) {
+            lines.add(caption);
         }
-        List<AllocatedNodeEffects> allocated = new ArrayList<>();
-        for (String nodeId : currentNodeIds()) {
-            SkillNode node = SkillTree.getDeclared(nodeId);
-            List<StyledText> effectLines = nodeEffectLines(nodeId, hullSize);
-            if (node != null && !effectLines.isEmpty()) {
-                allocated.add(new AllocatedNodeEffects(node.getDisplayName(), effectLines));
-            }
-        }
-        return allocated;
+        lines.add(new SlottedLine(effectLine));
     }
 
-    private static List<StyledText> nodeEffectLines(String nodeId, HullSize hullSize) {
-        SkillNode node = SkillTree.getDeclared(nodeId);
-        if (node == null) {
-            return List.of();
-        }
+    private static List<StyledText> nodeEffectLines(SkillNode node, HullSize hullSize) {
         List<StyledText> effectLines = new ArrayList<>();
         for (DescriptionLine effectLine : SkillNode.describeEffects(node.getType(), hullSize)) {
             effectLines.add(effectLine.display());
@@ -332,22 +319,29 @@ public final class Subroutine extends Item implements NodeSocketable {
         return SkillTree.get(nodeId) == null ? NodeGrantStatus.of(nodeId, NodeGrantStatus.State.VOLUME_OFF) : null;
     }
 
-    private static void addAllocationLines(List<StyledText> lines, String nodeId, NodeGrantStatus status) {
+    private void addAllocationLines(List<SlottedLine> lines, String nodeId, NodeGrantStatus status, boolean withRollRanges, HullSize hullSize) {
         SkillNode node = SkillTree.getDeclared(nodeId);
-        String nodeName = node == null ? "" : node.getDisplayName();
+        if (node == null) {
+            addKindEffect(lines, Translation.styled("subroutine.grant.unknownNode"), withRollRanges);
+            return;
+        }
+        SlottedLine caption = withRollRanges ? kindEffectCaption(ThemeTagLine.of(node.getType().getTags())) : null;
+        if (caption != null) {
+            lines.add(caption);
+        }
         NodeGrantStatus.State state = status == null ? NodeGrantStatus.State.ACTIVE : status.state();
-        switch (state) {
-            case ACTIVE, READY -> lines.add(Translation.msg("subroutine.grant.allocates").arg("node", nodeName).styled());
-            case BY_PATH -> lines.add(Translation.msg("subroutine.grant.byPath").arg("node", nodeName).styled());
-            case DUPLICATE -> lines.add(Translation.msg("subroutine.grant.duplicate").arg("node", nodeName).styled());
-            case INELIGIBLE -> {
-                lines.add(Translation.msg("subroutine.grant.ineligible").arg("node", nodeName).styled());
-                if (status.reason() != null && !status.reason().isEmpty()) {
-                    lines.add(StyledText.styled(status.reason(), Style.BAD));
-                }
-            }
-            case VOLUME_OFF -> lines.add(Translation.msg("subroutine.grant.volumeOff").arg("node", nodeName).styled());
-            case UNKNOWN_NODE -> lines.add(Translation.styled("subroutine.grant.unknownNode"));
+        String key = switch (state) {
+            case ACTIVE, READY -> "subroutine.grant.allocates";
+            case BY_PATH -> "subroutine.grant.byPath";
+            case DUPLICATE -> "subroutine.grant.duplicate";
+            case INELIGIBLE -> "subroutine.grant.ineligible";
+            case VOLUME_OFF -> "subroutine.grant.volumeOff";
+            case UNKNOWN_NODE -> "subroutine.grant.unknownNode";
+        };
+        StyledText allocationLine = Translation.msg(key).arg("node", node.getDisplayName()).styled();
+        lines.add(new SlottedLine(allocationLine, node.getDisplayName(), nodeEffectLines(node, hullSize)));
+        if (state == NodeGrantStatus.State.INELIGIBLE && status.reason() != null && !status.reason().isEmpty()) {
+            lines.add(new SlottedLine(StyledText.styled(status.reason(), Style.BAD)));
         }
     }
 
@@ -401,33 +395,15 @@ public final class Subroutine extends Item implements NodeSocketable {
 
     @Override
     public List<StyledText> kindLines() {
-        if (subroutineKind() == SubroutineKind.ROOT_CONDUIT) {
-            return List.of(Translation.msg("socketable.rootConduit.line").arg("value", Math.round(RootConduits.AFFINITY_PER_NODE))
-                    .arg("affinity", Translation.text("affinity." + conduitAffinity().name() + ".name")).styled());
-        }
         if (subroutineKind() == SubroutineKind.UNIQUE) {
             RadiusSize radiusSize = UniqueSubroutineRadii.sizeOf(definitionId());
-            List<StyledText> lines = new ArrayList<>();
-            if (RadiusUniques.copiesNotables(definition())) {
-                lines.add(DoctrineText.revisionLine(definitionId(), firmwareRevision()));
-            }
-            if (radiusSize != null) {
-                lines.add(SubroutineRadius.radiusLine(radiusSize));
-            }
-            return lines;
+            return radiusSize == null ? List.of() : List.of(SubroutineRadius.radiusLine(radiusSize));
         }
         if (subroutineKind() != SubroutineKind.DOCTRINE) {
             return List.of();
         }
-        List<StyledText> lines = new ArrayList<>();
-        lines.add(DoctrineText.revisionLine(definitionId(), firmwareRevision()));
         DoctrineArchive archive = DoctrineArchives.get(definitionId());
-        if (archive == null) {
-            lines.add(Translation.styled("socketable.doctrine.inert"));
-            return lines;
-        }
-        lines.add(SubroutineRadius.radiusLine(archive.radiusSize()));
-        return lines;
+        return List.of(archive == null ? Translation.styled("socketable.doctrine.inert") : SubroutineRadius.radiusLine(archive.radiusSize()));
     }
 
     @Override

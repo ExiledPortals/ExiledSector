@@ -41,8 +41,8 @@ class CraftingInhibitorTest {
     void setUp() throws Exception {
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(HullItemRows.MILITARY, "bridge", HullItemRows.MILITARY_PREFIXES, HullItemRows.MILITARY_SUFFIXES))
-                .put(HullItemRows.row("relic_a", "reactor", "HULL_MULT:4:6; ARMOR_PERCENT:6:9").put("unique", "TRUE"))
-                .put(HullItemRows.row("relic_b", "crew_quarters", "FLUX_CAPACITY_MULT:4:6").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow("relic_a", "reactor", "HULL_MULT:4:6; ARMOR_PERCENT:6:9"))
+                .put(HullItemRows.uniqueRow("relic_b", "crew_quarters", "FLUX_CAPACITY_MULT:4:6")));
         ItemNames.registerWords(new JSONObject().put(HullItemRows.MILITARY, new JSONObject().put("style", "codename")
                 .put("first", new JSONArray(List.of("Thule"))).put("second", new JSONArray(List.of("Doctrine")))));
     }
@@ -94,17 +94,15 @@ class CraftingInhibitorTest {
     }
 
     @Test
-    void inhibitorsBlockMetamorphButLeaveCorruptionAndReplicationAlone() {
+    void inhibitorsLeftOnDoNothingToAUniqueAndAreNotSpentOnIt() {
         Item unique = store.add(ItemDefinitions.get("relic_a"), 5L);
-        List<CraftingInhibitor> prefixInhibitor = List.of(CraftingInhibitor.PREFIX);
+        List<CraftingInhibitor> everyInhibitor = List.of(CraftingInhibitor.values());
 
-        assertTrue(ItemCrafting.canUse(Nanoswarm.METAMORPH, unique, definition -> true));
-        assertFalse(ItemCrafting.canUse(Nanoswarm.METAMORPH, unique, definition -> true, prefixInhibitor));
-        assertTrue(ItemCrafting.canUse(Nanoswarm.CORRUPTION, unique, definition -> true, prefixInhibitor));
-        assertTrue(ItemCrafting.canUse(Nanoswarm.REPLICATION, unique, definition -> true, prefixInhibitor));
-        assertTrue(ItemCrafting.inhibitorsSpentBy(Nanoswarm.CORRUPTION, unique, prefixInhibitor).isEmpty());
-        assertTrue(ItemCrafting.inhibitorsSpentBy(Nanoswarm.REPLICATION, unique, prefixInhibitor).isEmpty());
-        assertTrue(ItemCrafting.inhibitorsSpentBy(Nanoswarm.AUGMENTATION, rare(), prefixInhibitor).isEmpty());
+        for (Nanoswarm craft : List.of(Nanoswarm.METAMORPH, Nanoswarm.TUNING, Nanoswarm.CORRUPTION, Nanoswarm.REPLICATION)) {
+            assertTrue(ItemCrafting.canUse(craft, unique, definition -> true, everyInhibitor), craft.name());
+            assertTrue(ItemCrafting.inhibitorsSpentBy(craft, unique, everyInhibitor).isEmpty(), craft.name());
+        }
+        assertTrue(ItemCrafting.inhibitorsSpentBy(Nanoswarm.AUGMENTATION, rare(), List.of(CraftingInhibitor.PREFIX)).isEmpty());
     }
 
     @Test

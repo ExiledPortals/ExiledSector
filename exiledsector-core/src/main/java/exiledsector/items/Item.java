@@ -44,6 +44,7 @@ import java.util.Random;
 public abstract class Item {
 
     public static final Color CORRUPTED_FRAME_COLOR = new Color(255, 75, 70);
+    private static final String UNIQUE_CAPTION_KEY = "item.tooltip.caption.unique";
 
     private final String id;
     private String definitionId;
@@ -341,7 +342,7 @@ public abstract class Item {
         DescribeContext describeContext = describeContext().withoutReservations();
         List<StyledText> lines = new ArrayList<>(headerLines());
         lines.addAll(texts(implicitSlottedLines(false, describeContext), false));
-        lines.addAll(texts(slottedEffectLines(false, null, describeContext), false));
+        lines.addAll(texts(slottedEffectLines(false, null, describeContext, kindEffectLines(false, null)), false));
         return lines;
     }
 
@@ -537,11 +538,20 @@ public abstract class Item {
     }
 
     public List<SlottedLine> slottedEffectLines(boolean withRollRanges, HullSize hullSize) {
-        return slottedEffectLines(withRollRanges, hullSize, describeContext());
+        return slottedEffectLines(withRollRanges, hullSize, describeContext(), kindEffectLines(withRollRanges, hullSize));
     }
 
-    private List<SlottedLine> slottedEffectLines(boolean withRollRanges, HullSize hullSize, DescribeContext describeContext) {
-        List<SlottedLine> lines = new ArrayList<>();
+    protected List<SlottedLine> kindEffectLines(boolean withRollRanges, HullSize hullSize) {
+        return List.of();
+    }
+
+    protected final List<StyledText> effectLinesLedBy(List<SlottedLine> kindEffectLines, boolean withRollRanges, HullSize hullSize) {
+        return texts(slottedEffectLines(withRollRanges, hullSize, describeContext(), kindEffectLines), withRollRanges);
+    }
+
+    private List<SlottedLine> slottedEffectLines(boolean withRollRanges, HullSize hullSize, DescribeContext describeContext,
+                                                 List<SlottedLine> kindEffectLines) {
+        List<SlottedLine> lines = new ArrayList<>(kindEffectLines);
         ModifierEffects effects = modifierEffects();
         ScaleContext context = scaleContext(hullSize);
         for (RolledModifier explicitModifier : explicits()) {
@@ -577,7 +587,7 @@ public abstract class Item {
         if (described.isEmpty()) {
             return;
         }
-        SlottedLine caption = withRollRanges ? caption(rolledModifier, modifier, isUnique()) : null;
+        SlottedLine caption = withRollRanges ? caption(rolledModifier, modifier) : null;
         if (caption != null) {
             lines.add(caption);
         }
@@ -590,13 +600,17 @@ public abstract class Item {
     }
 
     private boolean isUnique() {
-        ItemDefinition definition = definition();
-        return definition != null && definition.unique();
+        return rarity() == ItemRarity.UNIQUE;
     }
 
-    private static SlottedLine caption(RolledModifier rolledModifier, Modifier modifier, boolean unique) {
+    protected final SlottedLine kindEffectCaption(StyledText tags) {
+        StyledText labels = isUnique() ? Translation.styled(UNIQUE_CAPTION_KEY).withUnstyledAs(Style.MUTED) : StyledText.EMPTY;
+        return labels.isEmpty() && tags == null ? null : SlottedLine.caption(labels, tags);
+    }
+
+    private static SlottedLine caption(RolledModifier rolledModifier, Modifier modifier) {
         List<StyledText> labels = new ArrayList<>(4);
-        String slotKey = unique ? null : captionSlotKey(rolledModifier.slot());
+        String slotKey = captionSlotKey(rolledModifier.slot());
         if (slotKey != null) {
             labels.add(Translation.styled(slotKey));
         }
@@ -619,10 +633,12 @@ public abstract class Item {
     }
 
     public static String captionSlotKey(ModifierSlot slot) {
-        if (slot == ModifierSlot.PREFIX) {
-            return "item.tooltip.caption.prefix";
-        }
-        return slot == ModifierSlot.SUFFIX ? "item.tooltip.caption.suffix" : null;
+        return switch (slot) {
+            case PREFIX -> "item.tooltip.caption.prefix";
+            case SUFFIX -> "item.tooltip.caption.suffix";
+            case UNIQUE -> UNIQUE_CAPTION_KEY;
+            case IMPLICIT -> null;
+        };
     }
 
     private static List<StyledText> texts(List<SlottedLine> lines, boolean withDetails) {

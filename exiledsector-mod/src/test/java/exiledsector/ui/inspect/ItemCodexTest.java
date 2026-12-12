@@ -25,9 +25,9 @@ class ItemCodexTest {
     final TestGame game = TestGame.inCampaign();
 
     private static ItemDefinition definition(String id, boolean unique, String unlock) {
-        TestItemDefinition definition = TestItemDefinition.definition(id, ItemKind.BRIDGE)
-                .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 1f, 2f, 1f)).unlock(unlock);
-        return (unique ? definition.unique() : definition).build();
+        TestItemDefinition definition = TestItemDefinition.definition(id, ItemKind.BRIDGE).unlock(unlock);
+        return (unique ? definition.unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "HULL_MULT", 1f, 2f, 1f))
+                : definition.prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 1f, 2f, 1f))).build();
     }
 
     @Test
@@ -48,7 +48,7 @@ class ItemCodexTest {
     void anUnlockOnlyCountsForTheGameItWasCheckedIn() throws Exception {
         ItemDefinition gated = definition("gated", true, "defeated_ziggurat");
         TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "gated").put("section", "bridge")
-                .put("unique", "true").put("prefixes", "HULL_MULT:1:2").put("unlock", "defeated_ziggurat")));
+                .put("unique", "true").put(ItemDefinition.UNIQUE_LINES_COLUMN, "HULL_MULT:1:2").put("unlock", "defeated_ziggurat")));
         game.memory().set("$defeatedZiggurat", true);
 
         ItemCodex.refreshUnlocks(game.sector());

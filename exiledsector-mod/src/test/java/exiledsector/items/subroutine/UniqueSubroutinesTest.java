@@ -73,9 +73,9 @@ class UniqueSubroutinesTest {
 
     private static void registerModifiers(String topSpeedLine) throws JSONException {
         ItemModifiers.register(new JSONArray()
-                .put(HullItemRows.modifierRow("TOP_SPEED_PERCENT_RELIC", "prefix", "unique_subroutine", topSpeedLine, ""))
-                .put(HullItemRows.modifierRow("SENSOR_PROFILE_PERCENT_RELIC", "prefix", "unique_subroutine", "SENSOR_PROFILE_PERCENT:15:15", ""))
-                .put(HullItemRows.modifierRow("HULL_MULT", "prefix", "hull_item", "HULL_MULT:4:6", "Reinforced")));
+                .put(HullItemRows.modifierRow("TOP_SPEED_PERCENT_RELIC", "unique", "unique_subroutine", topSpeedLine, ""))
+                .put(HullItemRows.modifierRow("SENSOR_PROFILE_PERCENT_RELIC", "unique", "unique_subroutine", "SENSOR_PROFILE_PERCENT:15:15", ""))
+                .put(HullItemRows.modifierRow("HULL_MULT", "unique", "hull_item", "HULL_MULT:4:6", "Reinforced")));
     }
 
     private static void registerDefinitions() throws JSONException {
@@ -83,8 +83,8 @@ class UniqueSubroutinesTest {
                 .put(uniqueRow(FLEET_RELIC, "@TOP_SPEED_PERCENT_RELIC; @SENSOR_PROFILE_PERCENT_RELIC; HULL_PERCENT:3:3", "faction:pirates"))
                 .put(uniqueRow(SITE_RELIC, "@TOP_SPEED_PERCENT_RELIC", "site:station"))
                 .put(ItemFixtures.subroutineRow(ItemFixtures.SUBROUTINE))
-                .put(HullItemRows.row(HULL_RELIC_A, "reactor", "@HULL_MULT").put("unique", "TRUE"))
-                .put(HullItemRows.row(HULL_RELIC_B, "crew_quarters", "FLUX_CAPACITY_MULT:4:6").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow(HULL_RELIC_A, "reactor", "@HULL_MULT"))
+                .put(HullItemRows.uniqueRow(HULL_RELIC_B, "crew_quarters", "FLUX_CAPACITY_MULT:4:6")));
     }
 
     private static JSONObject uniqueRow(String id, String lines, String source) throws JSONException {
@@ -112,7 +112,8 @@ class UniqueSubroutinesTest {
         assertTrue(SubroutineKind.isUnique(definition));
         assertEquals(ItemType.SUBROUTINE, definition.type());
         assertEquals(List.of("TOP_SPEED_PERCENT", "SENSOR_PROFILE_PERCENT", "HULL_PERCENT"), definition.pool().stream().map(PoolEntry::effectName).toList());
-        assertTrue(definition.suffixes().isEmpty());
+        assertEquals(definition.pool(), definition.uniqueModifiers());
+        assertTrue(definition.prefixes().isEmpty() && definition.suffixes().isEmpty());
         assertEquals(List.of(new UniqueSource(UniqueSource.Kind.FACTION, "pirates")), definition.uniqueSources());
         assertFalse(SubroutineKind.isUnique(ItemDefinitions.get(ItemFixtures.SUBROUTINE)));
         assertTrue(ItemDefinitions.get(HULL_RELIC_A).uniqueSources().isEmpty());
@@ -150,10 +151,10 @@ class UniqueSubroutinesTest {
     }
 
     @Test
-    void everyLineRollsOnceAsAPrefixWithinItsRangeAndShowsInTheTooltip() {
+    void everyLineRollsOnceInTheUniqueSlotWithinItsRangeAndShowsInTheTooltip() {
         Item item = fleetRelic(7L);
 
-        assertEquals(List.of(ModifierSlot.PREFIX, ModifierSlot.PREFIX, ModifierSlot.PREFIX), item.explicits().stream().map(RolledModifier::slot).toList());
+        assertEquals(List.of(ModifierSlot.UNIQUE, ModifierSlot.UNIQUE, ModifierSlot.UNIQUE), item.explicits().stream().map(RolledModifier::slot).toList());
         float topSpeed = RolledModifier.lines(item.explicits()).get(0).magnitude();
         assertTrue(topSpeed >= 8f && topSpeed <= 12f, String.valueOf(topSpeed));
         assertEquals(15f, RolledModifier.lines(item.explicits()).get(1).magnitude());

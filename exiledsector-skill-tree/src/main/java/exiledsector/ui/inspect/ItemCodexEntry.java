@@ -139,7 +139,7 @@ public class ItemCodexEntry extends BoxedCodexEntry {
         VanillaText.addPara(info, DoctrineText.limitLine(), PAD, Misc.getGrayColor());
         String radiusName = SubroutineRadius.radiusName(doctrine.radiusSize());
         if (doctrine.augments()) {
-            VanillaText.addPara(info, Translation.msg("codex.doctrine.augments").arg("lines", lineCountText(doctrine)).arg("radius", radiusName)
+            VanillaText.addPara(info, Translation.msg("codex.doctrine.augments").arg("lines", DoctrineText.lineCountText(doctrine)).arg("radius", radiusName)
                     .styled(), PAD, Misc.getTextColor());
             writePool(info, "codex.doctrine.lines", doctrine.modifierPool(), doctrine.lineChances(), textWidth);
             return;
@@ -148,14 +148,6 @@ public class ItemCodexEntry extends BoxedCodexEntry {
         writeReplacements(info, "codex.doctrine.notables", doctrine.notableTypeIds());
         writeReplacements(info, "codex.doctrine.keystones", doctrine.keystoneTypeIds());
         writeReplacements(info, "codex.doctrine.smallNodes", doctrine.smallTypeIds());
-    }
-
-    private static String lineCountText(DoctrineArchive doctrine) {
-        String fewest = NumberText.format(doctrine.minLines());
-        if (doctrine.minLines() == doctrine.maxLines()) {
-            return fewest;
-        }
-        return Translation.msg("codex.socketables.range").arg("low", fewest).arg("high", NumberText.format(doctrine.maxLines())).text();
     }
 
     private static void writeReplacements(TooltipMakerAPI info, String headingKey, List<String> typeIds) {
@@ -188,8 +180,10 @@ public class ItemCodexEntry extends BoxedCodexEntry {
             List<TableEntry> suffixes = new ArrayList<>();
             for (CodexModifierTable.Row row : table.rows(definition.kind())) {
                 Modifier modifier = ItemModifiers.get(row.modifierId());
-                if (modifier != null && modifier.slot() != ModifierSlot.IMPLICIT) {
-                    (modifier.slot() == ModifierSlot.PREFIX ? prefixes : suffixes).add(new TableEntry(modifier, row.source()));
+                if (modifier != null && modifier.slot() == ModifierSlot.PREFIX) {
+                    prefixes.add(new TableEntry(modifier, row.source()));
+                } else if (modifier != null && modifier.slot() == ModifierSlot.SUFFIX) {
+                    suffixes.add(new TableEntry(modifier, row.source()));
                 }
             }
             writeTable(info, table.headingKey(), prefixes, suffixes, SOURCE_COLUMN_WIDTH, textWidth);

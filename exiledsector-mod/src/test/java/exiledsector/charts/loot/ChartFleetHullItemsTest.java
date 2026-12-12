@@ -13,6 +13,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.crafting.material.StarChartCipher;
@@ -57,7 +58,7 @@ class ChartFleetHullItemsTest {
         TestItemRows.register(new JSONArray()
                 .put(new JSONObject().put("id", "bridge_basic").put("section", "bridge").put("rarity", "10").put("prefixes", "HULL_PERCENT:4:6"))
                 .put(new JSONObject().put("id", "hull_relic").put("section", "bridge").put("rarity", "10").put("unique", "true")
-                        .put("prefixes", "HULL_PERCENT:4:6")));
+                        .put(ItemDefinition.UNIQUE_LINES_COLUMN, "HULL_PERCENT:4:6")));
         ChartRun run = storeLiveRun(6);
 
         Loot guardLoot = rollAlone(sector, ChartFleetFixtures.chartFleet("guard", RUN_ID, 80f), run,
@@ -78,7 +79,7 @@ class ChartFleetHullItemsTest {
         TestItemRows.register(new JSONArray()
                 .put(new JSONObject().put("id", "bridge_basic").put("section", "bridge").put("rarity", "10").put("prefixes", "HULL_PERCENT:4:6"))
                 .put(new JSONObject().put("id", "site_relic").put("section", "bridge").put("rarity", "10").put("unique", "true")
-                        .put("source", "site:somewhere_else").put("prefixes", "HULL_PERCENT:4:6")));
+                        .put("source", "site:somewhere_else").put(ItemDefinition.UNIQUE_LINES_COLUMN, "HULL_PERCENT:4:6")));
         ChartRun run = new ChartRun(RUN_ID, ChartIds.HYPERSPACE_LOCATION_ID, 0f, 0f, 1);
         run.recordContent(new ChartContent(6, "hegemony", BOSS_ID, 4, 6, List.of("relay_network")));
         run.recordArrival();

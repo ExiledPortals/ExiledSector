@@ -9,13 +9,15 @@ import type { ItemsPanelProps } from '../itemsDocument.ts';
 import { isTrueText, ITEM_TYPE_LABELS } from '../model/definitions.ts';
 import type { ItemFamily } from '../model/itemFamily.ts';
 import { isUsed, usageRollSource, type RollSource } from '../model/modifierUsage.ts';
-import { familyItemTypes, MODIFIER_SLOT_LABELS, MODIFIER_SLOTS, newModifier, type ItemModifier, type ModifierSlot, type ModifierUsage } from '../model/modifiers.ts';
+import { familyItemTypes, familySlots, MODIFIER_SLOT_LABELS, newModifier, type ItemModifier, type ModifierSlot, type ModifierUsage } from '../model/modifiers.ts';
 import { chartModifierUsage, modifiersOf, sectionRollableModifiers, shipModifierUsage } from '../model/workspace.ts';
 import { ModifierForm } from './ModifierForm.tsx';
 
 const CATALOGUE_COLUMN_WIDTH = 340;
 const CATALOGUE_COLUMN_GAP = 12;
-const CATALOGUE_LIST_WIDTH = MODIFIER_SLOTS.length * CATALOGUE_COLUMN_WIDTH + (MODIFIER_SLOTS.length - 1) * CATALOGUE_COLUMN_GAP + 24;
+function catalogueListWidth(columns: number): number {
+  return columns * CATALOGUE_COLUMN_WIDTH + (columns - 1) * CATALOGUE_COLUMN_GAP + 24;
+}
 
 const ROLL_SOURCE_GROUPS: { source: RollSource; label: string; color: string }[] = [
   { source: 'base', label: 'Base pools', color: 'blue' },
@@ -180,7 +182,7 @@ export function ModifierCataloguePanel({ document, model, vocabulary, family }: 
 
   return (
     <ListDetail
-      listWidth={CATALOGUE_LIST_WIDTH}
+      listWidth={catalogueListWidth(familySlots(family).length)}
       list={
         <>
           {family === 'ship' && (
@@ -217,7 +219,7 @@ export function ModifierCataloguePanel({ document, model, vocabulary, family }: 
           />
           <DescriptionNote descriptions={descriptions} />
           <Group align="stretch" gap={CATALOGUE_COLUMN_GAP} wrap="nowrap" style={{ flex: 1, minHeight: 0 }}>
-            {MODIFIER_SLOTS.map((slot) => (
+            {familySlots(family).map((slot) => (
               <CatalogueColumn
                 key={slot}
                 slot={slot}

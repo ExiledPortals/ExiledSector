@@ -34,7 +34,8 @@ const catalogue = modifierById(
     'id,affix,scopes,lines,name\n' +
       'HULL_MULT,prefix,hull_item,HULL_MULT:1:2,Reinforced\n' +
       'HULL_MULT_BRIDGE,prefix,hull_item,HULL_MULT:3:4,Reinforced\n' +
-      'ARMOR_FLAT,suffix,hull_item,ARMOR_FLAT:5/10/15/20,Plating\n',
+      'ARMOR_FLAT,suffix,hull_item,ARMOR_FLAT:5/10/15/20,Plating\n' +
+      'HULL_MULT_RELIC_BRIDGE,unique,hull_item,HULL_MULT:5:8,\n',
   ).modifiers,
 );
 
@@ -53,6 +54,10 @@ function definition(overrides: Partial<ItemDefinition>): ItemDefinition {
     unlock: '',
     ...overrides,
   };
+}
+
+function uniqueHullItem(overrides: Partial<ItemDefinition>): ItemDefinition {
+  return definition({ unique: 'true', prefixes: [], suffixes: [], lines: parsePool('@HULL_MULT_RELIC_BRIDGE'), ...overrides });
 }
 
 describe('item definitions', () => {
@@ -183,8 +188,8 @@ describe('hull item sources', () => {
   it('checks the source text and warns when a common hull item names one', () => {
     const issues = validateItemDefinitions(
       [
-        definition({ id: 'fleet_relic', unique: 'true', source: 'faction:pirates; site:wreck' }),
-        definition({ id: 'misplaced', unique: 'true', source: 'colony:jangala; faction:pirates; faction:pirates' }),
+        uniqueHullItem({ id: 'fleet_relic', source: 'faction:pirates; site:wreck' }),
+        uniqueHullItem({ id: 'misplaced', source: 'colony:jangala; faction:pirates; faction:pirates' }),
       ],
       vocabulary,
       catalogue,
@@ -198,6 +203,41 @@ describe('hull item sources', () => {
 
   it('starts a new hull item with a blank source', () => {
     expect(newItemDefinition([], 'bridge', []).source).toBe('');
+  });
+});
+
+describe('unique hull items', () => {
+  it('reads unique modifiers from the lines column and writes them back unchanged', () => {
+    const text = 'id,section,name,icon,rarity,unique,description,prefixes,suffixes,lines,unlock\nrelic,bridge,Relic,,10,true,,,,@HULL_MULT_RELIC_BRIDGE,\n';
+    const model = parseItemDefinitions('id,name,icon,rarity,unique,kind,description,unlock\n', text);
+
+    expect(model.definitions[0].lines).toEqual([{ modifierId: 'HULL_MULT_RELIC_BRIDGE', weight: '' }]);
+    expect(serializeHullItemsCsv(model)).toBe(text);
+  });
+
+  it('keeps unique modifiers on uniques and prefixes and suffixes on common items', () => {
+    const issues = validateItemDefinitions(
+      [
+        uniqueHullItem({ id: 'relic' }),
+        uniqueHullItem({ id: 'affixed', suffixes: parsePool('@ARMOR_FLAT') }),
+        uniqueHullItem({ id: 'empty', lines: [] }),
+        uniqueHullItem({ id: 'prefixed_line', lines: parsePool('@HULL_MULT') }),
+        uniqueHullItem({ id: 'weighted_line', lines: parsePool('@HULL_MULT_RELIC_BRIDGE:5') }),
+        definition({ id: 'common_with_lines', prefixes: [], lines: parsePool('@HULL_MULT_RELIC_BRIDGE') }),
+        definition({ id: 'common_rolling_unique', prefixes: parsePool('@HULL_MULT_RELIC_BRIDGE') }),
+      ],
+      vocabulary,
+      catalogue,
+    );
+
+    expect(issues).toEqual([
+      'affixed: a unique lists its modifiers as unique modifiers, not prefixes or suffixes',
+      'empty: it is unique but has no unique modifiers',
+      'prefixed_line: HULL_MULT is a prefix, so it cannot be one of its unique modifiers',
+      'weighted_line: a unique rolls every unique modifier, so remove their weights and tier ranges',
+      'common_with_lines: only uniques have unique modifiers; remove them',
+      'common_rolling_unique: HULL_MULT_RELIC_BRIDGE is a unique, so it cannot be one of its prefixes',
+    ]);
   });
 });
 
@@ -215,7 +255,7 @@ describe('hull item mechanics', () => {
   });
 
   it('rejects an unknown mechanic and warns when a common hull item names one', () => {
-    const issues = validateItemDefinitions([definition({ id: 'odd', unique: 'true', mechanic: 'tripler' })], vocabulary, catalogue);
+    const issues = validateItemDefinitions([uniqueHullItem({ id: 'odd', mechanic: 'tripler' })], vocabulary, catalogue);
 
     expect(issues).toEqual(['odd: mechanic must be blank or one of one_of']);
     expect(definitionWarnings([definition({ id: 'common', mechanic: 'one_of' })], 'ship')).toEqual([
@@ -302,7 +342,7 @@ describe('unique subroutines', () => {
   const uniqueCatalogue = modifierById(
     parseModifiersCsv(
       'id,affix,scopes,lines,name\n' +
-        'HULL_MULT_RELIC,prefix,unique_subroutine,HULL_MULT:5:8,\n' +
+        'HULL_MULT_RELIC,unique,unique_subroutine,HULL_MULT:5:8,\n' +
         'ARMOR_FLAT_RELIC,suffix,unique_subroutine,ARMOR_FLAT:5:10,\n' +
         'HULL_MULT,prefix,hull_item,HULL_MULT:1:2,Reinforced\n',
     ).modifiers,
@@ -422,8 +462,9 @@ describe('unique subroutines', () => {
       'weighted: line HULL_MULT_RELIC has a weight or tier range, but every unique subroutine line always rolls',
       'weighted: line "HULL_MULT:1:2:3" has a weight or tier groups, but every unique subroutine line always rolls',
       'weighted: HULL_MULT is listed twice, as HULL_MULT_RELIC and HULL_MULT',
+      'wrong_scope: HULL_MULT is a prefix, but unique subroutine lines are unique modifiers',
       'wrong_scope: HULL_MULT only rolls on hull_item, not unique_subroutine',
-      'wrong_scope: ARMOR_FLAT_RELIC is a suffix, but unique subroutine lines are prefixes',
+      'wrong_scope: ARMOR_FLAT_RELIC is a suffix, but unique subroutine lines are unique modifiers',
       'wrong_scope: line MISSING is not in item_modifiers.csv',
       'bypass: only UNIQUE subroutines have lines; remove them',
     ]);

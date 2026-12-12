@@ -11,13 +11,17 @@ import type { ItemsPanelProps } from '../itemsDocument.ts';
 import {
   volumeOptions,
   AFFIX_GROUPS,
+  editablePool,
   HULL_ITEM_TYPE,
   isTrueText,
   itemTypeOfKind,
   newItemDefinition,
+  poolEntries,
   setDefinitionKind,
+  UNIQUE_LINES_GROUP,
   uniqueItemId,
   type ItemDefinition,
+  type PoolGroup,
 } from '../model/definitions.ts';
 import { MODIFIER_FILE_NAMES } from '../model/itemFamily.ts';
 import type { ItemModifier } from '../model/modifiers.ts';
@@ -68,7 +72,9 @@ export function HullItemTypesPanel({ document, model, vocabulary }: ItemsPanelPr
     .map(({ definition, index }) => ({
       index,
       label: definition.name || definition.id,
-      description: `${definition.kind}${isTrueText(definition.unique) ? ' - unique' : ''} - ${definition.prefixes.length} prefixes, ${definition.suffixes.length} suffixes`,
+      description: isTrueText(definition.unique)
+        ? `${definition.kind} - unique - ${(definition.lines ?? []).length} unique modifiers`
+        : `${definition.kind} - ${definition.prefixes.length} prefixes, ${definition.suffixes.length} suffixes`,
       icon: definition.icon,
     }));
   const selected = model.ship.definitions[selectedIndex];
@@ -163,6 +169,21 @@ function ImplicitLines({ model, section, descriptions }: { model: ItemsModel; se
   );
 }
 
+function poolGroupsOf(unique: boolean): { key: PoolGroup; label: string; singular: string }[] {
+  return unique ? [UNIQUE_LINES_GROUP] : AFFIX_GROUPS;
+}
+
+function moveModifierPools(definition: ItemDefinition, unique: boolean): void {
+  if (unique) {
+    definition.lines = [...(definition.lines ?? []), ...definition.prefixes, ...definition.suffixes].map(({ modifierId }) => ({ modifierId, weight: '' }));
+    definition.prefixes = [];
+    definition.suffixes = [];
+  } else {
+    definition.prefixes = [...definition.prefixes, ...(definition.lines ?? [])];
+    definition.lines = [];
+  }
+}
+
 function HullItemForm({ document, model, vocabulary, definition, index, descriptions, onSelect }: HullItemFormProps) {
   const updateDocument = document.update;
   const edit = useRowEdit(updateDocument, shipDefinitionRows, index);
@@ -208,11 +229,12 @@ function HullItemForm({ document, model, vocabulary, definition, index, descript
         unique={unique}
         unlock={definition.unlock ?? ''}
         vocabulary={vocabulary}
-        uniqueLabel="Unique - shown with the name above in orange, and rolls every prefix and suffix"
+        uniqueLabel="Unique - shown with the name above in orange, and rolls every one of its unique modifiers"
         unlockLabel="Drop condition (uniques never drop before player level 15)"
         onUnique={(checked) =>
           edit((draft) => {
             draft.unique = checked ? 'true' : '';
+            moveModifierPools(draft, checked);
             if (!checked) {
               draft.unlock = '';
             }
@@ -263,27 +285,27 @@ function HullItemForm({ document, model, vocabulary, definition, index, descript
       <ImplicitLines model={model} section={definition.kind} descriptions={descriptions} />
       <Text size="xs" c="dimmed">
         {unique
-          ? 'A unique rolls every prefix and suffix listed here.'
+          ? 'A unique rolls every unique modifier listed here.'
           : 'Items roll 2 effects (common: 1 prefix + 1 suffix) 55% of the time, 3 (rare) 35% and 4 (rare) 10%, never repeating a modifier. A higher weight makes a modifier come up more often within its group; a blank weight counts as 1.'}{' '}
         Values are edited in the Modifiers tab.
       </Text>
-      {AFFIX_GROUPS.map((group) => (
+      {poolGroupsOf(unique).map((group) => (
         <ModifierPool
           key={group.key}
           title={group.label}
           hint={unique ? undefined : 'a common item rolls 1, a rare 1-2'}
-          entries={definition[group.key]}
+          entries={poolEntries(definition, group.key)}
           catalogue={model.shipModifiers.modifiers}
           slot={group.singular}
           itemType={HULL_ITEM_TYPE}
           descriptions={descriptions}
           weighted={!unique}
           catalogueFileName={MODIFIER_FILE_NAMES.ship}
-          onAdd={(modifierId) => edit((draft) => void draft[group.key].push({ modifierId, weight: '' }))}
-          onRemove={(entryIndex) => edit((draft) => void draft[group.key].splice(entryIndex, 1))}
+          onAdd={(modifierId) => edit((draft) => void editablePool(draft, group.key).push({ modifierId, weight: '' }))}
+          onRemove={(entryIndex) => edit((draft) => void editablePool(draft, group.key).splice(entryIndex, 1))}
           onWeight={(entryIndex, weight) =>
             edit((draft) => {
-              const entry = draft[group.key][entryIndex];
+              const entry = editablePool(draft, group.key)[entryIndex];
               entry.weight = weight;
               delete entry.emptyWeightField;
             })

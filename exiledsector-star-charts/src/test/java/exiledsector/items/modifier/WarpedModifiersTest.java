@@ -39,12 +39,12 @@ class WarpedModifiersTest {
                 .put(HullItemRows.modifierRow(REACTOR_ARMOR, "suffix", "ARMOR_PERCENT:1:2; TIMEFLOW_PERCENT:1:2", "Plated"))
                 .put(HullItemRows.modifierRow(SCALING, "suffix", "SOCKETED_HULL_ITEM_EFFECT_PERCENT:5:10", "Resonant"))
                 .put(HullItemRows.modifierRow(GROUNDED, "suffix", "EMP_DAMAGE_TAKEN_PERCENT:-25:-20", "Grounded"))
-                .put(HullItemRows.modifierRow(TIMEFLOW, "prefix", "TIMEFLOW_PERCENT:3:5", "Hasted")));
+                .put(HullItemRows.modifierRow(TIMEFLOW, "unique", "TIMEFLOW_PERCENT:3:5", "Hasted")));
         ModifierSources.reserve(GROUNDED, "test_owner", ItemKind.sectionItemTypes());
         ItemDefinitions.register(List.of(
                 TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE).prefixes(entry(BRIDGE_ARMOR)).suffixes(entry(BRIDGE_HULL)).build(),
                 TestItemDefinition.definition(REACTOR, ItemKind.REACTOR).prefixes(entry(VENTS)).suffixes(entry(REACTOR_ARMOR), entry(SCALING), entry(GROUNDED)).build(),
-                TestItemDefinition.definition(RELIC, ItemKind.ENGINE_ROOM).unique().prefixes(entry(TIMEFLOW)).build()));
+                TestItemDefinition.definition(RELIC, ItemKind.ENGINE_ROOM).unique().uniqueModifiers(entry(TIMEFLOW)).build()));
     }
 
     private static PoolEntry entry(String modifierId) {

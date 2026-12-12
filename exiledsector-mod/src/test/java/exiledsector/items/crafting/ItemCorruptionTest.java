@@ -66,8 +66,8 @@ class ItemCorruptionTest {
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row(PLATE, "armor_plating", "HULL_MULT:4:6; FLUX_CAPACITY_MULT:4:6; FLUX_DISSIPATION_MULT:4:6",
                         "ARMOR_PERCENT:10:20; SHIELD_DAMAGE_TAKEN_MULT:-15:-10; BEAM_WEAPON_DAMAGE_PERCENT:10:15"))
-                .put(HullItemRows.row(RELIC, "armor_plating", "HULL_MULT:8:8; ARMOR_PERCENT:25:25").put("unique", "true"))
-                .put(HullItemRows.row(OTHER_RELIC, "armor_plating", "HULL_MULT:6:10; FLUX_CAPACITY_MULT:5:5").put("unique", "true"))
+                .put(HullItemRows.uniqueRow(RELIC, "armor_plating", "HULL_MULT:8:8; ARMOR_PERCENT:25:25"))
+                .put(HullItemRows.uniqueRow(OTHER_RELIC, "armor_plating", "HULL_MULT:6:10; FLUX_CAPACITY_MULT:5:5"))
                 .put(ItemFixtures.subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE)));
         TestImplicits.load(sectionRows(), new JSONArray()
                 .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + HULL_CORRUPTION_IMPLICIT))

@@ -1,6 +1,7 @@
 package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
@@ -96,6 +97,18 @@ class RootConduitsTest {
         assertFalse(found.path().contains(shortcut.getId()));
         assertEquals(Set.copyOf(found.path()).size(), found.path().size());
         assertTrue(found.path() == RootConduits.of(data).path());
+    }
+
+    @Test
+    void theConduitAffinityLineIsAnExplicitLineNotADetailLine() {
+        Subroutine conduit = rolledConduit();
+
+        List<String> explicitLines = conduit.effectLines(false).stream().map(StyledText::plain).toList();
+
+        assertEquals(1, explicitLines.size(), explicitLines.toString());
+        assertTrue(explicitLines.get(0).startsWith("Grants +"), explicitLines.toString());
+        assertTrue(conduit.headerLines().stream().map(StyledText::plain).noneMatch(line -> line.startsWith("Grants +")));
+        assertEquals(List.of(), conduit.kindLines());
     }
 
     @Test

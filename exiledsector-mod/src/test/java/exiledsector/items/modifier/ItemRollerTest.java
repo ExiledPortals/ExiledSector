@@ -72,8 +72,8 @@ class ItemRollerTest {
 
     @Test
     void aUniqueThatKeepsOneModifierRollsJustOneOfItsLinesPickedBySeed() throws Exception {
-        TestItemRows.register(new org.json.JSONArray().put(HullItemRows.row("exchange", "reactor",
-                "HULL_PERCENT:10:10; ARMOR_PERCENT:10:10; FLUX_CAPACITY_PERCENT:10:10").put("unique", "true")
+        TestItemRows.register(new org.json.JSONArray().put(HullItemRows.uniqueRow("exchange", "reactor",
+                "HULL_PERCENT:10:10; ARMOR_PERCENT:10:10; FLUX_CAPACITY_PERCENT:10:10")
                 .put("mechanic", ItemDefinition.ONE_OF_MECHANIC)));
         ItemDefinition exchange = ItemDefinitions.get("exchange");
 

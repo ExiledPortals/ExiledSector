@@ -72,7 +72,7 @@ public final class WormholeAnchorDefinitions {
     }
 
     static ItemDefinition parseDefinition(JSONObject row) {
-        return ItemDefinition.parseCommon(row, null, ItemType.WORMHOLE_ANCHOR, new ItemDefinition.Pools(List.of(), List.of()), null, false,
+        return ItemDefinition.parseCommon(row, null, ItemType.WORMHOLE_ANCHOR, ItemDefinition.Pools.NONE, null, false,
                 List.of());
     }
 

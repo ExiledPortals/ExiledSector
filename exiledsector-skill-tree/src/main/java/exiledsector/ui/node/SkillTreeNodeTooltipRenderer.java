@@ -420,9 +420,11 @@ final class SkillTreeNodeTooltipRenderer {
                     lines.add(new DescriptionLine(limitLine, false));
                 }
                 subroutine.kindLines().forEach(kindLine -> lines.add(new DescriptionLine(kindLine, false)));
-                subroutine.allocationLines(socketGrantStatuses, expanded, fleetMember.getHullSpec().getHullSize()).forEach(allocationLine -> lines.add(new DescriptionLine(allocationLine, false)));
             }
-            for (StyledText effectLine : socketed.effectLines(expanded, fleetMember.getHullSpec().getHullSize())) {
+            HullSize hullSize = fleetMember.getHullSpec().getHullSize();
+            List<StyledText> effectLines = socketed instanceof Subroutine subroutine ? subroutine.effectLines(expanded, hullSize, socketGrantStatuses)
+                    : socketed.effectLines(expanded, hullSize);
+            for (StyledText effectLine : effectLines) {
                 lines.add(new DescriptionLine(effectLine, false));
             }
             if (ItemCodex.existingEntryId(socketed.definitionId()) != null) {

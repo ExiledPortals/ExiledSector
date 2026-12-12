@@ -33,6 +33,7 @@ import static exiledsector.items.HullItemRows.MILITARY;
 import static exiledsector.items.HullItemRows.MILITARY_PREFIXES;
 import static exiledsector.items.HullItemRows.MILITARY_SUFFIXES;
 import static exiledsector.items.HullItemRows.row;
+import static exiledsector.items.HullItemRows.uniqueRow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -127,7 +128,7 @@ class SalvageSiteDropsTest {
     void aSitesHullItemsTurnUniqueAtItsUniqueChanceAndRarityConvertsMoreWithoutAddingAny() throws Exception {
         TestItemRows.register(new JSONArray()
                 .put(row(MILITARY, HullItemRows.MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES))
-                .put(row("bridge_relic", "bridge", "HULL_PERCENT:4:6").put("unique", "true")));
+                .put(uniqueRow("bridge_relic", "bridge", "HULL_PERCENT:4:6")));
         ItemChances rarer = ItemChances.BASE.plusRarityPercent(DropType.ITEM, 100f);
         double keptHullItems = 1.78 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE;
 

@@ -68,7 +68,7 @@ class InfusedCraftTest {
                 .put(modifierRow(BIOME, "suffix", "FRAGMENTATION_DAMAGE_TAKEN_PERCENT:-6:-4", "fragmentation;damage_taken")));
         TestItemRows.register(new JSONArray()
                 .put(definitionRow(PLATE, "@T_FLUX; @T_HULL; @T_WEAPON", "@T_KINETIC; @T_HIGH_EXPLOSIVE; @T_SHIELD; @T_ARMOR"))
-                .put(definitionRow(RELIC, "@T_FLUX", "@T_KINETIC").put("unique", "TRUE")));
+                .put(HullItemRows.uniqueRow(RELIC, "armor_plating", "FLUX_CAPACITY_MULT:4:6; KINETIC_DAMAGE_TAKEN_PERCENT:-6:-4")));
         ModifierSources.reserve(BIOME, "biome:test", Set.of(ItemKind.ARMOR_PLATING));
         TestCsv.load(InfusedCraftCosts.TAG_COLUMN, InfusedCraftCosts.dataPath(), CDL.toJSONArray(COSTS), InfusedCraftCosts::load);
     }

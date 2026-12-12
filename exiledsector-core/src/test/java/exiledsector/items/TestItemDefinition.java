@@ -18,6 +18,7 @@ public final class TestItemDefinition {
     private String description = "";
     private final List<PoolEntry> prefixes = new ArrayList<>();
     private final List<PoolEntry> suffixes = new ArrayList<>();
+    private final List<PoolEntry> uniqueModifiers = new ArrayList<>();
     private String unlock = "";
     private ItemType type;
     private Enum<?> subtype;
@@ -104,6 +105,23 @@ public final class TestItemDefinition {
         return this;
     }
 
+    public TestItemDefinition uniqueModifiers(Modifier... modifiers) {
+        for (Modifier modifier : modifiers) {
+            uniqueModifiers.add(new PoolEntry(modifier, 1f));
+        }
+        return this;
+    }
+
+    public TestItemDefinition uniqueModifiers(PoolEntry... entries) {
+        uniqueModifiers.addAll(List.of(entries));
+        return this;
+    }
+
+    public TestItemDefinition uniqueModifiers(List<PoolEntry> entries) {
+        uniqueModifiers.addAll(entries);
+        return this;
+    }
+
     public TestItemDefinition unlock(String unlock) {
         this.unlock = unlock;
         return this;
@@ -145,7 +163,8 @@ public final class TestItemDefinition {
     }
 
     public ItemDefinition build() {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, List.copyOf(prefixes), List.copyOf(suffixes), unlock, type, subtype,
+        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, List.copyOf(prefixes), List.copyOf(suffixes),
+                List.copyOf(uniqueModifiers), unlock, type, subtype,
                 List.copyOf(uniqueSources), socketLimit, mechanic, volume, crew);
     }
 }

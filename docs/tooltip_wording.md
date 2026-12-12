@@ -72,7 +72,7 @@ Don't use "Adds X to Y" for anything except a damage range added to each hit, wh
 
 The normal tooltip shows only the rolled value. The roll range, such as "(15-25)", appears only in the expanded F1 view.
 
-A unique item's modifiers are all unique, so it never labels them as prefixes or suffixes.
+Everything a unique item does is an explicit modifier, including what it grants beyond its rolled lines ("Allocates X", a doctrine archive's rewrite, an anchor's volume). The expanded view labels each one Unique, never prefix or suffix. Radius, limits and status such as inert stay outside the modifiers.
 
 ## Line order
 

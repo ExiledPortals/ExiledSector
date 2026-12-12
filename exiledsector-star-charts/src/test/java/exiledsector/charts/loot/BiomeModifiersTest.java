@@ -42,7 +42,8 @@ class BiomeModifiersTest {
                 .put(modifierRow(PLASMATIC, "prefix", "SHIELD_UPKEEP_MULT:-20:-15", "Plasmatic")));
         ItemDefinitions.register(List.of(
                 definition(BRIDGE, ItemKind.BRIDGE).build(),
-                definition(RELIC, ItemKind.BRIDGE).unique().build(),
+                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "HULL_PERCENT", 4f, 6f, 1f))
+                        .build(),
                 definition(EMITTER, ItemKind.SHIELD_GENERATOR).build()));
     }
 

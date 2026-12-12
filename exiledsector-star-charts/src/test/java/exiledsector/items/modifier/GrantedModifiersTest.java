@@ -35,7 +35,7 @@ class GrantedModifiersTest {
         ItemDefinitions.register(List.of(
                 TestItemDefinition.definition(BASE, ItemKind.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
                         .suffixes(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT")).build(),
-                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().prefixes(prefix("ARMOR_PERCENT")).build()));
+                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "ARMOR_PERCENT", 4f, 6f, 1f)).build()));
         ModifierSources.reserve(GROUNDED, "test_owner", ItemKind.sectionItemTypes());
     }
 

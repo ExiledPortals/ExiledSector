@@ -142,7 +142,8 @@ class WormholeAnchorSocketingTest {
     void aGatedAnchorNamesItsGateAndFallsBackToTheVolumeForAnUnknownOne() {
         WormholeAnchor abyss = anchor(ABYSS_ANCHOR, "socketable_2");
 
-        assertEquals(List.of("Leads to the Abyss volume.", "Inert until the way into the Abyss volume is unlocked."), plain(abyss.statusLines()));
+        assertEquals(List.of("Inert until the way into the Abyss volume is unlocked."), plain(abyss.statusLines()));
+        assertEquals(List.of("Leads to the Abyss volume."), plain(abyss.effectLines(false)));
     }
 
     @Test
@@ -157,14 +158,14 @@ class WormholeAnchorSocketingTest {
         WormholeAnchor second = (WormholeAnchor) itemsById.get("socketable_4");
 
         assertEquals("Closed: opening the wormhole to the Hegemony volume needs a free node slot.",
-                plain(first.socketStatusLines(data, "socket")).get(1));
+                plain(first.socketStatusLines(data, "socket")).get(0));
 
         ShipTrees.openAnchorWormholes(data, 100);
 
         assertEquals("The wormhole to the Hegemony volume is open. Right-click the socket to travel through it.",
-                plain(first.socketStatusLines(data, "socket")).get(1));
+                plain(first.socketStatusLines(data, "socket")).get(0));
         assertEquals("Inert: another anchor on this ship already opens the Hegemony volume.",
-                plain(second.socketStatusLines(data, "socket_b")).get(1));
+                plain(second.socketStatusLines(data, "socket_b")).get(0));
     }
 
     @Test

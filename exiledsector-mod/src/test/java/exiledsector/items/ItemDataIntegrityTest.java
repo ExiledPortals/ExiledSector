@@ -32,12 +32,16 @@ class ItemDataIntegrityTest {
         return ItemFixtures.subroutineRow(id).put(SubroutineDefinitions.SUBROUTINE_KIND_COLUMN, subroutineKind);
     }
 
-    private static JSONObject poolItem(String id, String prefixes, String suffixes, boolean unique) throws JSONException {
-        return HullItemRows.row(id, "bridge", prefixes, suffixes).put("unique", unique ? "TRUE" : "");
+    private static JSONObject poolItem(String id, String prefixes, String suffixes) throws JSONException {
+        return HullItemRows.row(id, "bridge", prefixes, suffixes);
     }
 
     private static JSONObject hullItem(String id, String section, String prefixes, String suffixes) throws JSONException {
         return HullItemRows.row(id, section, prefixes, suffixes);
+    }
+
+    private static JSONObject uniqueItem(String id, String lines) throws JSONException {
+        return HullItemRows.uniqueRow(id, "bridge", lines);
     }
 
     private static JSONObject implicit(String section, String implicits) throws JSONException {
@@ -62,6 +66,12 @@ class ItemDataIntegrityTest {
                 .put(modifier("HULL_MULT", "prefix", "HULL_MULT:4:6", "Reinforced"))
                 .put(modifier("ARMOR_PERCENT", "suffix", "ARMOR_PERCENT:6:9", "Plating"))
                 .put(modifier("HYBRID_ARMOR_HULL", "implicit", "ARMOR_PERCENT:5:10; HULL_PERCENT:3:6", ""));
+    }
+
+    private static JSONArray modifiersWithUniqueHullLines() throws JSONException {
+        return validModifiers()
+                .put(modifier("HULL_MULT_RELIC", "unique", "HULL_MULT:4:6", ""))
+                .put(modifier("ARMOR_PERCENT_RELIC", "unique", "ARMOR_PERCENT:6:9", ""));
     }
 
     private static JSONArray validSubroutines() throws JSONException {
@@ -195,7 +205,7 @@ class ItemDataIntegrityTest {
         assertTrue(errors.contains("NOT_AN_EFFECT uses NOT_AN_EFFECT, which is not a skill effect"), errors.toString());
         assertTrue(errors.contains("HULL_PERCENT line \"HULL_PERCENT:1:2:50\" has a weight; weights belong on the pool entry"), errors.toString());
         assertTrue(errors.contains("ARMOR_FLAT is an implicit, so ARMOR_FLAT must roll a min:max range"), errors.toString());
-        assertTrue(errors.contains("TOP_SPEED_PERCENT has slot \"sideways\"; expected implicit, prefix or suffix"), errors.toString());
+        assertTrue(errors.contains("TOP_SPEED_PERCENT has slot \"sideways\"; expected implicit, prefix, suffix or unique"), errors.toString());
     }
 
     @Test
@@ -248,7 +258,7 @@ class ItemDataIntegrityTest {
 
     private static JSONArray modifiersWithUniqueLines() throws JSONException {
         return validModifiers()
-                .put(HullItemRows.modifierRow("TOP_SPEED_PERCENT_RELIC", "prefix", "unique_subroutine", "TOP_SPEED_PERCENT:5:8", ""))
+                .put(HullItemRows.modifierRow("TOP_SPEED_PERCENT_RELIC", "unique", "unique_subroutine", "TOP_SPEED_PERCENT:5:8", ""))
                 .put(HullItemRows.modifierRow("VENT_RATE_PERCENT_RELIC", "suffix", "unique_subroutine", "VENT_RATE_PERCENT:5:8", ""));
     }
 
@@ -259,7 +269,7 @@ class ItemDataIntegrityTest {
 
         List<Violation> violations = check(modifiersWithUniqueLines(), subroutines, validHullItems(), validImplicits());
 
-        assertEquals(List.of("VENT_RATE_PERCENT_RELIC rolls on unique_subroutine, so its slot must be prefix"),
+        assertEquals(List.of("VENT_RATE_PERCENT_RELIC rolls on unique_subroutine, so its slot must be unique"),
                 violations.stream().filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList());
     }
 
@@ -350,11 +360,11 @@ class ItemDataIntegrityTest {
     @Test
     void hullItemSourcesMustParseAndOnlyApplyToUniques() throws Exception {
         JSONArray hullItems = validHullItems()
-                .put(poolItem("fleet_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(HullItem.UNIQUE_SOURCE_COLUMN, "faction:pirates; site:wreck"))
-                .put(poolItem("misplaced", "@HULL_MULT", "@ARMOR_PERCENT", true).put(HullItem.UNIQUE_SOURCE_COLUMN, "colony:jangala"))
-                .put(poolItem("common", "@HULL_MULT", "@ARMOR_PERCENT", false).put(HullItem.UNIQUE_SOURCE_COLUMN, "faction:pirates"));
+                .put(uniqueItem("fleet_relic", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC").put(HullItem.UNIQUE_SOURCE_COLUMN, "faction:pirates; site:wreck"))
+                .put(uniqueItem("misplaced", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC").put(HullItem.UNIQUE_SOURCE_COLUMN, "colony:jangala"))
+                .put(poolItem("common", "@HULL_MULT", "@ARMOR_PERCENT").put(HullItem.UNIQUE_SOURCE_COLUMN, "faction:pirates"));
 
-        List<Violation> violations = check(validModifiers(), validSubroutines(), hullItems, validImplicits());
+        List<Violation> violations = check(modifiersWithUniqueHullLines(), validSubroutines(), hullItems, validImplicits());
 
         assertEquals(List.of("misplaced: source \"colony:jangala\" is not faction:FACTION_ID or site:SALVAGE_SITE_ID"),
                 violations.stream().filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList());
@@ -363,13 +373,36 @@ class ItemDataIntegrityTest {
     }
 
     @Test
+    void aUniqueHullItemListsItsUniqueModifiersInLinesAndOnlyUniquesHaveLines() throws Exception {
+        JSONArray modifiers = modifiersWithUniqueHullLines()
+                .put(HullItemRows.modifierRow("VENT_RATE_PERCENT_RELIC", "unique", "subroutine", "VENT_RATE_PERCENT:5:8", ""));
+        JSONArray hullItems = validHullItems()
+                .put(uniqueItem("relic", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC"))
+                .put(uniqueItem("affixed", "@HULL_MULT_RELIC").put("prefixes", "@HULL_MULT"))
+                .put(uniqueItem("lineless", ""))
+                .put(uniqueItem("prefixed", "@HULL_MULT"))
+                .put(hullItem("lined", "bridge", "@HULL_MULT", "").put(ItemDefinition.UNIQUE_LINES_COLUMN, "@HULL_MULT_RELIC"));
+
+        List<String> errors = errors(modifiers, validSubroutines(), hullItems, validImplicits());
+        String uniqueScopeError = "VENT_RATE_PERCENT_RELIC is a unique modifier, so it only rolls on ";
+
+        assertEquals(1, errors.stream().filter(error -> error.matches(uniqueScopeError + "hull_item or unique_subroutine"))
+                .count(), errors.toString());
+        assertEquals(List.of("VENT_RATE_PERCENT_RELIC rolls on subroutine, but subroutines only roll corrupted implicits",
+                "affixed is unique, so its modifiers belong in lines, not in prefixes or suffixes",
+                "lineless is unique but has no lines",
+                "prefixed lists HULL_MULT in its unique slot, but it is a prefix",
+                "lined lists lines, but only uniques have them"), errors.stream().filter(error -> !error.startsWith(uniqueScopeError)).toList());
+    }
+
+    @Test
     void hullItemsAndSubroutinesMayOnlyNameAKnownVolume() throws Exception {
         ItemVolumes.bind(new TestAreas(Set.of("tania")));
         JSONArray hullItems = validHullItems()
-                .put(poolItem("tania_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "tania"))
-                .put(poolItem("lost_relic", "@HULL_MULT", "@ARMOR_PERCENT", true).put(ItemVolumes.VOLUME_COLUMN, "atlantis"));
+                .put(uniqueItem("tania_relic", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC").put(ItemVolumes.VOLUME_COLUMN, "tania"))
+                .put(uniqueItem("lost_relic", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC").put(ItemVolumes.VOLUME_COLUMN, "atlantis"));
 
-        List<String> errors = errors(validModifiers(), validSubroutines(), hullItems, validImplicits());
+        List<String> errors = errors(modifiersWithUniqueHullLines(), validSubroutines(), hullItems, validImplicits());
 
         assertTrue(errors.contains("lost_relic names the volume \"atlantis\"; expected one of [tania]"), errors.toString());
         assertTrue(errors.stream().noneMatch(error -> error.startsWith("tania_relic")), errors.toString());
@@ -391,12 +424,12 @@ class ItemDataIntegrityTest {
     @Test
     void poolEntriesMustReferenceExistingModifiersOfTheirSlot() throws Exception {
         JSONArray hullItems = validHullItems()
-                .put(poolItem("inline", "HULL_MULT:4:6", "", false))
-                .put(poolItem("missing", "@NO_SUCH_MODIFIER", "", false))
-                .put(poolItem("wrong_side", "@ARMOR_PERCENT", "", false))
-                .put(poolItem("twice", "@HULL_MULT; @HULL_MULT", "", false))
-                .put(poolItem("heavy", "@HULL_MULT:0", "", false))
-                .put(poolItem("plate", "@HULL_MULT", "", false));
+                .put(poolItem("inline", "HULL_MULT:4:6", ""))
+                .put(poolItem("missing", "@NO_SUCH_MODIFIER", ""))
+                .put(poolItem("wrong_side", "@ARMOR_PERCENT", ""))
+                .put(poolItem("twice", "@HULL_MULT; @HULL_MULT", ""))
+                .put(poolItem("heavy", "@HULL_MULT:0", ""))
+                .put(poolItem("plate", "@HULL_MULT", ""));
 
         List<String> errors = errors(validModifiers(), validSubroutines(), hullItems, validImplicits());
 
@@ -412,10 +445,10 @@ class ItemDataIntegrityTest {
     void modifiersOnItemsThatAreNotUniqueNeedANameButUniquesDoNot() throws Exception {
         JSONArray modifiers = validModifiers()
                 .put(modifier("HULL_PERCENT", "prefix", "HULL_PERCENT:1:2", ""))
-                .put(modifier("TOP_SPEED_PERCENT", "prefix", "TOP_SPEED_PERCENT:1:2", ""));
+                .put(modifier("TOP_SPEED_PERCENT", "unique", "TOP_SPEED_PERCENT:1:2", ""));
         JSONArray hullItems = validHullItems()
-                .put(poolItem("common", "@HULL_PERCENT", "", false))
-                .put(poolItem("relic", "@TOP_SPEED_PERCENT", "", true));
+                .put(poolItem("common", "@HULL_PERCENT", ""))
+                .put(uniqueItem("relic", "@TOP_SPEED_PERCENT"));
 
         List<String> errors = errors(modifiers, validSubroutines(), hullItems, validImplicits());
 
@@ -503,9 +536,10 @@ class ItemDataIntegrityTest {
     void prototypeImplicitsNeedARepeatableBaseAndEffectsOfTheirOwn() throws Exception {
         JSONArray modifiers = validModifiers()
                 .put(modifier("HULL_FLAT_PROTOTYPE_IMPLICIT", "implicit", "HULL_FLAT:10:20", ""))
-                .put(modifier("TOP_SPEED_PERCENT_PROTOTYPE_IMPLICIT", "implicit", "TOP_SPEED_PERCENT:5:10", ""));
+                .put(modifier("TOP_SPEED_PERCENT_PROTOTYPE_IMPLICIT", "implicit", "TOP_SPEED_PERCENT:5:10", ""))
+                .put(modifier("HULL_MULT_RELIC", "unique", "HULL_MULT:4:6", ""));
         JSONArray hullItems = validHullItems()
-                .put(hullItem("relic", "armor_plating", "", "").put("unique", "TRUE"))
+                .put(HullItemRows.uniqueRow("relic", "armor_plating", "@HULL_MULT_RELIC"))
                 .put(hullItem("bolted_plate", "armor_plating", "", ""));
         JSONArray prototypes = new JSONArray()
                 .put(prototype("plate", "@TOP_SPEED_PERCENT_PROTOTYPE_IMPLICIT;@HYBRID_ARMOR_HULL"))

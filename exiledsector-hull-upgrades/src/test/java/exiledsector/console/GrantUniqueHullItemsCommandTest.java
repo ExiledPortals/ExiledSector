@@ -2,6 +2,7 @@ package exiledsector.console;
 
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
+import exiledsector.items.ItemDefinition;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -30,8 +31,9 @@ class GrantUniqueHullItemsCommandTest {
     }
 
     private static JSONObject definition(String id, boolean unique) throws Exception {
-        return new JSONObject().put("id", id).put("section", "crew_quarters").put("prefixes", "HULL_MULT:4:6")
-                .put("suffixes", "ARMOR_PERCENT:6:9").put("unique", Boolean.toString(unique));
+        JSONObject row = new JSONObject().put("id", id).put("section", "crew_quarters").put("unique", Boolean.toString(unique));
+        return unique ? row.put(ItemDefinition.UNIQUE_LINES_COLUMN, "HULL_MULT:4:6; ARMOR_PERCENT:6:9")
+                : row.put("prefixes", "HULL_MULT:4:6").put("suffixes", "ARMOR_PERCENT:6:9");
     }
 
     @Test

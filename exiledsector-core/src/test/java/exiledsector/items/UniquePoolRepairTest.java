@@ -25,9 +25,13 @@ class UniquePoolRepairTest {
             List.of(new RolledLine("NOT_A_LOADED_EFFECT", 10f)));
 
     private static void register(boolean unique, String mechanic) {
-        TestItemDefinition cell = TestItemDefinition.definition("cell", ItemKind.BRIDGE).name("Cell").prefixes(ZEAL, PENANCE).suffixes(VOW)
-                .mechanic(mechanic);
-        ItemDefinitions.register(List.of((unique ? cell.unique() : cell).build()));
+        TestItemDefinition cell = TestItemDefinition.definition("cell", ItemKind.BRIDGE).name("Cell").mechanic(mechanic);
+        ItemDefinitions.register(List.of((unique ? cell.unique().uniqueModifiers(inUniqueSlot(ZEAL), inUniqueSlot(PENANCE), inUniqueSlot(VOW))
+                : cell.prefixes(ZEAL, PENANCE).suffixes(VOW)).build()));
+    }
+
+    private static Modifier inUniqueSlot(Modifier modifier) {
+        return new Modifier(modifier.id(), ModifierSlot.UNIQUE, modifier.lines());
     }
 
     private static List<String> modifierIds(Item item) {
@@ -40,7 +44,8 @@ class UniquePoolRepairTest {
         Item owned = Item.create("cell_1", "cell", 7L, List.of(RETIRED_SPEED, OWNED_PENANCE));
 
         assertEquals(List.of("penance", "zeal", "vow"), modifierIds(owned));
-        assertEquals(OWNED_PENANCE, owned.explicits().get(0));
+        assertTrue(owned.explicits().stream().allMatch(modifier -> modifier.slot() == ModifierSlot.UNIQUE));
+        assertEquals(OWNED_PENANCE.inSlot(ModifierSlot.UNIQUE), owned.explicits().get(0));
         float zeal = owned.explicits().get(1).lines().get(0).magnitude();
         assertTrue(zeal >= 30f && zeal <= 50f);
         assertEquals(5f, owned.explicits().get(2).lines().get(0).magnitude(), 0.001f);
@@ -54,8 +59,25 @@ class UniquePoolRepairTest {
         RolledModifier oldVow = new RolledModifier("vow", ModifierSlot.SUFFIX, List.of(new RolledLine("HULL_PERCENT", 3f)));
         Item owned = Item.create("cell_1", "cell", 7L, List.of(OWNED_PENANCE, oldVow));
 
-        assertEquals(OWNED_PENANCE, owned.explicits().get(0));
+        assertEquals(OWNED_PENANCE.inSlot(ModifierSlot.UNIQUE), owned.explicits().get(0));
         assertEquals(5f, owned.explicits().get(1).lines().get(0).magnitude(), 0.001f);
+    }
+
+    @Test
+    void aSavedPrefixWhoseUniqueNowListsItsOwnCopyBecomesThatCopyAndKeepsItsRoll() {
+        register(true, null);
+        RolledModifier sharedZeal = new RolledModifier("zeal_shared", ModifierSlot.PREFIX, List.of(new RolledLine("ARMOR_PERCENT", 42f)));
+        Item owned = Item.create("cell_1", "cell", 7L, List.of(OWNED_PENANCE, sharedZeal));
+
+        assertEquals(new RolledModifier("zeal", ModifierSlot.UNIQUE, List.of(new RolledLine("ARMOR_PERCENT", 42f))), owned.explicits().get(1));
+    }
+
+    @Test
+    void anImplicitSharingAUniqueLinesEffectKeepsItsOwnId() {
+        register(true, null);
+        RolledModifier implicit = new RolledModifier("armor_implicit", ModifierSlot.IMPLICIT, List.of(new RolledLine("ARMOR_PERCENT", 12f)));
+
+        assertEquals(List.of(implicit), ItemDefinitions.get("cell").withCurrentIds(List.of(implicit)));
     }
 
     @Test

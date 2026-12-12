@@ -24,13 +24,17 @@ import java.util.List;
 import java.util.Random;
 
 public record ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique,
-                                   String description, List<PoolEntry> prefixes, List<PoolEntry> suffixes, String unlock, ItemType type,
+                                   String description, List<PoolEntry> prefixes, List<PoolEntry> suffixes, List<PoolEntry> uniqueModifiers,
+                                   String unlock, ItemType type,
                                    Enum<?> subtype, List<UniqueSource> uniqueSources, int socketLimit, String mechanic,
                                    String volume, String crew) {
 
     public static final String FALLBACK_ICON = "graphics/icons/cargo/chip1.png";
     public static final int NO_SOCKET_LIMIT = 0;
     public static final String ONE_OF_MECHANIC = "one_of";
+    public static final String PREFIXES_COLUMN = "prefixes";
+    public static final String SUFFIXES_COLUMN = "suffixes";
+    public static final String UNIQUE_LINES_COLUMN = "lines";
     private static final Logger LOG = Logger.getLogger(ItemDefinition.class);
 
     public ItemDefinition {
@@ -40,6 +44,7 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         if (type != ItemType.SUBROUTINE) {
             subtype = null;
         }
+        uniqueModifiers = uniqueModifiers == null ? List.of() : List.copyOf(uniqueModifiers);
         uniqueSources = uniqueSources == null ? List.of() : List.copyOf(uniqueSources);
         socketLimit = Math.max(NO_SOCKET_LIMIT, socketLimit);
         mechanic = mechanic == null || mechanic.isBlank() ? null : mechanic.trim();
@@ -50,7 +55,8 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     public ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique, String description,
                           List<PoolEntry> prefixes, List<PoolEntry> suffixes, String unlock, ItemType type, Enum<?> subtype,
                           List<UniqueSource> uniqueSources, int socketLimit) {
-        this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype, uniqueSources, socketLimit, null, null, null);
+        this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, List.of(), unlock, type, subtype, uniqueSources, socketLimit,
+                null, null, null);
     }
 
     public boolean isHullItem() {
@@ -66,22 +72,22 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     }
 
     public ItemDefinition withSocketLimit(int limit) {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype,
+        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
                 uniqueSources, limit, mechanic, volume, crew);
     }
 
     public ItemDefinition withMechanic(String itemMechanic) {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype,
+        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
                 uniqueSources, socketLimit, itemMechanic, volume, crew);
     }
 
     public ItemDefinition withVolume(String itemArea) {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype,
+        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
                 uniqueSources, socketLimit, mechanic, itemArea, crew);
     }
 
     public ItemDefinition withCrew(String itemCrew) {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, unlock, type, subtype,
+        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
                 uniqueSources, socketLimit, mechanic, volume, itemCrew);
     }
 
@@ -94,13 +100,32 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     }
 
     private static ItemDefinition parse(JSONObject row, ItemKind kind, ItemType itemType, List<UniqueSource> uniqueSources) {
-        return parseShared(row, kind, itemType, parsePools(row, itemType), null, uniqueSources);
+        return parseShared(row, kind, itemType, parseItemPools(row, itemType), null, uniqueSources);
+    }
+
+    private static Pools parseItemPools(JSONObject row, ItemType itemType) {
+        String linesText = ModCsv.text(row, UNIQUE_LINES_COLUMN);
+        if (!ModCsv.isTrue(row, "unique")) {
+            if (!linesText.isEmpty()) {
+                throw new IllegalArgumentException("it lists " + UNIQUE_LINES_COLUMN + ", but only uniques have them");
+            }
+            return parsePools(row, itemType);
+        }
+        if (!ModCsv.text(row, PREFIXES_COLUMN).isEmpty() || !ModCsv.text(row, SUFFIXES_COLUMN).isEmpty()) {
+            throw new IllegalArgumentException("it is unique, so its modifiers belong in " + UNIQUE_LINES_COLUMN + ", not in prefixes or suffixes");
+        }
+        List<PoolEntry> uniqueModifiers = parsePool(definitionId(row), linesText, ModifierSlot.UNIQUE, itemType);
+        if (uniqueModifiers.isEmpty()) {
+            throw new IllegalArgumentException("it is unique but has no " + UNIQUE_LINES_COLUMN);
+        }
+        rejectRepeats(uniqueModifiers, List.of());
+        return Pools.unique(uniqueModifiers);
     }
 
     private static Pools parsePools(JSONObject row, ItemType itemType) {
         String definitionId = definitionId(row);
-        List<PoolEntry> prefixes = parsePool(definitionId, ModCsv.text(row, "prefixes"), ModifierSlot.PREFIX, itemType);
-        List<PoolEntry> suffixes = parsePool(definitionId, ModCsv.text(row, "suffixes"), ModifierSlot.SUFFIX, itemType);
+        List<PoolEntry> prefixes = parsePool(definitionId, ModCsv.text(row, PREFIXES_COLUMN), ModifierSlot.PREFIX, itemType);
+        List<PoolEntry> suffixes = parsePool(definitionId, ModCsv.text(row, SUFFIXES_COLUMN), ModifierSlot.SUFFIX, itemType);
         if (prefixes.isEmpty() && suffixes.isEmpty()) {
             throw new IllegalArgumentException("it has no prefixes or suffixes");
         }
@@ -108,7 +133,17 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         return new Pools(prefixes, suffixes);
     }
 
-    public record Pools(List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
+    public record Pools(List<PoolEntry> prefixes, List<PoolEntry> suffixes, List<PoolEntry> uniqueModifiers) {
+
+        public static final Pools NONE = new Pools(List.of(), List.of());
+
+        public Pools(List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
+            this(prefixes, suffixes, List.of());
+        }
+
+        public static Pools unique(List<PoolEntry> uniqueModifiers) {
+            return new Pools(List.of(), List.of(), uniqueModifiers);
+        }
     }
 
     public static String definitionId(JSONObject row) {
@@ -140,8 +175,8 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         }
         return new ItemDefinition(definitionId, kind,
                 nameOrId(ModCsv.text(row, "name"), definitionId), icon.isEmpty() ? FALLBACK_ICON : icon, rarity, unique,
-                ModCsv.text(row, "description"), pools.prefixes(), pools.suffixes(),
-                unlock, itemType, subtype, uniqueSources, NO_SOCKET_LIMIT);
+                ModCsv.text(row, "description"), pools.prefixes(), pools.suffixes(), pools.uniqueModifiers(),
+                unlock, itemType, subtype, uniqueSources, NO_SOCKET_LIMIT, null, null, null);
     }
 
     public boolean hasUniqueRarity() {
@@ -175,11 +210,12 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     public List<PoolEntry> pool() {
         List<PoolEntry> combinedPool = new ArrayList<>(prefixes);
         combinedPool.addAll(suffixes);
+        combinedPool.addAll(uniqueModifiers);
         return combinedPool;
     }
 
     public PoolEntry poolEntryFor(String modifierId) {
-        for (List<PoolEntry> side : List.of(prefixes, suffixes)) {
+        for (List<PoolEntry> side : List.of(prefixes, suffixes, uniqueModifiers)) {
             for (PoolEntry entry : side) {
                 if (entry.modifier().id().equals(modifierId)) {
                     return entry;
@@ -253,7 +289,7 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     public List<RolledModifier> withCurrentUniquePool(List<RolledModifier> modifiers, long seed) {
         if (keepsOneModifier()) {
             return pool().isEmpty() || modifiers.stream().anyMatch(modifier -> poolEntryFor(modifier.modifierId()) != null)
-                    ? modifiers : ItemRoller.rollKeptModifier(this, seed);
+                    ? inUniqueSlot(modifiers) : ItemRoller.rollKeptModifier(this, seed);
         }
         if (!unique) {
             return modifiers;
@@ -263,11 +299,13 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         for (RolledModifier modifier : modifiers) {
             PoolEntry entry = poolEntryFor(modifier.modifierId());
             if (entry != null) {
-                RolledModifier current = withCurrentFixedRolls(modifier, entry);
+                RolledModifier current = withCurrentFixedRolls(modifier, entry).inSlot(ModifierSlot.UNIQUE);
                 repaired.add(current);
                 changed |= current != modifier;
             } else if (hasUnknownEffect(modifier)) {
-                repaired.add(modifier);
+                RolledModifier current = modifier.inSlot(ModifierSlot.UNIQUE);
+                repaired.add(current);
+                changed |= current != modifier;
             } else {
                 changed = true;
             }
@@ -280,6 +318,11 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
             }
         }
         return changed ? repaired : modifiers;
+    }
+
+    private static List<RolledModifier> inUniqueSlot(List<RolledModifier> modifiers) {
+        return modifiers.stream().allMatch(modifier -> modifier.slot() == ModifierSlot.UNIQUE) ? modifiers
+                : modifiers.stream().map(modifier -> modifier.inSlot(ModifierSlot.UNIQUE)).toList();
     }
 
     private static boolean isFixed(PoolEntry entry) {
@@ -310,7 +353,7 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
                 || ModifierSources.isReserved(modifier.modifierId())) {
             return modifier.modifierId();
         }
-        PoolEntry entry = singleEntryFor(modifier.lines().get(0).effectName(), modifier.slot());
+        PoolEntry entry = singleEntryFor(modifier.lines().get(0).effectName(), unique && modifier.slot() != ModifierSlot.IMPLICIT ? ModifierSlot.UNIQUE : modifier.slot());
         return entry == null ? modifier.modifierId() : entry.modifier().id();
     }
 
@@ -318,6 +361,7 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         return switch (slot) {
             case PREFIX -> prefixes;
             case SUFFIX -> suffixes;
+            case UNIQUE -> uniqueModifiers;
             case IMPLICIT -> List.of();
         };
     }
