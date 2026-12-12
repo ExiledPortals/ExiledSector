@@ -33,6 +33,11 @@ public class CraftingBenchSubmarket extends BaseSubmarketPlugin {
     }
 
     @Override
+    public boolean isEnabled(CoreUIAPI ui) {
+        return true;
+    }
+
+    @Override
     public boolean isFreeTransfer() {
         return true;
     }

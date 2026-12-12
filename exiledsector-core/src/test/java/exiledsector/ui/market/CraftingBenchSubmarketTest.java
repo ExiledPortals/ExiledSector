@@ -1,6 +1,8 @@
 package exiledsector.ui.market;
 
+import com.fs.starfarer.api.campaign.CampaignUIAPI.CoreUITradeMode;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
+import com.fs.starfarer.api.campaign.CoreUIAPI;
 import com.fs.starfarer.api.campaign.SubmarketPlugin.PlayerEconomyImpactMode;
 import com.fs.starfarer.api.campaign.SubmarketPlugin.TransferAction;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -12,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class CraftingBenchSubmarketTest {
 
@@ -32,6 +35,15 @@ class CraftingBenchSubmarketTest {
     void theBenchIsOnlyOfferedOnTheCargoScreen() {
         assertTrue(bench.showInCargoScreen());
         assertFalse(bench.showInFleetScreen());
+    }
+
+    @Test
+    void theBenchOpensInEveryTradeModeIncludingTransponderOff() {
+        for (CoreUITradeMode mode : CoreUITradeMode.values()) {
+            CoreUIAPI ui = mock(CoreUIAPI.class);
+            when(ui.getTradeMode()).thenReturn(mode);
+            assertTrue(bench.isEnabled(ui), mode.name());
+        }
     }
 
     @Test
