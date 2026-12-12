@@ -12092,8 +12092,8 @@
 					}
 				]
 			},
-			"flavour": "\"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose.\"",
-			"flavourAutomated": "\"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose.\"",
+			"flavour": "\"I could try manually tuning a vessel's coils to match my Concord's.\"",
+			"flavourAutomated": "\"I could try manually tuning a vessel's coils to match my Concord's.\"",
 			"tags": [
 				"shield",
 				"phase",
