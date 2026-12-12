@@ -31,7 +31,7 @@ public enum ShipSystemSkillEffect implements BackedSkillEffect {
     SYSTEM_COOLDOWN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
     SYSTEM_COOLDOWN_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
     SYSTEM_CHARGE_REGEN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemRegenBonus), "stat.shipSystemChargeRegeneration", false)),
-    REPLACE_SYSTEM_WITH_CONCORD_SHIFT(new SystemSwapBacking(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID)),
+    REPLACE_SYSTEM_WITH_CONCORD_SHIFT(new SystemSwapBacking(SecretsOfTheFrontierCompat.CONCORD_SHIFT_SYSTEM_ID, ConcordAfterimages::attach)),
     REPLACE_SYSTEM_WITH_FLEET_JUMP(new SystemSwapBacking(EmergentThreatsSubsystems.FLEET_JUMP_SYSTEM_ID)),
     SYSTEM_ACTIVATION_TIMEFLOW_PERCENT(listener(TemporalExhaustListener.TIMEFLOW_PERCENT_KEY, TemporalExhaustListener.class,
             TemporalExhaustListener::new)) {

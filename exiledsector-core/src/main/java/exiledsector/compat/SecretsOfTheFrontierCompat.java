@@ -33,6 +33,7 @@ public final class SecretsOfTheFrontierCompat {
     static final String KINDRED_KEY = "$sotf_kindred";
     static final String CAPITALISED_KINDRED_KEY = "$sotf_Kindred";
     static final List<String> PHASE_CONCORD_HULL_MOD_IDS = List.of(SIERRAS_CONCORD_HULL_MOD_ID, "sotf_eidolonsconcord", "sotf_sirensconcord");
+    static final String PHANTASMAL_SHIP_HULL_MOD_ID = "sotf_phantasmalship";
     static final List<String> CONCORD_AUGMENT_HULL_MOD_IDS = List.of("sotf_serenity", "sotf_fervor", "sotf_wispersong", "sotf_soulbond");
 
     private SecretsOfTheFrontierCompat() {
@@ -51,6 +52,10 @@ public final class SecretsOfTheFrontierCompat {
 
     public static boolean isSierra(PersonAPI person) {
         return person != null && SIERRA_PERSON_ID.equals(person.getId());
+    }
+
+    public static boolean drawsSierraAfterimages(Predicate<String> hasHullMod) {
+        return hasPhaseConcord(hasHullMod) || hasHullMod != null && hasHullMod.test(PHANTASMAL_SHIP_HULL_MOD_ID);
     }
 
     public static boolean hasPhaseConcord(Predicate<String> hasHullMod) {
