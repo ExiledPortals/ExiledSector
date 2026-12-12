@@ -1394,8 +1394,6 @@
     "effect.SCAR_NAV_RATING_PERCENT.less": "The officer's fleet has <bad>-{value}%</bad> to nav rating.",
     "effect.SCAR_MAX_COMBAT_READINESS_PERCENT.more": "<good>+{value}%</good> to maximum combat readiness.",
     "effect.SCAR_MAX_COMBAT_READINESS_PERCENT.less": "<bad>-{value}%</bad> to maximum combat readiness.",
-    "effect.SCAR_WEAPON_MALFUNCTION_PERCENT.more": "<bad>+{value}%</bad> to weapon malfunction chance.",
-    "effect.SCAR_WEAPON_MALFUNCTION_PERCENT.less": "<good>-{value}%</good> to weapon malfunction chance.",
     "stat.scar.sensorStrength": "sensor strength",
     "stat.scar.ecmRangePenalty": "weapon range penalty from enemy ECM",
     "stat.scar.zeroFluxSpeedBoost": "0-flux speed boost",

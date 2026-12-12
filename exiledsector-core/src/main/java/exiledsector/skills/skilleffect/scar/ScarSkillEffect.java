@@ -74,7 +74,7 @@ public enum ScarSkillEffect implements BackedSkillEffect {
         }
     },
     SCAR_VENT_RATE_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getVentRateMult), "stat.ventingSpeed", false)),
-    SCAR_OVERLOAD_DURATION_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getOverloadTimeMod), "stat.overloadDuration", true)),
+    SCAR_OVERLOAD_DURATION_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getOverloadTimeMod), "stat.overloadDuration", true)),
     SCAR_ZERO_FLUX_SPEED_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getZeroFluxSpeedBoost), "stat.scar.zeroFluxSpeedBoost", false)),
     SCAR_TOP_SPEED_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getMaxSpeed), "stat.topSpeed", false)),
     SCAR_MANEUVERABILITY_PERCENT(statEffect(PERCENT, Maneuverability.target(), "stat.maneuverability", false)),
@@ -91,21 +91,10 @@ public enum ScarSkillEffect implements BackedSkillEffect {
             return EffectText.signed(this, magnitude).styled();
         }
     },
-    SCAR_WEAPON_MALFUNCTION_PERCENT(statEffect(PERCENT, new StatTarget.PercentagePoints(MutableShipStatsAPI::getWeaponMalfunctionChance),
-            "stat.weaponMalfunctionChance", true)) {
-        @Override
-        public StyledText description(float magnitude) {
-            return EffectText.signed(this, magnitude).styled();
-        }
-
-        @Override
-        public boolean invertsDescriptionColours() {
-            return false;
-        }
-    },
-    SCAR_SYSTEM_COOLDOWN_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
+    SCAR_WEAPON_MALFUNCTION_MULT(statEffect(MULT, stat(MutableShipStatsAPI::getWeaponMalfunctionChance), "stat.weaponMalfunctionChance", true)),
+    SCAR_SYSTEM_COOLDOWN_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
     SCAR_SENSOR_STRENGTH_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getSensorStrength), "stat.scar.sensorStrength", false)),
-    SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT(statEffect(PERCENT, dynamicMod(Stats.ELECTRONIC_WARFARE_PENALTY_MOD), "stat.scar.ecmRangePenalty", true)),
+    SCAR_ELECTRONIC_WARFARE_PENALTY_MULT(statEffect(MULT, dynamicMod(Stats.ELECTRONIC_WARFARE_PENALTY_MOD), "stat.scar.ecmRangePenalty", true)),
     SCAR_NAV_RATING_PERCENT(statEffect(FLAT, dynamicMod("coord_maneuvers_flat"), "stat.fleetNavRating", false)) {
         @Override
         public StyledText description(float magnitude) {

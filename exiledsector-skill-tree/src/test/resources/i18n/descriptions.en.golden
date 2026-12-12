@@ -3808,12 +3808,12 @@ effect|SCAR_DAMAGE_TO_SHIELDS_PERCENT|12.5	0	<good>12.5%</good> increased damage
 effect|SCAR_DAMAGE_TO_SHIELDS_PERCENT|100.0	0	<good>100%</good> increased damage to shields.
 effect|SCAR_DAMAGE_TO_SHIELDS_PERCENT|-10.0	0	<bad>10%</bad> reduced damage to shields.
 effect|SCAR_DAMAGE_TO_SHIELDS_PERCENT|-12.5	0	<bad>12.5%</bad> reduced damage to shields.
-effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|1.0	1	<good>1%</good> increased weapon range penalty from enemy ECM.
-effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|10.0	1	<good>10%</good> increased weapon range penalty from enemy ECM.
-effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|12.5	1	<good>12.5%</good> increased weapon range penalty from enemy ECM.
-effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|100.0	1	<good>100%</good> increased weapon range penalty from enemy ECM.
-effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|-10.0	1	<bad>10%</bad> reduced weapon range penalty from enemy ECM.
-effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|-12.5	1	<bad>12.5%</bad> reduced weapon range penalty from enemy ECM.
+effect|SCAR_ELECTRONIC_WARFARE_PENALTY_MULT|1.0	1	<good>1%</good> more weapon range penalty from enemy ECM.
+effect|SCAR_ELECTRONIC_WARFARE_PENALTY_MULT|10.0	1	<good>10%</good> more weapon range penalty from enemy ECM.
+effect|SCAR_ELECTRONIC_WARFARE_PENALTY_MULT|12.5	1	<good>12.5%</good> more weapon range penalty from enemy ECM.
+effect|SCAR_ELECTRONIC_WARFARE_PENALTY_MULT|100.0	1	<good>100%</good> more weapon range penalty from enemy ECM.
+effect|SCAR_ELECTRONIC_WARFARE_PENALTY_MULT|-10.0	1	<bad>10%</bad> less weapon range penalty from enemy ECM.
+effect|SCAR_ELECTRONIC_WARFARE_PENALTY_MULT|-12.5	1	<bad>12.5%</bad> less weapon range penalty from enemy ECM.
 effect|SCAR_EMP_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more EMP damage taken.
 effect|SCAR_EMP_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more EMP damage taken.
 effect|SCAR_EMP_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more EMP damage taken.
@@ -3916,12 +3916,12 @@ effect|SCAR_OBJECTIVE_CAPTURE_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased 
 effect|SCAR_OBJECTIVE_CAPTURE_RANGE_PERCENT|100.0	0	<good>100%</good> increased range from which combat objectives can be captured.
 effect|SCAR_OBJECTIVE_CAPTURE_RANGE_PERCENT|-10.0	0	<bad>10%</bad> reduced range from which combat objectives can be captured.
 effect|SCAR_OBJECTIVE_CAPTURE_RANGE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced range from which combat objectives can be captured.
-effect|SCAR_OVERLOAD_DURATION_PERCENT|1.0	1	<good>1%</good> increased overload duration.
-effect|SCAR_OVERLOAD_DURATION_PERCENT|10.0	1	<good>10%</good> increased overload duration.
-effect|SCAR_OVERLOAD_DURATION_PERCENT|12.5	1	<good>12.5%</good> increased overload duration.
-effect|SCAR_OVERLOAD_DURATION_PERCENT|100.0	1	<good>100%</good> increased overload duration.
-effect|SCAR_OVERLOAD_DURATION_PERCENT|-10.0	1	<bad>10%</bad> reduced overload duration.
-effect|SCAR_OVERLOAD_DURATION_PERCENT|-12.5	1	<bad>12.5%</bad> reduced overload duration.
+effect|SCAR_OVERLOAD_DURATION_MULT|1.0	1	<good>1%</good> more overload duration.
+effect|SCAR_OVERLOAD_DURATION_MULT|10.0	1	<good>10%</good> more overload duration.
+effect|SCAR_OVERLOAD_DURATION_MULT|12.5	1	<good>12.5%</good> more overload duration.
+effect|SCAR_OVERLOAD_DURATION_MULT|100.0	1	<good>100%</good> more overload duration.
+effect|SCAR_OVERLOAD_DURATION_MULT|-10.0	1	<bad>10%</bad> less overload duration.
+effect|SCAR_OVERLOAD_DURATION_MULT|-12.5	1	<bad>12.5%</bad> less overload duration.
 effect|SCAR_PD_DAMAGE_TO_MISSILES_PERCENT|1.0	0	<good>1%</good> increased damage to missiles.
 effect|SCAR_PD_DAMAGE_TO_MISSILES_PERCENT|10.0	0	<good>10%</good> increased damage to missiles.
 effect|SCAR_PD_DAMAGE_TO_MISSILES_PERCENT|12.5	0	<good>12.5%</good> increased damage to missiles.
@@ -3970,12 +3970,12 @@ effect|SCAR_SHIELD_TURN_RATE_PERCENT|12.5	0	<good>12.5%</good> increased shield 
 effect|SCAR_SHIELD_TURN_RATE_PERCENT|100.0	0	<good>100%</good> increased shield turn rate.
 effect|SCAR_SHIELD_TURN_RATE_PERCENT|-10.0	0	<bad>10%</bad> reduced shield turn rate.
 effect|SCAR_SHIELD_TURN_RATE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced shield turn rate.
-effect|SCAR_SYSTEM_COOLDOWN_PERCENT|1.0	1	<good>1%</good> increased ship system cooldown.
-effect|SCAR_SYSTEM_COOLDOWN_PERCENT|10.0	1	<good>10%</good> increased ship system cooldown.
-effect|SCAR_SYSTEM_COOLDOWN_PERCENT|12.5	1	<good>12.5%</good> increased ship system cooldown.
-effect|SCAR_SYSTEM_COOLDOWN_PERCENT|100.0	1	<good>100%</good> increased ship system cooldown.
-effect|SCAR_SYSTEM_COOLDOWN_PERCENT|-10.0	1	<bad>10%</bad> reduced ship system cooldown.
-effect|SCAR_SYSTEM_COOLDOWN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced ship system cooldown.
+effect|SCAR_SYSTEM_COOLDOWN_MULT|1.0	1	<good>1%</good> more ship system cooldown.
+effect|SCAR_SYSTEM_COOLDOWN_MULT|10.0	1	<good>10%</good> more ship system cooldown.
+effect|SCAR_SYSTEM_COOLDOWN_MULT|12.5	1	<good>12.5%</good> more ship system cooldown.
+effect|SCAR_SYSTEM_COOLDOWN_MULT|100.0	1	<good>100%</good> more ship system cooldown.
+effect|SCAR_SYSTEM_COOLDOWN_MULT|-10.0	1	<bad>10%</bad> less ship system cooldown.
+effect|SCAR_SYSTEM_COOLDOWN_MULT|-12.5	1	<bad>12.5%</bad> less ship system cooldown.
 effect|SCAR_TOP_SPEED_PERCENT|1.0	0	<good>1%</good> increased top speed.
 effect|SCAR_TOP_SPEED_PERCENT|10.0	0	<good>10%</good> increased top speed.
 effect|SCAR_TOP_SPEED_PERCENT|12.5	0	<good>12.5%</good> increased top speed.
@@ -3994,12 +3994,12 @@ effect|SCAR_WEAPON_DURABILITY_PERCENT|12.5	0	<good>12.5%</good> increased weapon
 effect|SCAR_WEAPON_DURABILITY_PERCENT|100.0	0	<good>100%</good> increased weapon durability.
 effect|SCAR_WEAPON_DURABILITY_PERCENT|-10.0	0	<bad>10%</bad> reduced weapon durability.
 effect|SCAR_WEAPON_DURABILITY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced weapon durability.
-effect|SCAR_WEAPON_MALFUNCTION_PERCENT|1.0	0	<bad>+1%</bad> to weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_PERCENT|10.0	0	<bad>+10%</bad> to weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_PERCENT|12.5	0	<bad>+12.5%</bad> to weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_PERCENT|100.0	0	<bad>+100%</bad> to weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_PERCENT|-10.0	0	<good>-10%</good> to weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_PERCENT|-12.5	0	<good>-12.5%</good> to weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_MULT|1.0	1	<good>1%</good> more weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_MULT|10.0	1	<good>10%</good> more weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_MULT|12.5	1	<good>12.5%</good> more weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_MULT|100.0	1	<good>100%</good> more weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_MULT|-10.0	1	<bad>10%</bad> less weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_MULT|-12.5	1	<bad>12.5%</bad> less weapon malfunction chance.
 effect|SCAR_WEAPON_RANGE_PERCENT|1.0	0	<good>1%</good> increased weapon range.
 effect|SCAR_WEAPON_RANGE_PERCENT|10.0	0	<good>10%</good> increased weapon range.
 effect|SCAR_WEAPON_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased weapon range.

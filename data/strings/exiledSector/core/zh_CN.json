@@ -1903,8 +1903,6 @@
     "effect.SCAR_NAV_RATING_PERCENT.less": "该军官的舰队导航评级<bad>-{value}%</bad>。",
     "effect.SCAR_MAX_COMBAT_READINESS_PERCENT.more": "最大战备值<good>+{value}%</good>。",
     "effect.SCAR_MAX_COMBAT_READINESS_PERCENT.less": "最大战备值<bad>-{value}%</bad>。",
-    "effect.SCAR_WEAPON_MALFUNCTION_PERCENT.more": "武器故障几率<bad>+{value}%</bad>。",
-    "effect.SCAR_WEAPON_MALFUNCTION_PERCENT.less": "武器故障几率<good>-{value}%</good>。",
     "stat.scar.sensorStrength": "传感器强度",
     "stat.scar.ecmRangePenalty": "敌方ECM造成的武器射程惩罚",
     "stat.scar.zeroFluxSpeedBoost": "零幅能速度加成",
