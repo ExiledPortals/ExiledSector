@@ -59,4 +59,29 @@ class ForcedPhaseTest {
         verify(ship).setPhased(true);
         verify(ship).setExtraAlphaMult(ForcedPhase.PHASED_ALPHA);
     }
+
+    @Test
+    void holdingAShipAlsoPhasesItsLivingModules() {
+        ShipAPI livingModule = TestShip.create();
+        ShipAPI destroyedModule = TestShip.ship().dead().build();
+        ShipAPI ship = TestShip.ship().modules(livingModule, destroyedModule).build();
+
+        ForcedPhase.hold(ship);
+
+        verify(livingModule).setPhased(true);
+        verify(livingModule).setExtraAlphaMult(ForcedPhase.PHASED_ALPHA);
+        verify(livingModule).setHoldFireOneFrame(true);
+        verify(destroyedModule, never()).setPhased(true);
+    }
+
+    @Test
+    void releasingAShipAlsoReleasesItsModules() {
+        ShipAPI module = TestShip.create();
+        ShipAPI ship = TestShip.ship().modules(module).build();
+
+        ForcedPhase.release(ship);
+
+        verify(module).setPhased(false);
+        verify(module).setExtraAlphaMult(1f);
+    }
 }

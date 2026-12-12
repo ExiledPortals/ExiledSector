@@ -14,6 +14,22 @@ public final class ForcedPhase {
     }
 
     public static void hold(ShipAPI ship) {
+        holdOne(ship);
+        for (ShipAPI module : ship.getChildModulesCopy()) {
+            if (CombatQueries.isAliveNotHulk(module)) {
+                holdOne(module);
+            }
+        }
+    }
+
+    public static void release(ShipAPI ship) {
+        releaseOne(ship);
+        for (ShipAPI module : ship.getChildModulesCopy()) {
+            releaseOne(module);
+        }
+    }
+
+    private static void holdOne(ShipAPI ship) {
         ShipSystemAPI cloak = phaseCloakToForce(ship);
         if (cloak != null) {
             ship.getMutableStats().getPhaseCloakUpkeepCostBonus().modifyMult(UPKEEP_MOD_ID, 0f);
@@ -33,7 +49,7 @@ public final class ForcedPhase {
         }
     }
 
-    public static void release(ShipAPI ship) {
+    private static void releaseOne(ShipAPI ship) {
         ShipSystemAPI cloak = phaseCloakToForce(ship);
         if (cloak != null) {
             ship.getMutableStats().getPhaseCloakUpkeepCostBonus().unmodify(UPKEEP_MOD_ID);
