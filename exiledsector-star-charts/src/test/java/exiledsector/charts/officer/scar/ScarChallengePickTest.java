@@ -18,7 +18,7 @@ class ScarChallengePickTest {
         List<ScarRow> rows = List.of(ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f),
                 ScarFixtures.row("flux_pinned", ScarDetector.HIGH_FLUX_SECONDS, 20f),
                 ScarFixtures.row("unshielded_only", ScarDetector.OVERLOADS, 1f,
-                        new ScarRow.Effect(HullFeature.NO_SHIELDS, ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_PERCENT, -3f)),
+                        new ScarRow.Effect(HullFeature.NO_SHIELDS, ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_MULT, -3f)),
                 ScarFixtures.fallback());
         Random random = new Random(7L);
         Set<String> picked = new HashSet<>();

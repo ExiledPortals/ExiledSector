@@ -125,7 +125,7 @@
     "socketable.modifier.CR_LOSS_PER_SECOND_PERCENT_CREW_QUARTERS": "不倦",
     "socketable.modifier.CREW_CAPACITY_PERCENT_CREW_QUARTERS": "代谢",
     "socketable.modifier.CREW_LOSS_PERCENT": "皮下",
-    "socketable.modifier.EMP_DAMAGE_TAKEN_PERCENT_REACTOR": "接地",
+    "socketable.modifier.EMP_DAMAGE_TAKEN_MULT_REACTOR": "接地",
     "socketable.modifier.ENGINE_DURABILITY_PERCENT_ENGINE_ROOM": "坚擎",
     "socketable.modifier.FIGHTER_RELAUNCH_TIME_FLAT_FLIGHT_DECK": "速发",
     "socketable.modifier.FIGHTER_REPLACEMENT_DECAY_PERCENT_FLIGHT_DECK": "坚持",

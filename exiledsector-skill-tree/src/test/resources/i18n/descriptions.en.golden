@@ -3718,12 +3718,12 @@ effect|SCAR_AUTOFIRE_ACCURACY_PERCENT|12.5	0	<good>12.5%</good> increased target
 effect|SCAR_AUTOFIRE_ACCURACY_PERCENT|100.0	0	<good>100%</good> increased target leading accuracy of autofiring weapons.
 effect|SCAR_AUTOFIRE_ACCURACY_PERCENT|-10.0	0	<bad>10%</bad> reduced target leading accuracy of autofiring weapons.
 effect|SCAR_AUTOFIRE_ACCURACY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced target leading accuracy of autofiring weapons.
-effect|SCAR_BEAM_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased damage taken from beams.
-effect|SCAR_BEAM_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased damage taken from beams.
-effect|SCAR_BEAM_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage taken from beams.
-effect|SCAR_BEAM_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased damage taken from beams.
-effect|SCAR_BEAM_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced damage taken from beams.
-effect|SCAR_BEAM_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced damage taken from beams.
+effect|SCAR_BEAM_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more damage taken from beams.
+effect|SCAR_BEAM_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more damage taken from beams.
+effect|SCAR_BEAM_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more damage taken from beams.
+effect|SCAR_BEAM_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more damage taken from beams.
+effect|SCAR_BEAM_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less damage taken from beams.
+effect|SCAR_BEAM_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less damage taken from beams.
 effect|SCAR_COLLISION_DAMAGE_TAKEN_MULT|1.0	0	<good>1%</good> less collision damage taken.
 effect|SCAR_COLLISION_DAMAGE_TAKEN_MULT|10.0	0	<good>10%</good> less collision damage taken.
 effect|SCAR_COLLISION_DAMAGE_TAKEN_MULT|12.5	0	<good>12.5%</good> less collision damage taken.
@@ -3814,18 +3814,18 @@ effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|12.5	1	<good>12.5%</good> increas
 effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|100.0	1	<good>100%</good> increased weapon range penalty from enemy ECM.
 effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|-10.0	1	<bad>10%</bad> reduced weapon range penalty from enemy ECM.
 effect|SCAR_ELECTRONIC_WARFARE_PENALTY_PERCENT|-12.5	1	<bad>12.5%</bad> reduced weapon range penalty from enemy ECM.
-effect|SCAR_EMP_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased EMP damage taken.
-effect|SCAR_EMP_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased EMP damage taken.
-effect|SCAR_EMP_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased EMP damage taken.
-effect|SCAR_EMP_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased EMP damage taken.
-effect|SCAR_EMP_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced EMP damage taken.
-effect|SCAR_EMP_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced EMP damage taken.
-effect|SCAR_ENERGY_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased energy damage taken.
-effect|SCAR_ENERGY_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased energy damage taken.
-effect|SCAR_ENERGY_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased energy damage taken.
-effect|SCAR_ENERGY_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased energy damage taken.
-effect|SCAR_ENERGY_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced energy damage taken.
-effect|SCAR_ENERGY_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced energy damage taken.
+effect|SCAR_EMP_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more EMP damage taken.
+effect|SCAR_EMP_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more EMP damage taken.
+effect|SCAR_EMP_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more EMP damage taken.
+effect|SCAR_EMP_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more EMP damage taken.
+effect|SCAR_EMP_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less EMP damage taken.
+effect|SCAR_EMP_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less EMP damage taken.
+effect|SCAR_ENERGY_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more energy damage taken.
+effect|SCAR_ENERGY_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more energy damage taken.
+effect|SCAR_ENERGY_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more energy damage taken.
+effect|SCAR_ENERGY_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more energy damage taken.
+effect|SCAR_ENERGY_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less energy damage taken.
+effect|SCAR_ENERGY_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less energy damage taken.
 effect|SCAR_ENGINE_DURABILITY_PERCENT|1.0	0	<good>1%</good> increased engine durability.
 effect|SCAR_ENGINE_DURABILITY_PERCENT|10.0	0	<good>10%</good> increased engine durability.
 effect|SCAR_ENGINE_DURABILITY_PERCENT|12.5	0	<good>12.5%</good> increased engine durability.
@@ -3844,12 +3844,12 @@ effect|SCAR_FLUX_DISSIPATION_PERCENT|12.5	0	<good>12.5%</good> increased flux di
 effect|SCAR_FLUX_DISSIPATION_PERCENT|100.0	0	<good>100%</good> increased flux dissipation.
 effect|SCAR_FLUX_DISSIPATION_PERCENT|-10.0	0	<bad>10%</bad> reduced flux dissipation.
 effect|SCAR_FLUX_DISSIPATION_PERCENT|-12.5	0	<bad>12.5%</bad> reduced flux dissipation.
-effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased fragmentation damage taken.
-effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased fragmentation damage taken.
-effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased fragmentation damage taken.
-effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased fragmentation damage taken.
-effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced fragmentation damage taken.
-effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced fragmentation damage taken.
+effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more fragmentation damage taken.
+effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more fragmentation damage taken.
+effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more fragmentation damage taken.
+effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more fragmentation damage taken.
+effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less fragmentation damage taken.
+effect|SCAR_FRAGMENTATION_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less fragmentation damage taken.
 effect|SCAR_HARD_FLUX_DISSIPATION_PERCENT|1.0	0	<good>1%</good> hard flux dissipation while shields are active.
 effect|SCAR_HARD_FLUX_DISSIPATION_PERCENT|10.0	0	<good>10%</good> hard flux dissipation while shields are active.
 effect|SCAR_HARD_FLUX_DISSIPATION_PERCENT|12.5	0	<good>12.5%</good> hard flux dissipation while shields are active.
@@ -3862,24 +3862,24 @@ effect|SCAR_HIGH_EXPLOSIVE_CONVERSION_CHANCE_PERCENT|12.5	0	<good>12.5%</good> c
 effect|SCAR_HIGH_EXPLOSIVE_CONVERSION_CHANCE_PERCENT|100.0	0	<good>100%</good> chance for each kinetic or energy weapon hit on an enemy ship to deal high-explosive damage instead.
 effect|SCAR_HIGH_EXPLOSIVE_CONVERSION_CHANCE_PERCENT|-10.0	0	<good>-10%</good> chance for each kinetic or energy weapon hit on an enemy ship to deal high-explosive damage instead.
 effect|SCAR_HIGH_EXPLOSIVE_CONVERSION_CHANCE_PERCENT|-12.5	0	<good>-12.5%</good> chance for each kinetic or energy weapon hit on an enemy ship to deal high-explosive damage instead.
-effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased high-explosive damage taken.
-effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased high-explosive damage taken.
-effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased high-explosive damage taken.
-effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased high-explosive damage taken.
-effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced high-explosive damage taken.
-effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced high-explosive damage taken.
+effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more high-explosive damage taken.
+effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more high-explosive damage taken.
+effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more high-explosive damage taken.
+effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more high-explosive damage taken.
+effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less high-explosive damage taken.
+effect|SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less high-explosive damage taken.
 effect|SCAR_HULL_PERCENT|1.0	0	<good>1%</good> increased hull points.
 effect|SCAR_HULL_PERCENT|10.0	0	<good>10%</good> increased hull points.
 effect|SCAR_HULL_PERCENT|12.5	0	<good>12.5%</good> increased hull points.
 effect|SCAR_HULL_PERCENT|100.0	0	<good>100%</good> increased hull points.
 effect|SCAR_HULL_PERCENT|-10.0	0	<bad>10%</bad> reduced hull points.
 effect|SCAR_HULL_PERCENT|-12.5	0	<bad>12.5%</bad> reduced hull points.
-effect|SCAR_KINETIC_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased kinetic damage taken.
-effect|SCAR_KINETIC_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased kinetic damage taken.
-effect|SCAR_KINETIC_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased kinetic damage taken.
-effect|SCAR_KINETIC_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased kinetic damage taken.
-effect|SCAR_KINETIC_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced kinetic damage taken.
-effect|SCAR_KINETIC_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced kinetic damage taken.
+effect|SCAR_KINETIC_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more kinetic damage taken.
+effect|SCAR_KINETIC_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more kinetic damage taken.
+effect|SCAR_KINETIC_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more kinetic damage taken.
+effect|SCAR_KINETIC_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more kinetic damage taken.
+effect|SCAR_KINETIC_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less kinetic damage taken.
+effect|SCAR_KINETIC_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less kinetic damage taken.
 effect|SCAR_MANEUVERABILITY_PERCENT|1.0	0	<good>1%</good> increased maneuverability.
 effect|SCAR_MANEUVERABILITY_PERCENT|10.0	0	<good>10%</good> increased maneuverability.
 effect|SCAR_MANEUVERABILITY_PERCENT|12.5	0	<good>12.5%</good> increased maneuverability.
@@ -3898,12 +3898,12 @@ effect|SCAR_MINE_DAMAGE_TAKEN_MULT|12.5	0	<good>12.5%</good> less damage taken f
 effect|SCAR_MINE_DAMAGE_TAKEN_MULT|100.0	0	<good>100%</good> less damage taken from mines.
 effect|SCAR_MINE_DAMAGE_TAKEN_MULT|-10.0	0	<good>-10%</good> less damage taken from mines.
 effect|SCAR_MINE_DAMAGE_TAKEN_MULT|-12.5	0	<good>-12.5%</good> less damage taken from mines.
-effect|SCAR_MISSILE_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased damage taken from missiles.
-effect|SCAR_MISSILE_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased damage taken from missiles.
-effect|SCAR_MISSILE_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage taken from missiles.
-effect|SCAR_MISSILE_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased damage taken from missiles.
-effect|SCAR_MISSILE_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced damage taken from missiles.
-effect|SCAR_MISSILE_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced damage taken from missiles.
+effect|SCAR_MISSILE_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more damage taken from missiles.
+effect|SCAR_MISSILE_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more damage taken from missiles.
+effect|SCAR_MISSILE_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more damage taken from missiles.
+effect|SCAR_MISSILE_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more damage taken from missiles.
+effect|SCAR_MISSILE_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less damage taken from missiles.
+effect|SCAR_MISSILE_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less damage taken from missiles.
 effect|SCAR_NAV_RATING_PERCENT|1.0	0	The officer's fleet has <good>+1%</good> to nav rating.
 effect|SCAR_NAV_RATING_PERCENT|10.0	0	The officer's fleet has <good>+10%</good> to nav rating.
 effect|SCAR_NAV_RATING_PERCENT|12.5	0	The officer's fleet has <good>+12.5%</good> to nav rating.
@@ -3958,12 +3958,12 @@ effect|SCAR_SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT|12.5	0	<good>12.5%</good> le
 effect|SCAR_SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT|100.0	0	<good>100%</good> less damage taken by shields from automated ships.
 effect|SCAR_SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT|-10.0	0	<good>-10%</good> less damage taken by shields from automated ships.
 effect|SCAR_SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT|-12.5	0	<good>-12.5%</good> less damage taken by shields from automated ships.
-effect|SCAR_SHIELD_DAMAGE_TAKEN_PERCENT|1.0	1	<good>1%</good> increased damage taken by shields.
-effect|SCAR_SHIELD_DAMAGE_TAKEN_PERCENT|10.0	1	<good>10%</good> increased damage taken by shields.
-effect|SCAR_SHIELD_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased damage taken by shields.
-effect|SCAR_SHIELD_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased damage taken by shields.
-effect|SCAR_SHIELD_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced damage taken by shields.
-effect|SCAR_SHIELD_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced damage taken by shields.
+effect|SCAR_SHIELD_DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more damage taken by shields.
+effect|SCAR_SHIELD_DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more damage taken by shields.
+effect|SCAR_SHIELD_DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more damage taken by shields.
+effect|SCAR_SHIELD_DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more damage taken by shields.
+effect|SCAR_SHIELD_DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less damage taken by shields.
+effect|SCAR_SHIELD_DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less damage taken by shields.
 effect|SCAR_SHIELD_TURN_RATE_PERCENT|1.0	0	<good>1%</good> increased shield turn rate.
 effect|SCAR_SHIELD_TURN_RATE_PERCENT|10.0	0	<good>10%</good> increased shield turn rate.
 effect|SCAR_SHIELD_TURN_RATE_PERCENT|12.5	0	<good>12.5%</good> increased shield turn rate.

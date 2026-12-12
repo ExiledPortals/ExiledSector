@@ -171,7 +171,7 @@ public abstract class Item {
         ItemDefinition definition = definition();
         if (!explicitIdsCurrent && definition != null) {
             explicitModifiers = new ArrayList<>(definition.withCurrentUniquePool(
-                    definition.withAddedFixedLines(definition.withCurrentIds(explicitModifiers)), seed));
+                    definition.withAddedFixedLines(RolledModifier.withCurrentLineEffects(definition.withCurrentIds(explicitModifiers))), seed));
             explicitIdsCurrent = true;
         }
         return Collections.unmodifiableList(explicitModifiers);

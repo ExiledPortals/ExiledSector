@@ -56,6 +56,31 @@ public final class RolledModifier {
         return flattened;
     }
 
+    public static List<RolledModifier> withCurrentLineEffects(List<RolledModifier> modifiers) {
+        List<RolledModifier> current = null;
+        for (int index = 0; index < modifiers.size(); index++) {
+            RolledModifier modifier = modifiers.get(index);
+            RolledModifier withCurrentEffect = modifier.withCurrentLineEffect(ItemModifiers.get(modifier.modifierId()));
+            if (withCurrentEffect != modifier) {
+                if (current == null) {
+                    current = new ArrayList<>(modifiers);
+                }
+                current.set(index, withCurrentEffect);
+            }
+        }
+        return current == null ? modifiers : current;
+    }
+
+    RolledModifier withCurrentLineEffect(Modifier currentModifier) {
+        if (currentModifier == null || currentModifier.lines().size() != 1 || lines().size() != 1) {
+            return this;
+        }
+        RolledLine savedLine = lines.get(0);
+        String currentEffectName = currentModifier.line().effectName();
+        return savedLine.effectName().equals(currentEffectName) ? this
+                : withLines(List.of(new RolledLine(currentEffectName, savedLine.magnitude())));
+    }
+
     public static Set<String> effectNames(List<RolledModifier> modifiers) {
         Set<String> effectNames = new LinkedHashSet<>();
         modifiers.forEach(modifier -> effectNames.addAll(modifier.effectNames()));

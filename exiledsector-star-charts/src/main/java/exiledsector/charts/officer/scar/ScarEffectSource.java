@@ -62,7 +62,7 @@ public final class ScarEffectSource implements ShipEffectSource {
         }
         List<SkillTypeEffect> effects = new ArrayList<>();
         for (ScarRow.Effect entry : row.fittingEffects(hull)) {
-            effects.add(new SkillTypeEffect(entry.effect(), entry.magnitudePerStack() * stacks));
+            effects.add(new SkillTypeEffect(entry.effect(), entry.magnitude(stacks)));
         }
         return effects;
     }

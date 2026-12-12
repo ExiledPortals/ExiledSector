@@ -97,9 +97,13 @@ public final class ScarText {
     private static List<StyledText> effectTexts(List<ScarRow.Effect> rowEffects, int stacks) {
         List<StyledText> effects = new ArrayList<>();
         for (ScarRow.Effect effect : rowEffects) {
-            effects.add(listItem(playerView(effect.effect(), effect.magnitudePerStack() * stacks)));
+            effects.add(listItem(playerView(effect.effect(), shownMagnitude(effect.magnitude(stacks)))));
         }
         return effects;
+    }
+
+    private static float shownMagnitude(float magnitude) {
+        return Math.round(magnitude * 100f) / 100f;
     }
 
     public static String dModName(String dModId) {

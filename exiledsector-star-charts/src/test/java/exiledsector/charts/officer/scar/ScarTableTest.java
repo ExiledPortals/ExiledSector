@@ -60,19 +60,19 @@ class ScarTableTest {
 
     @Test
     void anEffectEntryReadsFeatureEffectAndMagnitude() {
-        ScarRow.Effect effect = ScarTable.effect("shields:SCAR_SHIELD_DAMAGE_TAKEN_PERCENT:-8");
+        ScarRow.Effect effect = ScarTable.effect("shields:SCAR_SHIELD_DAMAGE_TAKEN_MULT:-8");
         assertNotNull(effect);
         assertEquals(HullFeature.SHIELDS, effect.feature());
-        assertEquals(ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_PERCENT, effect.effect());
+        assertEquals(ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_MULT, effect.effect());
         assertEquals(-8f, effect.magnitudePerStack());
     }
 
     @Test
     void malformedEffectEntriesAreRejected() {
-        assertNull(ScarTable.effect("shields:SCAR_SHIELD_DAMAGE_TAKEN_PERCENT"));
-        assertNull(ScarTable.effect("wings:SCAR_SHIELD_DAMAGE_TAKEN_PERCENT:5"));
+        assertNull(ScarTable.effect("shields:SCAR_SHIELD_DAMAGE_TAKEN_MULT"));
+        assertNull(ScarTable.effect("wings:SCAR_SHIELD_DAMAGE_TAKEN_MULT:5"));
         assertNull(ScarTable.effect("any:NO_SUCH_EFFECT:5"));
-        assertNull(ScarTable.effect("any:SCAR_SHIELD_DAMAGE_TAKEN_PERCENT:lots"));
+        assertNull(ScarTable.effect("any:SCAR_SHIELD_DAMAGE_TAKEN_MULT:lots"));
     }
 
     @Test

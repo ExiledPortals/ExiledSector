@@ -66,7 +66,7 @@ class ScarLevelsAndTextTest {
     void tooltipLinesNameEachScarWithItsStacksAndFittingEffects() throws Exception {
         ScarFixtures.load(new JSONArray()
                 .put(new JSONObject().put("id", "kinetic_scarred")
-                        .put("effects", "shields:SCAR_SHIELD_DAMAGE_TAKEN_PERCENT:-3; no_shields:SCAR_KINETIC_DAMAGE_TAKEN_PERCENT:-7"))
+                        .put("effects", "shields:SCAR_SHIELD_DAMAGE_TAKEN_MULT:-3; no_shields:SCAR_KINETIC_DAMAGE_TAKEN_MULT:-7"))
                 .put(new JSONObject().put("id", "humbled").put("extra_levels", "2"))
                 .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
         Map<String, Integer> scars = new LinkedHashMap<>();
@@ -75,8 +75,17 @@ class ScarLevelsAndTextTest {
         List<StyledText> lines = ScarText.tooltipLines(scars, Map.of("humbled", List.of("faulty_grid")), ScarFixtures.UNSHIELDED_WARSHIP);
         assertEquals(2, lines.size());
         assertTrue(lines.get(0).plain().startsWith("Kinetic-Scarred x2: "), lines.get(0).plain());
-        assertEquals("Kinetic-Scarred x2: 14% reduced kinetic damage taken, +2 to flagship level", lines.get(0).plain());
+        assertEquals("Kinetic-Scarred x2: 13.51% less kinetic damage taken, +2 to flagship level", lines.get(0).plain());
         assertEquals("Humbled: +3 to flagship level, faulty_grid", lines.get(1).plain());
+    }
+
+    @Test
+    void tooltipLinesShowTheCompoundedTotalOfStackedLessDamageTakenScars() throws Exception {
+        ScarFixtures.load(new JSONArray()
+                .put(new JSONObject().put("id", "sun_scorched").put("effects", "any:SCAR_ENERGY_DAMAGE_TAKEN_MULT:-12; any:SCAR_ARMOR_PERCENT:8"))
+                .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID)));
+        String line = ScarText.tooltipLines(Map.of("sun_scorched", 10), Map.of(), ScarFixtures.UNSHIELDED_WARSHIP).get(0).plain();
+        assertEquals("Sun-Scorched x10: 72.15% less energy damage taken, 80% increased armor, +10 to flagship level", line);
     }
 
     @Test

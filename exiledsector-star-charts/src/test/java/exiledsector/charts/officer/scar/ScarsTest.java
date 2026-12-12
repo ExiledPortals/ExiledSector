@@ -142,9 +142,9 @@ class ScarsTest {
     @Test
     void scarsWithEffectsLeaveOutTheFallbackAndThoseWithNothingForTheHull() throws Exception {
         ScarFixtures.load(new JSONArray()
-                .put(new JSONObject().put("id", "fitting").put("effects", "shields:SCAR_SHIELD_DAMAGE_TAKEN_PERCENT:-3"))
+                .put(new JSONObject().put("id", "fitting").put("effects", "shields:SCAR_SHIELD_DAMAGE_TAKEN_MULT:-3"))
                 .put(new JSONObject().put("id", "effectless"))
-                .put(new JSONObject().put("id", "unfitting").put("effects", "no_shields:SCAR_KINETIC_DAMAGE_TAKEN_PERCENT:-3"))
+                .put(new JSONObject().put("id", "unfitting").put("effects", "no_shields:SCAR_KINETIC_DAMAGE_TAKEN_MULT:-3"))
                 .put(new JSONObject().put("id", ScarTable.FALLBACK_SCAR_ID).put("effects", "any:SCAR_HULL_PERCENT:1")));
 
         assertEquals(List.of("fitting"), Scars.withEffectsOn(ScarFixtures.SHIELDED_WARSHIP));

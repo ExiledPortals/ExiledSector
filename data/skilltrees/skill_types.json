@@ -6852,7 +6852,7 @@
 					"magnitude": -25
 				},
 				{
-					"effect": "EMP_DAMAGE_TAKEN_PERCENT",
+					"effect": "EMP_DAMAGE_TAKEN_MULT",
 					"magnitude": -25
 				},
 				{
@@ -6879,7 +6879,7 @@
 						"magnitude": -25
 					},
 					{
-						"effect": "EMP_DAMAGE_TAKEN_PERCENT",
+						"effect": "EMP_DAMAGE_TAKEN_MULT",
 						"magnitude": -25
 					},
 					{
@@ -7117,7 +7117,7 @@
 					"magnitude": 100
 				},
 				{
-					"effect": "EMP_DAMAGE_TAKEN_PERCENT",
+					"effect": "EMP_DAMAGE_TAKEN_MULT",
 					"magnitude": -25
 				},
 				{
@@ -7136,7 +7136,7 @@
 						"magnitude": 150
 					},
 					{
-						"effect": "EMP_DAMAGE_TAKEN_PERCENT",
+						"effect": "EMP_DAMAGE_TAKEN_MULT",
 						"magnitude": -25
 					},
 					{
@@ -8484,7 +8484,7 @@
 					"magnitude": 50
 				},
 				{
-					"effect": "EMP_DAMAGE_TAKEN_PERCENT",
+					"effect": "EMP_DAMAGE_TAKEN_MULT",
 					"magnitude": -25
 				}
 			],
@@ -8499,7 +8499,7 @@
 						"magnitude": 100
 					},
 					{
-						"effect": "EMP_DAMAGE_TAKEN_PERCENT",
+						"effect": "EMP_DAMAGE_TAKEN_MULT",
 						"magnitude": -25
 					}
 				]

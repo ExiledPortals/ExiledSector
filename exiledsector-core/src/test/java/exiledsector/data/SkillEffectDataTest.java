@@ -62,7 +62,9 @@ class SkillEffectDataTest {
         TestCsv.load("alias", EffectAliases.dataPath(), rows, EffectAliases::load);
         List<String> renamed = List.of("WEAPON_FLUX_COST", "BALLISTIC_WEAPON_FLUX_COST", "ENERGY_WEAPON_FLUX_COST", "MISSILE_WEAPON_FLUX_COST",
                 "TERMINAL_DESCENT_HULL_DAMAGE_TAKEN", "DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE", "AURA_HULL_DAMAGE_TAKEN",
-                "SCAR_DAMAGE_TAKEN_NEAR_ALLIES", "SCAR_DAMAGE_TAKEN_AT_LOW_HULL");
+                "SCAR_DAMAGE_TAKEN_NEAR_ALLIES", "SCAR_DAMAGE_TAKEN_AT_LOW_HULL", "SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN", "SCAR_KINETIC_DAMAGE_TAKEN",
+                "SCAR_ENERGY_DAMAGE_TAKEN", "SCAR_FRAGMENTATION_DAMAGE_TAKEN", "SCAR_EMP_DAMAGE_TAKEN", "SCAR_MISSILE_DAMAGE_TAKEN",
+                "SCAR_BEAM_DAMAGE_TAKEN", "SCAR_SHIELD_DAMAGE_TAKEN");
         for (String stem : renamed) {
             assertSame(SkillEffect.byName(stem + "_MULT"), SkillEffect.byName(stem + "_PERCENT"), stem);
         }
@@ -109,6 +111,16 @@ class SkillEffectDataTest {
         }
 
         assertEquals(Set.of(), violations);
+    }
+
+    @Test
+    void everySkillTypeReducingEmpDamageTakenDoesSoAsALessMultiplier() throws Exception {
+        List<String> violations = new ArrayList<>();
+        for (JSONObject skillType : skillTypes()) {
+            collectEmpPercentReductions(skillType.getString("id"), skillType, violations);
+        }
+
+        assertEquals(List.of(), violations, "EMP damage taken reductions use EMP_DAMAGE_TAKEN_MULT, so they compound and never reach 100%");
     }
 
     @Test
@@ -183,6 +195,22 @@ class SkillEffectDataTest {
             String[] keys = JSONObject.getNames(object);
             for (String key : keys == null ? new String[0] : keys) {
                 collectEffectNames(object.get(key), names);
+            }
+        }
+    }
+
+    private static void collectEmpPercentReductions(String skillTypeId, Object json, List<String> violations) throws JSONException {
+        if (json instanceof JSONArray array) {
+            for (int index = 0; index < array.length(); index++) {
+                collectEmpPercentReductions(skillTypeId, array.get(index), violations);
+            }
+        } else if (json instanceof JSONObject object) {
+            if ("EMP_DAMAGE_TAKEN_PERCENT".equals(object.opt(EFFECT_KEY)) && object.optDouble("magnitude", 0) < 0) {
+                violations.add(skillTypeId + ": " + object);
+            }
+            String[] keys = JSONObject.getNames(object);
+            for (String key : keys == null ? new String[0] : keys) {
+                collectEmpPercentReductions(skillTypeId, object.get(key), violations);
             }
         }
     }

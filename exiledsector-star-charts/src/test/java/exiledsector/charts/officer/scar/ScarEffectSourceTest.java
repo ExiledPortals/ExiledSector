@@ -23,23 +23,65 @@ class ScarEffectSourceTest {
     }
 
     @Test
-    void effectsScaleWithStacks() {
+    void percentEffectsAddUpAcrossStacksWhileMultipliersCompound() {
         ScarRow row = ScarFixtures.row("test_scar", null, 0f,
                 new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_PD_DAMAGE_TO_MISSILES_PERCENT, 15f),
-                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_MISSILE_DAMAGE_TAKEN_PERCENT, -10f));
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_MISSILE_DAMAGE_TAKEN_MULT, -10f));
         List<SkillTypeEffect> effects = ScarEffectSource.effects(row, 3, ScarFixtures.SHIELDED_WARSHIP);
-        assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_PD_DAMAGE_TO_MISSILES_PERCENT, 45f),
-                new SkillTypeEffect(ScarSkillEffect.SCAR_MISSILE_DAMAGE_TAKEN_PERCENT, -30f)), effects);
+        assertEquals(2, effects.size());
+        assertEquals(new SkillTypeEffect(ScarSkillEffect.SCAR_PD_DAMAGE_TO_MISSILES_PERCENT, 45f), effects.get(0));
+        assertEquals(ScarSkillEffect.SCAR_MISSILE_DAMAGE_TAKEN_MULT, effects.get(1).effect());
+        assertEquals((0.9f * 0.9f * 0.9f - 1f) * 100f, effects.get(1).magnitude(), 1e-3f);
+    }
+
+    @Test
+    void tenCopiesOfALessDamageTakenScarCompoundAndNeverReachFullImmunity() {
+        ScarRow row = ScarFixtures.row("test_scar", null, 0f,
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_ENERGY_DAMAGE_TAKEN_MULT, -12f));
+        float magnitude = ScarEffectSource.effects(row, 10, ScarFixtures.SHIELDED_WARSHIP).get(0).magnitude();
+        assertEquals(-(1f - (float) Math.pow(0.88, 10)) * 100f, magnitude, 1e-3f);
+        assertTrue(ScarEffectSource.effects(row, 100, ScarFixtures.SHIELDED_WARSHIP).get(0).magnitude() > -100f);
+    }
+
+    @Test
+    void reductionListenerScarsCompoundTheirPositiveReduction() {
+        ScarRow row = ScarFixtures.row("test_scar", null, 0f,
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_MINE_DAMAGE_TAKEN_MULT, 20f),
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_COLLISION_DAMAGE_TAKEN_MULT, 25f),
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_FROM_AUTOMATED_MULT, 10f));
+        List<SkillTypeEffect> effects = ScarEffectSource.effects(row, 5, ScarFixtures.SHIELDED_WARSHIP);
+        assertEquals((1f - (float) Math.pow(0.8, 5)) * 100f, effects.get(0).magnitude(), 1e-3f);
+        assertEquals((1f - (float) Math.pow(0.75, 5)) * 100f, effects.get(1).magnitude(), 1e-3f);
+        assertEquals((1f - (float) Math.pow(0.9, 5)) * 100f, effects.get(2).magnitude(), 1e-3f);
+    }
+
+    @Test
+    void conditionalLessDamageTakenScarsCompound() {
+        ScarRow row = ScarFixtures.row("test_scar", null, 0f,
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_DAMAGE_TAKEN_NEAR_ALLIES_MULT, -8f),
+                new ScarRow.Effect(HullFeature.ANY, ScarSkillEffect.SCAR_DAMAGE_TAKEN_AT_LOW_HULL_MULT, -10f));
+        List<SkillTypeEffect> effects = ScarEffectSource.effects(row, 2, ScarFixtures.SHIELDED_WARSHIP);
+        assertEquals((0.92f * 0.92f - 1f) * 100f, effects.get(0).magnitude(), 1e-3f);
+        assertEquals((0.9f * 0.9f - 1f) * 100f, effects.get(1).magnitude(), 1e-3f);
+    }
+
+    @Test
+    void oneCopyAppliesTheRowsMagnitudeUnchanged() {
+        for (ScarRow row : ScarTable.rows()) {
+            for (ScarRow.Effect effect : row.effects()) {
+                assertEquals(effect.magnitudePerStack(), effect.magnitude(1), 1e-4f, row.id() + " " + effect.effect());
+            }
+        }
     }
 
     @Test
     void onlyEffectsFittingTheHullApply() {
         ScarRow row = ScarFixtures.row("test_scar", null, 0f,
-                new ScarRow.Effect(HullFeature.SHIELDS, ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_PERCENT, -8f),
-                new ScarRow.Effect(HullFeature.NO_SHIELDS, ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_PERCENT, -10f));
-        assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_PERCENT, -8f)),
+                new ScarRow.Effect(HullFeature.SHIELDS, ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_MULT, -8f),
+                new ScarRow.Effect(HullFeature.NO_SHIELDS, ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_MULT, -10f));
+        assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_MULT, -8f)),
                 ScarEffectSource.effects(row, 1, ScarFixtures.SHIELDED_WARSHIP));
-        assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_PERCENT, -10f)),
+        assertEquals(List.of(new SkillTypeEffect(ScarSkillEffect.SCAR_KINETIC_DAMAGE_TAKEN_MULT, -10f)),
                 ScarEffectSource.effects(row, 1, ScarFixtures.UNSHIELDED_WARSHIP));
     }
 

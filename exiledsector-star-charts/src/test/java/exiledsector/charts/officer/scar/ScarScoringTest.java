@@ -18,7 +18,7 @@ class ScarScoringTest {
     private static final ScarRow BEAMS = ScarFixtures.row("beam_seared", ScarDetector.BEAM_SHARE, 0.35f);
     private static final ScarRow OVERLOADS = ScarFixtures.row("overloaded", ScarDetector.OVERLOADS, 1f);
     private static final ScarRow SHIELDS_ONLY = ScarFixtures.row("kinetic_scarred", ScarDetector.KINETIC_SHARE, 0.4f,
-            new ScarRow.Effect(HullFeature.SHIELDS, ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_PERCENT, -8f));
+            new ScarRow.Effect(HullFeature.SHIELDS, ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_MULT, -8f));
     private static final List<ScarRow> ROWS = List.of(MISSILES, BEAMS, OVERLOADS, SHIELDS_ONLY, ScarFixtures.fallback());
 
     private static ScarEvidence evidence(float missileDamage, float beamDamage) {

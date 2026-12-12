@@ -22,6 +22,7 @@ import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.reductionListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
+import static exiledsector.skills.skilleffect.StatMode.MULT;
 import static exiledsector.skills.skilleffect.StatMode.PERCENT;
 import static exiledsector.skills.skilleffect.StatTarget.all;
 import static exiledsector.skills.skilleffect.StatTarget.bonus;
@@ -34,24 +35,24 @@ public enum ScarSkillEffect implements BackedSkillEffect {
 
     SCAR_ARMOR_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getArmorBonus), "stat.armor", false)),
     SCAR_HULL_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getHullBonus), "stat.hullPoints", false)),
-    SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, all(liveStat(MutableShipStatsAPI::getHighExplosiveDamageTakenMult),
+    SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN_MULT(statEffect(MULT, all(liveStat(MutableShipStatsAPI::getHighExplosiveDamageTakenMult),
             liveStat(MutableShipStatsAPI::getHighExplosiveShieldDamageTakenMult)), "stat.highExplosiveDamageTaken", true)),
-    SCAR_KINETIC_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, all(liveStat(MutableShipStatsAPI::getKineticDamageTakenMult),
+    SCAR_KINETIC_DAMAGE_TAKEN_MULT(statEffect(MULT, all(liveStat(MutableShipStatsAPI::getKineticDamageTakenMult),
             liveStat(MutableShipStatsAPI::getKineticShieldDamageTakenMult)), "stat.kineticDamageTaken", true)),
-    SCAR_ENERGY_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, all(liveStat(MutableShipStatsAPI::getEnergyDamageTakenMult),
+    SCAR_ENERGY_DAMAGE_TAKEN_MULT(statEffect(MULT, all(liveStat(MutableShipStatsAPI::getEnergyDamageTakenMult),
             liveStat(MutableShipStatsAPI::getEnergyShieldDamageTakenMult)), "stat.energyDamageTaken", true)),
-    SCAR_FRAGMENTATION_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, all(liveStat(MutableShipStatsAPI::getFragmentationDamageTakenMult),
+    SCAR_FRAGMENTATION_DAMAGE_TAKEN_MULT(statEffect(MULT, all(liveStat(MutableShipStatsAPI::getFragmentationDamageTakenMult),
             liveStat(MutableShipStatsAPI::getFragmentationShieldDamageTakenMult)), "stat.fragmentationDamageTaken", true)),
-    SCAR_EMP_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getEmpDamageTakenMult), "stat.empDamageTaken", true)),
-    SCAR_MISSILE_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, all(liveStat(MutableShipStatsAPI::getMissileDamageTakenMult),
+    SCAR_EMP_DAMAGE_TAKEN_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getEmpDamageTakenMult), "stat.empDamageTaken", true)),
+    SCAR_MISSILE_DAMAGE_TAKEN_MULT(statEffect(MULT, all(liveStat(MutableShipStatsAPI::getMissileDamageTakenMult),
             liveStat(MutableShipStatsAPI::getMissileShieldDamageTakenMult)), "stat.missileDamageTaken", true)),
-    SCAR_BEAM_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, all(liveStat(MutableShipStatsAPI::getBeamDamageTakenMult),
+    SCAR_BEAM_DAMAGE_TAKEN_MULT(statEffect(MULT, all(liveStat(MutableShipStatsAPI::getBeamDamageTakenMult),
             liveStat(MutableShipStatsAPI::getBeamShieldDamageTakenMult)), "stat.beamDamageTaken", true)),
     SCAR_MINE_DAMAGE_TAKEN_MULT(reductionListener(MineDamageTakenListener.REDUCTION_PERCENT_KEY, MineDamageTakenListener.class,
             MineDamageTakenListener::new)),
     SCAR_COLLISION_DAMAGE_TAKEN_MULT(reductionListener(CollisionDamageTakenListener.REDUCTION_PERCENT_KEY, CollisionDamageTakenListener.class,
             CollisionDamageTakenListener::new)),
-    SCAR_SHIELD_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult), "stat.damageTakenByShields",
+    SCAR_SHIELD_DAMAGE_TAKEN_MULT(statEffect(MULT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult), "stat.damageTakenByShields",
             true)),
     SCAR_SHIELD_ARC_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getShieldArcBonus), "stat.shieldArc", false)),
     SCAR_SHIELD_TURN_RATE_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getShieldTurnRateMult), "stat.shieldTurnRate", false)),
