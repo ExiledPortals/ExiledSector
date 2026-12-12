@@ -5235,8 +5235,8 @@ flavour|hardlight_focus	0	Focusing lenses reground by hand for a shorter, hotter
 flavourAutomated|hardlight_focus	0	Lenses reground by the refit crew to the core's specification, for a short, hot lance.
 flavour|hardlight_marking	0	Nightcross Restricted Hardlight Rifles, looted from a hidden NCA research outpost, teach the crew how to slave delta cores to each strike craft, keeping their target's weaknesses exposed to the entire wing.
 flavourAutomated|hardlight_marking	0	Nightcross Restricted Hardlight Rifles, looted from a hidden NCA research outpost, teach the refit crew how to slave delta cores to each strike craft, keeping their target's weaknesses exposed to the entire wing.
-flavour|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
-flavourAutomated|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's - 'harmonic tuning', I suppose."
+flavour|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's."
+flavourAutomated|harmonic_tuning	0	"I could try manually tuning a vessel's coils to match my Concord's."
 flavour|haul_the_prize	0	Pirates tow their prizes home on cables welded straight to the drive spine.
 flavour|have_we_done_this_before	0	"... hm, have we done this before...? No, never mind."
 flavourAutomated|have_we_done_this_before	0	"... hm, have we done this before...? No, never mind."
