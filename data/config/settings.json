@@ -51,6 +51,7 @@
 			"resonance_targeting":"graphics/exiledSector/items/node_blueprints/resonance_targeting.png",
 			"weak_point_bracing":"graphics/exiledSector/items/node_blueprints/weak_point_bracing.png",
 			"stress_fracture_charts":"graphics/exiledSector/items/node_blueprints/stress_fracture_charts.png",
+			"rationing":"graphics/exiledSector/items/node_blueprints/rationing.png",
 		},
 	},
 }
