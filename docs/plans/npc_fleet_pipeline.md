@@ -1,0 +1,378 @@
+# NPC fleet pipeline
+
+Status: not started. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
+
+Levelled NPC fleets should be hard to fight and readable from a distance. A fleet is built top down: its doctrine and theme decide each ship's job, the job decides the weapons, the weapons decide the tree, and the officers amplify what the tree built. For NPCs the tree replaces hull mods. How strictly a fleet follows all this becomes a difficulty dial.
+
+Hulls stay vanilla: they are picked before any listener runs, and faction ship choice already follows doctrine.
+
+## Order
+
+1. Fleet doctrine and theme, at spawn.
+2. Ship roles, Safety Overrides decision, elite ship modifiers and personality.
+3. Weapons: vanilla autofit through our own inflater, with splashes and a role bias, and no hull mods.
+4. Faction volume grants from the fitted weapons, then the tree, read from the weapons and the grants.
+5. Flux balance: vents and capacitors, removing or downsizing weapons and adding nodes until the ship's flux works.
+6. Officers.
+7. Fleet audit and repair.
+
+Steps 1 and 2 run when the fleet spawns, so the fleet carries its theme name before the player sees it. Steps 3 to 7 run when the fleet inflates. Each step reads only the steps above it.
+
+## Where the builder is today
+
+48 builds on the real tree (950 nodes), six fixture ships at 25 and 60 nodes, with and without the Hegemony volume:
+
+- Travel is most of the build. At 25 nodes a build takes one payoff, 2 to 4 other notables or keystones and 18 to 21 path nodes; at 60 nodes about 12 goals and 48 path nodes. Level caps put most NPCs at 15 to 25 nodes, so most get 1 to 4 real choices.
+- Travel near the roots is mostly affinity. A ballistic frigate spent 15 of 25 nodes on Low Tech Affinity, a battleship 22 of 60 on High Tech Affinity. Affinity does nothing alone; it only feeds nodes that scale with it, which these builds rarely took. A path node only counts through a cheaper step cost (0.7 on theme against 1), so three Ballistic Weapon Damage nodes barely beat three affinity nodes.
+- Goals pull apart. A midline cruiser with 60% ballistic, 30% energy and 10% missile mounts took Modular Bolt Coherer (energy) as its payoff, then Ballistic Rangefinder, Dedicated Targeting Core and Missile Autoloader: four goals across three weapon groups. A goal's value is its score over its travel, squared, so a weak goal next door beats a strong one six nodes away, and a 10% missile share still counts.
+- Goals favour vanilla hull mod equivalents. The battleship's 60-node goals were ITU, Advanced Optics (on 10% beams), Ballistic Rangefinder, Particle Accelerator, Stiff Mounts, four shield notables, Omni conversion, Expanded Magazines, Blast Doors and Heavy Armor: a well-fitted vanilla ship rather than one stacked into its guns.
+- Role choice is loose. A ballistic frigate and a ballistic battleship rolled support; artillery's payoffs include Modular Bolt Coherer, so a ballistic artillery ship can anchor on an energy notable.
+
+Weapons are a closed list. Vanilla autofit draws only from a faction's known weapons, so another mod's weapon reaches a faction only when that mod patches the faction file by hand: IX Revival's Daythorn Mono APB is tagged for autofit but Tri-Tachyon never fields it, while Emergent Threats and Unthemed Weapons Collection add their own weapons to Tri-Tachyon by hand.
+
+## Weapon role profiles
+
+Every stage that judges a weapon reads one role profile computed from the weapon itself, so modded weapons fit in without hand tables. DynaSector hand-set seven role flags on each of 464 weapon rows and never picked a weapon without a row; this replaces that table with arithmetic over data the game already loads.
+
+The inputs are the spec and the game's own derived stats, which exist at runtime for every loaded weapon: `getDerivedStats()` (DPS, sustained DPS, burst damage, flux per second, damage per shot), range, ammo and regeneration, beam or projectile, damage type, EMP and AI hints. Each axis is a percentile among all loaded weapons of the same size, so a weapon pack that runs hotter than vanilla doesn't skew the scale.
+
+Autofit tags are never an input. The audit of the 30 enabled content mods (502 fittable mod weapons) shows why:
+
+- Tags name a damage role, not a family, even in vanilla (the Kinetic Blaster is tagged kinetic, the Mjolnir energy). The family comes from the spec's weapon type, with composite and hybrid weapons mapped to their nearest family, and beam against projectile from the spec class: 28 of 90 mod beams have no beam tag, and some projectiles carry one.
+- Point defense comes from the PD hint: 15 of 73 mod weapons with the hint have no pd tag, and upper-case or misspelt tags (`PD4`, `energ7`, `utlity15`) are silently ignored by the game.
+- Range comes from the range column, not LR and SR, which mods apply loosely (SR at 900 range, LR at 250, either on missiles).
+- Missile-like behaviour comes from ammo, guidance and the DO_NOT_AIM hint, since homing lasers and composite launchers carry missile or utility tags.
+
+| Axis | Computed from |
+|---|---|
+| Burst | Damage per shot, or burst damage against DPS; limited ammo without regeneration raises it |
+| Sustain | Sustained DPS against peak DPS, no ammo limit, flux per damage |
+| Shield pressure | Kinetic damage, hard flux, damage over flux |
+| Armour cracking | High explosive, or high damage per shot |
+| Disable | EMP against damage |
+| Point defense | PD and ANTI_FTR hints, turn rate, fragmentation |
+| Range | Maximum range |
+| Strike | STRIKE hint, damage per shot against large ships |
+
+Samples from vanilla: the Antimatter Blaster (1200 per shot, 14 shots without regeneration, 400 range) and the Harpoon (750 per shot, limited ammo) both score burst and armour cracking; the Sabot scores burst and shield pressure; the Graviton Beam scores sustain and shield pressure with little damage.
+
+Three small mergeable tables are the only hand data:
+
+- Jobs by axes: the profile each job wants (placeholder):
+  - line and anchor: shield pressure, armour cracking, some burst, some point defense;
+  - escort: sustain, point defense and anti-fighter cover, no burst;
+  - artillery: range and sustain;
+  - strike and distraction: burst and armour cracking;
+  - pure carrier: point defense and survival.
+- Axes to tree tags: which theme and NPC tags serve each axis (`burst`, `sustained_fire`, `flux_pressure`, `anti_fighter`, `ammo`, `missile`, damage types and so on).
+- Weapon overrides: weapons whose scripts do what their stats can't show (on-hit effects, chain lightning, unusual charge mechanics). The tagging audit of the enabled mods sizes this list.
+
+The profiles feed every stage: the focus and supplements in the tree, the weapon step's palette order, how well a splash fits a faction, which weapon flux balance removes first, and the fleet audit's coverage. The fit facts below read the same profiles.
+
+## NPC grants
+
+Several stages give NPC ships effects that aren't allocated on their tree: elite aura and critical strike ships, faction volume nodes, and Star Charts' fleet-wide modifiers, enemy aura ships and elite ships. Today only Star Charts does this, in `ChartEnemyShipEffects`, `ChartEnemyAuras` and `ChartEliteShips`. That code becomes a shared NPC grant source used by every domain:
+
+- One effect source in core, since it needs only core's effect sources, granted nodes and item definitions. It reads a fleet's grants from fleet memory: fleet-wide and per member, as granted nodes (`GrantedNodes.withoutTree`), plain effects, aura hull items at their middle roll, and the chosen-notables boost elite ships get.
+- Each domain writes its grants through it: Star Charts its chart modifiers, aura ships and elite ships as today; the skill tree domain the doctrine auras, critical strike ships and faction volume grants. Grants carry their domain, so a switched-off domain's grants stop applying, as content hooks do.
+- One way to show them: the ship's X view lists each grant under its source name (the chart, the fleet's doctrine, the faction volume), and nothing is allocated on the tree, so nothing has to be refunded when the player recovers the ship. Grants come from the source fleet's memory, so a recovered ship loses them on its own.
+- Grants are stored with the fleet's seed, so reinflation and save loads rebuild the same ships. Chart fleets' existing memory keys are read on load and rewritten in the shared form.
+
+## 1. Doctrine and theme
+
+Each fleet already rolls a doctrine role (`NpcFleetDoctrine`). On top of it, a share of fleets roll a theme (placeholder one in four), weighted by faction, fleet type and the faction volume's builds (the "Faction builds" table in `npc_build_cohesion.md`): a Hegemony siege line, a pirate raider pack, a Tri-Tachyon phase ambush, a Persean League coalition carrier group, and so on.
+
+- The theme renames the fleet, so the player can read it on the campaign map before contact. Names are keyed by faction and theme, go through the i18n catalogues, and are drafted with the starsector-prose skill for approval.
+- The theme is stored in fleet memory with the fleet's seed, so inflation and later reinflation build the same fleet.
+- A theme leans every later step: role weights, the weapon bias, tree focus and officer skills. A fleet without a theme uses its doctrine role as today.
+- Fleets that already carry a special identity (Star Chart bosses, Atlas officers, bounties) keep their own and roll no theme.
+
+A theme is only worth a name when it changes the fleet enough to see: it should move roles, weapons, trees and officers the same way.
+
+## 2. Ship roles
+
+Each ship gets a job inside the theme from its hull and the doctrine: anchor, line, support, escort or distraction for the fleet, and a tree role (`npc_roles.csv`) for its build. The flagship takes the doctrine role at full weight; escorts lean toward complements as today.
+
+### Safety Overrides decision
+
+Decided here, before weapons. A ship is a Safety Overrides build when its variant carries Safety Overrides, when most stock variants of its hull carry it, or when it rolls brawler under a theme or personality that allows it. Never with fighter bays, never on capitals, never on artillery, support or escort roles. A Safety Overrides build skips the targeting core and fights at close range; every other ship never takes Safety Overrides.
+
+### Elite ship modifiers
+
+Elite fleets give a few selected ships modifiers that aren't on the tree, and the tree then builds around them. The ships are picked here, at spawn, from the fleet's seed, and stored in fleet memory with the theme, so reinflation picks the same ships. The modifiers go through the shared NPC grant source (see NPC grants), the one Star Charts uses for its enemy aura and elite ships. Players see them on the ship's X view, named by their source like any other effect.
+
+Two kinds to start with:
+
+- Aura ships carry 1 to 3 auras relevant to the doctrine or theme. Each aura is an aura hull item's effects at its middle roll for the ship's hull size, as Star Charts grants them, so magnitudes and names come from the item. Each aura reserves flux capacity as the tree's auras do (`aura_reservation.csv`, placeholder 10% each), so three auras cost close to a third of the ship's capacity unless the tree answers it. A mergeable table maps doctrines and themes to weighted aura hull items (placeholder): a siege line toward ballistic damage and projectile speed and the rate of fire aura, a carrier group toward auxiliary screens and flux dissipation, a phase ambush toward phase cloak costs and gravity drag, a pirate pack toward frenzy and crew steal, a defensive line toward armour damage taken and repair coordinators. Aura ships are the larger hulls with anchor, line or support jobs, never Safety Overrides builds or distractions, since an aura needs the fleet around it.
+- Critical strike ships get a flat 15% critical strike chance on all weapons (`CRITICAL_STRIKE_CHANCE_FLAT`, placeholder 15), and their trees prioritise critical strike nodes. Their weapons are fitted as for any other ship; the modifier doesn't lean the weapon step.
+
+How many ships, and how often a fleet gets either kind, follows build quality (placeholder: only elite-quality fleets, one aura ship per fleet and two from capital-led fleets, 1 to 3 critical strike ships). A themed fleet's modifiers lean toward its theme, so a fleet whose name the player reads also fights the way it reads. Star Chart fleets keep their own aura and elite mechanics and don't roll these on top; they do get faction volume grants (section 4).
+
+### Personality
+
+Personality is set from the role and range band rather than read as an input: artillery and backline steady or cautious, line steady, strike and distraction aggressive, Safety Overrides packs reckless. Officers with their own personality keep it, and the role choice leans toward roles that personality suits. Automated ships stay fearless or reckless.
+
+## 3. Weapons
+
+Our own fleet inflater subclasses vanilla's `DefaultFleetInflater`, which is itself the autofit's delegate, and is chosen through `CampaignPlugin.pickFleetInflater`. Vanilla keeps doing the fitting: category and level matching, the range guard that stops short guns replacing long ones, randomize mode, d-mods and s-mods. The subclass changes only what the autofit is offered.
+
+### Other inflaters
+
+- Better Variants is removed from the playthrough once the pipeline is in, since the pipeline does its job: themed fleets, fits that make sense, and officers matched to them. Today it registers 11 vanilla factions with Variants Lib, which on fleet spawn swaps members to hand-written variants, installs an inflater that never autofits and replaces 40% of those fleets with its own themed fleets; Variants Lib does nothing for factions no mod registers. The pipeline doesn't need to cooperate with it. While both are installed during development, fleets Variants Lib already inflated skip the weapon step and splashes and still get everything after it.
+- Nexerelin has no inflater of its own; it uses vanilla's for invasion, response, special forces and mercenary fleets, so our inflater reaches them.
+- MagicLib, Secrets of the Frontier, NSP, Knights of Ludd, IndEvo, Nightcross, RAT, More Planetary Conditions, AotD and our own Star Charts set inflaters for their boss and special fleets. Fleets whose inflater isn't vanilla's or ours keep their weapons as built.
+
+### Splashes
+
+`getAvailableWeapons()` returns the ship's palette plus a few foreign weapons, so a Tri-Tachyon ship can carry a Daythorn. A splash still has to share an autofit category and level with the template weapon it replaces, so it lands where a comparable weapon was.
+
+Everything is read from loaded data, not hand tables:
+
+- A faction's weapon profile comes from the weapons it already knows: share by weapon type, damage type, beam against projectile, and typical tier.
+- A foreign weapon's fit for a faction is its closeness to that profile and to the role profiles of the faction's own weapons, raised when stock variants of hulls the faction knows mount it, and when markets the faction or its allies own sell it.
+- Never splashed: built-in-only weapons, zero rarity, weapons with the SYSTEM hint or tagged `restricted`, `no_drop`, `omega`, `threat` or `dweller`, and a short mergeable CSV for what slips through. `no_dealer` and `no_sell` don't stop a splash: they mean "not sold", and vanilla and many mods give such weapons to fleets on purpose (Lion's Guard fields the Kinetic Blaster).
+- Autofit can only place a weapon through its category tag, so a splash candidate needs one, and one that agrees with its role profile: a beam tagged only kinetic, or a projectile tagged beam, would land in the wrong slots, so it stays with the factions that already know it. Only 21 of the 502 audited mod weapons have no category tag, 17 of them restricted, so this costs little.
+- Splashes also give orphaned weapons a way into fleets: some mods tag weapons for factions that don't exist (`pirate` instead of `pirates` on 24 weapons, `remnants`, `mercenary`), so no faction knows them today.
+- How often: a small table over vanilla fleet types (pirates, mercenaries and scavengers often, faction patrols rarely), raised by themes that mix factions. Splash tier follows fleet quality.
+
+### Role bias
+
+The role and theme reorder the palette before the autofit picks: long-range candidates first for artillery and siege themes, short-range for Safety Overrides builds, point defense for escorts and screens, strike weapons for strike themes. Nothing is added that the palette didn't have.
+
+The ship's main focus (see Focus and supplements under the tree) is chosen from the template's weapons before the fit, and its family goes first in the palette within each autofit category, so autofit swaps a minority weapon toward the focus where the template's category allows. In slots the template filled with another family, candidates that fill the job's gap go first, so those slots carry supplements rather than stray weapons. How hard this pushes follows build quality: low-quality fleets get no focus bias and keep the fit autofit leaves.
+
+### Hull mods
+
+The autofit is offered no hull mods, so it adds none of its own. After the fit, `NpcHullModConversion` turns the template's removable hull mods that have an equivalent node into nodes and frees their OP, as today. Hull mods with no node, mostly from other mods, stay on the ships whose variants carry them. Built-in and permanent hull mods stay.
+
+### Symmetry
+
+Splashes, swaps and removals act on mirrored slot pairs together, so a ship stays symmetric. A slot's partner is the slot of the same size and type at the mirrored position and angle, found from the hull's slots, not a hand table; a slot with no partner is free. Asymmetry is allowed on purpose for pirates, scavengers, the Luddic Path and a small chance for other fleets (placeholder one in twenty ships), which then treat each slot alone.
+
+## 4. Tree
+
+The builder reads the fitted weapons. Grants, hull mod conversion, role, payoff, goals and integration run as today, with these changes.
+
+### Faction volume grants
+
+Faction volume nodes give a faction its build themes, and they now come as NPC grants matched to each ship's loadout instead of through the tree. Today a faction NPC socketed its faction's wormhole anchor and pathed into the volume (`NpcFactionVolume`); that goes. NPC trees stay in the core volume, and the volume reaches ships as granted nodes, through the same grant Star Charts uses to give enemy fleets a notable.
+
+Before the tree is built, each ship of every faction fleet whose faction has a volume (`npc_faction_volumes.csv`) is offered up to 5 notables from that volume and up to 6 of its small nodes, all free. Star Chart fleets get them too, for the faction each fleet is drawn from, on top of their chart grants. Factions without a volume, modded factions included, get none; they aren't mapped to the nearest vanilla volume.
+
+- A notable is granted only when it fits the ship's loadout, judged from the weapon role profiles, the focus, the defence layer, fit facts and the notable's `never` and `first` rows: Lion's Gaze to a Diktat ship whose focus is beam, Ion Cascade to a Tri-Tachyon ship whose weapons score high on disable, League Picket Targeting (energy weapon range per point of sensor strength) to a Persean League ship whose focus is energy. A ship with nothing that fits gets fewer grants or none; a Diktat ballistic ship gets shield and flagship notables, never Lion's Gaze.
+- The faction builds in `npc_build_cohesion.md` lean the picks, so a ship's grants cluster into one of its faction's builds instead of a sample of the volume.
+- The small nodes are taken from the wheels of the granted notables, the themed small nodes that lead into each one, first wheel first.
+- How many grants a ship gets follows build quality and level (placeholder: pirates and low-level fleets 1 notable and 2 small nodes, faction fleets 2 and 3, elite fleets up to 5 and 6; Star Chart fleets read their quality from the chart as for the rest of the pipeline). Flagships and ships with anchor jobs take the fleet-job notables (Lion's Roar, Honor Guard, Shared Fate and the like) before others do.
+- Hull legality applies as on the tree: hull size limits, conflicts with built-in hull mods, and locked wormholes such as Omega before the Omega gate opens.
+
+The tree then builds around the grants. They count as taken for synergies (`npc_synergies.csv`), payoffs and fit facts, so a ship granted League Picket Targeting values the sensor strength nodes on the core tree, since each point now adds energy weapon range, and a ship granted Lion's Gaze values beam damage and beam split nodes even more. Grants cost no nodes and don't count toward the identity's minimum shares.
+
+Volume anchors stop riding on NPC ships, so they need another way to drop. The loot plan dropped a carried anchor in half of won fights; the battle loot roll takes that over and rolls the defeated faction's anchor at the same rate.
+
+### Build identity
+
+Before the payoff, each build fixes three things. Roles, theme and personality lean them; randomness stays in which role, payoff and route a build takes, not in whether it has a direction.
+
+#### Focus and supplements
+
+Every ship has one main focus among five families: ballistic, non-beam energy, beam (offensive beams only), missile and strikecraft. Weapons of other families can stay on the ship as supplements that fill roles its job needs and the focus lacks; a builder mixing beam and non-beam nodes, or chasing every family it carries, gets a weaker ship.
+
+The focus comes from the hull's own hints first, since they also decide how the AI flies it:
+
+| Hull hints | Vanilla hulls | Focus |
+|---|---|---|
+| `CARRIER` | Astral, Heron, Condor, Gemini | Strikecraft; the guns are support and point defense |
+| `CARRIER, COMBAT` | Legion, Mora, Drover | Battlecarrier: its gun family and strikecraft, both main |
+| No `CARRIER`, with bays | Odyssey, Tempest | A gun family; the wings only feed the escort and roaming wing facts |
+| No `CARRIER`, no bays | Most warships | The gun family carrying the most mount weight from `NpcWeaponShare` |
+
+Mount or OP counts alone misread carriers: an Astral's six bays weigh 24 against 26 of guns, and the Astral Elite spends 80 OP on wings against 85 on Graviton Beams and Squalls, although its damage is its wings.
+
+Hints hold for vanilla but not for modded hulls. Of 380 modded hulls with bays, 265 have no `CARRIER` hint, and many of those are carriers by design: Caymon's "Converted Carrier" and "Assault Battlecarrier" are hinted `COMBAT` only, as are DEX's "Automated Fleet Carrier", HTE's "Battlecarrier", NSP's "Supercarrier", Roider's "Light Carrier" and Tahlan's drone motherships. So the hull table reads:
+
+- The real bay count of the fitted variant, never the CSV column: hull mods add bays (vanilla `colossus3` through Converted Hangar), and several `CARRIER` hulls list none.
+- The hints of the hull spec as skins leave them, since some mods' base hulls get `CARRIER` only through a skin.
+- A hull without `CARRIER` whose bays reach half its mount weight (a bay counting as a large mount) is read as a carrier anyway: a battlecarrier when its guns weigh at least as much as a third of the total, a pure carrier otherwise. A `CARRIER` hull with no real bays is read as a gunship.
+- Stations and multi-module ships keep their bays on modules, which never carry `CARRIER`, even in vanilla. The parent's focus counts its modules' bays and mounts with its own.
+
+The designation ("Carrier", "Battlecarrier") isn't read, since it's translated text.
+
+Supplements come from roles, not families (see Weapon role profiles). The ship's focus profile is the mount-weighted sum of its focus weapons' role scores; its job (section 2) wants a profile; the gap is what the job wants and the focus doesn't give. A fitted non-focus weapon is a supplement when it fills part of the gap, and only that part counts:
+
+- A beam line ship wants burst and armour cracking its beams don't give, so a Harpoon or an Antimatter Blaster both qualify, whichever its slots and faction offer.
+- A missile boat wants sustained pressure between volleys, so a pulse laser or a mauler qualifies.
+- An escort wants sustain, point defense and anti-fighter cover and no burst, so it has no burst gap: missiles aren't supplements there and it stays full sustain.
+- Point defense counts wherever the job wants it, whatever its family.
+
+Scoring by family and role:
+
+- Nodes serving every weapon (flat damage, rate of fire, range, flux) count for every focus, and energy nodes count for both beam and non-beam, since energy is the parent category.
+- Main-focus nodes count fully.
+- Nodes serving a role a supplement fills count up to a small share of charged nodes (placeholder 15%): missile ammo and reload when the gap-filler is a Harpoon, energy flux efficiency when it's an Antimatter Blaster. Which tree tags serve which role is the role-to-tags table.
+- Every other family's nodes score a fraction (placeholder ×0.2) and never supply a goal.
+- Damage type leans within the focus as today. Damage types stay mixed: the line jobs want both shield pressure and armour cracking, so the focus never purifies kinetic against high explosive.
+
+A battlecarrier is the one build with two main focuses; its minimum share splits between them (placeholder 30% each) instead of one 50% focus.
+
+#### Defence layer and range band
+
+The defence layer is shield, armour or phase; hull is never a defence layer. Phase ships defend with phase and armour together, weighted half each (placeholder 50/50). Shieldless ships take armour. Shielded ships take shield, or armour when they have heavy armour (the `HEAVY_ARMOUR` fact), weighted by how much of each they have and leaned by the role. Nodes on the chosen layer score as on identity; nodes on the other layers score a fraction (placeholder ×0.3). On a phase ship phase and armour nodes both count, each at its half weight, and shield nodes are off. Hull nodes are neither: they score as plain leftovers and never get the identity bonus.
+
+The range band is long for most builds and close for Safety Overrides builds. It replaces the role's own range leaning for goals; personality still leans scores within it. On a battlecarrier the band applies to its guns, so the carrier role's lean away from long range doesn't starve them. Pure carriers have no band; their guns don't drive the build.
+
+Each axis also has a minimum share of charged nodes (placeholder: main focus 50%, layer 20%). While an axis is below its share its weight rises with every node spent elsewhere, and relaxes once met, so builds neither drift nor stack one tag to the exclusion of everything else.
+
+### Targeting core first
+
+Like vanilla, where ITU or DTC is on almost every warship, every build that isn't a Safety Overrides build or a pure carrier takes a targeting core first: Integrated Targeting Unit, Dedicated Targeting Core or Unified Targeting Core, whichever is reachable and allowed for the hull size, by score among them. It comes before the payoff, so small budgets still get it.
+
+- A converted ITU or DTC already counts.
+- Ships whose built-in hull mods conflict with all three skip it, as legality already does.
+- Battlecarriers take one first whatever their wings, since their guns are half the ship; Unified Targeting Core suits them best, raising gun and fighter weapon range together, where the hull size allows it.
+- Pure carriers skip range hull mods as in vanilla, except Unified Targeting Core first when their wings aren't mostly bombers, for its fighter weapon range.
+- Phase ships take one only when it's within a short reach (placeholder 3 nodes).
+- If the nearest one costs more than a share of the budget (placeholder half), the build skips it and the payoff comes first.
+
+This replaces the `first` row on Unified Targeting Core with a general step; the column stays for other nodes.
+
+### Building around elite modifiers
+
+A ship with an elite modifier treats it as a fixed part of its identity, read before the payoff:
+
+- Aura ships take flux reservation nodes first, after the targeting core, until the reserved share is back under a threshold (placeholder 15% of capacity), then score aura effect and aura area nodes as on identity. The tree's own aura nodes count toward the reservation like the granted ones, so an aura ship takes a tree aura only when its reservation can carry it.
+- Critical strike ships score critical strike chance and multiplier nodes as on identity, and their scoped forms only for the ship's focus family (ballistic critical strike chance on a ballistic ship, not beam). Critical strike payoffs come ahead of the role's own payoffs when the role allows them. Critical strike nodes are found by their effects; if that proves awkward, a `critical` theme tag joins `theme_tags.csv`.
+
+### Valuing routes, not goals
+
+A goal's value becomes the score of the goal plus the scores of the new path nodes to it, over the path's cost, so a route through Ballistic Weapon Damage nodes to Ballistic Rangefinder beats a route through affinity to something nearer.
+
+- Path node scores use the identity: off-focus and off-layer small nodes score their fraction.
+- Affinity is worth what the build's affinity-scaled nodes get from it, counted in whole steps. Until the build has such a node, affinity small nodes score as plain travel.
+- Fillers and leftovers pick by the same scores, so spare nodes deepen the focus.
+- The squared sharpening stays, applied to the route value.
+
+### Payoffs and roles
+
+- Role payoffs are filtered by the main focus and defence layer: an artillery build on a ballistic ship can't anchor on Modular Bolt Coherer, a shield bastion can't anchor on Domain-Pattern Laminate.
+- Role fit reads the identity. Support needs a real point defense share (placeholder 25%) before a gun ship can roll it.
+- A role with no payoff left after filtering falls back to its highest-scoring reachable notable or keystone on identity.
+
+### Power
+
+`npc_node_tags.csv` gains a `power` column on notables and keystones, a coarse scale (placeholder 0.6 utility, 1 normal, 1.6 build-defining) that multiplies their score, so a notable that changes how a ship fights beats one that is a vanilla hull mod with a number raised. Empty means 1, so other mods' volumes still work. The cohesion data test checks every value is on the scale.
+
+### Fit facts
+
+The focus also reads how the weapons fire, from the same role profiles and spec data, so notables with fit-specific trade-offs go where they work: projectile share and slow projectiles (Particle Accelerator), weapons with spread (Stiff Mounts), low damage per shot (Anti-armor Ammunition), regenerating against limited ammo (Reloader, Missile Prefabricator), guided against unguided missiles (Torpedo Spec), and weapon flux against dissipation (Weapon Inhibitor, Flux Overdrive, Flux Generator). Mount-share thresholds as facts: ballistic and energy at least half, beams at least a third, missiles at least half, limited-ammo missiles, small turrets. They live in `NpcWeaponShare` and become `NpcRoleFact` entries for the `never` and `first` columns. Exploration Refit, which only costs CR in battle, becomes `never=true`.
+
+## 5. Flux balance
+
+Autofit fills every slot, but a ship whose guns out-burn its dissipation by too much fights badly, and an empty or downsized mount is often the better fit. Flux is balanced after the tree, because nodes change dissipation, capacity and weapon flux cost, and the balance step can hand OP back to the tree.
+
+The measure is the ship's sustained non-point-defense weapon flux per second over its dissipation, both read from the member's stats with the tree and vents applied (weapon spec sustained flux per second times the ship's flux cost modifier for that weapon type, dissipation from the stats after the tree hull mod applies). Missiles without flux cost and point defense don't count.
+
+The target band follows the role and range band (placeholders): artillery and line ships up to 1.2, brawlers and strike ships up to 1.5, Safety Overrides builds up to 1.5 of their doubled dissipation, phase ships up to 1.0, battlecarriers' guns up to 1.0. Pure carriers' guns are left out of the step: they are support and point defense, and the ship fights through its wings. A single weapon group above two thirds of dissipation also counts as over.
+
+The loop:
+
+1. Fill vents, then capacitors, with the OP left after weapons and the tree's node cost, in the ratio the role wants (placeholder: vents first to their cap, phase ships and aura ships with capacity still reserved capacitors first).
+2. Measure. Within the band, stop.
+3. Over the band: take the weapon pair contributing least to the job's wanted profile per unit of flux (off-focus weapons that fill no gap first, then supplements, then the focus; never point defense the job wants, never the last weapon of the focus) and downsize it to a cheaper weapon of the same autofit category in the palette, or empty it if there is none. Symmetric ships act on mirrored pairs.
+4. The freed OP goes to vents and capacitors until they are full, then to the tree: if the ship's level allows more nodes than its OP did, the builder grows the extra nodes by the normal goal pursuit.
+5. Repeat from 2, at most a few times (placeholder 6), and never below a floor of fitted mount weight (placeholder 60%).
+
+The identity is fixed in step 4 and not recomputed here, so removals that take off-focus weapons only sharpen it. The tree never shrinks in this step.
+
+## 6. Officers
+
+Officers keep their level, skill count and elite count; their skills are re-picked from the build:
+
+- Ballistic Mastery, Energy Weapon Mastery or Missile Specialization for the main focus, Point Defense for escorts and screens; strikecraft focus leans on the officer skills that help the ship survive while its wings fight.
+- Field Modulation for shield and phase layers, Impact Mitigation and Polarized Plating for armour.
+- Gunnery Implants for long-range ships, never with Energy Weapon Mastery on close-range energy builds.
+- Target Analysis, Helmsmanship, Combat Endurance, Damage Control, Systems Expertise and Ordnance Expertise to fill out.
+
+Elite slots go to the focus and layer skills first. Fleet commanders keep their fleet skills, leaned by the theme. AI-core officers, Atlas officers and other officers with their own skill rules keep them.
+
+## 7. Fleet audit
+
+After every ship is built, the fleet is checked as a whole:
+
+- damage coverage, summed from the line ships' role profiles: shield pressure and armour cracking both present,
+- point defense and anti-fighter cover in proportion to the fleet's size,
+- every role the theme needs filled,
+- line ships sharing a range band.
+
+A failure swaps one ship's role or weapon bias and rebuilds that ship only, not the fleet. At most one or two repairs per fleet (placeholder 2).
+
+## Build quality
+
+How strictly a fleet follows its identity and power is a fleet-strength dial, read from the NPC level category and fleet difficulty. Focus purity is the main lever: a ship that mixes weapon families and the nodes for each is weaker than one that commits.
+
+| Build quality | Weapons | Tree |
+|---|---|---|
+| Pirates and low-level fleets | No focus bias; the fit stays as autofit leaves it, mixed families allowed; more low-tier splashes | Identity cuts at half strength (placeholder off-focus ×0.6), any fitted off-focus weapon counts as a supplement whether or not it fills a gap, no power column, lower sharpening |
+| Faction fleets | The focus family first in the palette; gap-filling candidates first in other families' slots | Full identity and route scoring as above |
+| Star Chart bosses, Atlas officers and elite fleets | As faction fleets, and flux balance removes off-focus weapons that fill no gap first | Supplement nodes only for roles that fill the job's gap, off-focus nodes never taken, power at full weight, higher sharpening |
+
+How often a fleet gets the elite treatment grows with quality, and the top treatment with quality squared. Elite ship modifiers (section 2) are part of the elite treatment.
+
+Opponents then get harder because the builder plays better, not only because they have more nodes.
+
+## Timing
+
+Today trees can be grown before inflation by the time-budgeted sweep, and applied in `NpcFleetInflationListener`. In the pipeline the tree follows the weapons, so a fleet's weapons, tree, flux, officers and audit run together when it inflates, or the sweep inflates fleets itself through our inflater ahead of time. Themes and names stay at spawn. Reinflation reads the stored seed and theme and rebuilds the same fleet.
+
+## Measuring it
+
+`NpcCohesionReportTest` gains, per archetype and node count (15, 25, 40, 60):
+
+- the share of charged nodes on the identity (focus, supplements, layer or band),
+- the number of goals off the identity,
+- the focus each carrier and battlecarrier archetype gets from its hints,
+- the share of travel spent on affinity,
+- how often a non-Safety Overrides build has a targeting core, and how often a Safety Overrides build has one (must be never),
+- flux balance before and after the flux step, and the share of mount weight left fitted,
+- for each archetype, which fitted weapons count as supplements and which gap each fills,
+- for each faction archetype, the volume notables and small nodes granted, and which loadout fact chose each,
+- for aura ships with 1, 2 and 3 auras, the reserved share before and after the tree; for critical strike ships, total critical strike chance and the share of charged nodes on critical strikes.
+
+Fixture archetypes gain installed hull mods and real weapon loadouts from vanilla variants, so conversion and flux balance are part of the numbers. Placeholders are tuned against the report.
+
+## Steps
+
+1. Report metrics first, so every change is measured against today.
+2. Weapon role profiles: the axis percentiles from derived stats, the jobs table, the axes-to-tags table and the overrides file, with a test that prints every loaded weapon's profile for review.
+3. Shared NPC grant source in core, with Star Charts' fleet modifiers, enemy aura ships and elite ships moved onto it and their saved memory keys read into the new form; X view listing by source.
+4. Build identity in a new `NpcBuildIdentity` (focus from hull hints, real bays and mounts, supplements from the job's gap, layer, band, minimum shares), and the focus and layer cuts in `NpcNodeScoring`.
+5. Safety Overrides decision, targeting core first with the battlecarrier and pure carrier rules, replacing the Unified Targeting Core `first` row.
+6. Route value in `NpcGoalPursuit` and the fillers, affinity scored by what affinity-scaled nodes read.
+7. Payoff filtering and role fit from the identity.
+8. Faction volume grants: notables matched to the loadout, their wheels' small nodes, counts by quality, the tree reading grants as taken; `NpcFactionVolume` and the NPC anchor removed, and the defeated faction's anchor added to the battle loot roll.
+9. Our fleet inflater: no hull mods offered, role, focus and gap bias on the palette, mirrored slot pairs.
+10. Flux balance loop, with downsizing and the extra nodes.
+11. Splashes: faction weapon and role profiles, exclusions, splash rates by fleet type.
+12. Themes and fleet names at spawn, stored with the seed; names drafted for approval.
+13. Personality from role, officer skill re-pick.
+14. Fleet audit and repair, reading role coverage from the profiles.
+15. `power` column with values for every notable and keystone (a draft for review), and the build quality dial.
+16. Fit facts and their `never` and `first` rows.
+17. Elite ship modifiers on the grant source: aura and critical strike ship selection stored with the seed, the doctrine-to-aura-item table, and the tree building around them (reservation first, critical strike nodes on identity).
+18. Tuning against the report.
+
+Step 2 comes first because every later stage reads the profiles, and step 3 before anything that grants. Steps 4 to 8 change the tree builder and can land before the inflater; step 8 reads weapons as autofit leaves them until step 9 lands. Steps 9 and 10 depend on each other; 11 to 17 build on them independently. Step 17 only needs steps 3, 4 and 12, so it can land before the inflater too.
+
+## Save compatibility
+
+NPC trees are stored per member, so fleets already levelled keep their builds and new fleets use the pipeline. Ships levelled before step 8 keep their socketed anchor and volume nodes until they are rebuilt; recovery already strips both. The theme, seed and all NPC grants live in fleet memory; older fleets without them read as unthemed and ungranted. Chart fleets saved with the old enemy effect keys are read into the shared grant form on load. The variant tag's role field is unchanged.
+
+## Open questions
+
+- Whether ballistic against energy on hybrid and universal mounts should get the same focus push as beam against non-beam.
+- Whether vanilla's autofit categories let a beam replace a pulse weapon at all, or the focus push on energy ships mostly happens through flux balance.
+- Whether bastion and brawler fold into the defence layer once it exists.
+- Whether shielded ships with heavy armour should ever pick armour, or always shield.
+- How much randomness to keep at the top of the quality dial before builds per hull become predictable.
+- Whether vanilla autofit keeps a template's hull mods when the delegate offers none, or the inflater has to offer the template's own mods.
+- Whether beams that deal hard flux can be told apart from the spec, so the shield pressure axis reads them right.
+- Whether elite ship modifiers raise loot as Star Chart elite ships raise item quantity.
