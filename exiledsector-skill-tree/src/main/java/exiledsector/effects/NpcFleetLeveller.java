@@ -12,6 +12,7 @@ import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import exiledsector.Seeds;
+import exiledsector.compat.VariantsLibCompat;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
@@ -19,6 +20,9 @@ import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.inflate.NpcFitRoles;
+import exiledsector.skills.npc.inflate.NpcFleetInflater;
+import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
@@ -58,20 +62,55 @@ public final class NpcFleetLeveller {
 
     private static final String CHART_SEED_PREFIX = "chart|";
     private static final String DOCTRINE_SEED_SUFFIX = "doctrine";
+    static final String DOCTRINE_MEMORY_KEY = "$exiledSector_npcDoctrine";
+    private static final String NO_DOCTRINE = "";
 
     private NpcFleetLeveller() {
     }
 
     public static void ensure(CampaignFleetAPI npcFleet) {
         if (appliesTo(npcFleet)) {
-            new FleetLevelling(npcFleet).levelMembers(() -> true);
+            NpcInflaterAdoption.adopt(npcFleet);
+            fitWeaponsIfAwaited(npcFleet);
+            new FleetLevelling(npcFleet).levelFittedMembers(() -> true);
         }
     }
 
     public static void applyGrownTrees(CampaignFleetAPI npcFleet) {
         if (appliesTo(npcFleet)) {
-            new FleetLevelling(npcFleet).levelMembers(() -> false);
+            new FleetLevelling(npcFleet).levelFittedMembers(() -> false);
         }
+    }
+
+    public static boolean buildsTreesFor(CampaignFleetAPI fleet) {
+        return fleet != null && !fleet.isPlayerFleet() && (!isStation(fleet) || NpcTreeConfig.levelsStations()) && NpcTreeConfig.isEnabled();
+    }
+
+    static boolean waitsForOurFit(CampaignFleetAPI fleet) {
+        return fleet.getInflater() instanceof NpcFleetInflater && awaitsWeapons(fleet);
+    }
+
+    static boolean awaitsWeapons(CampaignFleetAPI fleet) {
+        FactionAPI faction = fleet.getFaction();
+        return fleet.getInflater() != null && !fleet.isInflated() && (faction == null || !faction.isNeutralFaction())
+                && !VariantsLibCompat.fitsWithoutAutofit(fleet);
+    }
+
+    private static void fitWeaponsIfAwaited(CampaignFleetAPI npcFleet) {
+        if (awaitsWeapons(npcFleet)) {
+            npcFleet.inflateIfNeeded();
+        }
+    }
+
+    public static NpcFleetDoctrine doctrineOf(CampaignFleetAPI npcFleet) {
+        MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
+        String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
+        return storedDoctrine(npcFleet, fleetMemory, FleetSeeds.of(npcFleet), fleetFactionId, FleetDifficulties.npcFocus(fleetMemory),
+                aggressionOf(fleetFactionId));
+    }
+
+    public static Random shipRandom(CampaignFleetAPI npcFleet, FleetMemberAPI member, String purpose) {
+        return Seeds.random(FleetSeeds.of(npcFleet).prefix() + member.getShipName() + "|" + purpose);
     }
 
     static final class FleetLevelling {
@@ -80,12 +119,35 @@ public final class NpcFleetLeveller {
         private NpcLevelLimit levelLimit;
         private FleetLevelContext fleetContext;
         private MemberTree growingTree;
+        private boolean inflationBlocked;
 
         FleetLevelling(CampaignFleetAPI npcFleet) {
             this.npcFleet = npcFleet;
         }
 
         boolean levelMembers(BooleanSupplier mayGenerate) {
+            if (!inflationBlocked && waitsForOurFit(npcFleet)) {
+                if (!fitMembersWithinBudget((NpcFleetInflater) npcFleet.getInflater(), mayGenerate)) {
+                    return false;
+                }
+                inflationBlocked = !npcFleet.isInflated();
+                if (!inflationBlocked) {
+                    return false;
+                }
+            }
+            return levelFittedMembers(mayGenerate);
+        }
+
+        private boolean fitMembersWithinBudget(NpcFleetInflater inflater, BooleanSupplier mayGenerate) {
+            while (mayGenerate.getAsBoolean()) {
+                if (inflater.fitNextMember(npcFleet)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        boolean levelFittedMembers(BooleanSupplier mayGenerate) {
             Map<String, String> recordsByMemberId = NpcTreeRecords.of(npcFleet.getMemoryWithoutUpdate());
             boolean complete = true;
             List<FleetMemberAPI> members = npcFleet.getFleetData().getMembersListCopy();
@@ -222,7 +284,7 @@ public final class NpcFleetLeveller {
         void step() {
             if (record == null && growth.step()) {
                 NpcTreeBuild treeBuild = growth.finish();
-                NpcIntegratedNodes.mark(treeBuild.shipData(), NpcIntegratedNodes.count(member, fleetContext.averageSModsBeforeInflation(), random),
+                NpcIntegratedNodes.mark(treeBuild.shipData(), NpcIntegratedNodes.count(member, fleetContext.rolledAverageSMods(), random),
                         treeBuild.integrationPriority(), random);
                 NpcStationSubsystem.grant(treeBuild.shipData(), member, fleetContext.fleetMemory(), random);
                 record = NpcTreeTag.encode(treeBuild.shipData(), treeBuild.roleId());
@@ -271,13 +333,32 @@ public final class NpcFleetLeveller {
         return new NpcBuildRequest(shipProfile, designType, factionVolume, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
                 NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources,
                 fleetContext.grantedNodeIds())
-                .withFleetBuild(NpcWeaponShare.of(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
+                .withFleetBuild(NpcWeaponShare.of(member.getVariant()),
+                        NpcFitRoles.leanedToward(fleetContext.doctrine().roleBiasFor(member.isFlagship(), random),
+                                NpcFitRoles.stored(fleetContext.fleetMemory(), member)))
                 .withPersonality(expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random));
     }
 
-    record FleetLevelContext(MemoryAPI fleetMemory, String chartSeed, String seedPrefix, List<Integer> playerShipPowers,
+    record FleetSeeds(MemoryAPI fleetMemory, String chartSeed, String prefix) {
+
+        static FleetSeeds of(CampaignFleetAPI npcFleet) {
+            MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
+            String chartSeed = FleetDifficulties.levelSeed(fleetMemory);
+            String prefix = chartSeed != null ? CHART_SEED_PREFIX + chartSeed + "|"
+                    : Global.getSector().getSeedString() + "|" + npcFleet.getId() + "|";
+            return new FleetSeeds(fleetMemory, chartSeed, prefix);
+        }
+
+        String memberSeedText(FleetMemberAPI member, int memberIndex) {
+            String fixedMemberSeed = FleetDifficulties.memberLevelSeed(fleetMemory, member);
+            String memberSeedKey = chartSeed != null ? String.valueOf(memberIndex) : member.getId();
+            return fixedMemberSeed != null ? CHART_SEED_PREFIX + fixedMemberSeed : prefix + memberSeedKey;
+        }
+    }
+
+    record FleetLevelContext(MemoryAPI fleetMemory, FleetSeeds seeds, List<Integer> playerShipPowers,
                              NpcNodeRange chartLevels, float chartTreeShare, NpcLevelLimit levelLimit, String fleetFactionId,
-                             String factionVolume, List<String> grantedNodeIds, int averageSModsBeforeInflation, Map<String, Float> chartFocus,
+                             String factionVolume, List<String> grantedNodeIds, int rolledAverageSMods, Map<String, Float> chartFocus,
                              NpcFleetDoctrine doctrine, int factionAggression, float eliteShare) {
 
         static FleetLevelContext of(CampaignFleetAPI npcFleet, NpcLevelLimit levelLimit) {
@@ -285,40 +366,15 @@ public final class NpcFleetLeveller {
             String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
             FleetLevelRange chartRange = FleetDifficulties.levelRange(fleetMemory);
             NpcNodeRange chartLevels = NpcNodeRange.of(chartRange, ShipLevelConfig.maxLevel(), ShipLevelConfig.maxAllocatedNodesBesidesRoot());
-            String chartSeed = FleetDifficulties.levelSeed(fleetMemory);
-            String seedPrefix = chartSeed != null ? CHART_SEED_PREFIX + chartSeed + "|"
-                    : Global.getSector().getSeedString() + "|" + npcFleet.getId() + "|";
+            FleetSeeds seeds = FleetSeeds.of(npcFleet);
             Map<String, Float> chartFocus = FleetDifficulties.npcFocus(fleetMemory);
             int factionAggression = aggressionOf(fleetFactionId);
-            return new FleetLevelContext(fleetMemory, chartSeed, seedPrefix, chartLevels != null ? List.of() : PlayerTreePower.current(),
+            return new FleetLevelContext(fleetMemory, seeds, chartLevels != null ? List.of() : PlayerTreePower.current(),
                     chartLevels, chartRange == null || !MasterSchematic.required() ? 1f : chartRange.treeShare(), levelLimit, fleetFactionId,
                     fleetFactionId == null ? null : NpcFactionVolumes.volumeFor(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
-                    NpcIntegratedNodes.averageSModsBeforeInflation(npcFleet), chartFocus,
-                    doctrineOf(npcFleet, fleetFactionId, chartFocus, FleetDifficulties.commanderIntent(fleetMemory), factionAggression,
-                            Seeds.random(seedPrefix + DOCTRINE_SEED_SUFFIX)), factionAggression, NpcLevelCaps.eliteShare(npcFleet));
-        }
-
-        private static int aggressionOf(String fleetFactionId) {
-            FactionAPI faction = fleetFactionId == null ? null : Global.getSector().getFaction(fleetFactionId);
-            return faction == null || faction.getDoctrine() == null ? NpcPersonalities.STEADY_AGGRESSION : faction.getDoctrine().getAggression();
-        }
-
-        private static NpcFleetDoctrine doctrineOf(CampaignFleetAPI npcFleet, String fleetFactionId, Map<String, Float> chartFocus,
-                                                   String commanderIntent, int factionAggression, Random random) {
-            FleetMemberAPI flagship = npcFleet.getFlagship();
-            List<Map<String, Float>> fleetFocus = new ArrayList<>(NpcFocus.of(fleetFactionId));
-            if (!chartFocus.isEmpty()) {
-                fleetFocus.add(chartFocus);
-            }
-            ShipProfile flagshipProfile = flagship == null || flagship.getHullSpec() == null ? null : ShipProfile.of(flagship);
-            if (flagshipProfile != null) {
-                Map<String, Float> personalityFocus = NpcFocus.ofPersonality(expectedPersonality(flagship, flagshipProfile.automated(), factionAggression, random));
-                if (!personalityFocus.isEmpty()) {
-                    fleetFocus.add(personalityFocus);
-                }
-            }
-            NpcWeaponShare flagshipWeapons = flagship == null ? NpcWeaponShare.NONE : NpcWeaponShare.of(flagship.getVariant());
-            return NpcFleetDoctrine.roll(flagshipProfile, flagshipWeapons, fleetFocus, commanderIntent, random);
+                    NpcIntegratedNodes.rolledAverageSMods(npcFleet), chartFocus,
+                    storedDoctrine(npcFleet, fleetMemory, seeds, fleetFactionId, chartFocus, factionAggression), factionAggression,
+                    NpcLevelCaps.eliteShare(npcFleet));
         }
 
         NpcNodeRange chartLevelsFor(FleetMemberAPI member) {
@@ -327,10 +383,43 @@ public final class NpcFleetLeveller {
         }
 
         Random randomFor(FleetMemberAPI member, int memberIndex) {
-            String fixedMemberSeed = FleetDifficulties.memberLevelSeed(fleetMemory, member);
-            String memberSeedKey = chartSeed != null ? String.valueOf(memberIndex) : member.getId();
-            return Seeds.random(fixedMemberSeed != null ? CHART_SEED_PREFIX + fixedMemberSeed : seedPrefix + memberSeedKey);
+            return Seeds.random(seeds.memberSeedText(member, memberIndex));
         }
+    }
+
+    private static int aggressionOf(String fleetFactionId) {
+        FactionAPI faction = fleetFactionId == null ? null : Global.getSector().getFaction(fleetFactionId);
+        return faction == null || faction.getDoctrine() == null ? NpcPersonalities.STEADY_AGGRESSION : faction.getDoctrine().getAggression();
+    }
+
+    private static NpcFleetDoctrine storedDoctrine(CampaignFleetAPI npcFleet, MemoryAPI fleetMemory, FleetSeeds seeds, String fleetFactionId,
+                                                   Map<String, Float> chartFocus, int factionAggression) {
+        if (fleetMemory.contains(DOCTRINE_MEMORY_KEY)) {
+            String doctrineRoleId = fleetMemory.getString(DOCTRINE_MEMORY_KEY);
+            return doctrineRoleId == null || doctrineRoleId.isEmpty() ? NpcFleetDoctrine.NONE : new NpcFleetDoctrine(doctrineRoleId);
+        }
+        NpcFleetDoctrine doctrine = rollDoctrine(npcFleet, fleetFactionId, chartFocus, FleetDifficulties.commanderIntent(fleetMemory),
+                factionAggression, Seeds.random(seeds.prefix() + DOCTRINE_SEED_SUFFIX));
+        fleetMemory.set(DOCTRINE_MEMORY_KEY, doctrine.doctrineRoleId() == null ? NO_DOCTRINE : doctrine.doctrineRoleId());
+        return doctrine;
+    }
+
+    private static NpcFleetDoctrine rollDoctrine(CampaignFleetAPI npcFleet, String fleetFactionId, Map<String, Float> chartFocus,
+                                                 String commanderIntent, int factionAggression, Random random) {
+        FleetMemberAPI flagship = npcFleet.getFlagship();
+        List<Map<String, Float>> fleetFocus = new ArrayList<>(NpcFocus.of(fleetFactionId));
+        if (!chartFocus.isEmpty()) {
+            fleetFocus.add(chartFocus);
+        }
+        ShipProfile flagshipProfile = flagship == null || flagship.getHullSpec() == null ? null : ShipProfile.of(flagship);
+        if (flagshipProfile != null) {
+            Map<String, Float> personalityFocus = NpcFocus.ofPersonality(expectedPersonality(flagship, flagshipProfile.automated(), factionAggression, random));
+            if (!personalityFocus.isEmpty()) {
+                fleetFocus.add(personalityFocus);
+            }
+        }
+        NpcWeaponShare flagshipWeapons = flagship == null ? NpcWeaponShare.NONE : NpcWeaponShare.of(flagship.getVariant());
+        return NpcFleetDoctrine.roll(flagshipProfile, flagshipWeapons, fleetFocus, commanderIntent, random);
     }
 
     static String expectedPersonality(FleetMemberAPI member, boolean automated, int factionAggression, Random random) {

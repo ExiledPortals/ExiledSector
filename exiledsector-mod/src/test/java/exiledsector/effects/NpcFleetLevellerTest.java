@@ -1,8 +1,10 @@
 package exiledsector.effects;
 
+import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.FleetInflater;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
@@ -14,6 +16,8 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
+import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
@@ -22,6 +26,7 @@ import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
+import exiledsector.compat.VariantsLibCompat;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
@@ -34,6 +39,8 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
+import exiledsector.skills.npc.inflate.NpcFleetInflater;
+import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcElite;
@@ -43,6 +50,7 @@ import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.SkillNodeOpCost;
+import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
@@ -66,7 +74,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -1017,5 +1027,169 @@ class NpcFleetLevellerTest {
         NpcFleetLeveller.ensure(stationFleet(List.of(station), false));
 
         assertNull(NpcTreeTag.find(station.getVariant()));
+    }
+
+    private static final class FittingInflater extends NpcFleetInflater {
+
+        private final Runnable autofit;
+
+        FittingInflater(Runnable autofit) {
+            super(persistentParams());
+            this.autofit = autofit;
+        }
+
+        private static DefaultFleetInflaterParams persistentParams() {
+            DefaultFleetInflaterParams params = new DefaultFleetInflaterParams();
+            params.persistent = true;
+            return params;
+        }
+
+        @Override
+        protected void fitMembers(CampaignFleetAPI fleet) {
+            autofit.run();
+        }
+    }
+
+    @Test
+    void theSweepFitsWeaponsOnOneFrameAndGrowsTheTreeFromTheFittedShipOnALaterOne() {
+        Set<String> hullMods = new LinkedHashSet<>();
+        FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        TestFleet.inflatesThrough(fleet, new FittingInflater(() -> hullMods.add("heavyarmor")), new NpcFleetInflationListener());
+        when(location.getFleets()).thenReturn(List.of(playerFleet, fleet));
+        NpcFleetSweepScript sweep = new NpcFleetSweepScript(() -> 0L);
+
+        sweep.advance(0f);
+
+        assertTrue(fleet.isInflated());
+        assertNull(NpcTreeTag.find(officered.getVariant()));
+
+        sweep.advance(0f);
+
+        assertTrue(NpcTreeTag.find(officered.getVariant()).endsWith("root_1,a_1,armor_1"));
+        assertFalse(hullMods.contains("heavyarmor"));
+    }
+
+    @Test
+    void theSweepLeavesAFarFleetUnfittedUntilThePlayerComesNear() {
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleet("fleet-1", List.of(officered), location, new Vector2f(NpcFleetSweepScript.FITTING_RANGE * 2f, 0f));
+        TestFleet.inflatesThrough(fleet, new FittingInflater(() -> { }), new NpcFleetInflationListener());
+        when(location.getFleets()).thenReturn(List.of(playerFleet, fleet));
+        NpcFleetSweepScript sweep = new NpcFleetSweepScript(() -> 0L);
+
+        sweep.advance(0f);
+
+        assertFalse(fleet.isInflated());
+        assertNull(NpcTreeTag.find(officered.getVariant()));
+
+        when(fleet.getLocation()).thenReturn(new Vector2f(100f, 0f));
+        sweep.advance(0f);
+
+        assertTrue(fleet.isInflated());
+    }
+
+    @Test
+    void aFleetInABattleIsFittedWhereverItIs() {
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleet("fleet-1", List.of(officered), location, new Vector2f(NpcFleetSweepScript.FITTING_RANGE * 2f, 0f));
+        TestFleet.inflatesThrough(fleet, new FittingInflater(() -> { }), new NpcFleetInflationListener());
+        when(fleet.getBattle()).thenReturn(mock(BattleAPI.class));
+        when(location.getFleets()).thenReturn(List.of(playerFleet, fleet));
+
+        new NpcFleetSweepScript(() -> 0L).advance(0f);
+
+        assertTrue(fleet.isInflated());
+    }
+
+    @Test
+    void aDialogFitsWeaponsBeforeBuildingTheTree() {
+        Set<String> hullMods = new LinkedHashSet<>();
+        FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        TestFleet.inflatesThrough(fleet, new FittingInflater(() -> hullMods.add("heavyarmor")), new NpcFleetInflationListener());
+
+        NpcFleetLeveller.ensure(fleet);
+
+        assertTrue(fleet.isInflated());
+        assertTrue(NpcTreeTag.find(officered.getVariant()).endsWith("root_1,a_1,armor_1"));
+        assertFalse(hullMods.contains("heavyarmor"));
+    }
+
+    @Test
+    void aDialogGivesEveryFleetInTheBattleItsTree() {
+        FleetMemberAPI target = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        FleetMemberAPI ally = member("m2", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI targetFleet = fleetOf(target);
+        CampaignFleetAPI allyFleet = fleet("fleet-2", List.of(ally), location, new Vector2f(200f, 0f));
+        BattleAPI battle = mock(BattleAPI.class);
+        when(battle.getBothSides()).thenReturn(List.of(playerFleet, targetFleet, allyFleet));
+        when(targetFleet.getBattle()).thenReturn(battle);
+        InteractionDialogAPI dialog = mock(InteractionDialogAPI.class);
+        when(dialog.getInteractionTarget()).thenReturn(targetFleet);
+
+        new NpcFleetDialogListener(new NpcFleetSweepScript(() -> 0L)).reportShownInteractionDialog(dialog);
+
+        assertNotNull(NpcTreeTag.find(target.getVariant()));
+        assertNotNull(NpcTreeTag.find(ally.getVariant()));
+    }
+
+    @Test
+    void aFleetWhoseInflationIsBlockedStillGetsItsTreeAndIsNeverFitted() {
+        Set<String> hullMods = new LinkedHashSet<>();
+        FleetMemberAPI officered = member("m1", statefulVariant(hullMods, new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        TestFleet.inflatesThrough(fleet, new FittingInflater(() -> hullMods.add("heavyarmor")), new NpcFleetInflationListener());
+        fleet.setInflated(Boolean.FALSE);
+        when(location.getFleets()).thenReturn(List.of(playerFleet, fleet));
+        NpcFleetSweepScript sweep = new NpcFleetSweepScript(() -> 0L);
+
+        sweep.advance(0f);
+        sweep.advance(0f);
+
+        assertFalse(fleet.isInflated());
+        assertFalse(hullMods.contains("heavyarmor"));
+        assertNotNull(NpcTreeTag.find(officered.getVariant()));
+    }
+
+    @Test
+    void aVanillaInflaterLeftFromBeforeTheUpdateIsSwappedForOursWithTheSameParams() {
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        DefaultFleetInflaterParams params = new DefaultFleetInflaterParams();
+        params.averageSMods = 2;
+        TestFleet.inflatesThrough(fleet, new DefaultFleetInflater(params), new NpcFleetInflationListener());
+
+        NpcInflaterAdoption.adopt(fleet);
+
+        assertTrue(fleet.getInflater() instanceof NpcFleetInflater);
+        assertSame(params, ((NpcFleetInflater) fleet.getInflater()).getParams());
+    }
+
+    @Test
+    void aFleetVariantsLibFittedWithoutAutofitGetsItsTreeWithoutBeingInflatedAgain() {
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        TestFleet.inflatesThrough(fleet, new FittingInflater(() -> { }), new NpcFleetInflationListener());
+        fleet.getMemoryWithoutUpdate().set(VariantsLibCompat.NO_AUTOFIT_APPLIED_KEY, true);
+        when(location.getFleets()).thenReturn(List.of(playerFleet, fleet));
+
+        new NpcFleetSweepScript(() -> 0L).advance(0f);
+
+        assertNotNull(NpcTreeTag.find(officered.getVariant()));
+        Mockito.verify(fleet, Mockito.never()).inflateIfNeeded();
+    }
+
+    @Test
+    void aFleetWithAnotherModsInflaterGrowsItsTreeWithoutBeingInflatedEarly() {
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        TestFleet.inflatesThrough(fleet, mock(FleetInflater.class), new NpcFleetInflationListener());
+        when(location.getFleets()).thenReturn(List.of(playerFleet, fleet));
+
+        new NpcFleetSweepScript(() -> 0L).advance(0f);
+
+        Mockito.verify(fleet, Mockito.never()).inflateIfNeeded();
+        assertNotNull(NpcTreeTag.find(officered.getVariant()));
     }
 }

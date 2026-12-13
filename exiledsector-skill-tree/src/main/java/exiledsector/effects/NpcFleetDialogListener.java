@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import exiledsector.PlayerFleet;
+import exiledsector.skills.npc.inflate.NpcInflaterPlugin;
 
 public class NpcFleetDialogListener extends BaseCampaignEventListener {
 
@@ -20,7 +21,7 @@ public class NpcFleetDialogListener extends BaseCampaignEventListener {
         if (dialog == null || !(dialog.getInteractionTarget() instanceof CampaignFleetAPI targetFleet) || targetFleet == playerFleet) {
             return;
         }
-        NpcFleetLeveller.ensure(targetFleet);
+        NpcInflaterPlugin.ensureTreesAround(targetFleet);
         sweep.queueAround(playerFleet);
     }
 }

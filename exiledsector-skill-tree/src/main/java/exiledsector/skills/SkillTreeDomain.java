@@ -88,6 +88,9 @@ import exiledsector.loot.MarketStock;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.inflate.NpcFleetInflater;
+import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
+import exiledsector.skills.npc.inflate.NpcInflaterPlugin;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
@@ -124,6 +127,7 @@ import java.util.function.Predicate;
 public final class SkillTreeDomain implements ExiledSectorDomain {
 
     public static final List<String> LOCALISED_HULLMODS = List.of(SkillConflictWarningHullMod.ID);
+    static final String NPC_FLEET_INFLATER_ALIAS = "ExiledSectorNpcFleetInflater";
 
     @Override
     public boolean enabled() {
@@ -221,6 +225,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public void configureXStream(XStream xstream) {
+        xstream.alias(NPC_FLEET_INFLATER_ALIAS, NpcFleetInflater.class);
     }
 
     @Override
@@ -241,6 +246,11 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     }
 
     @Override
+    public void onNewGame() {
+        NpcInflaterPlugin.register(Global.getSector());
+    }
+
+    @Override
     public void afterSaveRepair() {
         OptionRenames.applyAll(ShipSkillDataManager.all().values());
         forgetUnknownNodes();
@@ -252,6 +262,8 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcFleetSweepScript npcFleetSweep = new NpcFleetSweepScript();
         sector.addTransientScript(npcFleetSweep);
         sector.addTransientListener(new NpcFleetDialogListener(npcFleetSweep));
+        NpcInflaterPlugin.register(sector);
+        NpcInflaterAdoption.adoptAll(sector);
         sector.getListenerManager().addListener(new NpcFleetInflationListener(), true);
         sector.getListenerManager().addListener(new NpcTreeInspectInput(), true);
         sector.getListenerManager().addListener(new SkillTreeCodexListener(), true);

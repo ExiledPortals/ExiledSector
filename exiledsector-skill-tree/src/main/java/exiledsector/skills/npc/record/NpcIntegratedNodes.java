@@ -19,19 +19,19 @@ public final class NpcIntegratedNodes {
     private NpcIntegratedNodes() {
     }
 
-    public static int averageSModsBeforeInflation(CampaignFleetAPI fleet) {
-        if (fleet == null || fleet.isInflated() || !(fleet.getInflater() instanceof DefaultFleetInflater inflater)) {
+    public static int rolledAverageSMods(CampaignFleetAPI fleet) {
+        if (fleet == null || !(fleet.getInflater() instanceof DefaultFleetInflater inflater)) {
             return FROM_FITTED_S_MODS;
         }
         return inflater.getAverageNumSMods();
     }
 
-    public static int count(FleetMemberAPI member, int averageSModsBeforeInflation, Random random) {
+    public static int count(FleetMemberAPI member, int rolledAverageSMods, Random random) {
         int fittedSMods = member.getVariant().getSMods().size();
-        if (averageSModsBeforeInflation <= 0 || member.isCivilian()) {
+        if (rolledAverageSMods <= 0 || member.isCivilian()) {
             return fittedSMods;
         }
-        return Math.max(fittedSMods, DefaultFleetInflater.getMaxSMods(member.getVariant(), averageSModsBeforeInflation, random));
+        return Math.max(fittedSMods, DefaultFleetInflater.getMaxSMods(member.getVariant(), rolledAverageSMods, random));
     }
 
     public static void mark(ShipSkillData shipData, int count, List<String> priorityNodeIds, Random random) {

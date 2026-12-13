@@ -4,6 +4,8 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.FleetInflater;
+import com.fs.starfarer.api.campaign.listeners.FleetInflationListener;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -11,6 +13,7 @@ import com.fs.starfarer.campaign.rules.Memory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -34,6 +37,35 @@ public final class TestFleet {
 
     public static CampaignFleetAPI of(FleetMemberAPI... members) {
         return fleet().members(members).build();
+    }
+
+    public static void inflatesThrough(CampaignFleetAPI fleet, FleetInflater inflater, FleetInflationListener... listeners) {
+        AtomicReference<Boolean> inflated = new AtomicReference<>();
+        AtomicReference<FleetInflater> attached = new AtomicReference<>(inflater);
+        when(fleet.getInflater()).thenAnswer(call -> attached.get());
+        doAnswer(call -> {
+            attached.set(call.getArgument(0));
+            return null;
+        }).when(fleet).setInflater(any());
+        when(fleet.isInflated()).thenAnswer(call -> Boolean.TRUE.equals(inflated.get()));
+        doAnswer(call -> {
+            inflated.set(call.getArgument(0));
+            return null;
+        }).when(fleet).setInflated(any());
+        doAnswer(call -> {
+            FleetInflater current = attached.get();
+            if (current != null && inflated.get() == null) {
+                current.inflate(fleet);
+                for (FleetInflationListener listener : listeners) {
+                    listener.reportFleetInflated(fleet, current);
+                }
+                if (current.removeAfterInflating()) {
+                    attached.set(null);
+                }
+                inflated.set(true);
+            }
+            return null;
+        }).when(fleet).inflateIfNeeded();
     }
 
     public TestFleet members(FleetMemberAPI... fleetMembers) {

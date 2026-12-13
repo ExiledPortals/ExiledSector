@@ -4,7 +4,9 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken.VisibilityLevel;
+import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
+import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.skilleffect.TickTimer;
 
 import java.util.Iterator;
@@ -20,6 +22,7 @@ public class NpcFleetSweepScript implements EveryFrameScript {
     static final long BUDGET_REFILL_NANOS = 16_666_667L;
     static final long MIN_BALANCE_TO_START_NANOS = GENERATION_BUDGET_NANOS / 4;
     static final long MAX_DEBT_NANOS = BUDGET_REFILL_NANOS;
+    static final float FITTING_RANGE = 1500f;
 
     private final TickTimer checkTimer = TickTimer.dueOnFirstAdvance(CHECK_INTERVAL_SECONDS);
     private final SweptFleetMemberships sweptMemberships = new SweptFleetMemberships();
@@ -62,6 +65,7 @@ public class NpcFleetSweepScript implements EveryFrameScript {
             queuedFleets.remove(nearbyFleet);
             return;
         }
+        NpcInflaterAdoption.adopt(nearbyFleet);
         if (sweptMemberships.changedSinceRemembered(nearbyFleet)) {
             queuedFleets.computeIfAbsent(nearbyFleet, NpcFleetLeveller.FleetLevelling::new);
         }
@@ -78,20 +82,31 @@ public class NpcFleetSweepScript implements EveryFrameScript {
     }
 
     private void levelQueuedFleetsWithinBudget() {
+        CampaignFleetAPI playerFleet = PlayerFleet.orNull();
         Iterator<Map.Entry<CampaignFleetAPI, NpcFleetLeveller.FleetLevelling>> queued = queuedFleets.entrySet().iterator();
         while (queued.hasNext()) {
             Map.Entry<CampaignFleetAPI, NpcFleetLeveller.FleetLevelling> queuedEntry = queued.next();
             CampaignFleetAPI queuedFleet = queuedEntry.getKey();
-            if (!NpcFleetLeveller.appliesTo(queuedFleet)) {
+            boolean waitsForFit = NpcFleetLeveller.appliesTo(queuedFleet) && NpcFleetLeveller.waitsForOurFit(queuedFleet);
+            if (!NpcFleetLeveller.appliesTo(queuedFleet) || waitsForFit && !sharesLocation(queuedFleet, playerFleet)) {
                 sweptMemberships.forget(queuedFleet);
                 queued.remove();
-            } else if (queuedEntry.getValue().levelMembers(generationBudget::allowsGeneration)) {
+            } else if (!waitsForFit || isDueForFitting(queuedFleet, playerFleet)) {
+                if (!queuedEntry.getValue().levelMembers(generationBudget::allowsGeneration)) {
+                    return;
+                }
                 sweptMemberships.remember(queuedFleet);
                 queued.remove();
-            } else {
-                return;
             }
         }
+    }
+
+    static boolean isDueForFitting(CampaignFleetAPI fleet, CampaignFleetAPI playerFleet) {
+        return fleet.getBattle() != null || Misc.getDistance(fleet, playerFleet) <= FITTING_RANGE + fleet.getRadius() + playerFleet.getRadius();
+    }
+
+    private static boolean sharesLocation(CampaignFleetAPI fleet, CampaignFleetAPI playerFleet) {
+        return playerFleet != null && fleet.getContainingLocation() == playerFleet.getContainingLocation();
     }
 
     private static void forEachFleetSensedBy(CampaignFleetAPI playerFleet, Consumer<CampaignFleetAPI> fleetAction) {

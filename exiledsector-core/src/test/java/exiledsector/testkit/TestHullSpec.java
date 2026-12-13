@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
+import com.fs.starfarer.api.loading.WeaponSlotAPI;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,6 +39,7 @@ public final class TestHullSpec {
     private int ordnancePoints;
     private int fleetPoints;
     private boolean dHull;
+    private final List<WeaponSlotAPI> weaponSlots = new ArrayList<>();
 
     private TestHullSpec() {
     }
@@ -140,6 +142,11 @@ public final class TestHullSpec {
         return this;
     }
 
+    public TestHullSpec weaponSlots(WeaponSlotAPI... slots) {
+        weaponSlots.addAll(Arrays.asList(slots));
+        return this;
+    }
+
     public TestHullSpec dHull() {
         this.dHull = true;
         return this;
@@ -176,6 +183,9 @@ public final class TestHullSpec {
         when(spec.isDHull()).thenReturn(dHull);
         when(spec.getShipSystemId()).thenReturn(shipSystemId);
         when(spec.getMinCrew()).thenReturn(minCrew);
+        when(spec.getAllWeaponSlotsCopy()).thenAnswer(call -> new ArrayList<>(weaponSlots));
+        when(spec.getWeaponSlotAPI(anyString())).thenAnswer(call -> weaponSlots.stream()
+                .filter(slot -> slot.getId().equals(call.getArgument(0))).findFirst().orElse(null));
         when(spec.getSuppliesToRecover()).thenReturn(suppliesToRecover);
         return spec;
     }
