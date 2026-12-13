@@ -159,6 +159,11 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     }
 
     @Override
+    public void onNewGame() {
+        DOMAINS.forEach(ExiledSectorDomain::onNewGame);
+    }
+
+    @Override
     public void onGameLoad(boolean newGame) {
         SectorAPI sector = Global.getSector();
         ResolvedTree.clearCache();

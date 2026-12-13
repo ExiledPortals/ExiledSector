@@ -72,6 +72,9 @@ public interface ExiledSectorDomain {
     default void configureXStream(XStream xstream) {
     }
 
+    default void onNewGame() {
+    }
+
     default void onGameLoad(boolean newGame, List<CargoAPI> savedCargoes) {
     }
 

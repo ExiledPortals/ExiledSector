@@ -1,7 +1,6 @@
 package exiledsector.testkit;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -38,6 +37,7 @@ public final class TestVariant {
     private final List<String> wings = new ArrayList<>();
     private final Map<String, ShipVariantAPI> modulesBySlot = new LinkedHashMap<>();
     private final Map<String, WeaponSpecAPI> weaponsBySlot = new LinkedHashMap<>();
+    private String originalVariantId;
 
     private TestVariant() {
     }
@@ -122,6 +122,11 @@ public final class TestVariant {
         return this;
     }
 
+    public TestVariant originalVariant(String originalVariantId) {
+        this.originalVariantId = originalVariantId;
+        return this;
+    }
+
     public TestVariant module(String slotId, ShipVariantAPI moduleVariant) {
         modulesBySlot.put(slotId, moduleVariant);
         return this;
@@ -138,6 +143,7 @@ public final class TestVariant {
         state.fittedWings.addAll(wings);
         modulesBySlot.forEach(state::setModuleVariant);
         weaponsBySlot.forEach(state::fitWeapon);
+        state.originalVariantId = originalVariantId;
         return variant;
     }
 
@@ -156,8 +162,9 @@ public final class TestVariant {
         private final List<String> fittedWings = new ArrayList<>();
         private final Map<String, String> stationModules = new LinkedHashMap<>();
         private final Map<String, ShipVariantAPI> moduleVariants = new LinkedHashMap<>();
-        private final Map<String, WeaponSpecAPI> weaponsBySlot = new LinkedHashMap<>();
         private final Map<String, String> weaponIdsBySlot = new LinkedHashMap<>();
+        private final Map<String, WeaponSpecAPI> knownWeaponsById = new LinkedHashMap<>();
+        private String originalVariantId;
 
         private VariantState(ShipHullSpecAPI hullSpec, VariantSource source, String hullVariantId) {
             this.hullSpec = hullSpec;
@@ -263,23 +270,6 @@ public final class TestVariant {
                 case "clearWings":
                     fittedWings.clear();
                     return null;
-                case "getFittedWeaponSlots":
-                    return new ArrayList<>(weaponIdsBySlot.keySet());
-                case "getWeaponSpec":
-                    return weaponsBySlot.get((String) arguments[0]);
-                case "getWeaponId":
-                    return weaponIdsBySlot.get((String) arguments[0]);
-                case "addWeapon":
-                    fitWeapon((String) arguments[0], (String) arguments[1]);
-                    return null;
-                case "clearSlot":
-                    weaponsBySlot.remove((String) arguments[0]);
-                    weaponIdsBySlot.remove((String) arguments[0]);
-                    return null;
-                case "clearWeapons":
-                    weaponsBySlot.clear();
-                    weaponIdsBySlot.clear();
-                    return null;
                 case "getStationModules":
                     return stationModules;
                 case "getModuleSlots":
@@ -289,27 +279,32 @@ public final class TestVariant {
                 case "setModuleVariant":
                     setModuleVariant((String) arguments[0], (ShipVariantAPI) arguments[1]);
                     return null;
+                case "getOriginalVariant":
+                    return originalVariantId;
+                case "setOriginalVariant":
+                    originalVariantId = (String) arguments[0];
+                    return null;
+                case "getWeaponId":
+                    return weaponIdsBySlot.get((String) arguments[0]);
+                case "getWeaponSpec":
+                    return weaponSpec(weaponIdsBySlot.get((String) arguments[0]));
+                case "addWeapon":
+                    weaponIdsBySlot.put((String) arguments[0], (String) arguments[1]);
+                    return null;
+                case "clearSlot":
+                    weaponIdsBySlot.remove((String) arguments[0]);
+                    return null;
+                case "clearWeapons":
+                    weaponIdsBySlot.clear();
+                    return null;
+                case "getFittedWeaponSlots":
+                case "getNonBuiltInWeaponSlots":
+                    return new ArrayList<>(weaponIdsBySlot.keySet());
                 case "clone":
                     return copy();
                 default:
                     return RETURNS_DEFAULTS.answer(invocation);
             }
-        }
-
-        private void fitWeapon(String slotId, WeaponSpecAPI weaponSpec) {
-            weaponsBySlot.put(slotId, weaponSpec);
-            weaponIdsBySlot.put(slotId, weaponSpec.getWeaponId());
-        }
-
-        private void fitWeapon(String slotId, String weaponId) {
-            SettingsAPI settings = Global.getSettings();
-            WeaponSpecAPI weaponSpec = settings == null ? null : settings.getWeaponSpec(weaponId);
-            if (weaponSpec == null) {
-                weaponsBySlot.remove(slotId);
-            } else {
-                weaponsBySlot.put(slotId, weaponSpec);
-            }
-            weaponIdsBySlot.put(slotId, weaponId);
         }
 
         private List<String> allWings() {
@@ -345,17 +340,36 @@ public final class TestVariant {
             removeMod(hullModId);
         }
 
+        private void fitWeapon(String slotId, WeaponSpecAPI weaponSpec) {
+            knownWeaponsById.put(weaponSpec.getWeaponId(), weaponSpec);
+            weaponIdsBySlot.put(slotId, weaponSpec.getWeaponId());
+        }
+
+        private WeaponSpecAPI weaponSpec(String weaponId) {
+            if (weaponId == null) {
+                return null;
+            }
+            WeaponSpecAPI known = knownWeaponsById.get(weaponId);
+            return known != null || Global.getSettings() == null ? known : Global.getSettings().getWeaponSpec(weaponId);
+        }
+
         private void setModuleVariant(String slotId, ShipVariantAPI moduleVariant) {
             moduleVariants.put(slotId, moduleVariant);
             stationModules.putIfAbsent(slotId, moduleVariant == null ? slotId + "_variant" : moduleVariant.getHullVariantId());
         }
 
         private ShipVariantAPI copy() {
-            TestVariant copy = variant().hullSpec(hullSpec).source(source).hullVariantId(hullVariantId).wings(fittedWings.toArray(String[]::new));
-            weaponsBySlot.forEach(copy::weapon);
+            TestVariant copy = variant().hullSpec(hullSpec).source(source).hullVariantId(hullVariantId).wings(fittedWings.toArray(String[]::new))
+                    .originalVariant(originalVariantId);
+            weaponIdsBySlot.forEach((slotId, weaponId) -> {
+                WeaponSpecAPI weaponSpec = weaponSpec(weaponId);
+                if (weaponSpec != null) {
+                    copy.weapon(slotId, weaponSpec);
+                }
+            });
             ShipVariantAPI copied = copy.build();
             weaponIdsBySlot.forEach((slotId, weaponId) -> {
-                if (!weaponsBySlot.containsKey(slotId)) {
+                if (weaponSpec(weaponId) == null) {
                     copied.addWeapon(slotId, weaponId);
                 }
             });
