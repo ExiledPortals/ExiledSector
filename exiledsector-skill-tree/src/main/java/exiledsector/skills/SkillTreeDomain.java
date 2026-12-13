@@ -93,6 +93,10 @@ import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcSynergies;
+import exiledsector.skills.npc.weapon.NpcAxisTags;
+import exiledsector.skills.npc.weapon.NpcJobs;
+import exiledsector.skills.npc.weapon.NpcWeaponOverrides;
+import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.radius.NodeRadii;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.unlock.GateBattleListener;
@@ -196,6 +200,9 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcSynergies.load();
         NpcRoles.load();
         NpcLevelCaps.load();
+        NpcJobs.load();
+        NpcAxisTags.load();
+        NpcWeaponOverrides.load();
         NodeReplacements.load();
         NodeGates.load();
     }
@@ -236,6 +243,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         TreeCameraMemory.forgetAll();
         NpcBonusScale.invalidate();
         NpcItems.clearCache();
+        NpcWeaponProfiles.clearCache();
         ConvertedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         HeldAnchorFinds.recordOnce(Global.getSector(), ShipSkillDataManager.all(), SocketCustody.ownedShipIds());
     }

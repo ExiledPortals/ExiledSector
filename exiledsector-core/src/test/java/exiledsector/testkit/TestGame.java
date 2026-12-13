@@ -13,8 +13,11 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.campaign.rules.Memory;
 import org.apache.log4j.Logger;
 import org.junit.jupiter.api.extension.AfterEachCallback;
@@ -23,8 +26,10 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -42,6 +47,9 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
     private ModManagerAPI modManager;
     private final Set<String> enabledModIds = new HashSet<>();
     private final Map<String, HullModSpecAPI> hullModSpecsById = new HashMap<>();
+    private final Map<String, WeaponSpecAPI> weaponSpecsById = new LinkedHashMap<>();
+    private final Map<String, ShipVariantAPI> variantsById = new LinkedHashMap<>();
+    private final Map<String, FighterWingSpecAPI> fighterWingSpecsById = new LinkedHashMap<>();
     private SectorAPI sector;
     private final Map<String, Object> persistentData = new HashMap<>();
     private MemoryAPI sectorMemory;
@@ -155,6 +163,42 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
         });
         when(spec.getDisplayName()).thenReturn(displayName);
         return spec;
+    }
+
+    public TestGame weapons(WeaponSpecAPI... specs) {
+        settings();
+        when(settings.getAllWeaponSpecs()).thenAnswer(call -> new ArrayList<>(weaponSpecsById.values()));
+        for (WeaponSpecAPI spec : specs) {
+            String weaponId = spec.getWeaponId();
+            weaponSpecsById.put(weaponId, spec);
+            when(settings.getWeaponSpec(weaponId)).thenReturn(spec);
+        }
+        return this;
+    }
+
+    public TestGame variants(ShipVariantAPI... variants) {
+        settings();
+        when(settings.getAllVariantIds()).thenAnswer(call -> new ArrayList<>(variantsById.keySet()));
+        for (ShipVariantAPI variant : variants) {
+            String variantId = variant.getHullVariantId();
+            variantsById.put(variantId, variant);
+            when(settings.getVariant(variantId)).thenReturn(variant);
+        }
+        return this;
+    }
+
+    public FighterWingSpecAPI fighterWing(String wingId, ShipVariantAPI wingVariant) {
+        settings();
+        String wingVariantId = wingVariant.getHullVariantId();
+        FighterWingSpecAPI wingSpec = mock(FighterWingSpecAPI.class);
+        when(wingSpec.getId()).thenReturn(wingId);
+        when(wingSpec.getVariantId()).thenReturn(wingVariantId);
+        when(wingSpec.getVariant()).thenReturn(wingVariant);
+        fighterWingSpecsById.put(wingId, wingSpec);
+        when(settings.getAllFighterWingSpecs()).thenAnswer(call -> new ArrayList<>(fighterWingSpecsById.values()));
+        when(settings.getFighterWingSpec(wingId)).thenReturn(wingSpec);
+        variants(wingVariant);
+        return wingSpec;
     }
 
     public TestGame dMods(String... hullModIds) {
@@ -276,6 +320,9 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
         modManager = null;
         enabledModIds.clear();
         hullModSpecsById.clear();
+        weaponSpecsById.clear();
+        variantsById.clear();
+        fighterWingSpecsById.clear();
         sector = null;
         persistentData.clear();
         sectorMemory = null;

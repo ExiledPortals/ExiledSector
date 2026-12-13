@@ -1,0 +1,9 @@
+axis,tags,note
+burst,burst; ammo:0.5,"Which tree tags serve each weapon role profile axis, so NPC builds can value nodes for the roles their supplements fill. tags are theme tags (theme_tags.csv) or NPC tags (npc_node_tags.csv), each tag or tag:weight with a positive weight; a bare tag counts 1. Family tags (ballistic, energy, beam, missile) are left out: the family of the weapon filling a role decides those. Weights are placeholders"
+sustain,sustained_fire; flux:0.5; rate_of_fire:0.5,
+shield_pressure,flux_pressure; kinetic,
+armour_cracking,high_explosive; damage:0.5,
+disable,emp,
+point_defense,point_defense; anti_fighter; fragmentation:0.5,
+range,long_range; range,
+strike,damage; burst:0.5; high_explosive:0.5,
