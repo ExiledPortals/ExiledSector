@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 
 import java.util.Collection;

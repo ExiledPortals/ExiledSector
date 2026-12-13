@@ -1,5 +1,7 @@
 package exiledsector.skills.npc.weapon;
 
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
+
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;

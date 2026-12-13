@@ -2,6 +2,7 @@ package exiledsector.skills.npc.weapon;
 
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 

@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.TestCsv;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestVariant;

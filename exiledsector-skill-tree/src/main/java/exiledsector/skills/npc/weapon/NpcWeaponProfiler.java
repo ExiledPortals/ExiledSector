@@ -3,6 +3,7 @@ package exiledsector.skills.npc.weapon;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;

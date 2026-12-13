@@ -1,4 +1,4 @@
-package exiledsector.skills.npc.weapon;
+package exiledsector.skills.npc.identity;
 
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;

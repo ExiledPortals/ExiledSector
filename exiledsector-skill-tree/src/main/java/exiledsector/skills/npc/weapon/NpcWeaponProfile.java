@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.weapon;
 
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 
 public record NpcWeaponProfile(String weaponId, WeaponSize size, NpcWeaponFamily family, NpcRoleProfile scores, boolean missileLike,
                                boolean guided, boolean limitedAmmo) {

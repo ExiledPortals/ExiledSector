@@ -4,6 +4,7 @@ import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.data.EnumKeys;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
