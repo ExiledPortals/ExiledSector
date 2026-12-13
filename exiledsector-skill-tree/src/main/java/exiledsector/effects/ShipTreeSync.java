@@ -7,6 +7,7 @@ import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;
@@ -128,7 +129,7 @@ public final class ShipTreeSync {
 
     static boolean syncVariant(FleetMemberAPI member, ShipVariantAPI variant, List<AllocatedNode> allocatedNodes,
                                Set<String> phantomHullModIds) {
-        if (SkillDataResolver.borrowsShipTree(member, variant)) return false;
+        if (SkillDataResolver.borrowsShipTree(member, variant) || ShipRecords.savedTreeOutOfReach(member, variant)) return false;
         if (!SkillTreeSetting.enabled() || !MasterSchematic.treeOpen(SkillDataResolver.resolve(member, variant))) {
             allocatedNodes = List.of();
             phantomHullModIds = Set.of();

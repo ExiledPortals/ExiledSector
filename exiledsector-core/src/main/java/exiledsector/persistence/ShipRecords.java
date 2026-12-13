@@ -1,5 +1,6 @@
 package exiledsector.persistence;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -61,7 +62,8 @@ public final class ShipRecords {
     }
 
     public static boolean savedTreeOutOfReach(FleetMemberAPI member, ShipVariantAPI variant) {
-        return member != null && member.getId().equals(taggedShipId(variant)) && !ShipSkillDataManager.hasRecordOrModuleRecords(member.getId());
+        return Global.LOADING_SAVE && member != null && member.getId().equals(taggedShipId(variant))
+                && !ShipSkillDataManager.hasRecordOrModuleRecords(member.getId());
     }
 
     public static boolean isOutsideFleet(FleetMemberAPI member) {

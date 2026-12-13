@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -211,14 +212,23 @@ class SkillDataResolverTest {
     }
 
     @Test
-    void aShipTaggedWithItsOwnIdWhoseTreeIsNotInTheSectorHasItsSavedTreeOutOfReach() {
+    void whileASaveLoadsAShipTaggedWithItsOwnIdWhoseTreeIsNotInTheSectorHasItsSavedTreeOutOfReach() {
         dataManagerMock.when(() -> ShipSkillDataManager.hasRecordOrModuleRecords("ship-b")).thenReturn(true);
+        Global.LOADING_SAVE = true;
+        try {
+            assertTrue(ShipRecords.savedTreeOutOfReach(member("ship-a"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a")));
+            assertFalse(ShipRecords.savedTreeOutOfReach(member("ship-b"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-b")));
+            assertFalse(ShipRecords.savedTreeOutOfReach(member("sim-copy"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a")));
+            assertFalse(ShipRecords.savedTreeOutOfReach(member("ship-a"), variantWithTags()));
+            assertFalse(ShipRecords.savedTreeOutOfReach(null, variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a")));
+        } finally {
+            Global.LOADING_SAVE = false;
+        }
+    }
 
-        assertTrue(ShipRecords.savedTreeOutOfReach(member("ship-a"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a")));
-        assertFalse(ShipRecords.savedTreeOutOfReach(member("ship-b"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-b")));
-        assertFalse(ShipRecords.savedTreeOutOfReach(member("sim-copy"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a")));
-        assertFalse(ShipRecords.savedTreeOutOfReach(member("ship-a"), variantWithTags()));
-        assertFalse(ShipRecords.savedTreeOutOfReach(null, variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a")));
+    @Test
+    void outsideASaveLoadAMissingTreeIsNeverOutOfReach() {
+        assertFalse(ShipRecords.savedTreeOutOfReach(member("ship-a"), variantWithTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a")));
     }
 
     @Test

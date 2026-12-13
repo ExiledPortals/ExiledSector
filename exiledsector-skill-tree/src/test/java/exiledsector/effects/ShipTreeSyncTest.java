@@ -1,5 +1,6 @@
 package exiledsector.effects;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
@@ -536,6 +537,33 @@ class ShipTreeSyncTest {
         verify(sharedVariant, never()).removeTag(anyString());
         verify(sharedVariant, never()).removePermaMod(anyString());
         verify(sharedVariant, never()).addPermaMod(anyString());
+    }
+
+    @Test
+    void whileASaveLoadsAShipWhoseTreeIsNotReadableYetKeepsItsTagAndPhantoms() {
+        FleetMemberAPI loading = mockMember("loading-ship", true);
+        ShipVariantAPI variant = loading.getVariant();
+        when(variant.getTags()).thenReturn(List.of("exiledSector_ship_loading-ship"));
+        Global.LOADING_SAVE = true;
+        try {
+            assertFalse(ShipTreeSync.syncVariant(loading, variant));
+        } finally {
+            Global.LOADING_SAVE = false;
+        }
+
+        verify(variant, never()).removeTag(anyString());
+        verify(variant, never()).removePermaMod(anyString());
+    }
+
+    @Test
+    void outsideASaveLoadAShipTagWithoutARecordIsRemoved() {
+        FleetMemberAPI respecced = mockMember("respecced-ship", true);
+        ShipVariantAPI variant = respecced.getVariant();
+        when(variant.getTags()).thenReturn(List.of("exiledSector_ship_respecced-ship"));
+
+        ShipTreeSync.syncVariant(respecced, variant);
+
+        verify(variant).removeTag("exiledSector_ship_respecced-ship");
     }
 
     @Test
