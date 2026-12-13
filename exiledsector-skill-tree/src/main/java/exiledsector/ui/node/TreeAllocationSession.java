@@ -99,6 +99,8 @@ public final class TreeAllocationSession {
     private AutoAllocateRun.Summary lastRunSummary;
     private Runnable planChangeListener = () -> {
     };
+    private Runnable stationIntegratedListener = () -> {
+    };
 
     public TreeAllocationSession(FleetMemberAPI member, ShipVariantAPI variant, BaseRefitButton refitButton, NodeSearch nodeSearch) {
         this.refitButton = refitButton;
@@ -711,6 +713,10 @@ public final class TreeAllocationSession {
         planChangeListener = listener;
     }
 
+    public void onStationIntegrated(Runnable listener) {
+        stationIntegratedListener = listener;
+    }
+
     public boolean startPlanning() {
         if (planner.isActive() || isBusy() || getStartingRoot() == null) {
             return false;
@@ -1096,6 +1102,9 @@ public final class TreeAllocationSession {
         refreshAfterAllocation();
         SkillTreeSounds.integrated();
         feedback.integrated(node);
+        if (ResearchStationNodes.isStation(node)) {
+            stationIntegratedListener.run();
+        }
     }
 
     public void refreshAfterIntegrationReset() {

@@ -141,6 +141,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         TreeAllocationSession session = ScreenPerformance.phase("tree session",
                 () -> new TreeAllocationSession(member, variant, refitButton, shipNodeSearch));
         this.treeSession = session;
+        session.onStationIntegrated(this::boardResearchStationIfOutside);
         this.volumeCompass = new VolumeCompass(session);
         this.decorations = ScreenPerformance.phase("decorations",
                 () -> ShipTreeDecorations.forActiveTree(session::isLocked, session::isConcealed, stationOrbit));
@@ -709,6 +710,12 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         stationView.enter();
         camera.startFollowing(stationView.fitZoom(canvasPosition));
         searchBar.unfocus();
+    }
+
+    private void boardResearchStationIfOutside() {
+        if (!stationView.isActive()) {
+            boardResearchStation();
+        }
     }
 
     private void handleTreeEvent(InputEventAPI event, CanvasMode mode) {
