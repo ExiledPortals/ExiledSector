@@ -19,6 +19,7 @@ import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcLevelCaps;
+import exiledsector.skills.npc.officer.NpcOfficers;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.progression.ShipLevelConfig;
@@ -255,6 +256,7 @@ public final class ShipTreeSync {
         String npcTreeTag = NpcTreeTag.find(member.getVariant());
         if (npcTreeTag == null) return false;
 
+        NpcOfficers.forgetPersonality(member);
         ShipSkillData npcTree = NpcTreeTag.decode(npcTreeTag);
         if (npcTree != null && ShipSkillDataManager.get(member.getId()).isBlank() && NpcLevelCaps.keepsTreeOnRecovery(member.getVariant())) {
             npcTree.clearNpcBuild();
@@ -285,6 +287,7 @@ public final class ShipTreeSync {
         if (NpcTreeTag.find(member.getVariant()) == null) {
             return;
         }
+        NpcOfficers.forgetPersonality(member);
         clearNpcTree(ownedVariant(member));
         member.setStatUpdateNeeded(true);
     }

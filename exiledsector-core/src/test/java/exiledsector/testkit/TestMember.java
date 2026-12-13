@@ -200,6 +200,7 @@ public final class TestMember {
         private float deployCost;
         private BuffManagerAPI buffManager;
         private int fleetPoints;
+        private String personalityOverride;
 
         @Override
         public Object answer(InvocationOnMock invocation) throws Throwable {
@@ -271,6 +272,11 @@ public final class TestMember {
                     return buffManager;
                 case "getFleetPointCost":
                     return fleetPoints;
+                case "getPersonalityOverride":
+                    return personalityOverride;
+                case "setPersonalityOverride":
+                    personalityOverride = (String) arguments[0];
+                    return null;
                 default:
                     return RETURNS_DEFAULTS.answer(invocation);
             }

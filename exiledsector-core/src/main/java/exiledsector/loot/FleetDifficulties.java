@@ -1,6 +1,7 @@
 package exiledsector.loot;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
@@ -61,5 +62,9 @@ public final class FleetDifficulties {
 
     public static String commanderIntent(MemoryAPI fleetMemory) {
         return DIFFICULTIES.first(difficulty -> difficulty.commanderIntent(fleetMemory));
+    }
+
+    public static boolean keepsOwnOfficer(PersonAPI officer) {
+        return DIFFICULTIES.all().stream().anyMatch(difficulty -> difficulty.keepsOwnOfficer(officer));
     }
 }

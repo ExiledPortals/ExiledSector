@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
@@ -51,6 +52,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -361,6 +363,19 @@ class ShipTreeSyncTest {
         assertTrue(tags.isEmpty());
         verify(member.getVariant()).removeMod(SkillTreeHullMod.ID);
         verify(member.getVariant()).addPermaMod(SkillTreeHullMod.ID);
+    }
+
+    @Test
+    void anAdoptedNpcShipForgetsTheNpcPersonality() {
+        registerNpcTreeNodes();
+        List<String> tags = new ArrayList<>(List.of("exiledSector_npcTree|bulwark|3|root_1,a_1"));
+        FleetMemberAPI recovered = recoveredNpc("recovered", new HashSet<>(Set.of(SkillTreeHullMod.ID)), tags);
+        recovered.setPersonalityOverride(Personalities.RECKLESS);
+        when(fleetData.getMembersListCopy()).thenReturn(List.of(recovered));
+
+        ShipTreeSync.fleetChanged(playerFleet());
+
+        assertNull(recovered.getPersonalityOverride());
     }
 
     @Test

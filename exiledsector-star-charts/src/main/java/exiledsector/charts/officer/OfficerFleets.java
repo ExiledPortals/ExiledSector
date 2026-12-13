@@ -68,6 +68,11 @@ public final class OfficerFleets {
         return state == null ? null : state.officer(recordId);
     }
 
+    public static boolean isAtlasOfficer(PersonAPI person) {
+        MemoryAPI personMemory = person == null ? null : person.getMemoryWithoutUpdate();
+        return personMemory != null && personMemory.contains(RECORD_MEMORY_KEY);
+    }
+
     public static String declaredIntentOf(MemoryAPI fleetMemory) {
         AtlasOfficer officer = officerOf(fleetMemory);
         AtlasState state = officer == null ? null : AtlasState.getIfCreated(Global.getSector());

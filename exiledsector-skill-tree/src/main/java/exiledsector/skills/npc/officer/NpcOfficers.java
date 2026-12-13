@@ -1,0 +1,141 @@
+package exiledsector.skills.npc.officer;
+
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.ImportantPeopleAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
+import com.fs.starfarer.api.util.Misc;
+import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.loot.FleetDifficulties;
+import exiledsector.loot.FleetFactions;
+import exiledsector.skills.npc.build.NpcTreeBuild;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.role.NpcRole;
+import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.theme.NpcFleetIdentity;
+import exiledsector.skills.npc.theme.NpcFleetTheme;
+import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.tags.ShipProfile;
+
+import java.util.List;
+import java.util.Objects;
+
+public final class NpcOfficers {
+
+    static final String OFFICER_SEED = "officer";
+    static final String COMMANDER_SEED = "commander";
+    static final List<String> OWN_RULE_FLAGS = List.of(Misc.CAPTAIN_UNREMOVABLE, MemFlags.OFFICER_MAX_LEVEL, MemFlags.OFFICER_MAX_ELITE_SKILLS,
+            MemFlags.EXCEPTIONAL_SLEEPER_POD_OFFICER);
+
+    private NpcOfficers() {
+    }
+
+    public static void fit(CampaignFleetAPI fleet, FleetMemberAPI member, NpcTreeBuild treeBuild) {
+        if (treeBuild == null || treeBuild.identity() == null || member.getHullSpec() == null || ShipProfile.of(member).automated()) {
+            return;
+        }
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        NpcBuildIdentity identity = treeBuild.identity();
+        NpcFleetTheme theme = NpcFleetThemeRecord.themeOf(fleetMemory);
+        String personality = NpcCaptainPersonality.forBuild(roleOf(treeBuild.roleId()), NpcShipJobs.stored(fleetMemory, member), identity.band(),
+                identity.safetyOverrides(), theme != null && theme.allowsSafetyOverrides());
+        NpcOfficerFit fit = NpcOfficerFit.of(identity, treeBuild.roleId(), personality);
+        NpcOfficerFits.store(fleetMemory, member, fit);
+        apply(fleet, member, fit);
+    }
+
+    public static void refresh(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        NpcOfficerFit fit = NpcOfficerFits.stored(fleet.getMemoryWithoutUpdate(), member);
+        if (fit != null) {
+            apply(fleet, member, fit);
+        }
+    }
+
+    public static void forgetPersonality(FleetMemberAPI member) {
+        if (member.getPersonalityOverride() != null) {
+            member.setPersonalityOverride(null);
+        }
+        CampaignFleetAPI fleet = member.getFleetData() == null ? null : member.getFleetData().getFleet();
+        if (fleet != null) {
+            NpcOfficerFits.forget(fleet.getMemoryWithoutUpdate(), member);
+        }
+    }
+
+    private static void apply(CampaignFleetAPI fleet, FleetMemberAPI member, NpcOfficerFit fit) {
+        PersonAPI captain = member.getCaptain();
+        if (captain == null || captain.isDefault()) {
+            if (!Objects.equals(fit.personalityId(), member.getPersonalityOverride())) {
+                member.setPersonalityOverride(fit.personalityId());
+            }
+            return;
+        }
+        if (fit.fittedFor(captain.getId())) {
+            return;
+        }
+        NpcOfficerFits.store(fleet.getMemoryWithoutUpdate(), member, fit.forOfficer(captain.getId()));
+        if (!keepsOwnRules(fleet, member, captain)) {
+            fitOfficer(fleet, member, captain, fit);
+        }
+    }
+
+    private static void fitOfficer(CampaignFleetAPI fleet, FleetMemberAPI member, PersonAPI captain, NpcOfficerFit fit) {
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        String ownPersonality = captain.getPersonalityAPI() == null ? null : captain.getPersonalityAPI().getId();
+        String personality = NpcCaptainPersonality.officerPersonality(ownPersonality, fit.safetyOverrides());
+        if (!Objects.equals(personality, ownPersonality)) {
+            captain.setPersonality(personality);
+        }
+        NpcFleetTheme theme = NpcFleetThemeRecord.themeOf(fleetMemory);
+        FactionDoctrineAPI doctrine = doctrineOf(fleet, member);
+        NpcOfficerBuild officerBuild = NpcOfficerBuild.of(fit, roleOf(fit.roleId()), NpcShipJobs.stored(fleetMemory, member), ShipProfile.of(member),
+                theme, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()));
+        NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetLeveller.shipRandom(fleet, member, OFFICER_SEED));
+        if (captain == fleet.getCommander()) {
+            NpcCommanderSkills.lean(captain.getStats(), theme, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),
+                    NpcFleetLeveller.shipRandom(fleet, member, COMMANDER_SEED));
+        }
+    }
+
+    static boolean keepsOwnRules(CampaignFleetAPI fleet, FleetMemberAPI member, PersonAPI captain) {
+        if (captain.isPlayer() || captain.isAICore() || captain.getStats() == null || isImportant(captain) || hasOwnRuleFlag(captain)
+                || FleetDifficulties.keepsOwnOfficer(captain)) {
+            return true;
+        }
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        boolean commander = captain == fleet.getCommander() || member.isFlagship();
+        if (commander && fleetMemory != null && NpcFleetIdentity.keepsItsCommander(fleet, fleetMemory)) {
+            return true;
+        }
+        return NpcOfficerSkills.holdsOtherCombatSkills(captain.getStats());
+    }
+
+    private static NpcRole roleOf(String roleId) {
+        return roleId == null ? null : NpcRoles.byId(roleId);
+    }
+
+    private static boolean isImportant(PersonAPI captain) {
+        ImportantPeopleAPI importantPeople = Global.getSector() == null ? null : Global.getSector().getImportantPeople();
+        return importantPeople != null && importantPeople.containsPerson(captain);
+    }
+
+    private static boolean hasOwnRuleFlag(PersonAPI captain) {
+        MemoryAPI captainMemory = captain.getMemoryWithoutUpdate();
+        return captainMemory != null && OWN_RULE_FLAGS.stream().anyMatch(captainMemory::contains);
+    }
+
+    private static FactionDoctrineAPI doctrineOf(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        String factionId = FleetFactions.factionIdOf(member, fleet);
+        FactionAPI faction = factionId == null || Global.getSector() == null ? null : Global.getSector().getFaction(factionId);
+        return faction == null ? null : faction.getDoctrine();
+    }
+
+    private static List<String> skillIds(List<String> doctrineSkillIds) {
+        return doctrineSkillIds == null ? List.of() : doctrineSkillIds;
+    }
+}

@@ -1,15 +1,19 @@
 package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.charts.effect.ChartFleetDifficulty;
 import exiledsector.charts.officer.scar.ScarMemory;
 import exiledsector.charts.officer.scar.Scars;
 import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestPerson;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -75,5 +79,16 @@ class OfficerFleetsTest {
         assertEquals(0, OfficerFleets.flagshipExtraLevels(scarMemory(null, "veteran:1"), member("flagship-1")));
         assertEquals(0, OfficerFleets.flagshipExtraLevels(null, member("flagship-1")));
         assertEquals(0, OfficerFleets.flagshipExtraLevels(scarMemory("flagship-1", "veteran:1"), null));
+    }
+
+    @Test
+    void onlyAPersonCarryingAnAtlasOfficerRecordKeepsHisOwnSkillsAndPersonality() {
+        PersonAPI atlasOfficer = TestPerson.officer().build();
+        atlasOfficer.getMemoryWithoutUpdate().set(OfficerFleets.RECORD_MEMORY_KEY, "record");
+        PersonAPI ordinaryOfficer = TestPerson.officer().build();
+
+        assertTrue(ChartFleetDifficulty.INSTANCE.keepsOwnOfficer(atlasOfficer));
+        assertFalse(ChartFleetDifficulty.INSTANCE.keepsOwnOfficer(ordinaryOfficer));
+        assertFalse(OfficerFleets.isAtlasOfficer(null));
     }
 }

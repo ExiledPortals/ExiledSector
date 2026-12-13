@@ -25,6 +25,7 @@ import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.officer.NpcOfficers;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
@@ -183,6 +184,7 @@ public final class NpcFleetLeveller {
                 }
                 if (NpcTreeRecords.isLevelled(memberRecord)) {
                     apply(member, memberRecord);
+                    NpcOfficers.refresh(npcFleet, member);
                     if (!NpcLevelCaps.hasTag(member.getVariant())) {
                         NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
                         NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
@@ -218,6 +220,7 @@ public final class NpcFleetLeveller {
                 }
                 if (growingTree.isComplete()) {
                     String memberRecord = growingTree.record();
+                    NpcOfficers.fit(npcFleet, member, growingTree.treeBuild());
                     growingTree = null;
                     return memberRecord;
                 }
@@ -279,6 +282,7 @@ public final class NpcFleetLeveller {
         private final Random random;
         private final NpcSkillTreeBuilder.Growth growth;
         private String record;
+        private NpcTreeBuild treeBuild;
 
         private MemberTree(FleetMemberAPI member, FleetLevelContext fleetContext, Random random, NpcSkillTreeBuilder.Growth growth, String record) {
             this.member = member;
@@ -298,7 +302,7 @@ public final class NpcFleetLeveller {
 
         void step() {
             if (record == null && growth.step()) {
-                NpcTreeBuild treeBuild = growth.finish();
+                treeBuild = growth.finish();
                 NpcIntegratedNodes.mark(treeBuild.shipData(), NpcIntegratedNodes.count(member, fleetContext.rolledAverageSMods(), random),
                         treeBuild.integrationPriority(), random);
                 NpcStationSubsystem.grant(treeBuild.shipData(), member, fleetContext.fleetMemory(), random);
@@ -312,6 +316,10 @@ public final class NpcFleetLeveller {
 
         String record() {
             return record;
+        }
+
+        NpcTreeBuild treeBuild() {
+            return treeBuild;
         }
 
         FleetMemberAPI member() {

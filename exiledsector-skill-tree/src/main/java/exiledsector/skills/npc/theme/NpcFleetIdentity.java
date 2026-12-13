@@ -36,6 +36,7 @@ public final class NpcFleetIdentity {
             SindrianDiktatPunitiveExpedition.SDPE_FLEET, TTMercenaryAttack.TTMA_FLEET, TTMercenaryAttack.TTMA_COMMAND,
             KnightsOfLuddTakeoverExpedition.KOLT_FLEET, KnightsOfLuddTakeoverExpedition.ARMADA, LEAGUE_ENFORCER_FLAG, HEGEMONY_INVESTIGATOR_FLAG,
             SACRED_PROTECTOR_FLAG);
+    static final Set<String> FLAGS_OF_FLEETS_WITH_ORDINARY_COMMANDERS = Set.of(MemFlags.MEMORY_KEY_WAR_FLEET, MemFlags.MEMORY_KEY_RAIDER);
 
     private NpcFleetIdentity() {
     }
@@ -61,6 +62,12 @@ public final class NpcFleetIdentity {
         boolean chartFleet = FleetDifficulties.levelSeed(memory) != null || FleetDifficulties.levelRange(memory) != null
                 || FleetDifficulties.commanderIntent(memory) != null;
         return flagged || chartFleet || fleet.hasScriptOfClass(MissionFleetAutoDespawn.class) || isPersonalFleet(fleet) || NpcBounties.find(fleet) != null;
+    }
+
+    public static boolean keepsItsCommander(CampaignFleetAPI fleet, MemoryAPI memory) {
+        boolean setPiece = SET_PIECE_FLAGS.stream().filter(flag -> flag != null && !FLAGS_OF_FLEETS_WITH_ORDINARY_COMMANDERS.contains(flag))
+                .anyMatch(memory::getBoolean);
+        return setPiece || fleet.hasScriptOfClass(MissionFleetAutoDespawn.class) || isPersonalFleet(fleet) || NpcBounties.find(fleet) != null;
     }
 
     private static boolean isPersonalFleet(CampaignFleetAPI fleet) {

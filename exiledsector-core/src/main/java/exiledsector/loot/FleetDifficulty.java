@@ -1,6 +1,7 @@
 package exiledsector.loot;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 
 import java.util.List;
@@ -46,5 +47,9 @@ public interface FleetDifficulty {
 
     default String commanderIntent(MemoryAPI fleetMemory) {
         return null;
+    }
+
+    default boolean keepsOwnOfficer(PersonAPI officer) {
+        return false;
     }
 }

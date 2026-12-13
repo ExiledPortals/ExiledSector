@@ -1,6 +1,7 @@
 package exiledsector.charts.effect;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.generation.ChartTiers;
@@ -53,5 +54,10 @@ public final class ChartFleetDifficulty implements FleetDifficulty {
     @Override
     public String commanderIntent(MemoryAPI fleetMemory) {
         return OfficerFleets.declaredIntentOf(fleetMemory);
+    }
+
+    @Override
+    public boolean keepsOwnOfficer(PersonAPI officer) {
+        return OfficerFleets.isAtlasOfficer(officer);
     }
 }
