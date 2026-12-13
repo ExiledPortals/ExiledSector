@@ -1,6 +1,7 @@
 package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.ui.CustomPanelAPI;
+import exiledsector.items.Item;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.chart.StarChartBrowser;
 import org.junit.jupiter.api.AfterEach;
@@ -18,9 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 class CraftingBenchModeTest {
 
@@ -36,10 +39,10 @@ class CraftingBenchModeTest {
     private MockedStatic<StarChartStoragePanel> chartStorageMock;
     private MockedStatic<StarChartBrowser> browserMock;
     private final CraftingBench.Listener bayListener = mock(CraftingBench.Listener.class);
+    private final CraftingBenchPanel craftingBench = mock(CraftingBenchPanel.class);
 
     @BeforeEach
     void setUp() {
-        CraftingBenchPanel craftingBench = mock(CraftingBenchPanel.class);
         craftingBenchMock = Mockito.mockStatic(CraftingBenchPanel.class, invocation -> {
             if (!"open".equals(invocation.getMethod().getName())) {
                 return invocation.callRealMethod();
@@ -87,6 +90,26 @@ class CraftingBenchModeTest {
 
         assertEquals(BenchMode.HULL_ITEMS, openedMode.get());
         assertNull(benchListener.get().openTarget());
+    }
+
+    @Test
+    void theHullItemsOnlyBayLoadsTheItemItWasOpenedWith() {
+        Item benchItem = mock(Item.class);
+        CraftingBench bay = CraftingBench.openHullItemsOnly(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
+
+        bay.load(benchItem);
+
+        verify(craftingBench).load(same(benchItem), any());
+    }
+
+    @Test
+    void aClosedBayLoadsNothing() {
+        CraftingBench bay = CraftingBench.openHullItemsOnly(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
+        bay.close();
+
+        bay.load(mock(Item.class));
+
+        verify(craftingBench, never()).load(any(), any());
     }
 
     @Test

@@ -665,6 +665,10 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         return Keyboard.isCreated() && (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL));
     }
 
+    static boolean shiftHeld() {
+        return Keyboard.isCreated() && (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT));
+    }
+
     final void closeConfirm() {
         ConfirmDialog closedDialog = removeConfirm();
         if (closedDialog != null && closedDialog.onClosed != null) {

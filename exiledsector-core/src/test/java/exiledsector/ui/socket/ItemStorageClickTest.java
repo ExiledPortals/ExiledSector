@@ -19,4 +19,19 @@ class ItemStorageClickTest {
                                                                        boolean disassembling, boolean clickable) {
         assertEquals(clickable, ItemStoragePanel.clickable(installed, loadsIntoBench, disassembling));
     }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+            "a ctrl+shift click on the storage tab, true, false, false, false, false, true",
+            "a plain click, false, false, false, false, false, false",
+            "a ctrl+shift click in a bench picker, true, true, false, false, false, false",
+            "a ctrl+shift click with the bench already open, true, false, true, false, false, false",
+            "a ctrl+shift click while disassembling, true, false, false, true, false, false",
+            "a ctrl+shift click behind a confirm dialog, true, false, false, false, true, false"
+    })
+    void ctrlShiftClickOpensTheBenchOnlyFromTheStorageTabWhenNothingElseIsOpen(String situation, boolean shortcutHeld, boolean pickerMode,
+                                                                                boolean benchOpen, boolean disassembling, boolean confirmOpen,
+                                                                                boolean opensOnBench) {
+        assertEquals(opensOnBench, ItemStoragePanel.opensOnBench(shortcutHeld, pickerMode, benchOpen, disassembling, confirmOpen));
+    }
 }

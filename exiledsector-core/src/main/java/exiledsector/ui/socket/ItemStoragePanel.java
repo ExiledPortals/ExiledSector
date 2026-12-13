@@ -160,7 +160,7 @@ public final class ItemStoragePanel extends HoloPanel {
     private String disassembledNotice;
     private ItemKind kindFilter;
     private Predicate<Item> targetFits = ANY_ITEM;
-    private Runnable modifyHandler;
+    private Consumer<Item> modifyHandler;
     private boolean pickerMode;
     private String titleKey = "ui.socketStorage.title";
     private boolean sectionItemsOnly;
@@ -221,7 +221,7 @@ public final class ItemStoragePanel extends HoloPanel {
         attach(placement);
     }
 
-    public void setModifyHandler(Runnable handler) {
+    public void setModifyHandler(Consumer<Item> handler) {
         modifyHandler = handler;
     }
 
@@ -490,7 +490,7 @@ public final class ItemStoragePanel extends HoloPanel {
         if (id == Control.CLOSE) {
             close();
         } else if (id == Control.CRAFTING_BENCH) {
-            toggleCraftingBench();
+            toggleCraftingBench(null);
         } else if (id == Control.DISASSEMBLY_MODE) {
             disassemblyModePressed();
         } else if (id == Control.RESET_FILTERS) {
@@ -723,6 +723,10 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void cellClicked(ItemStorageRow row) {
+        if (opensOnBench(ctrlHeld() && shiftHeld(), pickerMode, craftingBenchPanel != null, disassembly.active(), isConfirmOpen())) {
+            queue(() -> toggleCraftingBench(row.item()));
+            return;
+        }
         if (!isConfirmOpen() && offersTransfer(row)) {
             queue(() -> {
                 if (row.item() == selectedItem) {
@@ -748,6 +752,10 @@ public final class ItemStoragePanel extends HoloPanel {
 
     private boolean loadsIntoBench() {
         return pickerMode || craftingBenchPanel != null;
+    }
+
+    static boolean opensOnBench(boolean shortcutHeld, boolean pickerMode, boolean benchOpen, boolean disassembling, boolean confirmOpen) {
+        return shortcutHeld && !pickerMode && !benchOpen && !disassembling && !confirmOpen;
     }
 
     static boolean clickable(boolean installed, boolean loadsIntoBench, boolean disassembling) {
@@ -794,13 +802,13 @@ public final class ItemStoragePanel extends HoloPanel {
         return craftingBenchPanel != null || (fadingCraftingBenchPanel != null && fadingCraftingBenchPanel.isVisible());
     }
 
-    private void toggleCraftingBench() {
+    private void toggleCraftingBench(Item benchItem) {
         if (craftingBenchPanel != null) {
             craftingBenchPanel.close();
             return;
         }
         if (modifyHandler != null) {
-            modifyHandler.run();
+            modifyHandler.accept(benchItem);
             return;
         }
         if (selectedItem != null) {
@@ -863,6 +871,9 @@ public final class ItemStoragePanel extends HoloPanel {
                         }
                     }
                 });
+        if (benchItem != null) {
+            craftingBenchPanel.load(benchItem);
+        }
     }
 
     private final class InlineBenchTutorialScreen implements CraftingBenchTutorial.Screen {

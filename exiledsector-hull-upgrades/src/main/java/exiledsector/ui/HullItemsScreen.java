@@ -350,7 +350,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         storage.opened(storagePanel, sectionEditor.revision());
     }
 
-    private void openBay() {
+    private void openBay(Item benchItem) {
         if (!storage.isOpen() || bay != null || fade.closing()) {
             return;
         }
@@ -373,6 +373,9 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
                 sectionsDisplay.hideTooltip();
             }
         });
+        if (benchItem != null) {
+            bay.load(benchItem);
+        }
     }
 
     private void showCrafted(Item craftedItem) {

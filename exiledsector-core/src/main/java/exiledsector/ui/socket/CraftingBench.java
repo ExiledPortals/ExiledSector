@@ -299,6 +299,17 @@ public final class CraftingBench {
         return !closing;
     }
 
+    public void load(Item item) {
+        if (closing || benchPanel == null) {
+            return;
+        }
+        benchPanel.load(item, loaded -> {
+            if (picker != null) {
+                picker.changed(loaded);
+            }
+        });
+    }
+
     public Item craftedItem() {
         return craftedItem;
     }
