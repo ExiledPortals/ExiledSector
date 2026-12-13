@@ -20,6 +20,7 @@ import exiledsector.skills.ShipSections;
 import exiledsector.ui.decoration.InspectedShip;
 import exiledsector.ui.decoration.RefitShipPortrait;
 import exiledsector.ui.decoration.ShipAnchors;
+import exiledsector.ui.decoration.ShipModuleParts;
 import exiledsector.ui.refit.RefitFleetList;
 import exiledsector.ui.refit.RefitScreenLayout;
 import exiledsector.ui.section.SectionLayout;
@@ -67,6 +68,11 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
     private FleetMemberAPI member;
     private ShipVariantAPI variant;
     private RefitShipPortrait portrait;
+    private ModularHull modularHull;
+    private ShipModuleParts moduleParts;
+    private ShipModuleParts.Part shownPart;
+    private ShipModuleParts.Part hoveredPart;
+    private RefitShipPortrait shownModulePortrait;
     private ShipAnchors sectionAnchors;
     private SectionLayout.ShipExtent shipExtent;
     private float settledShipZoom;
@@ -111,8 +117,15 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         HullItemsRefitButton.adoptShownRecord(shownMember, shownVariant);
         member = shownMember;
         variant = shownVariant;
-        portrait = RefitShipPortrait.of(member, variant);
-        sectionAnchors = portrait == null ? null : ShipAnchors.of(portrait);
+        modularHull = ModularHull.of(member, variant, modularHull);
+        shownPart = modularHull == null ? null : new ShipModuleParts.Part(modularHull.slotOf(member));
+        hoveredPart = null;
+        portrait = modularHull == null ? RefitShipPortrait.of(member, variant)
+                : RefitShipPortrait.of(modularHull.parentMember(), modularHull.parentVariant());
+        shownModulePortrait = shownPart == null || shownPart.equals(ShipModuleParts.Part.PARENT) ? null : RefitShipPortrait.of(member, variant);
+        moduleParts = modularHull == null || portrait == null ? null
+                : ShipModuleParts.of(portrait, modularHull.parentVariant(), modularHull.moduleSlots());
+        sectionAnchors = portrait == null ? null : moduleParts == null ? ShipAnchors.of(portrait) : moduleParts.anchors(shownPart);
         SectionLayout.ShipExtent naturalExtent = portrait == null ? SectionLayout.ShipExtent.square(0f)
                 : new SectionLayout.ShipExtent(portrait.halfWidthPixels(1f), portrait.halfLengthPixels(1f));
         settledShipZoom = HullItemsLayout.settledShipZoom(layout, naturalExtent);
@@ -158,6 +171,42 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         }));
     }
 
+    private void switchPart(ShipModuleParts.Part part) {
+        ModularHull.PartShip target = modularHull == null ? null : modularHull.ship(part.slotId());
+        if (target == null || switchingShip || target.member() == member || fade.closing()) {
+            return;
+        }
+        switchingShip = true;
+        hoveredPart = null;
+        SkillTreeSounds.play("ui_button_pressed");
+        sectionsDisplay.hideTooltip();
+        Global.getSector().addTransientScript(new RefitShipSwitch(target.member(), RefitButtonAdder::getRequiresVariantUpdate,
+                partMember -> new RefitFleetList.Shown(partMember, target.variant()), shown -> {
+            switchingShip = false;
+            if (!fade.closing()) {
+                showShip(shown.member(), shown.variant());
+            }
+        }));
+    }
+
+    private ShipModuleParts.Part switchablePartAt(float x, float y) {
+        if (moduleParts == null || portrait == null || switchingShip || contentLevel < 0.5f || bay != null || pointerOverPanel || tutorial.isRunning()
+                || !insideFrame(x, y) || overReservedBanner.contains(x, y) || sectionIndexAt(x, y) >= 0) {
+            return null;
+        }
+        ShipModuleParts.Part part = moduleParts.partAt(portrait.at(shipCentreX(), layout.shipCentreY(), shipZoom()), x, y);
+        return part == null || part.equals(shownPart) ? null : part;
+    }
+
+    private void cleanupPortraits() {
+        if (portrait != null) {
+            portrait.cleanup();
+        }
+        if (shownModulePortrait != null) {
+            shownModulePortrait.cleanup();
+        }
+    }
+
     private void followRefitScreenShip() {
         FleetMemberAPI refitMember = refitAdder == null ? null : refitAdder.getMember();
         if (refitMember == lastRefitMember) {
@@ -175,9 +224,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         sectionsDisplay.hideTooltip();
         storage.stopPlacing();
         clearTarget();
-        if (portrait != null) {
-            portrait.cleanup();
-        }
+        cleanupPortraits();
         layout = RefitScreenLayout.measure();
         loadShip(shownMember, shownVariant);
         startEditing();
@@ -218,6 +265,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             storage.refresh(sectionEditor.revision());
         }
         bayDim = Fade.step(bayDim, bay != null, amount / OPEN_SECONDS);
+        hoveredPart = fade.closing() ? null : switchablePartAt(mouseX, mouseY);
         overReservedBanner.update(amount, sectionEditor.takeRefusal(), sectionEditor.revision(), member, variant);
         sectionsDisplay.advance(amount, mouseX, mouseY, contentLevel >= 0.5f && !pointerOverPanel && bay == null && tutorial.pointerReaches(mouseX, mouseY)
                 && !overReservedBanner.contains(mouseX, mouseY));
@@ -228,9 +276,7 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
             tutorial.stop();
             tutorialButton.dispose();
             sectionsDisplay.hideTooltip();
-            if (portrait != null) {
-                portrait.cleanup();
-            }
+            cleanupPortraits();
             patternShipPortraits.cleanup();
             if (levelNotice != null) {
                 levelNotice.dispose();
@@ -540,6 +586,11 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         if (overReservedBanner.contains(x, y)) {
             return;
         }
+        ShipModuleParts.Part clickedPart = switchablePartAt(x, y);
+        if (clickedPart != null) {
+            switchPart(clickedPart);
+            return;
+        }
         int sectionIndex = sectionIndexAt(x, y);
         if (patternsPanel != null) {
             if (sectionIndex >= 0) {
@@ -691,8 +742,12 @@ final class HullItemsScreen extends BaseCustomUIPanelPlugin {
         if (portrait != null) {
             float shipX = shipCentreX();
             float shipZoom = shipZoom();
-            portrait.draw(shipX, layout.shipCentreY(), shipZoom, frameAlpha);
             InspectedShip ship = portrait.at(shipX, layout.shipCentreY(), shipZoom);
+            if (moduleParts == null) {
+                portrait.draw(shipX, layout.shipCentreY(), shipZoom, frameAlpha);
+            } else {
+                moduleParts.draw(ship, shownPart, shownModulePortrait, hoveredPart, frameAlpha);
+            }
             sectionsDisplay.render(ship, sectionAnchors, shipExtent, alphaMult * Fade.smooth(contentLevel), screenLayout.sectionBounds(), storage.placingItem(), storage.target());
         }
         tutorialButton.render(mouseX, mouseY, alphaMult * Fade.smooth(contentLevel));

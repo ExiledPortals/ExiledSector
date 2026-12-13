@@ -33,6 +33,17 @@ public final class ShipAnchors {
         return of(portrait.hullSpec(), portrait.visuals(), portrait.spriteWidth(), portrait.spriteHeight());
     }
 
+    ShipAnchors placedOn(HullModule module) {
+        double angleRad = Math.toRadians(module.angleDeg());
+        float angleCos = (float) Math.cos(angleRad);
+        float angleSin = (float) Math.sin(angleRad);
+        Map<ShipSection, HullPoint> placed = new EnumMap<>(ShipSection.class);
+        anchorsBySection.forEach((section, anchor) -> placed.put(section, new HullPoint(
+                module.forwardOffset() + HullFrame.rotatedX(anchor.forward(), anchor.left(), angleCos, angleSin),
+                module.leftOffset() + HullFrame.rotatedY(anchor.forward(), anchor.left(), angleCos, angleSin))));
+        return new ShipAnchors(placed);
+    }
+
     static ShipAnchors of(ShipHullSpecAPI hullSpec, FleetHullVisuals visuals, float spriteWidth, float spriteHeight) {
         float centreY = visuals.hasCenter() ? visuals.centerY() : spriteHeight / 2f;
         float frontExtent = Math.max(1f, spriteHeight - centreY);

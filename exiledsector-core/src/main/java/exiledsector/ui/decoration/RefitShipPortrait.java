@@ -6,6 +6,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 
+import java.awt.Color;
+
 public final class RefitShipPortrait {
 
     static final float REFIT_FACING_DEG = 90f;
@@ -57,6 +59,10 @@ public final class RefitShipPortrait {
         return new RefitShipPortrait(spritePath, texture.getWidth(), texture.getHeight(), visuals, HullEngines.of(variant), hullSpec);
     }
 
+    String spritePath() {
+        return spritePath;
+    }
+
     ShipHullSpecAPI hullSpec() {
         return hullSpec;
     }
@@ -88,15 +94,18 @@ public final class RefitShipPortrait {
     }
 
     public void draw(float imageCentreX, float imageCentreY, float zoom, float alpha) {
+        drawAtPivot(pivotX(imageCentreX, zoom), pivotY(imageCentreY, zoom), zoom, REFIT_FACING_DEG, alpha, Color.WHITE);
+    }
+
+    void drawAtPivot(float pivotScreenX, float pivotScreenY, float zoom, float facingDeg, float alpha, Color tint) {
         if (alpha <= 0f) {
             return;
         }
         VanillaShipView view = vanillaView();
-        if (view != null && view.draw(pivotX(imageCentreX, zoom), pivotY(imageCentreY, zoom), zoom, REFIT_FACING_DEG, alpha)) {
+        if (view != null && view.draw(pivotScreenX, pivotScreenY, zoom, facingDeg, alpha, tint)) {
             return;
         }
-        engines.drawHull(spriteCache, spritePath, pivotX(imageCentreX, zoom), pivotY(imageCentreY, zoom), spriteWidth * zoom, spriteHeight * zoom,
-                zoom, REFIT_FACING_DEG, alpha);
+        engines.drawHull(spriteCache, spritePath, pivotScreenX, pivotScreenY, spriteWidth * zoom, spriteHeight * zoom, zoom, facingDeg, alpha);
     }
 
     public void cleanup() {

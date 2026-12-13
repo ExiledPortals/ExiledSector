@@ -28,9 +28,13 @@ public final class RefitModuleTabs {
         }
     }
 
-    private static String dockedShipId(FleetMemberAPI member, ShipVariantAPI variant) {
-        String dockedShipId = ShipRecords.taggedShipId(variant);
+    public static String dockedShipIdOf(ShipVariantAPI moduleVariant) {
+        String dockedShipId = ShipRecords.taggedShipId(moduleVariant);
         return dockedShipId != null && !ShipRecords.isModuleRecordId(dockedShipId) && ShipSkillDataManager.find(dockedShipId) != null
-                && isModuleTab(member) ? dockedShipId : null;
+                ? dockedShipId : null;
+    }
+
+    private static String dockedShipId(FleetMemberAPI member, ShipVariantAPI variant) {
+        return isModuleTab(member) ? dockedShipIdOf(variant) : null;
     }
 }
