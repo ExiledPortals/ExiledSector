@@ -3,6 +3,7 @@ package exiledsector.skills.npc.build;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 
@@ -76,7 +77,9 @@ final class NpcPathAllocator {
 
     private void commit(List<NpcPathStep> placedSteps) {
         for (NpcPathStep step : placedSteps) {
-            context.momentum().record(AllocatedNode.planned(step.node(), step.option()).effectiveType());
+            SkillType effectiveType = AllocatedNode.planned(step.node(), step.option()).effectiveType();
+            context.momentum().record(effectiveType);
+            context.recordPlaced(step.node(), effectiveType);
             factionVolume.recordTaken(step.node());
         }
         budget.passHalfwayIfReached();

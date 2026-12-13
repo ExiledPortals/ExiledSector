@@ -3,6 +3,9 @@ package exiledsector.skills.npc.build;
 import exiledsector.data.WeightedPick;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcRangeBand;
+import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
@@ -30,6 +33,9 @@ final class NpcRoleChoice {
     private final NpcNodeScoring scoring;
     private final NpcFactionVolume factionVolume;
     private final Map<String, Float> roleBias;
+    private NpcRole chosenPrimary;
+    private NpcRole chosenSecondary;
+    private Map<NpcRole, Float> weightByRole = Map.of();
 
     NpcRoleChoice(NpcBuildContext context, NpcNodeBudget budget, NpcNodeScoring scoring, NpcFactionVolume factionVolume,
                   Map<String, Float> roleBias) {
@@ -40,33 +46,64 @@ final class NpcRoleChoice {
         this.roleBias = roleBias;
     }
 
-    NpcRole choose() {
+    NpcRole choosePrimary(boolean safetyOverridesShip) {
         if (budget.remaining() <= 0) {
             return null;
         }
-        Map<NpcRole, Float> weightByRole = new LinkedHashMap<>();
+        weightByRole = new LinkedHashMap<>();
+        NpcBuildIdentity identity = context.identity();
         for (NpcRole role : NpcRoles.all()) {
-            weightByRole.put(role, roleWeight(role));
+            boolean admitted = identity.admitsRole(role, context.weaponShare()) && (!safetyOverridesShip || NpcSafetyOverrides.roleAllows(role));
+            weightByRole.put(role, admitted ? roleWeight(role) : 0f);
         }
-        NpcRole primaryRole = WeightedPick.pick(weightByRole, context.random());
-        if (primaryRole == null) {
-            return null;
-        }
-        String rootId = context.rootId();
-        NpcRelevance relevance = scoring.shipRelevance().withRoleFocus(primaryRole.focus(), 1f);
-        Set<String> focusKeys = new LinkedHashSet<>(primaryRole.focusKeys());
-        context.log(rootId, NpcBuildStep.ROLE_CHOSEN + primaryRole.id());
-        if (budget.total() >= SECONDARY_ROLE_NODE_COUNT) {
-            weightByRole.remove(primaryRole);
-            NpcRole secondaryRole = WeightedPick.pick(weightByRole, context.random());
-            if (secondaryRole != null) {
-                relevance = relevance.withRoleFocus(secondaryRole.focus(), SECONDARY_ROLE_SHARE);
-                focusKeys.addAll(secondaryRole.focusKeys());
-                context.log(rootId, NpcBuildStep.SECONDARY_ROLE_CHOSEN + secondaryRole.id());
+        if (weightByRole.values().stream().noneMatch(weight -> weight > 0f)) {
+            for (NpcRole role : NpcRoles.all()) {
+                weightByRole.put(role, roleWeight(role));
             }
         }
+        chosenPrimary = WeightedPick.pick(weightByRole, context.random());
+        if (chosenPrimary != null) {
+            context.log(context.rootId(), NpcBuildStep.ROLE_CHOSEN + chosenPrimary.id());
+        }
+        return chosenPrimary;
+    }
+
+    void chooseSecondary(boolean safetyOverridesBuild) {
+        if (chosenPrimary == null || budget.total() < SECONDARY_ROLE_NODE_COUNT) {
+            return;
+        }
+        Map<NpcRole, Float> secondaryWeightByRole = new LinkedHashMap<>(weightByRole);
+        secondaryWeightByRole.remove(chosenPrimary);
+        if (safetyOverridesBuild) {
+            secondaryWeightByRole.keySet().removeIf(role -> !NpcSafetyOverrides.roleAllows(role));
+        }
+        chosenSecondary = WeightedPick.pick(secondaryWeightByRole, context.random());
+        if (chosenSecondary != null) {
+            context.log(context.rootId(), NpcBuildStep.SECONDARY_ROLE_CHOSEN + chosenSecondary.id());
+        }
+    }
+
+    void focusScoring(NpcRangeBand band) {
+        if (chosenPrimary == null) {
+            return;
+        }
+        NpcRelevance relevance = scoring.shipRelevance().withRoleFocus(withinBand(chosenPrimary.focus(), band), 1f);
+        Set<String> focusKeys = new LinkedHashSet<>(chosenPrimary.focusKeys());
+        if (chosenSecondary != null) {
+            relevance = relevance.withRoleFocus(withinBand(chosenSecondary.focus(), band), SECONDARY_ROLE_SHARE);
+            focusKeys.addAll(chosenSecondary.focusKeys());
+        }
         scoring.focusOnRoles(relevance, focusKeys);
-        return primaryRole;
+    }
+
+    private static Map<String, Float> withinBand(Map<String, Float> roleFocus, NpcRangeBand band) {
+        if (band == NpcRangeBand.NONE) {
+            return roleFocus;
+        }
+        Map<String, Float> focusWithoutRange = new LinkedHashMap<>(roleFocus);
+        focusWithoutRange.remove(NpcRangeBand.LONG.npcTag());
+        focusWithoutRange.remove(NpcRangeBand.CLOSE.npcTag());
+        return focusWithoutRange;
     }
 
     private float roleWeight(NpcRole role) {

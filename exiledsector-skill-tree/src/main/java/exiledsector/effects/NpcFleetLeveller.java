@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
+import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import exiledsector.Seeds;
@@ -23,6 +24,8 @@ import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
+import exiledsector.skills.npc.identity.NpcSafetyOverrides;
+import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcLevelCaps;
@@ -272,7 +275,8 @@ public final class NpcFleetLeveller {
                 NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources,
                 fleetContext.grantedNodeIds())
                 .withFleetBuild(NpcWeaponShare.of(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
-                .withPersonality(expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random));
+                .withPersonality(expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random))
+                .withHullFrame(NpcHullFrame.of(member, shipProfile));
     }
 
     record FleetLevelContext(MemoryAPI fleetMemory, String chartSeed, String seedPrefix, List<Integer> playerShipPowers,
@@ -362,11 +366,22 @@ public final class NpcFleetLeveller {
         NpcTreeTag.removeAll(ownedVariant);
         ownedVariant.addTag(treeTag);
         stripConflictingHullMods(ownedVariant, SkillDataResolver.resolve(member, ownedVariant));
+        stripImpossibleSafetyOverrides(member, ownedVariant);
         if (!ownedVariant.hasHullMod(SkillTreeHullMod.ID)) {
             ownedVariant.addMod(SkillTreeHullMod.ID);
         }
         ShipTreeSync.syncVariant(member, ownedVariant);
         member.setStatUpdateNeeded(true);
+    }
+
+    private static void stripImpossibleSafetyOverrides(FleetMemberAPI member, ShipVariantAPI variant) {
+        if (!variant.hasHullMod(HullMods.SAFETYOVERRIDES) || !NpcHullMods.of(variant).removable().contains(HullMods.SAFETYOVERRIDES)) {
+            return;
+        }
+        ShipProfile profile = ShipProfile.of(member);
+        if (!NpcSafetyOverrides.possibleOn(profile, NpcHullFrame.of(member, profile))) {
+            variant.removeMod(HullMods.SAFETYOVERRIDES);
+        }
     }
 
     private static void stripConflictingHullMods(ShipVariantAPI variant, ShipSkillData shipData) {

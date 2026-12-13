@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.build;
 
+import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TreeSearch;
 
@@ -9,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-final class NpcReach {
+final class NpcReach implements NpcRouteScores.RouteTree {
 
     private final TreeSearch treeSearch;
     private final NpcBuildContext context;
@@ -62,8 +63,29 @@ final class NpcReach {
         return reaches(nodeId) ? treeSearch.cost(nodeId) : Double.MAX_VALUE;
     }
 
-    String parent(String nodeId) {
+    @Override
+    public String parent(String nodeId) {
         return treeSearch.parent(nodeId);
+    }
+
+    @Override
+    public boolean placed(String nodeId) {
+        return context.shipData().isAllocated(nodeId);
+    }
+
+    @Override
+    public boolean jump(String nodeId) {
+        return treeSearch.isJump(nodeId);
+    }
+
+    @Override
+    public SkillType effectiveType(String nodeId) {
+        return AllocatedNode.planned(context.node(nodeId), option(nodeId)).effectiveType();
+    }
+
+    @Override
+    public double nodeScore(String nodeId) {
+        return score(nodeId);
     }
 
     int newNodesTo(String targetId) {

@@ -13,6 +13,7 @@ import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
+import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
 import exiledsector.skills.npc.build.NpcSkillTreeBuilder;
@@ -123,7 +124,8 @@ final class NpcFleetStep extends CampaignStep {
                 member.getHullSpec().getHullId(), NpcFocus.of(options.factionId(), member.getHullSpec().getShipSystemId(), member.getHullSpec().getShipDefenseId()),
                 List.of())
                 .withFleetBuild(NpcWeaponShare.of(member.getVariant()), Map.of())
-                .withPersonality(Personalities.RECKLESS);
+                .withPersonality(Personalities.RECKLESS)
+                .withHullFrame(NpcHullFrame.of(member, ShipProfile.of(member)));
         NpcTreeBuild treeBuild = NpcSkillTreeBuilder.generate(request, random);
         NpcIntegratedNodes.mark(treeBuild.shipData(), NpcIntegratedNodes.count(member, 0, random), treeBuild.integrationPriority(), random);
         return NpcTreeTag.encode(treeBuild.shipData(), treeBuild.roleId());

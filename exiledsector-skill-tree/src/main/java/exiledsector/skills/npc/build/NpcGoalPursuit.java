@@ -48,18 +48,47 @@ final class NpcGoalPursuit {
         }
         NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
         List<String> candidates = goalCandidates(reach, budget.directionAllowance());
-        String pickedNodeId = WeightedPick.pickOrUniform(candidates,
-                nodeId -> NpcNodeScoring.sharpened(payoffWeight(primaryRole, reach, nodeId)), context.random());
+        candidates.removeIf(nodeId -> namedPayoff(primaryRole, reach, nodeId) && !anchorsOn(reach, nodeId));
+        String pickedNodeId;
+        if (candidates.stream().anyMatch(nodeId -> namedPayoff(primaryRole, reach, nodeId))) {
+            pickedNodeId = WeightedPick.pickOrUniform(candidates,
+                    nodeId -> NpcNodeScoring.sharpened(payoffWeight(primaryRole, reach, nodeId)), context.random());
+        } else {
+            pickedNodeId = highestScoringAnchor(reach, candidates);
+        }
         if (pickedNodeId != null && allocator.allocateOrReject(reach, pickedNodeId, NpcBuildStep.PAYOFF, NpcBuildStep.PATH_TO_PAYOFF)) {
             payoffNodeId = pickedNodeId;
         }
     }
 
     private double payoffWeight(NpcRole primaryRole, NpcReach reach, String nodeId) {
-        SkillNode node = context.node(nodeId);
+        boolean named = namedPayoff(primaryRole, reach, nodeId);
+        return scoring.score(context.node(nodeId), reach.option(nodeId)) * (named ? PAYOFF_WEIGHT : UNBIASED);
+    }
+
+    private boolean namedPayoff(NpcRole primaryRole, NpcReach reach, String nodeId) {
         SkillType option = reach.option(nodeId);
-        boolean named = primaryRole.isPayoff(node.getType().getId()) || option != null && primaryRole.isPayoff(option.getId());
-        return scoring.score(node, option) * (named ? PAYOFF_WEIGHT : UNBIASED);
+        return primaryRole.isPayoff(context.node(nodeId).getType().getId()) || option != null && primaryRole.isPayoff(option.getId());
+    }
+
+    private boolean anchorsOn(NpcReach reach, String nodeId) {
+        return context.identity().anchorsOn(reach.effectiveType(nodeId));
+    }
+
+    private String highestScoringAnchor(NpcReach reach, List<String> candidates) {
+        String bestNodeId = null;
+        double bestScore = 0d;
+        for (String nodeId : candidates) {
+            if (!anchorsOn(reach, nodeId)) {
+                continue;
+            }
+            double candidateScore = scoring.score(context.node(nodeId), reach.option(nodeId));
+            if (bestNodeId == null || candidateScore > bestScore) {
+                bestNodeId = nodeId;
+                bestScore = candidateScore;
+            }
+        }
+        return bestNodeId;
     }
 
     boolean pursueNextFirstGoal() {
@@ -67,7 +96,7 @@ final class NpcGoalPursuit {
             return false;
         }
         NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
-        String goalNodeId = pickGoal(reach, nodeId -> takenFirst(reach, nodeId));
+        String goalNodeId = pickGoal(reach, candidates(reach, budget.remaining(), NpcGoalTier::isGoal), nodeId -> takenFirst(reach, nodeId));
         if (goalNodeId == null) {
             return false;
         }
@@ -86,7 +115,7 @@ final class NpcGoalPursuit {
             return;
         }
         NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
-        String goalNodeId = pickGoal(reach, nodeId -> factionVolume.contains(context.node(nodeId)));
+        String goalNodeId = pickGoal(reach, goalCandidates(reach, budget.remaining()), nodeId -> factionVolume.contains(context.node(nodeId)));
         if (goalNodeId != null) {
             allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.FACTION_GOAL, NpcBuildStep.PATH_TO_GOAL);
         }
@@ -107,14 +136,16 @@ final class NpcGoalPursuit {
         return true;
     }
 
-    private String pickGoal(NpcReach reach, Predicate<String> wanted) {
-        List<String> candidates = new ArrayList<>(goalCandidates(reach, budget.remaining()));
+    private String pickGoal(NpcReach reach, List<String> goalCandidates, Predicate<String> wanted) {
+        List<String> candidates = new ArrayList<>(goalCandidates);
         candidates.removeIf(wanted.negate());
         return WeightedPick.pickOrUniform(candidates, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)), context.random());
     }
 
     private List<String> goalCandidates(NpcReach reach, int allowance) {
-        return candidates(reach, allowance, NpcGoalTier::isGoal);
+        List<String> candidates = candidates(reach, allowance, NpcGoalTier::isGoal);
+        candidates.removeIf(nodeId -> !scoring.suppliesGoal(context.node(nodeId), reach.option(nodeId)));
+        return candidates;
     }
 
     private boolean fillOne(NpcReach reach) {
