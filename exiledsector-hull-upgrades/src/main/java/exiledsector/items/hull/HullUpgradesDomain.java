@@ -36,10 +36,17 @@ import java.util.List;
 
 public final class HullUpgradesDomain implements ExiledSectorDomain {
 
+    public static final String ID = "hullUpgrades";
+
     public HullUpgradesDomain() {
         ShipSection.all().forEach(section -> SlotItemEffect.register(SocketedItem.HULL_ITEM, section.id(), section::displayName));
         ItemStore.absorbStacksWith(RefitSchematic.STACK_ABSORBER);
         ItemStore.absorbStacksWith(MasterSchematic.STACK_ABSORBER);
+    }
+
+    @Override
+    public String id() {
+        return ID;
     }
 
     @Override

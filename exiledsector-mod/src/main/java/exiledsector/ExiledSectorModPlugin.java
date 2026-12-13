@@ -57,6 +57,7 @@ import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.custody.SocketLossListener;
 import exiledsector.items.hull.SectionFitMigration;
 import exiledsector.items.drop.UniqueSourceCheck;
+import exiledsector.npc.grant.NpcGrantInflationListener;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTreeDomain;
@@ -183,6 +184,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         sector.getListenerManager().addListener(new TechMiningItemListener(), true);
         sector.getListenerManager().addListener(new LootAlertListener(), true);
         sector.getListenerManager().addListener(new MarketItemStock(), true);
+        sector.getListenerManager().addListener(new NpcGrantInflationListener(), true);
         MarketBench.install(sector);
         RecoveryDModAvoidance.install(sector);
         DOMAINS.forEach(ExiledSectorDomain::afterLootListeners);

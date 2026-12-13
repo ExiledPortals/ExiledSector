@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.effect.ChartPlayerModifiers;
 import exiledsector.compat.Guarded;
 import exiledsector.charts.ChartIds;
@@ -48,6 +49,7 @@ public final class ChartLoadSweep {
         Guarded.run(ChartLoadSweep::stepFailed, "remove scripts, listeners and intel of dead runs", () -> removeDeadRunObjects(sector));
         Guarded.run(ChartLoadSweep::stepFailed, "lift chart effects outside the run's system", () -> liftEffectsOutsideSystem(sector));
         Guarded.run(ChartLoadSweep::stepFailed, "catch up on the objective", () -> ChartObjectives.reconcile(sector));
+        Guarded.run(ChartLoadSweep::stepFailed, "move old enemy grants into the shared NPC grants", () -> ChartEnemyShipEffects.moveLegacyGrants(sector));
     }
 
     public static void liftEffectsOutsideSystem(SectorAPI sector) {

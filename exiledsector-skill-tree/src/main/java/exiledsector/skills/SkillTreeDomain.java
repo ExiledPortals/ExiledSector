@@ -123,7 +123,13 @@ import java.util.function.Predicate;
 
 public final class SkillTreeDomain implements ExiledSectorDomain {
 
+    public static final String ID = "skillTree";
     public static final List<String> LOCALISED_HULLMODS = List.of(SkillConflictWarningHullMod.ID);
+
+    @Override
+    public String id() {
+        return ID;
+    }
 
     @Override
     public boolean enabled() {

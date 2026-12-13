@@ -12,6 +12,7 @@ import exiledsector.charts.layout.abyss.AbyssArt;
 import exiledsector.charts.effect.ChartEnemyInflationListener;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.effect.ChartFleetDifficulty;
+import exiledsector.charts.effect.ChartLegacyGrants;
 import exiledsector.charts.effect.ChartPlayerModifierSource;
 import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.charts.loot.ChartStorageTransfer;
@@ -57,6 +58,8 @@ import exiledsector.items.starchart.WormholeTechItems;
 import exiledsector.loot.FleetDifficulty;
 import exiledsector.loot.LootSource;
 import exiledsector.loot.LootTakenListener;
+import exiledsector.npc.grant.NpcGrantMigration;
+import exiledsector.npc.grant.NpcGrantOrigin;
 import exiledsector.ui.cargo.BiomeItemIconLooks;
 import exiledsector.ui.cargo.CatalystIconFx;
 import exiledsector.ui.cargo.InfusedFeedstockIconLooks;
@@ -79,7 +82,14 @@ import static exiledsector.ExiledSector.MOD_ID;
 
 public final class StarChartsDomain implements ExiledSectorDomain {
 
+    public static final String ID = "starCharts";
+
     private boolean loadingNewGame;
+
+    @Override
+    public String id() {
+        return ID;
+    }
 
     @Override
     public boolean enabled() {
@@ -89,6 +99,16 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public List<ShipEffectSource> shipEffectSources() {
         return List.of(ChartPlayerModifierSource.INSTANCE, ChartEnemyShipEffects.INSTANCE, ScarEffectSource.INSTANCE);
+    }
+
+    @Override
+    public List<NpcGrantOrigin> npcGrantOrigins() {
+        return List.of(ChartEnemyShipEffects.GRANT_ORIGIN);
+    }
+
+    @Override
+    public List<NpcGrantMigration> npcGrantMigrations() {
+        return List.of(ChartLegacyGrants.INSTANCE);
     }
 
     @Override
