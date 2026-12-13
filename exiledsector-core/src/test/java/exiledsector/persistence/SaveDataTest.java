@@ -14,7 +14,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,10 +30,22 @@ class SaveDataTest {
         Global.LOADING_SAVE = false;
     }
 
+    private void playTheRunningGame() {
+        game.persistentData().put("key", "running game");
+        SaveData.findOrNull("key", String.class);
+    }
+
+    private Map<String, Object> installTheLoadedSave() {
+        SectorAPI loadedSector = mock(SectorAPI.class);
+        Map<String, Object> loadedData = new HashMap<>(Map.of("key", "loaded save"));
+        when(loadedSector.getPersistentData()).thenReturn(loadedData);
+        when(Global.getSector()).thenReturn(loadedSector);
+        return loadedData;
+    }
+
     @Test
     void whileASaveIsReadOverTheRunningGameItsDataIsBlankAndUntouched() {
-        game.persistentData().put("key", "running game");
-        SaveData.sectorLoaded(game.sector());
+        playTheRunningGame();
         Global.LOADING_SAVE = true;
 
         assertNull(SaveData.findOrNull("key", String.class));
@@ -44,37 +55,39 @@ class SaveDataTest {
     }
 
     @Test
-    void theLoadedSaveIsReadOnceItsSectorIsInstalledEvenBeforeLoadingFinishes() {
-        SaveData.sectorLoaded(game.sector());
+    void onceTheLoadedSaveIsInstalledItIsReadAndWrittenWhileModsStillRunTheirGameLoad() {
+        playTheRunningGame();
         Global.LOADING_SAVE = true;
-        SectorAPI loadedSector = mock(SectorAPI.class);
-        Map<String, Object> loadedData = new HashMap<>(Map.of("key", "loaded save"));
-        when(loadedSector.getPersistentData()).thenReturn(loadedData);
-        when(Global.getSector()).thenReturn(loadedSector);
+        Map<String, Object> loadedData = installTheLoadedSave();
+
+        assertEquals("loaded save", SaveData.findOrNull("key", String.class));
+        SaveData.put("repaired", true);
+
+        assertEquals(true, loadedData.get("repaired"));
+    }
+
+    @Test
+    void theLoadedSaveStaysReadableAfterLoadingFinishes() {
+        playTheRunningGame();
+        Global.LOADING_SAVE = true;
+        installTheLoadedSave();
+        SaveData.findOrNull("key", String.class);
+        Global.LOADING_SAVE = false;
 
         assertEquals("loaded save", SaveData.findOrNull("key", String.class));
     }
 
     @Test
-    void afterARestartTheOnlySectorThereIsGetsRead() {
-        game.persistentData().put("key", "blank sector");
+    void afterARestartTheBlankSectorThereIsReadsAsBlank() {
+        game.sector();
         Global.LOADING_SAVE = true;
 
-        assertFalse(SaveData.readingASaveOverTheRunningGame());
-        assertEquals("blank sector", SaveData.findOrNull("key", String.class));
-    }
-
-    @Test
-    void outsideALoadTheRunningGameIsRead() {
-        game.persistentData().put("key", "running game");
-        SaveData.sectorLoaded(game.sector());
-
-        assertEquals("running game", SaveData.findOrNull("key", String.class));
+        assertNull(SaveData.findOrNull("key", String.class));
     }
 
     @Test
     void whileASaveIsReadOverTheRunningGameAShipsTreeThereIsOutOfReach() {
-        SaveData.sectorLoaded(game.sector());
+        playTheRunningGame();
         ShipSkillData runningGameTree = ShipSkillDataManager.get("ship-a");
         FleetMemberAPI member = TestMember.member("ship-a").variantTags(ShipRecords.SHIP_TAG_PREFIX + "ship-a").build();
         Global.LOADING_SAVE = true;
