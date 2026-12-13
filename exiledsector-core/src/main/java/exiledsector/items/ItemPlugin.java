@@ -18,12 +18,22 @@ import java.util.List;
 public class ItemPlugin extends AnimatedCargoItemPlugin {
 
     private Item previewItem;
+    private boolean previewDecoded;
 
     @Override
     public void init(CargoStackAPI stack) {
         super.init(stack);
-        ItemData itemData = stack == null ? null : decode(stack.getSpecialDataIfSpecial());
-        previewItem = itemData == null ? null : itemData.preview();
+        previewItem = null;
+        previewDecoded = false;
+    }
+
+    private Item previewItem() {
+        if (!previewDecoded) {
+            previewDecoded = true;
+            ItemData itemData = stack == null ? null : decode(stack.getSpecialDataIfSpecial());
+            previewItem = itemData == null ? null : itemData.preview();
+        }
+        return previewItem;
     }
 
     protected ItemData decode(SpecialItemData special) {
@@ -41,13 +51,15 @@ public class ItemPlugin extends AnimatedCargoItemPlugin {
 
     @Override
     public String getName() {
-        return I18n.forGameText(() -> previewItem == null ? Translation.text(unknownNameKey()) : previewItem.name());
+        Item preview = previewItem();
+        return I18n.forGameText(() -> preview == null ? Translation.text(unknownNameKey()) : preview.name());
     }
 
     @Override
     public int getPrice(MarketAPI market, SubmarketAPI submarket) {
         boolean forSale = stack != null && ItemData.isMarketListing(stack.getSpecialDataIfSpecial());
-        Integer price = previewItem == null ? null : ItemTypes.supportOf(previewItem.type()).cargoPrice(previewItem, forSale);
+        Item preview = previewItem();
+        Integer price = preview == null ? null : ItemTypes.supportOf(preview.type()).cargoPrice(preview, forSale);
         return price == null ? super.getPrice(market, submarket) : price;
     }
 
@@ -63,22 +75,24 @@ public class ItemPlugin extends AnimatedCargoItemPlugin {
 
     @Override
     public void createTooltip(TooltipMakerAPI tooltip, boolean expanded, CargoTransferHandlerAPI transferHandler, Object stackSource) {
-        String codexEntryId = previewItem == null ? null : ItemCodexLink.existingEntryId(previewItem.definitionId());
+        Item preview = previewItem();
+        String codexEntryId = preview == null ? null : ItemCodexLink.existingEntryId(preview.definitionId());
         if (codexEntryId != null) {
             tooltip.setCodexEntryId(codexEntryId);
         }
         boolean showCodexHint = codexEntryId != null && expanded;
-        ItemTooltip.write(tooltip, previewItem, () -> footer(showCodexHint), expanded);
+        ItemTooltip.write(tooltip, preview, () -> footer(showCodexHint), expanded);
         addCostLabel(tooltip, ItemTooltip.PAD, transferHandler, stackSource);
     }
 
     @Override
     protected CargoIconLook cargoLook() {
-        return CargoIconLooks.forItem(previewItem);
+        return CargoIconLooks.forItem(previewItem());
     }
 
     @Override
     protected String cargoIconPath() {
-        return previewItem == null ? ItemDefinition.FALLBACK_ICON : previewItem.iconPath();
+        Item preview = previewItem();
+        return preview == null ? ItemDefinition.FALLBACK_ICON : preview.iconPath();
     }
 }
