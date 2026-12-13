@@ -57,6 +57,7 @@ import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.custody.SocketLossListener;
 import exiledsector.items.hull.SectionFitMigration;
 import exiledsector.items.drop.UniqueSourceCheck;
+import exiledsector.persistence.SaveData;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTreeDomain;
@@ -160,6 +161,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     @Override
     public void onGameLoad(boolean newGame) {
         SectorAPI sector = Global.getSector();
+        SaveData.sectorLoaded(sector);
         ResolvedTree.clearCache();
         OptionalApi.resetAll();
         DamageTypeMults.restoreDefaults();
