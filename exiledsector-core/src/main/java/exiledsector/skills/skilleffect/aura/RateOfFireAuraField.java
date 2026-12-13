@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.skills.skilleffect.SkillEffectSupport;
 
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,7 @@ final class RateOfFireAuraField extends AuraField<RateOfFireAuraListener> {
 
     static void apply(ShipAPI target, float percent) {
         MutableShipStatsAPI stats = target.getMutableStats();
-        float mult = Math.max(0f, 1f - percent / 100f);
+        float mult = SkillEffectSupport.reductionMult(percent);
         stats.getBallisticRoFMult().modifyMult(MOD_ID, mult);
         stats.getEnergyRoFMult().modifyMult(MOD_ID, mult);
         stats.getMissileRoFMult().modifyMult(MOD_ID, mult);

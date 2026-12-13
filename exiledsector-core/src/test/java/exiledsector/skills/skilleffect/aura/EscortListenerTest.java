@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -86,8 +87,6 @@ class EscortListenerTest {
         when(stats.getMaxSpeed()).thenReturn(escort.maxSpeed());
         when(stats.getBallisticWeaponRangeBonus()).thenReturn(escort.ballisticRange());
         when(stats.getEnergyWeaponRangeBonus()).thenReturn(escort.energyRange());
-        when(stats.getShieldDamageTakenMult()).thenReturn(mock(MutableStat.class));
-        when(stats.getArmorDamageTakenMult()).thenReturn(mock(MutableStat.class));
         return escort;
     }
 
@@ -256,24 +255,61 @@ class EscortListenerTest {
         verify(stats.energyRange(), times(1)).unmodify(ESCORT_BONUS_MOD_ID);
     }
 
+    private static ShipAPI damageTakenEscortAt(float x, HullSize size) {
+        ShipAPI escort = ship(x, 0f, Map.of(EscortListener.DAMAGE_TAKEN_KEY, -10f));
+        when(escort.getHullSize()).thenReturn(size);
+        when(escort.isDestroyer()).thenReturn(size == HullSize.DESTROYER);
+        when(escort.getShieldCenterEvenIfNoShield()).thenReturn(new Vector2f(x, 0f));
+        when(escort.getShieldRadiusEvenIfNoShield()).thenReturn(0f);
+        return escort;
+    }
+
+    private ShipAPI capitalAt(float x) {
+        ShipAPI capital = friendlyAt(x, HullSize.CAPITAL_SHIP);
+        when(capital.isCapital()).thenReturn(true);
+        when(capital.getShieldRadiusEvenIfNoShield()).thenReturn(0f);
+        return capital;
+    }
+
+    private static float escortDamageTakenMultAfterRetarget(ShipAPI escort) {
+        AdvanceableListener listener = attachedListener(AuraSkillEffect.ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT, escort, AdvanceableListener.class);
+        listener.advance(2f);
+        return escort.getMutableStats().getShieldDamageTakenMult().getModifiedValue();
+    }
+
     @Test
-    void anyEscortHullSizeTakesLessDamageOnItsShieldsAndArmor() {
-        ShipAPI escort = ship(0f, 0f, Map.of(EscortListener.DAMAGE_TAKEN_KEY, -10f));
-        when(escort.getHullSize()).thenReturn(HullSize.FRIGATE);
-        when(escort.getShieldCenterEvenIfNoShield()).thenReturn(new Vector2f(0f, 0f));
+    void anyEscortHullSizeTakesLessDamageOnItsShieldsAndArmorAsALessMultiplier() {
+        ShipAPI escort = damageTakenEscortAt(0f, HullSize.FRIGATE);
         when(escort.getShieldRadiusEvenIfNoShield()).thenReturn(100f);
-        escortStats(escort);
         MutableShipStatsAPI stats = escort.getMutableStats();
-        MutableStat shieldDamageTaken = mock(MutableStat.class);
-        MutableStat armorDamageTaken = mock(MutableStat.class);
-        when(stats.getShieldDamageTakenMult()).thenReturn(shieldDamageTaken);
-        when(stats.getArmorDamageTakenMult()).thenReturn(armorDamageTaken);
+        MutableStat shieldDamageTaken = stats.getShieldDamageTakenMult();
+        MutableStat armorDamageTaken = stats.getArmorDamageTakenMult();
+        armorDamageTaken.modifyMult("other", 0.9f);
         deploy(escort, friendlyAt(500f, HullSize.CRUISER));
-        AdvanceableListener listener = attachedListener(AuraSkillEffect.ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT, escort, AdvanceableListener.class);
+        AdvanceableListener listener = attachedListener(AuraSkillEffect.ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT, escort, AdvanceableListener.class);
 
         listener.advance(2f);
 
-        verify(shieldDamageTaken).modifyPercent(ESCORT_BONUS_MOD_ID, -10f);
-        verify(armorDamageTaken).modifyPercent(ESCORT_BONUS_MOD_ID, -10f);
+        assertEquals(0.9f, shieldDamageTaken.getModifiedValue(), 1e-4f);
+        assertEquals(0.81f, armorDamageTaken.getModifiedValue(), 1e-4f);
+        assertTrue(shieldDamageTaken.getPercentMods().isEmpty());
+        assertTrue(armorDamageTaken.getPercentMods().isEmpty());
+    }
+
+    @Test
+    void aDestroyerEscortingACapitalInFullRangeTakesTwentyPercentLessDamage() {
+        ShipAPI escort = damageTakenEscortAt(0f, HullSize.DESTROYER);
+        deploy(escort, capitalAt(EscortListener.ESCORT_RANGE / 2f));
+
+        assertEquals(0.8f, escortDamageTakenMultAfterRetarget(escort), 1e-4f);
+        assertEquals(0.8f, escort.getMutableStats().getArmorDamageTakenMult().getModifiedValue(), 1e-4f);
+    }
+
+    @Test
+    void aDestroyerHalfwayThroughTheFadeFromACapitalTakesTenPercentLessDamage() {
+        ShipAPI escort = damageTakenEscortAt(0f, HullSize.DESTROYER);
+        deploy(escort, capitalAt(EscortListener.ESCORT_RANGE + EscortListener.PROXIMITY_FADE_DISTANCE / 2f));
+
+        assertEquals(0.9f, escortDamageTakenMultAfterRetarget(escort), 1e-4f);
     }
 }

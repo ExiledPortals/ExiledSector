@@ -52,7 +52,7 @@ public enum StatMode {
 
         @Override
         float inverse(float magnitude) {
-            return (SkillEffectSupport.inverseMultFrom(magnitude) - 1f) * 100f;
+            return SkillEffectSupport.magnitudeFrom(SkillEffectSupport.inverseMultFrom(magnitude));
         }
     };
 

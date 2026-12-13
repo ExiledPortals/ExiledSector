@@ -24,7 +24,6 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 class SkillEffectDataTest {
 
@@ -34,12 +33,14 @@ class SkillEffectDataTest {
     private static final Pattern MULT_NAME = Pattern.compile("_MULT(_|$)");
     private static final Pattern PERCENT_NAME = Pattern.compile("_PERCENT(_|$)");
     private static final Pattern ADDITIVE_WORDING = Pattern.compile("\\d%\\s+(increased|reduced)\\b");
+    private static final Set<String> PERCENT_REDUCTIONS_THAT_MUST_BE_LESS = Set.of("EMP_DAMAGE_TAKEN_PERCENT", "DAMAGE_TAKEN_PERCENT");
     private static final Pattern MULTIPLICATIVE_WORDING = Pattern.compile("\\d%\\s+(more|less)\\b");
 
     @Test
-    void everyEffectAliasLeadsFromARetiredNameToARegisteredEffect() throws Exception {
+    void everyEffectAliasLeadsInOneHopFromARetiredNameToTheRegisteredEffect() throws Exception {
         Set<String> registered = SkillEffectNames.all();
         JSONArray rows = ProjectFiles.csvRows(EffectAliases.dataPath());
+        TestCsv.load("alias", EffectAliases.dataPath(), rows, EffectAliases::load);
         List<String> violations = new ArrayList<>();
         for (int index = 0; index < rows.length(); index++) {
             JSONObject row = rows.getJSONObject(index);
@@ -47,28 +48,14 @@ class SkillEffectDataTest {
             String effect = row.optString(EFFECT_KEY).trim();
             if (registered.contains(alias)) {
                 violations.add(alias + " is still a registered effect");
-            }
-            if (!registered.contains(effect)) {
+            } else if (!registered.contains(effect)) {
                 violations.add(alias + " -> " + effect + " is not a registered effect");
+            } else if (SkillEffect.byName(alias) != SkillEffect.byName(effect)) {
+                violations.add(alias + " does not load as " + effect);
             }
         }
 
         assertEquals(List.of(), violations);
-    }
-
-    @Test
-    void effectsRenamedToLessMultipliersStillLoadUnderTheirOldNames() throws Exception {
-        JSONArray rows = ProjectFiles.csvRows(EffectAliases.dataPath());
-        TestCsv.load("alias", EffectAliases.dataPath(), rows, EffectAliases::load);
-        List<String> renamed = List.of("WEAPON_FLUX_COST", "BALLISTIC_WEAPON_FLUX_COST", "ENERGY_WEAPON_FLUX_COST", "MISSILE_WEAPON_FLUX_COST",
-                "TERMINAL_DESCENT_HULL_DAMAGE_TAKEN", "DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE", "AURA_HULL_DAMAGE_TAKEN",
-                "SCAR_DAMAGE_TAKEN_NEAR_ALLIES", "SCAR_DAMAGE_TAKEN_AT_LOW_HULL", "SCAR_HIGH_EXPLOSIVE_DAMAGE_TAKEN", "SCAR_KINETIC_DAMAGE_TAKEN",
-                "SCAR_ENERGY_DAMAGE_TAKEN", "SCAR_FRAGMENTATION_DAMAGE_TAKEN", "SCAR_EMP_DAMAGE_TAKEN", "SCAR_MISSILE_DAMAGE_TAKEN",
-                "SCAR_BEAM_DAMAGE_TAKEN", "SCAR_SHIELD_DAMAGE_TAKEN");
-        for (String stem : renamed) {
-            assertSame(SkillEffect.byName(stem + "_MULT"), SkillEffect.byName(stem + "_PERCENT"), stem);
-        }
-        assertSame(SkillEffect.byName("WEAPON_FLUX_COST_MULT_PER_DMOD"), SkillEffect.byName("WEAPON_FLUX_COST_PERCENT_PER_DMOD"));
     }
 
     @Test
@@ -114,13 +101,14 @@ class SkillEffectDataTest {
     }
 
     @Test
-    void everySkillTypeReducingEmpDamageTakenDoesSoAsALessMultiplier() throws Exception {
+    void everySkillTypeReducingEmpOrAllDamageTakenDoesSoAsALessMultiplier() throws Exception {
         List<String> violations = new ArrayList<>();
         for (JSONObject skillType : skillTypes()) {
-            collectEmpPercentReductions(skillType.getString("id"), skillType, violations);
+            collectPercentReductions(skillType.getString("id"), skillType, violations);
         }
 
-        assertEquals(List.of(), violations, "EMP damage taken reductions use EMP_DAMAGE_TAKEN_MULT, so they compound and never reach 100%");
+        assertEquals(List.of(), violations, "EMP and all damage taken reductions use EMP_DAMAGE_TAKEN_MULT and DAMAGE_TAKEN_MULT, so they compound and never"
+                + " reach 100%");
     }
 
     @Test
@@ -199,18 +187,18 @@ class SkillEffectDataTest {
         }
     }
 
-    private static void collectEmpPercentReductions(String skillTypeId, Object json, List<String> violations) throws JSONException {
+    private static void collectPercentReductions(String skillTypeId, Object json, List<String> violations) throws JSONException {
         if (json instanceof JSONArray array) {
             for (int index = 0; index < array.length(); index++) {
-                collectEmpPercentReductions(skillTypeId, array.get(index), violations);
+                collectPercentReductions(skillTypeId, array.get(index), violations);
             }
         } else if (json instanceof JSONObject object) {
-            if ("EMP_DAMAGE_TAKEN_PERCENT".equals(object.opt(EFFECT_KEY)) && object.optDouble("magnitude", 0) < 0) {
+            if (PERCENT_REDUCTIONS_THAT_MUST_BE_LESS.contains(object.optString(EFFECT_KEY)) && object.optDouble("magnitude", 0) < 0) {
                 violations.add(skillTypeId + ": " + object);
             }
             String[] keys = JSONObject.getNames(object);
             for (String key : keys == null ? new String[0] : keys) {
-                collectEmpPercentReductions(skillTypeId, object.get(key), violations);
+                collectPercentReductions(skillTypeId, object.get(key), violations);
             }
         }
     }

@@ -9,6 +9,7 @@ import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.weapon.PirateFrenzy;
 
 import java.util.Set;
@@ -17,6 +18,7 @@ import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.reductionListener;
 import static exiledsector.skills.skilleffect.Backings.magnitudeOnly;
+import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 
 public enum AuraSkillEffect implements BackedSkillEffect {
 
@@ -53,7 +55,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return escortDescription(this, magnitude);
         }
     },
-    ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT(listener(EscortListener.DAMAGE_TAKEN_KEY, EscortListener.class, EscortListener::new)) {
+    ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT(multiplierListener(EscortListener.DAMAGE_TAKEN_KEY, EscortListener.class, EscortListener::new)) {
         @Override
         public boolean lowerIsBetter() {
             return true;
@@ -156,7 +158,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
             return withReservation(this, EffectText.msg(this).arg("value", AuraHullScale.values(magnitude)).styled(), context);
         }
     },
-    ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD(listener(DModAuraListener.ARMOR_PERCENT_PER_DMOD_KEY, DModAuraListener.class,
+    ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD(reductionListener(DModAuraListener.ARMOR_PERCENT_PER_DMOD_KEY, DModAuraListener.class,
             DModAuraListener::new)) {
         @Override
         public StyledText description(float magnitude, DescribeContext context) {
@@ -246,7 +248,7 @@ public enum AuraSkillEffect implements BackedSkillEffect {
     AURA_MISSILE_WEAPON_HEALTH_PERCENT(SharedStat.MISSILE_HITPOINTS),
     AURA_FLUX_CAPACITY_PERCENT(SharedStat.FLUX_CAPACITY),
     AURA_FLUX_DISSIPATION_PERCENT(SharedStat.FLUX_DISSIPATION),
-    AURA_ARMOR_DAMAGE_TAKEN_PERCENT(SharedStat.ARMOR_DAMAGE_TAKEN),
+    AURA_ARMOR_DAMAGE_TAKEN_MULT(SharedStat.ARMOR_DAMAGE_TAKEN),
     AURA_HULL_DAMAGE_TAKEN_MULT(SharedStat.HULL_DAMAGE_TAKEN),
     AURA_TOP_SPEED_PERCENT(SharedStat.TOP_SPEED),
     AURA_MANEUVERABILITY_PERCENT(SharedStat.MANEUVERABILITY),
@@ -329,7 +331,9 @@ public enum AuraSkillEffect implements BackedSkillEffect {
     }
 
     AuraSkillEffect(SharedStat sharedStat) {
-        this.backing = listener(sharedStat.magnitudeKey(), SharedStatAuraListener.class, SharedStatAuraListener::new);
+        this.backing = sharedStat.mode() == StatMode.MULT
+                ? reductionListener(sharedStat.magnitudeKey(), SharedStatAuraListener.class, SharedStatAuraListener::new)
+                : listener(sharedStat.magnitudeKey(), SharedStatAuraListener.class, SharedStatAuraListener::new);
         this.sharedStat = sharedStat;
     }
 

@@ -1,6 +1,7 @@
 package exiledsector.skills;
 
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.scar.ScarSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
@@ -32,11 +33,11 @@ public final class DamageTakenCaps {
 
     public static final List<Cap> CAPS = List.of(
             new Cap("hull", DefenseSkillEffect.HULL_DAMAGE_TAKEN_PERCENT, null, Set.of(DefenseSkillEffect.DAMAGE_TAKEN_PERCENT,
-                    DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT, DefenseSkillEffect.HULL_DAMAGE_TAKEN_PERCENT)),
+                    DefenseSkillEffect.DAMAGE_TAKEN_MULT, DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT, DefenseSkillEffect.HULL_DAMAGE_TAKEN_PERCENT)),
             new Cap("armor", DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_PERCENT, null, Set.of(DefenseSkillEffect.DAMAGE_TAKEN_PERCENT,
-                    DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT, DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_PERCENT)),
+                    DefenseSkillEffect.DAMAGE_TAKEN_MULT, DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT, DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_PERCENT)),
             new Cap("shield", ShieldSkillEffect.SHIELD_DAMAGE_TAKEN_PERCENT, null, Set.of(DefenseSkillEffect.DAMAGE_TAKEN_PERCENT,
-                    DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT, ShieldSkillEffect.SHIELD_DAMAGE_TAKEN_MULT,
+                    DefenseSkillEffect.DAMAGE_TAKEN_MULT, DefenseSkillEffect.DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT, ShieldSkillEffect.SHIELD_DAMAGE_TAKEN_MULT,
                     ShieldSkillEffect.SHIELD_DAMAGE_TAKEN_PERCENT, ScarSkillEffect.SCAR_SHIELD_DAMAGE_TAKEN_MULT)),
             new Cap("emp", DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT, null, Set.of(DefenseSkillEffect.EMP_DAMAGE_TAKEN_PERCENT,
                     DefenseSkillEffect.EMP_DAMAGE_TAKEN_MULT, ScarSkillEffect.SCAR_EMP_DAMAGE_TAKEN_MULT)),
@@ -76,7 +77,7 @@ public final class DamageTakenCaps {
         if (multiplierProduct <= 0f || !exceedsCap(percentTotal, multiplierProduct)) {
             return 0f;
         }
-        return (MIN_DAMAGE_TAKEN_FACTOR / multiplierProduct - 1f) * 100f - percentTotal;
+        return SkillEffectSupport.magnitudeFrom(MIN_DAMAGE_TAKEN_FACTOR / multiplierProduct) - percentTotal;
     }
 
     private static float damageTakenFactor(float percentTotal, float multiplierProduct) {
@@ -122,7 +123,7 @@ public final class DamageTakenCaps {
             }
             contributes = true;
             if (effect.isMultiplicative()) {
-                multiplierProduct *= 1f + total / 100f;
+                multiplierProduct *= SkillEffectSupport.multFrom(total);
             } else {
                 percentTotal += total;
             }

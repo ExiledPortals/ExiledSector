@@ -15,7 +15,7 @@ import java.util.Set;
 public enum Aura {
 
     AUXILIARY_SCREEN("auxiliary_screen", Reservation.RESERVES, new Color(120, 200, 255), AuraSkillEffect.SMALLER_ALLY_DAMAGE_TAKEN_MULT),
-    DMOD("dmod", Reservation.RESERVES, new Color(200, 150, 95), AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD,
+    DMOD("dmod", Reservation.RESERVES, new Color(200, 150, 95), AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD,
             AuraSkillEffect.ALLY_TOP_SPEED_PERCENT_PER_DMOD),
     REPAIR_COORDINATOR("repair_coordinator", Reservation.RESERVES, new Color(255, 200, 120), AuraSkillEffect.REPAIR_COORDINATOR_ARMOR_PERCENT),
     HARMONIC_TUNING("harmonic_tuning", Reservation.RESERVES, new Color(205, 145, 255), AuraSkillEffect.ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT),
@@ -40,7 +40,7 @@ public enum Aura {
     WRATH("wrath", Reservation.RESERVES, new Color(170, 215, 255), AuraSkillEffect.AURA_ADDED_KINETIC_DAMAGE_FLAT),
     HATRED("hatred", Reservation.RESERVES, new Color(70, 235, 220), AuraSkillEffect.AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT),
     CLARITY("clarity", Reservation.RESERVES, new Color(200, 245, 255), AuraSkillEffect.AURA_FLUX_DISSIPATION_PERCENT),
-    DETERMINATION("determination", Reservation.RESERVES, new Color(235, 190, 85), AuraSkillEffect.AURA_ARMOR_DAMAGE_TAKEN_PERCENT),
+    DETERMINATION("determination", Reservation.RESERVES, new Color(235, 190, 85), AuraSkillEffect.AURA_ARMOR_DAMAGE_TAKEN_MULT),
     VITALITY("vitality", Reservation.RESERVES, new Color(255, 105, 140), AuraSkillEffect.AURA_HULL_DAMAGE_TAKEN_MULT),
     HASTE("haste", Reservation.RESERVES, new Color(130, 255, 190), AuraSkillEffect.AURA_TOP_SPEED_PERCENT, AuraSkillEffect.AURA_MANEUVERABILITY_PERCENT),
     GRACE("grace", Reservation.RESERVES, new Color(80, 205, 115), AuraSkillEffect.AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT,

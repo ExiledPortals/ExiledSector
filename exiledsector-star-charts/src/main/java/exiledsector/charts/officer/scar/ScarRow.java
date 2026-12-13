@@ -1,5 +1,6 @@
 package exiledsector.charts.officer.scar;
 
+import exiledsector.skills.EffectTotals;
 import exiledsector.skills.skilleffect.SkillEffect;
 
 import java.util.ArrayList;
@@ -10,13 +11,7 @@ public record ScarRow(String id, ScarDetector detector, float threshold, List<Ef
     public record Effect(HullFeature feature, SkillEffect effect, float magnitudePerStack) {
 
         public float magnitude(int stacks) {
-            if (effect.isMultiplicative()) {
-                return (float) ((Math.pow(1.0 + magnitudePerStack / 100.0, stacks) - 1.0) * 100.0);
-            }
-            if (effect.combinesAsReduction()) {
-                return (float) ((1.0 - Math.pow(1.0 - magnitudePerStack / 100.0, stacks)) * 100.0);
-            }
-            return magnitudePerStack * stacks;
+            return EffectTotals.repeated(effect, magnitudePerStack, stacks);
         }
     }
 

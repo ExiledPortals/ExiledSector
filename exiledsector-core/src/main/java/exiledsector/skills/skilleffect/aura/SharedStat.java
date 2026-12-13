@@ -39,8 +39,8 @@ enum SharedStat {
     MISSILE_HITPOINTS(WeaponStatFamily.HEALTH.target(WeaponScope.MISSILE)),
     FLUX_CAPACITY(liveStat(MutableShipStatsAPI::getFluxCapacity)),
     FLUX_DISSIPATION(liveStat(MutableShipStatsAPI::getFluxDissipation)),
-    ARMOR_DAMAGE_TAKEN(scaled(liveStat(MutableShipStatsAPI::getArmorDamageTakenMult), -1f)),
-    HULL_DAMAGE_TAKEN(scaled(liveStat(MutableShipStatsAPI::getHullDamageTakenMult), -1f)),
+    ARMOR_DAMAGE_TAKEN(scaled(liveStat(MutableShipStatsAPI::getArmorDamageTakenMult), -1f), StatMode.MULT),
+    HULL_DAMAGE_TAKEN(scaled(liveStat(MutableShipStatsAPI::getHullDamageTakenMult), -1f), StatMode.MULT),
     TOP_SPEED(liveStat(MutableShipStatsAPI::getMaxSpeed)),
     MANEUVERABILITY(Maneuverability.target()),
     PHASE_CLOAK_ACTIVATION_COST(scaled(liveBonus(MutableShipStatsAPI::getPhaseCloakActivationCostBonus), -1f)),
@@ -82,9 +82,15 @@ enum SharedStat {
     private static final String ID_PREFIX = "exiledSector_sharedStatAura_";
 
     private final StatTarget percentTarget;
+    private final StatMode mode;
 
     SharedStat(StatTarget percentTarget) {
+        this(percentTarget, StatMode.PERCENT);
+    }
+
+    SharedStat(StatTarget percentTarget, StatMode mode) {
         this.percentTarget = percentTarget;
+        this.mode = mode;
     }
 
     String magnitudeKey() {
@@ -106,13 +112,13 @@ enum SharedStat {
     }
 
     StatMode mode() {
-        return this == HULL_DAMAGE_TAKEN ? StatMode.MULT : StatMode.PERCENT;
+        return mode;
     }
 
     private void applyFloors(ShipAPI target) {
         if (this == PHASE_CLOAK_ACTIVATION_COST || this == PHASE_CLOAK_UPKEEP_COST) {
             StatFloors.floorPhaseCosts(target.getMutableStats());
-        } else if (this == ENERGY_DAMAGE_TAKEN || this == ARMOR_DAMAGE_TAKEN) {
+        } else if (this == ENERGY_DAMAGE_TAKEN) {
             StatFloors.floorDamageTaken(target.getMutableStats());
         }
     }

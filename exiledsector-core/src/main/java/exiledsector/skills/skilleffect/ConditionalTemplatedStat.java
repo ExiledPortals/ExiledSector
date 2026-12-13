@@ -10,30 +10,25 @@ import java.util.function.ToDoubleFunction;
 public record ConditionalTemplatedStat(ConditionalStatEffect conditional, boolean lowerIsBetter, String argName,
                                        ToDoubleFunction<DescribeContext> argValue) implements EffectBacking {
 
-    public static ConditionalTemplatedStat damageTakenWhile(Predicate<ShipAPI> condition) {
-        return damageTakenWhile(condition, null, null);
-    }
-
-    public static ConditionalTemplatedStat damageTakenWhile(Predicate<ShipAPI> condition, String argName, float argValue) {
-        return damageTakenWhile(condition, argName, context -> argValue);
-    }
-
-    public static ConditionalTemplatedStat damageTakenWhile(Predicate<ShipAPI> condition, String argName, ToDoubleFunction<DescribeContext> argValue) {
-        return damageTakenWhile(StatMode.PERCENT, condition, argName, argValue);
+    public static ConditionalTemplatedStat lessDamageTakenWhile(Predicate<ShipAPI> condition) {
+        return lessDamageTakenWhile(condition, null, null);
     }
 
     public static ConditionalTemplatedStat lessDamageTakenWhile(Predicate<ShipAPI> condition, String argName, float argValue) {
-        return lessDamageTakenWhile(condition, argName, context -> argValue);
+        return lessWhile(StatTarget.DAMAGE_TAKEN, condition, argName, argValue);
     }
 
     public static ConditionalTemplatedStat lessDamageTakenWhile(Predicate<ShipAPI> condition, String argName, ToDoubleFunction<DescribeContext> argValue) {
-        return damageTakenWhile(StatMode.MULT, condition, argName, argValue);
+        return lessWhile(StatTarget.DAMAGE_TAKEN, condition, argName, argValue);
     }
 
-    private static ConditionalTemplatedStat damageTakenWhile(StatMode mode, Predicate<ShipAPI> condition, String argName,
-                                                             ToDoubleFunction<DescribeContext> argValue) {
-        return new ConditionalTemplatedStat(ConditionalStatEffect.damageTaken(mode, StatTarget.DAMAGE_TAKEN, "stat.damageTaken", condition), true,
-                argName, argValue);
+    public static ConditionalTemplatedStat lessWhile(StatTarget target, Predicate<ShipAPI> condition, String argName, float argValue) {
+        return lessWhile(target, condition, argName, context -> argValue);
+    }
+
+    private static ConditionalTemplatedStat lessWhile(StatTarget target, Predicate<ShipAPI> condition, String argName,
+                                                      ToDoubleFunction<DescribeContext> argValue) {
+        return new ConditionalTemplatedStat(new ConditionalStatEffect(StatMode.MULT, target, null, condition), true, argName, argValue);
     }
 
     public static ConditionalTemplatedStat raisedWhile(StatTarget target, Predicate<ShipAPI> condition, String argName, float argValue) {

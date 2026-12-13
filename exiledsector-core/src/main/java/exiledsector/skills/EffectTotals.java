@@ -1,6 +1,7 @@
 package exiledsector.skills;
 
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.SkillEffectSupport;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -139,13 +140,28 @@ public final class EffectTotals {
         return effect.combinesAsReduction() ? reduced(firstMagnitude, secondMagnitude) : firstMagnitude + secondMagnitude;
     }
 
+    public static float shownTotal(float total) {
+        return Math.round(total * 100f) / 100f;
+    }
+
+    public static float repeated(SkillEffect effect, float magnitude, int copies) {
+        if (copies <= 0) {
+            return 0f;
+        }
+        float total = magnitude;
+        for (int copy = 1; copy < copies; copy++) {
+            total = combined(effect, total, magnitude);
+        }
+        return total;
+    }
+
     static float compounded(float firstMultiplier, float secondMultiplier) {
-        return ((1f + firstMultiplier / 100f) * (1f + secondMultiplier / 100f) - 1f) * 100f;
+        return SkillEffectSupport.magnitudeFrom(SkillEffectSupport.multFrom(firstMultiplier) * SkillEffectSupport.multFrom(secondMultiplier));
     }
 
     static float reduced(float firstReduction, float secondReduction) {
-        float firstKept = 1f - SkillEffect.combinedReduction(firstReduction) / 100f;
-        float secondKept = 1f - SkillEffect.combinedReduction(secondReduction) / 100f;
+        float firstKept = SkillEffectSupport.reductionMult(SkillEffect.combinedReduction(firstReduction));
+        float secondKept = SkillEffectSupport.reductionMult(SkillEffect.combinedReduction(secondReduction));
         return (1f - firstKept * secondKept) * 100f;
     }
 

@@ -31,7 +31,7 @@ class FlagshipGuardTest {
     }
 
     private static void guardFor(ShipAPI guard) {
-        DefenseSkillEffect.DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT.advanceInCombat(guard, MOD_ID, -10f);
+        DefenseSkillEffect.DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT.advanceInCombat(guard, MOD_ID, -10f);
     }
 
     private static void assertDamageTaken(ShipAPI guard, float expected) {

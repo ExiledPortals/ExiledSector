@@ -83,6 +83,19 @@ class CrewLossHullDamageListenerTest {
     }
 
     @Test
+    void theReductionIsOneLessMultiplierThatCompoundsWithOtherHullDamageTaken() {
+        TestShip.setDynamic(ship, CrewLossHullDamageListener.MAX_REDUCTION_FLAT_KEY, -5f);
+        when(ship.getFleetMember().getCrewComposition().getCrew()).thenReturn(10000f);
+        hullDamageTakenMult.modifyMult("other", 0.85f);
+        CrewLossHullDamageListener listener = new CrewLossHullDamageListener(ship);
+
+        listener.reportDamageApplied(null, ship, hullHit(MAX_HULL));
+
+        assertEquals(0.7225f, hullDamageTakenMult.getModifiedValue(), EPSILON);
+        assertTrue(hullDamageTakenMult.getPercentMods().isEmpty());
+    }
+
+    @Test
     void hullHitsThisDeploymentAddUpAndReduceLaterHullDamage() {
         CrewLossHullDamageListener listener = new CrewLossHullDamageListener(ship);
 

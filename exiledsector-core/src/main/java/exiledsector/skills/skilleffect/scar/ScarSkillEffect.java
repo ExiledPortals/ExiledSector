@@ -91,7 +91,18 @@ public enum ScarSkillEffect implements BackedSkillEffect {
             return EffectText.signed(this, magnitude).styled();
         }
     },
-    SCAR_WEAPON_MALFUNCTION_MULT(statEffect(MULT, stat(MutableShipStatsAPI::getWeaponMalfunctionChance), "stat.weaponMalfunctionChance", true)),
+    SCAR_WEAPON_MALFUNCTION_PERCENT(statEffect(PERCENT, new StatTarget.PercentagePoints(MutableShipStatsAPI::getWeaponMalfunctionChance),
+            "stat.weaponMalfunctionChance", true)) {
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.signed(this, magnitude).styled();
+        }
+
+        @Override
+        public boolean invertsDescriptionColours() {
+            return false;
+        }
+    },
     SCAR_SYSTEM_COOLDOWN_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getSystemCooldownBonus), "stat.shipSystemCooldown", true)),
     SCAR_SENSOR_STRENGTH_PERCENT(statEffect(PERCENT, stat(MutableShipStatsAPI::getSensorStrength), "stat.scar.sensorStrength", false)),
     SCAR_ELECTRONIC_WARFARE_PENALTY_MULT(statEffect(MULT, dynamicMod(Stats.ELECTRONIC_WARFARE_PENALTY_MOD), "stat.scar.ecmRangePenalty", true)),

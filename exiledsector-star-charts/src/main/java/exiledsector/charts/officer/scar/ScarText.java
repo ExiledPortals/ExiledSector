@@ -7,6 +7,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DescriptionLine;
+import exiledsector.skills.EffectTotals;
 import exiledsector.skills.skilleffect.SkillEffect;
 
 import java.util.ArrayList;
@@ -97,13 +98,9 @@ public final class ScarText {
     private static List<StyledText> effectTexts(List<ScarRow.Effect> rowEffects, int stacks) {
         List<StyledText> effects = new ArrayList<>();
         for (ScarRow.Effect effect : rowEffects) {
-            effects.add(listItem(playerView(effect.effect(), shownMagnitude(effect.magnitude(stacks)))));
+            effects.add(listItem(playerView(effect.effect(), EffectTotals.shownTotal(effect.magnitude(stacks)))));
         }
         return effects;
-    }
-
-    private static float shownMagnitude(float magnitude) {
-        return Math.round(magnitude * 100f) / 100f;
     }
 
     public static String dModName(String dModId) {

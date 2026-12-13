@@ -145,7 +145,7 @@ public class ModuleHullMod extends BaseHullMod {
     static void renderBonuses(TooltipMakerAPI tooltip, Map<SkillEffect, Float> totals, HullSize hullSize) {
         List<SkillTypeEffect> shown = new ArrayList<>();
         totals.forEach((effect, total) -> {
-            float shownTotal = Math.round(total * 100f) / 100f;
+            float shownTotal = EffectTotals.shownTotal(total);
             if (shownTotal != 0f) {
                 shown.add(new SkillTypeEffect(effect, shownTotal));
             }

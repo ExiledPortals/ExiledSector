@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
+import exiledsector.skills.DamageTakenCaps;
 
 import java.util.List;
 import java.util.function.Function;
@@ -12,7 +13,6 @@ public final class StatFloors {
 
     static final String MOD_ID = "exiledSector_statFloor";
     static final float MIN_DEPLOYMENT_POINTS = 1f;
-    public static final float MAX_DAMAGE_TAKEN_REDUCTION_PERCENT = 80f;
     public static final float MAX_SYSTEM_COOLDOWN_REDUCTION_PERCENT = 75f;
     private static final float FULL_REDUCTION_PERCENT = -100f;
     private static final List<Function<MutableShipStatsAPI, MutableStat>> DAMAGE_TAKEN_STATS = List.of(
@@ -48,7 +48,7 @@ public final class StatFloors {
     }
 
     public static void floorDamageTaken(MutableStat damageTaken) {
-        floorPercent(damageTaken, -MAX_DAMAGE_TAKEN_REDUCTION_PERCENT);
+        floorPercent(damageTaken, -DamageTakenCaps.MAX_REDUCTION_PERCENT);
     }
 
     public static void floorSystemCooldown(MutableShipStatsAPI stats) {

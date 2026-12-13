@@ -25,7 +25,7 @@ public final class FluxReservation {
         if (reservedPercent <= 0f) {
             return;
         }
-        float keptShare = Math.max(0f, 1f - reservedPercent / 100f);
+        float keptShare = SkillEffectSupport.reductionMult(reservedPercent);
         if (reservesFragments(totals, stats.getVariant())) {
             stats.getDynamic().getMod(FragmentSwarms.SIZE_MOD_ID).modifyMult(MOD_ID, keptShare);
         } else {

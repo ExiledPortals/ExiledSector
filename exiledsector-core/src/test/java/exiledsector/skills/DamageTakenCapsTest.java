@@ -38,6 +38,21 @@ class DamageTakenCapsTest {
     }
 
     @Test
+    void lessDamageTakenMultipliesWithTheTreesHullArmorAndShieldReductionsTowardTheCap() {
+        Map<SkillEffect, Float> totals = new LinkedHashMap<>();
+        totals.put(DefenseSkillEffect.DAMAGE_TAKEN_MULT, -50f);
+        totals.put(DefenseSkillEffect.HULL_DAMAGE_TAKEN_PERCENT, -70f);
+        totals.put(DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_PERCENT, -30f);
+
+        DamageTakenCaps.Reached reached = DamageTakenCaps.reachedBy(totals);
+        Map<SkillEffect, Float> capped = DamageTakenCaps.capped(totals, reached);
+
+        assertEquals(1, reached.caps().size());
+        assertEquals("hull", reached.caps().get(0).engineStat());
+        assertEquals(CAPPED_FACTOR, (1f + capped.get(DefenseSkillEffect.HULL_DAMAGE_TAKEN_PERCENT) / 100f) * 0.5f, TOLERANCE);
+    }
+
+    @Test
     void lessDamageTypeScarsMultiplyWithTheTreesReductionsOnBothSides() {
         Map<SkillEffect, Float> totals = new LinkedHashMap<>();
         totals.put(DefenseSkillEffect.KINETIC_DAMAGE_TAKEN_PERCENT, -60f);

@@ -315,7 +315,7 @@
 						"magnitude": 30
 					},
 					{
-						"effect": "DAMAGE_TAKEN_WHILE_RETREATING_PERCENT",
+						"effect": "DAMAGE_TAKEN_WHILE_RETREATING_MULT",
 						"magnitude": -30
 					}
 				]
@@ -1277,14 +1277,14 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT",
+					"effect": "ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT",
 					"magnitude": -15
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT",
+						"effect": "ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT",
 						"magnitude": -15
 					},
 					{
@@ -2306,7 +2306,7 @@
 						"magnitude": 15
 					},
 					{
-						"effect": "ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT",
+						"effect": "ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT",
 						"magnitude": -10
 					}
 				]
@@ -5120,14 +5120,14 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST",
+					"effect": "HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST",
 					"magnitude": 1
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST",
+						"effect": "HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST",
 						"magnitude": 1
 					},
 					{
@@ -5151,14 +5151,14 @@
 			"tier": "NOTABLE",
 			"effects": [
 				{
-					"effect": "ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD",
+					"effect": "ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD",
 					"magnitude": 0.5
 				}
 			],
 			"integrated": {
 				"effects": [
 					{
-						"effect": "ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD",
+						"effect": "ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD",
 						"magnitude": 0.5
 					},
 					{
@@ -5943,7 +5943,7 @@
 					"magnitude": 15
 				},
 				{
-					"effect": "DAMAGE_TAKEN_PERCENT",
+					"effect": "DAMAGE_TAKEN_MULT",
 					"magnitude": -5
 				}
 			],
@@ -5958,7 +5958,7 @@
 						"magnitude": 15
 					},
 					{
-						"effect": "DAMAGE_TAKEN_PERCENT",
+						"effect": "DAMAGE_TAKEN_MULT",
 						"magnitude": -10
 					}
 				]
@@ -6012,7 +6012,7 @@
 						"magnitude": 50
 					},
 					{
-						"effect": "DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT",
+						"effect": "DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT",
 						"magnitude": -10
 					}
 				]

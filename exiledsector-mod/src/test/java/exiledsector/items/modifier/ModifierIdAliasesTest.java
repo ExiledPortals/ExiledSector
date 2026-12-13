@@ -9,6 +9,8 @@ import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -29,18 +31,22 @@ class ModifierIdAliasesTest {
         assertEquals("NEW_MOUNT_MODIFIER", ModifierIdAliases.currentId("NEW_MOUNT_MODIFIER"));
     }
 
-    @Test
-    void aSavedGroundedPrefixKeepsItsRollAsALessEmpDamageTakenMultiplier() throws Exception {
+    @ParameterizedTest
+    @CsvSource({
+            "reactor_regulator, PREFIX, EMP_DAMAGE_TAKEN_PERCENT_REACTOR, EMP_DAMAGE_TAKEN_PERCENT, EMP_DAMAGE_TAKEN_MULT_REACTOR, EMP_DAMAGE_TAKEN_MULT, -12",
+            "unique_determination, UNIQUE, AURA_ARMOR_DAMAGE_TAKEN_PERCENT_DETERMINATION, AURA_ARMOR_DAMAGE_TAKEN_PERCENT,"
+                    + " AURA_ARMOR_DAMAGE_TAKEN_MULT_DETERMINATION, AURA_ARMOR_DAMAGE_TAKEN_MULT, 2.5"
+    })
+    void aSavedModifierRenamedToALessMultiplierKeepsItsRoll(String itemType, ModifierSlot slot, String savedModifier, String savedEffect,
+                                                           String currentModifier, String currentEffect, float roll) throws Exception {
         String aliasesPath = ExiledSector.configPath(ModifierIdAliases.DATA_FILE);
         TestCsv.load("alias", aliasesPath, ProjectFiles.csvRows(aliasesPath), ModifierIdAliases::load);
         ItemFixtures.registerShippedItems();
-        String saved = ItemCodec.modifiers(List.of(new RolledModifier("EMP_DAMAGE_TAKEN_PERCENT_REACTOR", ModifierSlot.PREFIX,
-                List.of(new RolledLine("EMP_DAMAGE_TAKEN_PERCENT", -12f)))));
+        String saved = ItemCodec.modifiers(List.of(new RolledModifier(savedModifier, slot, List.of(new RolledLine(savedEffect, roll)))));
 
-        List<RolledModifier> loaded = ItemCodec.decodeModifiers(saved, "reactor_regulator");
+        List<RolledModifier> loaded = ItemCodec.decodeModifiers(saved, itemType);
 
-        assertEquals(List.of(new RolledModifier("EMP_DAMAGE_TAKEN_MULT_REACTOR", ModifierSlot.PREFIX,
-                List.of(new RolledLine("EMP_DAMAGE_TAKEN_MULT", -12f)))), loaded);
+        assertEquals(List.of(new RolledModifier(currentModifier, slot, List.of(new RolledLine(currentEffect, roll)))), loaded);
     }
 
     @Test

@@ -20,6 +20,8 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.StatBaseline;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -100,6 +102,25 @@ class AppliedAndShownTotalsTest {
 
         assertEquals(-9.75f, pooled.get(ResolvedTree.MULTIPLIER_MOD_ID_PREFIX + "ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD"), TOLERANCE);
         assertEquals(10.24f, pooled.get(ResolvedTree.MULTIPLIER_MOD_ID_PREFIX + "WEAPON_DAMAGE_MULT_PER_DMOD"), TOLERANCE);
+        assertShownTotalsMatchApplied(HullSize.CRUISER, 1f);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT, -10, -19",
+            "TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT, -10, -19",
+            "ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD, 10, 19",
+            "HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST, 10, 19",
+            "AURA_ARMOR_DAMAGE_TAKEN_MULT, 10, 19",
+            "AURA_HULL_DAMAGE_TAKEN_MULT, 10, 19"
+    })
+    void listenerBackedLessEffectsApplyTheirCompoundedTotalAsOnePooledValue(String effectName, float magnitude, float compounded) {
+        allocate(SkillEffect.byName(effectName), magnitude);
+        allocate(SkillEffect.byName(effectName), magnitude);
+
+        Map<String, Float> pooled = magnitudesByModId(ResolvedTrees.of(shipData, HullSize.CRUISER));
+
+        assertEquals(compounded, pooled.get(ResolvedTree.MULTIPLIER_MOD_ID_PREFIX + effectName), TOLERANCE);
         assertShownTotalsMatchApplied(HullSize.CRUISER, 1f);
     }
 

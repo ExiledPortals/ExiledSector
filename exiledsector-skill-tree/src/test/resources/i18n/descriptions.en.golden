@@ -52,12 +52,12 @@ effect|AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT|12.5	0	Removes all Low Tech and High
 effect|AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT|100.0	0	Removes all Low Tech and High Tech Affinity and grants <good>100%</good> of it as Midline Affinity.
 effect|AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT|-10.0	0	Removes all Low Tech and High Tech Affinity and grants <good>-10%</good> of it as Midline Affinity.
 effect|AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT|-12.5	0	Removes all Low Tech and High Tech Affinity and grants <good>-12.5%</good> of it as Midline Affinity.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|1.0	0	Allied ships within <hl>1000</hl> su have <good>1/2/3/4%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|10.0	0	Allied ships within <hl>1000</hl> su have <good>10/20/30/40%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|12.5	0	Allied ships within <hl>1000</hl> su have <good>12.5/25/37.5/50%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|100.0	0	Allied ships within <hl>1000</hl> su have <good>100/200/300/400%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-10.0	0	Allied ships within <hl>1000</hl> su have <good>-10/-20/-30/-40%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
-effect|ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD|-12.5	0	Allied ships within <hl>1000</hl> su have <good>-12.5/-25/-37.5/-50%</good> reduced armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|1.0	0	Allied ships within <hl>1000</hl> su have <good>1/2/3/4%</good> less armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|10.0	0	Allied ships within <hl>1000</hl> su have <good>10/20/30/40%</good> less armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|12.5	0	Allied ships within <hl>1000</hl> su have <good>12.5/25/37.5/50%</good> less armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|100.0	0	Allied ships within <hl>1000</hl> su have <good>100/200/300/400%</good> less armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|-10.0	0	Allied ships within <hl>1000</hl> su have <good>-10/-20/-30/-40%</good> less armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
+effect|ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|-12.5	0	Allied ships within <hl>1000</hl> su have <good>-12.5/-25/-37.5/-50%</good> less armor damage taken for each d-mod on this ship, up to a maximum of <hl>5</hl> d-mods. Does not affect strikecraft.
 effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|1.0	0	While Sierra is deployed, ships in your fleet have <good>1/2/3/4%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|10.0	0	While Sierra is deployed, ships in your fleet have <good>10/20/30/40%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
 effect|ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT|12.5	0	While Sierra is deployed, ships in your fleet have <good>12.5/25/37.5/50%</good> reduced shield upkeep and phase cloak upkeep. This effect does not stack.
@@ -100,12 +100,12 @@ effect|ARMOR_DAMAGE_EMP_ARCS_FLAT|12.5	0	Every <hl>500</hl> damage this ship's a
 effect|ARMOR_DAMAGE_EMP_ARCS_FLAT|100.0	0	Every <hl>500</hl> damage this ship's armor absorbs discharges <good>100</good> EMP arcs at the nearest enemy ships within <hl>600</hl> su, each dealing <hl>100/150/200/300</hl> energy and EMP damage.
 effect|ARMOR_DAMAGE_EMP_ARCS_FLAT|-10.0	0	Every <hl>500</hl> damage this ship's armor absorbs discharges <good>-10</good> EMP arcs at the nearest enemy ships within <hl>600</hl> su, each dealing <hl>100/150/200/300</hl> energy and EMP damage.
 effect|ARMOR_DAMAGE_EMP_ARCS_FLAT|-12.5	0	Every <hl>500</hl> damage this ship's armor absorbs discharges <good>-12.5</good> EMP arcs at the nearest enemy ships within <hl>600</hl> su, each dealing <hl>100/150/200/300</hl> energy and EMP damage.
-effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT|1.0	0	<good>1%</good> reduced armor damage taken while moving slower than <hl>25%</hl> of top speed.
-effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT|10.0	0	<good>10%</good> reduced armor damage taken while moving slower than <hl>25%</hl> of top speed.
-effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT|12.5	0	<good>12.5%</good> reduced armor damage taken while moving slower than <hl>25%</hl> of top speed.
-effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT|100.0	0	<good>100%</good> reduced armor damage taken while moving slower than <hl>25%</hl> of top speed.
-effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT|-10.0	0	<good>10%</good> reduced armor damage taken while moving slower than <hl>25%</hl> of top speed.
-effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT|-12.5	0	<good>12.5%</good> reduced armor damage taken while moving slower than <hl>25%</hl> of top speed.
+effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT|1.0	0	<good>1%</good> less armor damage taken while moving slower than <hl>25%</hl> of top speed.
+effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT|10.0	0	<good>10%</good> less armor damage taken while moving slower than <hl>25%</hl> of top speed.
+effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT|12.5	0	<good>12.5%</good> less armor damage taken while moving slower than <hl>25%</hl> of top speed.
+effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT|100.0	0	<good>100%</good> less armor damage taken while moving slower than <hl>25%</hl> of top speed.
+effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT|-10.0	0	<good>10%</good> less armor damage taken while moving slower than <hl>25%</hl> of top speed.
+effect|ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT|-12.5	0	<good>12.5%</good> less armor damage taken while moving slower than <hl>25%</hl> of top speed.
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|1.0	1	<good>1%</good> more armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|10.0	1	<good>10%</good> more armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD|12.5	1	<good>12.5%</good> more armor damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
@@ -220,12 +220,12 @@ effect|AURA_AREA_OF_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased area of e
 effect|AURA_AREA_OF_EFFECT_PERCENT|100.0	0	<good>100%</good> increased area of effect of auras from this ship.
 effect|AURA_AREA_OF_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced area of effect of auras from this ship.
 effect|AURA_AREA_OF_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced area of effect of auras from this ship.
-effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> reduced armor damage taken.
-effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> reduced armor damage taken.
-effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> reduced armor damage taken.
-effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> reduced armor damage taken.
-effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> reduced armor damage taken.
-effect|AURA_ARMOR_DAMAGE_TAKEN_PERCENT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> reduced armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_MULT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> less armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_MULT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> less armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_MULT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> less armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_MULT|100.0	0	Nearby allies gain <good>100/200/300/400%</good> less armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_MULT|-10.0	0	Nearby allies gain <good>-10/-20/-30/-40%</good> less armor damage taken.
+effect|AURA_ARMOR_DAMAGE_TAKEN_MULT|-12.5	0	Nearby allies gain <good>-12.5/-25/-37.5/-50%</good> less armor damage taken.
 effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|1.0	0	Nearby allies gain <good>1/2/3/4%</good> increased ballistic weapon damage.
 effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|10.0	0	Nearby allies gain <good>10/20/30/40%</good> increased ballistic weapon damage.
 effect|AURA_BALLISTIC_WEAPON_DAMAGE_PERCENT|12.5	0	Nearby allies gain <good>12.5/25/37.5/50%</good> increased ballistic weapon damage.
@@ -1102,12 +1102,18 @@ effect|CR_RECOVERY_RATE_PERCENT|12.5	0	<good>12.5%</good> increased combat readi
 effect|CR_RECOVERY_RATE_PERCENT|100.0	0	<good>100%</good> increased combat readiness recovery rate.
 effect|CR_RECOVERY_RATE_PERCENT|-10.0	0	<bad>10%</bad> reduced combat readiness recovery rate.
 effect|CR_RECOVERY_RATE_PERCENT|-12.5	0	<bad>12.5%</bad> reduced combat readiness recovery rate.
-effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|1.0	0	<good>1%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
-effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|10.0	0	<good>10%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
-effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|12.5	0	<good>12.5%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
-effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|100.0	0	<good>100%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
-effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|-10.0	0	<good>10%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
-effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT|-12.5	0	<good>12.5%</good> reduced damage taken while within <hl>1500</hl> su of your flagship.
+effect|DAMAGE_TAKEN_MULT|1.0	1	<good>1%</good> more damage taken.
+effect|DAMAGE_TAKEN_MULT|10.0	1	<good>10%</good> more damage taken.
+effect|DAMAGE_TAKEN_MULT|12.5	1	<good>12.5%</good> more damage taken.
+effect|DAMAGE_TAKEN_MULT|100.0	1	<good>100%</good> more damage taken.
+effect|DAMAGE_TAKEN_MULT|-10.0	1	<bad>10%</bad> less damage taken.
+effect|DAMAGE_TAKEN_MULT|-12.5	1	<bad>12.5%</bad> less damage taken.
+effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT|1.0	0	<good>1%</good> less damage taken while within <hl>1500</hl> su of your flagship.
+effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT|10.0	0	<good>10%</good> less damage taken while within <hl>1500</hl> su of your flagship.
+effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT|12.5	0	<good>12.5%</good> less damage taken while within <hl>1500</hl> su of your flagship.
+effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT|100.0	0	<good>100%</good> less damage taken while within <hl>1500</hl> su of your flagship.
+effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT|-10.0	0	<good>10%</good> less damage taken while within <hl>1500</hl> su of your flagship.
+effect|DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT|-12.5	0	<good>12.5%</good> less damage taken while within <hl>1500</hl> su of your flagship.
 effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|1.0	0	<good>1%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
 effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|10.0	0	<good>10%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
 effect|DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT|12.5	0	<good>12.5%</good> less damage taken while within <hl>1500</hl> su of a combat objective your side holds.
@@ -1132,12 +1138,12 @@ effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|12.5	0	<good>12.5%</good> le
 effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|100.0	0	<good>100%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
 effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|-10.0	0	<good>-10%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
 effect|DAMAGE_TAKEN_PER_HIT_FROM_SAME_ATTACKER_MULT|-12.5	0	<good>-12.5%</good> less damage taken from each enemy ship for every hit it has landed on this ship, up to a maximum of <hl>20%</hl>.
-effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|1.0	0	<good>1%</good> reduced damage taken while retreating.
-effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|10.0	0	<good>10%</good> reduced damage taken while retreating.
-effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|12.5	0	<good>12.5%</good> reduced damage taken while retreating.
-effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|100.0	0	<good>100%</good> reduced damage taken while retreating.
-effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|-10.0	0	<good>10%</good> reduced damage taken while retreating.
-effect|DAMAGE_TAKEN_WHILE_RETREATING_PERCENT|-12.5	0	<good>12.5%</good> reduced damage taken while retreating.
+effect|DAMAGE_TAKEN_WHILE_RETREATING_MULT|1.0	0	<good>1%</good> less damage taken while retreating.
+effect|DAMAGE_TAKEN_WHILE_RETREATING_MULT|10.0	0	<good>10%</good> less damage taken while retreating.
+effect|DAMAGE_TAKEN_WHILE_RETREATING_MULT|12.5	0	<good>12.5%</good> less damage taken while retreating.
+effect|DAMAGE_TAKEN_WHILE_RETREATING_MULT|100.0	0	<good>100%</good> less damage taken while retreating.
+effect|DAMAGE_TAKEN_WHILE_RETREATING_MULT|-10.0	0	<good>10%</good> less damage taken while retreating.
+effect|DAMAGE_TAKEN_WHILE_RETREATING_MULT|-12.5	0	<good>12.5%</good> less damage taken while retreating.
 effect|DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT|1.0	1	<good>1%</good> more damage taken if this ship has no phase cloak.
 effect|DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT|10.0	1	<good>10%</good> more damage taken if this ship has no phase cloak.
 effect|DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT|12.5	1	<good>12.5%</good> more damage taken if this ship has no phase cloak.
@@ -1582,12 +1588,12 @@ effect|ESCORT_MANEUVER_BONUS_PERCENT|12.5	0	While within <hl>700</hl> su of a la
 effect|ESCORT_MANEUVER_BONUS_PERCENT|100.0	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>100%</good> increased maneuverability, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
 effect|ESCORT_MANEUVER_BONUS_PERCENT|-10.0	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>-10%</good> increased maneuverability, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
 effect|ESCORT_MANEUVER_BONUS_PERCENT|-12.5	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>-12.5%</good> increased maneuverability, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
-effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT|1.0	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>-1%</bad> reduced damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
-effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT|10.0	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>-10%</bad> reduced damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
-effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT|12.5	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>-12.5%</bad> reduced damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
-effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT|100.0	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>-100%</bad> reduced damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
-effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT|-10.0	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>10%</bad> reduced damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
-effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_PERCENT|-12.5	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>12.5%</bad> reduced damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
+effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT|1.0	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>-1%</bad> less damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
+effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT|10.0	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>-10%</bad> less damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
+effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT|12.5	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>-12.5%</bad> less damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
+effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT|100.0	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>-100%</bad> less damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
+effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT|-10.0	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>10%</bad> less damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
+effect|ESCORT_SHIELD_AND_ARMOR_DAMAGE_TAKEN_MULT|-12.5	1	While within <hl>700</hl> su of a larger friendly ship, up to <bad>12.5%</bad> less damage taken by shields and armor, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
 effect|ESCORT_SPEED_BONUS_PERCENT|1.0	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>1%</good> increased top speed, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
 effect|ESCORT_SPEED_BONUS_PERCENT|10.0	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>10%</good> increased top speed, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
 effect|ESCORT_SPEED_BONUS_PERCENT|12.5	0	While within <hl>700</hl> su of a larger friendly ship, up to <good>12.5%</good> increased top speed, fading out over a further <hl>500</hl> su. Doubled for a destroyer escorting a capital ship.
@@ -2362,6 +2368,12 @@ effect|HULL_DAMAGE_FRAGMENT_REGROWTH_FLAT|12.5	0	Every <hl>300</hl> hull damage 
 effect|HULL_DAMAGE_FRAGMENT_REGROWTH_FLAT|100.0	0	Every <hl>300</hl> hull damage this ship deals to enemy ships regrows <good>100</good> of its fragment swarm's fragments, up to the swarm's full size.
 effect|HULL_DAMAGE_FRAGMENT_REGROWTH_FLAT|-10.0	0	Every <hl>300</hl> hull damage this ship deals to enemy ships regrows <good>-10</good> of its fragment swarm's fragments, up to the swarm's full size.
 effect|HULL_DAMAGE_FRAGMENT_REGROWTH_FLAT|-12.5	0	Every <hl>300</hl> hull damage this ship deals to enemy ships regrows <good>-12.5</good> of its fragment swarm's fragments, up to the swarm's full size.
+effect|HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST|1.0	0	<good>1%</good> less hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
+effect|HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST|10.0	0	<good>10%</good> less hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
+effect|HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST|12.5	0	<good>12.5%</good> less hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
+effect|HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST|100.0	0	<good>100%</good> less hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
+effect|HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST|-10.0	0	<good>-10%</good> less hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
+effect|HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST|-12.5	0	<good>-12.5%</good> less hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
 effect|HULL_DAMAGE_TAKEN_MULT_PER_DMOD|1.0	1	<good>1%</good> more hull damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|HULL_DAMAGE_TAKEN_MULT_PER_DMOD|10.0	1	<good>10%</good> more hull damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|HULL_DAMAGE_TAKEN_MULT_PER_DMOD|12.5	1	<good>12.5%</good> more hull damage taken for each d-mod, up to a maximum of <hl>5</hl> d-mods.
@@ -2374,24 +2386,18 @@ effect|HULL_DAMAGE_TAKEN_PERCENT|12.5	1	<good>12.5%</good> increased hull damage
 effect|HULL_DAMAGE_TAKEN_PERCENT|100.0	1	<good>100%</good> increased hull damage taken.
 effect|HULL_DAMAGE_TAKEN_PERCENT|-10.0	1	<bad>10%</bad> reduced hull damage taken.
 effect|HULL_DAMAGE_TAKEN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced hull damage taken.
-effect|HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST|1.0	0	<good>1%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
-effect|HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST|10.0	0	<good>10%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
-effect|HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST|12.5	0	<good>12.5%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
-effect|HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST|100.0	0	<good>100%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
-effect|HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST|-10.0	0	<good>-10%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
-effect|HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST|-12.5	0	<good>-12.5%</good> reduced hull damage taken for every <hl>10</hl> crew lost this deployment, up to a maximum of <hl>20%</hl>.
 effect|HULL_DAMAGE_TAKEN_PERCENT_PER_LOW_TECH_AFFINITY|1.0	1	<good>1%</good> increased hull damage taken for every <hl>10</hl> Low Tech Affinity.
 effect|HULL_DAMAGE_TAKEN_PERCENT_PER_LOW_TECH_AFFINITY|10.0	1	<good>10%</good> increased hull damage taken for every <hl>10</hl> Low Tech Affinity.
 effect|HULL_DAMAGE_TAKEN_PERCENT_PER_LOW_TECH_AFFINITY|12.5	1	<good>12.5%</good> increased hull damage taken for every <hl>10</hl> Low Tech Affinity.
 effect|HULL_DAMAGE_TAKEN_PERCENT_PER_LOW_TECH_AFFINITY|100.0	1	<good>100%</good> increased hull damage taken for every <hl>10</hl> Low Tech Affinity.
 effect|HULL_DAMAGE_TAKEN_PERCENT_PER_LOW_TECH_AFFINITY|-10.0	1	<bad>10%</bad> reduced hull damage taken for every <hl>10</hl> Low Tech Affinity.
 effect|HULL_DAMAGE_TAKEN_PERCENT_PER_LOW_TECH_AFFINITY|-12.5	1	<bad>12.5%</bad> reduced hull damage taken for every <hl>10</hl> Low Tech Affinity.
-effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|1.0	0	<good>+1%</good> to the maximum reduced hull damage taken from crew lost.
-effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|10.0	0	<good>+10%</good> to the maximum reduced hull damage taken from crew lost.
-effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|12.5	0	<good>+12.5%</good> to the maximum reduced hull damage taken from crew lost.
-effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|100.0	0	<good>+100%</good> to the maximum reduced hull damage taken from crew lost.
-effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|-10.0	0	<good>+-10%</good> to the maximum reduced hull damage taken from crew lost.
-effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|-12.5	0	<good>+-12.5%</good> to the maximum reduced hull damage taken from crew lost.
+effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|1.0	0	<good>+1%</good> to the maximum less hull damage taken from crew lost.
+effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|10.0	0	<good>+10%</good> to the maximum less hull damage taken from crew lost.
+effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|12.5	0	<good>+12.5%</good> to the maximum less hull damage taken from crew lost.
+effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|100.0	0	<good>+100%</good> to the maximum less hull damage taken from crew lost.
+effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|-10.0	0	<good>+-10%</good> to the maximum less hull damage taken from crew lost.
+effect|HULL_DAMAGE_TAKEN_PER_CREW_LOST_MAX_FLAT|-12.5	0	<good>+-12.5%</good> to the maximum less hull damage taken from crew lost.
 effect|HULL_FLAT|1.0	0	<good>+1</good> to hull points.
 effect|HULL_FLAT|10.0	0	<good>+10</good> to hull points.
 effect|HULL_FLAT|12.5	0	<good>+12.5</good> to hull points.
@@ -3994,12 +4000,12 @@ effect|SCAR_WEAPON_DURABILITY_PERCENT|12.5	0	<good>12.5%</good> increased weapon
 effect|SCAR_WEAPON_DURABILITY_PERCENT|100.0	0	<good>100%</good> increased weapon durability.
 effect|SCAR_WEAPON_DURABILITY_PERCENT|-10.0	0	<bad>10%</bad> reduced weapon durability.
 effect|SCAR_WEAPON_DURABILITY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced weapon durability.
-effect|SCAR_WEAPON_MALFUNCTION_MULT|1.0	1	<good>1%</good> more weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_MULT|10.0	1	<good>10%</good> more weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_MULT|12.5	1	<good>12.5%</good> more weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_MULT|100.0	1	<good>100%</good> more weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_MULT|-10.0	1	<bad>10%</bad> less weapon malfunction chance.
-effect|SCAR_WEAPON_MALFUNCTION_MULT|-12.5	1	<bad>12.5%</bad> less weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_PERCENT|1.0	0	<bad>+1%</bad> to weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_PERCENT|10.0	0	<bad>+10%</bad> to weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_PERCENT|12.5	0	<bad>+12.5%</bad> to weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_PERCENT|100.0	0	<bad>+100%</bad> to weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_PERCENT|-10.0	0	<good>-10%</good> to weapon malfunction chance.
+effect|SCAR_WEAPON_MALFUNCTION_PERCENT|-12.5	0	<good>-12.5%</good> to weapon malfunction chance.
 effect|SCAR_WEAPON_RANGE_PERCENT|1.0	0	<good>1%</good> increased weapon range.
 effect|SCAR_WEAPON_RANGE_PERCENT|10.0	0	<good>10%</good> increased weapon range.
 effect|SCAR_WEAPON_RANGE_PERCENT|12.5	0	<good>12.5%</good> increased weapon range.
