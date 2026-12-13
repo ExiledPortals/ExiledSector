@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.listeners.CargoScreenListener;
+import exiledsector.ModSettings;
 import exiledsector.SectorMarkets;
 import exiledsector.ui.refit.InjectionGuard;
 
@@ -16,6 +17,8 @@ public final class MarketBench implements CargoScreenListener {
 
     public static final String SUBMARKET_ID = "exiledSector_crafting_bench";
     static final String STORAGE_ID = "storage";
+    public static final String FULL_SCREEN_FIELD_ID = "exiledSector_marketBenchFullScreen";
+    public static final boolean DEFAULT_FULL_SCREEN = false;
 
     static final InjectionGuard GUARD = new InjectionGuard(MarketBench.class,
             "[ExiledSector] Could not show the crafting bench in the market screen; it stays available from the refit screen");
@@ -39,6 +42,10 @@ public final class MarketBench implements CargoScreenListener {
                 market.removeSubmarket(SUBMARKET_ID);
             }
         });
+    }
+
+    static boolean opensFullScreen() {
+        return ModSettings.booleanOr(FULL_SCREEN_FIELD_ID, DEFAULT_FULL_SCREEN);
     }
 
     static void sessionEnded(MarketBenchSession session) {

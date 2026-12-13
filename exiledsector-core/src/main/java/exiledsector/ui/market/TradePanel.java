@@ -12,6 +12,9 @@ record TradePanel(UIPanelAPI panel) {
 
     static final float LEFT_COLUMN_OFFSET = 273f;
     static final float LEFT_COLUMN_WIDTH = 263f;
+    static final String PICKER_METHOD = "freezeOpenTab";
+    static final String BUTTON_DATA_METHOD = "getCustomData";
+    static final String PICK_METHOD = "actionPerformed";
 
     static TradePanel find(CampaignUIAPI campaignUI) throws Throwable {
         Object cargoTab = UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab");
@@ -21,12 +24,38 @@ record TradePanel(UIPanelAPI panel) {
         return UiReflection.call(cargoTab, "getTradePanel") instanceof UIPanelAPI tradePanel ? new TradePanel(tradePanel) : null;
     }
 
-    String shownSubmarketId() throws Throwable {
+    SubmarketAPI shownSubmarket() throws Throwable {
         if (!(UiReflection.call(panel, "getTransferHandler") instanceof CargoTransferHandlerAPI transferHandler)) {
             return null;
         }
-        SubmarketAPI submarket = transferHandler.getSubmarketTradedWith();
-        return submarket == null ? null : submarket.getSpecId();
+        return transferHandler.getSubmarketTradedWith();
+    }
+
+    boolean showOtherSubmarket(String leftSpecId, SubmarketAPI preferred) throws Throwable {
+        for (Object picker : UiReflection.fieldValuesWithMethod(panel, PICKER_METHOD, 0)) {
+            Object button = submarketButton(picker, leftSpecId, preferred);
+            if (button != null) {
+                UiReflection.call(picker, PICK_METHOD, null, button);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Object submarketButton(Object picker, String leftSpecId, SubmarketAPI preferred) throws Throwable {
+        Object fallback = null;
+        for (Object child : UiReflection.children(picker)) {
+            if (UiReflection.hasMethod(child, BUTTON_DATA_METHOD, 0) && UiReflection.call(child, BUTTON_DATA_METHOD) instanceof SubmarketAPI submarket
+                    && !leftSpecId.equals(submarket.getSpecId())) {
+                if (submarket == preferred) {
+                    return child;
+                }
+                if (fallback == null) {
+                    fallback = child;
+                }
+            }
+        }
+        return fallback;
     }
 
     UIComponentAPI marketGrid() throws Throwable {

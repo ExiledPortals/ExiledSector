@@ -6,6 +6,8 @@ import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
+import exiledsector.ui.CraftingBenchCargoLauncher;
 
 final class MarketBenchSession implements EveryFrameScript {
 
@@ -14,6 +16,7 @@ final class MarketBenchSession implements EveryFrameScript {
     private final MarketAPI market;
     private TradePanel tradePanel;
     private MarketBenchOverlay overlay;
+    private SubmarketAPI lastOtherSubmarket;
     private int waitedFrames;
     private boolean done;
 
@@ -68,8 +71,15 @@ final class MarketBenchSession implements EveryFrameScript {
                 return;
             }
         }
-        if (!MarketBench.SUBMARKET_ID.equals(tradePanel.shownSubmarketId())) {
+        SubmarketAPI shown = tradePanel.shownSubmarket();
+        if (shown == null || !MarketBench.SUBMARKET_ID.equals(shown.getSpecId())) {
+            if (shown != null) {
+                lastOtherSubmarket = shown;
+            }
             closeOverlay();
+            return;
+        }
+        if (overlay == null && MarketBench.opensFullScreen() && openFullScreenInstead(campaignUI)) {
             return;
         }
         if (overlay == null || !tradePanel.holds(overlay.hostPanel())) {
@@ -77,6 +87,16 @@ final class MarketBenchSession implements EveryFrameScript {
             overlay = MarketBenchOverlay.attach(tradePanel);
         }
         overlay.follow(tradePanel.showingColonyInfo());
+    }
+
+    private boolean openFullScreenInstead(CampaignUIAPI campaignUI) throws Throwable {
+        if (!tradePanel.showOtherSubmarket(MarketBench.SUBMARKET_ID, lastOtherSubmarket)) {
+            return false;
+        }
+        if (lastOtherSubmarket != null) {
+            CraftingBenchCargoLauncher.open(campaignUI);
+        }
+        return true;
     }
 
     private boolean waitedTooLong() {

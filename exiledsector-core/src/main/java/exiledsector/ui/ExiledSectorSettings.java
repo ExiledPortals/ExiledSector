@@ -17,6 +17,7 @@ import exiledsector.items.crafting.material.ArachnophobiaMode;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.ui.cargo.ItemAnimationSetting;
 import exiledsector.ui.combat.AutopilotByDefaultPlugin;
+import exiledsector.ui.market.MarketBench;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.tutorial.TutorialsSeen;
 import lunalib.lunaSettings.LunaSettings.SettingsCreator;
@@ -97,6 +98,7 @@ public final class ExiledSectorSettings {
 
         itemsPage.header("exiledSector_craftingHeader", "settings.crafting.header");
         itemsPage.booleanSetting(CraftingMaterials.STORE_FIELD_ID, "settings.hullItems.storeMaterials", CraftingMaterials.DEFAULT_STORE);
+        itemsPage.booleanSetting(MarketBench.FULL_SCREEN_FIELD_ID, "settings.crafting.marketBenchFullScreen", MarketBench.DEFAULT_FULL_SCREEN);
     }
 
     private static void registerCombat() {

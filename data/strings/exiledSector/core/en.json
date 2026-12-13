@@ -225,6 +225,8 @@
     "settings.hullItems.otherModDrops.tooltip": "Lets hull items drop from salvage sites added by supported mods.",
     "settings.hullItems.storeMaterials.name": "Keep Feedstock and Nanoswarms in Hull Item Storage",
     "settings.hullItems.storeMaterials.tooltip": "Moves them from your cargo into Hull Item Storage, where they take no space.",
+    "settings.crafting.marketBenchFullScreen.name": "Full-Screen Market Crafting Bench",
+    "settings.crafting.marketBenchFullScreen.tooltip": "The Crafting Bench tab in markets opens the full-screen bench, as in the refit screen, instead of replacing the cargo grids.",
     "settings.diminishing.header": "Diminishing Returns",
     "settings.diminishing.about": "Tree and hull item bonuses to these stats only partly count past a threshold, set as a percent of the hull's base value.",
     "settings.diminishing.efficiency.name": "Efficiency Beyond Threshold",

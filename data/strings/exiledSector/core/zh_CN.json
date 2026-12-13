@@ -731,6 +731,8 @@
     "settings.hullItems.otherModDrops.tooltip": "允许船体物品从受支持模组添加的打捞地点掉落。",
     "settings.hullItems.storeMaterials.name": "将原料和纳米群存入船体物品仓库",
     "settings.hullItems.storeMaterials.tooltip": "将其从货舱移入船体物品仓库，不再占用货舱空间。",
+    "settings.crafting.marketBenchFullScreen.name": "市场制作台全屏打开",
+    "settings.crafting.marketBenchFullScreen.tooltip": "市场中的“制作台”标签页改为打开全屏制作台（与改装界面相同），而不是替换货物栏。",
     "settings.diminishing.header": "收益递减",
     "settings.diminishing.about": "技能树和船体物品对这些属性的加成超过阈值后只部分生效，阈值以船体基础值的百分比计。",
     "settings.diminishing.efficiency.name": "超出阈值后的效率",
