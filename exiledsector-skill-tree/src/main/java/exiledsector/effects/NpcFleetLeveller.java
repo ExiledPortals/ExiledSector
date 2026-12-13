@@ -21,6 +21,8 @@ import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
+import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
@@ -271,6 +273,10 @@ public final class NpcFleetLeveller {
         if (!fleetContext.chartFocus().isEmpty()) {
             focusSources.add(fleetContext.chartFocus());
         }
+        Map<String, Float> themeFocus = NpcFleetThemeRecord.treeFocusOf(fleetContext.fleetMemory());
+        if (!themeFocus.isEmpty()) {
+            focusSources.add(themeFocus);
+        }
         return new NpcBuildRequest(shipProfile, designType, factionVolume, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
                 NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources,
                 fleetContext.grantedNodeIds())
@@ -285,6 +291,7 @@ public final class NpcFleetLeveller {
                              NpcFleetDoctrine doctrine, int factionAggression, float eliteShare) {
 
         static FleetLevelContext of(CampaignFleetAPI npcFleet, NpcLevelLimit levelLimit) {
+            NpcFleetThemeRoll.rollAndName(npcFleet);
             MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
             String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
             FleetLevelRange chartRange = FleetDifficulties.levelRange(fleetMemory);
@@ -322,7 +329,7 @@ public final class NpcFleetLeveller {
                 }
             }
             NpcWeaponShare flagshipWeapons = flagship == null ? NpcWeaponShare.NONE : NpcWeaponShare.of(flagship.getVariant());
-            return NpcFleetDoctrine.roll(flagshipProfile, flagshipWeapons, fleetFocus, commanderIntent, random);
+            return NpcFleetDoctrine.roll(flagshipProfile, flagshipWeapons, fleetFocus, commanderIntent, NpcFleetThemeRecord.roleWeightsOf(npcFleet), random);
         }
 
         NpcNodeRange chartLevelsFor(FleetMemberAPI member) {
