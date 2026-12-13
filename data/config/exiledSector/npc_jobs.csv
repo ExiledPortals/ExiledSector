@@ -1,0 +1,9 @@
+job,burst,sustain,shield_pressure,armour_cracking,disable,point_defense,range,strike,note
+line,0.4,,0.7,0.7,,0.3,,,"What each NPC ship job wants from its weapons, on the weapon role profile axes. A value from 0 to 1 is the mount-weighted score the job wants on that axis, where a weapon scores its percentile among loaded weapons of its size; blank means the job doesn't want the axis. What a ship's weapons don't give is the job's gap, and off-focus weapons that fill it count as supplements. Values are placeholders"
+anchor,0.4,,0.7,0.7,,0.3,,,
+escort,,0.7,,,,0.8,,,
+support,,0.6,,,,0.7,0.4,,
+artillery,,0.6,,,,,0.8,,
+strike,0.8,,,0.7,,,,,
+distraction,0.8,,,0.7,,,,,
+pure_carrier,,,,,,0.8,,,"Survival also matters to a pure carrier, but it isn't a weapon axis"

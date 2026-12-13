@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ExiledSector;
 import exiledsector.ModSettings;
 import lunalib.lunaSettings.LunaSettings;
@@ -18,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class TestkitTest {
 
@@ -54,6 +57,39 @@ class TestkitTest {
         assertFalse(variant.hasHullMod("fitted"));
         assertTrue(variant.getSMods().contains("perma"));
         assertEquals(java.util.List.of(), variant.getNonBuiltInHullmods());
+    }
+
+    @Test
+    void registeredWeaponsKeepEarlierSpecificWeaponStubs() {
+        WeaponSpecAPI earlier = mock(WeaponSpecAPI.class);
+        when(game.settings().getWeaponSpec("earlier")).thenReturn(earlier);
+        WeaponSpecAPI registered = TestWeaponSpec.weapon("registered").build();
+
+        game.weapons(registered);
+
+        assertSame(earlier, Global.getSettings().getWeaponSpec("earlier"));
+        assertSame(registered, Global.getSettings().getWeaponSpec("registered"));
+        assertEquals(java.util.List.of(registered), Global.getSettings().getAllWeaponSpecs());
+    }
+
+    @Test
+    void variantsFitAndClearWeaponsThroughTheApi() {
+        WeaponSpecAPI vulcan = TestWeaponSpec.weapon("vulcan").build();
+        WeaponSpecAPI mauler = TestWeaponSpec.weapon("heavymauler").build();
+        game.weapons(vulcan, mauler);
+        ShipVariantAPI variant = TestVariant.variant().weapon("pd", vulcan).build();
+
+        variant.addWeapon("main", "heavymauler");
+        variant.clearSlot("pd");
+
+        assertEquals(java.util.List.of("main"), variant.getFittedWeaponSlots());
+        assertEquals("heavymauler", variant.getWeaponId("main"));
+        assertSame(mauler, variant.getWeaponSpec("main"));
+        assertNull(variant.getWeaponId("pd"));
+        assertNull(variant.getWeaponSpec("pd"));
+
+        variant.clearWeapons();
+        assertTrue(variant.getFittedWeaponSlots().isEmpty());
     }
 
     @Test

@@ -124,7 +124,7 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
         return pointDefense ? Set.of(WeaponKind.ENERGY, WeaponKind.BEAM) : Set.of(WeaponKind.ENERGY, WeaponKind.BEAM, WeaponKind.OFFENSIVE_BEAM);
     }
 
-    static float mountWeight(WeaponSize size) {
+    public static float mountWeight(WeaponSize size) {
         if (size == WeaponSize.LARGE) {
             return LARGE_MOUNT_WEIGHT;
         }
