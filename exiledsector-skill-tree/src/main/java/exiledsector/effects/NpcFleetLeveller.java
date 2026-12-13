@@ -33,6 +33,7 @@ import exiledsector.skills.npc.record.NpcIntegratedNodes;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcElite;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcLevelLimit;
@@ -45,6 +46,7 @@ import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
@@ -66,6 +68,7 @@ import java.util.function.BooleanSupplier;
 public final class NpcFleetLeveller {
 
     private static final String CHART_SEED_PREFIX = "chart|";
+    private static final String STORED_SEED_PREFIX = "seed:";
     private static final String DOCTRINE_SEED_SUFFIX = "doctrine";
     static final String DOCTRINE_MEMORY_KEY = "$exiledSector_npcDoctrine";
     private static final String NO_DOCTRINE = "";
@@ -347,7 +350,8 @@ public final class NpcFleetLeveller {
                         NpcFitRoles.leanedToward(fleetContext.doctrine().roleBiasFor(member.isFlagship(), random),
                                 NpcFitRoles.stored(fleetContext.fleetMemory(), member)))
                 .withPersonality(expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random))
-                .withHullFrame(NpcHullFrame.of(member, shipProfile));
+                .withHullFrame(NpcHullFrame.of(member, shipProfile))
+                .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), fleetContext.buildQuality());
     }
 
     record FleetSeeds(MemoryAPI fleetMemory, String chartSeed, String prefix) {
@@ -356,8 +360,13 @@ public final class NpcFleetLeveller {
             MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
             String chartSeed = FleetDifficulties.levelSeed(fleetMemory);
             String prefix = chartSeed != null ? CHART_SEED_PREFIX + chartSeed + "|"
-                    : Global.getSector().getSeedString() + "|" + npcFleet.getId() + "|";
+                    : Global.getSector().getSeedString() + "|" + fleetKey(npcFleet, fleetMemory) + "|";
             return new FleetSeeds(fleetMemory, chartSeed, prefix);
+        }
+
+        private static String fleetKey(CampaignFleetAPI npcFleet, MemoryAPI fleetMemory) {
+            Long storedFleetSeed = NpcFleetThemeRecord.seedOf(fleetMemory);
+            return storedFleetSeed != null ? STORED_SEED_PREFIX + Long.toString(storedFleetSeed, Character.MAX_RADIX) : npcFleet.getId();
         }
 
         String memberSeedText(FleetMemberAPI member, int memberIndex) {
@@ -370,7 +379,7 @@ public final class NpcFleetLeveller {
     record FleetLevelContext(MemoryAPI fleetMemory, FleetSeeds seeds, List<Integer> playerShipPowers,
                              NpcNodeRange chartLevels, float chartTreeShare, NpcLevelLimit levelLimit, String fleetFactionId,
                              String factionVolume, List<String> grantedNodeIds, int rolledAverageSMods, Map<String, Float> chartFocus,
-                             NpcFleetDoctrine doctrine, int factionAggression, float eliteShare) {
+                             NpcFleetDoctrine doctrine, int factionAggression, float eliteShare, NpcBuildQuality buildQuality) {
 
         static FleetLevelContext of(CampaignFleetAPI npcFleet, NpcLevelLimit levelLimit) {
             NpcFleetThemeRoll.rollAndName(npcFleet);
@@ -386,7 +395,7 @@ public final class NpcFleetLeveller {
                     fleetFactionId == null ? null : NpcFactionVolumes.volumeFor(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
                     NpcIntegratedNodes.rolledAverageSMods(npcFleet), chartFocus,
                     storedDoctrine(npcFleet, fleetMemory, seeds, fleetFactionId, chartFocus, factionAggression), factionAggression,
-                    NpcLevelCaps.eliteShare(npcFleet));
+                    NpcLevelCaps.eliteShare(npcFleet), NpcBuildQuality.of(npcFleet));
         }
 
         NpcNodeRange chartLevelsFor(FleetMemberAPI member) {

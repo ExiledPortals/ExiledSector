@@ -207,6 +207,18 @@ public final class NpcLevelCaps {
         return Math.max(factionShare, bounty == null ? 0f : bounty.difficulty());
     }
 
+    public static boolean isChartFleet(CampaignFleetAPI fleet) {
+        return fleet != null && isChartFleet(fleet.getMemoryWithoutUpdate());
+    }
+
+    public static boolean isLowLevel(CampaignFleetAPI fleet) {
+        if (fleet == null || isChartFleet(fleet)) {
+            return false;
+        }
+        int pirateCap = capOf(NpcLevelCategory.PIRATE);
+        return categoryFor(fleet, NpcBounties.find(fleet)) == NpcLevelCategory.PIRATE || limitFor(fleet).cap() <= pirateCap;
+    }
+
     public static int capFor(FleetMemberAPI member) {
         FleetDataAPI fleetData = member == null ? null : member.getFleetData();
         return limitFor(fleetData == null ? null : fleetData.getFleet()).capFor(member != null && member.isFlagship());

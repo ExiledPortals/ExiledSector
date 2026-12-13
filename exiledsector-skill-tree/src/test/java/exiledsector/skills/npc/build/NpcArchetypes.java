@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
@@ -87,7 +88,7 @@ public final class NpcArchetypes {
                             NpcHullMods hullMods, NpcFreedOp freedOp, List<String> weaponIds) {
 
         public NpcBuildRequest fitted(NpcBuildRequest request) {
-            return request.withFleetBuild(weaponShare, null).withHullFrame(hullFrame);
+            return request.withFleetBuild(weaponShare, null).withHullFrame(hullFrame).withFittedWeapons(weaponIds, NpcBuildQuality.FACTION);
         }
 
         NpcBuildRequestFixture requestWithHullMods(int nodeCount) {

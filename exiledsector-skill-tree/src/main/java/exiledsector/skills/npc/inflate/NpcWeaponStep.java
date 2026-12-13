@@ -10,6 +10,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.loot.FleetFactions;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
@@ -27,16 +28,18 @@ final class NpcWeaponStep {
     private final CampaignFleetAPI fleet;
     private final NpcFleetDoctrine doctrine;
     private final boolean fleetAllowsAsymmetry;
+    private final NpcBuildQuality buildQuality;
     private final Map<FleetMemberAPI, ShipFit> fitsByMember = new LinkedHashMap<>();
 
     record ShipFit(FleetMemberAPI member, ShipVariantAPI template, NpcTemplateHullMods offeredHullMods, List<NpcPaletteBias> paletteBiases,
                    boolean asymmetric) {
     }
 
-    private NpcWeaponStep(CampaignFleetAPI fleet, NpcFleetDoctrine doctrine, boolean fleetAllowsAsymmetry) {
+    private NpcWeaponStep(CampaignFleetAPI fleet, NpcFleetDoctrine doctrine, boolean fleetAllowsAsymmetry, NpcBuildQuality buildQuality) {
         this.fleet = fleet;
         this.doctrine = doctrine;
         this.fleetAllowsAsymmetry = fleetAllowsAsymmetry;
+        this.buildQuality = buildQuality;
     }
 
     static boolean appliesTo(CampaignFleetAPI fleet, String inflaterFactionId) {
@@ -48,7 +51,7 @@ final class NpcWeaponStep {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         String fleetType = fleetMemory == null ? null : fleetMemory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE);
         return new NpcWeaponStep(fleet, NpcFleetLeveller.doctrineOf(fleet),
-                NpcSymmetry.fleetAllowsAsymmetry(FleetFactions.realFactionIdOf(fleet), fleetType));
+                NpcSymmetry.fleetAllowsAsymmetry(FleetFactions.realFactionIdOf(fleet), fleetType), NpcBuildQuality.of(fleet));
     }
 
     ShipFit fitFor(FleetMemberAPI member) {
@@ -73,7 +76,7 @@ final class NpcWeaponStep {
                 NpcFleetLeveller.shipRandom(fleet, member, FIT_ROLE_SEED));
         boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
         return new ShipFit(member, template, NpcTemplateHullMods.of(template),
-                NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, fitRoleId)), asymmetric);
+                NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, fitRoleId, buildQuality)), asymmetric);
     }
 
     private static boolean commandedByThePlayer(CampaignFleetAPI fleet) {

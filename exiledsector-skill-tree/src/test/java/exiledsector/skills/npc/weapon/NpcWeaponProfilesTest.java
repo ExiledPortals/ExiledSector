@@ -19,6 +19,21 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Set;
 
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.antimatterBlaster;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.gravitonBeam;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.harpoon;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.heavyAutocannon;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.heavyBurstLaser;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.heavyMauler;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.infraredPulseLaser;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.ionBeam;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.lightMortar;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.lightNeedler;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.pointDefenseLaser;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.pulseLaser;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.sabotPod;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.tacticalLaser;
+import static exiledsector.skills.npc.weapon.NpcSampleWeapons.vulcan;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -34,81 +49,6 @@ class NpcWeaponProfilesTest {
 
     @RegisterExtension
     final TestGame game = new TestGame();
-
-    private static WeaponSpecAPI vulcan() {
-        return TestWeaponSpec.weapon("vulcan").damageType(DamageType.FRAGMENTATION).hints(AIHints.PD).range(250f).turnRate(75f)
-                .damagePerShot(25f).dps(500f).fluxPerDamage(0.04f).build();
-    }
-
-    private static WeaponSpecAPI lightNeedler() {
-        return TestWeaponSpec.weapon("lightneedler").range(700f).turnRate(20f).damagePerShot(50f).dps(150f).burst(750f, 0.7f)
-                .fluxPerDamage(0.8f).build();
-    }
-
-    private static WeaponSpecAPI harpoon() {
-        return TestWeaponSpec.weapon("harpoon").type(WeaponType.MISSILE).damageType(DamageType.HIGH_EXPLOSIVE).hints(AIHints.DO_NOT_AIM)
-                .range(2500f).turnRate(30f).ammo(3, 0f).damagePerShot(750f).dps(750f).build();
-    }
-
-    private static WeaponSpecAPI antimatterBlaster() {
-        return TestWeaponSpec.weapon("amblaster").type(WeaponType.ENERGY).damageType(DamageType.ENERGY).hints(AIHints.STRIKE)
-                .range(400f).ammo(14, 0f).damagePerShot(1200f).dps(117f).fluxPerDamage(1.08f).build();
-    }
-
-    private static WeaponSpecAPI infraredPulseLaser() {
-        return TestWeaponSpec.weapon("irpulse").type(WeaponType.ENERGY).damageType(DamageType.ENERGY).range(500f).damagePerShot(50f)
-                .dps(214f).burst(150f, 0.2f).fluxPerDamage(1f).build();
-    }
-
-    private static WeaponSpecAPI lightMortar() {
-        return TestWeaponSpec.weapon("lightmortar").damageType(DamageType.HIGH_EXPLOSIVE).range(600f).damagePerShot(110f).dps(137f)
-                .fluxPerDamage(0.8f).build();
-    }
-
-    private static WeaponSpecAPI tacticalLaser() {
-        return TestWeaponSpec.weapon("taclaser").type(WeaponType.ENERGY).damageType(DamageType.ENERGY).beam().range(750f).dps(75f)
-                .fluxPerDamage(0.67f).build();
-    }
-
-    private static WeaponSpecAPI pointDefenseLaser() {
-        return TestWeaponSpec.weapon("pdlaser").type(WeaponType.ENERGY).damageType(DamageType.ENERGY).beam().hints(AIHints.PD).range(400f)
-                .turnRate(60f).dps(100f).fluxPerDamage(0.4f).build();
-    }
-
-    private static WeaponSpecAPI gravitonBeam() {
-        return TestWeaponSpec.weapon("gravitonbeam").size(WeaponSize.MEDIUM).type(WeaponType.ENERGY).beam().range(1000f).turnRate(15f)
-                .dps(100f).fluxPerDamage(0.75f).build();
-    }
-
-    private static WeaponSpecAPI heavyMauler() {
-        return TestWeaponSpec.weapon("heavymauler").size(WeaponSize.MEDIUM).damageType(DamageType.HIGH_EXPLOSIVE).range(1000f)
-                .damagePerShot(200f).dps(120f).burst(600f, 0.6f).fluxPerDamage(1f).build();
-    }
-
-    private static WeaponSpecAPI pulseLaser() {
-        return TestWeaponSpec.weapon("pulselaser").size(WeaponSize.MEDIUM).type(WeaponType.ENERGY).damageType(DamageType.ENERGY)
-                .range(600f).damagePerShot(50f).dps(150f).fluxPerDamage(1.1f).build();
-    }
-
-    private static WeaponSpecAPI heavyAutocannon() {
-        return TestWeaponSpec.weapon("heavyac").size(WeaponSize.MEDIUM).range(800f).damagePerShot(40f).dps(120f).burst(80f, 0.1f)
-                .fluxPerDamage(0.9f).build();
-    }
-
-    private static WeaponSpecAPI sabotPod() {
-        return TestWeaponSpec.weapon("sabotpod").size(WeaponSize.MEDIUM).type(WeaponType.MISSILE).hints(AIHints.GUIDED_POOR).range(1200f)
-                .ammo(12, 0f).damagePerShot(100f).dps(22f).burst(200f, 0.25f).build();
-    }
-
-    private static WeaponSpecAPI heavyBurstLaser() {
-        return TestWeaponSpec.weapon("heavyburst").size(WeaponSize.MEDIUM).type(WeaponType.ENERGY).damageType(DamageType.ENERGY).beam()
-                .hints(AIHints.PD, AIHints.ANTI_FTR).range(600f).turnRate(60f).dps(150f).burst(200f, 1f).fluxPerDamage(0.7f).build();
-    }
-
-    private static WeaponSpecAPI ionBeam() {
-        return TestWeaponSpec.weapon("ionbeam").size(WeaponSize.MEDIUM).type(WeaponType.ENERGY).damageType(DamageType.ENERGY).beam()
-                .range(1000f).dps(50f).emp(0f, 400f).fluxPerDamage(3f).build();
-    }
 
     private static WeaponSpecAPI rangedSmall(String weaponId, float range) {
         return TestWeaponSpec.weapon(weaponId).range(range).damagePerShot(10f).dps(10f).build();

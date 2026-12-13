@@ -82,9 +82,10 @@ class NpcIdentitySharesTest {
 
     @Test
     void supplementNodesStopOnceTheyFillTheirShareOfTheBudget() {
-        NpcSupplements.Source beamSupplement = (identity, roleId) -> new NpcSupplements(Set.of("beam"), NpcSupplements.SHARE_CAP);
+        NpcSupplements.Source beamSupplement = (identity, roleId) -> new NpcSupplements(List.of(new NpcSupplements.Supplement(NpcWeaponFamily.BEAM,
+                Set.of("gravitonbeam"), Set.of("shield_pressure"), Set.of("flux_pressure"))), NpcSupplements.SHARE_CAP);
         NpcIdentityShares shares = new NpcIdentityShares(ballisticShieldIdentity(beamSupplement), 20);
-        SkillType beam = tagged("beam_node", "beam");
+        SkillType beam = tagged("beam_node", "beam", "flux_pressure");
         int supplementCap = (int) Math.floor(20 * NpcSupplements.SHARE_CAP);
 
         recordTimes(shares, beam, supplementCap - 1);

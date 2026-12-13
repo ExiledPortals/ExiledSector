@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
@@ -34,7 +35,7 @@ class NpcWeaponPaletteTest {
     private final List<AvailableWeapon> palette = List.of(shortGun, middleGun, longGun, pointDefenseGun, strikeGun);
 
     private List<AvailableWeapon> orderedFor(String fitRoleId, ShipVariantAPI template) {
-        return NpcWeaponPalette.ordered(palette, NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(TestMember.create(), template, fitRoleId)));
+        return NpcWeaponPalette.ordered(palette, NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(TestMember.create(), template, fitRoleId, NpcBuildQuality.FACTION)));
     }
 
     private List<AvailableWeapon> orderedFor(String fitRoleId) {

@@ -2,6 +2,7 @@ package exiledsector.data;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.TestCsv;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.ShipSkillData;
@@ -19,6 +20,7 @@ import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcSynergies;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
@@ -208,7 +210,8 @@ class NpcDataTest {
     }
 
     @Test
-    void everyRoleParsesFullyAndNamesRealPayoffsComplementsAndIntents() throws Exception {
+    void everyRoleParsesFullyAndNamesRealPayoffsComplementsIntentsAndJob() throws Exception {
+        TestCsv.load(NpcJobs.JOB_COLUMN, NpcJobs.DATA_PATH, csvRows(NpcJobs.DATA_PATH), NpcJobs::load);
         JSONArray rows = NpcCohesionData.rows(NpcRoles.DATA_PATH);
         List<String> violations = new ArrayList<>();
         if (rows.length() != NpcRoles.all().size()) {
@@ -232,6 +235,9 @@ class NpcDataTest {
             role.complementRoleIds().stream().filter(complement -> NpcRoles.byId(complement) == null)
                     .forEach(complement -> violations.add(roleId + ": complement " + complement));
             role.officerIntents().stream().filter(intent -> !OFFICER_INTENTS.contains(intent)).forEach(intent -> violations.add(roleId + ": intent " + intent));
+            if (!NpcJobs.isJob(role.jobId())) {
+                violations.add(roleId + ": job " + role.jobId());
+            }
         }
         assertEquals(List.of(), violations);
     }

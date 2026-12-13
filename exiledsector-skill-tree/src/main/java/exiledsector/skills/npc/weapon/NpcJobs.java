@@ -2,6 +2,8 @@ package exiledsector.skills.npc.weapon;
 
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
+import exiledsector.skills.npc.role.NpcRole;
+import exiledsector.skills.npc.role.NpcRoles;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -47,6 +49,14 @@ public final class NpcJobs {
 
     public static boolean isJob(String jobId) {
         return jobId != null && WANTED_BY_JOB.get().containsKey(jobId);
+    }
+
+    public static String ofRole(String roleId) {
+        NpcRole role = roleId == null ? null : NpcRoles.byId(roleId);
+        if (role != null && role.jobId() != null) {
+            return role.jobId();
+        }
+        return isJob(roleId) ? roleId : null;
     }
 
     public static NpcRoleProfile wantedBy(String jobId) {

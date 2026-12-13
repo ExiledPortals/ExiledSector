@@ -236,7 +236,7 @@ public final class NpcBuildIdentity {
         if (keys.contains(POINT_DEFENSE_TAG)) {
             return FamilyFit.GENERAL;
         }
-        return Collections.disjoint(keys, supplements.tags()) ? FamilyFit.OFF_FOCUS : FamilyFit.SUPPLEMENT;
+        return supplements.serves(families, keys) ? FamilyFit.SUPPLEMENT : FamilyFit.OFF_FOCUS;
     }
 
     public boolean admitsRole(NpcRole role, NpcWeaponShare weaponShare) {
@@ -305,6 +305,6 @@ public final class NpcBuildIdentity {
         layerWeights.keySet().forEach(layer -> layers.add(layer.name().toLowerCase()));
         String bandText = band == NpcRangeBand.NONE ? "no band" : band.name().toLowerCase();
         return frame.name().toLowerCase() + " " + (focusFamilies.isEmpty() ? "no focus" : focus) + " / " + layers + " / " + bandText
-                + (safetyOverrides ? " / safety overrides" : "");
+                + (safetyOverrides ? " / safety overrides" : "") + (supplements.isEmpty() ? "" : " / supplements " + supplements.describe());
     }
 }

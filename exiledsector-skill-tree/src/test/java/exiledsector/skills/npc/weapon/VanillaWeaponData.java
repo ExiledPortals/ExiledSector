@@ -29,9 +29,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-final class VanillaWeaponData {
+public final class VanillaWeaponData {
 
-    static final Path GAME_DATA_FOLDER = Path.of("E:/Dev/Starsector Installs/Starsector-0.98.5a-RC10/starsector-core/data");
+    public static final Path GAME_DATA_FOLDER = Path.of("E:/Dev/Starsector Installs/Starsector-0.98.5a-RC10/starsector-core/data");
     private static final Path WEAPONS_FOLDER = GAME_DATA_FOLDER.resolve("weapons");
     private static final Path PROJECTILES_FOLDER = WEAPONS_FOLDER.resolve("proj");
     private static final Path WEAPON_DATA_FILE = WEAPONS_FOLDER.resolve("weapon_data.csv");
@@ -53,11 +53,11 @@ final class VanillaWeaponData {
         this.variantIdByWing = variantIdByWing;
     }
 
-    static boolean available() {
+    public static boolean available() {
         return Files.isRegularFile(WEAPON_DATA_FILE) && Files.isRegularFile(WING_DATA_FILE) && Files.isDirectory(VARIANTS_FOLDER);
     }
 
-    static VanillaWeaponData load() throws IOException, JSONException {
+    public static VanillaWeaponData load() throws IOException, JSONException {
         Map<String, WeaponSpecAPI> specsById = new LinkedHashMap<>();
         for (Map<String, String> row : csvRows(WEAPON_DATA_FILE)) {
             String weaponId = text(row, "id");
@@ -79,7 +79,7 @@ final class VanillaWeaponData {
         return new ArrayList<>(specsById.values());
     }
 
-    void install(TestGame game) {
+    public void install(TestGame game) {
         game.weapons(specsById.values().toArray(WeaponSpecAPI[]::new));
         Map<String, ShipVariantAPI> variantsById = new HashMap<>();
         ShipHullSpecAPI shipHull = TestHullSpec.of(HullSize.CRUISER);

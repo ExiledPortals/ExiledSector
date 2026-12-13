@@ -4,6 +4,7 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.role.NpcRole;
+import exiledsector.skills.npc.weapon.NpcFittedSupplements;
 
 import java.util.List;
 import java.util.Random;
@@ -22,6 +23,7 @@ final class NpcTreeGeneration {
     private final NpcPathAllocator allocator;
     private final NpcGoalPursuit goals;
     private final NpcTargetingCore targetingCore;
+    private final NpcSupplements.Source supplementSource;
     private NpcHullModConversion hullModConversion;
     private NpcRole primaryRole;
     private Stage stage = Stage.GRANTS;
@@ -38,6 +40,7 @@ final class NpcTreeGeneration {
         this.allocator = new NpcPathAllocator(context, pathfinder, fit, budget, factionVolume);
         this.goals = new NpcGoalPursuit(context, budget, scoring, pathfinder, allocator, factionVolume);
         this.targetingCore = new NpcTargetingCore(context, budget, scoring, pathfinder, allocator, request);
+        this.supplementSource = new NpcFittedSupplements(request.fittedWeaponIds(), request.buildQuality());
     }
 
     boolean step() {
@@ -59,7 +62,7 @@ final class NpcTreeGeneration {
                 boolean safetyOverrides = targetingCore.decideSafetyOverrides(primaryRole);
                 roleChoice.chooseSecondary(safetyOverrides);
                 NpcBuildIdentity identity = context.identity().withRole(primaryRole, context.profile(), safetyOverrides, context.random(),
-                        NpcSupplements.Source.NO_GAPS);
+                        supplementSource);
                 context.installIdentity(identity, budget.total());
                 context.log(context.rootId(), NpcBuildStep.IDENTITY_CHOSEN + identity.describe());
                 roleChoice.focusScoring(identity.band());

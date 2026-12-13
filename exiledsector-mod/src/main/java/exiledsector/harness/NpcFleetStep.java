@@ -13,6 +13,7 @@ import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
@@ -21,6 +22,7 @@ import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import org.json.JSONArray;
@@ -125,7 +127,8 @@ final class NpcFleetStep extends CampaignStep {
                 List.of())
                 .withFleetBuild(NpcWeaponShare.of(member.getVariant()), Map.of())
                 .withPersonality(Personalities.RECKLESS)
-                .withHullFrame(NpcHullFrame.of(member, ShipProfile.of(member)));
+                .withHullFrame(NpcHullFrame.of(member, ShipProfile.of(member)))
+                .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), NpcBuildQuality.FACTION);
         NpcTreeBuild treeBuild = NpcSkillTreeBuilder.generate(request, random);
         NpcIntegratedNodes.mark(treeBuild.shipData(), NpcIntegratedNodes.count(member, 0, random), treeBuild.integrationPriority(), random);
         return NpcTreeTag.encode(treeBuild.shipData(), treeBuild.roleId());

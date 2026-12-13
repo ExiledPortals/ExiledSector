@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.skills.SkillType;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
@@ -14,7 +15,8 @@ import java.util.function.Predicate;
 public record NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods,
                               NpcFreedOp freedOp, int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes, String hullId,
                               List<Map<String, Float>> focusSources, List<String> grantedNodeIds, NpcWeaponShare weaponShare,
-                              Map<String, Float> roleBias, String personality, NpcHullFrame hullFrame) {
+                              Map<String, Float> roleBias, String personality, NpcHullFrame hullFrame,
+                              List<String> fittedWeaponIds, NpcBuildQuality buildQuality) {
 
     private static final Predicate<SkillType> NOTHING_LOCKED = type -> false;
 
@@ -27,27 +29,34 @@ public record NpcBuildRequest(ShipProfile profile, String designType, String fac
         weaponShare = weaponShare != null ? weaponShare : profile == null ? NpcWeaponShare.NONE : NpcWeaponShare.presenceOf(profile.weaponKinds());
         roleBias = roleBias == null ? Map.of() : Map.copyOf(roleBias);
         hullFrame = hullFrame != null ? hullFrame : NpcHullFrame.of(profile);
+        fittedWeaponIds = fittedWeaponIds == null ? List.of() : List.copyOf(fittedWeaponIds);
+        buildQuality = buildQuality == null ? NpcBuildQuality.FACTION : buildQuality;
     }
 
     public NpcBuildRequest(ShipProfile profile, String designType, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp,
                            int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes, String hullId,
                            List<Map<String, Float>> focusSources, List<String> grantedNodeIds) {
         this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId, focusSources,
-                grantedNodeIds, null, null, null, null);
+                grantedNodeIds, null, null, null, null, null, null);
     }
 
     public NpcBuildRequest withFleetBuild(NpcWeaponShare fittedWeaponShare, Map<String, Float> fleetRoleBias) {
         return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
-                focusSources, grantedNodeIds, fittedWeaponShare, fleetRoleBias, personality, hullFrame);
+                focusSources, grantedNodeIds, fittedWeaponShare, fleetRoleBias, personality, hullFrame, fittedWeaponIds, buildQuality);
     }
 
     public NpcBuildRequest withPersonality(String personalityId) {
         return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personalityId, hullFrame);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personalityId, hullFrame, fittedWeaponIds, buildQuality);
+    }
+
+    public NpcBuildRequest withFittedWeapons(List<String> weaponIds, NpcBuildQuality fleetQuality) {
+        return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, weaponIds, fleetQuality);
     }
 
     public NpcBuildRequest withHullFrame(NpcHullFrame fittedHullFrame) {
         return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personality, fittedHullFrame);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, fittedHullFrame, fittedWeaponIds, buildQuality);
     }
 }

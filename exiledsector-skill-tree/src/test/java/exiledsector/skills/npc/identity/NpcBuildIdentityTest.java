@@ -36,7 +36,7 @@ class NpcBuildIdentityTest {
     private static final NpcRole SUPPORT = role("support", Map.of("fleet_support", 2f));
 
     private static NpcRole role(String id, Map<String, Float> focus) {
-        return new NpcRole(id, focus, Map.of(), List.of(), List.of(), List.of());
+        return new NpcRole(id, focus, Map.of(), List.of(), List.of(), List.of(), null);
     }
 
     private static NpcWeaponShare weapons(int ballisticMediums, int energyMediums, int pointDefenseSmalls) {

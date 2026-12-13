@@ -7,7 +7,9 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
@@ -36,15 +38,43 @@ public final class NpcWeaponProfiles {
     }
 
     public static NpcLoadoutProfile loadoutOf(ShipVariantAPI variant, Predicate<NpcWeaponProfile> counted) {
+        List<String> hullWeaponIds = new ArrayList<>();
+        addFittedWeaponIds(hullWeaponIds, variant);
+        return loadoutOf(hullWeaponIds, counted);
+    }
+
+    public static List<String> fittedWeaponIds(ShipVariantAPI variant) {
+        List<String> weaponIds = new ArrayList<>();
+        addFittedWeaponIds(weaponIds, variant);
+        if (variant != null && variant.getModuleSlots() != null) {
+            for (String moduleSlotId : variant.getModuleSlots()) {
+                addFittedWeaponIds(weaponIds, variant.getModuleVariant(moduleSlotId));
+            }
+        }
+        return weaponIds;
+    }
+
+    private static void addFittedWeaponIds(List<String> weaponIds, ShipVariantAPI variant) {
         if (variant == null || variant.getFittedWeaponSlots() == null) {
+            return;
+        }
+        for (String slotId : variant.getFittedWeaponSlots()) {
+            WeaponSpecAPI spec = variant.getWeaponSpec(slotId);
+            if (spec != null) {
+                weaponIds.add(spec.getWeaponId());
+            }
+        }
+    }
+
+    public static NpcLoadoutProfile loadoutOf(Collection<String> fittedWeaponIds, Predicate<NpcWeaponProfile> counted) {
+        if (fittedWeaponIds.isEmpty()) {
             return NpcLoadoutProfile.NONE;
         }
         NpcRoleProfile mountWeightedScores = NpcRoleProfile.NONE;
         float countedMountWeight = 0f;
         float totalMountWeight = 0f;
-        for (String slotId : variant.getFittedWeaponSlots()) {
-            WeaponSpecAPI spec = variant.getWeaponSpec(slotId);
-            NpcWeaponProfile profile = spec == null ? null : of(spec.getWeaponId());
+        for (String weaponId : fittedWeaponIds) {
+            NpcWeaponProfile profile = of(weaponId);
             if (profile == null) {
                 continue;
             }
