@@ -507,7 +507,7 @@
     "ui.stats.breakdown.multi": "Multi",
     "ui.stats.breakdown.final": "Final value: {value}",
     "ui.stats.breakdown.netChange": "Net change: {value}",
-    "ui.stats.note.capped": "Damage taken can't be reduced by more than {percent}%.",
+    "ui.stats.note.capped": "Skill tree bonuses can't reduce this damage taken by more than {percent}%.",
     "ui.stats.note.diminished": "Reduced by diminishing returns.",
     "ui.stats.sourceSeparator": ", ",
     "ui.stats.source.affinity": "Affinity",

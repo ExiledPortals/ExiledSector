@@ -14,7 +14,7 @@ public record PerDModMultEffect(StatApplier multApplier, String statKey, boolean
     @Override
     public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
         float mult = SkillEffectSupport.compoundMultPerDMod(stats, magnitude);
-        multApplier.apply(stats, modId, (mult - 1f) * 100f);
+        multApplier.apply(stats, modId, SkillEffectSupport.magnitudeFrom(mult));
     }
 
     @Override

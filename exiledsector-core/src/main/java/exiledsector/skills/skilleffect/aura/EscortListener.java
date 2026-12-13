@@ -7,7 +7,6 @@ import com.fs.starfarer.api.util.IntervalUtil;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.StatFloors;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.movement.Maneuverability;
 import org.lwjgl.util.vector.Vector2f;
@@ -21,7 +20,7 @@ final class EscortListener extends ShipCombatListener implements AdvanceableList
     private static final ScaledBonus ESCORT_BONUS = new ScaledBonus(
             ScaledBonus.percent(Maneuverability.target(), MANEUVER_BONUS_KEY),
             ScaledBonus.percent(StatTarget.liveStat(MutableShipStatsAPI::getMaxSpeed), SPEED_BONUS_KEY),
-            ScaledBonus.percent(StatTarget.all(StatTarget.liveStat(MutableShipStatsAPI::getShieldDamageTakenMult),
+            ScaledBonus.mult(StatTarget.all(StatTarget.liveStat(MutableShipStatsAPI::getShieldDamageTakenMult),
                     StatTarget.liveStat(MutableShipStatsAPI::getArmorDamageTakenMult)), DAMAGE_TAKEN_KEY),
             ScaledBonus.percent(StatTarget.all(StatTarget.liveBonus(MutableShipStatsAPI::getBallisticWeaponRangeBonus),
                     StatTarget.liveBonus(MutableShipStatsAPI::getEnergyWeaponRangeBonus)), WEAPON_RANGE_BONUS_KEY));
@@ -58,8 +57,6 @@ final class EscortListener extends ShipCombatListener implements AdvanceableList
         if (retargeted || appliedMag != targetMag) {
             appliedMag = approach(appliedMag, targetMag, easeRate * amount);
             ESCORT_BONUS.apply(ownerShip.getMutableStats(), ESCORT_BONUS_MOD_ID, appliedMag);
-            StatFloors.floorDamageTaken(ownerShip.getMutableStats().getShieldDamageTakenMult());
-            StatFloors.floorDamageTaken(ownerShip.getMutableStats().getArmorDamageTakenMult());
         }
     }
 

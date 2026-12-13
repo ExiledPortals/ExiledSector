@@ -10,6 +10,7 @@ import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestStats;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -60,18 +61,27 @@ class ConditionalStatTest {
                         List.<Function<MutableShipStatsAPI, MutableStat>>of(MutableShipStatsAPI::getFluxDissipation)),
                 Arguments.of(ShieldSkillEffect.SHIELD_UPKEEP_AT_LOW_SPEED_PERCENT, STANDING_STILL, -35f,
                         List.<Function<MutableShipStatsAPI, MutableStat>>of(MutableShipStatsAPI::getShieldUpkeepMult)),
-                Arguments.of(DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT, STANDING_STILL, -15f,
+                Arguments.of(DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT, STANDING_STILL, -15f,
                         List.<Function<MutableShipStatsAPI, MutableStat>>of(MutableShipStatsAPI::getArmorDamageTakenMult)),
                 Arguments.of(MovementSkillEffect.TIMEFLOW_AT_TOP_SPEED_PERCENT, AT_TOP_SPEED, 4f,
                         List.<Function<MutableShipStatsAPI, MutableStat>>of(MutableShipStatsAPI::getTimeMult)),
                 Arguments.of(MovementSkillEffect.TOP_SPEED_WHILE_RETREATING_PERCENT, RETREATING, 30f,
                         List.<Function<MutableShipStatsAPI, MutableStat>>of(MutableShipStatsAPI::getMaxSpeed)),
-                Arguments.of(DefenseSkillEffect.DAMAGE_TAKEN_WHILE_RETREATING_PERCENT, RETREATING, -30f, damageTaken()));
+                Arguments.of(DefenseSkillEffect.DAMAGE_TAKEN_WHILE_RETREATING_MULT, RETREATING, -30f, damageTaken()));
     }
 
     private static float percentOn(MutableStat stat) {
         MutableStat.StatMod percent = stat.getPercentStatMod(MOD_ID);
         return percent == null ? 0f : percent.getValue();
+    }
+
+    private static float multPercentOn(MutableStat stat) {
+        MutableStat.StatMod mult = stat.getMultMods().get(MOD_ID);
+        return mult == null ? 0f : (mult.getValue() - 1f) * 100f;
+    }
+
+    private static float changeOn(SkillEffect effect, MutableStat stat) {
+        return effect.isMultiplicative() ? multPercentOn(stat) : percentOn(stat);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -83,12 +93,26 @@ class ConditionalStatTest {
 
         effect.advanceInCombat(condition.inState().apply(stats), MOD_ID, magnitude);
         for (Function<MutableShipStatsAPI, MutableStat> statReader : statReaders) {
-            assertEquals(magnitude, percentOn(statReader.apply(stats)), 1e-4f);
+            assertEquals(magnitude, changeOn(effect, statReader.apply(stats)), 1e-4f);
         }
 
         effect.advanceInCombat(condition.outOfState().apply(stats), MOD_ID, magnitude);
         for (Function<MutableShipStatsAPI, MutableStat> statReader : statReaders) {
-            assertEquals(0f, percentOn(statReader.apply(stats)), 1e-4f);
+            assertEquals(0f, changeOn(effect, statReader.apply(stats)), 1e-4f);
         }
+    }
+
+    @Test
+    void lessDamageTakenSourcesCompoundInsteadOfSumming() {
+        MutableShipStatsAPI stats = TestStats.create();
+
+        DefenseSkillEffect.DAMAGE_TAKEN_MULT.apply(stats, "decree", -15f);
+        DefenseSkillEffect.ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT.advanceInCombat(STANDING_STILL.inState().apply(stats), "holdTheLine", -15f);
+        DefenseSkillEffect.DAMAGE_TAKEN_WHILE_RETREATING_MULT.advanceInCombat(RETREATING.inState().apply(stats), "cutAndRun", -15f);
+
+        assertEquals(0.85f * 0.85f * 0.85f, stats.getArmorDamageTakenMult().getModifiedValue(), 1e-4f);
+        assertEquals(0.7225f, stats.getHullDamageTakenMult().getModifiedValue(), 1e-4f);
+        assertEquals(0.7225f, stats.getShieldDamageTakenMult().getModifiedValue(), 1e-4f);
+        assertTrue(stats.getArmorDamageTakenMult().getPercentMods().isEmpty());
     }
 }

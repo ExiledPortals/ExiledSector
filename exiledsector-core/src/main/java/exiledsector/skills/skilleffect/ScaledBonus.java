@@ -21,6 +21,10 @@ public final class ScaledBonus {
         return new Part(target, perUnitKey, StatMode.PERCENT, 1f);
     }
 
+    public static Part mult(StatTarget target, String perUnitKey) {
+        return new Part(target, perUnitKey, StatMode.MULT, 1f);
+    }
+
     public static Part fixed(StatTarget target, StatMode mode, float perUnit) {
         return new Part(target, null, mode, perUnit);
     }

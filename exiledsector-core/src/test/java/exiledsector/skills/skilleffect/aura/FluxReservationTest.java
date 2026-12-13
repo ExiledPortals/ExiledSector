@@ -76,7 +76,7 @@ class FluxReservationTest {
     }
 
     private static Map<SkillEffect, Float> overReservingTotals() {
-        return Map.of(AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, 10f, AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD, 2f,
+        return Map.of(AuraSkillEffect.GRAVITY_DRAG_TIMEFLOW_MULT, 10f, AuraSkillEffect.ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD, 2f,
                 AuraSkillEffect.RATE_OF_FIRE_AURA_MULT, 10f, AuraSkillEffect.MALFUNCTION_AURA_PERCENT, 5f);
     }
 

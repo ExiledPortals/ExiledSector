@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.StatFloors;
+import exiledsector.skills.skilleffect.SkillEffectSupport;
 
 import java.util.List;
 import java.util.Map;
@@ -47,13 +47,11 @@ final class DModAuraField extends AuraField<DModAuraListener> {
     }
 
     static void applyArmor(ShipAPI ally, float reductionPercent) {
-        ally.getMutableStats().getArmorDamageTakenMult().modifyPercent(ARMOR_MOD_ID, -reductionPercent);
-        StatFloors.floorDamageTaken(ally.getMutableStats().getArmorDamageTakenMult());
+        ally.getMutableStats().getArmorDamageTakenMult().modifyMult(ARMOR_MOD_ID, SkillEffectSupport.reductionMult(reductionPercent));
     }
 
     static void removeArmor(ShipAPI ally) {
-        ally.getMutableStats().getArmorDamageTakenMult().unmodifyPercent(ARMOR_MOD_ID);
-        StatFloors.floorDamageTaken(ally.getMutableStats().getArmorDamageTakenMult());
+        ally.getMutableStats().getArmorDamageTakenMult().unmodifyMult(ARMOR_MOD_ID);
     }
 
     static void applyTopSpeed(ShipAPI ally, float bonusPercent) {

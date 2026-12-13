@@ -18,7 +18,7 @@ Flux capacity works as the ship's mana pool. Auras become stronger than they are
 | Aura | Main effect | Targets |
 |---|---|---|
 | Auxiliary Screen | `SMALLER_ALLY_DAMAGE_TAKEN_MULT` | allies |
-| D-mod aura | `ALLY_ARMOR_DAMAGE_TAKEN_PERCENT_PER_DMOD`, `ALLY_TOP_SPEED_PERCENT_PER_DMOD` | allies |
+| D-mod aura | `ALLY_ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD`, `ALLY_TOP_SPEED_PERCENT_PER_DMOD` | allies |
 | Repair Coordinator | `REPAIR_COORDINATOR_ARMOR_PERCENT` | allies |
 | Harmonic Tuning | `ALLY_SHIELD_AND_PHASE_UPKEEP_PERCENT` | fleet, no radius |
 | Terrifying Presence | `TERRIFYING_PRESENCE_ACCURACY_PENALTY_PERCENT` | enemies |
@@ -37,7 +37,7 @@ Flux capacity works as the ship's mana pool. Auras become stronger than they are
 | Wrath | `AURA_ADDED_KINETIC_DAMAGE_FLAT` | this ship and allies |
 | Hatred | `AURA_EXTRA_FRAGMENTATION_DAMAGE_PERCENT` | this ship and allies |
 | Clarity | `AURA_FLUX_DISSIPATION_PERCENT` | this ship and allies |
-| Determination | `AURA_ARMOR_DAMAGE_TAKEN_PERCENT` | this ship and allies |
+| Determination | `AURA_ARMOR_DAMAGE_TAKEN_MULT` | this ship and allies |
 | Vitality | `AURA_HULL_DAMAGE_TAKEN_PERCENT` | this ship and allies |
 | Haste | `AURA_TOP_SPEED_PERCENT`, `AURA_MANEUVERABILITY_PERCENT` | this ship and allies |
 | Grace | `AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT`, `AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT` | this ship and allies |

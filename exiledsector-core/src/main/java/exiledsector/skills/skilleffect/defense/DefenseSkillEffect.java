@@ -208,6 +208,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
     FRAGMENTATION_ARMOR_HULL_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getFragmentationDamageTakenMult),
             "stat.fragmentationArmorHullDamageTaken", true)),
     DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, StatTarget.DAMAGE_TAKEN, "stat.damageTaken", true)),
+    DAMAGE_TAKEN_MULT(statEffect(MULT, StatTarget.DAMAGE_TAKEN, "stat.damageTaken", true)),
     DAMAGE_TAKEN_WITHOUT_PHASE_CLOAK_MULT(GatedStatEffect.withoutPhaseCloak(MULT, StatTarget.DAMAGE_TAKEN, true)),
     HULL_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getHullDamageTakenMult), "stat.hullDamageTaken", true)),
     ARMOR_DAMAGE_TAKEN_PERCENT(statEffect(PERCENT, liveStat(MutableShipStatsAPI::getArmorDamageTakenMult), "stat.armorDamageTaken", true)),
@@ -359,7 +360,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
             return EffectText.signed(this, magnitude).arg("seconds", RiseFromTheAshesListener.DURATION_SECONDS).styled();
         }
     },
-    TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT(listener(TerminalDescentListener.HULL_DAMAGE_TAKEN_MULT_KEY, TerminalDescentListener.class,
+    TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT(multiplierListener(TerminalDescentListener.HULL_DAMAGE_TAKEN_MULT_KEY, TerminalDescentListener.class,
             TerminalDescentListener::new)) {
         @Override
         public StyledText description(float magnitude) {
@@ -389,36 +390,21 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
                     .arg("cap", Math.abs(magnitude) * MissingHullDamageListener.MAX_STEPS).styled();
         }
     },
-    ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_PERCENT(ConditionalStatEffect.damageTaken(PERCENT, liveStat(MutableShipStatsAPI::getArmorDamageTakenMult),
-            "stat.armorDamageTaken", HoldingStation::isHoldingStation)) {
-        @Override
-        public boolean lowerIsBetter() {
-            return true;
-        }
-
-        @Override
-        public boolean invertsDescriptionColours() {
-            return false;
-        }
-
-        @Override
-        public StyledText description(float magnitude) {
-            return EffectText.msg(this).arg("value", Math.abs(magnitude)).arg("speed", HoldingStation.TOP_SPEED_FRACTION * 100f).styled();
-        }
-    },
+    ARMOR_DAMAGE_TAKEN_AT_LOW_SPEED_MULT(ConditionalTemplatedStat.lessWhile(liveStat(MutableShipStatsAPI::getArmorDamageTakenMult),
+            HoldingStation::isHoldingStation, "speed", HoldingStation.TOP_SPEED_FRACTION * 100f)),
     DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT(ConditionalTemplatedStat.lessDamageTakenWhile(HeldObjective::isNearby, "range",
             DefenseSkillEffect::describedHeldObjectiveRange)),
-    DAMAGE_TAKEN_NEAR_FLAGSHIP_PERCENT(ConditionalTemplatedStat.damageTakenWhile(FlagshipGuard::isGuarding, "range", FlagshipGuard.RANGE)),
+    DAMAGE_TAKEN_NEAR_FLAGSHIP_MULT(ConditionalTemplatedStat.lessDamageTakenWhile(FlagshipGuard::isGuarding, "range", FlagshipGuard.RANGE)),
     DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_RANGE_FLAT(statEffect(FLAT, dynamicMod(HeldObjective.RANGE_BONUS_KEY), "stat.heldObjectiveDamageTakenRange", false)) {
         @Override
         public Set<SkillEffect> refines() {
             return Set.of(DAMAGE_TAKEN_NEAR_HELD_OBJECTIVE_MULT);
         }
     },
-    DAMAGE_TAKEN_WHILE_RETREATING_PERCENT(ConditionalTemplatedStat.damageTakenWhile(ShipAPI::isRetreating)),
+    DAMAGE_TAKEN_WHILE_RETREATING_MULT(ConditionalTemplatedStat.lessDamageTakenWhile(ShipAPI::isRetreating)),
     RAM_PROW_COLLISION_DAMAGE_MULT(listener(CollisionDamageListener.COLLISION_DAMAGE_PERCENT_KEY, CollisionDamageListener.class,
             CollisionDamageListener::new)),
-    HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST(listener(CrewLossHullDamageListener.PERCENT_PER_STEP_KEY, CrewLossHullDamageListener.class,
+    HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST(reductionListener(CrewLossHullDamageListener.PERCENT_PER_STEP_KEY, CrewLossHullDamageListener.class,
             CrewLossHullDamageListener::new)) {
         @Override
         public StyledText description(float magnitude) {
@@ -435,7 +421,7 @@ public enum DefenseSkillEffect implements BackedSkillEffect {
             CrewLossHullDamageListener.class, CrewLossHullDamageListener::new)) {
         @Override
         public Set<SkillEffect> refines() {
-            return Set.of(HULL_DAMAGE_TAKEN_PERCENT_PER_CREW_LOST);
+            return Set.of(HULL_DAMAGE_TAKEN_MULT_PER_CREW_LOST);
         }
     },
     HUNGERING_RIFT_HEALING_PERCENT {

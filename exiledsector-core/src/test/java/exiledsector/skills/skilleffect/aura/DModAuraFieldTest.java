@@ -15,6 +15,7 @@ import org.lwjgl.util.vector.Vector2f;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class DModAuraFieldTest {
 
@@ -55,18 +56,19 @@ class DModAuraFieldTest {
     }
 
     @Test
-    void theReductionAddsToTheAllysOtherArmorDamageTakenPercentsAndClearsAgain() {
+    void theReductionIsALessMultiplierThatCompoundsWithTheAllysOtherArmorDamageTakenAndClearsAgain() {
         ShipAPI ally = TestShip.create();
         MutableStat armorDamageTaken = ally.getMutableStats().getArmorDamageTakenMult();
-        armorDamageTaken.modifyPercent("other", -10f);
+        armorDamageTaken.modifyMult("other", 0.85f);
 
-        DModAuraField.applyArmor(ally, 5f);
+        DModAuraField.applyArmor(ally, 15f);
 
-        assertEquals(0.85f, armorDamageTaken.getModifiedValue(), EPSILON);
+        assertEquals(0.7225f, armorDamageTaken.getModifiedValue(), EPSILON);
+        assertNull(armorDamageTaken.getPercentStatMod(DModAuraField.ARMOR_MOD_ID));
 
         DModAuraField.removeArmor(ally);
 
-        assertEquals(0.9f, armorDamageTaken.getModifiedValue(), EPSILON);
+        assertEquals(0.85f, armorDamageTaken.getModifiedValue(), EPSILON);
     }
 
     @Test

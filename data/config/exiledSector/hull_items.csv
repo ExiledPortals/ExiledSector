@@ -75,7 +75,7 @@ unique_networked_fire_control,bridge,Networked Fire Control,graphics/exiledSecto
 unique_prismatic_cascade_emitter,weapon_mount,Prismatic Cascade Emitter,graphics/exiledSector/items/hull_items/unique_prismatic_cascade_emitter.png,10,true,,,,@AURA_BEAM_WEAPON_DAMAGE_PERCENT_PRISMATIC_CASCADE_EMITTER; @AURA_BEAM_WEAPON_HARD_FLUX_PERCENT_PRISMATIC_CASCADE_EMITTER,,,,,
 unique_cohesion_field_emitter,shield_generator,Cohesion Field Emitter,graphics/exiledSector/items/hull_items/unique_cohesion_field_emitter.png,10,true,,,,@AURA_NON_BEAM_ENERGY_WEAPON_PROJECTILE_SPEED_PERCENT_COHESION_FIELD_EMITTER; @AURA_NON_BEAM_ENERGY_WEAPON_RANGE_PERCENT_COHESION_FIELD_EMITTER,,,,,
 unique_clarity,reactor,Coureuse's Clarity,graphics/exiledSector/items/hull_items/unique_clarity.png,10,true,,,,@AURA_FLUX_DISSIPATION_PERCENT_CLARITY,,,,,
-unique_determination,armor_plating,Daud's Determination,graphics/exiledSector/items/hull_items/unique_determination.png,10,true,,,,@AURA_ARMOR_DAMAGE_TAKEN_PERCENT_DETERMINATION,,,,,
+unique_determination,armor_plating,Daud's Determination,graphics/exiledSector/items/hull_items/unique_determination.png,10,true,,,,@AURA_ARMOR_DAMAGE_TAKEN_MULT_DETERMINATION,,,,,
 unique_vitality,crew_quarters,Ibrahim's Vitality,graphics/exiledSector/items/hull_items/unique_vitality.png,10,true,,,,@AURA_HULL_DAMAGE_TAKEN_MULT_VITALITY,,,,,
 unique_haste,engine_room,Rao's Haste,graphics/exiledSector/items/hull_items/unique_haste.png,10,true,,,,@AURA_TOP_SPEED_PERCENT_HASTE; @AURA_MANEUVERABILITY_PERCENT_HASTE,,,,,
 unique_grace,phase_coil,Sun's Grace,graphics/exiledSector/items/hull_items/unique_grace.png,10,true,,,,@AURA_PHASE_CLOAK_ACTIVATION_COST_PERCENT_GRACE; @AURA_PHASE_CLOAK_UPKEEP_COST_PERCENT_GRACE,,,,,

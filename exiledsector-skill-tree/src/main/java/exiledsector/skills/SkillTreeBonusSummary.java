@@ -80,7 +80,7 @@ public final class SkillTreeBonusSummary {
             boolean permanent = group.temporarySeconds() == null;
             List<SkillTypeEffect> effects = new ArrayList<>();
             group.totals().forEach((effect, total) -> {
-                float shownTotal = rounded(total);
+                float shownTotal = EffectTotals.shownTotal(total);
                 if ((!effect.isPooled() || shownTotal != 0f) && (!permanent || permanentShown.test(effect))) {
                     effects.add(new SkillTypeEffect(effect, shownTotal));
                 }
@@ -93,10 +93,6 @@ public final class SkillTreeBonusSummary {
             }
         }
         return lines;
-    }
-
-    static float rounded(float total) {
-        return Math.round(total * 100f) / 100f;
     }
 
     private static StyledText withDuration(StyledText text, Float seconds) {
