@@ -61,6 +61,18 @@ class NpcFleetDoctrineTest {
     }
 
     @Test
+    void theFleetThemeLeansTheDoctrine() {
+        Random random = new Random(5L);
+        Map<String, Integer> counts = new HashMap<>();
+        for (int i = 0; i < ROLLS; i++) {
+            NpcFleetDoctrine doctrine = NpcFleetDoctrine.roll(null, NpcWeaponShare.NONE, List.of(), null, Map.of("support", 20f), random);
+            counts.merge(doctrine.doctrineRoleId(), 1, Integer::sum);
+        }
+
+        assertTrue(counts.get("support") > counts.get("brawler") + counts.get("artillery"));
+    }
+
+    @Test
     void theFlagshipBuildsTheDoctrineAtFullBias() {
         NpcFleetDoctrine doctrine = new NpcFleetDoctrine("brawler");
 

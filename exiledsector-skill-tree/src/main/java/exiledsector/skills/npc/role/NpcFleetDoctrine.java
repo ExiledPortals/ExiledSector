@@ -26,6 +26,11 @@ public record NpcFleetDoctrine(String doctrineRoleId) {
 
     public static NpcFleetDoctrine roll(ShipProfile flagshipProfile, NpcWeaponShare flagshipWeapons, List<Map<String, Float>> fleetFocus,
                                         String commanderIntent, Random random) {
+        return roll(flagshipProfile, flagshipWeapons, fleetFocus, commanderIntent, Map.of(), random);
+    }
+
+    public static NpcFleetDoctrine roll(ShipProfile flagshipProfile, NpcWeaponShare flagshipWeapons, List<Map<String, Float>> fleetFocus,
+                                        String commanderIntent, Map<String, Float> themeRoleWeights, Random random) {
         TagWeights fleetWeights = TagWeights.of(fleetFocus);
         List<String> intentRoleIds = commanderIntent == null ? List.of() : NpcRoles.rolesForIntent(commanderIntent);
         Map<NpcRole, Float> weightByRole = new LinkedHashMap<>();
@@ -33,7 +38,8 @@ public record NpcFleetDoctrine(String doctrineRoleId) {
             float fit = flagshipProfile == null ? UNBIASED : role.fitFor(flagshipProfile, flagshipWeapons);
             Set<String> expandedFocus = new HashSet<>(ThemeTags.allWithAncestors(role.focusKeys()));
             float intentBias = intentRoleIds.contains(role.id()) ? COMMANDER_INTENT_BIAS : UNBIASED;
-            weightByRole.put(role, fit * fleetWeights.multiplier(expandedFocus) * intentBias);
+            float themeLean = themeRoleWeights.getOrDefault(role.id(), UNBIASED);
+            weightByRole.put(role, fit * fleetWeights.multiplier(expandedFocus) * intentBias * themeLean);
         }
         NpcRole doctrine = WeightedPick.pick(weightByRole, random);
         return doctrine == null ? NONE : new NpcFleetDoctrine(doctrine.id());
