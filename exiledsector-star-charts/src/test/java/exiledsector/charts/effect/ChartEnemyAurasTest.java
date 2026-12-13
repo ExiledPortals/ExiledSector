@@ -8,8 +8,6 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.modifiers.ModifierSlot;
-import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -65,21 +63,6 @@ class ChartEnemyAurasTest {
 
             assertEquals(Set.of("capital", "cruiser"), assigned.keySet());
         }
-    }
-
-    @Test
-    void anAuraCarriesEveryLineOfItsHullItemAtItsHullSize() {
-        ItemDefinitions.register(List.of(TestItemDefinition.definition("unique_haste").unique()
-                .uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "AURA_TOP_SPEED_PERCENT", 2.5f, 2.5f, 1f),
-                        PoolEntry.of(ModifierSlot.UNIQUE, "AURA_MANEUVERABILITY_PERCENT", 2f, 4f, 1f),
-                        PoolEntry.of(ModifierSlot.UNIQUE, "NOT_AN_EFFECT", 1f, 1f, 1f)).build()));
-
-        List<SkillTypeEffect> effects = ChartEnemyAuras.effects("unique_haste", HullSize.CRUISER);
-        assertTrue(ChartEnemyAuras.effects("unique_missing", HullSize.CRUISER).isEmpty());
-
-        assertEquals(List.of(new SkillTypeEffect(SkillEffect.byName("AURA_TOP_SPEED_PERCENT"), 2.5f),
-                new SkillTypeEffect(SkillEffect.byName("AURA_MANEUVERABILITY_PERCENT"), 3f)), effects);
-        assertTrue(ChartEnemyAuras.effects(null, HullSize.CRUISER).isEmpty());
     }
 
     @Test

@@ -21,6 +21,8 @@ import exiledsector.loot.FleetDifficulty;
 import exiledsector.loot.LootSource;
 import exiledsector.loot.LootTakenListener;
 import exiledsector.loot.MarketStock;
+import exiledsector.npc.grant.NpcGrantMigration;
+import exiledsector.npc.grant.NpcGrantOrigin;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.ui.cargo.ItemIconLooks;
@@ -34,6 +36,8 @@ import java.util.List;
 import java.util.Map;
 
 public interface ExiledSectorDomain {
+
+    String id();
 
     default boolean enabled() {
         return true;
@@ -164,6 +168,14 @@ public interface ExiledSectorDomain {
     }
 
     default List<GrantedNodeEffects> grantedNodeEffects() {
+        return List.of();
+    }
+
+    default List<NpcGrantOrigin> npcGrantOrigins() {
+        return List.of();
+    }
+
+    default List<NpcGrantMigration> npcGrantMigrations() {
         return List.of();
     }
 

@@ -12,6 +12,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierEffect;
+import exiledsector.npc.grant.NpcGrantAuras;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
@@ -504,7 +505,7 @@ public enum ChartModifier implements ModifierEffect {
         if (grantedNodeId != null && !GrantedNodes.exists(grantedNodeId)) {
             return false;
         }
-        if (enemyAuraHullItemId != null && !ChartEnemyAuras.available(enemyAuraHullItemId)) {
+        if (enemyAuraHullItemId != null && !NpcGrantAuras.available(enemyAuraHullItemId)) {
             return false;
         }
         return dropType == null || dropType.canDrop(Global.getSector());
@@ -523,7 +524,7 @@ public enum ChartModifier implements ModifierEffect {
         if (enemyAuraHullItemId != null) {
             int count = Math.round(magnitude);
             return Translation.msg(baseKey).count(count).arg("value", count)
-                    .arg("aura", ChartEnemyAuras.displayName(enemyAuraHullItemId)).styled();
+                    .arg("aura", NpcGrantAuras.displayName(enemyAuraHullItemId)).styled();
         }
         if (negativeKeySuffix != null) {
             return Translation.msg(messageKey(baseKey, magnitude)).arg("value", Math.abs(magnitude)).styled();
@@ -546,7 +547,7 @@ public enum ChartModifier implements ModifierEffect {
     @Override
     public String detailTitle() {
         if (enemyAuraHullItemId != null) {
-            return ChartEnemyAuras.displayName(enemyAuraHullItemId);
+            return NpcGrantAuras.displayName(enemyAuraHullItemId);
         }
         return grantedNodeId == null ? null : GrantedNodes.displayName(grantedNodeId);
     }
@@ -554,7 +555,7 @@ public enum ChartModifier implements ModifierEffect {
     @Override
     public List<StyledText> detailLines() {
         if (enemyAuraHullItemId != null) {
-            return ChartEnemyAuras.descriptionLines(enemyAuraHullItemId).stream().map(StyledText::inverted).toList();
+            return NpcGrantAuras.descriptionLines(enemyAuraHullItemId).stream().map(StyledText::inverted).toList();
         }
         return grantedNodeId == null ? List.of() : GrantedNodes.descriptionLines(grantedNodeId).stream().map(StyledText::inverted).toList();
     }
