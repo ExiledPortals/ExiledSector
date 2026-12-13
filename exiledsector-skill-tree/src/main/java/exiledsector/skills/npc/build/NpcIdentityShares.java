@@ -15,7 +15,7 @@ final class NpcIdentityShares {
     private static final float NO_PRESSURE = 1f;
 
     private final NpcBuildIdentity identity;
-    private final int supplementCap;
+    private final float supplementShareCap;
     private final Map<NpcWeaponFamily, Float> focusShares;
     private final Map<NpcDefenceLayer, Float> layerShares;
     private final Map<NpcWeaponFamily, Integer> nodesByFocusFamily = new EnumMap<>(NpcWeaponFamily.class);
@@ -23,9 +23,9 @@ final class NpcIdentityShares {
     private int chargedNodes;
     private int supplementNodes;
 
-    NpcIdentityShares(NpcBuildIdentity identity, int budgetNodes) {
+    NpcIdentityShares(NpcBuildIdentity identity) {
         this.identity = identity;
-        this.supplementCap = (int) Math.floor(budgetNodes * identity.supplements().shareCap());
+        this.supplementShareCap = identity.supplements().shareCap();
         this.focusShares = identity.focusShares();
         this.layerShares = identity.layerShares();
     }
@@ -37,13 +37,21 @@ final class NpcIdentityShares {
         chargedNodes++;
         identity.focusFamiliesServedBy(chargedType).forEach(family -> nodesByFocusFamily.merge(family, 1, Integer::sum));
         identity.layersServedBy(chargedType).forEach(layer -> nodesByLayer.merge(layer, 1, Integer::sum));
-        if (identity.familyFit(chargedType) == NpcBuildIdentity.FamilyFit.SUPPLEMENT) {
+        if (isSupplement(chargedType)) {
             supplementNodes++;
         }
     }
 
+    boolean isSupplement(SkillType chargedType) {
+        return identity.familyFit(chargedType) == NpcBuildIdentity.FamilyFit.SUPPLEMENT;
+    }
+
+    boolean admitsRoute(int newChargedNodes, int newSupplementNodes) {
+        return supplementNodes + newSupplementNodes <= (int) Math.floor(supplementShareCap * (chargedNodes + newChargedNodes));
+    }
+
     boolean supplementRoomLeft() {
-        return supplementNodes < supplementCap;
+        return admitsRoute(1, 1);
     }
 
     float pressure(SkillType candidateType) {

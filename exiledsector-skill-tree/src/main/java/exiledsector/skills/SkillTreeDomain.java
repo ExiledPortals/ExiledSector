@@ -97,11 +97,11 @@ import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcSynergies;
+import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
 import exiledsector.skills.npc.theme.NpcFleetThemes;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
 import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.skills.npc.weapon.NpcWeaponOverrides;
-import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.radius.NodeRadii;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.unlock.GateBattleListener;
@@ -257,13 +257,13 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         TreeCameraMemory.forgetAll();
         NpcBonusScale.invalidate();
         NpcItems.clearCache();
-        NpcWeaponProfiles.clearCache();
         ConvertedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         HeldAnchorFinds.recordOnce(Global.getSector(), ShipSkillDataManager.all(), SocketCustody.ownedShipIds());
     }
 
     @Override
     public void onNewGame() {
+        NpcFleetThemeRoll.markThemedFromStart(Global.getSector());
         NpcInflaterPlugin.register(Global.getSector());
     }
 
@@ -279,6 +279,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcFleetSweepScript npcFleetSweep = new NpcFleetSweepScript();
         sector.addTransientScript(npcFleetSweep);
         sector.addTransientListener(new NpcFleetDialogListener(npcFleetSweep));
+        NpcFleetThemeRoll.markOlderFleetsUnthemed(sector);
         NpcFleetThemeListener.register(sector);
         NpcInflaterPlugin.register(sector);
         NpcInflaterAdoption.adoptAll(sector);

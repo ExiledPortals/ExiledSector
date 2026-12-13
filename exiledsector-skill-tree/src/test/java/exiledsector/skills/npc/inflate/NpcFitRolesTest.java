@@ -22,7 +22,6 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcFitRolesTest {
@@ -60,15 +59,6 @@ class NpcFitRolesTest {
             assertEquals(first, NpcFitRoles.roleFor(fleetMemory, member, FRIGATE, NpcWeaponShare.NONE, NpcFleetDoctrine.NONE, new Random(seed)));
         }
         assertEquals(first, NpcFitRoles.stored(fleetMemory, member));
-    }
-
-    @Test
-    void theTreeLeansTowardTheRoleTheWeaponsWereFittedFor() {
-        Map<String, Float> doctrineBias = Map.of("brawler", 2f);
-
-        assertEquals(Map.of("brawler", 2f * NpcFitRoles.TREE_LEAN), NpcFitRoles.leanedToward(doctrineBias, "brawler"));
-        assertEquals(Map.of("brawler", 2f, "support", NpcFitRoles.TREE_LEAN), NpcFitRoles.leanedToward(doctrineBias, "support"));
-        assertSame(doctrineBias, NpcFitRoles.leanedToward(doctrineBias, null));
     }
 
     @Test

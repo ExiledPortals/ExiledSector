@@ -74,9 +74,10 @@ final class NpcWeaponStep {
         ShipVariantAPI template = NpcTemplateHullMods.templateOf(member);
         String fitRoleId = NpcFitRoles.roleFor(fleet.getMemoryWithoutUpdate(), member, ShipProfile.of(member), NpcWeaponShare.of(template), doctrine,
                 NpcFleetLeveller.shipRandom(fleet, member, FIT_ROLE_SEED));
+        String jobId = NpcShipJobs.jobFor(fleet, member, doctrine);
         boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
         return new ShipFit(member, template, NpcTemplateHullMods.of(template),
-                NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, fitRoleId, buildQuality)), asymmetric);
+                NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality)), asymmetric);
     }
 
     private static boolean commandedByThePlayer(CampaignFleetAPI fleet) {

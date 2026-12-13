@@ -8,7 +8,6 @@ import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcJobGap;
-import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.skills.npc.weapon.NpcWeaponProfile;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.tags.ShipProfile;
@@ -39,7 +38,7 @@ final class NpcFocusLean implements NpcPaletteBias {
         if (focusFamilies.isEmpty()) {
             return null;
         }
-        NpcJobGap jobGap = NpcJobGap.of(NpcJobs.ofRole(shipToFit.fitRoleId()), NpcWeaponProfiles.fittedWeaponIds(template), focusFamilies);
+        NpcJobGap jobGap = NpcJobGap.of(shipToFit.jobId(), NpcWeaponProfiles.fittedWeaponIds(template), focusFamilies);
         return new NpcFocusLean(focusFamilies, jobGap);
     }
 

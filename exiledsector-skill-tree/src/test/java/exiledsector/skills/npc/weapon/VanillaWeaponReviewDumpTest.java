@@ -83,6 +83,16 @@ class VanillaWeaponReviewDumpTest {
     }
 
     @Test
+    void missilesScoreNoGunReachSoAHarpoonFillsNoRangeGap() throws Exception {
+        loadShippedOverrides();
+
+        for (String missileId : new String[]{"harpoon", "harpoonpod", "sabot", "pilum", "reaper", "hammer", "atropos"}) {
+            assertEquals(0f, score(missileId, NpcWeaponAxis.RANGE), missileId + ": " + NpcWeaponProfiles.of(missileId).scores());
+        }
+        assertTrue(score("heavymauler", NpcWeaponAxis.RANGE) > 0f, "heavymauler: " + NpcWeaponProfiles.of("heavymauler").scores());
+    }
+
+    @Test
     void submunitionsAndLinkedBarrelsCrackArmourByEachHit() throws Exception {
         loadShippedOverrides();
 

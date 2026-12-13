@@ -30,13 +30,17 @@ class NpcWeaponOverridesTest {
     @Test
     void badCellsAreIgnoredAndTheRestKept() throws Exception {
         load(new JSONArray("[{\"weapon\": \"chain_gun\", \"family\": \"beam\", \"disable\": \"0.8\", \"burst\": \"-0.1\"},"
-                + "{\"weapon\": \"odd_gun\", \"family\": \"laser\", \"range\": \"far\"}]"));
+                + "{\"weapon\": \"odd_gun\", \"family\": \"laser\", \"range\": \"far\"},"
+                + "{\"weapon\": \"wing_gun\", \"family\": \"strikecraft\"},"
+                + "{\"weapon\": \"wing_beam\", \"family\": \"strikecraft\", \"disable\": \"0.5\"}]"));
 
         NpcWeaponOverride chainGun = NpcWeaponOverrides.overrideFor("chain_gun");
         assertEquals(NpcWeaponFamily.BEAM, chainGun.family());
         assertEquals(0.8f, chainGun.scoreByAxis().get(NpcWeaponAxis.DISABLE));
         assertNull(chainGun.scoreByAxis().get(NpcWeaponAxis.BURST));
         assertNull(NpcWeaponOverrides.overrideFor("odd_gun"));
+        assertNull(NpcWeaponOverrides.overrideFor("wing_gun"));
+        assertNull(NpcWeaponOverrides.overrideFor("wing_beam").family());
         assertNull(NpcWeaponOverrides.overrideFor(null));
     }
 }

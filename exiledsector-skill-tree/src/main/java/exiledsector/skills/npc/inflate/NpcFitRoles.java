@@ -17,7 +17,6 @@ import java.util.Random;
 public final class NpcFitRoles {
 
     public static final String MEMORY_KEY = "$exiledSector_npcFitRoles";
-    static final float TREE_LEAN = 3f;
     private static final float UNBIASED = 1f;
 
     private NpcFitRoles() {
@@ -48,15 +47,6 @@ public final class NpcFitRoles {
     public static String stored(MemoryAPI fleetMemory, FleetMemberAPI member) {
         Object storedRoles = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
         return storedRoles instanceof Map<?, ?> rolesByMemberId && rolesByMemberId.get(member.getId()) instanceof String roleId ? roleId : null;
-    }
-
-    public static Map<String, Float> leanedToward(Map<String, Float> roleBias, String fitRoleId) {
-        if (fitRoleId == null) {
-            return roleBias;
-        }
-        Map<String, Float> leaned = new LinkedHashMap<>(roleBias);
-        leaned.merge(fitRoleId, TREE_LEAN, (doctrineBias, fitLean) -> doctrineBias * fitLean);
-        return leaned;
     }
 
     // fleet memory is a raw Object store; this key is only ever written as a HashMap<String, String>

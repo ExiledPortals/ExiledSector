@@ -215,8 +215,15 @@ public final class NpcLevelCaps {
         if (fleet == null || isChartFleet(fleet)) {
             return false;
         }
+        String factionId = factionIdOf(fleet);
+        NpcBounties.Bounty bounty = NpcBounties.find(fleet);
+        NpcLevelCategory category = categoryFor(fleet, bounty);
+        int categoryCap = capFor(factionId, category);
         int pirateCap = capOf(NpcLevelCategory.PIRATE);
-        return categoryFor(fleet, NpcBounties.find(fleet)) == NpcLevelCategory.PIRATE || limitFor(fleet).cap() <= pirateCap;
+        if (bounty != null) {
+            return bountyLimit(categoryCap, bounty.difficulty()).cap() <= pirateCap;
+        }
+        return category == NpcLevelCategory.PIRATE || categoryCap <= pirateCap;
     }
 
     public static int capFor(FleetMemberAPI member) {

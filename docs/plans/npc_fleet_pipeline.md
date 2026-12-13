@@ -1,6 +1,6 @@
 # NPC fleet pipeline
 
-Status: not started. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
+Status: in progress. Steps 1 to 7, 9 and 12 are built; steps 8, 10, 11 and 13 to 18 are not. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
 
 Levelled NPC fleets should be hard to fight and readable from a distance. A fleet is built top down: its doctrine and theme decide each ship's job, the job decides the weapons, the weapons decide the tree, and the officers amplify what the tree built. For NPCs the tree replaces hull mods. How strictly a fleet follows all this becomes a difficulty dial.
 
@@ -54,7 +54,7 @@ Autofit tags are never an input. The audit of the 30 enabled content mods (502 f
 | Range | Maximum range |
 | Strike | STRIKE hint, damage per shot against large ships |
 
-Samples from vanilla: the Antimatter Blaster (1200 per shot, 14 shots without regeneration, 400 range) and the Harpoon (750 per shot, limited ammo) both score burst and armour cracking; the Sabot scores burst and shield pressure; the Graviton Beam scores sustain and shield pressure with little damage.
+Samples from vanilla: the Antimatter Blaster (1200 per shot, 14 shots without regeneration, 400 range) scores high on burst and armour cracking, and the Harpoon (750 per shot, limited ammo) high on armour cracking but only middling on burst, since burst counts the whole volley and torpedoes, Sabots and Annihilators deliver bigger ones; the Sabot scores burst and shield pressure; the Graviton Beam scores sustain and shield pressure with little damage.
 
 Three small mergeable tables are the only hand data:
 
@@ -143,7 +143,7 @@ The ship's main focus (see Focus and supplements under the tree) is chosen from 
 
 ### Hull mods
 
-The autofit is offered no hull mods, so it adds none of its own. After the fit, `NpcHullModConversion` turns the template's removable hull mods that have an equivalent node into nodes and frees their OP, as today. Hull mods with no node, mostly from other mods, stay on the ships whose variants carry them. Built-in and permanent hull mods stay.
+The autofit is offered only the template's own removable hull mods, the main hull's and each module's kept apart, and the extras it would add by itself (Flux Coil Adjunct, Flux Distributor, armour mods with spare OP) are blocked, so it adds none of its own. Template s-mods count against the fleet's s-mod budget as in vanilla. After the fit, `NpcHullModConversion` turns the template's removable hull mods that have an equivalent node into nodes and frees their OP, as today. Hull mods with no node, mostly from other mods, stay on the ships whose variants carry them. Built-in and permanent hull mods stay.
 
 ### Symmetry
 
@@ -341,18 +341,18 @@ Fixture archetypes gain installed hull mods and real weapon loadouts from vanill
 
 ## Steps
 
-1. Report metrics first, so every change is measured against today.
-2. Weapon role profiles: the axis percentiles from derived stats, the jobs table, the axes-to-tags table and the overrides file, with a test that prints every loaded weapon's profile for review.
-3. Shared NPC grant source in core, with Star Charts' fleet modifiers, enemy aura ships and elite ships moved onto it and their saved memory keys read into the new form; X view listing by source.
-4. Build identity in a new `NpcBuildIdentity` (focus from hull hints, real bays and mounts, supplements from the job's gap, layer, band, minimum shares), and the focus and layer cuts in `NpcNodeScoring`.
-5. Safety Overrides decision, targeting core first with the battlecarrier and pure carrier rules, replacing the Unified Targeting Core `first` row.
-6. Route value in `NpcGoalPursuit` and the fillers, affinity scored by what affinity-scaled nodes read.
-7. Payoff filtering and role fit from the identity.
+1. Report metrics first, so every change is measured against today. Done: `NpcCohesionReportTest` and `NpcArchetypes` in skill-tree tests write `target/npc-cohesion-report.txt`.
+2. Weapon role profiles: the axis percentiles from derived stats, the jobs table, the axes-to-tags table and the overrides file, with a test that prints every loaded weapon's profile for review. Done: `skills/npc/weapon/` (`NpcWeaponProfiles`, `NpcWeaponProfiler`, `NpcJobs`, `NpcAxisTags`, `NpcWeaponOverrides`, `NpcJobGap`, `NpcFittedSupplements`), data in `npc_jobs.csv`, `npc_axis_tags.csv` and `npc_weapon_overrides.csv`; review dump in `VanillaWeaponReviewDumpTest`.
+3. Shared NPC grant source in core, with Star Charts' fleet modifiers, enemy aura ships and elite ships moved onto it and their saved memory keys read into the new form; X view listing by source. Done: core `exiledsector.npc.grant` (`NpcGrants`, `NpcGrantWriter`, `NpcGrantSource`, origins and migrations registered by domains); Star Charts writes through it and migrates old keys on read (`ChartLegacyGrants`).
+4. Build identity in a new `NpcBuildIdentity` (focus from hull hints, real bays and mounts, supplements from the job's gap, layer, band, minimum shares), and the focus and layer cuts in `NpcNodeScoring`. Done: `skills/npc/identity/` (`NpcBuildIdentity`, `NpcWeaponFamily`, `NpcDefenceLayer`, `NpcRangeBand`, `NpcSupplements`), `ship/NpcHullFrame`, `build/NpcIdentityShares`; per-ship jobs in `inflate/NpcShipJobs`; quality tiers in `level/NpcBuildQuality`.
+5. Safety Overrides decision, targeting core first with the battlecarrier and pure carrier rules, replacing the Unified Targeting Core `first` row. Done: `identity/NpcSafetyOverrides`, `build/NpcTargetingCore`.
+6. Route value in `NpcGoalPursuit` and the fillers, affinity scored by what affinity-scaled nodes read. Done: `build/NpcAffinityValue`, `build/NpcRouteScores`.
+7. Payoff filtering and role fit from the identity. Done: `build/NpcGoalPursuit`, `build/NpcRoleChoice` (the fit role is the tree's primary role when allowed).
 8. Faction volume grants: notables matched to the loadout, their wheels' small nodes, counts by quality, the tree reading grants as taken; `NpcFactionVolume` and the NPC anchor removed, and the defeated faction's anchor added to the battle loot roll.
-9. Our fleet inflater: no hull mods offered, role, focus and gap bias on the palette, mirrored slot pairs.
+9. Our fleet inflater: no hull mods offered, role, focus and gap bias on the palette, mirrored slot pairs. Done: `skills/npc/inflate/` (`NpcFleetInflater`, `NpcInflaterPlugin`, `NpcInflaterAdoption`, `NpcWeaponStep`, `NpcTemplateHullMods`, `NpcPaletteBiases`, `NpcFocusLean`, `NpcSymmetry`, `NpcSlotPairs`); `VariantsLibCompat` moved to core.
 10. Flux balance loop, with downsizing and the extra nodes.
 11. Splashes: faction weapon and role profiles, exclusions, splash rates by fleet type.
-12. Themes and fleet names at spawn, stored with the seed; names drafted for approval.
+12. Themes and fleet names at spawn, stored with the seed; names drafted for approval. Done: `skills/npc/theme/`, `effects/NpcFleetThemeListener`, `npc_fleet_themes.csv`; names approved.
 13. Personality from role, officer skill re-pick.
 14. Fleet audit and repair, reading role coverage from the profiles.
 15. `power` column with values for every notable and keystone (a draft for review), and the build quality dial.

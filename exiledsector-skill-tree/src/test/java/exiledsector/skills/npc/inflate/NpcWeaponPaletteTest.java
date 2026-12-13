@@ -34,12 +34,12 @@ class NpcWeaponPaletteTest {
     private final AvailableWeapon strikeGun = available(weapon("strike_gun", MIDDLE_RANGE, AIHints.STRIKE));
     private final List<AvailableWeapon> palette = List.of(shortGun, middleGun, longGun, pointDefenseGun, strikeGun);
 
-    private List<AvailableWeapon> orderedFor(String fitRoleId, ShipVariantAPI template) {
-        return NpcWeaponPalette.ordered(palette, NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(TestMember.create(), template, fitRoleId, NpcBuildQuality.FACTION)));
+    private List<AvailableWeapon> orderedFor(String jobId, ShipVariantAPI template) {
+        return NpcWeaponPalette.ordered(palette, NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(TestMember.create(), template, jobId, NpcBuildQuality.FACTION)));
     }
 
-    private List<AvailableWeapon> orderedFor(String fitRoleId) {
-        return orderedFor(fitRoleId, TestVariant.create());
+    private List<AvailableWeapon> orderedFor(String jobId) {
+        return orderedFor(jobId, TestVariant.create());
     }
 
     private static void assertFavouredFirstAndNothingAdded(AvailableWeapon favoured, List<AvailableWeapon> palette, List<AvailableWeapon> ordered) {
@@ -50,32 +50,35 @@ class NpcWeaponPaletteTest {
     }
 
     @Test
-    void artilleryShipsListLongRangeWeaponsFirstAndMoreOften() {
+    void artilleryJobsListLongRangeWeaponsFirstAndMoreOften() {
         assertFavouredFirstAndNothingAdded(longGun, palette, orderedFor("artillery"));
     }
 
     @Test
-    void safetyOverridesBuildsListShortRangeWeaponsFirstWhateverTheirRole() {
+    void safetyOverridesBuildsListShortRangeWeaponsFirstWhateverTheirJob() {
         ShipVariantAPI overridden = TestVariant.variant().mods(HullMods.SAFETYOVERRIDES).build();
 
         assertFavouredFirstAndNothingAdded(shortGun, palette, orderedFor("artillery", overridden));
     }
 
     @Test
-    void escortsListPointDefenseFirst() {
+    void escortAndSupportJobsListPointDefenseFirst() {
+        assertFavouredFirstAndNothingAdded(pointDefenseGun, palette, orderedFor("escort"));
         assertFavouredFirstAndNothingAdded(pointDefenseGun, palette, orderedFor("support"));
     }
 
     @Test
-    void strikeRolesListStrikeWeaponsFirst() {
-        for (String strikeRole : List.of("skirmisher", "phase_striker", "missile")) {
-            assertFavouredFirstAndNothingAdded(strikeGun, palette, orderedFor(strikeRole));
+    void strikeAndDistractionJobsListStrikeWeaponsFirst() {
+        for (String strikeJob : List.of("strike", "distraction")) {
+            assertFavouredFirstAndNothingAdded(strikeGun, palette, orderedFor(strikeJob));
         }
     }
 
     @Test
-    void rolesWithoutALeaveThePaletteAsVanillaBuiltIt() {
-        assertSame(palette, orderedFor("brawler"));
+    void jobsWithoutALeanLeaveThePaletteAsVanillaBuiltIt() {
+        for (String plainJob : List.of("line", "anchor", "pure_carrier")) {
+            assertSame(palette, orderedFor(plainJob));
+        }
         assertSame(palette, orderedFor(null));
     }
 

@@ -1,21 +1,29 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.Seeds;
 import exiledsector.skills.npc.level.NpcLevelLimit;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.npc.theme.TestFleetThemes;
+import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 class NpcFleetLevellerThemeTest {
 
@@ -67,6 +75,53 @@ class NpcFleetLevellerThemeTest {
             rolledDoctrines.add(first.doctrineRoleId());
         }
         assertTrue(rolledDoctrines.size() > 1, rolledDoctrines.toString());
+    }
+
+    @Test
+    void fleetsSharingARouteSeedSeedEachShipsTreeTheSameWhateverTheMemberIds() {
+        CampaignFleetAPI first = crewedFleet("first", "a", "7k");
+        CampaignFleetAPI second = crewedFleet("second", "b", "7k");
+        CampaignFleetAPI otherRoute = crewedFleet("third", "c", "8k");
+        List<FleetMemberAPI> firstMembers = first.getFleetData().getMembersListCopy();
+        List<FleetMemberAPI> secondMembers = second.getFleetData().getMembersListCopy();
+        List<FleetMemberAPI> otherRouteMembers = otherRoute.getFleetData().getMembersListCopy();
+        Set<String> seedTexts = new HashSet<>();
+
+        for (int memberIndex = 0; memberIndex < firstMembers.size(); memberIndex++) {
+            String firstSeed = NpcFleetLeveller.FleetSeeds.of(first).memberSeedText(firstMembers, memberIndex);
+            assertEquals(firstSeed, NpcFleetLeveller.FleetSeeds.of(second).memberSeedText(secondMembers, memberIndex));
+            assertNotEquals(firstSeed, NpcFleetLeveller.FleetSeeds.of(otherRoute).memberSeedText(otherRouteMembers, memberIndex));
+            assertEquals(Seeds.random(firstSeed).nextLong(),
+                    NpcFleetLeveller.FleetLevelContext.of(second, NpcLevelLimit.UNCAPPED).randomFor(secondMembers, memberIndex).nextLong());
+            seedTexts.add(firstSeed);
+        }
+        assertEquals(firstMembers.size(), seedTexts.size());
+    }
+
+    @Test
+    void aFleetWithoutAStoredSeedKeysEachShipByItsMemberId() {
+        CampaignFleetAPI first = crewedFleet("first", "a", null);
+        CampaignFleetAPI second = crewedFleet("first", "b", null);
+        List<FleetMemberAPI> firstMembers = first.getFleetData().getMembersListCopy();
+        List<FleetMemberAPI> secondMembers = second.getFleetData().getMembersListCopy();
+
+        assertNotEquals(NpcFleetLeveller.FleetSeeds.of(first).memberSeedText(firstMembers, 0),
+                NpcFleetLeveller.FleetSeeds.of(second).memberSeedText(secondMembers, 0));
+    }
+
+    private CampaignFleetAPI crewedFleet(String fleetId, String memberIdPrefix, String routeSeed) {
+        game.sector();
+        CampaignFleetAPI fleet = TestFleet.fleet().faction("hegemony").name("Patrol").members(
+                TestMember.member(memberIdPrefix + "_1").shipName("HSS Vigilant").hullId("enforcer").hullSize(HullSize.DESTROYER).flagship().build(),
+                TestMember.member(memberIdPrefix + "_2").shipName("HSS Lantern").hullId("lasher").hullSize(HullSize.FRIGATE).build(),
+                TestMember.member(memberIdPrefix + "_3").shipName("HSS Lantern").hullId("lasher").hullSize(HullSize.FRIGATE).build(),
+                TestMember.member(memberIdPrefix + "_4").shipName("HSS Lantern").hullId("wolf").hullSize(HullSize.FRIGATE).build()).build();
+        when(fleet.getId()).thenReturn(fleetId);
+        if (routeSeed != null) {
+            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, routeSeed);
+            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, SCREEN_THEME);
+        }
+        return fleet;
     }
 
     private CampaignFleetAPI routeFleet(String fleetId, String routeSeed) {

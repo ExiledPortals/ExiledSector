@@ -12,6 +12,10 @@ public record NpcLoadoutProfile(NpcRoleProfile mountWeightedScores, float counte
         return totalMountWeight <= 0f ? NpcRoleProfile.NONE : mountWeightedScores.scaled(1f / totalMountWeight);
     }
 
+    public NpcRoleProfile countedProfile() {
+        return countedMountWeight <= 0f ? NpcRoleProfile.NONE : mountWeightedScores.scaled(1f / countedMountWeight);
+    }
+
     public float countedShare() {
         return totalMountWeight <= 0f ? 0f : countedMountWeight / totalMountWeight;
     }

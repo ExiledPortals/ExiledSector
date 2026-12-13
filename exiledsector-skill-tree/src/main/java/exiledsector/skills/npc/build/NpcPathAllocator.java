@@ -36,7 +36,7 @@ final class NpcPathAllocator {
 
     private boolean allocate(NpcReach reach, String targetId, String goalOutcome, String pathOutcome) {
         List<NpcPathStep> pathSteps = reach.pathTo(targetId);
-        if (hasInternalConflict(pathSteps)) {
+        if (hasInternalConflict(pathSteps) || !context.routeKeepsSupplementShare(pathSteps)) {
             return false;
         }
         ShipSkillData shipData = context.shipData();

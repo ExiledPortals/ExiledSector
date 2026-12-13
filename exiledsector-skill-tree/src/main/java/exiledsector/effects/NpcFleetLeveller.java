@@ -24,6 +24,7 @@ import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
+import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
@@ -119,7 +120,10 @@ public final class NpcFleetLeveller {
     }
 
     public static Random shipRandom(CampaignFleetAPI npcFleet, FleetMemberAPI member, String purpose) {
-        return Seeds.random(FleetSeeds.of(npcFleet).prefix() + member.getShipName() + "|" + purpose);
+        List<FleetMemberAPI> members = npcFleet.getFleetData() == null ? List.of() : npcFleet.getFleetData().getMembersListCopy();
+        int memberIndex = members.indexOf(member);
+        String shipKey = memberIndex < 0 ? member.getShipName() : FleetSeeds.routeKeyOf(members, memberIndex);
+        return Seeds.random(FleetSeeds.of(npcFleet).prefix() + shipKey + "|" + purpose);
     }
 
     static final class FleetLevelling {
@@ -170,7 +174,7 @@ public final class NpcFleetLeveller {
                 }
                 String memberRecord = recordsByMemberId.get(member.getId());
                 if (memberRecord == null) {
-                    memberRecord = growTree(member, memberIndex, mayGenerate);
+                    memberRecord = growTree(members, memberIndex, mayGenerate);
                     if (memberRecord == null) {
                         complete = false;
                         continue;
@@ -199,14 +203,16 @@ public final class NpcFleetLeveller {
             }
         }
 
-        private String growTree(FleetMemberAPI member, int memberIndex, BooleanSupplier mayGenerate) {
+        private String growTree(List<FleetMemberAPI> members, int memberIndex, BooleanSupplier mayGenerate) {
+            FleetMemberAPI member = members.get(memberIndex);
             if (growingTree != null && growingTree.member() != member) {
                 return null;
             }
             while (mayGenerate.getAsBoolean()) {
                 if (growingTree == null) {
                     FleetLevelContext context = fleetContext();
-                    growingTree = MemberTree.start(member, context.chartLevelsFor(member), context, context.randomFor(member, memberIndex));
+                    String jobId = NpcShipJobs.jobFor(npcFleet, member, context.doctrine());
+                    growingTree = MemberTree.start(member, jobId, context.chartLevelsFor(member), context, context.randomFor(members, memberIndex));
                 } else {
                     growingTree.step();
                 }
@@ -282,8 +288,8 @@ public final class NpcFleetLeveller {
             this.record = record;
         }
 
-        static MemberTree start(FleetMemberAPI member, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext, Random random) {
-            NpcBuildRequest request = requestFor(member, memberChartLevels, fleetContext, random);
+        static MemberTree start(FleetMemberAPI member, String jobId, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext, Random random) {
+            NpcBuildRequest request = requestFor(member, jobId, memberChartLevels, fleetContext, random);
             if (request == null) {
                 return new MemberTree(member, fleetContext, random, null, NpcTreeRecords.NOT_LEVELLED);
             }
@@ -313,7 +319,8 @@ public final class NpcFleetLeveller {
         }
     }
 
-    private static NpcBuildRequest requestFor(FleetMemberAPI member, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext, Random random) {
+    private static NpcBuildRequest requestFor(FleetMemberAPI member, String jobId, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext,
+                                              Random random) {
         if (!NpcShipSelector.isCandidate(member) || !NpcShipSelector.isChosen(member, random, NpcElite.otherShipChance(fleetContext.eliteShare()))) {
             return null;
         }
@@ -346,33 +353,47 @@ public final class NpcFleetLeveller {
         return new NpcBuildRequest(shipProfile, designType, factionVolume, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
                 NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources,
                 fleetContext.grantedNodeIds())
-                .withFleetBuild(NpcWeaponShare.of(member.getVariant()),
-                        NpcFitRoles.leanedToward(fleetContext.doctrine().roleBiasFor(member.isFlagship(), random),
-                                NpcFitRoles.stored(fleetContext.fleetMemory(), member)))
+                .withFleetBuild(NpcWeaponShare.of(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
+                .withShipFit(NpcFitRoles.stored(fleetContext.fleetMemory(), member), jobId)
                 .withPersonality(expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random))
                 .withHullFrame(NpcHullFrame.of(member, shipProfile))
                 .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), fleetContext.buildQuality());
     }
 
-    record FleetSeeds(MemoryAPI fleetMemory, String chartSeed, String prefix) {
+    record FleetSeeds(MemoryAPI fleetMemory, String chartSeed, String prefix, boolean storedFleetSeed) {
 
         static FleetSeeds of(CampaignFleetAPI npcFleet) {
             MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
             String chartSeed = FleetDifficulties.levelSeed(fleetMemory);
-            String prefix = chartSeed != null ? CHART_SEED_PREFIX + chartSeed + "|"
-                    : Global.getSector().getSeedString() + "|" + fleetKey(npcFleet, fleetMemory) + "|";
-            return new FleetSeeds(fleetMemory, chartSeed, prefix);
-        }
-
-        private static String fleetKey(CampaignFleetAPI npcFleet, MemoryAPI fleetMemory) {
             Long storedFleetSeed = NpcFleetThemeRecord.seedOf(fleetMemory);
-            return storedFleetSeed != null ? STORED_SEED_PREFIX + Long.toString(storedFleetSeed, Character.MAX_RADIX) : npcFleet.getId();
+            String fleetKey = storedFleetSeed != null ? STORED_SEED_PREFIX + Long.toString(storedFleetSeed, Character.MAX_RADIX) : npcFleet.getId();
+            String prefix = chartSeed != null ? CHART_SEED_PREFIX + chartSeed + "|" : Global.getSector().getSeedString() + "|" + fleetKey + "|";
+            return new FleetSeeds(fleetMemory, chartSeed, prefix, storedFleetSeed != null);
         }
 
-        String memberSeedText(FleetMemberAPI member, int memberIndex) {
+        String memberSeedText(List<FleetMemberAPI> members, int memberIndex) {
+            FleetMemberAPI member = members.get(memberIndex);
             String fixedMemberSeed = FleetDifficulties.memberLevelSeed(fleetMemory, member);
-            String memberSeedKey = chartSeed != null ? String.valueOf(memberIndex) : member.getId();
-            return fixedMemberSeed != null ? CHART_SEED_PREFIX + fixedMemberSeed : prefix + memberSeedKey;
+            if (fixedMemberSeed != null) {
+                return CHART_SEED_PREFIX + fixedMemberSeed;
+            }
+            if (chartSeed != null) {
+                return prefix + memberIndex;
+            }
+            return prefix + (storedFleetSeed ? routeKeyOf(members, memberIndex) : member.getId());
+        }
+
+        static String routeKeyOf(List<FleetMemberAPI> members, int memberIndex) {
+            FleetMemberAPI member = members.get(memberIndex);
+            String shipKey = member.getShipName() + "|" + member.getHullId();
+            int occurrence = 0;
+            for (int earlierIndex = 0; earlierIndex < memberIndex; earlierIndex++) {
+                FleetMemberAPI earlier = members.get(earlierIndex);
+                if (shipKey.equals(earlier.getShipName() + "|" + earlier.getHullId())) {
+                    occurrence++;
+                }
+            }
+            return shipKey + "#" + occurrence;
         }
     }
 
@@ -403,8 +424,8 @@ public final class NpcFleetLeveller {
                     : chartLevels.raisedBy(FleetDifficulties.memberExtraLevels(fleetMemory, member), ShipLevelConfig.maxAllocatedNodesBesidesRoot());
         }
 
-        Random randomFor(FleetMemberAPI member, int memberIndex) {
-            return Seeds.random(seeds.memberSeedText(member, memberIndex));
+        Random randomFor(List<FleetMemberAPI> members, int memberIndex) {
+            return Seeds.random(seeds.memberSeedText(members, memberIndex));
         }
     }
 

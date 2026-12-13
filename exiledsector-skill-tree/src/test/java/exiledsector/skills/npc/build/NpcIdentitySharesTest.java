@@ -51,7 +51,7 @@ class NpcIdentitySharesTest {
     @Test
     void eachMissingFocusOrLayerNodeRaisesThePressureOnNodesThatServeIt() {
         NpcBuildIdentity identity = ballisticShieldIdentity(NpcSupplements.Source.NO_GAPS);
-        NpcIdentityShares shares = new NpcIdentityShares(identity, 40);
+        NpcIdentityShares shares = new NpcIdentityShares(identity);
         SkillType ballistic = tagged("ballistic_node", "ballistic");
         SkillType shield = tagged("shield_node", "shield");
         SkillType hull = tagged("hull_node", "hull");
@@ -67,8 +67,8 @@ class NpcIdentitySharesTest {
 
     @Test
     void anAxisThatHoldsItsShareFeelsNoPressureAndPressureIsCapped() {
-        NpcIdentityShares held = new NpcIdentityShares(ballisticShieldIdentity(NpcSupplements.Source.NO_GAPS), 40);
-        NpcIdentityShares starved = new NpcIdentityShares(ballisticShieldIdentity(NpcSupplements.Source.NO_GAPS), 40);
+        NpcIdentityShares held = new NpcIdentityShares(ballisticShieldIdentity(NpcSupplements.Source.NO_GAPS));
+        NpcIdentityShares starved = new NpcIdentityShares(ballisticShieldIdentity(NpcSupplements.Source.NO_GAPS));
         SkillType ballistic = tagged("ballistic_node", "ballistic");
         SkillType hull = tagged("hull_node", "hull");
 
@@ -81,17 +81,35 @@ class NpcIdentitySharesTest {
     }
 
     @Test
-    void supplementNodesStopOnceTheyFillTheirShareOfTheBudget() {
-        NpcSupplements.Source beamSupplement = (identity, roleId) -> new NpcSupplements(List.of(new NpcSupplements.Supplement(NpcWeaponFamily.BEAM,
-                Set.of("gravitonbeam"), Set.of("shield_pressure"), Set.of("flux_pressure"))), NpcSupplements.SHARE_CAP);
-        NpcIdentityShares shares = new NpcIdentityShares(ballisticShieldIdentity(beamSupplement), 20);
+    void supplementNodesStayWithinTheirShareOfTheChargedNodes() {
+        NpcIdentityShares shares = new NpcIdentityShares(ballisticShieldIdentity(beamSupplement()));
         SkillType beam = tagged("beam_node", "beam", "flux_pressure");
-        int supplementCap = (int) Math.floor(20 * NpcSupplements.SHARE_CAP);
+        SkillType hull = tagged("hull_node", "hull");
 
-        recordTimes(shares, beam, supplementCap - 1);
+        assertFalse(shares.supplementRoomLeft());
+        recordTimes(shares, hull, 19);
         assertTrue(shares.supplementRoomLeft());
 
+        recordTimes(shares, beam, 2);
+        assertTrue(shares.supplementRoomLeft());
         shares.record(beam);
         assertFalse(shares.supplementRoomLeft());
+    }
+
+    @Test
+    void aRouteIsAdmittedOnlyIfItsSupplementNodesStayWithinTheShareOnceItIsPlaced() {
+        NpcIdentityShares shares = new NpcIdentityShares(ballisticShieldIdentity(beamSupplement()));
+        recordTimes(shares, tagged("hull_node", "hull"), 14);
+
+        assertTrue(shares.admitsRoute(6, 3));
+        assertFalse(shares.admitsRoute(6, 4));
+        assertFalse(shares.admitsRoute(1, 3));
+        assertTrue(shares.isSupplement(tagged("beam_node", "beam", "flux_pressure")));
+        assertFalse(shares.isSupplement(tagged("hull_node", "hull")));
+    }
+
+    private static NpcSupplements.Source beamSupplement() {
+        return (identity, roleId) -> new NpcSupplements(List.of(new NpcSupplements.Supplement(NpcWeaponFamily.BEAM,
+                Set.of("gravitonbeam"), Set.of("shield_pressure"), Set.of("flux_pressure"))), NpcSupplements.SHARE_CAP);
     }
 }

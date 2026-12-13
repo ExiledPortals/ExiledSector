@@ -33,17 +33,19 @@ final class NpcRoleChoice {
     private final NpcNodeScoring scoring;
     private final NpcFactionVolume factionVolume;
     private final Map<String, Float> roleBias;
+    private final String fitRoleId;
     private NpcRole chosenPrimary;
     private NpcRole chosenSecondary;
     private Map<NpcRole, Float> weightByRole = Map.of();
 
     NpcRoleChoice(NpcBuildContext context, NpcNodeBudget budget, NpcNodeScoring scoring, NpcFactionVolume factionVolume,
-                  Map<String, Float> roleBias) {
+                  Map<String, Float> roleBias, String fitRoleId) {
         this.context = context;
         this.budget = budget;
         this.scoring = scoring;
         this.factionVolume = factionVolume;
         this.roleBias = roleBias;
+        this.fitRoleId = fitRoleId;
     }
 
     NpcRole choosePrimary(boolean safetyOverridesShip) {
@@ -56,12 +58,14 @@ final class NpcRoleChoice {
             boolean admitted = identity.admitsRole(role, context.weaponShare()) && (!safetyOverridesShip || NpcSafetyOverrides.roleAllows(role));
             weightByRole.put(role, admitted ? roleWeight(role) : 0f);
         }
-        if (weightByRole.values().stream().noneMatch(weight -> weight > 0f)) {
+        NpcRole fitRole = fitRoleId == null ? null : NpcRoles.byId(fitRoleId);
+        boolean fitRoleAllowed = fitRole != null && weightByRole.getOrDefault(fitRole, 0f) > 0f;
+        if (!fitRoleAllowed && weightByRole.values().stream().noneMatch(weight -> weight > 0f)) {
             for (NpcRole role : NpcRoles.all()) {
                 weightByRole.put(role, roleWeight(role));
             }
         }
-        chosenPrimary = WeightedPick.pick(weightByRole, context.random());
+        chosenPrimary = fitRoleAllowed ? fitRole : WeightedPick.pick(weightByRole, context.random());
         if (chosenPrimary != null) {
             context.log(context.rootId(), NpcBuildStep.ROLE_CHOSEN + chosenPrimary.id());
         }

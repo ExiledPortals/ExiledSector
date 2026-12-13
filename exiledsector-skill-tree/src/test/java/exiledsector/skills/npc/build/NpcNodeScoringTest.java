@@ -23,6 +23,7 @@ import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -57,7 +58,7 @@ class NpcNodeScoringTest {
         NpcBuildIdentity identity = NpcBuildIdentity.focusOf(NpcWeaponShare.NONE, new NpcHullFrame(false, false, 0, false))
                 .withRole(null, layerProfile, false, new Random(1L), NpcSupplements.Source.NO_GAPS);
         assertEquals(Set.of(expectedLayer), identity.layers());
-        context.installIdentity(identity, BUDGET);
+        context.installIdentity(identity);
         return new Scorer(context, scoring);
     }
 
@@ -99,17 +100,54 @@ class NpcNodeScoringTest {
         NpcNodeBudget budget = new NpcNodeBudget(context, BUDGET, request.freedOp());
         NpcNodeScoring scoring = new NpcNodeScoring(context, budget, new NpcFactionVolume(context, budget, request), request);
         context.installIdentity(NpcBuildIdentity.focusOf(CANNONS, new NpcHullFrame(false, false, 0, false))
-                .withRole(null, SHIELDED_CRUISER, false, new Random(1L), harpoonSupplement), BUDGET);
+                .withRole(null, SHIELDED_CRUISER, false, new Random(1L), harpoonSupplement));
         SkillNode candidate = TestTrees.unregistered("missile_armour_node", missileArmour);
+        SkillType hull = registered(type("plain_hull", SkillTier.SMALL).tags(List.of("hull")).build());
+        assertFalse(scoring.suppliesGoal(candidate, null));
+        for (int placed = 0; placed < 19; placed++) {
+            context.recordPlaced(TestTrees.unregistered("hull_" + placed, hull), hull);
+        }
         double withRoom = scoring.score(candidate, null);
         assertTrue(scoring.suppliesGoal(candidate, null));
 
-        int supplementCap = (int) Math.floor(BUDGET * NpcSupplements.SHARE_CAP);
-        for (int placed = 0; placed < supplementCap; placed++) {
-            context.recordPlaced(TestTrees.unregistered("placed_" + placed, missileArmour), missileArmour);
+        int placedSupplements = 0;
+        while (scoring.suppliesGoal(candidate, null) && placedSupplements < BUDGET) {
+            context.recordPlaced(TestTrees.unregistered("placed_" + placedSupplements, missileArmour), missileArmour);
+            placedSupplements++;
         }
 
+        assertEquals((int) Math.floor((19 + placedSupplements) * NpcSupplements.SHARE_CAP), placedSupplements);
         assertEquals(NpcNodeScoring.OFF_FOCUS_FRACTION, scoring.score(candidate, null) / withRoom, 1e-6);
         assertFalse(scoring.suppliesGoal(candidate, null));
+    }
+
+    @Test
+    void aRouteWhoseSupplementNodesWouldPassTheShareOfChargedNodesIsRefused() {
+        SkillType missileArmour = registered(type("route_missile_armour", SkillTier.SMALL).tags(List.of("missile", "high_explosive")).build());
+        SkillType hull = registered(type("route_hull", SkillTier.SMALL).tags(List.of("hull")).build());
+        NpcSupplements.Source harpoonSupplement = (identity, roleId) -> new NpcSupplements(List.of(new NpcSupplements.Supplement(
+                NpcWeaponFamily.MISSILE, Set.of("harpoon"), Set.of("armour_cracking"), Set.of("high_explosive"))), NpcSupplements.SHARE_CAP);
+        NpcBuildRequest request = NpcBuildRequestFixture.of(SHIELDED_CRUISER, BUDGET).build();
+        NpcBuildContext context = new NpcBuildContext(request, NpcTreeRoots.emptyTree(), new Random(1L));
+        context.installIdentity(NpcBuildIdentity.focusOf(CANNONS, new NpcHullFrame(false, false, 0, false))
+                .withRole(null, SHIELDED_CRUISER, false, new Random(1L), harpoonSupplement));
+        for (int placed = 0; placed < 14; placed++) {
+            context.recordPlaced(TestTrees.unregistered("route_hull_" + placed, hull), hull);
+        }
+
+        assertTrue(context.routeKeepsSupplementShare(route("fits", missileArmour, 3, hull, 3)));
+        assertFalse(context.routeKeepsSupplementShare(route("passes", missileArmour, 4, hull, 2)));
+        assertTrue(context.routeKeepsSupplementShare(route("plain", missileArmour, 0, hull, 6)));
+    }
+
+    private static List<NpcPathStep> route(String routeId, SkillType supplementType, int supplementSteps, SkillType plainType, int plainSteps) {
+        List<NpcPathStep> steps = new ArrayList<>();
+        for (int step = 0; step < plainSteps; step++) {
+            steps.add(new NpcPathStep(TestTrees.unregistered(routeId + "_plain_" + step, plainType), null, false));
+        }
+        for (int step = 0; step < supplementSteps; step++) {
+            steps.add(new NpcPathStep(TestTrees.unregistered(routeId + "_supplement_" + step, supplementType), null, false));
+        }
+        return steps;
     }
 }

@@ -9,7 +9,9 @@ import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -18,6 +20,8 @@ public final class NpcWeaponOverrides {
     public static final String DATA_PATH = "data/config/exiledSector/npc_weapon_overrides.csv";
     public static final String WEAPON_COLUMN = "weapon";
     private static final String FAMILY_COLUMN = "family";
+    private static final Set<NpcWeaponFamily> WEAPON_FAMILIES = EnumSet.complementOf(EnumSet.of(NpcWeaponFamily.STRIKECRAFT));
+    private static final List<String> WEAPON_FAMILY_KEYS = WEAPON_FAMILIES.stream().map(EnumKeys::key).toList();
     private static final Logger LOG = Logger.getLogger(NpcWeaponOverrides.class);
     private static final CsvTable<Map<String, NpcWeaponOverride>> OVERRIDES_BY_WEAPON = new CsvTable<>(DATA_PATH, WEAPON_COLUMN, LOG, Map.of(),
             (csv, rows) -> parseTable(rows));
@@ -35,10 +39,10 @@ public final class NpcWeaponOverrides {
         NpcAxisColumns.warnAboutUnknownColumns(rows, Set.of(WEAPON_COLUMN, FAMILY_COLUMN), DATA_PATH, LOG);
         CsvRows.forEachIdRow(rows, WEAPON_COLUMN, (weaponId, row) -> {
             String familyText = ModCsv.text(row, FAMILY_COLUMN);
-            NpcWeaponFamily family = EnumKeys.parse(NpcWeaponFamily.class, familyText);
+            NpcWeaponFamily parsedFamily = EnumKeys.parse(NpcWeaponFamily.class, familyText);
+            NpcWeaponFamily family = WEAPON_FAMILIES.contains(parsedFamily) ? parsedFamily : null;
             if (!familyText.isEmpty() && family == null) {
-                LOG.warn("Ignoring family '" + familyText + "' for " + weaponId + " in " + DATA_PATH + ": expected one of "
-                        + EnumKeys.keys(NpcWeaponFamily.class));
+                LOG.warn("Ignoring family '" + familyText + "' for " + weaponId + " in " + DATA_PATH + ": expected one of " + WEAPON_FAMILY_KEYS);
             }
             NpcWeaponOverride override = new NpcWeaponOverride(family, NpcAxisColumns.scores(row, weaponId, DATA_PATH, LOG));
             if (override.isEmpty()) {

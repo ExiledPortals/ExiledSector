@@ -2,6 +2,8 @@ package exiledsector.skills.npc.theme;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
+import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.Seeds;
@@ -16,6 +18,7 @@ import java.util.Random;
 
 public final class NpcFleetThemeRoll {
 
+    public static final String THEMED_SECTOR_MEMORY_KEY = "$exiledSector_npcFleetThemesFromStart";
     static final float THEME_CHANCE = 0.25f;
     static final String NAME_KEY_PREFIX = "npcTheme.name.";
     private static final String FLEET_SEED_SALT = "|npcFleet";
@@ -37,6 +40,25 @@ public final class NpcFleetThemeRoll {
         if (themedName != null) {
             fleet.setName(themedName);
         }
+    }
+
+    public static void markThemedFromStart(SectorAPI sector) {
+        sector.getMemoryWithoutUpdate().set(THEMED_SECTOR_MEMORY_KEY, true);
+    }
+
+    public static void markOlderFleetsUnthemed(SectorAPI sector) {
+        MemoryAPI sectorMemory = sector.getMemoryWithoutUpdate();
+        if (sectorMemory.contains(THEMED_SECTOR_MEMORY_KEY)) {
+            return;
+        }
+        for (LocationAPI location : sector.getAllLocations()) {
+            for (CampaignFleetAPI fleet : location.getFleets()) {
+                if (mayRoll(fleet)) {
+                    NpcFleetThemeRecord.write(fleet.getMemoryWithoutUpdate(), seedFor(fleet), null);
+                }
+            }
+        }
+        markThemedFromStart(sector);
     }
 
     public static NpcFleetTheme pick(String factionId, String fleetType, Random random) {

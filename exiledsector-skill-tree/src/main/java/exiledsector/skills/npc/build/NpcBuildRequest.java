@@ -16,7 +16,7 @@ public record NpcBuildRequest(ShipProfile profile, String designType, String fac
                               NpcFreedOp freedOp, int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes, String hullId,
                               List<Map<String, Float>> focusSources, List<String> grantedNodeIds, NpcWeaponShare weaponShare,
                               Map<String, Float> roleBias, String personality, NpcHullFrame hullFrame,
-                              List<String> fittedWeaponIds, NpcBuildQuality buildQuality) {
+                              List<String> fittedWeaponIds, NpcBuildQuality buildQuality, String fitRoleId, String jobId) {
 
     private static final Predicate<SkillType> NOTHING_LOCKED = type -> false;
 
@@ -37,26 +37,31 @@ public record NpcBuildRequest(ShipProfile profile, String designType, String fac
                            int nodeCount, String factionAnchorItemId, Predicate<SkillType> lockedTypes, String hullId,
                            List<Map<String, Float>> focusSources, List<String> grantedNodeIds) {
         this(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId, focusSources,
-                grantedNodeIds, null, null, null, null, null, null);
+                grantedNodeIds, null, null, null, null, null, null, null, null);
     }
 
     public NpcBuildRequest withFleetBuild(NpcWeaponShare fittedWeaponShare, Map<String, Float> fleetRoleBias) {
         return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
-                focusSources, grantedNodeIds, fittedWeaponShare, fleetRoleBias, personality, hullFrame, fittedWeaponIds, buildQuality);
+                focusSources, grantedNodeIds, fittedWeaponShare, fleetRoleBias, personality, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId);
     }
 
     public NpcBuildRequest withPersonality(String personalityId) {
         return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personalityId, hullFrame, fittedWeaponIds, buildQuality);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personalityId, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId);
     }
 
     public NpcBuildRequest withFittedWeapons(List<String> weaponIds, NpcBuildQuality fleetQuality) {
         return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, weaponIds, fleetQuality);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, weaponIds, fleetQuality, fitRoleId, jobId);
+    }
+
+    public NpcBuildRequest withShipFit(String shipFitRoleId, String shipJobId) {
+        return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, fittedWeaponIds, buildQuality, shipFitRoleId, shipJobId);
     }
 
     public NpcBuildRequest withHullFrame(NpcHullFrame fittedHullFrame) {
         return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personality, fittedHullFrame, fittedWeaponIds, buildQuality);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, fittedHullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId);
     }
 }

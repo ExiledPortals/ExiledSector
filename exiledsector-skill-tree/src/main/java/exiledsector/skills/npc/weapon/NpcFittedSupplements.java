@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public record NpcFittedSupplements(List<String> fittedWeaponIds, NpcBuildQuality quality) implements NpcSupplements.Source {
+public record NpcFittedSupplements(List<String> fittedWeaponIds, NpcBuildQuality quality, String jobId) implements NpcSupplements.Source {
 
     public NpcFittedSupplements {
         fittedWeaponIds = fittedWeaponIds == null ? List.of() : List.copyOf(fittedWeaponIds);
@@ -27,7 +27,7 @@ public record NpcFittedSupplements(List<String> fittedWeaponIds, NpcBuildQuality
             return NpcSupplements.NONE;
         }
         boolean onlyGapFillers = quality.followsFocus();
-        NpcJobGap jobGap = onlyGapFillers ? NpcJobGap.of(NpcJobs.ofRole(roleId), fittedWeaponIds, focusFamilies) : NpcJobGap.NONE;
+        NpcJobGap jobGap = onlyGapFillers ? NpcJobGap.of(jobId != null ? jobId : NpcJobs.ofRole(roleId), fittedWeaponIds, focusFamilies) : NpcJobGap.NONE;
         if (onlyGapFillers && jobGap.isEmpty()) {
             return NpcSupplements.NONE;
         }

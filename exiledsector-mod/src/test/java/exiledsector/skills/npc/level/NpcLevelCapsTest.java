@@ -388,6 +388,28 @@ class NpcLevelCapsTest {
     }
 
     @Test
+    void buildQualityFollowsTheLevelCapAndTheEliteShareNotThePirateCategoryABountyForces() throws Exception {
+        TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS.replace("]", ",{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]")));
+
+        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.of(personBountyFleet(9)));
+        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.of(personBountyFleet(0)));
+        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.of(personBountyFleet(10)));
+        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.of(fleet("luddic_path", true, false)));
+        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.of(fleet("pirates", true, false)));
+        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.of(fleet("hegemony", false, false)));
+        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.of(fleet("remnant", false, true)));
+        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.of(fleet("omega", false, true)));
+    }
+
+    private static CampaignFleetAPI personBountyFleet(int bountyLevel) {
+        CampaignFleetAPI bountyFleet = fleet("independent", false, false);
+        PersonBountyIntel personBounty = mock(PersonBountyIntel.class);
+        when(personBounty.getLevel()).thenReturn(bountyLevel);
+        when(bountyFleet.getEventListeners()).thenReturn(List.of(personBounty));
+        return bountyFleet;
+    }
+
+    @Test
     void chartFleetsAreNotCapped() {
         CampaignFleetAPI chartFleet = fleet("pirates", true, false);
         when(chartFleet.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY)).thenReturn(3);

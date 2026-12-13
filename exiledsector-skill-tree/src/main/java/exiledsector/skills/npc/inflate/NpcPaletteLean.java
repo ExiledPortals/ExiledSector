@@ -17,12 +17,12 @@ public enum NpcPaletteLean implements NpcPaletteBias {
     static final float LONG_RANGE_MIN = 900f;
     static final float SHORT_RANGE_MAX = 500f;
     static final int FAVOURED = 1;
-    private static final Map<String, NpcPaletteLean> LEAN_BY_FIT_ROLE = Map.of(
+    private static final Map<String, NpcPaletteLean> LEAN_BY_JOB = Map.of(
             "artillery", LONG_RANGE,
             "support", POINT_DEFENSE,
-            "skirmisher", STRIKE,
-            "phase_striker", STRIKE,
-            "missile", STRIKE);
+            "escort", POINT_DEFENSE,
+            "strike", STRIKE,
+            "distraction", STRIKE);
 
     private final Predicate<WeaponSpecAPI> favoured;
 
@@ -35,11 +35,11 @@ public enum NpcPaletteLean implements NpcPaletteBias {
         return weapon != null && favoured.test(weapon) ? FAVOURED : NEUTRAL;
     }
 
-    public static NpcPaletteLean forFit(String fitRoleId, boolean safetyOverridesBuild) {
+    public static NpcPaletteLean forJob(String jobId, boolean safetyOverridesBuild) {
         if (safetyOverridesBuild) {
             return SHORT_RANGE;
         }
-        return fitRoleId == null ? null : LEAN_BY_FIT_ROLE.get(fitRoleId);
+        return jobId == null ? null : LEAN_BY_JOB.get(jobId);
     }
 
     private static boolean isLongRange(WeaponSpecAPI weapon) {

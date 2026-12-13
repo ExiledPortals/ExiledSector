@@ -35,12 +35,12 @@ final class NpcTreeGeneration {
         this.fit = new NpcFit(context, request, budget.maxNodes());
         this.factionVolume = new NpcFactionVolume(context, budget, request);
         NpcNodeScoring scoring = new NpcNodeScoring(context, budget, factionVolume, request);
-        this.roleChoice = new NpcRoleChoice(context, budget, scoring, factionVolume, request.roleBias());
+        this.roleChoice = new NpcRoleChoice(context, budget, scoring, factionVolume, request.roleBias(), request.fitRoleId());
         this.pathfinder = new NpcPathfinder(context, fit, factionVolume, scoring);
         this.allocator = new NpcPathAllocator(context, pathfinder, fit, budget, factionVolume);
         this.goals = new NpcGoalPursuit(context, budget, scoring, pathfinder, allocator, factionVolume);
         this.targetingCore = new NpcTargetingCore(context, budget, scoring, pathfinder, allocator, request);
-        this.supplementSource = new NpcFittedSupplements(request.fittedWeaponIds(), request.buildQuality());
+        this.supplementSource = new NpcFittedSupplements(request.fittedWeaponIds(), request.buildQuality(), request.jobId());
     }
 
     boolean step() {
@@ -63,7 +63,7 @@ final class NpcTreeGeneration {
                 roleChoice.chooseSecondary(safetyOverrides);
                 NpcBuildIdentity identity = context.identity().withRole(primaryRole, context.profile(), safetyOverrides, context.random(),
                         supplementSource);
-                context.installIdentity(identity, budget.total());
+                context.installIdentity(identity);
                 context.log(context.rootId(), NpcBuildStep.IDENTITY_CHOSEN + identity.describe());
                 roleChoice.focusScoring(identity.band());
                 factionVolume.anchorAllocatedSocket();

@@ -90,9 +90,9 @@ final class NpcBuildContext {
         return identity;
     }
 
-    void installIdentity(NpcBuildIdentity fullIdentity, int budgetNodes) {
+    void installIdentity(NpcBuildIdentity fullIdentity) {
         identity = fullIdentity;
-        identityShares = new NpcIdentityShares(fullIdentity, budgetNodes);
+        identityShares = new NpcIdentityShares(fullIdentity);
         affinityValue.clear();
         for (AllocatedNode allocated : AllocatedNode.of(shipData)) {
             affinityValue.record(allocated.effectiveType());
@@ -124,6 +124,24 @@ final class NpcBuildContext {
 
     boolean supplementRoomLeft() {
         return identityShares != null && identityShares.supplementRoomLeft();
+    }
+
+    boolean routeKeepsSupplementShare(List<NpcPathStep> pathSteps) {
+        if (identityShares == null) {
+            return true;
+        }
+        int newChargedNodes = 0;
+        int newSupplementNodes = 0;
+        for (NpcPathStep step : pathSteps) {
+            if (step.wormholeExit() || shipData.isAllocated(step.node().getId()) || !isCharged(step.node())) {
+                continue;
+            }
+            newChargedNodes++;
+            if (identityShares.isSupplement(AllocatedNode.planned(step.node(), step.option()).effectiveType())) {
+                newSupplementNodes++;
+            }
+        }
+        return newSupplementNodes == 0 || identityShares.admitsRoute(newChargedNodes, newSupplementNodes);
     }
 
     boolean safetyOverridesPossible() {

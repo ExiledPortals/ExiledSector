@@ -13,7 +13,7 @@ public final class NpcPaletteBiases {
     private NpcPaletteBiases() {
     }
 
-    public record ShipToFit(FleetMemberAPI member, ShipVariantAPI template, String fitRoleId, NpcBuildQuality quality) {
+    public record ShipToFit(FleetMemberAPI member, ShipVariantAPI template, String jobId, NpcBuildQuality quality) {
 
         public ShipToFit {
             quality = quality == null ? NpcBuildQuality.FACTION : quality;
@@ -26,9 +26,9 @@ public final class NpcPaletteBiases {
 
     public static List<NpcPaletteBias> forShip(ShipToFit shipToFit) {
         List<NpcPaletteBias> biases = new ArrayList<>();
-        NpcPaletteLean roleLean = NpcPaletteLean.forFit(shipToFit.fitRoleId(), shipToFit.safetyOverridesBuild());
-        if (roleLean != null) {
-            biases.add(roleLean);
+        NpcPaletteLean jobLean = NpcPaletteLean.forJob(shipToFit.jobId(), shipToFit.safetyOverridesBuild());
+        if (jobLean != null) {
+            biases.add(jobLean);
         }
         NpcFocusLean focusLean = NpcFocusLean.forShip(shipToFit);
         if (focusLean != null) {

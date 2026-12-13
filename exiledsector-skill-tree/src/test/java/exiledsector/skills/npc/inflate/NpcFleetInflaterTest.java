@@ -228,12 +228,12 @@ class NpcFleetInflaterTest {
     }
 
     @Test
-    void thePaletteFollowsTheStoredFitRoleAndAddsNoWeapon() {
+    void thePaletteFollowsTheStoredJobAndAddsNoWeapon() {
         ShipHullSpecAPI hull = mirroredHull();
         FleetMemberAPI member = member("m1", template(hull));
         CampaignFleetAPI fleet = TestFleet.of(member);
-        Map<String, String> fitRoles = new HashMap<>(Map.of("m1", "artillery"));
-        fleet.getMemoryWithoutUpdate().set(NpcFitRoles.MEMORY_KEY, fitRoles);
+        Map<String, String> jobs = new HashMap<>(Map.of("m1", "artillery"));
+        fleet.getMemoryWithoutUpdate().set(NpcShipJobs.MEMORY_KEY, jobs);
         AutofittingInflater inflater = new AutofittingInflater(fitted -> unevenFit(hull));
 
         inflater.inflate(fleet);
@@ -244,7 +244,7 @@ class NpcFleetInflaterTest {
     }
 
     @Test
-    void eachShipsFitRoleIsStoredForItsTree() {
+    void eachShipsFitRoleAndJobAreStoredForItsTree() {
         ShipHullSpecAPI hull = mirroredHull();
         FleetMemberAPI member = member("m1", template(hull));
         CampaignFleetAPI fleet = TestFleet.of(member);
@@ -253,6 +253,7 @@ class NpcFleetInflaterTest {
 
         String fitRole = NpcFitRoles.stored(fleet.getMemoryWithoutUpdate(), member);
         assertTrue(List.of("brawler", "artillery").contains(fitRole));
+        assertTrue(List.of(NpcShipJobs.LINE, NpcShipJobs.ANCHOR).contains(NpcShipJobs.stored(fleet.getMemoryWithoutUpdate(), member)));
     }
 
     @Test

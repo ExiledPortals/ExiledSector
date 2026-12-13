@@ -2,6 +2,7 @@ package exiledsector.skills.npc.theme;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.listeners.FleetEventListener;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.econ.impl.LionsGuardHQ;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -254,6 +256,56 @@ class NpcFleetThemeRollTest {
         Field activeFleet = RouteData.class.getDeclaredField("activeFleet");
         activeFleet.setAccessible(true);
         activeFleet.set(route, fleet);
+    }
+
+    @Test
+    void anOlderSavesFleetsReadAsUnthemedAndKeepTheirNamesWhileFleetsSpawnedLaterRollNormally() {
+        List<CampaignFleetAPI> olderFleets = sectorWithFleets("older_", ROUTES);
+
+        NpcFleetThemeRoll.markOlderFleetsUnthemed(game.sector());
+
+        for (CampaignFleetAPI olderFleet : olderFleets) {
+            MemoryAPI memory = olderFleet.getMemoryWithoutUpdate();
+            assertTrue(NpcFleetThemeRecord.isRolled(memory), olderFleet.getId());
+            assertNull(NpcFleetThemeRecord.themeIdOf(memory), olderFleet.getId());
+            NpcFleetThemeRoll.rollAndName(olderFleet);
+            assertNull(NpcFleetThemeRecord.themeIdOf(memory), olderFleet.getId());
+            verify(olderFleet, never()).setName(anyString());
+        }
+        assertTrue(game.memory().getBoolean(NpcFleetThemeRoll.THEMED_SECTOR_MEMORY_KEY));
+        assertTrue(rolledFleets(ROUTES).stream().anyMatch(fleet -> NpcFleetThemeRecord.themeIdOf(fleet.getMemoryWithoutUpdate()) != null));
+    }
+
+    @Test
+    void aSectorThemedFromItsStartLeavesItsFleetsToRollAndMarksNothingOnLoad() {
+        NpcFleetThemeRoll.markThemedFromStart(game.sector());
+        List<CampaignFleetAPI> fleets = sectorWithFleets("new_", ROUTES);
+
+        NpcFleetThemeRoll.markOlderFleetsUnthemed(game.sector());
+
+        assertTrue(fleets.stream().noneMatch(fleet -> NpcFleetThemeRecord.isRolled(fleet.getMemoryWithoutUpdate())));
+        fleets.forEach(NpcFleetThemeRoll::rollAndName);
+        assertTrue(fleets.stream().anyMatch(fleet -> NpcFleetThemeRecord.themeIdOf(fleet.getMemoryWithoutUpdate()) != null));
+    }
+
+    private List<CampaignFleetAPI> sectorWithFleets(String fleetIdPrefix, int count) {
+        List<CampaignFleetAPI> fleets = new ArrayList<>();
+        for (int index = 0; index < count; index++) {
+            fleets.add(spawned(fleetIdPrefix + index));
+        }
+        LocationAPI location = mock(LocationAPI.class);
+        when(location.getFleets()).thenReturn(fleets);
+        List<LocationAPI> locations = List.of(location);
+        when(game.sector().getAllLocations()).thenReturn(locations);
+        return fleets;
+    }
+
+    private List<CampaignFleetAPI> rolledFleets(int count) {
+        List<CampaignFleetAPI> fleets = new ArrayList<>();
+        for (int index = 0; index < count; index++) {
+            fleets.add(rolledFleet("hegemony", PATROL_LARGE, index));
+        }
+        return fleets;
     }
 
     private CampaignFleetAPI spawned(String fleetId) {

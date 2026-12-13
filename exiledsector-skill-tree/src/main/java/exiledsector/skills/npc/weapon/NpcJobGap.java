@@ -20,7 +20,7 @@ public record NpcJobGap(NpcRoleProfile gap) {
         if (NpcJobs.wantedBy(jobId).isEmpty()) {
             return NONE;
         }
-        NpcRoleProfile focusProfile = NpcWeaponProfiles.loadoutOf(fittedWeaponIds, weapon -> focusFamilies.contains(weapon.family())).profile();
+        NpcRoleProfile focusProfile = NpcWeaponProfiles.loadoutOf(fittedWeaponIds, weapon -> focusFamilies.contains(weapon.family())).countedProfile();
         return new NpcJobGap(NpcJobs.gap(jobId, focusProfile));
     }
 
