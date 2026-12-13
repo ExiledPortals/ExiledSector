@@ -204,6 +204,10 @@ public final class SkillTreeTemplateStore {
         return assignments == null ? null : find(assignments.get(memberId));
     }
 
+    public static void pruneAssignmentsOfShipsGone(Set<String> ownedShipIds) {
+        pruneAssignments(shipId -> ownedShipIds.contains(shipId) || ShipSkillDataManager.hasProgress(shipId));
+    }
+
     public static void pruneAssignments(Predicate<String> shipStillNeeded) {
         Map<String, String> assignments = storedAssignments(false);
         if (assignments != null) {

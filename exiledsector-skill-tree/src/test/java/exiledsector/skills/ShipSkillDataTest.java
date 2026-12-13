@@ -1039,7 +1039,10 @@ class ShipSkillDataTest {
         credited.addFreeAllocation();
         ShipSkillData sectioned = new ShipSkillData();
         sectioned.unlockSection("bridge");
+        ShipSkillData autoAllocating = new ShipSkillData();
+        autoAllocating.setAutoAllocateTemplate(true);
 
+        assertFalse(autoAllocating.isBlank());
         assertFalse(allocated.isBlank());
         assertFalse(levelled.isBlank());
         assertFalse(experienced.isBlank());

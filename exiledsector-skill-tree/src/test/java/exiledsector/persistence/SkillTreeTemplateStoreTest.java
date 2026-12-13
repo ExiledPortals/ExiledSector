@@ -223,6 +223,24 @@ class SkillTreeTemplateStoreTest {
     }
 
     @Test
+    void aSavedPlanOnANewShipSurvivesALoadWhileAPlanOnABlankShipNoLongerOwnedIsDropped() {
+        save("Brawler", "root_low_tech_1");
+        ShipSkillDataManager.get("new-ship-planned");
+        ShipSkillDataManager.get("new-ship-auto-allocating").setAutoAllocateTemplate(true);
+        ShipSkillDataManager.get("stored-levelled").incrementLevel();
+        ShipSkillDataManager.get("sold-blank");
+        List.of("new-ship-planned", "new-ship-auto-allocating", "stored-levelled", "sold-blank")
+                .forEach(shipId -> SkillTreeTemplateStore.assign(shipId, "t1"));
+
+        ShipSkillDataManager.removeBlankRecords();
+        SkillTreeTemplateStore.pruneAssignmentsOfShipsGone(Set.of("new-ship-planned"));
+
+        assertEquals(Map.of("new-ship-planned", "t1", "new-ship-auto-allocating", "t1", "stored-levelled", "t1"),
+                persistentData.get("exiledSector_skillTreeTemplateAssignments"));
+        assertTrue(ShipSkillDataManager.find("new-ship-auto-allocating").isAutoAllocatingTemplate());
+    }
+
+    @Test
     void aFileThatCannotBeReadOnTheFirstLoadKeepsEveryAssignment() {
         SkillTreeTemplateStore.assign("ship-a", "t1");
         file.failReads();

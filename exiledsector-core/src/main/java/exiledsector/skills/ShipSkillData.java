@@ -381,7 +381,8 @@ public class ShipSkillData {
     public boolean isBlank() {
         return allocatedNodeIds.isEmpty() && getDormantNodeIds().isEmpty() && level == 0 && xp == 0f && bankedFreeAllocations == 0 && frameworkPoints == 0
                 && !skillTreeUnlocked && extraLogisticsSlots == 0 && (unlockedSections == null || unlockedSections.isEmpty())
-                && (hullItemsBySection == null || hullItemsBySection.isEmpty()) && (integratedNodeIds == null || integratedNodeIds.isEmpty());
+                && (hullItemsBySection == null || hullItemsBySection.isEmpty()) && (integratedNodeIds == null || integratedNodeIds.isEmpty())
+                && !autoAllocateTemplate;
     }
 
     public Set<String> getDormantNodeIds() {
