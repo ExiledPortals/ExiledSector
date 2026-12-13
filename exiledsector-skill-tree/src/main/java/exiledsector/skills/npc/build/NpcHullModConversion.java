@@ -2,6 +2,7 @@ package exiledsector.skills.npc.build;
 
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -43,6 +44,21 @@ final class NpcHullModConversion {
         this.equivalentsByHullMod = equivalentNodesByHullMod(fit.hullMods().removable());
         this.pendingHullModIds = new TreeSet<>(equivalentsByHullMod.keySet());
         pendingHullModIds.removeAll(fit.stripped());
+        removeImpossibleSafetyOverrides();
+    }
+
+    private void removeImpossibleSafetyOverrides() {
+        if (context.safetyOverridesPossible()) {
+            return;
+        }
+        for (String hullModId : List.copyOf(pendingHullModIds)) {
+            if (NpcSafetyOverrides.isSafetyOverridesHullMod(hullModId)) {
+                convertedOp += fit.opCost(hullModId);
+                fit.strip(hullModId);
+                pendingHullModIds.remove(hullModId);
+                context.log(equivalentsByHullMod.get(hullModId).get(0).getId(), NpcBuildStep.HULLMOD_REMOVED + hullModId);
+            }
+        }
     }
 
     private Map<String, List<SkillNode>> equivalentNodesByHullMod(Set<String> removableHullModIds) {

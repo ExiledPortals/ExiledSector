@@ -1,11 +1,15 @@
 package exiledsector.skills.npc.build;
 
+import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
@@ -32,6 +36,11 @@ final class NpcBuildContext {
     private final List<NpcBuildStep> steps = new ArrayList<>();
     private final Set<String> rejectedNodeIds = new HashSet<>();
     private final Map<SkillType, Boolean> neverTakenByType = new IdentityHashMap<>();
+    private NpcBuildIdentity identity;
+    private NpcIdentityShares identityShares;
+    private final NpcAffinityValue affinityValue;
+    private final boolean safetyOverridesPossible;
+    private Boolean safetyOverridesDecision;
 
     NpcBuildContext(NpcBuildRequest request, ShipSkillData shipData, Random random) {
         this.shipData = shipData;
@@ -40,6 +49,9 @@ final class NpcBuildContext {
         this.lockedTypes = request.lockedTypes();
         this.random = random;
         this.momentum = NpcMomentum.over(topology);
+        this.affinityValue = new NpcAffinityValue(profile.hullSize());
+        this.identity = NpcBuildIdentity.focusOf(weaponShare, request.hullFrame());
+        this.safetyOverridesPossible = NpcSafetyOverrides.possibleOn(profile, request.hullFrame());
     }
 
     ShipSkillData shipData() {
@@ -74,7 +86,60 @@ final class NpcBuildContext {
         return momentum;
     }
 
+    NpcBuildIdentity identity() {
+        return identity;
+    }
+
+    void installIdentity(NpcBuildIdentity fullIdentity, int budgetNodes) {
+        identity = fullIdentity;
+        identityShares = new NpcIdentityShares(fullIdentity, budgetNodes);
+        affinityValue.clear();
+        for (AllocatedNode allocated : AllocatedNode.of(shipData)) {
+            affinityValue.record(allocated.effectiveType());
+            if (isCharged(allocated.node())) {
+                identityShares.record(allocated.effectiveType());
+            }
+        }
+    }
+
+    NpcAffinityValue affinityValue() {
+        return affinityValue;
+    }
+
+    private boolean isCharged(SkillNode node) {
+        SkillTier tier = node.getType().getTier();
+        return tier != SkillTier.ROOT && !tier.isWormhole() && !shipData.isFleetGranted(node.getId());
+    }
+
+    void recordPlaced(SkillNode placedNode, SkillType effectiveType) {
+        affinityValue.record(effectiveType);
+        if (identityShares != null && isCharged(placedNode)) {
+            identityShares.record(effectiveType);
+        }
+    }
+
+    float identityPressure(SkillType candidateType) {
+        return identityShares == null ? 1f : identityShares.pressure(candidateType);
+    }
+
+    boolean supplementRoomLeft() {
+        return identityShares != null && identityShares.supplementRoomLeft();
+    }
+
+    boolean safetyOverridesPossible() {
+        return safetyOverridesPossible;
+    }
+
+    void decideSafetyOverrides(boolean safetyOverrides) {
+        safetyOverridesDecision = safetyOverrides;
+    }
+
     boolean neverTaken(SkillType type) {
+        boolean bannedSafetyOverrides = NpcSafetyOverrides.isSafetyOverrides(type)
+                && (!safetyOverridesPossible || Boolean.FALSE.equals(safetyOverridesDecision));
+        if (bannedSafetyOverrides || Boolean.TRUE.equals(safetyOverridesDecision) && NpcTargetingCore.isTargetingCore(type)) {
+            return true;
+        }
         return neverTakenByType.computeIfAbsent(type, candidateType -> NpcNodeTags.neverTakenBy(candidateType, profile, weaponShare));
     }
 

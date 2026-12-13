@@ -1,6 +1,8 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.role.NpcRole;
 
 import java.util.List;
@@ -8,7 +10,7 @@ import java.util.Random;
 
 final class NpcTreeGeneration {
 
-    private enum Stage { GRANTS, HULL_MODS, ROLES, PAYOFF, FIRST_GOALS, FACTION_TASTE, GOALS, DONE }
+    private enum Stage { GRANTS, HULL_MODS, ROLES, TARGETING_CORE, PAYOFF, FIRST_GOALS, FACTION_TASTE, GOALS, DONE }
 
     private final NpcBuildContext context;
     private final List<String> grantedNodeIds;
@@ -19,6 +21,7 @@ final class NpcTreeGeneration {
     private final NpcPathfinder pathfinder;
     private final NpcPathAllocator allocator;
     private final NpcGoalPursuit goals;
+    private final NpcTargetingCore targetingCore;
     private NpcHullModConversion hullModConversion;
     private NpcRole primaryRole;
     private Stage stage = Stage.GRANTS;
@@ -34,6 +37,7 @@ final class NpcTreeGeneration {
         this.pathfinder = new NpcPathfinder(context, fit, factionVolume, scoring);
         this.allocator = new NpcPathAllocator(context, pathfinder, fit, budget, factionVolume);
         this.goals = new NpcGoalPursuit(context, budget, scoring, pathfinder, allocator, factionVolume);
+        this.targetingCore = new NpcTargetingCore(context, budget, scoring, pathfinder, allocator, request);
     }
 
     boolean step() {
@@ -51,8 +55,19 @@ final class NpcTreeGeneration {
                 }
             }
             case ROLES -> {
-                primaryRole = roleChoice.choose();
+                primaryRole = roleChoice.choosePrimary(targetingCore.shipRunsSafetyOverrides());
+                boolean safetyOverrides = targetingCore.decideSafetyOverrides(primaryRole);
+                roleChoice.chooseSecondary(safetyOverrides);
+                NpcBuildIdentity identity = context.identity().withRole(primaryRole, context.profile(), safetyOverrides, context.random(),
+                        NpcSupplements.Source.NO_GAPS);
+                context.installIdentity(identity, budget.total());
+                context.log(context.rootId(), NpcBuildStep.IDENTITY_CHOSEN + identity.describe());
+                roleChoice.focusScoring(identity.band());
                 factionVolume.anchorAllocatedSocket();
+                stage = Stage.TARGETING_CORE;
+            }
+            case TARGETING_CORE -> {
+                targetingCore.pursue();
                 stage = Stage.PAYOFF;
             }
             case PAYOFF -> {
@@ -82,6 +97,6 @@ final class NpcTreeGeneration {
 
     NpcTreeBuild treeBuild() {
         String roleId = primaryRole == null ? null : primaryRole.id();
-        return new NpcTreeBuild(context.shipData(), context.steps(), roleId, goals.integrationPriority());
+        return new NpcTreeBuild(context.shipData(), context.steps(), roleId, goals.integrationPriority(), context.identity());
     }
 }

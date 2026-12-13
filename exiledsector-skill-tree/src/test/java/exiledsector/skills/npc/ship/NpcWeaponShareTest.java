@@ -2,8 +2,12 @@ package exiledsector.skills.npc.ship;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
@@ -90,5 +94,35 @@ class NpcWeaponShareTest {
 
         assertEquals(List.of(0f, 0f), List.of(NpcRoleFact.ESCORT_WINGS.valueFor(gunship, NpcWeaponShare.NONE),
                 NpcRoleFact.ROAMING_WINGS.valueFor(gunship, NpcWeaponShare.NONE)));
+    }
+
+    private static ShipVariantAPI armed(WeaponType weaponType, WeaponSize weaponSize, int count) {
+        ShipVariantAPI variant = mock(ShipVariantAPI.class);
+        List<String> slotIds = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            WeaponSpecAPI weaponSpec = mock(WeaponSpecAPI.class);
+            when(weaponSpec.getType()).thenReturn(weaponType);
+            when(weaponSpec.getSize()).thenReturn(weaponSize);
+            when(weaponSpec.getDamageType()).thenReturn(DamageType.HIGH_EXPLOSIVE);
+            when(variant.getWeaponSpec("slot" + i)).thenReturn(weaponSpec);
+            slotIds.add("slot" + i);
+        }
+        when(variant.getFittedWeaponSlots()).thenReturn(slotIds);
+        when(variant.getWings()).thenReturn(List.of());
+        return variant;
+    }
+
+    @Test
+    void moduleWeaponsCountTowardTheParentsShareSinceModulesShareItsWeaponNodes() {
+        ShipVariantAPI parent = armed(WeaponType.BALLISTIC, WeaponSize.MEDIUM, 1);
+        ShipVariantAPI module = armed(WeaponType.MISSILE, WeaponSize.MEDIUM, 3);
+        when(parent.getModuleSlots()).thenReturn(List.of("module"));
+        when(parent.getModuleVariant("module")).thenReturn(module);
+
+        NpcWeaponShare share = NpcWeaponShare.of(parent);
+
+        assertEquals(0.75f, share.of(WeaponKind.MISSILE), 1e-6f);
+        assertEquals(6f, share.offensiveMounts(WeaponKind.MISSILE).total(), 1e-6f);
+        assertEquals(8f, share.fittedMountWeight(), 1e-6f);
     }
 }

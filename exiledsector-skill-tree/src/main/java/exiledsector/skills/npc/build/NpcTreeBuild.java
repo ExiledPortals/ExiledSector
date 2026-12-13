@@ -1,10 +1,12 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
 
 import java.util.List;
 
-public record NpcTreeBuild(ShipSkillData shipData, List<NpcBuildStep> steps, String roleId, List<String> integrationPriority) {
+public record NpcTreeBuild(ShipSkillData shipData, List<NpcBuildStep> steps, String roleId, List<String> integrationPriority,
+                           NpcBuildIdentity identity) {
 
     public NpcTreeBuild {
         steps = List.copyOf(steps);
@@ -12,6 +14,6 @@ public record NpcTreeBuild(ShipSkillData shipData, List<NpcBuildStep> steps, Str
     }
 
     public NpcTreeBuild(ShipSkillData shipData, List<NpcBuildStep> steps) {
-        this(shipData, steps, null, List.of());
+        this(shipData, steps, null, List.of(), null);
     }
 }

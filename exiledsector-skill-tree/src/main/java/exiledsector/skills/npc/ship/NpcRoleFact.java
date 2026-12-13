@@ -44,6 +44,10 @@ public enum NpcRoleFact {
         return profile.baseArmor() >= HEAVY_ARMOUR_THRESHOLD.of(profile.hullSize());
     }
 
+    public static float heavyArmourRatio(ShipProfile profile) {
+        return profile.baseArmor() / HEAVY_ARMOUR_THRESHOLD.of(profile.hullSize());
+    }
+
     public float valueFor(ShipProfile profile, NpcWeaponShare weaponShare) {
         HullSize hullSize = profile.hullSize();
         return switch (this) {

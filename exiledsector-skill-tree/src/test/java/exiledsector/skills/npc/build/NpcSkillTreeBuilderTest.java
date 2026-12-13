@@ -366,13 +366,13 @@ class NpcSkillTreeBuilderTest {
     @Test
     void factionFocusSteersWhichOptionAChoiceNodeTakes() {
         root();
-        registered(type("armour_option", SkillTier.SMALL).tags(List.of("armour")).build());
+        registered(type("repair_option", SkillTier.SMALL).tags(List.of("repair")).build());
         registered(type("flux_option", SkillTier.SMALL).tags(List.of("flux")).build());
         node("optional", registered(type("optional_type", SkillTier.SMALL)
-                .choiceOptionIds(List.of("armour_option", "flux_option")).build()), ROOT);
+                .choiceOptionIds(List.of("repair_option", "flux_option")).build()), ROOT);
 
-        int unfocused = countSelections("optional", "armour_option", Map.of());
-        int focused = countSelections("optional", "armour_option", Map.of("armour", 30f));
+        int unfocused = countSelections("optional", "repair_option", Map.of());
+        int focused = countSelections("optional", "repair_option", Map.of("repair", 30f));
 
         assertTrue(unfocused < 30, "unfocused " + unfocused);
         assertTrue(focused > 45, "focused " + focused);
