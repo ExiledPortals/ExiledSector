@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 record NpcFluxBaseline(MutableStat dissipation, NpcFluxCosts costs, NpcFluxBand band, String jobId, Set<NpcWeaponFamily> focusFamilies,
-                       List<String> fittedWeaponIds, boolean phase, float spareOrdnance) {
+                       List<String> fittedWeaponIds, boolean phase, boolean reservesCapacity, float spareOrdnance) {
 
     NpcFluxBaseline {
         focusFamilies = Set.copyOf(focusFamilies);
@@ -43,6 +43,6 @@ record NpcFluxBaseline(MutableStat dissipation, NpcFluxCosts costs, NpcFluxBand 
         NpcFluxBand band = NpcFluxBand.of(focus.frame(), phase, fitted.hasHullMod(HullMods.SAFETYOVERRIDES), jobId,
                 NpcFitRoles.stored(fleetMemory, member));
         return new NpcFluxBaseline(stats.getFluxDissipation().createCopy(), NpcFluxCosts.of(stats), band, jobId, focus.focusFamilies(),
-                NpcWeaponProfiles.fittedWeaponIds(fitted), phase, ordnance.spareOrdnance(fitted));
+                NpcWeaponProfiles.fittedWeaponIds(fitted), phase, NpcGrantedAuraReservation.reservesCapacity(fleetMemory, member), ordnance.spareOrdnance(fitted));
     }
 }

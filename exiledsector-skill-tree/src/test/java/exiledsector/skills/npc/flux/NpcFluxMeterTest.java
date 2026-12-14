@@ -78,7 +78,7 @@ class NpcFluxMeterTest {
         MutableShipStatsAPI before = TestStats.create();
         before.getFluxDissipation().setBaseValue(200f);
         NpcFluxBaseline baseline = new NpcFluxBaseline(before.getFluxDissipation().createCopy(), NpcFluxCosts.of(before), new NpcFluxBand(1.2f),
-                "line", Set.of(), List.of(), false, 0f);
+                "line", Set.of(), List.of(), false, false, 0f);
         MutableShipStatsAPI after = TestStats.create();
         after.getFluxDissipation().setBaseValue(200f);
         after.getFluxDissipation().modifyMult(TREE_MOD, 1.25f);

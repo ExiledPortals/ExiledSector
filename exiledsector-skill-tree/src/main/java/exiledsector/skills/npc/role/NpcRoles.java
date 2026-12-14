@@ -28,6 +28,7 @@ public final class NpcRoles {
     private static final String COMPLEMENTS_COLUMN = "complements";
     private static final String INTENTS_COLUMN = "intents";
     private static final String JOB_COLUMN = "job";
+    private static final String CRITICAL_STRIKE_PAYOFFS_COLUMN = "critical_strike_payoffs";
     private static final Logger LOG = Logger.getLogger(NpcRoles.class);
     private static final CsvTable<List<NpcRole>> ROLES = new CsvTable<>(DATA_PATH, ROLE_COLUMN, LOG, List.of(), (csv, rows) -> parseTable(rows));
 
@@ -43,7 +44,8 @@ public final class NpcRoles {
         CsvRows.forEachIdRow(rows, ROLE_COLUMN, (roleId, row) ->
                 roles.add(new NpcRole(roleId, parseFocus(roleId, ModCsv.text(row, FOCUS_COLUMN)), parseFit(roleId, ModCsv.text(row, FIT_COLUMN)),
                         CsvRows.entries(ModCsv.text(row, PAYOFFS_COLUMN)), CsvRows.entries(ModCsv.text(row, COMPLEMENTS_COLUMN)),
-                        CsvRows.entries(ModCsv.text(row, INTENTS_COLUMN)), jobOf(ModCsv.text(row, JOB_COLUMN)))));
+                        CsvRows.entries(ModCsv.text(row, INTENTS_COLUMN)), jobOf(ModCsv.text(row, JOB_COLUMN)),
+                        ModCsv.isTrue(row, CRITICAL_STRIKE_PAYOFFS_COLUMN))));
         return List.copyOf(roles);
     }
 

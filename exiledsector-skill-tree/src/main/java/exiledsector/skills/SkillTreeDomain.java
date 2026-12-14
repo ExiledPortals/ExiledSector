@@ -89,6 +89,8 @@ import exiledsector.loot.LootTakenListener;
 import exiledsector.loot.MarketStock;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
+import exiledsector.skills.npc.elite.NpcEliteAuraTable;
+import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
@@ -128,6 +130,7 @@ import exiledsector.ui.refit.PhantomHullModRefitHider;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.socket.ItemCodexLink;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -182,7 +185,9 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<NpcGrantOrigin> npcGrantOrigins() {
-        return NpcVolumeGrants.origins();
+        List<NpcGrantOrigin> origins = new ArrayList<>(NpcVolumeGrants.origins());
+        origins.add(NpcEliteShips.ORIGIN);
+        return origins;
     }
 
     @Override
@@ -221,6 +226,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcSynergies.load();
         NpcRoles.load();
         NpcFleetThemes.load();
+        NpcEliteAuraTable.load();
         NpcLevelCaps.load();
         NpcJobs.load();
         NpcAxisTags.load();

@@ -8,6 +8,8 @@ public record NpcBuildStep(String nodeId, String outcome) {
     public static final String PAYOFF = "allocated: role payoff";
     public static final String TARGETING_CORE = "allocated: targeting core";
     public static final String SAFETY_OVERRIDES = "allocated: safety overrides build";
+    public static final String FLUX_RESERVATION = "allocated: flux reservation for granted auras";
+    public static final String PATH_TO_FLUX_RESERVATION = "allocated: path to flux reservation";
     public static final String PATH_TO_PAYOFF = "allocated: path to role payoff";
     public static final String ROLE_CHOSEN = "role chosen: ";
     public static final String SECONDARY_ROLE_CHOSEN = "secondary role chosen: ";

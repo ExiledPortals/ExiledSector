@@ -7,6 +7,8 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.npc.elite.NpcCriticalStrikeNodes;
+import exiledsector.skills.npc.elite.NpcEliteModifiers;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcRangeBand;
 import exiledsector.skills.npc.role.NpcRole;
@@ -50,17 +52,43 @@ final class NpcGoalPursuit {
         }
         NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
         List<String> candidates = goalCandidates(reach, budget.directionAllowance());
+        String pickedNodeId = criticalStrikePayoff(primaryRole, reach, candidates);
+        if (pickedNodeId != null) {
+            allocatePayoff(reach, pickedNodeId);
+            return;
+        }
         candidates.removeIf(nodeId -> namedPayoff(primaryRole, reach, nodeId) && !anchorsOn(reach, nodeId));
-        String pickedNodeId;
         if (candidates.stream().anyMatch(nodeId -> namedPayoff(primaryRole, reach, nodeId))) {
             pickedNodeId = WeightedPick.pickOrUniform(candidates,
                     nodeId -> NpcNodeScoring.sharpened(payoffWeight(primaryRole, reach, nodeId)), context.random());
         } else {
             pickedNodeId = highestScoringAnchor(reach, candidates);
         }
-        if (pickedNodeId != null && allocator.allocateOrReject(reach, pickedNodeId, NpcBuildStep.PAYOFF, NpcBuildStep.PATH_TO_PAYOFF)) {
+        if (pickedNodeId != null) {
+            allocatePayoff(reach, pickedNodeId);
+        }
+    }
+
+    private void allocatePayoff(NpcReach reach, String pickedNodeId) {
+        if (allocator.allocateOrReject(reach, pickedNodeId, NpcBuildStep.PAYOFF, NpcBuildStep.PATH_TO_PAYOFF)) {
             payoffNodeId = pickedNodeId;
         }
+    }
+
+    static boolean leadsWithCriticalStrikes(NpcEliteModifiers eliteModifiers, NpcRole primaryRole, NpcBuildIdentity.Frame frame) {
+        return eliteModifiers.criticalStrikes() && primaryRole != null && primaryRole.criticalStrikePayoffs()
+                && frame != NpcBuildIdentity.Frame.PURE_CARRIER;
+    }
+
+    private String criticalStrikePayoff(NpcRole primaryRole, NpcReach reach, List<String> candidates) {
+        NpcBuildIdentity identity = context.identity();
+        if (!leadsWithCriticalStrikes(context.eliteModifiers(), primaryRole, identity.frame())) {
+            return null;
+        }
+        List<String> criticalStrikePayoffs = new ArrayList<>(candidates);
+        criticalStrikePayoffs.removeIf(nodeId -> !NpcCriticalStrikeNodes.servesFocus(reach.effectiveType(nodeId), identity.focusFamilies()));
+        return WeightedPick.pickOrUniform(criticalStrikePayoffs,
+                nodeId -> NpcNodeScoring.sharpened(scoring.score(context.node(nodeId), reach.option(nodeId))), context.random());
     }
 
     private double payoffWeight(NpcRole primaryRole, NpcReach reach, String nodeId) {

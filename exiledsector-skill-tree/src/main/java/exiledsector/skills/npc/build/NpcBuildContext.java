@@ -8,6 +8,9 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.npc.elite.NpcAuraReservation;
+import exiledsector.skills.npc.elite.NpcCriticalStrikeNodes;
+import exiledsector.skills.npc.elite.NpcEliteModifiers;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.scoring.NpcMomentum;
@@ -36,10 +39,12 @@ final class NpcBuildContext {
     private final List<NpcBuildStep> steps = new ArrayList<>();
     private final Set<String> rejectedNodeIds = new HashSet<>();
     private final Map<SkillType, Boolean> neverTakenByType = new IdentityHashMap<>();
+    private final Map<SkillType, Boolean> eliteLeanByType = new IdentityHashMap<>();
     private NpcBuildIdentity identity;
     private NpcIdentityShares identityShares;
     private final NpcAffinityValue affinityValue;
     private final boolean safetyOverridesPossible;
+    private final NpcEliteModifiers eliteModifiers;
     private Boolean safetyOverridesDecision;
 
     NpcBuildContext(NpcBuildRequest request, ShipSkillData shipData, Random random) {
@@ -51,7 +56,36 @@ final class NpcBuildContext {
         this.momentum = NpcMomentum.over(topology);
         this.affinityValue = new NpcAffinityValue(profile.hullSize());
         this.identity = NpcBuildIdentity.focusOf(weaponShare, request.hullFrame());
-        this.safetyOverridesPossible = NpcSafetyOverrides.possibleOn(profile, request.hullFrame());
+        this.eliteModifiers = request.eliteModifiers();
+        this.safetyOverridesPossible = NpcSafetyOverrides.possibleOn(profile, request.hullFrame()) && !eliteModifiers.auraShip();
+    }
+
+    NpcEliteModifiers eliteModifiers() {
+        return eliteModifiers;
+    }
+
+    float reservedPercent(SkillType addedType) {
+        List<SkillType> treeTypes = new ArrayList<>();
+        for (AllocatedNode allocated : AllocatedNode.of(shipData)) {
+            treeTypes.add(allocated.effectiveType());
+        }
+        if (addedType != null) {
+            treeTypes.add(addedType);
+        }
+        return NpcAuraReservation.reservedPercent(eliteModifiers.auraHullItemIds(), treeTypes, profile.hullSize());
+    }
+
+    boolean eliteLeansOn(SkillType type) {
+        if (type == null || NpcEliteModifiers.NONE.equals(eliteModifiers)) {
+            return false;
+        }
+        return eliteLeanByType.computeIfAbsent(type, candidateType -> eliteModifiers.auraShip() && NpcAuraReservation.supportsAuras(candidateType)
+                || eliteModifiers.criticalStrikes() && NpcCriticalStrikeNodes.servesFocus(candidateType, identity.focusFamilies()));
+    }
+
+    private boolean reservationCannotCarry(SkillType type) {
+        return eliteModifiers.auraShip() && NpcAuraReservation.carriesReservingAura(type)
+                && NpcAuraReservation.overThreshold(reservedPercent(type));
     }
 
     ShipSkillData shipData() {
@@ -92,6 +126,7 @@ final class NpcBuildContext {
 
     void installIdentity(NpcBuildIdentity fullIdentity) {
         identity = fullIdentity;
+        eliteLeanByType.clear();
         identityShares = new NpcIdentityShares(fullIdentity);
         affinityValue.clear();
         for (AllocatedNode allocated : AllocatedNode.of(shipData)) {
@@ -155,7 +190,8 @@ final class NpcBuildContext {
     boolean neverTaken(SkillType type) {
         boolean bannedSafetyOverrides = NpcSafetyOverrides.isSafetyOverrides(type)
                 && (!safetyOverridesPossible || Boolean.FALSE.equals(safetyOverridesDecision));
-        if (bannedSafetyOverrides || Boolean.TRUE.equals(safetyOverridesDecision) && NpcTargetingCore.isTargetingCore(type)) {
+        if (bannedSafetyOverrides || Boolean.TRUE.equals(safetyOverridesDecision) && NpcTargetingCore.isTargetingCore(type)
+                || reservationCannotCarry(type)) {
             return true;
         }
         return neverTakenByType.computeIfAbsent(type, candidateType -> NpcNodeTags.neverTakenBy(candidateType, profile, weaponShare));
