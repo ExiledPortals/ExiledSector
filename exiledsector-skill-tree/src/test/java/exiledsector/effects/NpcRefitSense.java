@@ -21,7 +21,7 @@ public final class NpcRefitSense {
             "fragmentation", "point_defense");
 
     public record ShipSense(float sustainedShare, float fluxPerDissipation, float focusShare, float bandShare, float pointDefenseShare,
-                            Map<PaperDamageType, Float> dpsByType) implements Serializable {
+                            Map<PaperDamageType, Float> dpsByType, float sustainedDps) implements Serializable {
     }
 
     public static final class Tally implements Serializable {
@@ -139,10 +139,19 @@ public final class NpcRefitSense {
                 pointDefenseDps += weapon.nominalDps();
             }
         }
+        float sustainedDps = 0f;
+        for (PaperWeapon weapon : aimedAtShips) {
+            if (weapon.type() == PaperWeaponType.MISSILE) {
+                sustainedDps += weapon.sustainedDps();
+            } else {
+                sustainedDps += weapon.fluxPerSecond() <= 0f ? weapon.sustainedDps() : weapon.sustainedDps() * keptFiring;
+            }
+        }
         Map<PaperDamageType, Float> dpsByType = new EnumMap<>(PaperDamageType.class);
         aimedAtShips.forEach(weapon -> dpsByType.merge(weapon.damageType(), weapon.nominalDps(), Float::sum));
         return new ShipSense(sustainedShare, fluxPerDissipation, focusShare(aimedAtShips, weaponFocus),
-                bandShare(guns.stream().filter(gun -> gun.aim().ships()).toList()), totalDps <= 0f ? 0f : pointDefenseDps / totalDps, dpsByType);
+                bandShare(guns.stream().filter(gun -> gun.aim().ships()).toList()), totalDps <= 0f ? 0f : pointDefenseDps / totalDps, dpsByType,
+                sustainedDps);
     }
 
     private static float focusShare(List<PaperWeapon> aimedAtShips, Map<String, Float> weaponFocus) {

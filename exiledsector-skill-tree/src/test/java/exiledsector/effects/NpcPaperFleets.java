@@ -21,6 +21,7 @@ import exiledsector.ExiledSector;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.npc.combat.PaperShip;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.npc.audit.NpcFleetAuditReport;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.build.NpcCohesionData;
@@ -32,6 +33,7 @@ import exiledsector.skills.npc.elite.NpcEliteAuraTable;
 import exiledsector.skills.npc.elite.TestEliteAuras;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
+import exiledsector.skills.npc.flux.NpcFluxBand;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
@@ -39,6 +41,7 @@ import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashStops;
@@ -55,6 +58,7 @@ import exiledsector.testkit.TestVariant;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.io.IOException;
@@ -79,9 +83,12 @@ import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
@@ -102,17 +109,17 @@ public final class NpcPaperFleets implements AutoCloseable {
         public static final List<Part> REFITTING = List.of(WEAPON_STEP, SPLASHES, FLUX_BALANCE, AUDIT);
     }
 
-    public record Build(NpcBuildQuality quality, Set<Part> partsOff, Integer nodeCount) {
+    public record Build(NpcBuildQuality quality, Set<Part> partsOff, Integer nodeCount, Float fluxLimit) {
 
         public static Build of(NpcBuildQuality quality) {
-            return new Build(quality, EnumSet.noneOf(Part.class), null);
+            return new Build(quality, EnumSet.noneOf(Part.class), null, null);
         }
 
         public Build without(Part part) {
             Set<Part> off = EnumSet.noneOf(Part.class);
             off.addAll(partsOff);
             off.add(part);
-            return new Build(quality, off, nodeCount);
+            return new Build(quality, off, nodeCount, fluxLimit);
         }
 
         public Build refitOnly() {
@@ -124,11 +131,23 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
 
         public Build withNodes(int nodes) {
-            return new Build(quality, partsOff, nodes);
+            return new Build(quality, partsOff, nodes, fluxLimit);
+        }
+
+        public Build withFluxLimit(float limit) {
+            return new Build(quality, partsOff, nodeCount, limit);
         }
     }
 
-    public record PipelineFleet(List<PaperShip> ships, Map<String, String> fitsByShip, int auditRepairs, int splashRolls, int splashedShips) {
+    public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds) {
+
+        public float unspent() {
+            return total - spent;
+        }
+    }
+
+    public record PipelineFleet(List<PaperShip> ships, Map<String, String> fitsByShip, Map<String, ShipOrdnance> ordnanceByShip, int auditRepairs,
+                                int splashRolls, int splashedShips) {
 
         public int shipsFittedDifferentlyFrom(PipelineFleet other) {
             int differing = 0;
@@ -362,6 +381,20 @@ public final class NpcPaperFleets implements AutoCloseable {
     }
 
     public PipelineFleet pipeline(String factionId, long seed, Build build) {
+        if (build.fluxLimit() == null) {
+            return buildPipeline(factionId, seed, build);
+        }
+        float limit = build.fluxLimit();
+        try (MockedStatic<NpcFluxBand> bands = mockStatic(NpcFluxBand.class, CALLS_REAL_METHODS)) {
+            bands.when(() -> NpcFluxBand.of(any(), anyBoolean(), anyBoolean(), any(), any())).thenAnswer(call -> {
+                NpcFluxBand band = (NpcFluxBand) call.callRealMethod();
+                return band.balances() ? new NpcFluxBand(limit) : band;
+            });
+            return buildPipeline(factionId, seed, build);
+        }
+    }
+
+    private PipelineFleet buildPipeline(String factionId, long seed, Build build) {
         serveSplashes(!build.partsOff().contains(Part.SPLASHES));
         serveNodeCount(build.nodeCount());
         List<ComposedMember> composed = compose(factionId, seed);
@@ -391,9 +424,16 @@ public final class NpcPaperFleets implements AutoCloseable {
             ships.add(sheet.snapshot(entry.member(), entry.name(), new PaperStatSheet.Options(tree, skills)));
         }
         Map<String, String> fitsByShip = new LinkedHashMap<>();
+        Map<String, ShipOrdnance> ordnanceByShip = new LinkedHashMap<>();
         int splashedShips = 0;
         for (ComposedMember entry : composed) {
-            fitsByShip.put(entry.name(), fitOf(entry.member().getVariant()));
+            ShipVariantAPI variant = entry.member().getVariant();
+            fitsByShip.put(entry.name(), fitOf(variant));
+            String treeTag = NpcTreeTag.find(variant);
+            ShipSkillData treeData = treeTag == null ? null : NpcTreeTag.decode(treeTag);
+            ordnanceByShip.put(entry.name(), new ShipOrdnance(new TreeSet<>(variant.getHullMods()), variant.computeOPCost(null),
+                    variant.getHullSpec().getOrdnancePoints(null), treeTag == null ? 0 : NpcFleetLeveller.treeOpOf(entry.member(), treeTag),
+                    treeData == null ? Set.of() : new TreeSet<>(treeData.getAllocatedNodeIds())));
             if (hasSplash(factionId, entry.member())) {
                 splashedShips++;
             }
@@ -401,7 +441,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         int auditRepairs = NpcFleetAudits.repairsOf(fleet.getMemoryWithoutUpdate()).size();
         int splashRolls = splashRolls(fleet, factionId, build.quality(), inflater.getQuality(), members);
         forgetInvocations();
-        return new PipelineFleet(ships, fitsByShip, auditRepairs, splashRolls, splashedShips);
+        return new PipelineFleet(ships, fitsByShip, ordnanceByShip, auditRepairs, splashRolls, splashedShips);
     }
 
     public OldFleet oldBaseline(String factionId, long seed, Integer nodeCount) throws IOException, JSONException {

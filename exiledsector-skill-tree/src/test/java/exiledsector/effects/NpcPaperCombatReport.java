@@ -70,35 +70,47 @@ public final class NpcPaperCombatReport {
     }
 
     public static void main(String[] args) throws Exception {
+        setUpLikeATestRun();
+        writeResult(run(), args[0]);
+    }
+
+    static void setUpLikeATestRun() throws Exception {
         new GameStaticsExtension().beforeAll(null);
         new EnglishCatalogueExtension().beforeAll(null);
         new DomainsExtension().beforeAll(null);
         new ThemeTagsExtension().beforeAll(null);
-        Result result = run();
-        try (ObjectOutputStream output = new ObjectOutputStream(Files.newOutputStream(Path.of(args[0])))) {
+    }
+
+    static void writeResult(Serializable result, String resultPath) throws Exception {
+        try (ObjectOutputStream output = new ObjectOutputStream(Files.newOutputStream(Path.of(resultPath)))) {
             output.writeObject(result);
         }
         System.exit(0);
     }
 
     public static Result runInOwnJvm(Path workFolder) throws Exception {
+        return runInOwnJvm(NpcPaperCombatReport.class, "npc_paper_combat", workFolder);
+    }
+
+    static <T> T runInOwnJvm(Class<?> mainClass, String baseName, Path workFolder) throws Exception {
         Files.createDirectories(workFolder);
-        Path resultFile = workFolder.resolve("npc_paper_combat_result.bin");
-        Path logFile = workFolder.resolve("npc_paper_combat_jvm.log");
+        Path resultFile = workFolder.resolve(baseName + "_result.bin");
+        Path logFile = workFolder.resolve(baseName + "_jvm.log");
         Files.deleteIfExists(resultFile);
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.addAll(ManagementFactory.getRuntimeMXBean().getInputArguments().stream().filter(argument -> !argument.startsWith("-agentlib")).toList());
         System.getProperties().stringPropertyNames().stream().filter(name -> name.startsWith(PROPERTY_PREFIX))
                 .forEach(name -> command.add("-D" + name + "=" + System.getProperty(name)));
-        command.addAll(List.of("-cp", System.getProperty("java.class.path"), NpcPaperCombatReport.class.getName(), resultFile.toString()));
+        command.addAll(List.of("-cp", System.getProperty("java.class.path"), mainClass.getName(), resultFile.toString()));
         Process process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(logFile.toFile()).start();
         int exitCode = process.waitFor();
         if (exitCode != 0 || !Files.isRegularFile(resultFile)) {
-            throw new IllegalStateException("paper combat report JVM exited with " + exitCode + "; see " + logFile.toAbsolutePath());
+            throw new IllegalStateException(mainClass.getSimpleName() + " JVM exited with " + exitCode + "; see " + logFile.toAbsolutePath());
         }
         try (ObjectInputStream input = new ObjectInputStream(Files.newInputStream(resultFile))) {
-            return (Result) input.readObject();
+            @SuppressWarnings("unchecked") T result = (T) input.readObject();
+            return result;
         }
     }
 
@@ -214,7 +226,7 @@ public final class NpcPaperCombatReport {
         return means;
     }
 
-    private static float power(List<PaperShip> scaledSide, List<PaperShip> fixedSide, float fleetMult) {
+    static float power(List<PaperShip> scaledSide, List<PaperShip> fixedSide, float fleetMult) {
         List<PaperShip> fixed = PaperFleets.scaledTo(fixedSide, PaperFleets.deploymentPoints(fixedSide) * fleetMult);
         return PaperPowerSearch.breakEven(scaledSide, fixed, PaperTactics.DEFAULT).pointRatio();
     }
