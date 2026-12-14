@@ -29,6 +29,10 @@ public final class TestStats {
         return mock(MutableShipStatsAPI.class, withSettings().defaultAnswer(new RealStatValues(variant)));
     }
 
+    public static MutableShipStatsAPI unrecorded() {
+        return mock(MutableShipStatsAPI.class, withSettings().stubOnly().defaultAnswer(new RealStatValues(null)));
+    }
+
     private static float multiplierBase(String getterName) {
         return getterName.contains("Mult") ? 1f : 0f;
     }

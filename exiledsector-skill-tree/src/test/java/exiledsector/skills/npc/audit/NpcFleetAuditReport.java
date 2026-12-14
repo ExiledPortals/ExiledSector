@@ -260,7 +260,7 @@ public final class NpcFleetAuditReport {
         when(spec.getEffect()).thenReturn(effect);
     }
 
-    private static void loadTables(TestGame game) throws IOException, JSONException {
+    public static void loadTables(TestGame game) throws IOException, JSONException {
         TestCsv.serve(game.settings(), "role", NpcRoles.DATA_PATH, ProjectFiles.csvRows(NpcRoles.DATA_PATH));
         TestCsv.serve(game.settings(), NpcJobs.JOB_COLUMN, NpcJobs.DATA_PATH, ProjectFiles.csvRows(NpcJobs.DATA_PATH));
         TestCsv.serve(game.settings(), NpcAxisTags.AXIS_COLUMN, NpcAxisTags.DATA_PATH, ProjectFiles.csvRows(NpcAxisTags.DATA_PATH));
@@ -274,7 +274,7 @@ public final class NpcFleetAuditReport {
         NpcFleetThemes.load();
     }
 
-    private static Set<String> giveAutofitCategories(List<WeaponSpecAPI> specs) {
+    public static Set<String> giveAutofitCategories(List<WeaponSpecAPI> specs) {
         Set<String> autofitWeaponIds = new HashSet<>();
         for (WeaponSpecAPI spec : specs) {
             Map<String, Integer> priorityByCategory = new LinkedHashMap<>();
