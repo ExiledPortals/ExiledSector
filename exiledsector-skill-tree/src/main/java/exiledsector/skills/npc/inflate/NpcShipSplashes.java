@@ -51,44 +51,68 @@ final class NpcShipSplashes {
             return;
         }
         List<NpcSplashPool.Candidate> candidates = NpcSplashPool.forFaction(paletteFaction, params == null ? null : params.timestamp).candidates();
+        if (candidates.isEmpty()) {
+            return;
+        }
         for (NpcWeaponStep.ShipFit shipFit : shipFits) {
-            Random random = NpcFleetLeveller.shipRandom(fleet, shipFit.member(), SPLASH_SEED);
-            if (!candidates.isEmpty() && random.nextFloat() < rate.shipChance()) {
-                splashShip(shipFit, candidates, rate.maxTier(), random);
+            if (hasRoom(shipFit, candidates, rate.maxTier())) {
+                Random random = NpcFleetLeveller.shipRandom(fleet, shipFit.member(), SPLASH_SEED);
+                if (random.nextFloat() < rate.shipChance()) {
+                    splashShip(shipFit, candidates, rate.maxTier(), random);
+                }
             }
         }
     }
 
+    boolean hasRoom(NpcWeaponStep.ShipFit shipFit, List<NpcSplashPool.Candidate> candidates, int maxTier) {
+        for (Target target : targetsOf(shipFit)) {
+            if (!affordableSplashes(target, slotsToSwap(target, shipFit.asymmetric()), candidates, maxTier).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     boolean splashShip(NpcWeaponStep.ShipFit shipFit, List<NpcSplashPool.Candidate> candidates, int maxTier, Random random) {
-        ShipVariantAPI fitted = shipFit.member().getVariant();
-        ShipVariantAPI template = shipFit.template();
-        if (fitted == null || template == null) {
-            return false;
-        }
-        List<Target> targets = new ArrayList<>();
-        addTargets(targets, fitted, template);
-        List<String> moduleSlotIds = template.getModuleSlots();
-        for (String moduleSlotId : moduleSlotIds == null ? List.<String>of() : moduleSlotIds.stream().sorted().toList()) {
-            addTargets(targets, fitted.getModuleVariant(moduleSlotId), template.getModuleVariant(moduleSlotId));
-        }
+        List<Target> targets = targetsOf(shipFit);
         Collections.shuffle(targets, random);
         for (Target target : targets) {
             List<WeaponSlotAPI> slots = slotsToSwap(target, shipFit.asymmetric());
-            List<NpcSplashes.Weighted> affordable = new ArrayList<>();
-            for (NpcSplashes.Weighted weighted : NpcSplashes.candidatesFor(new NpcSplashes.SlotToSplash(target.slot(), target.desired(),
-                    target.fitted()), candidates, maxTier)) {
-                if (fitsEverySlot(weighted.candidate().spec(), slots) && NpcSlotSwap.affordable(ordnance, target.variant(), weighted.candidate().spec(),
-                        slots)) {
-                    affordable.add(weighted);
-                }
-            }
-            NpcSplashPool.Candidate pick = NpcSplashes.pick(affordable, random);
+            NpcSplashPool.Candidate pick = NpcSplashes.pick(affordableSplashes(target, slots, candidates, maxTier), random);
             if (pick != null) {
                 NpcSlotSwap.swap(ordnance, target.variant(), pick.spec(), slots);
                 return true;
             }
         }
         return false;
+    }
+
+    private static List<Target> targetsOf(NpcWeaponStep.ShipFit shipFit) {
+        ShipVariantAPI fitted = shipFit.member().getVariant();
+        ShipVariantAPI template = shipFit.template();
+        List<Target> targets = new ArrayList<>();
+        if (fitted == null || template == null) {
+            return targets;
+        }
+        addTargets(targets, fitted, template);
+        List<String> moduleSlotIds = template.getModuleSlots();
+        for (String moduleSlotId : moduleSlotIds == null ? List.<String>of() : moduleSlotIds.stream().sorted().toList()) {
+            addTargets(targets, fitted.getModuleVariant(moduleSlotId), template.getModuleVariant(moduleSlotId));
+        }
+        return targets;
+    }
+
+    private List<NpcSplashes.Weighted> affordableSplashes(Target target, List<WeaponSlotAPI> slots, List<NpcSplashPool.Candidate> candidates,
+                                                          int maxTier) {
+        List<NpcSplashes.Weighted> affordable = new ArrayList<>();
+        for (NpcSplashes.Weighted weighted : NpcSplashes.candidatesFor(new NpcSplashes.SlotToSplash(target.slot(), target.desired(),
+                target.fitted()), candidates, maxTier)) {
+            if (fitsEverySlot(weighted.candidate().spec(), slots) && NpcSlotSwap.affordable(ordnance, target.variant(), weighted.candidate().spec(),
+                    slots)) {
+                affordable.add(weighted);
+            }
+        }
+        return affordable;
     }
 
     private static void addTargets(List<Target> targets, ShipVariantAPI fitted, ShipVariantAPI template) {

@@ -54,8 +54,14 @@ public final class NpcFluxReport {
     private final Map<String, Map<String, String>> shipRowsById;
     private final Map<String, Path> variantFilesById;
 
-    public record Measure(float fluxBefore, float fluxAfter, float mountWeightLeft) {
+    public record Measure(float fluxBefore, float fluxAfter, float mountWeightLeft, float bandLimit, List<String> changedWeapons) {
+
+        public boolean insideBand() {
+            return fluxAfter <= bandLimit + BAND_TOLERANCE;
+        }
     }
+
+    private static final float BAND_TOLERANCE = 0.005f;
 
     private NpcFluxReport(Map<String, WeaponSpecAPI> weaponsById, Map<String, Map<String, String>> shipRowsById, Map<String, Path> variantFilesById) {
         this.weaponsById = weaponsById;
@@ -83,7 +89,7 @@ public final class NpcFluxReport {
         return new NpcFluxReport(weaponsById, shipRowsById, variantFilesById);
     }
 
-    public Measure measure(String variantId, NpcBuildIdentity focus, boolean phase) throws IOException, JSONException {
+    public Measure measure(String variantId, NpcBuildIdentity focus, boolean phase, NpcBuildQuality quality) throws IOException, JSONException {
         Path variantFile = variantFilesById.get(variantId);
         if (variantFile == null) {
             return null;
@@ -101,17 +107,40 @@ public final class NpcFluxReport {
         NpcFluxMeter meter = new NpcFluxMeter(dissipation, DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED);
         boolean safetyOverrides = listOf(variantJson.optJSONArray("hullMods")).contains(HullMods.SAFETYOVERRIDES);
         NpcFluxBand band = NpcFluxBand.of(focus.frame(), phase, safetyOverrides, REPORTED_JOB, null);
-        NpcFluxJudge judge = NpcFluxJudge.of(REPORTED_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), focus.focusFamilies(), NpcBuildQuality.FACTION);
+        NpcFluxJudge judge = NpcFluxJudge.of(REPORTED_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), focus.focusFamilies(), quality);
         NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, new VariantOrdnance(variant), fieldable(), phase, 0);
         List<NpcFluxUnit> units = NpcFluxUnit.of(variant, false);
         NpcFluxLoop fluxLoop = new NpcFluxLoop(variant, units, NpcFluxUnit.builtInWeapons(variant), setup);
         float mountWeightBefore = mountWeight(variant, units);
+        Map<String, String> weaponIdsBefore = weaponIdsBySlot(variant);
         float fluxBefore = fluxLoop.weaponFlux() / meter.dissipationWith(variant.getNumFluxVents());
         if (band.balances()) {
             fluxLoop.run();
         }
         float fluxAfter = fluxLoop.weaponFlux() / meter.dissipationWith(variant.getNumFluxVents());
-        return new Measure(fluxBefore, fluxAfter, mountWeightBefore <= 0f ? 1f : mountWeight(variant, units) / mountWeightBefore);
+        return new Measure(fluxBefore, fluxAfter, mountWeightBefore <= 0f ? 1f : mountWeight(variant, units) / mountWeightBefore, band.limit(),
+                changedWeapons(weaponIdsBefore, weaponIdsBySlot(variant)));
+    }
+
+    private static Map<String, String> weaponIdsBySlot(ShipVariantAPI variant) {
+        Map<String, String> weaponIdsBySlot = new TreeMap<>();
+        for (String slotId : variant.getFittedWeaponSlots()) {
+            weaponIdsBySlot.put(slotId, variant.getWeaponId(slotId));
+        }
+        return weaponIdsBySlot;
+    }
+
+    private static List<String> changedWeapons(Map<String, String> weaponIdsBefore, Map<String, String> weaponIdsAfter) {
+        Map<String, Integer> changeCounts = new TreeMap<>();
+        weaponIdsBefore.forEach((slotId, weaponIdBefore) -> {
+            String weaponIdAfter = weaponIdsAfter.get(slotId);
+            if (!weaponIdBefore.equals(weaponIdAfter)) {
+                changeCounts.merge(weaponIdBefore + ">" + (weaponIdAfter == null ? "empty" : weaponIdAfter), 1, Integer::sum);
+            }
+        });
+        List<String> changes = new ArrayList<>();
+        changeCounts.forEach((change, count) -> changes.add(count > 1 ? count + " " + change : change));
+        return changes;
     }
 
     private List<WeaponSpecAPI> fieldable() {

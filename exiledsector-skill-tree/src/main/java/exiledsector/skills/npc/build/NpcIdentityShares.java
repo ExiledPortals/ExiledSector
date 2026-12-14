@@ -10,8 +10,8 @@ import java.util.Map;
 
 final class NpcIdentityShares {
 
-    static final float DEFICIT_PRESSURE_PER_NODE = 0.25f;
-    static final float MAX_DEFICIT_PRESSURE = 3f;
+    static final float DEFICIT_PRESSURE_PER_NODE = 1f;
+    static final float MAX_DEFICIT_PRESSURE = 6f;
     private static final float NO_PRESSURE = 1f;
 
     private final NpcBuildIdentity identity;

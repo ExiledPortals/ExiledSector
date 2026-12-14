@@ -13,7 +13,9 @@ import exiledsector.skills.npc.build.NpcArchetypes.Archetype;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxReport;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcSupplements;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
@@ -21,6 +23,8 @@ import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcSynergies;
+import exiledsector.skills.npc.weapon.NpcJobGap;
+import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.npc.weapon.VanillaWeaponData;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.ThemeTags;
@@ -65,9 +69,22 @@ class NpcCohesionReportTest {
     private static final Path FLEET_AUDIT_REPORT_FILE = Path.of("target", "npc-fleet-audit-report.txt");
     private static final float VOLUME_GRANT_LEVEL_SHARE = 1f;
     private static final Path QUALITY_REPORT_FILE = Path.of("target", "npc-quality-report.txt");
-    private static final int QUALITY_BUILDS_PER_CELL = 4;
+    private static final String GENERAL_GRANT_REASON = "general";
+    private static final String FIRST_GRANT_REASON = "first";
+    private static final Path FLUX_REPORT_FILE = Path.of("target", "npc-flux-balance-report.txt");
+    private static final Path SUPPLEMENT_REPORT_FILE = Path.of("target", "npc-supplement-report.txt");
+    private static final int QUALITY_BUILDS_PER_CELL = 8;
     private static final float UTILITY_POWER = NpcNodeTags.POWER_SCALE.get(0);
     private static final float BUILD_DEFINING_POWER = NpcNodeTags.POWER_SCALE.get(NpcNodeTags.POWER_SCALE.size() - 1);
+    private static final List<String> IDENTITY_LEGEND = List.of(
+            "Shares of charged nodes. ident: on the identity (focus, supplement, layer or band). focus: the least-served main focus family's share "
+                    + "/ its minimum share. layer: on the defence layer. supp: supplement nodes (cap 15%). conv: allocated by hull mod conversion "
+                    + "(paths included). offG: off-identity goals per build, hull mod conversions left out (they replace the ship's own hull mods). "
+                    + "affin: affinity nodes' share of travel. tc: builds the targeting core rule covers (not Safety "
+                    + "Overrides, pure carrier or phase) with a targeting core; tcAll: every non-Safety Overrides build. so: Safety Overrides builds / builds with the node; so tc: Safety Overrides builds with a targeting core. "
+                    + "payof: payoff reached; named: a role-named payoff; offPf: payoffs off the identity. fluxB/fluxA: the stock variant's weapon "
+                    + "flux over dissipation before and after flux balance (faction quality, line job), mount: mount weight left fitted.",
+            "");
 
     @BeforeAll
     static void loadRealData() throws Exception {
@@ -209,14 +226,95 @@ class NpcCohesionReportTest {
         private int safetyOverridesWithTargetingCore;
         private int otherBuilds;
         private int otherWithTargetingCore;
+        private int gunBuilds;
+        private int gunBuildsWithTargetingCore;
         private int namedPayoffs;
         private int payoffsOffIdentity;
         private int allocatedSafetyOverrides;
+        private int conversionNodes;
+        private int supplementNodes;
+        private int layerNodes;
+        private int focusBuilds;
+        private float leastFocusShare;
+        private float focusMinimumShare;
         private final Map<String, Integer> buildsByIdentity = new TreeMap<>();
         private int fluxMeasured;
         private float fluxBefore;
         private float fluxAfter;
         private float mountWeightLeft;
+
+        void count(NpcTreeBuild build, NpcBuildIdentity identity) {
+            builds++;
+            payoffsReached += reachedPayoff(build) ? 1 : 0;
+            SkillType payoffType = payoffType(build);
+            NpcRole role = build.roleId() == null ? null : NpcRoles.byId(build.roleId());
+            namedPayoffs += payoffType != null && role != null && role.isPayoff(payoffType.getId()) ? 1 : 0;
+            payoffsOffIdentity += payoffType != null && offIdentity(identity, payoffType) ? 1 : 0;
+            buildsByIdentity.merge(identity.describe(), 1, Integer::sum);
+            boolean targetingCore = false;
+            boolean safetyOverridesNode = AllocatedNode.of(build.shipData()).stream()
+                    .anyMatch(allocated -> SAFETY_OVERRIDES.equals(allocated.effectiveType().getId()));
+            List<AllocatedNode> charged = chargedNodes(build);
+            Set<String> convertedNodeIds = nodeIdsAllocatedBy(build, NpcBuildStep.CONVERTED_HULLMOD);
+            countIdentityAxes(build, identity, charged);
+            for (AllocatedNode allocated : charged) {
+                SkillType type = allocated.effectiveType();
+                chargedNodes++;
+                identityNodes += onIdentity(identity, type) ? 1 : 0;
+                if (NpcGoalTier.isGoal(allocated.node().getType().getTier())) {
+                    boolean picked = !convertedNodeIds.contains(allocated.node().getId());
+                    goalsOffIdentity += picked && offIdentity(identity, type) ? 1 : 0;
+                } else {
+                    travelNodes++;
+                    affinityNodes += isAffinityNode(type) ? 1 : 0;
+                }
+                targetingCore |= TARGETING_CORES.contains(type.getId());
+            }
+            allocatedSafetyOverrides += safetyOverridesNode ? 1 : 0;
+            if (identity.safetyOverrides()) {
+                safetyOverridesBuilds++;
+                safetyOverridesWithTargetingCore += targetingCore ? 1 : 0;
+            } else {
+                otherBuilds++;
+                otherWithTargetingCore += targetingCore ? 1 : 0;
+            }
+            if (targetingCoreRuleApplies(identity)) {
+                gunBuilds++;
+                gunBuildsWithTargetingCore += targetingCore ? 1 : 0;
+            }
+        }
+
+        private static boolean targetingCoreRuleApplies(NpcBuildIdentity identity) {
+            return !identity.safetyOverrides() && identity.frame() != NpcBuildIdentity.Frame.PURE_CARRIER
+                    && !identity.layers().contains(NpcDefenceLayer.PHASE);
+        }
+
+        private void countIdentityAxes(NpcTreeBuild build, NpcBuildIdentity identity, List<AllocatedNode> charged) {
+            Set<String> convertedNodeIds = nodeIdsAllocatedBy(build, NpcBuildStep.CONVERTED_HULLMOD, NpcBuildStep.PATH_TO_CONVERTED_HULLMOD);
+            Map<NpcWeaponFamily, Integer> nodesByFocusFamily = new EnumMap<>(NpcWeaponFamily.class);
+            for (AllocatedNode allocated : charged) {
+                SkillType type = allocated.effectiveType();
+                conversionNodes += convertedNodeIds.contains(allocated.node().getId()) ? 1 : 0;
+                supplementNodes += identity.familyFit(type) == NpcBuildIdentity.FamilyFit.SUPPLEMENT ? 1 : 0;
+                layerNodes += identity.layersServedBy(type).isEmpty() ? 0 : 1;
+                identity.focusFamiliesServedBy(type).forEach(family -> nodesByFocusFamily.merge(family, 1, Integer::sum));
+            }
+            Map<NpcWeaponFamily, Float> focusShares = identity.focusShares();
+            float leastShare = Float.NaN;
+            for (NpcWeaponFamily family : focusShares.keySet()) {
+                float share = nodesByFocusFamily.getOrDefault(family, 0) / (float) Math.max(1, charged.size());
+                leastShare = Float.isNaN(leastShare) ? share : Math.min(leastShare, share);
+            }
+            if (!Float.isNaN(leastShare)) {
+                focusBuilds++;
+                leastFocusShare += leastShare;
+                focusMinimumShare += focusShares.values().stream().min(Float::compare).orElse(0f);
+            }
+        }
+
+        String focusColumn() {
+            return focusBuilds == 0 ? "-" : Math.round(100f * leastFocusShare / focusBuilds) + "/" + Math.round(100f * focusMinimumShare / focusBuilds);
+        }
 
         void measured(NpcFluxReport.Measure measure) {
             if (measure != null) {
@@ -239,9 +337,17 @@ class NpcCohesionReportTest {
             safetyOverridesWithTargetingCore += other.safetyOverridesWithTargetingCore;
             otherBuilds += other.otherBuilds;
             otherWithTargetingCore += other.otherWithTargetingCore;
+            gunBuilds += other.gunBuilds;
+            gunBuildsWithTargetingCore += other.gunBuildsWithTargetingCore;
             namedPayoffs += other.namedPayoffs;
             payoffsOffIdentity += other.payoffsOffIdentity;
             allocatedSafetyOverrides += other.allocatedSafetyOverrides;
+            conversionNodes += other.conversionNodes;
+            supplementNodes += other.supplementNodes;
+            layerNodes += other.layerNodes;
+            focusBuilds += other.focusBuilds;
+            leastFocusShare += other.leastFocusShare;
+            focusMinimumShare += other.focusMinimumShare;
             fluxMeasured += other.fluxMeasured;
             fluxBefore += other.fluxBefore;
             fluxAfter += other.fluxAfter;
@@ -257,8 +363,10 @@ class NpcCohesionReportTest {
         }
 
         String row(String label, int nodeCount) {
-            return String.format("%-30s %3d  %5s  %5.2f  %5s  %5s  %5s  %7s  %5s  %5s  %5s  %5s  %5s  %5s  %s", label, nodeCount, percent(identityNodes, chargedNodes),
-                    goalsOffIdentity / (float) Math.max(1, builds), percent(affinityNodes, travelNodes), percent(otherWithTargetingCore, otherBuilds),
+            return String.format("%-30s %3d  %5s  %6s  %5s  %5s  %5s  %5.2f  %5s  %5s  %5s  %5s  %7s  %5s  %5s  %5s  %5s  %5s  %5s  %s", label, nodeCount,
+                    percent(identityNodes, chargedNodes), focusColumn(), percent(layerNodes, chargedNodes), percent(supplementNodes, chargedNodes),
+                    percent(conversionNodes, chargedNodes), goalsOffIdentity / (float) Math.max(1, builds), percent(affinityNodes, travelNodes),
+                    percent(gunBuildsWithTargetingCore, gunBuilds), percent(otherWithTargetingCore, otherBuilds),
                     safetyOverridesBuilds + "/" + allocatedSafetyOverrides, safetyOverridesWithTargetingCore + "/" + safetyOverridesBuilds,
                     percent(payoffsReached, builds), percent(namedPayoffs, builds), percent(payoffsOffIdentity, payoffsReached), averageOf(fluxBefore),
                     averageOf(fluxAfter), fluxMeasured == 0 ? "-" : Math.round(100f * mountWeightLeft / fluxMeasured) + "%", identities());
@@ -275,10 +383,10 @@ class NpcCohesionReportTest {
 
     @Test
     void reportsIdentityTravelAndTargetingCoresPerArchetypeAndNodeCount() throws IOException {
-        List<String> lines = new ArrayList<>();
-        Map<String, NpcFluxReport.Measure> fluxByArchetype = fluxMeasures();
-        lines.add(String.format("%-30s %3s  %5s  %5s  %5s  %5s  %5s  %7s  %5s  %5s  %5s  %5s  %5s  %5s  %s", "archetype", "n", "ident", "offG", "affin", "tc",
-                "so", "so tc", "payof", "named", "offPf", "fluxB", "fluxA", "mount", "identities"));
+        List<String> lines = new ArrayList<>(IDENTITY_LEGEND);
+        Map<String, NpcFluxReport.Measure> fluxByArchetype = fluxMeasures(NpcBuildQuality.FACTION);
+        lines.add(String.format("%-30s %3s  %5s  %6s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %7s  %5s  %5s  %5s  %5s  %5s  %5s  %s", "archetype", "n", "ident",
+                "focus", "layer", "supp", "conv", "offG", "affin", "tc", "tcAll", "so", "so tc", "payof", "named", "offPf", "fluxB", "fluxA", "mount", "identities"));
         List<String> safetyOverridesWithTargetingCore = new ArrayList<>();
         List<String> safetyOverridesMismatches = new ArrayList<>();
         for (int nodeCount : REPORT_NODE_COUNTS) {
@@ -307,7 +415,108 @@ class NpcCohesionReportTest {
         assertEquals(List.of(), safetyOverridesMismatches);
     }
 
-    private static Map<String, NpcFluxReport.Measure> fluxMeasures() throws IOException {
+    @Test
+    void reportsWhichFittedWeaponsCountAsSupplementsAndTheGapEachFills() throws IOException {
+        List<String> lines = new ArrayList<>();
+        lines.add("Fitted weapons outside the main focus at " + NODE_COUNT + " nodes, " + REPORT_BUILDS_PER_CELL + " builds per row: the supplements "
+                + "(weapons for the job gap they fill, in how many builds), the strays that fill no gap (at low quality, every off-focus weapon scoring high on an axis counts), and supplement nodes' share of charged nodes "
+                + "(cap " + Math.round(100f * NpcSupplements.SHARE_CAP) + "%)");
+        List<String> problems = new ArrayList<>();
+        for (Archetype archetype : NpcArchetypes.ALL) {
+            for (NpcBuildQuality quality : NpcBuildQuality.values()) {
+                Map<String, Integer> buildsBySupplement = new TreeMap<>();
+                Set<String> supplementWeaponIds = new TreeSet<>();
+                int chargedNodes = 0;
+                int supplementNodes = 0;
+                String focus = "";
+                Set<String> offFocusWeaponIds = new TreeSet<>();
+                for (int buildIndex = 0; buildIndex < REPORT_BUILDS_PER_CELL; buildIndex++) {
+                    long seed = archetype.name().hashCode() * 131L + NODE_COUNT * 17L + buildIndex;
+                    NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(NODE_COUNT).build(), quality)
+                            .withPersonality(PERSONALITIES.get(buildIndex % PERSONALITIES.size()));
+                    NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random(seed));
+                    NpcBuildIdentity identity = identityOf(archetype, build, seed);
+                    focus = String.join("+", identity.focusFamilies().stream().map(NpcWeaponFamily::tag).toList());
+                    for (NpcSupplements.Supplement supplement : identity.supplements().supplements()) {
+                        buildsBySupplement.merge(String.join("+", supplement.weaponIds()) + " for " + String.join("+", supplement.roles()), 1, Integer::sum);
+                        supplementWeaponIds.addAll(supplement.weaponIds());
+                    }
+                    for (String weaponId : archetype.weaponIds()) {
+                        NpcWeaponFamily family = NpcWeaponProfiles.familyOf(weaponId);
+                        if (family != null && !identity.focusFamilies().contains(family)) {
+                            offFocusWeaponIds.add(weaponId);
+                        }
+                    }
+                    for (AllocatedNode allocated : chargedNodes(build)) {
+                        chargedNodes++;
+                        supplementNodes += identity.familyFit(allocated.effectiveType()) == NpcBuildIdentity.FamilyFit.SUPPLEMENT ? 1 : 0;
+                    }
+                }
+                Set<String> strays = new TreeSet<>(offFocusWeaponIds);
+                strays.removeAll(supplementWeaponIds);
+                StringJoiner supplements = new StringJoiner("; ");
+                buildsBySupplement.forEach((supplement, builds) -> supplements.add(supplement + " " + builds + "/" + REPORT_BUILDS_PER_CELL));
+                lines.add(String.format("%-30s %-8s focus %-22s supp nodes %4s | %s | strays: %s", archetype.name(), quality.name(), focus,
+                        IdentityTally.percent(supplementNodes, chargedNodes), supplements.length() == 0 ? "none" : supplements,
+                        strays.isEmpty() ? "none" : String.join(", ", strays)));
+                Set<String> strongStrays = new TreeSet<>(strays);
+                strongStrays.removeIf(weaponId -> NpcJobGap.strongAxesOf(NpcWeaponProfiles.of(weaponId)).isEmpty());
+                if (quality == NpcBuildQuality.LOW && !strongStrays.isEmpty()) {
+                    problems.add(archetype.name() + " at low quality left " + strongStrays + " out of its supplements, though they score high on an axis");
+                }
+            }
+        }
+        Files.createDirectories(SUPPLEMENT_REPORT_FILE.getParent());
+        Files.write(SUPPLEMENT_REPORT_FILE, lines, StandardCharsets.UTF_8);
+        lines.forEach(System.out::println);
+
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void reportsFluxBalanceBeforeAndAfterPerArchetypeAndBuildQuality() throws IOException {
+        List<String> lines = new ArrayList<>();
+        lines.add("Stock variant weapon flux over dissipation before and after flux balance (line job), the band it balances to, mount weight left "
+                + "fitted, and the weapons it downsized (a>b) or emptied (a>empty)");
+        lines.add(String.format("%-30s %-8s %5s  %5s  %5s  %4s  %5s  %s", "archetype", "quality", "band", "fluxB", "fluxA", "in", "mount", "changed"));
+        List<String> outsideBand = new ArrayList<>();
+        for (NpcBuildQuality quality : NpcBuildQuality.values()) {
+            Map<String, NpcFluxReport.Measure> fluxByArchetype = fluxMeasures(quality);
+            for (Archetype archetype : NpcArchetypes.ALL) {
+                NpcFluxReport.Measure measure = fluxByArchetype.get(archetype.name());
+                if (measure == null) {
+                    continue;
+                }
+                boolean balances = Float.isFinite(measure.bandLimit());
+                lines.add(String.format("%-30s %-8s %5s  %5.2f  %5.2f  %4s  %4d%%  %s", archetype.name(), quality.name(),
+                        balances ? String.format("%.2f", measure.bandLimit()) : "none", measure.fluxBefore(), measure.fluxAfter(),
+                        measure.insideBand() ? "yes" : "no", Math.round(100f * measure.mountWeightLeft()), String.join(", ", measure.changedWeapons())));
+                if (!measure.insideBand()) {
+                    outsideBand.add(archetype.name() + " " + quality);
+                }
+            }
+            lines.add("");
+        }
+        Files.createDirectories(FLUX_REPORT_FILE.getParent());
+        Files.write(FLUX_REPORT_FILE, lines, StandardCharsets.UTF_8);
+        lines.forEach(System.out::println);
+
+        assertEquals(List.of(), outsideBand);
+    }
+
+    private static Set<String> nodeIdsAllocatedBy(NpcTreeBuild build, String... outcomePrefixes) {
+        Set<String> nodeIds = new HashSet<>();
+        for (NpcBuildStep step : build.steps()) {
+            for (String outcomePrefix : outcomePrefixes) {
+                if (step.outcome().startsWith(outcomePrefix)) {
+                    nodeIds.add(step.nodeId());
+                }
+            }
+        }
+        return nodeIds;
+    }
+
+    private static Map<String, NpcFluxReport.Measure> fluxMeasures(NpcBuildQuality quality) throws IOException {
         Map<String, NpcFluxReport.Measure> fluxByArchetype = new HashMap<>();
         if (!VanillaWeaponData.available()) {
             return fluxByArchetype;
@@ -316,7 +525,7 @@ class NpcCohesionReportTest {
             NpcFluxReport fluxReport = NpcFluxReport.load(game);
             for (Archetype archetype : NpcArchetypes.ALL) {
                 NpcFluxReport.Measure measure = fluxReport.measure(archetype.variantId(),
-                        NpcBuildIdentity.focusOf(archetype.weaponShare(), archetype.hullFrame()), archetype.profile().phaseHull());
+                        NpcBuildIdentity.focusOf(archetype.weaponShare(), archetype.hullFrame()), archetype.profile().phaseHull(), quality);
                 if (measure != null) {
                     fluxByArchetype.put(archetype.name(), measure);
                 }
@@ -335,37 +544,7 @@ class NpcCohesionReportTest {
             NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(nodeCount).build()).withPersonality(personality);
             NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random(seed));
             NpcBuildIdentity identity = identityOf(archetype, build, seed);
-            tally.builds++;
-            tally.payoffsReached += reachedPayoff(build) ? 1 : 0;
-            SkillType payoffType = payoffType(build);
-            NpcRole role = build.roleId() == null ? null : NpcRoles.byId(build.roleId());
-            tally.namedPayoffs += payoffType != null && role != null && role.isPayoff(payoffType.getId()) ? 1 : 0;
-            tally.payoffsOffIdentity += payoffType != null && offIdentity(identity, payoffType) ? 1 : 0;
-            tally.buildsByIdentity.merge(identity.describe(), 1, Integer::sum);
-            boolean targetingCore = false;
-            boolean safetyOverridesNode = AllocatedNode.of(build.shipData()).stream()
-                    .anyMatch(allocated -> SAFETY_OVERRIDES.equals(allocated.effectiveType().getId()));
-            for (AllocatedNode allocated : chargedNodes(build)) {
-                SkillType type = allocated.effectiveType();
-                boolean goal = NpcGoalTier.isGoal(allocated.node().getType().getTier());
-                tally.chargedNodes++;
-                tally.identityNodes += onIdentity(identity, type) ? 1 : 0;
-                if (goal) {
-                    tally.goalsOffIdentity += offIdentity(identity, type) ? 1 : 0;
-                } else {
-                    tally.travelNodes++;
-                    tally.affinityNodes += isAffinityNode(type) ? 1 : 0;
-                }
-                targetingCore |= TARGETING_CORES.contains(type.getId());
-            }
-            tally.allocatedSafetyOverrides += safetyOverridesNode ? 1 : 0;
-            if (identity.safetyOverrides()) {
-                tally.safetyOverridesBuilds++;
-                tally.safetyOverridesWithTargetingCore += targetingCore ? 1 : 0;
-            } else {
-                tally.otherBuilds++;
-                tally.otherWithTargetingCore += targetingCore ? 1 : 0;
-            }
+            tally.count(build, identity);
         }
         return tally;
     }
@@ -384,11 +563,14 @@ class NpcCohesionReportTest {
         private int utilityGoals;
         private int offFocusPicks;
         private int nodesWanted;
+        private final IdentityTally axes = new IdentityTally();
 
         void count(Archetype archetype, NpcTreeBuild build, long seed, int nodeCount) {
             NpcBuildIdentity identity = identityOf(archetype, build, seed);
             Set<String> chosenGoalIds = pickedNodeIds(build, NpcBuildStep.GOAL, NpcBuildStep.PAYOFF);
             List<AllocatedNode> charged = chargedNodes(build);
+            Set<String> convertedNodeIds = nodeIdsAllocatedBy(build, NpcBuildStep.CONVERTED_HULLMOD);
+            axes.count(build, identity);
             builds++;
             nodesWanted += nodeCount;
             payoffsReached += reachedPayoff(build) ? 1 : 0;
@@ -398,7 +580,7 @@ class NpcCohesionReportTest {
                 chargedNodes++;
                 identityNodes += onIdentity(identity, type) ? 1 : 0;
                 offFocusNodes += identity.familyFit(type) == NpcBuildIdentity.FamilyFit.OFF_FOCUS ? 1 : 0;
-                if (NpcGoalTier.isGoal(allocated.node().getType().getTier())) {
+                if (NpcGoalTier.isGoal(allocated.node().getType().getTier()) && !convertedNodeIds.contains(allocated.node().getId())) {
                     goalsOffIdentity += offIdentity(identity, type) ? 1 : 0;
                 }
                 if (chosenGoalIds.contains(allocated.node().getId())) {
@@ -461,26 +643,41 @@ class NpcCohesionReportTest {
             utilityGoals += other.utilityGoals;
             offFocusPicks += other.offFocusPicks;
             nodesWanted += other.nodesWanted;
+            axes.add(other.axes);
         }
 
         float averageGoalPower() {
             return goals == 0 ? 0f : goalPower / goals;
         }
 
+        float identityShare() {
+            return chargedNodes == 0 ? 0f : identityNodes / (float) chargedNodes;
+        }
+
+        float offFocusShare() {
+            return chargedNodes == 0 ? 0f : offFocusNodes / (float) chargedNodes;
+        }
+
         String row(String label, String nodeCount) {
-            return String.format("%-8s %4s  %5s  %5s  %5s  %5.2f  %5.2f  %5.2f  %5s  %5s  %5s", label, nodeCount,
-                    IdentityTally.percent(chargedNodes, nodesWanted), IdentityTally.percent(identityNodes, chargedNodes),
-                    IdentityTally.percent(offFocusNodes, chargedNodes), goals / (float) Math.max(1, builds), goalsOffIdentity / (float) Math.max(1, builds),
-                    averageGoalPower(), IdentityTally.percent(buildDefiningGoals, goals), IdentityTally.percent(utilityGoals, goals),
-                    IdentityTally.percent(payoffsReached, builds));
+            return String.format("%-8s %4s  %5s  %5s  %6s  %5s  %5s  %5s  %5s  %5s  %5.2f  %5.2f  %5.2f  %5s  %5s  %5s", label, nodeCount,
+                    IdentityTally.percent(chargedNodes, nodesWanted), IdentityTally.percent(identityNodes, chargedNodes), axes.focusColumn(),
+                    IdentityTally.percent(axes.layerNodes, axes.chargedNodes), IdentityTally.percent(axes.supplementNodes, axes.chargedNodes),
+                    IdentityTally.percent(offFocusNodes, chargedNodes), IdentityTally.percent(axes.affinityNodes, axes.travelNodes),
+                    IdentityTally.percent(axes.gunBuildsWithTargetingCore, axes.gunBuilds), goals / (float) Math.max(1, builds),
+                    goalsOffIdentity / (float) Math.max(1, builds), averageGoalPower(), IdentityTally.percent(buildDefiningGoals, goals),
+                    IdentityTally.percent(utilityGoals, goals), IdentityTally.percent(payoffsReached, builds));
         }
     }
 
     @Test
     void reportsIdentityOffIdentityGoalsAndGoalPowerPerBuildQuality() throws IOException {
         List<String> lines = new ArrayList<>();
-        lines.add(String.format("%-8s %4s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s", "quality", "n", "spent", "ident", "offF", "goals", "offG",
-                "power", "p1.6", "p0.6", "payof"));
+        lines.add("Per build quality, " + QUALITY_BUILDS_PER_CELL + " builds per archetype and node count. spent: charged nodes over nodes wanted "
+                + "(freed hull mod OP adds nodes). ident/focus/layer/supp/affin/tc as in the cohesion report. offF: off-focus nodes' share of charged "
+                + "nodes. goals and offG: goals and off-identity goals per build. power: chosen goals' average power, p1.6 and p0.6 the share "
+                + "build-defining and utility.");
+        lines.add(String.format("%-8s %4s  %5s  %5s  %6s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s", "quality", "n", "spent", "ident",
+                "focus", "layer", "supp", "offF", "affin", "tc", "goals", "offG", "power", "p1.6", "p0.6", "payof"));
         Map<NpcBuildQuality, QualityTally> totalByQuality = new EnumMap<>(NpcBuildQuality.class);
         for (NpcBuildQuality quality : NpcBuildQuality.values()) {
             QualityTally qualityTotal = new QualityTally();
@@ -581,11 +778,50 @@ class NpcCohesionReportTest {
             }
             lines.add("");
         }
+        lines.addAll(volumeGrantSummary());
         Files.createDirectories(VOLUME_GRANT_REPORT_FILE.getParent());
         Files.write(VOLUME_GRANT_REPORT_FILE, lines, StandardCharsets.UTF_8);
         lines.forEach(System.out::println);
 
         assertEquals(List.of(), problems);
+    }
+
+    private static List<String> volumeGrantSummary() {
+        List<String> lines = new ArrayList<>();
+        lines.add("Per volume and build quality over every archetype at the level cap: notables and small nodes granted per ship against the offer, "
+                + "ships granted no notable, and the share of granted notables no loadout fact chose (general)");
+        lines.add(String.format("%-16s %-8s %7s  %9s  %6s  %7s", "volume", "quality", "offer", "per ship", "none", "general"));
+        for (String volume : SkillTags.FACTION_VOLUMES) {
+            for (NpcBuildQuality quality : NpcBuildQuality.values()) {
+                int ships = 0;
+                int notables = 0;
+                int smallNodes = 0;
+                int shipsWithoutNotables = 0;
+                int generalNotables = 0;
+                for (Archetype archetype : NpcArchetypes.ALL) {
+                    NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(NODE_COUNT).build(), quality);
+                    NpcVolumeGrants.Picks picks = NpcVolumeGrants.pick(volume, request, VOLUME_GRANT_LEVEL_SHARE,
+                            new Random((volume + archetype.name()).hashCode()));
+                    ships++;
+                    notables += picks.notables().size();
+                    smallNodes += picks.smallNodes().size();
+                    shipsWithoutNotables += picks.notables().isEmpty() ? 1 : 0;
+                    generalNotables += (int) picks.notables().stream().filter(grant -> chosenByNoLoadoutFact(grant.reason())).count();
+                }
+                NpcVolumeGrants.Offer offer = NpcVolumeGrants.offerFor(quality, VOLUME_GRANT_LEVEL_SHARE);
+                lines.add(String.format("%-16s %-8s %3d+%-3d  %4.1f+%-4.1f  %6s  %7s", volume, quality.name(), offer.notables(), offer.smallNodes(),
+                        notables / (float) ships, smallNodes / (float) ships, IdentityTally.percent(shipsWithoutNotables, ships),
+                        IdentityTally.percent(generalNotables, notables)));
+            }
+        }
+        lines.add("");
+        return lines;
+    }
+
+    private static boolean chosenByNoLoadoutFact(String reason) {
+        Set<String> reasons = new HashSet<>(List.of(reason.split(", ")));
+        reasons.remove(FIRST_GRANT_REASON);
+        return reasons.equals(Set.of(GENERAL_GRANT_REASON));
     }
 
     @Test

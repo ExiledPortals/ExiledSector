@@ -1,11 +1,14 @@
 package exiledsector.skills.npc.inflate;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FactionSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
+import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
@@ -16,16 +19,19 @@ import exiledsector.skills.npc.splash.NpcSplashPool;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.npc.splash.NpcSplashes;
+import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.npc.weapon.NpcWeaponOverrides;
 import exiledsector.skills.npc.weapon.NpcWeaponProfile;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.npc.weapon.VanillaWeaponData;
+import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.Mockito;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -36,16 +42,19 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.TreeMap;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
 class VanillaSplashSampleTest {
@@ -70,6 +79,10 @@ class VanillaSplashSampleTest {
     private static final int SEEDS_PER_VARIANT = 10;
     private static final int LISTED_SPLASHES = 10;
     private static final float[] FIT_PERCENTILES = {0.1f, 0.5f, 0.9f};
+    private static final Path RATE_FILE = Path.of("target", "npc-splash-rate-report.txt");
+    private static final int RATE_FLEETS_PER_ROW = 25;
+    private static final int SHIPS_PER_RATE_FLEET = 8;
+    private static final float RATE_SIGMAS = 3f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -158,6 +171,106 @@ class VanillaSplashSampleTest {
         System.out.println(sample);
 
         assertFalse(NpcSplashPool.forFaction(factionsById.get(Factions.HEGEMONY), null).candidates().isEmpty());
+    }
+
+    @Test
+    void reportsTheSplashRateAmongShipsWithRoomAgainstTheTable() throws Exception {
+        StringBuilder sample = new StringBuilder("Splashes from our inflater's splash step, " + RATE_FLEETS_PER_ROW + " fleets of " + SHIPS_PER_RATE_FLEET
+                + " ships from the faction's stock variants, faction build quality. room: the share of ships with a slot a splash could take at the "
+                + "fleet's tier cap. reached: the share of ships with room that got a splash, against the table's ship chance. all: the share of "
+                + "every ship that got one\n");
+        sample.append(String.format(Locale.ROOT, "  %-40s %7s %8s %9s %8s%n", "fleet", "table", "room", "reached", "all"));
+        List<String> problems = new ArrayList<>();
+        for (String[] fleetRow : SAMPLED_FLEETS) {
+            NpcSplashRates.Rate rate = NpcSplashRates.of(new NpcSplashRates.FleetToSplash(fleetRow[0], fleetRow[1], fleetRow[2], false,
+                    NpcBuildQuality.FACTION, 1f, null));
+            int shipsSampled = 0;
+            int shipsWithRoom = 0;
+            int shipsSplashed = 0;
+            for (int fleetIndex = 0; fleetIndex < RATE_FLEETS_PER_ROW; fleetIndex++) {
+                SampledFleet sampled = sampledFleet(fleetRow, fleetIndex);
+                List<NpcSplashPool.Candidate> candidates = NpcSplashPool.forFaction(sampled.faction(), null).candidates();
+                List<Boolean> roomByShip = new ArrayList<>();
+                for (NpcWeaponStep.ShipFit shipFit : sampled.shipFits()) {
+                    roomByShip.add(sampled.splashes().hasRoom(shipFit, candidates, rate.maxTier()));
+                }
+                sampled.splashes().place(sampled.shipFits(), sampled.faction(), 1f, null);
+                for (int shipIndex = 0; shipIndex < SHIPS_PER_RATE_FLEET; shipIndex++) {
+                    boolean splashed = carriesSplash(sampled.shipFits().get(shipIndex));
+                    if (splashed && !roomByShip.get(shipIndex)) {
+                        problems.add(fleetRow[0] + " " + fleetRow[1] + " splashed a ship without room");
+                    }
+                    shipsSampled++;
+                    shipsWithRoom += roomByShip.get(shipIndex) ? 1 : 0;
+                    shipsSplashed += splashed ? 1 : 0;
+                }
+                forgetInvocations(sampled);
+            }
+            float reached = shipsSplashed / (float) Math.max(1, shipsWithRoom);
+            String label = fleetRow[0] + " " + fleetRow[1] + (fleetRow[2] == null ? "" : " " + fleetRow[2]);
+            sample.append(String.format(Locale.ROOT, "  %-40s %6.0f%% %7.1f%% %8.1f%% %7.1f%%%n", label, 100f * rate.shipChance(),
+                    100f * shipsWithRoom / shipsSampled, 100f * reached, 100f * shipsSplashed / shipsSampled));
+            float samplingError = (float) Math.sqrt(rate.shipChance() * (1f - rate.shipChance()) / Math.max(1, shipsWithRoom));
+            if (Math.abs(reached - rate.shipChance()) > RATE_SIGMAS * samplingError) {
+                problems.add(label + " reached " + reached + " of its ships with room against " + rate.shipChance());
+            }
+        }
+        Files.createDirectories(RATE_FILE.getParent());
+        Files.writeString(RATE_FILE, sample.toString(), StandardCharsets.UTF_8);
+        System.out.println(sample);
+
+        assertEquals(List.of(), problems);
+    }
+
+    private record SampledFleet(FactionAPI faction, List<NpcWeaponStep.ShipFit> shipFits, NpcShipSplashes splashes) {
+    }
+
+    private static void forgetInvocations(SampledFleet sampled) {
+        for (NpcWeaponStep.ShipFit shipFit : sampled.shipFits()) {
+            List<Object> touched = new ArrayList<>(List.of(shipFit.member(), shipFit.member().getVariant(), shipFit.template()));
+            ShipHullSpecAPI hullSpec = shipFit.template().getHullSpec();
+            if (hullSpec != null) {
+                touched.add(hullSpec);
+                touched.addAll(hullSpec.getAllWeaponSlotsCopy());
+            }
+            touched.stream().filter(candidate -> mockingDetails(candidate).isMock()).forEach(Mockito::clearInvocations);
+        }
+    }
+
+    private SampledFleet sampledFleet(String[] fleetRow, int fleetIndex) {
+        FactionAPI faction = factionsById.get(fleetRow[0]);
+        List<VanillaShipData.StockVariant> stocks = ships.variants().stream().filter(stock -> faction.getKnownShips().contains(stock.hullId())).toList();
+        Random pickRandom = Seeds.random(String.join("|", fleetRow[0], fleetRow[1], String.valueOf(fleetRow[2]), String.valueOf(fleetIndex)));
+        SampleOrdnance ordnance = new SampleOrdnance();
+        List<NpcWeaponStep.ShipFit> shipFits = new ArrayList<>();
+        List<FleetMemberAPI> members = new ArrayList<>();
+        for (int shipIndex = 0; shipIndex < SHIPS_PER_RATE_FLEET; shipIndex++) {
+            VanillaShipData.StockVariant stock = stocks.get(pickRandom.nextInt(stocks.size()));
+            ShipVariantAPI template = game.settings().getVariant(stock.variantId());
+            ShipVariantAPI fitted = template.clone();
+            ordnance.register(fitted);
+            FleetMemberAPI member = TestMember.member(fleetRow[0] + fleetIndex + "_" + shipIndex).shipName("ISS " + fleetIndex + " " + shipIndex)
+                    .hullSpec(template.getHullSpec()).variant(fitted).build();
+            members.add(member);
+            shipFits.add(new NpcWeaponStep.ShipFit(member, template, null, null, false));
+        }
+        CampaignFleetAPI fleet = TestFleet.fleet().faction(fleetRow[0]).members(members.toArray(FleetMemberAPI[]::new)).build();
+        when(fleet.getId()).thenReturn(fleetRow[0] + "_" + fleetRow[1] + "_" + fleetIndex);
+        fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_FLEET_TYPE, fleetRow[1]);
+        if (fleetRow[2] != null) {
+            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, fleetRow[2]);
+        }
+        return new SampledFleet(faction, shipFits, new NpcShipSplashes(fleet, NpcBuildQuality.FACTION, ordnance));
+    }
+
+    private static boolean carriesSplash(NpcWeaponStep.ShipFit shipFit) {
+        ShipVariantAPI fitted = shipFit.member().getVariant();
+        for (String slotId : fitted.getFittedWeaponSlots()) {
+            if (!fitted.getWeaponId(slotId).equals(shipFit.template().getWeaponId(slotId))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Test
