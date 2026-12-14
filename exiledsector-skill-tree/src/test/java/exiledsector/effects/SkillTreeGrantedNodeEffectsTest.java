@@ -71,7 +71,7 @@ class SkillTreeGrantedNodeEffectsTest {
                 .filter(effect -> effect.effect().appliesToNpcShips()).toList();
         assertEquals(expected, contribution.effects());
         assertEquals(MOD_ID_PREFIX + GRANTED_NODE + "_", contribution.modIdPrefix());
-        assertEquals(new GrantedNodeOrigin(GRANTED_NODE), contribution.origin());
+        assertEquals(new GrantedNodeOrigin(GRANTED_NODE, "granted_charge", true), contribution.origin());
         assertEquals(false, contribution.bonusScaled());
     }
 
@@ -109,6 +109,6 @@ class SkillTreeGrantedNodeEffectsTest {
 
         List<EffectContribution> contributions = grantTo(new ShipSkillData(), "grant_first", "grant_second", "grant_first");
 
-        assertEquals(List.of(new GrantedNodeOrigin("grant_first")), contributions.stream().map(EffectContribution::origin).toList());
+        assertEquals(List.of(new GrantedNodeOrigin("grant_first", "grant_first_type", true)), contributions.stream().map(EffectContribution::origin).toList());
     }
 }

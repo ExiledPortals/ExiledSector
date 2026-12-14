@@ -53,8 +53,7 @@ class NpcNodeScoringTest {
     private static Scorer scorerDefendingWith(ShipProfile layerProfile, NpcDefenceLayer expectedLayer) {
         NpcBuildRequest request = NpcBuildRequestFixture.of(SHIELDED_CRUISER, BUDGET).build();
         NpcBuildContext context = new NpcBuildContext(request, NpcTreeRoots.emptyTree(), new Random(1L));
-        NpcNodeBudget budget = new NpcNodeBudget(context, BUDGET, request.freedOp());
-        NpcNodeScoring scoring = new NpcNodeScoring(context, budget, new NpcFactionVolume(context, budget, request), request);
+        NpcNodeScoring scoring = new NpcNodeScoring(context, request);
         NpcBuildIdentity identity = NpcBuildIdentity.focusOf(NpcWeaponShare.NONE, new NpcHullFrame(false, false, 0, false))
                 .withRole(null, layerProfile, false, new Random(1L), NpcSupplements.Source.NO_GAPS);
         assertEquals(Set.of(expectedLayer), identity.layers());
@@ -97,8 +96,7 @@ class NpcNodeScoringTest {
                 NpcWeaponFamily.MISSILE, Set.of("harpoon"), Set.of("armour_cracking"), Set.of("high_explosive"))), NpcSupplements.SHARE_CAP);
         NpcBuildRequest request = NpcBuildRequestFixture.of(SHIELDED_CRUISER, BUDGET).build();
         NpcBuildContext context = new NpcBuildContext(request, NpcTreeRoots.emptyTree(), new Random(1L));
-        NpcNodeBudget budget = new NpcNodeBudget(context, BUDGET, request.freedOp());
-        NpcNodeScoring scoring = new NpcNodeScoring(context, budget, new NpcFactionVolume(context, budget, request), request);
+        NpcNodeScoring scoring = new NpcNodeScoring(context, request);
         context.installIdentity(NpcBuildIdentity.focusOf(CANNONS, new NpcHullFrame(false, false, 0, false))
                 .withRole(null, SHIELDED_CRUISER, false, new Random(1L), harpoonSupplement));
         SkillNode candidate = TestTrees.unregistered("missile_armour_node", missileArmour);

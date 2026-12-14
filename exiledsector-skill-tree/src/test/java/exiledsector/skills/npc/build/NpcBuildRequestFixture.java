@@ -12,10 +12,8 @@ final class NpcBuildRequestFixture {
     private final ShipProfile profile;
     private final int nodeCount;
     private String designType;
-    private String factionVolume;
     private NpcHullMods hullMods;
     private NpcFreedOp freedOp;
-    private String factionAnchorItemId;
     private List<Map<String, Float>> focusSources;
     private List<String> grantedNodeIds;
 
@@ -33,11 +31,6 @@ final class NpcBuildRequestFixture {
         return this;
     }
 
-    NpcBuildRequestFixture factionVolume(String factionVolume) {
-        this.factionVolume = factionVolume;
-        return this;
-    }
-
     NpcBuildRequestFixture hullMods(NpcHullMods hullMods) {
         this.hullMods = hullMods;
         return this;
@@ -45,11 +38,6 @@ final class NpcBuildRequestFixture {
 
     NpcBuildRequestFixture freedOp(NpcFreedOp freedOp) {
         this.freedOp = freedOp;
-        return this;
-    }
-
-    NpcBuildRequestFixture factionAnchorItemId(String factionAnchorItemId) {
-        this.factionAnchorItemId = factionAnchorItemId;
         return this;
     }
 
@@ -64,7 +52,7 @@ final class NpcBuildRequestFixture {
     }
 
     NpcBuildRequest build() {
-        return new NpcBuildRequest(profile, designType, factionVolume, hullMods, freedOp, nodeCount, factionAnchorItemId, null, null, focusSources,
+        return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, null, null, focusSources,
                 grantedNodeIds);
     }
 }

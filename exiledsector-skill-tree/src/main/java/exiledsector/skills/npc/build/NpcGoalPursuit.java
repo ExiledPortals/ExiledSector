@@ -29,17 +29,15 @@ final class NpcGoalPursuit {
     private final NpcNodeScoring scoring;
     private final NpcPathfinder pathfinder;
     private final NpcPathAllocator allocator;
-    private final NpcFactionVolume factionVolume;
     private String payoffNodeId;
 
     NpcGoalPursuit(NpcBuildContext context, NpcNodeBudget budget, NpcNodeScoring scoring, NpcPathfinder pathfinder,
-                   NpcPathAllocator allocator, NpcFactionVolume factionVolume) {
+                   NpcPathAllocator allocator) {
         this.context = context;
         this.budget = budget;
         this.scoring = scoring;
         this.pathfinder = pathfinder;
         this.allocator = allocator;
-        this.factionVolume = factionVolume;
     }
 
     void pursuePayoff(NpcRole primaryRole) {
@@ -110,17 +108,6 @@ final class NpcGoalPursuit {
                 || NpcNodeTags.takenFirstBy(option, context.profile(), context.weaponShare());
     }
 
-    void tasteFactionVolume() {
-        if (!factionVolume.isOpen() || !budget.canGrow() || factionVolume.takesGoal()) {
-            return;
-        }
-        NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
-        String goalNodeId = pickGoal(reach, goalCandidates(reach, budget.remaining()), nodeId -> factionVolume.contains(context.node(nodeId)));
-        if (goalNodeId != null) {
-            allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.FACTION_GOAL, NpcBuildStep.PATH_TO_GOAL);
-        }
-    }
-
     boolean pursueNextGoal() {
         if (!budget.canGrow()) {
             return false;
@@ -131,8 +118,7 @@ final class NpcGoalPursuit {
             return fillOne(reach);
         }
         String goalNodeId = WeightedPick.pickOrUniform(goals, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)), context.random());
-        String goalOutcome = factionVolume.contains(context.node(goalNodeId)) ? NpcBuildStep.FACTION_GOAL : NpcBuildStep.GOAL;
-        allocator.allocateOrReject(reach, goalNodeId, goalOutcome, NpcBuildStep.PATH_TO_GOAL);
+        allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.GOAL, NpcBuildStep.PATH_TO_GOAL);
         return true;
     }
 

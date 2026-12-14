@@ -9,7 +9,6 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.drop.FactionFleetDrops;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -36,7 +35,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -183,10 +181,5 @@ class AnchorObtainabilityTest {
         assertNull(WormholeAnchor.inertness(MELODIC_ANCHOR, Global.getSector()));
         assertFalse(droppedIds().contains(MELODIC_ANCHOR));
         assertFalse(stockedIds().contains(MELODIC_ANCHOR));
-    }
-
-    @Test
-    void npcTreesStillTakeTheAnchorOfAGatedVolume() {
-        assertNotNull(NpcItems.anchorFor("abyss"));
     }
 }

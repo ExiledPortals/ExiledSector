@@ -17,7 +17,7 @@ import java.util.TreeSet;
 
 public final class NpcBuildSimulator {
 
-    static final String USAGE = "Usage: NpcBuildSimulator <archetype> <designType|-> <factionRegion|-> <nodeCount> <seed>"
+    static final String USAGE = "Usage: NpcBuildSimulator <archetype> <designType|-> <nodeCount> <seed>"
             + " [opCostPerNode] [removableHullMod=opCost,csv] [permanentHullMods,csv]";
 
     private NpcBuildSimulator() {
@@ -25,7 +25,7 @@ public final class NpcBuildSimulator {
 
     public static void main(String[] args) {
         PrintStream out = System.out;
-        if (args.length < 5 || args.length > 8) {
+        if (args.length < 4 || args.length > 7) {
             out.println(USAGE);
             return;
         }
@@ -38,26 +38,23 @@ public final class NpcBuildSimulator {
 
     private static void simulate(String[] args, PrintStream out) throws IOException, JSONException {
         RealSkillData.load();
-        NpcTestAnchors.install();
         Archetype archetype = NpcArchetypes.ALL.stream().filter(a -> a.name().equals(args[0])).findFirst().orElse(null);
         if (archetype == null) {
             out.println("Unknown archetype. Archetypes: " + NpcArchetypes.ALL.stream().map(Archetype::name).toList());
             return;
         }
         String designType = "-".equals(args[1]) ? null : args[1];
-        String faction = "-".equals(args[2]) ? null : args[2];
-        int opCostPerNode = args.length > 5 ? Integer.parseInt(args[5]) : 1;
+        int opCostPerNode = args.length > 4 ? Integer.parseInt(args[4]) : 1;
         Map<String, Integer> costs = new TreeMap<>();
-        for (String entry : args.length > 6 ? csv(args[6]) : Set.<String>of()) {
+        for (String entry : args.length > 5 ? csv(args[5]) : Set.<String>of()) {
             String[] parts = entry.split("=");
             costs.put(parts[0], parts.length > 1 ? Integer.parseInt(parts[1]) : 0);
         }
-        NpcHullMods hullMods = new NpcHullMods(costs.keySet(), args.length > 7 ? csv(args[7]) : Set.of());
+        NpcHullMods hullMods = new NpcHullMods(costs.keySet(), args.length > 6 ? csv(args[6]) : Set.of());
         NpcFreedOp freedOp = new NpcFreedOp(opCostPerNode, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT);
-        NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), Integer.parseInt(args[3]))
-                .designType(designType).factionVolume(faction).hullMods(hullMods).freedOp(freedOp).factionAnchorItemId(NpcTestAnchors.idFor(faction))
-                .build()), new Random(Long.parseLong(args[4])));
-        out.println(archetype.name() + ", " + designType + ", faction " + faction + ", " + args[3] + " nodes, seed " + args[4]);
+        NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), Integer.parseInt(args[2]))
+                .designType(designType).hullMods(hullMods).freedOp(freedOp).build()), new Random(Long.parseLong(args[3])));
+        out.println(archetype.name() + ", " + designType + ", " + args[2] + " nodes, seed " + args[3]);
         int count = 0;
         for (NpcBuildStep step : build.steps()) {
             String number = isCharged(step) ? String.format("%2d", ++count) : "  ";

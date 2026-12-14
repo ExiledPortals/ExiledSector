@@ -18,7 +18,6 @@ import exiledsector.skills.TestTrees;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -41,11 +40,6 @@ class NpcSkillTreeBuilderTest {
     private static final ShipProfile STATION =
             ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.NONE).weaponKinds(Set.of(WeaponKind.BALLISTIC)).flagship(true).baseArmor(1600f)
                     .station(true).build();
-
-    @BeforeEach
-    void setUp() {
-        NpcTestAnchors.install();
-    }
 
     private static SkillNode node(String id, SkillType type, List<String> tags, String... connectedTo) {
         SkillNode node = TestTrees.unregistered(id, type, tags, connectedTo);
@@ -77,7 +71,7 @@ class NpcSkillTreeBuilderTest {
         }
     }
 
-    private static void anchorVolume(String socketId, String coreLink, String exitId, String volume) {
+    private static void otherVolume(String socketId, String coreLink, String exitId, String volume) {
         SkillType socket = SkillTree.getType("socket") != null ? SkillTree.getType("socket") : registered(type("socket", SkillTier.SOCKET).build());
         SkillType exit = SkillTree.getType("wormhole_exit") != null ? SkillTree.getType("wormhole_exit")
                 : registered(type("wormhole_exit", SkillTier.WORMHOLE_EXIT).build());
@@ -95,17 +89,17 @@ class NpcSkillTreeBuilderTest {
     }
 
     private static NpcTreeBuild generate(int nodeCount) {
-        return generate(nodeCount, null, NpcHullMods.NONE, NpcFreedOp.NONE, 1L);
+        return generate(nodeCount, NpcHullMods.NONE, NpcFreedOp.NONE, 1L);
     }
 
-    private static NpcTreeBuild generate(int nodeCount, String factionVolume, NpcHullMods hullMods, NpcFreedOp freedOp, long seed) {
-        return generate(BALLISTIC_FRIGATE, null, nodeCount, factionVolume, hullMods, freedOp, seed);
+    private static NpcTreeBuild generate(int nodeCount, NpcHullMods hullMods, NpcFreedOp freedOp, long seed) {
+        return generate(BALLISTIC_FRIGATE, null, nodeCount, hullMods, freedOp, seed);
     }
 
-    private static NpcTreeBuild generate(ShipProfile profile, String designType, int nodeCount, String factionVolume,
+    private static NpcTreeBuild generate(ShipProfile profile, String designType, int nodeCount,
                                          NpcHullMods hullMods, NpcFreedOp freedOp, long seed) {
-        return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(profile, nodeCount).designType(designType).factionVolume(factionVolume)
-                .hullMods(hullMods).freedOp(freedOp).factionAnchorItemId(NpcTestAnchors.idFor(factionVolume)).build(),
+        return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(profile, nodeCount).designType(designType)
+                .hullMods(hullMods).freedOp(freedOp).build(),
                 new Random(seed));
     }
 
@@ -118,7 +112,7 @@ class NpcSkillTreeBuilderTest {
         root();
         chain("a", 6, ROOT);
         chain("b", 6, ROOT);
-        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 8).factionAnchorItemId(NpcTestAnchors.idFor(null)).build();
+        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 8).build();
 
         NpcSkillTreeBuilder.Growth growth = NpcSkillTreeBuilder.start(request, new Random(7L));
         int steps = 1;
@@ -139,11 +133,11 @@ class NpcSkillTreeBuilderTest {
             node(type + "_1", registered(type(type, SkillTier.ROOT).build()));
         }
 
-        assertEquals("root_midline_1", allocated(generate(BALLISTIC_FRIGATE, "Midline", 0, null, NpcHullMods.NONE,
+        assertEquals("root_midline_1", allocated(generate(BALLISTIC_FRIGATE, "Midline", 0, NpcHullMods.NONE,
                 NpcFreedOp.NONE, 1L)).get(0));
-        assertEquals("root_low_tech_1", allocated(generate(BALLISTIC_FRIGATE, "Low Tech", 0, null, NpcHullMods.NONE,
+        assertEquals("root_low_tech_1", allocated(generate(BALLISTIC_FRIGATE, "Low Tech", 0, NpcHullMods.NONE,
                 NpcFreedOp.NONE, 1L)).get(0));
-        assertEquals("root_high_tech_1", allocated(generate(BALLISTIC_FRIGATE, "High Tech", 0, null, NpcHullMods.NONE,
+        assertEquals("root_high_tech_1", allocated(generate(BALLISTIC_FRIGATE, "High Tech", 0, NpcHullMods.NONE,
                 NpcFreedOp.NONE, 1L)).get(0));
     }
 
@@ -153,8 +147,8 @@ class NpcSkillTreeBuilderTest {
             node(type + "_1", registered(type(type, SkillTier.ROOT).build()));
         }
 
-        String first = allocated(generate(BALLISTIC_FRIGATE, "Pirate", 0, null, NpcHullMods.NONE, NpcFreedOp.NONE, 7L)).get(0);
-        String again = allocated(generate(BALLISTIC_FRIGATE, "Pirate", 0, null, NpcHullMods.NONE, NpcFreedOp.NONE, 7L)).get(0);
+        String first = allocated(generate(BALLISTIC_FRIGATE, "Pirate", 0, NpcHullMods.NONE, NpcFreedOp.NONE, 7L)).get(0);
+        String again = allocated(generate(BALLISTIC_FRIGATE, "Pirate", 0, NpcHullMods.NONE, NpcFreedOp.NONE, 7L)).get(0);
 
         assertEquals(first, again);
         assertTrue(first.startsWith("root_"));
@@ -203,7 +197,7 @@ class NpcSkillTreeBuilderTest {
         chain("n", 10, "armor_node");
         NpcFreedOp freedOp = new NpcFreedOp(2, Map.of("heavyarmor", 6), 60);
 
-        NpcTreeBuild build = generate(1, null, new NpcHullMods(Set.of("heavyarmor"), Set.of()), freedOp, 1L);
+        NpcTreeBuild build = generate(1, new NpcHullMods(Set.of("heavyarmor"), Set.of()), freedOp, 1L);
 
         assertEquals(List.of("heavyarmor"), NpcBuildSimulator.convertedHullModIds(build));
         assertEquals(List.of(ROOT, "armor_node", "n1", "n2", "n3"), allocated(build));
@@ -218,7 +212,7 @@ class NpcSkillTreeBuilderTest {
         node("armor_node", registered(type("armor_node_type", SkillTier.NOTABLE).exclusiveHullModIds(List.of("heavyarmor")).build()), "n5");
         NpcFreedOp freedOp = new NpcFreedOp(2, Map.of("heavyarmor", 2), 60);
 
-        NpcTreeBuild build = generate(2, null, new NpcHullMods(Set.of("heavyarmor"), Set.of()), freedOp, 1L);
+        NpcTreeBuild build = generate(2, new NpcHullMods(Set.of("heavyarmor"), Set.of()), freedOp, 1L);
 
         assertTrue(NpcBuildSimulator.convertedHullModIds(build).isEmpty());
         assertTrue(build.steps().stream().anyMatch(step -> step.outcome().equals(NpcBuildStep.HULLMOD_KEPT + "heavyarmor")));
@@ -237,7 +231,7 @@ class NpcSkillTreeBuilderTest {
         small("leaf", ROOT);
 
         for (long seed = 1; seed <= 20; seed++) {
-            NpcTreeBuild build = generate(5, null, NpcHullMods.NONE, NpcFreedOp.NONE, seed);
+            NpcTreeBuild build = generate(5, NpcHullMods.NONE, NpcFreedOp.NONE, seed);
 
             assertEquals(Set.of(ROOT, "s1", "near", "t1", "t2", "far"), Set.copyOf(allocated(build)), "seed " + seed);
         }
@@ -281,43 +275,22 @@ class NpcSkillTreeBuilderTest {
 
 
     @Test
-    void theFactionNotableIsSkippedWhenTheBudgetCannotReachIt() {
-        root();
-        small("s1", ROOT);
-        anchorVolume("socket", "s1", "gate_far", "hegemony");
-        node("pride", registered(type("pride_type", SkillTier.NOTABLE).build()), List.of("hegemony"), "gate_far");
-        notable("core_notable", ROOT);
-
-        NpcTreeBuild build = generate(1, "hegemony", NpcHullMods.NONE, NpcFreedOp.NONE, 1L);
-
-        assertFalse(build.shipData().isAllocated("pride"));
-        assertTrue(build.shipData().isAllocated("core_notable"));
-    }
-
-    @Test
-    void shipsOnlyEverOpenTheirOwnFactionsVolume() {
+    void treesStayInTheCoreVolumeAndNeverSocketAnAnchor() {
         root();
         chain("c", 3, ROOT);
-        anchorVolume("socket", "c1", "heg_far", "hegemony");
+        otherVolume("socket", "c1", "heg_far", "hegemony");
         node("heg_notable", registered(type("heg_type", SkillTier.NOTABLE).build()), List.of("hegemony"), "heg_far");
-        anchorVolume(null, null, "tt_far", "tritachyon");
+        otherVolume(null, null, "tt_far", "tritachyon");
         node("tt_notable", registered(type("tt_type", SkillTier.NOTABLE).build()), List.of("tritachyon"), "tt_far");
         wormholePair("short_a", "short_b", "core", "core", "c3");
         node("beyond_shortcut", registered(type("beyond_type", SkillTier.NOTABLE).build()), List.of("core"), "short_b");
-        anchorVolume(null, null, "lost_far", "enigma");
-        node("enigma_notable", registered(type("enigma_type", SkillTier.NOTABLE).build()), List.of("enigma"), "lost_far");
 
-        NpcTreeBuild hegemony = generate(30, "hegemony", NpcHullMods.NONE, NpcFreedOp.NONE, 1L);
-        NpcTreeBuild independent = generate(30, null, NpcHullMods.NONE, NpcFreedOp.NONE, 1L);
+        NpcTreeBuild build = generate(30, NpcHullMods.NONE, NpcFreedOp.NONE, 1L);
 
-        assertTrue(hegemony.shipData().isAllocated("heg_notable"));
-        for (String forbidden : List.of("tt_far", "tt_notable", "short_a", "beyond_shortcut", "lost_far", "enigma_notable")) {
-            assertFalse(hegemony.shipData().isAllocated(forbidden), forbidden);
+        for (String forbidden : List.of("heg_far", "heg_notable", "tt_far", "tt_notable", "short_a", "beyond_shortcut")) {
+            assertFalse(build.shipData().isAllocated(forbidden), forbidden);
         }
-        for (String forbidden : List.of("heg_far", "heg_notable", "tt_far", "short_a")) {
-            assertFalse(independent.shipData().isAllocated(forbidden), forbidden);
-        }
-        assertTrue(independent.shipData().getSocketedItems().isEmpty());
+        assertTrue(build.shipData().getSocketedItems().isEmpty());
     }
 
     @Test
@@ -342,7 +315,7 @@ class NpcSkillTreeBuilderTest {
                 .choiceOptionIds(List.of("missile_option", "hull_option")).build()), ROOT);
 
         for (long seed = 1; seed <= 10; seed++) {
-            ShipSkillData data = generate(1, null, NpcHullMods.NONE, NpcFreedOp.NONE, seed).shipData();
+            ShipSkillData data = generate(1, NpcHullMods.NONE, NpcFreedOp.NONE, seed).shipData();
 
             assertEquals("hull_option", data.getChoiceSelection("optional"));
         }
@@ -412,7 +385,7 @@ class NpcSkillTreeBuilderTest {
         node("raise", registered(type("raise_type", SkillTier.SMALL).tags(List.of("req_shields")).build()), "shunt");
 
         for (long seed = 1; seed <= 30; seed++) {
-            ShipSkillData data = generate(4, null, NpcHullMods.NONE, NpcFreedOp.NONE, seed).shipData();
+            ShipSkillData data = generate(4, NpcHullMods.NONE, NpcFreedOp.NONE, seed).shipData();
 
             assertFalse(data.isAllocated("shunt") && (data.isAllocated("emitter") || data.isAllocated("raise")), "seed " + seed);
         }
@@ -427,27 +400,13 @@ class NpcSkillTreeBuilderTest {
                 .build();
         NpcHullMods hullMods = new NpcHullMods(Set.of("converted_hangar"), Set.of());
 
-        NpcTreeBuild counted = generate(hangarShip, null, 1, null, hullMods,
+        NpcTreeBuild counted = generate(hangarShip, null, 1, hullMods,
                 new NpcFreedOp(2, Map.of("converted_hangar", 10), Map.of("converted_hangar", 1), 60), 1L);
-        NpcTreeBuild unknown = generate(hangarShip, null, 1, null, hullMods, new NpcFreedOp(2, Map.of("converted_hangar", 10), 60), 1L);
+        NpcTreeBuild unknown = generate(hangarShip, null, 1, hullMods, new NpcFreedOp(2, Map.of("converted_hangar", 10), 60), 1L);
 
         assertTrue(counted.shipData().isAllocated("hangar"));
         assertEquals(List.of("converted_hangar"), NpcBuildSimulator.convertedHullModIds(counted));
         assertFalse(unknown.shipData().isAllocated("hangar"));
-    }
-
-    @Test
-    void theFactionPickCanLandOnAKeystone() {
-        root();
-        anchorVolume("socket", ROOT, "gate_far", "sindrian_dictat");
-        node("lions_gaze", registered(type("lions_gaze_type", SkillTier.KEYSTONE).build()), List.of("sindrian_dictat"), "gate_far");
-
-        NpcTreeBuild build = generate(2, "sindrian_dictat", NpcHullMods.NONE, NpcFreedOp.NONE, 1L);
-
-        assertTrue(build.shipData().isAllocated("socket"));
-
-        assertTrue(build.shipData().isAllocated("lions_gaze"));
-        assertTrue(build.steps().stream().anyMatch(step -> step.outcome().equals(NpcBuildStep.FACTION_GOAL)));
     }
 
     private static SkillType effectType(String typeId, SkillTier tier, String... effectNames) {
@@ -471,7 +430,7 @@ class NpcSkillTreeBuilderTest {
         stationChoices();
 
         for (long seed = 1; seed <= 20; seed++) {
-            List<String> allocated = allocated(generate(STATION, null, 2, null, NpcHullMods.NONE, NpcFreedOp.NONE, seed));
+            List<String> allocated = allocated(generate(STATION, null, 2, NpcHullMods.NONE, NpcFreedOp.NONE, seed));
 
             assertEquals(Set.of(ROOT, "capacitors", "flux_small"), Set.copyOf(allocated), "seed " + seed);
         }
@@ -486,8 +445,8 @@ class NpcSkillTreeBuilderTest {
         boolean stationTookWings = false;
         boolean cruiserTookMovement = false;
         for (long seed = 1; seed <= 40; seed++) {
-            stationTookWings |= allocated(generate(carrierStation, null, 1, null, NpcHullMods.NONE, NpcFreedOp.NONE, seed)).contains("wings");
-            List<String> cruiserNodes = allocated(generate(cruiser, null, 1, null, NpcHullMods.NONE, NpcFreedOp.NONE, seed));
+            stationTookWings |= allocated(generate(carrierStation, null, 1, NpcHullMods.NONE, NpcFreedOp.NONE, seed)).contains("wings");
+            List<String> cruiserNodes = allocated(generate(cruiser, null, 1, NpcHullMods.NONE, NpcFreedOp.NONE, seed));
             cruiserTookMovement |= cruiserNodes.contains("speed") || cruiserNodes.contains("speed_small");
         }
 
@@ -500,7 +459,7 @@ class NpcSkillTreeBuilderTest {
         root();
         node("mixed", effectType("mixed_type", SkillTier.NOTABLE, "TOP_SPEED_PERCENT", "FLUX_CAPACITY_PERCENT"), ROOT);
 
-        assertTrue(allocated(generate(STATION, null, 1, null, NpcHullMods.NONE, NpcFreedOp.NONE, 1L)).contains("mixed"));
+        assertTrue(allocated(generate(STATION, null, 1, NpcHullMods.NONE, NpcFreedOp.NONE, 1L)).contains("mixed"));
     }
 
     @Test
@@ -512,7 +471,7 @@ class NpcSkillTreeBuilderTest {
                 .choiceOptionIds(List.of("speed_option", "flux_option")).build()), ROOT);
 
         for (long seed = 1; seed <= 10; seed++) {
-            ShipSkillData data = generate(STATION, null, 1, null, NpcHullMods.NONE, NpcFreedOp.NONE, seed).shipData();
+            ShipSkillData data = generate(STATION, null, 1, NpcHullMods.NONE, NpcFreedOp.NONE, seed).shipData();
 
             assertEquals("flux_option", data.getChoiceSelection("optional"), "seed " + seed);
         }

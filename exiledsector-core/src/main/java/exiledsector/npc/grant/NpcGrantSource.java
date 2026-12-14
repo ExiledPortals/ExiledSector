@@ -10,6 +10,7 @@ import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
+import exiledsector.skills.PlacedNode;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -32,6 +33,9 @@ public final class NpcGrantSource implements ShipEffectSource {
     static final String ELITE_MOD_ID_PREFIX = MOD_ID_PREFIX + "elite_";
 
     record NodeOrigin(NpcGrantOrigin grantOrigin, String nodeId) {
+    }
+
+    record TreeNodeOrigin(NpcGrantOrigin grantOrigin, String nodeId, String skillTypeId, boolean notable) implements PlacedNode {
     }
 
     record EffectsOrigin(NpcGrantOrigin grantOrigin) {
@@ -153,13 +157,31 @@ public final class NpcGrantSource implements ShipEffectSource {
         }
         List<EffectContribution> contributions = new ArrayList<>();
         for (EffectContribution granted : GrantedNodes.withoutTree(List.copyOf(originByNodeId.keySet()), context, NODE_MOD_ID_PREFIX)) {
-            if (granted.origin() instanceof GrantedNodeOrigin node && originByNodeId.containsKey(node.nodeId())) {
-                contributions.add(withOrigin(granted, new NodeOrigin(originByNodeId.get(node.nodeId()), node.nodeId())));
+            NpcGrantOrigin grantOrigin = granted.origin() instanceof GrantedNodeOrigin node ? originByNodeId.get(node.nodeId()) : null;
+            if (grantOrigin != null && grantOrigin.asTreeNodes()) {
+                GrantedNodeOrigin node = (GrantedNodeOrigin) granted.origin();
+                contributions.add(asTreeNode(granted, new TreeNodeOrigin(grantOrigin, node.nodeId(), node.skillTypeId(), node.notable())));
+            } else if (grantOrigin != null) {
+                contributions.add(withOrigin(granted, new NodeOrigin(grantOrigin, ((GrantedNodeOrigin) granted.origin()).nodeId())));
             } else {
                 contributions.add(granted);
             }
         }
         return contributions;
+    }
+
+    private static EffectContribution asTreeNode(EffectContribution contribution, TreeNodeOrigin origin) {
+        return new EffectContribution(origin, contribution.modIdPrefix(), contribution.effects(), contribution.temporarySeconds(),
+                contribution.vanillaHullModId(), true, true);
+    }
+
+    public static boolean grantsTreeNodes(FleetMemberAPI member) {
+        for (NpcGrantOrigin origin : grantedTo(member).originByNodeId().values()) {
+            if (origin.asTreeNodes()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static EffectContribution withOrigin(EffectContribution contribution, Object origin) {
@@ -179,6 +201,9 @@ public final class NpcGrantSource implements ShipEffectSource {
             return NpcGrantAuras.displayName(aura.hullItemId());
         }
         if (origin instanceof NodeOrigin node) {
+            return node.grantOrigin().displayName();
+        }
+        if (origin instanceof TreeNodeOrigin node) {
             return node.grantOrigin().displayName();
         }
         if (origin instanceof EffectsOrigin effects) {
@@ -214,6 +239,8 @@ public final class NpcGrantSource implements ShipEffectSource {
         List<String> nodeIds = new ArrayList<>();
         for (EffectContribution contribution : resolvedTree.contributions()) {
             if (contribution.origin() instanceof NodeOrigin origin) {
+                nodeIds.add(origin.nodeId());
+            } else if (contribution.origin() instanceof TreeNodeOrigin origin) {
                 nodeIds.add(origin.nodeId());
             }
         }

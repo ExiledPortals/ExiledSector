@@ -17,6 +17,7 @@ import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.subroutine.RadiusLineOrigin;
 import exiledsector.items.subroutine.RadiusUniques;
 import exiledsector.items.subroutine.SubroutineOrigin;
+import exiledsector.npc.grant.NpcGrantSource;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
@@ -67,7 +68,8 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
 
     @Override
     public float bonusScale(ShipEffectContext context) {
-        return SkillDataResolver.isNpcTree(context.variant()) ? NpcBonusScale.forShip(context.member(), context.variant()) : 1f;
+        boolean scaledLikeNpcTree = SkillDataResolver.isNpcTree(context.variant()) || NpcGrantSource.grantsTreeNodes(context.member());
+        return scaledLikeNpcTree ? NpcBonusScale.forShip(context.member(), context.variant()) : 1f;
     }
 
     @Override

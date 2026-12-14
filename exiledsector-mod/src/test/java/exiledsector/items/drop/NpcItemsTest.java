@@ -47,12 +47,10 @@ class NpcItemsTest {
         TestItemRows.register(new JSONArray().put(subroutineRow(SUBROUTINE)));
     }
 
-    private static void registerHegemonyAnchor(boolean withExit) throws Exception {
-        if (withExit) {
-            SkillType exitType = new SkillType.Builder("wormhole_exit", "exit", "a.png", SkillTier.WORMHOLE_EXIT).build();
-            SkillTree.registerType(exitType);
-            SkillTree.register(new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
-        }
+    private static void registerHegemonyAnchor() throws Exception {
+        SkillType exitType = new SkillType.Builder("wormhole_exit", "exit", "a.png", SkillTier.WORMHOLE_EXIT).build();
+        SkillTree.registerType(exitType);
+        SkillTree.register(new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
         WormholeAnchorDefinitions.register(new JSONArray().put(AnchorRows.row(HEGEMONY_ANCHOR, "hegemony", "hegemony_2")));
     }
 
@@ -82,23 +80,11 @@ class NpcItemsTest {
     }
 
     @Test
-    void aVolumesAnchorIsTheSameShortIdOnEveryShip() throws Exception {
-        registerHegemonyAnchor(true);
+    void anAnchorAnOlderNpcTreeSocketedIsStillKnownAsAnAnchor() throws Exception {
+        registerHegemonyAnchor();
 
-        String anchorId = NpcItems.anchorFor("hegemony");
-
-        assertEquals(NpcItems.id(HEGEMONY_ANCHOR, 0L), anchorId);
-        assertTrue(NpcItems.isAnchor(anchorId));
+        assertTrue(NpcItems.isAnchor(NpcItems.id(HEGEMONY_ANCHOR, 0L)));
         assertFalse(NpcItems.isAnchor(NpcItems.id(SUBROUTINE, 0L)));
-        assertNull(NpcItems.anchorFor("tritachyon"));
-        assertNull(NpcItems.anchorFor(null));
-    }
-
-    @Test
-    void aVolumeThatIsOffHasNoAnchor() throws Exception {
-        registerHegemonyAnchor(false);
-
-        assertNull(NpcItems.anchorFor("hegemony"));
     }
 
     @Test

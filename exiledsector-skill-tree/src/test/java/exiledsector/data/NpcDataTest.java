@@ -18,6 +18,7 @@ import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
+import exiledsector.skills.npc.weapon.NpcWeaponAxis;
 import exiledsector.skills.npc.scoring.NpcSynergies;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcJobs;
@@ -143,6 +144,11 @@ class NpcDataTest {
             }
             if (NpcNodeTags.parseTags(typeId, tagsText).size() != entryCount(tagsText)) {
                 violations.add(typeId + ": invalid tags '" + tagsText + "'");
+            }
+            for (String axisId : NpcNodeTags.requiredAxisIds(SkillTree.getType(typeId))) {
+                if (NpcWeaponAxis.byId(axisId) == null) {
+                    violations.add(typeId + ": requires unknown weapon axis '" + axisId + "'");
+                }
             }
         }
         assertEquals(List.of(), violations);

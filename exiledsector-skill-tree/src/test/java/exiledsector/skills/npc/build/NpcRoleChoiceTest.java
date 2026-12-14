@@ -44,10 +44,10 @@ class NpcRoleChoiceTest {
             NpcBuildRequest request = NpcBuildRequestFixture.of(FRIGATE, BUDGET).build();
             NpcBuildContext context = new NpcBuildContext(request, NpcTreeRoots.emptyTree(), new Random(seed));
             NpcNodeBudget budget = new NpcNodeBudget(context, BUDGET, request.freedOp());
-            NpcNodeScoring scoring = new NpcNodeScoring(context, budget, new NpcFactionVolume(context, budget, request), request);
+            NpcNodeScoring scoring = new NpcNodeScoring(context, request);
             context.installIdentity(NpcBuildIdentity.focusOf(NpcWeaponShare.NONE, new NpcHullFrame(false, false, 0, false))
                     .withRole(null, FRIGATE, false, new Random(seed), NpcSupplements.Source.NO_GAPS));
-            NpcRole primary = new NpcRoleChoice(context, budget, scoring, new NpcFactionVolume(context, budget, request), roleBias, fitRoleId)
+            NpcRole primary = new NpcRoleChoice(context, budget, scoring, roleBias, fitRoleId)
                     .choosePrimary(false);
             chosen.add(primary == null ? null : primary.id());
         }

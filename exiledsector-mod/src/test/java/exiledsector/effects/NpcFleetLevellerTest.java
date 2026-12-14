@@ -27,9 +27,12 @@ import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.compat.VariantsLibCompat;
-import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
+import exiledsector.items.drop.NpcItems;
+import exiledsector.items.schematic.MasterSchematic;
+import exiledsector.npc.grant.NpcGrantSet;
+import exiledsector.npc.grant.NpcGrants;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
@@ -38,6 +41,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.layout.SkillNodeDecoration;
+import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
@@ -48,6 +52,7 @@ import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
+import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.testkit.TestFleet;
@@ -677,8 +682,82 @@ class NpcFleetLevellerTest {
         assertNull(NpcTreeTag.find(near.getVariant()));
     }
 
+    private static void registerHegemonyVolume() {
+        for (String notableId : List.of("heg_notable_a", "heg_notable_b", "heg_notable_c", "heg_notable_d")) {
+            SkillTree.register(new SkillNode(notableId, type(notableId + "_type", SkillTier.NOTABLE).build(), List.of(), 0f, 0f,
+                    SkillNodeDecoration.NONE, List.of("hegemony")));
+            SkillTree.register(new SkillNode(notableId + "_lead", type(notableId + "_lead_type", SkillTier.SMALL).build(), List.of(notableId), 0f, 0f,
+                    SkillNodeDecoration.NONE, List.of("hegemony")));
+        }
+    }
+
+    private static List<String> volumeGrants(CampaignFleetAPI fleet, String memberId) {
+        NpcGrantSet set = NpcGrants.recorded(fleet).set(NpcVolumeGrants.originFor("hegemony"));
+        return set == null ? List.of() : set.memberGrants(memberId).nodeIds();
+    }
+
+    private CampaignFleetAPI routeFleet(String fleetId, String memberId, String routeSeed) {
+        PersonAPI captain = mock(PersonAPI.class);
+        FleetMemberAPI officered = TestMember.member(memberId).shipName("HSS Constant").captain(captain)
+                .variant(statefulVariant(new LinkedHashSet<>(), new ArrayList<>())).build();
+        CampaignFleetAPI fleet = fleet(fleetId, List.of(officered), location, new Vector2f(100f, 0f));
+        when(fleet.getFaction().getId()).thenReturn("hegemony");
+        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, routeSeed);
+        return fleet;
+    }
+
     @Test
-    void aFactionShipSocketsItsFactionsRealAnchorToReachANotableInItsVolume() throws Exception {
+    void aFactionShipIsGrantedItsVolumesNodesOutsideItsTreeAndNeverSocketsAnAnchor() throws Exception {
+        registerHegemonyVolume();
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        when(fleet.getFaction().getId()).thenReturn("hegemony");
+
+        NpcFleetLeveller.ensure(fleet);
+
+        String tag = NpcTreeTag.find(officered.getVariant());
+        List<String> granted = volumeGrants(fleet, "m1");
+        assertFalse(granted.isEmpty());
+        for (String nodeId : granted) {
+            assertEquals("hegemony", SkillTree.get(nodeId).getVolume());
+            assertFalse(tag.contains(nodeId), tag);
+        }
+        assertFalse(tag.contains("sockets:"), tag);
+        assertTrue(officered.getVariant().hasHullMod(SkillTreeHullMod.ID));
+    }
+
+    @Test
+    void aShipOfAFactionWithoutAVolumeIsGrantedNothing() throws Exception {
+        registerHegemonyVolume();
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        when(fleet.getFaction().getId()).thenReturn(Factions.INDEPENDENT);
+
+        NpcFleetLeveller.ensure(fleet);
+
+        assertNotNull(NpcTreeTag.find(officered.getVariant()));
+        assertTrue(NpcGrants.recorded(fleet).isEmpty());
+    }
+
+    @Test
+    void aRespawnedRouteFleetIsGrantedTheSameVolumeNodesThoughItsShipsHaveNewIds() throws Exception {
+        registerHegemonyVolume();
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        CampaignFleetAPI first = routeFleet("fleet-1", "m1", "route7");
+        CampaignFleetAPI respawned = routeFleet("fleet-2", "m2", "route7");
+
+        NpcFleetLeveller.ensure(first);
+        NpcFleetLeveller.ensure(respawned);
+
+        assertFalse(volumeGrants(first, "m1").isEmpty());
+        assertEquals(volumeGrants(first, "m1"), volumeGrants(respawned, "m2"));
+    }
+
+    @Test
+    void anOlderNpcTreeWithASocketedAnchorKeepsItUntilItsTreeIsRebuilt() throws Exception {
+        registerHegemonyVolume();
         SkillTree.register(new SkillNode("socket_1", type("socket", SkillTier.SOCKET).build(), List.of("a_1"), 0f, 0f,
                 SkillNodeDecoration.NONE, List.of("core")));
         SkillTree.register(new SkillNode("gate_far", type("wormhole_exit", SkillTier.WORMHOLE_EXIT).build(), List.of(), 0f, 0f,
@@ -690,16 +769,56 @@ class NpcFleetLevellerTest {
                 .put("exit_node", "gate_far").put("name", "Hegemony Anchor").put("icon", "graphics/exiledSector/tree/base/nav_relay.png").put("rarity", "10")
                 .put("description", "Opens a wormhole.")));
         WormholeAnchorLinks.install();
+        String olderTag = NpcTreeTag.PREFIX + "generated|5|root_1,a_1,socket_1,gate_far,hegemony_notable|sockets:socket_1=npc:wormhole_anchor_hegemony/0";
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI fleet = fleetOf(officered);
+        when(fleet.getFaction().getId()).thenReturn("hegemony");
+        NpcTreeRecords.of(fleet.getMemoryWithoutUpdate()).put("m1", olderTag);
+
+        NpcFleetLeveller.ensure(fleet);
+
+        assertEquals(olderTag, records(fleet).get("m1"));
+        assertEquals(olderTag, NpcTreeTag.find(officered.getVariant()));
+        assertTrue(volumeGrants(fleet, "m1").isEmpty());
+        ShipSkillData decoded = NpcTreeTag.decode(olderTag);
+        assertEquals("npc:wormhole_anchor_hegemony/0", decoded.getSocketedItems().get("socket_1"));
+        assertTrue(NpcItems.isAnchor(decoded.getSocketedItems().get("socket_1")));
+        assertEquals("gate_far", ShipTreeLinks.anchorExit(decoded, "socket_1"));
+        assertTrue(decoded.isAllocated("hegemony_notable"));
+    }
+
+    @Test
+    void aShipLeftWithoutATreeIsStillGrantedItsVolumesNodesAndCarriesTheHullModForThem() throws Exception {
+        registerHegemonyVolume();
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        setOtherShipChance(0);
+        Set<String> hullMods = new LinkedHashSet<>();
+        FleetMemberAPI regular = member("m1", statefulVariant(hullMods, new ArrayList<>()), false);
+        CampaignFleetAPI fleet = fleetOf(regular);
         when(fleet.getFaction().getId()).thenReturn("hegemony");
 
         NpcFleetLeveller.ensure(fleet);
 
-        String tag = NpcTreeTag.find(officered.getVariant());
-        assertTrue(tag.contains("socket_1") && tag.contains("gate_far") && tag.contains("hegemony_notable"), tag);
-        assertTrue(tag.endsWith("|sockets:socket_1=npc:wormhole_anchor_hegemony/0"), tag);
-        assertEquals("gate_far", ShipTreeLinks.anchorExit(NpcTreeTag.decode(tag), "socket_1"));
+        assertEquals(NpcTreeRecords.NOT_LEVELLED, records(fleet).get("m1"));
+        assertNull(NpcTreeTag.find(regular.getVariant()));
+        assertFalse(volumeGrants(fleet, "m1").isEmpty());
+        assertTrue(hullMods.contains(SkillTreeHullMod.ID));
+    }
+
+    @Test
+    void aCivilianShipIsNeverGrantedVolumeNodes() throws Exception {
+        registerHegemonyVolume();
+        TestFactionVolumes.load(game.settings(), new JSONArray("[{\"faction\": \"hegemony\", \"volume\": \"hegemony\"}]"));
+        setOtherShipChance(0);
+        Set<String> hullMods = new LinkedHashSet<>();
+        FleetMemberAPI freighter = TestMember.member("m1").variant(statefulVariant(hullMods, new ArrayList<>())).civilian().build();
+        CampaignFleetAPI fleet = fleetOf(freighter);
+        when(fleet.getFaction().getId()).thenReturn("hegemony");
+
+        NpcFleetLeveller.ensure(fleet);
+
+        assertTrue(volumeGrants(fleet, "m1").isEmpty());
+        assertFalse(hullMods.contains(SkillTreeHullMod.ID));
     }
 
     @Test

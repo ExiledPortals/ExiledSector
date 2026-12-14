@@ -31,7 +31,6 @@ class NpcGenerationDataTest {
 
     private static final List<String> DESIGN_TYPES = Arrays.asList("Low Tech", "Midline", "High Tech", null);
     private static final List<Integer> NODE_COUNTS = List.of(8, 30);
-    private static final int FACTION_TASTE_COUNT = 20;
     private static final int HULLMOD_OP = 10;
     private static final int OP_PER_NODE = 2;
     private static final int CONVERTIBLE_HULLMODS = 6;
@@ -39,29 +38,19 @@ class NpcGenerationDataTest {
     @BeforeAll
     static void loadRealTree() throws Exception {
         RealSkillData.load();
-        NpcTestAnchors.install();
-    }
-
-    private static List<String> factions() {
-        List<String> factions = new ArrayList<>();
-        factions.add(null);
-        factions.addAll(SkillTags.FACTION_VOLUMES);
-        return factions;
     }
 
     @Test
-    void everyGeneratedTreeIsConnectedUsableAndStaysOutOfOtherVolumes() {
+    void everyGeneratedTreeIsConnectedUsableAndStaysInTheCoreVolume() {
         List<String> problems = new ArrayList<>();
         int combination = 0;
         for (Archetype archetype : NpcArchetypes.ALL) {
-            for (String faction : factions()) {
+            for (String designType : DESIGN_TYPES) {
                 for (int count : NODE_COUNTS) {
-                    String designType = DESIGN_TYPES.get(combination++ % DESIGN_TYPES.size());
-                    String label = archetype.name() + " / " + designType + " / " + faction + " / " + count;
+                    String label = archetype.name() + " / " + designType + " / " + count + " / " + combination++;
                     NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), count)
-                            .designType(designType).factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build()),
-                            new Random(label.hashCode()));
-                    check(label, build, archetype, faction, problems);
+                            .designType(designType).build()), new Random(label.hashCode()));
+                    check(label, build, archetype, problems);
                     long charged = build.steps().stream().filter(NpcBuildSimulator::isCharged).count();
                     if (charged != count) {
                         problems.add(label + ": allocated " + charged + " of " + count);
@@ -123,7 +112,7 @@ class NpcGenerationDataTest {
                         .designType("Midline").hullMods(new NpcHullMods(removable, Set.of()))
                         .freedOp(new NpcFreedOp(OP_PER_NODE, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT)).build()),
                         new Random(label.hashCode()));
-                check(label, build, archetype, null, problems);
+                check(label, build, archetype, problems);
                 long charged = build.steps().stream().filter(NpcBuildSimulator::isCharged).count();
                 List<String> stripped = NpcBuildSimulator.convertedHullModIds(build);
                 long expected = Math.min(NpcSkillTreeBuilder.MAX_NODE_COUNT, count + (long) stripped.size() * HULLMOD_OP / OP_PER_NODE);
@@ -143,9 +132,8 @@ class NpcGenerationDataTest {
         assertTrue(problems.isEmpty(), problems.size() + " problems:\n" + String.join("\n", problems));
     }
 
-    private static void check(String label, NpcTreeBuild build, Archetype archetype, String faction, List<String> problems) {
+    private static void check(String label, NpcTreeBuild build, Archetype archetype, List<String> problems) {
         ShipSkillData data = build.shipData();
-        boolean tasted = false;
         for (String nodeId : data.getAllocatedNodeIds()) {
             SkillNode node = SkillTree.get(nodeId);
             SkillTier tier = node.getType().getTier();
@@ -153,10 +141,9 @@ class NpcGenerationDataTest {
                 continue;
             }
             String volume = node.getVolume();
-            if (volume != null && !SkillTags.CORE_VOLUME.equals(volume) && !volume.equals(faction)) {
+            if (volume != null && !SkillTags.CORE_VOLUME.equals(volume)) {
                 problems.add(label + ": " + nodeId + " is in " + volume);
             }
-            tasted |= faction != null && faction.equals(volume) && (tier == SkillTier.NOTABLE || tier == SkillTier.KEYSTONE);
             if (node.getConnectedNodeIds().stream().noneMatch(data::isAllocated)) {
                 problems.add(label + ": " + nodeId + " is not connected");
             }
@@ -180,18 +167,5 @@ class NpcGenerationDataTest {
                 }
             }
         }
-        if (faction != null && data.getAllocatedNodeIds().size() > FACTION_TASTE_COUNT && !tasted && hasUsableNotable(faction, archetype)) {
-            problems.add(label + ": took no notable from its faction volume");
-        }
-    }
-
-    private static boolean hasUsableNotable(String faction, Archetype archetype) {
-        for (SkillNode node : SkillTree.topology().sortedById()) {
-            if (faction.equals(node.getVolume()) && (node.getType().getTier() == SkillTier.NOTABLE || node.getType().getTier() == SkillTier.KEYSTONE)
-                    && NodeRequirements.firstUnmet(node.effectiveTags(null), archetype.profile()) == null) {
-                return true;
-            }
-        }
-        return false;
     }
 }

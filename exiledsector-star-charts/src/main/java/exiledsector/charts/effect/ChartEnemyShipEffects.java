@@ -80,7 +80,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
 
     static void reinstall(CampaignFleetAPI fleet) {
         MemoryAPI memory = fleet == null ? null : fleet.getMemoryWithoutUpdate();
-        if (memory != null && (memory.getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY) != null || !NpcGrants.recorded(fleet).isEmpty())) {
+        if (memory != null && (memory.getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY) != null || NpcGrants.recorded(fleet).set(GRANT_ORIGIN) != null)) {
             ChartFleetMembers.installSkillTreeHullMod(fleet);
         }
     }

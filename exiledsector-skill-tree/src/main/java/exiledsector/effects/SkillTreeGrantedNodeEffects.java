@@ -94,7 +94,7 @@ public final class SkillTreeGrantedNodeEffects implements GrantedNodeEffects {
 
     private static EffectContribution contribution(AllocatedNode granted, ShipEffectContext context, String modIdPrefix) {
         SkillType type = granted.effectiveType();
-        GrantedNodeOrigin origin = new GrantedNodeOrigin(granted.node().getId());
+        GrantedNodeOrigin origin = new GrantedNodeOrigin(granted.node().getId(), type.getId(), granted.notable());
         Float temporarySeconds = type.getTemporaryAfterDeploymentSeconds();
         List<SkillTypeEffect> effects = type.effectsFor(context.hullSize()).stream().filter(effect -> effect.effect().appliesToNpcShips()).toList();
         if (AllocatedSkillEffects.isVanillaPassthrough(granted)) {

@@ -12,7 +12,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemType;
 import exiledsector.items.drop.FactionFleetDrops;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.skills.AnchorLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -41,7 +40,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -266,11 +264,6 @@ class AnchorJanusGateTest {
         janusObtained(false);
         assertEquals(List.of(), ShipTrees.openAnchorWormholes(data, 100));
         assertTrue(data.isAllocated("hegemony_2"));
-    }
-
-    @Test
-    void npcTreesStillTakeTheirVolumesAnchorBeforeJanus() {
-        assertNotNull(NpcItems.anchorFor("hegemony"));
     }
 
     @Test

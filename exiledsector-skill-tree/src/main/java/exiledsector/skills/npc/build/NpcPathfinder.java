@@ -10,6 +10,7 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TreeSearch;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
+import exiledsector.skills.tags.SkillTags;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,14 +21,12 @@ final class NpcPathfinder {
 
     private final NpcBuildContext context;
     private final NpcFit fit;
-    private final NpcFactionVolume factionVolume;
     private final NpcNodeScoring scoring;
     private final NpcChoiceOptions choiceOptions;
 
-    NpcPathfinder(NpcBuildContext context, NpcFit fit, NpcFactionVolume factionVolume, NpcNodeScoring scoring) {
+    NpcPathfinder(NpcBuildContext context, NpcFit fit, NpcNodeScoring scoring) {
         this.context = context;
         this.fit = fit;
-        this.factionVolume = factionVolume;
         this.scoring = scoring;
         this.choiceOptions = new NpcChoiceOptions(context);
     }
@@ -56,7 +55,7 @@ final class NpcPathfinder {
 
     private boolean traversable(SkillNode node, NpcFitState fitState, Map<String, SkillType> pickedOptions,
                                 NpcNodeScoring.SearchScores scores) {
-        if (context.shipData().isAllocated(node.getId()) || !factionVolume.allows(node.getVolume())) {
+        if (context.shipData().isAllocated(node.getId()) || !inCoreVolume(node)) {
             return false;
         }
         if (node.getType().getTier().isWormhole() || context.neverTaken(node.getType())) {
@@ -90,7 +89,10 @@ final class NpcPathfinder {
     }
 
     private String jumpTarget(SkillNode node) {
-        String partnerId = ShipTreeLinks.wormholePartner(context.shipData(), node);
-        return partnerId != null ? partnerId : factionVolume.exitThrough(node);
+        return ShipTreeLinks.wormholePartner(context.shipData(), node);
+    }
+
+    private static boolean inCoreVolume(SkillNode node) {
+        return node.getVolume() == null || SkillTags.CORE_VOLUME.equals(node.getVolume());
     }
 }
