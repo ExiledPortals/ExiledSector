@@ -4462,6 +4462,12 @@ effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|12.5	0	Strikecraft launched from this s
 effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|100.0	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
 effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|-10.0	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
 effect|STRIKECRAFT_GAIN_AFFINITY_BONUSES|-12.5	0	Strikecraft launched from this ship gain all of its non-logistics affinity bonuses.
+effect|STRIKECRAFT_GAIN_CRITICAL_STRIKE_BONUSES|1.0	0	Bonuses and penalties to this ship's critical strike chance and critical strike multiplier also apply to strikecraft launched from this ship.
+effect|STRIKECRAFT_GAIN_CRITICAL_STRIKE_BONUSES|10.0	0	Bonuses and penalties to this ship's critical strike chance and critical strike multiplier also apply to strikecraft launched from this ship.
+effect|STRIKECRAFT_GAIN_CRITICAL_STRIKE_BONUSES|12.5	0	Bonuses and penalties to this ship's critical strike chance and critical strike multiplier also apply to strikecraft launched from this ship.
+effect|STRIKECRAFT_GAIN_CRITICAL_STRIKE_BONUSES|100.0	0	Bonuses and penalties to this ship's critical strike chance and critical strike multiplier also apply to strikecraft launched from this ship.
+effect|STRIKECRAFT_GAIN_CRITICAL_STRIKE_BONUSES|-10.0	0	Bonuses and penalties to this ship's critical strike chance and critical strike multiplier also apply to strikecraft launched from this ship.
+effect|STRIKECRAFT_GAIN_CRITICAL_STRIKE_BONUSES|-12.5	0	Bonuses and penalties to this ship's critical strike chance and critical strike multiplier also apply to strikecraft launched from this ship.
 effect|STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT|1.0	1	<good>+1</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+1</good>. Combat readiness lost per deployment rises with it.
 effect|STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT|10.0	1	<good>+10</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+10</good>. Combat readiness lost per deployment rises with it.
 effect|STRIKECRAFT_OP_DEPLOYMENT_COST_FLAT|12.5	1	<good>+12.5</good> to deployment points and supplies to recover for every <hl>6</hl> ordnance points of strikecraft wings, at least <good>+12.5</good>. Combat readiness lost per deployment rises with it.

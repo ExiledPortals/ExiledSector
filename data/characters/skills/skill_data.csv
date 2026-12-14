@@ -1,0 +1,8 @@
+id,name,order,tier,reqPoints,reqPointsPerExtraSkill,description,author,combat officer,admiral,admin,tags,icon,
+exiledSector_weak_point_analysis,Weak Point Analysis,20010,0,,,,,TRUE,,,npc_only,graphics/exiledSector/skills/weak_point_analysis.png,
+exiledSector_component_tuning,Component Tuning,20020,0,,,,,TRUE,,,npc_only,graphics/exiledSector/skills/component_tuning.png,
+exiledSector_emitter_discipline,Emitter Discipline,20030,0,,,,,TRUE,,,npc_only,graphics/exiledSector/tree/base/aura_effect.png,
+exiledSector_low_tech_expertise,Low Tech Expertise,20040,0,,,,,TRUE,,,npc_only,graphics/exiledSector/items/node_blueprints/low_tech_mastery.png,
+exiledSector_midline_expertise,Midline Expertise,20050,0,,,,,TRUE,,,npc_only,graphics/exiledSector/items/node_blueprints/midline_mastery.png,
+exiledSector_high_tech_expertise,High Tech Expertise,20060,0,,,,,TRUE,,,npc_only,graphics/exiledSector/items/node_blueprints/high_tech_mastery.png,
+exiledSector_wing_marksmanship,Wing Marksmanship,20070,0,,,,,TRUE,,,npc_only,graphics/exiledSector/skills/wing_marksmanship.png,

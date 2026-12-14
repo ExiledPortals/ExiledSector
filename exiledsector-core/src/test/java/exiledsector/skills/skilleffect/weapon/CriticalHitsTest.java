@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -217,6 +218,43 @@ class CriticalHitsTest {
         assertSame(linkingCarrier.getMutableStats(), CriticalHits.chanceAndMultiplierStats(linked));
         assertSame(unlinked.getMutableStats(), CriticalHits.chanceAndMultiplierStats(unlinked));
         assertSame(linkingCarrier.getMutableStats(), CriticalHits.chanceAndMultiplierStats(linkingCarrier));
+    }
+
+    @Test
+    void strikecraftAddTheirCarriersBonusesOnlyWhenTheCarrierSharesThemAndDoesNotLinkThem() {
+        ShipAPI sharingCarrier = TestShip.withDynamic(CriticalHits.STRIKECRAFT_ADD_CARRIER_KEY, 1f);
+        ShipAPI linkingAndSharingCarrier = TestShip.withDynamic(CriticalHits.STRIKECRAFT_ADD_CARRIER_KEY, 1f);
+        linkingAndSharingCarrier.getMutableStats().getDynamic().getMod(CriticalHits.STRIKECRAFT_USE_CARRIER_KEY).modifyFlat("link", 1f);
+
+        assertSame(sharingCarrier.getMutableStats(), CriticalHits.addedCarrierStats(strikecraftLaunchedFrom(sharingCarrier)));
+        assertNull(CriticalHits.addedCarrierStats(strikecraftLaunchedFrom(linkingAndSharingCarrier)));
+        assertNull(CriticalHits.addedCarrierStats(strikecraftLaunchedFrom(TestShip.create())));
+        assertNull(CriticalHits.addedCarrierStats(sharingCarrier));
+    }
+
+    @Test
+    void carrierBonusesPoolWithTheStrikecraftsOwnAndTheBaseMultiplierCountsOnce() {
+        MutableShipStatsAPI strikecraft = TestStats.create();
+        MutableShipStatsAPI carrier = TestStats.create();
+        CriticalHits.Stat.CHANCE.bonus(strikecraft, WeaponScope.ALL).modifyFlat("own", 8f);
+        CriticalHits.Stat.CHANCE.bonus(carrier, WeaponScope.ALL).modifyFlat("carrier", 12f);
+        CriticalHits.Stat.CHANCE.bonus(carrier, WeaponScope.ALL).modifyPercent("carrierIncreased", 50f);
+        CriticalHits.Stat.DAMAGE_BONUS.bonus(carrier, WeaponScope.ALL).modifyFlat("carrierMultiplier", 25f);
+        WeaponAPI weapon = weapon(WeaponType.ENERGY, false);
+
+        assertEquals(30f, CriticalHits.chancePercent(strikecraft, carrier, weapon, null), 1e-4f);
+        assertEquals(35f, CriticalHits.damageBonusPercent(strikecraft, carrier, weapon), 1e-4f);
+        assertEquals(10f, CriticalHits.damageBonusPercent(strikecraft, null, weapon), 1e-4f);
+    }
+
+    @Test
+    void aLuckyCarrierMakesSharingStrikecraftLucky() {
+        MutableShipStatsAPI strikecraft = TestStats.create();
+        MutableShipStatsAPI carrier = TestStats.create();
+        carrier.getDynamic().getMod(CriticalHits.LUCKY_CHANCE_KEY).modifyFlat("lucky", 1f);
+
+        assertTrue(CriticalHits.hasLuckyChance(strikecraft, carrier));
+        assertFalse(CriticalHits.hasLuckyChance(strikecraft, null));
     }
 
     private static ShipAPI strikecraftLaunchedFrom(ShipAPI carrier) {

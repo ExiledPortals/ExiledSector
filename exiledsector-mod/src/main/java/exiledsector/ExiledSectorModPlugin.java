@@ -57,6 +57,8 @@ import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.custody.SocketLossListener;
 import exiledsector.items.hull.SectionFitMigration;
 import exiledsector.items.drop.UniqueSourceCheck;
+import exiledsector.officers.OfficerSkills;
+import exiledsector.officers.SleeperOfficerLevelup;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTreeDomain;
@@ -91,6 +93,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         loadLanguage();
         Global.getLogger(ExiledSectorModPlugin.class).info(ExiledSector.LOG_TAG + " loaded");
         localiseGameText();
+        SleeperOfficerLevelup.install();
         DOMAINS.forEach(ExiledSectorDomain::onApplicationLoad);
         CraftingBenchRefitButton.addButton();
         ExiledSectorSettings.register(DOMAINS);
@@ -98,6 +101,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         CsvIdList.loadAll();
         AuraReservations.load();
         ThemeTags.load();
+        OfficerSkills.load();
         DOMAINS.forEach(ExiledSectorDomain::loadData);
         ItemIdAliases.load();
         RetiredItemDefinitions.load();

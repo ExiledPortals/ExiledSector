@@ -241,3 +241,12 @@ never comes down.
 After the alarm, the vault loses 20% of its loot a day, down to 25%, and the pickets fly back to guard the depot,
 adding their loot to it. Taking the vault before the alarm reveals 3 lanes around the system in the atlas and lets you
 choose its prototype hull item from three, instead of getting one.
+
+### Sleeper Habitat
+
+A Sleeper Habitat holds three officers in cryosleep, and you can revive one of them for free. The other two are lost once
+you do. Each casket lists the officer skill its sleeper starts with, and the revived officer stays in your fleet after the run.
+
+Sleeper officers are the only officers who learn Exiled Sector's officer skills, which they are offered alongside
+vanilla's on every level-up until they know them all. They can reach one level higher and have one more elite skill than
+other officers.

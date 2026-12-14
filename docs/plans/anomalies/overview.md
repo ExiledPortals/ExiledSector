@@ -19,6 +19,7 @@ An anomaly is anything a star chart system holds beyond its ordinary layout, fle
 | Fear the Reaper | `fear_the_reaper.md` | none, refits the chart's fleets with tracking Reapers |
 | Mirrored Space | `mirrored_ranges.md` | none, mirrors weapon ranges in the fights the chart already has |
 | Scrap Armada | `scrap_armada.md` | none, gives the chart's fleets 5 d-mods and derelict crews |
+| Sleeper Habitat (built) | `../completed/anomalies/sleeper_habitat.md` | none, the player wakes one of three sleeper officers |
 | Fire Ship Hangar (needs Secrets of the Frontier) | `fire_ship_hangar.md` | none, adds a capturable objective launching Dram fire ships to the fights the chart already has |
 | Abyssal Shipyard, Research Complex and Storm (built, Abyssal Rift only) | `../completed/anomalies/abyssal_rift.md` | one each for the Shipyard and the Research Complex, their guards; none for the Storm |
 

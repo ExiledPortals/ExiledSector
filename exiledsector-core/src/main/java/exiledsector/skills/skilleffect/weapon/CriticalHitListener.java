@@ -75,7 +75,9 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
         }
         MutableShipStatsAPI critStats = ownerShip.getMutableStats();
         MutableShipStatsAPI chanceAndMultiplierStats = CriticalHits.chanceAndMultiplierStats(ownerShip);
-        float critShare = critShare(param, weapon, CriticalHits.chancePercent(chanceAndMultiplierStats, weapon, target), CriticalHits.hasLuckyChance(chanceAndMultiplierStats));
+        MutableShipStatsAPI carrierStats = CriticalHits.addedCarrierStats(ownerShip);
+        float critShare = critShare(param, weapon, CriticalHits.chancePercent(chanceAndMultiplierStats, carrierStats, weapon, target),
+                CriticalHits.hasLuckyChance(chanceAndMultiplierStats, carrierStats));
         if (critShare <= 0f) {
             return null;
         }
@@ -88,7 +90,7 @@ final class CriticalHitListener extends ShipCombatListener implements DamageDeal
             onCriticalStrike(0f);
             return null;
         }
-        float damageBonusPercent = CriticalHits.damageBonusPercent(chanceAndMultiplierStats, weapon) * CriticalHits.extraDamageTakenMult(target, shieldHit);
+        float damageBonusPercent = CriticalHits.damageBonusPercent(chanceAndMultiplierStats, carrierStats, weapon) * CriticalHits.extraDamageTakenMult(target, shieldHit);
         float damageMult = 1f + critShare * damageBonusPercent / 100f;
         if (damageMult == 1f) {
             return null;
