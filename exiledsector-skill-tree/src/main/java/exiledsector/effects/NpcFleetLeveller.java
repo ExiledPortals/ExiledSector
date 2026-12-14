@@ -48,6 +48,7 @@ import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.weapon.NpcFitFactSurvey;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.tags.ShipProfile;
@@ -361,7 +362,7 @@ public final class NpcFleetLeveller {
         return new NpcBuildRequest(shipProfile, designType, factionVolume, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
                 NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources,
                 fleetContext.grantedNodeIds())
-                .withFleetBuild(NpcWeaponShare.of(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
+                .withFleetBuild(NpcFitFactSurvey.shareOf(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
                 .withShipFit(NpcFitRoles.stored(fleetContext.fleetMemory(), member), jobId)
                 .withPersonality(expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random))
                 .withHullFrame(NpcHullFrame.of(member, shipProfile))

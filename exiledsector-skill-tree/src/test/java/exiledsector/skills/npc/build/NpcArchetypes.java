@@ -8,17 +8,23 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.ship.NpcFitFacts;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.ship.NpcWeaponShare.FittedWeapon;
 import exiledsector.skills.npc.ship.NpcWeaponShare.WingShares;
+import exiledsector.skills.npc.weapon.NpcFitFactSurvey;
+import exiledsector.skills.npc.weapon.VanillaWeaponData;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
 
+import org.json.JSONException;
+
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -85,10 +91,26 @@ public final class NpcArchetypes {
             Map.entry("trident_wing", new VanillaWing(WingRole.BOMBER, 4000f)));
 
     public record Archetype(String name, String variantId, ShipProfile profile, NpcWeaponShare weaponShare, NpcHullFrame hullFrame,
-                            NpcHullMods hullMods, NpcFreedOp freedOp, List<String> weaponIds) {
+                            NpcHullMods hullMods, NpcFreedOp freedOp, List<String> weaponIds, float fluxDissipation) {
 
         public NpcBuildRequest fitted(NpcBuildRequest request) {
-            return request.withFleetBuild(weaponShare, null).withHullFrame(hullFrame).withFittedWeapons(weaponIds, NpcBuildQuality.FACTION);
+            return fittedWith(request, weaponShare);
+        }
+
+        public NpcBuildRequest surveyed(NpcBuildRequest request) {
+            return fittedWith(request, surveyedWeaponShare());
+        }
+
+        private NpcBuildRequest fittedWith(NpcBuildRequest request, NpcWeaponShare fittedWeaponShare) {
+            return request.withFleetBuild(fittedWeaponShare, null).withHullFrame(hullFrame).withFittedWeapons(weaponIds, NpcBuildQuality.FACTION);
+        }
+
+        public NpcWeaponShare surveyedWeaponShare() {
+            return VanillaWeaponData.available() ? weaponShare.withFitFacts(fitFacts()) : weaponShare;
+        }
+
+        public NpcFitFacts fitFacts() {
+            return NpcFitFactSurvey.of(MOUNTED_WEAPONS_BY_VARIANT.getOrDefault(variantId, List.of()), fluxDissipation);
         }
 
         NpcBuildRequestFixture requestWithHullMods(int nodeCount) {
@@ -98,43 +120,52 @@ public final class NpcArchetypes {
 
     public static final List<Archetype> ALL = List.of(
             loadout("frigate_energy_shielded", "wolf_Assault", HullSize.FRIGATE, ShieldType.FRONT, 150f, 0)
+                    .dissipation(250f)
                     .slots("ENERGY/SMALL 3", "ENERGY/MEDIUM 1", "MISSILE/SMALL 2")
                     .removable("fluxdistributor=4")
                     .weapons("heavyblaster", "2 harpoon", "ioncannon", "2 pdlaser").archetype(),
             loadout("frigate_ballistic", "lasher_CS", HullSize.FRIGATE, ShieldType.FRONT, 300f, 0)
+                    .dissipation(240f)
                     .slots("MISSILE/SMALL 2", "BALLISTIC/SMALL 5")
                     .removable("blast_doors=4", "fluxdistributor=4")
                     .permanent("ballistic_rangefinder")
                     .weapons("2 lightdualac", "2 harpoon", "3 vulcan").archetype(),
             loadout("frigate_phase", "afflictor_Strike", HullSize.FRIGATE, ShieldType.PHASE, 400f, 0)
+                    .dissipation(460f)
                     .slots("MISSILE/SMALL 2", "HYBRID/SMALL 3")
                     .removable("hardened_subsystems=5", "fluxcoil=4", "adaptive_coils=5")
                     .permanent("phasefield", "delicate", "missleracks")
                     .weapons("2 amblaster", "2 reaper", "pdlaser").archetype(),
             loadout("frigate_phase_ballistic", "gremlin_Strike", HullSize.FRIGATE, ShieldType.PHASE, 450f, 0)
+                    .dissipation(170f)
                     .slots("BALLISTIC/SMALL 2", "MISSILE/SMALL 2")
                     .removable("missleracks=8")
                     .permanent("rugged")
                     .weapons("2 lightag", "2 atropos").archetype(),
             loadout("frigate_bays", "tempest_Attack", HullSize.FRIGATE, ShieldType.OMNI, 200f, 1)
+                    .dissipation(325f)
                     .slots("ENERGY/MEDIUM 2", "MISSILE/SMALL 1")
                     .removable("targetingunit=4", "missile_autoloader=8")
                     .weapons("pulselaser", "gravitonbeam", "sabot")
                     .wings("terminator_wing").archetype(),
             loadout("destroyer_lowtech", "enforcer_Assault", HullSize.DESTROYER, ShieldType.OMNI, 900f, 0)
+                    .dissipation(400f)
                     .slots("BALLISTIC/MEDIUM 5", "MISSILE/SMALL 4")
                     .removable("targetingunit=8", "fluxdistributor=8")
                     .weapons("2 sabot", "2 reaper", "2 heavyac", "heavymortar", "2 flak").archetype(),
             loadout("destroyer_shieldless", "berserker_Assault", HullSize.DESTROYER, ShieldType.NONE, 575f, 0)
+                    .dissipation(375f)
                     .slots("BALLISTIC/SMALL 4", "BALLISTIC/MEDIUM 3")
                     .permanent("automated", "rugged")
                     .weapons("3 heavymg", "4 lightmortar").archetype(),
             loadout("destroyer_carrier", "condor_Support", HullSize.DESTROYER, ShieldType.OMNI, 500f, 2)
+                    .dissipation(260f)
                     .slots("BALLISTIC/SMALL 2", "MISSILE/MEDIUM 1")
                     .hints(ShipTypeHints.CARRIER)
                     .weapons("salamanderpod", "2 lightac")
                     .wings("2 talon_wing").archetype(),
             loadout("destroyer_battlecarrier", "drover_Strike", HullSize.DESTROYER, ShieldType.FRONT, 400f, 2)
+                    .dissipation(285f)
                     .slots("BALLISTIC/SMALL 2", "MISSILE/SMALL 4")
                     .hints(ShipTypeHints.CARRIER, ShipTypeHints.COMBAT)
                     .removable("missleracks=12")
@@ -142,42 +173,50 @@ public final class NpcArchetypes {
                     .weapons("2 vulcan", "4 harpoon")
                     .wings("broadsword_wing", "dagger_wing").archetype(),
             loadout("cruiser_midline", "eagle_Assault", HullSize.CRUISER, ShieldType.FRONT, 1000f, 0)
+                    .dissipation(990f)
                     .slots("MISSILE/SMALL 2", "ENERGY/SMALL 5", "ENERGY/MEDIUM 3", "BALLISTIC/MEDIUM 3")
                     .removable("targetingunit=15", "missile_autoloader=20")
                     .weapons("2 heavyneedler", "2 atropos", "heavymortar", "ionbeam", "2 gravitonbeam", "2 pdlaser", "2 pdburst").archetype(),
             loadout("cruiser_hightech", "apogee_Balanced", HullSize.CRUISER, ShieldType.FRONT, 750f, 0)
+                    .dissipation(890f)
                     .slots("ENERGY/MEDIUM 3", "ENERGY/SMALL 3", "MISSILE/SMALL 1", "ENERGY/LARGE 1", "MISSILE/LARGE 1")
                     .removable("stabilizedshieldemitter=9", "targetingunit=15", "magazines=7")
                     .permanent("hiressensors", "surveying_equipment")
                     .weapons("autopulse", "locust", "sabot", "ioncannon", "ionbeam", "2 heavyburst", "2 pdburst").archetype(),
             loadout("cruiser_missile", "gryphon_Standard", HullSize.CRUISER, ShieldType.FRONT, 800f, 0)
+                    .dissipation(360f)
                     .slots("MISSILE/LARGE 1", "BALLISTIC/MEDIUM 1", "BALLISTIC/SMALL 5", "MISSILE/MEDIUM 2", "MISSILE/SMALL 3")
                     .removable("dedicated_targeting_core=15")
                     .weapons("hurricane", "3 reaper", "2 sabotpod", "hveldriver", "5 vulcan").archetype(),
             loadout("cruiser_phase", "doom_Strike", HullSize.CRUISER, ShieldType.PHASE, 1250f, 0)
+                    .dissipation(1070f)
                     .slots("MISSILE/MEDIUM 2", "UNIVERSAL/SMALL 4", "ENERGY/MEDIUM 2", "ENERGY/SMALL 4")
                     .removable("fluxbreakers=9", "missleracks=20", "targetingunit=15")
                     .permanent("phasefield", "delicate")
                     .weapons("4 sabot", "2 typhoon", "2 heavyblaster", "4 pdburst").archetype(),
             loadout("cruiser_carrier", "heron_Attack", HullSize.CRUISER, ShieldType.OMNI, 750f, 3)
+                    .dissipation(480f)
                     .slots("ENERGY/SMALL 6", "UNIVERSAL/MEDIUM 1")
                     .hints(ShipTypeHints.CARRIER)
                     .removable("targetingunit=15")
                     .weapons("hveldriver", "6 pdlaser")
                     .wings("3 thunder_wing").archetype(),
             loadout("cruiser_combat_hinted_carrier", "heron_Attack", HullSize.CRUISER, ShieldType.OMNI, 750f, 3)
+                    .dissipation(480f)
                     .slots("ENERGY/SMALL 6", "UNIVERSAL/MEDIUM 1")
                     .hints(ShipTypeHints.COMBAT)
                     .removable("targetingunit=15")
                     .weapons("hveldriver", "6 pdlaser")
                     .wings("3 thunder_wing").archetype(),
             loadout("capital_battleship", "onslaught_Standard", HullSize.CAPITAL_SHIP, ShieldType.FRONT, 1750f, 0)
+                    .dissipation(1100f)
                     .slots("BALLISTIC/MEDIUM 9", "BALLISTIC/SMALL 6", "BUILT_IN/LARGE 2", "BALLISTIC/LARGE 3", "MISSILE/MEDIUM 4")
                     .removable("insulatedengine=15", "armoredweapons=15", "dedicated_targeting_core=25", "auxiliarythrusters=20", "magazines=10")
                     .permanent("hbi")
                     .weapons("2 tpc", "4 annihilatorpod", "mark9", "2 lightac", "2 heavyac", "2 hveldriver", "2 devastator", "4 flak",
                             "4 vulcan", "dualflak").archetype(),
             loadout("capital_carrier", "astral_Elite", HullSize.CAPITAL_SHIP, ShieldType.FRONT, 900f, 6)
+                    .dissipation(780f)
                     .slots("ENERGY/SMALL 8", "MISSILE/LARGE 2", "ENERGY/MEDIUM 5")
                     .hints(ShipTypeHints.CARRIER)
                     .removable("expanded_deck_crew=25")
@@ -185,12 +224,14 @@ public final class NpcArchetypes {
                     .weapons("2 squall", "5 gravitonbeam", "4 pdlaser")
                     .wings("2 trident_wing", "2 longbow_wing", "2 broadsword_wing").archetype(),
             loadout("capital_battlecarrier", "legion_Strike", HullSize.CAPITAL_SHIP, ShieldType.FRONT, 1650f, 4)
+                    .dissipation(1000f)
                     .slots("BALLISTIC/LARGE 2", "COMPOSITE/MEDIUM 5", "BALLISTIC/SMALL 8")
                     .hints(ShipTypeHints.CARRIER, ShipTypeHints.COMBAT)
                     .removable("heavyarmor=40", "missleracks=30", "dedicated_targeting_core=25")
                     .weapons("5 sabotpod", "2 mark9", "6 vulcan")
                     .wings("4 piranha_wing").archetype(),
             loadout("capital_bays_gunship", "odyssey_Balanced", HullSize.CAPITAL_SHIP, ShieldType.OMNI, 1000f, 2)
+                    .dissipation(1500f)
                     .slots("SYNERGY/LARGE 1", "ENERGY/LARGE 2", "SYNERGY/MEDIUM 2", "MISSILE/MEDIUM 1", "ENERGY/SMALL 12")
                     .removable("targetingunit=25", "fluxdistributor=20", "defensive_targeting_array=10")
                     .permanent("hiressensors", "eccm")
@@ -199,18 +240,37 @@ public final class NpcArchetypes {
 
     public static final List<Archetype> IDENTITY_CASES = List.of(
             loadout("cruiser_phase_beam", "doom_Attack", HullSize.CRUISER, ShieldType.PHASE, 1250f, 0)
+                    .dissipation(910f)
                     .slots("MISSILE/MEDIUM 2", "UNIVERSAL/SMALL 4", "ENERGY/MEDIUM 2", "ENERGY/SMALL 4")
                     .weapons("4 lightneedler", "2 typhoon", "2 phasebeam", "2 pdburst").archetype(),
             loadout("cruiser_battlecarrier_railguns", "mora_Strike", HullSize.CRUISER, ShieldType.OMNI, 1250f, 3)
+                    .dissipation(450f)
                     .hints(ShipTypeHints.CARRIER, ShipTypeHints.COMBAT)
                     .slots("BALLISTIC/SMALL 8", "MISSILE/MEDIUM 2")
                     .weapons("3 railgun", "2 sabotpod", "3 vulcan").archetype(),
             loadout("cruiser_battlecarrier_torpedoes", "mora_Torpedo", HullSize.CRUISER, ShieldType.OMNI, 1250f, 3)
+                    .dissipation(200f)
                     .hints(ShipTypeHints.CARRIER, ShipTypeHints.COMBAT)
                     .slots("BALLISTIC/SMALL 8", "MISSILE/MEDIUM 2")
                     .weapons("3 lightac", "2 jackhammer", "3 vulcan").archetype());
 
+    private static final Map<String, List<NpcFitFactSurvey.FittedWeapon>> MOUNTED_WEAPONS_BY_VARIANT = mountedWeaponsByVariant();
+
     private NpcArchetypes() {
+    }
+
+    private static Map<String, List<NpcFitFactSurvey.FittedWeapon>> mountedWeaponsByVariant() {
+        if (!VanillaWeaponData.available()) {
+            return Map.of();
+        }
+        Set<String> variantIds = new TreeSet<>();
+        ALL.forEach(archetype -> variantIds.add(archetype.variantId()));
+        IDENTITY_CASES.forEach(archetype -> variantIds.add(archetype.variantId()));
+        try {
+            return VanillaWeaponData.mountedWeaponsByVariant(variantIds);
+        } catch (IOException | JSONException e) {
+            throw new IllegalStateException("Could not read the vanilla variants' weapon mounts", e);
+        }
     }
 
     public static Archetype named(String name) {
@@ -243,6 +303,7 @@ public final class NpcArchetypes {
         private final ShieldType shieldType;
         private final float armour;
         private final int fighterBays;
+        private float fluxDissipation;
         private final Set<ShipTypeHints> hints = EnumSet.noneOf(ShipTypeHints.class);
         private final Map<String, Integer> removableOpCosts = new TreeMap<>();
         private final Set<String> permanent = new TreeSet<>();
@@ -257,6 +318,11 @@ public final class NpcArchetypes {
             this.shieldType = shieldType;
             this.armour = armour;
             this.fighterBays = fighterBays;
+        }
+
+        Loadout dissipation(float variantFluxDissipation) {
+            fluxDissipation = variantFluxDissipation;
+            return this;
         }
 
         Loadout hints(ShipTypeHints... hullHints) {
@@ -320,7 +386,7 @@ public final class NpcArchetypes {
                     slotWeightByType);
             NpcHullMods hullMods = new NpcHullMods(removableOpCosts.keySet(), permanent);
             NpcFreedOp freedOp = new NpcFreedOp(opCostPerNode(hullSize), removableOpCosts, NpcSkillTreeBuilder.MAX_NODE_COUNT);
-            return new Archetype(name, variantId, profile, weaponShare, hullFrame, hullMods, freedOp, List.copyOf(weaponIds));
+            return new Archetype(name, variantId, profile, weaponShare, hullFrame, hullMods, freedOp, List.copyOf(weaponIds), fluxDissipation);
         }
 
         private WingShares wingShares() {

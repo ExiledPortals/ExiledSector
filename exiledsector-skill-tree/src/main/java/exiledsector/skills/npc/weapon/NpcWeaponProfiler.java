@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 final class NpcWeaponProfiler {
 
@@ -25,7 +27,11 @@ final class NpcWeaponProfiler {
     private static final Logger LOG = Logger.getLogger(NpcWeaponProfiler.class);
 
     private record MeasuredWeapon(WeaponSpecAPI spec, NpcWeaponFamily family, NpcWeaponMeasures measures, NpcWeaponOverride override,
-                                  boolean shapesPool) {
+                                  boolean shapesPool, NpcFireTraits fire) {
+
+        boolean shapesHitStrengthPool() {
+            return shapesPool && fire.countsHitStrength() && measures.hitStrength() > 0f;
+        }
     }
 
     private NpcWeaponProfiler() {
@@ -68,7 +74,7 @@ final class NpcWeaponProfiler {
         if (family == null) {
             return null;
         }
-        return new MeasuredWeapon(spec, family, measures, override, shapesPool(spec, fighterOnlyWeaponIds));
+        return new MeasuredWeapon(spec, family, measures, override, shapesPool(spec, fighterOnlyWeaponIds), NpcFireTraits.of(spec));
     }
 
     static boolean shapesPool(WeaponSpecAPI spec, Set<String> fighterOnlyWeaponIds) {
@@ -87,6 +93,7 @@ final class NpcWeaponProfiler {
         for (NpcWeaponAxis axis : NpcWeaponAxis.values()) {
             sortedPoolByAxis.put(axis, sortedNonZeroPool(sameSizeWeapons, axis));
         }
+        float[] sortedHitStrengthPool = sortedPool(sameSizeWeapons, MeasuredWeapon::shapesHitStrengthPool, weapon -> weapon.measures().hitStrength());
         for (MeasuredWeapon weapon : sameSizeWeapons) {
             Map<NpcWeaponAxis, Float> percentileByAxis = new EnumMap<>(NpcWeaponAxis.class);
             sortedPoolByAxis.forEach((axis, sortedPool) -> percentileByAxis.put(axis, percentile(weapon.measures().raw(axis), sortedPool)));
@@ -95,17 +102,22 @@ final class NpcWeaponProfiler {
                 scores = weapon.override().applyTo(scores);
             }
             NpcWeaponMeasures measures = weapon.measures();
+            float hitStrengthPercentile = weapon.fire().countsHitStrength() ? percentile(measures.hitStrength(), sortedHitStrengthPool) : 0f;
             profilesByWeaponId.put(weapon.spec().getWeaponId(), new NpcWeaponProfile(weapon.spec().getWeaponId(), weapon.spec().getSize(),
-                    weapon.family(), scores, measures.missileLike(), measures.guided(), measures.limitedAmmo()));
+                    weapon.family(), scores, measures.missileLike(), measures.guided(), measures.limitedAmmo(),
+                    weapon.fire().withHitStrengthPercentile(hitStrengthPercentile)));
         }
     }
 
     private static float[] sortedNonZeroPool(List<MeasuredWeapon> sameSizeWeapons, NpcWeaponAxis axis) {
+        return sortedPool(sameSizeWeapons, weapon -> weapon.shapesPool() && weapon.measures().raw(axis) > 0f, weapon -> weapon.measures().raw(axis));
+    }
+
+    private static float[] sortedPool(List<MeasuredWeapon> sameSizeWeapons, Predicate<MeasuredWeapon> pooled, ToDoubleFunction<MeasuredWeapon> rawValueOf) {
         List<Float> rawValues = new ArrayList<>();
         for (MeasuredWeapon weapon : sameSizeWeapons) {
-            float raw = weapon.measures().raw(axis);
-            if (weapon.shapesPool() && raw > 0f) {
-                rawValues.add(raw);
+            if (pooled.test(weapon)) {
+                rawValues.add((float) rawValueOf.applyAsDouble(weapon));
             }
         }
         float[] pool = new float[rawValues.size()];

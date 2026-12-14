@@ -15,7 +15,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLike, boolean guided, boolean limitedAmmo) {
+record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLike, boolean guided, boolean limitedAmmo, float hitStrength) {
 
     static final float BEAM_HIT_STRENGTH_SHARE = 0.5f;
     static final float BEAM_HARD_FLUX_SHARE = 0.25f;
@@ -58,7 +58,7 @@ record NpcWeaponMeasures(Map<NpcWeaponAxis, Float> rawByAxis, boolean missileLik
         rawByAxis.put(NpcWeaponAxis.POINT_DEFENSE, pointDefense(firing, hints, damageType, spec.getTurnRate()));
         rawByAxis.put(NpcWeaponAxis.RANGE, missileLike ? 0f : positive(spec.getMaxRange()));
         rawByAxis.put(NpcWeaponAxis.STRIKE, strike(firing, hints, damageType));
-        return new NpcWeaponMeasures(rawByAxis, missileLike, guided, firing.limitedAmmo());
+        return new NpcWeaponMeasures(rawByAxis, missileLike, guided, firing.limitedAmmo(), firing.hitStrength());
     }
 
     private record FiringStats(float dps, float sustainedDps, float fluxPerDamage, float hitStrength, float volleyDamage, float empPerSecond,

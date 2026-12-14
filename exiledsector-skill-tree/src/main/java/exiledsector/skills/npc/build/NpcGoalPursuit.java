@@ -7,6 +7,8 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcRangeBand;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
@@ -22,6 +24,7 @@ import java.util.function.Predicate;
 final class NpcGoalPursuit {
 
     static final float PAYOFF_WEIGHT = 3f;
+    static final int MAX_FIRST_GOALS = 2;
     private static final float UNBIASED = 1f;
 
     private final NpcBuildContext context;
@@ -31,6 +34,7 @@ final class NpcGoalPursuit {
     private final NpcPathAllocator allocator;
     private final NpcFactionVolume factionVolume;
     private String payoffNodeId;
+    private int firstGoalsTaken;
 
     NpcGoalPursuit(NpcBuildContext context, NpcNodeBudget budget, NpcNodeScoring scoring, NpcPathfinder pathfinder,
                    NpcPathAllocator allocator, NpcFactionVolume factionVolume) {
@@ -92,15 +96,18 @@ final class NpcGoalPursuit {
     }
 
     boolean pursueNextFirstGoal() {
-        if (!budget.canGrow()) {
+        if (firstGoalsTaken >= MAX_FIRST_GOALS || !budget.canGrow()) {
             return false;
         }
         NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
-        String goalNodeId = pickGoal(reach, candidates(reach, budget.remaining(), NpcGoalTier::isGoal), nodeId -> takenFirst(reach, nodeId));
+        String goalNodeId = pickGoal(reach, goalCandidates(reach, budget.directionAllowance()),
+                nodeId -> takenFirst(reach, nodeId) && suitsIdentityFirst(reach.effectiveType(nodeId)));
         if (goalNodeId == null) {
             return false;
         }
-        allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.GOAL, NpcBuildStep.PATH_TO_GOAL);
+        if (allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.GOAL, NpcBuildStep.PATH_TO_GOAL)) {
+            firstGoalsTaken++;
+        }
         return true;
     }
 
@@ -108,6 +115,18 @@ final class NpcGoalPursuit {
         SkillType option = reach.option(nodeId);
         return NpcNodeTags.takenFirstBy(context.node(nodeId).getType(), context.profile(), context.weaponShare())
                 || NpcNodeTags.takenFirstBy(option, context.profile(), context.weaponShare());
+    }
+
+    private boolean suitsIdentityFirst(SkillType effectiveType) {
+        NpcBuildIdentity identity = context.identity();
+        if (identity.bandFit(effectiveType) == NpcBuildIdentity.Fit.OFF) {
+            return false;
+        }
+        return identity.frame() != NpcBuildIdentity.Frame.PURE_CARRIER || !isRangeNode(effectiveType);
+    }
+
+    private static boolean isRangeNode(SkillType effectiveType) {
+        return effectiveType != null && NpcNodeTags.of(effectiveType).getOrDefault(NpcRangeBand.LONG.npcTag(), 0f) > 0f;
     }
 
     void tasteFactionVolume() {

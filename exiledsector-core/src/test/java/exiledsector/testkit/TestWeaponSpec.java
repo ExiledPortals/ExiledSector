@@ -17,6 +17,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -47,6 +48,8 @@ public final class TestWeaponSpec {
     private float fluxPerDamage;
     private float rateOfFire;
     private Object projectileSpec;
+    private float projectileSpeed;
+    private float spreadBuildup;
 
     private TestWeaponSpec() {
     }
@@ -148,6 +151,16 @@ public final class TestWeaponSpec {
         return this;
     }
 
+    public TestWeaponSpec projectileSpeed(float projectileSpeed) {
+        this.projectileSpeed = projectileSpeed;
+        return this;
+    }
+
+    public TestWeaponSpec spreadBuildup(float spreadPerShot) {
+        this.spreadBuildup = spreadPerShot;
+        return this;
+    }
+
     public TestWeaponSpec projectile(float damagePerProjectile) {
         ProjectileSpecAPI shotSpec = mock(ProjectileSpecAPI.class);
         DamageAPI damage = damageOf(damagePerProjectile);
@@ -217,6 +230,10 @@ public final class TestWeaponSpec {
         when(spec.getAmmoPerSecond()).thenReturn(ammoPerSecond);
         when(spec.getDerivedStats()).thenReturn(derived);
         when(spec.getProjectileSpec()).thenReturn(projectileSpec);
+        when(spec.getSpreadBuildup()).thenReturn(spreadBuildup);
+        if (projectileSpec instanceof ProjectileSpecAPI shotSpec) {
+            when(shotSpec.getMoveSpeed(any(), any())).thenReturn(projectileSpeed);
+        }
         return spec;
     }
 }

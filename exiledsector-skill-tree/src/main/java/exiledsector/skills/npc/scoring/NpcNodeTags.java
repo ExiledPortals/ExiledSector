@@ -13,7 +13,9 @@ import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -34,12 +36,13 @@ public final class NpcNodeTags {
     private static final String NEVER_COLUMN = "never";
     private static final String FIRST_COLUMN = "first";
     private static final String ALWAYS_NEVER = "true";
+    private static final String ALL_OF_SEPARATOR = "\\+";
     private static final float DEFAULT_WEIGHT = 1f;
     private static final Logger LOG = Logger.getLogger(NpcNodeTags.class);
     private static final CsvTable<Loaded> LOADED = new CsvTable<>(DATA_PATH, TYPE_COLUMN, LOG, Loaded.EMPTY, (csv, rows) -> parseTable(rows));
 
     private record Loaded(Map<String, Map<String, Float>> tagsByType, Set<String> neverTakenTypeIds,
-                          Map<String, Set<NpcRoleFact>> neverTakenFactsByType, Map<String, Set<NpcRoleFact>> firstFactsByType) {
+                          Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType, Map<String, List<Set<NpcRoleFact>>> firstFactsByType) {
         static final Loaded EMPTY = new Loaded(Map.of(), Set.of(), Map.of(), Map.of());
     }
 
@@ -53,8 +56,8 @@ public final class NpcNodeTags {
     private static Loaded parseTable(JSONArray rows) throws JSONException {
         Map<String, Map<String, Float>> tagsByType = new HashMap<>();
         Set<String> neverTakenTypeIds = new HashSet<>();
-        Map<String, Set<NpcRoleFact>> neverTakenFactsByType = new HashMap<>();
-        Map<String, Set<NpcRoleFact>> firstFactsByType = new HashMap<>();
+        Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType = new HashMap<>();
+        Map<String, List<Set<NpcRoleFact>>> firstFactsByType = new HashMap<>();
         CsvRows.forEachIdRow(rows, TYPE_COLUMN, (typeId, row) -> {
             Map<String, Float> tags = parseTags(typeId, ModCsv.text(row, TAGS_COLUMN));
             if (!tags.isEmpty()) {
@@ -64,14 +67,14 @@ public final class NpcNodeTags {
             if (ALWAYS_NEVER.equalsIgnoreCase(neverText)) {
                 neverTakenTypeIds.add(typeId);
             } else {
-                Set<NpcRoleFact> facts = parseFacts(typeId, NEVER_COLUMN, neverText);
-                if (!facts.isEmpty()) {
-                    neverTakenFactsByType.put(typeId, Set.copyOf(facts));
+                List<Set<NpcRoleFact>> factAlternatives = parseFacts(typeId, NEVER_COLUMN, neverText);
+                if (!factAlternatives.isEmpty()) {
+                    neverTakenFactsByType.put(typeId, factAlternatives);
                 }
             }
-            Set<NpcRoleFact> firstFacts = parseFacts(typeId, FIRST_COLUMN, ModCsv.text(row, FIRST_COLUMN));
-            if (!firstFacts.isEmpty()) {
-                firstFactsByType.put(typeId, Set.copyOf(firstFacts));
+            List<Set<NpcRoleFact>> firstFactAlternatives = parseFacts(typeId, FIRST_COLUMN, ModCsv.text(row, FIRST_COLUMN));
+            if (!firstFactAlternatives.isEmpty()) {
+                firstFactsByType.put(typeId, firstFactAlternatives);
             }
         });
         return new Loaded(Map.copyOf(tagsByType), Set.copyOf(neverTakenTypeIds), Map.copyOf(neverTakenFactsByType),
@@ -93,20 +96,29 @@ public final class NpcNodeTags {
         if (neverTaken(type)) {
             return true;
         }
-        return anyHolds(LOADED.get().neverTakenFactsByType().getOrDefault(type.getId(), Set.of()), profile, weaponShare);
+        return anyHolds(LOADED.get().neverTakenFactsByType().getOrDefault(type.getId(), List.of()), profile, weaponShare);
     }
 
     public static boolean takenFirstBy(SkillType type, ShipProfile profile, NpcWeaponShare weaponShare) {
-        return type != null && anyHolds(LOADED.get().firstFactsByType().getOrDefault(type.getId(), Set.of()), profile, weaponShare);
+        return type != null && anyHolds(LOADED.get().firstFactsByType().getOrDefault(type.getId(), List.of()), profile, weaponShare);
     }
 
-    private static boolean anyHolds(Set<NpcRoleFact> facts, ShipProfile profile, NpcWeaponShare weaponShare) {
-        for (NpcRoleFact fact : facts) {
-            if (fact.valueFor(profile, weaponShare) > 0f) {
+    private static boolean anyHolds(List<Set<NpcRoleFact>> factAlternatives, ShipProfile profile, NpcWeaponShare weaponShare) {
+        for (Set<NpcRoleFact> allOfFacts : factAlternatives) {
+            if (allHold(allOfFacts, profile, weaponShare)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean allHold(Set<NpcRoleFact> facts, ShipProfile profile, NpcWeaponShare weaponShare) {
+        for (NpcRoleFact fact : facts) {
+            if (fact.valueFor(profile, weaponShare) <= 0f) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static boolean isNpcTag(String tag) {
@@ -127,18 +139,30 @@ public final class NpcNodeTags {
         return weightByTag;
     }
 
-    static Set<NpcRoleFact> parseFacts(String typeId, String column, String factsText) {
-        Set<NpcRoleFact> facts = new HashSet<>();
+    public static List<Set<NpcRoleFact>> parseFacts(String typeId, String column, String factsText) {
+        List<Set<NpcRoleFact>> factAlternatives = new ArrayList<>();
         for (String entry : CsvRows.entries(factsText)) {
-            NpcRoleFact fact = NpcRoleFact.byId(entry.trim());
-            if (fact == null) {
-                LOG.warn("Ignoring " + column + " '" + entry.trim() + "' for " + typeId + " in " + DATA_PATH
-                        + ": expected ship facts from " + EnumKeys.keys(NpcRoleFact.class));
+            Set<NpcRoleFact> allOfFacts = parseAllOf(entry);
+            if (allOfFacts.isEmpty()) {
+                LOG.warn("Ignoring " + column + " '" + entry + "' for " + typeId + " in " + DATA_PATH
+                        + ": expected ship facts joined by + from " + EnumKeys.keys(NpcRoleFact.class));
                 continue;
+            }
+            factAlternatives.add(allOfFacts);
+        }
+        return List.copyOf(factAlternatives);
+    }
+
+    private static Set<NpcRoleFact> parseAllOf(String entry) {
+        Set<NpcRoleFact> facts = EnumSet.noneOf(NpcRoleFact.class);
+        for (String factId : entry.split(ALL_OF_SEPARATOR)) {
+            NpcRoleFact fact = NpcRoleFact.byId(factId.trim());
+            if (fact == null) {
+                return Set.of();
             }
             facts.add(fact);
         }
-        return facts;
+        return Collections.unmodifiableSet(facts);
     }
 
     static Set<String> positiveTags(SkillType type) {

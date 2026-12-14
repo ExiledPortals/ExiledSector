@@ -21,7 +21,7 @@ import exiledsector.skills.npc.build.NpcSkillTreeBuilder;
 import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.weapon.NpcFitFactSurvey;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
@@ -125,7 +125,7 @@ final class NpcFleetStep extends CampaignStep {
                 NpcFreedOp.of(member, hullMods), options.nodes(), NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null),
                 member.getHullSpec().getHullId(), NpcFocus.of(options.factionId(), member.getHullSpec().getShipSystemId(), member.getHullSpec().getShipDefenseId()),
                 List.of())
-                .withFleetBuild(NpcWeaponShare.of(member.getVariant()), Map.of())
+                .withFleetBuild(NpcFitFactSurvey.shareOf(member.getVariant()), Map.of())
                 .withPersonality(Personalities.RECKLESS)
                 .withHullFrame(NpcHullFrame.of(member, ShipProfile.of(member)))
                 .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), NpcBuildQuality.FACTION);
