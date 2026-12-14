@@ -35,6 +35,7 @@ final class NpcFluxLoop {
     private final boolean capacitorsFirst;
     private final int reservedOp;
     private final float mountWeightFloor;
+    private final Set<String> protectedSlotIds;
 
     record Reading(NpcFluxUnit unit, List<WeaponSpecAPI> weapons, float flux, float cost, float value, NpcFluxStanding standing) {
 
@@ -44,7 +45,16 @@ final class NpcFluxLoop {
     }
 
     record Setup(NpcFluxJudge judge, NpcFluxMeter meter, NpcFluxBand band, NpcOrdnance ordnance, List<WeaponSpecAPI> palette,
-                 boolean capacitorsFirst, int reservedOp) {
+                 boolean capacitorsFirst, int reservedOp, Set<String> protectedSlotIds) {
+
+        Setup {
+            protectedSlotIds = Set.copyOf(protectedSlotIds);
+        }
+
+        Setup(NpcFluxJudge judge, NpcFluxMeter meter, NpcFluxBand band, NpcOrdnance ordnance, List<WeaponSpecAPI> palette, boolean capacitorsFirst,
+              int reservedOp) {
+            this(judge, meter, band, ordnance, palette, capacitorsFirst, reservedOp, Set.of());
+        }
     }
 
     NpcFluxLoop(ShipVariantAPI variant, List<NpcFluxUnit> units, List<WeaponSpecAPI> builtInWeapons, Setup setup) {
@@ -57,6 +67,7 @@ final class NpcFluxLoop {
         this.palette = List.copyOf(setup.palette());
         this.capacitorsFirst = setup.capacitorsFirst();
         this.reservedOp = setup.reservedOp();
+        this.protectedSlotIds = setup.protectedSlotIds();
         float fixedFlux = 0f;
         for (WeaponSpecAPI builtIn : builtInWeapons) {
             fixedFlux += meter.fluxPerSecond(builtIn);
@@ -153,7 +164,7 @@ final class NpcFluxLoop {
         List<Reading> removalOrder = new ArrayList<>(candidates);
         removalOrder.sort(REMOVAL_ORDER);
         for (Reading candidate : removalOrder) {
-            if (candidate.weapons().stream().anyMatch(judge::protects)) {
+            if (isProtected(candidate)) {
                 continue;
             }
             boolean clearOnly = judge.clearsStrays() && candidate.standing() == NpcFluxStanding.STRAY;
@@ -164,6 +175,10 @@ final class NpcFluxLoop {
             }
         }
         return false;
+    }
+
+    private boolean isProtected(Reading reading) {
+        return reading.weapons().stream().anyMatch(judge::protects) || reading.unit().slotIds().stream().anyMatch(protectedSlotIds::contains);
     }
 
     WeaponSpecAPI replacementFor(Reading candidate) {
@@ -324,7 +339,7 @@ final class NpcFluxLoop {
                 return;
             }
             fitted.sort(REMOVAL_ORDER);
-            Reading removed = fitted.stream().filter(reading -> reading.weapons().stream().noneMatch(judge::protects) && keepsFocus(reading, null))
+            Reading removed = fitted.stream().filter(reading -> !isProtected(reading) && keepsFocus(reading, null))
                     .findFirst().orElse(fitted.get(0));
             refit(removed, null);
         }

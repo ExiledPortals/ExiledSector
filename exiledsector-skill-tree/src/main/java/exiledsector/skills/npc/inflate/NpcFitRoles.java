@@ -44,6 +44,10 @@ public final class NpcFitRoles {
         return fitRoleId;
     }
 
+    public static void store(MemoryAPI fleetMemory, FleetMemberAPI member, String fitRoleId) {
+        of(fleetMemory).put(member.getId(), fitRoleId);
+    }
+
     public static String stored(MemoryAPI fleetMemory, FleetMemberAPI member) {
         Object storedRoles = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
         return storedRoles instanceof Map<?, ?> rolesByMemberId && rolesByMemberId.get(member.getId()) instanceof String roleId ? roleId : null;

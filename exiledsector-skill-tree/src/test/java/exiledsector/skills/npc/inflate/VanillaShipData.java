@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.inflate;
 
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
@@ -31,7 +32,7 @@ import java.util.stream.Stream;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-final class VanillaShipData {
+public final class VanillaShipData {
 
     private static final Path HULLS_FOLDER = VanillaWeaponData.GAME_DATA_FOLDER.resolve("hulls");
     private static final Path SKINS_FOLDER = HULLS_FOLDER.resolve("skins");
@@ -42,13 +43,13 @@ final class VanillaShipData {
     private static final Set<WeaponType> UNFITTABLE_SLOT_TYPES = Set.of(WeaponType.DECORATIVE, WeaponType.SYSTEM, WeaponType.LAUNCH_BAY,
             WeaponType.STATION_MODULE);
 
-    record Hull(String hullId, ShipHullSpecAPI spec, int ordnancePoints, Set<String> tags) {
+    public record Hull(String hullId, ShipHullSpecAPI spec, int ordnancePoints, Set<String> tags) {
     }
 
-    record StockVariant(String variantId, String hullId, Map<String, String> weaponIdsBySlot, int vents, int capacitors) {
+    public record StockVariant(String variantId, String hullId, Map<String, String> weaponIdsBySlot, int vents, int capacitors) {
     }
 
-    private record HullSource(JSONArray slots, Map<String, String> builtInWeapons, int ordnancePoints, Set<String> tags) {
+    private record HullSource(JSONArray slots, Map<String, String> builtInWeapons, int ordnancePoints, Set<String> tags, HullSize hullSize) {
     }
 
     private final Map<String, Hull> hullsById;
@@ -61,7 +62,7 @@ final class VanillaShipData {
         this.ordnanceByWeapon = ordnanceByWeapon;
     }
 
-    static VanillaShipData load() throws IOException, JSONException {
+    public static VanillaShipData load() throws IOException, JSONException {
         Map<String, Integer> ordnanceByHull = new TreeMap<>();
         Map<String, Set<String>> tagsByHull = new TreeMap<>();
         for (Map<String, String> row : VanillaWeaponData.csvRows(SHIP_DATA_FILE)) {
@@ -76,7 +77,8 @@ final class VanillaShipData {
             JSONObject ship = VanillaWeaponData.readLenientJson(shipFile);
             String hullId = ship.optString("hullId");
             sources.put(hullId, new HullSource(ship.optJSONArray("weaponSlots"), stringMap(ship.optJSONObject("builtInWeapons")),
-                    ordnanceByHull.getOrDefault(hullId, 0), tagsByHull.getOrDefault(hullId, Set.of())));
+                    ordnanceByHull.getOrDefault(hullId, 0), tagsByHull.getOrDefault(hullId, Set.of()),
+                    EnumKeys.parseOr(HullSize.class, ship.optString("hullSize"), HullSize.DEFAULT)));
         }
         for (Path skinFile : files(SKINS_FOLDER, ".skin")) {
             JSONObject skin = VanillaWeaponData.readLenientJson(skinFile);
@@ -94,11 +96,11 @@ final class VanillaShipData {
         return new VanillaShipData(hullsById, stockVariants(hullsById), ordnanceByWeapon);
     }
 
-    Map<String, Hull> hullsById() {
+    public Map<String, Hull> hullsById() {
         return hullsById;
     }
 
-    List<StockVariant> variants() {
+    public List<StockVariant> variants() {
         return variants;
     }
 
@@ -106,7 +108,7 @@ final class VanillaShipData {
         return weapon == null ? 0f : ordnanceByWeapon.getOrDefault(weapon.getWeaponId(), 0f);
     }
 
-    Map<String, Set<String>> knownHullIdsByFaction() throws IOException, JSONException {
+    public Map<String, Set<String>> knownHullIdsByFaction() throws IOException, JSONException {
         Map<String, Set<String>> knownByFaction = new TreeMap<>();
         for (Path factionFile : files(FACTIONS_FOLDER, ".faction")) {
             JSONObject faction = VanillaWeaponData.readLenientJson(factionFile);
@@ -145,11 +147,11 @@ final class VanillaShipData {
         builtInWeapons.putAll(stringMap(skin.optJSONObject("builtInWeapons")));
         JSONArray skinTags = skin.optJSONArray("tags");
         Set<String> tags = skinTags == null ? base.tags() : new HashSet<>(VanillaWeaponData.strings(skinTags));
-        return new HullSource(slots, builtInWeapons, skin.optInt("ordnancePoints", base.ordnancePoints()), tags);
+        return new HullSource(slots, builtInWeapons, skin.optInt("ordnancePoints", base.ordnancePoints()), tags, base.hullSize());
     }
 
     private static ShipHullSpecAPI hullSpec(String hullId, HullSource source) {
-        TestHullSpec hull = TestHullSpec.hullSpec(hullId).ordnancePoints(source.ordnancePoints());
+        TestHullSpec hull = TestHullSpec.hullSpec(hullId).hullSize(source.hullSize()).ordnancePoints(source.ordnancePoints());
         source.builtInWeapons().forEach(hull::builtInWeapon);
         for (int index = 0; source.slots() != null && index < source.slots().length(); index++) {
             JSONObject slotJson = source.slots().optJSONObject(index);

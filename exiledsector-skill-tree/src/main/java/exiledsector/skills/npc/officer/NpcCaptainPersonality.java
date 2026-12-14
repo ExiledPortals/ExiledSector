@@ -12,7 +12,7 @@ public final class NpcCaptainPersonality {
     static final String STRIKE_JOB = "strike";
     static final String DISTRACTION_JOB = "distraction";
     static final String ARTILLERY_JOB = "artillery";
-    static final String SUPPORT_JOB = "support";
+    static final String SUPPORT_JOB = NpcShipJobs.SUPPORT;
     static final Set<String> AGGRESSIVE_JOBS = Set.of(STRIKE_JOB, DISTRACTION_JOB);
     static final Set<String> BACKLINE_JOBS = Set.of(ARTILLERY_JOB, SUPPORT_JOB, NpcShipJobs.PURE_CARRIER);
     static final Set<String> FRONT_JOBS = Set.of(NpcShipJobs.ANCHOR, NpcShipJobs.LINE);

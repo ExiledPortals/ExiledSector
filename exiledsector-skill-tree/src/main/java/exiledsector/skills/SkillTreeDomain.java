@@ -91,6 +91,7 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.npc.elite.NpcEliteAuraTable;
 import exiledsector.skills.npc.elite.NpcEliteShips;
+import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
@@ -281,6 +282,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public void onNewGame() {
         NpcFleetThemeRoll.markThemedFromStart(Global.getSector());
+        NpcFleetAudits.markAuditedFromStart(Global.getSector());
         NpcInflaterPlugin.register(Global.getSector());
     }
 
@@ -297,6 +299,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         sector.addTransientScript(npcFleetSweep);
         sector.addTransientListener(new NpcFleetDialogListener(npcFleetSweep));
         NpcFleetThemeRoll.markOlderFleetsUnthemed(sector);
+        NpcFleetAudits.markOlderFleetsAudited(sector);
         NpcFleetThemeListener.register(sector);
         NpcInflaterPlugin.register(sector);
         NpcInflaterAdoption.adoptAll(sector);

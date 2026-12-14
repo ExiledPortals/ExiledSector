@@ -19,7 +19,7 @@ public enum NpcPaletteLean implements NpcPaletteBias {
     static final int FAVOURED = 1;
     private static final Map<String, NpcPaletteLean> LEAN_BY_JOB = Map.of(
             "artillery", LONG_RANGE,
-            "support", POINT_DEFENSE,
+            NpcShipJobs.SUPPORT, POINT_DEFENSE,
             "escort", POINT_DEFENSE,
             "strike", STRIKE,
             "distraction", STRIKE);

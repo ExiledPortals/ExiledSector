@@ -18,7 +18,7 @@ class NpcFluxFitTest {
 
     private static final Set<Class<?>> PLAIN_DATA = Set.of(boolean.class, int.class, float.class, String.class, Float.class, Integer.class,
             WeaponSpecAPI.class);
-    private static final Set<Class<?>> CONTAINERS = Set.of(List.class, Map.class);
+    private static final Set<Class<?>> CONTAINERS = Set.of(List.class, Map.class, Set.class);
 
     @Test
     void aPendingFitHoldsOnlyPlainDataSoItCannotKeepAFleetAlive() {

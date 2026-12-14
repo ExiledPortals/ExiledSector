@@ -6,12 +6,15 @@ import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.loot.FleetFactions;
+import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.flux.NpcFluxFit;
 import exiledsector.skills.npc.level.NpcBuildQuality;
@@ -19,16 +22,20 @@ import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 final class NpcWeaponStep {
 
     static final String FIT_ROLE_SEED = "fit role";
     static final String SYMMETRY_SEED = "symmetry";
+    static final int AVAILABLE_COUNT = 1000;
 
     private final CampaignFleetAPI fleet;
     private final NpcFleetDoctrine doctrine;
@@ -77,6 +84,7 @@ final class NpcWeaponStep {
 
     void finishFits(Collection<FleetMemberAPI> fittedMembers) {
         NpcOrdnance ordnance = new NpcCommanderOrdnance(fleet.getCommander());
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         for (ShipFit shipFit : fitsByMember.values()) {
             if (!fittedMembers.contains(shipFit.member())) {
                 continue;
@@ -84,8 +92,9 @@ final class NpcWeaponStep {
             ShipVariantAPI fitted = shipFit.member().getVariant();
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
+            Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
             NpcFluxBalance.afterFit(fleet, shipFit.member(),
-                    NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality));
+                    NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality, swappedSlotIds));
         }
     }
 
@@ -97,6 +106,21 @@ final class NpcWeaponStep {
         boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
         return new ShipFit(member, template, NpcTemplateHullMods.of(template),
                 NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality)), asymmetric);
+    }
+
+    NpcFluxFit rebuiltFluxFit(FleetMemberAPI member, List<WeaponSpecAPI> knownWeapons) {
+        ShipFit shipFit = fitFor(member);
+        List<AvailableWeapon> palette = new ArrayList<>();
+        knownWeapons.forEach(weapon -> palette.add(new DefaultFleetInflater.AvailableWeaponImpl(weapon, AVAILABLE_COUNT)));
+        Map<String, String> swaps = NpcFleetAudits.swapsOf(fleet.getMemoryWithoutUpdate(), member);
+        Set<String> swappedSlotIds = new HashSet<>();
+        swaps.forEach((slotId, weaponId) -> {
+            if (weaponId.equals(member.getVariant().getWeaponId(slotId))) {
+                swappedSlotIds.add(slotId);
+            }
+        });
+        return NpcFluxFit.of(member.getVariant(), NpcWeaponPalette.ordered(palette, shipFit.paletteBiases()), shipFit.asymmetric(),
+                new NpcCommanderOrdnance(fleet.getCommander()), buildQuality, swappedSlotIds);
     }
 
     private static boolean commandedByThePlayer(CampaignFleetAPI fleet) {

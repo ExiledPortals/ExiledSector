@@ -9,13 +9,18 @@ import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
+import exiledsector.skills.npc.flux.NpcFluxFit;
+import exiledsector.skills.npc.splash.NpcSplashStops;
+import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 public class NpcFleetInflater extends DefaultFleetInflater {
 
@@ -49,6 +54,75 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             memberToFitAlone = null;
         }
         return false;
+    }
+
+    public boolean fitsThroughWeaponStep(CampaignFleetAPI fleet) {
+        return NpcWeaponStep.appliesTo(fleet, p == null ? null : p.factionId);
+    }
+
+    public boolean canRefitAlone(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        ShipVariantAPI variant = member.getVariant();
+        return !forcesAutofit(fleet) && variant != null && variant.getOriginalVariant() != null && member.getHullSpec() != null
+                && autofits(member, isPlayerFaction(fleet));
+    }
+
+    public List<WeaponSpecAPI> knownWeapons(CampaignFleetAPI fleet) {
+        FactionAPI faction = paletteFaction(fleet);
+        Set<String> knownWeaponIds = faction == null ? null : faction.getKnownWeapons();
+        if (knownWeaponIds == null) {
+            return List.of();
+        }
+        Integer maxTier = NpcInflaterMaxTier.of(p);
+        Long timestamp = p == null ? null : p.timestamp;
+        List<WeaponSpecAPI> known = new ArrayList<>();
+        for (String weaponId : new TreeSet<>(knownWeaponIds)) {
+            WeaponSpecAPI weapon = faction.isWeaponKnownAt(weaponId, timestamp) ? Global.getSettings().getWeaponSpec(weaponId) : null;
+            if (weapon != null && (maxTier == null || weapon.getTier() <= maxTier) && !NpcSplashStops.stops(weapon)) {
+                known.add(weapon);
+            }
+        }
+        return known;
+    }
+
+    public static boolean fitsAsymmetric(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        return NpcWeaponStep.start(fleet).fitFor(member).asymmetric();
+    }
+
+    public static NpcOrdnance ordnanceOf(CampaignFleetAPI fleet) {
+        return new NpcCommanderOrdnance(fleet.getCommander());
+    }
+
+    public static boolean everyShipAutomated(CampaignFleetAPI fleet) {
+        List<FleetMemberAPI> members = fleet.getFleetData() == null ? List.of() : fleet.getFleetData().getMembersListCopy();
+        for (FleetMemberAPI member : members) {
+            if (member.getVariant() == null || !ShipProfile.automated(member.getVariant())) {
+                return false;
+            }
+        }
+        return !members.isEmpty();
+    }
+
+    public static NpcFluxFit rebuiltFluxFit(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        if (!(fleet.getInflater() instanceof NpcFleetInflater inflater) || !inflater.fitsThroughWeaponStep(fleet) || !fittedHere(fleet, member)) {
+            return null;
+        }
+        return NpcWeaponStep.start(fleet).rebuiltFluxFit(member, inflater.knownWeapons(fleet));
+    }
+
+    private static boolean fittedHere(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        ShipVariantAPI variant = member.getVariant();
+        String hullVariantId = variant == null ? null : variant.getHullVariantId();
+        return hullVariantId != null && fleet.getId() != null && hullVariantId.startsWith(fleet.getId() + "_") && member.getHullSpec() != null
+                && autofits(member, false);
+    }
+
+    public void refit(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        memberToFitAlone = member;
+        try {
+            inflate(fleet);
+        } finally {
+            memberToFitAlone = null;
+        }
     }
 
     @Override
@@ -109,8 +183,8 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         if (palette != unorderedPalette || currMember != paletteMember) {
             unorderedPalette = palette;
             paletteMember = currMember;
-            weaponStep.offerPalette(currMember, palette);
             orderedPalette = NpcWeaponPalette.ordered(palette, currentShipFit().paletteBiases());
+            weaponStep.offerPalette(currMember, orderedPalette);
         }
         return orderedPalette;
     }
@@ -146,7 +220,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
     }
 
     private void finishFits(CampaignFleetAPI fleet, List<FleetMemberAPI> members, List<FleetMemberAPI> fitting) {
-        boolean fleetComplete = memberToFitAlone == null;
+        boolean fleetComplete = memberToFitAlone == null || fleet.isInflated();
         for (int memberIndex = 0; memberIndex < members.size(); memberIndex++) {
             FleetMemberAPI member = members.get(memberIndex);
             ShipVariantAPI variant = member.getVariant();
@@ -196,8 +270,12 @@ public class NpcFleetInflater extends DefaultFleetInflater {
     }
 
     private boolean isPlayerFaction(CampaignFleetAPI fleet) {
-        FactionAPI faction = p != null && p.factionId != null && Global.getSector() != null ? Global.getSector().getFaction(p.factionId) : fleet.getFaction();
+        FactionAPI faction = paletteFaction(fleet);
         return faction != null && faction.isPlayerFaction();
+    }
+
+    private FactionAPI paletteFaction(CampaignFleetAPI fleet) {
+        return p != null && p.factionId != null && Global.getSector() != null ? Global.getSector().getFaction(p.factionId) : fleet.getFaction();
     }
 
     private static boolean forcesAutofit(CampaignFleetAPI fleet) {
