@@ -2,6 +2,7 @@ package exiledsector.testkit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -315,7 +316,9 @@ public final class TestVariant {
                     fluxCapacitors = (Integer) arguments[0];
                     return null;
                 case "computeOPCost":
-                    return opCost((MutableCharacterStatsAPI) arguments[0]);
+                    return opCost((MutableCharacterStatsAPI) arguments[0], TestStats.forVariant((ShipVariantAPI) invocation.getMock()));
+                case "getStatsForOpCosts":
+                    return TestStats.forVariant((ShipVariantAPI) invocation.getMock());
                 case "getWeaponId":
                     return weaponIdsBySlot.get((String) arguments[0]);
                 case "getWeaponSpec":
@@ -379,13 +382,13 @@ public final class TestVariant {
             weaponIdsBySlot.put(slotId, weaponSpec.getWeaponId());
         }
 
-        private int opCost(MutableCharacterStatsAPI characterStats) {
+        private int opCost(MutableCharacterStatsAPI characterStats, MutableShipStatsAPI statsForOpCosts) {
             float opCost = fluxVents + fluxCapacitors;
             for (Map.Entry<String, String> fittedWeapon : weaponIdsBySlot.entrySet()) {
                 WeaponSlotAPI slot = hullSpec.getWeaponSlotAPI(fittedWeapon.getKey());
                 WeaponSpecAPI weaponSpec = weaponSpec(fittedWeapon.getValue());
                 if (weaponSpec != null && (slot == null || !slot.isBuiltIn())) {
-                    opCost += weaponSpec.getOrdnancePointCost(characterStats, null);
+                    opCost += weaponSpec.getOrdnancePointCost(characterStats, statsForOpCosts);
                 }
             }
             for (String hullModId : hullMods) {

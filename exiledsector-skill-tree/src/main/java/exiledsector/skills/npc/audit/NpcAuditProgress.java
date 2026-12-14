@@ -20,18 +20,20 @@ record NpcAuditProgress(int attempts, int kept, List<String> triedMemberIds, Lis
     static final String TRIAL_PASSING = "trialPassing";
     static final String TRIAL_JOB = "trialJob";
     static final String TRIAL_ROLE = "trialRole";
-    static final String TRIAL_KEPT_SLOTS = "trialKeptSlots";
+    static final String TRIAL_SWAPPED_SLOTS = "trialSwappedSlots";
+    static final String TRIAL_OTHER_MOUNTS = "trialOtherMounts";
+    static final int UNCOUNTED_MOUNTS = -1;
 
     record Trial(String memberId, String checkId, float shortfallBefore, List<String> passingCheckIds, String previousJobId, String previousRoleId,
-                 List<String> keptSlotIds) {
+                 List<String> swappedSlotIds, int otherFilledMounts) {
 
         Trial {
             passingCheckIds = List.copyOf(passingCheckIds);
-            keptSlotIds = List.copyOf(keptSlotIds);
+            swappedSlotIds = List.copyOf(swappedSlotIds);
         }
 
         Trial(String memberId, String checkId, float shortfallBefore, List<String> passingCheckIds, String previousJobId, String previousRoleId) {
-            this(memberId, checkId, shortfallBefore, passingCheckIds, previousJobId, previousRoleId, List.of());
+            this(memberId, checkId, shortfallBefore, passingCheckIds, previousJobId, previousRoleId, List.of(), UNCOUNTED_MOUNTS);
         }
     }
 
@@ -71,9 +73,10 @@ record NpcAuditProgress(int attempts, int kept, List<String> triedMemberIds, Lis
             if (trial.previousRoleId() != null) {
                 encoded.put(TRIAL_ROLE, trial.previousRoleId());
             }
-            if (!trial.keptSlotIds().isEmpty()) {
-                encoded.put(TRIAL_KEPT_SLOTS, String.join(LIST_SEPARATOR, trial.keptSlotIds()));
+            if (!trial.swappedSlotIds().isEmpty()) {
+                encoded.put(TRIAL_SWAPPED_SLOTS, String.join(LIST_SEPARATOR, trial.swappedSlotIds()));
             }
+            encoded.put(TRIAL_OTHER_MOUNTS, Integer.toString(trial.otherFilledMounts()));
         }
         return encoded;
     }
@@ -83,7 +86,7 @@ record NpcAuditProgress(int attempts, int kept, List<String> triedMemberIds, Lis
         if (encoded.get(TRIAL_MEMBER) instanceof String memberId && encoded.get(TRIAL_CHECK) instanceof String checkId) {
             trial = new Trial(memberId, checkId, parseFloat(encoded.get(TRIAL_SHORTFALL)), list(encoded.get(TRIAL_PASSING)),
                     encoded.get(TRIAL_JOB) instanceof String jobId ? jobId : null, encoded.get(TRIAL_ROLE) instanceof String roleId ? roleId : null,
-                    list(encoded.get(TRIAL_KEPT_SLOTS)));
+                    list(encoded.get(TRIAL_SWAPPED_SLOTS)), mountCount(encoded.get(TRIAL_OTHER_MOUNTS)));
         }
         return new NpcAuditProgress(parseInt(encoded.get(ATTEMPTS)), parseInt(encoded.get(KEPT)), list(encoded.get(TRIED)), list(encoded.get(CHECKS)),
                 trial);
@@ -91,6 +94,10 @@ record NpcAuditProgress(int attempts, int kept, List<String> triedMemberIds, Lis
 
     private static List<String> list(Object encoded) {
         return encoded instanceof String text && !text.isEmpty() ? Arrays.asList(text.split(LIST_SEPARATOR)) : List.of();
+    }
+
+    private static int mountCount(Object encoded) {
+        return encoded instanceof String ? parseInt(encoded) : UNCOUNTED_MOUNTS;
     }
 
     private static int parseInt(Object encoded) {

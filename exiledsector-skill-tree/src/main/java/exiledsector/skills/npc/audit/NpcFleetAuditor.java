@@ -62,11 +62,12 @@ final class NpcFleetAuditor {
     }
 
     static boolean keeps(NpcAuditedFleet fleet, NpcAuditProgress.Trial trial, ShipVariantAPI rebuilt) {
-        return keepsEveryOtherWeapon(trial.keptSlotIds(), rebuilt) && keeps(fleet, trial.checkId(), trial.shortfallBefore(), trial.passingCheckIds());
+        return keepsEveryOtherMount(trial, rebuilt) && keeps(fleet, trial.checkId(), trial.shortfallBefore(), trial.passingCheckIds());
     }
 
-    static boolean keepsEveryOtherWeapon(List<String> keptSlotIds, ShipVariantAPI rebuilt) {
-        return rebuilt == null || keptSlotIds.stream().allMatch(slotId -> rebuilt.getWeaponId(slotId) != null);
+    static boolean keepsEveryOtherMount(NpcAuditProgress.Trial trial, ShipVariantAPI rebuilt) {
+        return rebuilt == null || trial.otherFilledMounts() == NpcAuditProgress.UNCOUNTED_MOUNTS
+                || NpcAuditWeapons.filledMountsOutside(rebuilt, trial.swappedSlotIds()) >= trial.otherFilledMounts();
     }
 
     static boolean keeps(NpcAuditedFleet fleet, String checkId, float shortfallBefore, List<String> passingCheckIds) {

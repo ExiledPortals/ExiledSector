@@ -78,13 +78,13 @@ class NpcFluxMeterTest {
         MutableShipStatsAPI before = TestStats.create();
         before.getFluxDissipation().setBaseValue(200f);
         NpcFluxBaseline baseline = new NpcFluxBaseline(before.getFluxDissipation().createCopy(), NpcFluxCosts.of(before), new NpcFluxBand(1.2f),
-                "line", Set.of(), List.of(), false, false, 0f);
+                "line", Set.of(), List.of(), false, false);
         MutableShipStatsAPI after = TestStats.create();
         after.getFluxDissipation().setBaseValue(200f);
         after.getFluxDissipation().modifyMult(TREE_MOD, 1.25f);
         after.getEnergyWeaponFluxCostMod().modifyMult(TREE_MOD, 0.9f);
 
-        NpcFluxImprint imprint = NpcFluxImprint.between(baseline, after, -3);
+        NpcFluxImprint imprint = NpcFluxImprint.between(baseline, after);
 
         assertEquals(1.25f, imprint.dissipationMult(), TOLERANCE);
         assertEquals(0.9f, imprint.costMults().energy(), TOLERANCE);

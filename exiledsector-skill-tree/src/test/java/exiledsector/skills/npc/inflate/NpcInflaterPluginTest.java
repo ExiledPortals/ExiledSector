@@ -88,9 +88,11 @@ class NpcInflaterPluginTest {
     @Test
     void switchingOffNpcTreesOrTheSkillTreeDomainKeepsTheVanillaInflater() {
         game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
+        NpcTreeConfig.reloadSettings();
         assertNull(plugin.pickFleetInflater(npcFleet(), paramsFor(Factions.HEGEMONY)));
 
         game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, true);
+        NpcTreeConfig.reloadSettings();
         SkillTreeSetting.setEnabledForTests(false);
         assertNull(plugin.pickFleetInflater(npcFleet(), paramsFor(Factions.HEGEMONY)));
     }

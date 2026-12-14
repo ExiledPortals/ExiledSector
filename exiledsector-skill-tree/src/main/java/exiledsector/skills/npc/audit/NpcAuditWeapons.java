@@ -72,6 +72,16 @@ final class NpcAuditWeapons {
         return weaponsBySlot;
     }
 
+    static int filledMountsOutside(ShipVariantAPI variant, Collection<String> mainSlotIds) {
+        int filledMounts = moduleWeapons(variant).size();
+        for (String slotId : mainWeaponsBySlot(variant).keySet()) {
+            if (!mainSlotIds.contains(slotId)) {
+                filledMounts++;
+            }
+        }
+        return filledMounts;
+    }
+
     static List<WeaponSpecAPI> moduleWeapons(ShipVariantAPI variant) {
         List<WeaponSpecAPI> weapons = new ArrayList<>();
         if (variant == null || variant.getModuleSlots() == null) {

@@ -5,8 +5,8 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
-import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 
 import java.util.Map;
@@ -19,18 +19,8 @@ public final class NpcFluxBalance {
     private NpcFluxBalance() {
     }
 
-    public static void afterFit(CampaignFleetAPI fleet, FleetMemberAPI member, NpcFluxFit fit) {
-        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-        NpcFluxImprint imprint = fleetMemory == null ? null : NpcFluxImprint.stored(fleetMemory, member.getId());
-        if (imprint == null || !NpcTreeRecords.peek(fleetMemory).containsKey(member.getId())) {
-            FITS_AWAITING_TREES.put(member, fit);
-            return;
-        }
-        FITS_AWAITING_TREES.remove(member);
-        NpcFluxBaseline baseline = NpcFluxBaseline.of(fleetMemory, member, fit.ordnance());
-        if (baseline != null) {
-            balance(member, baseline, imprint, fit, imprint.reservedOp());
-        }
+    public static void afterFit(FleetMemberAPI member, NpcFluxFit fit) {
+        FITS_AWAITING_TREES.put(member, fit);
     }
 
     public static void forgetPendingFits() {
@@ -56,23 +46,24 @@ public final class NpcFluxBalance {
         if (fit == null || fleetMemory == null || !fit.fitted(member.getVariant()) || NpcTreeTag.find(member.getVariant()) != null) {
             return null;
         }
-        NpcFluxBaseline baseline = NpcFluxBaseline.of(fleetMemory, member, fit.ordnance());
+        NpcFluxBaseline baseline = NpcFluxBaseline.of(fleetMemory, member);
         return baseline == null ? null : new NpcFluxSettling(fleet, member, fit, baseline);
     }
 
     static void settle(NpcFluxSettling settling, boolean treeApplied, int treeOp) {
         FleetMemberAPI member = settling.member();
         FITS_AWAITING_TREES.remove(member);
-        NpcFluxBaseline baseline = settling.baseline();
-        int reservedOp = 0;
-        if (treeApplied) {
-            int freedOp = Math.round(settling.fit().ordnance().spareOrdnance(member.getVariant()) - baseline.spareOrdnance());
-            reservedOp = treeOp - freedOp;
+        MemoryAPI fleetMemory = settling.fleet().getMemoryWithoutUpdate();
+        if (NpcGrants.recorded(fleetMemory).grantsTo(member.getId())) {
+            NpcGrants.installSkillTreeHullMod(member);
         }
-        member.updateStats();
-        NpcFluxImprint imprint = member.getStats() == null ? NpcFluxImprint.NEUTRAL : NpcFluxImprint.between(baseline, member.getStats(), reservedOp);
-        imprint.store(settling.fleet().getMemoryWithoutUpdate(), member.getId());
-        balance(member, baseline, imprint, settling.fit(), treeApplied ? treeOp : 0);
+        NpcFluxImprint imprint = NpcFluxImprint.stored(fleetMemory, member.getId());
+        if (imprint == null) {
+            member.updateStats();
+            imprint = member.getStats() == null ? NpcFluxImprint.NEUTRAL : NpcFluxImprint.between(settling.baseline(), member.getStats());
+            imprint.store(fleetMemory, member.getId());
+        }
+        balance(member, settling.baseline(), imprint, settling.fit(), treeApplied ? treeOp : 0);
     }
 
     static int balance(FleetMemberAPI member, NpcFluxBaseline baseline, NpcFluxImprint imprint, NpcFluxFit fit, int reservedOp) {

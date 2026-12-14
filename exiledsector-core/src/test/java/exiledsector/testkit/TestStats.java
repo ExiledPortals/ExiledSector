@@ -2,6 +2,7 @@ package exiledsector.testkit;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.util.DynamicStatsAPI;
 import com.fs.starfarer.util.DynamicStats;
@@ -21,7 +22,11 @@ public final class TestStats {
     }
 
     public static MutableShipStatsAPI create() {
-        return mock(MutableShipStatsAPI.class, withSettings().defaultAnswer(new RealStatValues()));
+        return mock(MutableShipStatsAPI.class, withSettings().defaultAnswer(new RealStatValues(null)));
+    }
+
+    public static MutableShipStatsAPI forVariant(ShipVariantAPI variant) {
+        return mock(MutableShipStatsAPI.class, withSettings().defaultAnswer(new RealStatValues(variant)));
     }
 
     private static float multiplierBase(String getterName) {
@@ -32,6 +37,11 @@ public final class TestStats {
 
         private final Map<String, Object> statsByGetter = new HashMap<>();
         private final DynamicStatsAPI dynamicStats = new DynamicStats();
+        private final ShipVariantAPI variant;
+
+        private RealStatValues(ShipVariantAPI variant) {
+            this.variant = variant;
+        }
 
         @Override
         public Object answer(InvocationOnMock invocation) throws Throwable {
@@ -46,6 +56,9 @@ public final class TestStats {
                 }
                 if (returnType == DynamicStatsAPI.class) {
                     return dynamicStats;
+                }
+                if (returnType == ShipVariantAPI.class) {
+                    return variant;
                 }
             }
             return RETURNS_DEFAULTS.answer(invocation);

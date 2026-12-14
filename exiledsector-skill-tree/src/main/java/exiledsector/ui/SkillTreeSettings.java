@@ -45,7 +45,9 @@ public final class SkillTreeSettings {
         ModSettingsListener.onReload(NpcBonusScale.class, NpcBonusScale::reloadSettings);
         ModSettingsListener.onReload(AutoAllocateSetting.class, AutoAllocateSetting::reloadSettings);
         ModSettingsListener.onReload(ModuleTrees.class, ShipTreeSync::treeSwitched);
+        ModSettingsListener.onReload(NpcTreeConfig.class, NpcTreeConfig::reloadSettings);
         AutoAllocateSetting.reloadSettings();
+        NpcTreeConfig.reloadSettings();
     }
 
     private static void registerSkillTree() {

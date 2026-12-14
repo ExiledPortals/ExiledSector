@@ -22,7 +22,6 @@ import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -85,9 +84,10 @@ public final class NpcFleetAudit {
         }
         FleetMemberAPI member = memberWithId(fleet, repair.memberId());
         NpcAuditCheck check = NpcFleetAuditor.check(checkIdOf(repair));
+        List<String> swappedSlotIds = repair.weaponIdsBySlot().keySet().stream().sorted().toList();
         progress = progress.started(new NpcAuditProgress.Trial(repair.memberId(), check.id(), check.shortfall(audited),
                 NpcFleetAuditor.passingCheckIds(audited), NpcShipJobs.stored(fleetMemory, member), NpcFitRoles.stored(fleetMemory, member),
-                slotsKeptBy(repair, member)));
+                swappedSlotIds, NpcAuditWeapons.filledMountsOutside(member.getVariant(), swappedSlotIds)));
         NpcFleetAudits.storeProgress(fleetMemory, progress);
         NpcFleetAudits.storeRepair(fleetMemory, repair);
         if (repair.kind() == NpcAuditRepair.Kind.JOB) {
@@ -97,15 +97,6 @@ public final class NpcFleetAudit {
         }
         rebuild(fleet, inflater, member);
         return new Step(false, progress.attempts(), progress.kept());
-    }
-
-    private static List<String> slotsKeptBy(NpcAuditRepair repair, FleetMemberAPI member) {
-        if (repair.kind() != NpcAuditRepair.Kind.WEAPONS) {
-            return List.of();
-        }
-        List<String> keptSlotIds = new ArrayList<>(NpcAuditWeapons.mainWeaponsBySlot(member.getVariant()).keySet());
-        keptSlotIds.removeAll(repair.weaponIdsBySlot().keySet());
-        return keptSlotIds;
     }
 
     static int maxRepairsFor(NpcBuildQuality quality) {

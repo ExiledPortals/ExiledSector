@@ -40,6 +40,8 @@ class NpcFleetAuditorTest {
     private static final String ARTILLERY = "artillery";
     private static final String BRAWLER = "brawler";
     private static final String KEPT_SLOT = "WS0003";
+    private static final String SWAPPED_SLOT = "WS0001";
+    private static final String MODULE_SLOT = "MS0001";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -292,16 +294,46 @@ class NpcFleetAuditorTest {
     }
 
     @Test
-    void aWeaponTrialWhoseRebuiltShipLostAWeaponOutsideItsSwapsIsNotKept() {
+    void aRoleTrialWhoseRebuiltShipClearedAMountOnItsHullOrItsModulesIsNotKept() {
         NpcAuditedFleet before = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
         NpcAuditedFleet improved = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0.5f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
-        NpcAuditProgress.Trial trial = new NpcAuditProgress.Trial("a", NpcDamageCoverageCheck.ID, new NpcDamageCoverageCheck().shortfall(before),
-                NpcFleetAuditor.passingCheckIds(before), NpcShipJobs.LINE, BRAWLER, List.of(KEPT_SLOT));
-        ShipVariantAPI keptEveryWeapon = TestVariant.variant().weapon(KEPT_SLOT, TestWeaponSpec.weapon("kept_gun").build()).build();
-        ShipVariantAPI lostAWeapon = TestVariant.create();
+        ShipVariantAPI armedEverywhere = armed(true, true);
+        NpcAuditProgress.Trial roleTrial = new NpcAuditProgress.Trial("a", NpcDamageCoverageCheck.ID, new NpcDamageCoverageCheck().shortfall(before),
+                NpcFleetAuditor.passingCheckIds(before), NpcShipJobs.LINE, BRAWLER, List.of(), NpcAuditWeapons.filledMountsOutside(armedEverywhere, List.of()));
 
-        assertTrue(NpcFleetAuditor.keeps(improved, trial, keptEveryWeapon));
-        assertFalse(NpcFleetAuditor.keeps(improved, trial, lostAWeapon));
+        assertEquals(3, roleTrial.otherFilledMounts());
+        assertTrue(NpcFleetAuditor.keeps(improved, roleTrial, armed(true, true)));
+        assertFalse(NpcFleetAuditor.keeps(improved, roleTrial, armed(false, true)));
+        assertFalse(NpcFleetAuditor.keeps(improved, roleTrial, armed(true, false)));
+    }
+
+    @Test
+    void aWeaponTrialIgnoresItsSwappedSlotsAndATrialSavedBeforeMountsWereCountedIsJudgedOnItsChecksAlone() {
+        NpcAuditedFleet before = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
+        NpcAuditedFleet improved = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0.5f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
+        float shortfall = new NpcDamageCoverageCheck().shortfall(before);
+        List<String> passing = NpcFleetAuditor.passingCheckIds(before);
+        NpcAuditProgress.Trial weaponTrial = new NpcAuditProgress.Trial("a", NpcDamageCoverageCheck.ID, shortfall, passing, NpcShipJobs.LINE, BRAWLER,
+                List.of(SWAPPED_SLOT), 2);
+        NpcAuditProgress.Trial savedBefore = new NpcAuditProgress.Trial("a", NpcDamageCoverageCheck.ID, shortfall, passing, NpcShipJobs.LINE, BRAWLER);
+        ShipVariantAPI swapSkipped = armed(true, true);
+        swapSkipped.clearSlot(SWAPPED_SLOT);
+
+        assertTrue(NpcFleetAuditor.keeps(improved, weaponTrial, swapSkipped));
+        assertFalse(NpcFleetAuditor.keeps(improved, weaponTrial, armed(false, true)));
+        assertTrue(NpcFleetAuditor.keeps(improved, savedBefore, TestVariant.create()));
+    }
+
+    private static ShipVariantAPI armed(boolean hullMountKept, boolean moduleMountKept) {
+        TestVariant module = TestVariant.variant();
+        if (moduleMountKept) {
+            module.weapon(KEPT_SLOT, TestWeaponSpec.weapon("module_gun").build());
+        }
+        TestVariant hull = TestVariant.variant().weapon(SWAPPED_SLOT, TestWeaponSpec.weapon("swapped_gun").build()).module(MODULE_SLOT, module.build());
+        if (hullMountKept) {
+            hull.weapon(KEPT_SLOT, TestWeaponSpec.weapon("kept_gun").build());
+        }
+        return hull.build();
     }
 
     private static int firstRepairedShip(NpcAuditCheck check, NpcAuditedFleet fleet, NpcAuditRepair.Kind kind) {

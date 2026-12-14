@@ -33,11 +33,17 @@ public final class NpcTreeConfig {
     public static final boolean DEFAULT_RECOVERED_START_BLANK = false;
     public static final boolean DEFAULT_LEVEL_CAPS = false;
 
+    private static volatile boolean switchedOn = DEFAULT_ENABLED;
+
     private NpcTreeConfig() {
     }
 
+    public static void reloadSettings() {
+        switchedOn = bool(ENABLED_FIELD_ID, DEFAULT_ENABLED);
+    }
+
     public static boolean isEnabled() {
-        return SkillTreeSetting.enabled() && bool(ENABLED_FIELD_ID, DEFAULT_ENABLED);
+        return SkillTreeSetting.enabled() && switchedOn;
     }
 
     public static boolean levelsOfficeredShips() {

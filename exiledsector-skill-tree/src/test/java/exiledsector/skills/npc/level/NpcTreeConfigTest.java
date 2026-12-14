@@ -29,12 +29,26 @@ class NpcTreeConfigTest {
                 .set(NpcTreeConfig.FLAGSHIP_FIELD_ID, false)
                 .set(NpcTreeConfig.OTHER_SHIP_CHANCE_FIELD_ID, 75)
                 .set(NpcTreeConfig.STATIONS_FIELD_ID, false);
+        NpcTreeConfig.reloadSettings();
 
         assertFalse(NpcTreeConfig.isEnabled());
         assertFalse(NpcTreeConfig.levelsOfficeredShips());
         assertFalse(NpcTreeConfig.levelsFlagship());
         assertEquals(0.75f, NpcTreeConfig.otherShipChance(), 0.0001f);
         assertFalse(NpcTreeConfig.levelsStations());
+    }
+
+    @Test
+    void theNpcTreesSwitchIsReadOnceAndOnlyChangesWhenTheSettingsReload() {
+        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
+        assertTrue(NpcTreeConfig.isEnabled());
+
+        NpcTreeConfig.reloadSettings();
+        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, true);
+
+        assertFalse(NpcTreeConfig.isEnabled());
+        NpcTreeConfig.reloadSettings();
+        assertTrue(NpcTreeConfig.isEnabled());
     }
 
     @Test

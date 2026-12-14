@@ -10,7 +10,6 @@ import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
-import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
@@ -21,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 record NpcFluxBaseline(MutableStat dissipation, NpcFluxCosts costs, NpcFluxBand band, String jobId, Set<NpcWeaponFamily> focusFamilies,
-                       List<String> fittedWeaponIds, boolean phase, boolean reservesCapacity, float spareOrdnance) {
+                       List<String> fittedWeaponIds, boolean phase, boolean reservesCapacity) {
 
     NpcFluxBaseline {
         focusFamilies = Set.copyOf(focusFamilies);
@@ -31,7 +30,7 @@ record NpcFluxBaseline(MutableStat dissipation, NpcFluxCosts costs, NpcFluxBand 
     private record BareFlux(MutableStat dissipation, NpcFluxCosts costs) {
     }
 
-    static NpcFluxBaseline of(MemoryAPI fleetMemory, FleetMemberAPI member, NpcOrdnance ordnance) {
+    static NpcFluxBaseline of(MemoryAPI fleetMemory, FleetMemberAPI member) {
         ShipVariantAPI fitted = member.getVariant();
         if (fitted == null || fitted.getHullSpec() == null || member.getHullSpec() == null) {
             return null;
@@ -46,7 +45,7 @@ record NpcFluxBaseline(MutableStat dissipation, NpcFluxCosts costs, NpcFluxBand 
         NpcFluxBand band = NpcFluxBand.of(focus.frame(), phase, fitted.hasHullMod(HullMods.SAFETYOVERRIDES), jobId,
                 NpcFitRoles.stored(fleetMemory, member));
         return new NpcFluxBaseline(bare.dissipation(), bare.costs(), band, jobId, focus.focusFamilies(),
-                NpcWeaponProfiles.fittedWeaponIds(fitted), phase, NpcGrantedAuraReservation.reservesCapacity(fleetMemory, member), ordnance.spareOrdnance(fitted));
+                NpcWeaponProfiles.fittedWeaponIds(fitted), phase, NpcGrantedAuraReservation.reservesCapacity(fleetMemory, member));
     }
 
     private static BareFlux measureWithoutTreeOrGrants(FleetMemberAPI member, ShipVariantAPI fitted) {

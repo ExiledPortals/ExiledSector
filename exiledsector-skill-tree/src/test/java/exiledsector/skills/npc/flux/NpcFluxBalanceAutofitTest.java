@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -54,11 +55,14 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class NpcFluxBalanceAutofitTest {
@@ -80,6 +84,11 @@ class NpcFluxBalanceAutofitTest {
     private static final float GRANTED_BALLISTIC_COST_MULT = 0.5f;
     private static final String PIRATE_VOLUME = "pirate";
     private static final String FLUX_COST_NODE = "pirate_weapon_flux_cost_1";
+    private static final float TACTICAL_BEAM_OP = 6f;
+    private static final float CHEAP_BEAM_OP = 3f;
+    private static final float TREE_SMALL_ENERGY_DISCOUNT = 2f;
+    private static final int TREE_OP = 3;
+    private static final float TREE_DISSIPATION_CUT = 0.25f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -230,6 +239,7 @@ class NpcFluxBalanceAutofitTest {
         secondFleet.getMemoryWithoutUpdate().set(NpcFluxImprint.MEMORY_KEY, new HashMap<>((Map<?, ?>) firstMemory.get(NpcFluxImprint.MEMORY_KEY)));
         NpcTreeRecords.of(secondFleet.getMemoryWithoutUpdate()).put(reinflated.getId(), TREE_RECORD);
         new NpcFleetInflater(params(SEED)).inflate(secondFleet);
+        settleWithTree(secondFleet, reinflated, 1.5f, 2);
 
         FleetMemberAPI unlevelled = lineDestroyer(10f);
         inflated(unlevelled, "fleet-levelled");
@@ -330,6 +340,7 @@ class NpcFluxBalanceAutofitTest {
 
         member.setVariant(stock, false, false);
         new NpcFleetInflater(params(SEED)).inflate(fleet);
+        levelLikeTheLeveller(fleet, member, 1);
 
         assertEquals(firstFit, fitOf(member.getVariant()));
         FleetMemberAPI ungranted = lineDestroyer(10f);
@@ -370,7 +381,70 @@ class NpcFluxBalanceAutofitTest {
         NpcFluxImprint imprint = NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), member.getId());
         assertEquals(1f, imprint.dissipationMult(), 0.0001f);
         assertEquals(GRANTED_BALLISTIC_COST_MULT, imprint.costMults().ballistic(), 0.0001f);
-        assertEquals(0, imprint.reservedOp());
+    }
+
+    private static void costsLessUnderTheTree(WeaponSpecAPI weapon, float ordnancePoints) {
+        when(weapon.getOrdnancePointCost(any(), any())).thenAnswer(call -> {
+            MutableShipStatsAPI statsForOpCosts = call.getArgument(1);
+            ShipVariantAPI priced = statsForOpCosts == null ? null : statsForOpCosts.getVariant();
+            boolean underTheTree = priced != null && priced.hasHullMod(SkillTreeHullMod.ID) && priced.hasTag(APPLIED_TREE_TAG);
+            return underTheTree ? ordnancePoints - TREE_SMALL_ENERGY_DISCOUNT : ordnancePoints;
+        });
+    }
+
+    private static void dissipationDropsUnderTheTree(FleetMemberAPI member) {
+        doAnswer(call -> {
+            if (member.getVariant().hasTag(APPLIED_TREE_TAG)) {
+                member.getStats().getFluxDissipation().modifyMult(TREE_MOD, TREE_DISSIPATION_CUT);
+            } else {
+                member.getStats().getFluxDissipation().unmodify(TREE_MOD);
+            }
+            return null;
+        }).when(member).updateStats();
+    }
+
+    private static void levelWithACostCuttingTree(CampaignFleetAPI fleet, FleetMemberAPI member, int treeOp) {
+        NpcFluxSettling settling = NpcFluxBalance.settlingFor(fleet, member);
+        assertNotNull(settling);
+        NpcTreeRecords.of(fleet.getMemoryWithoutUpdate()).put(member.getId(), TREE_RECORD);
+        member.getVariant().addMod(SkillTreeHullMod.ID);
+        member.getVariant().addTag(APPLIED_TREE_TAG);
+        settling.afterTree(true, treeOp);
+    }
+
+    @Test
+    void aShipWhoseTreeCutsTheCostOfWeaponsTheFluxLoopRemovesIsRebuiltIdenticallyAfterASave() {
+        costsLessUnderTheTree(weapons.tacticalBeam, TACTICAL_BEAM_OP);
+        costsLessUnderTheTree(weapons.cheapBeam, CHEAP_BEAM_OP);
+        FleetMemberAPI member = lineDestroyer(10f);
+        dissipationDropsUnderTheTree(member);
+        ShipVariantAPI stock = member.getVariant();
+        CampaignFleetAPI fleet = inflated(member, "fleet-op-node");
+        levelWithACostCuttingTree(fleet, member, TREE_OP);
+        Map<String, String> firstFit = fitOf(member.getVariant());
+        assertNull(firstFit.get(SMALL_LEFT), firstFit.toString());
+
+        member.setVariant(stock, false, false);
+        new NpcFleetInflater(params(SEED)).inflate(fleet);
+        levelWithACostCuttingTree(fleet, member, TREE_OP);
+
+        assertEquals(firstFit, fitOf(member.getVariant()));
+        ShipVariantAPI rebuilt = member.getVariant();
+        assertTrue(NpcFleetInflater.ordnanceOf(fleet).spareOrdnance(rebuilt) >= 0f, firstFit.toString());
+    }
+
+    @Test
+    void measuringTheBareStatsPutsTheFittedVariantBackEvenWhenTheStatsUpdateFails() {
+        ShipVariantAPI fitted = TestVariant.variant().hullSpec(destroyerHull(TEMPLATE_WEAPON_OP)).mods(SkillTreeHullMod.ID).build();
+        FleetMemberAPI member = TestMember.member(MEMBER_ID).hullSpec(fitted.getHullSpec()).stats(TestStats.create()).variant(fitted).build();
+        CampaignFleetAPI fleet = TestFleet.of(member);
+        doThrow(new IllegalStateException("stats update failed")).when(member).updateStats();
+
+        assertThrows(IllegalStateException.class, () -> NpcFluxBaseline.of(fleet.getMemoryWithoutUpdate(), member));
+
+        assertSame(fitted, member.getVariant());
+        assertTrue(fitted.hasHullMod(SkillTreeHullMod.ID));
+        verify(member).setStatUpdateNeeded(true);
     }
 
     @Test

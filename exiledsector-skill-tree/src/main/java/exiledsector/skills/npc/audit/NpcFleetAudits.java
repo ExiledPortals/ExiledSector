@@ -103,8 +103,14 @@ public final class NpcFleetAudits {
         for (LocationAPI location : sector.getAllLocations()) {
             for (CampaignFleetAPI fleet : location.getFleets()) {
                 MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-                if (fleetMemory != null && !fleet.isPlayerFleet() && !isAudited(fleetMemory)
-                        && (fleet.isInflated() || NpcInflaterAdoption.keepsItsLevelledBuilds(fleet))) {
+                if (fleetMemory == null || fleet.isPlayerFleet()) {
+                    continue;
+                }
+                boolean levelledBeforeTheFleetPipeline = NpcInflaterAdoption.levelledBeforeTheFleetPipeline(fleet);
+                if (levelledBeforeTheFleetPipeline) {
+                    NpcInflaterAdoption.keepVanillaInflater(fleet);
+                }
+                if (!isAudited(fleetMemory) && (fleet.isInflated() || levelledBeforeTheFleetPipeline)) {
                     finish(fleetMemory);
                 }
             }

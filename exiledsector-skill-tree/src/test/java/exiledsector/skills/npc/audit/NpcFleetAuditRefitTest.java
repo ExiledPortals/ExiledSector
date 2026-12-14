@@ -63,6 +63,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -80,6 +81,7 @@ class NpcFleetAuditRefitTest {
     private static final String LINE_STOCK_ID = "audit_destroyer_Line";
     private static final String BRAWLER_STOCK_ID = "audit_destroyer_Brawler";
     private static final String TREE_RECORD = "grown";
+    private static final float SHORT_CANNON_OP = 4f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -387,23 +389,47 @@ class NpcFleetAuditRefitTest {
     @Test
     void theSwapPlannerNeverSpendsTheOrdnanceTheTreeReserved() {
         CampaignFleetAPI fleet = inflatedFleet("fleet-shape", 1L);
-        NpcFleetInflater inflater = (NpcFleetInflater) fleet.getInflater();
-        NpcAuditedFleet audited = NpcFleetAudit.snapshot(fleet, inflater);
-        assertTrue(new NpcRangeBandCheck().fails(audited));
-        int plannedWithoutReserve = 0;
-        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
-            for (NpcAuditCheck goal : NpcFleetAuditor.CHECKS) {
-                List<NpcAuditCheck> keptPassing = NpcFleetAuditor.CHECKS.stream().filter(check -> check != goal && !check.fails(audited)).toList();
-                if (!NpcAuditSwapPlanner.plan(audited, member.getId(), goal, keptPassing, shipToPlan(fleet, member, 0)).isEmpty()) {
-                    plannedWithoutReserve++;
-                }
-                int everyOrdnancePoint = Math.round(NpcFleetInflater.ordnanceOf(fleet).spareOrdnance(member.getVariant()))
-                        + member.getVariant().getNumFluxVents() + member.getVariant().getNumFluxCapacitors();
-                assertEquals(Map.of(), NpcAuditSwapPlanner.plan(audited, member.getId(), goal, keptPassing,
-                        shipToPlan(fleet, member, everyOrdnancePoint + 1)), member.getId() + " " + goal.id());
-            }
-        }
-        assertTrue(plannedWithoutReserve > 0);
+        when(shortCannon.getOrdnancePointCost(any(), any())).thenReturn(SHORT_CANNON_OP);
+        FleetMemberAPI line = memberWithId(fleet, "fleet-shape_line");
+        NpcAuditedFleet audited = NpcFleetAudit.snapshot(fleet, (NpcFleetInflater) fleet.getInflater());
+        NpcAuditCheck rangeBand = NpcFleetAuditor.check(NpcRangeBandCheck.ID);
+        List<NpcAuditCheck> keptPassing = NpcFleetAuditor.CHECKS.stream().filter(check -> check != rangeBand && !check.fails(audited)).toList();
+        ShipVariantAPI variant = line.getVariant();
+        int rawSpare = (int) Math.floor(NpcFleetInflater.ordnanceOf(fleet).spareOrdnance(variant)) + variant.getNumFluxVents()
+                + variant.getNumFluxCapacitors();
+        int reserveLeavingRoomForIt = rawSpare - Math.round(SHORT_CANNON_OP);
+        assertTrue(reserveLeavingRoomForIt >= 0, "the swap must fit the raw spare ordnance: " + rawSpare);
+
+        Map<String, String> withRoom = NpcAuditSwapPlanner.plan(audited, line.getId(), rangeBand, keptPassing,
+                shipToPlan(fleet, line, reserveLeavingRoomForIt));
+        Map<String, String> oneShort = NpcAuditSwapPlanner.plan(audited, line.getId(), rangeBand, keptPassing,
+                shipToPlan(fleet, line, reserveLeavingRoomForIt + 1));
+
+        assertEquals(Map.of(MEDIUM_SLOTS.get(0), shortCannon.getWeaponId()), withRoom);
+        assertEquals(Map.of(), oneShort);
+    }
+
+    @Test
+    void aRepairWhoseRebuiltShipLostAMountOutsideItsSwapsIsUndone() {
+        CampaignFleetAPI fleet = inflatedFleet("fleet-shape", 1L);
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        Map<String, Map<String, String>> weaponsBefore = weaponsByMember(fleet);
+
+        NpcFleetAudit.step(fleet, NpcBuildQuality.ELITE, true);
+
+        NpcAuditProgress.Trial trial = NpcFleetAudits.progressOf(fleetMemory).trial();
+        Map<String, String> otherMountsBefore = new TreeMap<>(weaponsBefore.get(trial.memberId()));
+        otherMountsBefore.keySet().removeAll(trial.swappedSlotIds());
+        assertEquals(otherMountsBefore.size(), trial.otherFilledMounts());
+        FleetMemberAPI rebuilt = memberWithId(fleet, trial.memberId());
+        String strayCleared = rebuilt.getVariant().getFittedWeaponSlots().stream().filter(slotId -> !trial.swappedSlotIds().contains(slotId))
+                .findFirst().orElseThrow();
+        rebuilt.getVariant().clearSlot(strayCleared);
+
+        NpcFleetAudit.Step judged = NpcFleetAudit.step(fleet, NpcBuildQuality.ELITE, true);
+
+        assertEquals(0, judged.kept());
+        assertNull(NpcFleetAudits.repairOf(fleetMemory, rebuilt));
     }
 
     @Test
@@ -419,6 +445,28 @@ class NpcFleetAuditRefitTest {
 
         assertTrue(NpcSlotSwap.affordable(ordnance, variant, shortCannon, slots, available - 10));
         assertFalse(NpcSlotSwap.affordable(ordnance, variant, shortCannon, slots, available - 9));
+    }
+
+    @Test
+    void aStoredSwapTheShipCanNoLongerAffordIsSkippedAndAnAffordableOneTrimsVentsAndCapacitorsFirst() {
+        CampaignFleetAPI fleet = inflatedFleet("fleet-unaffordable", 1L);
+        ShipVariantAPI variant = memberWithId(fleet, "fleet-unaffordable_line").getVariant();
+        NpcOrdnance ordnance = NpcFleetInflater.ordnanceOf(fleet);
+        String slotId = MEDIUM_SLOTS.get(0);
+        variant.clearSlot(slotId);
+        int available = (int) Math.floor(ordnance.spareOrdnance(variant)) + variant.getNumFluxVents() + variant.getNumFluxCapacitors();
+        assertTrue(variant.getNumFluxVents() + variant.getNumFluxCapacitors() > 0);
+
+        when(shortCannon.getOrdnancePointCost(any(), any())).thenReturn(available + 1f);
+        Set<String> unaffordable = NpcSlotSwap.applyAll(ordnance, variant, Map.of(slotId, shortCannon.getWeaponId()));
+        assertEquals(Set.of(), unaffordable);
+        assertNull(variant.getWeaponId(slotId));
+
+        when(shortCannon.getOrdnancePointCost(any(), any())).thenReturn((float) available);
+        Set<String> affordable = NpcSlotSwap.applyAll(ordnance, variant, Map.of(slotId, shortCannon.getWeaponId()));
+        assertEquals(Set.of(slotId), affordable);
+        assertEquals(shortCannon.getWeaponId(), variant.getWeaponId(slotId));
+        assertTrue(ordnance.spareOrdnance(variant) >= 0f);
     }
 
     private static NpcAuditSwapPlanner.ShipToPlan shipToPlan(CampaignFleetAPI fleet, FleetMemberAPI member, int reservedTreeOp) {

@@ -58,6 +58,9 @@ public final class NpcSlotSwap {
                 continue;
             }
             if (!weapon.getWeaponId().equals(variant.getWeaponId(slot.getId()))) {
+                if (!affordable(ordnance, variant, weapon, List.of(slot))) {
+                    continue;
+                }
                 swap(ordnance, variant, weapon, List.of(slot));
             }
             applied.add(slot.getId());

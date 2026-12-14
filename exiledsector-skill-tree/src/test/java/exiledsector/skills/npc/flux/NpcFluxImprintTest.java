@@ -29,7 +29,7 @@ class NpcFluxImprintTest {
         FleetMemberAPI rebuilt = TestMember.member("rebuilt").shipName("ISS Rebuilt").variant(TestVariant.create()).build();
         FleetMemberAPI kept = TestMember.member("kept").shipName("ISS Kept").variant(TestVariant.create()).build();
         CampaignFleetAPI fleet = TestFleet.of(rebuilt, kept);
-        NpcFluxImprint imprint = new NpcFluxImprint(1.25f, NpcFluxCosts.UNCHANGED, 2);
+        NpcFluxImprint imprint = new NpcFluxImprint(1.25f, NpcFluxCosts.UNCHANGED);
         imprint.store(fleet.getMemoryWithoutUpdate(), rebuilt.getId());
         imprint.store(fleet.getMemoryWithoutUpdate(), kept.getId());
 
@@ -45,7 +45,7 @@ class NpcFluxImprintTest {
         FleetMemberAPI settled = TestMember.member("settled").shipName("ISS Twin").hullSpec(hullSpec).variant(TestVariant.create()).build();
         FleetMemberAPI unsettled = TestMember.member("unsettled").shipName("ISS Twin").hullSpec(hullSpec).variant(TestVariant.create()).build();
         CampaignFleetAPI fleet = TestFleet.of(settled, unsettled);
-        new NpcFluxImprint(1.25f, NpcFluxCosts.UNCHANGED, 2).store(fleet.getMemoryWithoutUpdate(), settled.getId());
+        new NpcFluxImprint(1.25f, NpcFluxCosts.UNCHANGED).store(fleet.getMemoryWithoutUpdate(), settled.getId());
 
         CampaignFleetAPI reordered = TestFleet.of(unsettled, settled);
         reordered.getMemoryWithoutUpdate().set(NpcFluxImprint.MEMORY_KEY, fleet.getMemoryWithoutUpdate().get(NpcFluxImprint.MEMORY_KEY));

@@ -308,6 +308,7 @@ class NpcFleetLevellerTest {
     @Test
     void nothingHappensWhileNpcSkillTreesAreDisabled() {
         game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
+        NpcTreeConfig.reloadSettings();
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI fleet = fleetOf(officered);
 
@@ -658,9 +659,11 @@ class NpcFleetLevellerTest {
         when(location.getFleets()).thenReturn(List.of(nearFleet));
         NpcFleetSweepScript script = new NpcFleetSweepScript(() -> 0L);
         game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
+        NpcTreeConfig.reloadSettings();
         script.advance(0f);
         assertNull(NpcTreeTag.find(near.getVariant()));
         game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, true);
+        NpcTreeConfig.reloadSettings();
 
         script.advance(NpcFleetSweepScript.CHECK_INTERVAL_SECONDS);
 

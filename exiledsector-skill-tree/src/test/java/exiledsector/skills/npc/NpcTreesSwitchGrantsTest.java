@@ -31,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NpcTreesSwitchGrantsTest {
 
     private static final NpcGrantOrigin VOLUME = NpcVolumeGrants.originFor("pirate");
-    private static final NpcGrantOrigin UNCONDITIONED = new NpcGrantOrigin(SkillTreeDomain.ID, "unconditioned", null);
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -40,25 +39,23 @@ class NpcTreesSwitchGrantsTest {
     void volumeAndEliteGrantsAndTheirHullModStandDownWhileNpcTreesAreOffAndReturnWhenTheyAreOn() {
         FleetMemberAPI elite = TestMember.member("elite").variant(TestVariant.create()).build();
         FleetMemberAPI volumeShip = TestMember.member("volume").variant(TestVariant.create()).build();
-        FleetMemberAPI unconditionedShip = TestMember.member("unconditioned").variant(TestVariant.create()).build();
-        CampaignFleetAPI fleet = TestFleet.of(elite, volumeShip, unconditionedShip);
+        CampaignFleetAPI fleet = TestFleet.of(elite, volumeShip);
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
 
         game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
+        NpcTreeConfig.reloadSettings();
         NpcGrants.writer(VOLUME).memberNodes("volume", List.of("pirate_weapon_flux_cost_1")).writeTo(fleet);
         NpcGrants.writer(NpcEliteShips.ORIGIN).memberAura("elite", TestEliteAuras.DISCIPLINE).writeTo(fleet);
-        NpcGrants.writer(UNCONDITIONED).memberNodes("unconditioned", List.of("unconditioned_node")).writeTo(fleet);
         NpcGrantRecord whileOff = NpcGrants.active(fleetMemory);
 
         assertNull(whileOff.set(VOLUME));
         assertNull(whileOff.set(NpcEliteShips.ORIGIN));
-        assertNotNull(whileOff.set(UNCONDITIONED));
         assertEquals(NpcEliteModifiers.NONE, NpcEliteShips.of(fleetMemory, "elite"));
         assertFalse(elite.getVariant().hasHullMod(SkillTreeHullMod.ID));
         assertFalse(volumeShip.getVariant().hasHullMod(SkillTreeHullMod.ID));
-        assertTrue(unconditionedShip.getVariant().hasHullMod(SkillTreeHullMod.ID));
 
         game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, true);
+        NpcTreeConfig.reloadSettings();
         NpcGrantRecord whileOn = NpcGrants.active(fleetMemory);
         NpcGrants.installSkillTreeHullMod(fleet);
 
@@ -67,5 +64,23 @@ class NpcTreesSwitchGrantsTest {
         assertEquals(List.of(TestEliteAuras.DISCIPLINE), NpcEliteShips.of(fleetMemory, "elite").auraHullItemIds());
         assertTrue(elite.getVariant().hasHullMod(SkillTreeHullMod.ID));
         assertTrue(volumeShip.getVariant().hasHullMod(SkillTreeHullMod.ID));
+    }
+
+    @Test
+    void grantsFromAVolumeNoLongerKnownStandDownWithNpcTreesLikeTheKnownOnes() {
+        FleetMemberAPI member = TestMember.member("renamed").variant(TestVariant.create()).build();
+        CampaignFleetAPI fleet = TestFleet.of(member);
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        fleetMemory.set(NpcGrants.MEMORY_KEY, "origin=skillTree,volume_renamed_volume;node@renamed=renamed_node");
+        NpcGrantOrigin renamedVolume = new NpcGrantOrigin(SkillTreeDomain.ID, "volume_renamed_volume", null);
+
+        assertNotNull(NpcGrants.active(fleetMemory).set(renamedVolume));
+
+        game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
+        NpcTreeConfig.reloadSettings();
+        NpcGrants.installSkillTreeHullMod(fleet);
+
+        assertNull(NpcGrants.active(fleetMemory).set(renamedVolume));
+        assertFalse(member.getVariant().hasHullMod(SkillTreeHullMod.ID));
     }
 }

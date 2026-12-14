@@ -4,11 +4,14 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetInflater;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 
 public final class NpcInflaterAdoption {
+
+    public static final String KEEPS_VANILLA_INFLATER_MEMORY_KEY = "$exiledSector_npcKeepsVanillaInflater";
 
     private NpcInflaterAdoption() {
     }
@@ -31,7 +34,16 @@ public final class NpcInflaterAdoption {
         }
     }
 
-    public static boolean keepsItsLevelledBuilds(CampaignFleetAPI fleet) {
+    public static boolean levelledBeforeTheFleetPipeline(CampaignFleetAPI fleet) {
         return !NpcTreeRecords.peek(fleet.getMemoryWithoutUpdate()).isEmpty();
+    }
+
+    public static void keepVanillaInflater(CampaignFleetAPI fleet) {
+        fleet.getMemoryWithoutUpdate().set(KEEPS_VANILLA_INFLATER_MEMORY_KEY, true);
+    }
+
+    public static boolean keepsItsLevelledBuilds(CampaignFleetAPI fleet) {
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        return fleetMemory != null && fleetMemory.getBoolean(KEEPS_VANILLA_INFLATER_MEMORY_KEY);
     }
 }

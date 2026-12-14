@@ -93,7 +93,7 @@ final class NpcWeaponStep {
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
             Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
-            NpcFluxBalance.afterFit(fleet, shipFit.member(),
+            NpcFluxBalance.afterFit(shipFit.member(),
                     NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality, swappedSlotIds));
         }
     }

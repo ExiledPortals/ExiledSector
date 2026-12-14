@@ -33,21 +33,39 @@ class NpcInflaterAdoptionTest {
         return fleet;
     }
 
-    private static CampaignFleetAPI levelledBeforeTheUpdate(DefaultFleetInflater vanillaInflater) {
+    private static CampaignFleetAPI levelled(DefaultFleetInflater vanillaInflater) {
         CampaignFleetAPI fleet = fleetWithVanillaInflater(vanillaInflater);
         FleetMemberAPI member = fleet.getFleetData().getMembersListCopy().get(0);
         NpcTreeRecords.of(fleet.getMemoryWithoutUpdate()).put(member.getId(), "grown");
         return fleet;
     }
 
+    private void locationWith(CampaignFleetAPI... fleets) {
+        LocationAPI location = mock(LocationAPI.class);
+        when(location.getFleets()).thenReturn(List.of(fleets));
+        when(game.sector().getAllLocations()).thenReturn(List.of(location));
+    }
+
     @Test
-    void aFleetLevelledBeforeTheUpdateKeepsTheVanillaInflaterAndItsOldFits() {
+    void aFleetMarkedWhenAnOlderSaveFirstLoadedKeepsTheVanillaInflaterAndItsOldFits() {
         DefaultFleetInflater vanillaInflater = new DefaultFleetInflater(new DefaultFleetInflaterParams());
-        CampaignFleetAPI levelled = levelledBeforeTheUpdate(vanillaInflater);
+        CampaignFleetAPI levelledBeforeTheUpdate = levelled(vanillaInflater);
+        NpcInflaterAdoption.keepVanillaInflater(levelledBeforeTheUpdate);
 
-        NpcInflaterAdoption.adopt(levelled);
+        NpcInflaterAdoption.adopt(levelledBeforeTheUpdate);
 
-        assertSame(vanillaInflater, levelled.getInflater());
+        assertSame(vanillaInflater, levelledBeforeTheUpdate.getInflater());
+    }
+
+    @Test
+    void aFleetLevelledUnderThisVersionIsAdoptedWheneverAVanillaInflaterShowsUp() {
+        DefaultFleetInflaterParams params = new DefaultFleetInflaterParams();
+        CampaignFleetAPI levelledNow = levelled(new DefaultFleetInflater(params));
+
+        NpcInflaterAdoption.adopt(levelledNow);
+
+        assertInstanceOf(NpcFleetInflater.class, levelledNow.getInflater());
+        assertSame(params, ((NpcFleetInflater) levelledNow.getInflater()).getParams());
     }
 
     @Test
@@ -62,20 +80,33 @@ class NpcInflaterAdoptionTest {
     }
 
     @Test
-    void onLoadALevelledFleetIsAuditedAndKeepsItsInflaterWhileAnUnlevelledOneIsAdoptedAndLeftToBeAudited() {
+    void loadingAnOlderSaveMarksAndAuditsItsLevelledFleetsOnceWhileUnlevelledOnesAreAdoptedAndLeftToBeAudited() {
         DefaultFleetInflater levelledInflater = new DefaultFleetInflater(new DefaultFleetInflaterParams());
-        CampaignFleetAPI levelled = levelledBeforeTheUpdate(levelledInflater);
+        CampaignFleetAPI levelled = levelled(levelledInflater);
         CampaignFleetAPI unlevelled = fleetWithVanillaInflater(new DefaultFleetInflater(new DefaultFleetInflaterParams()));
-        LocationAPI location = mock(LocationAPI.class);
-        when(location.getFleets()).thenReturn(List.of(levelled, unlevelled));
-        when(game.sector().getAllLocations()).thenReturn(List.of(location));
+        locationWith(levelled, unlevelled);
 
         NpcFleetAudits.markOlderFleetsAudited(game.sector());
         NpcInflaterAdoption.adoptAll(game.sector());
 
+        assertTrue(NpcInflaterAdoption.keepsItsLevelledBuilds(levelled));
         assertTrue(NpcFleetAudits.isAudited(levelled.getMemoryWithoutUpdate()));
         assertSame(levelledInflater, levelled.getInflater());
+        assertFalse(NpcInflaterAdoption.keepsItsLevelledBuilds(unlevelled));
         assertFalse(NpcFleetAudits.isAudited(unlevelled.getMemoryWithoutUpdate()));
         assertInstanceOf(NpcFleetInflater.class, unlevelled.getInflater());
+    }
+
+    @Test
+    void aSectorAuditedFromItsStartMarksNoFleetSoItsLevelledFleetsAreAdopted() {
+        CampaignFleetAPI levelled = levelled(new DefaultFleetInflater(new DefaultFleetInflaterParams()));
+        locationWith(levelled);
+        NpcFleetAudits.markAuditedFromStart(game.sector());
+
+        NpcFleetAudits.markOlderFleetsAudited(game.sector());
+        NpcInflaterAdoption.adoptAll(game.sector());
+
+        assertFalse(NpcInflaterAdoption.keepsItsLevelledBuilds(levelled));
+        assertInstanceOf(NpcFleetInflater.class, levelled.getInflater());
     }
 }

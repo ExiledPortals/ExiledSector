@@ -13,6 +13,8 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 final class NpcFluxLoop {
 
@@ -178,7 +180,11 @@ final class NpcFluxLoop {
     }
 
     private boolean isProtected(Reading reading) {
-        return reading.weapons().stream().anyMatch(judge::protects) || reading.unit().slotIds().stream().anyMatch(protectedSlotIds::contains);
+        return reading.weapons().stream().anyMatch(judge::protects) || inProtectedSlot(reading);
+    }
+
+    private boolean inProtectedSlot(Reading reading) {
+        return reading.unit().slotIds().stream().anyMatch(protectedSlotIds::contains);
     }
 
     WeaponSpecAPI replacementFor(Reading candidate) {
@@ -333,14 +339,24 @@ final class NpcFluxLoop {
 
     private void trimToOrdnance() {
         spendSpareOrdnance();
-        while (spareOp() < 0) {
-            Reading removable = fittedReadings().stream().filter(reading -> !isProtected(reading) && keepsFocus(reading, null))
-                    .min(REMOVAL_ORDER).orElse(null);
-            if (removable == null) {
-                break;
-            }
-            refit(removable, null);
-        }
+        removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsFocus(reading, null));
+        removeWhile(this::overHullOrdnance, reading -> !inProtectedSlot(reading) && keepsFocus(reading, null));
+        removeWhile(this::overHullOrdnance, reading -> keepsFocus(reading, null));
+        removeWhile(this::overHullOrdnance, reading -> true);
         spendSpareOrdnance();
+    }
+
+    private void removeWhile(BooleanSupplier overBudget, Predicate<Reading> removable) {
+        while (overBudget.getAsBoolean()) {
+            Reading next = fittedReadings().stream().filter(removable).min(REMOVAL_ORDER).orElse(null);
+            if (next == null) {
+                return;
+            }
+            refit(next, null);
+        }
+    }
+
+    private boolean overHullOrdnance() {
+        return ordnance.spareOrdnance(variant) < -OP_ROUNDING;
     }
 }

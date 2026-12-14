@@ -55,6 +55,7 @@ class NpcFleetThemeListenerTest {
     @Test
     void noThemesRollWhileNpcTreesAreOff() {
         game.luna().set(NpcTreeConfig.ENABLED_FIELD_ID, false);
+        NpcTreeConfig.reloadSettings();
         NpcFleetThemeListener listener = new NpcFleetThemeListener();
 
         listener.reportFleetSpawned(fleet);
