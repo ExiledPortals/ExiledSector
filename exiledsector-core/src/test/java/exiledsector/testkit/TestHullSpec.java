@@ -9,6 +9,7 @@ import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -33,6 +34,7 @@ public final class TestHullSpec {
     private ShieldType shieldType = ShieldType.NONE;
     private final List<String> builtInMods = new ArrayList<>();
     private final List<String> builtInWings = new ArrayList<>();
+    private final LinkedHashMap<String, String> builtInWeaponIdsBySlot = new LinkedHashMap<>();
     private final Set<String> tags = new LinkedHashSet<>();
     private final EnumSet<ShipTypeHints> hints = EnumSet.noneOf(ShipTypeHints.class);
     private String designation = "";
@@ -95,6 +97,11 @@ public final class TestHullSpec {
 
     public TestHullSpec builtInWings(String... wingIds) {
         builtInWings.addAll(Arrays.asList(wingIds));
+        return this;
+    }
+
+    public TestHullSpec builtInWeapon(String slotId, String weaponId) {
+        builtInWeaponIdsBySlot.put(slotId, weaponId);
         return this;
     }
 
@@ -177,6 +184,7 @@ public final class TestHullSpec {
         when(spec.isBuiltInMod(anyString())).thenAnswer(call -> builtInMods.contains(call.<String>getArgument(0)));
         doAnswer(call -> builtInMods.add(call.getArgument(0))).when(spec).addBuiltInMod(anyString());
         when(spec.getBuiltInWings()).thenReturn(builtInWings);
+        when(spec.getBuiltInWeapons()).thenReturn(builtInWeaponIdsBySlot);
         when(spec.getTags()).thenReturn(tags);
         when(spec.hasTag(anyString())).thenAnswer(call -> tags.contains(call.<String>getArgument(0)));
         doAnswer(call -> tags.add(call.getArgument(0))).when(spec).addTag(anyString());

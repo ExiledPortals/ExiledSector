@@ -11,14 +11,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-final class NpcFighterOnlyWeapons {
+public final class NpcFighterOnlyWeapons {
 
     private static final Logger LOG = Logger.getLogger(NpcFighterOnlyWeapons.class);
 
     private NpcFighterOnlyWeapons() {
     }
 
-    static Set<String> of(SettingsAPI settings) {
+    public static Set<String> of(SettingsAPI settings) {
         Set<String> wingVariantIds = new HashSet<>();
         Set<String> wingWeaponIds = new HashSet<>();
         for (FighterWingSpecAPI wingSpec : orEmpty(settings.getAllFighterWingSpecs())) {

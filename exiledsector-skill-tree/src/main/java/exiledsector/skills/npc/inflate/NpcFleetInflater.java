@@ -162,6 +162,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             }
         }
         if (weaponStep != null) {
+            weaponStep.splash(fitting, faction, getQuality(), p);
             weaponStep.finishFits(fitting);
             fleet.getFleetData().setSyncNeeded();
             fleet.getFleetData().syncIfNeeded();

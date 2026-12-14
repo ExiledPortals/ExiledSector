@@ -12,9 +12,13 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -47,6 +51,9 @@ public final class TestWeaponSpec {
     private float empPerSecond;
     private float fluxPerDamage;
     private float rateOfFire;
+    private int tier;
+    private float rarity = 1f;
+    private String manufacturer;
     private Object projectileSpec;
     private float projectileSpeed;
     private float spreadBuildup;
@@ -95,6 +102,21 @@ public final class TestWeaponSpec {
 
     public TestWeaponSpec tags(String... weaponTags) {
         tags.addAll(Arrays.asList(weaponTags));
+        return this;
+    }
+
+    public TestWeaponSpec tier(int tier) {
+        this.tier = tier;
+        return this;
+    }
+
+    public TestWeaponSpec rarity(float rarity) {
+        this.rarity = rarity;
+        return this;
+    }
+
+    public TestWeaponSpec manufacturer(String manufacturer) {
+        this.manufacturer = manufacturer;
         return this;
     }
 
@@ -221,7 +243,7 @@ public final class TestWeaponSpec {
         when(spec.getDamageType()).thenReturn(damageType);
         when(spec.isBeam()).thenReturn(beam);
         when(spec.getAIHints()).thenReturn(EnumSet.copyOf(hints));
-        when(spec.getTags()).thenReturn(Set.copyOf(tags));
+        when(spec.getTags()).thenReturn(Collections.unmodifiableSet(new LinkedHashSet<>(tags)));
         when(spec.hasTag(anyString())).thenAnswer(call -> tags.contains(call.<String>getArgument(0)));
         when(spec.getMaxRange()).thenReturn(maxRange);
         when(spec.getTurnRate()).thenReturn(turnRate);
@@ -234,6 +256,44 @@ public final class TestWeaponSpec {
         if (projectileSpec instanceof ProjectileSpecAPI shotSpec) {
             when(shotSpec.getMoveSpeed(any(), any())).thenReturn(projectileSpeed);
         }
+        when(spec.getTier()).thenReturn(tier);
+        when(spec.getRarity()).thenReturn(rarity);
+        when(spec.getManufacturer()).thenReturn(manufacturer);
+        when(spec.getAutofitCategory()).thenReturn(autofitCategory());
+        when(spec.getAutofitCategoriesInPriorityOrder()).thenReturn(autofitCategoriesInPriorityOrder());
         return spec;
+    }
+
+    private String autofitCategory() {
+        int highestLevel = 0;
+        String category = null;
+        for (String tag : tags) {
+            int level = autofitLevel(tag);
+            if (level > highestLevel) {
+                highestLevel = level;
+                category = tag.replaceAll("[0-9]", "");
+            }
+        }
+        return category;
+    }
+
+    private List<String> autofitCategoriesInPriorityOrder() {
+        List<String> categories = new ArrayList<>();
+        for (String tag : tags) {
+            if (autofitLevel(tag) >= 0) {
+                categories.add(tag);
+            }
+        }
+        categories.sort(Comparator.comparingInt(TestWeaponSpec::autofitLevel).reversed());
+        return categories;
+    }
+
+    private static int autofitLevel(String tag) {
+        String digits = tag.replaceAll("[^0-9]", "");
+        try {
+            return digits.isEmpty() ? -1 : Integer.parseInt(digits);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 }

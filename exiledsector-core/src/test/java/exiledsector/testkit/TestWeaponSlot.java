@@ -16,6 +16,7 @@ public final class TestWeaponSlot {
     private float lengthwise;
     private float sideways;
     private float angle;
+    private float arc;
     private boolean hardpoint;
     private boolean builtIn;
 
@@ -48,6 +49,11 @@ public final class TestWeaponSlot {
         return this;
     }
 
+    public TestWeaponSlot arc(float arc) {
+        this.arc = arc;
+        return this;
+    }
+
     public TestWeaponSlot hardpoint() {
         this.hardpoint = true;
         return this;
@@ -65,6 +71,7 @@ public final class TestWeaponSlot {
         when(slot.getSlotSize()).thenReturn(slotSize);
         when(slot.getLocation()).thenReturn(new Vector2f(lengthwise, sideways));
         when(slot.getAngle()).thenReturn(angle);
+        when(slot.getArc()).thenReturn(arc);
         when(slot.isHardpoint()).thenReturn(hardpoint);
         when(slot.isTurret()).thenReturn(!hardpoint);
         when(slot.isBuiltIn()).thenReturn(builtIn);

@@ -37,8 +37,9 @@ public final class TestVariant {
     private final List<String> wings = new ArrayList<>();
     private final Map<String, ShipVariantAPI> modulesBySlot = new LinkedHashMap<>();
     private final Map<String, WeaponSpecAPI> weaponsBySlot = new LinkedHashMap<>();
-    private String originalVariantId;
     private int fluxVents;
+    private int fluxCapacitors;
+    private String originalVariantId;
 
     private TestVariant() {
     }
@@ -133,6 +134,12 @@ public final class TestVariant {
         return this;
     }
 
+    public TestVariant flux(int vents, int capacitors) {
+        this.fluxVents = vents;
+        this.fluxCapacitors = capacitors;
+        return this;
+    }
+
     public TestVariant module(String slotId, ShipVariantAPI moduleVariant) {
         modulesBySlot.put(slotId, moduleVariant);
         return this;
@@ -151,6 +158,7 @@ public final class TestVariant {
         weaponsBySlot.forEach(state::fitWeapon);
         state.originalVariantId = originalVariantId;
         state.fluxVents = fluxVents;
+        state.fluxCapacitors = fluxCapacitors;
         return variant;
     }
 
@@ -173,6 +181,7 @@ public final class TestVariant {
         private final Map<String, WeaponSpecAPI> knownWeaponsById = new LinkedHashMap<>();
         private String originalVariantId;
         private int fluxVents;
+        private int fluxCapacitors;
 
         private VariantState(ShipHullSpecAPI hullSpec, VariantSource source, String hullVariantId) {
             this.hullSpec = hullSpec;
@@ -315,6 +324,11 @@ public final class TestVariant {
                 case "getFittedWeaponSlots":
                 case "getNonBuiltInWeaponSlots":
                     return new ArrayList<>(weaponIdsBySlot.keySet());
+                case "getNumFluxCapacitors":
+                    return fluxCapacitors;
+                case "setNumFluxCapacitors":
+                    fluxCapacitors = (Integer) arguments[0];
+                    return null;
                 case "clone":
                     return copy();
                 default:
@@ -396,6 +410,8 @@ public final class TestVariant {
             copied.getSModdedBuiltIns().addAll(sModdedBuiltIns);
             moduleVariants.forEach((slotId, moduleVariant) -> copied.setModuleVariant(slotId, moduleVariant == null ? null : moduleVariant.clone()));
             copied.setVariantDisplayName(displayName);
+            copied.setNumFluxVents(fluxVents);
+            copied.setNumFluxCapacitors(fluxCapacitors);
             return copied;
         }
     }
