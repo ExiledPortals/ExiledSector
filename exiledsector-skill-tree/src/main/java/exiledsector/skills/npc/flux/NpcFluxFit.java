@@ -8,23 +8,25 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
+import java.util.Set;
 
 public record NpcFluxFit(WeakReference<ShipVariantAPI> fittedVariant, List<WeaponSpecAPI> palette, boolean asymmetric, NpcFluxOrdnance ordnance,
-                         NpcBuildQuality quality) {
+                         NpcBuildQuality quality, Set<String> protectedSlotIds) {
 
     public NpcFluxFit {
         palette = List.copyOf(palette);
         quality = quality == null ? NpcBuildQuality.FACTION : quality;
+        protectedSlotIds = Set.copyOf(protectedSlotIds);
     }
 
     public static NpcFluxFit of(ShipVariantAPI fittedVariant, List<AvailableWeapon> palette, boolean asymmetric, NpcOrdnance commanderOrdnance,
-                                NpcBuildQuality quality) {
+                                NpcBuildQuality quality, Set<String> protectedSlotIds) {
         List<WeaponSpecAPI> weapons = distinctWeapons(palette);
         return new NpcFluxFit(new WeakReference<>(fittedVariant), weapons, asymmetric, NpcFluxOrdnance.of(commanderOrdnance, fittedVariant, weapons),
-                quality);
+                quality, protectedSlotIds);
     }
 
     boolean fitted(ShipVariantAPI variant) {
@@ -32,7 +34,7 @@ public record NpcFluxFit(WeakReference<ShipVariantAPI> fittedVariant, List<Weapo
     }
 
     private static List<WeaponSpecAPI> distinctWeapons(List<AvailableWeapon> palette) {
-        Map<String, WeaponSpecAPI> weaponsById = new TreeMap<>();
+        Map<String, WeaponSpecAPI> weaponsById = new LinkedHashMap<>();
         if (palette != null) {
             for (AvailableWeapon offered : palette) {
                 WeaponSpecAPI spec = offered == null ? null : offered.getSpec();

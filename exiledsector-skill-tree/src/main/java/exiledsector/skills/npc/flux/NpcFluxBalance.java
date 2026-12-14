@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
 
@@ -40,9 +41,22 @@ public final class NpcFluxBalance {
         FITS_AWAITING_TREES.clear();
     }
 
+    public static void forgetBalance(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        FITS_AWAITING_TREES.remove(member);
+        NpcFluxImprint.forget(fleet.getMemoryWithoutUpdate(), NpcFleetLeveller.shipKey(fleet, member));
+    }
+
+    public static boolean hasSettled(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        return fleetMemory != null && NpcFluxImprint.stored(fleetMemory, NpcFleetLeveller.shipKey(fleet, member)) != null;
+    }
+
     public static NpcFluxSettling settlingFor(CampaignFleetAPI fleet, FleetMemberAPI member) {
         NpcFluxFit fit = FITS_AWAITING_TREES.get(member);
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        if (fit == null && fleetMemory != null && !hasSettled(fleet, member) && NpcTreeTag.find(member.getVariant()) == null) {
+            fit = NpcFleetInflater.rebuiltFluxFit(fleet, member);
+        }
         if (fit == null || fleetMemory == null || !fit.fitted(member.getVariant()) || NpcTreeTag.find(member.getVariant()) != null) {
             return null;
         }
@@ -75,7 +89,8 @@ public final class NpcFluxBalance {
         }
         NpcFluxJudge judge = NpcFluxJudge.of(baseline.jobId(), baseline.fittedWeaponIds(), baseline.focusFamilies(), fit.quality());
         boolean capacitorsFirst = baseline.phase() || RESERVES_CAPACITY.test(member);
-        NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, baseline.band(), fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp);
+        NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, baseline.band(), fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp,
+                fit.protectedSlotIds());
         int unspentOp = new NpcFluxLoop(fitted, NpcFluxUnit.of(fitted, fit.asymmetric()), NpcFluxUnit.builtInWeapons(fitted), setup).run();
         member.setStatUpdateNeeded(true);
         return unspentOp;

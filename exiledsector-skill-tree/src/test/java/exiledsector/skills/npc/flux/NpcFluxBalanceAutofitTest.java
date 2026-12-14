@@ -165,7 +165,9 @@ class NpcFluxBalanceAutofitTest {
 
     private CampaignFleetAPI inflated(FleetMemberAPI member, String fleetId) {
         CampaignFleetAPI fleet = lineFleet(fleetId, member);
-        new NpcFleetInflater(params(SEED)).inflate(fleet);
+        NpcFleetInflater inflater = new NpcFleetInflater(params(SEED));
+        when(fleet.getInflater()).thenReturn(inflater);
+        inflater.inflate(fleet);
         return fleet;
     }
 
@@ -237,10 +239,23 @@ class NpcFluxBalanceAutofitTest {
     }
 
     @Test
-    void loadingAGameForgetsFitsStillWaitingForTheirTree() {
+    void aFitForgottenByALoadIsRebuiltFromTheFittedShipSoItsFluxStillSettlesWhenItsTreeArrives() {
         FleetMemberAPI member = lineDestroyer(10f);
         CampaignFleetAPI fleet = inflated(member, "fleet-loaded");
-        assertNotNull(NpcFluxBalance.settlingFor(fleet, member));
+
+        new SkillTreeDomain().onGameLoad(false, List.of());
+        settleWithTree(fleet, member, 1.5f, 0);
+
+        ShipVariantAPI fitted = member.getVariant();
+        assertTrue(weaponFlux(fitted) <= bandLimit(fitted, 10f, 1.5f), fitOf(fitted).toString());
+        assertNotNull(NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), NpcFleetLeveller.shipKey(fleet, member)));
+    }
+
+    @Test
+    void aForgottenFitIsNotRebuiltForAShipWhoseFluxAlreadySettled() {
+        FleetMemberAPI member = lineDestroyer(10f);
+        CampaignFleetAPI fleet = inflated(member, "fleet-settled-load");
+        settleWithTree(fleet, member, 1f, 0);
 
         new SkillTreeDomain().onGameLoad(false, List.of());
 

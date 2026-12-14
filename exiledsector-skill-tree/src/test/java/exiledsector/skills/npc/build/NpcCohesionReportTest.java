@@ -8,6 +8,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.npc.audit.NpcFleetAuditReport;
 import exiledsector.skills.npc.build.NpcArchetypes.Archetype;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxReport;
@@ -59,6 +60,7 @@ class NpcCohesionReportTest {
     private static final int REPORT_BUILDS_PER_CELL = 12;
     private static final Path REPORT_FILE = Path.of("target", "npc-cohesion-report.txt");
     private static final Path VOLUME_GRANT_REPORT_FILE = Path.of("target", "npc-volume-grant-report.txt");
+    private static final Path FLEET_AUDIT_REPORT_FILE = Path.of("target", "npc-fleet-audit-report.txt");
     private static final float VOLUME_GRANT_LEVEL_SHARE = 1f;
 
     @BeforeAll
@@ -360,6 +362,18 @@ class NpcCohesionReportTest {
             }
         }
         return tally;
+    }
+
+    @Test
+    void reportsHowManyFleetsFailEachAuditCheckBeforeAndAfterRepair() throws IOException, JSONException {
+        NpcFleetAuditReport.Result report = NpcFleetAuditReport.report();
+        Files.createDirectories(FLEET_AUDIT_REPORT_FILE.getParent());
+        Files.writeString(FLEET_AUDIT_REPORT_FILE, report.text(), StandardCharsets.UTF_8);
+        System.out.println(report.text());
+
+        assertTrue(Files.exists(FLEET_AUDIT_REPORT_FILE));
+        assertEquals(0, report.keptRepairsWithoutImprovement(), report.text());
+        assertEquals(0, report.checksBrokenByRepairs(), report.text());
     }
 
     @Test

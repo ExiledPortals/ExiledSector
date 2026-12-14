@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public final class NpcShipJobs {
 
@@ -25,11 +26,13 @@ public final class NpcShipJobs {
     public static final String LINE = "line";
     public static final String ESCORT = "escort";
     public static final String PURE_CARRIER = "pure_carrier";
+    public static final String SUPPORT = "support";
+    public static final Set<String> FLEET_PLACE_JOBS = Set.of(ANCHOR, ESCORT, PURE_CARRIER);
     static final String JOB_SEED = "job";
     static final float LINE_WEIGHT = 1f;
     static final float DOCTRINE_JOB_WEIGHT = 2f;
     static final HullSize ESCORTED_SIZE = HullSize.CRUISER;
-    static final HullSize LARGEST_ESCORT_SIZE = HullSize.DESTROYER;
+    public static final HullSize LARGEST_ESCORT_SIZE = HullSize.DESTROYER;
 
     private NpcShipJobs() {
     }
@@ -69,12 +72,16 @@ public final class NpcShipJobs {
         return random.nextFloat() * (LINE_WEIGHT + DOCTRINE_JOB_WEIGHT) < DOCTRINE_JOB_WEIGHT ? doctrineJobId : LINE;
     }
 
+    public static void store(MemoryAPI fleetMemory, FleetMemberAPI member, String jobId) {
+        of(fleetMemory).put(member.getId(), jobId);
+    }
+
     public static String stored(MemoryAPI fleetMemory, FleetMemberAPI member) {
         Object storedJobs = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
         return storedJobs instanceof Map<?, ?> jobsByMemberId && jobsByMemberId.get(member.getId()) instanceof String jobId ? jobId : null;
     }
 
-    static NpcBuildIdentity.Frame frameOf(FleetMemberAPI member) {
+    public static NpcBuildIdentity.Frame frameOf(FleetMemberAPI member) {
         if (member.getHullSpec() == null) {
             return NpcBuildIdentity.Frame.GUNSHIP;
         }

@@ -18,6 +18,7 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
+import exiledsector.skills.npc.audit.NpcFleetAudit;
 import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
@@ -90,13 +91,13 @@ public final class NpcFleetLeveller {
         if (appliesTo(npcFleet)) {
             NpcInflaterAdoption.adopt(npcFleet);
             fitWeaponsIfAwaited(npcFleet);
-            new FleetLevelling(npcFleet).levelFittedMembers(() -> true);
+            new FleetLevelling(npcFleet).levelFittedMembers(() -> true, true);
         }
     }
 
     public static void applyGrownTrees(CampaignFleetAPI npcFleet) {
         if (appliesTo(npcFleet)) {
-            new FleetLevelling(npcFleet).levelFittedMembers(() -> false);
+            new FleetLevelling(npcFleet).levelFittedMembers(() -> false, false);
         }
     }
 
@@ -132,6 +133,10 @@ public final class NpcFleetLeveller {
         return Seeds.random(FleetSeeds.of(npcFleet).prefix() + shipKey(npcFleet, member) + "|" + purpose);
     }
 
+    public static Random fleetRandom(CampaignFleetAPI npcFleet, String purpose) {
+        return Seeds.random(FleetSeeds.of(npcFleet).prefix() + purpose);
+    }
+
     public static String shipKey(CampaignFleetAPI npcFleet, FleetMemberAPI member) {
         List<FleetMemberAPI> members = npcFleet.getFleetData() == null ? List.of() : npcFleet.getFleetData().getMembersListCopy();
         int memberIndex = members.indexOf(member);
@@ -160,7 +165,7 @@ public final class NpcFleetLeveller {
                     return false;
                 }
             }
-            return levelFittedMembers(mayGenerate);
+            return levelFittedMembers(mayGenerate, false);
         }
 
         private boolean fitMembersWithinBudget(NpcFleetInflater inflater, BooleanSupplier mayGenerate) {
@@ -172,7 +177,25 @@ public final class NpcFleetLeveller {
             return false;
         }
 
-        boolean levelFittedMembers(BooleanSupplier mayGenerate) {
+        boolean levelFittedMembers(BooleanSupplier mayGenerate, boolean synchronous) {
+            while (true) {
+                boolean complete = levelEachMember(mayGenerate);
+                if (!complete || !NpcFleetAudit.isDue(npcFleet)) {
+                    return complete;
+                }
+                if (!mayGenerate.getAsBoolean()) {
+                    return false;
+                }
+                if (NpcFleetAudit.step(npcFleet, !synchronous).finished()) {
+                    return true;
+                }
+                if (!synchronous) {
+                    return false;
+                }
+            }
+        }
+
+        private boolean levelEachMember(BooleanSupplier mayGenerate) {
             Map<String, String> recordsByMemberId = NpcTreeRecords.of(npcFleet.getMemoryWithoutUpdate());
             boolean complete = true;
             List<FleetMemberAPI> members = npcFleet.getFleetData().getMembersListCopy();
@@ -288,12 +311,12 @@ public final class NpcFleetLeveller {
                 && fleet.getContainingLocation() != null && fleet.getFleetData() != null;
     }
 
-    static boolean isStation(CampaignFleetAPI fleet) {
+    public static boolean isStation(CampaignFleetAPI fleet) {
         MemoryAPI memory = fleet.getMemoryWithoutUpdate();
         return fleet.isStationMode() || memory != null && FleetTypes.BATTLESTATION.equals(memory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE));
     }
 
-    static boolean isPlayerShip(FleetMemberAPI member) {
+    public static boolean isPlayerShip(FleetMemberAPI member) {
         return member.getVariant().getPermaMods().contains(SkillTreeHullMod.ID) || ShipSkillDataManager.hasProgress(member.getId());
     }
 

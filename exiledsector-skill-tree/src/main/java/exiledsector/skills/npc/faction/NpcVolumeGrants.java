@@ -207,12 +207,15 @@ public final class NpcVolumeGrants {
     }
 
     public static void record(CampaignFleetAPI npcFleet, String memberId, String volume, List<String> nodeIds) {
-        if (npcFleet == null || memberId == null || volume == null || nodeIds.isEmpty()) {
+        if (npcFleet == null || memberId == null || volume == null) {
             return;
         }
         NpcGrantOrigin origin = originFor(volume);
-        NpcGrantWriter writer = NpcGrants.writer(origin);
         NpcGrantSet recorded = NpcGrants.recorded(npcFleet).set(origin);
+        if (nodeIds.isEmpty() && (recorded == null || !recorded.byMemberId().containsKey(memberId))) {
+            return;
+        }
+        NpcGrantWriter writer = NpcGrants.writer(origin);
         if (recorded != null) {
             Set<String> memberIds = memberIdsOf(npcFleet);
             recorded.byMemberId().forEach((recordedMemberId, grants) -> {

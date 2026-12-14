@@ -27,6 +27,13 @@ record NpcFluxImprint(float dissipationMult, NpcFluxCosts costMults, int reserve
         imprintsByShip(fleetMemory).put(shipKey, encode());
     }
 
+    static void forget(MemoryAPI fleetMemory, String shipKey) {
+        Object stored = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
+        if (stored instanceof Map<?, ?> imprintsByShip) {
+            imprintsByShip.remove(shipKey);
+        }
+    }
+
     String encode() {
         return String.join(SEPARATOR, Float.toString(dissipationMult), Float.toString(costMults.ballistic()), Float.toString(costMults.energy()),
                 Float.toString(costMults.missile()), Float.toString(costMults.beam()), Integer.toString(reservedOp));

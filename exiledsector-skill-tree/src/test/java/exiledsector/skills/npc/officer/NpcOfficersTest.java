@@ -328,6 +328,18 @@ class NpcOfficersTest {
     }
 
     @Test
+    void aRebuiltShipForgetsItsStoredOfficerFitUntilItsTreeRegrows() {
+        FleetMemberAPI member = cruiser(TestPerson.defaultCaptain());
+        CampaignFleetAPI fleet = fleetOf(member, "artillery");
+        NpcOfficers.fit(fleet, member, treeBuild("artillery", false));
+
+        NpcOfficers.forgetFit(fleet, member);
+
+        assertNull(member.getPersonalityOverride());
+        assertNull(NpcOfficerFits.stored(fleet.getMemoryWithoutUpdate(), member));
+    }
+
+    @Test
     void aRespawnedRouteFleetRepicksTheSameSkillsForTheSameShip() {
         Set<Map<String, Float>> distinctPicks = new HashSet<>();
         for (int route = 0; route < ROUTES; route++) {

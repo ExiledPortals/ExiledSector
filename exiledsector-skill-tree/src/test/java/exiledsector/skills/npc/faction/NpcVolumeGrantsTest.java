@@ -333,6 +333,29 @@ class NpcVolumeGrantsTest {
     }
 
     @Test
+    void recordingNoGrantsForARebuiltShipDropsItsEarlierGrantsAndKeepsTheOthers() {
+        FleetMemberAPI rebuilt = TestMember.member("rebuilt").variant(TestVariant.create()).build();
+        FleetMemberAPI kept = TestMember.member("kept").variant(TestVariant.create()).build();
+        CampaignFleetAPI fleet = TestFleet.of(rebuilt, kept);
+        NpcVolumeGrants.record(fleet, "rebuilt", SINDRIAN, List.of("lions_gaze_1"));
+        NpcVolumeGrants.record(fleet, "kept", SINDRIAN, List.of("honor_guard_1"));
+
+        NpcVolumeGrants.record(fleet, "rebuilt", SINDRIAN, List.of());
+
+        assertEquals(List.of(), NpcGrants.nodeIdsFor(fleet.getMemoryWithoutUpdate(), "rebuilt"));
+        assertEquals(List.of("honor_guard_1"), NpcGrants.nodeIdsFor(fleet.getMemoryWithoutUpdate(), "kept"));
+    }
+
+    @Test
+    void recordingNoGrantsForAShipWithoutAnyLeavesTheFleetUntouched() {
+        CampaignFleetAPI fleet = TestFleet.of(TestMember.member("first").variant(TestVariant.create()).build());
+
+        NpcVolumeGrants.record(fleet, "first", SINDRIAN, List.of());
+
+        assertTrue(NpcGrants.recorded(fleet).isEmpty());
+    }
+
+    @Test
     void volumeGrantsScaleWithTheNpcBonusLikeTreeNodesWhileOtherGrantsStayUnscaled() {
         FleetMemberAPI member = TestMember.member("first").variant(TestVariant.create()).build();
         FleetMemberAPI chartOnly = TestMember.member("second").variant(TestVariant.create()).build();

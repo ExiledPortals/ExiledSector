@@ -1,0 +1,100 @@
+package exiledsector.skills.npc.audit;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+record NpcAuditProgress(int attempts, int kept, List<String> triedMemberIds, List<String> repairedCheckIds, Trial trial) {
+
+    static final NpcAuditProgress START = new NpcAuditProgress(0, 0, List.of(), List.of(), null);
+    static final String LIST_SEPARATOR = ",";
+    static final String ATTEMPTS = "attempts";
+    static final String KEPT = "kept";
+    static final String TRIED = "tried";
+    static final String CHECKS = "checks";
+    static final String TRIAL_MEMBER = "trialMember";
+    static final String TRIAL_CHECK = "trialCheck";
+    static final String TRIAL_SHORTFALL = "trialShortfall";
+    static final String TRIAL_PASSING = "trialPassing";
+    static final String TRIAL_JOB = "trialJob";
+    static final String TRIAL_ROLE = "trialRole";
+
+    record Trial(String memberId, String checkId, float shortfallBefore, List<String> passingCheckIds, String previousJobId, String previousRoleId) {
+
+        Trial {
+            passingCheckIds = List.copyOf(passingCheckIds);
+        }
+    }
+
+    NpcAuditProgress {
+        triedMemberIds = List.copyOf(triedMemberIds);
+        repairedCheckIds = List.copyOf(repairedCheckIds);
+    }
+
+    NpcAuditProgress started(Trial started) {
+        List<String> tried = new ArrayList<>(triedMemberIds);
+        tried.add(started.memberId());
+        List<String> checks = new ArrayList<>(repairedCheckIds);
+        if (!checks.contains(started.checkId())) {
+            checks.add(started.checkId());
+        }
+        return new NpcAuditProgress(attempts + 1, kept, tried, checks, started);
+    }
+
+    NpcAuditProgress settled(boolean trialKept) {
+        return new NpcAuditProgress(attempts, trialKept ? kept + 1 : kept, triedMemberIds, repairedCheckIds, null);
+    }
+
+    Map<String, String> encode() {
+        Map<String, String> encoded = new HashMap<>();
+        encoded.put(ATTEMPTS, Integer.toString(attempts));
+        encoded.put(KEPT, Integer.toString(kept));
+        encoded.put(TRIED, String.join(LIST_SEPARATOR, triedMemberIds));
+        encoded.put(CHECKS, String.join(LIST_SEPARATOR, repairedCheckIds));
+        if (trial != null) {
+            encoded.put(TRIAL_MEMBER, trial.memberId());
+            encoded.put(TRIAL_CHECK, trial.checkId());
+            encoded.put(TRIAL_SHORTFALL, Float.toString(trial.shortfallBefore()));
+            encoded.put(TRIAL_PASSING, String.join(LIST_SEPARATOR, trial.passingCheckIds()));
+            if (trial.previousJobId() != null) {
+                encoded.put(TRIAL_JOB, trial.previousJobId());
+            }
+            if (trial.previousRoleId() != null) {
+                encoded.put(TRIAL_ROLE, trial.previousRoleId());
+            }
+        }
+        return encoded;
+    }
+
+    static NpcAuditProgress decode(Map<?, ?> encoded) {
+        Trial trial = null;
+        if (encoded.get(TRIAL_MEMBER) instanceof String memberId && encoded.get(TRIAL_CHECK) instanceof String checkId) {
+            trial = new Trial(memberId, checkId, parseFloat(encoded.get(TRIAL_SHORTFALL)), list(encoded.get(TRIAL_PASSING)),
+                    encoded.get(TRIAL_JOB) instanceof String jobId ? jobId : null, encoded.get(TRIAL_ROLE) instanceof String roleId ? roleId : null);
+        }
+        return new NpcAuditProgress(parseInt(encoded.get(ATTEMPTS)), parseInt(encoded.get(KEPT)), list(encoded.get(TRIED)), list(encoded.get(CHECKS)),
+                trial);
+    }
+
+    private static List<String> list(Object encoded) {
+        return encoded instanceof String text && !text.isEmpty() ? Arrays.asList(text.split(LIST_SEPARATOR)) : List.of();
+    }
+
+    private static int parseInt(Object encoded) {
+        try {
+            return encoded instanceof String text ? Integer.parseInt(text) : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static float parseFloat(Object encoded) {
+        try {
+            return encoded instanceof String text ? Float.parseFloat(text) : 0f;
+        } catch (NumberFormatException e) {
+            return 0f;
+        }
+    }
+}

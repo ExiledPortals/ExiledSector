@@ -58,10 +58,13 @@ public final class NpcOfficers {
     }
 
     public static void forgetPersonality(FleetMemberAPI member) {
+        forgetFit(member.getFleetData() == null ? null : member.getFleetData().getFleet(), member);
+    }
+
+    public static void forgetFit(CampaignFleetAPI fleet, FleetMemberAPI member) {
         if (member.getPersonalityOverride() != null) {
             member.setPersonalityOverride(null);
         }
-        CampaignFleetAPI fleet = member.getFleetData() == null ? null : member.getFleetData().getFleet();
         if (fleet != null) {
             NpcOfficerFits.forget(fleet.getMemoryWithoutUpdate(), member);
         }
