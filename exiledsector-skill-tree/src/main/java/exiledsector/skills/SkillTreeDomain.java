@@ -27,6 +27,7 @@ import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.SymbioticVoidCreaturesCompat;
 import exiledsector.compat.TaniaCompat;
 import exiledsector.domain.ExiledSectorDomain;
+import exiledsector.npc.grant.NpcGrantOrigin;
 import exiledsector.effects.AlphaSiteOmegaCache;
 import exiledsector.effects.CombatXpAward;
 import exiledsector.effects.GateRewardAnchors;
@@ -89,6 +90,7 @@ import exiledsector.loot.MarketStock;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.npc.inflate.NpcInflaterPlugin;
@@ -175,6 +177,11 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public List<MarketStock> marketStocks() {
         return List.of(SkillTreeLootSource.INSTANCE);
+    }
+
+    @Override
+    public List<NpcGrantOrigin> npcGrantOrigins() {
+        return NpcVolumeGrants.origins();
     }
 
     @Override

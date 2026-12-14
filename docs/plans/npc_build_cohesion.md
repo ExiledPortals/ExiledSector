@@ -6,7 +6,7 @@ NPC skill trees should have a direction. A build picks a role from its ship, com
 
 ## Where the builder is today
 
-`NpcSkillTreeBuilder` places chart grants, converts removable hull mods into their equivalent nodes (freed OP buys extra nodes), tastes the faction volume, then loops: it draws a batch of notable and keystone goals weighted by relevance × tier, walks to the cheapest affordable one, re-searches and repeats, and fills with the nearest small node when no goal is affordable. `NpcRelevance` scores a node by summing its tags' weights. The weights come from the ship (fitted weapon kinds, shield type, armour, bays, phase, permanent hull mods) and are multiplied by the faction and ship system focus CSVs.
+`NpcSkillTreeBuilder` places chart grants and faction volume grants, converts removable hull mods into their equivalent nodes (freed OP buys extra nodes), then loops: it draws a batch of notable and keystone goals weighted by relevance × tier, walks to the cheapest affordable one, re-searches and repeats, and fills with the nearest small node when no goal is affordable. `NpcRelevance` scores a node by summing its tags' weights. The weights come from the ship (fitted weapon kinds, shield type, armour, bays, phase, permanent hull mods) and are multiplied by the faction and ship system focus CSVs.
 
 What stops builds from cohering:
 
@@ -85,19 +85,18 @@ Scoring a node becomes its strongest tag weight plus a fraction (placeholder 0.2
 
 ## Faction volumes
 
-Faction fleets should look like their faction. Today a build takes one notable or keystone from its faction volume and then ignores it; instead, faction volume nodes stay in play for the whole build, as long as they fit it.
+Faction fleets should look like their faction. NPC trees stay in the core volume; a faction's volume reaches its ships as free NPC grants (`NpcVolumeGrants`), placed before the tree is built like chart grants, instead of through an anchor and a path into the volume.
 
-- A faction volume node gets a faction bonus (placeholder ×1.5) on top of its score, but only when it synergises with the build: it links to the role's focus or to nodes already taken, by the same links as above. A faction node that fits nothing gets no bonus and competes on its plain score.
-- The bonus applies to goals, paths and leftovers alike, so a build routes through its faction volume when that's on the way to its direction.
-- No fixed quota. How much of a build comes from its faction volume follows from how well the volume suits the role; a soft cap (placeholder half the direction share) stops one volume crowding out the payoff.
-- Role choice leans a little toward roles the faction volume serves well (placeholder up to ×1.25), so a faction's ships favour the jobs its volume is good at without being locked to them.
-- Other factions' volumes stay closed, as today.
-- Nodes that do nothing for an NPC in battle never get the bonus: player-only nodes (Hybrid P-space Shrouding, Crustacean Integration, Waste Not, Feed the Forges) and campaign-only logistics notables (Ground Support, Running Dark, Haul the Prize, Strategic Fuel Reserve, League Requisitions, Kazeron Recovery Standards).
+- Each combat ship of a fleet whose faction has a volume is offered notables from that volume matched to its loadout, then the small nodes of their wheels, first wheel first. A notable that fits nothing on the ship isn't granted, so a ship can get fewer grants or none. Factions without a volume get none.
+- Counts follow build quality and level (placeholder: low 1 notable and 2 small nodes, faction 2 and 3, elite from 2 and 3 at low level up to 5 and 6 at the level cap).
+- The tree builds around the grants: they count as taken for synergies and fit facts, cost no nodes and don't count toward the identity's shares. They scale with the NPC bonus scale and compete for the elite notable boost like tree nodes.
+- Other factions' volumes stay closed, and gated volume nodes (Omega before the Omega gate, Remnant before the Remnant gate) aren't granted.
+- Nodes that do nothing for an NPC in battle are never granted: player-only nodes (Hybrid P-space Shrouding, Crustacean Integration, Waste Not, Feed the Forges) and campaign-only logistics notables (Ground Support, Running Dark, Haul the Prize, Strategic Fuel Reserve, League Requisitions, Kazeron Recovery Standards).
 - NPCs never take Ludd's Light or At Any Cost for now. `npc_node_tags.csv` can mark a type as never taken by NPCs, and those two start there.
 
 ## Faction builds
 
-What each volume can support, as a guide for the first `npc_node_tags.csv` rows, role payoffs and the faction role lean. These aren't fixed builds; the builder reaches them through scoring. Each build adds its defensive core from the main tree.
+What each volume can support, as a guide for the first `npc_node_tags.csv` rows, role payoffs and which volume notables a ship is granted. These aren't fixed builds; grants and scoring reach them. Each build adds its defensive core from the main tree.
 
 | Faction | Builds |
 |---|---|
@@ -121,7 +120,7 @@ Notes from the volumes:
 
 ## Builder changes
 
-The order becomes: grants, hull mod conversion, role choice, payoff, direction goals (faction volume nodes included), leftovers, integration.
+The order becomes: grants (chart and faction volume), hull mod conversion, role choice, payoff, direction goals, leftovers, integration.
 
 1. Grants and converted hull mods seed momentum. A chart-granted Torpedo Doctrine already counts as a committed missile node, and the role choice sees it.
 2. Payoff first. After choosing the role, pick one notable or keystone from its payoffs, or from its highest-scoring reachable nodes, weighted by score, among those affordable within the direction's share. Path to it before anything else.
@@ -129,7 +128,7 @@ The order becomes: grants, hull mod conversion, role choice, payoff, direction g
 4. Weighted paths. The tree search costs an off-theme node slightly more than an on-theme one (placeholder 1.0 against 0.7), so travel picks up the build's stats. `TreeSearch` needs a weighted mode; today it is breadth-first.
 5. Leftovers and fillers use the same score, not distance alone.
 6. Choice options pick by synergy first; root affinity becomes a bonus instead of an override.
-7. The one-node faction volume taste is replaced by the faction bonus above: faction volume nodes that synergise with the build score higher for the whole build, and role choice leans toward roles the volume serves.
+7. The one-node faction volume taste is replaced by faction volume grants (above): the volume's notables and wheel nodes are granted to fit the loadout before the build, and the build then leans toward what they feed through the same synergies as any taken node.
 8. `NpcIntegratedNodes` integrates the payoff and the most-linked core notables first, then the rest at random.
 
 Legality is unchanged: eligibility, exclusive paths, the shield-invested rule and station waste all still gate every pick.
@@ -158,7 +157,7 @@ Atlas officers bias role choice from their intent (`atlas_officer_intents.csv`):
 1. Done. Weapon OP share in `NpcWeaponShare` (fitted OP per kind, built-ins included, read from the variant by `NpcFleetLeveller`), and the strongest-tag-plus-fraction score in `NpcRelevance`.
 2. Done except the damage-type theme tag gap fills. `npc_node_tags.csv` read by `NpcNodeTags` (vocabulary in code, `never` column), checked by `NpcCohesionDataTest`. Ludd's Light and At Any Cost are marked never taken; chart grants can still place them. The rows are a draft for review.
 3. Done. `NpcMomentum` (rarity-weighted shared tags, `req_` tags linked to their theme, NPC tags, halfway drop) and `NpcSynergies` for `npc_synergies.csv`; tested in `NpcMomentumTest`.
-4. Done. `npc_roles.csv` read by `NpcRoles` into `NpcRole`, fit facts in `NpcRoleFact`; role choice, payoff first, faction bonus and role lean in `NpcSkillTreeBuilder`.
+4. Done. `npc_roles.csv` read by `NpcRoles` into `NpcRole`, fit facts in `NpcRoleFact`; role choice and payoff first in `NpcSkillTreeBuilder`. The faction bonus and role lean were later replaced by faction volume grants in `NpcVolumeGrants`.
 5. Done. `TreeSearch.weighted` (Dijkstra, tested in `TreeSearchWeightedTest`); goals, fillers and choice options all pick by score in `NpcSkillTreeBuilder`.
 6. Done. `NpcSkillTreeBuilder` ranks payoff then notables and keystones by score; `NpcIntegratedNodes.mark` takes that order before the random rest.
 7. Report built (`NpcCohesionReportTest`, prints a table per archetype); tuning not started. First numbers at 40 nodes: payoff reached in every build, about 30% of charged nodes on the role's tags, about half the notables and keystones sharing one tag.
@@ -176,12 +175,12 @@ Steps 1 to 6 are the core of the change and land together or in order. Steps 8 t
 - Chart focus comes from a separate `star_chart_npc_focus.csv` keyed by fleet stat (raised or lowered), not an `npc_focus` column on `star_chart_modifiers.csv`, so every modifier that moves the same stat leans the same way.
 - The officer intent bias reads the officer's declared intent for the current turn.
 - Root affinity stays an override for affinity choices; synergy picks among the options that match the root.
-- A faction build still takes at least one notable from its volume when one is in reach, chosen by score right after the payoff; the faction bonus adds more on top.
+- Faction volume nodes come as grants matched to the loadout instead of a faction bonus inside the tree.
 - There is no explicit defensive core quota; hull mod conversion and the ship's own shield or armour weights cover it.
 - The role multiplies scores as a focus source as well as adding to tag weights, so a role steers harder than the faction focus alone.
 - Weapon share weighs fitted mounts by size (small 1, medium 2, large 4) rather than by fitted OP, and only PD-only weapons count as point defense.
 - NPC builds ignore blueprint unlocks and only honour wormhole entrance locks, so they can take Unified Targeting Core and other blueprint nodes the player hasn't learned. A recovered ship keeps those nodes and shows them as allocated; the player can unallocate one but can't take it again until it is unlocked, like an unknown vanilla hull mod.
-- Integration ranks every allocated notable and keystone by score after the payoff, faction-volume ones included, so it is close to deterministic rather than core notables then random.
+- Integration ranks every allocated notable and keystone by score after the payoff, so it is close to deterministic rather than core notables then random.
 
 ## Save compatibility
 
@@ -193,4 +192,3 @@ NPC trees are stored per member in fleet memory (`NpcTreeRecords`), so fleets al
 - Whether the minor second role is worth having at all, or only for capitals.
 - How strong momentum should be before builds become predictable per hull.
 - Which NPC tags the starting vocabulary really needs once the first rows are drafted.
-- Whether the faction bonus should grow with fleet quality or faction strength, so elite faction fleets lean harder into their volume.

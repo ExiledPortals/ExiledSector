@@ -103,7 +103,7 @@ class NpcGrantSourceTest {
         MockedStatic<GrantedNodes> grantedNodes = Mockito.mockStatic(GrantedNodes.class);
         grantedNodes.when(() -> GrantedNodes.withoutTree(anyList(), any(), eq(NpcGrantSource.NODE_MOD_ID_PREFIX))).thenAnswer(call -> {
             List<String> nodeIds = call.getArgument(0);
-            return nodeIds.stream().map(nodeId -> EffectContribution.scaledPermanent(new GrantedNodeOrigin(nodeId), "granted_" + nodeId + "_",
+            return nodeIds.stream().map(nodeId -> EffectContribution.scaledPermanent(new GrantedNodeOrigin(nodeId, nodeId, false), "granted_" + nodeId + "_",
                     List.of(new SkillTypeEffect(FLUX_CAPACITY, 10f)))).toList();
         });
         return grantedNodes;

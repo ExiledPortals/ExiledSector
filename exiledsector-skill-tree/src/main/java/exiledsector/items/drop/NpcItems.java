@@ -4,7 +4,6 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemCodec;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemType;
-import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.ShipSkillData;
 
 import java.util.ArrayList;
@@ -15,7 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class NpcItems {
 
     public static final String ID_PREFIX = ItemCodec.NPC_PREFIX;
-    static final long ANCHOR_SEED = 0L;
     private static final Map<String, Item> PREVIEWS = new ConcurrentHashMap<>();
 
     private NpcItems() {
@@ -39,11 +37,6 @@ public final class NpcItems {
             return null;
         }
         return PREVIEWS.computeIfAbsent(itemId, itemData::create);
-    }
-
-    public static String anchorFor(String volume) {
-        String definitionId = volume == null ? null : WormholeAnchorDefinitions.definitionIdFor(volume);
-        return definitionId == null || !WormholeAnchorDefinitions.volumeActive(definitionId) ? null : id(definitionId, ANCHOR_SEED);
     }
 
     public static boolean isAnchor(String itemId) {

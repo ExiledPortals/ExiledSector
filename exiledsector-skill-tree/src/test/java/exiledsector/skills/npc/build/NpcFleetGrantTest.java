@@ -2,15 +2,19 @@ package exiledsector.skills.npc.build;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.TestCsv;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.TestTrees;
+import exiledsector.skills.npc.scoring.NpcSynergies;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
-import org.junit.jupiter.api.BeforeEach;
+import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -29,11 +33,7 @@ class NpcFleetGrantTest {
     private static final ShipProfile BALLISTIC_FRIGATE =
             ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
     private static final String ROOT = "root";
-
-    @BeforeEach
-    void setUp() {
-        NpcTestAnchors.install();
-    }
+    private static final int SYNERGY_SEEDS = 40;
 
     private static SkillType registerType(SkillType.Builder builder) {
         return registered(builder.build());
@@ -50,6 +50,29 @@ class NpcFleetGrantTest {
     private static NpcTreeBuild generate(int nodeCount, String... grantedNodeIds) {
         return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, nodeCount).grantedNodeIds(List.of(grantedNodeIds)).build(),
                 new Random(1L));
+    }
+
+    @Test
+    void aGrantedVolumeNotableCountsAsTakenSoTheTreeLeansTowardsItsSynergies() throws Exception {
+        root();
+        small("sensor_strength", ROOT);
+        small("other", ROOT);
+        SkillTree.register(TestTrees.unregistered("picket", registerType(type("league_picket_targeting", SkillTier.NOTABLE)), List.of("persean_league")));
+        TestCsv.load("from", NpcSynergies.DATA_PATH, new JSONArray("[{\"from\": \"league_picket_targeting\", \"to\": \"sensor_strength_type\","
+                + " \"weight\": \"3\"}]"), NpcSynergies::load);
+        int sensorsWithGrant = 0;
+        int sensorsWithout = 0;
+
+        for (long seed = 0; seed < SYNERGY_SEEDS; seed++) {
+            NpcTreeBuild granted = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 1).grantedNodeIds(List.of("picket")).build(),
+                    new Random(seed));
+            NpcTreeBuild ungranted = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 1).build(), new Random(seed));
+            assertTrue(granted.steps().contains(new NpcBuildStep("picket", NpcBuildStep.GRANTED)));
+            sensorsWithGrant += granted.shipData().isAllocated("sensor_strength") ? 1 : 0;
+            sensorsWithout += ungranted.shipData().isAllocated("sensor_strength") ? 1 : 0;
+        }
+
+        assertTrue(sensorsWithGrant > sensorsWithout, sensorsWithGrant + " with the grant, " + sensorsWithout + " without");
     }
 
     @Test

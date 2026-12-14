@@ -36,7 +36,6 @@ class NpcFitFactReportTest {
     @BeforeAll
     static void loadRealData() throws Exception {
         RealSkillData.load();
-        NpcTestAnchors.install();
         NpcCohesionData.load();
     }
 

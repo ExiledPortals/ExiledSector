@@ -16,14 +16,12 @@ final class NpcPathAllocator {
     private final NpcPathfinder pathfinder;
     private final NpcFit fit;
     private final NpcNodeBudget budget;
-    private final NpcFactionVolume factionVolume;
 
-    NpcPathAllocator(NpcBuildContext context, NpcPathfinder pathfinder, NpcFit fit, NpcNodeBudget budget, NpcFactionVolume factionVolume) {
+    NpcPathAllocator(NpcBuildContext context, NpcPathfinder pathfinder, NpcFit fit, NpcNodeBudget budget) {
         this.context = context;
         this.pathfinder = pathfinder;
         this.fit = fit;
         this.budget = budget;
-        this.factionVolume = factionVolume;
     }
 
     boolean allocateOrReject(NpcReach reach, String targetId, String goalOutcome, String pathOutcome) {
@@ -42,24 +40,20 @@ final class NpcPathAllocator {
         ShipSkillData shipData = context.shipData();
         int stepsBefore = context.steps().size();
         List<NpcPathStep> placedSteps = new ArrayList<>();
-        boolean anchoredInPath = false;
         for (int i = 0; i < pathSteps.size(); i++) {
             NpcPathStep step = pathSteps.get(i);
             String nodeId = step.node().getId();
             String outcome = i == pathSteps.size() - 1 ? goalOutcome : pathOutcome;
             if (step.wormholeExit()) {
                 if (!shipData.isAllocated(nodeId)) {
-                    if (!factionVolume.socketAnchor(reach.parent(nodeId))) {
-                        undo(placedSteps, stepsBefore, anchoredInPath);
-                        return false;
-                    }
-                    anchoredInPath = true;
+                    undo(placedSteps, stepsBefore);
+                    return false;
                 }
                 context.log(nodeId, NpcBuildStep.WORMHOLE_EXIT);
                 continue;
             }
             if (!placedSteps.isEmpty() && !pathfinder.placeable(step, fit.stateFor(reach.fitInstalled()))) {
-                undo(placedSteps, stepsBefore, anchoredInPath);
+                undo(placedSteps, stepsBefore);
                 return false;
             }
             placedSteps.add(step);
@@ -80,18 +74,14 @@ final class NpcPathAllocator {
             SkillType effectiveType = AllocatedNode.planned(step.node(), step.option()).effectiveType();
             context.momentum().record(effectiveType);
             context.recordPlaced(step.node(), effectiveType);
-            factionVolume.recordTaken(step.node());
         }
         budget.passHalfwayIfReached();
     }
 
-    private void undo(List<NpcPathStep> placedSteps, int stepsBefore, boolean anchoredInPath) {
+    private void undo(List<NpcPathStep> placedSteps, int stepsBefore) {
         for (int i = placedSteps.size() - 1; i >= 0; i--) {
             ShipTrees.deallocate(context.shipData(), placedSteps.get(i).node());
             budget.refund();
-        }
-        if (anchoredInPath) {
-            factionVolume.releaseSocketedAnchor();
         }
         context.forgetStepsFrom(stepsBefore);
     }

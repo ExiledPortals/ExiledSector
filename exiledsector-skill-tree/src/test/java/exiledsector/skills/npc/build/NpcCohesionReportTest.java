@@ -9,6 +9,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.npc.build.NpcArchetypes.Archetype;
+import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.role.NpcRole;
@@ -16,6 +17,7 @@ import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
+import exiledsector.skills.npc.scoring.NpcSynergies;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.ThemeTags;
 import org.junit.jupiter.api.BeforeAll;
@@ -33,8 +35,10 @@ import java.util.Random;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcCohesionReportTest {
@@ -49,19 +53,13 @@ class NpcCohesionReportTest {
     private static final List<Integer> REPORT_NODE_COUNTS = List.of(15, 25, 40, 60);
     private static final int REPORT_BUILDS_PER_CELL = 12;
     private static final Path REPORT_FILE = Path.of("target", "npc-cohesion-report.txt");
+    private static final Path VOLUME_GRANT_REPORT_FILE = Path.of("target", "npc-volume-grant-report.txt");
+    private static final float VOLUME_GRANT_LEVEL_SHARE = 1f;
 
     @BeforeAll
     static void loadRealData() throws Exception {
         RealSkillData.load();
-        NpcTestAnchors.install();
         NpcCohesionData.load();
-    }
-
-    private static List<String> factions() {
-        List<String> factions = new ArrayList<>();
-        factions.add(null);
-        factions.addAll(SkillTags.FACTION_VOLUMES);
-        return factions;
     }
 
     private record Tally(int builds, int payoffsReached, int chargedNodes, int directionNodes, List<String> ruleBreaks) {
@@ -75,7 +73,7 @@ class NpcCohesionReportTest {
         int direction = 0;
         List<String> ruleBreaks = new ArrayList<>();
         for (Archetype archetype : NpcArchetypes.ALL) {
-            Tally tally = tally(archetype, factions());
+            Tally tally = tally(archetype);
             ruleBreaks.addAll(tally.ruleBreaks());
             builds += tally.builds();
             payoffs += tally.payoffsReached();
@@ -90,16 +88,15 @@ class NpcCohesionReportTest {
         assertTrue(directionShare >= MIN_DIRECTION_SHARE, "direction share " + directionShare);
     }
 
-    private static Tally tally(Archetype archetype, List<String> factions) {
+    private static Tally tally(Archetype archetype) {
         int payoffsReached = 0;
         int chargedNodes = 0;
         int directionNodes = 0;
         List<String> ruleBreaks = new ArrayList<>();
         for (int buildIndex = 0; buildIndex < BUILDS_PER_ARCHETYPE; buildIndex++) {
-            String faction = factions.get(buildIndex % factions.size());
             String personality = PERSONALITIES.get(buildIndex % PERSONALITIES.size());
             NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.surveyed(NpcBuildRequestFixture.of(archetype.profile(), NODE_COUNT)
-                    .factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build()).withPersonality(personality),
+                    .build()).withPersonality(personality),
                     new Random(archetype.name().hashCode() * 31L + buildIndex));
             NpcRole role = build.roleId() == null ? null : NpcRoles.byId(build.roleId());
             ruleBreaks.addAll(ruleBreaks(archetype, build));
@@ -163,10 +160,10 @@ class NpcCohesionReportTest {
     void npcBuildsNeverTakeANeverTakenNodeAndAlwaysChooseARole() {
         List<String> problems = new ArrayList<>();
         for (Archetype archetype : NpcArchetypes.ALL) {
-            for (String faction : factions()) {
-                String label = archetype.name() + " / " + faction;
-                NpcBuildRequest request = NpcBuildRequestFixture.of(archetype.profile(), NpcSkillTreeBuilder.MAX_NODE_COUNT)
-                        .factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build();
+            for (String personality : PERSONALITIES) {
+                String label = archetype.name() + " / " + personality;
+                NpcBuildRequest request = NpcBuildRequestFixture.of(archetype.profile(), NpcSkillTreeBuilder.MAX_NODE_COUNT).build()
+                        .withPersonality(personality);
                 NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.surveyed(request), new Random(label.hashCode()));
                 if (build.roleId() == null) {
                     problems.add(label + ": no role");
@@ -274,14 +271,11 @@ class NpcCohesionReportTest {
     }
 
     private static IdentityTally identityTally(Archetype archetype, int nodeCount) {
-        List<String> factions = factions();
         IdentityTally tally = new IdentityTally();
         for (int buildIndex = 0; buildIndex < REPORT_BUILDS_PER_CELL; buildIndex++) {
-            String faction = factions.get(buildIndex % factions.size());
             String personality = PERSONALITIES.get(buildIndex % PERSONALITIES.size());
             long seed = archetype.name().hashCode() * 131L + nodeCount * 17L + buildIndex;
-            NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(nodeCount).factionVolume(faction)
-                    .factionAnchorItemId(NpcTestAnchors.idFor(faction)).build()).withPersonality(personality);
+            NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(nodeCount).build()).withPersonality(personality);
             NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random(seed));
             NpcBuildIdentity identity = identityOf(archetype, build, seed);
             tally.builds++;
@@ -317,6 +311,87 @@ class NpcCohesionReportTest {
             }
         }
         return tally;
+    }
+
+    @Test
+    void reportsTheVolumeGrantsEachFactionGivesEachArchetypeAndWhichLoadoutFactChoseThem() throws IOException {
+        List<String> lines = new ArrayList<>();
+        List<String> problems = new ArrayList<>();
+        for (String volume : SkillTags.FACTION_VOLUMES) {
+            lines.add(volume);
+            for (Archetype archetype : NpcArchetypes.ALL) {
+                NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(NODE_COUNT).build());
+                long seed = (volume + archetype.name()).hashCode();
+                NpcVolumeGrants.Picks picks = NpcVolumeGrants.pick(volume, request, VOLUME_GRANT_LEVEL_SHARE, new Random(seed));
+                NpcTreeBuild build = NpcSkillTreeBuilder.generate(request.withMoreGrants(picks.nodeIds()), new Random(seed));
+                StringJoiner notables = new StringJoiner("; ");
+                picks.notables().forEach(grant -> notables.add(grant.nodeId() + " (" + grant.reason() + ")"));
+                StringJoiner smallNodes = new StringJoiner(", ");
+                picks.smallNodes().forEach(grant -> smallNodes.add(grant.nodeId()));
+                lines.add(String.format("  %-30s %s | %s | tree fed: %s", archetype.name(), notables, smallNodes, fedByGrants(build, picks)));
+                NpcVolumeGrants.Offer offer = NpcVolumeGrants.offerFor(request.buildQuality(), VOLUME_GRANT_LEVEL_SHARE);
+                List<String> placed = picks.keptIn(build.shipData()::isFleetGranted);
+                if (placed.size() != picks.nodeIds().size()) {
+                    problems.add(volume + " / " + archetype.name() + " placed only " + placed + " of " + picks.nodeIds());
+                }
+                if (picks.notables().size() > offer.notables() || picks.smallNodes().size() > offer.smallNodes()) {
+                    problems.add(volume + " / " + archetype.name() + " was granted more than its offer: " + picks);
+                }
+                for (String nodeId : picks.nodeIds()) {
+                    if (!volume.equals(SkillTree.get(nodeId).getVolume())) {
+                        problems.add(volume + " / " + archetype.name() + " was granted " + nodeId + " from another volume");
+                    }
+                }
+            }
+            lines.add("");
+        }
+        Files.createDirectories(VOLUME_GRANT_REPORT_FILE.getParent());
+        Files.write(VOLUME_GRANT_REPORT_FILE, lines, StandardCharsets.UTF_8);
+        lines.forEach(System.out::println);
+
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void treesTakeMoreOfTheNodesTheirVolumeGrantsFeedThanTheSameShipsWithoutThem() {
+        int fedWithGrants = 0;
+        int fedWithout = 0;
+        for (Map.Entry<String, String> shipAndVolume : Map.of("capital_carrier", "sindrian_dictat", "cruiser_hightech", "persean_league").entrySet()) {
+            Archetype archetype = NpcArchetypes.named(shipAndVolume.getKey());
+            NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(NODE_COUNT).build());
+            NpcVolumeGrants.Picks picks = NpcVolumeGrants.pick(shipAndVolume.getValue(), request, VOLUME_GRANT_LEVEL_SHARE, new Random(1L));
+            Set<String> fedTypeIds = new TreeSet<>();
+            picks.nodeIds().forEach(nodeId -> fedTypeIds.addAll(NpcSynergies.fedBy(SkillTree.get(nodeId).getType().getId()).keySet()));
+            assertFalse(fedTypeIds.isEmpty(), String.valueOf(picks));
+            for (int buildIndex = 0; buildIndex < BUILDS_PER_ARCHETYPE; buildIndex++) {
+                fedWithGrants += fedNodes(NpcSkillTreeBuilder.generate(request.withMoreGrants(picks.nodeIds()), new Random(buildIndex)), fedTypeIds);
+                fedWithout += fedNodes(NpcSkillTreeBuilder.generate(request, new Random(buildIndex)), fedTypeIds);
+            }
+        }
+
+        assertTrue(fedWithGrants > fedWithout, fedWithGrants + " fed nodes with the grants, " + fedWithout + " without");
+    }
+
+    private static int fedNodes(NpcTreeBuild build, Set<String> fedTypeIds) {
+        int fed = 0;
+        for (AllocatedNode allocated : chargedNodes(build)) {
+            fed += fedTypeIds.contains(allocated.effectiveType().getId()) ? 1 : 0;
+        }
+        return fed;
+    }
+
+    private static String fedByGrants(NpcTreeBuild build, NpcVolumeGrants.Picks picks) {
+        Set<String> fedTypeIds = new TreeSet<>();
+        for (String grantedNodeId : picks.nodeIds()) {
+            fedTypeIds.addAll(NpcSynergies.fedBy(SkillTree.get(grantedNodeId).getType().getId()).keySet());
+        }
+        StringJoiner fed = new StringJoiner(", ");
+        for (AllocatedNode allocated : chargedNodes(build)) {
+            if (fedTypeIds.contains(allocated.effectiveType().getId())) {
+                fed.add(allocated.node().getId());
+            }
+        }
+        return fed.length() == 0 ? "-" : fed.toString();
     }
 
     private static boolean onIdentity(NpcBuildIdentity identity, SkillType type) {

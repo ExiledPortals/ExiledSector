@@ -5,7 +5,6 @@ public record NpcBuildStep(String nodeId, String outcome) {
     public static final String ALLOCATED = "allocated";
     public static final String GOAL = "allocated: goal";
     public static final String PATH_TO_GOAL = "allocated: path to goal";
-    public static final String FACTION_GOAL = "allocated: faction volume goal";
     public static final String PAYOFF = "allocated: role payoff";
     public static final String TARGETING_CORE = "allocated: targeting core";
     public static final String SAFETY_OVERRIDES = "allocated: safety overrides build";
@@ -22,5 +21,4 @@ public record NpcBuildStep(String nodeId, String outcome) {
     public static final String INVALID_ROOT = "invalid root: ";
     public static final String GRANTED = "granted by the fleet, free";
     public static final String GRANT_SKIPPED = "fleet grant skipped, not allowed on this ship";
-    public static final String ANCHOR_REMOVED = "wormhole anchor removed, no faction volume node within reach";
 }

@@ -35,6 +35,7 @@ public final class NpcNodeTags {
     private static final String TAGS_COLUMN = "tags";
     private static final String NEVER_COLUMN = "never";
     private static final String FIRST_COLUMN = "first";
+    private static final String REQUIRES_COLUMN = "requires";
     private static final String ALWAYS_NEVER = "true";
     private static final String ALL_OF_SEPARATOR = "\\+";
     private static final float DEFAULT_WEIGHT = 1f;
@@ -42,8 +43,9 @@ public final class NpcNodeTags {
     private static final CsvTable<Loaded> LOADED = new CsvTable<>(DATA_PATH, TYPE_COLUMN, LOG, Loaded.EMPTY, (csv, rows) -> parseTable(rows));
 
     private record Loaded(Map<String, Map<String, Float>> tagsByType, Set<String> neverTakenTypeIds,
-                          Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType, Map<String, List<Set<NpcRoleFact>>> firstFactsByType) {
-        static final Loaded EMPTY = new Loaded(Map.of(), Set.of(), Map.of(), Map.of());
+                          Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType, Map<String, List<Set<NpcRoleFact>>> firstFactsByType,
+                          Map<String, Set<String>> requiredAxisIdsByType) {
+        static final Loaded EMPTY = new Loaded(Map.of(), Set.of(), Map.of(), Map.of(), Map.of());
     }
 
     private NpcNodeTags() {
@@ -58,6 +60,7 @@ public final class NpcNodeTags {
         Set<String> neverTakenTypeIds = new HashSet<>();
         Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType = new HashMap<>();
         Map<String, List<Set<NpcRoleFact>>> firstFactsByType = new HashMap<>();
+        Map<String, Set<String>> requiredAxisIdsByType = new HashMap<>();
         CsvRows.forEachIdRow(rows, TYPE_COLUMN, (typeId, row) -> {
             Map<String, Float> tags = parseTags(typeId, ModCsv.text(row, TAGS_COLUMN));
             if (!tags.isEmpty()) {
@@ -76,9 +79,14 @@ public final class NpcNodeTags {
             if (!firstFactAlternatives.isEmpty()) {
                 firstFactsByType.put(typeId, firstFactAlternatives);
             }
+            Set<String> requiredAxisIds = new TreeSet<>();
+            CsvRows.entries(ModCsv.text(row, REQUIRES_COLUMN)).forEach(entry -> requiredAxisIds.add(entry.trim()));
+            if (!requiredAxisIds.isEmpty()) {
+                requiredAxisIdsByType.put(typeId, Collections.unmodifiableSet(requiredAxisIds));
+            }
         });
         return new Loaded(Map.copyOf(tagsByType), Set.copyOf(neverTakenTypeIds), Map.copyOf(neverTakenFactsByType),
-                Map.copyOf(firstFactsByType));
+                Map.copyOf(firstFactsByType), Map.copyOf(requiredAxisIdsByType));
     }
 
     public static Map<String, Float> of(SkillType type) {
@@ -101,6 +109,10 @@ public final class NpcNodeTags {
 
     public static boolean takenFirstBy(SkillType type, ShipProfile profile, NpcWeaponShare weaponShare) {
         return type != null && anyHolds(LOADED.get().firstFactsByType().getOrDefault(type.getId(), List.of()), profile, weaponShare);
+    }
+
+    public static Set<String> requiredAxisIds(SkillType type) {
+        return type == null ? Set.of() : LOADED.get().requiredAxisIdsByType().getOrDefault(type.getId(), Set.of());
     }
 
     private static boolean anyHolds(List<Set<NpcRoleFact>> factAlternatives, ShipProfile profile, NpcWeaponShare weaponShare) {

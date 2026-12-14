@@ -68,7 +68,6 @@ class NpcFitFactBuildTest {
     @BeforeEach
     void setUp() throws Exception {
         TestCsv.load("type", NpcNodeTags.DATA_PATH, NpcCohesionData.rows(NpcNodeTags.DATA_PATH), NpcNodeTags::load);
-        NpcTestAnchors.install();
         SkillTree.register(TestTrees.unregistered(ROOT, registered(type("root_type", SkillTier.ROOT).build())));
     }
 

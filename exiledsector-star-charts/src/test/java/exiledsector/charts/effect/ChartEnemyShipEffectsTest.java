@@ -23,12 +23,15 @@ import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.StarChartSettings;
+import exiledsector.charts.StarChartsDomain;
 import exiledsector.charts.anomaly.HeldGuards;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.npc.grant.NpcGrantInflationListener;
+import exiledsector.npc.grant.NpcGrantOrigin;
 import exiledsector.npc.grant.NpcGrantSet;
 import exiledsector.npc.grant.NpcGrantSource;
 import exiledsector.npc.grant.NpcGrants;
@@ -67,6 +70,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -135,6 +139,21 @@ class ChartEnemyShipEffectsTest {
 
         verify(inflated).addMod(SkillTreeHullMod.ID);
         verify(untouched, never()).addMod(anyString());
+    }
+
+    @Test
+    void aFleetWhoseOnlyGrantsAreNotTheChartsGetsTheHullModOnlyOnItsGrantedShips() {
+        ShipVariantAPI granted = TestVariant.create();
+        ShipVariantAPI ungranted = TestVariant.create();
+        FleetMemberAPI grantedMember = TestMember.member("granted").variant(granted).build();
+        CampaignFleetAPI fleet = fleetWith(grantedMember, TestMember.member("ungranted").variant(ungranted).build());
+        NpcGrants.writer(new NpcGrantOrigin(StarChartsDomain.ID, "volumeLike", null)).memberNodes("granted", List.of("some_node_1")).writeTo(fleet);
+
+        new ChartEnemyInflationListener().reportFleetInflated(fleet, null);
+        new NpcGrantInflationListener().reportFleetInflated(fleet, null);
+
+        verify(granted, atLeastOnce()).addMod(SkillTreeHullMod.ID);
+        verify(ungranted, never()).addMod(anyString());
     }
 
     @Test

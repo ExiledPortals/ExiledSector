@@ -20,7 +20,7 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.build.NpcTreeRoots;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
@@ -51,9 +51,9 @@ import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcFitFactSurvey;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.progression.ShipLevelConfig;
+import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.loot.FleetFactions;
@@ -62,6 +62,7 @@ import exiledsector.skills.npc.level.NpcNodeRange;
 import exiledsector.skills.npc.faction.NpcPersonalities;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -73,6 +74,8 @@ public final class NpcFleetLeveller {
     private static final String CHART_SEED_PREFIX = "chart|";
     private static final String STORED_SEED_PREFIX = "seed:";
     private static final String DOCTRINE_SEED_SUFFIX = "doctrine";
+    static final String VOLUME_GRANT_PURPOSE = "volumeGrants";
+    static final int MAX_REJECTED_VOLUME_NOTABLES = 3;
     static final String DOCTRINE_MEMORY_KEY = "$exiledSector_npcDoctrine";
     private static final String NO_DOCTRINE = "";
 
@@ -215,12 +218,14 @@ public final class NpcFleetLeveller {
                 if (growingTree == null) {
                     FleetLevelContext context = fleetContext();
                     String jobId = NpcShipJobs.jobFor(npcFleet, member, context.doctrine());
-                    growingTree = MemberTree.start(member, jobId, context.chartLevelsFor(member), context, context.randomFor(members, memberIndex));
+                    growingTree = MemberTree.start(member, jobId, context.chartLevelsFor(member), context, context.randomFor(members, memberIndex),
+                            shipRandom(npcFleet, member, VOLUME_GRANT_PURPOSE));
                 } else {
                     growingTree.step();
                 }
                 if (growingTree.isComplete()) {
                     String memberRecord = growingTree.record();
+                    NpcVolumeGrants.record(npcFleet, member.getId(), fleetContext().factionVolume(), growingTree.volumeGrantIds());
                     NpcOfficers.fit(npcFleet, member, growingTree.treeBuild());
                     growingTree = null;
                     return memberRecord;
@@ -281,34 +286,68 @@ public final class NpcFleetLeveller {
         private final FleetMemberAPI member;
         private final FleetLevelContext fleetContext;
         private final Random random;
-        private final NpcSkillTreeBuilder.Growth growth;
+        private final NpcBuildRequest request;
+        private final float levelShare;
+        private final Random volumeGrantRandom;
+        private final Set<String> rejectedNotableIds = new HashSet<>();
+        private NpcSkillTreeBuilder.Growth growth;
+        private NpcVolumeGrants.Picks volumeGrantPicks;
+        private List<String> volumeGrantIds = List.of();
         private String record;
         private NpcTreeBuild treeBuild;
 
-        private MemberTree(FleetMemberAPI member, FleetLevelContext fleetContext, Random random, NpcSkillTreeBuilder.Growth growth, String record) {
+        private MemberTree(FleetMemberAPI member, FleetLevelContext fleetContext, Random random, NpcBuildRequest request, float levelShare,
+                           Random volumeGrantRandom) {
             this.member = member;
             this.fleetContext = fleetContext;
             this.random = random;
-            this.growth = growth;
-            this.record = record;
+            this.request = request;
+            this.levelShare = levelShare;
+            this.volumeGrantRandom = volumeGrantRandom;
         }
 
-        static MemberTree start(FleetMemberAPI member, String jobId, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext, Random random) {
+        static MemberTree start(FleetMemberAPI member, String jobId, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext, Random random,
+                                Random volumeGrantRandom) {
+            float levelShare = fleetContext.levelShareFor(member, memberChartLevels);
             NpcBuildRequest request = requestFor(member, jobId, memberChartLevels, fleetContext, random);
+            MemberTree memberTree = new MemberTree(member, fleetContext, random, request, levelShare, volumeGrantRandom);
             if (request == null) {
-                return new MemberTree(member, fleetContext, random, null, NpcTreeRecords.NOT_LEVELLED);
+                NpcBuildRequest grantRequest = grantOnlyRequestFor(member, jobId, fleetContext, random);
+                memberTree.volumeGrantIds = memberTree.pickVolumeGrants(grantRequest).nodeIds();
+                memberTree.record = NpcTreeRecords.NOT_LEVELLED;
+            } else {
+                memberTree.growWithVolumeGrants();
             }
-            return new MemberTree(member, fleetContext, random, NpcSkillTreeBuilder.start(request, random), null);
+            return memberTree;
+        }
+
+        private NpcVolumeGrants.Picks pickVolumeGrants(NpcBuildRequest grantRequest) {
+            return NpcVolumeGrants.pick(fleetContext.factionVolume(), grantRequest, levelShare, rejectedNotableIds, volumeGrantRandom);
+        }
+
+        private void growWithVolumeGrants() {
+            volumeGrantPicks = pickVolumeGrants(request);
+            growth = NpcSkillTreeBuilder.start(request.withMoreGrants(volumeGrantPicks.nodeIds()), random);
         }
 
         void step() {
-            if (record == null && growth.step()) {
-                treeBuild = growth.finish();
-                NpcIntegratedNodes.mark(treeBuild.shipData(), NpcIntegratedNodes.count(member, fleetContext.rolledAverageSMods(), random),
-                        treeBuild.integrationPriority(), random);
-                NpcStationSubsystem.grant(treeBuild.shipData(), member, fleetContext.fleetMemory(), random);
-                record = NpcTreeTag.encode(treeBuild.shipData(), treeBuild.roleId());
+            if (record != null || !growth.step()) {
+                return;
             }
+            treeBuild = growth.finish();
+            ShipSkillData shipData = treeBuild.shipData();
+            Set<String> skippedNotableIds = volumeGrantPicks.notablesMissingFrom(shipData::isFleetGranted);
+            if (!skippedNotableIds.isEmpty() && rejectedNotableIds.size() < MAX_REJECTED_VOLUME_NOTABLES) {
+                rejectedNotableIds.addAll(skippedNotableIds);
+                growWithVolumeGrants();
+                return;
+            }
+            volumeGrantIds = volumeGrantPicks.keptIn(shipData::isFleetGranted);
+            NpcVolumeGrants.detach(shipData, volumeGrantPicks.nodeIds());
+            NpcIntegratedNodes.mark(shipData, NpcIntegratedNodes.count(member, fleetContext.rolledAverageSMods(), random),
+                    treeBuild.integrationPriority(), random);
+            NpcStationSubsystem.grant(shipData, member, fleetContext.fleetMemory(), random);
+            record = NpcTreeTag.encode(shipData, treeBuild.roleId());
         }
 
         boolean isComplete() {
@@ -323,9 +362,21 @@ public final class NpcFleetLeveller {
             return treeBuild;
         }
 
+        List<String> volumeGrantIds() {
+            return volumeGrantIds;
+        }
+
         FleetMemberAPI member() {
             return member;
         }
+    }
+
+    private static NpcBuildRequest grantOnlyRequestFor(FleetMemberAPI member, String jobId, FleetLevelContext fleetContext, Random random) {
+        if (!NpcShipSelector.isCandidate(member) || fleetContext.factionVolume() == null) {
+            return null;
+        }
+        int maxNodes = NpcElite.nodeCap(ShipLevelConfig.maxAllocatedNodesBesidesRoot(), fleetContext.eliteShare());
+        return buildRequest(member, jobId, 0, maxNodes, fleetContext, random);
     }
 
     private static NpcBuildRequest requestFor(FleetMemberAPI member, String jobId, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext,
@@ -346,10 +397,14 @@ public final class NpcFleetLeveller {
         if (nodeCount <= 0 && memberChartLevels == null && MasterSchematic.required()) {
             return null;
         }
+        return buildRequest(member, jobId, nodeCount, maxNodes, fleetContext, random);
+    }
+
+    private static NpcBuildRequest buildRequest(FleetMemberAPI member, String jobId, int nodeCount, int maxNodes, FleetLevelContext fleetContext,
+                                                Random random) {
         ShipProfile shipProfile = ShipProfile.of(member);
         NpcHullMods hullMods = NpcHullMods.of(member.getVariant());
         String designType = designType(member.getHullSpec());
-        String factionVolume = fleetContext.factionVolume();
         List<Map<String, Float>> focusSources = new ArrayList<>(NpcFocus.of(fleetContext.fleetFactionId(),
                 member.getHullSpec().getShipSystemId(), member.getHullSpec().getShipDefenseId()));
         if (!fleetContext.chartFocus().isEmpty()) {
@@ -359,9 +414,8 @@ public final class NpcFleetLeveller {
         if (!themeFocus.isEmpty()) {
             focusSources.add(themeFocus);
         }
-        return new NpcBuildRequest(shipProfile, designType, factionVolume, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
-                NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources,
-                fleetContext.grantedNodeIds())
+        return new NpcBuildRequest(shipProfile, designType, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
+                SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources, fleetContext.grantedNodeIds())
                 .withFleetBuild(NpcFitFactSurvey.shareOf(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
                 .withShipFit(NpcFitRoles.stored(fleetContext.fleetMemory(), member), jobId)
                 .withPersonality(expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random))
@@ -422,10 +476,17 @@ public final class NpcFleetLeveller {
             int factionAggression = aggressionOf(fleetFactionId);
             return new FleetLevelContext(fleetMemory, seeds, chartLevels != null ? List.of() : PlayerTreePower.current(),
                     chartLevels, chartRange == null || !MasterSchematic.required() ? 1f : chartRange.treeShare(), levelLimit, fleetFactionId,
-                    fleetFactionId == null ? null : NpcFactionVolumes.volumeFor(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
+                    NpcVolumeGrants.volumeOf(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
                     NpcIntegratedNodes.rolledAverageSMods(npcFleet), chartFocus,
                     storedDoctrine(npcFleet, fleetMemory, seeds, fleetFactionId, chartFocus, factionAggression), factionAggression,
                     NpcLevelCaps.eliteShare(npcFleet), NpcBuildQuality.of(npcFleet));
+        }
+
+        float levelShareFor(FleetMemberAPI member, NpcNodeRange memberChartLevels) {
+            if (memberChartLevels != null) {
+                return Fade.unit(memberChartLevels.max() / (float) ShipLevelConfig.maxAllocatedNodesBesidesRoot());
+            }
+            return Fade.unit(levelLimit.capFor(member.isFlagship()) / (float) ShipLevelConfig.maxLevel());
         }
 
         NpcNodeRange chartLevelsFor(FleetMemberAPI member) {

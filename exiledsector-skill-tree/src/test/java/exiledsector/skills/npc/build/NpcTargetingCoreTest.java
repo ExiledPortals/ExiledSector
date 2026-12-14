@@ -60,7 +60,6 @@ class NpcTargetingCoreTest {
 
     @BeforeEach
     void setUp() {
-        NpcTestAnchors.install();
         SkillTree.register(TestTrees.unregistered(ROOT, registered(type("root_type", SkillTier.ROOT).build())));
     }
 

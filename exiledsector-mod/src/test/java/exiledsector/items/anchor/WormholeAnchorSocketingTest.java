@@ -222,6 +222,21 @@ class WormholeAnchorSocketingTest {
     }
 
     @Test
+    void aBeatenFactionFleetDropsItsVolumesAnchorHalfTheTime() {
+        Random random = new Random(5L);
+        int hegemonyDrops = 0;
+        int trials = 2000;
+        for (int trial = 0; trial < trials; trial++) {
+            for (ItemData dropped : roll(Map.of("hegemony", 900f), random, definition -> true)) {
+                hegemonyDrops += HEGEMONY_ANCHOR.equals(dropped.definitionId()) ? 1 : 0;
+            }
+        }
+
+        assertEquals(0.5f, FactionFleetDrops.MAX_CHANCE_PER_BATTLE);
+        assertEquals(0.5, hegemonyDrops / (double) trials, 0.03);
+    }
+
+    @Test
     void aBadDropChanceKeepsTheAnchorButNeverDropsIt() throws Exception {
         WormholeAnchorDefinitions.register(new JSONArray()
                 .put(AnchorRows.row(HEGEMONY_ANCHOR, "hegemony", "hegemony_2").put("drop_chance", "6%"))

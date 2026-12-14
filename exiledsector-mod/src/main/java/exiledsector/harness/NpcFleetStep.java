@@ -8,9 +8,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.effects.SkillTreeHullMod;
-import exiledsector.items.drop.NpcItems;
 import exiledsector.skills.npc.build.NpcBuildRequest;
-import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.level.NpcBuildQuality;
@@ -18,6 +16,8 @@ import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
 import exiledsector.skills.npc.build.NpcSkillTreeBuilder;
+import exiledsector.skills.npc.faction.NpcVolumeGrants;
+import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
@@ -88,7 +88,7 @@ final class NpcFleetStep extends CampaignStep {
                 continue;
             }
             long memberSeed = options.seed() + index;
-            String tag = options.trees().isEmpty() ? generatedTree(member, memberSeed) : options.trees().get(index % options.trees().size());
+            String tag = options.trees().isEmpty() ? generatedTree(npcFleet, member, memberSeed) : options.trees().get(index % options.trees().size());
             tag = trimmed(tag, options.nodeLimit(), options.dropNodes());
             recordsByMemberId.put(member.getId(), tag);
             memberData.put(new JSONObject().put("index", index).put("seed", memberSeed).put("nodes", NpcTreeTag.allocatedNodeCount(tag)).put("tree", tag)
@@ -117,19 +117,23 @@ final class NpcFleetStep extends CampaignStep {
         return StepOutcome.passed("made " + options.count() + " " + options.variantId() + " with NPC trees of " + memberNodeCounts(memberData) + " nodes");
     }
 
-    private String generatedTree(FleetMemberAPI member, long memberSeed) {
+    private String generatedTree(CampaignFleetAPI npcFleet, FleetMemberAPI member, long memberSeed) {
         Random random = new Random(memberSeed);
-        String factionVolume = NpcFactionVolumes.volumeFor(options.factionId());
         NpcHullMods hullMods = NpcHullMods.of(member.getVariant());
-        NpcBuildRequest request = new NpcBuildRequest(ShipProfile.of(member), member.getHullSpec().getManufacturer(), factionVolume, hullMods,
-                NpcFreedOp.of(member, hullMods), options.nodes(), NpcItems.anchorFor(factionVolume), SkillTypeUnlockStatus.lockedFor(null),
+        NpcBuildRequest request = new NpcBuildRequest(ShipProfile.of(member), member.getHullSpec().getManufacturer(), hullMods,
+                NpcFreedOp.of(member, hullMods), options.nodes(), SkillTypeUnlockStatus.lockedFor(null),
                 member.getHullSpec().getHullId(), NpcFocus.of(options.factionId(), member.getHullSpec().getShipSystemId(), member.getHullSpec().getShipDefenseId()),
                 List.of())
                 .withFleetBuild(NpcFitFactSurvey.shareOf(member.getVariant()), Map.of())
                 .withPersonality(Personalities.RECKLESS)
                 .withHullFrame(NpcHullFrame.of(member, ShipProfile.of(member)))
                 .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), NpcBuildQuality.FACTION);
-        NpcTreeBuild treeBuild = NpcSkillTreeBuilder.generate(request, random);
+        String volume = NpcVolumeGrants.volumeOf(options.factionId());
+        float levelShare = options.nodes() / (float) ShipLevelConfig.maxAllocatedNodesBesidesRoot();
+        NpcVolumeGrants.Picks volumeGrants = NpcVolumeGrants.pick(volume, request, levelShare, new Random(memberSeed));
+        NpcTreeBuild treeBuild = NpcSkillTreeBuilder.generate(request.withMoreGrants(volumeGrants.nodeIds()), random);
+        NpcVolumeGrants.record(npcFleet, member.getId(), volume, volumeGrants.keptIn(treeBuild.shipData()::isFleetGranted));
+        NpcVolumeGrants.detach(treeBuild.shipData(), volumeGrants.nodeIds());
         NpcIntegratedNodes.mark(treeBuild.shipData(), NpcIntegratedNodes.count(member, 0, random), treeBuild.integrationPriority(), random);
         return NpcTreeTag.encode(treeBuild.shipData(), treeBuild.roleId());
     }
