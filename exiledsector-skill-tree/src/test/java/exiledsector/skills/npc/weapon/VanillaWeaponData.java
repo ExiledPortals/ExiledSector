@@ -226,7 +226,8 @@ public final class VanillaWeaponData {
                 .turnRate(number(row, "turn rate"))
                 .ammo(Math.round(number(row, "ammo")), number(row, "ammo/sec"))
                 .projectileSpeed(number(row, "proj speed"))
-                .spreadBuildup(number(row, "spread/shot"));
+                .spreadBuildup(number(row, "spread/shot"))
+                .ordnancePoints(number(row, "OPs"));
         if (beam) {
             spec.beam();
             deriveBeamStats(spec, row, weaponFile);

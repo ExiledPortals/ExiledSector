@@ -65,7 +65,7 @@ public record NpcSlotPairs(List<Pair> pairs) {
         return null;
     }
 
-    static boolean isFittable(WeaponSlotAPI slot) {
+    public static boolean isFittable(WeaponSlotAPI slot) {
         return slot != null && slot.getId() != null && slot.getLocation() != null && !slot.isBuiltIn() && !slot.isDecorative()
                 && !slot.isSystemSlot() && !slot.isStationModule() && slot.getWeaponType() != WeaponType.LAUNCH_BAY;
     }

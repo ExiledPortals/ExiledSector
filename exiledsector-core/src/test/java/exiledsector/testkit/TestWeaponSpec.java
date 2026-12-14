@@ -57,6 +57,7 @@ public final class TestWeaponSpec {
     private Object projectileSpec;
     private float projectileSpeed;
     private float spreadBuildup;
+    private float ordnancePoints;
 
     private TestWeaponSpec() {
     }
@@ -168,6 +169,11 @@ public final class TestWeaponSpec {
         return this;
     }
 
+    public TestWeaponSpec ordnancePoints(float ordnancePoints) {
+        this.ordnancePoints = ordnancePoints;
+        return this;
+    }
+
     public TestWeaponSpec rateOfFire(float shotsPerSecond) {
         this.rateOfFire = shotsPerSecond;
         return this;
@@ -261,6 +267,7 @@ public final class TestWeaponSpec {
         when(spec.getManufacturer()).thenReturn(manufacturer);
         when(spec.getAutofitCategory()).thenReturn(autofitCategory());
         when(spec.getAutofitCategoriesInPriorityOrder()).thenReturn(autofitCategoriesInPriorityOrder());
+        when(spec.getOrdnancePointCost(any(), any())).thenReturn(ordnancePoints);
         return spec;
     }
 

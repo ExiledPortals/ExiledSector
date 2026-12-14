@@ -29,10 +29,24 @@ final class NpcCommanderOrdnance implements NpcOrdnance {
 
     @Override
     public void spendSpareOnFlux(ShipVariantAPI variant) {
+        fluxFitter().addExtraVents(variant);
+        fluxFitter().addExtraCaps(variant);
+    }
+
+    @Override
+    public int maxVents(ShipVariantAPI variant) {
+        return fluxFitter().getMaxVents(variant.getHullSize());
+    }
+
+    @Override
+    public int maxCapacitors(ShipVariantAPI variant) {
+        return fluxFitter().getMaxCaps(variant.getHullSize());
+    }
+
+    private CoreAutofitPlugin fluxFitter() {
         if (fluxFitter == null) {
             fluxFitter = new CoreAutofitPlugin(commander);
         }
-        fluxFitter.addExtraVents(variant);
-        fluxFitter.addExtraCaps(variant);
+        return fluxFitter;
     }
 }

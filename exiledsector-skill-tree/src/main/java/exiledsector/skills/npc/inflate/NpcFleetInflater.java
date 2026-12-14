@@ -109,6 +109,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         if (palette != unorderedPalette || currMember != paletteMember) {
             unorderedPalette = palette;
             paletteMember = currMember;
+            weaponStep.offerPalette(currMember, palette);
             orderedPalette = NpcWeaponPalette.ordered(palette, currentShipFit().paletteBiases());
         }
         return orderedPalette;

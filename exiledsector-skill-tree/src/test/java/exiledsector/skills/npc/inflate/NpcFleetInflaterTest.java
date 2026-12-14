@@ -44,6 +44,7 @@ class NpcFleetInflaterTest {
 
     private static final String FLUX_COIL_ADJUNCT = "fluxcoil";
     private static final String MODULE_MOD = "module_mod";
+    private static final int MIRRORED_HULL_OP = 100;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -108,7 +109,7 @@ class NpcFleetInflaterTest {
     }
 
     private static ShipHullSpecAPI mirroredHull() {
-        return TestHullSpec.hullSpec().builtInMods("built_in_mod")
+        return TestHullSpec.hullSpec().ordnancePoints(MIRRORED_HULL_OP).builtInMods("built_in_mod")
                 .weaponSlots(slot("left").at(0f, 20f).build(), slot("right").at(0f, -20f).build()).build();
     }
 

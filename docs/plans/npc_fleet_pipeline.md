@@ -1,6 +1,6 @@
 # NPC fleet pipeline
 
-Status: in progress. Steps 1 to 7, 9 and 12 are built; steps 8, 10, 11 and 13 to 18 are not. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
+Status: in progress. Steps 1 to 13 and 16 are built; steps 14, 15, 17 and 18 are not. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
 
 Levelled NPC fleets should be hard to fight and readable from a distance. A fleet is built top down: its doctrine and theme decide each ship's job, the job decides the weapons, the weapons decide the tree, and the officers amplify what the tree built. For NPCs the tree replaces hull mods. How strictly a fleet follows all this becomes a difficulty dial.
 
@@ -348,15 +348,15 @@ Fixture archetypes gain installed hull mods and real weapon loadouts from vanill
 5. Safety Overrides decision, targeting core first with the battlecarrier and pure carrier rules, replacing the Unified Targeting Core `first` row. Done: `identity/NpcSafetyOverrides`, `build/NpcTargetingCore`.
 6. Route value in `NpcGoalPursuit` and the fillers, affinity scored by what affinity-scaled nodes read. Done: `build/NpcAffinityValue`, `build/NpcRouteScores`.
 7. Payoff filtering and role fit from the identity. Done: `build/NpcGoalPursuit`, `build/NpcRoleChoice` (the fit role is the tree's primary role when allowed).
-8. Faction volume grants: notables matched to the loadout, their wheels' small nodes, counts by quality, the tree reading grants as taken; `NpcFactionVolume` and the NPC anchor removed, and the defeated faction's anchor added to the battle loot roll.
+8. Faction volume grants: notables matched to the loadout, their wheels' small nodes, counts by quality, the tree reading grants as taken; `NpcFactionVolume` and the NPC anchor removed, and the defeated faction's anchor added to the battle loot roll. Done: `skills/npc/faction/NpcVolumeGrants` (picks, counts by quality and level, gates, `requires` axes from `npc_node_tags.csv`), written through `NpcGrants` under a volume origin that scales like tree nodes; every combat ship is offered grants, with or without a tree; the anchor already dropped from `FactionFleetDrops` at the same rate, so loot is unchanged.
 9. Our fleet inflater: no hull mods offered, role, focus and gap bias on the palette, mirrored slot pairs. Done: `skills/npc/inflate/` (`NpcFleetInflater`, `NpcInflaterPlugin`, `NpcInflaterAdoption`, `NpcWeaponStep`, `NpcTemplateHullMods`, `NpcPaletteBiases`, `NpcFocusLean`, `NpcSymmetry`, `NpcSlotPairs`); `VariantsLibCompat` moved to core.
-10. Flux balance loop, with downsizing and the extra nodes.
-11. Splashes: faction weapon and role profiles, exclusions, splash rates by fleet type.
+10. Flux balance loop, with downsizing and the extra nodes. Done: `skills/npc/flux/` (`NpcFluxBalance`, `NpcFluxLoop`, `NpcFluxMeter`, `NpcFluxImprint`, `NpcFluxSettling`); it runs after the tree and the officer fit from real stats (`NpcFleetLeveller.applyTreeAndSettleFlux`), and a stored per-ship imprint makes reinflated fits come out the same. Spare OP is not turned into extra nodes, since a finished tree can't be extended cleanly; it goes into vents and capacitors.
+11. Splashes: faction weapon and role profiles, exclusions, splash rates by fleet type. Done: `skills/npc/splash/` (`NpcSplashPool`, `NpcFactionWeaponProfile`, `NpcStockMounts`, `NpcAutofitRules`, `NpcSplashRates`) and `inflate/NpcShipSplashes`, placed after the autofit by the game's category, SR and missile arc rules on mirrored pairs; rates in `npc_splash_rates.csv`.
 12. Themes and fleet names at spawn, stored with the seed; names drafted for approval. Done: `skills/npc/theme/`, `effects/NpcFleetThemeListener`, `npc_fleet_themes.csv`; names approved.
-13. Personality from role, officer skill re-pick.
+13. Personality from role, officer skill re-pick. Done: `skills/npc/officer/` (`NpcOfficers`, `NpcOfficerFit(s)`, `NpcCaptainPersonality`, `NpcOfficerSkills`, `NpcCommanderSkills`); the fit is stored per member and re-applied on reinflation.
 14. Fleet audit and repair, reading role coverage from the profiles.
 15. `power` column with values for every notable and keystone (a draft for review), and the build quality dial.
-16. Fit facts and their `never` and `first` rows.
+16. Fit facts and their `never` and `first` rows. Done: `weapon/NpcFitFactSurvey`, `weapon/NpcFireTraits`, `ship/NpcFitFacts`, `ship/NpcRoleFact`; rows in `npc_node_tags.csv`, at most two `first` goals per build inside the direction allowance.
 17. Elite ship modifiers on the grant source: aura and critical strike ship selection stored with the seed, the doctrine-to-aura-item table, and the tree building around them (reservation first, critical strike nodes on identity).
 18. Tuning against the report.
 
