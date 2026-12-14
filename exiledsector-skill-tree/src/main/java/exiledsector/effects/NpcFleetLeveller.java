@@ -21,6 +21,8 @@ import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
+import exiledsector.skills.npc.flux.NpcFluxBalance;
+import exiledsector.skills.npc.flux.NpcFluxSettling;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
@@ -49,6 +51,8 @@ import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.progression.ShipLevelConfig;
+import exiledsector.skills.progression.SkillNodeOpCost;
+import exiledsector.skills.ShipTrees;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 import exiledsector.items.drop.NpcItems;
@@ -120,10 +124,13 @@ public final class NpcFleetLeveller {
     }
 
     public static Random shipRandom(CampaignFleetAPI npcFleet, FleetMemberAPI member, String purpose) {
+        return Seeds.random(FleetSeeds.of(npcFleet).prefix() + shipKey(npcFleet, member) + "|" + purpose);
+    }
+
+    public static String shipKey(CampaignFleetAPI npcFleet, FleetMemberAPI member) {
         List<FleetMemberAPI> members = npcFleet.getFleetData() == null ? List.of() : npcFleet.getFleetData().getMembersListCopy();
         int memberIndex = members.indexOf(member);
-        String shipKey = memberIndex < 0 ? member.getShipName() : FleetSeeds.routeKeyOf(members, memberIndex);
-        return Seeds.random(FleetSeeds.of(npcFleet).prefix() + shipKey + "|" + purpose);
+        return memberIndex < 0 ? member.getShipName() : FleetSeeds.routeKeyOf(members, memberIndex);
     }
 
     static final class FleetLevelling {
@@ -181,16 +188,25 @@ public final class NpcFleetLeveller {
                     }
                     recordsByMemberId.put(member.getId(), memberRecord);
                 }
-                if (NpcTreeRecords.isLevelled(memberRecord)) {
-                    apply(member, memberRecord);
-                    if (!NpcLevelCaps.hasTag(member.getVariant())) {
-                        NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
-                        NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
-                        NpcLevelCaps.tagElite(member.getVariant(), fleetContext().eliteShare());
-                    }
-                }
+                applyTreeAndSettleFlux(member, memberRecord);
             }
             return complete;
+        }
+
+        private void applyTreeAndSettleFlux(FleetMemberAPI member, String memberRecord) {
+            NpcFluxSettling fluxSettling = NpcFluxBalance.settlingFor(npcFleet, member);
+            boolean levelled = NpcTreeRecords.isLevelled(memberRecord);
+            if (levelled) {
+                apply(member, memberRecord);
+                if (!NpcLevelCaps.hasTag(member.getVariant())) {
+                    NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
+                    NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
+                    NpcLevelCaps.tagElite(member.getVariant(), fleetContext().eliteShare());
+                }
+            }
+            if (fluxSettling != null) {
+                fluxSettling.afterTree(levelled, levelled ? treeOpOf(member, memberRecord) : 0);
+            }
         }
 
         private void dropStaleGrowingTree(List<FleetMemberAPI> members, Map<String, String> recordsByMemberId) {
@@ -482,6 +498,11 @@ public final class NpcFleetLeveller {
             return baseHull.getManufacturer();
         }
         return designType;
+    }
+
+    static int treeOpOf(FleetMemberAPI member, String treeTag) {
+        ShipSkillData tree = NpcTreeTag.decode(treeTag);
+        return tree == null || member.getHullSpec() == null ? 0 : ShipTrees.getSpentOp(tree, SkillNodeOpCost.perNode(member.getHullSpec()));
     }
 
     static void apply(FleetMemberAPI member, String treeTag) {

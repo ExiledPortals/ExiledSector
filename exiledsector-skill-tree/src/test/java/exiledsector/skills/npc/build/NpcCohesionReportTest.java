@@ -9,6 +9,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.npc.build.NpcArchetypes.Archetype;
+import exiledsector.skills.npc.flux.NpcFluxReport;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.role.NpcRole;
@@ -16,8 +17,11 @@ import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
+import exiledsector.skills.npc.weapon.VanillaWeaponData;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.ThemeTags;
+import exiledsector.testkit.TestGame;
+import org.json.JSONException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -202,6 +207,19 @@ class NpcCohesionReportTest {
         private int payoffsOffIdentity;
         private int allocatedSafetyOverrides;
         private final Map<String, Integer> buildsByIdentity = new TreeMap<>();
+        private int fluxMeasured;
+        private float fluxBefore;
+        private float fluxAfter;
+        private float mountWeightLeft;
+
+        void measured(NpcFluxReport.Measure measure) {
+            if (measure != null) {
+                fluxMeasured++;
+                fluxBefore += measure.fluxBefore();
+                fluxAfter += measure.fluxAfter();
+                mountWeightLeft += measure.mountWeightLeft();
+            }
+        }
 
         void add(IdentityTally other) {
             builds += other.builds;
@@ -218,6 +236,10 @@ class NpcCohesionReportTest {
             namedPayoffs += other.namedPayoffs;
             payoffsOffIdentity += other.payoffsOffIdentity;
             allocatedSafetyOverrides += other.allocatedSafetyOverrides;
+            fluxMeasured += other.fluxMeasured;
+            fluxBefore += other.fluxBefore;
+            fluxAfter += other.fluxAfter;
+            mountWeightLeft += other.mountWeightLeft;
         }
 
         String identities() {
@@ -229,10 +251,15 @@ class NpcCohesionReportTest {
         }
 
         String row(String label, int nodeCount) {
-            return String.format("%-30s %3d  %5s  %5.2f  %5s  %5s  %5s  %7s  %5s  %5s  %5s  %s", label, nodeCount, percent(identityNodes, chargedNodes),
+            return String.format("%-30s %3d  %5s  %5.2f  %5s  %5s  %5s  %7s  %5s  %5s  %5s  %5s  %5s  %5s  %s", label, nodeCount, percent(identityNodes, chargedNodes),
                     goalsOffIdentity / (float) Math.max(1, builds), percent(affinityNodes, travelNodes), percent(otherWithTargetingCore, otherBuilds),
                     safetyOverridesBuilds + "/" + allocatedSafetyOverrides, safetyOverridesWithTargetingCore + "/" + safetyOverridesBuilds,
-                    percent(payoffsReached, builds), percent(namedPayoffs, builds), percent(payoffsOffIdentity, payoffsReached), identities());
+                    percent(payoffsReached, builds), percent(namedPayoffs, builds), percent(payoffsOffIdentity, payoffsReached), averageOf(fluxBefore),
+                    averageOf(fluxAfter), fluxMeasured == 0 ? "-" : Math.round(100f * mountWeightLeft / fluxMeasured) + "%", identities());
+        }
+
+        private String averageOf(float summed) {
+            return fluxMeasured == 0 ? "-" : String.format("%.2f", summed / fluxMeasured);
         }
 
         private static String percent(int part, int whole) {
@@ -243,14 +270,16 @@ class NpcCohesionReportTest {
     @Test
     void reportsIdentityTravelAndTargetingCoresPerArchetypeAndNodeCount() throws IOException {
         List<String> lines = new ArrayList<>();
-        lines.add(String.format("%-30s %3s  %5s  %5s  %5s  %5s  %5s  %7s  %5s  %5s  %5s  %s", "archetype", "n", "ident", "offG", "affin", "tc", "so",
-                "so tc", "payof", "named", "offPf", "identities"));
+        Map<String, NpcFluxReport.Measure> fluxByArchetype = fluxMeasures();
+        lines.add(String.format("%-30s %3s  %5s  %5s  %5s  %5s  %5s  %7s  %5s  %5s  %5s  %5s  %5s  %5s  %s", "archetype", "n", "ident", "offG", "affin", "tc",
+                "so", "so tc", "payof", "named", "offPf", "fluxB", "fluxA", "mount", "identities"));
         List<String> safetyOverridesWithTargetingCore = new ArrayList<>();
         List<String> safetyOverridesMismatches = new ArrayList<>();
         for (int nodeCount : REPORT_NODE_COUNTS) {
             IdentityTally total = new IdentityTally();
             for (Archetype archetype : NpcArchetypes.ALL) {
                 IdentityTally tally = identityTally(archetype, nodeCount);
+                tally.measured(fluxByArchetype.get(archetype.name()));
                 total.add(tally);
                 lines.add(tally.row(archetype.name(), nodeCount));
                 if (tally.safetyOverridesWithTargetingCore > 0) {
@@ -270,6 +299,26 @@ class NpcCohesionReportTest {
         assertTrue(Files.exists(REPORT_FILE));
         assertEquals(List.of(), safetyOverridesWithTargetingCore);
         assertEquals(List.of(), safetyOverridesMismatches);
+    }
+
+    private static Map<String, NpcFluxReport.Measure> fluxMeasures() throws IOException {
+        Map<String, NpcFluxReport.Measure> fluxByArchetype = new HashMap<>();
+        if (!VanillaWeaponData.available()) {
+            return fluxByArchetype;
+        }
+        try (TestGame game = TestGame.open()) {
+            NpcFluxReport fluxReport = NpcFluxReport.load(game);
+            for (Archetype archetype : NpcArchetypes.ALL) {
+                NpcFluxReport.Measure measure = fluxReport.measure(archetype.variantId(),
+                        NpcBuildIdentity.focusOf(archetype.weaponShare(), archetype.hullFrame()), archetype.profile().phaseHull());
+                if (measure != null) {
+                    fluxByArchetype.put(archetype.name(), measure);
+                }
+            }
+        } catch (JSONException e) {
+            throw new IOException(e);
+        }
+        return fluxByArchetype;
     }
 
     private static IdentityTally identityTally(Archetype archetype, int nodeCount) {

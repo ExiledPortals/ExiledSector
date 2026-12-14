@@ -17,6 +17,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -47,6 +48,7 @@ public final class TestWeaponSpec {
     private float fluxPerDamage;
     private float rateOfFire;
     private Object projectileSpec;
+    private float ordnancePoints;
 
     private TestWeaponSpec() {
     }
@@ -143,6 +145,11 @@ public final class TestWeaponSpec {
         return this;
     }
 
+    public TestWeaponSpec ordnancePoints(float ordnancePoints) {
+        this.ordnancePoints = ordnancePoints;
+        return this;
+    }
+
     public TestWeaponSpec rateOfFire(float shotsPerSecond) {
         this.rateOfFire = shotsPerSecond;
         return this;
@@ -217,6 +224,7 @@ public final class TestWeaponSpec {
         when(spec.getAmmoPerSecond()).thenReturn(ammoPerSecond);
         when(spec.getDerivedStats()).thenReturn(derived);
         when(spec.getProjectileSpec()).thenReturn(projectileSpec);
+        when(spec.getOrdnancePointCost(any(), any())).thenReturn(ordnancePoints);
         return spec;
     }
 }

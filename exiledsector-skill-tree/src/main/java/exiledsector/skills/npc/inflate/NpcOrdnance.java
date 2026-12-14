@@ -2,6 +2,7 @@ package exiledsector.skills.npc.inflate;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import com.fs.starfarer.api.plugins.impl.CoreAutofitPlugin;
 
 public interface NpcOrdnance {
 
@@ -10,4 +11,12 @@ public interface NpcOrdnance {
     float spareOrdnance(ShipVariantAPI variant);
 
     void spendSpareOnFlux(ShipVariantAPI variant);
+
+    default int maxVents(ShipVariantAPI variant) {
+        return CoreAutofitPlugin.getBaseMax(variant.getHullSize());
+    }
+
+    default int maxCapacitors(ShipVariantAPI variant) {
+        return CoreAutofitPlugin.getBaseMax(variant.getHullSize());
+    }
 }

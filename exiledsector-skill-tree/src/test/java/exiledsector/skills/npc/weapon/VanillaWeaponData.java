@@ -75,7 +75,7 @@ public final class VanillaWeaponData {
         return new VanillaWeaponData(specsById, weaponsOfEveryVariant(), variantIdByWing);
     }
 
-    List<WeaponSpecAPI> specs() {
+    public List<WeaponSpecAPI> specs() {
         return new ArrayList<>(specsById.values());
     }
 
@@ -139,7 +139,8 @@ public final class VanillaWeaponData {
                 .tags(listEntries(text(row, "tags")).toArray(String[]::new))
                 .range(number(row, "range"))
                 .turnRate(number(row, "turn rate"))
-                .ammo(Math.round(number(row, "ammo")), number(row, "ammo/sec"));
+                .ammo(Math.round(number(row, "ammo")), number(row, "ammo/sec"))
+                .ordnancePoints(number(row, "OPs"));
         if (beam) {
             spec.beam();
             deriveBeamStats(spec, row, weaponFile);
@@ -258,7 +259,7 @@ public final class VanillaWeaponData {
         }
     }
 
-    private static List<Map<String, String>> csvRows(Path csvFile) throws IOException {
+    public static List<Map<String, String>> csvRows(Path csvFile) throws IOException {
         List<List<String>> records = csvRecords(Files.readString(csvFile, StandardCharsets.UTF_8));
         List<Map<String, String>> rows = new ArrayList<>();
         List<String> header = records.isEmpty() ? List.of() : records.get(0);
@@ -309,7 +310,7 @@ public final class VanillaWeaponData {
         return records;
     }
 
-    private static JSONObject readLenientJson(Path file) throws IOException, JSONException {
+    public static JSONObject readLenientJson(Path file) throws IOException, JSONException {
         StringBuilder withoutComments = new StringBuilder();
         for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
             withoutComments.append(withoutComment(line)).append('\n');

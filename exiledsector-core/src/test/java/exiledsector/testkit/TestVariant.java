@@ -1,10 +1,13 @@
 package exiledsector.testkit;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.effects.ModuleHullMod;
 import exiledsector.effects.ModuleLinks;
@@ -38,6 +41,8 @@ public final class TestVariant {
     private final Map<String, ShipVariantAPI> modulesBySlot = new LinkedHashMap<>();
     private final Map<String, WeaponSpecAPI> weaponsBySlot = new LinkedHashMap<>();
     private String originalVariantId;
+    private int fluxVents;
+    private int fluxCapacitors;
 
     private TestVariant() {
     }
@@ -122,6 +127,12 @@ public final class TestVariant {
         return this;
     }
 
+    public TestVariant flux(int vents, int capacitors) {
+        this.fluxVents = vents;
+        this.fluxCapacitors = capacitors;
+        return this;
+    }
+
     public TestVariant originalVariant(String originalVariantId) {
         this.originalVariantId = originalVariantId;
         return this;
@@ -144,6 +155,8 @@ public final class TestVariant {
         modulesBySlot.forEach(state::setModuleVariant);
         weaponsBySlot.forEach(state::fitWeapon);
         state.originalVariantId = originalVariantId;
+        state.fluxVents = fluxVents;
+        state.fluxCapacitors = fluxCapacitors;
         return variant;
     }
 
@@ -165,6 +178,8 @@ public final class TestVariant {
         private final Map<String, String> weaponIdsBySlot = new LinkedHashMap<>();
         private final Map<String, WeaponSpecAPI> knownWeaponsById = new LinkedHashMap<>();
         private String originalVariantId;
+        private int fluxVents;
+        private int fluxCapacitors;
 
         private VariantState(ShipHullSpecAPI hullSpec, VariantSource source, String hullVariantId) {
             this.hullSpec = hullSpec;
@@ -284,6 +299,18 @@ public final class TestVariant {
                 case "setOriginalVariant":
                     originalVariantId = (String) arguments[0];
                     return null;
+                case "getNumFluxVents":
+                    return fluxVents;
+                case "setNumFluxVents":
+                    fluxVents = (Integer) arguments[0];
+                    return null;
+                case "getNumFluxCapacitors":
+                    return fluxCapacitors;
+                case "setNumFluxCapacitors":
+                    fluxCapacitors = (Integer) arguments[0];
+                    return null;
+                case "computeOPCost":
+                    return opCost((MutableCharacterStatsAPI) arguments[0]);
                 case "getWeaponId":
                     return weaponIdsBySlot.get((String) arguments[0]);
                 case "getWeaponSpec":
@@ -345,6 +372,24 @@ public final class TestVariant {
             weaponIdsBySlot.put(slotId, weaponSpec.getWeaponId());
         }
 
+        private int opCost(MutableCharacterStatsAPI characterStats) {
+            float opCost = fluxVents + fluxCapacitors;
+            for (Map.Entry<String, String> fittedWeapon : weaponIdsBySlot.entrySet()) {
+                WeaponSlotAPI slot = hullSpec.getWeaponSlotAPI(fittedWeapon.getKey());
+                WeaponSpecAPI weaponSpec = weaponSpec(fittedWeapon.getValue());
+                if (weaponSpec != null && (slot == null || !slot.isBuiltIn())) {
+                    opCost += weaponSpec.getOrdnancePointCost(characterStats, null);
+                }
+            }
+            for (String hullModId : hullMods) {
+                HullModSpecAPI hullModSpec = Global.getSettings() == null ? null : Global.getSettings().getHullModSpec(hullModId);
+                if (hullModSpec != null && !hullSpec.isBuiltInMod(hullModId) && !permaMods.contains(hullModId)) {
+                    opCost += hullModSpec.getCostFor(hullSpec.getHullSize());
+                }
+            }
+            return Math.round(opCost);
+        }
+
         private WeaponSpecAPI weaponSpec(String weaponId) {
             if (weaponId == null) {
                 return null;
@@ -381,6 +426,8 @@ public final class TestVariant {
             copied.getSModdedBuiltIns().addAll(sModdedBuiltIns);
             moduleVariants.forEach((slotId, moduleVariant) -> copied.setModuleVariant(slotId, moduleVariant == null ? null : moduleVariant.clone()));
             copied.setVariantDisplayName(displayName);
+            copied.setNumFluxVents(fluxVents);
+            copied.setNumFluxCapacitors(fluxCapacitors);
             return copied;
         }
     }

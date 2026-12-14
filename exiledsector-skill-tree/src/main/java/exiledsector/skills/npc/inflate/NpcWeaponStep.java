@@ -7,15 +7,19 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
+import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.loot.FleetFactions;
+import exiledsector.skills.npc.flux.NpcFluxBalance;
+import exiledsector.skills.npc.flux.NpcFluxFit;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +34,7 @@ final class NpcWeaponStep {
     private final boolean fleetAllowsAsymmetry;
     private final NpcBuildQuality buildQuality;
     private final Map<FleetMemberAPI, ShipFit> fitsByMember = new LinkedHashMap<>();
+    private final Map<FleetMemberAPI, List<AvailableWeapon>> palettesByMember = new HashMap<>();
 
     record ShipFit(FleetMemberAPI member, ShipVariantAPI template, NpcTemplateHullMods offeredHullMods, List<NpcPaletteBias> paletteBiases,
                    boolean asymmetric) {
@@ -58,6 +63,10 @@ final class NpcWeaponStep {
         return fitsByMember.computeIfAbsent(member, this::planFit);
     }
 
+    void offerPalette(FleetMemberAPI member, List<AvailableWeapon> palette) {
+        palettesByMember.put(member, palette);
+    }
+
     void finishFits(Collection<FleetMemberAPI> fittedMembers) {
         NpcOrdnance ordnance = new NpcCommanderOrdnance(fleet.getCommander());
         for (ShipFit shipFit : fitsByMember.values()) {
@@ -67,6 +76,8 @@ final class NpcWeaponStep {
             ShipVariantAPI fitted = shipFit.member().getVariant();
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
+            NpcFluxBalance.afterFit(fleet, shipFit.member(),
+                    NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality));
         }
     }
 
