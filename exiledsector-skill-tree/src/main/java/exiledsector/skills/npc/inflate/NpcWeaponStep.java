@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effects.NpcFleetLeveller;
@@ -56,6 +57,12 @@ final class NpcWeaponStep {
 
     ShipFit fitFor(FleetMemberAPI member) {
         return fitsByMember.computeIfAbsent(member, this::planFit);
+    }
+
+    void splash(Collection<FleetMemberAPI> fittedMembers, FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
+        List<ShipFit> fittedShips = fitsByMember.values().stream().filter(shipFit -> fittedMembers.contains(shipFit.member())).toList();
+        NpcShipSplashes splashes = new NpcShipSplashes(fleet, buildQuality, new NpcCommanderOrdnance(fleet.getCommander()));
+        splashes.place(fittedShips, paletteFaction, fleetQuality, params);
     }
 
     void finishFits(Collection<FleetMemberAPI> fittedMembers) {

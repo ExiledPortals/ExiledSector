@@ -96,6 +96,7 @@ import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.scoring.NpcSynergies;
 import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
 import exiledsector.skills.npc.theme.NpcFleetThemes;
@@ -216,6 +217,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcJobs.load();
         NpcAxisTags.load();
         NpcWeaponOverrides.load();
+        NpcSplashes.load();
         NodeReplacements.load();
         NodeGates.load();
     }

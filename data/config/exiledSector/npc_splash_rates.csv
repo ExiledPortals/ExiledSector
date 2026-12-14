@@ -1,0 +1,21 @@
+source,ship_chance,max_tier,note
+default,0.05,,"How often an NPC ship gets a splash: right after the autofit fits it, one of its weapons (and the mirrored weapon across the hull) is swapped for a weapon its faction doesn't know, picked for how close it is to the faction's own weapons. The swap follows the autofit's own rules for that slot: same size, same autofit category as the slot's template weapon at most 3 levels below it, no short-range weapon where the template isn't short-range or PD, no unguided missile off the front, and only when the ordnance points allow it. source is default, fleet:automated (every ship in the fleet is automated), fleet_type:<vanilla fleet type>, faction:<faction id> or theme:<fleet theme>. A fleet uses the highest ship_chance among its matching rows, or default when it has none; a matching row at 0 stops splashes for the fleet. max_tier (0 to 3) caps the splashed weapon's tier; the lowest cap among the fleet's rows applies, and the fleet's quality caps it too (quality times 3, rounded, never below tier 1), as does the inflater's own max tier. Low build quality fleets splash half as often again. Values are placeholders"
+fleet:automated,0,,Automated ships only mount what their forges made
+faction:remnant,0,,
+faction:omega,0,,
+faction:derelict,0,,
+faction:pirates,0.35,1,Pirates take whatever they can bolt on
+faction:luddic_path,0.25,1,
+faction:independent,0.12,,
+fleet_type:raider,0.3,1,
+fleet_type:commerceRaiders,0.3,1,
+fleet_type:scavengerSmall,0.35,1,
+fleet_type:scavengerMedium,0.35,2,
+fleet_type:scavengerLarge,0.35,2,
+fleet_type:mercScout,0.35,,
+fleet_type:mercBountyHunter,0.35,,
+fleet_type:mercPrivateer,0.35,,
+fleet_type:mercPatrol,0.3,,
+fleet_type:mercArmada,0.3,,
+theme:pirate_raider_pack,0.45,1,
+theme:pirate_straggler_hunt,0.4,1,

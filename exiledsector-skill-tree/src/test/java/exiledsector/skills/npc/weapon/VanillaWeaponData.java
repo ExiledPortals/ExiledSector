@@ -22,11 +22,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 public final class VanillaWeaponData {
@@ -35,6 +40,7 @@ public final class VanillaWeaponData {
     private static final Path WEAPONS_FOLDER = GAME_DATA_FOLDER.resolve("weapons");
     private static final Path PROJECTILES_FOLDER = WEAPONS_FOLDER.resolve("proj");
     private static final Path WEAPON_DATA_FILE = WEAPONS_FOLDER.resolve("weapon_data.csv");
+    private static final Path FACTIONS_FOLDER = GAME_DATA_FOLDER.resolve("world/factions");
     private static final Path WING_DATA_FILE = GAME_DATA_FOLDER.resolve("hulls/wing_data.csv");
     private static final Path VARIANTS_FOLDER = GAME_DATA_FOLDER.resolve("variants");
     private static final float BEAM_CHARGE_DAMAGE_SHARE = 0.333f;
@@ -75,8 +81,38 @@ public final class VanillaWeaponData {
         return new VanillaWeaponData(specsById, weaponsOfEveryVariant(), variantIdByWing);
     }
 
-    List<WeaponSpecAPI> specs() {
+    public List<WeaponSpecAPI> specs() {
         return new ArrayList<>(specsById.values());
+    }
+
+    public Map<String, Set<String>> knownWeaponIdsByFaction() throws IOException, JSONException {
+        Map<String, Set<String>> knownWeaponIdsByFaction = new TreeMap<>();
+        List<Path> factionFiles;
+        try (Stream<Path> files = Files.list(FACTIONS_FOLDER)) {
+            factionFiles = files.filter(path -> path.toString().endsWith(".faction")).sorted().toList();
+        }
+        for (Path factionFile : factionFiles) {
+            JSONObject faction = readLenientJson(factionFile);
+            JSONObject knownWeapons = faction.optJSONObject("knownWeapons");
+            if (knownWeapons == null) {
+                continue;
+            }
+            Set<String> blueprintTags = new HashSet<>(strings(knownWeapons.optJSONArray("tags")));
+            Set<String> known = new TreeSet<>(strings(knownWeapons.optJSONArray("weapons")));
+            specsById.values().stream().filter(spec -> !Collections.disjoint(spec.getTags(), blueprintTags))
+                    .forEach(spec -> known.add(spec.getWeaponId()));
+            known.retainAll(specsById.keySet());
+            knownWeaponIdsByFaction.put(faction.optString("id"), known);
+        }
+        return knownWeaponIdsByFaction;
+    }
+
+    public static List<String> strings(JSONArray array) throws JSONException {
+        List<String> strings = new ArrayList<>();
+        for (int index = 0; array != null && index < array.length(); index++) {
+            strings.add(array.getString(index));
+        }
+        return strings;
     }
 
     public void install(TestGame game) {
@@ -132,6 +168,9 @@ public final class VanillaWeaponData {
         boolean beam = "beam".equalsIgnoreCase(weaponFile.optString("specClass"));
         TestWeaponSpec spec = TestWeaponSpec.weapon(text(row, "id"))
                 .name(text(row, "name"))
+                .tier(text(row, "tier").isEmpty() ? 1 : Math.round(number(row, "tier")))
+                .rarity(text(row, "rarity").isEmpty() ? 1f : number(row, "rarity"))
+                .manufacturer(text(row, "tech/manufacturer").isEmpty() ? "Common" : text(row, "tech/manufacturer"))
                 .size(EnumKeys.parseOr(WeaponSize.class, weaponFile.optString("size"), WeaponSize.SMALL))
                 .type(EnumKeys.parseOr(WeaponType.class, weaponFile.optString("type"), WeaponType.BALLISTIC))
                 .damageType(EnumKeys.parseOr(DamageType.class, text(row, "type"), DamageType.OTHER))
@@ -232,7 +271,7 @@ public final class VanillaWeaponData {
         return hints.toArray(AIHints[]::new);
     }
 
-    private static List<String> listEntries(String listText) {
+    public static List<String> listEntries(String listText) {
         List<String> entries = new ArrayList<>();
         for (String entry : listText.split(",")) {
             if (!entry.isBlank()) {
@@ -258,7 +297,7 @@ public final class VanillaWeaponData {
         }
     }
 
-    private static List<Map<String, String>> csvRows(Path csvFile) throws IOException {
+    public static List<Map<String, String>> csvRows(Path csvFile) throws IOException {
         List<List<String>> records = csvRecords(Files.readString(csvFile, StandardCharsets.UTF_8));
         List<Map<String, String>> rows = new ArrayList<>();
         List<String> header = records.isEmpty() ? List.of() : records.get(0);
@@ -309,7 +348,7 @@ public final class VanillaWeaponData {
         return records;
     }
 
-    private static JSONObject readLenientJson(Path file) throws IOException, JSONException {
+    public static JSONObject readLenientJson(Path file) throws IOException, JSONException {
         StringBuilder withoutComments = new StringBuilder();
         for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
             withoutComments.append(withoutComment(line)).append('\n');
