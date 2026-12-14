@@ -20,6 +20,7 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.build.NpcTreeRoots;
+import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.flux.NpcFluxSettling;
@@ -136,6 +137,10 @@ public final class NpcFleetLeveller {
 
     private static NpcBuildQuality storedBuildQuality(CampaignFleetAPI npcFleet, FleetSeeds seeds) {
         return NpcBuildQuality.of(npcFleet, () -> Seeds.random(seeds.prefix() + BUILD_QUALITY_SEED_SUFFIX));
+    }
+
+    public static Random fleetRandom(CampaignFleetAPI npcFleet, String purpose) {
+        return Seeds.random(FleetSeeds.of(npcFleet).prefix() + purpose);
     }
 
     public static Random shipRandom(CampaignFleetAPI npcFleet, FleetMemberAPI member, String purpose) {
@@ -446,7 +451,8 @@ public final class NpcFleetLeveller {
                 .withShipFit(NpcFitRoles.stored(fleetContext.fleetMemory(), member), jobId)
                 .withPersonality(expectedPersonality(member, shipProfile.automated(), fleetContext.factionAggression(), random))
                 .withHullFrame(NpcHullFrame.of(member, shipProfile))
-                .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), fleetContext.buildQuality());
+                .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), fleetContext.buildQuality())
+                .withEliteModifiers(NpcEliteShips.of(fleetContext.fleetMemory(), member.getId()));
     }
 
     record FleetSeeds(MemoryAPI fleetMemory, String chartSeed, String prefix, boolean storedFleetSeed) {
@@ -493,11 +499,13 @@ public final class NpcFleetLeveller {
 
         static FleetLevelContext of(CampaignFleetAPI npcFleet, NpcLevelLimit levelLimit) {
             NpcFleetThemeRoll.rollAndName(npcFleet);
+            FleetSeeds seeds = FleetSeeds.of(npcFleet);
+            NpcBuildQuality buildQuality = storedBuildQuality(npcFleet, seeds);
+            NpcEliteShips.pickAtLevelling(npcFleet, buildQuality);
             MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
             String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
             FleetLevelRange chartRange = FleetDifficulties.levelRange(fleetMemory);
             NpcNodeRange chartLevels = NpcNodeRange.of(chartRange, ShipLevelConfig.maxLevel(), ShipLevelConfig.maxAllocatedNodesBesidesRoot());
-            FleetSeeds seeds = FleetSeeds.of(npcFleet);
             Map<String, Float> chartFocus = FleetDifficulties.npcFocus(fleetMemory);
             int factionAggression = aggressionOf(fleetFactionId);
             return new FleetLevelContext(fleetMemory, seeds, chartLevels != null ? List.of() : PlayerTreePower.current(),
@@ -505,7 +513,7 @@ public final class NpcFleetLeveller {
                     NpcVolumeGrants.volumeOf(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
                     NpcIntegratedNodes.rolledAverageSMods(npcFleet), chartFocus,
                     storedDoctrine(npcFleet, fleetMemory, seeds, fleetFactionId, chartFocus, factionAggression), factionAggression,
-                    NpcLevelCaps.eliteShare(npcFleet), storedBuildQuality(npcFleet, seeds));
+                    NpcLevelCaps.eliteShare(npcFleet), buildQuality);
         }
 
         float levelShareFor(FleetMemberAPI member, NpcNodeRange memberChartLevels) {

@@ -69,8 +69,8 @@ final class NpcNodeScoring {
         if (affinityValue.isAffinityTravel(effectiveType)) {
             return affinityValue.score(effectiveType, this::scaledNodeWorth);
         }
-        return tagScore(node, option, effectiveType) * context.momentum().multiplier(effectiveType) * identityMultiplier(effectiveType)
-                * powerMultiplier(effectiveType);
+        return onEliteIdentity(effectiveType, tagScore(node, option, effectiveType)) * context.momentum().multiplier(effectiveType)
+                * identityMultiplier(effectiveType) * powerMultiplier(effectiveType);
     }
 
     boolean shuns(SkillNode node, SkillType option) {
@@ -87,12 +87,18 @@ final class NpcNodeScoring {
     }
 
     private boolean offFocus(SkillType effectiveType) {
+        if (context.eliteLeansOn(effectiveType)) {
+            return false;
+        }
         NpcBuildIdentity.FamilyFit familyFit = context.identity().familyFit(effectiveType);
         return familyFit == NpcBuildIdentity.FamilyFit.OFF_FOCUS
                 || familyFit == NpcBuildIdentity.FamilyFit.SUPPLEMENT && !context.supplementRoomLeft();
     }
 
     private float identityMultiplier(SkillType effectiveType) {
+        if (context.eliteLeansOn(effectiveType)) {
+            return context.identityPressure(effectiveType);
+        }
         NpcBuildIdentity identity = context.identity();
         float multiplier = offFocus(effectiveType) ? quality.cutToFraction(OFF_FOCUS_FRACTION) : UNBIASED;
         if (identity.layerFit(effectiveType) == NpcBuildIdentity.Fit.OFF) {
@@ -108,8 +114,12 @@ final class NpcNodeScoring {
         return quality.powerMultiplier(NpcNodeTags.powerOf(effectiveType));
     }
 
+    private float onEliteIdentity(SkillType effectiveType, float tagScore) {
+        return context.eliteLeansOn(effectiveType) ? Math.max(tagScore, NpcRelevance.FOCUS) : tagScore;
+    }
+
     private double scaledNodeWorth(SkillType scaledType) {
-        return relevance.of(scaledType.getTags(), NpcNodeTags.of(scaledType)) * context.momentum().multiplier(scaledType)
+        return onEliteIdentity(scaledType, relevance.of(scaledType.getTags(), NpcNodeTags.of(scaledType))) * context.momentum().multiplier(scaledType)
                 * identityMultiplier(scaledType) * powerMultiplier(scaledType);
     }
 

@@ -13,7 +13,12 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 public record NpcRole(String id, Map<String, Float> focus, Map<NpcRoleFact, Float> fit, List<String> payoffTypeIds,
-                      List<String> complementRoleIds, List<String> officerIntents, String jobId) {
+                      List<String> complementRoleIds, List<String> officerIntents, String jobId, boolean criticalStrikePayoffs) {
+
+    public NpcRole(String id, Map<String, Float> focus, Map<NpcRoleFact, Float> fit, List<String> payoffTypeIds,
+                   List<String> complementRoleIds, List<String> officerIntents, String jobId) {
+        this(id, focus, fit, payoffTypeIds, complementRoleIds, officerIntents, jobId, false);
+    }
 
     public NpcRole {
         focus = Collections.unmodifiableMap(new TreeMap<>(focus));

@@ -11,7 +11,7 @@ import java.util.Random;
 
 final class NpcTreeGeneration {
 
-    private enum Stage { GRANTS, HULL_MODS, ROLES, TARGETING_CORE, PAYOFF, FIRST_GOALS, GOALS, DONE }
+    private enum Stage { GRANTS, HULL_MODS, ROLES, TARGETING_CORE, FLUX_RESERVATION, PAYOFF, FIRST_GOALS, GOALS, DONE }
 
     private final NpcBuildContext context;
     private final List<String> grantedNodeIds;
@@ -22,6 +22,7 @@ final class NpcTreeGeneration {
     private final NpcPathAllocator allocator;
     private final NpcGoalPursuit goals;
     private final NpcTargetingCore targetingCore;
+    private final NpcReservationFirst reservationFirst;
     private final NpcSupplements.Source supplementSource;
     private NpcHullModConversion hullModConversion;
     private NpcRole primaryRole;
@@ -38,6 +39,7 @@ final class NpcTreeGeneration {
         this.allocator = new NpcPathAllocator(context, pathfinder, fit, budget);
         this.goals = new NpcGoalPursuit(context, budget, scoring, pathfinder, allocator);
         this.targetingCore = new NpcTargetingCore(context, budget, scoring, pathfinder, allocator, request);
+        this.reservationFirst = new NpcReservationFirst(context, budget, pathfinder, allocator, request.buildQuality());
         this.supplementSource = new NpcFittedSupplements(request.fittedWeaponIds(), request.buildQuality(), request.jobId());
     }
 
@@ -68,7 +70,12 @@ final class NpcTreeGeneration {
             }
             case TARGETING_CORE -> {
                 targetingCore.pursue();
-                stage = Stage.PAYOFF;
+                stage = Stage.FLUX_RESERVATION;
+            }
+            case FLUX_RESERVATION -> {
+                if (!reservationFirst.takeNext()) {
+                    stage = Stage.PAYOFF;
+                }
             }
             case PAYOFF -> {
                 goals.pursuePayoff(primaryRole);

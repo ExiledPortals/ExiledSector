@@ -4,6 +4,7 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
 
@@ -44,6 +45,7 @@ public class NpcFleetThemeListener extends BaseCampaignEventListener implements 
         for (CampaignFleetAPI fleet : settled) {
             if (fleet.isAlive() && fleet.getContainingLocation() != null) {
                 NpcFleetThemeRoll.rollAndName(fleet);
+                NpcEliteShips.pickAtSpawn(fleet);
             }
         }
     }

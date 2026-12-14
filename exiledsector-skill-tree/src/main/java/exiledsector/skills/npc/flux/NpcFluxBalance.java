@@ -11,13 +11,10 @@ import exiledsector.skills.npc.record.NpcTreeTag;
 
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.function.Predicate;
 
 public final class NpcFluxBalance {
 
     private static final Map<FleetMemberAPI, NpcFluxFit> FITS_AWAITING_TREES = new WeakHashMap<>();
-    // TODO step 17: aura ships whose granted auras still reserve flux capacity fill capacitors before vents
-    private static final Predicate<FleetMemberAPI> RESERVES_CAPACITY = member -> false;
 
     private NpcFluxBalance() {
     }
@@ -74,7 +71,7 @@ public final class NpcFluxBalance {
             return 0;
         }
         NpcFluxJudge judge = NpcFluxJudge.of(baseline.jobId(), baseline.fittedWeaponIds(), baseline.focusFamilies(), fit.quality());
-        boolean capacitorsFirst = baseline.phase() || RESERVES_CAPACITY.test(member);
+        boolean capacitorsFirst = baseline.phase() || baseline.reservesCapacity();
         NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, baseline.band(), fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp);
         int unspentOp = new NpcFluxLoop(fitted, NpcFluxUnit.of(fitted, fit.asymmetric()), NpcFluxUnit.builtInWeapons(fitted), setup).run();
         member.setStatUpdateNeeded(true);
