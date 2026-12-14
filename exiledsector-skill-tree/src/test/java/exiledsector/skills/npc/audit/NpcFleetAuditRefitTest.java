@@ -20,13 +20,24 @@ import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
+import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.npc.elite.NpcEliteShips;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
+import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.inflate.NpcSlotSwap;
+import exiledsector.skills.npc.inflate.NpcTemplateHullMods;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.ship.NpcHullFrame;
+import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
 import exiledsector.skills.npc.weapon.NpcJobs;
+import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
+import exiledsector.skills.tags.ShipProfile;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
@@ -51,6 +62,7 @@ import java.util.TreeMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -353,6 +365,67 @@ class NpcFleetAuditRefitTest {
         assertEquals(0, result.attempts());
         assertEquals(weaponsBefore, weaponsByMember(fleet));
         assertFalse(NpcFleetAudit.isDue(fleet));
+    }
+
+    @Test
+    void refittingAShipThatHoldsOnlyEliteGrantsGivesItTheSkillTreeHullModBack() {
+        CampaignFleetAPI fleet = inflatedFleet("fleet-elite", 1L);
+        FleetMemberAPI eliteEscort = memberWithId(fleet, "fleet-elite_escort");
+        NpcTreeRecords.of(fleet.getMemoryWithoutUpdate()).put(eliteEscort.getId(), NpcTreeRecords.NOT_LEVELLED);
+        NpcGrants.writer(NpcEliteShips.ORIGIN).memberEffects(eliteEscort.getId(),
+                Map.of(WeaponSkillEffect.CRITICAL_STRIKE_CHANCE_FLAT, NpcEliteShips.CRITICAL_STRIKE_CHANCE)).writeTo(fleet);
+        ShipVariantAPI grantedVariant = eliteEscort.getVariant();
+        assertTrue(grantedVariant.hasHullMod(SkillTreeHullMod.ID));
+
+        ((NpcFleetInflater) fleet.getInflater()).refit(fleet, eliteEscort);
+
+        assertNotSame(grantedVariant, eliteEscort.getVariant());
+        assertTrue(eliteEscort.getVariant().hasHullMod(SkillTreeHullMod.ID));
+        assertFalse(memberWithId(fleet, "fleet-elite_line").getVariant().hasHullMod(SkillTreeHullMod.ID));
+    }
+
+    @Test
+    void theSwapPlannerNeverSpendsTheOrdnanceTheTreeReserved() {
+        CampaignFleetAPI fleet = inflatedFleet("fleet-shape", 1L);
+        NpcFleetInflater inflater = (NpcFleetInflater) fleet.getInflater();
+        NpcAuditedFleet audited = NpcFleetAudit.snapshot(fleet, inflater);
+        assertTrue(new NpcRangeBandCheck().fails(audited));
+        int plannedWithoutReserve = 0;
+        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
+            for (NpcAuditCheck goal : NpcFleetAuditor.CHECKS) {
+                List<NpcAuditCheck> keptPassing = NpcFleetAuditor.CHECKS.stream().filter(check -> check != goal && !check.fails(audited)).toList();
+                if (!NpcAuditSwapPlanner.plan(audited, member.getId(), goal, keptPassing, shipToPlan(fleet, member, 0)).isEmpty()) {
+                    plannedWithoutReserve++;
+                }
+                int everyOrdnancePoint = Math.round(NpcFleetInflater.ordnanceOf(fleet).spareOrdnance(member.getVariant()))
+                        + member.getVariant().getNumFluxVents() + member.getVariant().getNumFluxCapacitors();
+                assertEquals(Map.of(), NpcAuditSwapPlanner.plan(audited, member.getId(), goal, keptPassing,
+                        shipToPlan(fleet, member, everyOrdnancePoint + 1)), member.getId() + " " + goal.id());
+            }
+        }
+        assertTrue(plannedWithoutReserve > 0);
+    }
+
+    @Test
+    void aSwapIsAffordableOnlyFromTheOrdnanceLeftAfterTheTreesReserve() {
+        CampaignFleetAPI fleet = inflatedFleet("fleet-afford", 1L);
+        FleetMemberAPI line = memberWithId(fleet, "fleet-afford_line");
+        ShipVariantAPI variant = line.getVariant();
+        NpcOrdnance ordnance = NpcFleetInflater.ordnanceOf(fleet);
+        when(shortCannon.getOrdnancePointCost(any(), any())).thenReturn(10f);
+        List<WeaponSlotAPI> slots = List.of(variant.getHullSpec().getWeaponSlotAPI(MEDIUM_SLOTS.get(0)));
+        variant.clearSlot(MEDIUM_SLOTS.get(0));
+        int available = Math.round(ordnance.spareOrdnance(variant)) + variant.getNumFluxVents() + variant.getNumFluxCapacitors();
+
+        assertTrue(NpcSlotSwap.affordable(ordnance, variant, shortCannon, slots, available - 10));
+        assertFalse(NpcSlotSwap.affordable(ordnance, variant, shortCannon, slots, available - 9));
+    }
+
+    private static NpcAuditSwapPlanner.ShipToPlan shipToPlan(CampaignFleetAPI fleet, FleetMemberAPI member, int reservedTreeOp) {
+        NpcFleetInflater inflater = (NpcFleetInflater) fleet.getInflater();
+        NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(member.getVariant()), NpcHullFrame.of(member, ShipProfile.of(member)));
+        return new NpcAuditSwapPlanner.ShipToPlan(member.getVariant(), NpcTemplateHullMods.templateOf(member), NpcFleetInflater.fitsAsymmetric(fleet, member),
+                focus.focusFamilies(), NpcFleetInflater.ordnanceOf(fleet), inflater.knownWeapons(fleet), reservedTreeOp);
     }
 
     @SuppressWarnings("unchecked")

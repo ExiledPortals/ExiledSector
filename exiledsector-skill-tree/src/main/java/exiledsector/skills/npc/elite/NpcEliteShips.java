@@ -20,6 +20,7 @@ import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcShipSelector;
+import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.ship.NpcHullFrame;
@@ -40,7 +41,8 @@ import java.util.Set;
 
 public final class NpcEliteShips {
 
-    public static final NpcGrantOrigin ORIGIN = new NpcGrantOrigin(SkillTreeDomain.ID, "eliteShips", "npcElite.source");
+    public static final NpcGrantOrigin ORIGIN = new NpcGrantOrigin(SkillTreeDomain.ID, "eliteShips", "npcElite.source", false,
+            NpcTreeConfig.NPC_TREES_ON);
     public static final float CRITICAL_STRIKE_CHANCE = 15f;
     static final String PICKED_MEMORY_KEY = "$" + ExiledSector.key("npcEliteShipsPicked");
     static final String SEED_PURPOSE = "eliteShips";

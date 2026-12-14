@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.npc.record.NpcTreeRecords;
+import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 
 import java.util.HashMap;
 import java.util.List;
@@ -104,7 +104,7 @@ public final class NpcFleetAudits {
             for (CampaignFleetAPI fleet : location.getFleets()) {
                 MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
                 if (fleetMemory != null && !fleet.isPlayerFleet() && !isAudited(fleetMemory)
-                        && (fleet.isInflated() || !NpcTreeRecords.peek(fleetMemory).isEmpty())) {
+                        && (fleet.isInflated() || NpcInflaterAdoption.keepsItsLevelledBuilds(fleet))) {
                     finish(fleetMemory);
                 }
             }

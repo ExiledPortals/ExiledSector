@@ -22,6 +22,7 @@ import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +64,8 @@ public final class NpcFleetAudit {
         }
         if (progress.trial() != null) {
             NpcAuditProgress.Trial trial = progress.trial();
-            boolean kept = NpcFleetAuditor.keeps(snapshot(fleet, inflater), trial.checkId(), trial.shortfallBefore(), trial.passingCheckIds());
+            FleetMemberAPI trialMember = memberWithId(fleet, trial.memberId());
+            boolean kept = NpcFleetAuditor.keeps(snapshot(fleet, inflater), trial, trialMember == null ? null : trialMember.getVariant());
             progress = progress.settled(kept);
             if (!kept) {
                 NpcFleetAudits.storeProgress(fleetMemory, progress);
@@ -84,7 +86,8 @@ public final class NpcFleetAudit {
         FleetMemberAPI member = memberWithId(fleet, repair.memberId());
         NpcAuditCheck check = NpcFleetAuditor.check(checkIdOf(repair));
         progress = progress.started(new NpcAuditProgress.Trial(repair.memberId(), check.id(), check.shortfall(audited),
-                NpcFleetAuditor.passingCheckIds(audited), NpcShipJobs.stored(fleetMemory, member), NpcFitRoles.stored(fleetMemory, member)));
+                NpcFleetAuditor.passingCheckIds(audited), NpcShipJobs.stored(fleetMemory, member), NpcFitRoles.stored(fleetMemory, member),
+                slotsKeptBy(repair, member)));
         NpcFleetAudits.storeProgress(fleetMemory, progress);
         NpcFleetAudits.storeRepair(fleetMemory, repair);
         if (repair.kind() == NpcAuditRepair.Kind.JOB) {
@@ -94,6 +97,15 @@ public final class NpcFleetAudit {
         }
         rebuild(fleet, inflater, member);
         return new Step(false, progress.attempts(), progress.kept());
+    }
+
+    private static List<String> slotsKeptBy(NpcAuditRepair repair, FleetMemberAPI member) {
+        if (repair.kind() != NpcAuditRepair.Kind.WEAPONS) {
+            return List.of();
+        }
+        List<String> keptSlotIds = new ArrayList<>(NpcAuditWeapons.mainWeaponsBySlot(member.getVariant()).keySet());
+        keptSlotIds.removeAll(repair.weaponIdsBySlot().keySet());
+        return keptSlotIds;
     }
 
     static int maxRepairsFor(NpcBuildQuality quality) {
@@ -146,8 +158,14 @@ public final class NpcFleetAudit {
         List<NpcAuditCheck> keptPassing = NpcFleetAuditor.CHECKS.stream().filter(check -> check != goal && !check.fails(audited)).toList();
         NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(member.getVariant()), NpcHullFrame.of(member, ShipProfile.of(member)));
         NpcAuditSwapPlanner.ShipToPlan ship = new NpcAuditSwapPlanner.ShipToPlan(member.getVariant(), NpcTemplateHullMods.templateOf(member),
-                NpcFleetInflater.fitsAsymmetric(fleet, member), focus.focusFamilies(), NpcFleetInflater.ordnanceOf(fleet), inflater.knownWeapons(fleet));
+                NpcFleetInflater.fitsAsymmetric(fleet, member), focus.focusFamilies(), NpcFleetInflater.ordnanceOf(fleet), inflater.knownWeapons(fleet),
+                treeOpOf(fleet.getMemoryWithoutUpdate(), member));
         return NpcAuditSwapPlanner.plan(audited, member.getId(), goal, keptPassing, ship);
+    }
+
+    private static int treeOpOf(MemoryAPI fleetMemory, FleetMemberAPI member) {
+        String treeRecord = NpcTreeRecords.peek(fleetMemory).get(member.getId());
+        return NpcTreeRecords.isLevelled(treeRecord) ? NpcFleetLeveller.treeOpOf(member, treeRecord) : 0;
     }
 
     private static String checkIdOf(NpcAuditRepair repair) {

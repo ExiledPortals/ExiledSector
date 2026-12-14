@@ -8,7 +8,8 @@ import java.util.Map;
 
 record NpcFluxImprint(float dissipationMult, NpcFluxCosts costMults, int reservedOp) {
 
-    static final String MEMORY_KEY = "$exiledSector_npcFluxImprints";
+    static final String MEMORY_KEY = "$exiledSector_npcFluxImprintsByMember";
+    static final String SHIP_KEYED_MEMORY_KEY = "$exiledSector_npcFluxImprints";
     static final NpcFluxImprint NEUTRAL = new NpcFluxImprint(1f, NpcFluxCosts.UNCHANGED, 0);
     private static final String SEPARATOR = ";";
     private static final int FIELD_COUNT = 6;
@@ -18,19 +19,20 @@ record NpcFluxImprint(float dissipationMult, NpcFluxCosts costMults, int reserve
         return new NpcFluxImprint(dissipationMult, NpcFluxCosts.of(after).relativeTo(before.costs()), reservedOp);
     }
 
-    static NpcFluxImprint stored(MemoryAPI fleetMemory, String shipKey) {
+    static NpcFluxImprint stored(MemoryAPI fleetMemory, String memberId) {
         Object stored = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
-        return stored instanceof Map<?, ?> imprintsByShip && imprintsByShip.get(shipKey) instanceof String encoded ? decode(encoded) : null;
+        return stored instanceof Map<?, ?> imprintsByMemberId && imprintsByMemberId.get(memberId) instanceof String encoded ? decode(encoded) : null;
     }
 
-    void store(MemoryAPI fleetMemory, String shipKey) {
-        imprintsByShip(fleetMemory).put(shipKey, encode());
+    void store(MemoryAPI fleetMemory, String memberId) {
+        imprintsByMemberId(fleetMemory).put(memberId, encode());
+        fleetMemory.unset(SHIP_KEYED_MEMORY_KEY);
     }
 
-    static void forget(MemoryAPI fleetMemory, String shipKey) {
+    static void forget(MemoryAPI fleetMemory, String memberId) {
         Object stored = fleetMemory == null ? null : fleetMemory.get(MEMORY_KEY);
-        if (stored instanceof Map<?, ?> imprintsByShip) {
-            imprintsByShip.remove(shipKey);
+        if (stored instanceof Map<?, ?> imprintsByMemberId) {
+            imprintsByMemberId.remove(memberId);
         }
     }
 
@@ -54,13 +56,13 @@ record NpcFluxImprint(float dissipationMult, NpcFluxCosts costMults, int reserve
 
     // fleet memory is a raw Object store; this key is only ever written as a HashMap<String, String>
     @SuppressWarnings("unchecked")
-    private static Map<String, String> imprintsByShip(MemoryAPI fleetMemory) {
+    private static Map<String, String> imprintsByMemberId(MemoryAPI fleetMemory) {
         Object stored = fleetMemory.get(MEMORY_KEY);
         if (stored instanceof Map<?, ?>) {
             return (Map<String, String>) stored;
         }
-        Map<String, String> imprintsByShip = new HashMap<>();
-        fleetMemory.set(MEMORY_KEY, imprintsByShip);
-        return imprintsByShip;
+        Map<String, String> imprintsByMemberId = new HashMap<>();
+        fleetMemory.set(MEMORY_KEY, imprintsByMemberId);
+        return imprintsByMemberId;
     }
 }

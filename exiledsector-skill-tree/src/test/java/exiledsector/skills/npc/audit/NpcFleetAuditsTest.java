@@ -75,6 +75,18 @@ class NpcFleetAuditsTest {
     }
 
     @Test
+    void aWeaponTrialKeepsTheSlotsItMustNotEmptyAcrossASave() {
+        MemoryAPI fleetMemory = fleetWith(member("a")).getMemoryWithoutUpdate();
+        NpcAuditProgress started = NpcAuditProgress.START.started(new NpcAuditProgress.Trial("a", NpcRangeBandCheck.ID, 0.5f,
+                List.of(NpcPointDefenseCheck.ID), NpcShipJobs.LINE, "brawler", List.of("WS0001", "WS0003")));
+
+        NpcFleetAudits.storeProgress(fleetMemory, started);
+
+        assertEquals(started, NpcFleetAudits.progressOf(fleetMemory));
+        assertEquals(List.of("WS0001", "WS0003"), NpcFleetAudits.progressOf(fleetMemory).trial().keptSlotIds());
+    }
+
+    @Test
     void forgettingAnUndoneRepairLeavesTheOthers() {
         MemoryAPI fleetMemory = fleetWith(member("a"), member("b")).getMemoryWithoutUpdate();
         NpcFleetAudits.storeRepair(fleetMemory, NpcAuditRepair.job("a", NpcShipJobs.ESCORT));

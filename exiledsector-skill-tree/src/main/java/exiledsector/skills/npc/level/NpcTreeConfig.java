@@ -4,8 +4,11 @@ import exiledsector.ModSettings;
 import exiledsector.skills.SkillTreeSetting;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 public final class NpcTreeConfig {
+
+    public static final BooleanSupplier NPC_TREES_ON = NpcTreeConfig::isEnabled;
 
     public static final String ENABLED_FIELD_ID = "exiledSector_npcTreesEnabled";
     public static final String OFFICERED_SHIPS_FIELD_ID = "exiledSector_npcTreesOfficeredShips";

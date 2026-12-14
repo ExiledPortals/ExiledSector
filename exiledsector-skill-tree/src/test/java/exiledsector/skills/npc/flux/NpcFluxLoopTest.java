@@ -401,6 +401,37 @@ class NpcFluxLoopTest {
     }
 
     @Test
+    void aShipStillOverBudgetKeepsItsWantedPointDefenseAndItsLastFocusWeaponOnceItsVentsAndCapacitorsAreGone() {
+        ShipVariantAPI variant = ship(0, Map.of(KEEL_SLOT, weapons.autocannon, POINT_DEFENSE_SLOT, weapons.pointDefenseLaser));
+        variant.setNumFluxVents(2);
+        variant.setNumFluxCapacitors(1);
+
+        new Loop(variant, 1000f).reserving(20).build().run();
+
+        assertEquals(0, variant.getNumFluxVents());
+        assertEquals(0, variant.getNumFluxCapacitors());
+        assertEquals(weapons.autocannon.getWeaponId(), variant.getWeaponId(KEEL_SLOT));
+        assertEquals(weapons.pointDefenseLaser.getWeaponId(), variant.getWeaponId(POINT_DEFENSE_SLOT));
+    }
+
+    @Test
+    void aShipStillOverBudgetNeverEmptiesASlotItsAuditSwapped() {
+        ShipVariantAPI variant = ship(0, Map.of(KEEL_SLOT, weapons.autocannon, STRAY_SLOT, weapons.tacticalBeam));
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getFluxDissipation().setBaseValue(1000f);
+        NpcFluxMeter meter = new NpcFluxMeter(stats.getFluxDissipation(), DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED);
+        NpcFluxJudge judge = NpcFluxJudge.of(LINE_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), Set.of(NpcWeaponFamily.BALLISTIC),
+                NpcBuildQuality.FACTION);
+        NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, new NpcFluxBand(STEADY_BAND), new NpcFluxWeapons.HullOrdnance(), List.of(),
+                false, 20, Set.of(STRAY_SLOT));
+
+        new NpcFluxLoop(variant, NpcFluxUnit.of(variant, false), NpcFluxUnit.builtInWeapons(variant), setup).run();
+
+        assertEquals(weapons.tacticalBeam.getWeaponId(), variant.getWeaponId(STRAY_SLOT));
+        assertEquals(weapons.autocannon.getWeaponId(), variant.getWeaponId(KEEL_SLOT));
+    }
+
+    @Test
     void phaseShipsFillCapacitorsFirst() {
         ShipVariantAPI variant = mixedLineShip(25);
 

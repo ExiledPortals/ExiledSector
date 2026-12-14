@@ -25,6 +25,7 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
@@ -173,7 +174,7 @@ public final class NpcVolumeGrants {
     }
 
     public static NpcGrantOrigin originFor(String volume) {
-        return new NpcGrantOrigin(SkillTreeDomain.ID, ORIGIN_PREFIX + volume, VOLUME_NAME_PREFIX + volume, true);
+        return new NpcGrantOrigin(SkillTreeDomain.ID, ORIGIN_PREFIX + volume, VOLUME_NAME_PREFIX + volume, true, NpcTreeConfig.NPC_TREES_ON);
     }
 
     public static List<NpcGrantOrigin> origins() {

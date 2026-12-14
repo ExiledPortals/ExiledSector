@@ -334,14 +334,12 @@ final class NpcFluxLoop {
     private void trimToOrdnance() {
         spendSpareOrdnance();
         while (spareOp() < 0) {
-            List<Reading> fitted = fittedReadings();
-            if (fitted.isEmpty()) {
-                return;
+            Reading removable = fittedReadings().stream().filter(reading -> !isProtected(reading) && keepsFocus(reading, null))
+                    .min(REMOVAL_ORDER).orElse(null);
+            if (removable == null) {
+                break;
             }
-            fitted.sort(REMOVAL_ORDER);
-            Reading removed = fitted.stream().filter(reading -> !isProtected(reading) && keepsFocus(reading, null))
-                    .findFirst().orElse(fitted.get(0));
-            refit(removed, null);
+            refit(removable, null);
         }
         spendSpareOrdnance();
     }

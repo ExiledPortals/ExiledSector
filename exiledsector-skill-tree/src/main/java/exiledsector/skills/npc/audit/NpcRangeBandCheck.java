@@ -39,7 +39,7 @@ final class NpcRangeBandCheck implements NpcAuditCheck {
         float bandCentre = bandCentre(bandedShips);
         return bandedShips.stream()
                 .filter(ship -> ship.repairable() && distanceFromBand(ship, bandCentre) > TOLERANCE)
-                .sorted(Comparator.comparingDouble((NpcAuditShip ship) -> -distanceFromBand(ship, bandCentre)).thenComparing(NpcAuditShip::memberId))
+                .sorted(Comparator.comparingDouble((NpcAuditShip ship) -> -distanceFromBand(ship, bandCentre)))
                 .map(ship -> NpcAuditRepair.weapons(ship.memberId(), ID))
                 .toList();
     }

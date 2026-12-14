@@ -11,6 +11,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
+import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.npc.flux.NpcFluxFit;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.tags.ShipProfile;
@@ -123,6 +124,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         } finally {
             memberToFitAlone = null;
         }
+        NpcGrants.installSkillTreeHullMod(fleet);
     }
 
     @Override

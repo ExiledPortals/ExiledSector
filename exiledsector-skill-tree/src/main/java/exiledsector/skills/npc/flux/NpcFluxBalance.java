@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
@@ -22,7 +21,7 @@ public final class NpcFluxBalance {
 
     public static void afterFit(CampaignFleetAPI fleet, FleetMemberAPI member, NpcFluxFit fit) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-        NpcFluxImprint imprint = fleetMemory == null ? null : NpcFluxImprint.stored(fleetMemory, NpcFleetLeveller.shipKey(fleet, member));
+        NpcFluxImprint imprint = fleetMemory == null ? null : NpcFluxImprint.stored(fleetMemory, member.getId());
         if (imprint == null || !NpcTreeRecords.peek(fleetMemory).containsKey(member.getId())) {
             FITS_AWAITING_TREES.put(member, fit);
             return;
@@ -40,12 +39,12 @@ public final class NpcFluxBalance {
 
     public static void forgetBalance(CampaignFleetAPI fleet, FleetMemberAPI member) {
         FITS_AWAITING_TREES.remove(member);
-        NpcFluxImprint.forget(fleet.getMemoryWithoutUpdate(), NpcFleetLeveller.shipKey(fleet, member));
+        NpcFluxImprint.forget(fleet.getMemoryWithoutUpdate(), member.getId());
     }
 
     public static boolean hasSettled(CampaignFleetAPI fleet, FleetMemberAPI member) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-        return fleetMemory != null && NpcFluxImprint.stored(fleetMemory, NpcFleetLeveller.shipKey(fleet, member)) != null;
+        return fleetMemory != null && NpcFluxImprint.stored(fleetMemory, member.getId()) != null;
     }
 
     public static NpcFluxSettling settlingFor(CampaignFleetAPI fleet, FleetMemberAPI member) {
@@ -65,13 +64,14 @@ public final class NpcFluxBalance {
         FleetMemberAPI member = settling.member();
         FITS_AWAITING_TREES.remove(member);
         NpcFluxBaseline baseline = settling.baseline();
-        NpcFluxImprint imprint = NpcFluxImprint.NEUTRAL;
+        int reservedOp = 0;
         if (treeApplied) {
-            member.updateStats();
             int freedOp = Math.round(settling.fit().ordnance().spareOrdnance(member.getVariant()) - baseline.spareOrdnance());
-            imprint = member.getStats() == null ? NpcFluxImprint.NEUTRAL : NpcFluxImprint.between(baseline, member.getStats(), treeOp - freedOp);
+            reservedOp = treeOp - freedOp;
         }
-        imprint.store(settling.fleet().getMemoryWithoutUpdate(), NpcFleetLeveller.shipKey(settling.fleet(), member));
+        member.updateStats();
+        NpcFluxImprint imprint = member.getStats() == null ? NpcFluxImprint.NEUTRAL : NpcFluxImprint.between(baseline, member.getStats(), reservedOp);
+        imprint.store(settling.fleet().getMemoryWithoutUpdate(), member.getId());
         balance(member, baseline, imprint, settling.fit(), treeApplied ? treeOp : 0);
     }
 

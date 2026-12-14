@@ -23,7 +23,7 @@ final class NpcAuditSwapPlanner {
     static final int MAX_SWAP_GROUPS = 3;
 
     record ShipToPlan(ShipVariantAPI variant, ShipVariantAPI template, boolean asymmetric, Set<NpcWeaponFamily> focusFamilies, NpcOrdnance ordnance,
-                      List<WeaponSpecAPI> knownWeapons) {
+                      List<WeaponSpecAPI> knownWeapons, int reservedTreeOp) {
 
         ShipToPlan {
             focusFamilies = Set.copyOf(focusFamilies);
@@ -97,7 +97,7 @@ final class NpcAuditSwapPlanner {
             WeaponSpecAPI desired = templateWeapon != null ? templateWeapon : slotWeapon.getValue();
             for (WeaponSpecAPI candidate : ship.knownWeapons()) {
                 if (!allowed(candidate, slotWeapon.getValue(), desired, slots) || stripsLastFocus(weaponsBySlot, moduleWeapons, slots, candidate, ship)
-                        || !NpcSlotSwap.affordable(ship.ordnance(), working, candidate, slots)) {
+                        || !NpcSlotSwap.affordable(ship.ordnance(), working, candidate, slots, ship.reservedTreeOp())) {
                     continue;
                 }
                 NpcAuditedFleet changed = fleet.withShip(audited.withArmament(armamentWith(weaponsBySlot, moduleWeapons, interceptorWings, slots, candidate)));

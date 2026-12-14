@@ -607,7 +607,7 @@ public final class NpcFleetLeveller {
         return designType;
     }
 
-    static int treeOpOf(FleetMemberAPI member, String treeTag) {
+    public static int treeOpOf(FleetMemberAPI member, String treeTag) {
         ShipSkillData tree = NpcTreeTag.decode(treeTag);
         return tree == null || member.getHullSpec() == null ? 0 : ShipTrees.getSpentOp(tree, SkillNodeOpCost.perNode(member.getHullSpec()));
     }

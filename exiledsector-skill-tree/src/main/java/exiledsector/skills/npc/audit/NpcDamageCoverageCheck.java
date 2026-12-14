@@ -45,7 +45,7 @@ final class NpcDamageCoverageCheck implements NpcAuditCheck {
         NpcWeaponAxis missingAxis = coverageOf(fleet).weakestAxis();
         return fleet.armedShips().stream()
                 .filter(NpcAuditShip::repairable)
-                .sorted(Comparator.comparingDouble((NpcAuditShip ship) -> -room(ship, missingAxis)).thenComparing(NpcAuditShip::memberId))
+                .sorted(Comparator.comparingDouble((NpcAuditShip ship) -> -room(ship, missingAxis)))
                 .map(ship -> NpcAuditRepair.weapons(ship.memberId(), ID))
                 .toList();
     }

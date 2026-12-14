@@ -2,6 +2,7 @@ package exiledsector.skills.npc.audit;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
@@ -12,6 +13,7 @@ import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
+import exiledsector.testkit.TestWeaponSpec;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -37,6 +39,7 @@ class NpcFleetAuditorTest {
     private static final float PD_PER_SHIP = 2f;
     private static final String ARTILLERY = "artillery";
     private static final String BRAWLER = "brawler";
+    private static final String KEPT_SLOT = "WS0003";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -286,6 +289,39 @@ class NpcFleetAuditorTest {
         assertTrue(NpcFleetAuditor.keeps(improved, NpcDamageCoverageCheck.ID, shortfall, passing));
         assertFalse(NpcFleetAuditor.keeps(before, NpcDamageCoverageCheck.ID, shortfall, passing));
         assertFalse(NpcFleetAuditor.keeps(improvedButNoPointDefense, NpcDamageCoverageCheck.ID, shortfall, passing));
+    }
+
+    @Test
+    void aWeaponTrialWhoseRebuiltShipLostAWeaponOutsideItsSwapsIsNotKept() {
+        NpcAuditedFleet before = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
+        NpcAuditedFleet improved = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0.5f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
+        NpcAuditProgress.Trial trial = new NpcAuditProgress.Trial("a", NpcDamageCoverageCheck.ID, new NpcDamageCoverageCheck().shortfall(before),
+                NpcFleetAuditor.passingCheckIds(before), NpcShipJobs.LINE, BRAWLER, List.of(KEPT_SLOT));
+        ShipVariantAPI keptEveryWeapon = TestVariant.variant().weapon(KEPT_SLOT, TestWeaponSpec.weapon("kept_gun").build()).build();
+        ShipVariantAPI lostAWeapon = TestVariant.create();
+
+        assertTrue(NpcFleetAuditor.keeps(improved, trial, keptEveryWeapon));
+        assertFalse(NpcFleetAuditor.keeps(improved, trial, lostAWeapon));
+    }
+
+    private static int firstRepairedShip(NpcAuditCheck check, NpcAuditedFleet fleet, NpcAuditRepair.Kind kind) {
+        NpcAuditRepair first = check.repairsFor(fleet, new Random(1L)).stream().filter(repair -> repair.kind() == kind).findFirst().orElseThrow();
+        return fleet.ships().indexOf(fleet.ship(first.memberId()));
+    }
+
+    @Test
+    void tiedShipsAreRepairedInFleetOrderSoARespawnedFleetWithNewMemberIdsRepairsTheSameShip() {
+        for (List<String> twinIds : List.of(List.of("b_first", "a_second"), List.of("x_first", "y_second"))) {
+            NpcAuditedFleet fleet = fleet(ship("flag").flagship().job(NpcShipJobs.ANCHOR),
+                    ship(twinIds.get(0)).share(NpcWeaponAxis.ARMOUR_CRACKING, 0f).pointDefense(0f).range(OUTLIER_RANGE),
+                    ship(twinIds.get(1)).share(NpcWeaponAxis.ARMOUR_CRACKING, 0f).pointDefense(0f).range(OUTLIER_RANGE),
+                    ship("line"));
+
+            assertEquals(1, firstRepairedShip(new NpcDamageCoverageCheck(), fleet, NpcAuditRepair.Kind.WEAPONS), twinIds.toString());
+            assertEquals(1, firstRepairedShip(new NpcPointDefenseCheck(), fleet, NpcAuditRepair.Kind.JOB), twinIds.toString());
+            assertEquals(1, firstRepairedShip(new NpcPointDefenseCheck(), fleet, NpcAuditRepair.Kind.WEAPONS), twinIds.toString());
+            assertEquals(1, firstRepairedShip(new NpcRangeBandCheck(), fleet, NpcAuditRepair.Kind.WEAPONS), twinIds.toString());
+        }
     }
 
     @Test

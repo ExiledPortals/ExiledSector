@@ -36,7 +36,7 @@ public record NpcGrantRecord(List<NpcGrantSet> sets) {
         List<ExiledSectorDomain> enabledDomains = ExiledSector.enabledDomains();
         List<NpcGrantSet> activeSets = new ArrayList<>(sets.size());
         for (NpcGrantSet set : sets) {
-            if (enabledDomains.stream().anyMatch(domain -> set.origin().domainId().equals(domain.id()))) {
+            if (set.origin().isActive() && enabledDomains.stream().anyMatch(domain -> set.origin().domainId().equals(domain.id()))) {
                 activeSets.add(set);
             }
         }
@@ -59,7 +59,7 @@ public record NpcGrantRecord(List<NpcGrantSet> sets) {
     }
 
     public boolean grantsTo(String memberId) {
-        return sets.stream().anyMatch(set -> !set.fleetWide().isEmpty() || !set.memberGrants(memberId).isEmpty());
+        return sets.stream().anyMatch(set -> set.origin().isActive() && (!set.fleetWide().isEmpty() || !set.memberGrants(memberId).isEmpty()));
     }
 
     public boolean isElite(String memberId) {

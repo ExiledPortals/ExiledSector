@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -17,8 +18,12 @@ import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
-import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.SkillTreeDomain;
+import exiledsector.skills.npc.elite.NpcEliteShips;
+import exiledsector.skills.npc.elite.TestEliteAuras;
+import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
@@ -48,9 +53,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -68,6 +75,11 @@ class NpcFluxBalanceAutofitTest {
     private static final String TREE_MOD = "tree";
     private static final String TREE_RECORD = "tree";
     private static final int HULL_MOD_COST = 5;
+    private static final String APPLIED_TREE_TAG = "test_tree_applied";
+    private static final String GRANT_MOD = "grant";
+    private static final float GRANTED_BALLISTIC_COST_MULT = 0.5f;
+    private static final String PIRATE_VOLUME = "pirate";
+    private static final String FLUX_COST_NODE = "pirate_weapon_flux_cost_1";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -186,7 +198,7 @@ class NpcFluxBalanceAutofitTest {
         CampaignFleetAPI fleet = inflated(member, "fleet-first");
 
         assertTrue(weaponFlux(member.getVariant()) > bandLimit(member.getVariant(), 10f, 1f), fitOf(member.getVariant()).toString());
-        assertNull(NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), NpcFleetLeveller.shipKey(fleet, member)));
+        assertNull(NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), member.getId()));
     }
 
     @Test
@@ -200,7 +212,7 @@ class NpcFluxBalanceAutofitTest {
         assertTrue(weaponFlux(fitted) <= bandLimit(fitted, 10f, 1.5f), fitOf(fitted).toString());
         assertEquals(fitted.getWeaponId(MEDIUM_LEFT), fitted.getWeaponId(MEDIUM_RIGHT), fitOf(fitted).toString());
         assertEquals(fitted.getWeaponId(SMALL_LEFT), fitted.getWeaponId(SMALL_RIGHT), fitOf(fitted).toString());
-        NpcFluxImprint imprint = NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), NpcFleetLeveller.shipKey(fleet, member));
+        NpcFluxImprint imprint = NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), member.getId());
         assertNotNull(imprint);
         assertEquals(1.5f, imprint.dissipationMult(), 0.0001f);
     }
@@ -235,7 +247,7 @@ class NpcFluxBalanceAutofitTest {
 
         ShipVariantAPI fitted = member.getVariant();
         assertTrue(weaponFlux(fitted) <= bandLimit(fitted, 10f, 1f), fitOf(fitted).toString());
-        assertEquals(NpcFluxImprint.NEUTRAL, NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), NpcFleetLeveller.shipKey(fleet, member)));
+        assertEquals(NpcFluxImprint.NEUTRAL, NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), member.getId()));
     }
 
     @Test
@@ -248,7 +260,7 @@ class NpcFluxBalanceAutofitTest {
 
         ShipVariantAPI fitted = member.getVariant();
         assertTrue(weaponFlux(fitted) <= bandLimit(fitted, 10f, 1.5f), fitOf(fitted).toString());
-        assertNotNull(NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), NpcFleetLeveller.shipKey(fleet, member)));
+        assertNotNull(NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), member.getId()));
     }
 
     @Test
@@ -270,6 +282,95 @@ class NpcFluxBalanceAutofitTest {
         settleWithTree(fleet, member, 1f, 0);
 
         assertNull(NpcFluxBalance.settlingFor(fleet, member));
+    }
+
+    private static void statsFollowTheTreeAndGrants(FleetMemberAPI member, float treeDissipationMult) {
+        doAnswer(call -> {
+            ShipVariantAPI variant = member.getVariant();
+            boolean skillTreeHullMod = variant.hasHullMod(SkillTreeHullMod.ID);
+            StatBonus ballisticCost = member.getStats().getBallisticWeaponFluxCostMod();
+            if (skillTreeHullMod) {
+                ballisticCost.modifyMult(GRANT_MOD, GRANTED_BALLISTIC_COST_MULT);
+            } else {
+                ballisticCost.unmodify(GRANT_MOD);
+            }
+            if (variant.hasTag(APPLIED_TREE_TAG)) {
+                member.getStats().getFluxDissipation().modifyMult(TREE_MOD, treeDissipationMult);
+            } else {
+                member.getStats().getFluxDissipation().unmodify(TREE_MOD);
+            }
+            return null;
+        }).when(member).updateStats();
+    }
+
+    private static void grantFluxCostVolumeNodeAndAura(CampaignFleetAPI fleet) {
+        NpcGrants.writer(NpcVolumeGrants.originFor(PIRATE_VOLUME)).memberNodes(MEMBER_ID, List.of(FLUX_COST_NODE)).writeTo(fleet);
+        NpcGrants.writer(NpcEliteShips.ORIGIN).memberAura(MEMBER_ID, TestEliteAuras.DISCIPLINE).writeTo(fleet);
+    }
+
+    private static void levelLikeTheLeveller(CampaignFleetAPI fleet, FleetMemberAPI member, int treeOp) {
+        NpcFluxSettling settling = NpcFluxBalance.settlingFor(fleet, member);
+        assertNotNull(settling);
+        NpcTreeRecords.of(fleet.getMemoryWithoutUpdate()).put(member.getId(), TREE_RECORD);
+        member.getVariant().addTag(APPLIED_TREE_TAG);
+        settling.afterTree(true, treeOp);
+    }
+
+    @Test
+    void aShipWithAFluxCostVolumeGrantAndAnAuraEliteGrantIsRebuiltIdenticallyAfterASave() throws Exception {
+        TestEliteAuras.register();
+        FleetMemberAPI member = lineDestroyer(10f);
+        statsFollowTheTreeAndGrants(member, 1.5f);
+        ShipVariantAPI stock = member.getVariant();
+        CampaignFleetAPI fleet = inflated(member, "fleet-granted");
+        grantFluxCostVolumeNodeAndAura(fleet);
+        assertTrue(member.getVariant().hasHullMod(SkillTreeHullMod.ID));
+        levelLikeTheLeveller(fleet, member, 1);
+        Map<String, String> firstFit = fitOf(member.getVariant());
+
+        member.setVariant(stock, false, false);
+        new NpcFleetInflater(params(SEED)).inflate(fleet);
+
+        assertEquals(firstFit, fitOf(member.getVariant()));
+        FleetMemberAPI ungranted = lineDestroyer(10f);
+        statsFollowTheTreeAndGrants(ungranted, 1.5f);
+        CampaignFleetAPI ungrantedFleet = inflated(ungranted, "fleet-granted");
+        levelLikeTheLeveller(ungrantedFleet, ungranted, 1);
+        assertNotEquals(fitOf(ungranted.getVariant()), firstFit);
+    }
+
+    @Test
+    void theBaselineLeavesTheGrantsOutAndTheImprintCarriesThemWithTheTree() throws Exception {
+        TestEliteAuras.register();
+        FleetMemberAPI member = lineDestroyer(10f);
+        statsFollowTheTreeAndGrants(member, 1.5f);
+        CampaignFleetAPI fleet = inflated(member, "fleet-imprint");
+        grantFluxCostVolumeNodeAndAura(fleet);
+        ShipVariantAPI granted = member.getVariant();
+
+        levelLikeTheLeveller(fleet, member, 0);
+
+        NpcFluxImprint imprint = NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), member.getId());
+        assertEquals(1.5f, imprint.dissipationMult(), 0.0001f);
+        assertEquals(GRANTED_BALLISTIC_COST_MULT, imprint.costMults().ballistic(), 0.0001f);
+        assertSame(granted, member.getVariant());
+        assertTrue(granted.hasHullMod(SkillTreeHullMod.ID));
+    }
+
+    @Test
+    void anUnlevelledShipsImprintKeepsItsGrants() throws Exception {
+        TestEliteAuras.register();
+        FleetMemberAPI member = lineDestroyer(10f);
+        statsFollowTheTreeAndGrants(member, 1.5f);
+        CampaignFleetAPI fleet = inflated(member, "fleet-unlevelled");
+        grantFluxCostVolumeNodeAndAura(fleet);
+
+        NpcFluxBalance.settlingFor(fleet, member).afterTree(false, 0);
+
+        NpcFluxImprint imprint = NpcFluxImprint.stored(fleet.getMemoryWithoutUpdate(), member.getId());
+        assertEquals(1f, imprint.dissipationMult(), 0.0001f);
+        assertEquals(GRANTED_BALLISTIC_COST_MULT, imprint.costMults().ballistic(), 0.0001f);
+        assertEquals(0, imprint.reservedOp());
     }
 
     @Test

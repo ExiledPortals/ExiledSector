@@ -18,7 +18,11 @@ public final class NpcSlotSwap {
     }
 
     public static boolean affordable(NpcOrdnance ordnance, ShipVariantAPI variant, WeaponSpecAPI weapon, List<WeaponSlotAPI> slots) {
-        return extraCost(ordnance, variant, weapon, slots) <= ordnance.spareOrdnance(variant) + variant.getNumFluxVents()
+        return affordable(ordnance, variant, weapon, slots, 0);
+    }
+
+    public static boolean affordable(NpcOrdnance ordnance, ShipVariantAPI variant, WeaponSpecAPI weapon, List<WeaponSlotAPI> slots, int reservedOp) {
+        return extraCost(ordnance, variant, weapon, slots) <= ordnance.spareOrdnance(variant) - reservedOp + variant.getNumFluxVents()
                 + variant.getNumFluxCapacitors();
     }
 
