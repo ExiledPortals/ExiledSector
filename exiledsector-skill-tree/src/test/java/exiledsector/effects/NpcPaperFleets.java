@@ -139,7 +139,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
     }
 
-    public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds) {
+    public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds, int ventsAndCapacitors) {
 
         public float unspent() {
             return total - spent;
@@ -183,6 +183,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private static final Set<HullSize> OTHER_SIZES = EnumSet.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER);
     private static final Set<String> SKIPPED_HINTS = Set.of("CIVILIAN", "STATION", "MODULE", "SHIP_WITH_MODULES", "HIDE_IN_CODEX", "UNBOARDABLE");
     private static final List<String> SKIPPED_HULL_MOD_IDS = List.of(SkillTreeHullMod.ID);
+    private static final List<String> SERVED_GAME_SETTINGS = List.of("dissipationPerVent", "fluxPerCapacitor");
     private static final Path OLD_BASELINE_FOLDER = Path.of("exiledsector-skill-tree/src/test/resources/npc/old_baseline");
 
     private final TestGame game;
@@ -190,6 +191,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private final PaperStatSheet sheet;
     private final Map<String, List<Candidate>> candidatesByFaction = new TreeMap<>();
     private final Map<String, Set<String>> paletteByFaction = new TreeMap<>();
+    private final Map<String, Set<String>> knownHullModsByFaction = new TreeMap<>();
     private final List<Object> sharedSpecs = new ArrayList<>();
     private final Map<String, ShipHullSpecAPI> hullSpecsById = new HashMap<>();
     private final Set<String> registeredStockVariantIds = new HashSet<>();
@@ -241,6 +243,10 @@ public final class NpcPaperFleets implements AutoCloseable {
         NpcEliteAuraTable.load();
         TestEliteAuras.register();
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
+        for (String settingId : SERVED_GAME_SETTINGS) {
+            float value = VanillaCombatData.setting(settingId);
+            when(game.settings().getFloat(settingId)).thenReturn(value);
+        }
         when(game.settings().createEmptyVariant(anyString(), any()))
                 .thenAnswer(call -> TestVariant.variant().hullSpec(call.getArgument(1)).hullVariantId(call.getArgument(0)).build());
         when(game.sector().getListenerManager()).thenReturn(mock(ListenerManagerAPI.class));
@@ -257,6 +263,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         NpcPaperFleets fleets = new NpcPaperFleets(game, data, new PaperStatSheet(data, hullModEffects),
                 NpcCohesionData.rows(NpcSplashRates.DATA_PATH), NpcCohesionData.rows(NpcSplashStops.DATA_PATH));
         fleets.findCandidates(weapons, autofitWeaponIds);
+        fleets.knownHullModsByFaction.putAll(data.knownHullModIdsByFaction());
         fleets.sharedSpecs.addAll(weapons.specs());
         fleets.sharedSpecs.addAll(game.settings().getAllFighterWingSpecs());
         for (String variantId : game.settings().getAllVariantIds()) {
@@ -291,6 +298,8 @@ public final class NpcPaperFleets implements AutoCloseable {
             when(spec.getCostFor(HullSize.DESTROYER)).thenReturn(costs[1]);
             when(spec.getCostFor(HullSize.CRUISER)).thenReturn(costs[2]);
             when(spec.getCostFor(HullSize.CAPITAL_SHIP)).thenReturn(costs[3]);
+            when(spec.getTags()).thenReturn(row.tags());
+            when(spec.hasTag(anyString())).thenAnswer(call -> row.tags().contains(call.<String>getArgument(0)));
             if (hullModEffects.effect(row.id()) != null) {
                 when(spec.getEffect()).thenReturn(hullModEffects.effect(row.id()));
             }
@@ -433,7 +442,7 @@ public final class NpcPaperFleets implements AutoCloseable {
             ShipSkillData treeData = treeTag == null ? null : NpcTreeTag.decode(treeTag);
             ordnanceByShip.put(entry.name(), new ShipOrdnance(new TreeSet<>(variant.getHullMods()), variant.computeOPCost(null),
                     variant.getHullSpec().getOrdnancePoints(null), treeTag == null ? 0 : NpcFleetLeveller.treeOpOf(entry.member(), treeTag),
-                    treeData == null ? Set.of() : new TreeSet<>(treeData.getAllocatedNodeIds())));
+                    treeData == null ? Set.of() : new TreeSet<>(treeData.getAllocatedNodeIds()), variant.getNumFluxVents() + variant.getNumFluxCapacitors()));
             if (hasSplash(factionId, entry.member())) {
                 splashedShips++;
             }
@@ -697,7 +706,9 @@ public final class NpcPaperFleets implements AutoCloseable {
         when(fleet.getId()).thenReturn(fleetId);
         when(fleet.getFaction().getId()).thenReturn(factionId);
         when(fleet.getFaction().getKnownWeapons()).thenReturn(paletteByFaction.getOrDefault(factionId, Set.of()));
-        when(fleet.getFaction().getKnownHullMods()).thenReturn(new LinkedHashSet<>());
+        Set<String> knownHullMods = knownHullModsByFaction.getOrDefault(factionId, Set.of());
+        when(fleet.getFaction().getKnownHullMods()).thenAnswer(call -> new LinkedHashSet<>(knownHullMods));
+        when(fleet.getFaction().knowsHullMod(anyString())).thenAnswer(call -> knownHullMods.contains(call.<String>getArgument(0)));
         when(fleet.getFaction().isWeaponKnownAt(anyString(), any())).thenReturn(true);
         FactionDoctrineAPI doctrine = mock(FactionDoctrineAPI.class);
         when(fleet.getFaction().getDoctrine()).thenReturn(doctrine);

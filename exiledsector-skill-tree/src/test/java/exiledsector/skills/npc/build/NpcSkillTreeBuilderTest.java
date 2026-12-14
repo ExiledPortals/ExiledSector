@@ -217,11 +217,11 @@ class NpcSkillTreeBuilderTest {
     }
 
     @Test
-    void strippingAHullmodTheTreeReplacesBuysExtraNodesWithItsOp() {
+    void strippingAHullmodTheTreeReplacesBuysExtraNodesWithTheTreeShareOfItsOp() {
         root();
         node("armor_node", registered(type("armor_node_type", SkillTier.NOTABLE).exclusiveHullModIds(List.of("heavyarmor")).build()), ROOT);
         chain("n", 10, "armor_node");
-        NpcFreedOp freedOp = new NpcFreedOp(2, Map.of("heavyarmor", 6), 60);
+        NpcFreedOp freedOp = new NpcFreedOp(2, Map.of("heavyarmor", 10), 60);
 
         NpcTreeBuild build = generate(1, new NpcHullMods(Set.of("heavyarmor"), Set.of()), freedOp, 1L);
 

@@ -11,6 +11,7 @@ import exiledsector.skills.npc.weapon.NpcWeaponAxis;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -39,6 +40,7 @@ final class NpcFluxLoop {
     private final int reservedOp;
     private final float mountWeightFloor;
     private final Set<String> protectedSlotIds;
+    private final Set<NpcFluxUnit> emptiedUnits = new LinkedHashSet<>();
 
     record Reading(NpcFluxUnit unit, List<WeaponSpecAPI> weapons, float flux, float cost, float value, NpcFluxStanding standing) {
 
@@ -94,6 +96,7 @@ final class NpcFluxLoop {
             spendSpareOrdnance();
         }
         trimToOrdnance();
+        refillEmptiedMounts();
         return Math.max(0, spareOp());
     }
 
@@ -262,6 +265,9 @@ final class NpcFluxLoop {
     }
 
     private void refit(Reading candidate, WeaponSpecAPI replacement) {
+        if (replacement == null) {
+            emptiedUnits.add(candidate.unit());
+        }
         for (String slotId : candidate.unit().slotIds()) {
             if (variant.getWeaponSpec(slotId) == null) {
                 continue;
@@ -330,6 +336,65 @@ final class NpcFluxLoop {
         variant.setNumFluxVents(variant.getNumFluxVents() - removedVents);
         int removedCapacitors = Math.min(deficit - removedVents, variant.getNumFluxCapacitors());
         variant.setNumFluxCapacitors(variant.getNumFluxCapacitors() - removedCapacitors);
+    }
+
+    private void refillEmptiedMounts() {
+        for (NpcFluxUnit unit : emptiedUnits) {
+            if (!unit.weapons(variant).isEmpty()) {
+                continue;
+            }
+            for (WeaponSpecAPI offered : refillOrder(unit)) {
+                if (refill(unit, offered)) {
+                    break;
+                }
+            }
+        }
+    }
+
+    private List<WeaponSpecAPI> refillOrder(NpcFluxUnit unit) {
+        List<WeaponSpecAPI> offered = new ArrayList<>();
+        for (WeaponSpecAPI weapon : palette) {
+            boolean clearedStray = judge.clearsStrays() && judge.standingOf(weapon) == NpcFluxStanding.STRAY;
+            if (!clearedStray && judge.valueOf(weapon) > 0f && Float.isFinite(meter.fluxPerSecond(weapon)) && fitsEverySlot(unit, weapon)) {
+                offered.add(weapon);
+            }
+        }
+        offered.sort(Comparator.comparing(judge::standingOf).thenComparingDouble(judge::valueOf).reversed()
+                .thenComparingDouble(meter::fluxPerSecond).thenComparing(WeaponSpecAPI::getWeaponId));
+        return offered;
+    }
+
+    private boolean refill(NpcFluxUnit unit, WeaponSpecAPI offered) {
+        int vents = variant.getNumFluxVents();
+        int capacitors = variant.getNumFluxCapacitors();
+        boolean alreadyOverBand = !candidates().isEmpty();
+        for (String slotId : unit.slotIds()) {
+            variant.addWeapon(slotId, offered.getWeaponId());
+        }
+        int deficit = -spareOp();
+        if (deficit > 0 && deficit <= vents + capacitors) {
+            if (capacitorsFirst) {
+                removeVentsThenCapacitors(deficit);
+            } else {
+                removeCapacitorsThenVents(deficit);
+            }
+        }
+        boolean addsNoFlux = meter.fluxPerSecond(offered) <= 0f && variant.getNumFluxVents() == vents;
+        boolean keepsBand = candidates().isEmpty() || alreadyOverBand && addsNoFlux;
+        if (spareOp() < 0 || !keepsBand) {
+            unit.slotIds().forEach(variant::clearSlot);
+            variant.setNumFluxVents(vents);
+            variant.setNumFluxCapacitors(capacitors);
+            return false;
+        }
+        return true;
+    }
+
+    private void removeCapacitorsThenVents(int deficit) {
+        int removedCapacitors = Math.min(deficit, variant.getNumFluxCapacitors());
+        variant.setNumFluxCapacitors(variant.getNumFluxCapacitors() - removedCapacitors);
+        int removedVents = Math.min(deficit - removedCapacitors, variant.getNumFluxVents());
+        variant.setNumFluxVents(variant.getNumFluxVents() - removedVents);
     }
 
     private void ventCapacitorsWhileOverBand() {

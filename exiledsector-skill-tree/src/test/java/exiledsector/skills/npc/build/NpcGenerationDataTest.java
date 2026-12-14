@@ -103,6 +103,7 @@ class NpcGenerationDataTest {
         Map<String, Integer> costs = new HashMap<>();
         removable.forEach(id -> costs.put(id, HULLMOD_OP));
         assertFalse(removable.isEmpty());
+        NpcFreedOp freedOp = new NpcFreedOp(OP_PER_NODE, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT);
 
         List<String> problems = new ArrayList<>();
         for (Archetype archetype : NpcArchetypes.ALL) {
@@ -110,12 +111,12 @@ class NpcGenerationDataTest {
                 String label = archetype.name() + " / hullmods " + removable + " / " + count;
                 NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), count)
                         .designType("Midline").hullMods(new NpcHullMods(removable, Set.of()))
-                        .freedOp(new NpcFreedOp(OP_PER_NODE, costs, NpcSkillTreeBuilder.MAX_NODE_COUNT)).build()),
+                        .freedOp(freedOp).build()),
                         new Random(label.hashCode()));
                 check(label, build, archetype, problems);
                 long charged = build.steps().stream().filter(NpcBuildSimulator::isCharged).count();
                 List<String> stripped = NpcBuildSimulator.convertedHullModIds(build);
-                long expected = Math.min(NpcSkillTreeBuilder.MAX_NODE_COUNT, count + (long) stripped.size() * HULLMOD_OP / OP_PER_NODE);
+                long expected = Math.min(NpcSkillTreeBuilder.MAX_NODE_COUNT, count + freedOp.paidNodesWith(stripped.size() * HULLMOD_OP));
                 if (charged != expected) {
                     problems.add(label + ": allocated " + charged + ", expected " + expected + " after stripping " + stripped);
                 }

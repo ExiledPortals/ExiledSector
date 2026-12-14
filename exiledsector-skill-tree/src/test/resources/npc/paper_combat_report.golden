@@ -1,23 +1,23 @@
 NPC paper combat: fleet power is the DP multiple of the same hulls fitted by vanilla autofit needed to break even against the pipeline fleet (1.00 = as strong as vanilla). Geometric mean over seeds [1, 2, 3, 4, 5]. Officer skills, tree, grants, hull mods and flux settling reach the ships through their stats.
 
 faction           LOW  FACTION  ELITE    x2.0  no flux_balance         no audit      no splashes no tree_and_grants no officer_repick  15 nodes  25 nodes  40 nodes  60 nodes
-hegemony         1.79     1.85   1.85    1.99             1.82             1.85             1.85             1.01             1.74      1.69      1.85      2.25      2.18
-tritachyon       1.36     1.53   1.49    1.68             1.55             1.52             1.53             0.86             1.39      1.41      1.53      1.59      1.69
-luddic_church    1.51     1.41   2.24    2.40             1.33             1.41             1.41             0.76             0.93      1.25      1.41      2.33      2.61
-sindrian_diktat   1.20     1.69   1.53    1.84             1.80             1.71             1.69             0.64             1.47      1.39      1.69      1.86      2.73
-persean          1.74     1.42   1.62    1.74             1.32             1.34             1.60             0.75             1.47      1.61      1.42      1.96      2.71
-independent      1.96     1.69   1.81    1.78             1.73             1.76             1.69             0.87             1.77      1.58      1.69      1.92      2.57
-pirates          2.04     1.76   1.87    1.98             1.77             1.76             1.83             0.93             1.31      1.66      1.76      2.12      2.98
+hegemony         1.67     1.76   1.75    1.97             1.68             1.64             1.76             0.91             1.62      1.61      1.76      2.01      2.01
+tritachyon       1.24     1.46   1.35    1.43             1.34             1.35             1.46             0.88             1.32      1.36      1.46      1.25      1.63
+luddic_church    1.18     1.89   1.97    2.02             1.69             1.89             1.89             0.78             1.16      1.83      1.89      1.72      2.20
+sindrian_diktat   1.90     1.28   1.68    1.79             1.40             1.61             1.28             0.47             1.02      1.30      1.28      1.39      1.86
+persean          1.37     1.40   1.22    1.15             1.34             1.31             1.44             0.54             1.12      1.25      1.40      1.63      2.55
+independent      1.32     1.22   1.30    1.46             1.27             1.24             1.22             0.57             1.31      1.01      1.22      1.51      1.76
+pirates          1.55     1.53   1.45    2.00             1.42             1.53             1.52             0.73             1.30      1.39      1.53      1.70      2.48
 
 Part activity in the FACTION fleets, summed over seeds: audit repairs kept, ships whose splash roll succeeded, ships carrying a weapon from outside their faction's palette, and ships whose fit (weapons, hull mods, wings, vents, capacitors) changes when each part is off:
 faction         ships  audit repairs  splash rolls  splashed ships  no flux_balance         no audit      no splashes no tree_and_grants no officer_repick
-hegemony           28              0             1               0               25                0                0                0                0
-tritachyon         29              6             1               0               11                6                0                0                0
-luddic_church      26              0             0               0               14                0                0                0                0
-sindrian_diktat     28              5             1               0               14                5                0                0                0
-persean            30              6             1               1               12                6                1                0                0
-independent        28              3             1               0               13                3                0                0                0
-pirates            31              0            10               3               19                0                3                0                0
+hegemony           28              1             1               0               12                1                0                0                0
+tritachyon         29              5             1               0               10                5                0                0                0
+luddic_church      26              0             0               0                8                0                0                0                0
+sindrian_diktat     28              5             1               0               10                5                0                0                0
+persean            30              5             1               1                5                5                1                0                0
+independent        28              3             1               0                6                3                0                0                0
+pirates            31              0            10               3               12                0                3                0                0
 
 Fleets (stock variants the autofit starts from, flagship first):
 hegemony       seed 1     86 DP  dominator_Support#0, dominator_Fighter_Support#1, mule_Standard#2, lasher_Standard#3, mule_Starting#4, falcon_xiv_Escort#5, centurion_Assault#6
@@ -57,111 +57,111 @@ pirates        seed 4     44 DP  venture_Outdated#0, cerberus_Overdriven#1, houn
 pirates        seed 5     49 DP  atlas2_Standard#0, cerberus_d_pirates_Standard#1, kite_pirates_Raider#2, mule_Fighter_Support#3, manticore_pirates_Assault#4
 
 Pipeline FACTION fleet against its vanilla twin at equal DP:
-hegemony       seed 1  score 0.81  exchange 4.22  time  176s
-    pipeline  lost  20.4/ 86.0 DP  shield  46% armour  14% hull  40%  | kinetic 66% high_explosive 25% fragmentation 8%  | overloads 11, PD kills 106, flux>90% 51s, range edge 5s
-    vanilla   lost  86.0/ 86.0 DP  shield  66% armour   8% hull  27%  | kinetic 66% high_explosive 28% fragmentation 1% energy 4%  | overloads 15, PD kills 108, flux>90% 63s, range edge 1s
-hegemony       seed 2  score 0.84  exchange 5.11  time  122s
-    pipeline  lost  18.0/ 92.0 DP  shield  51% armour  10% hull  39%  | kinetic 53% high_explosive 37% fragmentation 2% energy 8%  | overloads 0, PD kills 211, flux>90% 4s, range edge 0s
-    vanilla   lost  92.0/ 92.0 DP  shield  42% armour  10% hull  48%  | kinetic 7% high_explosive 89% fragmentation 0% energy 4%  | overloads 7, PD kills 64, flux>90% 33s, range edge 0s
-hegemony       seed 3  score 0.87  exchange 6.92  time  104s
-    pipeline  lost  13.0/ 90.0 DP  shield  25% armour  21% hull  54%  | kinetic 32% high_explosive 61% fragmentation 6% energy 1%  | overloads 3, PD kills 130, flux>90% 22s, range edge 5s
-    vanilla   lost  90.0/ 90.0 DP  shield  43% armour  11% hull  47%  | kinetic 57% high_explosive 41% fragmentation 0% energy 2%  | overloads 5, PD kills 123, flux>90% 47s, range edge 1s
-hegemony       seed 4  score 0.95  exchange 18.79  time  177s
-    pipeline  lost   5.2/ 97.0 DP  shield  55% armour  12% hull  33%  | kinetic 54% high_explosive 40% fragmentation 4% energy 1%  | overloads 2, PD kills 238, flux>90% 19s, range edge 14s
-    vanilla   lost  97.0/ 97.0 DP  shield  66% armour  17% hull  17%  | kinetic 59% high_explosive 31% fragmentation 9% energy 0%  | overloads 13, PD kills 285, flux>90% 58s, range edge 1s
-hegemony       seed 5  score 0.81  exchange 4.38  time  242s
-    pipeline  lost  25.8/113.0 DP  shield  63% armour   9% hull  28%  | kinetic 77% high_explosive 16% fragmentation 6% energy 1%  | overloads 8, PD kills 220, flux>90% 46s, range edge 1s
-    vanilla   lost 113.0/113.0 DP  shield  86% armour   4% hull   9%  | kinetic 85% high_explosive 10% energy 5%  | overloads 12, PD kills 195, flux>90% 131s, range edge 1s
-tritachyon     seed 1  score 0.91  exchange 9.83  time   85s
-    pipeline  lost  12.0/118.0 DP  shield  75% armour   5% hull  20%  | kinetic 30% high_explosive 8% energy 62%  | overloads 1, PD kills 26, flux>90% 3s, range edge 0s
-    vanilla   lost 118.0/118.0 DP  shield  91% armour   2% hull   7%  | kinetic 36% energy 64%  | overloads 7, PD kills 24, flux>90% 20s, range edge 2s
-tritachyon     seed 2  score 0.84  exchange 5.11  time  224s
-    pipeline  lost  21.1/108.0 DP  shield  67% armour   5% hull  28%  | kinetic 62% high_explosive 16% energy 22%  | overloads 9, PD kills 100, flux>90% 40s, range edge 13s
-    vanilla   lost 108.0/108.0 DP  shield  95% armour   2% hull   3%  | kinetic 94% high_explosive 3% energy 3%  | overloads 7, PD kills 65, flux>90% 21s, range edge 0s
-tritachyon     seed 3  score 0.88  exchange 7.08  time  211s
-    pipeline  lost  20.3/144.0 DP  shield  79% armour   5% hull  16%  | kinetic 71% high_explosive 0% energy 29%  | overloads 9, PD kills 115, flux>90% 128s, range edge 29s
-    vanilla   lost 144.0/144.0 DP  shield  98% armour   1% hull   1%  | kinetic 98% energy 2%  | overloads 6, PD kills 154, flux>90% 125s, range edge 1s
-tritachyon     seed 4  score 0.83  exchange 4.97  time  155s
-    pipeline  lost  26.4/131.0 DP  shield  75% armour   6% hull  18%  | kinetic 39% energy 61%  | overloads 1, PD kills 80, flux>90% 8s, range edge 25s
-    vanilla   lost 131.0/131.0 DP  shield  88% armour   4% hull   8%  | kinetic 80% energy 20%  | overloads 7, PD kills 42, flux>90% 22s, range edge 3s
-tritachyon     seed 5  score 0.77  exchange 3.26  time  334s
-    pipeline  lost  30.7/100.0 DP  shield  25% armour  19% hull  56%  | kinetic 43% high_explosive 19% energy 38%  | overloads 9, PD kills 104, flux>90% 106s, range edge 0s
-    vanilla   lost 100.0/100.0 DP  shield  87% armour   5% hull   8%  | kinetic 78% energy 22%  | overloads 1, PD kills 212, flux>90% 5s, range edge 1s
-luddic_church  seed 1  score 0.50  exchange 1.00  time  600s (time limit)
-    pipeline  lost  10.0/ 58.0 DP  shield  33% armour   6% hull  60%  | kinetic 5% high_explosive 63% fragmentation 14% energy 19%  | overloads 2, PD kills 280, flux>90% 6s, range edge 4s
-    vanilla   lost  10.0/ 58.0 DP  shield  21% armour  13% hull  66%  | kinetic 37% high_explosive 37% fragmentation 24% energy 2%  | overloads 2, PD kills 117, flux>90% 1s, range edge 1s
-luddic_church  seed 2  score 0.82  exchange 4.48  time  185s
-    pipeline  lost  23.0/103.0 DP  shield  48% armour  16% hull  36%  | kinetic 36% high_explosive 57% fragmentation 4% energy 3%  | overloads 10, PD kills 243, flux>90% 44s, range edge 0s
-    vanilla   lost 103.0/103.0 DP  shield  68% armour  10% hull  22%  | kinetic 58% high_explosive 37% fragmentation 4% energy 1%  | overloads 11, PD kills 234, flux>90% 54s, range edge 3s
-luddic_church  seed 3  score 0.98  exchange 43.14  time   85s
-    pipeline  lost   2.2/ 93.0 DP  shield  22% armour  33% hull  45%  | kinetic 0% high_explosive 100%  | overloads 0, PD kills 158, flux>90% 0s, range edge 3s
-    vanilla   lost  93.0/ 93.0 DP  shield   0% armour  89% hull  11%  | kinetic 4% high_explosive 96%  | overloads 3, PD kills 170, flux>90% 10s, range edge 1s
-luddic_church  seed 4  score 0.94  exchange 17.00  time  103s
-    pipeline  lost   3.0/ 51.0 DP  shield  42% armour  16% hull  41%  | kinetic 4% high_explosive 62% fragmentation 32% energy 2%  | overloads 0, PD kills 261, flux>90% 20s, range edge 3s
-    vanilla   lost  51.0/ 51.0 DP  shield  15% armour  11% hull  74%  | kinetic 1% high_explosive 99%  | overloads 4, PD kills 248, flux>90% 15s, range edge 2s
-luddic_church  seed 5  score 0.58  exchange 1.38  time  600s (time limit)
-    pipeline  lost  34.8/ 68.0 DP  shield  71% armour   8% hull  22%  | kinetic 56% high_explosive 44%  | overloads 39, PD kills 49, flux>90% 221s, range edge 0s
-    vanilla   lost  48.0/ 68.0 DP  shield  79% armour   6% hull  15%  | kinetic 87% high_explosive 13%  | overloads 12, PD kills 25, flux>90% 54s, range edge 0s
-sindrian_diktat seed 1  score 0.50  exchange 1.00  time  600s (time limit)
-    pipeline  lost  26.0/ 46.0 DP  shield  91% armour   2% hull   6%  | kinetic 89% high_explosive 5% fragmentation 0% energy 6%  | overloads 10, PD kills 60, flux>90% 56s, range edge 0s
-    vanilla   lost  26.0/ 46.0 DP  shield  91% armour   2% hull   7%  | kinetic 73% high_explosive 6% energy 21%  | overloads 15, PD kills 99, flux>90% 74s, range edge 121s
-sindrian_diktat seed 2  score 0.64  exchange 1.80  time  426s
-    pipeline  lost  25.0/ 45.0 DP  shield  93% armour   2% hull   5%  | kinetic 89% high_explosive 2% energy 9%  | overloads 8, PD kills 18, flux>90% 43s, range edge 0s
-    vanilla   lost  45.0/ 45.0 DP  shield  91% armour   2% hull   7%  | kinetic 86% high_explosive 3% energy 11%  | overloads 17, PD kills 84, flux>90% 125s, range edge 0s
-sindrian_diktat seed 3  score 0.87  exchange 6.63  time  173s
-    pipeline  lost  11.2/ 74.0 DP  shield  79% armour   5% hull  16%  | kinetic 70% high_explosive 11% energy 18%  | overloads 3, PD kills 25, flux>90% 38s, range edge 16s
-    vanilla   lost  74.0/ 74.0 DP  shield  94% armour   1% hull   5%  | kinetic 91% high_explosive 5% energy 5%  | overloads 10, PD kills 41, flux>90% 37s, range edge 1s
-sindrian_diktat seed 4  score 0.76  exchange 3.08  time  497s
-    pipeline  lost  24.0/ 74.0 DP  shield  89% armour   3% hull   9%  | kinetic 96% high_explosive 2% energy 1%  | overloads 8, PD kills 81, flux>90% 35s, range edge 2s
-    vanilla   lost  74.0/ 74.0 DP  shield  89% armour   2% hull   9%  | kinetic 95% high_explosive 3% energy 2%  | overloads 31, PD kills 86, flux>90% 148s, range edge 3s
-sindrian_diktat seed 5  score 0.89  exchange 8.40  time  139s
-    pipeline  lost  10.0/ 84.0 DP  shield  74% armour   6% hull  20%  | kinetic 74% high_explosive 23% fragmentation 0% energy 2%  | overloads 3, PD kills 44, flux>90% 17s, range edge 0s
-    vanilla   lost  84.0/ 84.0 DP  shield  91% armour   2% hull   7%  | kinetic 91% high_explosive 5% energy 4%  | overloads 12, PD kills 135, flux>90% 49s, range edge 0s
-persean        seed 1  score 0.89  exchange 7.85  time   85s
-    pipeline  lost   6.5/ 51.0 DP  shield  71% armour   8% hull  21%  | kinetic 48% high_explosive 10% fragmentation 1% energy 40%  | overloads 4, PD kills 20, flux>90% 63s, range edge 15s
-    vanilla   lost  51.0/ 51.0 DP  shield  91% armour   3% hull   5%  | kinetic 48% high_explosive 9% fragmentation 9% energy 34%  | overloads 7, PD kills 18, flux>90% 22s, range edge 0s
-persean        seed 2  score 0.66  exchange 1.97  time  206s
-    pipeline  lost  35.0/ 69.0 DP  shield  79% armour   5% hull  15%  | kinetic 48% high_explosive 18% fragmentation 20% energy 15%  | overloads 5, PD kills 42, flux>90% 25s, range edge 51s
-    vanilla   lost  69.0/ 69.0 DP  shield  84% armour   4% hull  12%  | kinetic 59% high_explosive 25% fragmentation 10% energy 6%  | overloads 9, PD kills 34, flux>90% 48s, range edge 0s
-persean        seed 3  score 0.80  exchange 4.00  time  135s
-    pipeline  lost  30.0/120.0 DP  shield  66% armour   8% hull  26%  | kinetic 16% high_explosive 11% fragmentation 4% energy 69%  | overloads 5, PD kills 66, flux>90% 26s, range edge 0s
-    vanilla   lost 120.0/120.0 DP  shield  85% armour   3% hull  12%  | kinetic 30% high_explosive 3% fragmentation 7% energy 60%  | overloads 7, PD kills 64, flux>90% 21s, range edge 0s
-persean        seed 4  score 0.73  exchange 2.71  time  114s
-    pipeline  lost  44.2/120.0 DP  shield  58% armour   9% hull  32%  | kinetic 29% high_explosive 5% energy 67%  | overloads 5, PD kills 40, flux>90% 18s, range edge 9s
-    vanilla   lost 120.0/120.0 DP  shield  80% armour   5% hull  15%  | kinetic 18% high_explosive 3% fragmentation 3% energy 76%  | overloads 9, PD kills 54, flux>90% 80s, range edge 1s
-persean        seed 5  score 0.47  exchange 0.89  time  600s (time limit)
-    pipeline  lost  63.8/ 97.0 DP  shield  96% armour   1% hull   3%  | kinetic 49% high_explosive 9% fragmentation 9% energy 34%  | overloads 12, PD kills 34, flux>90% 135s, range edge 337s
-    vanilla   lost  57.0/ 97.0 DP  shield  92% armour   2% hull   6%  | kinetic 52% high_explosive 16% fragmentation 16% energy 17%  | overloads 6, PD kills 37, flux>90% 39s, range edge 5s
-independent    seed 1  score 0.93  exchange 13.50  time  133s
-    pipeline  lost   4.0/ 54.0 DP  shield  78% armour   4% hull  17%  | kinetic 34% fragmentation 20% energy 46%  | overloads 0, PD kills 21, flux>90% 0s, range edge 0s
-    vanilla   lost  54.0/ 54.0 DP  shield  88% armour   2% hull  10%  | kinetic 16% fragmentation 30% energy 54%  | overloads 7, PD kills 15, flux>90% 50s, range edge 1s
-independent    seed 2  score 0.85  exchange 5.64  time  110s
-    pipeline  lost  14.0/ 79.0 DP  shield  61% armour  11% hull  28%  | kinetic 49% high_explosive 34% fragmentation 2% energy 15%  | overloads 2, PD kills 142, flux>90% 23s, range edge 0s
-    vanilla   lost  79.0/ 79.0 DP  shield  84% armour   3% hull  12%  | kinetic 49% high_explosive 22% energy 29%  | overloads 6, PD kills 161, flux>90% 33s, range edge 0s
-independent    seed 3  score 0.88  exchange 7.38  time  173s
-    pipeline  lost   8.0/ 59.0 DP  shield  74% armour   6% hull  19%  | kinetic 79% high_explosive 21% energy 0%  | overloads 2, PD kills 66, flux>90% 26s, range edge 0s
-    vanilla   lost  59.0/ 59.0 DP  shield  61% armour   7% hull  32%  | kinetic 24% high_explosive 73% fragmentation 2% energy 1%  | overloads 13, PD kills 114, flux>90% 56s, range edge 2s
-independent    seed 4  score 0.62  exchange 1.62  time  455s
-    pipeline  lost  50.0/ 81.0 DP  shield  75% armour   5% hull  20%  | kinetic 79% high_explosive 11% fragmentation 0% energy 10%  | overloads 12, PD kills 22, flux>90% 49s, range edge 25s
-    vanilla   lost  81.0/ 81.0 DP  shield  63% armour   5% hull  33%  | kinetic 52% high_explosive 32% fragmentation 1% energy 14%  | overloads 35, PD kills 29, flux>90% 203s, range edge 1s
-independent    seed 5  score 1.00  exchange 360.73  time  140s
-    pipeline  lost   0.3/122.0 DP  shield  67% armour   7% hull  26%  | kinetic 32% high_explosive 13% fragmentation 31% energy 25%  | overloads 3, PD kills 334, flux>90% 32s, range edge 0s
-    vanilla   lost 122.0/122.0 DP  shield  95% armour   4% hull   0%  | kinetic 21% fragmentation 70% energy 9%  | overloads 9, PD kills 598, flux>90% 35s, range edge 1s
-pirates        seed 1  score 0.85  exchange 5.47  time  600s (time limit)
-    pipeline  lost  11.3/ 66.0 DP  shield  51% armour  10% hull  39%  | kinetic 27% high_explosive 64% fragmentation 9%  | overloads 1, PD kills 440, flux>90% 13s, range edge 1s
-    vanilla   lost  62.0/ 66.0 DP  shield  39% armour  19% hull  42%  | kinetic 17% high_explosive 35% fragmentation 48%  | overloads 5, PD kills 163, flux>90% 17s, range edge 1s
-pirates        seed 2  score 0.91  exchange 9.63  time  136s
-    pipeline  lost   8.2/ 79.0 DP  shield  45% armour  14% hull  42%  | kinetic 51% high_explosive 44% fragmentation 3% energy 2%  | overloads 6, PD kills 238, flux>90% 25s, range edge 7s
-    vanilla   lost  79.0/ 79.0 DP  shield  66% armour  10% hull  25%  | kinetic 77% high_explosive 16% fragmentation 6% energy 1%  | overloads 8, PD kills 360, flux>90% 39s, range edge 2s
-pirates        seed 3  score 0.76  exchange 3.25  time  103s
-    pipeline  lost  12.0/ 39.0 DP  shield  37% armour  16% hull  47%  | kinetic 26% high_explosive 32% fragmentation 36% energy 6%  | overloads 3, PD kills 55, flux>90% 10s, range edge 5s
-    vanilla   lost  39.0/ 39.0 DP  shield  32% armour  12% hull  56%  | kinetic 33% high_explosive 56% fragmentation 8% energy 3%  | overloads 6, PD kills 81, flux>90% 21s, range edge 0s
-pirates        seed 4  score 0.75  exchange 2.93  time   95s
-    pipeline  lost  15.0/ 44.0 DP  shield  35% armour  17% hull  49%  | kinetic 4% high_explosive 87% energy 9%  | overloads 1, PD kills 219, flux>90% 21s, range edge 11s
-    vanilla   lost  44.0/ 44.0 DP  shield  60% armour   8% hull  32%  | kinetic 30% high_explosive 53% energy 17%  | overloads 3, PD kills 182, flux>90% 27s, range edge 4s
-pirates        seed 5  score 0.92  exchange 12.25  time   67s
-    pipeline  lost   4.0/ 49.0 DP  shield  46% armour  14% hull  41%  | kinetic 42% high_explosive 51% fragmentation 7%  | overloads 0, PD kills 232, flux>90% 4s, range edge 6s
-    vanilla   lost  49.0/ 49.0 DP  shield  64% armour   8% hull  28%  | kinetic 53% high_explosive 26% fragmentation 21%  | overloads 4, PD kills 90, flux>90% 11s, range edge 1s
+hegemony       seed 1  score 0.83  exchange 4.86  time   98s
+    pipeline  lost  17.7/ 86.0 DP  shield  28% armour  19% hull  53%  | kinetic 31% high_explosive 66% fragmentation 3%  | overloads 6, PD kills 76, flux>90% 20s, range edge 1s
+    vanilla   lost  86.0/ 86.0 DP  shield  54% armour  10% hull  35%  | kinetic 61% high_explosive 32% fragmentation 1% energy 6%  | overloads 8, PD kills 68, flux>90% 31s, range edge 1s
+hegemony       seed 2  score 0.84  exchange 5.11  time   87s
+    pipeline  lost  18.0/ 92.0 DP  shield  43% armour  17% hull  40%  | kinetic 41% high_explosive 53% fragmentation 1% energy 5%  | overloads 0, PD kills 105, flux>90% 5s, range edge 0s
+    vanilla   lost  92.0/ 92.0 DP  shield  30% armour  17% hull  53%  | kinetic 44% high_explosive 49% energy 7%  | overloads 7, PD kills 64, flux>90% 32s, range edge 0s
+hegemony       seed 3  score 0.78  exchange 3.59  time  161s
+    pipeline  lost  25.1/ 90.0 DP  shield  24% armour  21% hull  55%  | kinetic 41% high_explosive 50% fragmentation 8% energy 1%  | overloads 2, PD kills 332, flux>90% 61s, range edge 1s
+    vanilla   lost  90.0/ 90.0 DP  shield  37% armour  20% hull  43%  | kinetic 46% high_explosive 53% fragmentation 1% energy 1%  | overloads 9, PD kills 344, flux>90% 62s, range edge 1s
+hegemony       seed 4  score 0.84  exchange 5.39  time  205s
+    pipeline  lost  18.0/ 97.0 DP  shield  40% armour  18% hull  42%  | kinetic 63% high_explosive 29% fragmentation 7% energy 1%  | overloads 15, PD kills 182, flux>90% 52s, range edge 0s
+    vanilla   lost  97.0/ 97.0 DP  shield  65% armour  13% hull  23%  | kinetic 64% high_explosive 27% fragmentation 8% energy 0%  | overloads 18, PD kills 223, flux>90% 137s, range edge 1s
+hegemony       seed 5  score 0.82  exchange 4.70  time  172s
+    pipeline  lost  24.0/113.0 DP  shield  48% armour  12% hull  40%  | kinetic 75% high_explosive 18% fragmentation 7% energy 0%  | overloads 9, PD kills 183, flux>90% 39s, range edge 1s
+    vanilla   lost 113.0/113.0 DP  shield  76% armour   7% hull  17%  | kinetic 87% high_explosive 12% fragmentation 1% energy 0%  | overloads 12, PD kills 140, flux>90% 58s, range edge 0s
+tritachyon     seed 1  score 0.97  exchange 28.30  time   94s
+    pipeline  lost   4.2/118.0 DP  shield  75% armour   4% hull  21%  | kinetic 34% high_explosive 9% energy 57%  | overloads 1, PD kills 56, flux>90% 8s, range edge 2s
+    vanilla   lost 118.0/118.0 DP  shield  95% armour   2% hull   2%  | kinetic 60% energy 40%  | overloads 7, PD kills 27, flux>90% 21s, range edge 2s
+tritachyon     seed 2  score 0.84  exchange 5.26  time  211s
+    pipeline  lost  20.5/108.0 DP  shield  70% armour   7% hull  23%  | kinetic 71% high_explosive 6% energy 23%  | overloads 8, PD kills 106, flux>90% 56s, range edge 6s
+    vanilla   lost 108.0/108.0 DP  shield  85% armour   2% hull  12%  | kinetic 83% high_explosive 15% energy 2%  | overloads 7, PD kills 73, flux>90% 19s, range edge 0s
+tritachyon     seed 3  score 0.29  exchange 0.41  time  592s
+    pipeline  lost 144.0/144.0 DP  shield  95% armour   2% hull   3%  | kinetic 75% high_explosive 0% energy 25%  | overloads 13, PD kills 99, flux>90% 496s, range edge 1s
+    vanilla   lost  58.4/144.0 DP  shield  91% armour   2% hull   7%  | kinetic 93% high_explosive 0% energy 7%  | overloads 8, PD kills 143, flux>90% 53s, range edge 1s
+tritachyon     seed 4  score 0.83  exchange 4.92  time   97s
+    pipeline  lost  26.6/131.0 DP  shield  61% armour  10% hull  30%  | kinetic 19% energy 81%  | overloads 3, PD kills 66, flux>90% 30s, range edge 0s
+    vanilla   lost 131.0/131.0 DP  shield  86% armour   4% hull  10%  | kinetic 74% energy 26%  | overloads 5, PD kills 37, flux>90% 14s, range edge 2s
+tritachyon     seed 5  score 0.87  exchange 6.43  time  181s
+    pipeline  lost  15.5/100.0 DP  shield  22% armour  23% hull  56%  | kinetic 35% high_explosive 10% energy 55%  | overloads 3, PD kills 115, flux>90% 91s, range edge 0s
+    vanilla   lost 100.0/100.0 DP  shield  85% armour   8% hull   7%  | kinetic 83% energy 17%  | overloads 1, PD kills 187, flux>90% 4s, range edge 1s
+luddic_church  seed 1  score 0.76  exchange 3.20  time  600s (time limit)
+    pipeline  lost  10.0/ 58.0 DP  shield  44% armour   9% hull  46%  | kinetic 44% high_explosive 47% fragmentation 4% energy 4%  | overloads 2, PD kills 249, flux>90% 2s, range edge 4s
+    vanilla   lost  32.0/ 58.0 DP  shield  17% armour  11% hull  71%  | kinetic 22% high_explosive 61% fragmentation 11% energy 6%  | overloads 6, PD kills 145, flux>90% 16s, range edge 1s
+luddic_church  seed 2  score 0.97  exchange 30.99  time  147s
+    pipeline  lost   3.3/103.0 DP  shield  41% armour  18% hull  42%  | kinetic 34% high_explosive 60% fragmentation 4% energy 2%  | overloads 9, PD kills 249, flux>90% 46s, range edge 0s
+    vanilla   lost 103.0/103.0 DP  shield  81% armour   9% hull   9%  | kinetic 67% high_explosive 31% fragmentation 1% energy 1%  | overloads 10, PD kills 151, flux>90% 64s, range edge 4s
+luddic_church  seed 3  score 0.91  exchange 9.73  time   93s
+    pipeline  lost   9.6/ 93.0 DP  shield  12% armour  34% hull  54%  | kinetic 0% high_explosive 100%  | overloads 0, PD kills 233, flux>90% 0s, range edge 5s
+    vanilla   lost  93.0/ 93.0 DP  shield   0% armour  76% hull  24%  | kinetic 7% high_explosive 93%  | overloads 3, PD kills 171, flux>90% 14s, range edge 1s
+luddic_church  seed 4  score 0.94  exchange 17.00  time  107s
+    pipeline  lost   3.0/ 51.0 DP  shield  42% armour  17% hull  40%  | kinetic 22% high_explosive 65% fragmentation 12% energy 1%  | overloads 5, PD kills 106, flux>90% 19s, range edge 39s
+    vanilla   lost  51.0/ 51.0 DP  shield  80% armour   5% hull  15%  | kinetic 83% high_explosive 14% fragmentation 2% energy 1%  | overloads 7, PD kills 182, flux>90% 58s, range edge 3s
+luddic_church  seed 5  score 0.28  exchange 0.39  time  327s
+    pipeline  lost  68.0/ 68.0 DP  shield  73% armour   6% hull  20%  | kinetic 65% high_explosive 35%  | overloads 24, PD kills 54, flux>90% 205s, range edge 0s
+    vanilla   lost  26.8/ 68.0 DP  shield  37% armour  14% hull  49%  | kinetic 60% high_explosive 40%  | overloads 8, PD kills 21, flux>90% 51s, range edge 0s
+sindrian_diktat seed 1  score 0.55  exchange 1.23  time  600s (time limit)
+    pipeline  lost  26.0/ 46.0 DP  shield  91% armour   2% hull   7%  | kinetic 85% high_explosive 4% fragmentation 0% energy 12%  | overloads 9, PD kills 84, flux>90% 84s, range edge 0s
+    vanilla   lost  31.9/ 46.0 DP  shield  86% armour   3% hull  11%  | kinetic 68% high_explosive 7% energy 24%  | overloads 12, PD kills 106, flux>90% 65s, range edge 20s
+sindrian_diktat seed 2  score 0.75  exchange 3.02  time  148s
+    pipeline  lost  14.9/ 45.0 DP  shield  81% armour   4% hull  14%  | kinetic 76% high_explosive 13% fragmentation 0% energy 11%  | overloads 6, PD kills 17, flux>90% 62s, range edge 11s
+    vanilla   lost  45.0/ 45.0 DP  shield  88% armour   3% hull   9%  | kinetic 86% high_explosive 3% energy 11%  | overloads 7, PD kills 34, flux>90% 43s, range edge 0s
+sindrian_diktat seed 3  score 0.74  exchange 2.89  time  157s
+    pipeline  lost  25.6/ 74.0 DP  shield  76% armour   6% hull  18%  | kinetic 83% high_explosive 6% fragmentation 1% energy 11%  | overloads 12, PD kills 34, flux>90% 55s, range edge 14s
+    vanilla   lost  74.0/ 74.0 DP  shield  87% armour   3% hull   9%  | kinetic 90% high_explosive 4% energy 6%  | overloads 17, PD kills 39, flux>90% 61s, range edge 1s
+sindrian_diktat seed 4  score 0.76  exchange 3.08  time  568s
+    pipeline  lost  24.0/ 74.0 DP  shield  88% armour   3% hull   9%  | kinetic 95% high_explosive 4% energy 1%  | overloads 10, PD kills 56, flux>90% 83s, range edge 2s
+    vanilla   lost  74.0/ 74.0 DP  shield  91% armour   2% hull   7%  | kinetic 93% high_explosive 3% energy 4%  | overloads 31, PD kills 41, flux>90% 129s, range edge 3s
+sindrian_diktat seed 5  score 0.89  exchange 8.15  time  102s
+    pipeline  lost  10.3/ 84.0 DP  shield  61% armour   9% hull  30%  | kinetic 69% high_explosive 29% fragmentation 0% energy 2%  | overloads 4, PD kills 63, flux>90% 24s, range edge 0s
+    vanilla   lost  84.0/ 84.0 DP  shield  88% armour   3% hull   9%  | kinetic 87% high_explosive 8% energy 5%  | overloads 11, PD kills 118, flux>90% 37s, range edge 0s
+persean        seed 1  score 0.89  exchange 8.50  time   84s
+    pipeline  lost   6.0/ 51.0 DP  shield  65% armour   9% hull  26%  | kinetic 55% high_explosive 19% fragmentation 1% energy 25%  | overloads 2, PD kills 20, flux>90% 18s, range edge 24s
+    vanilla   lost  51.0/ 51.0 DP  shield  94% armour   1% hull   4%  | kinetic 50% high_explosive 9% fragmentation 9% energy 32%  | overloads 7, PD kills 15, flux>90% 20s, range edge 8s
+persean        seed 2  score 0.58  exchange 1.40  time  600s (time limit)
+    pipeline  lost  35.0/ 69.0 DP  shield  91% armour   2% hull   6%  | kinetic 12% high_explosive 9% fragmentation 48% energy 30%  | overloads 9, PD kills 50, flux>90% 114s, range edge 234s
+    vanilla   lost  49.0/ 69.0 DP  shield  91% armour   2% hull   6%  | kinetic 57% high_explosive 26% fragmentation 10% energy 6%  | overloads 11, PD kills 49, flux>90% 44s, range edge 0s
+persean        seed 3  score 0.74  exchange 2.82  time  190s
+    pipeline  lost  42.5/120.0 DP  shield  69% armour   7% hull  24%  | kinetic 12% high_explosive 4% fragmentation 0% energy 83%  | overloads 6, PD kills 83, flux>90% 91s, range edge 1s
+    vanilla   lost 120.0/120.0 DP  shield  83% armour   4% hull  13%  | kinetic 39% high_explosive 1% fragmentation 6% energy 54%  | overloads 12, PD kills 68, flux>90% 44s, range edge 0s
+persean        seed 4  score 0.70  exchange 2.29  time  139s
+    pipeline  lost  52.3/120.0 DP  shield  54% armour   9% hull  37%  | kinetic 18% high_explosive 6% fragmentation 8% energy 68%  | overloads 8, PD kills 40, flux>90% 35s, range edge 31s
+    vanilla   lost 120.0/120.0 DP  shield  80% armour   5% hull  15%  | kinetic 25% high_explosive 4% fragmentation 3% energy 68%  | overloads 8, PD kills 58, flux>90% 95s, range edge 0s
+persean        seed 5  score 0.44  exchange 0.80  time  600s (time limit)
+    pipeline  lost  71.4/ 97.0 DP  shield  95% armour   1% hull   4%  | kinetic 48% high_explosive 6% fragmentation 10% energy 35%  | overloads 16, PD kills 24, flux>90% 205s, range edge 206s
+    vanilla   lost  57.0/ 97.0 DP  shield  89% armour   3% hull   8%  | kinetic 47% high_explosive 16% fragmentation 16% energy 22%  | overloads 8, PD kills 39, flux>90% 62s, range edge 72s
+independent    seed 1  score 0.76  exchange 3.13  time  127s
+    pipeline  lost  17.2/ 54.0 DP  shield  74% armour   5% hull  21%  | kinetic 19% fragmentation 23% energy 59%  | overloads 3, PD kills 20, flux>90% 26s, range edge 19s
+    vanilla   lost  54.0/ 54.0 DP  shield  82% armour   4% hull  13%  | kinetic 21% fragmentation 25% energy 53%  | overloads 5, PD kills 27, flux>90% 35s, range edge 1s
+independent    seed 2  score 0.50  exchange 1.00  time  600s (time limit)
+    pipeline  lost  54.0/ 79.0 DP  shield  88% armour   4% hull   9%  | kinetic 5% high_explosive 44% energy 50%  | overloads 5, PD kills 160, flux>90% 283s, range edge 41s
+    vanilla   lost  54.1/ 79.0 DP  shield  87% armour   3% hull  10%  | kinetic 19% high_explosive 41% fragmentation 1% energy 39%  | overloads 7, PD kills 123, flux>90% 35s, range edge 0s
+independent    seed 3  score 0.83  exchange 4.92  time  397s
+    pipeline  lost  12.0/ 59.0 DP  shield  83% armour   4% hull  13%  | kinetic 89% high_explosive 11% energy 0%  | overloads 2, PD kills 102, flux>90% 306s, range edge 0s
+    vanilla   lost  59.0/ 59.0 DP  shield  38% armour  10% hull  51%  | kinetic 47% high_explosive 43% fragmentation 8% energy 3%  | overloads 26, PD kills 75, flux>90% 181s, range edge 2s
+independent    seed 4  score 0.66  exchange 1.96  time  490s
+    pipeline  lost  41.3/ 81.0 DP  shield  79% armour   5% hull  17%  | kinetic 84% high_explosive 8% fragmentation 0% energy 7%  | overloads 21, PD kills 20, flux>90% 195s, range edge 163s
+    vanilla   lost  81.0/ 81.0 DP  shield  82% armour   3% hull  15%  | kinetic 77% high_explosive 18% fragmentation 0% energy 5%  | overloads 40, PD kills 24, flux>90% 163s, range edge 1s
+independent    seed 5  score 0.83  exchange 4.88  time  236s
+    pipeline  lost  25.0/122.0 DP  shield  68% armour   7% hull  25%  | kinetic 39% high_explosive 3% fragmentation 44% energy 14%  | overloads 6, PD kills 425, flux>90% 39s, range edge 0s
+    vanilla   lost 122.0/122.0 DP  shield  81% armour   4% hull  15%  | kinetic 38% fragmentation 50% energy 12%  | overloads 16, PD kills 791, flux>90% 67s, range edge 1s
+pirates        seed 1  score 0.77  exchange 3.26  time  600s (time limit)
+    pipeline  lost  19.0/ 66.0 DP  shield  35% armour  13% hull  52%  | kinetic 13% high_explosive 72% fragmentation 14% energy 1%  | overloads 4, PD kills 172, flux>90% 456s, range edge 1s
+    vanilla   lost  62.0/ 66.0 DP  shield  55% armour  12% hull  33%  | kinetic 32% high_explosive 49% fragmentation 19%  | overloads 6, PD kills 140, flux>90% 15s, range edge 1s
+pirates        seed 2  score 0.94  exchange 15.45  time  101s
+    pipeline  lost   5.1/ 79.0 DP  shield  32% armour  20% hull  48%  | kinetic 46% high_explosive 50% fragmentation 1% energy 2%  | overloads 5, PD kills 312, flux>90% 24s, range edge 16s
+    vanilla   lost  79.0/ 79.0 DP  shield  68% armour  10% hull  22%  | kinetic 79% high_explosive 18% fragmentation 3% energy 1%  | overloads 7, PD kills 322, flux>90% 50s, range edge 2s
+pirates        seed 3  score 0.76  exchange 3.25  time   93s
+    pipeline  lost  12.0/ 39.0 DP  shield  32% armour  18% hull  50%  | kinetic 27% high_explosive 37% fragmentation 31% energy 5%  | overloads 2, PD kills 61, flux>90% 9s, range edge 6s
+    vanilla   lost  39.0/ 39.0 DP  shield  27% armour  11% hull  61%  | kinetic 30% high_explosive 60% fragmentation 8% energy 3%  | overloads 7, PD kills 74, flux>90% 28s, range edge 0s
+pirates        seed 4  score 0.72  exchange 2.61  time   97s
+    pipeline  lost  16.8/ 44.0 DP  shield  35% armour  21% hull  44%  | kinetic 8% high_explosive 88% energy 4%  | overloads 1, PD kills 315, flux>90% 23s, range edge 8s
+    vanilla   lost  44.0/ 44.0 DP  shield  51% armour  12% hull  37%  | kinetic 9% high_explosive 76% energy 15%  | overloads 5, PD kills 148, flux>90% 24s, range edge 6s
+pirates        seed 5  score 0.92  exchange 12.25  time   66s
+    pipeline  lost   4.0/ 49.0 DP  shield  34% armour  15% hull  50%  | kinetic 17% high_explosive 69% fragmentation 14%  | overloads 1, PD kills 244, flux>90% 3s, range edge 6s
+    vanilla   lost  49.0/ 49.0 DP  shield  53% armour  18% hull  29%  | kinetic 28% high_explosive 55% fragmentation 17%  | overloads 5, PD kills 68, flux>90% 15s, range edge 1s
 
 Effects that failed to apply and are left out (pipeline and old baseline fleets): 
     hullmod:bdeck (after ship creation part left out)
@@ -173,248 +173,248 @@ Effects that failed to apply and are left out (pipeline and old baseline fleets)
 
 Old vs new: the DP multiple of the old fleet (vanilla autofit plus the old tree generator, exported from ed21d70dd into npc/old_baseline) needed to break even against the new pipeline fleet; above 1.00 the new pipeline is stronger. The old fleets have no build quality, so every quality column fights the same old fleet; node columns pit both at that node count.
 faction           LOW  FACTION  ELITE  15 nodes  25 nodes  40 nodes  60 nodes
-hegemony         1.29     1.33   1.38      1.26      1.33      1.27      1.24
-tritachyon       1.01     1.15   0.91      1.13      1.15      0.86      0.83
-luddic_church    1.30     1.32   1.96      1.22      1.32      2.08      1.93
-sindrian_diktat   0.94     1.01   0.93      0.97      1.01      1.03      1.10
-persean          0.88     1.03   0.84      1.09      1.03      1.23      1.38
-independent      1.06     1.11   1.15      1.32      1.11      1.16      1.07
-pirates          1.23     1.20   1.22      1.04      1.20      1.53      2.11
+hegemony         1.27     1.38   1.33      1.33      1.38      1.30      1.35
+tritachyon       0.88     1.15   0.93      1.07      1.15      0.69      0.93
+luddic_church    1.00     1.70   1.71      1.56      1.70      1.70      1.86
+sindrian_diktat   1.38     0.95   1.28      0.98      0.95      0.94      1.11
+persean          0.88     0.78   0.70      0.77      0.78      0.86      1.12
+independent      0.91     0.97   1.01      0.96      0.97      0.96      1.11
+pirates          1.36     1.44   1.57      1.40      1.44      1.34      1.77
 
 Refit only: the DP multiple of the pipeline with vanilla autofit in place of our weapon step (no focus lean, planFit, splashes, flux balance or audit; same tree, grants and officer fit) needed to break even against the full pipeline; above 1.00 our refits beat vanilla's fits under the same tree.
 faction           LOW  FACTION  ELITE  15 nodes  25 nodes  40 nodes  60 nodes
-hegemony         0.97     1.04   0.98      0.93      1.04      1.03      0.98
-tritachyon       0.87     0.86   1.03      0.87      0.86      0.83      0.81
-luddic_church    0.85     0.86   1.40      1.03      0.86      1.35      1.31
-sindrian_diktat   0.57     0.52   0.50      0.55      0.52      0.63      0.69
-persean          0.82     0.93   0.99      1.10      0.93      1.37      1.24
-independent      0.87     1.03   0.93      0.99      1.03      0.95      1.08
-pirates          0.66     0.70   0.80      1.03      0.70      0.76      1.01
+hegemony         0.92     1.13   1.05      1.09      1.13      0.99      0.98
+tritachyon       0.77     0.99   0.92      0.98      0.99      0.98      0.96
+luddic_church    0.84     1.02   1.05      1.02      1.02      0.97      1.16
+sindrian_diktat   0.83     0.70   0.76      0.66      0.70      0.65      0.73
+persean          0.86     0.74   0.86      0.77      0.74      0.77      0.79
+independent      0.83     0.85   0.89      0.85      0.85      0.78      0.87
+pirates          1.02     1.08   1.00      1.08      1.08      1.13      0.86
 
 Old baseline matching: 175 fleets, 1000 ships; ships whose stock variant differs from the new fleet at the same key 0, fits that changed on reload 0, officers whose skills differ 0.
 
 Refit sense, old fit -> new FACTION fit, mean per ship. sustained: share of gun DPS the ship keeps firing on its dissipation. flux/diss: gun flux per second over dissipation. focus: share of anti-ship DPS from weapons its faction and ship system focus favour (ships with such a focus only). band: share of anti-ship gun DPS within 20% of its DPS-weighted median range. PD ships: ships with any point defense weapon.
 faction            sustained   flux/diss      focus (ships)        band    PD ships
-hegemony            86%->98%  1.17->0.75      76%->76% (28)    64%->71%    89%->89%
-tritachyon          88%->96%  1.07->0.79      55%->55% (29)    86%->85%    97%->97%
-luddic_church       91%->94%  1.03->0.81      56%->58% (26)    74%->77%    81%->81%
-sindrian_diktat      92%->99%  1.00->0.76      84%->81% (28)    68%->72%    93%->93%
-persean             92%->92%  0.88->0.90      67%->68% (30)    75%->71%    87%->90%
-independent         85%->86%  1.15->1.05      54%->57% (14)    80%->81%    86%->89%
-pirates             83%->90%  1.12->1.05      54%->57% (31)    74%->78%    77%->77%
+hegemony            82%->84%  1.25->1.18      75%->77% (28)    65%->65%    89%->89%
+tritachyon          85%->87%  1.18->1.07      51%->56% (29)    90%->86%   97%->100%
+luddic_church       86%->84%  1.26->1.24      56%->60% (26)    73%->73%    81%->85%
+sindrian_diktat      87%->83%  1.16->1.18      83%->85% (28)    69%->66%    93%->93%
+persean             90%->82%  0.95->1.15      68%->65% (30)    73%->67%    87%->93%
+independent         81%->78%  1.22->1.32      54%->56% (14)    80%->81%    86%->89%
+pirates             77%->81%  1.31->1.38      55%->54% (31)    74%->77%    77%->77%
 
 Damage, old -> new: anti-ship DPS by damage type, and where each side's damage landed when the new FACTION fleet fought the old fleet at equal DP.
 faction            kinetic high_explosive fragmentation      energy       other      shield      armour        hull
-hegemony          37%->30%    25%->28%    34%->40%      3%->3%      0%->0%    78%->56%     7%->11%    15%->34%
-tritachyon        18%->16%    37%->42%      0%->0%    45%->42%      0%->0%    90%->92%      3%->2%      8%->6%
-luddic_church     24%->17%    64%->63%    13%->20%      0%->0%      0%->0%    55%->60%    14%->13%    31%->27%
-sindrian_diktat    39%->30%    39%->38%    10%->20%    12%->12%      0%->0%    91%->93%      2%->2%      7%->5%
-persean           21%->23%      5%->9%    26%->20%    48%->49%      0%->0%    85%->88%      3%->3%    12%->10%
-independent       20%->17%    32%->31%    27%->30%    21%->22%      0%->0%    78%->83%      5%->4%    17%->13%
-pirates           21%->19%    53%->51%    25%->29%      1%->2%      0%->0%    53%->66%     12%->8%    36%->26%
+hegemony          38%->30%    27%->26%    32%->41%      3%->3%      0%->0%    59%->39%    13%->15%    28%->46%
+tritachyon        18%->15%    38%->38%      0%->0%    45%->47%      0%->0%    84%->87%      4%->3%    12%->10%
+luddic_church     24%->20%    60%->60%    16%->21%      0%->0%      0%->0%    55%->51%    16%->15%    29%->34%
+sindrian_diktat    39%->29%    38%->37%    10%->23%    13%->11%      0%->0%    82%->85%      4%->3%    14%->12%
+persean           22%->24%      5%->8%    25%->20%    48%->48%      0%->0%    81%->88%      4%->3%     15%->9%
+independent       20%->15%    31%->29%    29%->34%    20%->21%      0%->0%    75%->81%      5%->4%    20%->15%
+pirates           20%->19%    55%->49%    23%->31%      1%->1%      0%->0%    49%->41%    12%->15%    39%->44%
 
 Refit sense per ship, old fit -> new FACTION fit:
 faction        s  ship                                   sustained   flux/diss       focus        band      PD dps
-hegemony       1  dominator_Support#0                    57%->100%  1.76->0.81    95%->93%    66%->62%    71%->67%
-hegemony       1  dominator_Fighter_Support#1            97%->100%  1.03->0.83    87%->87%    77%->78%    74%->75%
-hegemony       1  mule_Standard#2                       100%->100%  0.57->0.68    99%->99%    69%->68%    68%->67%
-hegemony       1  lasher_Standard#3                      95%->100%  1.06->0.91    99%->99%    59%->59%    59%->59%
-hegemony       1  mule_Starting#4                       100%->100%  0.73->0.40    99%->98%    71%->51%    29%->48%
-hegemony       1  falcon_xiv_Escort#5                    84%->100%  1.19->0.65     11%->0%   74%->100%    13%->14%
-hegemony       1  centurion_Assault#6                    91%->100%  1.10->0.84    68%->89%    54%->79%    31%->71%
-hegemony       2  legion_Assault#0                      100%->100%  0.72->0.53    49%->67%    51%->74%    24%->50%
-hegemony       2  venture_Outdated#1                    100%->100%  0.97->0.46   83%->100%   67%->100%      0%->0%
-hegemony       2  grendel_Support#2                      99%->100%  1.01->0.69    91%->54%    65%->80%    60%->43%
-hegemony       2  eagle_Balanced#3                      100%->100%  0.94->0.98    41%->50%    65%->92%    22%->13%
-hegemony       3  grendel_Assault#0                      93%->100%  1.08->0.75    90%->87%    46%->61%    43%->34%
-hegemony       3  cerberus_Starting#1                   100%->100%  0.85->0.91  100%->100%    52%->56%    73%->78%
+hegemony       1  dominator_Support#0                    84%->100%  1.19->0.81    94%->94%    66%->62%    70%->68%
+hegemony       1  dominator_Fighter_Support#1             81%->90%  1.24->1.12    87%->90%    77%->71%    74%->71%
+hegemony       1  mule_Standard#2                        100%->72%  0.71->1.38    99%->99%    69%->69%    68%->68%
+hegemony       1  lasher_Standard#3                       81%->74%  1.23->1.35    99%->99%    59%->59%    59%->59%
+hegemony       1  mule_Starting#4                        100%->85%  0.71->1.18    99%->99%    71%->67%    29%->33%
+hegemony       1  falcon_xiv_Escort#5                     82%->88%  1.21->1.14    11%->11%    74%->74%    13%->13%
+hegemony       1  centurion_Assault#6                    72%->100%  1.38->0.97    68%->93%    54%->88%    31%->83%
+hegemony       2  legion_Assault#0                      100%->100%  0.92->0.91    52%->72%    51%->71%    25%->51%
+hegemony       2  venture_Outdated#1                    100%->100%  0.72->0.73    79%->84%   100%->50%      0%->0%
+hegemony       2  grendel_Support#2                       98%->90%  1.02->1.11    91%->58%    65%->80%    60%->47%
+hegemony       2  eagle_Balanced#3                       100%->72%  0.96->1.39    37%->38%    93%->61%    24%->22%
+hegemony       3  grendel_Assault#0                      100%->93%  0.77->1.07    90%->89%    52%->69%    43%->28%
+hegemony       3  cerberus_Starting#1                     93%->64%  1.08->1.57  100%->100%    52%->52%    73%->73%
 hegemony       3  dominator_Support#2                    57%->100%  1.75->0.81    93%->92%    60%->63%    65%->67%
-hegemony       3  enforcer_Outdated#3                     45%->53%  2.23->1.90    74%->72%    55%->71%    40%->52%
-hegemony       3  venture_Outdated#4                     99%->100%  1.01->0.57   91%->100%  100%->100%      0%->0%
-hegemony       3  mora_Support#5                         81%->100%  1.24->0.56    71%->64%    60%->50%    28%->32%
-hegemony       4  onslaught_Outdated#0                    56%->81%  1.79->1.23    92%->90%    28%->61%    24%->28%
-hegemony       4  venture_Balanced#1                    100%->100%  0.55->0.71   96%->100%   79%->100%      0%->0%
-hegemony       4  enforcer_Assault#2                     76%->100%  1.32->0.54    23%->31%    62%->65%     9%->20%
-hegemony       4  dominator_Assault#3                    84%->100%  1.19->0.94    87%->85%    75%->65%    72%->65%
-hegemony       4  enforcer_Assault#4                     77%->100%  1.30->0.54    23%->15%    62%->65%      9%->9%
-hegemony       5  legion_FS#0                           100%->100%  0.96->0.59    80%->72%    59%->63%    47%->27%
-hegemony       5  dominator_XIV_Elite#1                  50%->100%  2.02->0.45    88%->78%    73%->90%    64%->70%
-hegemony       5  cerberus_Standard#2                    85%->100%  1.18->0.88  100%->100%    51%->82%    49%->82%
-hegemony       5  eagle_Support#3                       100%->100%  0.87->0.77    41%->39%    87%->35%    24%->26%
-hegemony       5  lasher_Standard#4                      95%->100%  1.06->0.61    99%->99%    59%->70%    59%->69%
-hegemony       5  mora_Support#5                         81%->100%  1.24->0.51    71%->64%    60%->63%    28%->40%
-tritachyon     1  paragon_Executive#0                     45%->86%  2.20->1.16    59%->52%    68%->59%    16%->21%
-tritachyon     1  scarab_Starting#1                     100%->100%  0.97->0.75    22%->22%   100%->87%      6%->6%
-tritachyon     1  aurora_Advanced#2                     100%->100%  0.92->0.63    31%->27%    94%->77%     8%->15%
-tritachyon     1  medusa_Attack#3                        90%->100%  1.11->0.94   69%->100%   100%->85%    15%->15%
-tritachyon     1  scarab_Starting#4                     100%->100%  0.85->0.59    22%->16%   100%->89%      6%->3%
-tritachyon     2  doom_Support#0                        100%->100%  0.73->0.85    43%->44%    88%->39%    35%->36%
-tritachyon     2  scarab_Experimental#1                  100%->99%  0.96->1.02    26%->35%   95%->100%     3%->10%
-tritachyon     2  scarab_Starting#2                     100%->100%  0.70->0.64    17%->17%  100%->100%      6%->3%
-tritachyon     2  aurora_Advanced#3                     100%->100%  0.68->0.96    20%->17%    89%->91%      6%->7%
-tritachyon     2  omen_PD#4                             100%->100%  0.67->0.16    82%->54%  100%->100%    82%->54%
-tritachyon     2  hyperion_Starting#5                     71%->81%  1.42->1.23  100%->100%   52%->100%    30%->23%
-tritachyon     2  omen_PD#6                             100%->100%  0.29->0.17    70%->54%  100%->100%    70%->54%
-tritachyon     3  doom_Support#0                          90%->93%  1.11->1.08    43%->47%    94%->57%    39%->42%
-tritachyon     3  scarab_Experimental#1                  99%->100%  1.01->0.75    25%->26%   100%->87%     12%->7%
-tritachyon     3  aurora_Restricted#2                   100%->100%  0.38->0.38    65%->87%    76%->76%    50%->66%
-tritachyon     3  omen_PD#3                             100%->100%  0.39->0.17    82%->45%  100%->100%    82%->45%
-tritachyon     3  doom_Attack#4                           86%->86%  1.17->1.16    51%->45%  100%->100%    15%->22%
-tritachyon     3  aurora_Restricted#5                   100%->100%  0.38->0.27    65%->69%    76%->76%    50%->52%
-tritachyon     4  fury_Support#0                        100%->100%  0.95->0.55    85%->78%    96%->96%    61%->34%
-tritachyon     4  doom_Support#1                         100%->86%  0.73->1.16    49%->54%    88%->65%    39%->54%
-tritachyon     4  harbinger_Strike#2                      38%->99%  2.65->1.01  100%->100%   71%->100%    19%->40%
-tritachyon     4  aurora_Classified#3                    76%->100%  1.31->0.82  100%->100%   89%->100%      0%->0%
-tritachyon     4  medusa_Starting#4                      84%->100%  1.19->0.84    38%->30%   51%->100%    11%->18%
-tritachyon     4  scarab_Starting#5                     100%->100%  0.97->0.61    22%->19%   72%->100%      6%->9%
-tritachyon     4  shrike_Attack#6                        89%->100%  1.12->0.68    72%->88%  100%->100%    25%->24%
-tritachyon     5  doom_Support#0                          90%->97%  1.11->1.03    39%->42%    94%->54%    35%->38%
-tritachyon     5  medusa_PD#1                             69%->61%  1.44->1.63    92%->93%    63%->60%    58%->55%
-tritachyon     5  harbinger_Strike#2                      37%->99%  2.70->1.01  100%->100%   87%->100%    13%->40%
-tritachyon     5  doom_Strike#3                         100%->100%  0.83->0.74    20%->38%    55%->56%     9%->22%
-luddic_church  1  eradicator_Assault#0                  100%->100%  0.94->0.68    42%->48%    72%->71%    30%->34%
-luddic_church  1  shepherd_Frontier#1                   100%->100%  0.11->0.11    69%->61%  100%->100%    69%->61%
-luddic_church  1  vanguard_Outdated#2                    97%->100%  1.03->0.60    15%->14%    54%->74%     8%->10%
-luddic_church  1  cerberus_Starting#3                   100%->100%  0.70->0.79  100%->100%    47%->57%    70%->80%
-luddic_church  1  eradicator_Fighter_Support#4          100%->100%  0.84->0.85    24%->19%    60%->28%    17%->11%
-luddic_church  1  shepherd_Starting#5                   100%->100%  0.23->0.18    76%->85%  100%->100%    76%->85%
-luddic_church  2  venture_Exploration#0                   36%->28%  2.76->3.56    42%->58%  100%->100%    26%->17%
-luddic_church  2  shepherd_Starting#1                   100%->100%  0.23->0.17    77%->63%  100%->100%    77%->63%
-luddic_church  2  eradicator_Outdated#2                  100%->96%  0.86->1.04    21%->26%    61%->59%    13%->15%
-luddic_church  2  manticore_Outdated#3                   93%->100%  1.08->0.93    72%->98%  100%->100%      0%->0%
-luddic_church  2  mora_Torpedo#4                        100%->100%  0.47->0.40    67%->53%    83%->73%    56%->39%
-luddic_church  2  mora_Torpedo#5                        100%->100%  0.48->0.41    54%->68%    63%->83%    34%->57%
-luddic_church  2  manticore_Support#6                    85%->100%  1.17->0.66    49%->34%  100%->100%      0%->0%
-luddic_church  3  invictus_Standard#0                     22%->75%  4.63->1.33    91%->91%  100%->100%      0%->0%
-luddic_church  3  lasher_luddic_church_Standard#1       100%->100%  0.59->0.50    41%->30%    58%->58%    24%->18%
-luddic_church  3  eradicator_Outdated#2                  100%->85%  0.86->1.17    30%->26%    72%->56%    22%->15%
-luddic_church  3  mule_Fighter_Support#3                100%->100%  0.45->0.62    32%->41%    56%->71%    14%->29%
-luddic_church  4  eradicator_Outdated#0                 100%->100%  0.87->0.68    20%->29%    66%->71%    13%->20%
-luddic_church  4  venture_Outdated#1                      38%->63%  2.67->1.59   78%->100%   76%->100%      0%->0%
-luddic_church  4  hound_luddic_church_Standard#2         100%->99%  0.87->1.01  100%->100%    51%->51%    49%->49%
-luddic_church  4  manticore_Balanced#3                  100%->100%  0.88->0.66    54%->47%  100%->100%      0%->0%
-luddic_church  5  mora_Support#0                        100%->100%  0.59->0.73    53%->58%    57%->51%    22%->28%
-luddic_church  5  mora_Support#1                        100%->100%  0.87->0.63    58%->56%    57%->53%    25%->30%
-luddic_church  5  vanguard_Outdated2#2                   95%->100%  1.05->0.64    67%->72%    66%->87%    45%->63%
-luddic_church  5  mora_Torpedo#3                        100%->100%  0.49->0.43    52%->52%    66%->68%    34%->35%
-luddic_church  5  vanguard_Outdated2#4                   90%->100%  1.11->0.64    60%->73%    54%->87%    32%->64%
-sindrian_diktat 1  eagle_Balanced#0                       80%->100%  1.25->0.95    69%->67%    80%->88%     8%->13%
-sindrian_diktat 1  brawler_Assault#1                      100%->94%  0.85->1.06  100%->100%  100%->100%      0%->0%
-sindrian_diktat 1  hammerhead_DEM#2                      100%->100%  0.82->0.67   98%->100%    57%->82%    25%->45%
-sindrian_diktat 1  sunder_Support#3                      100%->100%  0.71->0.31  100%->100%    70%->65%    65%->58%
-sindrian_diktat 2  eagle_Support#0                       100%->100%  0.74->0.82    57%->52%    52%->48%    22%->25%
-sindrian_diktat 2  hammerhead_Elite#1                    100%->100%  0.84->0.21    76%->93%    70%->93%    24%->90%
-sindrian_diktat 2  hammerhead_DEM#2                       100%->90%  0.84->1.11    97%->65%    45%->62%    18%->35%
-sindrian_diktat 2  wayfarer_Standard#3                    70%->100%  1.43->0.81   94%->100%    32%->54%    58%->65%
-sindrian_diktat 3  eagle_Support#0                       100%->100%  0.72->0.84    68%->53%    63%->47%    13%->26%
-sindrian_diktat 3  falcon_CS#1                           100%->100%  0.85->0.29    79%->22%    63%->67%    10%->43%
-sindrian_diktat 3  sunder_Support#2                      100%->100%  0.81->0.64  100%->100%    58%->75%    54%->70%
-sindrian_diktat 3  brawler_Support#3                     100%->100%  0.80->0.98  100%->100%  100%->100%      0%->0%
-sindrian_diktat 3  hammerhead_DEM#4                      100%->100%  0.86->0.75    97%->95%    51%->45%    24%->22%
-sindrian_diktat 3  falcon_Attack#5                        93%->100%  1.07->0.78     32%->1%    68%->68%    24%->32%
-sindrian_diktat 4  eagle_Support#0                       100%->100%  0.76->0.90    59%->52%    73%->47%    23%->26%
-sindrian_diktat 4  hammerhead_Tutorial#1                   61%->90%  1.63->1.11    90%->85%  100%->100%    10%->15%
-sindrian_diktat 4  centurion_Assault#2                    76%->100%  1.31->0.83   82%->100%    21%->55%    46%->43%
-sindrian_diktat 4  hammerhead_Elite#3                     100%->98%  0.93->1.03    88%->90%    80%->73%    12%->10%
-sindrian_diktat 4  hammerhead_Elite#4                    100%->100%  0.87->0.19   80%->100%   52%->100%    41%->91%
-sindrian_diktat 4  hammerhead_Overdriven#5                93%->100%  1.07->0.71  100%->100%    44%->44%    17%->17%
-sindrian_diktat 4  hammerhead_Elite#6                    100%->100%  0.90->0.17   95%->100%   63%->100%    37%->58%
-sindrian_diktat 5  eagle_Support#0                       100%->100%  0.74->0.92    55%->47%    73%->85%    24%->25%
-sindrian_diktat 5  hammerhead_Tutorial#1                  64%->100%  1.57->0.98    80%->89%    96%->65%    20%->92%
-sindrian_diktat 5  hammerhead_Balanced#2                  85%->100%  1.18->0.85   84%->100%   100%->58%    16%->36%
-sindrian_diktat 5  hammerhead_Balanced#3                  83%->100%  1.20->0.68    94%->79%    84%->74%     6%->21%
-sindrian_diktat 5  falcon_CS#4                           100%->100%  0.73->0.79    81%->90%    52%->66%     10%->6%
-sindrian_diktat 5  hammerhead_Tutorial#5                  61%->100%  1.63->0.73    90%->81%   79%->100%    10%->19%
-sindrian_diktat 5  hammerhead_DEM#6                       100%->93%  0.79->1.08   100%->95%    80%->64%    41%->41%
-persean        1  heron_Attack2#0                       100%->100%  0.46->0.65    25%->20%    67%->67%    50%->53%
-persean        1  eagle_Support#1                         91%->80%  1.09->1.25    29%->44%    70%->54%    16%->53%
-persean        1  monitor_Escort#2                       100%->90%  0.89->1.11  100%->100%    67%->67%    67%->67%
-persean        1  brawler_Elite#3                        100%->56%  0.85->1.80   100%->50%    64%->50%     0%->50%
-persean        2  falcon_Attack#0                       100%->100%  0.96->0.90    41%->42%    56%->53%    21%->13%
-persean        2  eagle_Support#1                        100%->82%  0.96->1.22    37%->35%    82%->27%    21%->41%
-persean        2  brawler_Starting#2                     78%->100%  1.29->0.66  100%->100%   54%->100%      0%->0%
-persean        2  hammerhead_Tutorial#3                 100%->100%  0.74->0.67   69%->100%    53%->72%    31%->53%
-persean        2  heron_Attack1#4                       100%->100%  0.19->0.32     35%->9%    82%->82%    65%->91%
-persean        3  conquest_DEM#0                          48%->62%  2.06->1.62   73%->100%    82%->73%    14%->20%
-persean        3  falcon_Escort#1                        63%->100%  1.59->0.84     23%->2%    68%->81%    45%->79%
-persean        3  champion_Assault#2                    100%->100%  0.71->0.89  100%->100%    78%->78%    45%->45%
-persean        3  monitor_Escort#3                       100%->89%  0.90->1.13  100%->100%    67%->67%    67%->67%
-persean        3  sunder_Assault#4                        87%->99%  1.15->1.01  100%->100%    31%->89%     11%->9%
-persean        3  falcon_CS#5                           100%->100%  0.75->0.54    62%->51%    71%->57%    22%->35%
-persean        3  hammerhead_Overdriven#6               100%->100%  0.40->0.36   83%->100%    81%->37%    17%->35%
-persean        4  conquest_Elite#0                        48%->91%  2.06->1.10   75%->100%    80%->73%    18%->23%
-persean        4  falcon_CS#1                             87%->75%  1.15->1.33    66%->70%    87%->62%    26%->30%
-persean        4  eagle_Balanced#2                        67%->87%  1.48->1.15    34%->38%    73%->89%    30%->37%
-persean        4  vigilance_AP#3                        100%->100%  0.56->0.53  100%->100%  100%->100%      0%->0%
-persean        4  drover_Support#4                      100%->100%  0.09->0.12  100%->100%  100%->100%    89%->89%
-persean        4  heron_Attack#5                         100%->94%  0.70->1.06    36%->28%    64%->72%    64%->72%
-persean        4  gemini_Standard#6                     100%->100%  0.36->0.44  100%->100%    63%->63%    42%->44%
-persean        5  heron_Strike#0                        100%->100%  0.61->1.00    26%->31%    88%->60%    62%->60%
-persean        5  eagle_Assault#1                        95%->100%  1.05->0.79    34%->47%    75%->63%     9%->14%
-persean        5  vigilance_Support1#2                  100%->100%  0.53->0.83  100%->100%  100%->100%      0%->0%
-persean        5  monitor_Escort#3                       100%->90%  0.89->1.11  100%->100%    67%->67%    67%->67%
-persean        5  eagle_Support#4                        100%->90%  0.96->1.11    35%->29%    81%->70%    22%->16%
-persean        5  monitor_Escort#5                       100%->90%  0.89->1.11  100%->100%   100%->67%    67%->67%
-persean        5  heron_Attack1#6                       100%->100%  0.20->0.35    35%->34%  100%->100%    65%->66%
-independent    1  heron_Strike#0                         93%->100%  1.08->0.79        -->-    69%->61%    69%->61%
-independent    1  buffalo2_FS#1                         100%->100%  0.36->0.46    73%->76%    85%->89%    73%->76%
-independent    1  medusa_Advanced#2                     100%->100%  0.78->0.97        -->-    86%->38%     0%->38%
-independent    1  apogee_Balanced#3                       41%->41%  2.44->2.46     11%->7%    92%->90%     11%->7%
-independent    2  dominator_Fighter_Support#0            97%->100%  1.03->0.79        -->-    77%->80%    69%->72%
-independent    2  champion_Support#1                     100%->89%  0.86->1.12    58%->65%    89%->54%     9%->17%
-independent    2  lasher_PD#2                           100%->100%  0.34->0.42    92%->94%  100%->100%    92%->94%
-independent    2  condor_Strike#3                       100%->100%  0.14->0.14      3%->3%  100%->100%    97%->97%
-independent    2  hyperion_Attack#4                     100%->100%  0.79->0.76        -->-   100%->77%      0%->0%
-independent    3  aurora_Assault#0                       100%->68%  0.98->1.47        -->-  100%->100%      7%->7%
-independent    3  centurion_Starting#1                   79%->100%  1.26->0.77        -->-    14%->68%    40%->28%
-independent    3  manticore_Balanced#2                    77%->90%  1.29->1.11      0%->0%  100%->100%      0%->0%
-independent    3  lasher_Starting#3                     100%->100%  0.97->0.66    99%->99%    59%->59%    59%->59%
-independent    3  wolf_Overdriven#4                      41%->100%  2.42->0.77        -->-  100%->100%      0%->0%
-independent    3  lasher_PD#5                           100%->100%  0.33->0.40    95%->91%  100%->100%    95%->91%
-independent    4  eradicator_Strike#0                   100%->100%  0.82->0.71    34%->46%    68%->68%    26%->34%
-independent    4  condor_Strike#1                       100%->100%  0.08->0.14     22%->4%  100%->100%    78%->96%
-independent    4  kite_Support#2                        100%->100%  0.13->0.17        -->-  100%->100%    99%->97%
-independent    4  mule_Starting#3                        97%->100%  1.04->0.57        -->-    50%->69%    49%->69%
-independent    4  sunder_Overdriven#4                     21%->30%  4.68->3.38    85%->86%    50%->89%    12%->11%
-independent    4  enforcer_Assault#5                      77%->71%  1.30->1.42        -->-    62%->62%     9%->29%
-independent    4  heron_Strike#6                        100%->100%  0.58->0.78        -->-    58%->55%    58%->55%
-independent    5  champion_Escort#0                     100%->100%  0.60->0.85    54%->52%    56%->42%    54%->52%
-independent    5  falcon_Attack#1                         40%->32%  2.51->3.09        -->-   75%->100%    25%->11%
-independent    5  gryphon_Standard#2                    100%->100%  0.62->0.63        -->-    90%->89%    34%->39%
-independent    5  eradicator_Outdated2#3                  68%->58%  1.46->1.71    87%->89%    84%->83%    14%->15%
-independent    5  sunder_Assault#4                        38%->41%  2.64->2.41    43%->88%    83%->91%     10%->8%
-independent    5  aurora_Balanced#5                     100%->100%  0.62->0.54        -->-  100%->100%    31%->17%
-pirates        1  atlas2_Standard#0                      56%->100%  1.78->0.84  100%->100%    60%->61%    50%->47%
-pirates        1  falcon_p_Strike#1                        100%->-     0.23->-   95%->100%     100%->-      0%->0%
-pirates        1  vanguard_pirates_Attack#2              87%->100%  1.14->0.58    63%->42%    69%->86%    25%->50%
-pirates        1  wayfarer_Standard#3                    82%->100%  1.22->0.87    67%->78%    60%->78%    67%->78%
-pirates        1  condor_Support#4                      100%->100%  0.52->0.51    32%->31%  100%->100%      0%->0%
-pirates        1  enforcer_d_pirates_Strike#5             46%->98%  2.17->1.02    47%->61%    75%->79%      6%->8%
-pirates        2  venture_p_Pirate#0                      87%->92%  1.15->1.09    25%->18%    56%->52%    33%->40%
-pirates        2  kite_Standard#1                       100%->100%  0.78->0.52    84%->65%  100%->100%      0%->0%
-pirates        2  colossus3_Pirate#2                     83%->100%  1.21->0.82    65%->76%    65%->76%    65%->76%
-pirates        2  eradicator_pirates_Attack#3            100%->97%  0.47->1.03    38%->26%    57%->56%    42%->50%
-pirates        2  eradicator_pirates_Overdriven#4       100%->100%  0.59->0.76    71%->68%    72%->77%    21%->25%
-pirates        2  mule_Standard#5                       100%->100%  0.57->0.52      1%->1%    69%->74%    68%->73%
-pirates        2  vanguard_pirates_Attack#6             100%->100%  0.93->0.89    42%->68%    73%->83%    42%->27%
-pirates        3  venture_p_Pirate#0                      75%->68%  1.34->1.47    21%->58%    68%->71%    25%->12%
-pirates        3  wayfarer_Standard#1                    89%->100%  1.13->0.84    65%->85%    53%->85%    65%->85%
-pirates        3  cerberus_d_pirates_Shielded#2         100%->100%  0.86->0.80      0%->0%    75%->75%    75%->75%
-pirates        3  buffalo2_Fighter_Support#3            100%->100%  0.45->0.64    93%->94%    80%->81%    70%->54%
-pirates        3  hound_d_pirates_Overdriven#4           61%->100%  1.65->0.27    29%->56%    71%->56%    29%->56%
-pirates        3  enforcer_d_pirates_Strike#5             57%->71%  1.76->1.41    60%->47%    88%->87%      5%->7%
-pirates        4  venture_Outdated#0                      32%->18%  3.14->5.46    71%->81%    68%->82%      0%->0%
-pirates        4  cerberus_Overdriven#1                   67%->78%  1.49->1.28      0%->0%    56%->56%    56%->56%
-pirates        4  hound_d_pirates_Shielded#2            100%->100%  0.57->0.73    56%->56%    56%->56%    56%->56%
-pirates        4  gremlin_Strike#3                      100%->100%  0.71->0.46    89%->90%  100%->100%      0%->0%
-pirates        4  shrike_p_Attack#4                       30%->32%  3.38->3.15    17%->19%   94%->100%      5%->8%
-pirates        4  mule_Fighter_Support#5                100%->100%  0.41->0.66    63%->71%    51%->51%    19%->15%
-pirates        4  gremlin_d_pirates_Strike#6            100%->100%  0.29->0.38    95%->91%  100%->100%      0%->0%
-pirates        5  atlas2_Standard#0                       71%->82%  1.41->1.23  100%->100%    50%->70%    39%->59%
-pirates        5  cerberus_d_pirates_Standard#1           66%->77%  1.52->1.30      0%->0%    78%->67%    22%->33%
-pirates        5  kite_pirates_Raider#2                 100%->100%  0.19->0.14    87%->76%  100%->100%    13%->24%
-pirates        5  mule_Fighter_Support#3                100%->100%  0.42->0.62    65%->59%    51%->71%    18%->29%
-pirates        5  manticore_pirates_Assault#4             75%->79%  1.33->1.27    41%->42%  100%->100%      0%->0%
+hegemony       3  enforcer_Outdated#3                     50%->56%  2.01->1.80    50%->74%    55%->65%    27%->47%
+hegemony       3  venture_Outdated#4                    100%->100%  0.74->0.71    92%->92%   100%->50%      0%->0%
+hegemony       3  mora_Support#5                          76%->80%  1.31->1.26    70%->70%    77%->54%    16%->38%
+hegemony       4  onslaught_Outdated#0                    33%->68%  3.05->1.47    92%->91%    28%->51%    24%->24%
+hegemony       4  venture_Balanced#1                     69%->100%  1.44->0.96    96%->89%   80%->100%      0%->0%
+hegemony       4  enforcer_Assault#2                      77%->62%  1.29->1.60    24%->44%    62%->62%     9%->17%
+hegemony       4  dominator_Assault#3                     71%->71%  1.40->1.41    87%->90%    75%->80%    72%->79%
+hegemony       4  enforcer_Assault#4                      71%->87%  1.41->1.15    26%->32%    62%->59%    10%->27%
+hegemony       5  legion_FS#0                           100%->100%  0.96->0.76    79%->69%    59%->63%    47%->26%
+hegemony       5  dominator_XIV_Elite#1                   60%->87%  1.65->1.15    84%->78%    57%->73%    48%->56%
+hegemony       5  cerberus_Standard#2                     67%->53%  1.50->1.90  100%->100%    51%->54%    49%->54%
+hegemony       5  eagle_Support#3                       100%->100%  0.86->0.80    44%->38%    38%->34%    23%->27%
+hegemony       5  lasher_Standard#4                       82%->74%  1.22->1.35    99%->99%    59%->59%    59%->59%
+hegemony       5  mora_Support#5                          81%->92%  1.23->1.09    71%->76%    60%->71%    28%->54%
+tritachyon     1  paragon_Executive#0                     47%->64%  2.12->1.55    58%->50%    69%->62%    15%->21%
+tritachyon     1  scarab_Starting#1                     100%->100%  0.94->0.85    22%->23%   100%->87%      6%->6%
+tritachyon     1  aurora_Advanced#2                     100%->100%  0.98->0.49    31%->27%    64%->90%     9%->15%
+tritachyon     1  medusa_Attack#3                         73%->62%  1.38->1.60   63%->100%    63%->86%    13%->14%
+tritachyon     1  scarab_Starting#4                     100%->100%  0.95->0.81    22%->19%   100%->84%      6%->6%
+tritachyon     2  doom_Support#0                        100%->100%  0.93->0.90    45%->44%    87%->39%    37%->36%
+tritachyon     2  scarab_Experimental#1                  100%->93%  0.91->1.08    27%->35%   91%->100%     6%->10%
+tritachyon     2  scarab_Starting#2                     100%->100%  0.68->0.80    16%->18%   69%->100%      5%->6%
+tritachyon     2  aurora_Advanced#3                      100%->86%  0.68->1.16    21%->17%    65%->91%      5%->7%
+tritachyon     2  omen_PD#4                             100%->100%  0.16->0.13    51%->54%  100%->100%    51%->54%
+tritachyon     2  hyperion_Starting#5                     71%->74%  1.41->1.36  100%->100%  100%->100%    27%->23%
+tritachyon     2  omen_PD#6                             100%->100%  0.57->0.13    18%->54%  100%->100%    18%->54%
+tritachyon     3  doom_Support#0                         100%->90%  0.95->1.12    44%->46%    94%->93%    39%->41%
+tritachyon     3  scarab_Experimental#1                  95%->100%  1.06->0.84    25%->26%   100%->87%     12%->7%
+tritachyon     3  aurora_Restricted#2                   100%->100%  0.37->0.45    67%->87%    76%->76%    51%->67%
+tritachyon     3  omen_PD#3                             100%->100%  0.56->0.13    19%->45%  100%->100%    19%->45%
+tritachyon     3  doom_Attack#4                           70%->87%  1.43->1.15    49%->46%  100%->100%    14%->23%
+tritachyon     3  aurora_Restricted#5                   100%->100%  0.35->0.22    65%->56%    76%->78%    50%->44%
+tritachyon     4  fury_Support#0                         94%->100%  1.07->0.97    85%->82%    96%->59%    62%->48%
+tritachyon     4  doom_Support#1                         100%->99%  0.76->1.02    50%->58%   87%->100%    41%->38%
+tritachyon     4  harbinger_Strike#2                      31%->77%  3.27->1.30  100%->100%  100%->100%    18%->29%
+tritachyon     4  aurora_Classified#3                     63%->50%  1.60->2.01  100%->100%   92%->100%      0%->9%
+tritachyon     4  medusa_Starting#4                       69%->25%  1.45->3.96    39%->60%   81%->100%    12%->10%
+tritachyon     4  scarab_Starting#5                     100%->100%  0.94->0.86    22%->21%  100%->100%      6%->3%
+tritachyon     4  shrike_Attack#6                         92%->71%  1.09->1.42    72%->91%  100%->100%    25%->18%
+tritachyon     5  doom_Support#0                          87%->96%  1.14->1.04    39%->42%    94%->54%    35%->38%
+tritachyon     5  medusa_PD#1                             56%->65%  1.79->1.54    93%->91%   100%->57%    60%->39%
+tritachyon     5  harbinger_Strike#2                      28%->77%  3.57->1.30  100%->100%  100%->100%    16%->29%
+tritachyon     5  doom_Strike#3                          92%->100%  1.08->0.72    25%->38%    96%->57%    12%->22%
+luddic_church  1  eradicator_Assault#0                    92%->90%  1.09->1.11    44%->54%    72%->70%    32%->38%
+luddic_church  1  shepherd_Frontier#1                   100%->100%  0.11->0.19    69%->63%  100%->100%    69%->63%
+luddic_church  1  vanguard_Outdated#2                    100%->96%  0.78->1.04    17%->16%    54%->60%      9%->9%
+luddic_church  1  cerberus_Starting#3                    100%->91%  0.61->1.10  100%->100%    47%->57%    70%->80%
+luddic_church  1  eradicator_Fighter_Support#4           100%->94%  0.96->1.07    25%->20%    60%->12%    17%->12%
+luddic_church  1  shepherd_Starting#5                   100%->100%  0.23->0.20    78%->85%  100%->100%    78%->85%
+luddic_church  2  venture_Exploration#0                   29%->30%  3.48->3.33    42%->59%  100%->100%    27%->17%
+luddic_church  2  shepherd_Starting#1                   100%->100%  0.23->0.19    76%->63%  100%->100%    76%->63%
+luddic_church  2  eradicator_Outdated#2                  100%->95%  0.99->1.05    23%->25%    61%->59%    14%->15%
+luddic_church  2  manticore_Outdated#3                   100%->56%  0.73->1.79    65%->98%  100%->100%      0%->0%
+luddic_church  2  mora_Torpedo#4                         100%->91%  0.64->1.10    70%->60%    83%->73%    58%->44%
+luddic_church  2  mora_Torpedo#5                         100%->93%  0.69->1.07    56%->72%    63%->83%    36%->60%
+luddic_church  2  manticore_Support#6                     86%->80%  1.16->1.25    47%->70%   100%->69%     0%->48%
+luddic_church  3  invictus_Standard#0                     22%->63%  4.48->1.58    93%->92%  100%->100%      0%->0%
+luddic_church  3  lasher_luddic_church_Standard#1       100%->100%  0.50->0.53    33%->30%    58%->58%    19%->17%
+luddic_church  3  eradicator_Outdated#2                   92%->84%  1.09->1.19    33%->26%    72%->56%    24%->15%
+luddic_church  3  mule_Fighter_Support#3                100%->100%  0.62->0.86    37%->41%    56%->71%    16%->29%
+luddic_church  4  eradicator_Outdated#0                   90%->90%  1.11->1.11    22%->33%    66%->70%    14%->23%
+luddic_church  4  venture_Outdated#1                      17%->24%  6.03->4.09    70%->79%    61%->76%      0%->0%
+luddic_church  4  hound_luddic_church_Standard#2         100%->54%  0.54->1.85  100%->100%    51%->51%    49%->49%
+luddic_church  4  manticore_Balanced#3                    79%->96%  1.27->1.04    59%->58%  100%->100%      0%->0%
+luddic_church  5  mora_Support#0                         100%->88%  0.87->1.13    57%->59%    57%->52%    24%->28%
+luddic_church  5  mora_Support#1                         100%->88%  0.87->1.13    57%->59%    57%->52%    24%->28%
+luddic_church  5  vanguard_Outdated2#2                   92%->100%  1.09->1.00    71%->74%    66%->78%    47%->58%
+luddic_church  5  mora_Torpedo#3                         100%->79%  0.67->1.26    54%->57%    66%->68%    36%->39%
+luddic_church  5  vanguard_Outdated2#4                   49%->100%  2.05->1.00    65%->74%    54%->78%    35%->58%
+sindrian_diktat 1  eagle_Balanced#0                        79%->76%  1.26->1.31    67%->68%    87%->70%    11%->13%
+sindrian_diktat 1  brawler_Assault#1                       94%->82%  1.06->1.22  100%->100%  100%->100%      0%->0%
+sindrian_diktat 1  hammerhead_DEM#2                        95%->79%  1.05->1.27   98%->100%    57%->82%    26%->49%
+sindrian_diktat 1  sunder_Support#3                      100%->100%  0.83->0.31  100%->100%    69%->65%    64%->58%
+sindrian_diktat 2  eagle_Support#0                       100%->100%  0.92->0.88    56%->52%    69%->48%    23%->25%
+sindrian_diktat 2  hammerhead_Elite#1                     100%->83%  0.83->1.20    75%->95%    68%->66%    25%->64%
+sindrian_diktat 2  hammerhead_DEM#2                        94%->65%  1.06->1.55    96%->86%    46%->16%    20%->47%
+sindrian_diktat 2  wayfarer_Standard#3                     76%->77%  1.31->1.29   95%->100%    31%->61%    58%->72%
+sindrian_diktat 3  eagle_Support#0                        94%->100%  1.06->1.00    55%->55%    49%->48%    21%->25%
+sindrian_diktat 3  falcon_CS#1                             90%->80%  1.11->1.24    79%->54%    64%->47%    10%->26%
+sindrian_diktat 3  sunder_Support#2                       98%->100%  1.03->0.64  100%->100%    60%->75%    56%->70%
+sindrian_diktat 3  brawler_Support#3                      100%->88%  0.98->1.13  100%->100%  100%->100%      0%->0%
+sindrian_diktat 3  hammerhead_DEM#4                        96%->78%  1.04->1.29    97%->96%    51%->46%    26%->24%
+sindrian_diktat 3  falcon_Attack#5                         66%->66%  1.51->1.51    33%->54%    68%->54%    22%->62%
+sindrian_diktat 4  eagle_Support#0                       100%->100%  0.94->1.00    60%->55%    74%->50%    22%->25%
+sindrian_diktat 4  hammerhead_Tutorial#1                   49%->53%  2.05->1.87    88%->87%    77%->51%    12%->13%
+sindrian_diktat 4  centurion_Assault#2                     79%->95%  1.27->1.05    82%->94%    21%->74%    46%->74%
+sindrian_diktat 4  hammerhead_Elite#3                     100%->70%  0.86->1.43    88%->90%    64%->73%    12%->10%
+sindrian_diktat 4  hammerhead_Elite#4                      89%->79%  1.12->1.26   79%->100%    69%->76%    42%->71%
+sindrian_diktat 4  hammerhead_Overdriven#5               100%->100%  0.71->0.70  100%->100%    44%->44%    17%->17%
+sindrian_diktat 4  hammerhead_Elite#6                     100%->77%  0.85->1.30   95%->100%    64%->82%    39%->52%
+sindrian_diktat 5  eagle_Support#0                       100%->100%  0.93->0.98    55%->47%    73%->85%    24%->25%
+sindrian_diktat 5  hammerhead_Tutorial#1                   49%->83%  2.03->1.20    80%->89%    78%->65%    20%->92%
+sindrian_diktat 5  hammerhead_Balanced#2                   66%->84%  1.50->1.19   84%->100%   100%->67%    16%->29%
+sindrian_diktat 5  hammerhead_Balanced#3                   66%->66%  1.50->1.52    94%->88%   100%->86%     6%->12%
+sindrian_diktat 5  falcon_CS#4                            100%->89%  0.54->1.13    81%->89%   100%->63%     11%->7%
+sindrian_diktat 5  hammerhead_Tutorial#5                   48%->82%  2.07->1.22    89%->84%   78%->100%    11%->16%
+sindrian_diktat 5  hammerhead_DEM#6                        99%->73%  1.01->1.38   100%->95%    80%->64%    45%->41%
+persean        1  heron_Attack2#0                       100%->100%  0.78->0.65    23%->20%    67%->67%    52%->53%
+persean        1  eagle_Support#1                         90%->80%  1.12->1.25    30%->44%    70%->54%    16%->53%
+persean        1  monitor_Escort#2                        93%->73%  1.08->1.36  100%->100%    67%->67%    67%->67%
+persean        1  brawler_Elite#3                        100%->53%  0.85->1.90   100%->51%    64%->33%     0%->49%
+persean        2  falcon_Attack#0                         77%->95%  1.30->1.05    41%->42%    56%->53%    22%->13%
+persean        2  eagle_Support#1                       100%->100%  0.96->0.91    39%->23%    82%->76%    20%->13%
+persean        2  brawler_Starting#2                      95%->58%  1.05->1.72   100%->37%    54%->63%     0%->63%
+persean        2  hammerhead_Tutorial#3                 100%->100%  0.86->0.91   66%->100%    53%->72%    34%->54%
+persean        2  heron_Attack1#4                       100%->100%  0.17->0.48     51%->9%    82%->82%    49%->91%
+persean        3  conquest_DEM#0                          41%->51%  2.44->1.97    71%->83%    46%->56%    14%->34%
+persean        3  falcon_Escort#1                         50%->65%  2.02->1.54    25%->32%    24%->56%    44%->55%
+persean        3  champion_Assault#2                     100%->86%  0.89->1.17  100%->100%    79%->80%    47%->44%
+persean        3  monitor_Escort#3                        88%->73%  1.14->1.36  100%->100%    67%->67%    67%->67%
+persean        3  sunder_Assault#4                        70%->82%  1.44->1.22  100%->100%    31%->29%    11%->30%
+persean        3  falcon_CS#5                            100%->98%  0.95->1.02    63%->68%    72%->53%    22%->23%
+persean        3  hammerhead_Overdriven#6               100%->100%  0.35->0.34   85%->100%    80%->37%    15%->36%
+persean        4  conquest_Elite#0                        62%->62%  1.61->1.61    72%->63%    81%->63%    17%->33%
+persean        4  falcon_CS#1                             86%->50%  1.16->2.01    66%->70%    88%->61%    26%->30%
+persean        4  eagle_Balanced#2                        67%->57%  1.48->1.77    35%->40%    73%->88%    30%->36%
+persean        4  vigilance_AP#3                        100%->100%  0.35->0.52  100%->100%  100%->100%      0%->0%
+persean        4  drover_Support#4                      100%->100%  0.13->0.21  100%->100%  100%->100%    90%->90%
+persean        4  heron_Attack#5                         100%->79%  0.70->1.26    34%->37%    66%->63%    66%->63%
+persean        4  gemini_Standard#6                     100%->100%  0.44->0.46  100%->100%    63%->63%    44%->43%
+persean        5  heron_Strike#0                         100%->57%  0.78->1.75    31%->32%    89%->59%    57%->59%
+persean        5  eagle_Assault#1                        97%->100%  1.03->0.96    35%->48%    93%->62%     9%->14%
+persean        5  vigilance_Support1#2                  100%->100%  0.49->0.76  100%->100%  100%->100%      0%->0%
+persean        5  monitor_Escort#3                        88%->73%  1.14->1.36  100%->100%    67%->67%    67%->67%
+persean        5  eagle_Support#4                        100%->92%  0.95->1.08    35%->29%    81%->70%    22%->16%
+persean        5  monitor_Escort#5                       100%->73%  0.66->1.36  100%->100%   100%->67%    67%->67%
+persean        5  heron_Attack1#6                       100%->100%  0.36->0.51    32%->34%  100%->100%    68%->66%
+independent    1  heron_Strike#0                          87%->72%  1.16->1.38        -->-    70%->60%    70%->60%
+independent    1  buffalo2_FS#1                         100%->100%  0.63->0.56    73%->79%    85%->90%    73%->79%
+independent    1  medusa_Advanced#2                      100%->58%  0.95->1.72        -->-    53%->56%     0%->56%
+independent    1  apogee_Balanced#3                       36%->48%  2.77->2.10      7%->7%    90%->90%      7%->7%
+independent    2  dominator_Fighter_Support#0             81%->78%  1.24->1.28        -->-    77%->83%    68%->77%
+independent    2  champion_Support#1                      89%->79%  1.12->1.26    60%->64%    59%->53%    10%->17%
+independent    2  lasher_PD#2                           100%->100%  0.31->0.58    91%->94%  100%->100%    91%->94%
+independent    2  condor_Strike#3                       100%->100%  0.14->0.34      3%->3%  100%->100%    97%->97%
+independent    2  hyperion_Attack#4                     100%->100%  0.78->0.81        -->-   100%->78%      0%->0%
+independent    3  aurora_Assault#0                        62%->76%  1.60->1.32        -->-  100%->100%      7%->7%
+independent    3  centurion_Starting#1                   82%->100%  1.23->0.88        -->-    15%->72%    40%->78%
+independent    3  manticore_Balanced#2                    77%->55%  1.29->1.81      0%->0%  100%->100%      0%->0%
+independent    3  lasher_Starting#3                      100%->93%  0.97->1.08    99%->99%    59%->59%    59%->59%
+independent    3  wolf_Overdriven#4                      55%->100%  1.80->0.77        -->-  100%->100%      0%->0%
+independent    3  lasher_PD#5                           100%->100%  0.42->0.60    95%->91%  100%->100%    95%->91%
+independent    4  eradicator_Strike#0                     95%->90%  1.05->1.11    36%->50%    68%->68%    27%->38%
+independent    4  condor_Strike#1                       100%->100%  0.08->0.34     22%->3%  100%->100%    78%->97%
+independent    4  kite_Support#2                        100%->100%  0.13->0.30        -->-  100%->100%    99%->96%
+independent    4  mule_Starting#3                        82%->100%  1.22->0.97        -->-    50%->57%    49%->57%
+independent    4  sunder_Overdriven#4                     30%->28%  3.38->3.59    84%->86%    87%->89%    13%->11%
+independent    4  enforcer_Assault#5                      77%->53%  1.29->1.88        -->-    62%->62%     9%->28%
+independent    4  heron_Strike#6                         100%->70%  0.78->1.44        -->-    56%->54%    56%->54%
+independent    5  champion_Escort#0                     100%->100%  0.91->0.95    48%->52%    68%->42%    48%->52%
+independent    5  falcon_Attack#1                         38%->27%  2.64->3.75        -->-  100%->100%    24%->11%
+independent    5  gryphon_Standard#2                     100%->74%  0.81->1.35        -->-    90%->89%    35%->38%
+independent    5  eradicator_Outdated2#3                  47%->53%  2.14->1.90    90%->90%    84%->84%    15%->15%
+independent    5  sunder_Assault#4                        38%->41%  2.61->2.44    42%->64%    83%->66%    10%->33%
+independent    5  aurora_Balanced#5                     100%->100%  0.82->0.55        -->-  100%->100%    34%->17%
+pirates        1  atlas2_Standard#0                       56%->87%  1.79->1.15  100%->100%    60%->57%    50%->45%
+pirates        1  falcon_p_Strike#1                           -->-        -->-  100%->100%        -->-      0%->0%
+pirates        1  vanguard_pirates_Attack#2               47%->95%  2.14->1.05    67%->39%    60%->75%    20%->45%
+pirates        1  wayfarer_Standard#3                     81%->78%  1.23->1.28    67%->82%    60%->82%    67%->82%
+pirates        1  condor_Support#4                       100%->82%  0.52->1.22    32%->31%  100%->100%      0%->0%
+pirates        1  enforcer_d_pirates_Strike#5             47%->58%  2.14->1.74    47%->47%    75%->88%      6%->7%
+pirates        2  venture_p_Pirate#0                      59%->85%  1.70->1.18    20%->17%    56%->56%    35%->37%
+pirates        2  kite_Standard#1                       100%->100%  0.78->0.85    84%->64%  100%->100%      0%->0%
+pirates        2  colossus3_Pirate#2                      63%->66%  1.58->1.53    65%->66%    65%->66%    65%->66%
+pirates        2  eradicator_pirates_Attack#3           100%->100%  0.93->0.93    31%->26%    57%->56%    47%->50%
+pirates        2  eradicator_pirates_Overdriven#4       100%->100%  0.75->0.50    70%->65%    93%->77%    21%->27%
+pirates        2  mule_Standard#5                        100%->72%  0.71->1.38      1%->1%    69%->69%    68%->68%
+pirates        2  vanguard_pirates_Attack#6               71%->97%  1.41->1.03    42%->66%    73%->76%    43%->26%
+pirates        3  venture_p_Pirate#0                      64%->69%  1.57->1.44    60%->55%    71%->69%    12%->14%
+pirates        3  wayfarer_Standard#1                     90%->89%  1.12->1.13    66%->87%    54%->87%    66%->87%
+pirates        3  cerberus_d_pirates_Shielded#2           91%->81%  1.10->1.23      0%->0%    75%->75%    75%->75%
+pirates        3  buffalo2_Fighter_Support#3            100%->100%  0.51->0.58    93%->94%    82%->81%    73%->55%
+pirates        3  hound_d_pirates_Overdriven#4            74%->88%  1.35->1.14    29%->29%    71%->71%    29%->29%
+pirates        3  enforcer_d_pirates_Strike#5             57%->50%  1.75->2.01    60%->47%    88%->88%      5%->6%
+pirates        4  venture_Outdated#0                      32%->18%  3.12->5.46    75%->80%    80%->82%      0%->0%
+pirates        4  cerberus_Overdriven#1                   74%->98%  1.36->1.02      0%->0%    56%->56%    56%->56%
+pirates        4  hound_d_pirates_Shielded#2             100%->90%  0.71->1.11    56%->56%    56%->56%    56%->56%
+pirates        4  gremlin_Strike#3                      100%->100%  0.85->1.00    87%->82%  100%->100%      0%->0%
+pirates        4  shrike_p_Attack#4                       30%->24%  3.35->4.21    18%->17%    94%->94%      5%->7%
+pirates        4  mule_Fighter_Support#5                100%->100%  0.66->0.84    62%->71%    51%->51%    19%->15%
+pirates        4  gremlin_d_pirates_Strike#6            100%->100%  0.38->0.53    94%->90%  100%->100%      0%->0%
+pirates        5  atlas2_Standard#0                       49%->77%  2.04->1.30  100%->100%    50%->70%    41%->59%
+pirates        5  cerberus_d_pirates_Standard#1           66%->60%  1.51->1.67      0%->0%    78%->67%    22%->33%
+pirates        5  kite_pirates_Raider#2                 100%->100%  0.19->0.25    87%->74%  100%->100%    13%->26%
+pirates        5  mule_Fighter_Support#3                100%->100%  0.66->0.86    62%->59%    51%->71%    19%->29%
+pirates        5  manticore_pirates_Assault#4             73%->57%  1.38->1.74    41%->40%  100%->100%      0%->0%
 
 Tree effects by how the model sees them (probed by applying each to blank stats):
     modelled through stats: 198 effects

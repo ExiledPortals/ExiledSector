@@ -3,6 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.npc.combat.PaperShip;
+import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 
 import java.util.ArrayList;
@@ -53,6 +54,8 @@ public final class NpcRefitDiagnosisReport {
     private enum Fitter {
         VANILLA("vanilla autofit"),
         WEAPON_STEP("ours (a)"),
+        SPLASHES("ours (b)"),
+        FLUX_BALANCE("ours (c)"),
         FULL("ours (d)");
 
         private final String label;
@@ -67,6 +70,8 @@ public final class NpcRefitDiagnosisReport {
         private final List<Float> unspentOp = new ArrayList<>();
         private final List<Float> treeOp = new ArrayList<>();
         private final List<Float> overBudgetOp = new ArrayList<>();
+        private final List<Float> ventsAndCapacitors = new ArrayList<>();
+        private final List<Float> unspentAfterTree = new ArrayList<>();
         private final List<Float> dissipation = new ArrayList<>();
         private final List<Float> treeNodesDifferingFromVanilla = new ArrayList<>();
         private final List<Float> slotsEmptiedFromVanilla = new ArrayList<>();
@@ -82,6 +87,8 @@ public final class NpcRefitDiagnosisReport {
             unspentOp.add(ordnance.unspent());
             treeOp.add((float) ordnance.treeOp());
             overBudgetOp.add(Math.max(0f, ordnance.treeOp() - ordnance.unspent()));
+            ventsAndCapacitors.add((float) ordnance.ventsAndCapacitors());
+            unspentAfterTree.add(Math.max(0f, ordnance.unspent() - ordnance.treeOp()));
             dissipation.add(ship.flux().dissipation());
             Set<String> onlyVanilla = new TreeSet<>(vanillaOrdnance.treeNodeIds());
             onlyVanilla.removeAll(ordnance.treeNodeIds());
@@ -90,7 +97,8 @@ public final class NpcRefitDiagnosisReport {
             if (!Float.isNaN(sense.fluxPerDissipation())) {
                 fluxPerDissipation.add(sense.fluxPerDissipation());
             }
-            if (ordnance.hullMods().contains(HullMods.SAFETYOVERRIDES)) {
+            if (ordnance.hullMods().contains(HullMods.SAFETYOVERRIDES)
+                    || ordnance.treeNodeIds().stream().anyMatch(nodeId -> nodeId.startsWith(NpcSafetyOverrides.TYPE_ID))) {
                 safetyOverridesShips++;
             }
             Set<String> lost = new TreeSet<>(vanillaOrdnance.hullMods());
@@ -101,7 +109,7 @@ public final class NpcRefitDiagnosisReport {
             }
         }
 
-        private static long fittedSlots(String fit) {
+        static long fittedSlots(String fit) {
             return fit.substring(0, fit.indexOf('|')).chars().filter(character -> character == '=').count();
         }
 
@@ -130,6 +138,7 @@ public final class NpcRefitDiagnosisReport {
         Map<String, Map<Float, List<Float>>> sweepByFaction = new LinkedHashMap<>();
         Map<String, Map<Fitter, FitTally>> fitsByFaction = new LinkedHashMap<>();
         StringBuilder sideBySide = new StringBuilder();
+        StringBuilder emptiedMounts = new StringBuilder();
         for (String factionId : NpcPaperFleets.FACTIONS) {
             Map<Integer, Map<Rung, List<Float>>> ladder = new LinkedHashMap<>();
             Map<Float, List<Float>> sweep = new LinkedHashMap<>();
@@ -157,8 +166,11 @@ public final class NpcRefitDiagnosisReport {
                     Map<Fitter, NpcPaperFleets.PipelineFleet> fitterFleets = new EnumMap<>(Fitter.class);
                     fitterFleets.put(Fitter.VANILLA, vanilla);
                     fitterFleets.put(Fitter.WEAPON_STEP, rungFleets.get(Rung.WEAPON_STEP));
+                    fitterFleets.put(Fitter.SPLASHES, rungFleets.get(Rung.SPLASHES));
+                    fitterFleets.put(Fitter.FLUX_BALANCE, rungFleets.get(Rung.FLUX_BALANCE));
                     fitterFleets.put(Fitter.FULL, rungFleets.get(Rung.FULL));
                     tally(factionId, fitterFleets, fitTallies, fleets);
+                    emptiedMounts.append(emptiedMounts(factionId, seed, fitterFleets));
                     if (factionId.equals(SIDE_BY_SIDE_FACTION) && SIDE_BY_SIDE_SEEDS.contains(seed)) {
                         sideBySide.append(sideBySide(factionId, seed, fitterFleets, fleets));
                     }
@@ -172,7 +184,7 @@ public final class NpcRefitDiagnosisReport {
             sweepByFaction.put(factionId, sweep);
             fitsByFaction.put(factionId, fitTallies);
         }
-        return text(ladderByFaction, sweepByFaction, fitsByFaction, sideBySide);
+        return text(ladderByFaction, sweepByFaction, fitsByFaction, sideBySide, emptiedMounts);
     }
 
     private static void tally(String factionId, Map<Fitter, NpcPaperFleets.PipelineFleet> fitterFleets, Map<Fitter, FitTally> fitTallies,
@@ -186,6 +198,24 @@ public final class NpcRefitDiagnosisReport {
                         vanilla.fitsByShip().get(ship.name()));
             }
         });
+    }
+
+    private static String emptiedMounts(String factionId, long seed, Map<Fitter, NpcPaperFleets.PipelineFleet> fitterFleets) {
+        StringBuilder lines = new StringBuilder();
+        NpcPaperFleets.PipelineFleet beforeBalance = fitterFleets.get(Fitter.SPLASHES);
+        for (PaperShip ship : beforeBalance.ships()) {
+            String fitBefore = beforeBalance.fitsByShip().get(ship.name());
+            for (Fitter fitter : List.of(Fitter.FLUX_BALANCE, Fitter.FULL)) {
+                NpcPaperFleets.PipelineFleet fleet = fitterFleets.get(fitter);
+                String fit = fleet.fitsByShip().get(ship.name());
+                if (fit != null && FitTally.fittedSlots(fit) < FitTally.fittedSlots(fitBefore)) {
+                    NpcPaperFleets.ShipOrdnance ordnance = fleet.ordnanceByShip().get(ship.name());
+                    lines.append(String.format(Locale.ROOT, "%s seed %d  %s  %s  OP %.0f/%.0f  tree OP %d%n        before: %s%n        after:  %s%n", factionId,
+                            seed, ship.name(), fitter.label, ordnance.spent(), ordnance.total(), ordnance.treeOp(), fitBefore, fit));
+                }
+            }
+        }
+        return lines.toString();
     }
 
     private static String sideBySide(String factionId, long seed, Map<Fitter, NpcPaperFleets.PipelineFleet> fitterFleets, NpcPaperFleets fleets) {
@@ -215,7 +245,7 @@ public final class NpcRefitDiagnosisReport {
     }
 
     private static String text(Map<String, Map<Integer, Map<Rung, List<Float>>>> ladderByFaction, Map<String, Map<Float, List<Float>>> sweepByFaction,
-                               Map<String, Map<Fitter, FitTally>> fitsByFaction, StringBuilder sideBySide) {
+                               Map<String, Map<Fitter, FitTally>> fitsByFaction, StringBuilder sideBySide, StringBuilder emptiedMounts) {
         StringBuilder text = new StringBuilder();
         text.append("NPC refit diagnosis at FACTION quality: each power is the DP multiple of the same fleet fitted by vanilla autofit under the new "
                 + "tree, grants and officer fit needed to break even against the rung's fleet (above 1.00 the rung beats vanilla autofit). Geometric "
@@ -251,18 +281,21 @@ public final class NpcRefitDiagnosisReport {
             text.append('\n');
         });
         text.append("\nFits at ").append(SWEEP_NODE_COUNT).append(" nodes, mean per ship: OP left unspent (hull OP less the fit's OP cost), the "
-                + "tree's OP cost (paid nodes times the hull size's node cost), OP over budget once the tree is paid, dissipation, sustained "
+                + "tree's OP cost (paid nodes times the hull size's node cost), OP over budget once the tree is paid, OP on vents and capacitors, OP left once the tree is paid, dissipation, sustained "
                 + "anti-ship DPS (guns throttled to dissipation, missiles by ammo regeneration), gun flux over dissipation, tree nodes the vanilla "
-                + "fit's tree has that this fit's tree lacks, weapon slots the vanilla fit fills that this fit leaves empty, ships with Safety Overrides, and ships missing a hull mod the vanilla fit has.\n");
-        text.append(String.format(Locale.ROOT, "%-16s %-15s %8s %8s %8s %6s %9s %9s %9s %6s %4s %5s  %s%n", "faction", "fit", "unspent", "tree OP",
-                "over", "diss", "sust DPS", "flux/diss", "node diff", "empty", "SO", "lost", "lost hull mods"));
+                + "fit's tree has that this fit's tree lacks, weapon slots the vanilla fit fills that this fit leaves empty, ships with Safety Overrides (the hull mod or the tree's Safety Overrides node, which replaces it), and ships missing a hull mod the vanilla fit has.\n");
+        text.append(String.format(Locale.ROOT, "%-16s %-15s %8s %8s %8s %6s %6s %6s %9s %9s %9s %6s %4s %5s  %s%n", "faction", "fit", "unspent", "tree OP",
+                "over", "v+c", "left", "diss", "sust DPS", "flux/diss", "node diff", "empty", "SO", "lost", "lost hull mods"));
         fitsByFaction.forEach((factionId, tallies) -> tallies.forEach((fitter, tally) -> text.append(String.format(Locale.ROOT,
-                "%-16s %-15s %8.1f %8.1f %8.1f %6.0f %9.0f %9.2f %9.1f %6.2f %4d %5d  %s%n", factionId, fitter.label, mean(tally.unspentOp),
-                mean(tally.treeOp), mean(tally.overBudgetOp), mean(tally.dissipation), mean(tally.sustainedDps), mean(tally.fluxPerDissipation),
+                "%-16s %-15s %8.1f %8.1f %8.1f %6.1f %6.1f %6.0f %9.0f %9.2f %9.1f %6.2f %4d %5d  %s%n", factionId, fitter.label, mean(tally.unspentOp),
+                mean(tally.treeOp), mean(tally.overBudgetOp), mean(tally.ventsAndCapacitors), mean(tally.unspentAfterTree), mean(tally.dissipation), mean(tally.sustainedDps), mean(tally.fluxPerDissipation),
                 mean(tally.treeNodesDifferingFromVanilla), mean(tally.slotsEmptiedFromVanilla), tally.safetyOverridesShips, tally.shipsLosingHullMods, tally.topLostHullMods()))));
         text.append("\n").append(SIDE_BY_SIDE_FACTION).append(" ships side by side at ").append(SWEEP_NODE_COUNT)
                 .append(" nodes (fit: slot=weapon | hull mods | wings | vents and capacitors):\n");
-        return text.append(sideBySide).toString();
+        text.append(sideBySide);
+        text.append("\nShips at ").append(SWEEP_NODE_COUNT).append(" nodes whose flux balance (c) or audit (d) leaves fewer mounts filled than "
+                + "their fit before the balance (b):\n");
+        return text.append(emptiedMounts.isEmpty() ? "none\n" : emptiedMounts).toString();
     }
 
     private static float mean(List<Float> values) {

@@ -196,6 +196,48 @@ class NpcFluxLoopTest {
     }
 
     @Test
+    void aShipUnderItsBandOnlyThroughItsVentsKeepsEveryWeapon() {
+        ShipVariantAPI variant = mixedLineShip(10);
+        variant.setNumFluxVents(10);
+        float hullDissipation = 60f;
+        assertTrue(weaponFlux(variant) > STEADY_BAND * hullDissipation);
+
+        new Loop(variant, hullDissipation).palette(weapons.cheapBeam, weapons.lightAutocannon).build().run();
+
+        assertEquals(5, variant.getFittedWeaponSlots().size());
+        assertEquals(10, variant.getNumFluxVents());
+    }
+
+    private ShipVariantAPI blasterPairShip() {
+        return ship(0, Map.of(ENERGY_LEFT, weapons.blaster, ENERGY_RIGHT, weapons.blaster, STRAY_SLOT, weapons.cheapBeam, POINT_DEFENSE_SLOT,
+                weapons.pointDefenseLaser, MISSILE_SLOT, weapons.swarmer));
+    }
+
+    @Test
+    void anEmptiedMountIsRefilledWithAWeaponThatFitsItsOrdnanceAndBand() {
+        ShipVariantAPI variant = blasterPairShip();
+
+        new Loop(variant, 60f).palette(weapons.blaster, weapons.pointDefenseLaser).build().run();
+
+        assertEquals(weapons.pointDefenseLaser.getWeaponId(), variant.getWeaponId(ENERGY_LEFT));
+        assertEquals(weapons.pointDefenseLaser.getWeaponId(), variant.getWeaponId(ENERGY_RIGHT));
+        assertEquals(weapons.cheapBeam.getWeaponId(), variant.getWeaponId(STRAY_SLOT));
+        assertEquals(4, variant.getNumFluxVents());
+        assertTrue(new NpcFluxWeapons.HullOrdnance().spareOrdnance(variant) >= 0f);
+    }
+
+    @Test
+    void aMountStaysEmptyWhenNoOfferedWeaponFitsItsOrdnanceAndBand() {
+        ShipVariantAPI variant = blasterPairShip();
+
+        new Loop(variant, 60f).palette(weapons.blaster).build().run();
+
+        assertNull(variant.getWeaponId(ENERGY_LEFT));
+        assertNull(variant.getWeaponId(ENERGY_RIGHT));
+        assertEquals(12, variant.getNumFluxVents());
+    }
+
+    @Test
     void theLoopBalancesAnOverFluxShipIntoItsBand() {
         ShipVariantAPI variant = mixedLineShip(0);
         float hullDissipation = 100f;

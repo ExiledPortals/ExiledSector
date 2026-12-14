@@ -10,12 +10,15 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 public final class VanillaCombatData {
@@ -24,6 +27,8 @@ public final class VanillaCombatData {
     private static final Path HULLS_FOLDER = DATA_FOLDER.resolve("hulls");
     private static final Path WEAPONS_FOLDER = DATA_FOLDER.resolve("weapons");
     private static final Path SKILLS_FOLDER = DATA_FOLDER.resolve("characters/skills");
+    private static final Path FACTIONS_FOLDER = DATA_FOLDER.resolve("world/factions");
+    private static final Path SETTINGS_FILE = DATA_FOLDER.resolve("config/settings.json");
     private static final String MISSILE_SPEC_CLASS = "missile";
     private static final String MIRV_BEHAVIOR = "MIRV";
     private static final String LINKED_BARREL_MODE = "LINKED";
@@ -59,7 +64,7 @@ public final class VanillaCombatData {
         static final VariantExtras NONE = new VariantExtras(List.of(), List.of(), List.of());
     }
 
-    public record HullModRow(String id, String script, int[] costsBySize) {
+    public record HullModRow(String id, String script, int[] costsBySize, Set<String> tags) {
     }
 
     public record SkillEffectRow(int requiredLevel, String type, String script) {
@@ -132,6 +137,27 @@ public final class VanillaCombatData {
 
     public Map<String, HullModRow> hullMods() {
         return hullModsById;
+    }
+
+    public Map<String, Set<String>> knownHullModIdsByFaction() throws IOException, JSONException {
+        Map<String, Set<String>> knownByFaction = new TreeMap<>();
+        for (Path factionFile : files(FACTIONS_FOLDER, ".faction")) {
+            JSONObject faction = VanillaWeaponData.readLenientJson(factionFile);
+            JSONObject knownHullMods = faction.optJSONObject("knownHullMods");
+            if (knownHullMods == null) {
+                continue;
+            }
+            Set<String> blueprintTags = new HashSet<>(VanillaWeaponData.strings(knownHullMods.optJSONArray("tags")));
+            Set<String> known = new TreeSet<>(VanillaWeaponData.strings(knownHullMods.optJSONArray("hullMods")));
+            hullModsById.values().stream().filter(row -> !Collections.disjoint(row.tags(), blueprintTags)).forEach(row -> known.add(row.id()));
+            known.retainAll(hullModsById.keySet());
+            knownByFaction.put(faction.optString("id"), known);
+        }
+        return knownByFaction;
+    }
+
+    public static float setting(String settingId) throws IOException, JSONException {
+        return (float) VanillaWeaponData.readLenientJson(SETTINGS_FILE).getDouble(settingId);
     }
 
     public List<SkillEffectRow> skillEffects(String skillId) {
@@ -262,7 +288,7 @@ public final class VanillaCombatData {
             if (!hullModId.isEmpty()) {
                 hullModsById.putIfAbsent(hullModId, new HullModRow(hullModId, text(row, "script"), new int[]{
                         Math.round(number(row, "cost_frigate")), Math.round(number(row, "cost_dest")), Math.round(number(row, "cost_cruiser")),
-                        Math.round(number(row, "cost_capital"))}));
+                        Math.round(number(row, "cost_capital"))}, Set.copyOf(VanillaWeaponData.listEntries(text(row, "tags")))));
             }
         }
         return hullModsById;

@@ -42,6 +42,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
+import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
@@ -206,7 +207,7 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void opFreedByAStrippedHullmodIsSpentOnExtraTreeNodes() {
+    void theTreeShareOfOpFreedByAStrippedHullmodIsSpentOnExtraTreeNodes() {
         String previous = "armor_1";
         for (String id : List.of("b_1", "c_1", "d_1", "e_1", "f_1", "g_1")) {
             SkillTree.register(new SkillNode(id, type(id, SkillTier.SMALL).build(), List.of(previous), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
@@ -221,7 +222,7 @@ class NpcFleetLevellerTest {
 
         String tag = NpcTreeTag.find(officered.getVariant());
         int opCostPerNode = SkillNodeOpCost.perNode(HullSize.DESTROYER);
-        assertEquals(10 / opCostPerNode * opCostPerNode, ShipTrees.getSpentOp(NpcTreeTag.decode(tag), opCostPerNode));
+        assertEquals((int) (NpcFreedOp.PAID_NODE_OP_SHARE * 10) / opCostPerNode * opCostPerNode, ShipTrees.getSpentOp(NpcTreeTag.decode(tag), opCostPerNode));
         assertFalse(hullMods.contains("heavyarmor"));
     }
 

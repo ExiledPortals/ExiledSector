@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import exiledsector.skills.ShipHullSizes;
@@ -15,7 +16,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 public record NpcFreedOp(int opCostPerNode, Map<String, Integer> hullModOpCosts, Map<String, Integer> hullModFighterBays,
-                         int maxNodeCount) {
+                         int maxNodeCount, int spareOp) {
+
+    public static final float PAID_NODE_OP_SHARE = 0.6f;
+    private static final float NODE_ROUNDING = 0.001f;
 
     public static final NpcFreedOp NONE = new NpcFreedOp(1, Map.of(), NpcSkillTreeBuilder.MAX_NODE_COUNT);
 
@@ -23,10 +27,19 @@ public record NpcFreedOp(int opCostPerNode, Map<String, Integer> hullModOpCosts,
         opCostPerNode = Math.max(1, opCostPerNode);
         hullModOpCosts = hullModOpCosts == null ? Map.of() : Map.copyOf(hullModOpCosts);
         hullModFighterBays = hullModFighterBays == null ? Map.of() : Map.copyOf(hullModFighterBays);
+        spareOp = Math.max(0, spareOp);
+    }
+
+    public NpcFreedOp(int opCostPerNode, Map<String, Integer> hullModOpCosts, Map<String, Integer> hullModFighterBays, int maxNodeCount) {
+        this(opCostPerNode, hullModOpCosts, hullModFighterBays, maxNodeCount, 0);
     }
 
     public NpcFreedOp(int opCostPerNode, Map<String, Integer> hullModOpCosts, int maxNodeCount) {
         this(opCostPerNode, hullModOpCosts, Map.of(), maxNodeCount);
+    }
+
+    public int paidNodesWith(int convertedOp) {
+        return (int) Math.floor(PAID_NODE_OP_SHARE * (spareOp + convertedOp) / opCostPerNode + NODE_ROUNDING);
     }
 
     public static NpcFreedOp of(FleetMemberAPI member, NpcHullMods hullMods) {
@@ -49,6 +62,13 @@ public record NpcFreedOp(int opCostPerNode, Map<String, Integer> hullModOpCosts,
                 fighterBays.put(hullModId, Math.round(addedBays.getValue()));
             }
         }
-        return new NpcFreedOp(SkillNodeOpCost.perNode(member.getHullSpec()), opCostsByHullMod, fighterBays, maxNodeCount);
+        return new NpcFreedOp(SkillNodeOpCost.perNode(member.getHullSpec()), opCostsByHullMod, fighterBays, maxNodeCount, spareOpOf(member.getVariant()));
+    }
+
+    private static int spareOpOf(ShipVariantAPI variant) {
+        if (variant == null || variant.getHullSpec() == null) {
+            return 0;
+        }
+        return variant.getHullSpec().getOrdnancePoints(null) - variant.computeOPCost(null) + variant.getNumFluxVents() + variant.getNumFluxCapacitors();
     }
 }

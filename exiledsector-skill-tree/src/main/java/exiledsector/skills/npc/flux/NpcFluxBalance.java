@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
+import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.ship.NpcOpCostStats;
 
 import java.util.Map;
@@ -16,6 +17,7 @@ public final class NpcFluxBalance {
 
     public static final String SETTLED_TAG = "exiledSector_npcFluxSettled";
 
+    private static final float OP_ROUNDING = 0.001f;
     private static final Map<FleetMemberAPI, NpcFluxFit> FITS_AWAITING_TREES = new WeakHashMap<>();
 
     private NpcFluxBalance() {
@@ -75,19 +77,37 @@ public final class NpcFluxBalance {
         }
     }
 
+    public static void fitVentsAndCapacitorsAroundTree(CampaignFleetAPI fleet, FleetMemberAPI member, int treeOp) {
+        ShipVariantAPI fitted = member.getVariant();
+        if (fitted == null || fitted.getHullSpec() == null || fitted.getHullSize() == null || hasSettled(fleet, member)) {
+            return;
+        }
+        NpcOrdnance ordnance = NpcFleetInflater.ordnanceOf(fleet);
+        int spareOp = (int) Math.floor(ordnance.spareOrdnance(fitted) - treeOp + OP_ROUNDING);
+        if (spareOp < 0) {
+            int removedVents = Math.min(-spareOp, fitted.getNumFluxVents());
+            fitted.setNumFluxVents(fitted.getNumFluxVents() - removedVents);
+            fitted.setNumFluxCapacitors(Math.max(0, fitted.getNumFluxCapacitors() + spareOp + removedVents));
+        } else {
+            int addedVents = Math.max(0, Math.min(spareOp, ordnance.maxVents(fitted) - fitted.getNumFluxVents()));
+            fitted.setNumFluxVents(fitted.getNumFluxVents() + addedVents);
+            int addedCapacitors = Math.max(0, Math.min(spareOp - addedVents, ordnance.maxCapacitors(fitted) - fitted.getNumFluxCapacitors()));
+            fitted.setNumFluxCapacitors(fitted.getNumFluxCapacitors() + addedCapacitors);
+        }
+        member.setStatUpdateNeeded(true);
+    }
+
     static int balance(FleetMemberAPI member, NpcFluxBaseline baseline, NpcFluxImprint imprint, NpcFluxFit fit, int reservedOp) {
         ShipVariantAPI fitted = member.getVariant();
-        if (!baseline.band().balances() || fitted == null) {
+        if (fitted == null) {
             return 0;
         }
         NpcOpCostStats.refresh(fitted);
         NpcFluxMeter meter = NpcFluxMeter.of(baseline, imprint, Global.getSettings().getFloat(NpcFluxMeter.DISSIPATION_PER_VENT_SETTING));
-        if (meter.dissipationWith(0) <= 0f) {
-            return 0;
-        }
+        NpcFluxBand band = baseline.band().balances() && meter.dissipationWith(0) > 0f ? baseline.band() : NpcFluxBand.NONE;
         NpcFluxJudge judge = NpcFluxJudge.of(baseline.jobId(), baseline.fittedWeaponIds(), baseline.focusFamilies(), fit.quality());
         boolean capacitorsFirst = baseline.phase() || baseline.reservesCapacity();
-        NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, baseline.band(), fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp,
+        NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp,
                 fit.protectedSlotIds());
         int unspentOp = new NpcFluxLoop(fitted, NpcFluxUnit.of(fitted, fit.asymmetric()), NpcFluxUnit.builtInWeapons(fitted), setup).run();
         member.setStatUpdateNeeded(true);

@@ -153,6 +153,10 @@ Splashes, swaps and removals act on mirrored slot pairs together, so a ship stay
 
 The builder reads the fitted weapons. Grants, hull mod conversion, role, payoff, goals and integration run as today, with these changes.
 
+### Tree OP budget
+
+A tree takes its free allocations first, plus paid nodes up to a share of the ship's spare OP (placeholder 60%, `NpcFreedOp.PAID_NODE_OP_SHARE`). Spare OP is the hull's OP less its weapons and the hull mods the fit keeps, so a hull mod the tree converts into its node adds its OP to the spare OP, and vents and capacitors don't count against it. The rest, and any of the share the tree doesn't spend, goes to vents and capacitors in the flux balance (section 5); a ship that skips the flux balance (another inflater, or its fit already settled) has its vents, then capacitors, cut or filled to the OP the tree leaves. Every later step reads the tree's cost from its record (paid nodes times the hull size's node cost): the flux balance's reserve, the imprint on reinflation and the audit's swap budget, so a reinflated ship gets the same reserve and the same fit. Done: `ship/NpcFreedOp`, `build/NpcNodeBudget`, `NpcFluxBalance.fitVentsAndCapacitorsAroundTree`.
+
 ### Faction volume grants
 
 Faction volume nodes give a faction its build themes, and they now come as NPC grants matched to each ship's loadout instead of through the tree. Today a faction NPC socketed its faction's wormhole anchor and pathed into the volume (`NpcFactionVolume`); that goes. NPC trees stay in the core volume, and the volume reaches ships as granted nodes, through the same grant Star Charts uses to give enemy fleets a notable.
@@ -275,11 +279,12 @@ The target band follows the role and range band (placeholders): artillery and li
 
 The loop:
 
-1. Fill vents, then capacitors, with the OP left after weapons and the tree's node cost, in the ratio the role wants (placeholder: vents first to their cap, phase ships and aura ships with capacity still reserved capacitors first).
+1. Fill vents, then capacitors, with the OP left after weapons, kept hull mods and the tree's node cost (at most the tree's share of the spare OP, see Tree OP budget), also on pure carriers and ships without dissipation, which only get this step, in the ratio the role wants (placeholder: vents first to their cap, phase ships and aura ships with capacity still reserved capacitors first).
 2. Measure. Within the band, stop.
 3. Over the band: take the weapon pair contributing least to the job's wanted profile per unit of flux (off-focus weapons that fill no gap first, then supplements, then the focus; never point defense the job wants, never the last weapon of the focus) and downsize it to a cheaper weapon of the same autofit category in the palette, or empty it if there is none. Symmetric ships act on mirrored pairs.
 4. The freed OP goes to vents and capacitors until they are full, then to the tree: if the ship's level allows more nodes than its OP did, the builder grows the extra nodes by the normal goal pursuit.
 5. Repeat from 2, at most a few times (placeholder 6), and never below a floor of fitted mount weight (placeholder 60%).
+6. Refill every mount the loop emptied with the offered weapon of the highest standing and value that fits the slot, the OP left (taking capacitors back, then vents; phase and aura ships vents first) and the band. A mount ends empty only when no offered weapon fits; elite fleets never refill with a stray. Done: `NpcFluxLoop.refillEmptiedMounts`.
 
 The identity is fixed in step 4 and not recomputed here, so removals that take off-focus weapons only sharpen it. The tree never shrinks in this step. A ship still over its OP once its vents and capacitors are gone drops weapons, but keeps its last focus weapon, or its last weapon if it has no focus weapon, even if that leaves it over its OP.
 

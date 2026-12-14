@@ -246,6 +246,8 @@ public final class NpcFleetLeveller {
             }
             if (fluxSettling != null) {
                 fluxSettling.afterTree(levelled, levelled ? treeOpOf(member, memberRecord) : 0);
+            } else if (levelled) {
+                NpcFluxBalance.fitVentsAndCapacitorsAroundTree(npcFleet, member, treeOpOf(member, memberRecord));
             }
         }
 

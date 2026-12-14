@@ -11,7 +11,7 @@ final class NpcNodeBudget {
     private final NpcBuildContext context;
     private final int freeNodeCount;
     private final int maxNodes;
-    private final int opCostPerNode;
+    private final NpcFreedOp freedOp;
     private int nodeBudget;
     private boolean settled;
     private int nodesSpent;
@@ -20,7 +20,7 @@ final class NpcNodeBudget {
         this.context = context;
         this.freeNodeCount = freeNodeCount;
         this.maxNodes = freedOp.maxNodeCount();
-        this.opCostPerNode = freedOp.opCostPerNode();
+        this.freedOp = freedOp;
         this.nodeBudget = Math.min(freeNodeCount, maxNodes);
     }
 
@@ -57,11 +57,11 @@ final class NpcNodeBudget {
     }
 
     int allowanceWith(int convertedOp) {
-        return Math.min(freeNodeCount + convertedOp / opCostPerNode, maxNodes) - nodesSpent;
+        return Math.min(freeNodeCount + freedOp.paidNodesWith(convertedOp), maxNodes) - nodesSpent;
     }
 
     void settle(int convertedOp) {
-        nodeBudget = Math.min(freeNodeCount + convertedOp / opCostPerNode, maxNodes);
+        nodeBudget = Math.min(freeNodeCount + freedOp.paidNodesWith(convertedOp), maxNodes);
         settled = true;
         passHalfwayIfReached();
     }
