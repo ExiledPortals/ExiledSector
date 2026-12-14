@@ -429,7 +429,7 @@ class NpcFluxLoopTest {
     }
 
     @Test
-    void aShipOverItsHullOrdnanceDropsWantedPointDefenseThenAuditSwapsAndItsLastFocusWeaponOnlyAsALastResort() {
+    void aShipOverItsHullOrdnanceDropsWantedPointDefenseThenAuditSwapsButKeepsItsLastFocusWeaponEvenOverItsOrdnance() {
         Map<String, WeaponSpecAPI> protectedWeapons = Map.of(KEEL_SLOT, weapons.autocannon, POINT_DEFENSE_SLOT, weapons.pointDefenseLaser,
                 STRAY_SLOT, weapons.tacticalBeam);
         ShipVariantAPI slightlyOver = ship(-2, protectedWeapons);
@@ -446,10 +446,21 @@ class NpcFluxLoopTest {
         assertNull(farOver.getWeaponId(POINT_DEFENSE_SLOT));
         assertNull(farOver.getWeaponId(STRAY_SLOT));
         assertEquals(weapons.autocannon.getWeaponId(), farOver.getWeaponId(KEEL_SLOT));
-        assertEquals(List.of(), overEvenWithOneWeapon.getFittedWeaponSlots());
-        for (ShipVariantAPI trimmed : List.of(slightlyOver, farOver, overEvenWithOneWeapon)) {
+        assertEquals(List.of(KEEL_SLOT), overEvenWithOneWeapon.getFittedWeaponSlots());
+        assertEquals(weapons.autocannon.getWeaponId(), overEvenWithOneWeapon.getWeaponId(KEEL_SLOT));
+        assertTrue(new NpcFluxWeapons.HullOrdnance().spareOrdnance(overEvenWithOneWeapon) < 0f);
+        for (ShipVariantAPI trimmed : List.of(slightlyOver, farOver)) {
             assertTrue(new NpcFluxWeapons.HullOrdnance().spareOrdnance(trimmed) >= 0f);
         }
+    }
+
+    @Test
+    void aShipWithoutAFocusWeaponOverItsHullOrdnanceKeepsItsLastWeapon() {
+        ShipVariantAPI variant = ship(-15, Map.of(POINT_DEFENSE_SLOT, weapons.pointDefenseLaser, STRAY_SLOT, weapons.tacticalBeam));
+
+        auditSwappedLoop(variant, 0, STRAY_SLOT).run();
+
+        assertEquals(1, variant.getFittedWeaponSlots().size(), variant.getFittedWeaponSlots().toString());
     }
 
     private NpcFluxLoop auditSwappedLoop(ShipVariantAPI variant, int reservedOp, String swappedSlotId) {

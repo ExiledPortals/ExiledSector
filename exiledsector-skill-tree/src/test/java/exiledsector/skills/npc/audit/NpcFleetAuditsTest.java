@@ -75,10 +75,10 @@ class NpcFleetAuditsTest {
     }
 
     @Test
-    void aTrialKeepsItsSwappedSlotsAndMountCountAcrossASave() {
+    void aTrialKeepsItsSwappedSlotsMountCountAndOtherFilledSlotsAcrossASave() {
         MemoryAPI fleetMemory = fleetWith(member("a")).getMemoryWithoutUpdate();
         NpcAuditProgress started = NpcAuditProgress.START.started(new NpcAuditProgress.Trial("a", NpcRangeBandCheck.ID, 0.5f,
-                List.of(NpcPointDefenseCheck.ID), NpcShipJobs.LINE, "brawler", List.of("WS0001", "WS0003"), 4));
+                List.of(NpcPointDefenseCheck.ID), NpcShipJobs.LINE, "brawler", List.of("WS0001", "WS0003"), 2, List.of("WS0002", "MS0001/WS0001")));
         NpcAuditProgress roleStarted = NpcAuditProgress.START.started(new NpcAuditProgress.Trial("a", NpcThemeRoleCheck.ID, 0.5f,
                 List.of(), NpcShipJobs.LINE, "brawler", List.of(), 0));
 

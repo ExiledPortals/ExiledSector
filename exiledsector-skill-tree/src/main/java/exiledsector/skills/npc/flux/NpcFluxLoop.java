@@ -29,6 +29,7 @@ final class NpcFluxLoop {
     private final ShipVariantAPI variant;
     private final List<NpcFluxUnit> units;
     private final float builtInFlux;
+    private final boolean armedByBuiltIns;
     private final NpcFluxJudge judge;
     private final NpcFluxMeter meter;
     private final NpcFluxBand band;
@@ -75,6 +76,7 @@ final class NpcFluxLoop {
             fixedFlux += meter.fluxPerSecond(builtIn);
         }
         this.builtInFlux = fixedFlux;
+        this.armedByBuiltIns = !builtInWeapons.isEmpty();
         this.mountWeightFloor = fittedMountWeight() * MOUNT_WEIGHT_FLOOR;
     }
 
@@ -339,11 +341,14 @@ final class NpcFluxLoop {
 
     private void trimToOrdnance() {
         spendSpareOrdnance();
-        removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsFocus(reading, null));
-        removeWhile(this::overHullOrdnance, reading -> !inProtectedSlot(reading) && keepsFocus(reading, null));
-        removeWhile(this::overHullOrdnance, reading -> keepsFocus(reading, null));
-        removeWhile(this::overHullOrdnance, reading -> true);
+        removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsArmed(reading));
+        removeWhile(this::overHullOrdnance, reading -> !inProtectedSlot(reading) && keepsArmed(reading));
+        removeWhile(this::overHullOrdnance, this::keepsArmed);
         spendSpareOrdnance();
+    }
+
+    private boolean keepsArmed(Reading candidate) {
+        return keepsFocus(candidate, null) && (armedByBuiltIns || fittedReadings().size() > 1);
     }
 
     private void removeWhile(BooleanSupplier overBudget, Predicate<Reading> removable) {

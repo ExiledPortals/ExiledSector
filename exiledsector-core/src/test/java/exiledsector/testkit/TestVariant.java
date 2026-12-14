@@ -2,6 +2,7 @@ package exiledsector.testkit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
+import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
@@ -26,6 +27,7 @@ import java.util.Set;
 
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.withSettings;
 
 public final class TestVariant {
@@ -44,6 +46,7 @@ public final class TestVariant {
     private int fluxVents;
     private int fluxCapacitors;
     private String originalVariantId;
+    private boolean cachesOpCostStats;
 
     private TestVariant() {
     }
@@ -144,6 +147,11 @@ public final class TestVariant {
         return this;
     }
 
+    public TestVariant cachesOpCostStats() {
+        this.cachesOpCostStats = true;
+        return this;
+    }
+
     public TestVariant module(String slotId, ShipVariantAPI moduleVariant) {
         modulesBySlot.put(slotId, moduleVariant);
         return this;
@@ -163,6 +171,7 @@ public final class TestVariant {
         state.originalVariantId = originalVariantId;
         state.fluxVents = fluxVents;
         state.fluxCapacitors = fluxCapacitors;
+        state.opCostStats = cachesOpCostStats ? new OpCostStatsCache() : null;
         return variant;
     }
 
@@ -186,6 +195,7 @@ public final class TestVariant {
         private String originalVariantId;
         private int fluxVents;
         private int fluxCapacitors;
+        private OpCostStatsCache opCostStats;
 
         private VariantState(ShipHullSpecAPI hullSpec, VariantSource source, String hullVariantId) {
             this.hullSpec = hullSpec;
@@ -201,6 +211,7 @@ public final class TestVariant {
                     return hullSpec;
                 case "setHullSpecAPI":
                     hullSpec = (ShipHullSpecAPI) arguments[0];
+                    invalidateOpCostStats();
                     return null;
                 case "getHullSize":
                     return hullSpec.getHullSize();
@@ -316,9 +327,9 @@ public final class TestVariant {
                     fluxCapacitors = (Integer) arguments[0];
                     return null;
                 case "computeOPCost":
-                    return opCost((MutableCharacterStatsAPI) arguments[0], TestStats.forVariant((ShipVariantAPI) invocation.getMock()));
+                    return opCost((MutableCharacterStatsAPI) arguments[0], statsForOpCosts((ShipVariantAPI) invocation.getMock()));
                 case "getStatsForOpCosts":
-                    return TestStats.forVariant((ShipVariantAPI) invocation.getMock());
+                    return statsForOpCosts((ShipVariantAPI) invocation.getMock());
                 case "getWeaponId":
                     return weaponIdsBySlot.get((String) arguments[0]);
                 case "getWeaponSpec":
@@ -350,9 +361,38 @@ public final class TestVariant {
             return wingIds;
         }
 
+        private MutableShipStatsAPI statsForOpCosts(ShipVariantAPI variant) {
+            if (opCostStats == null) {
+                return TestStats.forVariant(variant);
+            }
+            if (!opCostStats.built) {
+                opCostStats.stats = TestStats.forVariant(variant);
+                boolean opAffectingMods = false;
+                for (String hullModId : new ArrayList<>(hullMods)) {
+                    HullModSpecAPI hullModSpec = Global.getSettings() == null ? null : Global.getSettings().getHullModSpec(hullModId);
+                    HullModEffect effect = hullModSpec == null ? null : hullModSpec.getEffect();
+                    if (effect != null && effect.affectsOPCosts()) {
+                        opAffectingMods = true;
+                        effect.applyEffectsBeforeShipCreation(hullSpec.getHullSize(), opCostStats.stats, hullModId);
+                    }
+                }
+                if (!opAffectingMods) {
+                    opCostStats.stats = null;
+                }
+                opCostStats.built = true;
+            }
+            return opCostStats.stats;
+        }
+
+        private void invalidateOpCostStats() {
+            if (opCostStats != null) {
+                opCostStats = new OpCostStatsCache();
+            }
+        }
+
         private void addMod(String hullModId) {
-            if (!suppressedMods.contains(hullModId)) {
-                hullMods.add(hullModId);
+            if (!suppressedMods.contains(hullModId) && hullMods.add(hullModId)) {
+                invalidateOpCostStats();
             }
         }
 
@@ -360,7 +400,9 @@ public final class TestVariant {
             if (!suppressedMods.contains(hullModId) && (hullSpec.isBuiltInMod(hullModId) || permaMods.contains(hullModId))) {
                 return;
             }
-            hullMods.remove(hullModId);
+            if (hullMods.remove(hullModId)) {
+                invalidateOpCostStats();
+            }
         }
 
         private void addPermaMod(String hullModId, boolean sMod) {
@@ -369,6 +411,7 @@ public final class TestVariant {
                 sMods.add(hullModId);
             }
             addMod(hullModId);
+            invalidateOpCostStats();
         }
 
         private void removePermaMod(String hullModId) {
@@ -438,6 +481,21 @@ public final class TestVariant {
             copied.setVariantDisplayName(displayName);
             copied.setNumFluxVents(fluxVents);
             copied.setNumFluxCapacitors(fluxCapacitors);
+            if (opCostStats != null) {
+                ((VariantState) mockingDetails(copied).getMockCreationSettings().getDefaultAnswer()).opCostStats = opCostStats.copy();
+            }
+            return copied;
+        }
+    }
+
+    private static final class OpCostStatsCache {
+        private boolean built;
+        private MutableShipStatsAPI stats;
+
+        private OpCostStatsCache copy() {
+            OpCostStatsCache copied = new OpCostStatsCache();
+            copied.built = built;
+            copied.stats = stats;
             return copied;
         }
     }

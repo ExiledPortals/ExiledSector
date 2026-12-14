@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
@@ -27,44 +28,50 @@ record NpcFluxBaseline(MutableStat dissipation, NpcFluxCosts costs, NpcFluxBand 
         fittedWeaponIds = List.copyOf(fittedWeaponIds);
     }
 
-    private record BareFlux(MutableStat dissipation, NpcFluxCosts costs) {
-    }
-
     static NpcFluxBaseline of(MemoryAPI fleetMemory, FleetMemberAPI member) {
         ShipVariantAPI fitted = member.getVariant();
         if (fitted == null || fitted.getHullSpec() == null || member.getHullSpec() == null) {
             return null;
         }
-        BareFlux bare = measureWithoutTreeOrGrants(member, fitted);
-        if (bare == null) {
-            return null;
-        }
-        String jobId = NpcShipJobs.stored(fleetMemory, member);
-        NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(fitted), NpcHullFrame.of(member, ShipProfile.of(member)));
-        boolean phase = fitted.getHullSpec().isPhase();
-        NpcFluxBand band = NpcFluxBand.of(focus.frame(), phase, fitted.hasHullMod(HullMods.SAFETYOVERRIDES), jobId,
-                NpcFitRoles.stored(fleetMemory, member));
-        return new NpcFluxBaseline(bare.dissipation(), bare.costs(), band, jobId, focus.focusFamilies(),
-                NpcWeaponProfiles.fittedWeaponIds(fitted), phase, NpcGrantedAuraReservation.reservesCapacity(fleetMemory, member));
-    }
-
-    private static BareFlux measureWithoutTreeOrGrants(FleetMemberAPI member, ShipVariantAPI fitted) {
-        boolean carriesSkillTreeHullMod = fitted.hasHullMod(SkillTreeHullMod.ID);
-        if (carriesSkillTreeHullMod) {
-            ShipVariantAPI bare = fitted.clone();
-            bare.removeMod(SkillTreeHullMod.ID);
+        ShipVariantAPI bare = withoutTreeOrGrants(fitted);
+        if (bare != fitted) {
             member.setVariant(bare, false, false);
         }
         try {
             member.updateStats();
             MutableShipStatsAPI stats = member.getStats();
-            return stats == null || stats.getFluxDissipation() == null ? null
-                    : new BareFlux(stats.getFluxDissipation().createCopy(), NpcFluxCosts.of(stats));
+            return stats == null || stats.getFluxDissipation() == null ? null : measured(fleetMemory, member, bare, stats);
         } finally {
-            if (carriesSkillTreeHullMod) {
+            if (bare != fitted) {
                 member.setVariant(fitted, false, false);
                 member.setStatUpdateNeeded(true);
             }
         }
+    }
+
+    private static NpcFluxBaseline measured(MemoryAPI fleetMemory, FleetMemberAPI member, ShipVariantAPI bare, MutableShipStatsAPI bareStats) {
+        String jobId = NpcShipJobs.stored(fleetMemory, member);
+        NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(bare), NpcHullFrame.of(member, ShipProfile.of(member)));
+        boolean phase = bare.getHullSpec().isPhase();
+        NpcFluxBand band = NpcFluxBand.of(focus.frame(), phase, bare.hasHullMod(HullMods.SAFETYOVERRIDES), jobId,
+                NpcFitRoles.stored(fleetMemory, member));
+        return new NpcFluxBaseline(bareStats.getFluxDissipation().createCopy(), NpcFluxCosts.of(bareStats), band, jobId, focus.focusFamilies(),
+                NpcWeaponProfiles.fittedWeaponIds(bare), phase, NpcGrantedAuraReservation.reservesCapacity(fleetMemory, member));
+    }
+
+    private static ShipVariantAPI withoutTreeOrGrants(ShipVariantAPI fitted) {
+        List<String> treeInstalledTags = fitted.getTags().stream().filter(tag -> tag.startsWith(InstalledHullMods.TAG_PREFIX)).toList();
+        if (!fitted.hasHullMod(SkillTreeHullMod.ID) && treeInstalledTags.isEmpty()) {
+            return fitted;
+        }
+        ShipVariantAPI bare = fitted.clone();
+        bare.removeMod(SkillTreeHullMod.ID);
+        for (String treeInstalledTag : treeInstalledTags) {
+            String hullModId = treeInstalledTag.substring(InstalledHullMods.TAG_PREFIX.length());
+            bare.removePermaMod(hullModId);
+            bare.removeMod(hullModId);
+            bare.removeTag(treeInstalledTag);
+        }
+        return bare;
     }
 }

@@ -42,6 +42,7 @@ class NpcFleetAuditorTest {
     private static final String KEPT_SLOT = "WS0003";
     private static final String SWAPPED_SLOT = "WS0001";
     private static final String MODULE_SLOT = "MS0001";
+    private static final String MOVED_TO_SLOT = "WS0002";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -324,7 +325,32 @@ class NpcFleetAuditorTest {
         assertTrue(NpcFleetAuditor.keeps(improved, savedBefore, TestVariant.create()));
     }
 
+    @Test
+    void aWeaponTrialWhoseRebuiltShipMovedAMountToAnotherSlotIsNotKeptButARoleTrialIs() {
+        NpcAuditedFleet before = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
+        NpcAuditedFleet improved = fleet(ship("a").share(NpcWeaponAxis.ARMOUR_CRACKING, 0.5f), ship("b").share(NpcWeaponAxis.ARMOUR_CRACKING, 0f));
+        float shortfall = new NpcDamageCoverageCheck().shortfall(before);
+        List<String> passing = NpcFleetAuditor.passingCheckIds(before);
+        ShipVariantAPI armedBefore = armed(true, true);
+        List<String> swapped = List.of(SWAPPED_SLOT);
+        List<String> otherSlotsBefore = NpcAuditWeapons.filledSlotIdsOutside(armedBefore, swapped);
+        NpcAuditProgress.Trial weaponTrial = new NpcAuditProgress.Trial("a", NpcDamageCoverageCheck.ID, shortfall, passing, NpcShipJobs.LINE, BRAWLER,
+                swapped, otherSlotsBefore.size(), otherSlotsBefore);
+        NpcAuditProgress.Trial roleTrial = new NpcAuditProgress.Trial("a", NpcDamageCoverageCheck.ID, shortfall, passing, NpcShipJobs.LINE, BRAWLER,
+                swapped, otherSlotsBefore.size());
+        ShipVariantAPI mountMoved = armed(false, true, MOVED_TO_SLOT);
+
+        assertEquals(List.of(KEPT_SLOT, MODULE_SLOT + NpcAuditWeapons.MODULE_SLOT_SEPARATOR + KEPT_SLOT), otherSlotsBefore);
+        assertTrue(NpcFleetAuditor.keeps(improved, weaponTrial, armed(true, true)));
+        assertFalse(NpcFleetAuditor.keeps(improved, weaponTrial, mountMoved));
+        assertTrue(NpcFleetAuditor.keeps(improved, roleTrial, mountMoved));
+    }
+
     private static ShipVariantAPI armed(boolean hullMountKept, boolean moduleMountKept) {
+        return armed(hullMountKept, moduleMountKept, null);
+    }
+
+    private static ShipVariantAPI armed(boolean hullMountKept, boolean moduleMountKept, String extraSlotId) {
         TestVariant module = TestVariant.variant();
         if (moduleMountKept) {
             module.weapon(KEPT_SLOT, TestWeaponSpec.weapon("module_gun").build());
@@ -332,6 +358,9 @@ class NpcFleetAuditorTest {
         TestVariant hull = TestVariant.variant().weapon(SWAPPED_SLOT, TestWeaponSpec.weapon("swapped_gun").build()).module(MODULE_SLOT, module.build());
         if (hullMountKept) {
             hull.weapon(KEPT_SLOT, TestWeaponSpec.weapon("kept_gun").build());
+        }
+        if (extraSlotId != null) {
+            hull.weapon(extraSlotId, TestWeaponSpec.weapon("kept_gun").build());
         }
         return hull.build();
     }

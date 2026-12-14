@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -21,6 +22,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.npc.grant.NpcGrants;
+import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.elite.TestEliteAuras;
@@ -89,6 +91,9 @@ class NpcFluxBalanceAutofitTest {
     private static final float TREE_SMALL_ENERGY_DISCOUNT = 2f;
     private static final int TREE_OP = 3;
     private static final float TREE_DISSIPATION_CUT = 0.25f;
+    private static final String TREE_SMALL_ENERGY_DISCOUNT_STAT = "test_tree_small_energy_discount";
+    private static final String PHANTOM_MOD = "phantom";
+    private static final float DISTRIBUTOR_DISSIPATION = 20f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -456,5 +461,111 @@ class NpcFluxBalanceAutofitTest {
 
         ShipVariantAPI fitted = member.getVariant();
         assertTrue(fitted.getHullSpec().getOrdnancePoints(null) - fitted.computeOPCost(null) >= 3, fitOf(fitted).toString());
+    }
+
+    private void skillTreeHullModCutsSmallEnergyCostsUnderTheTree() {
+        HullModSpecAPI spec = game.hullMod(SkillTreeHullMod.ID);
+        HullModEffect effect = mock(HullModEffect.class);
+        when(effect.affectsOPCosts()).thenReturn(true);
+        doAnswer(call -> {
+            MutableShipStatsAPI statsForOpCosts = call.getArgument(1);
+            if (statsForOpCosts.getVariant() != null && statsForOpCosts.getVariant().hasTag(APPLIED_TREE_TAG)) {
+                statsForOpCosts.getDynamic().getMod(TREE_SMALL_ENERGY_DISCOUNT_STAT).modifyFlat(TREE_MOD, TREE_SMALL_ENERGY_DISCOUNT);
+            }
+            return null;
+        }).when(effect).applyEffectsBeforeShipCreation(any(), any(), anyString());
+        when(spec.getEffect()).thenReturn(effect);
+    }
+
+    private static void costsLessByTheDiscountInItsOpCostStats(WeaponSpecAPI weapon, float ordnancePoints) {
+        when(weapon.getOrdnancePointCost(any(), any())).thenAnswer(call -> {
+            MutableShipStatsAPI statsForOpCosts = call.getArgument(1);
+            return statsForOpCosts == null ? ordnancePoints
+                    : ordnancePoints - statsForOpCosts.getDynamic().getMod(TREE_SMALL_ENERGY_DISCOUNT_STAT).getFlatBonus();
+        });
+    }
+
+    private static void levelWithTheTreeTagOnly(CampaignFleetAPI fleet, FleetMemberAPI member, int treeOp) {
+        NpcFluxSettling settling = NpcFluxBalance.settlingFor(fleet, member);
+        assertNotNull(settling);
+        NpcTreeRecords.of(fleet.getMemoryWithoutUpdate()).put(member.getId(), TREE_RECORD);
+        member.getVariant().addTag(APPLIED_TREE_TAG);
+        settling.afterTree(true, treeOp);
+    }
+
+    @Test
+    void aShipThatCarriedTheSkillTreeHullModBeforeItsTreePricesWeaponsWithTheTreesCostCutsLikeAShipThatDidNot() {
+        skillTreeHullModCutsSmallEnergyCostsUnderTheTree();
+        costsLessByTheDiscountInItsOpCostStats(weapons.tacticalBeam, TACTICAL_BEAM_OP);
+        costsLessByTheDiscountInItsOpCostStats(weapons.cheapBeam, CHEAP_BEAM_OP);
+        when(game.settings().createEmptyVariant(anyString(), any())).thenAnswer(call -> TestVariant.variant().hullSpec(call.getArgument(1))
+                .hullVariantId(call.getArgument(0)).cachesOpCostStats().build());
+        FleetMemberAPI treeAddsTheHullMod = lineDestroyer(1000f);
+        CampaignFleetAPI firstFleet = inflated(treeAddsTheHullMod, "fleet-cached-op");
+        FleetMemberAPI alreadyCarried = lineDestroyer(1000f);
+        CampaignFleetAPI secondFleet = inflated(alreadyCarried, "fleet-cached-op");
+        alreadyCarried.getVariant().addMod(SkillTreeHullMod.ID);
+        alreadyCarried.getVariant().computeOPCost(null);
+
+        levelWithACostCuttingTree(firstFleet, treeAddsTheHullMod, TREE_OP);
+        levelWithTheTreeTagOnly(secondFleet, alreadyCarried, TREE_OP);
+
+        ShipVariantAPI carried = alreadyCarried.getVariant();
+        assertEquals(fitOf(treeAddsTheHullMod.getVariant()), fitOf(carried));
+        assertEquals(TACTICAL_BEAM_OP - TREE_SMALL_ENERGY_DISCOUNT, weapons.tacticalBeam.getOrdnancePointCost(null, carried.getStatsForOpCosts()), 0.0001f);
+    }
+
+    private static void statsFollowTheTreeAndPhantoms(FleetMemberAPI member) {
+        doAnswer(call -> {
+            ShipVariantAPI variant = member.getVariant();
+            MutableStat dissipation = member.getStats().getFluxDissipation();
+            if (variant.hasTag(APPLIED_TREE_TAG)) {
+                dissipation.modifyMult(TREE_MOD, 1.5f);
+            } else {
+                dissipation.unmodify(TREE_MOD);
+            }
+            boolean phantom = InstalledHullMods.isInstalledBySkillTree(variant, HullMods.FLUX_DISTRIBUTOR);
+            if (variant.hasHullMod(HullMods.FLUX_DISTRIBUTOR) && (!phantom || variant.hasHullMod(SkillTreeHullMod.ID))) {
+                dissipation.modifyFlat(PHANTOM_MOD, DISTRIBUTOR_DISSIPATION);
+            } else {
+                dissipation.unmodify(PHANTOM_MOD);
+            }
+            return null;
+        }).when(member).updateStats();
+    }
+
+    private static void installPhantoms(ShipVariantAPI variant) {
+        variant.addMod(SkillTreeHullMod.ID);
+        for (String hullModId : List.of(HullMods.FLUX_DISTRIBUTOR, HullMods.SAFETYOVERRIDES)) {
+            variant.addPermaMod(hullModId);
+            variant.addTag(InstalledHullMods.tag(hullModId));
+        }
+    }
+
+    @Test
+    void phantomHullModsAlreadyOnTheShipWhenItsBaselineIsMeasuredLeaveTheBaselineAndImprintAsOnAReinflatedShip() {
+        FleetMemberAPI phantomsFirst = lineDestroyer(10f);
+        statsFollowTheTreeAndPhantoms(phantomsFirst);
+        CampaignFleetAPI firstFleet = inflated(phantomsFirst, "fleet-phantoms");
+        installPhantoms(phantomsFirst.getVariant());
+        FleetMemberAPI phantomsWithTheTree = lineDestroyer(10f);
+        statsFollowTheTreeAndPhantoms(phantomsWithTheTree);
+        CampaignFleetAPI secondFleet = inflated(phantomsWithTheTree, "fleet-phantoms");
+
+        NpcFluxBaseline measuredWithPhantoms = NpcFluxBaseline.of(firstFleet.getMemoryWithoutUpdate(), phantomsFirst);
+        NpcFluxBaseline measuredBare = NpcFluxBaseline.of(secondFleet.getMemoryWithoutUpdate(), phantomsWithTheTree);
+        levelWithTheTreeTagOnly(firstFleet, phantomsFirst, 0);
+        NpcFluxSettling settling = NpcFluxBalance.settlingFor(secondFleet, phantomsWithTheTree);
+        NpcTreeRecords.of(secondFleet.getMemoryWithoutUpdate()).put(phantomsWithTheTree.getId(), TREE_RECORD);
+        installPhantoms(phantomsWithTheTree.getVariant());
+        phantomsWithTheTree.getVariant().addTag(APPLIED_TREE_TAG);
+        settling.afterTree(true, 0);
+
+        assertEquals(measuredBare.band(), measuredWithPhantoms.band());
+        assertEquals(measuredBare.dissipation().getModifiedValue(), measuredWithPhantoms.dissipation().getModifiedValue(), 0.0001f);
+        assertEquals(NpcFluxImprint.stored(secondFleet.getMemoryWithoutUpdate(), MEMBER_ID),
+                NpcFluxImprint.stored(firstFleet.getMemoryWithoutUpdate(), MEMBER_ID));
+        assertEquals(fitOf(phantomsWithTheTree.getVariant()), fitOf(phantomsFirst.getVariant()));
+        assertTrue(phantomsFirst.getVariant().hasHullMod(HullMods.SAFETYOVERRIDES));
     }
 }

@@ -85,9 +85,10 @@ public final class NpcFleetAudit {
         FleetMemberAPI member = memberWithId(fleet, repair.memberId());
         NpcAuditCheck check = NpcFleetAuditor.check(checkIdOf(repair));
         List<String> swappedSlotIds = repair.weaponIdsBySlot().keySet().stream().sorted().toList();
+        List<String> otherFilledSlotIds = NpcAuditWeapons.filledSlotIdsOutside(member.getVariant(), swappedSlotIds);
         progress = progress.started(new NpcAuditProgress.Trial(repair.memberId(), check.id(), check.shortfall(audited),
                 NpcFleetAuditor.passingCheckIds(audited), NpcShipJobs.stored(fleetMemory, member), NpcFitRoles.stored(fleetMemory, member),
-                swappedSlotIds, NpcAuditWeapons.filledMountsOutside(member.getVariant(), swappedSlotIds)));
+                swappedSlotIds, otherFilledSlotIds.size(), repair.kind() == NpcAuditRepair.Kind.WEAPONS ? otherFilledSlotIds : List.of()));
         NpcFleetAudits.storeProgress(fleetMemory, progress);
         NpcFleetAudits.storeRepair(fleetMemory, repair);
         if (repair.kind() == NpcAuditRepair.Kind.JOB) {

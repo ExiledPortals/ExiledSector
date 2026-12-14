@@ -19,6 +19,7 @@ import java.util.Set;
 final class NpcAuditWeapons {
 
     static final float POINT_DEFENSE_PERCENTILE = 0.5f;
+    static final String MODULE_SLOT_SEPARATOR = "/";
     private static Collection<NpcWeaponProfile> thresholdSource;
     private static float pointDefenseThreshold;
 
@@ -73,13 +74,24 @@ final class NpcAuditWeapons {
     }
 
     static int filledMountsOutside(ShipVariantAPI variant, Collection<String> mainSlotIds) {
-        int filledMounts = moduleWeapons(variant).size();
+        return filledSlotIdsOutside(variant, mainSlotIds).size();
+    }
+
+    static List<String> filledSlotIdsOutside(ShipVariantAPI variant, Collection<String> mainSlotIds) {
+        List<String> filledSlotIds = new ArrayList<>();
         for (String slotId : mainWeaponsBySlot(variant).keySet()) {
             if (!mainSlotIds.contains(slotId)) {
-                filledMounts++;
+                filledSlotIds.add(slotId);
             }
         }
-        return filledMounts;
+        if (variant != null && variant.getModuleSlots() != null) {
+            for (String moduleSlotId : variant.getModuleSlots().stream().sorted().toList()) {
+                for (String slotId : mainWeaponsBySlot(variant.getModuleVariant(moduleSlotId)).keySet()) {
+                    filledSlotIds.add(moduleSlotId + MODULE_SLOT_SEPARATOR + slotId);
+                }
+            }
+        }
+        return filledSlotIds;
     }
 
     static List<WeaponSpecAPI> moduleWeapons(ShipVariantAPI variant) {

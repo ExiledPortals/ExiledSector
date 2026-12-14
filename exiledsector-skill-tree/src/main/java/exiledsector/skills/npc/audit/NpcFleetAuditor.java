@@ -66,8 +66,11 @@ final class NpcFleetAuditor {
     }
 
     static boolean keepsEveryOtherMount(NpcAuditProgress.Trial trial, ShipVariantAPI rebuilt) {
-        return rebuilt == null || trial.otherFilledMounts() == NpcAuditProgress.UNCOUNTED_MOUNTS
-                || NpcAuditWeapons.filledMountsOutside(rebuilt, trial.swappedSlotIds()) >= trial.otherFilledMounts();
+        if (rebuilt == null || trial.otherFilledMounts() == NpcAuditProgress.UNCOUNTED_MOUNTS) {
+            return true;
+        }
+        List<String> filledSlotIds = NpcAuditWeapons.filledSlotIdsOutside(rebuilt, trial.swappedSlotIds());
+        return filledSlotIds.size() >= trial.otherFilledMounts() && filledSlotIds.containsAll(trial.otherFilledSlotIds());
     }
 
     static boolean keeps(NpcAuditedFleet fleet, String checkId, float shortfallBefore, List<String> passingCheckIds) {

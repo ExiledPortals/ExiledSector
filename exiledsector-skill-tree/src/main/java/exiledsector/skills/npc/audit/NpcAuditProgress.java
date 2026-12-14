@@ -22,14 +22,21 @@ record NpcAuditProgress(int attempts, int kept, List<String> triedMemberIds, Lis
     static final String TRIAL_ROLE = "trialRole";
     static final String TRIAL_SWAPPED_SLOTS = "trialSwappedSlots";
     static final String TRIAL_OTHER_MOUNTS = "trialOtherMounts";
+    static final String TRIAL_OTHER_SLOTS = "trialOtherSlots";
     static final int UNCOUNTED_MOUNTS = -1;
 
     record Trial(String memberId, String checkId, float shortfallBefore, List<String> passingCheckIds, String previousJobId, String previousRoleId,
-                 List<String> swappedSlotIds, int otherFilledMounts) {
+                 List<String> swappedSlotIds, int otherFilledMounts, List<String> otherFilledSlotIds) {
 
         Trial {
             passingCheckIds = List.copyOf(passingCheckIds);
             swappedSlotIds = List.copyOf(swappedSlotIds);
+            otherFilledSlotIds = List.copyOf(otherFilledSlotIds);
+        }
+
+        Trial(String memberId, String checkId, float shortfallBefore, List<String> passingCheckIds, String previousJobId, String previousRoleId,
+              List<String> swappedSlotIds, int otherFilledMounts) {
+            this(memberId, checkId, shortfallBefore, passingCheckIds, previousJobId, previousRoleId, swappedSlotIds, otherFilledMounts, List.of());
         }
 
         Trial(String memberId, String checkId, float shortfallBefore, List<String> passingCheckIds, String previousJobId, String previousRoleId) {
@@ -77,6 +84,9 @@ record NpcAuditProgress(int attempts, int kept, List<String> triedMemberIds, Lis
                 encoded.put(TRIAL_SWAPPED_SLOTS, String.join(LIST_SEPARATOR, trial.swappedSlotIds()));
             }
             encoded.put(TRIAL_OTHER_MOUNTS, Integer.toString(trial.otherFilledMounts()));
+            if (!trial.otherFilledSlotIds().isEmpty()) {
+                encoded.put(TRIAL_OTHER_SLOTS, String.join(LIST_SEPARATOR, trial.otherFilledSlotIds()));
+            }
         }
         return encoded;
     }
@@ -86,7 +96,7 @@ record NpcAuditProgress(int attempts, int kept, List<String> triedMemberIds, Lis
         if (encoded.get(TRIAL_MEMBER) instanceof String memberId && encoded.get(TRIAL_CHECK) instanceof String checkId) {
             trial = new Trial(memberId, checkId, parseFloat(encoded.get(TRIAL_SHORTFALL)), list(encoded.get(TRIAL_PASSING)),
                     encoded.get(TRIAL_JOB) instanceof String jobId ? jobId : null, encoded.get(TRIAL_ROLE) instanceof String roleId ? roleId : null,
-                    list(encoded.get(TRIAL_SWAPPED_SLOTS)), mountCount(encoded.get(TRIAL_OTHER_MOUNTS)));
+                    list(encoded.get(TRIAL_SWAPPED_SLOTS)), mountCount(encoded.get(TRIAL_OTHER_MOUNTS)), list(encoded.get(TRIAL_OTHER_SLOTS)));
         }
         return new NpcAuditProgress(parseInt(encoded.get(ATTEMPTS)), parseInt(encoded.get(KEPT)), list(encoded.get(TRIED)), list(encoded.get(CHECKS)),
                 trial);

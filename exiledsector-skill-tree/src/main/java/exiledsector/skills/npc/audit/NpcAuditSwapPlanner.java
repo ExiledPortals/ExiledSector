@@ -8,6 +8,7 @@ import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.inflate.NpcSlotPairs;
 import exiledsector.skills.npc.inflate.NpcSlotSwap;
+import exiledsector.skills.npc.ship.NpcOpCostStats;
 import exiledsector.skills.npc.splash.NpcAutofitRules;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 
@@ -59,6 +60,7 @@ final class NpcAuditSwapPlanner {
             return Map.of();
         }
         ShipVariantAPI working = ship.variant().clone();
+        NpcOpCostStats.refresh(working);
         NpcAuditedFleet planned = fleet;
         float startShortfall = goal.shortfall(fleet);
         float shortfall = startShortfall;
