@@ -53,14 +53,21 @@ import exiledsector.testkit.TestPerson;
 import exiledsector.testkit.TestStats;
 import exiledsector.testkit.TestVariant;
 import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.mockito.Mockito;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -88,7 +95,11 @@ public final class NpcPaperFleets implements AutoCloseable {
         AUDIT,
         SPLASHES,
         TREE_AND_GRANTS,
-        OFFICER_REPICK
+        OFFICER_REPICK,
+        WEAPON_STEP;
+
+        public static final List<Part> SWITCHED_ONE_AT_A_TIME = List.of(FLUX_BALANCE, AUDIT, SPLASHES, TREE_AND_GRANTS, OFFICER_REPICK);
+        public static final List<Part> REFITTING = List.of(WEAPON_STEP, SPLASHES, FLUX_BALANCE, AUDIT);
     }
 
     public record Build(NpcBuildQuality quality, Set<Part> partsOff, Integer nodeCount) {
@@ -102,6 +113,14 @@ public final class NpcPaperFleets implements AutoCloseable {
             off.addAll(partsOff);
             off.add(part);
             return new Build(quality, off, nodeCount);
+        }
+
+        public Build refitOnly() {
+            Build build = this;
+            for (Part part : Part.REFITTING) {
+                build = build.without(part);
+            }
+            return build;
         }
 
         public Build withNodes(int nodes) {
@@ -120,6 +139,9 @@ public final class NpcPaperFleets implements AutoCloseable {
             }
             return differing;
         }
+    }
+
+    public record OldFleet(List<PaperShip> ships, int keyMismatches, int fitMismatches, int skillMismatches) {
     }
 
     private record Candidate(String variantId, VanillaShipData.Hull hull, VanillaShipData.StockVariant stock) {
@@ -142,6 +164,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private static final Set<HullSize> OTHER_SIZES = EnumSet.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER);
     private static final Set<String> SKIPPED_HINTS = Set.of("CIVILIAN", "STATION", "MODULE", "SHIP_WITH_MODULES", "HIDE_IN_CODEX", "UNBOARDABLE");
     private static final List<String> SKIPPED_HULL_MOD_IDS = List.of(SkillTreeHullMod.ID);
+    private static final Path OLD_BASELINE_FOLDER = Path.of("exiledsector-skill-tree/src/test/resources/npc/old_baseline");
 
     private final TestGame game;
     private final VanillaCombatData data;
@@ -151,6 +174,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private final List<Object> sharedSpecs = new ArrayList<>();
     private final Map<String, ShipHullSpecAPI> hullSpecsById = new HashMap<>();
     private final Set<String> registeredStockVariantIds = new HashSet<>();
+    private final Map<String, Map<String, JSONObject>> oldFleetsByFile = new HashMap<>();
     private final Map<NpcLevelCategory, Integer> defaultCaps = new EnumMap<>(NpcLevelCategory.class);
     private int defaultMaxLevel;
     private int defaultMaxAllocatedNodes;
@@ -215,6 +239,19 @@ public final class NpcPaperFleets implements AutoCloseable {
                 NpcCohesionData.rows(NpcSplashRates.DATA_PATH), NpcCohesionData.rows(NpcSplashStops.DATA_PATH));
         fleets.findCandidates(weapons, autofitWeaponIds);
         fleets.sharedSpecs.addAll(weapons.specs());
+        fleets.sharedSpecs.addAll(game.settings().getAllFighterWingSpecs());
+        for (String variantId : game.settings().getAllVariantIds()) {
+            ShipVariantAPI registeredVariant = game.settings().getVariant(variantId);
+            if (registeredVariant != null) {
+                fleets.sharedSpecs.add(registeredVariant);
+            }
+        }
+        for (VanillaCombatData.HullModRow row : data.hullMods().values()) {
+            HullModSpecAPI hullModSpec = game.settings().getHullModSpec(row.id());
+            if (hullModSpec != null) {
+                fleets.sharedSpecs.add(hullModSpec);
+            }
+        }
         when(game.settings().getHullSpec(anyString())).thenAnswer(call -> fleets.hullSpecsById.get(call.<String>getArgument(0)));
         for (NpcLevelCategory category : NpcLevelCategory.values()) {
             fleets.defaultCaps.put(category, category.settingCap());
@@ -338,7 +375,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         markSettled(members, fluxBalanceOff);
         Map<String, Map<String, Float>> startingSkills = new HashMap<>();
         members.forEach(member -> startingSkills.put(member.getId(), PaperStatSheet.captainSkills(member)));
-        NpcFleetInflater inflater = new NpcFleetInflater(params(seed));
+        DefaultFleetInflater inflater = build.partsOff().contains(Part.WEAPON_STEP) ? new DefaultFleetInflater(params(seed))
+                : new NpcFleetInflater(params(seed));
         when(fleet.getInflater()).thenReturn(inflater);
         inflater.inflate(fleet);
         when(fleet.isInflated()).thenReturn(true);
@@ -364,6 +402,108 @@ public final class NpcPaperFleets implements AutoCloseable {
         int splashRolls = splashRolls(fleet, factionId, build.quality(), inflater.getQuality(), members);
         forgetInvocations();
         return new PipelineFleet(ships, fitsByShip, auditRepairs, splashRolls, splashedShips);
+    }
+
+    public OldFleet oldBaseline(String factionId, long seed, Integer nodeCount) throws IOException, JSONException {
+        serveNodeCount(nodeCount);
+        JSONObject recordedFleet = oldFleets(nodeCount).get(factionId + "_" + seed);
+        JSONArray shipRecords = recordedFleet == null ? new JSONArray() : recordedFleet.getJSONArray("ships");
+        List<ComposedMember> composed = compose(factionId, seed);
+        int keyMismatches = Math.max(0, composed.size() - shipRecords.length());
+        int fitMismatches = 0;
+        int skillMismatches = 0;
+        List<FleetMemberAPI> members = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        for (int index = 0; index < shipRecords.length(); index++) {
+            JSONObject shipRecord = shipRecords.getJSONObject(index);
+            ComposedMember twin = index < composed.size() ? composed.get(index) : null;
+            FleetMemberAPI member = oldMember(factionId + "_" + seed + "_" + index, shipRecord);
+            if (twin == null || !twin.name().equals(shipRecord.getString("name"))) {
+                keyMismatches++;
+            } else if (!PaperStatSheet.captainSkills(twin.member()).equals(PaperStatSheet.captainSkills(member))) {
+                skillMismatches++;
+            }
+            if (!fitOf(member.getVariant()).equals(shipRecord.getString("fit"))) {
+                fitMismatches++;
+            }
+            members.add(member);
+            names.add(shipRecord.getString("name"));
+        }
+        List<PaperShip> ships = new ArrayList<>();
+        if (!members.isEmpty()) {
+            CampaignFleetAPI fleet = fleet(factionId, seed, members);
+            when(fleet.isInflated()).thenReturn(true);
+            for (int index = 0; index < members.size(); index++) {
+                ships.add(sheet.snapshot(members.get(index), names.get(index), new PaperStatSheet.Options(true, null)));
+            }
+        }
+        forgetInvocations();
+        return new OldFleet(ships, keyMismatches, fitMismatches, skillMismatches);
+    }
+
+    private Map<String, JSONObject> oldFleets(Integer nodeCount) throws IOException, JSONException {
+        String fileName = nodeCount == null ? "default.json" : "nodes_" + nodeCount + ".json";
+        Map<String, JSONObject> fleetsByKey = oldFleetsByFile.get(fileName);
+        if (fleetsByKey == null) {
+            fleetsByKey = new HashMap<>();
+            Path file = ProjectFiles.projectRoot().resolve(OLD_BASELINE_FOLDER).resolve(fileName);
+            JSONArray recordedFleets = new JSONObject(Files.readString(file, StandardCharsets.UTF_8)).getJSONArray("fleets");
+            for (int index = 0; index < recordedFleets.length(); index++) {
+                JSONObject recordedFleet = recordedFleets.getJSONObject(index);
+                fleetsByKey.put(recordedFleet.getString("faction") + "_" + recordedFleet.getLong("seed"), recordedFleet);
+            }
+            oldFleetsByFile.put(fileName, fleetsByKey);
+        }
+        return fleetsByKey;
+    }
+
+    private FleetMemberAPI oldMember(String memberId, JSONObject shipRecord) throws JSONException {
+        ShipHullSpecAPI hullSpec = hullSpecsById.get(shipRecord.getString("hullId"));
+        TestVariant variantBuilder = TestVariant.variant().hullVariantId(shipRecord.getString("variantId")).hullSpec(hullSpec)
+                .flux(shipRecord.getInt("vents"), shipRecord.getInt("capacitors")).mods(strings(shipRecord.getJSONArray("hullMods")))
+                .permaMods(strings(shipRecord.getJSONArray("permaMods"))).sMods(strings(shipRecord.getJSONArray("sMods")))
+                .wings(strings(shipRecord.getJSONArray("wings"))).tags(strings(shipRecord.getJSONArray("tags")));
+        JSONObject weaponsBySlot = shipRecord.getJSONObject("weapons");
+        for (String slotId : keys(weaponsBySlot)) {
+            variantBuilder.weapon(slotId, game.settings().getWeaponSpec(weaponsBySlot.getString(slotId)));
+        }
+        PersonAPI captain = null;
+        JSONObject captainRecord = shipRecord.optJSONObject("captain");
+        if (captainRecord != null) {
+            TestPerson officer = TestPerson.officer().id("officer_" + memberId).level(captainRecord.getInt("level"));
+            JSONObject skillLevels = captainRecord.getJSONObject("skills");
+            for (String skillId : keys(skillLevels)) {
+                officer.skill(skillId, (float) skillLevels.getDouble(skillId));
+            }
+            captain = withOfficerStats(officer.build());
+        }
+        return fleetMember(memberId, hullSpec, variantBuilder.build(), captain, shipRecord.getBoolean("flagship"));
+    }
+
+    private static String[] strings(JSONArray values) throws JSONException {
+        String[] strings = new String[values.length()];
+        for (int index = 0; index < values.length(); index++) {
+            strings[index] = values.getString(index);
+        }
+        return strings;
+    }
+
+    private static Set<String> keys(JSONObject object) {
+        Set<String> keys = new TreeSet<>();
+        Iterator<?> iterator = object.keys();
+        while (iterator.hasNext()) {
+            keys.add(String.valueOf(iterator.next()));
+        }
+        return keys;
+    }
+
+    public Map<String, Float> weaponFocus(String factionId, String hullId) {
+        VanillaCombatData.HullRow row = data.hull(hullId);
+        Map<String, Float> weightsByTag = new TreeMap<>();
+        for (Map<String, Float> source : NpcFocus.of(factionId, row == null ? null : row.systemId(), row == null ? null : row.defenseId())) {
+            source.forEach((tag, weight) -> weightsByTag.merge(tag, weight, (first, second) -> first * second));
+        }
+        return weightsByTag;
     }
 
     private static int splashRolls(CampaignFleetAPI fleet, String factionId, NpcBuildQuality quality, float fleetQuality, List<FleetMemberAPI> members) {
@@ -470,13 +610,18 @@ public final class NpcPaperFleets implements AutoCloseable {
             sharedSpecs.add(stockVariant);
         }
         String memberId = factionId + "_" + seed + "_" + index;
+        PersonAPI captain = flagship || index % 2 == 1 ? officer(memberId, random) : null;
+        return new ComposedMember(fleetMember(memberId, candidate.hull().spec(), variant, captain, flagship), candidate.variantId() + "#" + index);
+    }
+
+    private FleetMemberAPI fleetMember(String memberId, ShipHullSpecAPI hullSpec, ShipVariantAPI variant, PersonAPI captain, boolean flagship) {
         AtomicReference<MutableShipStatsAPI> currentStats = new AtomicReference<>(TestStats.unrecorded());
         MutableShipStatsAPI stats = mock(MutableShipStatsAPI.class,
                 withSettings().stubOnly().defaultAnswer(call -> call.getMethod().invoke(currentStats.get(), call.getArguments())));
-        TestMember builder = TestMember.member(memberId).shipName("ISS " + memberId).hullSize(candidate.hull().spec().getHullSize())
-                .hullSpec(candidate.hull().spec()).variant(variant).stats(stats);
-        if (flagship || index % 2 == 1) {
-            builder.captain(officer(memberId, random));
+        TestMember builder = TestMember.member(memberId).shipName("ISS " + memberId).hullSize(hullSpec.getHullSize()).hullSpec(hullSpec)
+                .variant(variant).stats(stats);
+        if (captain != null) {
+            builder.captain(captain);
         }
         FleetMemberAPI member = flagship ? builder.flagship().build() : builder.build();
         PaperStatSheet.Options liveOptions = new PaperStatSheet.Options(true, null);
@@ -485,7 +630,7 @@ public final class NpcPaperFleets implements AutoCloseable {
             return null;
         }).when(member).updateStats();
         member.updateStats();
-        return new ComposedMember(member, candidate.variantId() + "#" + index);
+        return member;
     }
 
     private static PersonAPI officer(String memberId, Random random) {
@@ -494,7 +639,10 @@ public final class NpcPaperFleets implements AutoCloseable {
         for (int skill = 0; skill < OFFICER_LEVEL; skill++) {
             officer.skill(pool.remove(random.nextInt(pool.size())), skill == 0 ? ELITE_SKILL_LEVEL : PLAIN_SKILL_LEVEL);
         }
-        PersonAPI person = officer.build();
+        return withOfficerStats(officer.build());
+    }
+
+    private static PersonAPI withOfficerStats(PersonAPI person) {
         MutableCharacterStatsAPI officerStats = person.getStats();
         StatBonus maxVents = new StatBonus();
         StatBonus maxCapacitors = new StatBonus();
