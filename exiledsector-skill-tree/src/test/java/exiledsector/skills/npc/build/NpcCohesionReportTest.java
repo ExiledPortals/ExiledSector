@@ -13,6 +13,7 @@ import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxReport;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcSupplements;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
@@ -32,6 +33,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -60,6 +62,10 @@ class NpcCohesionReportTest {
     private static final Path REPORT_FILE = Path.of("target", "npc-cohesion-report.txt");
     private static final Path VOLUME_GRANT_REPORT_FILE = Path.of("target", "npc-volume-grant-report.txt");
     private static final float VOLUME_GRANT_LEVEL_SHARE = 1f;
+    private static final Path QUALITY_REPORT_FILE = Path.of("target", "npc-quality-report.txt");
+    private static final int QUALITY_BUILDS_PER_CELL = 4;
+    private static final float UTILITY_POWER = NpcNodeTags.POWER_SCALE.get(0);
+    private static final float BUILD_DEFINING_POWER = NpcNodeTags.POWER_SCALE.get(NpcNodeTags.POWER_SCALE.size() - 1);
 
     @BeforeAll
     static void loadRealData() throws Exception {
@@ -360,6 +366,173 @@ class NpcCohesionReportTest {
             }
         }
         return tally;
+    }
+
+    private static final class QualityTally {
+
+        private int builds;
+        private int payoffsReached;
+        private int chargedNodes;
+        private int identityNodes;
+        private int offFocusNodes;
+        private int goals;
+        private int goalsOffIdentity;
+        private float goalPower;
+        private int buildDefiningGoals;
+        private int utilityGoals;
+        private int offFocusPicks;
+        private int nodesWanted;
+
+        void count(Archetype archetype, NpcTreeBuild build, long seed, int nodeCount) {
+            NpcBuildIdentity identity = identityOf(archetype, build, seed);
+            Set<String> chosenGoalIds = pickedNodeIds(build, NpcBuildStep.GOAL, NpcBuildStep.PAYOFF);
+            List<AllocatedNode> charged = chargedNodes(build);
+            builds++;
+            nodesWanted += nodeCount;
+            payoffsReached += reachedPayoff(build) ? 1 : 0;
+            offFocusPicks += offFocusPicks(build, identity, charged);
+            for (AllocatedNode allocated : charged) {
+                SkillType type = allocated.effectiveType();
+                chargedNodes++;
+                identityNodes += onIdentity(identity, type) ? 1 : 0;
+                offFocusNodes += identity.familyFit(type) == NpcBuildIdentity.FamilyFit.OFF_FOCUS ? 1 : 0;
+                if (NpcGoalTier.isGoal(allocated.node().getType().getTier())) {
+                    goalsOffIdentity += offIdentity(identity, type) ? 1 : 0;
+                }
+                if (chosenGoalIds.contains(allocated.node().getId())) {
+                    float power = NpcNodeTags.powerOf(type);
+                    goals++;
+                    goalPower += power;
+                    buildDefiningGoals += power >= BUILD_DEFINING_POWER ? 1 : 0;
+                    utilityGoals += power <= UTILITY_POWER ? 1 : 0;
+                }
+            }
+        }
+
+        private static int offFocusPicks(NpcTreeBuild build, NpcBuildIdentity identity, List<AllocatedNode> charged) {
+            Map<String, SkillType> chargedTypeByNodeId = new HashMap<>();
+            charged.forEach(allocated -> chargedTypeByNodeId.put(allocated.node().getId(), allocated.effectiveType()));
+            Set<String> pickedNodeIds = pickedNodeIds(build, NpcBuildStep.GOAL, NpcBuildStep.PAYOFF, NpcBuildStep.ALLOCATED);
+            float supplementShareCap = identity.supplements().shareCap();
+            int chargedSoFar = 0;
+            int supplementsSoFar = 0;
+            int picks = 0;
+            for (NpcBuildStep step : build.steps()) {
+                SkillType type = step.outcome().startsWith(NpcBuildStep.ALLOCATED) ? chargedTypeByNodeId.get(step.nodeId()) : null;
+                if (type == null) {
+                    continue;
+                }
+                NpcBuildIdentity.FamilyFit familyFit = identity.familyFit(type);
+                boolean supplement = familyFit == NpcBuildIdentity.FamilyFit.SUPPLEMENT;
+                boolean beyondSupplementRoom = supplement && supplementsSoFar + 1 > (int) Math.floor(supplementShareCap * (chargedSoFar + 1));
+                if (pickedNodeIds.contains(step.nodeId()) && (familyFit == NpcBuildIdentity.FamilyFit.OFF_FOCUS || beyondSupplementRoom)) {
+                    picks++;
+                }
+                chargedSoFar++;
+                supplementsSoFar += supplement ? 1 : 0;
+            }
+            return picks;
+        }
+
+        private static Set<String> pickedNodeIds(NpcTreeBuild build, String... outcomes) {
+            Set<String> pickedNodeIds = new HashSet<>();
+            for (NpcBuildStep step : build.steps()) {
+                for (String outcome : outcomes) {
+                    if (step.outcome().equals(outcome) || step.outcome().equals(outcome + NpcBuildStep.FREED_OP_SUFFIX)) {
+                        pickedNodeIds.add(step.nodeId());
+                    }
+                }
+            }
+            return pickedNodeIds;
+        }
+
+        void add(QualityTally other) {
+            builds += other.builds;
+            payoffsReached += other.payoffsReached;
+            chargedNodes += other.chargedNodes;
+            identityNodes += other.identityNodes;
+            offFocusNodes += other.offFocusNodes;
+            goals += other.goals;
+            goalsOffIdentity += other.goalsOffIdentity;
+            goalPower += other.goalPower;
+            buildDefiningGoals += other.buildDefiningGoals;
+            utilityGoals += other.utilityGoals;
+            offFocusPicks += other.offFocusPicks;
+            nodesWanted += other.nodesWanted;
+        }
+
+        float averageGoalPower() {
+            return goals == 0 ? 0f : goalPower / goals;
+        }
+
+        String row(String label, String nodeCount) {
+            return String.format("%-8s %4s  %5s  %5s  %5s  %5.2f  %5.2f  %5.2f  %5s  %5s  %5s", label, nodeCount,
+                    IdentityTally.percent(chargedNodes, nodesWanted), IdentityTally.percent(identityNodes, chargedNodes),
+                    IdentityTally.percent(offFocusNodes, chargedNodes), goals / (float) Math.max(1, builds), goalsOffIdentity / (float) Math.max(1, builds),
+                    averageGoalPower(), IdentityTally.percent(buildDefiningGoals, goals), IdentityTally.percent(utilityGoals, goals),
+                    IdentityTally.percent(payoffsReached, builds));
+        }
+    }
+
+    @Test
+    void reportsIdentityOffIdentityGoalsAndGoalPowerPerBuildQuality() throws IOException {
+        List<String> lines = new ArrayList<>();
+        lines.add(String.format("%-8s %4s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s  %5s", "quality", "n", "spent", "ident", "offF", "goals", "offG",
+                "power", "p1.6", "p0.6", "payof"));
+        Map<NpcBuildQuality, QualityTally> totalByQuality = new EnumMap<>(NpcBuildQuality.class);
+        for (NpcBuildQuality quality : NpcBuildQuality.values()) {
+            QualityTally qualityTotal = new QualityTally();
+            for (int nodeCount : REPORT_NODE_COUNTS) {
+                QualityTally tally = new QualityTally();
+                for (Archetype archetype : NpcArchetypes.ALL) {
+                    for (int buildIndex = 0; buildIndex < QUALITY_BUILDS_PER_CELL; buildIndex++) {
+                        long seed = archetype.name().hashCode() * 131L + nodeCount * 17L + buildIndex;
+                        NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(nodeCount).build(), quality)
+                                .withPersonality(PERSONALITIES.get(buildIndex % PERSONALITIES.size()));
+                        tally.count(archetype, NpcSkillTreeBuilder.generate(request, new Random(seed)), seed, nodeCount);
+                    }
+                }
+                lines.add(tally.row(quality.name(), String.valueOf(nodeCount)));
+                qualityTotal.add(tally);
+            }
+            lines.add(qualityTotal.row(quality.name(), "all"));
+            lines.add("");
+            totalByQuality.put(quality, qualityTotal);
+        }
+        lines.add(String.format("%-8s %8s  %5s  %5s  %5s", "grants", "notables", "power", "p1.6", "p0.6"));
+        for (NpcBuildQuality quality : NpcBuildQuality.values()) {
+            lines.add(grantPowerRow(quality));
+        }
+        Files.createDirectories(QUALITY_REPORT_FILE.getParent());
+        Files.write(QUALITY_REPORT_FILE, lines, StandardCharsets.UTF_8);
+        lines.forEach(System.out::println);
+
+        QualityTally low = totalByQuality.get(NpcBuildQuality.LOW);
+        QualityTally elite = totalByQuality.get(NpcBuildQuality.ELITE);
+        assertEquals(0, elite.offFocusPicks, "off-focus or over-room supplement goals and fillers in elite builds");
+        assertTrue(elite.averageGoalPower() >= low.averageGoalPower(), "elite goal power " + elite.averageGoalPower() + ", low " + low.averageGoalPower());
+    }
+
+    private static String grantPowerRow(NpcBuildQuality quality) {
+        int notables = 0;
+        float power = 0f;
+        int buildDefining = 0;
+        int utility = 0;
+        for (String volume : SkillTags.FACTION_VOLUMES) {
+            for (Archetype archetype : NpcArchetypes.ALL) {
+                NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(NODE_COUNT).build(), quality);
+                NpcVolumeGrants.Picks picks = NpcVolumeGrants.pick(volume, request, VOLUME_GRANT_LEVEL_SHARE, new Random((volume + archetype.name()).hashCode()));
+                for (NpcVolumeGrants.Grant grant : picks.notables()) {
+                    float grantPower = NpcNodeTags.powerOf(SkillTree.get(grant.nodeId()).getType());
+                    notables++;
+                    power += grantPower;
+                    buildDefining += grantPower >= BUILD_DEFINING_POWER ? 1 : 0;
+                    utility += grantPower <= UTILITY_POWER ? 1 : 0;
+                }
+            }
+        }
+        return String.format("%-8s %8d  %5.2f  %5s  %5s", quality.name(), notables, notables == 0 ? 0f : power / notables,
+                IdentityTally.percent(buildDefining, notables), IdentityTally.percent(utility, notables));
     }
 
     @Test

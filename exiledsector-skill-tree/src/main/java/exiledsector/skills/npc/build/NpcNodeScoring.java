@@ -4,6 +4,7 @@ import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcRelevance;
@@ -15,7 +16,6 @@ import java.util.Map;
 
 final class NpcNodeScoring {
 
-    static final float GOAL_SHARPNESS = 2f;
     static final float ON_THEME_STEP_COST = 0.7f;
     static final float OFF_THEME_STEP_COST = 1f;
     static final float OFF_FOCUS_FRACTION = 0.2f;
@@ -27,6 +27,7 @@ final class NpcNodeScoring {
     }
 
     private final NpcBuildContext context;
+    private final NpcBuildQuality quality;
     private final NpcRelevance shipRelevance;
     private final Map<ChoiceKey, Float> tagScoreByChoice = new HashMap<>();
     private NpcRelevance relevance;
@@ -35,6 +36,7 @@ final class NpcNodeScoring {
 
     NpcNodeScoring(NpcBuildContext context, NpcBuildRequest request) {
         this.context = context;
+        this.quality = request.buildQuality();
         this.shipRelevance = NpcRelevance.of(context.profile(), context.weaponShare(), request.hullMods().permanent(), focusSourcesOf(request));
         this.relevance = shipRelevance;
     }
@@ -67,7 +69,16 @@ final class NpcNodeScoring {
         if (affinityValue.isAffinityTravel(effectiveType)) {
             return affinityValue.score(effectiveType, this::scaledNodeWorth);
         }
-        return tagScore(node, option, effectiveType) * context.momentum().multiplier(effectiveType) * identityMultiplier(effectiveType);
+        return tagScore(node, option, effectiveType) * context.momentum().multiplier(effectiveType) * identityMultiplier(effectiveType)
+                * powerMultiplier(effectiveType);
+    }
+
+    boolean shuns(SkillNode node, SkillType option) {
+        if (quality.takesOffFocusNodes() || !context.hasFullIdentity()) {
+            return false;
+        }
+        SkillType effectiveType = AllocatedNode.planned(node, option).effectiveType();
+        return effectiveType != null && offFocus(effectiveType);
     }
 
     boolean suppliesGoal(SkillNode node, SkillType option) {
@@ -83,19 +94,23 @@ final class NpcNodeScoring {
 
     private float identityMultiplier(SkillType effectiveType) {
         NpcBuildIdentity identity = context.identity();
-        float multiplier = offFocus(effectiveType) ? OFF_FOCUS_FRACTION : UNBIASED;
+        float multiplier = offFocus(effectiveType) ? quality.cutToFraction(OFF_FOCUS_FRACTION) : UNBIASED;
         if (identity.layerFit(effectiveType) == NpcBuildIdentity.Fit.OFF) {
-            multiplier *= OFF_LAYER_FRACTION;
+            multiplier *= quality.cutToFraction(OFF_LAYER_FRACTION);
         }
         if (identity.bandFit(effectiveType) == NpcBuildIdentity.Fit.OFF) {
-            multiplier *= OFF_BAND_FRACTION;
+            multiplier *= quality.cutToFraction(OFF_BAND_FRACTION);
         }
         return multiplier * context.identityPressure(effectiveType);
     }
 
+    private float powerMultiplier(SkillType effectiveType) {
+        return quality.powerMultiplier(NpcNodeTags.powerOf(effectiveType));
+    }
+
     private double scaledNodeWorth(SkillType scaledType) {
         return relevance.of(scaledType.getTags(), NpcNodeTags.of(scaledType)) * context.momentum().multiplier(scaledType)
-                * identityMultiplier(scaledType);
+                * identityMultiplier(scaledType) * powerMultiplier(scaledType);
     }
 
     double value(NpcReach reach, String nodeId) {
@@ -114,8 +129,8 @@ final class NpcNodeScoring {
         return new SearchScores();
     }
 
-    static double sharpened(double weight) {
-        return Math.pow(Math.max(0d, weight), GOAL_SHARPNESS);
+    double sharpened(double weight) {
+        return quality.sharpened(weight);
     }
 
     static float stepCostFor(double score) {

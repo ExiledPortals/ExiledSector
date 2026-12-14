@@ -102,6 +102,10 @@ final class NpcBuildContext {
         }
     }
 
+    boolean hasFullIdentity() {
+        return identityShares != null;
+    }
+
     NpcAffinityValue affinityValue() {
         return affinityValue;
     }

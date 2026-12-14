@@ -98,7 +98,7 @@ final class NpcTargetingCore {
                 && candidates.stream().anyMatch(nodeId -> UNIFIED_TARGETING_CORE.equals(context.node(nodeId).getType().getId()))) {
             candidates.removeIf(nodeId -> !UNIFIED_TARGETING_CORE.equals(context.node(nodeId).getType().getId()));
         }
-        String pickedNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)),
+        String pickedNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> scoring.sharpened(scoring.value(reach, nodeId)),
                 context.random());
         return pickedNodeId != null && allocator.allocateOrReject(reach, pickedNodeId, outcome, NpcBuildStep.PATH_TO_GOAL);
     }

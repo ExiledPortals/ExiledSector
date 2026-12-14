@@ -17,6 +17,7 @@ import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcFocus;
+import exiledsector.skills.npc.scoring.NpcGoalTier;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.weapon.NpcWeaponAxis;
 import exiledsector.skills.npc.scoring.NpcSynergies;
@@ -152,6 +153,45 @@ class NpcDataTest {
             }
         }
         assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void everyPowerValueIsOnTheScaleAndRatesANotableOrKeystone() throws Exception {
+        JSONArray rows = NpcCohesionData.rows(NpcNodeTags.DATA_PATH);
+        List<String> violations = new ArrayList<>();
+        for (int index = 0; index < rows.length(); index++) {
+            JSONObject row = rows.getJSONObject(index);
+            String typeId = row.optString("type", "");
+            String powerText = row.optString("power", "").trim();
+            if (powerText.isEmpty()) {
+                continue;
+            }
+            if (NpcNodeTags.parsePower(typeId, powerText) == null) {
+                violations.add(typeId + ": power '" + powerText + "' is not one of " + NpcNodeTags.POWER_SCALE);
+            }
+            SkillType type = SkillTree.getType(typeId);
+            if (type != null && !NpcGoalTier.isGoal(type.getTier())) {
+                violations.add(typeId + ": power on a " + type.getTier() + " node");
+            }
+        }
+        assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void everyNotableAndKeystoneHasAPowerRow() throws Exception {
+        JSONArray rows = NpcCohesionData.rows(NpcNodeTags.DATA_PATH);
+        Set<String> ratedTypeIds = new HashSet<>();
+        for (int index = 0; index < rows.length(); index++) {
+            JSONObject row = rows.getJSONObject(index);
+            if (!row.optString("power", "").trim().isEmpty()) {
+                ratedTypeIds.add(row.optString("type", ""));
+            }
+        }
+        List<String> unrated = new TreeMap<>(SkillTree.getAllTypes()).values().stream()
+                .filter(type -> NpcGoalTier.isGoal(type.getTier()) && !ratedTypeIds.contains(type.getId()))
+                .map(SkillType::getId)
+                .toList();
+        assertEquals(List.of(), unrated);
     }
 
     private static boolean cutsWeaponRange(SkillType type) {

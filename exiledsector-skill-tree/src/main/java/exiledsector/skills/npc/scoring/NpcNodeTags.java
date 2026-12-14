@@ -30,12 +30,15 @@ public final class NpcNodeTags {
     public static final String DATA_PATH = "data/config/exiledSector/npc_node_tags.csv";
     public static final List<String> VOCABULARY = List.of(
             "close_range", "long_range", "burst", "sustained_fire", "flux_pressure", "anti_fighter", "tank");
+    public static final List<Float> POWER_SCALE = List.of(0.6f, 1f, 1.6f);
+    public static final float NORMAL_POWER = 1f;
     static final float MAX_WEIGHT = 1f;
     private static final String TYPE_COLUMN = "type";
     private static final String TAGS_COLUMN = "tags";
     private static final String NEVER_COLUMN = "never";
     private static final String FIRST_COLUMN = "first";
     private static final String REQUIRES_COLUMN = "requires";
+    private static final String POWER_COLUMN = "power";
     private static final String ALWAYS_NEVER = "true";
     private static final String ALL_OF_SEPARATOR = "\\+";
     private static final float DEFAULT_WEIGHT = 1f;
@@ -44,8 +47,8 @@ public final class NpcNodeTags {
 
     private record Loaded(Map<String, Map<String, Float>> tagsByType, Set<String> neverTakenTypeIds,
                           Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType, Map<String, List<Set<NpcRoleFact>>> firstFactsByType,
-                          Map<String, Set<String>> requiredAxisIdsByType) {
-        static final Loaded EMPTY = new Loaded(Map.of(), Set.of(), Map.of(), Map.of(), Map.of());
+                          Map<String, Set<String>> requiredAxisIdsByType, Map<String, Float> powerByType) {
+        static final Loaded EMPTY = new Loaded(Map.of(), Set.of(), Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     private NpcNodeTags() {
@@ -61,6 +64,7 @@ public final class NpcNodeTags {
         Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType = new HashMap<>();
         Map<String, List<Set<NpcRoleFact>>> firstFactsByType = new HashMap<>();
         Map<String, Set<String>> requiredAxisIdsByType = new HashMap<>();
+        Map<String, Float> powerByType = new HashMap<>();
         CsvRows.forEachIdRow(rows, TYPE_COLUMN, (typeId, row) -> {
             Map<String, Float> tags = parseTags(typeId, ModCsv.text(row, TAGS_COLUMN));
             if (!tags.isEmpty()) {
@@ -84,9 +88,37 @@ public final class NpcNodeTags {
             if (!requiredAxisIds.isEmpty()) {
                 requiredAxisIdsByType.put(typeId, Collections.unmodifiableSet(requiredAxisIds));
             }
+            Float power = parsePower(typeId, ModCsv.text(row, POWER_COLUMN));
+            if (power != null) {
+                powerByType.put(typeId, power);
+            }
         });
         return new Loaded(Map.copyOf(tagsByType), Set.copyOf(neverTakenTypeIds), Map.copyOf(neverTakenFactsByType),
-                Map.copyOf(firstFactsByType), Map.copyOf(requiredAxisIdsByType));
+                Map.copyOf(firstFactsByType), Map.copyOf(requiredAxisIdsByType), Map.copyOf(powerByType));
+    }
+
+    public static Float parsePower(String typeId, String powerText) {
+        if (powerText.isEmpty()) {
+            return null;
+        }
+        try {
+            float power = Float.parseFloat(powerText);
+            if (onPowerScale(power)) {
+                return power;
+            }
+        } catch (NumberFormatException e) {
+            LOG.debug("Unreadable power '" + powerText + "' for " + typeId, e);
+        }
+        LOG.warn("Ignoring power '" + powerText + "' for " + typeId + " in " + DATA_PATH + ": expected one of " + POWER_SCALE);
+        return null;
+    }
+
+    public static boolean onPowerScale(float power) {
+        return POWER_SCALE.contains(power);
+    }
+
+    public static float powerOf(SkillType type) {
+        return type == null ? NORMAL_POWER : LOADED.get().powerByType().getOrDefault(type.getId(), NORMAL_POWER);
     }
 
     public static Map<String, Float> of(SkillType type) {

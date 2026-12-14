@@ -388,7 +388,8 @@ public final class NpcVolumeGrants {
                 loadoutFit = LOADOUT_NEUTRAL;
                 reasons.add(NEUTRAL_REASON);
             }
-            float score = loadoutFit * (1f + RELEVANCE_SHARE * relevance.of(type.getTags(), NpcNodeTags.of(type))) * momentum.multiplier(type);
+            float score = loadoutFit * (1f + RELEVANCE_SHARE * relevance.of(type.getTags(), NpcNodeTags.of(type))) * momentum.multiplier(type)
+                    * request.buildQuality().powerMultiplier(NpcNodeTags.powerOf(type));
             Set<NpcDefenceLayer> servedLayers = NpcDefenceLayer.servedBy(keys);
             if (!servedLayers.isEmpty()) {
                 Set<NpcDefenceLayer> ownLayers = EnumSet.copyOf(servedLayers);

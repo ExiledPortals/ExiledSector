@@ -54,7 +54,7 @@ final class NpcGoalPursuit {
         String pickedNodeId;
         if (candidates.stream().anyMatch(nodeId -> namedPayoff(primaryRole, reach, nodeId))) {
             pickedNodeId = WeightedPick.pickOrUniform(candidates,
-                    nodeId -> NpcNodeScoring.sharpened(payoffWeight(primaryRole, reach, nodeId)), context.random());
+                    nodeId -> scoring.sharpened(payoffWeight(primaryRole, reach, nodeId)), context.random());
         } else {
             pickedNodeId = highestScoringAnchor(reach, candidates);
         }
@@ -136,7 +136,7 @@ final class NpcGoalPursuit {
         if (goals.isEmpty()) {
             return fillOne(reach);
         }
-        String goalNodeId = WeightedPick.pickOrUniform(goals, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)), context.random());
+        String goalNodeId = WeightedPick.pickOrUniform(goals, nodeId -> scoring.sharpened(scoring.value(reach, nodeId)), context.random());
         allocator.allocateOrReject(reach, goalNodeId, NpcBuildStep.GOAL, NpcBuildStep.PATH_TO_GOAL);
         return true;
     }
@@ -144,7 +144,7 @@ final class NpcGoalPursuit {
     private String pickGoal(NpcReach reach, List<String> goalCandidates, Predicate<String> wanted) {
         List<String> candidates = new ArrayList<>(goalCandidates);
         candidates.removeIf(wanted.negate());
-        return WeightedPick.pickOrUniform(candidates, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)), context.random());
+        return WeightedPick.pickOrUniform(candidates, nodeId -> scoring.sharpened(scoring.value(reach, nodeId)), context.random());
     }
 
     private List<String> goalCandidates(NpcReach reach, int allowance) {
@@ -155,7 +155,8 @@ final class NpcGoalPursuit {
 
     private boolean fillOne(NpcReach reach) {
         List<String> candidates = candidates(reach, budget.remaining(), NpcGoalPursuit::isFillTier);
-        String pickedNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> NpcNodeScoring.sharpened(scoring.value(reach, nodeId)),
+        candidates.removeIf(nodeId -> scoring.shuns(context.node(nodeId), reach.option(nodeId)));
+        String pickedNodeId = WeightedPick.pickOrUniform(candidates, nodeId -> scoring.sharpened(scoring.value(reach, nodeId)),
                 context.random());
         if (pickedNodeId == null) {
             return false;

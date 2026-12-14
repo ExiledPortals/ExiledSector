@@ -1,11 +1,17 @@
 package exiledsector.skills.npc.build;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullMods;
+import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.ship.NpcWeaponShare.FittedWeapon;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.ShipSkillData;
@@ -37,6 +43,8 @@ class NpcSkillTreeBuilderTest {
     private static final ShipProfile BALLISTIC_FRIGATE =
             ShipProfileFixture.of(HullSize.FRIGATE, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
     private static final String ROOT = "root";
+    private static final NpcWeaponShare CANNONS = NpcWeaponShare.of(List.of(
+            new FittedWeapon(WeaponType.BALLISTIC, WeaponSize.MEDIUM, false, false, DamageType.KINETIC)), NpcWeaponShare.WingShares.NONE);
     private static final ShipProfile STATION =
             ShipProfileFixture.of(HullSize.CAPITAL_SHIP, ShieldType.NONE).weaponKinds(Set.of(WeaponKind.BALLISTIC)).flagship(true).baseArmor(1600f)
                     .station(true).build();
@@ -180,6 +188,24 @@ class NpcSkillTreeBuilderTest {
         assertEquals(8, build.shipData().getAllocatedNodeIds().size());
         assertEquals(7, build.shipData().getLevel());
         assertEquals(0, ShipTrees.getSpentOp(build.shipData(), 1));
+    }
+
+    @Test
+    void eliteBuildsSkipOffFocusFillersAndSpendTheirWholeCountOnTheNodesBehindThem() {
+        root();
+        SkillType missileSmall = registered(type("missile_small", SkillTier.SMALL).tags(List.of("missile")).build());
+        node("missile_leaf_a", missileSmall, ROOT);
+        node("missile_leaf_b", missileSmall, ROOT);
+        node("missile_gate", missileSmall, ROOT);
+        chain("hull_", 6, "missile_gate");
+        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 5).freedOp(NpcFreedOp.NONE).build()
+                .withFleetBuild(CANNONS, Map.of()).withFittedWeapons(List.of(), NpcBuildQuality.ELITE);
+
+        for (long seed = 1; seed <= 20; seed++) {
+            NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random(seed));
+
+            assertEquals(Set.of(ROOT, "missile_gate", "hull_1", "hull_2", "hull_3", "hull_4"), Set.copyOf(allocated(build)), "seed " + seed);
+        }
     }
 
     @Test

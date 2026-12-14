@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import exiledsector.TestCsv;
 import exiledsector.skills.AffinityScaling;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -15,12 +16,15 @@ import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
+import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.ship.NpcWeaponShare.FittedWeapon;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
+import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -59,6 +63,66 @@ class NpcNodeScoringTest {
         assertEquals(Set.of(expectedLayer), identity.layers());
         context.installIdentity(identity);
         return new Scorer(context, scoring);
+    }
+
+    private static Scorer cannonScorer(NpcBuildQuality quality) {
+        Scorer scorer = cannonScorerBeforeRoles(quality);
+        scorer.context().installIdentity(NpcBuildIdentity.focusOf(CANNONS, new NpcHullFrame(false, false, 0, false))
+                .withRole(null, SHIELDED_CRUISER, false, new Random(1L), NpcSupplements.Source.NO_GAPS));
+        return scorer;
+    }
+
+    private static Scorer cannonScorerBeforeRoles(NpcBuildQuality quality) {
+        NpcBuildRequest request = NpcBuildRequestFixture.of(SHIELDED_CRUISER, BUDGET).build().withFittedWeapons(List.of(), quality);
+        NpcBuildContext context = new NpcBuildContext(request, NpcTreeRoots.emptyTree(), new Random(1L));
+        return new Scorer(context, new NpcNodeScoring(context, request));
+    }
+
+    @Test
+    void lowQualityBuildsCutOffFocusAndOffLayerNodesAtHalfStrength() {
+        SkillType missileNode = registered(type("quality_missile", SkillTier.SMALL).tags(List.of("missile")).build());
+        SkillType armourNode = registered(type("quality_armour", SkillTier.SMALL).tags(List.of("armour")).build());
+        Scorer low = cannonScorer(NpcBuildQuality.LOW);
+        Scorer faction = cannonScorer(NpcBuildQuality.FACTION);
+
+        assertEquals(0.6d / 0.2d, low.score(missileNode) / faction.score(missileNode), 1e-6);
+        assertEquals(0.65d / 0.3d, low.score(armourNode) / faction.score(armourNode), 1e-6);
+    }
+
+    @Test
+    void eliteBuildsShunOffFocusNodesOnceTheIdentityIsFinalButRouteThroughThemAtTheUsualCost() {
+        SkillType missileNode = registered(type("shunned_missile", SkillTier.SMALL).tags(List.of("missile")).build());
+        SkillType hullNode = registered(type("unshunned_hull", SkillTier.SMALL).tags(List.of("hull")).build());
+        SkillNode missile = TestTrees.unregistered("shunned_missile_node", missileNode);
+        SkillNode hull = TestTrees.unregistered("unshunned_hull_node", hullNode);
+        Scorer eliteBeforeRoles = cannonScorerBeforeRoles(NpcBuildQuality.ELITE);
+        Scorer elite = cannonScorer(NpcBuildQuality.ELITE);
+        Scorer faction = cannonScorer(NpcBuildQuality.FACTION);
+
+        assertFalse(eliteBeforeRoles.scoring().shuns(missile, null));
+        assertEquals(List.of(true, false, false), List.of(elite.scoring().shuns(missile, null), elite.scoring().shuns(hull, null),
+                faction.scoring().shuns(missile, null)));
+        assertEquals(faction.score(missileNode), elite.score(missileNode), 1e-9);
+        assertEquals(faction.scoring().newSearchScores().stepCost(missile, null), elite.scoring().newSearchScores().stepCost(missile, null));
+    }
+
+    @Test
+    void powerMultipliesNotableScoresFullyForEliteHalfwayForFactionAndNotForLowBuilds() throws Exception {
+        SkillType buildDefining = registered(type("powered_notable", SkillTier.NOTABLE).tags(List.of("hull")).build());
+        SkillType utility = registered(type("utility_notable", SkillTier.NOTABLE).tags(List.of("hull")).build());
+        TestCsv.load("type", NpcNodeTags.DATA_PATH, new JSONArray("""
+                [{"type": "powered_notable", "power": "1.6"},
+                 {"type": "utility_notable", "power": "0.6"}]"""), NpcNodeTags::load);
+
+        List<Double> ratios = new ArrayList<>();
+        for (NpcBuildQuality quality : NpcBuildQuality.values()) {
+            Scorer scorer = cannonScorer(quality);
+            ratios.add(scorer.score(buildDefining) / scorer.score(utility));
+        }
+
+        assertEquals(1d, ratios.get(0), 1e-6);
+        assertEquals(1.3d / 0.8d, ratios.get(1), 1e-6);
+        assertEquals(1.6d / 0.6d, ratios.get(2), 1e-6);
     }
 
     @Test

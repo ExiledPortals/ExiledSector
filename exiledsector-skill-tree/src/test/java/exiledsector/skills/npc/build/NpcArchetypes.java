@@ -98,11 +98,19 @@ public final class NpcArchetypes {
         }
 
         public NpcBuildRequest surveyed(NpcBuildRequest request) {
-            return fittedWith(request, surveyedWeaponShare());
+            return surveyed(request, NpcBuildQuality.FACTION);
+        }
+
+        public NpcBuildRequest surveyed(NpcBuildRequest request, NpcBuildQuality buildQuality) {
+            return fittedWith(request, surveyedWeaponShare(), buildQuality);
         }
 
         private NpcBuildRequest fittedWith(NpcBuildRequest request, NpcWeaponShare fittedWeaponShare) {
-            return request.withFleetBuild(fittedWeaponShare, null).withHullFrame(hullFrame).withFittedWeapons(weaponIds, NpcBuildQuality.FACTION);
+            return fittedWith(request, fittedWeaponShare, NpcBuildQuality.FACTION);
+        }
+
+        private NpcBuildRequest fittedWith(NpcBuildRequest request, NpcWeaponShare fittedWeaponShare, NpcBuildQuality buildQuality) {
+            return request.withFleetBuild(fittedWeaponShare, null).withHullFrame(hullFrame).withFittedWeapons(weaponIds, buildQuality);
         }
 
         public NpcWeaponShare surveyedWeaponShare() {

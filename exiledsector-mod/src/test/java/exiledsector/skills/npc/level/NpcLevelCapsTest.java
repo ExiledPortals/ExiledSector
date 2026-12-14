@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,6 +49,9 @@ class NpcLevelCapsTest {
     private static final int AI_CAP = NpcLevelCategory.AI.defaultCap();
     private static final int BOUNTY_TOP_CAP = NpcLevelCaps.BOUNTY_TOP_CAP;
     private static final int FLAGSHIP_LEVELS = NpcLevelCaps.BOUNTY_FLAGSHIP_LEVELS;
+    private static final Supplier<Random> NEVER_ROLLED = () -> {
+        throw new AssertionError("a fleet with an elite chance of 0 or 1 rolled for it");
+    };
 
     @RegisterExtension
     final TestGame game = new TestGame();
@@ -390,15 +394,28 @@ class NpcLevelCapsTest {
     @Test
     void buildQualityFollowsTheLevelCapAndTheEliteShareNotThePirateCategoryABountyForces() throws Exception {
         TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS.replace("]", ",{\"id\": \"omega\", \"category\": \"ai\", \"elite\": \"100\"}]")));
+        CampaignFleetAPI chartFleet = fleet("pirates", true, false);
+        when(chartFleet.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY)).thenReturn(3);
 
-        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.of(personBountyFleet(9)));
-        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.of(personBountyFleet(0)));
-        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.of(personBountyFleet(10)));
-        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.of(fleet("luddic_path", true, false)));
-        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.of(fleet("pirates", true, false)));
-        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.of(fleet("hegemony", false, false)));
-        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.of(fleet("remnant", false, true)));
-        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.of(fleet("omega", false, true)));
+        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.rolled(personBountyFleet(9), rollOf(0.8f)));
+        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.rolled(personBountyFleet(9), rollOf(0.82f)));
+        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.rolled(personBountyFleet(0), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.rolled(personBountyFleet(10), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.rolled(fleet("luddic_path", true, false), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.rolled(fleet("pirates", true, false), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.rolled(fleet("hegemony", false, false), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.rolled(fleet("remnant", false, true), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.rolled(fleet("omega", false, true), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.rolled(chartFleet, NEVER_ROLLED));
+    }
+
+    private static Supplier<Random> rollOf(float rolledValue) {
+        return () -> new Random() {
+            @Override
+            public float nextFloat() {
+                return rolledValue;
+            }
+        };
     }
 
     private static CampaignFleetAPI personBountyFleet(int bountyLevel) {

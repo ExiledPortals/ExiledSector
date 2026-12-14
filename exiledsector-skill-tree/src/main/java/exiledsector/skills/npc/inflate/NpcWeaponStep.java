@@ -56,8 +56,9 @@ final class NpcWeaponStep {
     static NpcWeaponStep start(CampaignFleetAPI fleet) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         String fleetType = fleetMemory == null ? null : fleetMemory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE);
-        return new NpcWeaponStep(fleet, NpcFleetLeveller.doctrineOf(fleet),
-                NpcSymmetry.fleetAllowsAsymmetry(FleetFactions.realFactionIdOf(fleet), fleetType), NpcBuildQuality.of(fleet));
+        NpcFleetDoctrine doctrine = NpcFleetLeveller.doctrineOf(fleet);
+        NpcBuildQuality buildQuality = NpcFleetLeveller.buildQualityOf(fleet);
+        return new NpcWeaponStep(fleet, doctrine, NpcSymmetry.fleetAllowsAsymmetry(FleetFactions.realFactionIdOf(fleet), fleetType), buildQuality);
     }
 
     ShipFit fitFor(FleetMemberAPI member) {

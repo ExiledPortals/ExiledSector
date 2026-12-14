@@ -78,6 +78,7 @@ public final class NpcFleetLeveller {
     private static final String CHART_SEED_PREFIX = "chart|";
     private static final String STORED_SEED_PREFIX = "seed:";
     private static final String DOCTRINE_SEED_SUFFIX = "doctrine";
+    static final String BUILD_QUALITY_SEED_SUFFIX = "buildQuality";
     static final String VOLUME_GRANT_PURPOSE = "volumeGrants";
     static final int MAX_REJECTED_VOLUME_NOTABLES = 3;
     static final String DOCTRINE_MEMORY_KEY = "$exiledSector_npcDoctrine";
@@ -126,6 +127,15 @@ public final class NpcFleetLeveller {
         String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
         return storedDoctrine(npcFleet, fleetMemory, FleetSeeds.of(npcFleet), fleetFactionId, FleetDifficulties.npcFocus(fleetMemory),
                 aggressionOf(fleetFactionId));
+    }
+
+    public static NpcBuildQuality buildQualityOf(CampaignFleetAPI npcFleet) {
+        NpcFleetThemeRoll.rollAndName(npcFleet);
+        return storedBuildQuality(npcFleet, FleetSeeds.of(npcFleet));
+    }
+
+    private static NpcBuildQuality storedBuildQuality(CampaignFleetAPI npcFleet, FleetSeeds seeds) {
+        return NpcBuildQuality.of(npcFleet, () -> Seeds.random(seeds.prefix() + BUILD_QUALITY_SEED_SUFFIX));
     }
 
     public static Random shipRandom(CampaignFleetAPI npcFleet, FleetMemberAPI member, String purpose) {
@@ -495,7 +505,7 @@ public final class NpcFleetLeveller {
                     NpcVolumeGrants.volumeOf(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
                     NpcIntegratedNodes.rolledAverageSMods(npcFleet), chartFocus,
                     storedDoctrine(npcFleet, fleetMemory, seeds, fleetFactionId, chartFocus, factionAggression), factionAggression,
-                    NpcLevelCaps.eliteShare(npcFleet), NpcBuildQuality.of(npcFleet));
+                    NpcLevelCaps.eliteShare(npcFleet), storedBuildQuality(npcFleet, seeds));
         }
 
         float levelShareFor(FleetMemberAPI member, NpcNodeRange memberChartLevels) {
