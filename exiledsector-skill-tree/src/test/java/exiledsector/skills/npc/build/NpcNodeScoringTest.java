@@ -107,7 +107,7 @@ class NpcNodeScoringTest {
     }
 
     @Test
-    void powerMultipliesNotableScoresFullyForEliteHalfwayForFactionAndNotForLowBuilds() throws Exception {
+    void powerMultipliesNotableScoresMostForEliteHalfwayForFactionAndNotForLowBuilds() throws Exception {
         SkillType buildDefining = registered(type("powered_notable", SkillTier.NOTABLE).tags(List.of("hull")).build());
         SkillType utility = registered(type("utility_notable", SkillTier.NOTABLE).tags(List.of("hull")).build());
         TestCsv.load("type", NpcNodeTags.DATA_PATH, new JSONArray("""
@@ -122,7 +122,7 @@ class NpcNodeScoringTest {
 
         assertEquals(1d, ratios.get(0), 1e-6);
         assertEquals(1.3d / 0.8d, ratios.get(1), 1e-6);
-        assertEquals(1.6d / 0.6d, ratios.get(2), 1e-6);
+        assertEquals(1.9d / 0.4d, ratios.get(2), 1e-6);
     }
 
     @Test

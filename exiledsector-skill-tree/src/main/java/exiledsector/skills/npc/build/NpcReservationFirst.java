@@ -12,7 +12,7 @@ import java.util.List;
 
 final class NpcReservationFirst {
 
-    static final float MAX_BUDGET_SHARE = 0.35f;
+    static final float MAX_BUDGET_SHARE = 0.5f;
 
     private final NpcBuildContext context;
     private final NpcNodeBudget budget;

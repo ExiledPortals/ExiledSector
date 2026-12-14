@@ -172,7 +172,11 @@ class NpcSplashAutofitTest {
     }
 
     private CampaignFleetAPI fleet(String fleetId, String factionId, String fleetType, FleetMemberAPI member, WeaponSpecAPI... knownWeapons) {
-        CampaignFleetAPI fleet = TestFleet.fleet().faction(factionId).members(member).build();
+        return fleet(fleetId, factionId, fleetType, List.of(member), knownWeapons);
+    }
+
+    private CampaignFleetAPI fleet(String fleetId, String factionId, String fleetType, List<FleetMemberAPI> members, WeaponSpecAPI... knownWeapons) {
+        CampaignFleetAPI fleet = TestFleet.fleet().faction(factionId).members(members.toArray(FleetMemberAPI[]::new)).build();
         when(fleet.getId()).thenReturn(fleetId);
         fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_FLEET_TYPE, fleetType);
         Set<String> knownHullModIds = new LinkedHashSet<>(KNOWN_HULL_MODS);
@@ -327,5 +331,52 @@ class NpcSplashAutofitTest {
             Map<String, String> respawned = fittedWeapons(NpcFleetInflater::new, seed, Factions.HEGEMONY, ALWAYS_SPLASH, gunships());
             assertEquals(first, respawned, "seed " + seed);
         }
+    }
+
+    @Test
+    void aFleetFittedMemberByMemberSplashesTheSameWeaponsAsTheFleetFittedWhole() {
+        int splashedShips = 0;
+        for (long seed = 1; seed <= 20; seed++) {
+            List<FleetMemberAPI> wholeMembers = mixedRoomMembers(seed);
+            CampaignFleetAPI wholeFleet = fleet("fleet-" + seed, Factions.PIRATES, FleetTypes.PATROL_MEDIUM, wholeMembers, heavyAutocannon, arbalest);
+            TestFleet.inflatesThrough(wholeFleet, new NpcFleetInflater(params(seed)));
+            wholeFleet.inflateIfNeeded();
+
+            List<FleetMemberAPI> batchedMembers = mixedRoomMembers(seed);
+            CampaignFleetAPI batchedFleet = fleet("fleet-" + seed, Factions.PIRATES, FleetTypes.PATROL_MEDIUM, batchedMembers, heavyAutocannon,
+                    arbalest);
+            NpcFleetInflater inflater = new NpcFleetInflater(params(seed));
+            TestFleet.inflatesThrough(batchedFleet, inflater);
+            int fitCalls = 0;
+            while (!inflater.fitNextMember(batchedFleet)) {
+                fitCalls++;
+            }
+
+            assertTrue(fitCalls > 0, "seed " + seed + " was never fitted member by member");
+            List<Map<String, String>> whole = weaponsOf(wholeMembers);
+            assertEquals(whole, weaponsOf(batchedMembers), "seed " + seed);
+            splashedShips += (int) whole.stream().filter(weapons -> weapons.containsValue(splashSlug.getWeaponId())).count();
+        }
+        assertTrue(splashedShips > 0, "no ship splashed, so the comparison proves nothing");
+    }
+
+    private List<FleetMemberAPI> mixedRoomMembers(long seed) {
+        List<FleetMemberAPI> members = new ArrayList<>();
+        for (int memberIndex = 0; memberIndex < 6; memberIndex++) {
+            WeaponSpecAPI templateWeapon = memberIndex % 2 == 0 ? arbalest : heavyAutocannon;
+            members.add(ship("m" + seed + "_" + memberIndex, templateWeapon, frontSlots(WeaponType.BALLISTIC, WeaponSize.MEDIUM)));
+        }
+        return members;
+    }
+
+    private static List<Map<String, String>> weaponsOf(List<FleetMemberAPI> members) {
+        List<Map<String, String>> weapons = new ArrayList<>();
+        for (FleetMemberAPI member : members) {
+            Map<String, String> weaponIdsBySlot = new LinkedHashMap<>();
+            member.getVariant().getFittedWeaponSlots().stream().sorted()
+                    .forEach(slotId -> weaponIdsBySlot.put(slotId, member.getVariant().getWeaponId(slotId)));
+            weapons.add(weaponIdsBySlot);
+        }
+        return weapons;
     }
 }

@@ -120,7 +120,7 @@ public final class NpcVolumeGrants {
     static final float AXIS_BESIDE_FAMILY_SHARE = 0.5f;
     static final float BROAD_FAMILY_SHARE = 0.5f;
     static final float REQUIRED_FAMILY_LEAN = 1.5f;
-    static final float LOADOUT_NEUTRAL = 0.15f;
+    static final float LOADOUT_NEUTRAL = 0.05f;
     static final float RELEVANCE_SHARE = 0.1f;
     static final float FLEET_LEAD_LEAN = 3f;
     static final float DEFENCE_LAYER_LEAN = 1.5f;

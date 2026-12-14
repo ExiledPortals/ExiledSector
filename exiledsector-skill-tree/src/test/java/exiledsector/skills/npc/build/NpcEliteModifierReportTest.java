@@ -35,12 +35,13 @@ class NpcEliteModifierReportTest {
     private static final Path REPORT_FILE = Path.of("target", "npc-elite-modifier-report.txt");
     private static final int BUILDS_PER_CELL = 12;
     private static final int NODE_COUNT = 40;
+    private static final List<Integer> REPORT_NODE_COUNTS = List.of(15, 25, 40, 60);
     private static final float GRANTED_CAP_PERCENT = 35f;
     private static final Map<Integer, List<String>> AURAS_BY_COUNT = Map.of(
             1, List.of(TestEliteAuras.DISCIPLINE),
             2, List.of(TestEliteAuras.NETWORKED_FIRE_CONTROL, TestEliteAuras.CLARITY),
             3, List.of(TestEliteAuras.NETWORKED_FIRE_CONTROL, TestEliteAuras.PRISMATIC_CASCADE_EMITTER, TestEliteAuras.COHESION_FIELD_EMITTER));
-    private static final Map<Integer, Float> MAX_AVERAGE_RESERVED_AFTER_TREE = Map.of(1, 18f, 2, 25f, 3, 22f);
+    private static final Map<Integer, Float> MAX_AVERAGE_RESERVED_AFTER_TREE = Map.of(1, 16f, 2, 23f, 3, 20f);
     private static final Set<NpcWeaponFamily> EVERY_FAMILY = EnumSet.allOf(NpcWeaponFamily.class);
     private static final List<String> AURA_ARCHETYPES = List.of("destroyer_lowtech", "cruiser_midline", "cruiser_hightech", "cruiser_missile",
             "capital_battleship", "capital_battlecarrier", "capital_bays_gunship");
@@ -68,38 +69,49 @@ class NpcEliteModifierReportTest {
     void auraShipsEndNearTheReservationTargetAndCriticalStrikeShipsLeanOnCriticalStrikes() throws IOException {
         List<String> lines = new ArrayList<>();
         List<String> problems = new ArrayList<>();
-        lines.add(String.format("%-26s %6s  %8s  %8s  %8s  %8s", "aura ship", "auras", "granted", "after", "resNodes", "treeAura"));
-        for (int auraCount = 1; auraCount <= AURAS_BY_COUNT.size(); auraCount++) {
-            List<String> auras = AURAS_BY_COUNT.get(auraCount);
-            for (String archetypeName : AURA_ARCHETYPES) {
-                AuraTally tally = auraTally(NpcArchetypes.named(archetypeName), auras);
-                problems.addAll(tally.problems());
-                if (tally.granted() > GRANTED_CAP_PERCENT) {
-                    problems.add(archetypeName + " with " + auras + " is granted " + tally.granted() + "%, over the cap");
+        lines.add("Aura ships: flux capacity their granted auras reserve before the tree (granted) and after it (after, averaged over "
+                + BUILDS_PER_CELL + " builds), flux reservation nodes and tree auras taken per build. Target after the tree: "
+                + NpcAuraReservation.THRESHOLD_PERCENT + "%. Critical strike ships: total critical strike chance, charged nodes on critical "
+                + "strikes and builds whose payoff is a critical strike node, against the same ship without the modifier (base).");
+        lines.add(String.format("%-26s %3s  %6s  %8s  %8s  %8s  %8s", "aura ship", "n", "auras", "granted", "after", "resNodes", "treeAura"));
+        for (int nodeCount : REPORT_NODE_COUNTS) {
+            for (int auraCount = 1; auraCount <= AURAS_BY_COUNT.size(); auraCount++) {
+                List<String> auras = AURAS_BY_COUNT.get(auraCount);
+                for (String archetypeName : AURA_ARCHETYPES) {
+                    AuraTally tally = auraTally(NpcArchetypes.named(archetypeName), auras, nodeCount);
+                    problems.addAll(tally.problems());
+                    if (tally.granted() > GRANTED_CAP_PERCENT) {
+                        problems.add(archetypeName + " with " + auras + " is granted " + tally.granted() + "%, over the cap");
+                    }
+                    if (nodeCount == NODE_COUNT && tally.reservedAfter() > MAX_AVERAGE_RESERVED_AFTER_TREE.get(auraCount)) {
+                        problems.add(archetypeName + " with " + auras + " still reserves " + tally.reservedAfter() + "% on average after its tree");
+                    }
+                    lines.add(String.format("%-26s %3d  %6d  %7.1f%%  %7.1f%%  %8.2f  %8.2f", archetypeName, nodeCount, auraCount, tally.granted(),
+                            tally.reservedAfter(), tally.reservationNodes() / (float) tally.builds(), tally.treeAuras() / (float) tally.builds()));
                 }
-                if (tally.reservedAfter() > MAX_AVERAGE_RESERVED_AFTER_TREE.get(auraCount)) {
-                    problems.add(archetypeName + " with " + auras + " still reserves " + tally.reservedAfter() + "% on average after its tree");
+                lines.add("");
+            }
+        }
+        lines.add(String.format("%-26s %3s  %8s  %8s  %8s  %8s  %8s  %8s", "critical strike ship", "n", "chance", "base", "crit%", "base%", "payoff",
+                "base"));
+        for (int nodeCount : REPORT_NODE_COUNTS) {
+            for (String archetypeName : CRITICAL_STRIKE_ARCHETYPES) {
+                Archetype archetype = NpcArchetypes.named(archetypeName);
+                CriticalStrikeTally elite = criticalStrikeTally(archetype, true, nodeCount);
+                CriticalStrikeTally base = criticalStrikeTally(archetype, false, nodeCount);
+                if (nodeCount == NODE_COUNT && elite.criticalStrikePayoffs() == 0) {
+                    problems.add(archetypeName + " never took a critical strike payoff");
                 }
-                lines.add(String.format("%-26s %6d  %7.1f%%  %7.1f%%  %8.2f  %8.2f", archetypeName, auraCount, tally.granted(), tally.reservedAfter(),
-                        tally.reservationNodes() / (float) tally.builds(), tally.treeAuras() / (float) tally.builds()));
+                if (nodeCount == NODE_COUNT && elite.criticalStrikeShare() <= base.criticalStrikeShare()) {
+                    problems.add(archetypeName + " put " + elite.criticalStrikeShare() + " of its nodes on critical strikes, the baseline "
+                            + base.criticalStrikeShare());
+                }
+                lines.add(String.format("%-26s %3d  %7.1f%%  %7.1f%%  %7s  %7s  %8s  %8s", archetypeName, nodeCount, elite.criticalStrikeChance(),
+                        base.criticalStrikeChance(), percent(elite.criticalStrikeNodes(), elite.chargedNodes()),
+                        percent(base.criticalStrikeNodes(), base.chargedNodes()), elite.criticalStrikePayoffs() + "/" + elite.builds(),
+                        base.criticalStrikePayoffs() + "/" + base.builds()));
             }
             lines.add("");
-        }
-        lines.add(String.format("%-26s %8s  %8s  %8s  %8s  %8s  %8s", "critical strike ship", "chance", "base", "crit%", "base%", "payoff", "base"));
-        for (String archetypeName : CRITICAL_STRIKE_ARCHETYPES) {
-            Archetype archetype = NpcArchetypes.named(archetypeName);
-            CriticalStrikeTally elite = criticalStrikeTally(archetype, true);
-            CriticalStrikeTally base = criticalStrikeTally(archetype, false);
-            if (elite.criticalStrikePayoffs() == 0) {
-                problems.add(archetypeName + " never took a critical strike payoff");
-            }
-            if (elite.criticalStrikeShare() <= base.criticalStrikeShare()) {
-                problems.add(archetypeName + " put " + elite.criticalStrikeShare() + " of its nodes on critical strikes, the baseline "
-                        + base.criticalStrikeShare());
-            }
-            lines.add(String.format("%-26s %7.1f%%  %7.1f%%  %7s  %7s  %8s  %8s", archetypeName, elite.criticalStrikeChance(), base.criticalStrikeChance(),
-                    percent(elite.criticalStrikeNodes(), elite.chargedNodes()), percent(base.criticalStrikeNodes(), base.chargedNodes()),
-                    elite.criticalStrikePayoffs() + "/" + elite.builds(), base.criticalStrikePayoffs() + "/" + base.builds()));
         }
         Files.createDirectories(REPORT_FILE.getParent());
         Files.write(REPORT_FILE, lines, StandardCharsets.UTF_8);
@@ -108,7 +120,7 @@ class NpcEliteModifierReportTest {
         assertEquals(List.of(), problems);
     }
 
-    private static AuraTally auraTally(Archetype archetype, List<String> auras) {
+    private static AuraTally auraTally(Archetype archetype, List<String> auras, int nodeCount) {
         HullSize hullSize = archetype.profile().hullSize();
         float granted = NpcAuraReservation.reservedPercent(auras, List.of(), hullSize);
         float reservedAfter = 0f;
@@ -116,8 +128,8 @@ class NpcEliteModifierReportTest {
         int treeAuras = 0;
         List<String> problems = new ArrayList<>();
         for (int buildIndex = 0; buildIndex < BUILDS_PER_CELL; buildIndex++) {
-            String label = archetype.name() + " with " + auras + " #" + buildIndex;
-            NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.surveyed(archetype.requestWithHullMods(NODE_COUNT).build())
+            String label = archetype.name() + " with " + auras + " #" + buildIndex + (nodeCount == NODE_COUNT ? "" : " at " + nodeCount);
+            NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.surveyed(archetype.requestWithHullMods(nodeCount).build())
                     .withEliteModifiers(new NpcEliteModifiers(auras, false)), new Random(label.hashCode()));
             List<SkillType> treeTypes = AllocatedNode.of(build.shipData()).stream().map(AllocatedNode::effectiveType).toList();
             float reserved = NpcAuraReservation.reservedPercent(auras, treeTypes, hullSize);
@@ -149,18 +161,19 @@ class NpcEliteModifierReportTest {
         return false;
     }
 
-    private static CriticalStrikeTally criticalStrikeTally(Archetype archetype, boolean criticalStrikeShip) {
+    private static CriticalStrikeTally criticalStrikeTally(Archetype archetype, boolean criticalStrikeShip, int nodeCount) {
         float criticalStrikeChance = 0f;
         int chargedNodes = 0;
         int criticalStrikeNodes = 0;
         int criticalStrikePayoffs = 0;
         HullSize hullSize = archetype.profile().hullSize();
         for (int buildIndex = 0; buildIndex < BUILDS_PER_CELL; buildIndex++) {
-            NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(NODE_COUNT).build());
+            NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(nodeCount).build());
             if (criticalStrikeShip) {
                 request = request.withEliteModifiers(new NpcEliteModifiers(List.of(), true));
             }
-            NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random((archetype.name() + "#" + buildIndex).hashCode()));
+            String seedLabel = archetype.name() + "#" + buildIndex + (nodeCount == NODE_COUNT ? "" : " at " + nodeCount);
+            NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random(seedLabel.hashCode()));
             float flatChance = criticalStrikeShip ? NpcEliteShips.CRITICAL_STRIKE_CHANCE : 0f;
             float increasedChance = 0f;
             for (AllocatedNode allocated : AllocatedNode.of(build.shipData())) {

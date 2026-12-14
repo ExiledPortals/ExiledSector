@@ -31,17 +31,17 @@ class NpcBuildQualityTest {
     }
 
     @Test
-    void powerIsIgnoredByLowBuildsFollowedHalfwayByFactionBuildsAndFullyByEliteBuilds() {
+    void powerIsIgnoredByLowBuildsFollowedHalfwayByFactionBuildsAndMostByEliteBuilds() {
         assertEquals(List.of(1f, 1f), List.of(NpcBuildQuality.LOW.powerMultiplier(0.6f), NpcBuildQuality.LOW.powerMultiplier(1.6f)));
         assertEquals(0.8f, NpcBuildQuality.FACTION.powerMultiplier(0.6f), TOLERANCE);
         assertEquals(1.3f, NpcBuildQuality.FACTION.powerMultiplier(1.6f), TOLERANCE);
-        assertEquals(0.6f, NpcBuildQuality.ELITE.powerMultiplier(0.6f), TOLERANCE);
-        assertEquals(1.6f, NpcBuildQuality.ELITE.powerMultiplier(1.6f), TOLERANCE);
+        assertEquals(0.4f, NpcBuildQuality.ELITE.powerMultiplier(0.6f), TOLERANCE);
+        assertEquals(1.9f, NpcBuildQuality.ELITE.powerMultiplier(1.6f), TOLERANCE);
     }
 
     @Test
     void higherQualityBuildsSharpenGoalWeightsMore() {
-        assertEquals(8d, NpcBuildQuality.LOW.sharpened(4d), TOLERANCE);
+        assertEquals(4d, NpcBuildQuality.LOW.sharpened(4d), TOLERANCE);
         assertEquals(16d, NpcBuildQuality.FACTION.sharpened(4d), TOLERANCE);
         assertEquals(32d, NpcBuildQuality.ELITE.sharpened(4d), TOLERANCE);
         assertEquals(0d, NpcBuildQuality.ELITE.sharpened(-1d));

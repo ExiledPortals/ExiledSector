@@ -8,9 +8,9 @@ import java.util.Random;
 import java.util.function.Supplier;
 
 public enum NpcBuildQuality {
-    LOW(0.5f, 0f, 1.5f, true),
+    LOW(0.5f, 0f, 1f, true),
     FACTION(1f, 0.5f, 2f, true),
-    ELITE(1f, 1f, 2.5f, false);
+    ELITE(1f, 1.5f, 2.5f, false);
 
     public static final String MEMORY_KEY = "$exiledSector_npcBuildQuality";
 
