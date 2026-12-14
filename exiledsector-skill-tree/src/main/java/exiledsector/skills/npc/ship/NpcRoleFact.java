@@ -25,11 +25,33 @@ public enum NpcRoleFact {
     FLAGSHIP,
     SMALL_HULL,
     LARGE_HULL,
-    CAPITAL;
+    CAPITAL,
+    BALLISTIC_HALF,
+    ENERGY_HALF,
+    BEAM_THIRD,
+    MISSILE_HALF,
+    SMALL_TURRETS,
+    PROJECTILE_SHARE,
+    SLOW_PROJECTILES,
+    NO_PROJECTILES,
+    RECOIL_SPREAD,
+    NO_RECOIL_SPREAD,
+    LOW_HIT_STRENGTH,
+    REGENERATING_GUN_AMMO,
+    NO_GUN_AMMO,
+    NO_GUN_AMMO_REGENERATION,
+    REGENERATING_MISSILES,
+    NO_REGENERATING_MISSILES,
+    LIMITED_AMMO_MISSILES,
+    UNGUIDED_MISSILES,
+    FLUX_STRAINED,
+    FLUX_COMFORTABLE;
 
     public static final int FULL_FIGHTER_BAYS = 3;
     static final float BOMBER_MAJORITY = 0.5f;
     static final float ESCORT_MAJORITY = 0.5f;
+    static final float MAIN_FAMILY_SHARE = 0.5f;
+    static final float MAIN_BEAM_SHARE = 1f / 3f;
     private static final HullSizeTable HEAVY_ARMOUR_THRESHOLD = new HullSizeTable(Float.MAX_VALUE, 250f, 600f, 1000f, 1400f, Float.MAX_VALUE);
 
     public String id() {
@@ -50,6 +72,7 @@ public enum NpcRoleFact {
 
     public float valueFor(ShipProfile profile, NpcWeaponShare weaponShare) {
         HullSize hullSize = profile.hullSize();
+        NpcFitFacts fit = weaponShare.fitFacts();
         return switch (this) {
             case BALLISTIC_SHARE -> weaponShare.of(WeaponKind.BALLISTIC);
             case ENERGY_SHARE -> weaponShare.of(WeaponKind.ENERGY);
@@ -69,7 +92,31 @@ public enum NpcRoleFact {
             case SMALL_HULL -> hullSize == HullSize.FRIGATE || hullSize == HullSize.DESTROYER ? 1f : 0f;
             case LARGE_HULL -> hullSize == HullSize.CRUISER || hullSize == HullSize.CAPITAL_SHIP ? 1f : 0f;
             case CAPITAL -> hullSize == HullSize.CAPITAL_SHIP || profile.station() ? 1f : 0f;
+            case BALLISTIC_HALF -> holds(weaponShare.of(WeaponKind.BALLISTIC) >= MAIN_FAMILY_SHARE);
+            case ENERGY_HALF -> holds(weaponShare.of(WeaponKind.ENERGY) >= MAIN_FAMILY_SHARE);
+            case BEAM_THIRD -> holds(weaponShare.of(WeaponKind.OFFENSIVE_BEAM) >= MAIN_BEAM_SHARE);
+            case MISSILE_HALF -> holds(weaponShare.of(WeaponKind.MISSILE) >= MAIN_FAMILY_SHARE);
+            case SMALL_TURRETS -> holds(fit.smallTurrets());
+            case PROJECTILE_SHARE -> fit.projectileShare();
+            case SLOW_PROJECTILES -> holds(fit.slowProjectiles());
+            case NO_PROJECTILES -> holds(fit.noProjectiles());
+            case RECOIL_SPREAD -> holds(fit.recoilSpread());
+            case NO_RECOIL_SPREAD -> holds(fit.noRecoilSpread());
+            case LOW_HIT_STRENGTH -> holds(fit.lowHitStrength());
+            case REGENERATING_GUN_AMMO -> holds(fit.regeneratingGunAmmo());
+            case NO_GUN_AMMO -> holds(fit.noGunAmmo());
+            case NO_GUN_AMMO_REGENERATION -> holds(fit.noGunAmmoRegeneration());
+            case REGENERATING_MISSILES -> holds(fit.regeneratingMissiles());
+            case NO_REGENERATING_MISSILES -> holds(fit.noRegeneratingMissiles());
+            case LIMITED_AMMO_MISSILES -> holds(fit.limitedAmmoMissiles());
+            case UNGUIDED_MISSILES -> holds(fit.unguidedMissiles());
+            case FLUX_STRAINED -> holds(fit.fluxStrained());
+            case FLUX_COMFORTABLE -> holds(fit.fluxComfortable());
         };
+    }
+
+    private static float holds(boolean fact) {
+        return fact ? 1f : 0f;
     }
 
     private static boolean isShielded(ShipProfile profile) {

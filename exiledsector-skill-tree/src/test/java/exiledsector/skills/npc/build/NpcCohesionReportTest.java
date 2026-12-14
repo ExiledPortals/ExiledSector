@@ -98,7 +98,7 @@ class NpcCohesionReportTest {
         for (int buildIndex = 0; buildIndex < BUILDS_PER_ARCHETYPE; buildIndex++) {
             String faction = factions.get(buildIndex % factions.size());
             String personality = PERSONALITIES.get(buildIndex % PERSONALITIES.size());
-            NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(NpcBuildRequestFixture.of(archetype.profile(), NODE_COUNT)
+            NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.surveyed(NpcBuildRequestFixture.of(archetype.profile(), NODE_COUNT)
                     .factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build()).withPersonality(personality),
                     new Random(archetype.name().hashCode() * 31L + buildIndex));
             NpcRole role = build.roleId() == null ? null : NpcRoles.byId(build.roleId());
@@ -167,7 +167,7 @@ class NpcCohesionReportTest {
                 String label = archetype.name() + " / " + faction;
                 NpcBuildRequest request = NpcBuildRequestFixture.of(archetype.profile(), NpcSkillTreeBuilder.MAX_NODE_COUNT)
                         .factionVolume(faction).factionAnchorItemId(NpcTestAnchors.idFor(faction)).build();
-                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.fitted(request), new Random(label.hashCode()));
+                NpcTreeBuild build = NpcSkillTreeBuilder.generate(archetype.surveyed(request), new Random(label.hashCode()));
                 if (build.roleId() == null) {
                     problems.add(label + ": no role");
                 }
@@ -175,7 +175,8 @@ class NpcCohesionReportTest {
                     SkillNode node = SkillTree.get(nodeId);
                     String optionId = build.shipData().getChoiceSelection(nodeId);
                     SkillType option = optionId == null ? null : SkillTree.getType(optionId);
-                    if (NpcNodeTags.neverTaken(node.getType()) || NpcNodeTags.neverTaken(option)) {
+                    if (NpcNodeTags.neverTakenBy(node.getType(), archetype.profile(), archetype.surveyedWeaponShare())
+                            || NpcNodeTags.neverTakenBy(option, archetype.profile(), archetype.surveyedWeaponShare())) {
                         problems.add(label + ": took " + nodeId);
                     }
                 }
@@ -279,7 +280,7 @@ class NpcCohesionReportTest {
             String faction = factions.get(buildIndex % factions.size());
             String personality = PERSONALITIES.get(buildIndex % PERSONALITIES.size());
             long seed = archetype.name().hashCode() * 131L + nodeCount * 17L + buildIndex;
-            NpcBuildRequest request = archetype.fitted(archetype.requestWithHullMods(nodeCount).factionVolume(faction)
+            NpcBuildRequest request = archetype.surveyed(archetype.requestWithHullMods(nodeCount).factionVolume(faction)
                     .factionAnchorItemId(NpcTestAnchors.idFor(faction)).build()).withPersonality(personality);
             NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random(seed));
             NpcBuildIdentity identity = identityOf(archetype, build, seed);

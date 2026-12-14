@@ -27,6 +27,7 @@ public final class TestHullSpec {
     private String shipSystemId;
     private float minCrew;
     private float suppliesToRecover;
+    private float fluxDissipation;
     private String hullName = "Test";
     private HullSize hullSize = HullSize.FRIGATE;
     private ShieldType shieldType = ShieldType.NONE;
@@ -147,6 +148,11 @@ public final class TestHullSpec {
         return this;
     }
 
+    public TestHullSpec fluxDissipation(float fluxDissipation) {
+        this.fluxDissipation = fluxDissipation;
+        return this;
+    }
+
     public TestHullSpec dHull() {
         this.dHull = true;
         return this;
@@ -187,6 +193,7 @@ public final class TestHullSpec {
         when(spec.getWeaponSlotAPI(anyString())).thenAnswer(call -> weaponSlots.stream()
                 .filter(slot -> slot.getId().equals(call.getArgument(0))).findFirst().orElse(null));
         when(spec.getSuppliesToRecover()).thenReturn(suppliesToRecover);
+        when(spec.getFluxDissipation()).thenReturn(fluxDissipation);
         return spec;
     }
 }

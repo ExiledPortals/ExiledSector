@@ -27,6 +27,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 public final class VanillaWeaponData {
@@ -37,6 +38,9 @@ public final class VanillaWeaponData {
     private static final Path WEAPON_DATA_FILE = WEAPONS_FOLDER.resolve("weapon_data.csv");
     private static final Path WING_DATA_FILE = GAME_DATA_FOLDER.resolve("hulls/wing_data.csv");
     private static final Path VARIANTS_FOLDER = GAME_DATA_FOLDER.resolve("variants");
+    private static final Path HULLS_FOLDER = GAME_DATA_FOLDER.resolve("hulls");
+    private static final String TURRET_MOUNT = "TURRET";
+    private static final String BUILT_IN_SLOT_TYPE = "BUILT_IN";
     private static final float BEAM_CHARGE_DAMAGE_SHARE = 0.333f;
     private static final int LONGEST_COUNTED_BURST = 100;
     private static final String LINKED_BARREL_MODE = "LINKED";
@@ -105,25 +109,68 @@ public final class VanillaWeaponData {
         game.variants(variantsById.values().toArray(ShipVariantAPI[]::new));
     }
 
+    public static Map<String, List<NpcFitFactSurvey.FittedWeapon>> mountedWeaponsByVariant(Set<String> variantIds) throws IOException, JSONException {
+        Map<String, List<NpcFitFactSurvey.FittedWeapon>> mountedWeaponsByVariant = new LinkedHashMap<>();
+        for (Path variantFile : variantFiles()) {
+            JSONObject variant = readLenientJson(variantFile);
+            String variantId = variant.optString("variantId");
+            if (variantIds.contains(variantId) && !mountedWeaponsByVariant.containsKey(variantId)) {
+                mountedWeaponsByVariant.put(variantId, mountedWeapons(variant));
+            }
+        }
+        return mountedWeaponsByVariant;
+    }
+
+    private static List<NpcFitFactSurvey.FittedWeapon> mountedWeapons(JSONObject variant) throws IOException, JSONException {
+        JSONObject hull = readLenientJson(HULLS_FOLDER.resolve(variant.getString("hullId") + ".ship"));
+        Map<String, JSONObject> slotsById = new HashMap<>();
+        JSONArray weaponSlots = hull.optJSONArray("weaponSlots");
+        for (int slotIndex = 0; weaponSlots != null && slotIndex < weaponSlots.length(); slotIndex++) {
+            JSONObject slot = weaponSlots.getJSONObject(slotIndex);
+            slotsById.put(slot.optString("id"), slot);
+        }
+        Map<String, String> weaponIdsBySlot = new LinkedHashMap<>(weaponIdsBySlot(variant));
+        JSONObject builtInWeapons = hull.optJSONObject("builtInWeapons");
+        Iterator<?> builtInSlotIds = builtInWeapons == null ? List.of().iterator() : builtInWeapons.keys();
+        while (builtInSlotIds.hasNext()) {
+            String slotId = String.valueOf(builtInSlotIds.next());
+            weaponIdsBySlot.putIfAbsent(slotId, builtInWeapons.getString(slotId));
+        }
+        List<NpcFitFactSurvey.FittedWeapon> mountedWeapons = new ArrayList<>();
+        weaponIdsBySlot.forEach((slotId, weaponId) -> {
+            JSONObject slot = slotsById.get(slotId);
+            boolean smallTurret = slot != null && TURRET_MOUNT.equals(slot.optString("mount")) && WeaponSize.SMALL.name().equals(slot.optString("size"));
+            boolean builtIn = builtInWeapons != null && builtInWeapons.has(slotId) || slot != null && BUILT_IN_SLOT_TYPE.equals(slot.optString("type"));
+            mountedWeapons.add(new NpcFitFactSurvey.FittedWeapon(weaponId, smallTurret, builtIn));
+        });
+        return mountedWeapons;
+    }
+
+    private static List<Path> variantFiles() throws IOException {
+        try (Stream<Path> files = Files.walk(VARIANTS_FOLDER)) {
+            return files.filter(path -> path.toString().endsWith(".variant")).sorted().toList();
+        }
+    }
+
+    private static Map<String, String> weaponIdsBySlot(JSONObject variant) throws JSONException {
+        Map<String, String> weaponIdsBySlot = new LinkedHashMap<>();
+        JSONArray weaponGroups = variant.optJSONArray("weaponGroups");
+        for (int groupIndex = 0; weaponGroups != null && groupIndex < weaponGroups.length(); groupIndex++) {
+            JSONObject weapons = weaponGroups.getJSONObject(groupIndex).optJSONObject("weapons");
+            Iterator<?> slotIds = weapons == null ? List.of().iterator() : weapons.keys();
+            while (slotIds.hasNext()) {
+                String slotId = String.valueOf(slotIds.next());
+                weaponIdsBySlot.put(slotId, weapons.getString(slotId));
+            }
+        }
+        return weaponIdsBySlot;
+    }
+
     private static Map<String, Map<String, String>> weaponsOfEveryVariant() throws IOException, JSONException {
         Map<String, Map<String, String>> weaponIdsBySlotByVariant = new LinkedHashMap<>();
-        List<Path> variantFiles;
-        try (Stream<Path> files = Files.walk(VARIANTS_FOLDER)) {
-            variantFiles = files.filter(path -> path.toString().endsWith(".variant")).sorted().toList();
-        }
-        for (Path variantFile : variantFiles) {
+        for (Path variantFile : variantFiles()) {
             JSONObject variant = readLenientJson(variantFile);
-            Map<String, String> weaponIdsBySlot = new LinkedHashMap<>();
-            JSONArray weaponGroups = variant.optJSONArray("weaponGroups");
-            for (int groupIndex = 0; weaponGroups != null && groupIndex < weaponGroups.length(); groupIndex++) {
-                JSONObject weapons = weaponGroups.getJSONObject(groupIndex).optJSONObject("weapons");
-                Iterator<?> slotIds = weapons == null ? List.of().iterator() : weapons.keys();
-                while (slotIds.hasNext()) {
-                    String slotId = String.valueOf(slotIds.next());
-                    weaponIdsBySlot.put(slotId, weapons.getString(slotId));
-                }
-            }
-            weaponIdsBySlotByVariant.putIfAbsent(variant.optString("variantId"), weaponIdsBySlot);
+            weaponIdsBySlotByVariant.putIfAbsent(variant.optString("variantId"), weaponIdsBySlot(variant));
         }
         return weaponIdsBySlotByVariant;
     }
@@ -139,7 +186,9 @@ public final class VanillaWeaponData {
                 .tags(listEntries(text(row, "tags")).toArray(String[]::new))
                 .range(number(row, "range"))
                 .turnRate(number(row, "turn rate"))
-                .ammo(Math.round(number(row, "ammo")), number(row, "ammo/sec"));
+                .ammo(Math.round(number(row, "ammo")), number(row, "ammo/sec"))
+                .projectileSpeed(number(row, "proj speed"))
+                .spreadBuildup(number(row, "spread/shot"));
         if (beam) {
             spec.beam();
             deriveBeamStats(spec, row, weaponFile);

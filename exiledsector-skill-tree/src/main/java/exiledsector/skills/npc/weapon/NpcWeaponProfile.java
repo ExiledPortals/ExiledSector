@@ -4,10 +4,16 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 
 public record NpcWeaponProfile(String weaponId, WeaponSize size, NpcWeaponFamily family, NpcRoleProfile scores, boolean missileLike,
-                               boolean guided, boolean limitedAmmo) {
+                               boolean guided, boolean limitedAmmo, NpcFireTraits fire) {
 
     public NpcWeaponProfile {
         scores = scores == null ? NpcRoleProfile.NONE : scores;
+        fire = fire == null ? NpcFireTraits.NONE : fire;
+    }
+
+    public NpcWeaponProfile(String weaponId, WeaponSize size, NpcWeaponFamily family, NpcRoleProfile scores, boolean missileLike,
+                            boolean guided, boolean limitedAmmo) {
+        this(weaponId, size, family, scores, missileLike, guided, limitedAmmo, NpcFireTraits.NONE);
     }
 
     public float score(NpcWeaponAxis axis) {

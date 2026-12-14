@@ -18,7 +18,7 @@ import java.util.Set;
 
 public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefenseShare, Map<DamageType, Float> shareByDamageType,
                              float bomberWingShare, float escortWingShare, Map<WeaponKind, MountWeights> offensiveMountsByKind,
-                             float fittedMountWeight) {
+                             float fittedMountWeight, NpcFitFacts fitFacts) {
 
     public static final NpcWeaponShare NONE = new NpcWeaponShare(Map.of(), 0f, Map.of(), 0f, 0f);
     static final float SMALL_MOUNT_WEIGHT = 1f;
@@ -62,11 +62,17 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
         shareByKind = shareByKind == null ? Map.of() : Map.copyOf(shareByKind);
         shareByDamageType = shareByDamageType == null ? Map.of() : Map.copyOf(shareByDamageType);
         offensiveMountsByKind = offensiveMountsByKind == null ? Map.of() : Map.copyOf(offensiveMountsByKind);
+        fitFacts = fitFacts == null ? NpcFitFacts.NONE : fitFacts;
     }
 
     public NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefenseShare, Map<DamageType, Float> shareByDamageType,
                           float bomberWingShare, float escortWingShare) {
-        this(shareByKind, pointDefenseShare, shareByDamageType, bomberWingShare, escortWingShare, Map.of(), 0f);
+        this(shareByKind, pointDefenseShare, shareByDamageType, bomberWingShare, escortWingShare, Map.of(), 0f, NpcFitFacts.NONE);
+    }
+
+    public NpcWeaponShare withFitFacts(NpcFitFacts surveyedFitFacts) {
+        return new NpcWeaponShare(shareByKind, pointDefenseShare, shareByDamageType, bomberWingShare, escortWingShare, offensiveMountsByKind,
+                fittedMountWeight, surveyedFitFacts);
     }
 
     public static NpcWeaponShare of(ShipVariantAPI variant) {
@@ -131,7 +137,7 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
         Map<DamageType, Float> shareByDamageType = new EnumMap<>(DamageType.class);
         weightByDamageType.forEach((damageType, weight) -> shareByDamageType.put(damageType, weight / weaponWeight));
         return new NpcWeaponShare(shareByKind, pointDefenseWeight / totalWeight, shareByDamageType, wingShares.bomber(), wingShares.escort(),
-                offensiveMountsByKind, totalWeight);
+                offensiveMountsByKind, totalWeight, NpcFitFacts.NONE);
     }
 
     public static WingShares wingSharesOf(ShipVariantAPI variant) {

@@ -38,6 +38,7 @@ public final class TestVariant {
     private final Map<String, ShipVariantAPI> modulesBySlot = new LinkedHashMap<>();
     private final Map<String, WeaponSpecAPI> weaponsBySlot = new LinkedHashMap<>();
     private String originalVariantId;
+    private int fluxVents;
 
     private TestVariant() {
     }
@@ -127,6 +128,11 @@ public final class TestVariant {
         return this;
     }
 
+    public TestVariant fluxVents(int ventCount) {
+        this.fluxVents = ventCount;
+        return this;
+    }
+
     public TestVariant module(String slotId, ShipVariantAPI moduleVariant) {
         modulesBySlot.put(slotId, moduleVariant);
         return this;
@@ -144,6 +150,7 @@ public final class TestVariant {
         modulesBySlot.forEach(state::setModuleVariant);
         weaponsBySlot.forEach(state::fitWeapon);
         state.originalVariantId = originalVariantId;
+        state.fluxVents = fluxVents;
         return variant;
     }
 
@@ -165,6 +172,7 @@ public final class TestVariant {
         private final Map<String, String> weaponIdsBySlot = new LinkedHashMap<>();
         private final Map<String, WeaponSpecAPI> knownWeaponsById = new LinkedHashMap<>();
         private String originalVariantId;
+        private int fluxVents;
 
         private VariantState(ShipHullSpecAPI hullSpec, VariantSource source, String hullVariantId) {
             this.hullSpec = hullSpec;
@@ -297,6 +305,13 @@ public final class TestVariant {
                 case "clearWeapons":
                     weaponIdsBySlot.clear();
                     return null;
+                case "getSlot":
+                    return hullSpec.getWeaponSlotAPI((String) arguments[0]);
+                case "getNumFluxVents":
+                    return fluxVents;
+                case "setNumFluxVents":
+                    fluxVents = (Integer) arguments[0];
+                    return null;
                 case "getFittedWeaponSlots":
                 case "getNonBuiltInWeaponSlots":
                     return new ArrayList<>(weaponIdsBySlot.keySet());
@@ -360,7 +375,7 @@ public final class TestVariant {
 
         private ShipVariantAPI copy() {
             TestVariant copy = variant().hullSpec(hullSpec).source(source).hullVariantId(hullVariantId).wings(fittedWings.toArray(String[]::new))
-                    .originalVariant(originalVariantId);
+                    .originalVariant(originalVariantId).fluxVents(fluxVents);
             weaponIdsBySlot.forEach((slotId, weaponId) -> {
                 WeaponSpecAPI weaponSpec = weaponSpec(weaponId);
                 if (weaponSpec != null) {
