@@ -116,6 +116,14 @@ Personality is set from the role and range band rather than read as an input: ar
 
 Our own fleet inflater subclasses vanilla's `DefaultFleetInflater`, which is itself the autofit's delegate, and is chosen through `CampaignPlugin.pickFleetInflater`. Vanilla keeps doing the fitting: category and level matching, the range guard that stops short guns replacing long ones, randomize mode, d-mods and s-mods. The subclass changes only what the autofit is offered.
 
+### Hard armament rules
+
+Three rules hold on every ship's final fit, not as leanings. The weapon step's palette and fit, then every later step that swaps weapons (splashes, the flux balance's refill, lightening and trimming, and the audit's swaps), rejects a pick that breaks one, and a repair pass after the autofit fixes what the autofit left. Done: `weapon/NpcArmamentRules`, `weapon/NpcWeaponRange`, `flux/NpcArmamentRepair`, `NpcFluxBalance.enforceArmamentRules` (called from `NpcWeaponStep.finishFits`), `NpcShipSplashes`, `NpcFluxLoop`, `NpcAuditSwapPlanner`.
+
+- Range spread: a ship's anti-ship guns (not point defence, not missiles) sit within 200 range of each other (placeholder, `RANGE_SPREAD`). The anchor is the focus guns' mount-weighted range; ranges include the hull mods' range modifiers but not the tree. When no palette weapon fits a slot's window, the slot takes the closest-range candidate.
+- Damage mix: line, anchor and strike ships carry at least one shield-pressure weapon and one armour-cracking weapon, judged by the role profiles' strong axes. Escorts, point defence screens and pure carriers are exempt.
+- Main family: the focus family holds at least 60% of anti-ship mount weight (placeholder, `MAIN_FAMILY_MOUNT_SHARE`). Point defence and the guns filling a damage-mix gap don't count against it.
+
 ### Other inflaters
 
 - Better Variants is removed from the playthrough once the pipeline is in, since the pipeline does its job: themed fleets, fits that make sense, and officers matched to them. Today it registers 11 vanilla factions with Variants Lib, which on fleet spawn swaps members to hand-written variants, installs an inflater that never autofits and replaces 40% of those fleets with its own themed fleets; Variants Lib does nothing for factions no mod registers. The pipeline doesn't need to cooperate with it. While both are installed during development, fleets Variants Lib already inflated skip the weapon step and splashes and still get everything after it.
@@ -224,7 +232,11 @@ The defence layer is shield, armour or phase; hull is never a defence layer. Pha
 
 The range band is long for most builds and close for Safety Overrides builds. It replaces the role's own range leaning for goals; personality still leans scores within it. On a battlecarrier the band applies to its guns, so the carrier role's lean away from long range doesn't starve them. Pure carriers have no band; their guns don't drive the build.
 
-Each axis also has a minimum share of charged nodes (placeholder: main focus 50%, layer 20%). While an axis is below its share its weight rises with every node spent elsewhere, and relaxes once met, so builds neither drift nor stack one tag to the exclusion of everything else.
+Each axis also has a minimum share of charged nodes (placeholder: main focus 50%, battlecarriers 30% per focus, layer 20%). The minimums are hard floors: while one is below its share, goals come only from the axes still short of theirs, and the weight of an unmet axis rises with every node spent elsewhere, so builds neither drift nor stack one tag to the exclusion of everything else. Done: `NpcIdentityShares.floorUnmet`, `NpcGoalPursuit`.
+
+Shielded ships that want armour and shield about equally split the layer 50/50 like phase ships. Armour score is the hull's armour over the median of its hull size; shield score is the size's median shield efficiency over the hull's, times its arc over 180 (front) or 360 (omni), capped at 1. When both are at least 0.85 and within 25% of each other the layer splits; otherwise the pick works as above (placeholders). Done: `identity/NpcLayerBalance`, `NpcBuildIdentity.layersFor`.
+
+Phase-layer nodes score nothing on ships that can't phase, rather than the off-layer fraction. Done: `NpcNodeScoring`.
 
 ### Targeting core first
 
@@ -238,6 +250,10 @@ Like vanilla, where ITU or DTC is on almost every warship, every build that isn'
 - If the nearest one costs more than a share of the budget (placeholder half), the build skips it and the payoff comes first.
 
 This replaces the `first` row on Unified Targeting Core with a general step; the column stays for other nodes.
+
+### Shield layer first
+
+Shielded ships whose layer includes shield take shield-layer nodes right after the targeting core and any aura reservation, until the layer's share of the budget is met: Hardened Shields first when it's reachable and legal, then the other shield nodes, by score. Each pick is capped like the targeting core's. Shield Shunt serves the armour layer and is left to its own design. Done: `build/NpcShieldLayerFirst`, the `SHIELD_LAYER` stage in `NpcTreeGeneration`, Hardened Shields serves the shield layer through its existing shield theme tag in `skill_types.json`, so it needs no NPC node tag.
 
 ### Building around elite modifiers
 

@@ -65,6 +65,33 @@ final class NpcIdentityShares {
         return Math.min(MAX_DEFICIT_PRESSURE, NO_PRESSURE + DEFICIT_PRESSURE_PER_NODE * deficitNodes);
     }
 
+    boolean floorUnmet() {
+        return focusShares.entrySet().stream().anyMatch(share -> deficit(share.getValue(), nodesByFocusFamily.getOrDefault(share.getKey(), 0)) > 0f)
+                || layerShares.entrySet().stream().anyMatch(share -> deficit(share.getValue(), nodesByLayer.getOrDefault(share.getKey(), 0)) > 0f);
+    }
+
+    boolean servesUnmetFloor(SkillType candidateType) {
+        for (NpcWeaponFamily family : identity.focusFamiliesServedBy(candidateType)) {
+            if (deficit(focusShares.get(family), nodesByFocusFamily.getOrDefault(family, 0)) > 0f) {
+                return true;
+            }
+        }
+        for (NpcDefenceLayer layer : identity.layersServedBy(candidateType)) {
+            if (deficit(layerShares.get(layer), nodesByLayer.getOrDefault(layer, 0)) > 0f) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    int layerNodes(NpcDefenceLayer layer) {
+        return nodesByLayer.getOrDefault(layer, 0);
+    }
+
+    float layerShare(NpcDefenceLayer layer) {
+        return layerShares.getOrDefault(layer, 0f);
+    }
+
     private float deficit(float minimumShare, int axisNodes) {
         return Math.max(0f, minimumShare * chargedNodes - axisNodes);
     }

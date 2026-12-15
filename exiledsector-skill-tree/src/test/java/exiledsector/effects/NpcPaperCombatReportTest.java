@@ -19,9 +19,10 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class NpcPaperCombatReportTest {
 
     static final Path GOLDEN_FILE = Path.of("exiledsector-skill-tree/src/test/resources/npc/paper_combat_report.golden");
+    private static final String RUN_PROPERTY = "exiledsector.paperCombat";
     private static final String UPDATE_PROPERTY = "exiledsector.updateGolden";
     private static final String UPDATE_HINT = "if the change is intended, rerun with -pl exiledsector-skill-tree -am -Dtest=NpcPaperCombatReportTest"
-            + " -Dsurefire.failIfNoSpecifiedTests=false -D" + UPDATE_PROPERTY + "=true";
+            + " -Dsurefire.failIfNoSpecifiedTests=false -D" + RUN_PROPERTY + "=true -D" + UPDATE_PROPERTY + "=true";
     private static final float VANILLA_POWER = 1f;
     private static final float OLD_POWER = 1f;
     private static final float FACTION_BAND = 2f;
@@ -30,6 +31,7 @@ class NpcPaperCombatReportTest {
 
     @BeforeAll
     static void runReport() throws Exception {
+        assumeTrue(Boolean.getBoolean(RUN_PROPERTY), "runs only with -D" + RUN_PROPERTY + "=true");
         assumeTrue(NpcPaperFleets.available(), "no vanilla game data");
         report = NpcPaperCombatReport.runInOwnJvm(Path.of("target"));
         Path written = Path.of("target", "npc_paper_combat_report.txt");

@@ -66,6 +66,27 @@ class NpcIdentitySharesTest {
     }
 
     @Test
+    void anUnmetFloorAdmitsOnlyGoalsServingTheShortAxisUntilEveryShareIsMet() {
+        NpcIdentityShares shares = new NpcIdentityShares(ballisticShieldIdentity(NpcSupplements.Source.NO_GAPS));
+        SkillType ballistic = tagged("ballistic_node", "ballistic");
+        SkillType shield = tagged("shield_node", "shield");
+        SkillType hull = tagged("hull_node", "hull");
+
+        recordTimes(shares, hull, 4);
+
+        assertTrue(shares.floorUnmet());
+        assertTrue(shares.servesUnmetFloor(ballistic));
+        assertTrue(shares.servesUnmetFloor(shield));
+        assertFalse(shares.servesUnmetFloor(hull));
+
+        recordTimes(shares, ballistic, 8);
+        recordTimes(shares, shield, 3);
+
+        assertFalse(shares.floorUnmet());
+        assertFalse(shares.servesUnmetFloor(ballistic));
+    }
+
+    @Test
     void anAxisThatHoldsItsShareFeelsNoPressureAndPressureIsCapped() {
         NpcIdentityShares held = new NpcIdentityShares(ballisticShieldIdentity(NpcSupplements.Source.NO_GAPS));
         NpcIdentityShares starved = new NpcIdentityShares(ballisticShieldIdentity(NpcSupplements.Source.NO_GAPS));

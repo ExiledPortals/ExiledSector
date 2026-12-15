@@ -126,7 +126,7 @@ final class NpcGoalPursuit {
             return false;
         }
         NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
-        String goalNodeId = pickGoal(reach, goalCandidates(reach, budget.directionAllowance()),
+        String goalNodeId = pickGoal(reach, onUnmetFloor(reach, goalCandidates(reach, budget.directionAllowance())),
                 nodeId -> takenFirst(reach, nodeId) && suitsIdentityFirst(reach.effectiveType(nodeId)));
         if (goalNodeId == null) {
             return false;
@@ -160,7 +160,7 @@ final class NpcGoalPursuit {
             return false;
         }
         NpcReach reach = pathfinder.searchCurrentFit(budget.remaining());
-        List<String> goals = goalCandidates(reach, budget.remaining());
+        List<String> goals = onUnmetFloor(reach, goalCandidates(reach, budget.remaining()));
         if (goals.isEmpty()) {
             return fillOne(reach);
         }
@@ -173,6 +173,15 @@ final class NpcGoalPursuit {
         List<String> candidates = new ArrayList<>(goalCandidates);
         candidates.removeIf(wanted.negate());
         return WeightedPick.pickOrUniform(candidates, nodeId -> scoring.sharpened(scoring.value(reach, nodeId)), context.random());
+    }
+
+    private List<String> onUnmetFloor(NpcReach reach, List<String> goals) {
+        if (!context.identityFloorUnmet()) {
+            return goals;
+        }
+        List<String> flooring = new ArrayList<>(goals);
+        flooring.removeIf(nodeId -> !context.servesUnmetIdentityFloor(reach.effectiveType(nodeId)));
+        return flooring.isEmpty() ? goals : flooring;
     }
 
     private List<String> goalCandidates(NpcReach reach, int allowance) {

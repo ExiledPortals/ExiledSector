@@ -6,6 +6,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponAxis;
 
 import java.util.ArrayList;
@@ -40,6 +41,7 @@ final class NpcFluxLoop {
     private final int reservedOp;
     private final float mountWeightFloor;
     private final Set<String> protectedSlotIds;
+    private final NpcArmamentRules armamentRules;
     private final Set<NpcFluxUnit> emptiedUnits = new LinkedHashSet<>();
 
     record Reading(NpcFluxUnit unit, List<WeaponSpecAPI> weapons, float flux, float cost, float value, NpcFluxStanding standing) {
@@ -50,10 +52,16 @@ final class NpcFluxLoop {
     }
 
     record Setup(NpcFluxJudge judge, NpcFluxMeter meter, NpcFluxBand band, NpcOrdnance ordnance, List<WeaponSpecAPI> palette,
-                 boolean capacitorsFirst, int reservedOp, Set<String> protectedSlotIds) {
+                 boolean capacitorsFirst, int reservedOp, Set<String> protectedSlotIds, NpcArmamentRules armamentRules) {
 
         Setup {
             protectedSlotIds = Set.copyOf(protectedSlotIds);
+            armamentRules = armamentRules == null ? NpcArmamentRules.NONE : armamentRules;
+        }
+
+        Setup(NpcFluxJudge judge, NpcFluxMeter meter, NpcFluxBand band, NpcOrdnance ordnance, List<WeaponSpecAPI> palette, boolean capacitorsFirst,
+              int reservedOp, Set<String> protectedSlotIds) {
+            this(judge, meter, band, ordnance, palette, capacitorsFirst, reservedOp, protectedSlotIds, NpcArmamentRules.NONE);
         }
 
         Setup(NpcFluxJudge judge, NpcFluxMeter meter, NpcFluxBand band, NpcOrdnance ordnance, List<WeaponSpecAPI> palette, boolean capacitorsFirst,
@@ -73,6 +81,7 @@ final class NpcFluxLoop {
         this.capacitorsFirst = setup.capacitorsFirst();
         this.reservedOp = setup.reservedOp();
         this.protectedSlotIds = setup.protectedSlotIds();
+        this.armamentRules = setup.armamentRules();
         float fixedFlux = 0f;
         for (WeaponSpecAPI builtIn : builtInWeapons) {
             fixedFlux += meter.fluxPerSecond(builtIn);
@@ -170,13 +179,14 @@ final class NpcFluxLoop {
     private boolean lightenOne(List<Reading> candidates) {
         List<Reading> removalOrder = new ArrayList<>(candidates);
         removalOrder.sort(REMOVAL_ORDER);
+        List<WeaponSpecAPI> fitted = fittedForRules();
         for (Reading candidate : removalOrder) {
             if (isProtected(candidate)) {
                 continue;
             }
             boolean clearOnly = judge.clearsStrays() && candidate.standing() == NpcFluxStanding.STRAY;
-            WeaponSpecAPI replacement = clearOnly ? null : replacementFor(candidate);
-            if (keepsFocus(candidate, replacement) && keepsMountWeight(candidate, replacement)) {
+            WeaponSpecAPI replacement = clearOnly ? null : replacementFor(candidate, fitted);
+            if (keepsFocus(candidate, replacement) && keepsMountWeight(candidate, replacement) && keepsRules(fitted, candidate, replacement)) {
                 refit(candidate, replacement);
                 return true;
             }
@@ -193,6 +203,10 @@ final class NpcFluxLoop {
     }
 
     WeaponSpecAPI replacementFor(Reading candidate) {
+        return replacementFor(candidate, fittedForRules());
+    }
+
+    private WeaponSpecAPI replacementFor(Reading candidate, List<WeaponSpecAPI> fitted) {
         NpcWeaponFamily family = sharedFamily(candidate.weapons());
         if (family == null) {
             return null;
@@ -210,7 +224,8 @@ final class NpcFluxLoop {
             }
             float flux = meter.fluxPerSecond(offered);
             float cost = ordnance.weaponCost(offered, variant);
-            if (!Float.isFinite(flux) || cost * mounts >= candidate.cost() || flux * mounts >= candidate.flux() || !fitsEverySlot(candidate.unit(), offered)) {
+            if (!Float.isFinite(flux) || cost * mounts >= candidate.cost() || flux * mounts >= candidate.flux() || !fitsEverySlot(candidate.unit(), offered)
+                    || !keepsRules(fitted, candidate, offered)) {
                 continue;
             }
             float valuePerFlux = flux > 0f ? judge.valueOf(offered) / flux : Float.MAX_VALUE;
@@ -253,6 +268,26 @@ final class NpcFluxLoop {
         int removed = (int) candidate.weapons().stream().filter(judge::isFocus).count();
         int added = judge.isFocus(replacement) ? candidate.weapons().size() : 0;
         return focusWeapons - removed + added > 0;
+    }
+
+    private List<WeaponSpecAPI> fittedForRules() {
+        return armamentRules == NpcArmamentRules.NONE ? List.of() : NpcArmamentRules.fittedWeapons(variant);
+    }
+
+    private boolean keepsRules(Reading candidate, WeaponSpecAPI replacement) {
+        return keepsRules(fittedForRules(), candidate, replacement);
+    }
+
+    private boolean keepsRules(List<WeaponSpecAPI> before, Reading candidate, WeaponSpecAPI replacement) {
+        if (armamentRules == NpcArmamentRules.NONE) {
+            return true;
+        }
+        List<WeaponSpecAPI> after = new ArrayList<>(before);
+        candidate.weapons().forEach(after::remove);
+        if (replacement != null) {
+            candidate.weapons().forEach(weapon -> after.add(replacement));
+        }
+        return armamentRules.keeps(before, after);
     }
 
     private boolean keepsMountWeight(Reading candidate, WeaponSpecAPI replacement) {
@@ -368,6 +403,7 @@ final class NpcFluxLoop {
         int vents = variant.getNumFluxVents();
         int capacitors = variant.getNumFluxCapacitors();
         boolean alreadyOverBand = !candidates().isEmpty();
+        List<WeaponSpecAPI> before = NpcArmamentRules.fittedWeapons(variant);
         for (String slotId : unit.slotIds()) {
             variant.addWeapon(slotId, offered.getWeaponId());
         }
@@ -381,7 +417,7 @@ final class NpcFluxLoop {
         }
         boolean addsNoFlux = meter.fluxPerSecond(offered) <= 0f && variant.getNumFluxVents() == vents;
         boolean keepsBand = candidates().isEmpty() || alreadyOverBand && addsNoFlux;
-        if (spareOp() < 0 || !keepsBand) {
+        if (spareOp() < 0 || !keepsBand || !armamentRules.keeps(before, NpcArmamentRules.fittedWeapons(variant))) {
             unit.slotIds().forEach(variant::clearSlot);
             variant.setNumFluxVents(vents);
             variant.setNumFluxCapacitors(capacitors);
@@ -406,6 +442,7 @@ final class NpcFluxLoop {
 
     private void trimToOrdnance() {
         spendSpareOrdnance();
+        removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsArmed(reading) && keepsRules(reading, null));
         removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsArmed(reading));
         removeWhile(this::overHullOrdnance, reading -> !inProtectedSlot(reading) && keepsArmed(reading));
         removeWhile(this::overHullOrdnance, this::keepsArmed);

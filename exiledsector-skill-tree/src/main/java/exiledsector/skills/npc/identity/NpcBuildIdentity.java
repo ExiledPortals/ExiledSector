@@ -34,7 +34,7 @@ public final class NpcBuildIdentity {
     static final float BATTLECARRIER_GUN_SHARE = 1f / 3f;
     static final float MAIN_FOCUS_SHARE = 0.5f;
     static final float BATTLECARRIER_FOCUS_SHARE = 0.3f;
-    static final float LAYER_SHARE = 0.2f;
+    public static final float LAYER_SHARE = 0.2f;
     static final float PHASE_SHARE_OF_PHASE_LAYER = 0.5f;
     static final float SUPPORT_POINT_DEFENSE_SHARE = 0.25f;
     static final float MISSILE_FOCUS_WEIGHT = 0.5f;
@@ -77,8 +77,13 @@ public final class NpcBuildIdentity {
 
     public NpcBuildIdentity withRole(NpcRole role, ShipProfile profile, boolean safetyOverridesBuild, Random random,
                                      NpcSupplements.Source supplementSource) {
+        return withRole(role, profile, safetyOverridesBuild, random, supplementSource, false);
+    }
+
+    public NpcBuildIdentity withRole(NpcRole role, ShipProfile profile, boolean safetyOverridesBuild, Random random,
+                                     NpcSupplements.Source supplementSource, boolean balancedLayer) {
         NpcRangeBand rangeBand = frame == Frame.PURE_CARRIER ? NpcRangeBand.NONE : safetyOverridesBuild ? NpcRangeBand.CLOSE : NpcRangeBand.LONG;
-        NpcBuildIdentity withoutSupplements = new NpcBuildIdentity(frame, focusFamilies, layersFor(profile, role, random), rangeBand,
+        NpcBuildIdentity withoutSupplements = new NpcBuildIdentity(frame, focusFamilies, layersFor(profile, role, random, balancedLayer), rangeBand,
                 safetyOverridesBuild, NpcSupplements.NONE);
         NpcSupplements fittedSupplements = supplementSource.supplementsFor(withoutSupplements, role == null ? null : role.id());
         return new NpcBuildIdentity(frame, focusFamilies, withoutSupplements.layerWeights, rangeBand, safetyOverridesBuild, fittedSupplements);
@@ -154,12 +159,15 @@ public final class NpcBuildIdentity {
         return gunWeight >= BATTLECARRIER_GUN_SHARE * totalWeight ? Frame.BATTLECARRIER : Frame.PURE_CARRIER;
     }
 
-    private static Map<NpcDefenceLayer, Float> layersFor(ShipProfile profile, NpcRole role, Random random) {
+    private static Map<NpcDefenceLayer, Float> layersFor(ShipProfile profile, NpcRole role, Random random, boolean balancedLayer) {
         if (NpcRoleFact.PHASE.valueFor(profile, NpcWeaponShare.NONE) > 0f) {
             return Map.of(NpcDefenceLayer.PHASE, PHASE_SHARE_OF_PHASE_LAYER, NpcDefenceLayer.ARMOUR, 1f - PHASE_SHARE_OF_PHASE_LAYER);
         }
         if (NpcRoleFact.SHIELD.valueFor(profile, NpcWeaponShare.NONE) <= 0f) {
             return Map.of(NpcDefenceLayer.ARMOUR, 1f);
+        }
+        if (balancedLayer) {
+            return Map.of(NpcDefenceLayer.SHIELD, NpcLayerBalance.SPLIT_LAYER_SHARE, NpcDefenceLayer.ARMOUR, 1f - NpcLayerBalance.SPLIT_LAYER_SHARE);
         }
         if (!NpcRoleFact.heavilyArmoured(profile)) {
             return Map.of(NpcDefenceLayer.SHIELD, 1f);
@@ -270,6 +278,10 @@ public final class NpcBuildIdentity {
     public boolean anchorsOn(SkillType payoffType) {
         FamilyFit familyFit = familyFit(payoffType);
         return (familyFit == FamilyFit.FOCUS || familyFit == FamilyFit.GENERAL) && layerFit(payoffType) != Fit.OFF;
+    }
+
+    public boolean serves(SkillType type, NpcDefenceLayer layer) {
+        return NpcDefenceLayer.servedBy(keysOf(type)).contains(layer);
     }
 
     public Fit layerFit(SkillType type) {

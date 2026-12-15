@@ -7,6 +7,7 @@ public record NpcBuildStep(String nodeId, String outcome) {
     public static final String PATH_TO_GOAL = "allocated: path to goal";
     public static final String PAYOFF = "allocated: role payoff";
     public static final String TARGETING_CORE = "allocated: targeting core";
+    public static final String SHIELD_LAYER = "allocated: shield layer first";
     public static final String SAFETY_OVERRIDES = "allocated: safety overrides build";
     public static final String FLUX_RESERVATION = "allocated: flux reservation for granted auras";
     public static final String PATH_TO_FLUX_RESERVATION = "allocated: path to flux reservation";

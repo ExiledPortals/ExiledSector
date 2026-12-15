@@ -8,9 +8,14 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcOpCostStats;
+import exiledsector.skills.npc.weapon.NpcArmamentRules;
+import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
+import exiledsector.skills.npc.weapon.NpcWeaponRange;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 public final class NpcFluxBalance {
@@ -97,6 +102,30 @@ public final class NpcFluxBalance {
         member.setStatUpdateNeeded(true);
     }
 
+    public static Set<NpcArmamentRules.Rule> enforceArmamentRules(FleetMemberAPI member, NpcFluxFit fit, String jobId,
+                                                             Set<NpcWeaponFamily> focusFamilies) {
+        ShipVariantAPI fitted = member.getVariant();
+        if (fitted == null || fitted.getHullSpec() == null || !fit.fitted(fitted)) {
+            return Set.of();
+        }
+        NpcOpCostStats.refresh(fitted);
+        NpcArmamentRules rules = armamentRulesOf(member, focusFamilies, jobId);
+        NpcFluxJudge judge = NpcFluxJudge.of(jobId, NpcWeaponProfiles.fittedWeaponIds(fitted), focusFamilies, fit.quality());
+        NpcArmamentRepair.Setup setup = new NpcArmamentRepair.Setup(judge, fit.ordnance(), fit.palette(), fit.protectedSlotIds(), rules,
+                fitted.getHullSpec().isPhase());
+        Set<NpcArmamentRules.Rule> broken = new NpcArmamentRepair(fitted, NpcFluxUnit.of(fitted, fit.asymmetric()), setup).repair();
+        member.setStatUpdateNeeded(true);
+        return broken;
+    }
+
+    public static NpcArmamentRules armamentRulesOf(FleetMemberAPI member, Set<NpcWeaponFamily> focusFamilies, String jobId) {
+        if (member.getStats() == null || member.getVariant() == null) {
+            return NpcArmamentRules.of(focusFamilies, jobId, NpcWeaponRange.UNMODIFIED);
+        }
+        member.updateStats();
+        return NpcArmamentRules.of(focusFamilies, jobId, NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant()));
+    }
+
     static int balance(FleetMemberAPI member, NpcFluxBaseline baseline, NpcFluxImprint imprint, NpcFluxFit fit, int reservedOp) {
         ShipVariantAPI fitted = member.getVariant();
         if (fitted == null) {
@@ -108,7 +137,7 @@ public final class NpcFluxBalance {
         NpcFluxJudge judge = NpcFluxJudge.of(baseline.jobId(), baseline.fittedWeaponIds(), baseline.focusFamilies(), fit.quality());
         boolean capacitorsFirst = baseline.phase() || baseline.reservesCapacity();
         NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp,
-                fit.protectedSlotIds());
+                fit.protectedSlotIds(), armamentRulesOf(member, baseline.focusFamilies(), baseline.jobId()));
         int unspentOp = new NpcFluxLoop(fitted, NpcFluxUnit.of(fitted, fit.asymmetric()), NpcFluxUnit.builtInWeapons(fitted), setup).run();
         member.setStatUpdateNeeded(true);
         return unspentOp;

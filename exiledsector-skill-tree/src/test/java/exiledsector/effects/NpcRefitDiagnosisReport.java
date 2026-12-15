@@ -1,13 +1,18 @@
 package exiledsector.effects;
 
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.npc.combat.PaperShip;
+import exiledsector.skills.npc.identity.NpcLayerBalance;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.weapon.NpcArmamentRules;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -80,10 +85,21 @@ public final class NpcRefitDiagnosisReport {
         private int safetyOverridesShips;
         private int shipsLosingHullMods;
         private final Map<String, Integer> lostHullMods = new TreeMap<>();
+        private final Map<String, Integer> unmetRules = new TreeMap<>();
+        private final List<Float> mountFocusShare = new ArrayList<>();
+        private int ships;
+        private int mixShips;
+        private int splitLayerShips;
 
         void add(NpcPaperFleets.ShipOrdnance ordnance, PaperShip ship, NpcRefitSense.ShipSense sense, NpcPaperFleets.ShipOrdnance vanillaOrdnance,
                  String fit, String vanillaFit) {
             slotsEmptiedFromVanilla.add((float) (fittedSlots(vanillaFit) - fittedSlots(fit)));
+            NpcHardRuleCheck hardRules = ordnance.hardRules();
+            ships++;
+            mixShips += hardRules.mixJob() ? 1 : 0;
+            splitLayerShips += hardRules.splitLayer() ? 1 : 0;
+            mountFocusShare.add(hardRules.mountFocusShare());
+            hardRules.unmet().forEach(rule -> unmetRules.merge(rule, 1, Integer::sum));
             unspentOp.add(ordnance.unspent());
             treeOp.add((float) ordnance.treeOp());
             overBudgetOp.add(Math.max(0f, ordnance.treeOp() - ordnance.unspent()));
@@ -290,12 +306,44 @@ public final class NpcRefitDiagnosisReport {
                 "%-16s %-15s %8.1f %8.1f %8.1f %6.1f %6.1f %6.0f %9.0f %9.2f %9.1f %6.2f %4d %5d  %s%n", factionId, fitter.label, mean(tally.unspentOp),
                 mean(tally.treeOp), mean(tally.overBudgetOp), mean(tally.ventsAndCapacitors), mean(tally.unspentAfterTree), mean(tally.dissipation), mean(tally.sustainedDps), mean(tally.fluxPerDissipation),
                 mean(tally.treeNodesDifferingFromVanilla), mean(tally.slotsEmptiedFromVanilla), tally.safetyOverridesShips, tally.shipsLosingHullMods, tally.topLostHullMods()))));
+        text.append("\nHard rules at ").append(SWEEP_NODE_COUNT).append(" nodes: ships breaking each rule on their final fit and tree. range spread: "
+                + "anti-ship guns more than ").append((int) NpcArmamentRules.RANGE_SPREAD).append(" range apart; damage mix: a line, anchor or strike ship "
+                + "missing shield pressure or armour cracking (mix ships: how many need it); main family: focus family below ")
+                .append(percent(NpcArmamentRules.MAIN_FAMILY_MOUNT_SHARE)).append(" of anti-ship mount weight; tree focus: fewer focus nodes than the "
+                + "focus share of the tree; shield layer and hardened shields: shielded ships leaning shield (more shield than armour nodes, or split) "
+                + "below the layer share or without Hardened Shields. focus mounts: mean focus share of anti-ship mount weight.\n");
+        List<String> ruleNames = List.of("range spread", "damage mix", "main family", NpcHardRuleCheck.TREE_FOCUS, NpcHardRuleCheck.SHIELD_LAYER,
+                NpcHardRuleCheck.HARDENED_SHIELDS);
+        text.append(String.format(Locale.ROOT, "%-16s %-15s %5s %5s %5s %12s %10s %11s %10s %12s %16s %12s%n", "faction", "fit", "ships", "mix",
+                "split", "range spread", "damage mix", "main family", "tree focus", "shield layer", "hardened shields", "focus mounts"));
+        fitsByFaction.forEach((factionId, tallies) -> List.of(Fitter.VANILLA, Fitter.FULL).forEach(fitter -> {
+            FitTally tally = tallies.get(fitter);
+            text.append(String.format(Locale.ROOT, "%-16s %-15s %5d %5d %5d", factionId, fitter.label, tally.ships, tally.mixShips, tally.splitLayerShips));
+            ruleNames.forEach(rule -> text.append(String.format(Locale.ROOT, " %" + Math.max(10, rule.length()) + "d", tally.unmetRules.getOrDefault(rule, 0))));
+            text.append(String.format(Locale.ROOT, " %12s%n", percent(mean(tally.mountFocusShare))));
+        }));
+        text.append("\nSplit-layer hulls (armour and shield both at least ").append(NpcLayerBalance.BALANCED_MINIMUM_SCORE)
+                .append(" of their size's median and within ").append(percent(NpcLayerBalance.BALANCED_SCORE_RATIO - 1f))
+                .append(" of each other), with armour and shield scores:\n").append(splitLayerHulls());
         text.append("\n").append(SIDE_BY_SIDE_FACTION).append(" ships side by side at ").append(SWEEP_NODE_COUNT)
                 .append(" nodes (fit: slot=weapon | hull mods | wings | vents and capacitors):\n");
         text.append(sideBySide);
         text.append("\nShips at ").append(SWEEP_NODE_COUNT).append(" nodes whose flux balance (c) or audit (d) leaves fewer mounts filled than "
                 + "their fit before the balance (b):\n");
         return text.append(emptiedMounts.isEmpty() ? "none\n" : emptiedMounts).toString();
+    }
+
+    private static String splitLayerHulls() {
+        List<ShipHullSpecAPI> hulls = new ArrayList<>(Global.getSettings().getAllShipHullSpecs());
+        hulls.sort(Comparator.comparing((ShipHullSpecAPI hull) -> hull.getHullSize()).thenComparing(ShipHullSpecAPI::getHullId));
+        StringBuilder lines = new StringBuilder();
+        for (ShipHullSpecAPI hull : hulls) {
+            if (NpcLayerBalance.balanced(hull)) {
+                lines.append(String.format(Locale.ROOT, "    %-14s %-24s armour %.2f  shield %.2f%n", hull.getHullSize(), hull.getHullId(),
+                        NpcLayerBalance.armourScore(hull), NpcLayerBalance.shieldScore(hull)));
+            }
+        }
+        return lines.isEmpty() ? "    none\n" : lines.toString();
     }
 
     private static float mean(List<Float> values) {

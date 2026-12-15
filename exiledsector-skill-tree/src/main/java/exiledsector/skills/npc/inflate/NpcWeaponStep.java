@@ -17,9 +17,13 @@ import exiledsector.loot.FleetFactions;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.flux.NpcFluxFit;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
+import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
@@ -43,6 +47,7 @@ final class NpcWeaponStep {
     private final NpcBuildQuality buildQuality;
     private final Map<FleetMemberAPI, ShipFit> fitsByMember = new LinkedHashMap<>();
     private final Map<FleetMemberAPI, List<AvailableWeapon>> palettesByMember = new HashMap<>();
+    private final Map<FleetMemberAPI, NpcArmamentRules> armamentRulesByMember = new HashMap<>();
 
     record ShipFit(FleetMemberAPI member, ShipVariantAPI template, NpcTemplateHullMods offeredHullMods, List<NpcPaletteBias> paletteBiases,
                    boolean asymmetric) {
@@ -74,7 +79,7 @@ final class NpcWeaponStep {
 
     void splash(Collection<FleetMemberAPI> fittedMembers, FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
         List<ShipFit> fittedShips = fitsByMember.values().stream().filter(shipFit -> fittedMembers.contains(shipFit.member())).toList();
-        NpcShipSplashes splashes = new NpcShipSplashes(fleet, buildQuality, new NpcCommanderOrdnance(fleet.getCommander()));
+        NpcShipSplashes splashes = new NpcShipSplashes(fleet, buildQuality, new NpcCommanderOrdnance(fleet.getCommander()), this::armamentRulesFor);
         splashes.place(fittedShips, paletteFaction, fleetQuality, params);
     }
 
@@ -93,8 +98,9 @@ final class NpcWeaponStep {
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
             Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
-            NpcFluxBalance.afterFit(shipFit.member(),
-                    NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality, swappedSlotIds));
+            NpcFluxFit fluxFit = NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality, swappedSlotIds);
+            NpcFluxBalance.enforceArmamentRules(shipFit.member(), fluxFit, jobOf(shipFit.member()), focusFamiliesOf(shipFit));
+            NpcFluxBalance.afterFit(shipFit.member(), fluxFit);
         }
     }
 
@@ -106,6 +112,21 @@ final class NpcWeaponStep {
         boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
         return new ShipFit(member, template, NpcTemplateHullMods.of(template),
                 NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality)), asymmetric);
+    }
+
+    NpcArmamentRules armamentRulesFor(FleetMemberAPI member) {
+        return armamentRulesByMember.computeIfAbsent(member, fitted -> NpcFluxBalance.armamentRulesOf(fitted, focusFamiliesOf(fitFor(fitted)),
+                jobOf(fitted)));
+    }
+
+    private String jobOf(FleetMemberAPI member) {
+        return NpcShipJobs.jobFor(fleet, member, doctrine);
+    }
+
+    private static Set<NpcWeaponFamily> focusFamiliesOf(ShipFit shipFit) {
+        FleetMemberAPI member = shipFit.member();
+        ShipVariantAPI stock = shipFit.template() != null ? shipFit.template() : member.getVariant();
+        return NpcBuildIdentity.focusOf(NpcWeaponShare.of(stock), NpcHullFrame.of(member, ShipProfile.of(member))).focusFamilies();
     }
 
     NpcFluxFit rebuiltFluxFit(FleetMemberAPI member, List<WeaponSpecAPI> knownWeapons) {

@@ -2,6 +2,7 @@ package exiledsector.skills.npc.build;
 
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcLayerBalance;
 import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.weapon.NpcFittedSupplements;
@@ -11,7 +12,7 @@ import java.util.Random;
 
 final class NpcTreeGeneration {
 
-    private enum Stage { GRANTS, HULL_MODS, ROLES, TARGETING_CORE, FLUX_RESERVATION, PAYOFF, FIRST_GOALS, GOALS, DONE }
+    private enum Stage { GRANTS, HULL_MODS, ROLES, TARGETING_CORE, FLUX_RESERVATION, SHIELD_LAYER, PAYOFF, FIRST_GOALS, GOALS, DONE }
 
     private final NpcBuildContext context;
     private final List<String> grantedNodeIds;
@@ -22,6 +23,8 @@ final class NpcTreeGeneration {
     private final NpcPathAllocator allocator;
     private final NpcGoalPursuit goals;
     private final NpcTargetingCore targetingCore;
+    private final NpcShieldLayerFirst shieldLayerFirst;
+    private final boolean balancedLayer;
     private final NpcReservationFirst reservationFirst;
     private final NpcSupplements.Source supplementSource;
     private NpcHullModConversion hullModConversion;
@@ -39,7 +42,9 @@ final class NpcTreeGeneration {
         this.allocator = new NpcPathAllocator(context, pathfinder, fit, budget);
         this.goals = new NpcGoalPursuit(context, budget, scoring, pathfinder, allocator);
         this.targetingCore = new NpcTargetingCore(context, budget, scoring, pathfinder, allocator, request);
+        this.shieldLayerFirst = new NpcShieldLayerFirst(context, budget, scoring, pathfinder, allocator);
         this.reservationFirst = new NpcReservationFirst(context, budget, pathfinder, allocator, request.buildQuality());
+        this.balancedLayer = NpcLayerBalance.balanced(request.hullId());
         this.supplementSource = new NpcFittedSupplements(request.fittedWeaponIds(), request.buildQuality(), request.jobId());
     }
 
@@ -62,7 +67,7 @@ final class NpcTreeGeneration {
                 boolean safetyOverrides = targetingCore.decideSafetyOverrides(primaryRole);
                 roleChoice.chooseSecondary(safetyOverrides);
                 NpcBuildIdentity identity = context.identity().withRole(primaryRole, context.profile(), safetyOverrides, context.random(),
-                        supplementSource);
+                        supplementSource, balancedLayer);
                 context.installIdentity(identity);
                 context.log(context.rootId(), NpcBuildStep.IDENTITY_CHOSEN + identity.describe());
                 roleChoice.focusScoring(identity.band());
@@ -74,6 +79,11 @@ final class NpcTreeGeneration {
             }
             case FLUX_RESERVATION -> {
                 if (!reservationFirst.takeNext()) {
+                    stage = Stage.SHIELD_LAYER;
+                }
+            }
+            case SHIELD_LAYER -> {
+                if (!shieldLayerFirst.takeNext()) {
                     stage = Stage.PAYOFF;
                 }
             }

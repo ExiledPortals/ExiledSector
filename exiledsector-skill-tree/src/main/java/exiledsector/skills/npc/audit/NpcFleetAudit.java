@@ -151,7 +151,8 @@ public final class NpcFleetAudit {
         NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(member.getVariant()), NpcHullFrame.of(member, ShipProfile.of(member)));
         NpcAuditSwapPlanner.ShipToPlan ship = new NpcAuditSwapPlanner.ShipToPlan(member.getVariant(), NpcTemplateHullMods.templateOf(member),
                 NpcFleetInflater.fitsAsymmetric(fleet, member), focus.focusFamilies(), NpcFleetInflater.ordnanceOf(fleet), inflater.knownWeapons(fleet),
-                treeOpOf(fleet.getMemoryWithoutUpdate(), member));
+                treeOpOf(fleet.getMemoryWithoutUpdate(), member),
+                NpcFluxBalance.armamentRulesOf(member, focus.focusFamilies(), NpcShipJobs.stored(fleet.getMemoryWithoutUpdate(), member)));
         return NpcAuditSwapPlanner.plan(audited, member.getId(), goal, keptPassing, ship);
     }
 

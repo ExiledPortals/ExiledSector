@@ -4,10 +4,12 @@ import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcRelevance;
+import exiledsector.skills.npc.ship.NpcRoleFact;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -65,6 +67,9 @@ final class NpcNodeScoring {
         if (effectiveType == null) {
             return NpcRelevance.UNTHEMED;
         }
+        if (phaseNodeOnShipThatCannotPhase(effectiveType)) {
+            return 0d;
+        }
         NpcAffinityValue affinityValue = context.affinityValue();
         if (affinityValue.isAffinityTravel(effectiveType)) {
             return affinityValue.score(effectiveType, this::scaledNodeWorth);
@@ -74,16 +79,24 @@ final class NpcNodeScoring {
     }
 
     boolean shuns(SkillNode node, SkillType option) {
+        SkillType effectiveType = AllocatedNode.planned(node, option).effectiveType();
+        if (effectiveType != null && phaseNodeOnShipThatCannotPhase(effectiveType)) {
+            return true;
+        }
         if (quality.takesOffFocusNodes() || !context.hasFullIdentity()) {
             return false;
         }
-        SkillType effectiveType = AllocatedNode.planned(node, option).effectiveType();
         return effectiveType != null && offFocus(effectiveType);
     }
 
     boolean suppliesGoal(SkillNode node, SkillType option) {
         SkillType effectiveType = AllocatedNode.planned(node, option).effectiveType();
-        return effectiveType == null || !offFocus(effectiveType);
+        return effectiveType == null || !offFocus(effectiveType) && !phaseNodeOnShipThatCannotPhase(effectiveType);
+    }
+
+    private boolean phaseNodeOnShipThatCannotPhase(SkillType effectiveType) {
+        return NpcRoleFact.PHASE.valueFor(context.profile(), context.weaponShare()) <= 0f
+                && context.identity().serves(effectiveType, NpcDefenceLayer.PHASE);
     }
 
     private boolean offFocus(SkillType effectiveType) {

@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -17,12 +18,14 @@ import exiledsector.skills.npc.splash.NpcSplashPool;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.weapon.NpcArmamentRules;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
 
 final class NpcShipSplashes {
 
@@ -31,15 +34,21 @@ final class NpcShipSplashes {
     private final CampaignFleetAPI fleet;
     private final NpcBuildQuality buildQuality;
     private final NpcOrdnance ordnance;
+    private final Function<FleetMemberAPI, NpcArmamentRules> armamentRules;
 
     private record Target(ShipVariantAPI variant, ShipVariantAPI template, NpcSlotPairs pairs, WeaponSlotAPI slot, WeaponSpecAPI desired,
                           WeaponSpecAPI fitted) {
     }
 
     NpcShipSplashes(CampaignFleetAPI fleet, NpcBuildQuality buildQuality, NpcOrdnance ordnance) {
+        this(fleet, buildQuality, ordnance, member -> NpcArmamentRules.NONE);
+    }
+
+    NpcShipSplashes(CampaignFleetAPI fleet, NpcBuildQuality buildQuality, NpcOrdnance ordnance, Function<FleetMemberAPI, NpcArmamentRules> armamentRules) {
         this.fleet = fleet;
         this.buildQuality = buildQuality;
         this.ordnance = ordnance;
+        this.armamentRules = armamentRules;
     }
 
     void place(Collection<NpcWeaponStep.ShipFit> shipFits, FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
@@ -66,7 +75,7 @@ final class NpcShipSplashes {
 
     boolean hasRoom(NpcWeaponStep.ShipFit shipFit, List<NpcSplashPool.Candidate> candidates, int maxTier) {
         for (Target target : targetsOf(shipFit)) {
-            if (!affordableSplashes(target, slotsToSwap(target, shipFit.asymmetric()), candidates, maxTier).isEmpty()) {
+            if (!affordableSplashes(target, slotsToSwap(target, shipFit.asymmetric()), candidates, maxTier, rulesFor(shipFit, target)).isEmpty()) {
                 return true;
             }
         }
@@ -78,7 +87,7 @@ final class NpcShipSplashes {
         Collections.shuffle(targets, random);
         for (Target target : targets) {
             List<WeaponSlotAPI> slots = slotsToSwap(target, shipFit.asymmetric());
-            NpcSplashPool.Candidate pick = NpcSplashes.pick(affordableSplashes(target, slots, candidates, maxTier), random);
+            NpcSplashPool.Candidate pick = NpcSplashes.pick(affordableSplashes(target, slots, candidates, maxTier, rulesFor(shipFit, target)), random);
             if (pick != null) {
                 NpcSlotSwap.swap(ordnance, target.variant(), pick.spec(), slots);
                 return true;
@@ -102,13 +111,30 @@ final class NpcShipSplashes {
         return targets;
     }
 
+    private NpcArmamentRules rulesFor(NpcWeaponStep.ShipFit shipFit, Target target) {
+        return target.variant() == shipFit.member().getVariant() ? armamentRules.apply(shipFit.member()) : NpcArmamentRules.NONE;
+    }
+
+    private static boolean keepsRules(NpcArmamentRules rules, Target target, WeaponSpecAPI splash, List<WeaponSlotAPI> slots) {
+        if (rules == NpcArmamentRules.NONE) {
+            return true;
+        }
+        List<WeaponSpecAPI> before = NpcArmamentRules.fittedWeapons(target.variant());
+        List<WeaponSpecAPI> after = new ArrayList<>(before);
+        for (WeaponSlotAPI slot : slots) {
+            after.remove(target.variant().getWeaponSpec(slot.getId()));
+            after.add(splash);
+        }
+        return rules.keeps(before, after);
+    }
+
     private List<NpcSplashes.Weighted> affordableSplashes(Target target, List<WeaponSlotAPI> slots, List<NpcSplashPool.Candidate> candidates,
-                                                          int maxTier) {
+                                                          int maxTier, NpcArmamentRules rules) {
         List<NpcSplashes.Weighted> affordable = new ArrayList<>();
         for (NpcSplashes.Weighted weighted : NpcSplashes.candidatesFor(new NpcSplashes.SlotToSplash(target.slot(), target.desired(),
                 target.fitted()), candidates, maxTier)) {
             if (fitsEverySlot(weighted.candidate().spec(), slots) && NpcSlotSwap.affordable(ordnance, target.variant(), weighted.candidate().spec(),
-                    slots)) {
+                    slots) && keepsRules(rules, target, weighted.candidate().spec(), slots)) {
                 affordable.add(weighted);
             }
         }

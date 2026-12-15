@@ -137,6 +137,16 @@ class NpcNodeScoringTest {
     }
 
     @Test
+    void aPhaseNodeScoresNothingAndIsShunnedOnAShipThatCannotPhase() {
+        SkillType phaseNode = registered(type("phase_node", SkillTier.SMALL).tags(List.of("phase")).build());
+        Scorer shieldBuild = scorerDefendingWith(SHIELDED_CRUISER, NpcDefenceLayer.SHIELD);
+        SkillNode node = TestTrees.unregistered("phase_node_node", phaseNode);
+
+        assertEquals(0d, shieldBuild.score(phaseNode));
+        assertTrue(shieldBuild.scoring().shuns(node, null));
+    }
+
+    @Test
     void affinityTravelTowardAnOffLayerScaledNodeEarnsTheCutWorth() {
         SkillType scaledArmour = registered(type("scaled_armour", SkillTier.NOTABLE).tags(List.of("armour"))
                 .effects(List.of(new SkillTypeEffect(SpecialSkillEffect.ARMOR_PERCENT_PER_LOW_TECH_AFFINITY, 5f))).build());

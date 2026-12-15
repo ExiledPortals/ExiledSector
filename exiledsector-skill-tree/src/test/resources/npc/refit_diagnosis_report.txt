@@ -2,183 +2,216 @@ NPC refit diagnosis at FACTION quality: each power is the DP multiple of the sam
 Rungs: (a) our weapon step only, no splashes, flux balance or audit; (b) a + splashes; (c) b + flux balance; (d) c + audit, the full pipeline.
 
 faction          25n a weapon step 25n b +splashes 25n c +flux bal    25n d +audit 40n a weapon step 40n b +splashes 40n c +flux bal    40n d +audit
-hegemony                    1.01            1.01            1.09            1.13            1.02            1.02            0.97            0.99
-tritachyon                  1.05            1.05            0.99            0.99            0.92            0.92            0.93            0.98
-luddic_church               0.94            0.94            1.02            1.02            0.87            0.87            0.97            0.97
-sindrian_diktat             0.73            0.73            0.72            0.70            0.73            0.73            0.73            0.65
-persean                     1.00            0.94            0.91            0.74            0.73            0.70            0.73            0.77
-independent                 0.94            0.94            0.92            0.85            0.94            0.94            0.86            0.78
-pirates                     1.00            1.01            1.08            1.08            1.13            1.12            1.13            1.13
+hegemony                    1.01            1.01            1.07            1.13            1.00            1.00            1.06            1.09
+tritachyon                  0.60            0.60            0.62            0.62            0.75            0.75            0.78            0.79
+luddic_church               1.03            1.03            1.04            1.04            0.88            0.88            0.90            0.90
+sindrian_diktat             0.89            0.89            0.90            0.87            0.94            0.94            0.99            0.87
+persean                     1.01            0.95            0.94            0.89            0.74            0.73            0.78            1.11
+independent                 0.97            0.97            0.98            0.94            0.96            0.96            1.00            0.96
+pirates                     0.88            0.91            0.97            0.97            0.90            0.89            0.85            0.85
 
 Flux balance target sweep at 25 nodes, rung (d): every balancing ship's band limit (weapon flux per second over dissipation) set to the column's value instead of its own (1.2 steady, 1.5 close range or Safety Overrides, 1.0 phase or battlecarrier). Same power as the ladder.
 faction               own     0.75     0.90     1.00     1.10     1.25
-hegemony             1.13     1.02     1.23     1.13     1.11     1.13
-tritachyon           0.99     1.01     1.01     0.97     1.00     1.00
-luddic_church        1.02     1.08     1.01     1.00     1.02     1.02
-sindrian_diktat      0.70     0.61     0.58     0.63     0.69     0.70
-persean              0.74     0.79     0.80     0.83     0.79     0.79
-independent          0.85     0.77     0.87     0.88     0.85     0.86
-pirates              1.08     1.11     1.02     1.11     1.06     1.08
+hegemony             1.13     1.03     1.13     1.13     1.14     1.01
+tritachyon           0.62     0.61     0.61     0.62     0.63     0.62
+luddic_church        1.04     1.15     1.04     1.04     1.04     1.04
+sindrian_diktat      0.87     0.69     0.92     0.81     0.83     0.95
+persean              0.89     0.94     0.89     0.89     0.89     0.91
+independent          0.94     0.88     0.90     0.95     0.94     0.94
+pirates              0.97     1.01     0.86     0.88     0.91     0.89
 
 Fits at 25 nodes, mean per ship: OP left unspent (hull OP less the fit's OP cost), the tree's OP cost (paid nodes times the hull size's node cost), OP over budget once the tree is paid, OP on vents and capacitors, OP left once the tree is paid, dissipation, sustained anti-ship DPS (guns throttled to dissipation, missiles by ammo regeneration), gun flux over dissipation, tree nodes the vanilla fit's tree has that this fit's tree lacks, weapon slots the vanilla fit fills that this fit leaves empty, ships with Safety Overrides (the hull mod or the tree's Safety Overrides node, which replaces it), and ships missing a hull mod the vanilla fit has.
 faction          fit              unspent  tree OP     over    v+c   left   diss  sust DPS flux/diss node diff  empty   SO  lost  lost hull mods
-hegemony         vanilla autofit     39.4     39.4      0.0   28.4    0.0    593      1509      1.44       0.0   0.00    0     0  
-hegemony         ours (a)            39.5     39.5      0.0   28.3    0.0    579      1563      1.43      11.4   0.00    0     0  
-hegemony         ours (b)            39.5     39.5      0.0   28.3    0.0    579      1563      1.43      11.4   0.00    0     0  
-hegemony         ours (c)            39.5     39.5      0.0   29.6    0.0    619      1900      1.18      11.4   0.04    0     0  
-hegemony         ours (d)            39.6     39.6      0.0   29.7    0.0    620      1903      1.18      11.4   0.04    0     0  
-tritachyon       vanilla autofit     31.1     31.1      0.0   22.4    0.0    822       654      1.31       0.0   0.00    0     0  
-tritachyon       ours (a)            31.0     31.0      0.0   21.6    0.0    770       676      1.28      13.1   0.00    0     0  
-tritachyon       ours (b)            31.0     31.0      0.0   21.6    0.0    770       676      1.28      13.1   0.00    0     0  
-tritachyon       ours (c)            31.0     31.0      0.0   22.8    0.0    803       714      1.07      13.1   0.00    0     0  
-tritachyon       ours (d)            31.4     31.4      0.0   23.0    0.0    801       738      1.07      12.9   0.00    0     0  
-luddic_church    vanilla autofit     31.4     31.4      0.0   22.1    0.0    379      1022      1.29       0.0   0.00    0     0  
-luddic_church    ours (a)            31.3     31.3      0.0   22.3    0.0    360      1028      1.44       9.4   0.00    0     0  
-luddic_church    ours (b)            31.3     31.3      0.0   22.3    0.0    360      1028      1.44       9.4   0.00    0     0  
-luddic_church    ours (c)            31.3     31.3      0.0   24.9    0.0    377      1134      1.24       9.4   0.08    0     0  
-luddic_church    ours (d)            31.3     31.3      0.0   24.9    0.0    377      1134      1.24       9.4   0.08    0     0  
-sindrian_diktat  vanilla autofit     31.7     31.7      0.0   22.8    0.0    525      1005      1.36       0.0   0.00    1     0  
-sindrian_diktat  ours (a)            32.2     32.2      0.0   22.8    0.0    501      1005      1.46       8.4   0.00    1     0  
-sindrian_diktat  ours (b)            32.2     32.2      0.0   22.8    0.0    501      1005      1.46       8.4   0.00    1     0  
-sindrian_diktat  ours (c)            32.2     32.2      0.0   24.4    0.0    530      1141      1.19       8.4   0.00    1     0  
-sindrian_diktat  ours (d)            32.0     32.0      0.0   24.3    0.0    525      1189      1.18       9.0   0.00    1     0  
-persean          vanilla autofit     31.3     31.3      0.0   22.5    0.0    586       706      1.11       0.0   0.00    1     0  
-persean          ours (a)            31.2     31.2      0.0   22.5    0.0    580       731      1.11       9.5   0.00    1     0  
-persean          ours (b)            31.2     31.2      0.0   22.5    0.0    580       731      1.11       9.5   0.00    1     0  
-persean          ours (c)            31.2     31.2      0.0   23.3    0.0    601       761      1.07       9.5   0.20    1     0  
-persean          ours (d)            31.0     31.0      0.0   23.1    0.0    591       761      1.15      10.5   0.20    1     0  
-independent      vanilla autofit     30.7     30.7      0.0   21.9    0.0    505      1044      1.40       0.0   0.00    2     0  
-independent      ours (a)            31.1     31.1      0.0   22.0    0.0    502      1001      1.54      11.8   0.00    2     0  
-independent      ours (b)            31.1     31.1      0.0   22.0    0.0    502      1001      1.54      11.8   0.00    2     0  
-independent      ours (c)            31.1     31.1      0.0   23.0    0.0    515      1144      1.32      11.8   0.00    2     0  
-independent      ours (d)            31.2     31.2      0.0   23.1    0.0    514      1148      1.32      12.0   0.00    2     0  
-pirates          vanilla autofit     22.8     22.8      0.0   16.5    0.0    364       871      1.45       0.0   0.00    3     0  
-pirates          ours (a)            22.6     22.6      0.0   16.2    0.0    359       944      1.49       9.8   0.00    3     0  
-pirates          ours (b)            22.5     22.5      0.0   16.1    0.0    359       944      1.49       9.9   0.00    3     0  
-pirates          ours (c)            22.5     22.5      0.0   17.3    0.0    362      1101      1.38       9.9   0.00    3     0  
-pirates          ours (d)            22.5     22.5      0.0   17.3    0.0    362      1101      1.38       9.9   0.00    3     0  
+hegemony         vanilla autofit     39.4     39.4      0.0   28.4    0.0    596      1536      1.28       0.0   0.00    0     0  
+hegemony         ours (a)            39.9     39.9      0.0   28.4    0.0    579      1524      1.31      11.6   0.00    0     0  
+hegemony         ours (b)            39.9     39.9      0.0   28.4    0.0    579      1524      1.31      11.6   0.00    0     0  
+hegemony         ours (c)            39.9     39.9      0.0   30.0    0.0    604      1711      1.15      11.6   0.04    0     0  
+hegemony         ours (d)            40.0     40.0      0.0   30.0    0.0    604      1714      1.15      11.6   0.04    0     0  
+tritachyon       vanilla autofit     31.1     31.1      0.0   22.4    0.0    834       635      1.30       0.0   0.00    0     0  
+tritachyon       ours (a)            32.4     32.4      0.0   22.7    0.0    776       593      1.40      11.8   0.00    0     0  
+tritachyon       ours (b)            32.4     32.4      0.0   22.7    0.0    776       593      1.40      11.8   0.00    0     0  
+tritachyon       ours (c)            32.4     32.4      0.0   23.7    0.0    805       668      1.08      11.8   0.00    0     0  
+tritachyon       ours (d)            32.7     32.7      0.0   23.9    0.0    806       687      1.08      11.5   0.00    0     0  
+luddic_church    vanilla autofit     31.4     31.4      0.0   22.1    0.0    379       977      1.21       0.0   0.00    0     0  
+luddic_church    ours (a)            31.3     31.3      0.0   22.3    0.0    360      1056      1.33       8.9   0.00    0     0  
+luddic_church    ours (b)            31.3     31.3      0.0   22.3    0.0    360      1056      1.33       8.9   0.00    0     0  
+luddic_church    ours (c)            31.3     31.3      0.0   24.3    0.0    366      1132      1.22       8.9   0.08    0     0  
+luddic_church    ours (d)            31.3     31.3      0.0   24.3    0.0    366      1132      1.22       8.9   0.08    0     0  
+sindrian_diktat  vanilla autofit     31.7     31.7      0.0   22.8    0.0    526      1002      1.41       0.0   0.00    1     0  
+sindrian_diktat  ours (a)            32.0     32.0      0.0   22.8    0.0    507      1014      1.46      10.1   0.00    1     0  
+sindrian_diktat  ours (b)            32.0     32.0      0.0   22.8    0.0    507      1014      1.46      10.1   0.00    1     0  
+sindrian_diktat  ours (c)            32.0     32.0      0.0   23.8    0.0    543      1207      1.15      10.1   0.00    1     0  
+sindrian_diktat  ours (d)            31.9     31.9      0.0   23.8    0.0    537      1211      1.14      10.4   0.00    1     0  
+persean          vanilla autofit     31.3     31.3      0.0   22.5    0.0    582       687      1.11       0.0   0.00    1     0  
+persean          ours (a)            31.2     31.2      0.0   22.5    0.0    595       722      1.04       9.0   0.00    1     0  
+persean          ours (b)            31.2     31.2      0.0   22.5    0.0    595       722      1.04       9.0   0.00    1     0  
+persean          ours (c)            31.2     31.2      0.0   23.5    0.0    608       749      1.00       9.0   0.20    1     0  
+persean          ours (d)            30.9     30.9      0.0   23.2    0.0    605       751      1.05       9.4   0.20    1     0  
+independent      vanilla autofit     30.7     30.7      0.0   21.9    0.0    512      1047      1.34       0.0   0.00    2     0  
+independent      ours (a)            30.9     30.9      0.0   22.0    0.0    509      1008      1.44      12.5   0.00    2     0  
+independent      ours (b)            30.9     30.9      0.0   22.0    0.0    509      1008      1.44      12.5   0.00    2     0  
+independent      ours (c)            30.9     30.9      0.0   23.4    0.0    521      1079      1.29      12.5   0.04    2     0  
+independent      ours (d)            31.0     31.0      0.0   23.4    0.0    518      1083      1.31      12.5   0.04    2     0  
+pirates          vanilla autofit     22.8     22.8      0.0   16.5    0.0    365       857      1.35       0.0   0.00    3     0  
+pirates          ours (a)            22.8     22.8      0.0   16.2    0.0    361       944      1.26       7.6   0.00    3     0  
+pirates          ours (b)            22.7     22.7      0.0   16.2    0.0    360       940      1.27       7.6   0.00    3     0  
+pirates          ours (c)            22.7     22.7      0.0   17.1    0.0    363      1017      1.18       7.6   0.00    3     0  
+pirates          ours (d)            22.7     22.7      0.0   17.1    0.0    363      1017      1.18       7.6   0.00    3     0  
+
+Hard rules at 25 nodes: ships breaking each rule on their final fit and tree. range spread: anti-ship guns more than 200 range apart; damage mix: a line, anchor or strike ship missing shield pressure or armour cracking (mix ships: how many need it); main family: focus family below 60% of anti-ship mount weight; tree focus: fewer focus nodes than the focus share of the tree; shield layer and hardened shields: shielded ships leaning shield (more shield than armour nodes, or split) below the layer share or without Hardened Shields. focus mounts: mean focus share of anti-ship mount weight.
+faction          fit             ships   mix split range spread damage mix main family tree focus shield layer hardened shields focus mounts
+hegemony         vanilla autofit    28    16     5            8          0           3         28            0                0          88%
+hegemony         ours (d)           28    16     5            0          0           2         28            2                1          92%
+tritachyon       vanilla autofit    29    13     0            9          5           9         29            2                1          77%
+tritachyon       ours (d)           29    13     0            0          0           0         29            2                7          99%
+luddic_church    vanilla autofit    26    13     0            1          1           2         26            2                2          92%
+luddic_church    ours (d)           26    13     0            0          0           2         26            1                1          92%
+sindrian_diktat  vanilla autofit    28     8    19            8          1           5         28            1                1          85%
+sindrian_diktat  ours (d)           28     8    19            1          0           5         28            2                1          90%
+persean          vanilla autofit    30    14     8            4          1           7         30            1                1          84%
+persean          ours (d)           30    14     8            1          0           4         30            1                1          90%
+independent      vanilla autofit    28    12     2            2          4           5         28            0                0          83%
+independent      ours (d)           28    12     2            0          0           1         28            1                2          92%
+pirates          vanilla autofit    31     9     0            2          1           5         31            4                2          79%
+pirates          ours (d)           31     9     0            0          0           5         31            1                1          82%
+
+Split-layer hulls (armour and shield both at least 0.85 of their size's median and within 25% of each other), with armour and shield scores:
+    DESTROYER      hammerhead               armour 1.11  shield 1.25
+    DESTROYER      hammerhead_LG            armour 1.11  shield 1.25
+    DESTROYER      hammerhead_d             armour 1.11  shield 1.25
+    CRUISER        champion                 armour 1.25  shield 1.00
+    CRUISER        eagle                    armour 1.00  shield 1.00
+    CRUISER        eagle_LG                 armour 1.00  shield 1.00
+    CRUISER        eagle_d                  armour 1.00  shield 1.00
+    CRUISER        eagle_xiv                armour 1.00  shield 1.00
+    CAPITAL_SHIP   executor                 armour 1.00  shield 1.25
+    CAPITAL_SHIP   legion                   armour 1.10  shield 1.00
+    CAPITAL_SHIP   legion_xiv               armour 1.10  shield 1.00
+    CAPITAL_SHIP   onslaught                armour 1.17  shield 1.00
+    CAPITAL_SHIP   onslaught_xiv            armour 1.17  shield 1.00
+    CAPITAL_SHIP   pegasus                  armour 1.00  shield 1.25
 
 sindrian_diktat ships side by side at 25 nodes (fit: slot=weapon | hull mods | wings | vents and capacitors):
 sindrian_diktat seed 1  eagle_Balanced#0
-    vanilla autofit OP 113/155  tree OP  42  sustained DPS  1068  flux/diss 1.71  sustained 58%  dissipation  759  capacity 23184
+    vanilla autofit OP 113/155  tree OP  42  sustained DPS  1055  flux/diss 1.70  sustained 59%  dissipation  766  capacity 24470
         WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=pulselaser WS 006=pulselaser WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavymortar | exiledSector_core |  | 3v29c
-    ours (a)        OP 110/155  tree OP  45  sustained DPS  1195  flux/diss 1.43  sustained 70%  dissipation  728  capacity 21114
-        WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=phasebeam WS 006=phasebeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=pdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavymortar | exiledSector_core |  | 0v30c
-        tree nodes only under vanilla's fit: [affinity_12, affinity_31, affinity_32, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, blast_doors_1, more_hull_1, more_hull_2, particle_accelerator_1]; only under ours: [advanced_optics_1, affinity_10, affinity_21, affinity_22, beam_weapon_damage_1, beam_weapon_damage_10, beam_weapon_damage_3, beam_weapon_damage_5, beam_weapon_damage_9, emergency_venting_system_1, vent_rate_and_emp_damage_2, vent_rate_and_emp_damage_3, voltage_regulation_system_1]
-    ours (b)        OP 110/155  tree OP  45  sustained DPS  1195  flux/diss 1.43  sustained 70%  dissipation  728  capacity 21114
-        WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=phasebeam WS 006=phasebeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=pdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavymortar | exiledSector_core |  | 0v30c
-        tree nodes only under vanilla's fit: [affinity_12, affinity_31, affinity_32, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, blast_doors_1, more_hull_1, more_hull_2, particle_accelerator_1]; only under ours: [advanced_optics_1, affinity_10, affinity_21, affinity_22, beam_weapon_damage_1, beam_weapon_damage_10, beam_weapon_damage_3, beam_weapon_damage_5, beam_weapon_damage_9, emergency_venting_system_1, vent_rate_and_emp_damage_2, vent_rate_and_emp_damage_3, voltage_regulation_system_1]
-    ours (c)        OP 110/155  tree OP  45  sustained DPS  1294  flux/diss 1.31  sustained 76%  dissipation  801  capacity 18630
-        WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=phasebeam WS 006=phasebeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=pdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavyac | exiledSector_core |  | 7v20c
-        tree nodes only under vanilla's fit: [affinity_12, affinity_31, affinity_32, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, blast_doors_1, more_hull_1, more_hull_2, particle_accelerator_1]; only under ours: [advanced_optics_1, affinity_10, affinity_21, affinity_22, beam_weapon_damage_1, beam_weapon_damage_10, beam_weapon_damage_3, beam_weapon_damage_5, beam_weapon_damage_9, emergency_venting_system_1, vent_rate_and_emp_damage_2, vent_rate_and_emp_damage_3, voltage_regulation_system_1]
-    ours (d)        OP 110/155  tree OP  45  sustained DPS  1294  flux/diss 1.31  sustained 76%  dissipation  801  capacity 18630
-        WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=phasebeam WS 006=phasebeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=pdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavyac | exiledSector_core |  | 7v20c
-        tree nodes only under vanilla's fit: [affinity_12, affinity_31, affinity_32, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, blast_doors_1, more_hull_1, more_hull_2, particle_accelerator_1]; only under ours: [advanced_optics_1, affinity_10, affinity_21, affinity_22, beam_weapon_damage_1, beam_weapon_damage_10, beam_weapon_damage_3, beam_weapon_damage_5, beam_weapon_damage_9, emergency_venting_system_1, vent_rate_and_emp_damage_2, vent_rate_and_emp_damage_3, voltage_regulation_system_1]
+    ours (a)        OP 113/155  tree OP  42  sustained DPS  1409  flux/diss 1.50  sustained 67%  dissipation  752  capacity 20450
+        WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=phasebeam WS 006=phasebeam WS 007=heavyac WS 008=heavyac WS 009=phasebeam WS 010=pdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavymortar | exiledSector_core |  | 3v29c
+        tree nodes only under vanilla's fit: [affinity_1, affinity_2, affinity_32, affinity_33, affinity_35, affinity_36, affinity_37, affinity_38, affinity_4, affinity_43, affinity_44, armored_weapon_mounts_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, extended_shields_1, shield_arc_1, shield_arc_2, weapon_durability_1, weapon_durability_2]; only under ours: [advanced_optics_1, affinity_184, affinity_185, affinity_20, affinity_21, affinity_22, affinity_23, beam_weapon_damage_1, beam_weapon_damage_10, beam_weapon_damage_11, beam_weapon_damage_12, beam_weapon_damage_3, beam_weapon_damage_5, beam_weapon_damage_9, hardlight_focus_1, more_hull_3, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, voltage_regulation_system_1]
+    ours (b)        OP 113/155  tree OP  42  sustained DPS  1409  flux/diss 1.50  sustained 67%  dissipation  752  capacity 20450
+        WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=phasebeam WS 006=phasebeam WS 007=heavyac WS 008=heavyac WS 009=phasebeam WS 010=pdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavymortar | exiledSector_core |  | 3v29c
+        tree nodes only under vanilla's fit: [affinity_1, affinity_2, affinity_32, affinity_33, affinity_35, affinity_36, affinity_37, affinity_38, affinity_4, affinity_43, affinity_44, armored_weapon_mounts_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, extended_shields_1, shield_arc_1, shield_arc_2, weapon_durability_1, weapon_durability_2]; only under ours: [advanced_optics_1, affinity_184, affinity_185, affinity_20, affinity_21, affinity_22, affinity_23, beam_weapon_damage_1, beam_weapon_damage_10, beam_weapon_damage_11, beam_weapon_damage_12, beam_weapon_damage_3, beam_weapon_damage_5, beam_weapon_damage_9, hardlight_focus_1, more_hull_3, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, voltage_regulation_system_1]
+    ours (c)        OP 113/155  tree OP  42  sustained DPS  1544  flux/diss 1.37  sustained 73%  dissipation  824  capacity 18746
+        WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=phasebeam WS 006=phasebeam WS 007=heavyac WS 008=heavyac WS 009=phasebeam WS 010=pdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavymortar | exiledSector_core |  | 10v22c
+        tree nodes only under vanilla's fit: [affinity_1, affinity_2, affinity_32, affinity_33, affinity_35, affinity_36, affinity_37, affinity_38, affinity_4, affinity_43, affinity_44, armored_weapon_mounts_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, extended_shields_1, shield_arc_1, shield_arc_2, weapon_durability_1, weapon_durability_2]; only under ours: [advanced_optics_1, affinity_184, affinity_185, affinity_20, affinity_21, affinity_22, affinity_23, beam_weapon_damage_1, beam_weapon_damage_10, beam_weapon_damage_11, beam_weapon_damage_12, beam_weapon_damage_3, beam_weapon_damage_5, beam_weapon_damage_9, hardlight_focus_1, more_hull_3, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, voltage_regulation_system_1]
+    ours (d)        OP 113/155  tree OP  42  sustained DPS  1544  flux/diss 1.37  sustained 73%  dissipation  824  capacity 18746
+        WS 001=harpoon WS 002=harpoon WS 003=pdlaser WS 004=pdlaser WS 005=phasebeam WS 006=phasebeam WS 007=heavyac WS 008=heavyac WS 009=phasebeam WS 010=pdlaser WS 011=lrpdlaser WS 012=pdlaser WS 013=heavymortar | exiledSector_core |  | 10v22c
+        tree nodes only under vanilla's fit: [affinity_1, affinity_2, affinity_32, affinity_33, affinity_35, affinity_36, affinity_37, affinity_38, affinity_4, affinity_43, affinity_44, armored_weapon_mounts_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, extended_shields_1, shield_arc_1, shield_arc_2, weapon_durability_1, weapon_durability_2]; only under ours: [advanced_optics_1, affinity_184, affinity_185, affinity_20, affinity_21, affinity_22, affinity_23, beam_weapon_damage_1, beam_weapon_damage_10, beam_weapon_damage_11, beam_weapon_damage_12, beam_weapon_damage_3, beam_weapon_damage_5, beam_weapon_damage_9, hardlight_focus_1, more_hull_3, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, voltage_regulation_system_1]
 sindrian_diktat seed 1  brawler_Assault#1
-    vanilla autofit OP  37/ 50  tree OP  13  sustained DPS   476  flux/diss 1.22  sustained 82%  dissipation  315  capacity  4856
+    vanilla autofit OP  37/ 50  tree OP  13  sustained DPS   451  flux/diss 1.24  sustained 81%  dissipation  312  capacity  4720
         WS 001=heavyac WS 002=heavyac WS 003=annihilator WS 004=annihilator | exiledSector_core |  | 5v4c
-    ours (a)        OP  37/ 50  tree OP  13  sustained DPS   487  flux/diss 1.22  sustained 82%  dissipation  315  capacity  4856
+    ours (a)        OP  37/ 50  tree OP  13  sustained DPS   462  flux/diss 0.83  sustained 100%  dissipation  315  capacity  4788
         WS 001=heavyac WS 002=heavyac WS 003=annihilator WS 004=annihilator | exiledSector_core |  | 5v4c
-        tree nodes only under vanilla's fit: [affinity_20, affinity_21, affinity_41, hardened_shields_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1]; only under ours: [affinity_12, affinity_31, affinity_32, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, particle_accelerator_1]
-    ours (b)        OP  37/ 50  tree OP  13  sustained DPS   487  flux/diss 1.22  sustained 82%  dissipation  315  capacity  4856
+        tree nodes only under vanilla's fit: [accelerated_shields_1, affinity_1, affinity_41, extended_shields_1, hardened_shields_1, shield_arc_1, shield_arc_2, shield_arc_4, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]; only under ours: [affinity_31, affinity_32, affinity_9, armored_weapon_mounts_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, weapon_durability_1, weapon_durability_2, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]
+    ours (b)        OP  37/ 50  tree OP  13  sustained DPS   462  flux/diss 0.83  sustained 100%  dissipation  315  capacity  4788
         WS 001=heavyac WS 002=heavyac WS 003=annihilator WS 004=annihilator | exiledSector_core |  | 5v4c
-        tree nodes only under vanilla's fit: [affinity_20, affinity_21, affinity_41, hardened_shields_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1]; only under ours: [affinity_12, affinity_31, affinity_32, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, particle_accelerator_1]
-    ours (c)        OP  37/ 50  tree OP  13  sustained DPS   487  flux/diss 1.22  sustained 82%  dissipation  315  capacity  4856
+        tree nodes only under vanilla's fit: [accelerated_shields_1, affinity_1, affinity_41, extended_shields_1, hardened_shields_1, shield_arc_1, shield_arc_2, shield_arc_4, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]; only under ours: [affinity_31, affinity_32, affinity_9, armored_weapon_mounts_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, weapon_durability_1, weapon_durability_2, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]
+    ours (c)        OP  37/ 50  tree OP  13  sustained DPS   462  flux/diss 0.83  sustained 100%  dissipation  315  capacity  4788
         WS 001=heavyac WS 002=heavyac WS 003=annihilator WS 004=annihilator | exiledSector_core |  | 5v4c
-        tree nodes only under vanilla's fit: [affinity_20, affinity_21, affinity_41, hardened_shields_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1]; only under ours: [affinity_12, affinity_31, affinity_32, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, particle_accelerator_1]
-    ours (d)        OP  37/ 50  tree OP  13  sustained DPS   487  flux/diss 1.22  sustained 82%  dissipation  315  capacity  4856
+        tree nodes only under vanilla's fit: [accelerated_shields_1, affinity_1, affinity_41, extended_shields_1, hardened_shields_1, shield_arc_1, shield_arc_2, shield_arc_4, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]; only under ours: [affinity_31, affinity_32, affinity_9, armored_weapon_mounts_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, weapon_durability_1, weapon_durability_2, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]
+    ours (d)        OP  37/ 50  tree OP  13  sustained DPS   462  flux/diss 0.83  sustained 100%  dissipation  315  capacity  4788
         WS 001=heavyac WS 002=heavyac WS 003=annihilator WS 004=annihilator | exiledSector_core |  | 5v4c
-        tree nodes only under vanilla's fit: [affinity_20, affinity_21, affinity_41, hardened_shields_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1]; only under ours: [affinity_12, affinity_31, affinity_32, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, particle_accelerator_1]
+        tree nodes only under vanilla's fit: [accelerated_shields_1, affinity_1, affinity_41, extended_shields_1, hardened_shields_1, shield_arc_1, shield_arc_2, shield_arc_4, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]; only under ours: [affinity_31, affinity_32, affinity_9, armored_weapon_mounts_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, weapon_durability_1, weapon_durability_2, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]
 sindrian_diktat seed 1  hammerhead_DEM#2
-    vanilla autofit OP  67/ 95  tree OP  28  sustained DPS   940  flux/diss 1.28  sustained 78%  dissipation  385  capacity  9108
+    vanilla autofit OP  67/ 95  tree OP  28  sustained DPS  1089  flux/diss 1.33  sustained 75%  dissipation  388  capacity  9372
         WS 001=heavyac WS 002=heavyac WS 003=sabot WS 004=harpoon WS 005=lightdualmg WS 006=lrpdlaser WS 007=lightdualmg WS 008=lightdualmg | exiledSector_core |  | 12v8c
-    ours (a)        OP  65/ 95  tree OP  30  sustained DPS  2089  flux/diss 1.27  sustained 79%  dissipation  367  capacity 10512
+    ours (a)        OP  65/ 95  tree OP  30  sustained DPS  1490  flux/diss 1.25  sustained 80%  dissipation  367  capacity 10224
         WS 001=heavyac WS 002=heavyac WS 003=sabot WS 004=sabot WS 005=vulcan WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 10v11c
-        tree nodes only under vanilla's fit: [ballistic_and_energy_weapon_range_while_escorting_1, ballistic_and_energy_weapon_range_while_escorting_2, ballistic_or_non_beam_energy_projectile_speed_1, escort_package_1, hardened_shields_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2]; only under ours: [accelerated_shields_1, affinity_1, affinity_4, affinity_43, affinity_44, shield_conversion_omni_1, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
-    ours (b)        OP  65/ 95  tree OP  30  sustained DPS  2089  flux/diss 1.27  sustained 79%  dissipation  367  capacity 10512
+        tree nodes only under vanilla's fit: [extended_shields_1, shield_arc_1, shield_arc_2]; only under ours: [accelerated_shields_1, ballistic_weapon_damage_3, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
+    ours (b)        OP  65/ 95  tree OP  30  sustained DPS  1490  flux/diss 1.25  sustained 80%  dissipation  367  capacity 10224
         WS 001=heavyac WS 002=heavyac WS 003=sabot WS 004=sabot WS 005=vulcan WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 10v11c
-        tree nodes only under vanilla's fit: [ballistic_and_energy_weapon_range_while_escorting_1, ballistic_and_energy_weapon_range_while_escorting_2, ballistic_or_non_beam_energy_projectile_speed_1, escort_package_1, hardened_shields_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2]; only under ours: [accelerated_shields_1, affinity_1, affinity_4, affinity_43, affinity_44, shield_conversion_omni_1, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
-    ours (c)        OP  65/ 95  tree OP  30  sustained DPS  2089  flux/diss 1.27  sustained 79%  dissipation  367  capacity 10512
+        tree nodes only under vanilla's fit: [extended_shields_1, shield_arc_1, shield_arc_2]; only under ours: [accelerated_shields_1, ballistic_weapon_damage_3, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
+    ours (c)        OP  65/ 95  tree OP  30  sustained DPS  1490  flux/diss 1.25  sustained 80%  dissipation  367  capacity 10224
         WS 001=heavyac WS 002=heavyac WS 003=sabot WS 004=sabot WS 005=vulcan WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 10v11c
-        tree nodes only under vanilla's fit: [ballistic_and_energy_weapon_range_while_escorting_1, ballistic_and_energy_weapon_range_while_escorting_2, ballistic_or_non_beam_energy_projectile_speed_1, escort_package_1, hardened_shields_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2]; only under ours: [accelerated_shields_1, affinity_1, affinity_4, affinity_43, affinity_44, shield_conversion_omni_1, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
-    ours (d)        OP  65/ 95  tree OP  30  sustained DPS  2089  flux/diss 1.27  sustained 79%  dissipation  367  capacity 10512
+        tree nodes only under vanilla's fit: [extended_shields_1, shield_arc_1, shield_arc_2]; only under ours: [accelerated_shields_1, ballistic_weapon_damage_3, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
+    ours (d)        OP  65/ 95  tree OP  30  sustained DPS  1490  flux/diss 1.25  sustained 80%  dissipation  367  capacity 10224
         WS 001=heavyac WS 002=heavyac WS 003=sabot WS 004=sabot WS 005=vulcan WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 10v11c
-        tree nodes only under vanilla's fit: [ballistic_and_energy_weapon_range_while_escorting_1, ballistic_and_energy_weapon_range_while_escorting_2, ballistic_or_non_beam_energy_projectile_speed_1, escort_package_1, hardened_shields_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2]; only under ours: [accelerated_shields_1, affinity_1, affinity_4, affinity_43, affinity_44, shield_conversion_omni_1, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
+        tree nodes only under vanilla's fit: [extended_shields_1, shield_arc_1, shield_arc_2]; only under ours: [accelerated_shields_1, ballistic_weapon_damage_3, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
 sindrian_diktat seed 1  sunder_Support#3
-    vanilla autofit OP  75/105  tree OP  30  sustained DPS  2347  flux/diss 0.63  sustained 100%  dissipation  728  capacity 10472
+    vanilla autofit OP  75/105  tree OP  30  sustained DPS  2263  flux/diss 0.76  sustained 100%  dissipation  728  capacity 10472
         WS 001=sabot_single WS 002=gravitonbeam WS 003=hil WS 004=gravitonbeam WS 005=sabot_single WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 20v1c
-    ours (a)        OP  75/105  tree OP  30  sustained DPS  1383  flux/diss 0.31  sustained 100%  dissipation  728  capacity 10472
+    ours (a)        OP  75/105  tree OP  30  sustained DPS  2263  flux/diss 0.76  sustained 100%  dissipation  728  capacity 10318
         WS 001=sabot_single WS 002=gravitonbeam WS 003=hil WS 004=gravitonbeam WS 005=sabot_single WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 20v1c
-        tree nodes only under vanilla's fit: [affinity_184, affinity_185, affinity_23, affinity_43, beam_weapon_damage_11, beam_weapon_damage_12, hardlight_focus_1, shield_conversion_omni_1]; only under ours: [affinity_180, affinity_181, affinity_182, affinity_19, split_chamber_1, weapon_fire_rate_3, weapon_fire_rate_4, weapon_fire_rate_5]
-    ours (b)        OP  75/105  tree OP  30  sustained DPS  1383  flux/diss 0.31  sustained 100%  dissipation  728  capacity 10472
+        tree nodes only under vanilla's fit: [affinity_15, affinity_173, affinity_174, ballistic_and_energy_weapon_range_8, extended_shields_1, shield_arc_1, shield_arc_2, shield_conversion_omni_1, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]; only under ours: [affinity_19, affinity_20, ballistic_and_energy_weapon_range_while_escorting_1, escort_package_1, nav_relay_1, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, top_speed_1, top_speed_2, top_speed_while_escorting_1]
+    ours (b)        OP  75/105  tree OP  30  sustained DPS  2263  flux/diss 0.76  sustained 100%  dissipation  728  capacity 10318
         WS 001=sabot_single WS 002=gravitonbeam WS 003=hil WS 004=gravitonbeam WS 005=sabot_single WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 20v1c
-        tree nodes only under vanilla's fit: [affinity_184, affinity_185, affinity_23, affinity_43, beam_weapon_damage_11, beam_weapon_damage_12, hardlight_focus_1, shield_conversion_omni_1]; only under ours: [affinity_180, affinity_181, affinity_182, affinity_19, split_chamber_1, weapon_fire_rate_3, weapon_fire_rate_4, weapon_fire_rate_5]
-    ours (c)        OP  75/105  tree OP  30  sustained DPS  1383  flux/diss 0.31  sustained 100%  dissipation  728  capacity 10472
+        tree nodes only under vanilla's fit: [affinity_15, affinity_173, affinity_174, ballistic_and_energy_weapon_range_8, extended_shields_1, shield_arc_1, shield_arc_2, shield_conversion_omni_1, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]; only under ours: [affinity_19, affinity_20, ballistic_and_energy_weapon_range_while_escorting_1, escort_package_1, nav_relay_1, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, top_speed_1, top_speed_2, top_speed_while_escorting_1]
+    ours (c)        OP  75/105  tree OP  30  sustained DPS  2263  flux/diss 0.76  sustained 100%  dissipation  728  capacity 10318
         WS 001=sabot_single WS 002=gravitonbeam WS 003=hil WS 004=gravitonbeam WS 005=sabot_single WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 20v1c
-        tree nodes only under vanilla's fit: [affinity_184, affinity_185, affinity_23, affinity_43, beam_weapon_damage_11, beam_weapon_damage_12, hardlight_focus_1, shield_conversion_omni_1]; only under ours: [affinity_180, affinity_181, affinity_182, affinity_19, split_chamber_1, weapon_fire_rate_3, weapon_fire_rate_4, weapon_fire_rate_5]
-    ours (d)        OP  75/105  tree OP  30  sustained DPS  1383  flux/diss 0.31  sustained 100%  dissipation  728  capacity 10472
+        tree nodes only under vanilla's fit: [affinity_15, affinity_173, affinity_174, ballistic_and_energy_weapon_range_8, extended_shields_1, shield_arc_1, shield_arc_2, shield_conversion_omni_1, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]; only under ours: [affinity_19, affinity_20, ballistic_and_energy_weapon_range_while_escorting_1, escort_package_1, nav_relay_1, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, top_speed_1, top_speed_2, top_speed_while_escorting_1]
+    ours (d)        OP  75/105  tree OP  30  sustained DPS  2263  flux/diss 0.76  sustained 100%  dissipation  728  capacity 10318
         WS 001=sabot_single WS 002=gravitonbeam WS 003=hil WS 004=gravitonbeam WS 005=sabot_single WS 006=vulcan WS 007=vulcan WS 008=vulcan | exiledSector_core |  | 20v1c
-        tree nodes only under vanilla's fit: [affinity_184, affinity_185, affinity_23, affinity_43, beam_weapon_damage_11, beam_weapon_damage_12, hardlight_focus_1, shield_conversion_omni_1]; only under ours: [affinity_180, affinity_181, affinity_182, affinity_19, split_chamber_1, weapon_fire_rate_3, weapon_fire_rate_4, weapon_fire_rate_5]
+        tree nodes only under vanilla's fit: [affinity_15, affinity_173, affinity_174, ballistic_and_energy_weapon_range_8, extended_shields_1, shield_arc_1, shield_arc_2, shield_conversion_omni_1, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]; only under ours: [affinity_19, affinity_20, ballistic_and_energy_weapon_range_while_escorting_1, escort_package_1, nav_relay_1, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, top_speed_1, top_speed_2, top_speed_while_escorting_1]
 sindrian_diktat seed 2  eagle_Support#0
-    vanilla autofit OP 113/155  tree OP  42  sustained DPS  1345  flux/diss 0.82  sustained 100%  dissipation  976  capacity 18353
+    vanilla autofit OP 113/155  tree OP  42  sustained DPS  1405  flux/diss 0.88  sustained 100%  dissipation  976  capacity 17892
         WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavymortar | exiledSector_core magazines |  | 23v8c
-    ours (a)        OP 113/155  tree OP  42  sustained DPS  1444  flux/diss 0.88  sustained 100%  dissipation  976  capacity 18353
-        WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavymortar | exiledSector_core magazines |  | 23v8c
-        tree nodes only under vanilla's fit: [affinity_182, affinity_183, hardened_shields_1, high_scatter_amplifier_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, split_chamber_1, weapon_fire_rate_3, weapon_fire_rate_4, weapon_fire_rate_5]; only under ours: [advanced_optics_1, affinity_185, affinity_22, beam_weapon_damage_10, beam_weapon_damage_11, beam_weapon_damage_12, beam_weapon_damage_9, hardlight_focus_1, shield_conversion_omni_1, voltage_regulation_system_1]
-    ours (b)        OP 113/155  tree OP  42  sustained DPS  1444  flux/diss 0.88  sustained 100%  dissipation  976  capacity 18353
-        WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavymortar | exiledSector_core magazines |  | 23v8c
-        tree nodes only under vanilla's fit: [affinity_182, affinity_183, hardened_shields_1, high_scatter_amplifier_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, split_chamber_1, weapon_fire_rate_3, weapon_fire_rate_4, weapon_fire_rate_5]; only under ours: [advanced_optics_1, affinity_185, affinity_22, beam_weapon_damage_10, beam_weapon_damage_11, beam_weapon_damage_12, beam_weapon_damage_9, hardlight_focus_1, shield_conversion_omni_1, voltage_regulation_system_1]
-    ours (c)        OP 113/155  tree OP  42  sustained DPS  1444  flux/diss 0.88  sustained 100%  dissipation  976  capacity 18353
-        WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavymortar | exiledSector_core magazines |  | 23v8c
-        tree nodes only under vanilla's fit: [affinity_182, affinity_183, hardened_shields_1, high_scatter_amplifier_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, split_chamber_1, weapon_fire_rate_3, weapon_fire_rate_4, weapon_fire_rate_5]; only under ours: [advanced_optics_1, affinity_185, affinity_22, beam_weapon_damage_10, beam_weapon_damage_11, beam_weapon_damage_12, beam_weapon_damage_9, hardlight_focus_1, shield_conversion_omni_1, voltage_regulation_system_1]
-    ours (d)        OP 113/155  tree OP  42  sustained DPS  1444  flux/diss 0.88  sustained 100%  dissipation  976  capacity 18353
-        WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavymortar | exiledSector_core magazines |  | 23v8c
-        tree nodes only under vanilla's fit: [affinity_182, affinity_183, hardened_shields_1, high_scatter_amplifier_1, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, split_chamber_1, weapon_fire_rate_3, weapon_fire_rate_4, weapon_fire_rate_5]; only under ours: [advanced_optics_1, affinity_185, affinity_22, beam_weapon_damage_10, beam_weapon_damage_11, beam_weapon_damage_12, beam_weapon_damage_9, hardlight_focus_1, shield_conversion_omni_1, voltage_regulation_system_1]
+    ours (a)        OP 113/155  tree OP  42  sustained DPS  1362  flux/diss 0.97  sustained 100%  dissipation  976  capacity 17479
+        WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavyac | exiledSector_core magazines |  | 23v5c
+        tree nodes only under vanilla's fit: [affinity_19, affinity_20, affinity_22, beam_weapon_damage_10, beam_weapon_damage_9, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, voltage_regulation_system_1]; only under ours: [accelerated_shields_1, affinity_1, affinity_4, flux_capacity_6, flux_capacity_7, flux_overdrive_1, shield_conversion_omni_1, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
+    ours (b)        OP 113/155  tree OP  42  sustained DPS  1362  flux/diss 0.97  sustained 100%  dissipation  976  capacity 17479
+        WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavyac | exiledSector_core magazines |  | 23v5c
+        tree nodes only under vanilla's fit: [affinity_19, affinity_20, affinity_22, beam_weapon_damage_10, beam_weapon_damage_9, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, voltage_regulation_system_1]; only under ours: [accelerated_shields_1, affinity_1, affinity_4, flux_capacity_6, flux_capacity_7, flux_overdrive_1, shield_conversion_omni_1, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
+    ours (c)        OP 113/155  tree OP  42  sustained DPS  1362  flux/diss 0.97  sustained 100%  dissipation  976  capacity 17479
+        WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavyac | exiledSector_core magazines |  | 23v5c
+        tree nodes only under vanilla's fit: [affinity_19, affinity_20, affinity_22, beam_weapon_damage_10, beam_weapon_damage_9, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, voltage_regulation_system_1]; only under ours: [accelerated_shields_1, affinity_1, affinity_4, flux_capacity_6, flux_capacity_7, flux_overdrive_1, shield_conversion_omni_1, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
+    ours (d)        OP 113/155  tree OP  42  sustained DPS  1362  flux/diss 0.97  sustained 100%  dissipation  976  capacity 17479
+        WS 001=harpoon_single WS 002=harpoon_single WS 003=pdlaser WS 004=pdlaser WS 005=gravitonbeam WS 006=gravitonbeam WS 007=heavyac WS 008=heavyac WS 009=gravitonbeam WS 010=lrpdlaser WS 011=pdlaser WS 012=lrpdlaser WS 013=heavyac | exiledSector_core magazines |  | 23v5c
+        tree nodes only under vanilla's fit: [affinity_19, affinity_20, affinity_22, beam_weapon_damage_10, beam_weapon_damage_9, shield_upkeep_reduction_1, shield_upkeep_reduction_2, stabilized_shields_1, voltage_regulation_system_1]; only under ours: [accelerated_shields_1, affinity_1, affinity_4, flux_capacity_6, flux_capacity_7, flux_overdrive_1, shield_conversion_omni_1, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
 sindrian_diktat seed 2  hammerhead_Elite#1
-    vanilla autofit OP  63/ 95  tree OP  32  sustained DPS   612  flux/diss 1.19  sustained 84%  dissipation  423  capacity 11405
+    vanilla autofit OP  63/ 95  tree OP  32  sustained DPS   601  flux/diss 1.19  sustained 84%  dissipation  423  capacity 12030
         WS 001=heavyac WS 002=heavyac WS 003=harpoon_single WS 004=harpoon_single WS 005=lrpdlaser WS 006=lrpdlaser WS 007=lrpdlaser WS 008=lrpdlaser | exiledSector_core |  | 4v19c
-    ours (a)        OP  63/ 95  tree OP  32  sustained DPS  1206  flux/diss 1.52  sustained 66%  dissipation  320  capacity 12360
+    ours (a)        OP  63/ 95  tree OP  32  sustained DPS  1081  flux/diss 1.65  sustained 61%  dissipation  294  capacity 11967
         WS 001=heavyac WS 002=heavyac WS 003=sabot_single WS 004=sabot_single WS 005=vulcan WS 006=vulcan WS 007=lrpdlaser WS 008=lrpdlaser | exiledSector_core |  | 3v20c
-        tree nodes only under vanilla's fit: [affinity_15, affinity_173, affinity_174, affinity_31, affinity_32, affinity_33, affinity_35, affinity_36, affinity_37, affinity_38, affinity_4, affinity_44, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, flux_dissipation_1, flux_dissipation_2, flux_distributor_1, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]; only under ours: [affinity_10, affinity_13, affinity_170, affinity_171, affinity_172, affinity_2, affinity_23, affinity_24, affinity_6, affinity_7, affinity_8, affinity_9, cold_reserve_banks_1, flux_capacity_6, flux_capacity_7, flux_overdrive_1, flux_reservation_efficiency_1, flux_reservation_efficiency_2, stiff_mounts_1, weapon_turn_rate_4, weapon_turn_rate_5]
-    ours (b)        OP  63/ 95  tree OP  32  sustained DPS  1206  flux/diss 1.52  sustained 66%  dissipation  320  capacity 12360
+        tree nodes only under vanilla's fit: [affinity_2, affinity_4, affinity_44, ballistic_weapon_damage_3, flux_dissipation_1, flux_dissipation_2, flux_distributor_1]; only under ours: [affinity_23, armor_2, armor_3, armored_weapon_mounts_1, heavy_armor_1, weapon_durability_1, weapon_durability_2]
+    ours (b)        OP  63/ 95  tree OP  32  sustained DPS  1081  flux/diss 1.65  sustained 61%  dissipation  294  capacity 11967
         WS 001=heavyac WS 002=heavyac WS 003=sabot_single WS 004=sabot_single WS 005=vulcan WS 006=vulcan WS 007=lrpdlaser WS 008=lrpdlaser | exiledSector_core |  | 3v20c
-        tree nodes only under vanilla's fit: [affinity_15, affinity_173, affinity_174, affinity_31, affinity_32, affinity_33, affinity_35, affinity_36, affinity_37, affinity_38, affinity_4, affinity_44, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, flux_dissipation_1, flux_dissipation_2, flux_distributor_1, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]; only under ours: [affinity_10, affinity_13, affinity_170, affinity_171, affinity_172, affinity_2, affinity_23, affinity_24, affinity_6, affinity_7, affinity_8, affinity_9, cold_reserve_banks_1, flux_capacity_6, flux_capacity_7, flux_overdrive_1, flux_reservation_efficiency_1, flux_reservation_efficiency_2, stiff_mounts_1, weapon_turn_rate_4, weapon_turn_rate_5]
-    ours (c)        OP  63/ 95  tree OP  32  sustained DPS  1535  flux/diss 1.20  sustained 83%  dissipation  383  capacity 12360
+        tree nodes only under vanilla's fit: [affinity_2, affinity_4, affinity_44, ballistic_weapon_damage_3, flux_dissipation_1, flux_dissipation_2, flux_distributor_1]; only under ours: [affinity_23, armor_2, armor_3, armored_weapon_mounts_1, heavy_armor_1, weapon_durability_1, weapon_durability_2]
+    ours (c)        OP  63/ 95  tree OP  32  sustained DPS  1396  flux/diss 1.29  sustained 78%  dissipation  357  capacity 11967
         WS 001=heavymortar WS 002=heavymortar WS 003=sabot_single WS 004=sabot_single WS 005=vulcan WS 006=vulcan WS 007=lrpdlaser WS 008=lrpdlaser | exiledSector_core |  | 9v20c
-        tree nodes only under vanilla's fit: [affinity_15, affinity_173, affinity_174, affinity_31, affinity_32, affinity_33, affinity_35, affinity_36, affinity_37, affinity_38, affinity_4, affinity_44, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, flux_dissipation_1, flux_dissipation_2, flux_distributor_1, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]; only under ours: [affinity_10, affinity_13, affinity_170, affinity_171, affinity_172, affinity_2, affinity_23, affinity_24, affinity_6, affinity_7, affinity_8, affinity_9, cold_reserve_banks_1, flux_capacity_6, flux_capacity_7, flux_overdrive_1, flux_reservation_efficiency_1, flux_reservation_efficiency_2, stiff_mounts_1, weapon_turn_rate_4, weapon_turn_rate_5]
-    ours (d)        OP  63/ 95  tree OP  32  sustained DPS  1535  flux/diss 1.20  sustained 83%  dissipation  383  capacity 12360
+        tree nodes only under vanilla's fit: [affinity_2, affinity_4, affinity_44, ballistic_weapon_damage_3, flux_dissipation_1, flux_dissipation_2, flux_distributor_1]; only under ours: [affinity_23, armor_2, armor_3, armored_weapon_mounts_1, heavy_armor_1, weapon_durability_1, weapon_durability_2]
+    ours (d)        OP  63/ 95  tree OP  32  sustained DPS  1396  flux/diss 1.29  sustained 78%  dissipation  357  capacity 11967
         WS 001=heavymortar WS 002=heavymortar WS 003=sabot_single WS 004=sabot_single WS 005=vulcan WS 006=vulcan WS 007=lrpdlaser WS 008=lrpdlaser | exiledSector_core |  | 9v20c
-        tree nodes only under vanilla's fit: [affinity_15, affinity_173, affinity_174, affinity_31, affinity_32, affinity_33, affinity_35, affinity_36, affinity_37, affinity_38, affinity_4, affinity_44, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, flux_dissipation_1, flux_dissipation_2, flux_distributor_1, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]; only under ours: [affinity_10, affinity_13, affinity_170, affinity_171, affinity_172, affinity_2, affinity_23, affinity_24, affinity_6, affinity_7, affinity_8, affinity_9, cold_reserve_banks_1, flux_capacity_6, flux_capacity_7, flux_overdrive_1, flux_reservation_efficiency_1, flux_reservation_efficiency_2, stiff_mounts_1, weapon_turn_rate_4, weapon_turn_rate_5]
+        tree nodes only under vanilla's fit: [affinity_2, affinity_4, affinity_44, ballistic_weapon_damage_3, flux_dissipation_1, flux_dissipation_2, flux_distributor_1]; only under ours: [affinity_23, armor_2, armor_3, armored_weapon_mounts_1, heavy_armor_1, weapon_durability_1, weapon_durability_2]
 sindrian_diktat seed 2  hammerhead_DEM#2
-    vanilla autofit OP  67/ 95  tree OP  28  sustained DPS   812  flux/diss 1.29  sustained 78%  dissipation  385  capacity  9384
+    vanilla autofit OP  67/ 95  tree OP  28  sustained DPS   773  flux/diss 1.29  sustained 78%  dissipation  385  capacity  9622
         WS 001=heavyac WS 002=heavyac WS 003=sabot WS 004=sabot WS 005=lrpdlaser WS 006=lrpdlaser WS 007=lightdualmg WS 008=lightdualmg | exiledSector_core |  | 12v9c
-    ours (a)        OP  61/ 95  tree OP  34  sustained DPS   458  flux/diss 1.68  sustained 60%  dissipation  326  capacity 12235
+    ours (a)        OP  61/ 95  tree OP  34  sustained DPS   520  flux/diss 1.27  sustained 79%  dissipation  326  capacity 12759
         WS 001=heavyac WS 002=heavyac WS 003=breach WS 004=breach WS 005=pdlaser WS 006=pdlaser WS 007=pdlaser WS 008=pdlaser | exiledSector_core |  | 6v17c
-        tree nodes only under vanilla's fit: [affinity_15, affinity_172, affinity_173, ballistic_weapon_damage_5, stiff_mounts_1, weapon_turn_rate_4, weapon_turn_rate_5]; only under ours: [affinity_23, affinity_24, affinity_38, affinity_43, flux_capacity_6, flux_capacity_7, flux_overdrive_1, nav_relay_1, top_speed_1, top_speed_2]
-    ours (b)        OP  61/ 95  tree OP  34  sustained DPS   458  flux/diss 1.68  sustained 60%  dissipation  326  capacity 12235
+        tree nodes only under vanilla's fit: [armor_2, armor_3, ballistic_weapon_damage_3, heavy_armor_1, shield_conversion_omni_1]; only under ours: [affinity_2, affinity_6, affinity_7, affinity_8, affinity_9, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]
+    ours (b)        OP  61/ 95  tree OP  34  sustained DPS   520  flux/diss 1.27  sustained 79%  dissipation  326  capacity 12759
         WS 001=heavyac WS 002=heavyac WS 003=breach WS 004=breach WS 005=pdlaser WS 006=pdlaser WS 007=pdlaser WS 008=pdlaser | exiledSector_core |  | 6v17c
-        tree nodes only under vanilla's fit: [affinity_15, affinity_172, affinity_173, ballistic_weapon_damage_5, stiff_mounts_1, weapon_turn_rate_4, weapon_turn_rate_5]; only under ours: [affinity_23, affinity_24, affinity_38, affinity_43, flux_capacity_6, flux_capacity_7, flux_overdrive_1, nav_relay_1, top_speed_1, top_speed_2]
-    ours (c)        OP  61/ 95  tree OP  34  sustained DPS   458  flux/diss 1.68  sustained 60%  dissipation  326  capacity 12235
+        tree nodes only under vanilla's fit: [armor_2, armor_3, ballistic_weapon_damage_3, heavy_armor_1, shield_conversion_omni_1]; only under ours: [affinity_2, affinity_6, affinity_7, affinity_8, affinity_9, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]
+    ours (c)        OP  61/ 95  tree OP  34  sustained DPS   520  flux/diss 1.27  sustained 79%  dissipation  326  capacity 12759
         WS 001=heavyac WS 002=heavyac WS 003=breach WS 004=breach WS 005=pdlaser WS 006=pdlaser WS 007=pdlaser WS 008=pdlaser | exiledSector_core |  | 6v17c
-        tree nodes only under vanilla's fit: [affinity_15, affinity_172, affinity_173, ballistic_weapon_damage_5, stiff_mounts_1, weapon_turn_rate_4, weapon_turn_rate_5]; only under ours: [affinity_23, affinity_24, affinity_38, affinity_43, flux_capacity_6, flux_capacity_7, flux_overdrive_1, nav_relay_1, top_speed_1, top_speed_2]
-    ours (d)        OP  61/ 95  tree OP  34  sustained DPS   620  flux/diss 1.55  sustained 65%  dissipation  326  capacity 11760
+        tree nodes only under vanilla's fit: [armor_2, armor_3, ballistic_weapon_damage_3, heavy_armor_1, shield_conversion_omni_1]; only under ours: [affinity_2, affinity_6, affinity_7, affinity_8, affinity_9, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]
+    ours (d)        OP  61/ 95  tree OP  34  sustained DPS   691  flux/diss 1.11  sustained 90%  dissipation  326  capacity 12759
         WS 001=heavyac WS 002=heavyac WS 003=breach WS 004=breach WS 005=lightmg WS 006=lightmg WS 007=pdlaser WS 008=pdlaser | exiledSector_core |  | 6v17c
-        tree nodes only under vanilla's fit: [ballistic_weapon_damage_5]; only under ours: [affinity_174, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, unstable_shields_1]
+        tree nodes only under vanilla's fit: [armor_2, armor_3, ballistic_weapon_damage_3, heavy_armor_1, shield_conversion_omni_1]; only under ours: [affinity_2, affinity_6, affinity_7, affinity_8, affinity_9, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]
 sindrian_diktat seed 2  wayfarer_Standard#3
-    vanilla autofit OP  40/ 55  tree OP  15  sustained DPS   537  flux/diss 1.85  sustained 54%  dissipation  207  capacity  4797
+    vanilla autofit OP  40/ 55  tree OP  15  sustained DPS   588  flux/diss 1.38  sustained 72%  dissipation  207  capacity  4679
         WS 001=lightdualac WS 002=lightag WS 003=lightdualmg WS 004=ioncannon WS 005=pdlaser WS 006=lightdualmg | exiledSector_core |  | 2v9c
-    ours (a)        OP  38/ 55  tree OP  17  sustained DPS   321  flux/diss 1.95  sustained 51%  dissipation  207  capacity  4922
-        WS 001=lightdualac WS 002=lightag WS 003=pdlaser WS 004=ioncannon WS 005=pdlaser WS 006=lrpdlaser | exiledSector_core |  | 2v10c
-        tree nodes only under vanilla's fit: [affinity_6, flux_capacity_4, flux_capacity_5, flux_generator_1]; only under ours: [ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, particle_accelerator_1]
-    ours (b)        OP  38/ 55  tree OP  17  sustained DPS   321  flux/diss 1.95  sustained 51%  dissipation  207  capacity  4922
-        WS 001=lightdualac WS 002=lightag WS 003=pdlaser WS 004=ioncannon WS 005=pdlaser WS 006=lrpdlaser | exiledSector_core |  | 2v10c
-        tree nodes only under vanilla's fit: [affinity_6, flux_capacity_4, flux_capacity_5, flux_generator_1]; only under ours: [ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, particle_accelerator_1]
-    ours (c)        OP  38/ 55  tree OP  17  sustained DPS   898  flux/diss 1.33  sustained 75%  dissipation  274  capacity  3828
-        WS 001=lightdualac WS 002=lightag WS 003=pdlaser WS 004=vulcan WS 005=pdlaser WS 006=lrpdlaser | exiledSector_core |  | 8v6c
-        tree nodes only under vanilla's fit: [affinity_6, flux_capacity_4, flux_capacity_5, flux_generator_1]; only under ours: [ballistic_or_non_beam_energy_projectile_speed_1, ballistic_or_non_beam_energy_projectile_speed_2, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, particle_accelerator_1]
-    ours (d)        OP  37/ 55  tree OP  18  sustained DPS  1038  flux/diss 1.29  sustained 77%  dissipation  274  capacity  3828
-        WS 001=lightdualac WS 002=lightag WS 003=pdlaser WS 004=vulcan WS 005=pdlaser WS 006=lightmg | exiledSector_core |  | 8v6c
-        tree nodes only under vanilla's fit: [affinity_6, flux_capacity_4, flux_capacity_5, flux_generator_1]; only under ours: [accelerated_shields_1, ballistic_or_non_beam_energy_projectile_speed_1, ballistic_projectile_speed_3, ballistic_rangefinder_1, ballistic_weapon_damage_2, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2]
+    ours (a)        OP  37/ 55  tree OP  18  sustained DPS   333  flux/diss 2.24  sustained 45%  dissipation  207  capacity  4666
+        WS 001=lightdualac WS 002=lightag WS 003=pdlaser WS 004=lightag WS 005=pdlaser WS 006=lrpdlaser | exiledSector_core |  | 2v10c
+        tree nodes only under vanilla's fit: [affinity_2, affinity_24, affinity_6, affinity_7, affinity_8, affinity_9, flux_capacity_6, flux_capacity_7, flux_overdrive_1, shield_conversion_omni_1, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]; only under ours: [accelerated_shields_1, affinity_15, affinity_173, affinity_174, affinity_41, extended_shields_1, hardened_shields_1, shield_arc_1, shield_arc_2, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2, unstable_shields_1]
+    ours (b)        OP  37/ 55  tree OP  18  sustained DPS   333  flux/diss 2.24  sustained 45%  dissipation  207  capacity  4666
+        WS 001=lightdualac WS 002=lightag WS 003=pdlaser WS 004=lightag WS 005=pdlaser WS 006=lrpdlaser | exiledSector_core |  | 2v10c
+        tree nodes only under vanilla's fit: [affinity_2, affinity_24, affinity_6, affinity_7, affinity_8, affinity_9, flux_capacity_6, flux_capacity_7, flux_overdrive_1, shield_conversion_omni_1, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]; only under ours: [accelerated_shields_1, affinity_15, affinity_173, affinity_174, affinity_41, extended_shields_1, hardened_shields_1, shield_arc_1, shield_arc_2, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2, unstable_shields_1]
+    ours (c)        OP  37/ 55  tree OP  18  sustained DPS  1569  flux/diss 0.91  sustained 100%  dissipation  296  capacity  3110
+        WS 001=vulcan WS 002=vulcan WS 003=pdlaser WS 004=lightag WS 005=pdlaser WS 006=lrpdlaser | exiledSector_core |  | 10v4c
+        tree nodes only under vanilla's fit: [affinity_2, affinity_24, affinity_6, affinity_7, affinity_8, affinity_9, flux_capacity_6, flux_capacity_7, flux_overdrive_1, shield_conversion_omni_1, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]; only under ours: [accelerated_shields_1, affinity_15, affinity_173, affinity_174, affinity_41, extended_shields_1, hardened_shields_1, shield_arc_1, shield_arc_2, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2, unstable_shields_1]
+    ours (d)        OP  37/ 55  tree OP  18  sustained DPS  1569  flux/diss 0.91  sustained 100%  dissipation  296  capacity  3110
+        WS 001=vulcan WS 002=vulcan WS 003=pdlaser WS 004=lightag WS 005=pdlaser WS 006=lrpdlaser | exiledSector_core |  | 10v4c
+        tree nodes only under vanilla's fit: [affinity_2, affinity_24, affinity_6, affinity_7, affinity_8, affinity_9, flux_capacity_6, flux_capacity_7, flux_overdrive_1, shield_conversion_omni_1, weapon_flux_cost_3, weapon_flux_cost_4, weapon_inhibitor_1]; only under ours: [accelerated_shields_1, affinity_15, affinity_173, affinity_174, affinity_41, extended_shields_1, hardened_shields_1, shield_arc_1, shield_arc_2, shield_flux_damage_reduction_1, shield_flux_damage_reduction_2, shield_flux_damage_reduction_5, shield_flux_damage_reduction_6, shield_raise_and_turn_rate_1, shield_raise_and_turn_rate_2, unstable_shields_1]
 
 Ships at 25 nodes whose flux balance (c) or audit (d) leaves fewer mounts filled than their fit before the balance (b):
 hegemony seed 3  grendel_Assault#0  ours (c)  OP 117/150  tree OP 33
@@ -189,10 +222,10 @@ hegemony seed 3  grendel_Assault#0  ours (d)  OP 117/150  tree OP 33
         after:  WS 001=lightdualmg WS 003=lightdualmg WS 004=lightdualmg WS 005=lightac WS 006=lightac WS 007=sabot_single WS 008=sabot_single WS 009=sabot_single WS 010=heavyneedler WS 011=heavyneedler WS 012=heavyneedler WS 013=heavymortar WS 014=heavymortar | distributed_fire_control exiledSector_core rugged |  | 28v1c
 luddic_church seed 3  invictus_Standard#0  ours (c)  OP 195/240  tree OP 45
         before: WS 000=devastator WS 001=hellbore WS 002=mark9 WS 003=mark9 WS 004=hurricane WS 005=hellbore WS 009=mark9 WS 010=hellbore WS 026=devastator | ablative_armor distributed_fire_control exiledSector_core hbi vast_hangar |  | 33v0c
-        after:  WS 000=devastator WS 002=hellbore WS 003=hellbore WS 004=hurricane WS 005=hellbore WS 009=hellbore WS 026=devastator | ablative_armor distributed_fire_control exiledSector_core hbi vast_hangar |  | 50v21c
+        after:  WS 000=devastator WS 002=hellbore WS 003=mark9 WS 004=hurricane WS 005=hellbore WS 009=hellbore WS 026=devastator | ablative_armor distributed_fire_control exiledSector_core hbi vast_hangar |  | 37v32c
 luddic_church seed 3  invictus_Standard#0  ours (d)  OP 195/240  tree OP 45
         before: WS 000=devastator WS 001=hellbore WS 002=mark9 WS 003=mark9 WS 004=hurricane WS 005=hellbore WS 009=mark9 WS 010=hellbore WS 026=devastator | ablative_armor distributed_fire_control exiledSector_core hbi vast_hangar |  | 33v0c
-        after:  WS 000=devastator WS 002=hellbore WS 003=hellbore WS 004=hurricane WS 005=hellbore WS 009=hellbore WS 026=devastator | ablative_armor distributed_fire_control exiledSector_core hbi vast_hangar |  | 50v21c
+        after:  WS 000=devastator WS 002=hellbore WS 003=mark9 WS 004=hurricane WS 005=hellbore WS 009=hellbore WS 026=devastator | ablative_armor distributed_fire_control exiledSector_core hbi vast_hangar |  | 37v32c
 persean seed 3  conquest_DEM#0  ours (c)  OP 270/315  tree OP 45
         before: WS 001=hydra WS 002=hydra WS 003=taclaser WS 004=taclaser WS 005=taclaser WS 006=taclaser WS 007=taclaser WS 008=taclaser WS 009=taclaser WS 010=taclaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak WS 019=dragon WS 020=dragon WS 022=irautolance WS 023=irautolance | exiledSector_core hbi |  | 34v0c
         after:  WS 001=hydra WS 002=hydra WS 003=pdburst WS 004=pdburst WS 005=pdburst WS 006=pdburst WS 007=pdlaser WS 008=pdlaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak WS 019=dragon WS 020=dragon | exiledSector_core hbi |  | 50v2c
@@ -201,7 +234,13 @@ persean seed 3  conquest_DEM#0  ours (d)  OP 270/315  tree OP 45
         after:  WS 001=hydra WS 002=hydra WS 003=pdburst WS 004=pdburst WS 005=pdburst WS 006=pdburst WS 007=pdlaser WS 008=pdlaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak WS 019=dragon WS 020=dragon | exiledSector_core hbi |  | 50v2c
 persean seed 4  conquest_Elite#0  ours (c)  OP 260/315  tree OP 55
         before: WS 001=hydra WS 002=hydra WS 003=taclaser WS 004=taclaser WS 005=taclaser WS 006=taclaser WS 007=taclaser WS 008=taclaser WS 009=taclaser WS 010=taclaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak WS 022=irautolance WS 023=ionbeam | exiledSector_core hbi |  | 40v0c
-        after:  WS 001=hydra WS 002=hydra WS 003=pdburst WS 004=pdburst WS 005=pdburst WS 006=pdburst WS 007=pdlaser WS 008=pdlaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak WS 022=irautolance WS 023=irautolance | exiledSector_core hbi |  | 46v0c
+        after:  WS 001=hydra WS 002=hydra WS 003=pdburst WS 004=pdburst WS 005=pdburst WS 006=pdburst WS 007=pdburst WS 008=pdburst WS 009=pdlaser WS 010=pdlaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak | exiledSector_core hbi |  | 50v0c
 persean seed 4  conquest_Elite#0  ours (d)  OP 260/315  tree OP 55
         before: WS 001=hydra WS 002=hydra WS 003=taclaser WS 004=taclaser WS 005=taclaser WS 006=taclaser WS 007=taclaser WS 008=taclaser WS 009=taclaser WS 010=taclaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak WS 022=irautolance WS 023=ionbeam | exiledSector_core hbi |  | 40v0c
-        after:  WS 001=hydra WS 002=hydra WS 003=pdburst WS 004=pdburst WS 005=pdburst WS 006=pdburst WS 007=pdlaser WS 008=pdlaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak WS 022=irautolance WS 023=irautolance | exiledSector_core hbi |  | 46v0c
+        after:  WS 001=hydra WS 002=hydra WS 003=pdburst WS 004=pdburst WS 005=pdburst WS 006=pdburst WS 007=pdburst WS 008=pdburst WS 009=pdlaser WS 010=pdlaser WS 011=mjolnir WS 012=mjolnir WS 013=mjolnir WS 014=mjolnir WS 015=flak WS 016=flak WS 017=flak WS 018=flak | exiledSector_core hbi |  | 50v0c
+independent seed 1  apogee_Balanced#3  ours (c)  OP 122/140  tree OP 18
+        before: WS 001=phasebeam WS 002=phasebeam WS 003=pdburst WS 004=lrpdlaser WS 005=atropos_single WS 006=heavyblaster WS 007=irpulse WS 008=autopulse WS 009=locust | exiledSector_core hiressensors surveying_equipment |  | 13v0c
+        after:  WS 002=phasebeam WS 003=pdburst WS 004=lrpdlaser WS 005=atropos_single WS 006=heavyblaster WS 007=irpulse WS 008=autopulse WS 009=locust | exiledSector_core hiressensors surveying_equipment |  | 23v0c
+independent seed 1  apogee_Balanced#3  ours (d)  OP 122/140  tree OP 18
+        before: WS 001=phasebeam WS 002=phasebeam WS 003=pdburst WS 004=lrpdlaser WS 005=atropos_single WS 006=heavyblaster WS 007=irpulse WS 008=autopulse WS 009=locust | exiledSector_core hiressensors surveying_equipment |  | 13v0c
+        after:  WS 002=phasebeam WS 003=pdburst WS 004=lrpdlaser WS 005=atropos_single WS 006=heavyblaster WS 007=irpulse WS 008=autopulse WS 009=locust | exiledSector_core hiressensors surveying_equipment |  | 23v0c

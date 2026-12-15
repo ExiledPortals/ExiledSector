@@ -92,6 +92,8 @@ class NpcFleetAuditRefitTest {
             .damageType(DamageType.HIGH_EXPLOSIVE).damagePerShot(150f).dps(120f).fluxPerDamage(0.9f), "he");
     private final WeaponSpecAPI shortCannon = autofitWeapon(TestWeaponSpec.weapon("shortcannon").size(WeaponSize.MEDIUM).range(400f)
             .damagePerShot(60f).dps(140f).fluxPerDamage(0.9f), "kinetic");
+    private final WeaponSpecAPI midCannon = autofitWeapon(TestWeaponSpec.weapon("midcannon").size(WeaponSize.MEDIUM).range(550f)
+            .damagePerShot(60f).dps(140f).fluxPerDamage(0.9f), "midkinetic");
     private final WeaponSpecAPI pointDefenseGun = autofitWeapon(TestWeaponSpec.weapon("pdgun").size(WeaponSize.SMALL).range(400f)
             .damageType(DamageType.FRAGMENTATION).hints(AIHints.PD).damagePerShot(20f).dps(80f).fluxPerDamage(0.5f), "pd");
     private ShipVariantAPI lineStock;
@@ -105,7 +107,7 @@ class NpcFleetAuditRefitTest {
         NpcRoles.load();
         NpcJobs.load();
         NpcAxisTags.load();
-        game.weapons(arbalest, mortar, shortCannon, pointDefenseGun);
+        game.weapons(arbalest, mortar, shortCannon, midCannon, pointDefenseGun);
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
         when(game.settings().createEmptyVariant(anyString(), any()))
                 .thenAnswer(call -> TestVariant.variant().hullSpec(call.getArgument(1)).hullVariantId(call.getArgument(0)).build());
@@ -199,7 +201,7 @@ class NpcFleetAuditRefitTest {
     }
 
     private CampaignFleetAPI inflatedFleet(String fleetId, long seed) {
-        return inflatedFleet(fleetId, seed, anchorFleetShape(), List.of(arbalest, mortar, shortCannon, pointDefenseGun));
+        return inflatedFleet(fleetId, seed, anchorFleetShape(), List.of(arbalest, mortar, shortCannon, midCannon, pointDefenseGun));
     }
 
     private static DefaultFleetInflaterParams params(long seed) {
@@ -274,7 +276,7 @@ class NpcFleetAuditRefitTest {
 
     @Test
     void aRepairRefitsOnlyTheRepairedShipAndResetsItsStoredBuild() {
-        CampaignFleetAPI fleet = inflatedFleet("fleet-alone", 1L);
+        CampaignFleetAPI fleet = inflatedFleet("fleet-shape", 1L);
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         Map<FleetMemberAPI, ShipVariantAPI> variantsBefore = new IdentityHashMap<>();
         fleet.getFleetData().getMembersListCopy().forEach(member -> variantsBefore.put(member, member.getVariant()));
@@ -390,6 +392,7 @@ class NpcFleetAuditRefitTest {
     void theSwapPlannerNeverSpendsTheOrdnanceTheTreeReserved() {
         CampaignFleetAPI fleet = inflatedFleet("fleet-shape", 1L);
         when(shortCannon.getOrdnancePointCost(any(), any())).thenReturn(SHORT_CANNON_OP);
+        when(midCannon.getOrdnancePointCost(any(), any())).thenReturn(SHORT_CANNON_OP + 1f);
         FleetMemberAPI line = memberWithId(fleet, "fleet-shape_line");
         NpcAuditedFleet audited = NpcFleetAudit.snapshot(fleet, (NpcFleetInflater) fleet.getInflater());
         NpcAuditCheck rangeBand = NpcFleetAuditor.check(NpcRangeBandCheck.ID);

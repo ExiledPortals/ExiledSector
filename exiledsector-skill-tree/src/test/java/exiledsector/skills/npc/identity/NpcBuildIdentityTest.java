@@ -250,6 +250,19 @@ class NpcBuildIdentityTest {
         assertTrue(shieldPicks >= 15, "shield picked " + shieldPicks + " of 20");
     }
 
+    @Test
+    void aBalancedShieldedHullSplitsItsLayerBetweenShieldAndArmour() {
+        NpcBuildIdentity balanced = NpcBuildIdentity.focusOf(weapons(2, 0, 0), frame(false, false, 0)).withRole(BASTION, SHIELDED_CRUISER, false,
+                new Random(1L), NpcSupplements.Source.NO_GAPS, true);
+        ShipProfile shieldless = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.NONE).build();
+        NpcBuildIdentity shieldlessBalanced = NpcBuildIdentity.focusOf(weapons(2, 0, 0), frame(false, false, 0)).withRole(BASTION, shieldless,
+                false, new Random(1L), NpcSupplements.Source.NO_GAPS, true);
+
+        float splitShare = NpcBuildIdentity.LAYER_SHARE * NpcLayerBalance.SPLIT_LAYER_SHARE;
+        assertEquals(Map.of(NpcDefenceLayer.SHIELD, splitShare, NpcDefenceLayer.ARMOUR, splitShare), balanced.layerShares());
+        assertEquals(Set.of(NpcDefenceLayer.ARMOUR), shieldlessBalanced.layers());
+    }
+
     private static NpcBuildIdentity withLayers(ShipProfile profile, NpcRole role, long seed) {
         return NpcBuildIdentity.focusOf(weapons(2, 0, 0), frame(false, false, 0)).withRole(role, profile, false, new Random(seed),
                 NpcSupplements.Source.NO_GAPS);

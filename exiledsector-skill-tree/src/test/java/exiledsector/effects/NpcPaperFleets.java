@@ -139,7 +139,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
     }
 
-    public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds, int ventsAndCapacitors) {
+    public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds, int ventsAndCapacitors,
+                               NpcHardRuleCheck hardRules) {
 
         public float unspent() {
             return total - spent;
@@ -194,6 +195,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private final Map<String, Set<String>> knownHullModsByFaction = new TreeMap<>();
     private final List<Object> sharedSpecs = new ArrayList<>();
     private final Map<String, ShipHullSpecAPI> hullSpecsById = new HashMap<>();
+    private final List<ShipHullSpecAPI> allCombatHullSpecs = new ArrayList<>();
     private final Set<String> registeredStockVariantIds = new HashSet<>();
     private final Map<String, Map<String, JSONObject>> oldFleetsByFile = new HashMap<>();
     private final Map<NpcLevelCategory, Integer> defaultCaps = new EnumMap<>(NpcLevelCategory.class);
@@ -279,6 +281,7 @@ public final class NpcPaperFleets implements AutoCloseable {
             }
         }
         when(game.settings().getHullSpec(anyString())).thenAnswer(call -> fleets.hullSpecsById.get(call.<String>getArgument(0)));
+        when(game.settings().getAllShipHullSpecs()).thenReturn(fleets.allCombatHullSpecs);
         for (NpcLevelCategory category : NpcLevelCategory.values()) {
             fleets.defaultCaps.put(category, category.settingCap());
         }
@@ -326,8 +329,18 @@ public final class NpcPaperFleets implements AutoCloseable {
             if (mounted >= MIN_MOUNTED_WEAPONS && (FLAGSHIP_SIZES.contains(size) || OTHER_SIZES.contains(size))) {
                 describeHull(hull.spec(), data.hull(stock.hullId()));
                 sharedSpecs.add(hull.spec());
+                sharedSpecs.addAll(hull.spec().getAllWeaponSlotsCopy());
                 hullSpecsById.put(hull.hullId(), hull.spec());
                 candidates.add(new Candidate(stock.variantId(), hull, stock));
+            }
+        }
+        for (VanillaShipData.Hull hull : ships.hullsById().values()) {
+            if (!skippedHullIds.contains(hull.hullId()) && data.hull(hull.hullId()) != null) {
+                if (!hullSpecsById.containsKey(hull.hullId())) {
+                    describeHull(hull.spec(), data.hull(hull.hullId()));
+                    sharedSpecs.add(hull.spec());
+                }
+                allCombatHullSpecs.add(hull.spec());
             }
         }
         Map<String, Set<String>> knownHulls = ships.knownHullIdsByFaction();
@@ -354,6 +367,11 @@ public final class NpcPaperFleets implements AutoCloseable {
         ShieldType shieldType = row.shieldType().isEmpty() ? ShieldType.NONE : ShieldType.valueOf(row.shieldType());
         when(spec.getShieldType()).thenReturn(shieldType);
         when(spec.isPhase()).thenReturn(shieldType == ShieldType.PHASE);
+        ShipHullSpecAPI.ShieldSpecAPI shield = mock(ShipHullSpecAPI.ShieldSpecAPI.class, withSettings().stubOnly());
+        when(shield.getType()).thenReturn(shieldType);
+        when(shield.getArc()).thenReturn(row.shieldArc());
+        when(shield.getFluxPerDamageAbsorbed()).thenReturn(row.shieldEfficiency());
+        when(spec.getShieldSpec()).thenReturn(shield);
         when(spec.getHitpoints()).thenReturn(row.hitpoints());
         when(spec.getArmorRating()).thenReturn(row.armour());
         when(spec.getFluxCapacity()).thenReturn(row.maxFlux());
@@ -442,7 +460,8 @@ public final class NpcPaperFleets implements AutoCloseable {
             ShipSkillData treeData = treeTag == null ? null : NpcTreeTag.decode(treeTag);
             ordnanceByShip.put(entry.name(), new ShipOrdnance(new TreeSet<>(variant.getHullMods()), variant.computeOPCost(null),
                     variant.getHullSpec().getOrdnancePoints(null), treeTag == null ? 0 : NpcFleetLeveller.treeOpOf(entry.member(), treeTag),
-                    treeData == null ? Set.of() : new TreeSet<>(treeData.getAllocatedNodeIds()), variant.getNumFluxVents() + variant.getNumFluxCapacitors()));
+                    treeData == null ? Set.of() : new TreeSet<>(treeData.getAllocatedNodeIds()), variant.getNumFluxVents() + variant.getNumFluxCapacitors(),
+                    NpcHardRuleCheck.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData)));
             if (hasSplash(factionId, entry.member())) {
                 splashedShips++;
             }

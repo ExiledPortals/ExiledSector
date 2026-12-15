@@ -87,6 +87,7 @@ class VanillaSplashSampleTest {
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
     private VanillaShipData ships;
+    private final List<WeaponSpecAPI> weaponSpecs = new ArrayList<>();
     private final Map<String, Set<String>> knownWeaponIdsByFaction = new TreeMap<>();
     private final Map<String, FactionAPI> factionsById = new TreeMap<>();
 
@@ -98,6 +99,7 @@ class VanillaSplashSampleTest {
         assumeTrue(VanillaWeaponData.available(), "No vanilla game data at " + VanillaWeaponData.GAME_DATA_FOLDER);
         VanillaWeaponData weapons = VanillaWeaponData.load();
         weapons.install(game);
+        weaponSpecs.addAll(weapons.specs());
         ships = VanillaShipData.load();
         List<ShipVariantAPI> stockVariants = new ArrayList<>();
         for (VanillaShipData.StockVariant stock : ships.variants()) {
@@ -225,16 +227,20 @@ class VanillaSplashSampleTest {
     private record SampledFleet(FactionAPI faction, List<NpcWeaponStep.ShipFit> shipFits, NpcShipSplashes splashes) {
     }
 
-    private static void forgetInvocations(SampledFleet sampled) {
-        for (NpcWeaponStep.ShipFit shipFit : sampled.shipFits()) {
-            List<Object> touched = new ArrayList<>(List.of(shipFit.member(), shipFit.member().getVariant(), shipFit.template()));
-            ShipHullSpecAPI hullSpec = shipFit.template().getHullSpec();
-            if (hullSpec != null) {
-                touched.add(hullSpec);
-                touched.addAll(hullSpec.getAllWeaponSlotsCopy());
-            }
-            touched.stream().filter(candidate -> mockingDetails(candidate).isMock()).forEach(Mockito::clearInvocations);
+    private void forgetInvocations(SampledFleet sampled) {
+        sampled.shipFits().forEach(this::forgetInvocations);
+    }
+
+    private void forgetInvocations(NpcWeaponStep.ShipFit shipFit) {
+        Mockito.clearInvocations(weaponSpecs.toArray());
+        Mockito.clearInvocations(game.settings(), game.sector());
+        List<Object> touched = new ArrayList<>(List.of(shipFit.member(), shipFit.member().getVariant(), shipFit.template()));
+        ShipHullSpecAPI hullSpec = shipFit.template().getHullSpec();
+        if (hullSpec != null) {
+            touched.add(hullSpec);
+            touched.addAll(hullSpec.getAllWeaponSlotsCopy());
         }
+        touched.stream().filter(candidate -> mockingDetails(candidate).isMock()).forEach(Mockito::clearInvocations);
     }
 
     private SampledFleet sampledFleet(String[] fleetRow, int fleetIndex) {
@@ -300,9 +306,12 @@ class VanillaSplashSampleTest {
                 ShipVariantAPI fitted = template.clone();
                 ordnance.register(fitted);
                 FleetMemberAPI member = TestMember.member(stock.variantId() + seed).hullSpec(template.getHullSpec()).variant(fitted).build();
+                NpcWeaponStep.ShipFit shipFit = new NpcWeaponStep.ShipFit(member, template, null, null, false);
                 tried++;
-                if (splashes.splashShip(new NpcWeaponStep.ShipFit(member, template, null, null, false), pool.candidates(),
-                        NpcSplashRates.HIGHEST_TIER, Seeds.random(stock.variantId() + "|" + seed))) {
+                boolean splashedShip = splashes.splashShip(shipFit, pool.candidates(), NpcSplashRates.HIGHEST_TIER,
+                        Seeds.random(stock.variantId() + "|" + seed));
+                forgetInvocations(shipFit);
+                if (splashedShip) {
                     splashed++;
                     for (String slotId : fitted.getFittedWeaponSlots()) {
                         String weaponId = fitted.getWeaponId(slotId);

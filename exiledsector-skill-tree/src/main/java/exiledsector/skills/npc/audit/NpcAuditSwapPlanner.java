@@ -10,6 +10,7 @@ import exiledsector.skills.npc.inflate.NpcSlotPairs;
 import exiledsector.skills.npc.inflate.NpcSlotSwap;
 import exiledsector.skills.npc.ship.NpcOpCostStats;
 import exiledsector.skills.npc.splash.NpcAutofitRules;
+import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 
 import java.util.ArrayList;
@@ -24,11 +25,17 @@ final class NpcAuditSwapPlanner {
     static final int MAX_SWAP_GROUPS = 3;
 
     record ShipToPlan(ShipVariantAPI variant, ShipVariantAPI template, boolean asymmetric, Set<NpcWeaponFamily> focusFamilies, NpcOrdnance ordnance,
-                      List<WeaponSpecAPI> knownWeapons, int reservedTreeOp) {
+                      List<WeaponSpecAPI> knownWeapons, int reservedTreeOp, NpcArmamentRules armamentRules) {
 
         ShipToPlan {
             focusFamilies = Set.copyOf(focusFamilies);
             knownWeapons = List.copyOf(knownWeapons);
+            armamentRules = armamentRules == null ? NpcArmamentRules.NONE : armamentRules;
+        }
+
+        ShipToPlan(ShipVariantAPI variant, ShipVariantAPI template, boolean asymmetric, Set<NpcWeaponFamily> focusFamilies, NpcOrdnance ordnance,
+                   List<WeaponSpecAPI> knownWeapons, int reservedTreeOp) {
+            this(variant, template, asymmetric, focusFamilies, ordnance, knownWeapons, reservedTreeOp, NpcArmamentRules.NONE);
         }
     }
 
@@ -99,7 +106,8 @@ final class NpcAuditSwapPlanner {
             WeaponSpecAPI desired = templateWeapon != null ? templateWeapon : slotWeapon.getValue();
             for (WeaponSpecAPI candidate : ship.knownWeapons()) {
                 if (!allowed(candidate, slotWeapon.getValue(), desired, slots) || stripsLastFocus(weaponsBySlot, moduleWeapons, slots, candidate, ship)
-                        || !NpcSlotSwap.affordable(ship.ordnance(), working, candidate, slots, ship.reservedTreeOp())) {
+                        || !NpcSlotSwap.affordable(ship.ordnance(), working, candidate, slots, ship.reservedTreeOp())
+                        || !keepsRules(ship.armamentRules(), weaponsBySlot, slots, candidate)) {
                     continue;
                 }
                 NpcAuditedFleet changed = fleet.withShip(audited.withArmament(armamentWith(weaponsBySlot, moduleWeapons, interceptorWings, slots, candidate)));
@@ -157,6 +165,17 @@ final class NpcAuditSwapPlanner {
             keepsFocus |= focusWeapon && !swappedSlotIds.contains(slotWeapon.getKey());
         }
         return hadFocus && !keepsFocus;
+    }
+
+    private static boolean keepsRules(NpcArmamentRules rules, Map<String, WeaponSpecAPI> weaponsBySlot, List<WeaponSlotAPI> slots,
+                                      WeaponSpecAPI candidate) {
+        List<WeaponSpecAPI> before = new ArrayList<>(weaponsBySlot.values());
+        List<WeaponSpecAPI> after = new ArrayList<>(before);
+        for (WeaponSlotAPI slot : slots) {
+            after.remove(weaponsBySlot.get(slot.getId()));
+            after.add(candidate);
+        }
+        return rules.keeps(before, after);
     }
 
     private static NpcAuditArmament armamentWith(Map<String, WeaponSpecAPI> weaponsBySlot, List<WeaponSpecAPI> moduleWeapons, int interceptorWings,

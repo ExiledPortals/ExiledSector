@@ -12,6 +12,7 @@ import exiledsector.skills.npc.elite.NpcAuraReservation;
 import exiledsector.skills.npc.elite.NpcCriticalStrikeNodes;
 import exiledsector.skills.npc.elite.NpcEliteModifiers;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
@@ -159,6 +160,22 @@ final class NpcBuildContext {
 
     float identityPressure(SkillType candidateType) {
         return identityShares == null ? 1f : identityShares.pressure(candidateType);
+    }
+
+    boolean identityFloorUnmet() {
+        return identityShares != null && identityShares.floorUnmet();
+    }
+
+    boolean servesUnmetIdentityFloor(SkillType candidateType) {
+        return identityShares != null && identityShares.servesUnmetFloor(candidateType);
+    }
+
+    int layerNodes(NpcDefenceLayer layer) {
+        return identityShares == null ? 0 : identityShares.layerNodes(layer);
+    }
+
+    float layerShare(NpcDefenceLayer layer) {
+        return identityShares == null ? 0f : identityShares.layerShare(layer);
     }
 
     boolean supplementRoomLeft() {

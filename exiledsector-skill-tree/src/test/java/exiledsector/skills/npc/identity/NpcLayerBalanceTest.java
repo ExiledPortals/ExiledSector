@@ -1,0 +1,86 @@
+package exiledsector.skills.npc.identity;
+
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class NpcLayerBalanceTest {
+
+    private static final float MEDIAN_ARMOUR = 1000f;
+    private static final float MEDIAN_SHIELD_EFFICIENCY = 1f;
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
+    private static ShipHullSpecAPI cruiser(String hullId, float armour, ShieldType shieldType, float fluxPerDamage, float arc) {
+        ShipHullSpecAPI hull = TestHullSpec.hullSpec().hullId(hullId).hullSize(HullSize.CRUISER).shieldType(shieldType).build();
+        when(hull.getArmorRating()).thenReturn(armour);
+        ShieldSpecAPI shield = mock(ShieldSpecAPI.class);
+        when(shield.getType()).thenReturn(shieldType);
+        when(shield.getFluxPerDamageAbsorbed()).thenReturn(fluxPerDamage);
+        when(shield.getArc()).thenReturn(arc);
+        when(hull.getShieldSpec()).thenReturn(shield);
+        return hull;
+    }
+
+    private void loadHulls(ShipHullSpecAPI... extraHulls) {
+        List<ShipHullSpecAPI> hulls = new ArrayList<>(List.of(
+                cruiser("median_low", MEDIAN_ARMOUR * 0.5f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY * 1.4f, 120f),
+                cruiser("median", MEDIAN_ARMOUR, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 180f),
+                cruiser("median_high", MEDIAN_ARMOUR * 1.5f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY * 0.6f, 270f)));
+        hulls.addAll(List.of(extraHulls));
+        when(game.settings().getAllShipHullSpecs()).thenReturn(hulls);
+    }
+
+    @Test
+    void aHullAsGoodAsTheMedianAtBothLayersIsBalanced() {
+        ShipHullSpecAPI middling = cruiser("middling", MEDIAN_ARMOUR, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 180f);
+        loadHulls(middling);
+
+        assertEquals(1f, NpcLayerBalance.armourScore(middling), 0.001f);
+        assertEquals(1f, NpcLayerBalance.shieldScore(middling), 0.001f);
+        assertTrue(NpcLayerBalance.balanced(middling));
+    }
+
+    @Test
+    void aHeavilyArmouredHullWithAnAverageShieldIsNotBalanced() {
+        ShipHullSpecAPI brick = cruiser("brick", MEDIAN_ARMOUR * 2.5f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 180f);
+        loadHulls(brick);
+
+        assertFalse(NpcLayerBalance.balanced(brick));
+    }
+
+    @Test
+    void aNarrowShieldCountsForLessThanAFullFrontArc() {
+        ShipHullSpecAPI narrow = cruiser("narrow", MEDIAN_ARMOUR, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 90f);
+        ShipHullSpecAPI omni = cruiser("omni", MEDIAN_ARMOUR, ShieldType.OMNI, MEDIAN_SHIELD_EFFICIENCY, 360f);
+        loadHulls(narrow, omni);
+
+        assertEquals(0.5f, NpcLayerBalance.shieldScore(narrow), 0.001f);
+        assertFalse(NpcLayerBalance.balanced(narrow));
+        assertEquals(1f, NpcLayerBalance.shieldScore(omni), 0.001f);
+    }
+
+    @Test
+    void aShieldlessHullIsNeverBalanced() {
+        ShipHullSpecAPI shieldless = cruiser("shieldless", MEDIAN_ARMOUR, ShieldType.NONE, 0f, 0f);
+        loadHulls(shieldless);
+
+        assertEquals(0f, NpcLayerBalance.shieldScore(shieldless));
+        assertFalse(NpcLayerBalance.balanced(shieldless));
+    }
+}
