@@ -15,8 +15,9 @@ import java.util.Map;
 
 public final class NpcLayerBalance {
 
-    public static final float BALANCED_MINIMUM_SCORE = 0.85f;
-    public static final float BALANCED_SCORE_RATIO = 1.25f;
+    public static final float STRONG_ARMOUR_SCORE = 1f;
+    public static final float AVERAGE_SHIELD_SCORE = 1f;
+    public static final float MINIMUM_SHIELD_SCORE = 0.6f;
     public static final float SPLIT_LAYER_SHARE = 0.5f;
     static final float FRONT_SHIELD_FULL_ARC = 180f;
     static final float OMNI_SHIELD_FULL_ARC = 360f;
@@ -34,12 +35,8 @@ public final class NpcLayerBalance {
     }
 
     public static boolean balanced(ShipHullSpecAPI hullSpec) {
-        float armourScore = armourScore(hullSpec);
         float shieldScore = shieldScore(hullSpec);
-        if (armourScore < BALANCED_MINIMUM_SCORE || shieldScore < BALANCED_MINIMUM_SCORE) {
-            return false;
-        }
-        return Math.max(armourScore, shieldScore) <= Math.min(armourScore, shieldScore) * BALANCED_SCORE_RATIO;
+        return armourScore(hullSpec) >= STRONG_ARMOUR_SCORE && shieldScore >= MINIMUM_SHIELD_SCORE && shieldScore <= AVERAGE_SHIELD_SCORE;
     }
 
     public static float armourScore(ShipHullSpecAPI hullSpec) {

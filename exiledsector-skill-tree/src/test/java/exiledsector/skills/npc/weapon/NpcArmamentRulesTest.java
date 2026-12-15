@@ -46,6 +46,13 @@ class NpcArmamentRulesTest {
     }
 
     @Test
+    void aShipWithoutAStoredJobNeedsNoDamageMix() {
+        NpcArmamentRules rules = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), null, NpcWeaponRange.UNMODIFIED);
+
+        assertFalse(rules.needsDamageMix());
+    }
+
+    @Test
     void pointDefenseAndMissilesNeverCountAgainstTheRangeSpread() {
         NpcArmamentRules rules = ballisticLine();
 

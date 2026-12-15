@@ -43,7 +43,7 @@ public final class NpcArmamentRules {
     }
 
     public static NpcArmamentRules of(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range) {
-        return new NpcArmamentRules(focusFamilies, DAMAGE_MIX_JOBS.contains(jobId), range);
+        return new NpcArmamentRules(focusFamilies, jobId != null && DAMAGE_MIX_JOBS.contains(jobId), range);
     }
 
     public static boolean isAntiShip(WeaponSpecAPI weapon) {

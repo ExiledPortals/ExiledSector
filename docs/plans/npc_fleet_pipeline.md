@@ -234,7 +234,7 @@ The range band is long for most builds and close for Safety Overrides builds. It
 
 Each axis also has a minimum share of charged nodes (placeholder: main focus 50%, battlecarriers 30% per focus, layer 20%). The minimums are hard floors: while one is below its share, goals come only from the axes still short of theirs, and the weight of an unmet axis rises with every node spent elsewhere, so builds neither drift nor stack one tag to the exclusion of everything else. Done: `NpcIdentityShares.floorUnmet`, `NpcGoalPursuit`.
 
-Shielded ships that want armour and shield about equally split the layer 50/50 like phase ships. Armour score is the hull's armour over the median of its hull size; shield score is the size's median shield efficiency over the hull's, times its arc over 180 (front) or 360 (omni), capped at 1. When both are at least 0.85 and within 25% of each other the layer splits; otherwise the pick works as above (placeholders). Done: `identity/NpcLayerBalance`, `NpcBuildIdentity.layersFor`.
+Shielded ships with strong armour and an average or weaker shield split the layer 50/50 like phase ships. Armour score is the hull's armour over the median of its hull size; shield score is the size's median shield efficiency over the hull's, times its arc over 180 (front) or 360 (omni), the arc share capped at 1. When the armour score is at least 1.0 and the shield score is from 0.6 to 1.0 the layer splits; a ship strong at both doesn't; otherwise the pick works as above (placeholders). Done: `identity/NpcLayerBalance`, `NpcBuildIdentity.layersFor`.
 
 Phase-layer nodes score nothing on ships that can't phase, rather than the off-layer fraction. Done: `NpcNodeScoring`.
 

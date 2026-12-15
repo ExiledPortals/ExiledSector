@@ -57,11 +57,40 @@ class NpcLayerBalanceTest {
     }
 
     @Test
-    void aHeavilyArmouredHullWithAnAverageShieldIsNotBalanced() {
+    void aHeavilyArmouredHullWithAnAverageShieldSplits() {
         ShipHullSpecAPI brick = cruiser("brick", MEDIAN_ARMOUR * 2.5f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 180f);
         loadHulls(brick);
 
-        assertFalse(NpcLayerBalance.balanced(brick));
+        assertEquals(2f, NpcLayerBalance.armourScore(brick), 0.001f);
+        assertEquals(1f, NpcLayerBalance.shieldScore(brick), 0.001f);
+        assertTrue(NpcLayerBalance.balanced(brick));
+    }
+
+    @Test
+    void aHullStrongAtBothLayersDoesNotSplit() {
+        ShipHullSpecAPI fortress = cruiser("fortress", MEDIAN_ARMOUR * 2.5f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY * 0.5f, 180f);
+        loadHulls(fortress);
+
+        assertEquals(1.6f, NpcLayerBalance.shieldScore(fortress), 0.001f);
+        assertFalse(NpcLayerBalance.balanced(fortress));
+    }
+
+    @Test
+    void aShieldTooWeakToCountAsALayerDoesNotSplit() {
+        ShipHullSpecAPI leaky = cruiser("leaky", MEDIAN_ARMOUR * 2.5f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY * 2.5f, 180f);
+        loadHulls(leaky);
+
+        assertEquals(0.48f, NpcLayerBalance.shieldScore(leaky), 0.001f);
+        assertFalse(NpcLayerBalance.balanced(leaky));
+    }
+
+    @Test
+    void armourBelowItsSizesMedianDoesNotSplit() {
+        ShipHullSpecAPI light = cruiser("light", MEDIAN_ARMOUR * 0.9f, ShieldType.FRONT, MEDIAN_SHIELD_EFFICIENCY, 180f);
+        loadHulls(light);
+
+        assertEquals(0.947f, NpcLayerBalance.armourScore(light), 0.001f);
+        assertFalse(NpcLayerBalance.balanced(light));
     }
 
     @Test

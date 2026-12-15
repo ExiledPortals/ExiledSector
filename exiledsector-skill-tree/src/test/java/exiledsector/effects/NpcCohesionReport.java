@@ -1,0 +1,443 @@
+package exiledsector.effects;
+
+import exiledsector.npc.combat.PaperShip;
+import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.ship.NpcFreedOp;
+import exiledsector.skills.npc.theme.NpcFleetTheme;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public final class NpcCohesionReport {
+
+    static final float TARGET_BAND = 0.15f;
+    static final int STEP_NODE_COUNT = 25;
+    static final List<Float> PAID_OP_SHARES = List.of(0f, 0.3f, 0.6f, 0.9f);
+    static final long[] THEME_SEEDS = {1L, 2L};
+    private static final int WORST_SHIPS = 12;
+    private static final NpcPaperFleets.Build FACTION_DEFAULT = NpcPaperFleets.Build.of(NpcBuildQuality.FACTION);
+    private static final NpcPaperFleets.Build STEP_BASE = FACTION_DEFAULT.withNodes(STEP_NODE_COUNT);
+    private static final NpcPaperFleets.Build ELITE_STEP_BASE = NpcPaperFleets.Build.of(NpcBuildQuality.ELITE).withNodes(STEP_NODE_COUNT);
+
+    enum Headline {
+        FACTION_DEFAULT_LEVELS("FACTION default", FACTION_DEFAULT, 1.3f),
+        ELITE_60_NODES("ELITE 60 nodes", NpcPaperFleets.Build.of(NpcBuildQuality.ELITE).withNodes(60), 2f),
+        LOW_DEFAULT_LEVELS("LOW default", NpcPaperFleets.Build.of(NpcBuildQuality.LOW), null),
+        FACTION_40_NODES("FACTION 40 nodes", FACTION_DEFAULT.withNodes(40), null);
+
+        private final String label;
+        private final NpcPaperFleets.Build build;
+        private final Float target;
+
+        Headline(String label, NpcPaperFleets.Build build, Float target) {
+            this.label = label;
+            this.build = build;
+            this.target = target;
+        }
+    }
+
+    record Step(String label, NpcPaperFleets.Build full, NpcPaperFleets.Build off) {
+    }
+
+    enum Transplant {
+        OUR_WEAPONS_VANILLA_GROWN_TREE("our weapons, tree grown on vanilla's"),
+        VANILLA_WEAPONS_OUR_TREE("vanilla weapons, our tree"),
+        OUR_FIT_NO_TREE_VANILLA_HULL_MODS("our fit, no tree, vanilla hull mods");
+
+        private final String label;
+
+        Transplant(String label) {
+            this.label = label;
+        }
+    }
+
+    record WorstShip(String factionId, long seed, String shipName, int wasted, int charged, List<String> reasons) {
+    }
+
+    private static final class CohesionTally {
+
+        private int ships;
+        private int charged;
+        private final Map<String, Integer> wasteByReason = new TreeMap<>();
+        private final List<Float> pointDefenseShares = new ArrayList<>();
+        private final List<Float> rangeSpreads = new ArrayList<>();
+        private final List<Float> auraUse = new ArrayList<>();
+        private int strikecraftNodes;
+        private int strikecraftNodesWithBays;
+        private final Map<String, Integer> jobs = new TreeMap<>();
+        private int doctrineJobFleets;
+        private int doctrineJobFleetsCovered;
+
+        int wasted() {
+            return wasteByReason.values().stream().mapToInt(Integer::intValue).sum();
+        }
+
+        void add(String factionId, long seed, NpcPaperFleets.PipelineFleet fleet, List<WorstShip> worstShips) {
+            List<NpcCohesionFacts> fleetFacts = new ArrayList<>();
+            for (PaperShip ship : fleet.ships()) {
+                NpcPaperFleets.ShipOrdnance ordnance = fleet.ordnanceByShip().get(ship.name());
+                NpcCohesionFacts facts = ordnance == null ? NpcCohesionFacts.NONE : ordnance.cohesion();
+                fleetFacts.add(facts);
+                ships++;
+                charged += facts.chargedNodeTags().size();
+                facts.wasteReasons().forEach(reason -> wasteByReason.merge(reason, 1, Integer::sum));
+                if (!facts.wasteReasons().isEmpty()) {
+                    worstShips.add(new WorstShip(factionId, seed, ship.name(), facts.wasteReasons().size(), facts.chargedNodeTags().size(),
+                            facts.wasteReasons()));
+                }
+                for (Set<String> nodeTags : facts.chargedNodeTags()) {
+                    if (NpcCohesionFacts.needsOf(nodeTags).containsKey(NpcCohesionFacts.STRIKECRAFT)) {
+                        strikecraftNodes++;
+                        strikecraftNodesWithBays += facts.loadout().contains(NpcCohesionFacts.STRIKECRAFT) ? 1 : 0;
+                    }
+                }
+                jobs.merge(facts.jobId() == null ? "none" : facts.jobId(), 1, Integer::sum);
+            }
+            if (fleetFacts.isEmpty()) {
+                return;
+            }
+            pointDefenseShares.add(fleetFacts.stream().filter(NpcCohesionFacts::pointDefense).count() / (float) fleetFacts.size());
+            List<Float> anchors = fleetFacts.stream().map(NpcCohesionFacts::anchorRange).filter(range -> range > 0f).toList();
+            if (!anchors.isEmpty()) {
+                rangeSpreads.add(anchors.stream().max(Float::compare).orElse(0f) - anchors.stream().min(Float::compare).orElse(0f));
+            }
+            for (NpcCohesionFacts facts : fleetFacts) {
+                for (Set<String> auraNeedKeys : facts.auraNeeds()) {
+                    auraUse.add(auraUseShare(auraNeedKeys, fleetFacts));
+                }
+            }
+            String doctrineJobId = fleet.doctrineJobId();
+            if (doctrineJobId != null && !doctrineJobId.equals("line")) {
+                doctrineJobFleets++;
+                doctrineJobFleetsCovered += fleetFacts.stream().anyMatch(facts -> doctrineJobId.equals(facts.jobId())) ? 1 : 0;
+            }
+        }
+
+        private static float auraUseShare(Set<String> auraNeedKeys, List<NpcCohesionFacts> fleetFacts) {
+            if (auraNeedKeys.isEmpty()) {
+                return 1f;
+            }
+            long using = fleetFacts.stream().filter(facts -> auraNeedKeys.stream().allMatch(key -> List.of(key.split("/")).stream()
+                    .anyMatch(facts.loadout()::contains))).count();
+            return using / (float) fleetFacts.size();
+        }
+    }
+
+    private static final class ThemeTally {
+
+        private final List<Float> ourWeaponLean = new ArrayList<>();
+        private final List<Float> vanillaWeaponLean = new ArrayList<>();
+        private final List<Float> ourNodeLean = new ArrayList<>();
+        private final List<Float> ourAnchor = new ArrayList<>();
+        private final List<Float> vanillaAnchor = new ArrayList<>();
+        private int ships;
+
+        void add(NpcFleetTheme theme, NpcPaperFleets.PipelineFleet ours, NpcPaperFleets.PipelineFleet vanillaWeapons) {
+            Set<String> weaponLean = positiveKeys(theme.weaponBias());
+            Set<String> treeLean = positiveKeys(theme.treeFocus());
+            for (NpcPaperFleets.ShipOrdnance ordnance : ours.ordnanceByShip().values()) {
+                NpcCohesionFacts facts = ordnance.cohesion();
+                ships++;
+                ourWeaponLean.add(weaponLeanOf(facts, weaponLean));
+                if (!facts.chargedNodeTags().isEmpty()) {
+                    ourNodeLean.add(facts.chargedNodeTags().stream().filter(tags -> tags.stream().anyMatch(treeLean::contains)).count()
+                            / (float) facts.chargedNodeTags().size());
+                }
+                if (facts.anchorRange() > 0f) {
+                    ourAnchor.add(facts.anchorRange());
+                }
+            }
+            for (NpcPaperFleets.ShipOrdnance ordnance : vanillaWeapons.ordnanceByShip().values()) {
+                vanillaWeaponLean.add(weaponLeanOf(ordnance.cohesion(), weaponLean));
+                if (ordnance.cohesion().anchorRange() > 0f) {
+                    vanillaAnchor.add(ordnance.cohesion().anchorRange());
+                }
+            }
+        }
+
+        private static Set<String> positiveKeys(Map<String, Float> weights) {
+            return weights.entrySet().stream().filter(entry -> entry.getValue() > 0f).map(Map.Entry::getKey).collect(Collectors.toSet());
+        }
+
+        private static float weaponLeanOf(NpcCohesionFacts facts, Set<String> lean) {
+            float total = 0f;
+            float leaning = 0f;
+            for (NpcCohesionFacts.WeaponTags weapon : facts.weapons()) {
+                total += weapon.mountWeight();
+                if (weapon.tags().stream().anyMatch(lean::contains)) {
+                    leaning += weapon.mountWeight();
+                }
+            }
+            return total <= 0f ? 0f : leaning / total;
+        }
+    }
+
+    private NpcCohesionReport() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        NpcPaperCombatReport.setUpLikeATestRun();
+        NpcPaperCombatReport.writeResult(run(), args[0]);
+    }
+
+    public static String run() throws Exception {
+        try (NpcPaperFleets fleets = NpcPaperFleets.open()) {
+            return runWith(fleets);
+        }
+    }
+
+    static List<Step> steps() {
+        List<Step> steps = new ArrayList<>();
+        for (NpcPaperFleets.Switch rule : NpcPaperFleets.Switch.values()) {
+            if (rule == NpcPaperFleets.Switch.ELITE_MODIFIERS) {
+                steps.add(new Step("elite modifiers (ELITE 25)", ELITE_STEP_BASE, ELITE_STEP_BASE.without(rule)));
+            } else {
+                steps.add(new Step(rule.name().toLowerCase(Locale.ROOT).replace('_', ' '), STEP_BASE, STEP_BASE.without(rule)));
+            }
+        }
+        for (NpcPaperFleets.Part part : List.of(NpcPaperFleets.Part.OFFICER_REPICK, NpcPaperFleets.Part.FLUX_BALANCE, NpcPaperFleets.Part.AUDIT,
+                NpcPaperFleets.Part.SPLASHES)) {
+            steps.add(new Step(part.name().toLowerCase(Locale.ROOT).replace('_', ' '), STEP_BASE, STEP_BASE.without(part)));
+        }
+        return steps;
+    }
+
+    private static String runWith(NpcPaperFleets fleets) {
+        List<Step> steps = steps();
+        Map<String, Map<Headline, List<Float>>> headlineByFaction = new LinkedHashMap<>();
+        Map<String, CohesionTally> cohesionByFaction = new LinkedHashMap<>();
+        Map<String, Map<String, List<Float>>> stepsByFaction = new LinkedHashMap<>();
+        Map<String, Map<Float, List<Float>>> opSharesByFaction = new LinkedHashMap<>();
+        Map<String, Map<Integer, List<Float>>> nodeCountsByFaction = new LinkedHashMap<>();
+        Map<String, Map<Transplant, List<Float>>> transplantsByFaction = new LinkedHashMap<>();
+        Map<String, Map<String, ThemeTally>> themesByFaction = new LinkedHashMap<>();
+        List<WorstShip> worstShips = new ArrayList<>();
+        for (String factionId : NpcPaperFleets.FACTIONS) {
+            Map<Headline, List<Float>> headline = new LinkedHashMap<>();
+            CohesionTally cohesion = new CohesionTally();
+            Map<String, List<Float>> stepPowers = new LinkedHashMap<>();
+            Map<Float, List<Float>> opSharePowers = new LinkedHashMap<>();
+            Map<Integer, List<Float>> nodeCountPowers = new LinkedHashMap<>();
+            Map<Transplant, List<Float>> transplantPowers = new LinkedHashMap<>();
+            for (long seed : NpcPaperCombatReport.SEEDS) {
+                List<PaperShip> vanilla = fleets.vanilla(factionId, seed);
+                if (vanilla.isEmpty()) {
+                    continue;
+                }
+                Map<NpcPaperFleets.Build, NpcPaperFleets.PipelineFleet> built = new LinkedHashMap<>();
+                Map<NpcPaperFleets.Build, Float> powers = new LinkedHashMap<>();
+                Function<NpcPaperFleets.Build, NpcPaperFleets.PipelineFleet> fleetFor = build -> built.computeIfAbsent(build,
+                        key -> fleets.pipeline(factionId, seed, key));
+                Function<NpcPaperFleets.Build, Float> powerOf = build -> powers.computeIfAbsent(build,
+                        key -> NpcPaperCombatReport.power(vanilla, fleetFor.apply(key).ships(), 1f));
+                for (Headline line : Headline.values()) {
+                    headline.computeIfAbsent(line, key -> new ArrayList<>()).add(powerOf.apply(line.build));
+                }
+                cohesion.add(factionId, seed, fleetFor.apply(FACTION_DEFAULT), worstShips);
+                for (Step step : steps) {
+                    float offPower = NpcPaperCombatReport.power(vanilla, fleets.pipeline(factionId, seed, step.off()).ships(), 1f);
+                    stepPowers.computeIfAbsent(step.label(), key -> new ArrayList<>()).add(powerOf.apply(step.full()) / offPower);
+                }
+                for (float share : PAID_OP_SHARES) {
+                    NpcPaperFleets.Build build = share == NpcFreedOp.PAID_NODE_OP_SHARE ? STEP_BASE : STEP_BASE.withPaidOpShare(share);
+                    opSharePowers.computeIfAbsent(share, key -> new ArrayList<>()).add(powerOf.apply(build));
+                }
+                for (int nodeCount : NpcPaperCombatReport.NODE_COUNTS) {
+                    nodeCountPowers.computeIfAbsent(nodeCount, key -> new ArrayList<>()).add(powerOf.apply(FACTION_DEFAULT.withNodes(nodeCount)));
+                }
+                built.clear();
+                NpcPaperFleets.Build vanillaWeapons = FACTION_DEFAULT.refitOnly();
+                Map<Transplant, List<PaperShip>> transplanted = new LinkedHashMap<>();
+                transplanted.put(Transplant.OUR_WEAPONS_VANILLA_GROWN_TREE, fleets.withTreesFrom(factionId, seed, FACTION_DEFAULT, vanillaWeapons));
+                transplanted.put(Transplant.VANILLA_WEAPONS_OUR_TREE, fleets.withTreesFrom(factionId, seed, vanillaWeapons, FACTION_DEFAULT));
+                transplanted.put(Transplant.OUR_FIT_NO_TREE_VANILLA_HULL_MODS, fleets.untreedWithVanillaHullMods(factionId, seed, FACTION_DEFAULT));
+                transplanted.forEach((transplant, ships) -> transplantPowers.computeIfAbsent(transplant, key -> new ArrayList<>())
+                        .add(NpcPaperCombatReport.power(vanilla, ships, 1f)));
+            }
+            Map<String, ThemeTally> themes = new LinkedHashMap<>();
+            for (NpcFleetTheme theme : fleets.themesFor(factionId)) {
+                ThemeTally tally = new ThemeTally();
+                for (long seed : THEME_SEEDS) {
+                    NpcPaperFleets.PipelineFleet ours = fleets.pipeline(factionId, seed, FACTION_DEFAULT.withTheme(theme.id()));
+                    NpcPaperFleets.PipelineFleet vanillaWeapons = fleets.pipeline(factionId, seed, FACTION_DEFAULT.refitOnly().withTheme(theme.id()));
+                    tally.add(theme, ours, vanillaWeapons);
+                }
+                themes.put(theme.id(), tally);
+            }
+            headlineByFaction.put(factionId, headline);
+            cohesionByFaction.put(factionId, cohesion);
+            stepsByFaction.put(factionId, stepPowers);
+            opSharesByFaction.put(factionId, opSharePowers);
+            nodeCountsByFaction.put(factionId, nodeCountPowers);
+            transplantsByFaction.put(factionId, transplantPowers);
+            themesByFaction.put(factionId, themes);
+        }
+        StringBuilder text = new StringBuilder();
+        text.append(headlineText(headlineByFaction));
+        text.append(cohesionText(cohesionByFaction, worstShips));
+        text.append(themeText(themesByFaction));
+        text.append(stepText(steps, stepsByFaction));
+        text.append(sweepText("Tree OP share sweep at FACTION " + STEP_NODE_COUNT + " nodes: power against vanilla autofit (no tree) by the share of the"
+                + " spare OP the tree may charge for nodes (" + percent(NpcFreedOp.PAID_NODE_OP_SHARE) + " is the current setting).", opSharesByFaction,
+                share -> percent(share)));
+        text.append(sweepText("Node count sweep at FACTION: power against vanilla autofit (no tree).", nodeCountsByFaction, nodes -> nodes + " nodes"));
+        text.append(dividendText(headlineByFaction, transplantsByFaction));
+        return text.toString();
+    }
+
+    private static String headlineText(Map<String, Map<Headline, List<Float>>> headlineByFaction) {
+        StringBuilder text = new StringBuilder("NPC cohesion report. Headline: the DP multiple of the same hulls fitted by vanilla autofit, with no tree,"
+                + " needed to break even against the full pipeline fleet; geometric mean over seeds " + seedList(NpcPaperCombatReport.SEEDS)
+                + ". A target passes within " + percent(TARGET_BAND) + " of it; over and under say which way it misses.\n");
+        text.append(String.format(Locale.ROOT, "%-16s", "faction"));
+        for (Headline line : Headline.values()) {
+            text.append(String.format(Locale.ROOT, " %24s", line.label + (line.target == null ? "" : " (" + ratio(line.target) + ")")));
+        }
+        text.append('\n');
+        headlineByFaction.forEach((factionId, powers) -> {
+            text.append(String.format(Locale.ROOT, "%-16s", factionId));
+            for (Headline line : Headline.values()) {
+                float power = NpcPaperCombatReport.geometricMean(powers.getOrDefault(line, List.of()));
+                text.append(String.format(Locale.ROOT, " %24s", ratio(power) + (line.target == null ? "" : " " + verdict(power, line.target))));
+            }
+            text.append('\n');
+        });
+        return text.toString();
+    }
+
+    private static String verdict(float power, float target) {
+        if (power > target * (1f + TARGET_BAND)) {
+            return "over";
+        }
+        return power < target * (1f - TARGET_BAND) ? "under" : "pass";
+    }
+
+    private static String cohesionText(Map<String, CohesionTally> cohesionByFaction, List<WorstShip> worstShips) {
+        StringBuilder text = new StringBuilder("\nCohesion of the FACTION default fleets. tree waste: charged nodes (not free, not the root) whose theme or"
+                + " NPC tags ask for a loadout or layer the ship lacks (beam, missile, ballistic or energy weapons, fighter bays, a shield, phase)."
+                + " PD: ships with a point defense weapon per fleet. range spread: the gap between the longest and shortest ship anchor range"
+                + " (mount-weighted focus range) per fleet. aura use: per aura node, the share of its fleet whose loadout the aura's tags ask for."
+                + " carrier nodes: charged strikecraft nodes on ships with fighter bays. doctrine job: fleets whose doctrine names a job other than"
+                + " line that field at least one ship with it.\n");
+        text.append(String.format(Locale.ROOT, "%-16s %5s %7s %6s %-34s %6s %9s %8s %13s %12s%n", "faction", "ships", "charged", "waste", "waste by need",
+                "PD", "range gap", "aura use", "carrier nodes", "doctrine job"));
+        cohesionByFaction.forEach((factionId, tally) -> {
+            String byNeed = tally.wasteByReason.entrySet().stream().map(entry -> entry.getKey() + " " + entry.getValue()).collect(Collectors.joining(", "));
+            text.append(String.format(Locale.ROOT, "%-16s %5d %7d %6s %-34s %6s %9.0f %8s %13s %12s%n", factionId, tally.ships, tally.charged,
+                    percent(tally.charged == 0 ? 0f : tally.wasted() / (float) tally.charged), byNeed.isEmpty() ? "-" : byNeed,
+                    percent(mean(tally.pointDefenseShares)), mean(tally.rangeSpreads), tally.auraUse.isEmpty() ? "-" : percent(mean(tally.auraUse)),
+                    tally.strikecraftNodesWithBays + "/" + tally.strikecraftNodes, tally.doctrineJobFleetsCovered + "/" + tally.doctrineJobFleets));
+        });
+        text.append("\nJob mix (ships):\n");
+        cohesionByFaction.forEach((factionId, tally) -> text.append(String.format(Locale.ROOT, "%-16s %s%n", factionId, tally.jobs.entrySet().stream()
+                .map(entry -> entry.getKey() + " " + entry.getValue()).collect(Collectors.joining(", ")))));
+        text.append("\nWorst ships by wasted charged nodes:\n");
+        worstShips.stream().sorted(Comparator.comparingInt(WorstShip::wasted).reversed().thenComparing(WorstShip::factionId)
+                        .thenComparingLong(WorstShip::seed).thenComparing(WorstShip::shipName)).limit(WORST_SHIPS)
+                .forEach(ship -> text.append(String.format(Locale.ROOT, "  %-16s seed %d  %-36s %d of %d charged wasted: %s%n", ship.factionId(),
+                        ship.seed(), ship.shipName(), ship.wasted(), ship.charged(), String.join(", ", ship.reasons()))));
+        return text.toString();
+    }
+
+    private static String themeText(Map<String, Map<String, ThemeTally>> themesByFaction) {
+        StringBuilder text = new StringBuilder("\nTheme fit, each theme forced on the faction's FACTION default fleets, seeds " + seedList(THEME_SEEDS)
+                + ". weapons: mount share on weapons carrying a tag the theme's weapon bias favours, ours against vanilla autofit under the same theme."
+                + " nodes: share of our charged nodes with a tag the theme's tree focus favours. anchor: mean ship anchor range.\n");
+        text.append(String.format(Locale.ROOT, "%-16s %-28s %5s %16s %6s %14s%n", "faction", "theme", "ships", "weapons", "nodes", "anchor"));
+        themesByFaction.forEach((factionId, themes) -> themes.forEach((themeId, tally) -> text.append(String.format(Locale.ROOT,
+                "%-16s %-28s %5d %16s %6s %14s%n", factionId, themeId, tally.ships, percent(mean(tally.vanillaWeaponLean)) + " -> "
+                        + percent(mean(tally.ourWeaponLean)), percent(mean(tally.ourNodeLean)),
+                String.format(Locale.ROOT, "%.0f -> %.0f", mean(tally.vanillaAnchor), mean(tally.ourAnchor))))));
+        return text.toString();
+    }
+
+    private static String stepText(List<Step> steps, Map<String, Map<String, List<Float>>> stepsByFaction) {
+        StringBuilder text = new StringBuilder("\nRebuilt steps at FACTION " + STEP_NODE_COUNT + " nodes: each item switched off and everything after it"
+                + " rebuilt (tree, flux, officers); the full fleet's power against vanilla autofit over that fleet's. Above 1.00 the item helps."
+                + " Both fleets are measured against the same vanilla fleet because two pipeline fleets fought head to head don't break even at 1.00"
+                + " even when identical: scaling a mixed fleet by repeating its ships changes its make-up. Elite modifiers only exist at ELITE, so that row compares ELITE builds.\n");
+        text.append(String.format(Locale.ROOT, "%-28s", "item"));
+        stepsByFaction.keySet().forEach(factionId -> text.append(String.format(Locale.ROOT, " %10s", shortName(factionId))));
+        text.append(String.format(Locale.ROOT, " %8s%n", "all"));
+        for (Step step : steps) {
+            text.append(String.format(Locale.ROOT, "%-28s", step.label()));
+            List<Float> all = new ArrayList<>();
+            stepsByFaction.values().forEach(powers -> {
+                List<Float> values = powers.getOrDefault(step.label(), List.of());
+                all.addAll(values);
+                text.append(String.format(Locale.ROOT, " %10s", ratio(NpcPaperCombatReport.geometricMean(values))));
+            });
+            text.append(String.format(Locale.ROOT, " %8s%n", ratio(NpcPaperCombatReport.geometricMean(all))));
+        }
+        return text.toString();
+    }
+
+    private static <K> String sweepText(String heading, Map<String, Map<K, List<Float>>> sweepByFaction, Function<K, String> label) {
+        StringBuilder text = new StringBuilder("\n" + heading + "\n");
+        List<K> keys = sweepByFaction.values().stream().findFirst().map(values -> new ArrayList<>(values.keySet())).orElse(new ArrayList<>());
+        text.append(String.format(Locale.ROOT, "%-16s", "faction"));
+        keys.forEach(key -> text.append(String.format(Locale.ROOT, " %9s", label.apply(key))));
+        text.append('\n');
+        sweepByFaction.forEach((factionId, powers) -> {
+            text.append(String.format(Locale.ROOT, "%-16s", factionId));
+            keys.forEach(key -> text.append(String.format(Locale.ROOT, " %9s", ratio(NpcPaperCombatReport.geometricMean(powers.getOrDefault(key, List.of()))))));
+            text.append('\n');
+        });
+        return text.toString();
+    }
+
+    private static String dividendText(Map<String, Map<Headline, List<Float>>> headlineByFaction, Map<String, Map<Transplant, List<Float>>> transplantsByFaction) {
+        StringBuilder text = new StringBuilder("\nSynergy dividend at FACTION default: power against vanilla autofit (no tree) of the whole pipeline and"
+                + " of transplants that pair parts grown apart; dividend is the whole minus the best transplant. A transplanted tree keeps its nodes"
+                + " and node-installed hull mods; grants and officers stay with the fleet that supplies the weapons.\n");
+        text.append(String.format(Locale.ROOT, "%-16s %6s", "faction", "whole"));
+        for (Transplant transplant : Transplant.values()) {
+            text.append(String.format(Locale.ROOT, " %36s", transplant.label));
+        }
+        text.append(String.format(Locale.ROOT, " %9s%n", "dividend"));
+        headlineByFaction.forEach((factionId, powers) -> {
+            float whole = NpcPaperCombatReport.geometricMean(powers.getOrDefault(Headline.FACTION_DEFAULT_LEVELS, List.of()));
+            text.append(String.format(Locale.ROOT, "%-16s %6s", factionId, ratio(whole)));
+            float best = Float.NEGATIVE_INFINITY;
+            for (Transplant transplant : Transplant.values()) {
+                float power = NpcPaperCombatReport.geometricMean(transplantsByFaction.get(factionId).getOrDefault(transplant, List.of()));
+                best = Math.max(best, power);
+                text.append(String.format(Locale.ROOT, " %36s", ratio(power)));
+            }
+            text.append(String.format(Locale.ROOT, " %+9.2f%n", whole - best));
+        });
+        return text.toString();
+    }
+
+    private static String shortName(String factionId) {
+        return factionId.length() <= 10 ? factionId : factionId.substring(0, 10);
+    }
+
+    private static String seedList(long[] seeds) {
+        List<String> values = new ArrayList<>();
+        for (long seed : seeds) {
+            values.add(Long.toString(seed));
+        }
+        return String.join(", ", values);
+    }
+
+    private static float mean(List<Float> values) {
+        return values.isEmpty() ? 0f : (float) values.stream().mapToDouble(Float::doubleValue).average().orElse(0d);
+    }
+
+    private static String percent(float value) {
+        return String.format(Locale.ROOT, "%.0f%%", 100f * value);
+    }
+
+    private static String ratio(float value) {
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+}

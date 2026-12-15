@@ -39,7 +39,11 @@ public record NpcFreedOp(int opCostPerNode, Map<String, Integer> hullModOpCosts,
     }
 
     public int paidNodesWith(int convertedOp) {
-        return (int) Math.floor(PAID_NODE_OP_SHARE * (spareOp + convertedOp) / opCostPerNode + NODE_ROUNDING);
+        return (int) Math.floor(paidNodeOpShare() * (spareOp + convertedOp) / opCostPerNode + NODE_ROUNDING);
+    }
+
+    public static float paidNodeOpShare() {
+        return PAID_NODE_OP_SHARE;
     }
 
     public static NpcFreedOp of(FleetMemberAPI member, NpcHullMods hullMods) {

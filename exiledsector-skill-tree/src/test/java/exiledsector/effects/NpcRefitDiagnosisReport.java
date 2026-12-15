@@ -322,9 +322,9 @@ public final class NpcRefitDiagnosisReport {
             ruleNames.forEach(rule -> text.append(String.format(Locale.ROOT, " %" + Math.max(10, rule.length()) + "d", tally.unmetRules.getOrDefault(rule, 0))));
             text.append(String.format(Locale.ROOT, " %12s%n", percent(mean(tally.mountFocusShare))));
         }));
-        text.append("\nSplit-layer hulls (armour and shield both at least ").append(NpcLayerBalance.BALANCED_MINIMUM_SCORE)
-                .append(" of their size's median and within ").append(percent(NpcLayerBalance.BALANCED_SCORE_RATIO - 1f))
-                .append(" of each other), with armour and shield scores:\n").append(splitLayerHulls());
+        text.append(String.format(Locale.ROOT, "%nSplit-layer hulls (armour score at least %.2f of their size's median, shield score from %.2f to %.2f), "
+                        + "with armour and shield scores:%n", NpcLayerBalance.STRONG_ARMOUR_SCORE, NpcLayerBalance.MINIMUM_SHIELD_SCORE,
+                NpcLayerBalance.AVERAGE_SHIELD_SCORE)).append(splitLayerHulls());
         text.append("\n").append(SIDE_BY_SIDE_FACTION).append(" ships side by side at ").append(SWEEP_NODE_COUNT)
                 .append(" nodes (fit: slot=weapon | hull mods | wings | vents and capacitors):\n");
         text.append(sideBySide);
