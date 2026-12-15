@@ -250,6 +250,14 @@ final class SectionsDisplay {
             }
 
             @Override
+            public void craftSchematic(RefitSchematic schematic) {
+                ItemStore store = upgradeStore();
+                if (store != null && HullUpgradeRules.craftSchematic(schematic, store)) {
+                    SkillTreeSounds.crafted();
+                }
+            }
+
+            @Override
             public void applyMasterSchematic() {
                 sectionEditor.applyMasterSchematic();
             }

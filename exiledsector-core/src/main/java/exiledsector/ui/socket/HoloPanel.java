@@ -295,7 +295,15 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     }
 
     final IconTileCell.Hooks tooltipTile(Object tooltipKey, Consumer<PositionAPI> showTooltip, Runnable click) {
-        return new IconTileCell.Hooks(() -> queue(click), tilePosition -> queueHoverTooltip(() -> showTooltip.accept(tilePosition)),
+        return tooltipTile(tooltipKey, showTooltip, click, null);
+    }
+
+    final IconTileCell.Hooks tooltipTile(Object tooltipKey, Consumer<PositionAPI> showTooltip, Runnable click, Consumer<Boolean> rightClick) {
+        Runnable onRightClick = rightClick == null ? null : () -> {
+            boolean skipConfirm = ctrlHeld();
+            queue(() -> rightClick.accept(skipConfirm));
+        };
+        return new IconTileCell.Hooks(() -> queue(click), onRightClick, tilePosition -> queueHoverTooltip(() -> showTooltip.accept(tilePosition)),
                 () -> queueHoverLeave(tooltipKey));
     }
 

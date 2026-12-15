@@ -36,6 +36,8 @@ public final class HullUpgradePanel extends HoloPanel {
 
         void applySchematic(RefitSchematic schematic);
 
+        void craftSchematic(RefitSchematic schematic);
+
         void applyMasterSchematic();
 
         void toggleSection(ShipSection section);
@@ -170,6 +172,35 @@ public final class HullUpgradePanel extends HoloPanel {
         openCraftingItemConfirm(schematic.displayName(), schematic.color(), body, () -> panelListener.applySchematic(schematic));
     }
 
+    private void schematicRightClicked(SchematicEntry entry, boolean skipConfirm) {
+        hoverTooltip.hide();
+        RefitSchematic schematic = entry.schematic();
+        if (isConfirmOpen() || !HullUpgradeRules.canCraftSchematic(schematic, ingredientsInStorage(schematic))) {
+            return;
+        }
+        if (skipConfirm) {
+            panelListener.craftSchematic(schematic);
+        } else {
+            openCraftConfirm(schematic);
+        }
+    }
+
+    private void openCraftConfirm(RefitSchematic schematic) {
+        RefitSchematic ingredient = schematic.craftedFrom();
+        String body = Translation.msg("framework.craft.body").arg("cost", RefitSchematic.CRAFTING_COST).arg("ingredients", ingredient.pluralName())
+                .arg("owned", ingredientsInStorage(schematic)).text();
+        openConfirm(CONFIRM_HEIGHT, element -> {
+            VanillaText.plainPara(element, Translation.msg("framework.craft.title").arg("name", schematic.displayName()).text(), 0f, schematic.color());
+            VanillaText.plainPara(element, body, LINE_PAD * 2f, Misc.getTextColor());
+            VanillaText.plainPara(element, Translation.text("framework.craft.skipHint"), LINE_PAD * 2f, Misc.getGrayColor());
+        }, "framework.craft.confirm", "framework.confirm.cancel", () -> panelListener.craftSchematic(schematic));
+    }
+
+    private int ingredientsInStorage(RefitSchematic schematic) {
+        RefitSchematic ingredient = schematic.craftedFrom();
+        return view.schematics().stream().filter(entry -> entry.schematic() == ingredient).mapToInt(SchematicEntry::inStorage).sum();
+    }
+
     private void openMasterSchematicConfirm(MasterSchematicEntry entry) {
         openCraftingItemConfirm(MasterSchematic.INSTANCE.displayName(), MasterSchematic.COLOR,
                 Translation.msg("masterSchematic.confirm.body").count(entry.inStorage()).text(), panelListener::applyMasterSchematic);
@@ -248,7 +279,8 @@ public final class HullUpgradePanel extends HoloPanel {
 
     private CustomPanelAPI schematicCell(SchematicEntry entry, float cellWidth, float tileSize) {
         RefitSchematic schematic = entry.schematic();
-        IconTileCell.Hooks hooks = tooltipTile(entry, tilePosition -> showSchematicTooltip(entry, tilePosition), () -> openInstallConfirm(entry));
+        IconTileCell.Hooks hooks = tooltipTile(entry, tilePosition -> showSchematicTooltip(entry, tilePosition), () -> openInstallConfirm(entry),
+                skipConfirm -> schematicRightClicked(entry, skipConfirm));
         return craftingItemCell(schematic.iconPath(), schematic.color(), entry.block() != null, entry.inStorage(), cellWidth, tileSize, hooks);
     }
 
@@ -379,7 +411,18 @@ public final class HullUpgradePanel extends HoloPanel {
 
     private void showSchematicTooltip(SchematicEntry entry, PositionAPI tilePosition) {
         hoverTooltip.show(entry, TOOLTIP_WIDTH, (tooltip, expanded) -> RefitSchematicTooltip.write(tooltip, entry.schematic(),
-                () -> List.of(StyledText.of(schematicStateText(entry)))), tilePosition);
+                () -> schematicFooter(entry)), tilePosition);
+    }
+
+    private List<StyledText> schematicFooter(SchematicEntry entry) {
+        RefitSchematic schematic = entry.schematic();
+        RefitSchematic ingredient = schematic.craftedFrom();
+        if (ingredient == null) {
+            return List.of(StyledText.of(schematicStateText(entry)));
+        }
+        String craftHint = Translation.msg("framework.craft.hint").arg("cost", RefitSchematic.CRAFTING_COST).arg("ingredients", ingredient.pluralName())
+                .arg("owned", ingredientsInStorage(schematic)).text();
+        return List.of(StyledText.of(schematicStateText(entry)), StyledText.of(craftHint));
     }
 
     private void showSectionTooltip(SectionEntry entry, PositionAPI tilePosition) {

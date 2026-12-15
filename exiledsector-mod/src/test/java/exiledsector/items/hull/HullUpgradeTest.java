@@ -257,6 +257,31 @@ class HullUpgradeTest {
     }
 
     @Test
+    void craftingASchematicTradesTwentyFiveOfTheTierBelowForOne() {
+        store.addSchematics(RefitSchematic.SCRAPPED, RefitSchematic.CRAFTING_COST + 1);
+        store.addSchematics(RefitSchematic.STANDARD, RefitSchematic.CRAFTING_COST - 1);
+
+        assertTrue(HullUpgradeRules.craftSchematic(RefitSchematic.STANDARD, store));
+        assertTrue(HullUpgradeRules.craftSchematic(RefitSchematic.MILITARY, store));
+
+        assertEquals(Map.of(RefitSchematic.SCRAPPED, 1, RefitSchematic.MILITARY, 1), store.schematicCounts());
+    }
+
+    @Test
+    void craftingNeedsTheFullCostAndSkipsTheLowestAndHighestTiers() {
+        store.addSchematics(RefitSchematic.SCRAPPED, RefitSchematic.CRAFTING_COST - 1);
+        store.addSchematics(RefitSchematic.MILITARY, RefitSchematic.CRAFTING_COST * 4);
+
+        assertFalse(HullUpgradeRules.craftSchematic(RefitSchematic.STANDARD, store));
+        assertFalse(HullUpgradeRules.craftSchematic(RefitSchematic.DOMAIN, store));
+        assertFalse(HullUpgradeRules.craftSchematic(RefitSchematic.SCRAPPED, store));
+        assertFalse(HullUpgradeRules.canCraftSchematic(RefitSchematic.DOMAIN, RefitSchematic.CRAFTING_COST * 4));
+
+        assertEquals(Map.of(RefitSchematic.SCRAPPED, RefitSchematic.CRAFTING_COST - 1, RefitSchematic.MILITARY, RefitSchematic.CRAFTING_COST * 4),
+                store.schematicCounts());
+    }
+
+    @Test
     void schematicCountsAndAppliedPointsSurviveASave() {
         store.addSchematics(RefitSchematic.MILITARY, 3);
         ShipSkillData shipData = shipWithPoints("ship", 4);

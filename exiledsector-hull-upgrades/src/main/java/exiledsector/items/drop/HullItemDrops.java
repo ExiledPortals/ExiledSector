@@ -19,6 +19,7 @@ import java.util.function.Predicate;
 public final class HullItemDrops {
 
     public static final float HULL_ITEM_SALVAGE_SHARE = 0.5f;
+    public static final float REFIT_SCHEMATIC_SALVAGE_SHARE = 0.5f;
     public static final AffixLayout.Limits DROP_LIMITS = new AffixLayout.Limits(2, 2, AffixLayout.MAX_PER_SIDE, List.of(0.64f));
 
     private HullItemDrops() {
@@ -42,7 +43,7 @@ public final class HullItemDrops {
             droppedItems.add(uniqueOrCommon(item, siteId, null, rule, chances, random, uniqueAllowed));
         }
         List<ShipSchematic> droppedSchematics = new ArrayList<>();
-        if (random.nextFloat() < rule.chances().get(0) * chances.quantity(DropType.SCHEMATIC) && RefitSchematic.dropsAllowed()) {
+        if (random.nextFloat() < rule.chances().get(0) * chances.quantity(DropType.SCHEMATIC) * REFIT_SCHEMATIC_SALVAGE_SHARE && RefitSchematic.dropsAllowed()) {
             droppedSchematics.add(RefitSchematic.roll(random));
         }
         List<ItemKind> kindsWithBasics = DroppableDefinitions.hullItemKindsWithBasics();

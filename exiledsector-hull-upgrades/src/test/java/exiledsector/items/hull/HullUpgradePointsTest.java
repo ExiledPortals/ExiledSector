@@ -175,7 +175,11 @@ class HullUpgradePointsTest {
         HullUpgradePoints.install();
         Random random = new Random(7L);
 
-        assertEquals(1, rollHullItemLoot("station", random, ItemChances.BASE).schematics().size());
+        boolean droppedBeforeStarCharts = false;
+        for (int trial = 0; trial < 20 && !droppedBeforeStarCharts; trial++) {
+            droppedBeforeStarCharts = !rollHullItemLoot("station", random, ItemChances.BASE).schematics().isEmpty();
+        }
+        assertTrue(droppedBeforeStarCharts);
         usePoints(HullUpgradesSetting.STAR_CHART_PROGRESS);
         for (int trial = 0; trial < 20; trial++) {
             assertEquals(List.of(), rollHullItemLoot("station", random, ItemChances.BASE).schematics());

@@ -15,11 +15,12 @@ import java.util.function.BooleanSupplier;
 
 public enum RefitSchematic implements ShipSchematic {
 
-    SCRAPPED(2, 1000, 60f, new Color(170, 170, 170)),
+    SCRAPPED(2, 1000, 61f, new Color(170, 170, 170)),
     STANDARD(3, 2000, 28f, ItemRarity.COMMON.color()),
     MILITARY(4, 3000, 10f, ItemRarity.RARE.color()),
-    DOMAIN(5, 4000, 2f, ItemRarity.UNIQUE.color());
+    DOMAIN(5, 4000, 1f, ItemRarity.UNIQUE.color());
 
+    public static final int CRAFTING_COST = 25;
     public static final String ITEM_ID = "exiledSector_refit_schematic";
     public static final ItemStore.StackAbsorber STACK_ABSORBER = ItemStore.StackAbsorber.counting(RefitSchematic::of, ItemStore::addSchematics);
     private static final String ICON_FOLDER = "graphics/exiledSector/items/schematics/refit_schematic_";
@@ -46,7 +47,6 @@ public enum RefitSchematic implements ShipSchematic {
         return special != null && ITEM_ID.equals(special.getId()) ? parse(special.getData()) : null;
     }
 
-
     public static RefitSchematic roll(Random random) {
         return WeightedPick.pick(TIERS, RefitSchematic::dropWeight, random);
     }
@@ -69,6 +69,14 @@ public enum RefitSchematic implements ShipSchematic {
 
     public float dropWeight() {
         return dropWeight;
+    }
+
+    public RefitSchematic craftedFrom() {
+        return switch (this) {
+            case STANDARD -> SCRAPPED;
+            case MILITARY -> STANDARD;
+            case SCRAPPED, DOMAIN -> null;
+        };
     }
 
     public Color color() {
@@ -100,5 +108,9 @@ public enum RefitSchematic implements ShipSchematic {
             case MILITARY -> Translation.text("schematic.military.name");
             case DOMAIN -> Translation.text("schematic.domain.name");
         };
+    }
+
+    public String pluralName() {
+        return Translation.text("schematic." + key() + ".plural");
     }
 }

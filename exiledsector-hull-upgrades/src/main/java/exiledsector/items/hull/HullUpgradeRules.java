@@ -49,6 +49,19 @@ public final class HullUpgradeRules {
         return true;
     }
 
+    public static boolean canCraftSchematic(RefitSchematic schematic, int ingredientsInStorage) {
+        return schematic.craftedFrom() != null && ingredientsInStorage >= RefitSchematic.CRAFTING_COST;
+    }
+
+    public static boolean craftSchematic(RefitSchematic schematic, ItemStore store) {
+        RefitSchematic ingredient = schematic.craftedFrom();
+        if (ingredient == null || !store.takeSchematics(ingredient, RefitSchematic.CRAFTING_COST)) {
+            return false;
+        }
+        store.addSchematics(schematic, 1);
+        return true;
+    }
+
     public static MasterSchematicBlock masterSchematicBlock(ShipSkillData shipData, int schematicsInStorage) {
         if (!MasterSchematic.required()) {
             return MasterSchematicBlock.NOT_REQUIRED;

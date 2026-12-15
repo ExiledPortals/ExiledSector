@@ -241,14 +241,18 @@ public final class ItemStore {
     }
 
     public boolean takeSchematic(RefitSchematic schematic) {
+        return takeSchematics(schematic, 1);
+    }
+
+    public boolean takeSchematics(RefitSchematic schematic, int taken) {
         int count = schematicCount(schematic);
-        if (count <= 0) {
+        if (taken <= 0 || count < taken) {
             return false;
         }
-        if (count == 1) {
+        if (count == taken) {
             refitSchematics.remove(schematic.name());
         } else {
-            refitSchematics.put(schematic.name(), count - 1);
+            refitSchematics.put(schematic.name(), count - taken);
         }
         shipSchematicRevision++;
         return true;
