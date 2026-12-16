@@ -22,6 +22,7 @@ import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
+import exiledsector.skills.npc.record.NpcFixedHullModConflicts;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
 import exiledsector.skills.npc.ship.NpcHullMods;
 import exiledsector.skills.npc.level.NpcElite;
@@ -107,7 +108,7 @@ public final class NpcFleetLeveller {
                     recordsByMemberId.put(member.getId(), memberRecord);
                 }
                 if (NpcTreeRecords.isLevelled(memberRecord)) {
-                    apply(member, memberRecord);
+                    recordsByMemberId.put(member.getId(), apply(member, memberRecord));
                     if (!NpcLevelCaps.hasTag(member.getVariant())) {
                         NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
                         NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
@@ -353,20 +354,22 @@ public final class NpcFleetLeveller {
         return designType;
     }
 
-    static void apply(FleetMemberAPI member, String treeTag) {
+    static String apply(FleetMemberAPI member, String treeTag) {
         ShipVariantAPI currentVariant = member.getVariant();
         if (currentVariant.hasHullMod(SkillTreeHullMod.ID) && treeTag.equals(NpcTreeTag.find(currentVariant))) {
-            return;
+            return treeTag;
         }
         ShipVariantAPI ownedVariant = ShipTreeSync.ownedVariant(member);
+        String appliedTag = NpcFixedHullModConflicts.release(treeTag, NpcHullMods.of(ownedVariant).permanent());
         NpcTreeTag.removeAll(ownedVariant);
-        ownedVariant.addTag(treeTag);
+        ownedVariant.addTag(appliedTag);
         stripConflictingHullMods(ownedVariant, SkillDataResolver.resolve(member, ownedVariant));
         if (!ownedVariant.hasHullMod(SkillTreeHullMod.ID)) {
             ownedVariant.addMod(SkillTreeHullMod.ID);
         }
         ShipTreeSync.syncVariant(member, ownedVariant);
         member.setStatUpdateNeeded(true);
+        return appliedTag;
     }
 
     private static void stripConflictingHullMods(ShipVariantAPI variant, ShipSkillData shipData) {

@@ -245,6 +245,28 @@ class NpcFleetLevellerTest {
     }
 
     @Test
+    void aNodeClashingWithAnSModFromInflationIsDroppedFromTheTree() {
+        Set<String> hullMods = new LinkedHashSet<>();
+        List<String> tags = new ArrayList<>();
+        ShipVariantAPI variant = statefulVariant(hullMods, tags);
+        FleetMemberAPI officered = member("m1", variant, true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        NpcFleetLeveller.ensure(fleet);
+        assertTrue(NpcTreeTag.find(variant).endsWith("|root_1,a_1,armor_1"));
+
+        hullMods.clear();
+        hullMods.add("heavyarmor");
+        when(variant.getSMods()).thenReturn(new LinkedHashSet<>(Set.of("heavyarmor")));
+        tags.clear();
+        new NpcFleetInflationListener().reportFleetInflated(fleet, null);
+
+        String tag = NpcTreeTag.find(variant);
+        assertTrue(tag.endsWith("|root_1,a_1"), tag);
+        assertEquals(tag, records(fleet).get("m1"));
+        assertTrue(hullMods.contains("heavyarmor"));
+    }
+
+    @Test
     void inflationReappliesGrownTreesAndLeavesMissingOnesToTheSweep() {
         List<String> grownTags = new ArrayList<>();
         FleetMemberAPI grown = member("grown", statefulVariant(new LinkedHashSet<>(), grownTags), true);

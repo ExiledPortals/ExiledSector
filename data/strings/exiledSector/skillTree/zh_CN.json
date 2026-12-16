@@ -75,8 +75,6 @@
     "node.block.logisticsUndocked": "只能在拥有太空港或轨道空间站的殖民地附近分配。",
     "node.logistics.count": "后勤节点：本舰已分配<hl>{used}/{cap}</hl>。",
     "node.logistics.removeUndocked": "只能在拥有太空港或轨道空间站的殖民地附近取消分配。",
-    "node.conflict.removed": "{ship}：{node}及依赖它的节点已被移除并退还，因为它无法与{hullmod}共存。",
-    "node.conflict.removedByHull": "{ship}：{node}及依赖它的节点已被移除并退还，因为该船体的内置系统无法与其共存。",
     "node.temporary": "这些效果仅在舰船部署后的前<hl>{seconds}</hl>秒内生效。",
     "ui.node.socket.installHint": "在船体物品仓库中选择一件物品，然后点击此插槽进行安装。",
     "socketable.anchor.volume": "通往<hl>{volume}</hl>。",

@@ -4,15 +4,10 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.MagicLibCompat;
-import exiledsector.i18n.I18n;
-import exiledsector.i18n.Message;
-import exiledsector.i18n.Translation;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
-import exiledsector.skills.HullModNames;
 import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.LearnedPhantomConflicts;
 import exiledsector.skills.RespecPlan;
@@ -20,7 +15,7 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
-import exiledsector.ui.CampaignMessages;
+import org.apache.log4j.Logger;
 import org.magiclib.util.MagicIncompatibleHullmods;
 
 import java.util.ArrayList;
@@ -32,6 +27,7 @@ import java.util.Set;
 
 public final class PhantomConflictWatch {
 
+    private static final Logger LOG = Logger.getLogger(PhantomConflictWatch.class);
     private static final Map<String, Revert> PENDING_REVERTS = new LinkedHashMap<>();
     private static volatile boolean revertsPending;
 
@@ -245,20 +241,14 @@ public final class PhantomConflictWatch {
         member.setStatUpdateNeeded(true);
         member.updateStats();
         FighterBayOverflow.returnUnhousedWingsAndAnnounce(member, member.getVariant(), cargo);
-        announce(member, providers.get(0), conflict);
+        log(member, providers, conflict);
         return true;
     }
 
-    private static void announce(FleetMemberAPI member, SkillNode removedNode, LearnedPhantomConflicts.Conflict conflict) {
-        if (!CampaignMessages.available()) {
-            return;
-        }
-        String message = I18n.forGameText(() -> {
-            Message text = conflict.isWholeHull() ? Translation.msg("node.conflict.removedByHull")
-                    : Translation.msg("node.conflict.removed").arg("hullmod", HullModNames.displayName(conflict.hullModId()));
-            return text.arg("ship", member.getShipName()).arg("node", removedNode.getType().getDisplayName()).text();
-        });
-        CampaignMessages.plain(message, Misc.getNegativeHighlightColor());
+    private static void log(FleetMemberAPI member, List<SkillNode> removedNodes, LearnedPhantomConflicts.Conflict conflict) {
+        String cause = conflict.isWholeHull() ? "the built-in systems of hull " + member.getHullId() : "hull mod " + conflict.hullModId();
+        LOG.info("[ExiledSector] Removed and refunded " + removedNodes.stream().map(SkillNode::getId).toList() + " and the nodes depending on them on ship "
+                + member.getId() + " (" + member.getShipName() + "), because they conflict with " + cause + ".");
     }
 
     public static synchronized void clearPendingReverts() {
