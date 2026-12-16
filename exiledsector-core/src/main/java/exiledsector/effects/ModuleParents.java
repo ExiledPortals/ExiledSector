@@ -34,6 +34,16 @@ public final class ModuleParents {
         return engine == null ? null : combatRegistry(engine).get(parentMemberId);
     }
 
+    public static FleetMemberAPI parentOfOwnTree(ShipVariantAPI moduleVariant) {
+        String parentMemberId = ModuleLinks.parentId(moduleVariant);
+        if (parentMemberId == null || ShipRecords.taggedShipId(moduleVariant) == null) {
+            return null;
+        }
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
+        ModuleParent combatParent = engine == null ? null : combatRegistry(engine).get(parentMemberId);
+        return combatParent != null ? combatParent.context().member() : playerParentOfOwnTree(moduleVariant);
+    }
+
     public static FleetMemberAPI playerParentOfOwnTree(ShipVariantAPI moduleVariant) {
         String taggedShipId = ShipRecords.taggedShipId(moduleVariant);
         if (taggedShipId == null) {

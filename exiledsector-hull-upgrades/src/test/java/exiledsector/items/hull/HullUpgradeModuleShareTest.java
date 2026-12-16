@@ -1,5 +1,7 @@
 package exiledsector.items.hull;
 
+import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -8,6 +10,7 @@ import exiledsector.PlayerFleet;
 import exiledsector.effects.ModuleLinks;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.items.ItemStore;
+import exiledsector.officers.ShippedOfficerSkills;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AffinitySteps;
@@ -30,6 +33,7 @@ import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -247,6 +251,47 @@ class HullUpgradeModuleShareTest {
         assertTrue(moduleRecord.getSectionItems().isEmpty());
         assertTrue(moduleRecord.isSectionUnlocked("bridge"));
         assertEquals(Map.of("bridge", "ship_item"), shipRecord.getSectionItems());
+    }
+
+    @Test
+    void aModulesOwnHullItemsAndAurasTakeTheParentCaptainsComponentTuningAndEmitterDiscipline() throws Exception {
+        ShippedOfficerSkills.register();
+        ShipEffectContext parentContext = captainedParent(Map.of("exiledSector_component_tuning", 2f, "exiledSector_emitter_discipline", 2f));
+        EffectContribution auraItem = hullItem(ShipSection.BRIDGE, effect("MALFUNCTION_AURA_PERCENT", 5f));
+        EffectContribution armorItem = hullItem(ShipSection.ARMOR_PLATING, effect("HULL_PERCENT", 20f));
+
+        Map<SkillEffect, Float> ownTotals = HullUpgradeEffectSource.ownModuleTotals(
+                HullUpgradeEffectSource.withOfficerModifiers(parentContext, List.of(auraItem, armorItem)), StatBaseline.NONE, DiminishingReturns.OFF);
+
+        assertEquals(26.6f, ownTotals.get(SkillEffect.byName("HULL_PERCENT")), 0.001f);
+        assertEquals(6.65f, ownTotals.get(SkillEffect.byName("MALFUNCTION_AURA_PERCENT")), 0.001f);
+        assertEquals(10f, ownTotals.get(SkillEffect.byName("AURA_EFFECT_PERCENT")));
+        assertEquals(25f, ownTotals.get(SkillEffect.byName("AURA_AREA_OF_EFFECT_PERCENT")));
+        assertEquals(40f, ownTotals.get(SkillEffect.byName("FLUX_RESERVATION_EFFICIENCY_PERCENT")));
+        assertFalse(ownTotals.containsKey(SkillEffect.byName("SOCKETED_HULL_ITEM_EFFECT_PERCENT")));
+    }
+
+    @Test
+    void aModuleWithoutAnAuraOfItsOwnGetsTheParentCaptainsComponentTuningButNotItsAuraSkills() throws Exception {
+        ShippedOfficerSkills.register();
+        ShipEffectContext parentContext = captainedParent(Map.of("exiledSector_component_tuning", 2f, "exiledSector_emitter_discipline", 2f));
+        EffectContribution armorItem = hullItem(ShipSection.ARMOR_PLATING, effect("HULL_PERCENT", 20f));
+
+        Map<SkillEffect, Float> ownTotals = HullUpgradeEffectSource.ownModuleTotals(
+                HullUpgradeEffectSource.withOfficerModifiers(parentContext, List.of(armorItem)), StatBaseline.NONE, DiminishingReturns.OFF);
+
+        assertEquals(Set.of(SkillEffect.byName("HULL_PERCENT")), ownTotals.keySet());
+        assertEquals(26.6f, ownTotals.get(SkillEffect.byName("HULL_PERCENT")), 0.001f);
+        assertEquals(List.of(), HullUpgradeEffectSource.withOfficerModifiers(parentContext, List.of()));
+    }
+
+    private static ShipEffectContext captainedParent(Map<String, Float> skillLevels) {
+        MutableCharacterStatsAPI stats = Mockito.mock(MutableCharacterStatsAPI.class);
+        Mockito.when(stats.getSkillLevel(Mockito.anyString())).thenAnswer(call -> skillLevels.getOrDefault(call.<String>getArgument(0), 0f));
+        PersonAPI captain = Mockito.mock(PersonAPI.class);
+        Mockito.when(captain.getStats()).thenReturn(stats);
+        FleetMemberAPI parentMember = TestMember.member(PARENT_ID).captain(captain).build();
+        return new ShipEffectContext(null, parentMember, parentMember.getVariant(), HullSize.CAPITAL_SHIP);
     }
 
     private static ShipVariantAPI refitVariant(String... variantTags) {

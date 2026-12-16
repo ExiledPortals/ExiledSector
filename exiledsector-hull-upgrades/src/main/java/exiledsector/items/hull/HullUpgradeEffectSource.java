@@ -10,6 +10,7 @@ import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.items.pattern.HullPatternClones;
+import exiledsector.officers.OfficerSkillEffectSource;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.DiminishingReturns;
@@ -137,11 +138,35 @@ public final class HullUpgradeEffectSource implements ShipEffectSource {
                 return Map.of();
             }
             SectionSource source = new SectionSource(ShipSkillDataManager.find(moduleRecordId), moduleVariant);
-            return ownModuleTotals(contributions(source.sections(), moduleHullSize, source.sModCount()), StatBaseline.of(moduleVariant),
-                    DiminishingReturns.current());
+            return ownModuleTotals(withOfficerModifiers(parentContext, contributions(source.sections(), moduleHullSize, source.sModCount())),
+                    StatBaseline.of(moduleVariant), DiminishingReturns.current());
         }
         return parentTree.derived(new ModuleTotalsKey(moduleHullSize),
                 () -> moduleTotals(parentTree.contributions(), parentTree.hullSize(), moduleHullSize));
+    }
+
+    static List<EffectContribution> withOfficerModifiers(ShipEffectContext parentContext, List<EffectContribution> moduleItemContributions) {
+        if (moduleItemContributions.isEmpty()) {
+            return moduleItemContributions;
+        }
+        List<EffectContribution> officerModifiers = OfficerSkillEffectSource.ownModuleItemModifiers(parentContext, hasAura(moduleItemContributions));
+        if (officerModifiers.isEmpty()) {
+            return moduleItemContributions;
+        }
+        List<EffectContribution> combined = new ArrayList<>(moduleItemContributions);
+        combined.addAll(officerModifiers);
+        return combined;
+    }
+
+    private static boolean hasAura(List<EffectContribution> contributions) {
+        for (EffectContribution contribution : contributions) {
+            for (SkillTypeEffect effect : contribution.effects()) {
+                if (Aura.withMainEffect(effect.effect()) != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     static Map<SkillEffect, Float> ownModuleTotals(List<EffectContribution> contributions, StatBaseline baseline, DiminishingReturns.Config diminishing) {

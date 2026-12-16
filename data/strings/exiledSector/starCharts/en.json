@@ -1305,7 +1305,7 @@
     "chart.anomaly.sleeper_habitat.records": "Your chief medical officer scrapes the frost from each lid in turn and reads the service records out.",
     "chart.anomaly.sleeper_habitat.record": "{name}, trained in {skill}.",
     "chart.anomaly.sleeper_habitat.option.wake": "Revive {name}",
-    "chart.anomaly.sleeper_habitat.woken": "Your chief medical officer starts the revival cycle and is glued to the sleeper for the next six hours. Halfway through, the habitat's reserves give out on the other two, and their displays go dark one after the other.\n\n{name} comes around in sickbay and asks what cycle it is. When prompted, they are unable to recall how they got on the station, or any of their history at all. By the end of the shift they are asking to see the fleet roster, and clearly have a knack for ship command.",
+    "chart.anomaly.sleeper_habitat.woken": "Your chief medical officer starts the revival cycle and is glued to the sleeper for the next six hours. Halfway through, the habitat's reserves give out on the other two, and their displays go dark one after the other.\n\n{name} comes around in sickbay and asks what cycle it is. When prompted, they are unable to recall how they arrived on the station, or any of their history at all. By the end of the shift they are asking to see the fleet roster, and clearly have a knack for ship command.",
     "chart.anomaly.sleeper_habitat.dark": "Two of the ward's caskets are dark and frosted over. The third stands open and empty.",
     "chart.anomaly.sleeper_habitat.stale": "The habitat is dark.",
     "chart.poi.abyss_fabricator.name": "Abyssal Fabricator",

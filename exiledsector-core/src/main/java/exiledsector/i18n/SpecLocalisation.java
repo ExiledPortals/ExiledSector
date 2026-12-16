@@ -24,6 +24,8 @@ public final class SpecLocalisation {
         SkillSpecAPI skillSpec = Global.getSettings().getSkillSpec(skillId);
         if (skillSpec != null) {
             skillSpec.setName(Translation.data("skill." + skillId + ".name", skillSpec.getName()));
+            skillSpec.setDescription(Translation.data("skill." + skillId + ".description", skillSpec.getDescription()));
+            skillSpec.setAuthor(Translation.data("skill." + skillId + ".author", skillSpec.getAuthor()));
         }
     }
 
