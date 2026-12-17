@@ -91,7 +91,7 @@ class HitBlendTest {
     void aSingleTypeBlendsToThatTypesOwnMultipliers() {
         for (DamageType type : DamageType.values()) {
             Mults blend = HitBlend.of(TypeShares.single(type), stats(), UNSCALED);
-            assertEquals(DamageTypeMults.defaults(type), blend, type.name());
+            assertEquals(DamageTypeMults.current(type), blend, type.name());
         }
     }
 
@@ -143,13 +143,13 @@ class HitBlendTest {
 
     @Test
     void aScaledSingleTypeScalesEveryLayerOfItsOwnMultipliers() {
-        Mults defaults = DamageTypeMults.defaults(DamageType.ENERGY);
+        Mults energyMults = DamageTypeMults.current(DamageType.ENERGY);
 
         Mults blend = HitBlend.of(TypeShares.single(DamageType.ENERGY), stats(), type -> 1.5f);
 
-        assertEquals(defaults.shield() * 1.5f, blend.shield(), TOLERANCE);
-        assertEquals(defaults.armor() * 1.5f, blend.armor(), TOLERANCE);
-        assertEquals(defaults.hull() * 1.5f, blend.hull(), TOLERANCE);
+        assertEquals(energyMults.shield() * 1.5f, blend.shield(), TOLERANCE);
+        assertEquals(energyMults.armor() * 1.5f, blend.armor(), TOLERANCE);
+        assertEquals(energyMults.hull() * 1.5f, blend.hull(), TOLERANCE);
     }
 
     @Test
@@ -164,9 +164,17 @@ class HitBlendTest {
     }
 
     @Test
-    void theBlendReadsTheDefaultsRecordedAtLoadNotTheLiveValues() {
+    void theBlendReadsMultipliersAnotherModChanged() {
         DamageType.KINETIC.setShieldMult(9f);
 
-        assertEquals(2f, HitBlend.of(TypeShares.single(DamageType.KINETIC), stats(), UNSCALED).shield(), TOLERANCE);
+        assertEquals(9f, HitBlend.of(TypeShares.single(DamageType.KINETIC), stats(), UNSCALED).shield(), TOLERANCE);
+    }
+
+    @Test
+    void theBlendReadsTheCarrierAsItWasBeforeItsOwnBlend() {
+        Mults carrierBeforeBlend = DamageTypeMults.current(MixedHitBlender.CARRIER);
+        DamageTypeMults.blendCarrier(new Mults(5f, 5f, 5f));
+
+        assertEquals(carrierBeforeBlend, HitBlend.of(TypeShares.single(MixedHitBlender.CARRIER), stats(), UNSCALED));
     }
 }

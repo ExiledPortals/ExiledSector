@@ -166,7 +166,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         SectorAPI sector = Global.getSector();
         ResolvedTree.clearCache();
         OptionalApi.resetAll();
-        DamageTypeMults.restoreDefaults();
+        DamageTypeMults.releaseCarrier();
         FleetCrewLedger.discardPending();
         List<CargoAPI> savedCargoes = SavedCargo.cargoes(sector);
         DOMAINS.forEach(domain -> domain.onGameLoad(newGame, savedCargoes));
