@@ -179,6 +179,28 @@ class LionsGazeListenerTest {
     }
 
     @Test
+    void aBeamHittingAFighterAWreckOrAnAlliedShipDoesNotSplit() {
+        ShipAPI firing = shipAt(0f, 0);
+        firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 1f);
+        ShipAPI fighter = shipAt(100f, 1);
+        when(fighter.isFighter()).thenReturn(true);
+        ShipAPI wreck = shipAt(100f, 1);
+        when(wreck.isHulk()).thenReturn(true);
+        ShipAPI ally = shipAt(100f, 0);
+        ShipAPI enemy = shipAt(200f, 1);
+        ships.addAll(List.of(firing, fighter, wreck, ally, enemy));
+        splitTargetFlux(enemy, 100f, 150f, new boolean[1]);
+        LionsGazeListener listener = new LionsGazeListener(firing);
+
+        for (ShipAPI hit : List.of(fighter, wreck, ally)) {
+            DamageAPI damage = tick(false);
+            assertNull(listener.modifyDamageDealt(beamFrom(simulatedWeapon()), hit, damage, new Vector2f(100f, 0f), true));
+            assertEquals(1f, damage.getModifier().getModifiedValue());
+        }
+        verify(engine, never()).applyDamage(any(), any(), any(), anyFloat(), any(), anyFloat(), anyBoolean(), anyBoolean(), any(), anyBoolean());
+    }
+
+    @Test
     void aBeamHittingAModularShipSkipsItsSiblingModulesAndParentButNotOtherShips() {
         ShipAPI firing = shipAt(0f, 0);
         firing.getMutableStats().getDynamic().getMod(LionsGazeListener.TARGETS_KEY).modifyFlat("test", 3f);

@@ -84,7 +84,7 @@ final class LionsGazeListener extends ShipCombatListener implements DamageDealtM
             return null;
         }
         WeaponAPI weapon = beam.getWeapon();
-        if (!(target instanceof ShipAPI primaryTarget)) {
+        if (!(target instanceof ShipAPI primaryTarget) || !isLiveEnemyShip(primaryTarget)) {
             drones.claim(beam, List.of());
             return null;
         }
@@ -112,6 +112,10 @@ final class LionsGazeListener extends ShipCombatListener implements DamageDealtM
         }
         damage.getModifier().modifyMult(DAMAGE_SHARE_MOD_ID, shares.sharedDamage());
         return DAMAGE_SHARE_MOD_ID;
+    }
+
+    private boolean isLiveEnemyShip(ShipAPI ship) {
+        return !ship.isFighter() && CombatQueries.isAliveNotHulk(ship) && CombatQueries.isHostile(ownerShip, ship);
     }
 
     private void simulateSplit(BeamAPI beam, DamageAPI damage, Vector2f point, List<ShipAPI> splitTargets, DamageShares shares) {
