@@ -1,5 +1,6 @@
 package exiledsector.charts.effect;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -169,6 +170,24 @@ class ChartEnemyShipEffectsTest {
         ChartEnemyShipEffects.grant(fleet, enemyRules());
 
         assertNull(ChartFleetDifficulty.INSTANCE.grantedNodeIds(fleet.getMemoryWithoutUpdate()));
+    }
+
+    @Test
+    void shipStatPassesWhileASaveLoadsSkipTheFleetsChartEffectsInsteadOfReadingItsHalfReadMemory() {
+        FleetMemberAPI member = memberWith(TestVariant.create());
+        CampaignFleetAPI fleet = fleetWith(member);
+        ChartEnemyShipEffects.grant(fleet, enemyRules());
+        MemoryAPI halfReadMemory = mock(MemoryAPI.class);
+        when(halfReadMemory.getString(anyString())).thenThrow(new NullPointerException("this.data is null"));
+        when(fleet.getMemoryWithoutUpdate()).thenReturn(halfReadMemory);
+
+        Global.LOADING_SAVE = true;
+        try {
+            assertSame(ChartEnemyShipEffects.Granted.NONE, ChartEnemyShipEffects.grantedTo(member));
+            assertEquals(List.of(), ChartEnemyShipEffects.INSTANCE.cacheKey(new ShipEffectContext(null, member, null, null)));
+        } finally {
+            Global.LOADING_SAVE = false;
+        }
     }
 
     @Test

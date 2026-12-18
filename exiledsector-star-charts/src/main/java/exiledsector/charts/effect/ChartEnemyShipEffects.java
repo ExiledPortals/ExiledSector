@@ -163,8 +163,8 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
     }
 
     static Granted grantedTo(FleetMemberAPI member) {
-        CampaignFleetAPI fleet = ChartFleetMembers.sourceFleetOf(member);
-        return fleet == null ? Granted.NONE : decode(fleet.getMemoryWithoutUpdate().getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY));
+        MemoryAPI fleetMemory = ChartFleetMembers.sourceFleetMemoryOf(member);
+        return fleetMemory == null ? Granted.NONE : decode(fleetMemory.getString(ChartIds.ENEMY_EFFECTS_MEMORY_KEY));
     }
 
     public static boolean isElite(CampaignFleetAPI sourceFleet, FleetMemberAPI member) {
