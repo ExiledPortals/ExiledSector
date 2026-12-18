@@ -25,25 +25,20 @@ import static org.mockito.Mockito.when;
 
 class SleeperOfficerLevelupTest {
 
-    private static final String VANILLA_PLUGIN = "com.fs.starfarer.api.impl.campaign.OfficerLevelupPluginImpl";
     private static final List<String> VANILLA_PICKS = List.of("helmsmanship", "target_analysis", "field_modulation", "damage_control", "point_defense");
 
     @RegisterExtension
     final TestGame game = new TestGame();
 
     private JSONObject settings;
-    private JSONObject plugins;
     private OfficerLevelupPlugin vanilla;
 
     @BeforeEach
     void setUp() throws Exception {
         OfficerSkills.register(ProjectFiles.csvRows(OfficerSkills.DATA_PATH));
-        plugins = new JSONObject().put(SleeperOfficerLevelup.PLUGIN_KEY, VANILLA_PLUGIN);
-        settings = new JSONObject().put("plugins", plugins).put("officerSkillChoicesBase", 5).put("officerSkillChoicesMentored", 8);
+        settings = new JSONObject().put("officerSkillChoicesBase", 5).put("officerSkillChoicesMentored", 8);
         when(game.settings().getSettingsJSON()).thenReturn(settings);
-        when(game.settings().getPlugin(SleeperOfficerLevelup.PLUGIN_KEY)).thenAnswer(call -> new SleeperOfficerLevelup());
         vanilla = mock(OfficerLevelupPlugin.class);
-        when(game.settings().getPlugin(SleeperOfficerLevelup.DELEGATE_KEY)).thenReturn(vanilla);
         when(vanilla.getMaxLevel(any())).thenReturn(5);
         when(vanilla.getMaxEliteSkills(any())).thenReturn(1);
         when(vanilla.getXPForLevel(3)).thenReturn(1234L);
@@ -62,24 +57,15 @@ class SleeperOfficerLevelupTest {
     }
 
     @Test
-    void installKeepsTheConfiguredPluginAndPointsTheKeyAtTheWrapper() throws Exception {
-        SleeperOfficerLevelup.install();
+    void theModsSettingsMakeTheWrapperTheGamesOfficerLevelUpPlugin() throws Exception {
+        JSONObject plugins = ProjectFiles.readJson(ProjectFiles.gameFile("data/config/settings.json")).getJSONObject("plugins");
 
-        assertEquals(SleeperOfficerLevelup.class.getName(), plugins.getString(SleeperOfficerLevelup.PLUGIN_KEY));
-        assertEquals(VANILLA_PLUGIN, plugins.getString(SleeperOfficerLevelup.DELEGATE_KEY));
-    }
-
-    @Test
-    void installingTwiceNeverWrapsTheWrapper() throws Exception {
-        SleeperOfficerLevelup.install();
-        SleeperOfficerLevelup.install();
-
-        assertEquals(VANILLA_PLUGIN, plugins.getString(SleeperOfficerLevelup.DELEGATE_KEY));
+        assertEquals(SleeperOfficerLevelup.class.getName(), plugins.getString("officerLevelUp"));
     }
 
     @Test
     void sleepersGoOneLevelAndOneEliteSkillPastOtherOfficers() {
-        SleeperOfficerLevelup wrapper = new SleeperOfficerLevelup();
+        SleeperOfficerLevelup wrapper = new SleeperOfficerLevelup(vanilla);
         PersonAPI sleeper = officer(true, Map.of());
         PersonAPI regular = officer(false, Map.of());
 
@@ -92,14 +78,14 @@ class SleeperOfficerLevelupTest {
 
     @Test
     void otherOfficersGetVanillasPicksUntouched() {
-        assertEquals(VANILLA_PICKS, new SleeperOfficerLevelup().pickLevelupSkills(officer(false, Map.of()), new Random(1)));
+        assertEquals(VANILLA_PICKS, new SleeperOfficerLevelup(vanilla).pickLevelupSkills(officer(false, Map.of()), new Random(1)));
     }
 
     @Test
     void aSleepersPicksAlwaysHoldAnOfficerSkillTheyLack() {
         PersonAPI sleeper = officer(true, Map.of("exiledSector_component_tuning", 1f));
 
-        List<String> picks = new SleeperOfficerLevelup().pickLevelupSkills(sleeper, new Random(1));
+        List<String> picks = new SleeperOfficerLevelup(vanilla).pickLevelupSkills(sleeper, new Random(1));
 
         assertEquals(VANILLA_PICKS.size(), picks.size());
         assertEquals(VANILLA_PICKS.subList(0, 4), picks.subList(0, 4));
