@@ -123,7 +123,9 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"key\", \"key\": \"f1\"}", "key F1"),
                 Arguments.of("{\"step\": \"grantNodes\", \"nodes\": [\"split_optics_1\", \"lions_gaze_1\"]}", "grantNodes [split_optics_1, lions_gaze_1] to " + ShipSelector.FLAGSHIP),
                 Arguments.of("{\"step\": \"recordHelixBeams\"}", "recordHelixBeams helixBeams on player for 20.0 combat s"),
-                Arguments.of("{\"step\": \"recordHelixBeams\", \"ship\": \"enemy\", \"name\": \"burst\", \"seconds\": 8, \"splitDrones\": 2}", "recordHelixBeams burst on enemy for 8.0 combat s")
+                Arguments.of("{\"step\": \"recordHelixBeams\", \"ship\": \"enemy\", \"name\": \"burst\", \"seconds\": 8, \"splitDrones\": 2}", "recordHelixBeams burst on enemy for 8.0 combat s"),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"harbinger\"}", "recordPhaseReactions phaseReactions of harbinger to split beams for 30.0 combat s"),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"doom\", \"name\": \"control\", \"beams\": \"direct\", \"seconds\": 12}", "recordPhaseReactions control of doom to direct beams for 12.0 combat s")
         );
     }
 
@@ -193,6 +195,10 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"grantNodes\", \"nodes\": []}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"grantNodes\"}", JSONException.class),
                 Arguments.of("{\"step\": \"recordHelixBeams\", \"seconds\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"recordPhaseReactions\"}", JSONException.class),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"doom\", \"beams\": \"missile\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"doom\", \"minReactionShare\": 1.5}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"doom\", \"reactionSeconds\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"foundColony\", \"size\": 2}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"passDays\", \"days\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"passDays\"}", JSONException.class),

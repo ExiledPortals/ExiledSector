@@ -1,0 +1,41 @@
+{
+  "quitWhenDone": true,
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+
+    {"step": "addShip", "variant": "sunder_Assault", "name": "ISS Plain Lens", "flagship": true, "replaceFleet": true, "strip": true,
+      "weapons": {"WS 003": "hil"}, "hullMods": ["targetingunit"], "vents": 15},
+    {"step": "addShip", "variant": "sunder_Assault", "name": "ISS Lion's Lens", "strip": true,
+      "weapons": {"WS 003": "hil"}, "hullMods": ["targetingunit"], "vents": 15},
+    {"step": "levelShip", "ship": "ISS Plain Lens", "level": 30},
+    {"step": "levelShip", "ship": "ISS Lion's Lens", "level": 30},
+    {"step": "grantNodes", "ship": "ISS Lion's Lens", "nodes": ["lions_gaze_1"]},
+    {"step": "readyFleet"},
+    {"step": "expectNoErrors"},
+
+    {"step": "mark", "text": "control: the HIL fires straight at a Harbinger"},
+    {"step": "simulate", "ship": "ISS Plain Lens"},
+    {"step": "spawn", "variant": "harbinger_Strike", "distance": 1500},
+    {"step": "autopilot"},
+    {"step": "followShip", "ship": "harbinger", "zoom": 2},
+    {"step": "recordPhaseReactions", "ship": "harbinger", "name": "directHil", "beams": "direct", "seconds": 120, "reactionSeconds": 3,
+      "minHits": 1, "minReactionShare": 0.5},
+    {"step": "screenshot", "name": "direct_hil"},
+    {"step": "endSimulation"},
+    {"step": "wait", "seconds": 1},
+
+    {"step": "mark", "text": "split: the HIL hits a Dominator and Lion's Gaze splits it onto a Harbinger behind it"},
+    {"step": "simulate", "ship": "ISS Lion's Lens"},
+    {"step": "spawn", "variant": "dominator_Assault", "distance": 1400},
+    {"step": "spawn", "variant": "harbinger_Strike", "distance": 1650},
+    {"step": "autopilot"},
+    {"step": "followShip", "ship": "harbinger", "zoom": 2},
+    {"step": "recordPhaseReactions", "ship": "harbinger", "name": "splitHil", "beams": "split", "seconds": 150, "reactionSeconds": 3,
+      "minHits": 1, "minReactionShare": 0.5},
+    {"step": "screenshot", "name": "split_hil"},
+    {"step": "endSimulation"},
+    {"step": "wait", "seconds": 1},
+    {"step": "expectNoErrors"}
+  ]
+}

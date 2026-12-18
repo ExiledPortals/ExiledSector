@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSetup newGame, List<String> skippedCases) {
 
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
-            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, spawnFleet, autopilot, followShip, expectPhased, speed, recordStats, recordDamage, recordModules, recordHelixBeams, endSimulation, "
+            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, spawnFleet, autopilot, followShip, expectPhased, speed, recordStats, recordDamage, recordModules, recordHelixBeams, recordPhaseReactions, endSimulation, "
             + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, grantNodes, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
             + "expectPhasedPlanet";
     static final int DEFAULT_COLONY_SIZE = 4;
@@ -88,6 +88,10 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
                     (float) step.optDouble("seconds", RecordHelixBeamsStep.DEFAULT_COMBAT_SECONDS), new RecordHelixBeamsStep.Expectations(
                     (float) step.optDouble("minSweepDegrees", RecordHelixBeamsStep.DEFAULT_MIN_SWEEP_DEGREES), step.optInt("minArmorCells", 0),
                     step.optInt("splitDrones", RecordHelixBeamsStep.NO_DRONE_CHECK), step.optInt("splitDroneBeams", RecordHelixBeamsStep.NO_DRONE_CHECK)));
+            case "recordPhaseReactions" -> new RecordPhaseReactionsStep(step.getString("ship"), step.optString("name", "phaseReactions"),
+                    (float) step.optDouble("seconds", RecordPhaseReactionsStep.DEFAULT_COMBAT_SECONDS), new RecordPhaseReactionsStep.Expectations(
+                    RecordPhaseReactionsStep.BeamSource.parse(step.optString("beams", "split")), step.optInt("minHits", 1),
+                    (float) step.optDouble("minReactionShare", 0d), (float) step.optDouble("reactionSeconds", RecordPhaseReactionsStep.DEFAULT_REACTION_SECONDS)));
             case "endSimulation" -> new EndSimulationStep();
             case "addShip" -> new AddShipStep(step.getString("variant"), step.optInt("count", 1), AddShipStep.Loadout.parse(step));
             case "levelShip" -> new LevelShipStep(step.optString("ship", ShipSelector.FLAGSHIP), step.getInt("level"));
