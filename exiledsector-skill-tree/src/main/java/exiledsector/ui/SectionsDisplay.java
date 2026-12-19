@@ -13,6 +13,7 @@ import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.hull.HullUpgradePoints;
 import exiledsector.items.hull.HullUpgradeRules;
+import exiledsector.items.schematic.MasterSchematicRules;
 import exiledsector.items.schematic.RefitSchematicTooltip;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
@@ -296,8 +297,8 @@ final class SectionsDisplay {
     }
 
     private HullUpgradePanel.MasterSchematicEntry masterSchematicEntry() {
-        HullUpgradeRules.MasterSchematicBlock block = sectionEditor.masterSchematicBlock(shownMasterSchematicCount);
-        if (block == HullUpgradeRules.MasterSchematicBlock.NOT_REQUIRED || block == HullUpgradeRules.MasterSchematicBlock.ALREADY_UNLOCKED) {
+        MasterSchematicRules.Block block = sectionEditor.masterSchematicBlock(shownMasterSchematicCount);
+        if (block == MasterSchematicRules.Block.NOT_REQUIRED || block == MasterSchematicRules.Block.TREE_ALREADY_OPEN) {
             return null;
         }
         return new HullUpgradePanel.MasterSchematicEntry(shownMasterSchematicCount, block);

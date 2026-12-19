@@ -8,6 +8,7 @@ import exiledsector.effects.NpcBonusScale;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.AnchorJanusGate;
 import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.skills.IntegrationCostSetting;
 import exiledsector.skills.IntegrationHoldSetting;
@@ -55,6 +56,8 @@ public final class SkillTreeSettings {
         SettingsPage treePage = new SettingsPage(treeTab);
         SkillTreeSetting.SWITCH.addSettings("exiledSector_skillTreeHeader", "settings.skillTree.header",
                 "settings.skillTree.enabled.name", "settings.skillTree.enabled.tooltip", treeTab);
+        treePage.booleanSetting(MasterSchematicSetting.REQUIRED_FIELD_ID, "settings.skillTree.masterSchematics",
+                MasterSchematicSetting.DEFAULT_REQUIRED);
 
         treePage.header("exiledSector_treeScreenHeader", "settings.treeScreen.header");
         treePage.keybindSetting(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, "settings.treeScreen.previousShipKey", ShipCycle.DEFAULT_PREVIOUS_KEY);
@@ -143,8 +146,6 @@ public final class SkillTreeSettings {
         HullUpgradesSetting.UNLOCK_LEVEL.addSetting(itemsPage, "settings.hullItems.dropLevel");
         itemsPage.radioSetting(HullUpgradesSetting.POINTS_FIELD_ID, "settings.hullItems.hullUpgradePoints",
                 HullUpgradesSetting.REFIT_SCHEMATICS, HullUpgradesSetting.POINTS_OPTIONS);
-        itemsPage.booleanSetting(HullUpgradesSetting.MASTER_SCHEMATICS_FIELD_ID, "settings.hullItems.masterSchematics",
-                HullUpgradesSetting.DEFAULT_MASTER_SCHEMATICS_REQUIRED);
         itemsPage.booleanSetting(HullUpgradesSetting.MODULE_HULL_ITEMS_FIELD_ID, "settings.hullItems.moduleHullItems",
                 HullUpgradesSetting.DEFAULT_MODULE_HULL_ITEMS);
     }

@@ -17,6 +17,8 @@ import exiledsector.items.hull.HullUpgradeRules;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.hull.ShipSection;
 import exiledsector.items.schematic.MasterSchematic;
+import exiledsector.items.schematic.MasterSchematicRules;
+import exiledsector.items.schematic.MasterSchematicTooltip;
 import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.schematic.RefitSchematicTooltip;
 import exiledsector.ui.SkillTreePanelStyle;
@@ -53,7 +55,7 @@ public final class HullUpgradePanel extends HoloPanel {
     public record SchematicEntry(RefitSchematic schematic, int inStorage, HullUpgradeRules.UpgradeBlock block) {
     }
 
-    public record MasterSchematicEntry(int inStorage, HullUpgradeRules.MasterSchematicBlock block) {
+    public record MasterSchematicEntry(int inStorage, MasterSchematicRules.Block block) {
     }
 
     public record ChartProgress(boolean chartsEnabled, int nextTier) {
@@ -312,19 +314,19 @@ public final class HullUpgradePanel extends HoloPanel {
     }
 
     private String masterSchematicStateText(MasterSchematicEntry entry) {
-        HullUpgradeRules.MasterSchematicBlock block = entry.block();
+        MasterSchematicRules.Block block = entry.block();
         if (block == null) {
             return Translation.text("masterSchematic.panel.ready");
         }
         return switch (block) {
             case NOT_REQUIRED -> Translation.text("masterSchematic.tooltip.notRequired");
-            case ALREADY_UNLOCKED -> Translation.text("masterSchematic.panel.already");
+            case TREE_ALREADY_OPEN -> Translation.text("masterSchematic.panel.already");
             case NONE_IN_STORAGE -> Translation.text("masterSchematic.panel.none");
         };
     }
 
     private void showMasterSchematicTooltip(MasterSchematicEntry entry, PositionAPI tilePosition) {
-        hoverTooltip.show(entry, TOOLTIP_WIDTH, (tooltip, expanded) -> RefitSchematicTooltip.writeMasterSchematic(tooltip,
+        hoverTooltip.show(entry, TOOLTIP_WIDTH, (tooltip, expanded) -> MasterSchematicTooltip.write(tooltip,
                 () -> List.of(StyledText.of(masterSchematicStateText(entry)))), tilePosition);
     }
 

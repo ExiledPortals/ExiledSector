@@ -16,6 +16,7 @@ import exiledsector.items.pattern.HullPattern;
 import exiledsector.items.pattern.HullPatternActivity;
 import exiledsector.items.pattern.HullPatterns;
 import exiledsector.items.pattern.HullTypes;
+import exiledsector.items.schematic.MasterSchematicRules;
 import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.schematic.RefitSchematicTooltip;
 import exiledsector.items.hull.ShipSection;
@@ -76,12 +77,12 @@ final class SectionEditor {
         return HullUpgradeRules.upgradeBlock(data(), schematic, schematicsInStorage);
     }
 
-    HullUpgradeRules.MasterSchematicBlock masterSchematicBlock(int schematicsInStorage) {
-        return HullUpgradeRules.masterSchematicBlock(data(), schematicsInStorage);
+    MasterSchematicRules.Block masterSchematicBlock(int schematicsInStorage) {
+        return MasterSchematicRules.block(data(), schematicsInStorage);
     }
 
     boolean applyMasterSchematic() {
-        return apply(HullUpgradeRules.applyMasterSchematic(data(), ItemStore.get()), true);
+        return apply(MasterSchematicRules.use(data(), ItemStore.get()), true);
     }
 
     boolean isSectionUnlocked(ShipSection section) {
