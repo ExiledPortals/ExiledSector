@@ -14,11 +14,12 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.template.SkillTreeTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public final class TreeSocketCustody extends SlottedItemCustody {
+public final class TreeSocketCustody implements ShipCustody {
 
     public static final TreeSocketCustody INSTANCE = new TreeSocketCustody();
 
@@ -26,13 +27,8 @@ public final class TreeSocketCustody extends SlottedItemCustody {
     }
 
     @Override
-    protected Map<String, String> itemIdsBySlot(ShipSkillData shipData) {
-        return shipData.getSocketedItems();
-    }
-
-    @Override
-    protected void emptySlot(ShipSkillData shipData, String nodeId) {
-        shipData.unsocketItem(nodeId);
+    public boolean holdsItems(ShipSkillData shipData) {
+        return !shipData.getSocketedItems().isEmpty();
     }
 
     @Override
@@ -61,14 +57,29 @@ public final class TreeSocketCustody extends SlottedItemCustody {
 
     @Override
     public boolean unsocketIfMisfit(ShipSkillData shipData, Item item) {
-        return emptyFirstSlotHolding(shipData, item, nodeId -> !fitsTreeSocket(item, nodeId)
-                || SocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()));
+        for (Map.Entry<String, String> socketEntry : List.copyOf(shipData.getSocketedItems().entrySet())) {
+            String nodeId = socketEntry.getKey();
+            if (socketEntry.getValue().equals(item.id())
+                    && (!fitsTreeSocket(item, nodeId) || SocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()))) {
+                shipData.unsocketItem(nodeId);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
     public List<Item> returnMisfits(ShipSkillData shipData, ItemStore store) {
-        return emptyMisfitSlots(shipData, store, (socketedItem, nodeId) -> SocketedAnchorRelease.returnsAsMisfit(socketedItem)
-                && !fitsTreeSocket(socketedItem, nodeId));
+        List<Item> returnedItems = new ArrayList<>();
+        for (Map.Entry<String, String> socketEntry : List.copyOf(shipData.getSocketedItems().entrySet())) {
+            Item socketedItem = store.find(socketEntry.getValue());
+            String nodeId = socketEntry.getKey();
+            if (socketedItem != null && SocketedAnchorRelease.returnsAsMisfit(socketedItem) && !fitsTreeSocket(socketedItem, nodeId)) {
+                shipData.unsocketItem(nodeId);
+                returnedItems.add(socketedItem);
+            }
+        }
+        return returnedItems;
     }
 
     @Override

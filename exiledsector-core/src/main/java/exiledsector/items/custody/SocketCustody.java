@@ -63,15 +63,15 @@ public final class SocketCustody {
         Set<String> lostForGood = new HashSet<>(lostInCombat);
         lostForGood.retainAll(shipDataById.keySet());
         shipDataById.forEach((shipId, shipData) -> {
-            if (ownedShipIds.contains(shipId) || !holdsSocketItems(shipId, shipData)) {
+            if (ownedShipIds.contains(shipId) || !holdsSocketItems(shipData)) {
                 return;
             }
             boolean destroyed = lostInCombat.contains(shipId);
             for (ShipCustody custody : custodies()) {
-                custody.release(shipId, shipData, destroyed, store).forEach(refund);
+                custody.release(shipData, destroyed, store).forEach(refund);
             }
         });
-        lostInCombat.removeIf(shipId -> !shipDataById.containsKey(shipId) || !holdsSocketItems(shipId, shipDataById.get(shipId)));
+        lostInCombat.removeIf(shipId -> !shipDataById.containsKey(shipId) || !holdsSocketItems(shipDataById.get(shipId)));
         return lostForGood;
     }
 
@@ -83,8 +83,8 @@ public final class SocketCustody {
         }
     }
 
-    static boolean holdsSocketItems(String shipId, ShipSkillData shipData) {
-        return custodies().stream().anyMatch(custody -> custody.holdsItems(shipId, shipData));
+    static boolean holdsSocketItems(ShipSkillData shipData) {
+        return custodies().stream().anyMatch(custody -> custody.holdsItems(shipData));
     }
 
     public static List<ShipCustody> custodies() {
