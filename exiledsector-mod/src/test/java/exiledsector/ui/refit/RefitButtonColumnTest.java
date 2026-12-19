@@ -10,7 +10,6 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.compat.ExoticaCompat;
-import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.HullItemsRefitButton;
@@ -263,24 +262,7 @@ class RefitButtonColumnTest {
     }
 
     @Test
-    void switchingHullUpgradesOffHidesItsButtonWithoutRemovingIt() {
-        RefitButtonColumn.attach(widget);
-        widget.children.add(container);
-        widget.children.add(hullUpgradesContainer);
-        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
-        HullUpgradesSetting.SWITCH.reload();
-
-        RefitButtonColumn.attach(widget);
-        hullUpgradesPlugin.buttonPressed(HullItemsRefitButton.COLUMN_BUTTON.id());
-
-        verify(widget, never()).removeComponent(any());
-        verify(hullUpgradesContainer).setOpacity(0f);
-        verify(hullUpgradesButton).setEnabled(false);
-        hullUpgradesButtonMock.verify(() -> HullItemsRefitButton.openPanel(null), never());
-    }
-
-    @Test
-    void switchingTheSkillTreeOffParksItsButtonOffScreenAndMovesTheOthersUpUnderBuildIn() {
+    void switchingTheSkillTreeOffParksItsButtonsOffScreenWithoutRemovingThemAndMovesTheBenchUpUnderBuildIn() {
         RefitButtonColumn.attach(widget);
         widget.children.add(container);
         widget.children.add(hullUpgradesContainer);
@@ -289,14 +271,18 @@ class RefitButtonColumnTest {
 
         RefitButtonColumn.attach(widget);
         skillTreePlugin.buttonPressed(SkillTreeRefitButton.COLUMN_BUTTON.id());
+        hullUpgradesPlugin.buttonPressed(HullItemsRefitButton.COLUMN_BUTTON.id());
 
         verify(widget, never()).removeComponent(any());
         verify(container).setOpacity(0f);
         verify(button).setEnabled(false);
-        verify(placement).inTL(RefitButtonColumn.HIDDEN_OFFSET, RefitButtonColumn.HIDDEN_OFFSET);
+        verify(hullUpgradesContainer).setOpacity(0f);
+        verify(hullUpgradesButton).setEnabled(false);
+        verify(placement, times(2)).inTL(RefitButtonColumn.HIDDEN_OFFSET, RefitButtonColumn.HIDDEN_OFFSET);
         verify(placement, times(2)).belowMid(buildIn, RefitButtonColumn.GAP_BELOW_BUILD_IN);
-        verify(placement, times(2)).belowMid(hullUpgradesContainer, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
+        verify(placement).belowMid(hullUpgradesContainer, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
         refitButtonMock.verify(() -> SkillTreeRefitButton.openPanel(null), never());
+        hullUpgradesButtonMock.verify(() -> HullItemsRefitButton.openPanel(null), never());
     }
 
     @Test

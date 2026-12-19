@@ -26,6 +26,7 @@ import exiledsector.items.modifier.ItemRoll;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
@@ -228,8 +229,7 @@ class MarketItemStockTest {
         CargoAPI cargo = mock(CargoAPI.class);
         CargoStackAPI oldStock = specialStack(ItemData.rolled(ItemDefinitions.get("bridge_basic"), 1L, ItemRoll.withModifierCount(1)).toMarketListing());
         when(cargo.getStacksCopy()).thenReturn(List.of(oldStock));
-        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
-        HullUpgradesSetting.SWITCH.reload();
+        SkillTreeSetting.setEnabledForTests(false);
         listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_BLACK, "pirates", 0f, cargo));
 
         verify(cargo).removeStack(oldStock);

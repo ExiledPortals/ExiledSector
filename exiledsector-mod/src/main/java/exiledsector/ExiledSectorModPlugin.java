@@ -34,7 +34,6 @@ import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.effects.TechMiningItemListener;
 import exiledsector.harness.Harness;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.items.hull.HullUpgradesDomain;
 import exiledsector.items.crafting.InfusedCraftCosts;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.ItemDataIntegrity;
@@ -82,7 +81,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     public static final List<ExiledSectorDomain> DOMAINS;
 
     static {
-        ExiledSector.install(List.of(new SkillTreeDomain(), new HullUpgradesDomain(), new StarChartsDomain()));
+        ExiledSector.install(List.of(new SkillTreeDomain(), new StarChartsDomain()));
         DOMAINS = ExiledSector.domains();
     }
 

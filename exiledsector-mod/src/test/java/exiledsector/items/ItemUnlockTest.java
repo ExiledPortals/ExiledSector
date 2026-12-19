@@ -10,6 +10,7 @@ import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,13 +68,12 @@ class ItemUnlockTest {
     }
 
     @Test
-    void hullSocketsOpenAtLevelFifteenUnlessHullUpgradesAreSwitchedOff() {
+    void hullSocketsOpenAtLevelFifteenUnlessTheSkillTreeIsSwitchedOff() {
         assertFalse(HullUpgradesSetting.hullItemDropsOpen(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1));
         assertTrue(HullUpgradesSetting.hullItemDropsOpen(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL));
         assertFalse(HullUpgradesSetting.hullItemDropsOpen((SectorAPI) null));
 
-        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
-        HullUpgradesSetting.SWITCH.reload();
+        SkillTreeSetting.setEnabledForTests(false);
         assertFalse(HullUpgradesSetting.hullItemDropsOpen(50));
     }
 

@@ -29,11 +29,6 @@
         </dependency>
         <dependency>
             <groupId>starsector.mods.exiledsector</groupId>
-            <artifactId>exiledsector-hull-upgrades</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>starsector.mods.exiledsector</groupId>
             <artifactId>exiledsector-star-charts</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -47,13 +42,6 @@
         <dependency>
             <groupId>starsector.mods.exiledsector</groupId>
             <artifactId>exiledsector-skill-tree</artifactId>
-            <version>${project.version}</version>
-            <type>test-jar</type>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>starsector.mods.exiledsector</groupId>
-            <artifactId>exiledsector-hull-upgrades</artifactId>
             <version>${project.version}</version>
             <type>test-jar</type>
             <scope>test</scope>
@@ -75,7 +63,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <systemPropertyVariables>
-                        <exiledsector.test.domains>exiledsector.skills.SkillTreeDomain,exiledsector.items.hull.HullUpgradesDomain,exiledsector.charts.StarChartsDomain</exiledsector.test.domains>
+                        <exiledsector.test.domains>exiledsector.skills.SkillTreeDomain,exiledsector.charts.StarChartsDomain</exiledsector.test.domains>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

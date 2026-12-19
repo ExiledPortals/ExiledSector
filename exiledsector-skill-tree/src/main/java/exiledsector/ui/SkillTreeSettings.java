@@ -7,6 +7,7 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.effects.NpcBonusScale;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.AnchorJanusGate;
+import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.skills.IntegrationCostSetting;
 import exiledsector.skills.IntegrationHoldSetting;
@@ -42,6 +43,7 @@ public final class SkillTreeSettings {
     public static void register() {
         registerSkillTree();
         registerNpc();
+        registerHullItems();
         ModSettingsListener.onReload(NpcBonusScale.class, NpcBonusScale::reloadSettings);
         ModSettingsListener.onReload(AutoAllocateSetting.class, AutoAllocateSetting::reloadSettings);
         ModSettingsListener.onReload(ModuleTrees.class, ShipTreeSync::treeSwitched);
@@ -133,6 +135,18 @@ public final class SkillTreeSettings {
         for (VolumeToggle toggle : VolumeToggle.values()) {
             treePage.radioSetting(toggle.fieldId(), toggle.settingsKey(), VolumeToggles.AUTO, toggle.options());
         }
+    }
+
+    private static void registerHullItems() {
+        SettingsPage itemsPage = new SettingsPage(ExiledSectorSettings.itemsTab());
+        itemsPage.header("exiledSector_hullUpgradesHeader", "settings.hullUpgrades.header");
+        HullUpgradesSetting.UNLOCK_LEVEL.addSetting(itemsPage, "settings.hullItems.dropLevel");
+        itemsPage.radioSetting(HullUpgradesSetting.POINTS_FIELD_ID, "settings.hullItems.hullUpgradePoints",
+                HullUpgradesSetting.REFIT_SCHEMATICS, HullUpgradesSetting.POINTS_OPTIONS);
+        itemsPage.booleanSetting(HullUpgradesSetting.MASTER_SCHEMATICS_FIELD_ID, "settings.hullItems.masterSchematics",
+                HullUpgradesSetting.DEFAULT_MASTER_SCHEMATICS_REQUIRED);
+        itemsPage.booleanSetting(HullUpgradesSetting.MODULE_HULL_ITEMS_FIELD_ID, "settings.hullItems.moduleHullItems",
+                HullUpgradesSetting.DEFAULT_MODULE_HULL_ITEMS);
     }
 
     private static void registerNpc() {

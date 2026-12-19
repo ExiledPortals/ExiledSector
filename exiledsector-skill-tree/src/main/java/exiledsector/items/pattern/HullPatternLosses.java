@@ -6,9 +6,9 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.skills.ShipSections;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.ui.CampaignMessages;
 
 import java.util.List;
@@ -27,7 +27,7 @@ public final class HullPatternLosses {
     }
 
     public static Item followerDestroyed(HullPattern pattern, String followerId, ShipSkillData followerData, ItemStore store, Random random) {
-        Item lostItem = HullUpgradesSetting.enabled() ? destroyClonedItem(pattern, followerId, followerData, store, random) : null;
+        Item lostItem = SkillTreeSetting.enabled() ? destroyClonedItem(pattern, followerId, followerData, store, random) : null;
         HullPatternRules.unlink(pattern, followerId);
         return lostItem;
     }

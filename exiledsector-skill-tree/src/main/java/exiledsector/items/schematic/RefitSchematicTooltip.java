@@ -6,8 +6,8 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemTooltip;
 import exiledsector.items.hull.HullUpgradePoints;
-import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.hull.ShipSection;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.ui.VanillaText;
 
 import java.util.List;
@@ -23,8 +23,8 @@ public final class RefitSchematicTooltip {
             tooltip.addTitle(schematic.displayName(), schematic.color());
             VanillaText.addPara(tooltip, Translation.msg("schematic.tooltip.body")
                     .arg("points", schematic.points()).styled(), ItemTooltip.PAD, Misc.getTextColor());
-            if (!HullUpgradesSetting.enabled()) {
-                VanillaText.addPara(tooltip, Translation.msg("schematic.tooltip.disabled").styled(), ItemTooltip.PAD, Misc.getNegativeHighlightColor());
+            if (!SkillTreeSetting.enabled()) {
+                VanillaText.addPara(tooltip, Translation.styled("skillTreeSchematic.tooltip.disabled"), ItemTooltip.PAD, Misc.getNegativeHighlightColor());
             } else if (!HullUpgradePoints.schematicsInUse()) {
                 VanillaText.addPara(tooltip, Translation.styled("schematic.tooltip.chartMode"), ItemTooltip.PAD, Misc.getNegativeHighlightColor());
             }

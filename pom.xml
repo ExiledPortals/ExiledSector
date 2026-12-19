@@ -12,7 +12,6 @@
     <modules>
         <module>exiledsector-core</module>
         <module>exiledsector-skill-tree</module>
-        <module>exiledsector-hull-upgrades</module>
         <module>exiledsector-star-charts</module>
         <module>exiledsector-mod</module>
     </modules>

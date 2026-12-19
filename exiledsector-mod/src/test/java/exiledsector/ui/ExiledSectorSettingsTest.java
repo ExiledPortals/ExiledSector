@@ -132,7 +132,6 @@ class ExiledSectorSettingsTest {
                 Arguments.of(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_PREVIOUS_KEY, SKILL_TREE_TAB),
                 Arguments.of(ShipCycle.NEXT_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_KEY, SKILL_TREE_TAB),
                 Arguments.of(ShipCycle.NEXT_UNUSED_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_UNUSED_KEY, SKILL_TREE_TAB),
-                Arguments.of(HullUpgradesSetting.ENABLED_FIELD_ID, HullUpgradesSetting.DEFAULT_ENABLED, ITEMS_TAB),
                 Arguments.of(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, ITEMS_TAB),
                 Arguments.of(StarChartSettings.ENABLED_FIELD_ID, StarChartSettings.DEFAULT_ENABLED, STAR_CHARTS_TAB),
                 Arguments.of(StarChartSettings.DEBUG_TOOLS_FIELD_ID, StarChartSettings.DEFAULT_DEBUG_TOOLS, STAR_CHARTS_TAB),

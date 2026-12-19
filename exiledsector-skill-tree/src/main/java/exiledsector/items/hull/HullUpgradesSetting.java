@@ -3,16 +3,14 @@ package exiledsector.items.hull;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.ModSettings;
-import exiledsector.domain.DomainSwitch;
 import exiledsector.items.drop.LevelGateSetting;
 import exiledsector.items.schematic.MasterSchematicActivation;
+import exiledsector.skills.SkillTreeSetting;
 
 import java.util.List;
 
 public final class HullUpgradesSetting {
 
-    public static final String ENABLED_FIELD_ID = "exiledSector_hullUpgradesEnabled";
-    public static final boolean DEFAULT_ENABLED = true;
     public static final String UNLOCK_LEVEL_FIELD_ID = "exiledSector_hullUpgradesUnlockLevel";
     public static final int DEFAULT_UNLOCK_LEVEL = LevelGateSetting.DEFAULT_LEVEL;
     public static final LevelGateSetting UNLOCK_LEVEL = new LevelGateSetting(UNLOCK_LEVEL_FIELD_ID);
@@ -27,7 +25,6 @@ public final class HullUpgradesSetting {
 
     public enum PointsMode {REFIT_SCHEMATICS, STAR_CHART_PROGRESS}
 
-    public static final DomainSwitch SWITCH = new DomainSwitch(ENABLED_FIELD_ID, DEFAULT_ENABLED, MasterSchematicActivation::settingChanged);
     private static volatile PointsMode pointsModeSetting = PointsMode.REFIT_SCHEMATICS;
     private static volatile boolean masterSchematicsRequiredSetting = DEFAULT_MASTER_SCHEMATICS_REQUIRED;
     private static volatile boolean moduleHullItemsSetting = DEFAULT_MODULE_HULL_ITEMS;
@@ -48,7 +45,6 @@ public final class HullUpgradesSetting {
         boolean moduleHullItems = ModSettings.booleanOr(MODULE_HULL_ITEMS_FIELD_ID, DEFAULT_MODULE_HULL_ITEMS);
         boolean moduleHullItemsChanged = moduleHullItems != moduleHullItemsSetting;
         moduleHullItemsSetting = moduleHullItems;
-        SWITCH.reload();
         if (masterSchematicsChanged) {
             MasterSchematicActivation.settingChanged();
         }
@@ -65,12 +61,8 @@ public final class HullUpgradesSetting {
         moduleHullItemsSetting = moduleHullItems;
     }
 
-    public static boolean enabled() {
-        return SWITCH.on();
-    }
-
     public static boolean masterSchematicsRequired() {
-        return enabled() && masterSchematicsRequiredSetting;
+        return SkillTreeSetting.enabled() && masterSchematicsRequiredSetting;
     }
 
     public static PointsMode pointsMode() {
@@ -92,6 +84,6 @@ public final class HullUpgradesSetting {
     }
 
     public static boolean hullItemDropsOpen(int playerLevel) {
-        return enabled() && playerLevel >= unlockLevel();
+        return SkillTreeSetting.enabled() && playerLevel >= unlockLevel();
     }
 }

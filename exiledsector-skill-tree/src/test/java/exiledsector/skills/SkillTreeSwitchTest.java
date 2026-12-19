@@ -1,7 +1,8 @@
-package exiledsector.items.hull;
+package exiledsector.skills;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,13 +16,14 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class HullUpgradesSwitchTest {
+class SkillTreeSwitchTest {
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -33,9 +35,9 @@ class HullUpgradesSwitchTest {
         when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(firstMember, secondMember));
     }
 
-    private void switchTo(Boolean enabled) {
-        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, enabled);
-        HullUpgradesSetting.reloadSettings();
+    private void switchTo(boolean enabled) {
+        game.luna().set(SkillTreeSetting.ENABLED_FIELD_ID, enabled);
+        SkillTreeSetting.reloadSettings();
     }
 
     @ParameterizedTest(name = "switching to {0}")
@@ -46,10 +48,10 @@ class HullUpgradesSwitchTest {
 
         switchTo(target);
 
-        assertEquals(target, HullUpgradesSetting.enabled());
-        verify(firstMember).setStatUpdateNeeded(true);
-        verify(secondMember).setStatUpdateNeeded(true);
-        verify(game.playerFleetData()).setSyncNeeded();
+        assertEquals(target, SkillTreeSetting.enabled());
+        verify(firstMember, atLeastOnce()).setStatUpdateNeeded(true);
+        verify(secondMember, atLeastOnce()).setStatUpdateNeeded(true);
+        verify(game.playerFleetData(), atLeastOnce()).setSyncNeeded();
     }
 
     @Test
@@ -64,7 +66,7 @@ class HullUpgradesSwitchTest {
     void changingOnlyTheUnlockLevelLeavesTheFleetAlone() {
         game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, 5);
 
-        switchTo(null);
+        HullUpgradesSetting.reloadSettings();
 
         assertEquals(5, HullUpgradesSetting.unlockLevel());
         verify(firstMember, never()).setStatUpdateNeeded(anyBoolean());
@@ -77,7 +79,7 @@ class HullUpgradesSwitchTest {
 
         assertDoesNotThrow(() -> switchTo(false));
 
-        assertFalse(HullUpgradesSetting.enabled());
+        assertFalse(SkillTreeSetting.enabled());
         verify(game.playerFleetData(), never()).setSyncNeeded();
     }
 }

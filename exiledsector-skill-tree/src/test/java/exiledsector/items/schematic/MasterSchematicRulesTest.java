@@ -5,6 +5,7 @@ import exiledsector.items.hull.HullUpgradeRules;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,11 +44,11 @@ class MasterSchematicRulesTest {
     }
 
     @Test
-    void masterSchematicsAreOnlyRequiredWhileHullUpgradesAreOn() {
+    void masterSchematicsAreOnlyRequiredWhileTheSkillTreeIsOn() {
         assertTrue(MasterSchematic.required());
 
-        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
-        HullUpgradesSetting.reloadSettings();
+        game.luna().set(SkillTreeSetting.ENABLED_FIELD_ID, false);
+        SkillTreeSetting.reloadSettings();
 
         assertFalse(MasterSchematic.required());
         assertTrue(MasterSchematic.treeOpen(new ShipSkillData()));

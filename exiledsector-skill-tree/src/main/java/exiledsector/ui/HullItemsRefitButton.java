@@ -4,8 +4,8 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.hull.ModuleHullItems;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.refit.RefitModuleTabs;
@@ -25,7 +25,7 @@ public class HullItemsRefitButton extends FullScreenRefitButton {
     }
 
     public static boolean openPanel(InputEventAPI event) {
-        if (!HullUpgradesSetting.enabled()) {
+        if (!SkillTreeSetting.enabled()) {
             return false;
         }
         RefitButtonAdder adder = RefitPanelLauncher.refitButtonAdder();
@@ -47,7 +47,7 @@ public class HullItemsRefitButton extends FullScreenRefitButton {
 
     @Override
     protected boolean enabled() {
-        return HullUpgradesSetting.enabled();
+        return SkillTreeSetting.enabled();
     }
 
     @Override

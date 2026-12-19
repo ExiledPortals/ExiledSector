@@ -38,7 +38,7 @@ public final class ModuleHullItems {
         PlayerFleetStats.markForStatUpdate();
     }
 
-    static void sync() {
+    public static void sync() {
         if (!ownItems()) {
             returnToStorage(ShipSkillDataManager.all(), ItemStore.get());
         }

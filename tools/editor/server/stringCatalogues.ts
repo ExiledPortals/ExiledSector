@@ -1,7 +1,6 @@
 export const STRING_CATALOGUES = [
   { part: 'core', file: 'data/strings/exiledSector/core/en.json' },
   { part: 'skill-tree', file: 'data/strings/exiledSector/skillTree/en.json' },
-  { part: 'hull-upgrades', file: 'data/strings/exiledSector/hullUpgrades/en.json' },
   { part: 'star-charts', file: 'data/strings/exiledSector/starCharts/en.json' },
 ] as const;
 

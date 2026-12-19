@@ -1,9 +1,9 @@
 package exiledsector.ui;
 
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import lunalib.lunaRefit.BaseRefitButton;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class SectionEditorTest {
 
@@ -25,10 +24,9 @@ class SectionEditorTest {
 
     @BeforeEach
     void setUp() {
-        member = mock(FleetMemberAPI.class);
-        when(member.getId()).thenReturn("ship");
+        member = TestMember.member("ship").build();
         refitButton = mock(BaseRefitButton.class);
-        editor = new SectionEditor(member, mock(ShipVariantAPI.class), refitButton);
+        editor = new SectionEditor(member, member.getVariant(), refitButton);
     }
 
     @Test
