@@ -2,6 +2,7 @@ package exiledsector.items;
 
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.items.custody.SocketLimits;
 import exiledsector.items.custody.SocketPeers;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
@@ -12,6 +13,7 @@ import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.ShipProfile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -36,12 +38,36 @@ public abstract class HullItem extends Item implements NodeSocketable {
         return NodeSocketable.super.canSocketInto(socket) && hullItemType() != null;
     }
 
-    public HullItemType socketLimitType() {
+    protected HullItemType socketLimitType() {
         return hullItemType();
     }
 
-    public List<SocketPeers.Limit> ownSocketLimits() {
+    protected List<SocketPeers.Limit> ownSocketLimits() {
         return List.of();
+    }
+
+    @Override
+    public final List<SocketPeers.Limit> socketLimits() {
+        List<SocketPeers.Limit> limits = new ArrayList<>(3);
+        HullItemType type = socketLimitType();
+        if (type != null && type.limitsSocketsPerShip()) {
+            limits.add(typeLimit(type));
+        }
+        limits.addAll(ownSocketLimits());
+        ItemDefinition definition = definition();
+        if (definition != null && definition.limitsSocketsPerShip()) {
+            limits.add(new SocketPeers.Limit(definition.id(), definition.socketLimit(),
+                    () -> UseVerdict.refused("socketable.socket.definitionLimit").with("limit", String.valueOf(definition.socketLimit()))));
+        }
+        return limits;
+    }
+
+    private static SocketPeers.Limit typeLimit(HullItemType type) {
+        if (type.isSection()) {
+            return new SocketPeers.Limit(type, type.socketLimitPerShip(),
+                    () -> UseVerdict.refused("socketable.socket.sectionLimit").with("section", type.displayName()));
+        }
+        return new SocketPeers.Limit(type, type.socketLimitPerShip(), () -> UseVerdict.refused("socketable.socket.typeLimit").with("noun", type.noun()));
     }
 
     public List<String> requirementTags() {
@@ -62,8 +88,9 @@ public abstract class HullItem extends Item implements NodeSocketable {
         return Translation.text("framework.requirement." + requirementTag);
     }
 
+    @Override
     public final UseVerdict socketRefusal(String socketNodeId, Map<String, String> socketedItemIds, Supplier<ShipProfile> fit) {
-        UseVerdict limitRefusal = HullItemSocketLimits.refusal(this, socketNodeId, socketedItemIds);
+        UseVerdict limitRefusal = SocketLimits.refusal(this, socketNodeId, socketedItemIds);
         if (!limitRefusal.allowed() || !hasRequirement()) {
             return limitRefusal;
         }

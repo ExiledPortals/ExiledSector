@@ -1,6 +1,6 @@
 package exiledsector.items.hull;
 
-import exiledsector.items.HullItemSocketLimits;
+import exiledsector.items.custody.SocketLimits;
 import exiledsector.items.HullItemType;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -134,11 +134,11 @@ class HullItemSocketingTest {
         shipData.socketItem("socket_1", officer.id());
 
         assertEquals(captain.name() + " can't be installed: this ship already has a Bridge hull item.",
-                HullItemSocketLimits.refusal(captain, "socket_2", shipData.getSocketedItems()).text(captain.name()));
-        assertTrue(HullItemSocketLimits.refusal(captain, "socket_1", shipData.getSocketedItems()).allowed(), "replacing the one already socketed is fine");
-        assertTrue(HullItemSocketLimits.refusal(officer, "socket_2", shipData.getSocketedItems()).allowed(), "moving the same item is fine");
-        assertTrue(HullItemSocketLimits.refusal(plating, "socket_2", shipData.getSocketedItems()).allowed(), "another section is fine");
-        assertFalse(HullItemSocketLimits.limitReached(owned("chip", 4L), "socket_2", shipData.getSocketedItems()));
+                SocketLimits.refusal(captain, "socket_2", shipData.getSocketedItems()).text(captain.name()));
+        assertTrue(SocketLimits.refusal(captain, "socket_1", shipData.getSocketedItems()).allowed(), "replacing the one already socketed is fine");
+        assertTrue(SocketLimits.refusal(officer, "socket_2", shipData.getSocketedItems()).allowed(), "moving the same item is fine");
+        assertTrue(SocketLimits.refusal(plating, "socket_2", shipData.getSocketedItems()).allowed(), "another section is fine");
+        assertFalse(SocketLimits.limitReached(owned("chip", 4L), "socket_2", shipData.getSocketedItems()));
     }
 
     @Test
@@ -151,9 +151,9 @@ class HullItemSocketingTest {
         shipData.socketItem("socket_1", officer.id());
         shipData.socketItem("socket_3", plating.id());
 
-        assertEquals(List.of(captain), HullItemSocketLimits.unsocketExtras(ships, store));
+        assertEquals(List.of(captain), SocketLimits.unsocketExtras(ships, store));
         assertEquals(Map.of("socket_1", officer.id(), "socket_3", plating.id()), shipData.getSocketedItems());
-        assertEquals(List.of(), HullItemSocketLimits.unsocketExtras(ships, store));
+        assertEquals(List.of(), SocketLimits.unsocketExtras(ships, store));
     }
 
     @Test

@@ -57,6 +57,10 @@ public final class SocketedAnchorRelease {
         return releasedItemIds;
     }
 
+    public static boolean returnsAsMisfit(Item socketedItem) {
+        return socketedItem.hullItemType() != null;
+    }
+
     private static List<String> misplacedAnchorSocketIds(ShipSkillData shipData, Function<String, Item> itemLookup) {
         List<String> misplacedSocketIds = new ArrayList<>();
         new TreeMap<>(shipData.getSocketedItems()).forEach((socketId, itemId) -> {

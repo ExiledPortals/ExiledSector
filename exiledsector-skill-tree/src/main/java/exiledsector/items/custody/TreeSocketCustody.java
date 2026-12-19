@@ -1,10 +1,9 @@
 package exiledsector.items.custody;
 
-import exiledsector.items.HullItemSocketLimits;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.NodeSocketable;
-import exiledsector.items.anchor.WormholeAnchorSocketLimits;
+import exiledsector.items.anchor.SocketedAnchorRelease;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.ShipSkillData;
@@ -63,18 +62,18 @@ public final class TreeSocketCustody extends SlottedItemCustody {
     @Override
     public boolean unsocketIfMisfit(ShipSkillData shipData, Item item) {
         return emptyFirstSlotHolding(shipData, item, nodeId -> !fitsTreeSocket(item, nodeId)
-                || HullItemSocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()));
+                || SocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()));
     }
 
     @Override
     public List<Item> returnMisfits(ShipSkillData shipData, ItemStore store) {
-        return emptyMisfitSlots(shipData, store, (socketedItem, nodeId) -> !fitsTreeSocket(socketedItem, nodeId));
+        return emptyMisfitSlots(shipData, store, (socketedItem, nodeId) -> SocketedAnchorRelease.returnsAsMisfit(socketedItem)
+                && !fitsTreeSocket(socketedItem, nodeId));
     }
 
     @Override
     public void enforceLimits(Map<String, ShipSkillData> shipDataById, ItemStore store) {
-        HullItemSocketLimits.unsocketExtras(shipDataById, store);
-        WormholeAnchorSocketLimits.unsocketExtras(shipDataById, store);
+        SocketLimits.unsocketExtras(shipDataById, store);
     }
 
     public static boolean fitsTreeSocket(Item item) {

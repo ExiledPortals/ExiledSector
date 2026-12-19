@@ -4,7 +4,6 @@ import com.fs.starfarer.api.Global;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.NodeSocketable;
-import exiledsector.items.HullItem;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.PhantomConflictWatch;
@@ -48,7 +47,6 @@ import exiledsector.items.doctrine.DoctrineLayer;
 import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorLinks;
-import exiledsector.items.anchor.WormholeAnchorSocketLimits;
 import exiledsector.items.UseVerdict;
 import exiledsector.effects.FluxReservationPreview;
 import exiledsector.ui.SkillTreeSounds;
@@ -627,7 +625,7 @@ public final class TreeAllocationSession {
         List<AnchorRoute.Anchor> anchors = new ArrayList<>();
         for (WormholeAnchor anchor : WormholeAnchor.unusedInStorage()) {
             String exitNodeId = anchor.linkedExitNodeId();
-            if (exitNodeId != null && anchor.socketRefusal().allowed() && anchor.canOpen(Global.getSector())) {
+            if (exitNodeId != null && anchor.volumeOffRefusal().allowed() && anchor.canOpen(Global.getSector())) {
                 anchors.add(new AnchorRoute.Anchor(anchor.id(), exitNodeId));
             }
         }
@@ -882,15 +880,10 @@ public final class TreeAllocationSession {
     }
 
     static UseVerdict blockingSocketRefusal(NodeAllocator shipAllocator, SkillNode node, Item item) {
-        ShipSkillData skillData = shipAllocator.data();
-        if (item instanceof HullItem hullItem) {
-            return hullItem.socketRefusal(node.getId(), skillData.getSocketedItems(), shipAllocator::currentFit);
+        if (!(item instanceof NodeSocketable socketable)) {
+            return UseVerdict.ALLOW;
         }
-        if (item instanceof WormholeAnchor anchor) {
-            UseVerdict anchorRefusal = anchor.socketRefusal();
-            return anchorRefusal.allowed() ? WormholeAnchorSocketLimits.refusal(anchor, node.getId(), skillData.getSocketedItems()) : anchorRefusal;
-        }
-        return UseVerdict.ALLOW;
+        return socketable.socketRefusal(node.getId(), shipAllocator.data().getSocketedItems(), shipAllocator::currentFit);
     }
 
     static boolean socketAccepts(NodeAllocator shipAllocator, SkillNode node, Item item) {

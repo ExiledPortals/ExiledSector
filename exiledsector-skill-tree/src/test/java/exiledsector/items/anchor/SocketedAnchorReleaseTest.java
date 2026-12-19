@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
+import exiledsector.items.custody.TreeSocketCustody;
 import exiledsector.skills.AnchorLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -113,6 +114,21 @@ class SocketedAnchorReleaseTest {
         assertFalse(data.isAllocated("hegemony_exit"));
         assertFalse(data.isAllocated("hegemony_a"));
         assertTrue(data.getAllocatedNodeIds().containsAll(Set.of("socket", "stable", "pirate_exit", "pirate_a")));
+    }
+
+    @Test
+    void theEveryLoadMisfitReturnLeavesAMisplacedAnchorToTheReleaseThatClosesItsWormhole() {
+        Item socketAnchor = stored(HEGEMONY_ANCHOR);
+        ShipSkillData data = shipWithBothVolumesOpen(socketAnchor, stored(PIRATE_ANCHOR));
+
+        assertEquals(List.of(), TreeSocketCustody.INSTANCE.returnMisfits(data, ItemStore.get()));
+        assertEquals(socketAnchor.id(), data.getSocketedItem("socket"));
+        assertTrue(data.isAllocated("hegemony_exit"));
+
+        SocketedAnchorRelease.releaseOnce(Global.getSector(), Map.of("ship", data));
+
+        assertNull(data.getSocketedItem("socket"));
+        assertFalse(data.isAllocated("hegemony_exit"));
     }
 
     @Test

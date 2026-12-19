@@ -1,7 +1,10 @@
-package exiledsector.items;
+package exiledsector.items.custody;
 
-import exiledsector.items.custody.SocketCustody;
-import exiledsector.items.custody.SocketFitRepair;
+import exiledsector.items.HullItemRows;
+import exiledsector.items.Item;
+import exiledsector.items.ItemDefinitions;
+import exiledsector.items.ItemStore;
+import exiledsector.items.TestItemRows;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -35,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class HullItemSocketLimitsTest {
+class SocketLimitsTest {
 
     private static final String VOLUME = "volume_sub";
     private static final String BYPASS = "bypass_sub";
@@ -80,14 +83,14 @@ class HullItemSocketLimitsTest {
     void aCopyPastTheLimitIsRefusedWithAReasonThePlayerCanReadButSwapsAndMovesAreFine(String definitionId, String reason) {
         Item first = owned(definitionId, 1L);
         Item second = owned(definitionId, 2L);
-        assertTrue(HullItemSocketLimits.refusal(first, "socket_1", shipData.getSocketedItems()).allowed());
+        assertTrue(SocketLimits.refusal(first, "socket_1", shipData.getSocketedItems()).allowed());
         shipData.socketItem("socket_1", first.id());
 
-        String refusal = HullItemSocketLimits.refusal(second, "socket_2", shipData.getSocketedItems()).text(second.name());
+        String refusal = SocketLimits.refusal(second, "socket_2", shipData.getSocketedItems()).text(second.name());
 
         assertEquals(second.name() + " can't be installed: this ship already has " + reason + ".", refusal);
-        assertTrue(HullItemSocketLimits.refusal(second, "socket_1", shipData.getSocketedItems()).allowed(), "replacing the one already socketed is fine");
-        assertTrue(HullItemSocketLimits.refusal(first, "socket_2", shipData.getSocketedItems()).allowed(), "moving the same item is not a second copy");
+        assertTrue(SocketLimits.refusal(second, "socket_1", shipData.getSocketedItems()).allowed(), "replacing the one already socketed is fine");
+        assertTrue(SocketLimits.refusal(first, "socket_2", shipData.getSocketedItems()).allowed(), "moving the same item is not a second copy");
     }
 
     @Test
@@ -98,7 +101,7 @@ class HullItemSocketLimitsTest {
             ship.socketItem("socket_1", owned(definitionId, 1L).id());
             ship.socketItem("socket_2", owned(definitionId, 2L).id());
 
-            assertFalse(HullItemSocketLimits.limitReached(owned(definitionId, 3L), "socket_3", ship.getSocketedItems()), definitionId);
+            assertFalse(SocketLimits.limitReached(owned(definitionId, 3L), "socket_3", ship.getSocketedItems()), definitionId);
         }
     }
 
@@ -107,10 +110,10 @@ class HullItemSocketLimitsTest {
         shipData.socketItem("socket_1", owned(DOCTRINE, 1L).id());
         shipData.socketItem("socket_2", NpcItems.id(BYPASS, 5L));
 
-        assertFalse(HullItemSocketLimits.limitReached(owned(VOLUME, 2L), "socket_3", shipData.getSocketedItems()));
-        assertTrue(HullItemSocketLimits.limitReached(owned(BYPASS, 3L), "socket_3", shipData.getSocketedItems()));
-        assertTrue(HullItemSocketLimits.limitReached(owned(DOCTRINE, 9L), "socket_3", shipData.getSocketedItems()));
-        assertFalse(HullItemSocketLimits.limitReached(owned(HULL_ITEM, 9L), "socket_3", shipData.getSocketedItems()));
+        assertFalse(SocketLimits.limitReached(owned(VOLUME, 2L), "socket_3", shipData.getSocketedItems()));
+        assertTrue(SocketLimits.limitReached(owned(BYPASS, 3L), "socket_3", shipData.getSocketedItems()));
+        assertTrue(SocketLimits.limitReached(owned(DOCTRINE, 9L), "socket_3", shipData.getSocketedItems()));
+        assertFalse(SocketLimits.limitReached(owned(HULL_ITEM, 9L), "socket_3", shipData.getSocketedItems()));
     }
 
     @Test
@@ -120,16 +123,16 @@ class HullItemSocketLimitsTest {
         socketedItemIds.put("socket_2", "missing");
         Map<String, Item> itemsById = Map.of("item_a", owned(BYPASS, 1L));
 
-        assertNotNull(HullItemSocketLimits.reachedLimit(owned(BYPASS, 2L), "socket_3", socketedItemIds, itemsById::get));
-        assertNull(HullItemSocketLimits.reachedLimit(owned(DOCTRINE, 3L), "socket_3", socketedItemIds, itemsById::get));
-        assertNull(HullItemSocketLimits.reachedLimit(null, "socket_3", socketedItemIds, itemsById::get));
+        assertNotNull(SocketLimits.reachedLimit(owned(BYPASS, 2L), "socket_3", socketedItemIds, itemsById::get));
+        assertNull(SocketLimits.reachedLimit(owned(DOCTRINE, 3L), "socket_3", socketedItemIds, itemsById::get));
+        assertNull(SocketLimits.reachedLimit(null, "socket_3", socketedItemIds, itemsById::get));
     }
 
     @Test
     void anUnresolvedSocketedItemDoesNotCountSoTheLoadSweepMustCatchTheExtra() {
         Map<String, String> socketedItemIds = Map.of("socket_1", "unresolved_doctrine");
 
-        assertNull(HullItemSocketLimits.reachedLimit(owned(DOCTRINE, 2L), "socket_2", socketedItemIds, itemId -> null));
+        assertNull(SocketLimits.reachedLimit(owned(DOCTRINE, 2L), "socket_2", socketedItemIds, itemId -> null));
     }
 
     @Test
@@ -150,13 +153,13 @@ class HullItemSocketLimitsTest {
         ships.put("ship", shipData);
         ships.put("other", otherShip);
 
-        List<Item> returned = HullItemSocketLimits.unsocketExtras(ships, ItemStore.get());
+        List<Item> returned = SocketLimits.unsocketExtras(ships, ItemStore.get());
 
         assertEquals(List.of(secondDoctrine, thirdDoctrine), returned);
         assertEquals(Map.of("socket_1", firstDoctrine.id()), shipData.getSocketedItems());
         assertEquals(Map.of("socket_1", otherShipBypass.id(), "socket_2", firstVolume.id()), otherShip.getSocketedItems());
         assertTrue(ItemStore.get().owned().containsAll(List.of(firstDoctrine, secondDoctrine, thirdDoctrine)), "extras go back to storage");
-        assertEquals(List.of(), HullItemSocketLimits.unsocketExtras(ships, ItemStore.get()), "a second sweep finds nothing");
+        assertEquals(List.of(), SocketLimits.unsocketExtras(ships, ItemStore.get()), "a second sweep finds nothing");
     }
 
     @Test
@@ -175,17 +178,17 @@ class HullItemSocketLimitsTest {
         shipData.socketItem("socket_1", owned(LIMITED_UNIQUE, 1L).id());
 
         assertEquals(1, ItemDefinitions.get(LIMITED_UNIQUE).socketLimit());
-        assertTrue(HullItemSocketLimits.refusal(owned(UNIQUE, 3L), "socket_2", shipData.getSocketedItems()).allowed(), "another definition does not count");
-        assertTrue(HullItemSocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_2", shipData.getSocketedItems()));
+        assertTrue(SocketLimits.refusal(owned(UNIQUE, 3L), "socket_2", shipData.getSocketedItems()).allowed(), "another definition does not count");
+        assertTrue(SocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_2", shipData.getSocketedItems()));
     }
 
     @Test
     void npcCopiesCountTowardsTheDefinitionLimitSoFleetsRollAtMostTheLimit() {
         shipData.socketItem("socket_1", NpcItems.id(LIMITED_UNIQUE, 5L));
 
-        assertTrue(HullItemSocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_2", shipData.getSocketedItems()));
-        assertFalse(HullItemSocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_1", shipData.getSocketedItems()));
-        assertNull(HullItemSocketLimits.reachedLimit(owned(UNIQUE, 4L), "socket_2", shipData.getSocketedItems(), ItemStore::lookup));
+        assertTrue(SocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_2", shipData.getSocketedItems()));
+        assertFalse(SocketLimits.limitReached(owned(LIMITED_UNIQUE, 9L), "socket_1", shipData.getSocketedItems()));
+        assertNull(SocketLimits.reachedLimit(owned(UNIQUE, 4L), "socket_2", shipData.getSocketedItems(), ItemStore::lookup));
     }
 
     @Test
@@ -197,7 +200,7 @@ class HullItemSocketLimitsTest {
         shipData.socketItem("socket_1", firstCopy.id());
         shipData.socketItem("socket_2", unlimited.id());
 
-        List<Item> returned = HullItemSocketLimits.unsocketExtras(Map.of("ship", shipData), ItemStore.get());
+        List<Item> returned = SocketLimits.unsocketExtras(Map.of("ship", shipData), ItemStore.get());
 
         assertEquals(List.of(thirdCopy), returned);
         assertEquals(Map.of("socket_1", firstCopy.id(), "socket_2", unlimited.id()), shipData.getSocketedItems());

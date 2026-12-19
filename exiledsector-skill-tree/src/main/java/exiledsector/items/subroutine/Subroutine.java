@@ -250,12 +250,12 @@ public final class Subroutine extends HullItem {
     }
 
     @Override
-    public HullItemType socketLimitType() {
+    protected HullItemType socketLimitType() {
         return RadiusUniques.copiesNotables(definition()) ? HullItemType.DOCTRINE_ARCHIVE : HullItemType.SUBROUTINE;
     }
 
     @Override
-    public List<SocketPeers.Limit> ownSocketLimits() {
+    protected List<SocketPeers.Limit> ownSocketLimits() {
         SubroutineKind kind = subroutineKind();
         if (kind == null || !kind.limitsSocketsPerShip()) {
             return List.of();

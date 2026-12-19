@@ -35,7 +35,7 @@ public abstract class SlottedItemCustody implements ShipCustody {
         List<Item> returnedItems = new ArrayList<>();
         for (Map.Entry<String, String> slotEntry : List.copyOf(itemIdsBySlot(shipData).entrySet())) {
             Item item = store.find(slotEntry.getValue());
-            if (item != null && item.hullItemType() != null && misfitsSlot.test(item, slotEntry.getKey())) {
+            if (item != null && misfitsSlot.test(item, slotEntry.getKey())) {
                 emptySlot(shipData, slotEntry.getKey());
                 returnedItems.add(item);
             }

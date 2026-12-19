@@ -4,14 +4,14 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.ModuleLinks;
-import exiledsector.items.HullItemSocketLimits;
+import exiledsector.items.HullItem;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.NodeSocketable;
 import exiledsector.items.UseVerdict;
-import exiledsector.items.hull.SectionItem;
+import exiledsector.items.custody.SocketLimits;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
@@ -52,7 +52,7 @@ final class InstallHullItemStep extends CampaignStep {
             return StepOutcome.failed("no item definition \"" + definitionId + "\"");
         }
         Item item = ItemStore.get().add(definition, seed);
-        if (!(item instanceof SectionItem hullItem) || hullItem.section() == null) {
+        if (!(item instanceof HullItem) || item.hullItemType() == null) {
             return StepOutcome.failed(definitionId + " is not a hull item");
         }
         String recordId = member.getId();
@@ -68,7 +68,7 @@ final class InstallHullItemStep extends CampaignStep {
             return StepOutcome.failed(member.getShipName() + " has no empty allocated socket for " + definitionId
                     + (moduleSlotId == null ? "" : " in module " + moduleSlotId));
         }
-        UseVerdict refusal = HullItemSocketLimits.refusal(item, socket.getId(), shipData.getSocketedItems());
+        UseVerdict refusal = SocketLimits.refusal(item, socket.getId(), shipData.getSocketedItems());
         if (!refusal.allowed() || !shipData.socketItem(socket.getId(), item.id())) {
             return StepOutcome.failed(definitionId + " could not be socketed into " + socket.getId() + ": " + refusal.refusalKey());
         }

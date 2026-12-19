@@ -2,7 +2,7 @@ package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
-import exiledsector.items.HullItemSocketLimits;
+import exiledsector.items.custody.SocketLimits;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
@@ -218,7 +218,7 @@ class RadiusUniquesTest {
         ShipSkillData data = shipWith(CHAOTIC);
         ShipTrees.allocate(data, secondSocket, 0);
 
-        assertTrue(HullItemSocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(DOCTRINE), 9L), secondSocket.getId(), data.getSocketedItems()));
-        assertFalse(HullItemSocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(MEEK), 9L), secondSocket.getId(), data.getSocketedItems()));
+        assertTrue(SocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(DOCTRINE), 9L), secondSocket.getId(), data.getSocketedItems()));
+        assertFalse(SocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(MEEK), 9L), secondSocket.getId(), data.getSocketedItems()));
     }
 }
