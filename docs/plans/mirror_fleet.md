@@ -1,5 +1,7 @@
 # Endgame encounter: Mirror Fleet
 
+Superseded in part by `modular_hull_sockets.md`: per-ship sections are gone and hull items socket into the tree's Modular Hull Sockets beside subroutines, so the open question on copying socketed items now covers hull items too.
+
 A wormhole echo has copied your fleet: the same hulls and loadouts, the same skill trees, the same officers. You fight your own builds once. It's an endgame encounter, not an anomaly, and it's being explored, not settled.
 
 Status: exploring, nothing built. Proposed 2026-10-28 as an anomaly, moved to an endgame encounter the same day.

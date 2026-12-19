@@ -1,5 +1,7 @@
 # Hull item patterns
 
+Status: built, then retired by `modular_hull_sockets.md`. Hull patterns were deleted along with per-ship sections, and saves refund the Nanite Feedstock they cost.
+
 Socketing hull items into every ship of a ten-ship wolfpack is tedious. A pattern lets one ship's normal hull items also work on other ships of the same hull type, for Nanite Feedstock.
 
 ## Rules

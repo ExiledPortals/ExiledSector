@@ -69,9 +69,11 @@ The zh_CN catalogue was drafted by Claude and still needs review by a native spe
 | Template / auto-allocate | 模板 / 自动分配 | A saved set of nodes a ship can follow |
 | Wormhole | 虫洞 | |
 | Star Chart / Star Chart Boss | 星图 / 星图首领 | 首领 alone where the chart is already clear, as in 首领舰队 |
-| Subroutine Socket | 子程序插槽 | The skill tree node that holds a subroutine or wormhole anchor |
+| Modular Hull Socket | 模块化船体插槽 | The skill tree node that holds a subroutine or a hull item |
+| Stable Location | 稳定点 | The skill tree node that holds a wormhole anchor |
 | Domain (of Man) | 人类领域 | As in the community translation of vanilla |
-| Hull item / Hull Item Storage | 船体物品 / 船体物品仓库 | Subroutines, anchors and other items that go into a ship's sockets |
+| Hull item / section | 船体物品 / 舱段 | An item of one section (bridge, reactor, ...) that goes into a Modular Hull Socket; a ship holds at most one of each section |
+| Socket Items / Hull Item Storage | 插槽物品 / 船体物品仓库 | Where subroutines, hull items and wormhole anchors wait until they are installed |
 | Common / Rare / Unique | 普通 / 稀有 / 独特 | Hull item rarities |
 | Nanite Feedstock / disassemble | 纳米原料 / 拆解 | What disassembling a hull item gives |
 | Crafting Bench | 制作台 | The panel for growing materials and modifying hull items and Star Charts |

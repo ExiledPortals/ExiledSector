@@ -128,7 +128,7 @@ export const TIER_LABELS: Record<string, string> = {
   KEYSTONE: 'Keystone',
   WORMHOLE: 'Wormhole',
   WORMHOLE_EXIT: 'Wormhole Exit',
-  SOCKET: 'Subroutine Socket',
+  SOCKET: 'Modular Hull Socket',
   STABLE_LOCATION: 'Stable Location',
   ROOT: 'Root',
 };
