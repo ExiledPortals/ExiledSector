@@ -1,9 +1,17 @@
 package exiledsector.harness;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.effects.ModuleParents;
+import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.persistence.ShipRecords;
+import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.ui.refit.UiReflection;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -14,6 +22,7 @@ import java.util.Map;
 final class ShipStatsDump {
 
     private static final String GETTER_PREFIX = "get";
+    static final String DYNAMIC_PREFIX = "dynamic:";
 
     private ShipStatsDump() {
     }
@@ -31,6 +40,16 @@ final class ShipStatsDump {
                 modifiedStats.put(statName(getter), bonusJson(bonus));
             }
         }
+        for (Map.Entry<String, MutableStat> dynamicStat : stats.getDynamic().getStats().entrySet()) {
+            if (!dynamicStat.getValue().isUnmodified()) {
+                modifiedStats.put(DYNAMIC_PREFIX + dynamicStat.getKey(), statJson(dynamicStat.getValue()));
+            }
+        }
+        for (Map.Entry<String, StatBonus> dynamicMod : stats.getDynamic().getMods().entrySet()) {
+            if (!dynamicMod.getValue().isUnmodified()) {
+                modifiedStats.put(DYNAMIC_PREFIX + dynamicMod.getKey(), bonusJson(dynamicMod.getValue()));
+            }
+        }
         return new JSONObject()
                 .put("ship", CombatShips.describe(ship))
                 .put("hullSize", String.valueOf(ship.getHullSize()))
@@ -42,8 +61,29 @@ final class ShipStatsDump {
                 .put("maxFlux", ship.getFluxTracker().getMaxFlux())
                 .put("combatReadiness", ship.getCurrentCR())
                 .put("hullMods", new JSONArray(ship.getVariant().getHullMods()))
+                .put("affinity", affinity(ship))
+                .put("variantTags", new JSONArray(ship.getVariant().getTags()))
+                .put("memberId", ship.getFleetMember() == null ? JSONObject.NULL : ship.getFleetMember().getId())
+                .put("gameState", String.valueOf(Global.getCurrentState()))
+                .put("moduleParentFound", ModuleParents.find(ship.getFleetMember(), ship.getVariant()) != null)
+                .put("memberHasFleetData", ship.getFleetMember() != null && ship.getFleetMember().getFleetData() != null)
+                .put("parentShip", ship.getParentStation() == null ? JSONObject.NULL : CombatShips.describe(ship.getParentStation())
+                        + " member " + (ship.getParentStation().getFleetMember() == null ? null : ship.getParentStation().getFleetMember().getId()))
                 .put("modifiedStatCount", modifiedStats.length())
                 .put("modifiedStats", modifiedStats);
+    }
+
+    private static JSONObject affinity(ShipAPI ship) throws JSONException {
+        JSONObject affinity = new JSONObject();
+        FleetMemberAPI member = ship.getFleetMember();
+        ShipVariantAPI variant = ship.getVariant();
+        ShipSkillData shipData = ShipRecords.resolve(member, variant);
+        if (shipData != null) {
+            for (Map.Entry<SkillEffect, Float> total : SkillTreeHullMod.affinityTotals(shipData, member, variant).entrySet()) {
+                affinity.put(total.getKey().name(), total.getValue());
+            }
+        }
+        return affinity;
     }
 
     static String statName(String getter) {

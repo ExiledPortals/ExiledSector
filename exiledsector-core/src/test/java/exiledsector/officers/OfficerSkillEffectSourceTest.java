@@ -6,7 +6,6 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ProjectFiles;
-import exiledsector.effects.ModuleLinks;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSources;
 import exiledsector.persistence.ShipRecords;
@@ -164,8 +163,7 @@ class OfficerSkillEffectSourceTest {
     }
 
     private static ShipEffectContext ownTreeModuleContext() {
-        ShipVariantAPI moduleVariant = TestVariant.variant().tags(ModuleLinks.PARENT_TAG_PREFIX + "parent",
-                ShipRecords.SHIP_TAG_PREFIX + ShipRecords.moduleRecordId("parent", "WS0001")).build();
+        ShipVariantAPI moduleVariant = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + ShipRecords.moduleRecordId("parent", "WS0001")).build();
         FleetMemberAPI moduleMember = TestMember.member("temp").variant(moduleVariant).build();
         return new ShipEffectContext(null, moduleMember, moduleVariant, HullSize.CRUISER);
     }

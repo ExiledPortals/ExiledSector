@@ -244,12 +244,14 @@ class HarnessScenarioTest {
     @Test
     void addShipLoadoutsParseTheirFittingAndDefaults() throws JSONException {
         AddShipStep.Fitting fitting = new AddShipStep.Fitting(true, Map.of("WS 001", "harpoon"), List.of("dagger_wing"), List.of("eccm"), 44, 0);
-        assertEquals(new AddShipStep.Loadout("ISS Aldebaran Rising", fitting, true, true, null), AddShipStep.Loadout.parse(new JSONObject("""
+        assertEquals(new AddShipStep.Loadout("ISS Aldebaran Rising", fitting, true, true, null, Map.of()), AddShipStep.Loadout.parse(new JSONObject("""
                 {"name": "ISS Aldebaran Rising", "strip": true, "weapons": {"WS 001": "harpoon"}, "wings": ["dagger_wing"], "hullMods": ["eccm"],
                  "vents": 44, "capacitors": 0, "flagship": true, "replaceFleet": true}""")));
         AddShipStep.Fitting stock = new AddShipStep.Fitting(false, Map.of(), List.of(), List.of(), null, null);
-        assertEquals(new AddShipStep.Loadout(null, stock, false, false, null), AddShipStep.Loadout.parse(new JSONObject("{}")));
+        assertEquals(new AddShipStep.Loadout(null, stock, false, false, null, Map.of()), AddShipStep.Loadout.parse(new JSONObject("{}")));
         assertEquals("sotf_sierra", AddShipStep.Loadout.parse(new JSONObject("{\"captain\": \"sotf_sierra\"}")).captainId());
+        assertEquals(Map.of("exiledSector_component_tuning", 2f), AddShipStep.Loadout.parse(
+                new JSONObject("{\"officer\": {\"exiledSector_component_tuning\": 2}}")).officerSkills());
         assertFalse(stock.customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"strip\": true}")).customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"vents\": 0}")).customisesVariant());

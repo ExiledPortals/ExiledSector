@@ -138,9 +138,8 @@ class ModuleParentsTest {
     }
 
     @Test
-    void aLinkedModuleWithItsOwnRecordFindsItsParentMemberInCombatAndInTheRefit() {
-        ShipVariantAPI moduleTree = TestVariant.variant().tags(ModuleLinks.PARENT_TAG_PREFIX + "parent",
-                ShipRecords.SHIP_TAG_PREFIX + ShipRecords.moduleRecordId("parent", "WS0001")).build();
+    void aModuleWithItsOwnRecordAndNoLinkFindsItsParentMemberInCombatAndInTheRefit() {
+        ShipVariantAPI moduleTree = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + ShipRecords.moduleRecordId("parent", "WS0001")).build();
         FleetMemberAPI refitParent = member("parent", parentOf(moduleTree), game.playerFleetData());
         when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(refitParent));
 
@@ -164,9 +163,26 @@ class ModuleParentsTest {
     }
 
     @Test
-    void outsideCombatAModuleWithoutFleetDataHasNoParent() {
+    void aModuleWithoutFleetDataFindsAnUnregisteredParentInThePlayerFleetInAndOutOfCombat() {
         ShipVariantAPI module = TestVariant.linkedModule("parent");
+        ShipVariantAPI parentVariant = parentOf(module);
+        FleetMemberAPI parentMember = member("parent", parentVariant, game.playerFleetData());
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(parentMember));
+        ShipVariantAPI strayModule = TestVariant.linkedModule("someone-else");
 
-        assertNull(ModuleParents.find(member("codex", module, null), module));
+        try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
+            ModuleParent beforeCombat = ModuleParents.find(member("simulator", module, null), module);
+            assertNotNull(beforeCombat);
+            assertSame(parentMember, beforeCombat.context().member());
+            assertSame(parentVariant, beforeCombat.context().variant());
+            assertNull(ModuleParents.find(member("codex", strayModule, null), strayModule));
+
+            game.combat();
+            ModuleParent inCombat = ModuleParents.find(member("simulator", module, null), module);
+            assertNotNull(inCombat);
+            assertSame(parentMember, inCombat.context().member());
+            assertSame(inCombat, ModuleParents.find(member("fighter-launch", module, null), module));
+            assertNull(ModuleParents.find(member("enemy", strayModule, null), strayModule));
+        }
     }
 }

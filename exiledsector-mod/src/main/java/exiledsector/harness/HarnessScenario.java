@@ -80,6 +80,8 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
                 String shipSelector = step.optString("ship", CombatShips.PLAYER);
                 yield new RecordStatsStep(shipSelector, step.optString("name", "stats_" + shipSelector));
             }
+            case "expectStatMod" -> new ExpectStatModStep(step.optString("ship", CombatShips.PLAYER), step.getString("source"),
+                    step.optString("stat", null), step.optBoolean("present", true));
             case "recordDamage" -> new RecordDamageStep(step.optString("name", "damage"), (float) step.optDouble("seconds", RecordDamageStep.DEFAULT_COMBAT_SECONDS),
                     step.optBoolean("untilNoEnemies", false), (float) step.optDouble("minEnemyDamage", 0d));
             case "recordModules" -> new RecordModulesStep(step.optString("name", "modules"),
@@ -104,7 +106,8 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "addItem" -> new AddItemStep(step.getString("item"), step.optInt("count", 1), step.optLong("seed", AddItemStep.ROLL_SEED),
                     step.optInt("modifiers", AddItemStep.RANDOM_MODIFIERS));
             case "installHullItem" -> new InstallHullItemStep(step.optString("ship", ShipSelector.FLAGSHIP), step.getString("item"),
-                    step.optLong("seed", AddItemStep.ROLL_SEED));
+                    step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("module", null));
+            case "setSetting" -> new SetSettingStep(step.getString("setting"), step.get("value"));
             case "addSpecial" -> new AddSpecialStep(step.getString("item"), step.optString("data", ""), step.optInt("count", 1));
             case "addSchematic" -> new AddSchematicStep(step.getString("tier"), step.optInt("count", 1));
             case "dumpUi" -> new DumpUiStep();
