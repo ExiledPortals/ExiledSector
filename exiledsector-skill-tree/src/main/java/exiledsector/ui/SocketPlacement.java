@@ -402,9 +402,13 @@ final class SocketPlacement {
     }
 
     private void startPlacing(Item item) {
-        boolean anchor = HELD_BY_STABLE_LOCATIONS.test(item);
-        nodeSearch.focusSockets(node -> (node.getType().getTier() == SkillTier.STABLE_LOCATION) == anchor);
+        nodeSearch.focusSockets(socketsHolding(item));
         storage.startPlacing(item);
+    }
+
+    static Predicate<SkillNode> socketsHolding(Item item) {
+        SkillTier socketTier = HELD_BY_STABLE_LOCATIONS.test(item) ? SkillTier.STABLE_LOCATION : SkillTier.SOCKET;
+        return node -> node.getType().getTier() == socketTier;
     }
 
     private static String placingHint(Item item) {

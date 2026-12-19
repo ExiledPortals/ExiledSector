@@ -8,11 +8,11 @@ import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import exiledsector.SectorMarkets;
 import exiledsector.items.ItemData;
 import exiledsector.items.custody.SavedCargo;
+import exiledsector.persistence.OneTimeLoadPass;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public final class MarketHullItemRemoval {
 
@@ -23,12 +23,11 @@ public final class MarketHullItemRemoval {
     }
 
     public static void removeOnce(SectorAPI sector) {
-        Map<String, Object> persistentData = sector == null ? null : sector.getPersistentData();
-        if (persistentData == null || Boolean.TRUE.equals(persistentData.get(DONE_KEY))) {
-            return;
-        }
+        OneTimeLoadPass.runOnce(sector, DONE_KEY, "Market Hull Item Removal", () -> remove(sector));
+    }
+
+    private static void remove(SectorAPI sector) {
         int removedCount = SavedCargo.removeStacks(marketCargoes(sector), MarketHullItemRemoval::isHullItemListing);
-        persistentData.put(DONE_KEY, Boolean.TRUE);
         if (removedCount > 0) {
             LOG.info("[ExiledSector] Removed " + removedCount + " hull items from market stock");
         }

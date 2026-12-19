@@ -292,7 +292,7 @@
     "socketable.modifier.LOW_TECH_AFFINITY_FLAT_FLIGHT_DECK": "旧式",
     "socketable.modifier.HIGH_TECH_AFFINITY_FLAT_FLIGHT_DECK": "精工",
     "socketable.modifier.MIDLINE_AFFINITY_FLAT_FLIGHT_DECK": "制式",
-    "socketable.tooltip.storage": "从舰船技能树打开船体物品仓库，或安装此物品，都会把它从货舱移入船体物品仓库。",
+    "socketable.tooltip.storage": "从舰船技能树打开插槽物品，或安装此物品，都会把它从货舱移入插槽物品。",
     "socketable.salvaged": "从残骸中回收了{name}，已放入你的货舱。",
     "socketable.salvagedCommon": "从残骸中回收了{count}件普通船体物品，已放入你的货舱。",
     "socketable.salvagedRare": "从残骸中回收了{count}件稀有船体物品，已放入你的货舱。",

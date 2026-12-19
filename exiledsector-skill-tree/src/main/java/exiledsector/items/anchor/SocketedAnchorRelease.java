@@ -10,6 +10,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
+import exiledsector.persistence.OneTimeLoadPass;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -28,12 +29,11 @@ public final class SocketedAnchorRelease {
     }
 
     public static void releaseOnce(SectorAPI sector, Map<String, ShipSkillData> shipDataById) {
-        Map<String, Object> persistentData = sector == null ? null : sector.getPersistentData();
-        if (persistentData == null || Boolean.TRUE.equals(persistentData.get(DONE_KEY))) {
-            return;
-        }
+        OneTimeLoadPass.runOnce(sector, DONE_KEY, "Socketed Anchor Release", () -> releaseAll(shipDataById));
+    }
+
+    private static void releaseAll(Map<String, ShipSkillData> shipDataById) {
         List<String> releasedItemIds = release(shipDataById, ItemStore::lookup, SkillTree.topology());
-        persistentData.put(DONE_KEY, Boolean.TRUE);
         if (!releasedItemIds.isEmpty()) {
             LOG.info("[ExiledSector] Returned " + releasedItemIds.size() + " wormhole anchors installed outside Stable Locations to storage: " + releasedItemIds);
         }
