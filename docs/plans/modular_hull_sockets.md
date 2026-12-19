@@ -36,7 +36,8 @@ Status: built 2026-12-19, apart from the circular Stable Location icon copy and 
 - `SocketedItemScaling` scales every hull item or one `HullItemType`, by effect or by drawbacks. `HullItemTypeEffect` gives each type its effect (`<SECTION>_ITEM_EFFECT_PERCENT`, `SUBROUTINE_EFFECT_PERCENT`, `DOCTRINE_ARCHIVE_EFFECT_PERCENT`). Targeting is gone: the Extended Warranty rolls 1-100% `SOCKETED_HULL_ITEM_EFFECT_PERCENT`.
 - The officer skill Component Tuning (`SOCKETED_HULL_ITEM_EFFECT_PERCENT`) scales the hull items socketed in its officer's ship. Its text changes from sections to sockets.
 - NPC trees still pass through empty sockets and never fill them, so NPC power doesn't change.
-- Item storage shows "Socketed in {ship}" for hull items as it does for subroutines, in place of "Installed in {ship}… right-click its section". The section filter chips stay. The anchor type filter is revisited for Stable Locations.
+- Item storage shows "Socketed in {ship}" for hull items as it does for subroutines, in place of "Installed in {ship}… right-click its section".
+- The skill tree panel is called Hull Items and lists only hull items, with the same Type filter (one chip per hull item type) and advanced search as the crafting bench's storage; the search opens beside the panel, and an open bench contracts to make room. Wormhole anchors are chosen only from the Stable Location's anchor fan, which has no storage slot. Done 2026-12-20: `ItemStoragePanel.openHullItems`, `ItemStorageFilter`, `AnchorFan`, `SocketPlacement`. Tests: `ItemStorageFilterTypesTest`, `ItemStorageAnchorTest`, `SocketPlacementRefusalTest`.
 - The ship summary drops the "Hull Upgrades used/points" line (`SectionShipSummary`) and lists socketed hull items with the subroutines.
 
 ## Hull Upgrades into the skill tree
@@ -118,7 +119,7 @@ The save floor stays 0.10.0.
 
 Everything a Modular Hull Socket holds is a hull item. The abstract `HullItem` (skill tree `exiledsector.items`) owns the SOCKET-tier fit, the per-ship limits, the requirement check with its "Inactive: needs" line and the effect origin, and its three subclasses only add their own rules: `SectionItem` (`items.hull`, the Bridge to Flight Deck items), `Subroutine` (`items.subroutine`) and `DoctrineArchive` (`items.doctrine`, with the rest of the doctrine code). One core enum, `HullItemType`, names the eleven types and replaces `ItemKind` and `ShipSection`; `ItemType` keeps only `HULL_ITEM`, `STAR_CHART` and `WORMHOLE_ANCHOR`, and modifier rows scope through `ModifierScope`. Old saves load through the same aliases, and a Doctrine Archive saved as a subroutine converts on load with its frozen nodes.
 
-Done 2026-12-19: `HullItem`, `HullItem.socketLimits` (type, kind and definition limits, checked with the anchors' volume limit by `SocketLimits`), `HullItemOrigin` (replaces `SocketOrigin` and `SubroutineOrigin`), `HullItemType`, `ItemTypes.supportOf(HullItemType)`, the Socket Items filter chip per hull item type in `ItemStoragePanel`, and the editor vocabulary's `hullItemTypes`. Tests: `HullItemSaveConversionTest`, `SocketLimitsTest`, `ItemStorageFilterSocketTypesTest`.
+Done 2026-12-19: `HullItem`, `HullItem.socketLimits` (type, kind and definition limits, checked with the anchors' volume limit by `SocketLimits`), `HullItemOrigin` (replaces `SocketOrigin` and `SubroutineOrigin`), `HullItemType`, `ItemTypes.supportOf(HullItemType)`, the Socket Items filter chip per hull item type in `ItemStoragePanel`, and the editor vocabulary's `hullItemTypes`. Tests: `HullItemSaveConversionTest`, `SocketLimitsTest`, `ItemStorageFilterTypesTest`.
 
 ## Steps
 

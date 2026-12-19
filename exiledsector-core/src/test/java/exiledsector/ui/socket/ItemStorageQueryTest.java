@@ -119,10 +119,10 @@ class ItemStorageQueryTest {
         filter.toggleRarity(ItemRarity.RARE);
         filter.setSort(ItemStorageFilter.Sort.OLDEST);
         filter.setQuery("speed");
-        assertFalse(filter.isDefault(true, true));
+        assertFalse(filter.isDefault(true));
 
         filter.reset();
-        assertTrue(filter.isDefault(true, true));
+        assertTrue(filter.isDefault(true));
         assertEquals(List.of(CORE, MILITARY), shown(filter));
     }
 

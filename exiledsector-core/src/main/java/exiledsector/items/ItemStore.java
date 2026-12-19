@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import exiledsector.DockedStorage;
 import exiledsector.ExiledSector;
 import exiledsector.persistence.SaveData;
 import org.apache.log4j.Logger;
@@ -238,6 +239,14 @@ public final class ItemStore {
         masterSchematics--;
         shipSchematicRevision++;
         return true;
+    }
+
+    public int absorbPlayerCargo() {
+        int movedCount = 0;
+        for (CargoAPI cargo : DockedStorage.withPlayerFleetCargo()) {
+            movedCount += absorbFrom(cargo);
+        }
+        return movedCount;
     }
 
     public int absorbFrom(CargoAPI cargo) {

@@ -48,11 +48,11 @@ class ItemStorageAnchorTest {
     }
 
     @Test
-    void anchorsAreListedWithSocketItemsButUnderNoHullItemType() {
+    void anchorsAreLeftOutOfHullItemsAndUnderNoHullItemType() {
         Set<HullItemType> noChips = EnumSet.noneOf(HullItemType.class);
 
         assertNull(anchor.hullItemType());
-        assertTrue(ItemStoragePanel.showsItem(anchor, true, false, noChips));
+        assertFalse(ItemStoragePanel.showsItem(anchor, true, false, noChips));
         assertTrue(ItemStoragePanel.showsItem(anchor, false, false, noChips));
         assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(HullItemType.SUBROUTINE)));
         assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(HullItemType.BRIDGE)));

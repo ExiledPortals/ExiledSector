@@ -7,7 +7,6 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
 import exiledsector.testkit.TestGame;
-import exiledsector.ui.node.AnchorFan;
 import exiledsector.ui.node.NodeSearch;
 import exiledsector.ui.node.TreeAllocationSession;
 import exiledsector.ui.socket.ItemStoragePanel;
@@ -47,7 +46,7 @@ class SocketPlacementRefusalTest {
     @BeforeEach
     void setUp() {
         storagePanelMock = Mockito.mockStatic(ItemStoragePanel.class);
-        storagePanelMock.when(() -> ItemStoragePanel.openSocketItems(any(), any(), any(), any())).thenAnswer(invocation -> {
+        storagePanelMock.when(() -> ItemStoragePanel.openHullItems(any(), any(), any(), any())).thenAnswer(invocation -> {
             storageListener.set(invocation.getArgument(3));
             return storagePanel;
         });
@@ -59,7 +58,6 @@ class SocketPlacementRefusalTest {
         placement = new SocketPlacement(mock(CustomPanelAPI.class), treeSession, mock(NodeSearch.class), mock(CanvasSearchBar.class),
                 new SkillTreePanelStyle());
         placement.handleSocketClick(socket, true, mock(PositionAPI.class), ScreenRect.NONE);
-        placement.commitFanSlot(new AnchorFan.Slot(0, null), mock(PositionAPI.class), ScreenRect.NONE);
     }
 
     @AfterEach

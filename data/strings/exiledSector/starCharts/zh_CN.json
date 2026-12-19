@@ -1291,7 +1291,7 @@
     "chart.anomaly.abyssal_research_complex.stale": "综合体一片寂静。",
     "chart.anomaly.abyssal_research_complex.dark": "综合体已经熄灭。",
     "chart.anomaly.abyssal_research_complex.bench.title": "深渊研究综合体",
-    "chart.anomaly.abyssal_research_complex.bench.empty": "点击船体物品仓库中的船体物品，将其放入综合体。",
+    "chart.anomaly.abyssal_research_complex.bench.empty": "点击你的一件船体物品，将其放入综合体。",
     "chart.anomaly.abyssal_research_complex.intel.guarded": "炽天使无人机守卫着一座深渊研究综合体。",
     "chart.anomaly.abyssal_research_complex.intel.open": "深渊研究综合体可以为一件船体物品注入深渊词缀。",
     "chart.atlas.anomaly.abyssal_storm": "深渊风暴",

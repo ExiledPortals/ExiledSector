@@ -42,6 +42,7 @@ final class ScreenTargets {
     static final String SKILL_TREE_BUTTON = "skillTreeButton";
     static final String NODE_PREFIX = "node:";
     static final String ITEM_PREFIX = "item:";
+    static final String ANCHOR_FAN_PREFIX = "anchorFan:";
     static final String BUTTON_PREFIX = "button:";
     static final String PANEL_PREFIX = "panel:";
     static final String ATLAS_SYSTEM_PREFIX = "atlasSystem:";
@@ -53,14 +54,14 @@ final class ScreenTargets {
     static final String TUTORIAL_PREFIX = "tutorial:";
     static final Pattern TUTORIAL_CONTROL = Pattern.compile("next|skip|replay");
     static final String DESCRIPTION = CENTRE + ", " + SKILL_TREE_BUTTON + ", " + NODE_PREFIX + "<node id or type>, "
-            + ITEM_PREFIX + "<item definition id>, " + BUTTON_PREFIX + "<button text or custom data>, "
+            + ITEM_PREFIX + "<item definition id>, " + ANCHOR_FAN_PREFIX + "<wormhole anchor definition id>, " + BUTTON_PREFIX + "<button text or custom data>, "
             + PANEL_PREFIX + "<plugin class>[#n], " + ATLAS_SYSTEM_PREFIX + "<n>, " + ATLAS_TERRITORY_PREFIX + "<n>, " + OFFICER_PREFIX + "<n>, " + BATTLE_MARK_PREFIX + "<n>, " + ATLAS_NODE_PREFIX + "<n>, " + VOLUME_PREFIX + "<volume on the hyperspace map>, " + TUTORIAL_PREFIX + "next|skip|replay, " + CampaignTargets.DESCRIPTION + " or a screen point \"x,y\"";
     static final float HIDDEN_BEYOND = -5000f;
     static final Pattern PANEL = Pattern.compile("([A-Za-z0-9_$]+)(?:#([1-9]\\d*))?");
     static final Pattern OPTION_NUMBER = Pattern.compile("^\\d+\\.\\s+");
     static final Pattern ORDINAL = Pattern.compile("[1-9]\\d*");
     static final Pattern POINT = Pattern.compile("(\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?)");
-    private static final List<String> PREFIXES = List.of(NODE_PREFIX, ITEM_PREFIX, BUTTON_PREFIX, PANEL_PREFIX,
+    private static final List<String> PREFIXES = List.of(NODE_PREFIX, ITEM_PREFIX, ANCHOR_FAN_PREFIX, BUTTON_PREFIX, PANEL_PREFIX,
             ATLAS_SYSTEM_PREFIX, ATLAS_TERRITORY_PREFIX, OFFICER_PREFIX, BATTLE_MARK_PREFIX, ATLAS_NODE_PREFIX, VOLUME_PREFIX);
 
     private ScreenTargets() {
@@ -103,6 +104,12 @@ final class ScreenTargets {
         if (target.startsWith(ITEM_PREFIX)) {
             String definitionId = target.substring(ITEM_PREFIX.length());
             return panelCentre(ItemCell.class, cell -> definitionId.equals(cell.item().definitionId()), ItemCell::cellPosition);
+        }
+        if (target.startsWith(ANCHOR_FAN_PREFIX)) {
+            ShownScreens.Shown shown = ShownScreens.top();
+            Vector2f centre = shown != null && shown.screen() instanceof SkillTreeCanvasPlugin canvas
+                    ? canvas.anchorFanSlotScreenCentre(target.substring(ANCHOR_FAN_PREFIX.length())) : null;
+            return centre != null && onScreen(centre) ? centre : null;
         }
         if (target.startsWith(BUTTON_PREFIX)) {
             return buttonCentre(target.substring(BUTTON_PREFIX.length()));

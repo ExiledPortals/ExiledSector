@@ -45,8 +45,7 @@ public class ItemPlugin extends AnimatedCargoItemPlugin {
     }
 
     protected List<StyledText> footer(boolean showCodexHint) {
-        return showCodexHint ? List.of(Translation.styled("socketable.tooltip.storage"), Translation.styled("socketable.tooltip.codexHint"))
-                : List.of(Translation.styled("socketable.tooltip.storage"));
+        return showCodexHint ? List.of(Translation.styled("socketable.tooltip.codexHint")) : List.of();
     }
 
     @Override

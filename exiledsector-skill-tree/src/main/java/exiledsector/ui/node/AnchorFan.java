@@ -14,6 +14,7 @@ import exiledsector.ui.TreeViewport;
 import exiledsector.ui.cargo.AnimatedItemIcons;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.SpriteDraw;
+import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -29,13 +30,8 @@ import static exiledsector.ui.node.NodeMetrics.NODE_SIZE;
 public final class AnchorFan {
 
     public record Slot(int index, WormholeAnchor anchor) {
-
-        public boolean opensStorage() {
-            return anchor == null;
-        }
     }
 
-    static final String STORAGE_ICON_PATH = "graphics/exiledSector/ui/socket_storage.png";
     static final float OPEN_SECONDS = 0.35f;
     static final float SURROUNDING_DIM = 0.45f;
     private static final float SPIRAL_TURN_RADIANS = (float) (0.5 * Math.PI);
@@ -100,8 +96,7 @@ public final class AnchorFan {
         refusedSlot = null;
         refusalText = null;
         tooltipSignature = null;
-        List<Slot> shownSlots = new ArrayList<>(anchorTypes.size() + 1);
-        shownSlots.add(new Slot(0, null));
+        List<Slot> shownSlots = new ArrayList<>(anchorTypes.size());
         for (WormholeAnchor anchor : anchorTypes) {
             shownSlots.add(new Slot(shownSlots.size(), anchor));
         }
@@ -109,8 +104,7 @@ public final class AnchorFan {
         slotColors = new Color[slots.size()];
         pulseKeys = new String[slots.size()];
         for (int index = 0; index < slots.size(); index++) {
-            WormholeAnchor anchor = slots.get(index).anchor();
-            slotColors[index] = anchor == null ? panelStyle.getAccentColor() : anchor.color();
+            slotColors[index] = slots.get(index).anchor().color();
             pulseKeys[index] = PULSE_KEY_PREFIX + index;
         }
         pulsedSlot = null;
@@ -172,6 +166,19 @@ public final class AnchorFan {
         return null;
     }
 
+    public Vector2f slotCentre(TreeLayers layers, String anchorDefinitionId) {
+        if (!open || socket == null || expansion < HOVERABLE_EXPANSION) {
+            return null;
+        }
+        placeSlots(layers.viewportFor(socket));
+        for (int index = 0; index < slots.size(); index++) {
+            if (slots.get(index).anchor().definitionId().equals(anchorDefinitionId)) {
+                return new Vector2f(slotX[index], slotY[index]);
+            }
+        }
+        return null;
+    }
+
     public void render(TreeLayers layers, Slot hovered) {
         if (socket == null || expansion <= 0f) {
             return;
@@ -210,18 +217,12 @@ public final class AnchorFan {
     }
 
     private void drawSlot(Slot slot, float centreX, float centreY, float discSize, Color slotColor, float alpha) {
-        if (!slot.opensStorage()) {
-            try (GlScope scope = GlScope.save(GlScope.DRAW_ATTRIBS).normalBlend()) {
-                wormholeArt.drawDormant(centreX, centreY, discSize / 2f * WORMHOLE_RADIUS_SHARE, slotColor, alpha * WORMHOLE_ALPHA, 0f);
-            }
+        try (GlScope scope = GlScope.save(GlScope.DRAW_ATTRIBS).normalBlend()) {
+            wormholeArt.drawDormant(centreX, centreY, discSize / 2f * WORMHOLE_RADIUS_SHARE, slotColor, alpha * WORMHOLE_ALPHA, 0f);
         }
-        if (slot.opensStorage()) {
-            SpriteDraw.drawAtCenter(sprites, STORAGE_ICON_PATH, centreX, centreY, discSize, discSize, Color.WHITE, alpha);
-        } else {
-            SpriteDraw.drawAtCenter(sprites, DISC_TEXTURE, centreX, centreY, discSize, discSize, DISC_COLOR, alpha * DISC_ALPHA);
-            float iconSize = discSize * ANCHOR_ICON_SHARE;
-            AnimatedItemIcons.drawAtCenter(sprites, slot.anchor().iconPath(), centreX, centreY, iconSize, iconSize, Color.WHITE, alpha);
-        }
+        SpriteDraw.drawAtCenter(sprites, DISC_TEXTURE, centreX, centreY, discSize, discSize, DISC_COLOR, alpha * DISC_ALPHA);
+        float iconSize = discSize * ANCHOR_ICON_SHARE;
+        AnimatedItemIcons.drawAtCenter(sprites, slot.anchor().iconPath(), centreX, centreY, iconSize, iconSize, Color.WHITE, alpha);
     }
 
     public void renderTooltip(Slot hovered, float mouseX, float mouseY, float alphaMult) {
@@ -238,10 +239,6 @@ public final class AnchorFan {
     }
 
     private void writeTooltip(Slot hovered, String refusal) {
-        if (hovered.opensStorage()) {
-            tooltip.write(Translation.text("ui.socketItems.title"), List.of(Translation.styled("ui.anchorFan.storage")));
-            return;
-        }
         WormholeAnchor anchor = hovered.anchor();
         List<StyledText> lines = new ArrayList<>(anchor.detailLines());
         lines.addAll(anchor.effectLines(false));

@@ -1,7 +1,6 @@
 package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
@@ -12,7 +11,6 @@ import com.fs.starfarer.api.ui.TextFieldAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.DockedStorage;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -112,12 +110,6 @@ public final class ItemStoragePanel extends HoloPanel {
     private record SortChip(ItemStorageFilter.Sort sort) {
     }
 
-    private record SocketTypeChip(HullItemType hullItemType) {
-    }
-
-    private record AnchorChip() {
-    }
-
     private final Listener storageListener;
     private final ItemStorageFilter storageFilter = ItemStorageFilter.SESSION;
     private final FilterMenu filterMenu = new FilterMenu(this::buttonPressed, () -> queue(this::closeFilterMenu));
@@ -156,27 +148,25 @@ public final class ItemStoragePanel extends HoloPanel {
     private int movedFromCargo;
     private String materialsNotice;
     private String disassembledNotice;
-    private final boolean socketItemsOnly;
+    private final boolean hullItemsOnly;
     private Predicate<Item> targetedSocketHolds;
     private Consumer<Item> modifyHandler;
     private boolean pickerMode;
-    private String titleKey = "ui.socketStorage.title";
     private boolean sectionItemsOnly;
     private TransferOffer transferOffer;
     private String transferNotice;
 
     private ItemStoragePanel(CustomPanelAPI hostPanel, Function<Item, String> installedShipLookup, Listener storageListener,
-                               boolean socketItemsOnly) {
+                               boolean hullItemsOnly) {
         super(hostPanel);
-        this.socketItemsOnly = socketItemsOnly;
+        this.hullItemsOnly = hullItemsOnly;
         this.installedShipLookup = installedShipLookup;
         this.storageListener = storageListener;
     }
 
-    public static ItemStoragePanel openSocketItems(CustomPanelAPI hostPanel, SocketPanelPlacement placement,
-                                                   Function<Item, String> installedShipLookup, Listener storageListener) {
+    public static ItemStoragePanel openHullItems(CustomPanelAPI hostPanel, SocketPanelPlacement placement,
+                                                 Function<Item, String> installedShipLookup, Listener storageListener) {
         ItemStoragePanel storagePanel = new ItemStoragePanel(hostPanel, installedShipLookup, storageListener, true);
-        storagePanel.titleKey = "ui.socketItems.title";
         storagePanel.attachFresh(placement);
         return storagePanel;
     }
@@ -201,9 +191,9 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void attachFresh(SocketPanelPlacement placement) {
-        movedFromCargo = absorbPlayerCargo();
+        movedFromCargo = ItemStore.get().absorbPlayerCargo();
         materialsNotice = settleMaterials();
-        advancedSearchRoom = placement.advancedSearchRoom();
+        advancedSearchRoom = hullItemsOnly ? new BesidePanelSearchRoom() : placement.advancedSearchRoom();
         attach(placement);
     }
 
@@ -219,14 +209,6 @@ public final class ItemStoragePanel extends HoloPanel {
         transferNotice = notice;
         socketRefusalNotice = null;
         queue(this::rebuildFooter);
-    }
-
-    private static int absorbPlayerCargo() {
-        int movedCount = 0;
-        for (CargoAPI cargo : DockedStorage.withPlayerFleetCargo()) {
-            movedCount += ItemStore.get().absorbFrom(cargo);
-        }
-        return movedCount;
     }
 
     private String cargoNotice() {
@@ -485,14 +467,6 @@ public final class ItemStoragePanel extends HoloPanel {
             reloadRows();
             filtersChanged();
             refreshAdvancedSearch();
-        } else if (id instanceof SocketTypeChip chip) {
-            storageFilter.toggleSocketHullItemType(chip.hullItemType());
-            reloadRows();
-            filtersChanged();
-        } else if (id instanceof AnchorChip) {
-            storageFilter.toggleSocketAnchors();
-            reloadRows();
-            filtersChanged();
         }
     }
 
@@ -594,6 +568,36 @@ public final class ItemStoragePanel extends HoloPanel {
             button.highlight();
         } else if (!active && button.isHighlighted()) {
             button.unhighlight();
+        }
+    }
+
+    private final class BesidePanelSearchRoom implements AdvancedSearchRoom {
+
+        private CraftingBenchPanel contractedBench;
+
+        @Override
+        public void open(Consumer<FreeArea> ready) {
+            CraftingBenchPanel bench = craftingBenchPanel;
+            if (bench == null) {
+                ready.accept(besidePanel(panelLeft + panelWidth + CRAFTING_BENCH_GAP + WIDTH));
+                return;
+            }
+            contractedBench = bench;
+            bench.contract(true, () -> ready.accept(besidePanel(bench.panelLeft - CRAFTING_BENCH_GAP)));
+        }
+
+        @Override
+        public void closed() {
+            if (contractedBench != null && contractedBench == craftingBenchPanel) {
+                contractedBench.contract(false, null);
+            }
+            contractedBench = null;
+        }
+
+        private FreeArea besidePanel(float searchRight) {
+            float searchLeft = panelLeft + panelWidth + CRAFTING_BENCH_GAP;
+            float hostRight = hostPanel.getPosition().getWidth() - CRAFTING_BENCH_EDGE_MARGIN;
+            return new FreeArea(searchLeft, panelTop, Math.min(searchRight, hostRight) - searchLeft, panelHeight);
         }
     }
 
@@ -786,6 +790,9 @@ public final class ItemStoragePanel extends HoloPanel {
             storageListener.selected(null);
         }
         closeFilterMenu();
+        if (advancedSearchPane != null || advancedSearchOpening) {
+            closeAdvancedSearch();
+        }
         SkillTreeSounds.panelOpened();
         float benchLeft = panelLeft + panelWidth + CRAFTING_BENCH_GAP;
         float benchWidth = hostPanel.getPosition().getWidth() - benchLeft - CRAFTING_BENCH_EDGE_MARGIN;
@@ -811,6 +818,9 @@ public final class ItemStoragePanel extends HoloPanel {
                         benchTutorial.stop();
                         fadingCraftingBenchPanel = craftingBenchPanel;
                         craftingBenchPanel = null;
+                        if (advancedSearchOpening) {
+                            closeAdvancedSearch();
+                        }
                         Item benchItem = craftedItem;
                         craftedItem = null;
                         if (benchItem != null && !isClosing()) {
@@ -899,7 +909,7 @@ public final class ItemStoragePanel extends HoloPanel {
         if (looksVanilla()) {
             return;
         }
-        headerElement = finishHeader(startHeader(titleKey,"ui.socketStorage.close", Control.CLOSE), headerElement);
+        headerElement = finishHeader(startHeader("ui.socketStorage.title", "ui.socketStorage.close", Control.CLOSE), headerElement);
         rebuildFeedstock();
     }
 
@@ -953,44 +963,25 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private boolean showsItem(Item item) {
-        return showsItem(item, socketItemsOnly, sectionItemsOnly, storageFilter.hullItemTypes) && showsSocketItemType(item);
+        return showsItem(item, hullItemsOnly, sectionItemsOnly, storageFilter.hullItemTypes) && (targetedSocketHolds == null || targetedSocketHolds.test(item));
     }
 
-    private boolean showsSocketItemType(Item item) {
-        if (targetedSocketHolds != null) {
-            return targetedSocketHolds.test(item);
-        }
-        return !offersSocketItemTypes() || storageFilter.showsSocketItem(item.type(), item.hullItemType());
-    }
-
-    private boolean offersSocketItemTypes() {
-        return socketItemsOnly && targetedSocketHolds == null;
-    }
-
-    private boolean socketItemTypeHidesOwnedItems() {
-        return ItemStore.get().owned().stream().anyMatch(item -> showsItem(item, socketItemsOnly, sectionItemsOnly, storageFilter.hullItemTypes));
-    }
-
-    private static String anchorLabel() {
-        return Translation.text("ui.socketStorage.type.wormholeAnchor");
-    }
-
-    static boolean showsItem(Item item, boolean socketItemsOnly, boolean sectionItemsOnly, Set<HullItemType> chosenHullItemTypes) {
+    static boolean showsItem(Item item, boolean hullItemsOnly, boolean sectionItemsOnly, Set<HullItemType> chosenHullItemTypes) {
         HullItemType hullItemType = item.hullItemType();
-        if (socketItemsOnly) {
-            return item.socketable();
+        if (hullItemsOnly && hullItemType == null) {
+            return false;
         }
         if (sectionItemsOnly && (hullItemType == null || !hullItemType.isSection())) {
             return false;
         }
-        List<HullItemType> chipTypes = sectionItemsOnly ? HullItemType.sections() : List.of(HullItemType.values());
-        return chipTypes.stream().noneMatch(chosenHullItemTypes::contains) || chosenHullItemTypes.contains(hullItemType);
+        return chipTypes(sectionItemsOnly).stream().noneMatch(chosenHullItemTypes::contains) || chosenHullItemTypes.contains(hullItemType);
     }
 
     private List<HullItemType> chipTypes() {
-        if (socketItemsOnly) {
-            return List.of();
-        }
+        return chipTypes(sectionItemsOnly);
+    }
+
+    private static List<HullItemType> chipTypes(boolean sectionItemsOnly) {
         return sectionItemsOnly ? HullItemType.sections() : List.of(HullItemType.values());
     }
 
@@ -1007,12 +998,7 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private List<Menu> menus() {
-        List<Menu> shown = new ArrayList<>(List.of(Menu.STATUS, Menu.RARITY));
-        if (!chipTypes().isEmpty() || offersSocketItemTypes()) {
-            shown.add(Menu.TYPE);
-        }
-        shown.add(Menu.SORT);
-        return shown;
+        return List.of(Menu.values());
     }
 
     private int controlSlots(List<Menu> menus) {
@@ -1038,7 +1024,7 @@ public final class ItemStoragePanel extends HoloPanel {
             case STATUS -> Arrays.stream(ItemStorageFilter.Status.values()).map(status -> new FilterMenu.Option(statusLabel(status),
                     new StatusChip(status), ChipFlow.Colors.player(), storageFilter.statuses.contains(status), null)).toList();
             case RARITY -> FilterMenu.rarityOptions(storageFilter.rarities, RarityChip::new);
-            case TYPE -> offersSocketItemTypes() ? socketItemTypeOptions() : FilterMenu.typeOptions(chipTypes(), storageFilter.hullItemTypes, TypeChip::new);
+            case TYPE -> FilterMenu.typeOptions(chipTypes(), storageFilter.hullItemTypes, TypeChip::new);
             case SORT -> Arrays.stream(ItemStorageFilter.Sort.values()).map(sort -> new FilterMenu.Option(Translation.text(sortKey(sort)),
                     new SortChip(sort), ChipFlow.Colors.player(), storageFilter.sort == sort, Translation.text(sortKey(sort) + ".tooltip"))).toList();
         };
@@ -1049,33 +1035,10 @@ public final class ItemStoragePanel extends HoloPanel {
             case STATUS -> FilterMenu.chosenLabels(Arrays.asList(ItemStorageFilter.Status.values()), storageFilter.statuses,
                     ItemStoragePanel::statusLabel);
             case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
-            case TYPE -> offersSocketItemTypes()
-                    ? socketTypeChosenLabels()
-                    : FilterMenu.chosenLabels(chipTypes(), storageFilter.hullItemTypes, HullItemType::displayName);
+            case TYPE -> FilterMenu.chosenLabels(chipTypes(), storageFilter.hullItemTypes, HullItemType::displayName);
             case SORT -> List.of(Translation.text(sortKey(storageFilter.sort)));
         };
         return FilterMenu.buttonLabel("ui.socketStorage.menu." + menu.name().toLowerCase(Locale.ROOT), chosenLabels, buttonWidth);
-    }
-
-    private List<FilterMenu.Option> socketItemTypeOptions() {
-        List<FilterMenu.Option> options = new ArrayList<>(FilterMenu.typeOptions(ItemStorageFilter.SOCKET_HULL_ITEM_TYPES,
-                storageFilter.socketHullItemTypes, SocketTypeChip::new));
-        options.add(new FilterMenu.Option(anchorLabel(), new AnchorChip(), ChipFlow.Colors.player(), storageFilter.socketAnchorsChosen, null));
-        return options;
-    }
-
-    private List<String> socketTypeChosenLabels() {
-        List<String> hullItemLabels = FilterMenu.chosenLabels(ItemStorageFilter.SOCKET_HULL_ITEM_TYPES, storageFilter.socketHullItemTypes,
-                HullItemType::displayName);
-        boolean allHullItems = hullItemLabels.isEmpty() && !storageFilter.socketHullItemTypes.isEmpty();
-        if (allHullItems && storageFilter.socketAnchorsChosen) {
-            return List.of();
-        }
-        List<String> chosenLabels = new ArrayList<>(allHullItems ? List.of(Translation.text("ui.socketStorage.type.hullItem")) : hullItemLabels);
-        if (storageFilter.socketAnchorsChosen) {
-            chosenLabels.add(anchorLabel());
-        }
-        return chosenLabels;
     }
 
     private void rebuildControls() {
@@ -1182,7 +1145,7 @@ public final class ItemStoragePanel extends HoloPanel {
         keepGridScroll = false;
         forgetHover();
         if (resetFiltersButton != null) {
-            resetFiltersButton.setEnabled(!storageFilter.isDefault(offersAdvancedSearch(), offersSocketItemTypes()));
+            resetFiltersButton.setEnabled(!storageFilter.isDefault(offersAdvancedSearch()));
         }
         List<ItemStorageRow> matching = spotlightFirst(ItemStorageQuery.apply(storageRows, storageFilter, offersAdvancedSearch()));
         TooltipMakerAPI element;
@@ -1216,12 +1179,6 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private String emptyText() {
-        if (storageRows.isEmpty() && offersSocketItemTypes() && socketItemTypeHidesOwnedItems()) {
-            return Translation.text("ui.socketStorage.noMatches");
-        }
-        if (storageRows.isEmpty() && socketItemsOnly) {
-            return Translation.text("ui.socketStorage.emptySocketItems");
-        }
         return Translation.text(storageRows.isEmpty() && chipTypes().stream().noneMatch(storageFilter.hullItemTypes::contains) ? "ui.socketStorage.empty"
                 : "ui.socketStorage.noMatches");
     }

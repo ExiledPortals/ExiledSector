@@ -30,6 +30,7 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
@@ -455,7 +456,7 @@ final class SkillTreeNodeTooltipRenderer {
             }
         }
         if (allocatedSocket) {
-            effects.add(plainLine("ui.node.socket.installHint"));
+            effects.add(plainLine(node.getType().getTier() == SkillTier.STABLE_LOCATION ? "ui.node.stableLocation.installHint" : "ui.node.socket.installHint"));
         }
         return new NodeDescription(effects, details)
                 .withDetail(ThemeTagLine.of(effectiveType.getTags()))

@@ -1,11 +1,9 @@
 package exiledsector.ui.socket;
 
 import exiledsector.items.HullItemType;
-import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
 
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
 
 public final class ItemStorageFilter {
@@ -14,8 +12,6 @@ public final class ItemStorageFilter {
 
     public enum Sort {NEWEST, OLDEST, RAREST}
 
-    static final List<HullItemType> SOCKET_HULL_ITEM_TYPES = List.of(HullItemType.values());
-
     static final ItemStorageFilter SESSION = new ItemStorageFilter();
 
     final Set<Status> statuses = EnumSet.of(Status.FREE);
@@ -23,8 +19,6 @@ public final class ItemStorageFilter {
     Sort sort = Sort.NEWEST;
     final Set<ItemRarity> rarities = EnumSet.noneOf(ItemRarity.class);
     final Set<HullItemType> hullItemTypes = EnumSet.noneOf(HullItemType.class);
-    final Set<HullItemType> socketHullItemTypes = EnumSet.allOf(HullItemType.class);
-    boolean socketAnchorsChosen;
     final ModifierSearch modifierSearch = new ModifierSearch();
 
     void toggleStatus(Status status) {
@@ -43,36 +37,13 @@ public final class ItemStorageFilter {
         toggle(hullItemTypes, hullItemType);
     }
 
-    void toggleSocketHullItemType(HullItemType hullItemType) {
-        toggle(socketHullItemTypes, hullItemType);
-    }
-
-    void toggleSocketAnchors() {
-        socketAnchorsChosen = !socketAnchorsChosen;
-    }
-
-    boolean showsSocketItem(ItemType itemType, HullItemType hullItemType) {
-        if (socketHullItemTypes.isEmpty() && !socketAnchorsChosen) {
-            return true;
-        }
-        return switch (itemType) {
-            case WORMHOLE_ANCHOR -> socketAnchorsChosen;
-            case HULL_ITEM -> socketHullItemTypes.contains(hullItemType);
-            default -> true;
-        };
-    }
-
-    private boolean socketTypesAtDefault() {
-        return socketHullItemTypes.size() == SOCKET_HULL_ITEM_TYPES.size() && !socketAnchorsChosen;
-    }
-
     void setQuery(String value) {
         query = value == null ? "" : value;
     }
 
-    boolean isDefault(boolean withModifierSearch, boolean withSocketItemTypes) {
+    boolean isDefault(boolean withModifierSearch) {
         return statuses.equals(EnumSet.of(Status.FREE)) && query.isBlank() && sort == Sort.NEWEST && rarities.isEmpty() && hullItemTypes.isEmpty()
-                && (!withSocketItemTypes || socketTypesAtDefault()) && (!withModifierSearch || modifierSearch.isDefault());
+                && (!withModifierSearch || modifierSearch.isDefault());
     }
 
     void reset() {
@@ -82,8 +53,6 @@ public final class ItemStorageFilter {
         sort = Sort.NEWEST;
         rarities.clear();
         hullItemTypes.clear();
-        socketHullItemTypes.addAll(SOCKET_HULL_ITEM_TYPES);
-        socketAnchorsChosen = false;
         modifierSearch.clear();
     }
 

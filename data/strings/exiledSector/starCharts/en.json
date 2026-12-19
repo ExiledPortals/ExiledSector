@@ -1266,7 +1266,7 @@
     "chart.anomaly.abyssal_research_complex.stale": "The complex is silent.",
     "chart.anomaly.abyssal_research_complex.dark": "The complex has gone dark.",
     "chart.anomaly.abyssal_research_complex.bench.title": "Abyssal Research Complex",
-    "chart.anomaly.abyssal_research_complex.bench.empty": "Click a hull item in Hull Item Storage to place it in the complex.",
+    "chart.anomaly.abyssal_research_complex.bench.empty": "Click one of your hull items to place it in the complex.",
     "chart.anomaly.abyssal_research_complex.intel.guarded": "Seraph drones guard an Abyssal Research Complex.",
     "chart.anomaly.abyssal_research_complex.intel.open": "The Abyssal Research Complex can infuse one hull item.",
     "chart.atlas.anomaly.abyssal_storm": "Abyssal Storm",

@@ -88,6 +88,7 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"click\", \"button\": \"right\"}", "click right"),
                 Arguments.of("{\"step\": \"click\", \"ctrl\": true, \"shift\": true}", "ctrl-shift-click"),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"item:wormhole_anchor_hegemony\"}", "moveMouse to item:wormhole_anchor_hegemony over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"anchorFan:wormhole_anchor_hegemony\"}", "moveMouse to anchorFan:wormhole_anchor_hegemony over 0.0 s"),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"button:Apply\"}", "moveMouse to button:Apply over 0.0 s"),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"panel:IconTileCell#2\"}", "moveMouse to panel:IconTileCell#2 over 0.0 s"),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasSystem:1\"}", "moveMouse to atlasSystem:1 over 0.0 s"),

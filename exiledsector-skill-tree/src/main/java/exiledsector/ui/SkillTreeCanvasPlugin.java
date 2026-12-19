@@ -191,6 +191,10 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         return bounds.isEmpty() ? null : new Vector2f(bounds.centreX(), bounds.centreY());
     }
 
+    public Vector2f anchorFanSlotScreenCentre(String anchorDefinitionId) {
+        return canvasPosition == null ? null : socketPlacement.fanSlotCentre(layers(), anchorDefinitionId);
+    }
+
     public Vector2f hyperspaceVolumeScreenCentre(String volume) {
         return hyperspaceMode.anchorScreenCentre(volume, canvasPosition);
     }
@@ -836,7 +840,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         } else if (socketPlacement.isFanOpen()) {
             AnchorFan.Slot releasedSlot = socketPlacement.fanSlotAt(layers(), event.getX(), event.getY());
             if (gesture.releasedOn(releasedSlot)) {
-                socketPlacement.commitFanSlot(releasedSlot, canvasPosition, chrome.shipCardFrame(canvasPosition));
+                socketPlacement.commitFanSlot(releasedSlot);
             }
         } else if (treeSession.isChoicePickerOpen()) {
             SkillType releasedOption = nodeDrawer.findChoicePickerOptionAt(layers(), event.getX(), event.getY());

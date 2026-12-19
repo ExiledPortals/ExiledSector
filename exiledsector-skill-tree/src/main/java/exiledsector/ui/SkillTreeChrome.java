@@ -34,8 +34,6 @@ final class SkillTreeChrome {
     private final SkillTreeInfoTooltipRenderer infoTooltipRenderer;
     private final String readoutTooltipTitle = Translation.text("ui.readout.title");
     private final String readoutTooltipBody;
-    private final String storageTooltipTitle = Translation.text("ui.socketItems.title");
-    private final String storageTooltipHint = Translation.text("ui.socketItems.hint");
     private final CanvasButton tutorialButton = new CanvasButton(Translation.text("ui.tutorial.replayButton"));
     private final String tutorialTooltipTitle = Translation.text("ui.tutorial.replayTitle");
     private final String tutorialTooltipBody = Translation.text("ui.tutorial.replayBody");
@@ -209,9 +207,6 @@ final class SkillTreeChrome {
         }
         if (mode.enables(CanvasMode.Chrome.TUTORIAL_BUTTON) && tutorialButton.contains(mouseX, mouseY)) {
             infoTooltipRenderer.render(tutorialTooltipTitle, tutorialTooltipBody, mouseX, mouseY, alphaMult);
-        }
-        if (mode.enables(CanvasMode.Chrome.STORAGE_BUTTON) && socketPlacement.buttonContains(mouseX, mouseY)) {
-            infoTooltipRenderer.render(storageTooltipTitle, storageTooltipHint, mouseX, mouseY, alphaMult);
         }
         SchematicButton hoveredSchematic = mode.enables(CanvasMode.Chrome.SCHEMATIC_BUTTONS) ? schematicButtons.hovered(mouseX, mouseY) : null;
         if (hoveredSchematic != null) {

@@ -20,6 +20,7 @@ import exiledsector.ui.socket.HeldItemText;
 import exiledsector.ui.socket.SocketPanelPlacement;
 import exiledsector.ui.socket.ItemStoragePanel;
 import exiledsector.ui.socket.StoragePlacement;
+import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -84,6 +85,10 @@ final class SocketPlacement {
         return anchorFan.slotAt(layers, x, y);
     }
 
+    Vector2f fanSlotCentre(TreeLayers layers, String anchorDefinitionId) {
+        return anchorFan.slotCentre(layers, anchorDefinitionId);
+    }
+
     TreeLayers.Focus fanFocus() {
         return anchorFan.focus();
     }
@@ -103,17 +108,13 @@ final class SocketPlacement {
         }
     }
 
-    void commitFanSlot(AnchorFan.Slot slot, PositionAPI canvasPosition, ScreenRect shipCard) {
+    void commitFanSlot(AnchorFan.Slot slot) {
         SkillNode socket = anchorFan.socket();
         if (socket == null || !treeSession.isAllocatedSocket(socket)) {
             closeFan();
             return;
         }
-        if (slot.opensStorage()) {
-            anchorFan.close();
-            setTargetSocket(socket);
-            open(canvasPosition, shipCard);
-        } else if (treeSession.installInSocket(socket, slot.anchor())) {
+        if (treeSession.installInSocket(socket, slot.anchor())) {
             closeFan();
         } else {
             SkillTreeSounds.refused();
@@ -122,15 +123,24 @@ final class SocketPlacement {
     }
 
     private void openFan(SkillNode socket) {
+        if (ItemStore.get().absorbPlayerCargo() > 0) {
+            refreshButtonLabel();
+        }
+        Item socketed = treeSession.socketedItem(socket);
+        List<WormholeAnchor> anchorTypes = AnchorFan.distinctTypes(WormholeAnchor.unusedInStorage(), socketed == null ? null : socketed.definitionId(),
+                anchor -> treeSession.fitsSocket(socket, anchor));
+        if (anchorTypes.isEmpty()) {
+            closeFan();
+            SkillTreeSounds.refused();
+            return;
+        }
         if (storage.isOpen()) {
             storage.panel().close();
         }
         stopPlacing();
         treeSession.closeChoicePicker();
         searchBar.unfocus();
-        Item socketed = treeSession.socketedItem(socket);
-        anchorFan.open(socket, AnchorFan.distinctTypes(WormholeAnchor.unusedInStorage(), socketed == null ? null : socketed.definitionId(),
-                anchor -> treeSession.fitsSocket(socket, anchor)));
+        anchorFan.open(socket, anchorTypes);
         treeSession.setTargetedSocket(socket);
         SkillTreeSounds.panelOpened();
     }
@@ -140,7 +150,7 @@ final class SocketPlacement {
     }
 
     boolean panelContains(float x, float y) {
-        return storage.isOpen() && storage.panel().contains(x, y);
+        return storage.isOpen() && (storage.panel().contains(x, y) || storage.panel().advancedSearchContains(x, y));
     }
 
     boolean buttonContains(float x, float y) {
@@ -309,7 +319,7 @@ final class SocketPlacement {
             }
             return true;
         }
-        if (storage.target() != null && storage.isOpen() && treeSession.isAllocatedSocket(node)) {
+        if (storage.target() != null && storage.isOpen() && treeSession.isAllocatedSocket(node) && node.getType().getTier() == SkillTier.SOCKET) {
             setTargetSocket(node);
             return true;
         }
@@ -321,20 +331,16 @@ final class SocketPlacement {
     }
 
     private void refreshButtonLabel() {
-        storageButton.setLabel(Translation.msg("ui.socketItems.button").arg("count", socketItemCount()).text());
+        storageButton.setLabel(Translation.msg("ui.socketItems.button").arg("count", ownedCount(item -> item.hullItemType() != null)).text());
     }
 
     boolean hasSocketItems() {
-        return socketItemCount() > 0;
+        return ownedCount(Item::socketable) > 0;
     }
 
-    private static int socketItemCount() {
+    private static int ownedCount(Predicate<Item> counted) {
         List<Item> owned = Global.getSector() == null ? List.of() : ItemStore.get().owned();
-        return (int) owned.stream().filter(SocketPlacement::isSocketItem).count();
-    }
-
-    private static boolean isSocketItem(Item item) {
-        return item.socketable();
+        return (int) owned.stream().filter(counted).count();
     }
 
     private void open(PositionAPI canvasPosition, ScreenRect shipCard) {
@@ -351,7 +357,7 @@ final class SocketPlacement {
         });
         SocketPanelPlacement placement = new SocketPanelPlacement(ChromeMetrics.EDGE_MARGIN, PANEL_TOP, ItemStoragePanel.WIDTH,
                 sidePanelHeight(canvasPosition, shipCard), false);
-        ItemStoragePanel storagePanel = ItemStoragePanel.openSocketItems(hostPanel, placement, storage.shipNames(), new ItemStoragePanel.Listener() {
+        ItemStoragePanel storagePanel = ItemStoragePanel.openHullItems(hostPanel, placement, storage.shipNames(), new ItemStoragePanel.Listener() {
             @Override
             public void selected(Item item) {
                 if (item == null) {
@@ -406,8 +412,7 @@ final class SocketPlacement {
     }
 
     private static String placingHint(Item item) {
-        String hintKey = item.heldBy(SkillTier.STABLE_LOCATION) ? "ui.socketStorage.placingHintStableLocation" : "ui.socketStorage.placingHint";
-        return Translation.msg(hintKey).arg("name", item.name()).text();
+        return Translation.msg("ui.socketStorage.placingHint").arg("name", item.name()).text();
     }
 
     private void stopPlacing() {
