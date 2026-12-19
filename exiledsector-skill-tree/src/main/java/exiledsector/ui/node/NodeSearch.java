@@ -7,7 +7,6 @@ import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
@@ -21,6 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.function.Predicate;
 
 public final class NodeSearch implements SearchQuery {
 
@@ -32,8 +32,7 @@ public final class NodeSearch implements SearchQuery {
     private String query = "";
     private String needle = "";
     private NodeAllocator.Snapshot matchedSnapshot;
-    private boolean socketFocus;
-    private boolean treeSocketFocus;
+    private Predicate<SkillNode> focusedSockets;
     private boolean logisticsFocus;
     private Set<String> statFocusNodeIds = Set.of();
     private int nextMatchIndex;
@@ -69,7 +68,7 @@ public final class NodeSearch implements SearchQuery {
     }
 
     public boolean isActive() {
-        return !statFocusNodeIds.isEmpty() || logisticsFocus || socketFocus || !query.isEmpty();
+        return !statFocusNodeIds.isEmpty() || logisticsFocus || focusedSockets != null || !query.isEmpty();
     }
 
     public void setStatFocus(Set<String> nodeIds) {
@@ -80,14 +79,13 @@ public final class NodeSearch implements SearchQuery {
         logisticsFocus = focus;
     }
 
-    public void setSocketFocus(boolean focus) {
-        setSocketFocus(focus, focus);
+    public void focusSockets(Predicate<SkillNode> socketFilter) {
+        focusedSockets = socketFilter;
+        matchesByNodeId.clear();
     }
 
-    public void setSocketFocus(boolean focus, boolean treeSockets) {
-        socketFocus = focus;
-        treeSocketFocus = focus && treeSockets;
-        matchesByNodeId.clear();
+    public void clearSocketFocus() {
+        focusSockets(null);
     }
 
     public float backgroundAlpha() {
@@ -104,8 +102,8 @@ public final class NodeSearch implements SearchQuery {
         if (logisticsFocus) {
             return isLogistics(node, allocation.skillData());
         }
-        if (socketFocus) {
-            return treeSocketFocus && node.getType().getTier() == SkillTier.SOCKET && allocation.skillData().isAllocated(node.getId());
+        if (focusedSockets != null) {
+            return focusedSockets.test(node) && allocation.skillData().isAllocated(node.getId());
         }
         if (allocation != matchedSnapshot) {
             matchesByNodeId.clear();

@@ -35,7 +35,7 @@ final class TutorialTreeNodes {
         Set<SkillNode> found = new LinkedHashSet<>();
         for (String allocatedId : allocatedNodeIds()) {
             for (SkillNode neighbour : SkillTree.topology().drawnNeighbours(allocatedId)) {
-                if (isReachable(neighbour) && neighbour.getType().getTier() != SkillTier.SOCKET && !session.isAllocated(neighbour)) {
+                if (isReachable(neighbour) && !neighbour.getType().getTier().holdsItem() && !session.isAllocated(neighbour)) {
                     found.add(neighbour);
                 }
             }

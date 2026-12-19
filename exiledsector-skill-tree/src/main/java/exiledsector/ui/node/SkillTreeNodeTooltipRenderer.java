@@ -29,7 +29,6 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
@@ -133,7 +132,7 @@ final class SkillTreeNodeTooltipRenderer {
         boolean showChoiceHint = effectiveType == node.getType() && effectiveType.isChoice()
                 && effectiveType.getFlavourText() == null;
         boolean expanded = TooltipExpansion.isExpanded();
-        boolean allocatedSocket = node.getType().getTier() == SkillTier.SOCKET && skillData.isAllocated(node.getId());
+        boolean allocatedSocket = node.getType().getTier().holdsItem() && skillData.isAllocated(node.getId());
         Item socketed = allocatedSocket ? ItemStore.lookup(skillData.getSocketedItem(node.getId())) : null;
         ItemCostLine costLine = hidden || socketed != null ? null : itemCostLine(node, null, allocation);
         String refusalReason = withoutItemCostRefusal(allocation.refusalReason(node), costLine, () -> allocation.gate().allocation(node));
@@ -305,7 +304,7 @@ final class SkillTreeNodeTooltipRenderer {
 
     private static Item grantingItem(SkillNode node, NodeAllocator.Snapshot allocation) {
         ShipSkillData skillData = allocation.skillData();
-        if (node.getType().getTier() == SkillTier.SOCKET || !skillData.isAllocated(node.getId())) {
+        if (node.getType().getTier().holdsItem() || !skillData.isAllocated(node.getId())) {
             return null;
         }
         String grantingSocketId = ShipTreeLinks.grantingSocket(skillData, node.getId());
@@ -405,7 +404,7 @@ final class SkillTreeNodeTooltipRenderer {
 
     private NodeDescription describe(SkillNode node, ShipSkillData skillData, SkillType effectiveType, boolean hidden, boolean showChoiceHint,
                                      Item socketed, List<NodeGrantStatus> socketGrantStatuses, boolean expanded) {
-        boolean allocatedSocket = node.getType().getTier() == SkillTier.SOCKET && skillData.isAllocated(node.getId());
+        boolean allocatedSocket = node.getType().getTier().holdsItem() && skillData.isAllocated(node.getId());
         if (hidden) {
             return new NodeDescription(List.of(plainLine("ui.node.lockedBody"), plainLine("ui.node.lockedHint")), List.of());
         }

@@ -691,7 +691,7 @@ class NpcFleetLevellerTest {
 
     @Test
     void aFactionShipSocketsItsFactionsRealAnchorToReachANotableInItsVolume() throws Exception {
-        SkillTree.register(new SkillNode("socket_1", type("socket", SkillTier.SOCKET).build(), List.of("a_1"), 0f, 0f,
+        SkillTree.register(new SkillNode("stable_1", type("stable_location", SkillTier.STABLE_LOCATION).build(), List.of("a_1"), 0f, 0f,
                 SkillNodeDecoration.NONE, List.of("core")));
         SkillTree.register(new SkillNode("gate_far", type("wormhole_exit", SkillTier.WORMHOLE_EXIT).build(), List.of(), 0f, 0f,
                 SkillNodeDecoration.NONE, List.of("hegemony")));
@@ -709,9 +709,9 @@ class NpcFleetLevellerTest {
         NpcFleetLeveller.ensure(fleet);
 
         String tag = NpcTreeTag.find(officered.getVariant());
-        assertTrue(tag.contains("socket_1") && tag.contains("gate_far") && tag.contains("hegemony_notable"), tag);
-        assertTrue(tag.endsWith("|sockets:socket_1=npc:wormhole_anchor_hegemony/0"), tag);
-        assertEquals("gate_far", ShipTreeLinks.anchorExit(NpcTreeTag.decode(tag), "socket_1"));
+        assertTrue(tag.contains("stable_1") && tag.contains("gate_far") && tag.contains("hegemony_notable"), tag);
+        assertTrue(tag.endsWith("|sockets:stable_1=npc:wormhole_anchor_hegemony/0"), tag);
+        assertEquals("gate_far", ShipTreeLinks.anchorExit(NpcTreeTag.decode(tag), "stable_1"));
     }
 
     @Test

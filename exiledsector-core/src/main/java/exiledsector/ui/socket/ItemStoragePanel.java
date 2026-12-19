@@ -160,6 +160,7 @@ public final class ItemStoragePanel extends HoloPanel {
     private String disassembledNotice;
     private ItemKind kindFilter;
     private Predicate<Item> targetFits = ANY_ITEM;
+    private Predicate<Item> targetedSocketHolds;
     private Consumer<Item> modifyHandler;
     private boolean pickerMode;
     private String titleKey = "ui.socketStorage.title";
@@ -369,6 +370,18 @@ public final class ItemStoragePanel extends HoloPanel {
             disassembly.leave();
         }
         queue(this::rebuildFooter);
+    }
+
+    public void showOnlyItemsFitting(Predicate<Item> socketHolds) {
+        if (socketHolds == targetedSocketHolds) {
+            return;
+        }
+        targetedSocketHolds = socketHolds;
+        queue(() -> {
+            closeFilterMenu();
+            reloadRows();
+            rebuildControls();
+        });
     }
 
     public void refresh(Function<Item, String> installedShipLookup) {
@@ -982,12 +995,18 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private boolean showsItem(Item item) {
-        return showsItem(item, kindFilter, sectionItemsOnly, storageFilter.sectionKinds) && targetFits.test(item)
-                && (!offersSocketItemTypes() || storageFilter.showsSocketItemType(item.type()));
+        return showsItem(item, kindFilter, sectionItemsOnly, storageFilter.sectionKinds) && targetFits.test(item) && showsSocketItemType(item);
+    }
+
+    private boolean showsSocketItemType(Item item) {
+        if (targetedSocketHolds != null) {
+            return targetedSocketHolds.test(item);
+        }
+        return !offersSocketItemTypes() || storageFilter.showsSocketItemType(item.type());
     }
 
     private boolean offersSocketItemTypes() {
-        return kindFilter == ItemKind.SUBROUTINE;
+        return kindFilter == ItemKind.SUBROUTINE && targetedSocketHolds == null;
     }
 
     private boolean socketItemTypeHidesOwnedItems() {

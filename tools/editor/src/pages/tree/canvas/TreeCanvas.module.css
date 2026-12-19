@@ -12,6 +12,7 @@
   --tree-keystone: #ffb454;
   --tree-wormhole: #ff5ad1;
   --tree-socket: #4fd1c5;
+  --tree-stable-location: #96cdff;
   --tree-root: #b98aff;
 
   position: relative;
@@ -37,6 +38,7 @@
   --tree-keystone: #b9720a;
   --tree-wormhole: #a3168a;
   --tree-socket: #0f8a7e;
+  --tree-stable-location: #2f6fae;
   --tree-root: #7c4dff;
 }
 

@@ -86,11 +86,13 @@ class WormholeAnchorTest {
 
     private final CargoAPI cargo = mock(CargoAPI.class);
     private SkillNode socket;
+    private SkillNode stableLocation;
 
     @BeforeEach
     void setUp() throws Exception {
         game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
         socket = TestTrees.node("socket", SkillTier.SOCKET);
+        stableLocation = TestTrees.node("stable", SkillTier.STABLE_LOCATION);
         SkillType wormholeType = new SkillType.Builder("wormhole_exit_type", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
         SkillTree.register(new SkillNode("hegemony_2", wormholeType, List.of(), 100f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
         SkillTree.register(new SkillNode("exoship", wormholeType, List.of(), 200f, 0f, SkillNodeDecoration.NONE, List.of("exotech")));
@@ -252,16 +254,17 @@ class WormholeAnchorTest {
     }
 
     @Test
-    void anAnchorFitsAStandardTreeSocketOnlyWhileItsExitIsInTheActiveTree() {
+    void anAnchorFitsAStableLocationOnlyWhileItsExitIsInTheActiveTreeAndNeverASubroutineSocket() {
         Item hegemony = anchor(HEGEMONY_ANCHOR);
         Item abyss = anchor(ABYSS_ANCHOR);
         SkillNode exit = SkillTree.get("hegemony_2");
 
-        assertTrue(NodeSocketable.fits(hegemony, socket));
+        assertTrue(NodeSocketable.fits(hegemony, stableLocation));
+        assertFalse(NodeSocketable.fits(hegemony, socket));
         assertFalse(NodeSocketable.fits(hegemony, exit));
         assertFalse(NodeSocketable.fits(hegemony, null));
         assertFalse(HullItem.fits(hegemony, ShipSection.BRIDGE));
-        assertFalse(NodeSocketable.fits(abyss, socket), "the abyss exit is not in the active tree, as when its volume is off");
+        assertFalse(NodeSocketable.fits(abyss, stableLocation), "the abyss exit is not in the active tree, as when its volume is off");
         assertTrue(TreeSocketCustody.fitsTreeSocket(hegemony));
         assertTrue(TreeSocketCustody.fitsTreeSocket(abyss));
     }

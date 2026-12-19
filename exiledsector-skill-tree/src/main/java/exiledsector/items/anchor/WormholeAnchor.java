@@ -222,7 +222,7 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
 
     @Override
     public boolean canSocketInto(SkillNode socket) {
-        return socket != null && socket.getType().getTier() == SkillTier.SOCKET && volumeActive();
+        return socket != null && socket.getType().getTier() == SkillTier.STABLE_LOCATION && volumeActive();
     }
 
     public UseVerdict socketRefusal() {

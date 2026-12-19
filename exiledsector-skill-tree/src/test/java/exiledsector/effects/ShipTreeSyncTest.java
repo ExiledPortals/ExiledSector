@@ -306,7 +306,7 @@ class ShipTreeSyncTest {
 
     private void registerHegemonyVolume() throws Exception {
         registerNpcTreeNodes();
-        TestTrees.taggedNode("socket_1", SkillTier.SOCKET, "core", "a_1");
+        TestTrees.taggedNode("socket_1", SkillTier.STABLE_LOCATION, "core", "a_1");
         TestTrees.taggedNode("gate_far", SkillTier.WORMHOLE_EXIT, "hegemony", "pride");
         TestTrees.taggedNode("pride", SkillTier.NOTABLE, "hegemony", "gate_far");
         WormholeAnchorDefinitions.register(new JSONArray().put(new JSONObject().put("id", "wormhole_anchor_hegemony")

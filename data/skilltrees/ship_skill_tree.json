@@ -1251,7 +1251,8 @@
 				"affinity_2",
 				"flux_dissipation_1",
 				"survey_cost_reduction_1",
-				"subroutine_socket_18"
+				"subroutine_socket_18",
+				"stable_location_6"
 			],
 			"x": 0,
 			"y": -3000,
@@ -2067,7 +2068,8 @@
 				"affinity_34",
 				"affinity_12",
 				"more_hull_1",
-				"peak_cr_duration_2"
+				"peak_cr_duration_2",
+				"stable_location_5"
 			],
 			"x": 2418,
 			"y": 1776,
@@ -2201,7 +2203,8 @@
 				"affinity_39",
 				"affinity_45",
 				"affinity_18",
-				"top_speed_1"
+				"top_speed_1",
+				"stable_location_4"
 			],
 			"x": -2434,
 			"y": 1754,
@@ -7003,7 +7006,8 @@
 			"id": "subroutine_socket_12",
 			"type": "subroutine_socket",
 			"connectedTo": [
-				"affinity_78"
+				"affinity_78",
+				"stable_location_1"
 			],
 			"x": -3561,
 			"y": -1825,
@@ -7053,7 +7057,8 @@
 			"id": "subroutine_socket_19",
 			"type": "subroutine_socket",
 			"connectedTo": [
-				"affinity_85"
+				"affinity_85",
+				"stable_location_2"
 			],
 			"x": 3850,
 			"y": -3117,
@@ -7067,7 +7072,8 @@
 			"id": "subroutine_socket_20",
 			"type": "subroutine_socket",
 			"connectedTo": [
-				"affinity_89"
+				"affinity_89",
+				"stable_location_3"
 			],
 			"x": 659,
 			"y": 4841,
@@ -7078,11 +7084,165 @@
 			]
 		},
 		{
+			"id": "stable_location_1",
+			"type": "stable_location",
+			"connectedTo": [
+				"affinity_77",
+				"subroutine_socket_12"
+			],
+			"x": -3711,
+			"y": -1975,
+			"orbitAnchorId": "anchor_81",
+			"orbitAngle": 180,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "stable_location_2",
+			"type": "stable_location",
+			"connectedTo": [
+				"affinity_82",
+				"subroutine_socket_19"
+			],
+			"x": 3795,
+			"y": -2903,
+			"orbitAnchorId": "anchor_83",
+			"orbitAngle": 146.79,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "stable_location_3",
+			"type": "stable_location",
+			"connectedTo": [
+				"affinity_86",
+				"subroutine_socket_20"
+			],
+			"x": 509,
+			"y": 4691,
+			"orbitAnchorId": "anchor_84",
+			"orbitAngle": 270,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "stable_location_4",
+			"type": "stable_location",
+			"connectedTo": [
+				"affinity_38"
+			],
+			"x": -2373,
+			"y": 2099,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "stable_location_5",
+			"type": "stable_location",
+			"connectedTo": [
+				"affinity_31"
+			],
+			"x": 2357,
+			"y": 2121,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "stable_location_6",
+			"type": "stable_location",
+			"connectedTo": [
+				"affinity_4"
+			],
+			"x": -175,
+			"y": -2697,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "subroutine_socket_21",
+			"type": "subroutine_socket",
+			"connectedTo": [
+				"affinity_168"
+			],
+			"x": 5747,
+			"y": 2928,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "subroutine_socket_22",
+			"type": "subroutine_socket",
+			"connectedTo": [
+				"affinity_173"
+			],
+			"x": 0,
+			"y": 6450,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "subroutine_socket_23",
+			"type": "subroutine_socket",
+			"connectedTo": [
+				"affinity_178"
+			],
+			"x": -5747,
+			"y": 2928,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "subroutine_socket_24",
+			"type": "subroutine_socket",
+			"connectedTo": [
+				"affinity_182"
+			],
+			"x": -5747,
+			"y": -2928,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "subroutine_socket_25",
+			"type": "subroutine_socket",
+			"connectedTo": [
+				"affinity_187"
+			],
+			"x": 0,
+			"y": -6450,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "subroutine_socket_26",
+			"type": "subroutine_socket",
+			"connectedTo": [
+				"affinity_192"
+			],
+			"x": 5747,
+			"y": -2928,
+			"tags": [
+				"core"
+			]
+		},
+		{
 			"id": "affinity_77",
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_78",
-				"affinity_22"
+				"affinity_22",
+				"stable_location_1"
 			],
 			"x": -3561,
 			"y": -2125,
@@ -7112,7 +7272,8 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_8",
-				"affinity_85"
+				"affinity_85",
+				"stable_location_2"
 			],
 			"x": 4014,
 			"y": -2867,
@@ -7142,7 +7303,8 @@
 			"type": "affinity",
 			"connectedTo": [
 				"affinity_15",
-				"affinity_89"
+				"affinity_89",
+				"stable_location_3"
 			],
 			"x": 359,
 			"y": 4841,
@@ -10221,7 +10383,8 @@
 			"connectedTo": [
 				"affinity_167",
 				"affinity_169",
-				"greater_low_tech_affinity_1"
+				"greater_low_tech_affinity_1",
+				"subroutine_socket_21"
 			],
 			"x": 5346,
 			"y": 2724,
@@ -10302,7 +10465,8 @@
 			"connectedTo": [
 				"affinity_172",
 				"affinity_174",
-				"affinity_15"
+				"affinity_15",
+				"subroutine_socket_22"
 			],
 			"x": 0,
 			"y": 6000,
@@ -10381,7 +10545,8 @@
 			"connectedTo": [
 				"affinity_177",
 				"affinity_179",
-				"greater_midline_affinity_1"
+				"greater_midline_affinity_1",
+				"subroutine_socket_23"
 			],
 			"x": -5346,
 			"y": 2724,
@@ -10446,7 +10611,8 @@
 			"connectedTo": [
 				"affinity_181",
 				"affinity_183",
-				"weapon_fire_rate_3"
+				"weapon_fire_rate_3",
+				"subroutine_socket_24"
 			],
 			"x": -5346,
 			"y": -2724,
@@ -10527,7 +10693,8 @@
 			"connectedTo": [
 				"affinity_186",
 				"affinity_188",
-				"greater_high_tech_affinity_3"
+				"greater_high_tech_affinity_3",
+				"subroutine_socket_25"
 			],
 			"x": 0,
 			"y": -6000,
@@ -10607,7 +10774,8 @@
 			"connectedTo": [
 				"affinity_191",
 				"affinity_193",
-				"top_speed_12"
+				"top_speed_12",
+				"subroutine_socket_26"
 			],
 			"x": 5346,
 			"y": -2724,
@@ -17967,6 +18135,42 @@
 			"b": "modular_bolt_coherer_1",
 			"controlX": 1001,
 			"controlY": -5011
+		},
+		{
+			"a": "stable_location_1",
+			"b": "affinity_77",
+			"controlX": -3667,
+			"controlY": -2081
+		},
+		{
+			"a": "stable_location_1",
+			"b": "subroutine_socket_12",
+			"controlX": -3667,
+			"controlY": -1869
+		},
+		{
+			"a": "stable_location_2",
+			"b": "affinity_82",
+			"controlX": 3897,
+			"controlY": -2837
+		},
+		{
+			"a": "stable_location_2",
+			"b": "subroutine_socket_19",
+			"controlX": 3776,
+			"controlY": -3022
+		},
+		{
+			"a": "stable_location_3",
+			"b": "affinity_86",
+			"controlX": 403,
+			"controlY": 4735
+		},
+		{
+			"a": "stable_location_3",
+			"b": "subroutine_socket_20",
+			"controlX": 615,
+			"controlY": 4735
 		}
 	],
 	"hiddenConnectors": [

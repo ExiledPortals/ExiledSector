@@ -71,6 +71,7 @@ import exiledsector.items.schematic.MasterSchematicActivation;
 import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.custody.CargoRefund;
 import exiledsector.items.subroutine.doctrine.ConvertedAnchorRelease;
+import exiledsector.items.anchor.SocketedAnchorRelease;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.FactionlessAnchors;
@@ -273,6 +274,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         TreeCameraMemory.forgetAll();
         NpcBonusScale.invalidate();
         NpcItems.clearCache();
+        SocketedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         ConvertedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         HeldAnchorFinds.recordOnce(Global.getSector(), ShipSkillDataManager.all(), SocketCustody.ownedShipIds());
         ShipSections.clearCache();

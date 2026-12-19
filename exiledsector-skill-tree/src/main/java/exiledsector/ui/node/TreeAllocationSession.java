@@ -122,7 +122,7 @@ public final class TreeAllocationSession {
     static SkillTreeSounds.NodeSize allocationSound(SkillTier tier) {
         return switch (tier) {
             case KEYSTONE, ROOT -> SkillTreeSounds.NodeSize.LARGE;
-            case NOTABLE, WORMHOLE, WORMHOLE_EXIT -> SkillTreeSounds.NodeSize.MEDIUM;
+            case NOTABLE, WORMHOLE, WORMHOLE_EXIT, STABLE_LOCATION -> SkillTreeSounds.NodeSize.MEDIUM;
             case SMALL, SOCKET -> SkillTreeSounds.NodeSize.SMALL;
         };
     }
@@ -342,7 +342,7 @@ public final class TreeAllocationSession {
     }
 
     public boolean isAllocatedSocket(SkillNode node) {
-        return node != null && node.getType().getTier() == SkillTier.SOCKET && isAllocated(node);
+        return node != null && node.getType().getTier().holdsItem() && isAllocated(node);
     }
 
     public ShipOpBudget budget() {
