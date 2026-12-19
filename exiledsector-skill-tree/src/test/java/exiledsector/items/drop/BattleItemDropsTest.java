@@ -330,7 +330,7 @@ class BattleItemDropsTest {
     void aHullItemThatRollsUniqueDropsAsACommonWhenNoUniqueFits() {
         ItemChances alwaysUnique = ItemChances.BASE.plusRarityPercent(DropType.ITEM, 2000f).plusPercent(DropType.BRIDGE, 100f);
         BattleItemDrops.Battle battle = battle(source(2000f, alwaysUnique));
-        long planned = BattleItemDrops.plan(battle, DroppableDefinitions.hullItemKindsWithBasics(), neverLucky(), true).stream()
+        long planned = BattleItemDrops.plan(battle, DroppableDefinitions.sectionsWithBasics(), neverLucky(), true).stream()
                 .filter(entry -> entry.drop().modifierCount() > 0).count();
 
         List<ItemData> unlocked = BattleItemDrops.roll(battle, neverLucky(), definition -> true, true).items();

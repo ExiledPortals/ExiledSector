@@ -28,7 +28,7 @@ import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.custody.TreeSocketCustody;
 import exiledsector.items.drop.DroppableDefinitions;
-import exiledsector.items.drop.HullItemDrops;
+import exiledsector.items.drop.SectionItemDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.items.modifier.ItemRarity;
@@ -299,10 +299,10 @@ class WormholeAnchorTest {
 
         for (int trial = 0; trial < 200; trial++) {
             assertNotAnchor(DroppableDefinitions.pickUnique(random, definition -> true), anchorIds);
-            assertNotAnchor(DroppableDefinitions.pickHullItemBasic(random), anchorIds);
+            assertNotAnchor(DroppableDefinitions.pickSectionItemBasic(random), anchorIds);
             assertNotAnchor(DroppableDefinitions.pickOfType(random, ItemType.STAR_CHART, definition -> true), anchorIds);
             List<ItemData> dropped = new ArrayList<>(SalvageSiteDrops.rollSite("station", random, LootMultipliers.NONE).items());
-            dropped.addAll(rollHullItemLoot("station", random, ItemChances.BASE).items());
+            dropped.addAll(rollSectionItemLoot("station", random, ItemChances.BASE).items());
             for (ItemData item : dropped) {
                 assertFalse(anchorIds.contains(item.definitionId()), item.definitionId());
             }
@@ -314,7 +314,7 @@ class WormholeAnchorTest {
                 picked == null ? "" : picked.id());
     }
 
-    private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {
-        return HullItemDrops.rollHullItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
+    private static Loot rollSectionItemLoot(String siteId, Random random, ItemChances chances) {
+        return SectionItemDrops.rollSectionItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
     }
 }

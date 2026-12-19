@@ -15,7 +15,7 @@ import exiledsector.items.ItemVolumes;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
-import exiledsector.items.drop.HullItemDrops;
+import exiledsector.items.drop.SectionItemDrops;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.RolledModifier;
@@ -50,7 +50,7 @@ public final class SectionItem extends HullItem {
 
         @Override
         public boolean available(SectorAPI sector) {
-            return SectionItemDropSetting.hullItemDropsOpen(sector);
+            return SectionItemDropSetting.sectionItemDropsOpen(sector);
         }
 
         @Override
@@ -60,18 +60,18 @@ public final class SectionItem extends HullItem {
 
         @Override
         public float salvageShare() {
-            return HullItemDrops.HULL_ITEM_SALVAGE_SHARE;
+            return SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE;
         }
 
         @Override
         public AffixLayout.Limits dropLimits() {
-            return HullItemDrops.DROP_LIMITS;
+            return SectionItemDrops.DROP_LIMITS;
         }
 
         @Override
         public CorruptionOdds corruptionOdds(Item item) {
             ItemDefinition definition = item.definition();
-            return CorruptionOdds.shared(definition != null && definition.unique() ? CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES
+            return CorruptionOdds.shared(definition != null && definition.unique() ? CorruptionOutcome.UNIQUE_SECTION_ITEM_OUTCOMES
                     : CorruptionOutcome.NANOSWARM_OUTCOMES);
         }
     };
@@ -155,7 +155,7 @@ public final class SectionItem extends HullItem {
 
     @Override
     public String socketCategory() {
-        return SocketedItem.HULL_ITEM;
+        return SocketedItem.SECTION_ITEM;
     }
 
     @Override

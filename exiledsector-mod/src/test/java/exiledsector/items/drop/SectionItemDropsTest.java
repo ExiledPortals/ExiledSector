@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class HullItemDropsTest {
+class SectionItemDropsTest {
 
     private static final int TRIALS = 20000;
 
@@ -47,7 +47,7 @@ class HullItemDropsTest {
         Random random = new Random(5L);
         int[] itemCounts = new int[3];
         for (int i = 0; i < TRIALS; i++) {
-            Loot loot = rollHullItemLoot("station", random, ItemChances.BASE);
+            Loot loot = rollSectionItemLoot("station", random, ItemChances.BASE);
             itemCounts[loot.items().size()]++;
             for (ItemData item : loot.items()) {
                 assertTrue(loot.schematics().isEmpty());
@@ -55,7 +55,7 @@ class HullItemDropsTest {
             }
         }
 
-        double kept = HullItemDrops.HULL_ITEM_SALVAGE_SHARE;
+        double kept = SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE;
         double lost = 1 - kept;
         assertEquals(0.5 * lost + 0.5 * lost * lost, itemCounts[0] / (double) TRIALS, 0.02);
         assertEquals(0.5 * kept + 0.5 * 2 * kept * lost, itemCounts[1] / (double) TRIALS, 0.02);
@@ -68,7 +68,7 @@ class HullItemDropsTest {
         Random second = new Random(9L);
         List<ItemData> withoutHullItems = SalvageSiteDrops.roll("station", first, ItemChances.BASE, definition -> true);
         List<ItemData> withHullItems = SalvageSiteDrops.roll("station", second, ItemChances.BASE, definition -> true);
-        rollHullItemLoot("station", second, ItemChances.BASE);
+        rollSectionItemLoot("station", second, ItemChances.BASE);
 
         assertEquals(withoutHullItems, withHullItems);
     }
@@ -78,7 +78,7 @@ class HullItemDropsTest {
         Random random = new Random(1L);
         Map<HullItemType, Integer> counts = new HashMap<>();
         for (int i = 0; i < TRIALS; i++) {
-            counts.merge(DroppableDefinitions.pickHullItemBasic(random).hullItemType(), 1, Integer::sum);
+            counts.merge(DroppableDefinitions.pickSectionItemBasic(random).hullItemType(), 1, Integer::sum);
         }
 
         assertEquals(Set.of(HullItemType.BRIDGE, HullItemType.SHIELD_GENERATOR), counts.keySet());
@@ -92,12 +92,12 @@ class HullItemDropsTest {
         ItemChances bridgeBonus = ItemChances.BASE.plusPercent(DropType.BRIDGE, 40f);
         Map<HullItemType, Integer> counts = new HashMap<>();
         for (int i = 0; i < TRIALS; i++) {
-            for (ItemData item : rollHullItemLoot("station", random, bridgeBonus).items()) {
+            for (ItemData item : rollSectionItemLoot("station", random, bridgeBonus).items()) {
                 counts.merge(item.definition().hullItemType(), 1, Integer::sum);
             }
         }
 
-        double keptPerType = 1.5 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE / 2;
+        double keptPerType = 1.5 * SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE / 2;
         assertEquals(keptPerType, counts.get(HullItemType.SHIELD_GENERATOR) / (double) TRIALS, 0.03);
         assertEquals(keptPerType * 1.4, counts.get(HullItemType.BRIDGE) / (double) TRIALS, 0.03);
     }
@@ -106,8 +106,8 @@ class HullItemDropsTest {
     void aBonusForATypeThatCannotDropChangesNothing() {
         ItemChances phaseCoilBonus = ItemChances.BASE.plusPercent(DropType.PHASE_COIL, 200f);
 
-        assertEquals(rollHullItemLoot("station", new Random(4L), ItemChances.BASE).items(),
-                rollHullItemLoot("station", new Random(4L), phaseCoilBonus).items());
+        assertEquals(rollSectionItemLoot("station", new Random(4L), ItemChances.BASE).items(),
+                rollSectionItemLoot("station", new Random(4L), phaseCoilBonus).items());
         assertFalse(DroppableDefinitions.hasDroppableBasic(HullItemType.PHASE_COIL));
     }
 
@@ -119,12 +119,12 @@ class HullItemDropsTest {
 
     @Test
     void sitesWithoutChancesOrRulesDropNoHullItemLoot() {
-        assertTrue(rollHullItemLoot("empty", new Random(1L), ItemChances.BASE).isEmpty());
-        assertTrue(rollHullItemLoot("unknown", new Random(1L), ItemChances.BASE).isEmpty());
-        assertTrue(rollHullItemLoot(null, new Random(1L), ItemChances.BASE).isEmpty());
+        assertTrue(rollSectionItemLoot("empty", new Random(1L), ItemChances.BASE).isEmpty());
+        assertTrue(rollSectionItemLoot("unknown", new Random(1L), ItemChances.BASE).isEmpty());
+        assertTrue(rollSectionItemLoot(null, new Random(1L), ItemChances.BASE).isEmpty());
     }
 
-    private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {
-        return HullItemDrops.rollHullItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
+    private static Loot rollSectionItemLoot(String siteId, Random random, ItemChances chances) {
+        return SectionItemDrops.rollSectionItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
     }
 }

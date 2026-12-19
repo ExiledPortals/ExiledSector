@@ -91,7 +91,7 @@ class ItemCorruptionTest {
 
     @Test
     void onlyUniqueHullItemsCanRollTheRareOutcome() {
-        assertEquals(CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES, ItemCorruption.corruptionOdds(relic(1L)).sharedOutcomes());
+        assertEquals(CorruptionOutcome.UNIQUE_SECTION_ITEM_OUTCOMES, ItemCorruption.corruptionOdds(relic(1L)).sharedOutcomes());
         assertEquals(CorruptionOutcome.NANOSWARM_OUTCOMES, ItemCorruption.corruptionOdds(plate(1L)).sharedOutcomes());
         assertNull(ItemCorruption.reforgeAsRareBase(store, plate(2L), new Random(2L)));
     }

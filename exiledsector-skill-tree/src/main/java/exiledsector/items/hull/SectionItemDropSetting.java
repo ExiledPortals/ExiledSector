@@ -22,12 +22,12 @@ public final class SectionItemDropSetting {
         return UNLOCK_LEVEL.level();
     }
 
-    public static boolean hullItemDropsOpen(SectorAPI sector) {
+    public static boolean sectionItemDropsOpen(SectorAPI sector) {
         MutableCharacterStatsAPI playerStats = sector == null ? null : sector.getPlayerStats();
-        return playerStats != null && hullItemDropsOpen(playerStats.getLevel());
+        return playerStats != null && sectionItemDropsOpen(playerStats.getLevel());
     }
 
-    public static boolean hullItemDropsOpen(int playerLevel) {
+    public static boolean sectionItemDropsOpen(int playerLevel) {
         return SkillTreeSetting.enabled() && playerLevel >= unlockLevel();
     }
 }

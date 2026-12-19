@@ -287,7 +287,7 @@ class ShipStatSheetsTest {
     private record HullItemSlot(String slotId) implements SocketedItem {
         @Override
         public String category() {
-            return SocketedItem.HULL_ITEM;
+            return SocketedItem.SECTION_ITEM;
         }
     }
 

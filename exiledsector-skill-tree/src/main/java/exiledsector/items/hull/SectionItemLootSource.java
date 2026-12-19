@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.drop.BattleItemDrops;
-import exiledsector.items.drop.HullItemDrops;
+import exiledsector.items.drop.SectionItemDrops;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.DropOrigin;
@@ -47,13 +47,13 @@ public final class SectionItemLootSource implements LootSource {
         if (!battle.playerWon() || sector == null) {
             return Loot.NONE;
         }
-        boolean hullItemDropsOpen = SectionItemDropSetting.hullItemDropsOpen(sector);
-        if (!hullItemDropsOpen && !MasterSchematic.required()) {
+        boolean sectionItemDropsOpen = SectionItemDropSetting.sectionItemDropsOpen(sector);
+        if (!sectionItemDropsOpen && !MasterSchematic.required()) {
             return Loot.NONE;
         }
         try {
             return BattleItemDrops.roll(battleItems(battle), battle.random(),
-                    definition -> ItemUnlock.canDrop(definition, sector), hullItemDropsOpen);
+                    definition -> ItemUnlock.canDrop(definition, sector), sectionItemDropsOpen);
         } catch (RuntimeException e) {
             LOG.error("[ExiledSector] Rolling battle hull item drops failed", e);
             return Loot.NONE;
@@ -62,12 +62,12 @@ public final class SectionItemLootSource implements LootSource {
 
     @Override
     public void addSiteFinds(SiteFind find) {
-        if (SectionItemDropSetting.hullItemDropsOpen(find.sector())) {
-            Loot hullItemLoot = HullItemDrops.rollHullItemLoot(find.dropSite(), find.random(), find.chances(),
+        if (SectionItemDropSetting.sectionItemDropsOpen(find.sector())) {
+            Loot sectionItemLoot = SectionItemDrops.rollSectionItemLoot(find.dropSite(), find.random(), find.chances(),
                     definition -> ItemUnlock.canDrop(definition, find.sector()));
-            find.items().addAll(hullItemLoot.items());
-            find.schematics().addAll(hullItemLoot.schematics());
+            find.items().addAll(sectionItemLoot.items());
+            find.schematics().addAll(sectionItemLoot.schematics());
         }
-        find.schematics().addAll(HullItemDrops.rollMasterSchematic(find.dropSite(), find.random(), find.chances().quantity(DropType.SCHEMATIC)));
+        find.schematics().addAll(SectionItemDrops.rollMasterSchematic(find.dropSite(), find.random(), find.chances().quantity(DropType.SCHEMATIC)));
     }
 }

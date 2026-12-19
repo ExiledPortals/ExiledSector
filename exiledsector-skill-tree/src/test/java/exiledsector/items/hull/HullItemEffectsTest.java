@@ -50,7 +50,7 @@ class HullItemEffectsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        SlotItemEffect platingItemEffect = SlotItemEffect.register(SocketedItem.HULL_ITEM, HullItemType.ARMOR_PLATING.id(),
+        SlotItemEffect platingItemEffect = SlotItemEffect.register(SocketedItem.SECTION_ITEM, HullItemType.ARMOR_PLATING.id(),
                 HullItemType.ARMOR_PLATING::displayName);
         SkillTree.registerType(type("socket_type", SkillTier.SOCKET, DefenseSkillEffect.HULL_PERCENT, 2f));
         SkillTree.registerType(type("tuning", SkillTier.SMALL, SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f));
@@ -111,7 +111,7 @@ class HullItemEffectsTest {
         EffectContribution itemContribution = contributions.stream().filter(contribution -> contribution.origin() instanceof HullItemOrigin)
                 .findFirst().orElseThrow();
         HullItemOrigin origin = (HullItemOrigin) itemContribution.origin();
-        assertEquals(SocketedItem.HULL_ITEM, origin.category());
+        assertEquals(SocketedItem.SECTION_ITEM, origin.category());
         assertEquals(HullItemType.ARMOR_PLATING.id(), origin.slotId());
         assertEquals(firstSocket.getId(), origin.socket().node().getId());
         assertEquals("exiledSector_skill_socket_1_hullItem_", itemContribution.modIdPrefix());

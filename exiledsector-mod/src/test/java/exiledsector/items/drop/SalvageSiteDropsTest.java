@@ -75,7 +75,7 @@ class SalvageSiteDropsTest {
         Random random = new Random(11L);
         int hits = 0;
         for (int i = 0; i < TRIALS; i++) {
-            if (test.test(rollHullItemLoot(site, random, ItemChances.atShare(mult)).items())) {
+            if (test.test(rollSectionItemLoot(site, random, ItemChances.atShare(mult)).items())) {
                 hits++;
             }
         }
@@ -88,7 +88,7 @@ class SalvageSiteDropsTest {
 
     @Test
     void eachExtraNeedsThePreviousToLandAndHullItemsKeepTheirSalvageShareOfEachItem() {
-        double kept = HullItemDrops.HULL_ITEM_SALVAGE_SHARE;
+        double kept = SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE;
         double lost = 1 - kept;
         assertEquals(0.5 * kept, basicShare("probe", 1f, items -> basics(items) >= 1), 0.02);
         assertEquals(1 - (0.4 * lost + 0.42 * lost * lost + 0.18 * lost * lost * lost), basicShare("station", 1f, items -> basics(items) >= 1), 0.02);
@@ -121,7 +121,7 @@ class SalvageSiteDropsTest {
         Random random = new Random(11L);
         long found = 0;
         for (int i = 0; i < TRIALS; i++) {
-            found += HullItemDrops.rollHullItemLoot(site, random, chances, definition -> true).items().stream().filter(counted).count();
+            found += SectionItemDrops.rollSectionItemLoot(site, random, chances, definition -> true).items().stream().filter(counted).count();
         }
         return found / (double) TRIALS;
     }
@@ -132,11 +132,11 @@ class SalvageSiteDropsTest {
                 .put(row(MILITARY, HullItemRows.MILITARY_SECTION, MILITARY_PREFIXES, MILITARY_SUFFIXES))
                 .put(uniqueRow("bridge_relic", "bridge", "HULL_PERCENT:4:6")));
         ItemChances rarer = ItemChances.BASE.plusRarityPercent(DropType.ITEM, 100f);
-        double keptHullItems = 1.78 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE;
+        double keptHullItems = 1.78 * SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE;
 
         assertEquals(0.0, share("station", 1f, items -> items.stream().anyMatch(item -> "bridge_relic".equals(item.definitionId()))), 0.0);
-        assertEquals(0.19 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE, hullItemsPerSite("station", ItemChances.BASE, item -> "bridge_relic".equals(item.definitionId())), 0.01);
-        assertEquals(0.38 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE, hullItemsPerSite("station", rarer, item -> "bridge_relic".equals(item.definitionId())), 0.01);
+        assertEquals(0.19 * SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE, hullItemsPerSite("station", ItemChances.BASE, item -> "bridge_relic".equals(item.definitionId())), 0.01);
+        assertEquals(0.38 * SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE, hullItemsPerSite("station", rarer, item -> "bridge_relic".equals(item.definitionId())), 0.01);
         assertEquals(keptHullItems, hullItemsPerSite("station", ItemChances.BASE, item -> true), 0.02);
         assertEquals(keptHullItems, hullItemsPerSite("station", rarer, item -> true), 0.02);
         assertEquals(0.0, hullItemsPerSite("research", rarer, item -> "bridge_relic".equals(item.definitionId())), 0.0);
@@ -153,7 +153,7 @@ class SalvageSiteDropsTest {
 
     @Test
     void aChanceMultiplierScalesEveryRoll() {
-        assertEquals(0.25 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE, basicShare("probe", 0.5f, items -> !items.isEmpty()), 0.02);
+        assertEquals(0.25 * SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE, basicShare("probe", 0.5f, items -> !items.isEmpty()), 0.02);
     }
 
     @Test
@@ -181,12 +181,12 @@ class SalvageSiteDropsTest {
         try (TestGame game = TestGame.open()) {
             game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, true);
             assertTrue(SalvageSiteDrops.hasRule("rat_abyss_research"));
-            assertEquals(1, rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().size());
-            assertEquals(0.5 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE, basicShare("probe", 1f, items -> !items.isEmpty()), 0.02);
+            assertEquals(1, rollSectionItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().size());
+            assertEquals(0.5 * SectionItemDrops.SECTION_ITEM_SALVAGE_SHARE, basicShare("probe", 1f, items -> !items.isEmpty()), 0.02);
 
             game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, false);
             assertFalse(SalvageSiteDrops.hasRule("rat_abyss_research"));
-            assertTrue(rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().isEmpty());
+            assertTrue(rollSectionItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().isEmpty());
             assertTrue(SalvageSiteDrops.hasRule("probe"));
         }
     }
@@ -306,7 +306,7 @@ class SalvageSiteDropsTest {
         assertTrue(SalvageSiteDrops.rollMaterials(null, new Random(1L), LootMultipliers.NONE).isEmpty());
     }
 
-    private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {
-        return HullItemDrops.rollHullItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
+    private static Loot rollSectionItemLoot(String siteId, Random random, ItemChances chances) {
+        return SectionItemDrops.rollSectionItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
     }
 }

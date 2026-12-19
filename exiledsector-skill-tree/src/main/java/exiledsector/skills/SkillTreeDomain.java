@@ -140,7 +140,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     public static final List<String> LOCALISED_HULLMODS = List.of(SkillConflictWarningHullMod.ID);
 
     public SkillTreeDomain() {
-        HullItemType.sections().forEach(section -> SlotItemEffect.register(SocketedItem.HULL_ITEM, section.id(), section::displayName));
+        HullItemType.sections().forEach(section -> SlotItemEffect.register(SocketedItem.SECTION_ITEM, section.id(), section::displayName));
         ItemStore.absorbStacksWith(MasterSchematic.STACK_ABSORBER);
     }
 

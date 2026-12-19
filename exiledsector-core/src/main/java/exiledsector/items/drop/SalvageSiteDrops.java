@@ -43,19 +43,19 @@ public final class SalvageSiteDrops {
     private static final Logger LOG = Logger.getLogger(SalvageSiteDrops.class);
     private static final AtomicReference<Map<String, Rule>> RULES = new AtomicReference<>(Map.of());
 
-    static final String HULL_ITEM_UNIQUE_CHANCE_COLUMN = "hullItemUniqueChance";
+    static final String SECTION_ITEM_UNIQUE_CHANCE_COLUMN = "hullItemUniqueChance";
     static final String SUBROUTINE_UNIQUE_CHANCE_COLUMN = "subroutineUniqueChance";
 
-    record Rule(List<Float> chances, float hullItemUniqueChance, float subroutineUniqueChance, int feedstockMin, int feedstockMax,
+    record Rule(List<Float> chances, float sectionItemUniqueChance, float subroutineUniqueChance, int feedstockMin, int feedstockMax,
                 boolean otherMod) {
 
-        float hullItemUniqueShareOfCascade() {
+        float sectionItemUniqueShareOfCascade() {
             float cascadeCount = expectedCascadeCount(chances);
-            return cascadeCount > 0f ? hullItemUniqueChance / cascadeCount : 0f;
+            return cascadeCount > 0f ? sectionItemUniqueChance / cascadeCount : 0f;
         }
 
         float uniqueChance(ItemDefinition unique) {
-            return unique.isSectionItem() ? hullItemUniqueChance : subroutineUniqueChance;
+            return unique.isSectionItem() ? sectionItemUniqueChance : subroutineUniqueChance;
         }
     }
 
@@ -95,7 +95,7 @@ public final class SalvageSiteDrops {
                 String feedstockMaxText = ModCsv.text(row, "feedstockMax");
                 int feedstockMin = feedstockMinText.isEmpty() ? 0 : Math.max(0, Integer.parseInt(feedstockMinText));
                 int feedstockMax = feedstockMaxText.isEmpty() ? feedstockMin : Math.max(feedstockMin, Integer.parseInt(feedstockMaxText));
-                loaded.put(siteId, new Rule(List.copyOf(chances), chanceIn(row, HULL_ITEM_UNIQUE_CHANCE_COLUMN),
+                loaded.put(siteId, new Rule(List.copyOf(chances), chanceIn(row, SECTION_ITEM_UNIQUE_CHANCE_COLUMN),
                         chanceIn(row, SUBROUTINE_UNIQUE_CHANCE_COLUMN), feedstockMin, feedstockMax, otherMod));
             } catch (NumberFormatException e) {
                 LOG.error("Skipping the salvage drop row for site " + siteId + ": " + e.getMessage());
@@ -124,7 +124,7 @@ public final class SalvageSiteDrops {
     }
 
     public static String uniqueChanceColumn(ItemDefinition unique) {
-        return unique.isSectionItem() ? HULL_ITEM_UNIQUE_CHANCE_COLUMN : SUBROUTINE_UNIQUE_CHANCE_COLUMN;
+        return unique.isSectionItem() ? SECTION_ITEM_UNIQUE_CHANCE_COLUMN : SUBROUTINE_UNIQUE_CHANCE_COLUMN;
     }
 
     public static Loot rollSite(String siteId, Random random, LootMultipliers multipliers) {

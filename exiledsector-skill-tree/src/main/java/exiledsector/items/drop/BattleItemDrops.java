@@ -24,15 +24,15 @@ import java.util.function.ToDoubleFunction;
 
 public final class BattleItemDrops {
 
-    static final String HULL_ITEM_RATE = "hull_item";
+    static final String SECTION_ITEM_RATE = "hull_item";
     static final float NODES_PER_DOUBLING = 30f;
     static final float BASE_TWO_MODIFIER_SHARE = 1f / 3f;
     static final float MAX_TWO_MODIFIER_SHARE = 0.75f;
     static final float BASE_UNIQUE_SHARE = 1f / 12f;
 
     public enum Drop {
-        MODS_1(HULL_ITEM_RATE, 1, DropType.HULL_ITEM),
-        MODS_2(HULL_ITEM_RATE, 2, DropType.HULL_ITEM),
+        MODS_1(SECTION_ITEM_RATE, 1, DropType.HULL_ITEM),
+        MODS_2(SECTION_ITEM_RATE, 2, DropType.HULL_ITEM),
         MASTER_SCHEMATIC("master_schematic", 0, DropType.SCHEMATIC);
 
         private final String rateId;
@@ -100,16 +100,16 @@ public final class BattleItemDrops {
         return loss.rules().multipliers().chances();
     }
 
-    public static Loot roll(Battle battle, Random random, Predicate<ItemDefinition> uniqueAllowed, boolean hullItemDropsOpen) {
+    public static Loot roll(Battle battle, Random random, Predicate<ItemDefinition> uniqueAllowed, boolean sectionItemDropsOpen) {
         if (battle == null || battle.isEmpty()) {
             return Loot.NONE;
         }
         List<ItemData> items = new ArrayList<>();
         List<ShipSchematic> schematics = new ArrayList<>();
-        List<HullItemType> kindsWithBasics = hullItemDropsOpen ? DroppableDefinitions.hullItemKindsWithBasics() : List.of();
+        List<HullItemType> kindsWithBasics = sectionItemDropsOpen ? DroppableDefinitions.sectionsWithBasics() : List.of();
         Map<DropType, Float> uniqueChances = new EnumMap<>(DropType.class);
         ToDoubleFunction<DropType> uniqueChanceOf = type -> uniqueChances.computeIfAbsent(type, uniqueType -> uniqueChance(battle, uniqueType));
-        for (Planned planned : plan(battle, kindsWithBasics, random, hullItemDropsOpen)) {
+        for (Planned planned : plan(battle, kindsWithBasics, random, sectionItemDropsOpen)) {
             if (planned.drop() == Drop.MASTER_SCHEMATIC) {
                 schematics.add(MasterSchematic.INSTANCE);
             } else {
@@ -125,7 +125,7 @@ public final class BattleItemDrops {
 
     private static ItemData rolledUnique(Battle battle, Planned planned, Random random, Predicate<ItemDefinition> uniqueAllowed,
                                          ToDoubleFunction<DropType> uniqueChanceOf) {
-        Predicate<ItemDefinition> candidates = DroppableDefinitions.uniqueHullItems(planned.kind(), uniqueAllowed);
+        Predicate<ItemDefinition> candidates = DroppableDefinitions.uniqueSectionItems(planned.kind(), uniqueAllowed);
         ItemDefinition unique = UniqueDropRoll.roll(random, uniqueChanceOf,
                 picker -> DroppableDefinitions.pickUniqueFromFaction(battle.uniqueFactionId(), picker, candidates));
         return unique == null ? null : ItemData.rolled(unique, random.nextLong());
@@ -134,7 +134,7 @@ public final class BattleItemDrops {
     private static ItemData rolledBasic(Planned planned, Random random) {
         int modifierCount = planned.drop().modifierCount();
         Predicate<ItemDefinition> holdsCount = candidate -> ItemRoller.canRollModifierCount(candidate, modifierCount);
-        ItemDefinition definition = planned.kind() == null ? DroppableDefinitions.pickHullItemBasic(random, holdsCount)
+        ItemDefinition definition = planned.kind() == null ? DroppableDefinitions.pickSectionItemBasic(random, holdsCount)
                 : DroppableDefinitions.pickBasicOfKind(planned.kind(), random, holdsCount);
         return definition == null ? null : ItemData.rolled(definition, random.nextLong(), ItemRoll.withModifierCount(modifierCount));
     }
@@ -143,12 +143,12 @@ public final class BattleItemDrops {
         return planned.overcharged() ? ItemOvercharge.overcharge(item, random) : item;
     }
 
-    static List<Planned> plan(Battle battle, List<HullItemType> kindsWithBasics, Random random, boolean hullItemDropsOpen) {
+    static List<Planned> plan(Battle battle, List<HullItemType> kindsWithBasics, Random random, boolean sectionItemDropsOpen) {
         List<Planned> planned = new ArrayList<>();
         float battleDeploymentPoints = battle.deploymentPoints();
         boolean anyOvercharging = battle.fleetLosses().stream().anyMatch(loss -> loss.rules().overchargesHullItems());
         for (Drop drop : Drop.values()) {
-            if (!allowed(drop, hullItemDropsOpen)) {
+            if (!allowed(drop, sectionItemDropsOpen)) {
                 continue;
             }
             Expected expected = Expected.NONE;
@@ -181,10 +181,10 @@ public final class BattleItemDrops {
         }
     }
 
-    static boolean allowed(Drop drop, boolean hullItemDropsOpen) {
+    static boolean allowed(Drop drop, boolean sectionItemDropsOpen) {
         return switch (drop) {
             case MASTER_SCHEMATIC -> MasterSchematic.required();
-            default -> hullItemDropsOpen;
+            default -> sectionItemDropsOpen;
         };
     }
 
@@ -208,15 +208,15 @@ public final class BattleItemDrops {
 
     static float uniqueChance(Battle battle, DropType uniqueType) {
         float battleDeploymentPoints = battle.deploymentPoints();
-        float hullItems = 0f;
+        float sectionItems = 0f;
         float uniques = 0f;
         for (FleetLoss loss : battle.fleetLosses()) {
-            float lossHullItems = plannedExpected(loss, Drop.MODS_1, battleDeploymentPoints, battle.levelScaledShare())
+            float lossSectionItems = plannedExpected(loss, Drop.MODS_1, battleDeploymentPoints, battle.levelScaledShare())
                     + plannedExpected(loss, Drop.MODS_2, battleDeploymentPoints, battle.levelScaledShare());
-            hullItems += lossHullItems;
-            uniques += lossHullItems * UniqueDropRoll.conversionChance(BASE_UNIQUE_SHARE, chancesOf(loss), uniqueType);
+            sectionItems += lossSectionItems;
+            uniques += lossSectionItems * UniqueDropRoll.conversionChance(BASE_UNIQUE_SHARE, chancesOf(loss), uniqueType);
         }
-        return hullItems > 0f ? uniques / hullItems : 0f;
+        return sectionItems > 0f ? uniques / sectionItems : 0f;
     }
 
     private static void addPlanned(List<Planned> planned, Drop drop, HullItemType kind, boolean overcharged, int count) {

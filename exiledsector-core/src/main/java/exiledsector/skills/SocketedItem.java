@@ -2,7 +2,7 @@ package exiledsector.skills;
 
 public interface SocketedItem {
 
-    String HULL_ITEM = "hull_item";
+    String SECTION_ITEM = "hull_item";
     String SUBROUTINE = "subroutine";
 
     String category();

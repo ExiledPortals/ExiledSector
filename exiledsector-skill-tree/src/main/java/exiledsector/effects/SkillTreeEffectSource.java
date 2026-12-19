@@ -48,7 +48,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     public static final SkillTreeEffectSource INSTANCE = new SkillTreeEffectSource();
     static final String MOD_ID_PREFIX = "exiledSector_skill_";
     static final String SUBROUTINE_MOD_ID_PART = "subroutine_";
-    static final String HULL_ITEM_MOD_ID_PART = "hullItem_";
+    static final String SECTION_ITEM_MOD_ID_PART = "hullItem_";
     static final String DOCTRINE_MOD_ID_PART = "doctrine_";
     static final Set<String> UNSCALED_NODE_TAGS = Set.of("logistics", "fleet_support", "campaign_only");
 
@@ -128,7 +128,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
             if (!parts.socketed().isEmpty()) {
                 Item socketed = ItemStore.lookup(shipData.getSocketedItem(node.node().getId()));
                 if (socketed instanceof HullItem hullItem) {
-                    String modIdPart = hullItem.socketCategory() == SocketedItem.HULL_ITEM ? HULL_ITEM_MOD_ID_PART : SUBROUTINE_MOD_ID_PART;
+                    String modIdPart = hullItem.socketCategory() == SocketedItem.SECTION_ITEM ? SECTION_ITEM_MOD_ID_PART : SUBROUTINE_MOD_ID_PART;
                     contributions.add(new EffectContribution(new HullItemOrigin(node, hullItem), modIdPrefix + modIdPart,
                             perSMod(parts.socketed(), sModCount), temporarySeconds, null, scaled, bonusScaled));
                 }

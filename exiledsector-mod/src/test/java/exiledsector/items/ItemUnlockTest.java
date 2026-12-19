@@ -69,19 +69,19 @@ class ItemUnlockTest {
 
     @Test
     void hullItemDropsOpenFromPlayerLevelOneUnlessTheSkillTreeIsSwitchedOff() {
-        assertFalse(SectionItemDropSetting.hullItemDropsOpen(0));
-        assertTrue(SectionItemDropSetting.hullItemDropsOpen(1));
-        assertFalse(SectionItemDropSetting.hullItemDropsOpen((SectorAPI) null));
+        assertFalse(SectionItemDropSetting.sectionItemDropsOpen(0));
+        assertTrue(SectionItemDropSetting.sectionItemDropsOpen(1));
+        assertFalse(SectionItemDropSetting.sectionItemDropsOpen((SectorAPI) null));
 
         SkillTreeSetting.setEnabledForTests(false);
-        assertFalse(SectionItemDropSetting.hullItemDropsOpen(50));
+        assertFalse(SectionItemDropSetting.sectionItemDropsOpen(50));
     }
 
     @Test
     void theHullUpgradesLevelSettingMovesTheSectionGate() {
         unlockHullItemsAtLevel(5);
-        assertFalse(SectionItemDropSetting.hullItemDropsOpen(4));
-        assertTrue(SectionItemDropSetting.hullItemDropsOpen(5));
+        assertFalse(SectionItemDropSetting.sectionItemDropsOpen(4));
+        assertTrue(SectionItemDropSetting.sectionItemDropsOpen(5));
     }
 
     @Test

@@ -52,20 +52,20 @@ public final class DroppableDefinitions {
         return pick(random, definition -> definition.hullItemType() == kind && !definition.unique() && filter.test(definition));
     }
 
-    public static ItemDefinition pickHullItemBasic(Random random) {
-        return pickHullItemBasic(random, definition -> true);
+    public static ItemDefinition pickSectionItemBasic(Random random) {
+        return pickSectionItemBasic(random, definition -> true);
     }
 
-    public static ItemDefinition pickHullItemBasic(Random random, Predicate<ItemDefinition> filter) {
-        List<HullItemType> kindsWithBasics = hullItemKindsWithBasics(filter);
+    public static ItemDefinition pickSectionItemBasic(Random random, Predicate<ItemDefinition> filter) {
+        List<HullItemType> kindsWithBasics = sectionsWithBasics(filter);
         return kindsWithBasics.isEmpty() ? null : pickBasicOfKind(kindsWithBasics.get(random.nextInt(kindsWithBasics.size())), random, filter);
     }
 
-    public static List<HullItemType> hullItemKindsWithBasics() {
-        return hullItemKindsWithBasics(definition -> true);
+    public static List<HullItemType> sectionsWithBasics() {
+        return sectionsWithBasics(definition -> true);
     }
 
-    private static List<HullItemType> hullItemKindsWithBasics(Predicate<ItemDefinition> filter) {
+    private static List<HullItemType> sectionsWithBasics(Predicate<ItemDefinition> filter) {
         List<HullItemType> kindsWithBasics = new ArrayList<>();
         for (HullItemType kind : HullItemType.sections()) {
             if (hasDroppableBasic(kind, filter)) {
@@ -75,7 +75,7 @@ public final class DroppableDefinitions {
         return kindsWithBasics;
     }
 
-    public static Predicate<ItemDefinition> uniqueHullItems(HullItemType kind, Predicate<ItemDefinition> allowedUniques) {
+    public static Predicate<ItemDefinition> uniqueSectionItems(HullItemType kind, Predicate<ItemDefinition> allowedUniques) {
         return candidate -> candidate.isSectionItem() && (kind == null || candidate.hullItemType() == kind) && allowedUniques.test(candidate);
     }
 
