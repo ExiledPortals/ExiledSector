@@ -56,9 +56,11 @@ class HullItemDropsTest {
             }
         }
 
-        assertEquals(0.375, itemCounts[0] / (double) TRIALS, 0.02);
-        assertEquals(0.5, itemCounts[1] / (double) TRIALS, 0.02);
-        assertEquals(0.125, itemCounts[2] / (double) TRIALS, 0.02);
+        double kept = HullItemDrops.HULL_ITEM_SALVAGE_SHARE;
+        double lost = 1 - kept;
+        assertEquals(0.5 * lost + 0.5 * lost * lost, itemCounts[0] / (double) TRIALS, 0.02);
+        assertEquals(0.5 * kept + 0.5 * 2 * kept * lost, itemCounts[1] / (double) TRIALS, 0.02);
+        assertEquals(0.5 * kept * kept, itemCounts[2] / (double) TRIALS, 0.02);
         assertEquals(HullItemDrops.REFIT_SCHEMATIC_SALVAGE_SHARE, schematicCount / (double) TRIALS, 0.02);
     }
 
@@ -97,8 +99,9 @@ class HullItemDropsTest {
             }
         }
 
-        assertEquals(0.375, counts.get(ItemKind.SHIELD_GENERATOR) / (double) TRIALS, 0.03);
-        assertEquals(0.375 * 1.4, counts.get(ItemKind.BRIDGE) / (double) TRIALS, 0.03);
+        double keptPerType = 1.5 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE / 2;
+        assertEquals(keptPerType, counts.get(ItemKind.SHIELD_GENERATOR) / (double) TRIALS, 0.03);
+        assertEquals(keptPerType * 1.4, counts.get(ItemKind.BRIDGE) / (double) TRIALS, 0.03);
     }
 
     @Test

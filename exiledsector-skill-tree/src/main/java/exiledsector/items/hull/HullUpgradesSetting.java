@@ -11,9 +11,9 @@ import java.util.List;
 
 public final class HullUpgradesSetting {
 
-    public static final String UNLOCK_LEVEL_FIELD_ID = "exiledSector_hullUpgradesUnlockLevel";
-    public static final int DEFAULT_UNLOCK_LEVEL = LevelGateSetting.DEFAULT_LEVEL;
-    public static final LevelGateSetting UNLOCK_LEVEL = new LevelGateSetting(UNLOCK_LEVEL_FIELD_ID);
+    public static final String UNLOCK_LEVEL_FIELD_ID = "exiledSector_hullItemDropLevel";
+    public static final int DEFAULT_UNLOCK_LEVEL = 1;
+    public static final LevelGateSetting UNLOCK_LEVEL = new LevelGateSetting(UNLOCK_LEVEL_FIELD_ID, DEFAULT_UNLOCK_LEVEL);
     public static final String POINTS_FIELD_ID = "exiledSector_hullUpgradePoints";
     public static final String REFIT_SCHEMATICS = "Refit Schematics";
     public static final String STAR_CHART_PROGRESS = "Star Chart Progress";

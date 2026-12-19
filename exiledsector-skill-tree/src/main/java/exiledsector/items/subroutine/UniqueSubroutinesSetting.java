@@ -5,8 +5,8 @@ import exiledsector.items.drop.LevelGateSetting;
 public final class UniqueSubroutinesSetting {
 
     public static final String UNLOCK_LEVEL_FIELD_ID = "exiledSector_uniqueSubroutinesUnlockLevel";
-    public static final int DEFAULT_UNLOCK_LEVEL = LevelGateSetting.DEFAULT_LEVEL;
-    public static final LevelGateSetting UNLOCK_LEVEL = new LevelGateSetting(UNLOCK_LEVEL_FIELD_ID);
+    public static final int DEFAULT_UNLOCK_LEVEL = 15;
+    public static final LevelGateSetting UNLOCK_LEVEL = new LevelGateSetting(UNLOCK_LEVEL_FIELD_ID, DEFAULT_UNLOCK_LEVEL);
 
     private UniqueSubroutinesSetting() {
     }

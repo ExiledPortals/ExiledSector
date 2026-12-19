@@ -88,10 +88,12 @@ class SalvageSiteDropsTest {
 
     @Test
     void eachExtraNeedsThePreviousToLandAndHullItemsKeepTheirSalvageShareOfEachItem() {
-        assertEquals(0.25, basicShare("probe", 1f, items -> basics(items) >= 1), 0.02);
-        assertEquals(0.6725, basicShare("station", 1f, items -> basics(items) >= 1), 0.02);
-        assertEquals(0.195, basicShare("station", 1f, items -> basics(items) >= 2), 0.02);
-        assertEquals(0.0225, basicShare("station", 1f, items -> basics(items) >= 3), 0.01);
+        double kept = HullItemDrops.HULL_ITEM_SALVAGE_SHARE;
+        double lost = 1 - kept;
+        assertEquals(0.5 * kept, basicShare("probe", 1f, items -> basics(items) >= 1), 0.02);
+        assertEquals(1 - (0.4 * lost + 0.42 * lost * lost + 0.18 * lost * lost * lost), basicShare("station", 1f, items -> basics(items) >= 1), 0.02);
+        assertEquals(0.42 * kept * kept + 0.18 * (3 * kept * kept * lost + kept * kept * kept), basicShare("station", 1f, items -> basics(items) >= 2), 0.02);
+        assertEquals(0.18 * kept * kept * kept, basicShare("station", 1f, items -> basics(items) >= 3), 0.01);
         assertEquals(0.0, basicShare("station", 1f, items -> basics(items) >= 4), 0.0);
     }
 
@@ -151,7 +153,7 @@ class SalvageSiteDropsTest {
 
     @Test
     void aChanceMultiplierScalesEveryRoll() {
-        assertEquals(0.125, basicShare("probe", 0.5f, items -> !items.isEmpty()), 0.02);
+        assertEquals(0.25 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE, basicShare("probe", 0.5f, items -> !items.isEmpty()), 0.02);
     }
 
     @Test
@@ -180,7 +182,7 @@ class SalvageSiteDropsTest {
             game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, true);
             assertTrue(SalvageSiteDrops.hasRule("rat_abyss_research"));
             assertEquals(1, rollHullItemLoot("rat_abyss_research", new Random(1L), ItemChances.BASE).items().size());
-            assertEquals(0.25, basicShare("probe", 1f, items -> !items.isEmpty()), 0.02);
+            assertEquals(0.5 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE, basicShare("probe", 1f, items -> !items.isEmpty()), 0.02);
 
             game.luna().set(SalvageSiteCompat.DROPS_FIELD_ID, false);
             assertFalse(SalvageSiteDrops.hasRule("rat_abyss_research"));

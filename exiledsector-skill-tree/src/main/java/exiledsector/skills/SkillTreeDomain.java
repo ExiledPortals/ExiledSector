@@ -56,7 +56,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemVolumes;
 import exiledsector.items.custody.HullPatternCustody;
 import exiledsector.items.custody.SectionCustody;
-import exiledsector.items.drop.MarketHullItems;
+import exiledsector.items.drop.MarketHullItemRemoval;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.hull.HullItemDataRules;
 import exiledsector.items.hull.HullUpgradeEffectSource;
@@ -184,7 +184,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<MarketStock> marketStocks() {
-        return List.of(SkillTreeLootSource.INSTANCE, HullUpgradeLootSource.INSTANCE);
+        return List.of(SkillTreeLootSource.INSTANCE);
     }
 
     @Override
@@ -247,7 +247,6 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         RootConduits.registerDrops();
         UniqueSubroutineRadii.load();
         NodeGrantLinks.install();
-        MarketHullItems.load();
     }
 
     @Override
@@ -275,6 +274,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcItems.clearCache();
         ConvertedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         HeldAnchorFinds.recordOnce(Global.getSector(), ShipSkillDataManager.all(), SocketCustody.ownedShipIds());
+        MarketHullItemRemoval.removeOnce(Global.getSector());
         ShipSections.clearCache();
         HullPatternActivity.reset();
         HullPatterns.markChanged();

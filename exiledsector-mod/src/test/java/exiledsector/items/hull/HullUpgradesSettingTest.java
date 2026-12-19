@@ -20,11 +20,11 @@ class HullUpgradesSettingTest {
     }
 
     @Test
-    void bothUnlockLevelsDefaultToFifteen() {
+    void hullItemsDropFromLevelOneAndUniqueSubroutinesFromLevelFifteenByDefault() {
         configure(null, null);
 
-        assertEquals(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, HullUpgradesSetting.unlockLevel());
-        assertEquals(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL, UniqueSubroutinesSetting.unlockLevel());
+        assertEquals(1, HullUpgradesSetting.unlockLevel());
+        assertEquals(15, UniqueSubroutinesSetting.unlockLevel());
     }
 
     @Test

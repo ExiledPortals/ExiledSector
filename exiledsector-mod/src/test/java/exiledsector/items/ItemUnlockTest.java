@@ -46,7 +46,7 @@ class ItemUnlockTest {
         intel = game.intelManager();
         when(sector.getStarSystems()).thenReturn(systems);
         player = mock(MutableCharacterStatsAPI.class);
-        when(player.getLevel()).thenReturn(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
+        when(player.getLevel()).thenReturn(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL);
         when(sector.getPlayerStats()).thenReturn(player);
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
@@ -68,9 +68,9 @@ class ItemUnlockTest {
     }
 
     @Test
-    void hullSocketsOpenAtLevelFifteenUnlessTheSkillTreeIsSwitchedOff() {
-        assertFalse(HullUpgradesSetting.hullItemDropsOpen(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1));
-        assertTrue(HullUpgradesSetting.hullItemDropsOpen(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL));
+    void hullItemDropsOpenFromPlayerLevelOneUnlessTheSkillTreeIsSwitchedOff() {
+        assertFalse(HullUpgradesSetting.hullItemDropsOpen(0));
+        assertTrue(HullUpgradesSetting.hullItemDropsOpen(1));
         assertFalse(HullUpgradesSetting.hullItemDropsOpen((SectorAPI) null));
 
         SkillTreeSetting.setEnabledForTests(false);
@@ -102,18 +102,27 @@ class ItemUnlockTest {
     }
 
     @Test
-    void uniquesNeverDropBeforePlayerLevelFifteenButBasicsAlwaysCan() {
-        when(player.getLevel()).thenReturn(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL - 1);
+    void uniqueSubroutinesNeverDropBeforePlayerLevelFifteenButUniqueHullItemsAndBasicsCanFromLevelOne() throws Exception {
+        TestItemRows.register(new JSONArray()
+                .put(HullItemRows.uniqueRow("open_unique", "crew_quarters", "HULL_MULT:4:6"))
+                .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
+                .put(ItemFixtures.subroutineRow("unique_subroutine", SubroutineKind.UNIQUE).put("unique", "true")));
+        when(player.getLevel()).thenReturn(1);
 
-        assertFalse(canDrop("open_unique"));
-        assertTrue(canDrop("basic"));
-
-        when(player.getLevel()).thenReturn(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL);
         assertTrue(canDrop("open_unique"));
+        assertTrue(canDrop("basic"));
+        assertFalse(canDrop("unique_subroutine"));
+
+        when(player.getLevel()).thenReturn(14);
+        assertFalse(canDrop("unique_subroutine"));
+
+        when(player.getLevel()).thenReturn(15);
+        assertTrue(canDrop("unique_subroutine"));
     }
 
     @Test
     void theStoryUnlockCheckIgnoresThePlayerLevelGate() {
+        unlockHullItemsAtLevel(15);
         when(player.getLevel()).thenReturn(1);
 
         assertTrue(ItemUnlock.unlockConditionMet(ItemDefinitions.get("open_unique"), sector));
