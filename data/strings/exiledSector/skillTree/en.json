@@ -709,8 +709,6 @@
     "settings.hullItems.dropLevel.name": "Hull Item Drops From Player Level",
     "settings.hullItems.dropLevel.tooltip": "Player level at which hull items start dropping.",
     "masterSchematic.tooltip.storage": "Opening Socket Items or a locked skill tree moves this from your cargo into storage.",
-    "hullItem.target.line": "Targets this ship's {section} item.",
-    "hullItem.target.choices": "Can target: {sections}",
     "hullItem.requirement.req_crewed": "Crewed ships only",
     "hullItem.requirement.req_automated": "Automated ships only",
     "hullItem.requirement.req_no_phase": "Non-phase ships only",

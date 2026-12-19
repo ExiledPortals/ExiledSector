@@ -33,7 +33,7 @@ Status: built 2026-12-19, apart from the circular Stable Location icon copy and 
 - Hull items in the skill tree follow the socket custody rules: a sold or scuttled ship returns them to storage, a lost ship that isn't recovered destroys them, a recovered ship keeps them. Section custody (`SectionCustody`, `HullPatternCustody`, `SectionFitMigration`, the sections part of `IndustrialEvolutionHeldShips`) goes.
 - Socketing checks flux reservation on the ship, as the socket editor already does for subroutines (`FluxReservationPreview`).
 - Effects come from the skill tree effect source, as subroutines do. Hull-size lines (`frigate/destroyer/cruiser/capital`) still scale to the ship's size.
-- `SocketedItemScaling` keeps its modes. A TARGETED item (Extended Warranty) aims at the hull item of its target section socketed in the same tree. `<SECTION>_ITEM_EFFECT_PERCENT` scales the hull item of that section.
+- `SocketedItemScaling` scales every hull item or one `HullItemType`, by effect or by drawbacks. `HullItemTypeEffect` gives each type its effect (`<SECTION>_ITEM_EFFECT_PERCENT`, `SUBROUTINE_EFFECT_PERCENT`, `DOCTRINE_ARCHIVE_EFFECT_PERCENT`). Targeting is gone: the Extended Warranty rolls 1-100% `SOCKETED_HULL_ITEM_EFFECT_PERCENT`.
 - The officer skill Component Tuning (`SOCKETED_HULL_ITEM_EFFECT_PERCENT`) scales the hull items socketed in its officer's ship. Its text changes from sections to sockets.
 - NPC trees still pass through empty sockets and never fill them, so NPC power doesn't change.
 - Item storage shows "Socketed in {ship}" for hull items as it does for subroutines, in place of "Installed in {ship}… right-click its section". The section filter chips stay. The anchor type filter is revisited for Stable Locations.

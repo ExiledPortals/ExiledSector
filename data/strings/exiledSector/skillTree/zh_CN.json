@@ -1660,8 +1660,6 @@
     "settings.hullUpgrades.header": "船体物品",
     "settings.hullItems.dropLevel.name": "船体物品掉落起始等级",
     "settings.hullItems.dropLevel.tooltip": "船体物品开始掉落时的玩家等级。",
-    "hullItem.target.line": "目标：本舰{section}物品。",
-    "hullItem.target.choices": "可选目标：{sections}",
     "hullItem.requirement.req_crewed": "仅限有船员的舰船",
     "hullItem.requirement.req_automated": "仅限自动化舰船",
     "hullItem.requirement.req_no_phase": "仅限非相位舰船",

@@ -1,6 +1,7 @@
 package exiledsector.skills;
 
 import exiledsector.i18n.StyledText;
+import exiledsector.items.HullItemType;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -8,37 +9,54 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public record SocketedItemScaling(Scope scope, SocketedItem.Category category, String slotId) implements EffectBacking {
+public final class SocketedItemScaling implements EffectBacking {
 
     public enum Scope {
-        ALL, TARGETED, SLOT, DRAWBACKS
+        EFFECT, DRAWBACKS
     }
 
-    private record SlotKey(SocketedItem.Category category, String slotId) {
+    private static final List<HullItemType> EVERY_HULL_ITEM_TYPE = List.of(HullItemType.values());
+
+    private final Scope scope;
+    private final List<HullItemType> scaledTypes;
+
+    private SocketedItemScaling(Scope scope, List<HullItemType> scaledTypes) {
+        this.scope = scope;
+        this.scaledTypes = scaledTypes;
     }
 
-    private record Percents(Map<SocketedItem.Category, Float> all, Map<SocketedItem.Category, Float> drawbacks, Map<SlotKey, Float> targeted, Map<SlotKey, Float> slotScoped) {
+    public static SocketedItemScaling ofAllHullItems(Scope scope) {
+        return new SocketedItemScaling(scope, EVERY_HULL_ITEM_TYPE);
+    }
+
+    public static SocketedItemScaling ofType(Scope scope, HullItemType hullItemType) {
+        return new SocketedItemScaling(scope, List.of(hullItemType));
+    }
+
+    public Scope scope() {
+        return scope;
+    }
+
+    public List<HullItemType> scaledTypes() {
+        return scaledTypes;
+    }
+
+    private record Percents(Map<HullItemType, Float> effectByType, Map<HullItemType, Float> drawbacksByType) {
 
         boolean none() {
-            return all.isEmpty() && drawbacks.isEmpty() && targeted.isEmpty() && slotScoped.isEmpty();
+            return effectByType.isEmpty() && drawbacksByType.isEmpty();
         }
 
-        float forItem(SocketedItem item) {
-            SlotKey key = new SlotKey(item.category(), item.slotId());
-            return all.getOrDefault(item.category(), 0f) + targeted.getOrDefault(key, 0f) + slotScoped.getOrDefault(key, 0f);
+        float effectFor(SocketedItem item) {
+            return effectByType.getOrDefault(item.hullItemType(), 0f);
         }
 
         float drawbacksFor(SocketedItem item) {
-            return drawbacks.getOrDefault(item.category(), 0f);
+            return drawbacksByType.getOrDefault(item.hullItemType(), 0f);
         }
-    }
-
-    public SocketedItemScaling(Scope scope, SocketedItem.Category category) {
-        this(scope, category, null);
     }
 
     @Override
@@ -69,37 +87,28 @@ public record SocketedItemScaling(Scope scope, SocketedItem.Category category, S
     }
 
     private static Percents percents(List<EffectContribution> contributions) {
-        Map<SocketedItem.Category, Float> all = new EnumMap<>(SocketedItem.Category.class);
-        Map<SocketedItem.Category, Float> drawbacks = new EnumMap<>(SocketedItem.Category.class);
-        Map<SlotKey, Float> targeted = new HashMap<>();
-        Map<SlotKey, Float> slotScoped = new HashMap<>();
+        Map<HullItemType, Float> effectByType = new EnumMap<>(HullItemType.class);
+        Map<HullItemType, Float> drawbacksByType = new EnumMap<>(HullItemType.class);
         for (EffectContribution contribution : contributions) {
             if (!contribution.permanent()) {
                 continue;
             }
-            String targetSlotId = contribution.origin() instanceof SocketedItem item ? item.targetSlotId() : null;
             for (SkillTypeEffect effect : contribution.effects()) {
                 SocketedItemScaling scaling = effect.effect().socketedItemScaling();
                 if (scaling == null) {
                     continue;
                 }
-                switch (scaling.scope()) {
-                    case ALL -> all.merge(scaling.category(), effect.magnitude(), Float::sum);
-                    case DRAWBACKS -> drawbacks.merge(scaling.category(), effect.magnitude(), Float::sum);
-                    case SLOT -> slotScoped.merge(new SlotKey(scaling.category(), scaling.slotId()), effect.magnitude(), Float::sum);
-                    case TARGETED -> {
-                        if (targetSlotId != null) {
-                            targeted.merge(new SlotKey(scaling.category(), targetSlotId), effect.magnitude(), Float::sum);
-                        }
-                    }
+                Map<HullItemType, Float> percentByType = scaling.scope() == Scope.DRAWBACKS ? drawbacksByType : effectByType;
+                for (HullItemType scaledType : scaling.scaledTypes()) {
+                    percentByType.merge(scaledType, effect.magnitude(), Float::sum);
                 }
             }
         }
-        return new Percents(all, drawbacks, targeted, slotScoped);
+        return new Percents(effectByType, drawbacksByType);
     }
 
     private static EffectContribution scaled(EffectContribution contribution, SocketedItem item, Percents percents) {
-        float itemPercent = percents.forItem(item);
+        float itemPercent = percents.effectFor(item);
         float drawbackPercent = percents.drawbacksFor(item);
         if (itemPercent == 0f && drawbackPercent == 0f) {
             return contribution;

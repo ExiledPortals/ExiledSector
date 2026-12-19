@@ -166,6 +166,12 @@ effect|ARMOR_PERCENT_PER_LOW_TECH_AFFINITY|12.5	0	<good>12.5%</good> increased a
 effect|ARMOR_PERCENT_PER_LOW_TECH_AFFINITY|100.0	0	<good>100%</good> increased armor for every <hl>10</hl> Low Tech Affinity.
 effect|ARMOR_PERCENT_PER_LOW_TECH_AFFINITY|-10.0	0	<bad>10%</bad> reduced armor for every <hl>10</hl> Low Tech Affinity.
 effect|ARMOR_PERCENT_PER_LOW_TECH_AFFINITY|-12.5	0	<bad>12.5%</bad> reduced armor for every <hl>10</hl> Low Tech Affinity.
+effect|ARMOR_PLATING_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Armor Plating items.
+effect|ARMOR_PLATING_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Armor Plating items.
+effect|ARMOR_PLATING_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Armor Plating items.
+effect|ARMOR_PLATING_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Armor Plating items.
+effect|ARMOR_PLATING_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Armor Plating items.
+effect|ARMOR_PLATING_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Armor Plating items.
 effect|AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT|1.0	0	On hulls with Augmented Systems, <good>1%</good> reduced effect of the high-flux top speed and rate of fire penalties.
 effect|AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT|10.0	0	On hulls with Augmented Systems, <good>10%</good> reduced effect of the high-flux top speed and rate of fire penalties.
 effect|AUGMENTED_FLUX_SCALED_PENALTY_REDUCTION_PERCENT|12.5	0	On hulls with Augmented Systems, <good>12.5%</good> reduced effect of the high-flux top speed and rate of fire penalties.
@@ -796,6 +802,12 @@ effect|BREAK_PROBABILITY_PERCENT|12.5	1	<good>12.5%</good> increased chance of t
 effect|BREAK_PROBABILITY_PERCENT|100.0	1	<good>100%</good> increased chance of this ship breaking apart when destroyed.
 effect|BREAK_PROBABILITY_PERCENT|-10.0	1	<bad>10%</bad> reduced chance of this ship breaking apart when destroyed.
 effect|BREAK_PROBABILITY_PERCENT|-12.5	1	<bad>12.5%</bad> reduced chance of this ship breaking apart when destroyed.
+effect|BRIDGE_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Bridge items.
+effect|BRIDGE_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Bridge items.
+effect|BRIDGE_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Bridge items.
+effect|BRIDGE_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Bridge items.
+effect|BRIDGE_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Bridge items.
+effect|BRIDGE_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Bridge items.
 effect|BURN_LEVEL_FLAT|1.0	0	<good>+1</good> to max burn level.
 effect|BURN_LEVEL_FLAT|10.0	0	<good>+10</good> to max burn level.
 effect|BURN_LEVEL_FLAT|12.5	0	<good>+12.5</good> to max burn level.
@@ -970,6 +982,12 @@ effect|CREW_LOSS_PERCENT_PER_SHROUDED|12.5	1	<good>12.5%</good> increased crew c
 effect|CREW_LOSS_PERCENT_PER_SHROUDED|100.0	1	<good>100%</good> increased crew casualties for each Shrouded hullmod or node.
 effect|CREW_LOSS_PERCENT_PER_SHROUDED|-10.0	1	<bad>10%</bad> reduced crew casualties for each Shrouded hullmod or node.
 effect|CREW_LOSS_PERCENT_PER_SHROUDED|-12.5	1	<bad>12.5%</bad> reduced crew casualties for each Shrouded hullmod or node.
+effect|CREW_QUARTERS_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Crew items.
+effect|CREW_QUARTERS_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Crew items.
+effect|CREW_QUARTERS_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Crew items.
+effect|CREW_QUARTERS_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Crew items.
+effect|CREW_QUARTERS_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Crew items.
+effect|CREW_QUARTERS_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Crew items.
 effect|CREW_SALARY_MULT|1.0	1	<good>1%</good> more monthly crew salaries.
 effect|CREW_SALARY_MULT|10.0	1	<good>10%</good> more monthly crew salaries.
 effect|CREW_SALARY_MULT|12.5	1	<good>12.5%</good> more monthly crew salaries.
@@ -1324,6 +1342,12 @@ effect|DMOD_EFFECT_MULT_PER_DMOD|12.5	1	<good>12.5%</good> more negative effects
 effect|DMOD_EFFECT_MULT_PER_DMOD|100.0	1	<good>100%</good> more negative effects from d-mods for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|DMOD_EFFECT_MULT_PER_DMOD|-10.0	1	<bad>10%</bad> less negative effects from d-mods for each d-mod, up to a maximum of <hl>5</hl> d-mods.
 effect|DMOD_EFFECT_MULT_PER_DMOD|-12.5	1	<bad>12.5%</bad> less negative effects from d-mods for each d-mod, up to a maximum of <hl>5</hl> d-mods.
+effect|DOCTRINE_ARCHIVE_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Doctrine Archives.
+effect|DOCTRINE_ARCHIVE_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Doctrine Archives.
+effect|DOCTRINE_ARCHIVE_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Doctrine Archives.
+effect|DOCTRINE_ARCHIVE_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Doctrine Archives.
+effect|DOCTRINE_ARCHIVE_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Doctrine Archives.
+effect|DOCTRINE_ARCHIVE_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Doctrine Archives.
 effect|DYNAMIC_GRID_ENERGY_WEAPON_BONUS_PERCENT|1.0	0	Once shields have been down for <hl>0.75/1.1/2/3</hl> seconds while not venting or overloaded, <good>1%</good> increased energy weapon rate of fire and <good>1%</good> reduced energy weapon flux cost.
 effect|DYNAMIC_GRID_ENERGY_WEAPON_BONUS_PERCENT|10.0	0	Once shields have been down for <hl>0.75/1.1/2/3</hl> seconds while not venting or overloaded, <good>10%</good> increased energy weapon rate of fire and <good>10%</good> reduced energy weapon flux cost.
 effect|DYNAMIC_GRID_ENERGY_WEAPON_BONUS_PERCENT|12.5	0	Once shields have been down for <hl>0.75/1.1/2/3</hl> seconds while not venting or overloaded, <good>12.5%</good> increased energy weapon rate of fire and <good>12.5%</good> reduced energy weapon flux cost.
@@ -1570,6 +1594,12 @@ effect|ENGINE_DURABILITY_PERCENT|12.5	0	<good>12.5%</good> increased engine dura
 effect|ENGINE_DURABILITY_PERCENT|100.0	0	<good>100%</good> increased engine durability.
 effect|ENGINE_DURABILITY_PERCENT|-10.0	0	<bad>10%</bad> reduced engine durability.
 effect|ENGINE_DURABILITY_PERCENT|-12.5	0	<bad>12.5%</bad> reduced engine durability.
+effect|ENGINE_ROOM_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Engine items.
+effect|ENGINE_ROOM_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Engine items.
+effect|ENGINE_ROOM_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Engine items.
+effect|ENGINE_ROOM_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Engine items.
+effect|ENGINE_ROOM_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Engine items.
+effect|ENGINE_ROOM_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Engine items.
 effect|ENTROPY_PROJECTOR_ARCS_FLAT|1.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>1</good> arc dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 effect|ENTROPY_PROJECTOR_ARCS_FLAT|10.0	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>10</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
 effect|ENTROPY_PROJECTOR_ARCS_FLAT|12.5	0	Every <hl>10</hl> seconds, strikes the nearest enemy ship within <hl>1000</hl> su with <good>12.5</good> arcs, each dealing <hl>300</hl> energy and <hl>400</hl> EMP damage, unless this ship is phased. Does not affect strikecraft.
@@ -1894,6 +1924,12 @@ effect|FLEET_CORONA_RESISTANCE_MULT|12.5	0	Ships in your fleet have <good>12.5%<
 effect|FLEET_CORONA_RESISTANCE_MULT|100.0	0	Ships in your fleet have <good>100%</good> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
 effect|FLEET_CORONA_RESISTANCE_MULT|-10.0	0	Ships in your fleet have <good>-10%</good> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
 effect|FLEET_CORONA_RESISTANCE_MULT|-12.5	0	Ships in your fleet have <good>-12.5%</good> less combat readiness loss from being in a solar corona or a deep hyperspace storm.
+effect|FLIGHT_DECK_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Hangar items.
+effect|FLIGHT_DECK_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Hangar items.
+effect|FLIGHT_DECK_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Hangar items.
+effect|FLIGHT_DECK_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Hangar items.
+effect|FLIGHT_DECK_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Hangar items.
+effect|FLIGHT_DECK_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Hangar items.
 effect|FLUX_BOOSTER_MANEUVERABILITY_PERCENT|1.0	0	While venting, up to <good>1%</good> increased top speed and turn rate and <good>2%</good> increased acceleration, scaling with flux level when the vent began.
 effect|FLUX_BOOSTER_MANEUVERABILITY_PERCENT|10.0	0	While venting, up to <good>10%</good> increased top speed and turn rate and <good>20%</good> increased acceleration, scaling with flux level when the vent began.
 effect|FLUX_BOOSTER_MANEUVERABILITY_PERCENT|12.5	0	While venting, up to <good>12.5%</good> increased top speed and turn rate and <good>25%</good> increased acceleration, scaling with flux level when the vent began.
@@ -3424,6 +3460,12 @@ effect|PHASE_CLOAK_UPKEEP_WITHOUT_CAPTAIN_MULT|12.5	1	<good>12.5%</good> more ph
 effect|PHASE_CLOAK_UPKEEP_WITHOUT_CAPTAIN_MULT|100.0	1	<good>100%</good> more phase cloak flux upkeep while this ship has no captain.
 effect|PHASE_CLOAK_UPKEEP_WITHOUT_CAPTAIN_MULT|-10.0	1	<bad>10%</bad> less phase cloak flux upkeep while this ship has no captain.
 effect|PHASE_CLOAK_UPKEEP_WITHOUT_CAPTAIN_MULT|-12.5	1	<bad>12.5%</bad> less phase cloak flux upkeep while this ship has no captain.
+effect|PHASE_COIL_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Phase Coil items.
+effect|PHASE_COIL_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Phase Coil items.
+effect|PHASE_COIL_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Phase Coil items.
+effect|PHASE_COIL_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Phase Coil items.
+effect|PHASE_COIL_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Phase Coil items.
+effect|PHASE_COIL_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Phase Coil items.
 effect|PHASE_ENTRY_AFTERIMAGE_SECONDS_FLAT|1.0	0	When this ship enters phase, it leaves an afterimage that draws enemy fire for <good>1</good> seconds.
 effect|PHASE_ENTRY_AFTERIMAGE_SECONDS_FLAT|10.0	0	When this ship enters phase, it leaves an afterimage that draws enemy fire for <good>10</good> seconds.
 effect|PHASE_ENTRY_AFTERIMAGE_SECONDS_FLAT|12.5	0	When this ship enters phase, it leaves an afterimage that draws enemy fire for <good>12.5</good> seconds.
@@ -3592,6 +3634,12 @@ effect|RATE_OF_FIRE_AURA_MULT|12.5	0	Enemy ships within <hl>1000</hl> su have <g
 effect|RATE_OF_FIRE_AURA_MULT|100.0	0	Enemy ships within <hl>1000</hl> su have <good>100/200/300/400%</good> less weapon rate of fire.
 effect|RATE_OF_FIRE_AURA_MULT|-10.0	0	Enemy ships within <hl>1000</hl> su have <good>-10/-20/-30/-40%</good> less weapon rate of fire.
 effect|RATE_OF_FIRE_AURA_MULT|-12.5	0	Enemy ships within <hl>1000</hl> su have <good>-12.5/-25/-37.5/-50%</good> less weapon rate of fire.
+effect|REACTOR_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Reactor items.
+effect|REACTOR_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Reactor items.
+effect|REACTOR_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Reactor items.
+effect|REACTOR_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Reactor items.
+effect|REACTOR_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Reactor items.
+effect|REACTOR_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Reactor items.
 effect|RECOVERED_HULL_AND_CR_FLAT|1.0	0	When recovered after the battle, starts with <good>1%</good> to <good>21%</good> hull integrity and combat readiness.
 effect|RECOVERED_HULL_AND_CR_FLAT|10.0	0	When recovered after the battle, starts with <good>10%</good> to <good>30%</good> hull integrity and combat readiness.
 effect|RECOVERED_HULL_AND_CR_FLAT|12.5	0	When recovered after the battle, starts with <good>12.5%</good> to <good>32.5%</good> hull integrity and combat readiness.
@@ -4210,6 +4258,12 @@ effect|SHIELD_EMP_TO_ENERGY_PERCENT|12.5	0	<good>12.5%</good> of EMP damage this
 effect|SHIELD_EMP_TO_ENERGY_PERCENT|100.0	0	<good>100%</good> of EMP damage this ship deals to shields is converted to energy damage.
 effect|SHIELD_EMP_TO_ENERGY_PERCENT|-10.0	0	<good>-10%</good> of EMP damage this ship deals to shields is converted to energy damage.
 effect|SHIELD_EMP_TO_ENERGY_PERCENT|-12.5	0	<good>-12.5%</good> of EMP damage this ship deals to shields is converted to energy damage.
+effect|SHIELD_GENERATOR_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Shield Generator items.
+effect|SHIELD_GENERATOR_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Shield Generator items.
+effect|SHIELD_GENERATOR_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Shield Generator items.
+effect|SHIELD_GENERATOR_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Shield Generator items.
+effect|SHIELD_GENERATOR_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Shield Generator items.
+effect|SHIELD_GENERATOR_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Shield Generator items.
 effect|SHIELD_PIERCE_CHANCE_MULT|1.0	1	<good>1%</good> more chance for shields to be pierced by EMP arcs.
 effect|SHIELD_PIERCE_CHANCE_MULT|10.0	1	<good>10%</good> more chance for shields to be pierced by EMP arcs.
 effect|SHIELD_PIERCE_CHANCE_MULT|12.5	1	<good>12.5%</good> more chance for shields to be pierced by EMP arcs.
@@ -4324,18 +4378,6 @@ effect|SOCKETED_HULL_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased eff
 effect|SOCKETED_HULL_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of hull items.
 effect|SOCKETED_HULL_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of hull items.
 effect|SOCKETED_HULL_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of hull items.
-effect|SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT|1.0	1	<good>1%</good> increased effect of subroutine drawbacks.
-effect|SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT|10.0	1	<good>10%</good> increased effect of subroutine drawbacks.
-effect|SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT|12.5	1	<good>12.5%</good> increased effect of subroutine drawbacks.
-effect|SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT|100.0	1	<good>100%</good> increased effect of subroutine drawbacks.
-effect|SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT|-10.0	1	<bad>10%</bad> reduced effect of subroutine drawbacks.
-effect|SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT|-12.5	1	<bad>12.5%</bad> reduced effect of subroutine drawbacks.
-effect|SOCKETED_SUBROUTINE_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of subroutines.
-effect|SOCKETED_SUBROUTINE_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of subroutines.
-effect|SOCKETED_SUBROUTINE_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of subroutines.
-effect|SOCKETED_SUBROUTINE_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of subroutines.
-effect|SOCKETED_SUBROUTINE_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of subroutines.
-effect|SOCKETED_SUBROUTINE_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of subroutines.
 effect|SOLARIS_OVERDRIVE_PROJECTILE_SPEED_PERCENT|1.0	0	<good>1%</good> increased weapon projectile speed for those seconds.
 effect|SOLARIS_OVERDRIVE_PROJECTILE_SPEED_PERCENT|10.0	0	<good>10%</good> increased weapon projectile speed for those seconds.
 effect|SOLARIS_OVERDRIVE_PROJECTILE_SPEED_PERCENT|12.5	0	<good>12.5%</good> increased weapon projectile speed for those seconds.
@@ -4510,6 +4552,18 @@ effect|STRIKECRAFT_WING_OP_COST_FLAT|12.5	1	<good>+12.5</good> to ordnance point
 effect|STRIKECRAFT_WING_OP_COST_FLAT|100.0	1	<good>+100</good> to ordnance point cost of strikecraft wings.
 effect|STRIKECRAFT_WING_OP_COST_FLAT|-10.0	1	<bad>-10</bad> to ordnance point cost of strikecraft wings.
 effect|STRIKECRAFT_WING_OP_COST_FLAT|-12.5	1	<bad>-12.5</bad> to ordnance point cost of strikecraft wings.
+effect|SUBROUTINE_DRAWBACK_EFFECT_PERCENT|1.0	1	<good>1%</good> increased effect of subroutine drawbacks.
+effect|SUBROUTINE_DRAWBACK_EFFECT_PERCENT|10.0	1	<good>10%</good> increased effect of subroutine drawbacks.
+effect|SUBROUTINE_DRAWBACK_EFFECT_PERCENT|12.5	1	<good>12.5%</good> increased effect of subroutine drawbacks.
+effect|SUBROUTINE_DRAWBACK_EFFECT_PERCENT|100.0	1	<good>100%</good> increased effect of subroutine drawbacks.
+effect|SUBROUTINE_DRAWBACK_EFFECT_PERCENT|-10.0	1	<bad>10%</bad> reduced effect of subroutine drawbacks.
+effect|SUBROUTINE_DRAWBACK_EFFECT_PERCENT|-12.5	1	<bad>12.5%</bad> reduced effect of subroutine drawbacks.
+effect|SUBROUTINE_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of subroutines.
+effect|SUBROUTINE_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of subroutines.
+effect|SUBROUTINE_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of subroutines.
+effect|SUBROUTINE_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of subroutines.
+effect|SUBROUTINE_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of subroutines.
+effect|SUBROUTINE_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of subroutines.
 effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|1.0	0	Missile and synergy weapons fire and reload <good>1%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
 effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|10.0	0	Missile and synergy weapons fire and reload <good>10%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
 effect|SUPERCONDUCTING_CONDUITS_FIRE_RATE_MULT|12.5	0	Missile and synergy weapons fire and reload <good>12.5%</good> faster. The bonus shrinks in proportion when they cost more than <hl>10/20/40/80</hl> ordnance points in total, down to <hl>1/3</hl> of it.
@@ -4636,12 +4690,6 @@ effect|SYSTEM_COOLDOWN_PERCENT|12.5	1	<good>12.5%</good> increased ship system c
 effect|SYSTEM_COOLDOWN_PERCENT|100.0	1	<good>100%</good> increased ship system cooldown.
 effect|SYSTEM_COOLDOWN_PERCENT|-10.0	1	<bad>10%</bad> reduced ship system cooldown.
 effect|SYSTEM_COOLDOWN_PERCENT|-12.5	1	<bad>12.5%</bad> reduced ship system cooldown.
-effect|TARGETED_HULL_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of the targeted hull item.
-effect|TARGETED_HULL_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of the targeted hull item.
-effect|TARGETED_HULL_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of the targeted hull item.
-effect|TARGETED_HULL_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of the targeted hull item.
-effect|TARGETED_HULL_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of the targeted hull item.
-effect|TARGETED_HULL_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of the targeted hull item.
 effect|TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT|1.0	0	<good>1%</good> increased flux dissipation during Terminal Descent.
 effect|TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT|10.0	0	<good>10%</good> increased flux dissipation during Terminal Descent.
 effect|TERMINAL_DESCENT_FLUX_DISSIPATION_PERCENT|12.5	0	<good>12.5%</good> increased flux dissipation during Terminal Descent.
@@ -4972,6 +5020,12 @@ effect|WEAPON_MALFUNCTION_PERCENT|12.5	1	<good>12.5%</good> increased weapon mal
 effect|WEAPON_MALFUNCTION_PERCENT|100.0	1	<good>100%</good> increased weapon malfunction chance.
 effect|WEAPON_MALFUNCTION_PERCENT|-10.0	1	<bad>10%</bad> reduced weapon malfunction chance.
 effect|WEAPON_MALFUNCTION_PERCENT|-12.5	1	<bad>12.5%</bad> reduced weapon malfunction chance.
+effect|WEAPON_MOUNT_ITEM_EFFECT_PERCENT|1.0	0	<good>1%</good> increased effect of Weapon Mount items.
+effect|WEAPON_MOUNT_ITEM_EFFECT_PERCENT|10.0	0	<good>10%</good> increased effect of Weapon Mount items.
+effect|WEAPON_MOUNT_ITEM_EFFECT_PERCENT|12.5	0	<good>12.5%</good> increased effect of Weapon Mount items.
+effect|WEAPON_MOUNT_ITEM_EFFECT_PERCENT|100.0	0	<good>100%</good> increased effect of Weapon Mount items.
+effect|WEAPON_MOUNT_ITEM_EFFECT_PERCENT|-10.0	0	<bad>10%</bad> reduced effect of Weapon Mount items.
+effect|WEAPON_MOUNT_ITEM_EFFECT_PERCENT|-12.5	0	<bad>12.5%</bad> reduced effect of Weapon Mount items.
 effect|WEAPON_PROJECTILE_SPEED_MULT|1.0	0	<good>1%</good> more weapon projectile speed.
 effect|WEAPON_PROJECTILE_SPEED_MULT|10.0	0	<good>10%</good> more weapon projectile speed.
 effect|WEAPON_PROJECTILE_SPEED_MULT|12.5	0	<good>12.5%</good> more weapon projectile speed.

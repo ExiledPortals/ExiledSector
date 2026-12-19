@@ -21,11 +21,10 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.SocketedItem;
 import exiledsector.skills.SocketedItemScaling;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
-import exiledsector.skills.skilleffect.special.SlotItemEffect;
+import exiledsector.skills.skilleffect.special.HullItemTypeEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -38,7 +37,6 @@ import java.util.List;
 import static exiledsector.skills.TestTrees.placed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HullItemEffectsTest {
@@ -55,17 +53,15 @@ class HullItemEffectsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        SlotItemEffect platingItemEffect = SlotItemEffect.register(HullItemType.ARMOR_PLATING.id(),
-                HullItemType.ARMOR_PLATING::displayName);
         SkillTree.registerType(type("socket_type", SkillTier.SOCKET, DefenseSkillEffect.HULL_PERCENT, 2f));
         SkillTree.registerType(type("tuning", SkillTier.SMALL, SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f));
-        SkillTree.registerType(type("plating_focus", SkillTier.SMALL, platingItemEffect, 50f));
+        SkillTree.registerType(type("plating_focus", SkillTier.SMALL, HullItemTypeEffect.of(HullItemType.ARMOR_PLATING), 50f));
         firstSocket = placed("socket_1", "socket_type", 0f, 0f);
         secondSocket = placed("socket_2", "socket_type", 9000f, 0f);
         tuning = placed("tuning", "tuning", 18000f, 0f);
         platingFocus = placed("plating_focus", "plating_focus", 27000f, 0f);
         JSONArray rows = new JSONArray()
-                .put(HullItemRows.uniqueRow("warranty", "bridge", "TARGETED_HULL_ITEM_EFFECT_PERCENT:100:100"))
+                .put(HullItemRows.uniqueRow("warranty", "bridge", "HULL_PERCENT:1:1; SOCKETED_HULL_ITEM_EFFECT_PERCENT:100:100"))
                 .put(HullItemRows.uniqueRow("tally", "reactor", "HIGHEST_AFFINITY_FLAT_PER_S_MOD:1:1"));
         for (HullItemType section : HullItemType.sections()) {
             rows.put(HullItemRows.uniqueRow(itemFor(section), section.id(), "HULL_PERCENT:10:10"));
@@ -108,7 +104,7 @@ class HullItemEffectsTest {
     }
 
     @Test
-    void aSocketedHullItemsLinesComeThroughItsSocketKeyedByItsSection() {
+    void aSocketedHullItemsLinesComeThroughItsSocketKeyedByItsType() {
         Item plating = owned(itemFor(HullItemType.ARMOR_PLATING), 1L);
 
         List<EffectContribution> contributions = SkillTreeEffectSource.contributions(shipWith(plating), HullSize.CRUISER);
@@ -116,23 +112,20 @@ class HullItemEffectsTest {
         EffectContribution itemContribution = contributions.stream().filter(contribution -> contribution.origin() instanceof HullItemOrigin)
                 .findFirst().orElseThrow();
         HullItemOrigin origin = (HullItemOrigin) itemContribution.origin();
-        assertEquals(SocketedItem.Category.SECTION_ITEM, origin.category());
-        assertEquals(HullItemType.ARMOR_PLATING.id(), origin.slotId());
+        assertEquals(HullItemType.ARMOR_PLATING, origin.hullItemType());
         assertEquals(firstSocket.getId(), origin.socket().node().getId());
         assertEquals("exiledSector_skill_socket_1_hullItem_", itemContribution.modIdPrefix());
         assertEquals(10f, hullItemTotal(contributions, DefenseSkillEffect.HULL_PERCENT), TOLERANCE);
     }
 
     @Test
-    void aSubroutineScalesAsASubroutineWithNoSectionSlotOrTarget() throws Exception {
+    void aSubroutineScalesAsASubroutine() throws Exception {
         TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "cache").put("name", "cache").put("rarity", "10")
                 .put(SubroutineDefinitions.SUBROUTINE_KIND_COLUMN, SubroutineKind.MODSPEC_CACHE.id())));
 
         HullItemOrigin origin = new HullItemOrigin(null, (HullItem) owned("cache", 1L));
 
-        assertEquals(SocketedItem.Category.SUBROUTINE, origin.category());
-        assertNull(origin.slotId());
-        assertNull(origin.targetSlotId());
+        assertEquals(HullItemType.SUBROUTINE, origin.hullItemType());
     }
 
     @Test
@@ -147,20 +140,12 @@ class HullItemEffectsTest {
     }
 
     @Test
-    void aTargetingItemScalesOnlyTheItemInTheSectionItTargets() {
-        SectionItem warranty = (SectionItem) owned("warranty", 7L);
-        HullItemType target = warranty.targetSection();
-        HullItemType other = HullItemType.sections().stream().filter(section -> section != target && section != HullItemType.BRIDGE).findFirst().orElseThrow();
-        assertNotEquals(HullItemType.BRIDGE, target);
+    void anItemScalingHullItemsScalesEverySocketedItemItselfIncludedButNotItsOwnScalingLine() {
+        ShipSkillData shipData = shipWith(owned("warranty", 7L));
+        shipData.socketItem(secondSocket.getId(), owned(itemFor(HullItemType.REACTOR), 1L).id());
 
-        ShipSkillData targeted = shipWith(warranty);
-        targeted.socketItem(secondSocket.getId(), owned(itemFor(target), 1L).id());
-        ShipSkillData untargeted = shipWith(warranty);
-        untargeted.socketItem(secondSocket.getId(), owned(itemFor(other), 2L).id());
-
-        assertEquals(target.id(), new HullItemOrigin(null, warranty).targetSlotId());
-        assertEquals(20f, hullItemTotal(targeted, DefenseSkillEffect.HULL_PERCENT), TOLERANCE);
-        assertEquals(10f, hullItemTotal(untargeted, DefenseSkillEffect.HULL_PERCENT), TOLERANCE);
+        assertEquals((1f + 10f) * 2f, hullItemTotal(shipData, DefenseSkillEffect.HULL_PERCENT), TOLERANCE);
+        assertEquals(100f, hullItemTotal(shipData, SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT), TOLERANCE);
     }
 
     @Test

@@ -10,7 +10,6 @@ public final class UnresolvedItem extends Item {
     private Integer chartTier;
     private Integer chartQuantity;
     private List<String> rolledNodeIds;
-    private String targetId;
     private FrozenDoctrineNodes frozenDoctrineNodes;
 
     public UnresolvedItem(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
@@ -26,7 +25,6 @@ public final class UnresolvedItem extends Item {
     public void keepWhenUnresolved(UnresolvedItem unresolved) {
         unresolved.keepChart(chartTier, chartQuantity);
         unresolved.keepRolledNodeIds(rolledNodeIds);
-        unresolved.keepTarget(targetId);
         unresolved.keepFrozenDoctrineNodes(frozenDoctrineNodes);
     }
 
@@ -41,14 +39,6 @@ public final class UnresolvedItem extends Item {
 
     public void keepFrozenDoctrineNodes(FrozenDoctrineNodes kept) {
         frozenDoctrineNodes = kept;
-    }
-
-    public void keepTarget(String keptTargetId) {
-        targetId = keptTargetId;
-    }
-
-    public String targetId() {
-        return targetId;
     }
 
     @Override

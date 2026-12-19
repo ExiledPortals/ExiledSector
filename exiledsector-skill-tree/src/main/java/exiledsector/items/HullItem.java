@@ -110,10 +110,6 @@ public abstract class HullItem extends Item implements NodeSocketable {
         return type != null && type.isSection() ? type : null;
     }
 
-    public HullItemType socketTarget() {
-        return null;
-    }
-
     protected final void addKindEffect(List<SlottedLine> lines, StyledText effectLine, boolean withRollRanges) {
         SlottedLine caption = withRollRanges ? kindEffectCaption(null) : null;
         if (caption != null) {

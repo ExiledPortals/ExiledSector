@@ -95,7 +95,9 @@ When a roll affects a whole category, name the category, not its members. "51% i
 | items | everything the player can pick up |
 | crafting items | nanoswarms, Inhibitors and Ciphers |
 | commodities | supplies, fuel, metals and every other vanilla commodity |
+| hull items | everything a Modular Hull Socket holds: section items, subroutines and Doctrine Archives |
 | Bridge items, Reactor items, ... | hull items of one section; a ship's Modular Hull Sockets hold at most one of each section |
+| subroutines, Doctrine Archives | hull items of that type |
 | colony items | vanilla colony items (nanoforges, synchrotrons, ...) |
 | strikecraft | every craft launched from a bay: fighters, bombers, interceptors and support craft |
 

@@ -86,6 +86,10 @@ public enum HullItemType {
         return Translation.text("section.type." + id);
     }
 
+    public String pluralName() {
+        return Translation.text("section.plural." + id);
+    }
+
     public String noun() {
         return Translation.text("socketable.noun." + id);
     }

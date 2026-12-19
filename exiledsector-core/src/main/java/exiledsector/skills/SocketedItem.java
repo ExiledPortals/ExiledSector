@@ -1,16 +1,8 @@
 package exiledsector.skills;
 
+import exiledsector.items.HullItemType;
+
 public interface SocketedItem {
 
-    enum Category {
-        SECTION_ITEM, SUBROUTINE
-    }
-
-    Category category();
-
-    String slotId();
-
-    default String targetSlotId() {
-        return null;
-    }
+    HullItemType hullItemType();
 }

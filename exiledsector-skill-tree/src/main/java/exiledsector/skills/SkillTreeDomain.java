@@ -61,7 +61,6 @@ import exiledsector.items.hull.HullItemDataRules;
 import exiledsector.items.hull.SectionItemLootSource;
 import exiledsector.items.hull.SectionItemDropSetting;
 import exiledsector.items.hull.RetiredHullUpgrades;
-import exiledsector.items.HullItemType;
 import exiledsector.items.schematic.MasterSchematicActivation;
 import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.items.custody.CargoRefund;
@@ -106,7 +105,6 @@ import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcSynergies;
 import exiledsector.skills.radius.NodeRadii;
-import exiledsector.skills.skilleffect.special.SlotItemEffect;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.unlock.GateBattleListener;
 import exiledsector.skills.unlock.NodeGates;
@@ -140,7 +138,6 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     public static final List<String> LOCALISED_HULLMODS = List.of(SkillConflictWarningHullMod.ID);
 
     public SkillTreeDomain() {
-        HullItemType.sections().forEach(section -> SlotItemEffect.register(section.id(), section::displayName));
         ItemStore.absorbStacksWith(MasterSchematic.STACK_ABSORBER);
     }
 

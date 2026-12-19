@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.StatBonus;
+import exiledsector.items.HullItemType;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.SocketedItem;
@@ -284,15 +285,11 @@ class ShipStatSheetsTest {
         return ShipStatSheets.build(new ShipStatSheets.Input(stats, hullSpec, data, resolvedTree, null, detail));
     }
 
-    private record SectionItemSlot(String slotId) implements SocketedItem {
-        @Override
-        public Category category() {
-            return Category.SECTION_ITEM;
-        }
+    private record SectionItemSlot(HullItemType hullItemType) implements SocketedItem {
     }
 
     private static EffectContribution hullItem(SkillTypeEffect effect) {
-        return new EffectContribution(new SectionItemSlot("hull_slot"), "exiledSector_hullItem_hull_slot_", List.of(effect), null, null, false, false);
+        return new EffectContribution(new SectionItemSlot(HullItemType.ARMOR_PLATING), "exiledSector_hullItem_hull_slot_", List.of(effect), null, null, false, false);
     }
 
     private static Section findSection(ShipStatSheet sheet, StatGroup group) {

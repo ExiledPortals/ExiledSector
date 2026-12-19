@@ -134,9 +134,11 @@ the exception. Secrets of the Frontier's scripted story fights drop no Exiled Se
 A unique hull item follows its current definition. When an update adds a modifier to a unique, the copies you already
 have roll it on load, and they lose modifiers the update took out. Your existing rolls stay the same.
 
-A hull item with a targeting effect picks one other section as its target, and works on the hull item of that section
-socketed in the same ship's tree. The Extended Warranty Contract doubles the targeted item's effects, drawbacks
-included.
+### Increased effect of hull items
+
+An increased effect of hull items, such as the Extended Warranty Contract's, works on everything socketed in that ship's
+tree, subroutines and Doctrine Archives included. It scales their drawbacks too, but never another increased effect of
+hull items.
 
 ### Wormhole anchors
 

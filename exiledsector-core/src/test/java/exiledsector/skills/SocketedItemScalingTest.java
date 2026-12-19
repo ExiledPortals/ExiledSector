@@ -1,9 +1,10 @@
 package exiledsector.skills;
 
+import exiledsector.items.HullItemType;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.logistics.LogisticsSkillEffect;
-import exiledsector.skills.skilleffect.special.SlotItemEffect;
+import exiledsector.skills.skilleffect.special.HullItemTypeEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class SocketedItemScalingTest {
 
-    private record Slot(SocketedItem.Category category, String slotId, String targetSlotId) implements SocketedItem {
+    private record Socketed(HullItemType hullItemType) implements SocketedItem {
     }
 
     private static SkillTypeEffect effect(SkillEffect effect, float magnitude) {
@@ -25,12 +26,8 @@ class SocketedItemScalingTest {
         return effect(DefenseSkillEffect.HULL_PERCENT, magnitude);
     }
 
-    private static EffectContribution item(String slotId, String targetSlotId, SkillTypeEffect... effects) {
-        return EffectContribution.scaledPermanent(new Slot(SocketedItem.Category.SECTION_ITEM, slotId, targetSlotId), slotId + "_", List.of(effects));
-    }
-
-    private static EffectContribution subroutine(String socketId, SkillTypeEffect... effects) {
-        return EffectContribution.scaledPermanent(new Slot(SocketedItem.Category.SUBROUTINE, socketId, null), socketId + "_", List.of(effects));
+    private static EffectContribution item(HullItemType hullItemType, SkillTypeEffect... effects) {
+        return EffectContribution.scaledPermanent(new Socketed(hullItemType), hullItemType.id() + "_", List.of(effects));
     }
 
     private static EffectContribution node(SkillTypeEffect... effects) {
@@ -44,55 +41,47 @@ class SocketedItemScalingTest {
 
     @Test
     void withoutScalingEffectsTheContributionsAreReturnedUnchanged() {
-        List<EffectContribution> contributions = List.of(item("bridge", null, hull(5f)), node(hull(3f)));
+        List<EffectContribution> contributions = List.of(item(HullItemType.BRIDGE, hull(5f)), node(hull(3f)));
 
         assertSame(contributions, SocketedItemScaling.withScaledItems(contributions));
     }
 
     @Test
-    void aTargetingItemScalesOnlyTheItemInItsTargetSlot() {
+    void theHullItemEffectScalesSectionItemsSubroutinesAndDoctrineArchivesButNotNodes() {
         List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
-                item("bridge", "shield", hull(1f), effect(SpecialSkillEffect.TARGETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
-                item("shield", null, hull(10f)),
-                item("reactor", null, hull(20f))));
+                item(HullItemType.SHIELD_GENERATOR, hull(10f)),
+                item(HullItemType.SUBROUTINE, hull(20f)),
+                item(HullItemType.DOCTRINE_ARCHIVE, hull(30f)),
+                node(hull(5f), effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 50f))));
 
-        assertEquals(41f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
+        assertEquals((10f + 20f + 30f) * 1.5f + 5f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
     }
 
     @Test
-    void percentsFromEverySourceAddUpAndOnlySocketedItemsAreScaled() {
+    void percentsFromEverySourceAddUp() {
         List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
-                item("bridge", "shield", effect(SpecialSkillEffect.TARGETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
-                item("engine", "shield", effect(SpecialSkillEffect.TARGETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
-                item("shield", null, hull(10f)),
-                node(hull(5f), effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 50f))));
+                item(HullItemType.BRIDGE, effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
+                item(HullItemType.REACTOR, hull(10f)),
+                node(effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 50f), effect(HullItemTypeEffect.of(HullItemType.REACTOR), 100f))));
 
-        assertEquals(10f * 3.5f + 5f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
+        assertEquals(10f * 3.5f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
     }
 
     @Test
     void scalingEffectsAreNeverScaledThemselves() {
         List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
-                item("bridge", "shield", effect(SpecialSkillEffect.TARGETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
-                item("shield", "bridge", effect(SpecialSkillEffect.TARGETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
+                item(HullItemType.BRIDGE, hull(1f), effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
+                item(HullItemType.SHIELD_GENERATOR, effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
                 node(effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 50f))));
 
-        assertEquals(200f, total(scaled, SpecialSkillEffect.TARGETED_HULL_ITEM_EFFECT_PERCENT), 1e-4f);
-    }
-
-    @Test
-    void aTargetedEffectOnANodeDoesNothing() {
-        List<EffectContribution> contributions = List.of(
-                node(effect(SpecialSkillEffect.TARGETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
-                item("shield", null, hull(10f)));
-
-        assertEquals(10f, total(SocketedItemScaling.withScaledItems(contributions), DefenseSkillEffect.HULL_PERCENT), 1e-4f);
+        assertEquals(250f, total(scaled, SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT), 1e-4f);
+        assertEquals(3.5f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
     }
 
     @Test
     void theDrawbackEffectScalesOnlyLinesThatWorkAgainstTheShip() {
         List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
-                item("shield", null, hull(10f), hull(-4f), effect(LogisticsSkillEffect.SUPPLIES_PER_MONTH_MULT, 10f)),
+                item(HullItemType.SHIELD_GENERATOR, hull(10f), hull(-4f), effect(LogisticsSkillEffect.SUPPLIES_PER_MONTH_MULT, 10f)),
                 node(effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_DRAWBACK_EFFECT_PERCENT, -50f))));
 
         assertEquals(8f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
@@ -102,7 +91,7 @@ class SocketedItemScalingTest {
     @Test
     void scalingNeverFlipsALineAndIgnoresTemporarySources() {
         List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
-                item("shield", null, hull(10f)),
+                item(HullItemType.SHIELD_GENERATOR, hull(10f)),
                 node(effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, -150f)),
                 new EffectContribution("buff", "buff_", List.of(effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 500f)),
                         5f, null, true, true)));
@@ -111,37 +100,34 @@ class SocketedItemScalingTest {
     }
 
     @Test
-    void aSlotEffectScalesOnlyTheItemInItsSlotAndIsFoundByName() {
-        SlotItemEffect slotEffect = SlotItemEffect.register("test_slot", () -> "Test Slot");
-
+    void aTypeEffectScalesOnlyItemsOfItsType() {
         List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
-                item("test_slot", null, hull(10f)),
-                item("other_slot", null, hull(10f)),
-                node(effect(slotEffect, 50f))));
+                item(HullItemType.REACTOR, hull(10f)),
+                item(HullItemType.BRIDGE, hull(10f)),
+                item(HullItemType.SUBROUTINE, hull(20f)),
+                item(HullItemType.DOCTRINE_ARCHIVE, hull(40f)),
+                node(effect(HullItemTypeEffect.of(HullItemType.REACTOR), 50f), effect(HullItemTypeEffect.of(HullItemType.SUBROUTINE), 100f),
+                        effect(HullItemTypeEffect.of(HullItemType.DOCTRINE_ARCHIVE), -50f))));
 
-        assertEquals(25f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
-        assertSame(slotEffect, SlotItemEffect.register("test_slot", () -> "Renamed"));
-        assertSame(slotEffect, SkillEffect.byName("TEST_SLOT_ITEM_EFFECT_PERCENT"));
+        assertEquals(10f * 1.5f + 10f + 20f * 2f + 40f * 0.5f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
     }
 
     @Test
-    void hullItemAndSubroutineEffectsOnlyScaleTheirOwnCategory() {
-        List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
-                item("shield", null, hull(10f)),
-                subroutine("socket_a", hull(20f)),
-                node(effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f), effect(SpecialSkillEffect.SOCKETED_SUBROUTINE_EFFECT_PERCENT, 50f))));
-
-        assertEquals(10f * 2f + 20f * 1.5f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
+    void everyHullItemTypeHasATypeEffectFoundByName() {
+        assertEquals(HullItemType.values().length, HullItemTypeEffect.all().size());
+        assertSame(HullItemTypeEffect.of(HullItemType.BRIDGE), SkillEffect.byName("BRIDGE_ITEM_EFFECT_PERCENT"));
+        assertSame(HullItemTypeEffect.of(HullItemType.FLIGHT_DECK), SkillEffect.byName("FLIGHT_DECK_ITEM_EFFECT_PERCENT"));
+        assertSame(HullItemTypeEffect.of(HullItemType.SUBROUTINE), SkillEffect.byName("SUBROUTINE_EFFECT_PERCENT"));
+        assertSame(HullItemTypeEffect.of(HullItemType.DOCTRINE_ARCHIVE), SkillEffect.byName("DOCTRINE_ARCHIVE_EFFECT_PERCENT"));
     }
 
     @Test
-    void aSubroutineCanScaleHullItemsWithoutScalingItself() {
+    void theSubroutineDrawbackEffectScalesOnlySubroutineDrawbacks() {
         List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
-                item("shield", null, hull(10f)),
-                subroutine("socket_a", hull(4f), hull(-2f), effect(SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f)),
-                node(effect(SpecialSkillEffect.SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT, -50f))));
+                item(HullItemType.SHIELD_GENERATOR, hull(-2f)),
+                item(HullItemType.SUBROUTINE, hull(4f), hull(-2f)),
+                node(effect(SpecialSkillEffect.SUBROUTINE_DRAWBACK_EFFECT_PERCENT, -50f))));
 
-        assertEquals(20f + 4f - 1f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
-        assertEquals(100f, total(scaled, SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT), 1e-4f);
+        assertEquals(-2f + 4f - 1f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
     }
 }
