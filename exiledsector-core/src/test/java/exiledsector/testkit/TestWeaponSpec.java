@@ -268,6 +268,7 @@ public final class TestWeaponSpec {
         when(spec.getAutofitCategory()).thenReturn(autofitCategory());
         when(spec.getAutofitCategoriesInPriorityOrder()).thenReturn(autofitCategoriesInPriorityOrder());
         when(spec.getOrdnancePointCost(any(), any())).thenReturn(ordnancePoints);
+        when(spec.getOrdnancePointCost(any())).thenReturn(ordnancePoints);
         return spec;
     }
 

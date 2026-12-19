@@ -128,7 +128,8 @@ public final class NpcSplashPool {
             for (ProfiledWeapon weapon : profiledById().values()) {
                 String weaponId = weapon.spec().getWeaponId();
                 boolean orphan = !knownByAnyFaction.contains(weaponId);
-                if (fighterOnlyWeaponIds.contains(weaponId) || orphan && builtInWeaponIds.contains(weaponId) || NpcSplashStops.stops(weapon.spec())) {
+                if (fighterOnlyWeaponIds.contains(weaponId) || orphan && builtInWeaponIds.contains(weaponId) || NpcSplashStops.stops(weapon.spec())
+                        || NpcOutlierWeapons.keptOut(weapon.spec())) {
                     continue;
                 }
                 if (NpcAutofitTags.agreeWith(weapon.spec(), weapon.profile())) {

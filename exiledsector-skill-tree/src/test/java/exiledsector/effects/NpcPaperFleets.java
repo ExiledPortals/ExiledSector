@@ -46,6 +46,7 @@ import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.splash.NpcSplashRates;
+import exiledsector.skills.npc.splash.NpcOutlierWeapons;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.theme.NpcFleetTheme;
@@ -244,13 +245,16 @@ public final class NpcPaperFleets implements AutoCloseable {
     private int defaultMaxAllocatedNodes;
     private final JSONArray splashRates;
     private final JSONArray splashStops;
+    private final JSONArray outlierAllowList;
 
-    private NpcPaperFleets(TestGame game, VanillaCombatData data, PaperStatSheet sheet, JSONArray splashRates, JSONArray splashStops) {
+    private NpcPaperFleets(TestGame game, VanillaCombatData data, PaperStatSheet sheet, JSONArray splashRates, JSONArray splashStops,
+                           JSONArray outlierAllowList) {
         this.game = game;
         this.data = data;
         this.sheet = sheet;
         this.splashRates = splashRates;
         this.splashStops = splashStops;
+        this.outlierAllowList = outlierAllowList;
     }
 
     public static boolean available() {
@@ -304,7 +308,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         VanillaHullModEffects hullModEffects = VanillaHullModEffects.load(data);
         installHullMods(game, data, hullModEffects);
         NpcPaperFleets fleets = new NpcPaperFleets(game, data, new PaperStatSheet(data, hullModEffects),
-                NpcCohesionData.rows(NpcSplashRates.DATA_PATH), NpcCohesionData.rows(NpcSplashStops.DATA_PATH));
+                NpcCohesionData.rows(NpcSplashRates.DATA_PATH), NpcCohesionData.rows(NpcSplashStops.DATA_PATH),
+                NpcCohesionData.rows(NpcOutlierWeapons.DATA_PATH));
         fleets.findCandidates(weapons, autofitWeaponIds);
         fleets.knownHullModsByFaction.putAll(data.knownHullModIdsByFaction());
         fleets.sharedSpecs.addAll(weapons.specs());
@@ -792,6 +797,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private void serveSplashes(boolean on) {
         TestCsv.serve(game.settings(), NpcSplashRates.SOURCE_COLUMN, NpcSplashRates.DATA_PATH, on ? splashRates : new JSONArray());
         TestCsv.serve(game.settings(), "weapon", NpcSplashStops.DATA_PATH, on ? splashStops : new JSONArray());
+        TestCsv.serve(game.settings(), NpcOutlierWeapons.WEAPON_COLUMN, NpcOutlierWeapons.DATA_PATH, outlierAllowList);
         NpcSplashes.load();
     }
 

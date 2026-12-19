@@ -1,0 +1,80 @@
+NPC outlier weapon report over 48 mods from [C:\Games\Starsector-0.98.5a-RC9\mods, E:\Dev\other mods] (Superweapons Arsenal never loaded). A weapon is an outlier when its damage per OP (sustained damage per second for guns and beams, a full magazine for missiles), range or burst (one shot or burst) is above 3.0 times the highest vanilla weapon of its size that a vanilla faction fields, guns and missiles apart. Outliers are never adopted as kindred weapons or splashed; factions that know them natively still field them. data/config/exiledSector/npc_outlier_allow_list.csv releases weapons.
+
+Vanilla highest per size
+  gun      SMALL   damage per OP    125.0   range   1000   burst    1200
+  gun      MEDIUM  damage per OP     71.4   range   1000   burst    2000
+  gun      LARGE   damage per OP     29.0   range   1200   burst    2500
+  missile  SMALL   damage per OP   2666.7   range   2500   burst    4000
+  missile  MEDIUM  damage per OP   3000.0   range   4000   burst    4500
+  missile  LARGE   damage per OP   6666.7   range   4000   burst    8000
+
+Flagged: 44 weapons, 4 kept out by the guard, 40 already never splashed for other reasons, 0 released by the allow list
+
+Flags per stat (a weapon can be flagged on more than one)
+  damage per op  18
+  range          20
+  burst          13
+
+Flagged weapons per mod (flagged / loaded)
+  A_S-F                                 5 / 194
+  advent_seven                          1 / 21
+  arthrships                           11 / 119
+  chief_navigator                       6 / 27
+  dex                                   2 / 42
+  EmergentThreats_IX_Revival            2 / 84
+  IndEvo                                2 / 10
+  navarchy_of_tania                     1 / 52
+  nexerelin                             1 / 2
+  Nightcross                            2 / 134
+  niko_morePlanetaryConditions          1 / 6
+  secretsofthefrontier                  3 / 48
+  SEEKER                                1 / 140
+  timid_xiv                             1 / 68
+  uaf                                   4 / 334
+  vanilla                               1 / 152
+
+Flagged weapons, by how far above the vanilla highest
+  secretsofthefrontier         Threat Indicator (sotf_threatmarker) SMALL  gun      range 100000000 (100000.0x), burst 99999 (83.3x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  niko_morePlanetaryConditions Cruise Missile Launcher (MPC_cruiseLauncher) LARGE  missile  range 420000 (105.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  chief_navigator              FOB Ithaca Naval Gun (chief_navigator_naval_gun) LARGE  gun      burst 200000 (80.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Hghfhghfjghf - Payload (ass_hghfhghfjghf_payload) SMALL  gun      damage per op 8000 (64.0x), burst 8000 (6.7x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  secretsofthefrontier         Anti-Ship Battery (sotf_asb)       LARGE  gun      range 50000 (41.7x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  chief_navigator              Splintered Skull (chief_navigator_bone_unstable_fragment) SMALL  missile  damage per op 45750 (17.2x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Melee Attack -  Payload (ass_melee_dummyHE) MEDIUM gun      damage per op 1000 (14.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Heavensmace -  Payload (ass_heavensmace_dummy) SMALL  gun      damage per op 1587 (12.7x), burst 10000 (8.3x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  secretsofthefrontier         The Hidecracker (sotf_hidecracker) LARGE  missile  range 50000 (12.5x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  uaf                          AWP Class I (uaf_fw_awp_class_i_revamped) SMALL  gun      burst 12000 (10.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  uaf                          Tona IV/XL 608 Shell (uaf_sentry_gun_shell_case) SMALL  gun      range 10000 (10.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Gun (ass_gun)                      MEDIUM gun      range 9999 (10.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  vanilla                      Unstable Fragment (unstable_fragment) SMALL  missile  damage per op 22875 (8.6x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); fielded natively by asm_relic, chief_navigator_ithaca_threat, rat_abyssals_wastes, threat
+  chief_navigator              Hammer Torpedo Battery (chief_navigator_drifting_wall_annihilator_launcher) LARGE  gun      range 10000 (8.3x), burst 15000 (6.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  chief_navigator              Ithaca Atropos Battery (chief_navigator_ithaca_atropos_battery) LARGE  gun      range 10000 (8.3x), burst 10000 (4.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  dex                          Trans-Orbital Mass Driver (DEX_canister) LARGE  gun      range 10000 (8.3x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  dex                          Trans-Orbital Mass Driver Turret (DEX_canister_turret) LARGE  gun      range 10000 (8.3x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  advent_seven                 BAIT (Ex7s_dummy_clonegun)         LARGE  gun      burst 20000 (8.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Melee Attack -  Payload (ass_melee_dummyFG) MEDIUM gun      damage per op 500 (7.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  chief_navigator              Colossal Naval Turret (chief_navigator_drifting_wall_colossal_inert) LARGE  gun      range 7500 (6.3x), burst 10500 (4.2x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Melee Attack -  Payload (ass_melee_dummyKN) MEDIUM gun      damage per op 400 (5.6x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  SEEKER                       Reaper-class Torpedo Tube (SKR_reaper) SMALL  missile  damage per op 14000 (5.2x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  navarchy_of_tania            Jump Jets Trigger (tania_jj_trigger) MEDIUM missile  damage per op 15000 (5.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  uaf                          AWP Class I (uaf_fw_awp_class_i)   SMALL  gun      burst 6000 (5.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  A_S-F                        Celpek Burst Artillery (A_S-F_celpek) LARGE  gun      range 5500 (4.6x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  A_S-F                        Expiation (A_S-F_expiation)        LARGE  gun      burst 11100 (4.4x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  timid_xiv                    Celestial's Aster (eis_celestials_aster) MEDIUM missile  damage per op 12750 (4.3x); kept out of kindred weapons and splashes; fielded natively by ironsentinel, ironshell
+  IndEvo                       Railgun Artillery (IndEvo_artillery_railgun) LARGE  gun      range 5000 (4.2x), burst 10500 (4.2x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Melee Attack -  Payload (ass_melee_dummyEN) MEDIUM gun      damage per op 300 (4.2x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  A_S-F                        Colap Ion Artillery (A_S-F_colap)  LARGE  gun      range 5000 (4.2x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  A_S-F                        Diadol Plasma Artillery (A_S-F_diadol) LARGE  gun      range 5000 (4.2x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  IndEvo                       Mortar Artillery (IndEvo_artillery_mortar) LARGE  gun      range 5000 (4.2x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Stinger-class Proximity Mine (ass_fragbomb) SMALL  gun      damage per op 500 (4.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Litterer - Payload (ass_litterer_payload) SMALL  gun      damage per op 500 (4.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Bloodcomet (ass_systemRedBurst)    SMALL  gun      damage per op 500 (4.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  arthrships                   Bloodstar (ass_systemRedField)     SMALL  gun      damage per op 500 (4.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  EmergentThreats_IX_Revival   Interdictor Pulse Emitter (interdictor_pulse_ix) SMALL  gun      range 4000 (4.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  nexerelin                    Alicorn (nex_alicorn)              LARGE  gun      burst 10000 (4.0x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  Nightcross                   Heavymetal KKV (na_rkkv)           SMALL  missile  range 10000 (4.0x); kept out of kindred weapons and splashes; fielded natively by nightcross
+  Nightcross                   Powerchord NSCB (na_rkkv_he)       SMALL  missile  range 10000 (4.0x); kept out of kindred weapons and splashes; fielded natively by nightcross
+  A_S-F                        Nasibu Missile Projector (A_S-F_nasibu) MEDIUM missile  damage per op 11429 (3.8x); kept out of kindred weapons and splashes; fielded natively by A_S-F_arkTechD
+  chief_navigator              Carrion Swarm (chief_navigator_bone_devouring_swarm) SMALL  missile  damage per op 9900 (3.7x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  uaf                          Minibreve Launcher (Special) (uaf_minibreve_sys_ularaya) SMALL  missile  damage per op 9000 (3.4x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction
+  EmergentThreats_IX_Revival   Interdictor Payload (interdictor_payload_ix) LARGE  gun      range 4000 (3.3x); already never splashed (stop tags, SYSTEM hint, zero rarity or the exclusion list); known by no faction

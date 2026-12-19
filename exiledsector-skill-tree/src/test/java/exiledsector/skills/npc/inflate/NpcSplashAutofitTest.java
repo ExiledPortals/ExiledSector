@@ -27,6 +27,7 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.splash.NpcAutofitWeapons;
 import exiledsector.skills.npc.splash.NpcSplashRates;
+import exiledsector.skills.npc.splash.NpcOutlierWeapons;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
@@ -71,6 +72,7 @@ class NpcSplashAutofitTest {
     private static final String ALWAYS_SPLASH = "alwaysSplash";
     private static final String NEVER_SPLASH = "neverSplash";
     private static final String LOW_TECH = "Low Tech";
+    private static final float OUTLIER_ORDNANCE_POINTS = 0.5f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -88,6 +90,7 @@ class NpcSplashAutofitTest {
     private final WeaponSpecAPI knownMissile = missile("knownmissile", 11, AIHints.DO_NOT_AIM);
     private final WeaponSpecAPI guidedMissile = missile("guidedmissile", 10, AIHints.DO_NOT_AIM);
     private final WeaponSpecAPI rocket = missile("unguidedrocket", 10);
+    private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 14, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
     private final List<WeaponSpecAPI> stopped = List.of(kineticGun("restrictedslug", 14, 1, "restricted"),
             kineticGun("omegaslug", 14, 1, "omega"), kineticGunBuilder("systemslug", 14, 1).hints(AIHints.SYSTEM).build());
 
@@ -102,12 +105,13 @@ class NpcSplashAutofitTest {
                 .put(rate(NpcSplashRates.FLEET_TYPE_PREFIX + ALWAYS_SPLASH, "1", ""))
                 .put(rate(NpcSplashRates.FLEET_TYPE_PREFIX + NEVER_SPLASH, "0", "")));
         TestCsv.serve(game.settings(), NpcSplashStops.WEAPON_COLUMN, NpcSplashStops.DATA_PATH, new JSONArray());
+        TestCsv.serve(game.settings(), NpcOutlierWeapons.WEAPON_COLUMN, NpcOutlierWeapons.DATA_PATH, new JSONArray());
         NpcRoles.load();
         NpcJobs.load();
         NpcAxisTags.load();
         NpcSplashes.load();
         game.weapons(heavyAutocannon, arbalest, shortTemplate, splashSlug, shortSlug, beamTaggedSlug, pointDefenseLaser, pointDefenseSplash,
-                attackBeam, knownMissile, guidedMissile, rocket);
+                attackBeam, knownMissile, guidedMissile, rocket, outlierSlug);
         game.weapons(stopped.toArray(WeaponSpecAPI[]::new));
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
         when(game.settings().createEmptyVariant(anyString(), any()))
@@ -252,6 +256,16 @@ class NpcSplashAutofitTest {
         stopped.forEach(weapon -> assertFalse(fitted.contains(weapon.getWeaponId()), weapon.getWeaponId() + " in " + fitted));
         assertFalse(fitted.contains(beamTaggedSlug.getWeaponId()), fitted.toString());
         assertFalse(fitted.contains(shortSlug.getWeaponId()), fitted.toString());
+    }
+
+    @Test
+    void anOutlierIsNeverSplashedButAFactionThatKnowsItFieldsIt() {
+        Set<String> splashed = allFitted(ALWAYS_SPLASH, gunships());
+        Set<String> fieldedNatively = allFitted(NEVER_SPLASH, new Loadout(outlierSlug, seed -> frontSlots(WeaponType.BALLISTIC, WeaponSize.MEDIUM),
+                outlierSlug, heavyAutocannon, arbalest));
+
+        assertFalse(splashed.contains(outlierSlug.getWeaponId()), splashed.toString());
+        assertTrue(fieldedNatively.contains(outlierSlug.getWeaponId()), fieldedNatively.toString());
     }
 
     @Test

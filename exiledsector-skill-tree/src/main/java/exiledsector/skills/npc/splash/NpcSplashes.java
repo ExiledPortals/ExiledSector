@@ -24,6 +24,7 @@ public final class NpcSplashes {
     public static void load() {
         NpcSplashRates.load();
         NpcSplashStops.load();
+        NpcOutlierWeapons.load();
         NpcSplashPool.clearCache();
     }
 

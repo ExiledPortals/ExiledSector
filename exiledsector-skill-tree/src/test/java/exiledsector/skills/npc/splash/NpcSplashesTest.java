@@ -48,6 +48,7 @@ class NpcSplashesTest {
     private static final String EXCLUDED = "excludedslug";
     private static final long CAMPAIGN_START = 1000L;
     private static final long LATER = 5000L;
+    private static final float OUTLIER_ORDNANCE_POINTS = 0.5f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -92,6 +93,8 @@ class NpcSplashesTest {
             kineticGun("fighterslug", 14, 1),
             kineticGun("builtinslug", 14, 1));
     private final WeaponSpecAPI builtInButKnown = kineticGun("builtinknownslug", 14, 1);
+    private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 13, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
+    private final WeaponSpecAPI releasedSlug = kineticGunBuilder("releasedslug", 13, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
 
     private final FactionAPI ballisticFaction = faction("ballistic_faction", heavyAutocannon, arbalest, hellbore, heavyMortar, knownMissile);
     private final FactionAPI energyFaction = faction("energy_faction", pulseLaser, heavyBlaster, pointDefenseLaser);
@@ -100,7 +103,7 @@ class NpcSplashesTest {
     void setUp() throws Exception {
         game.weapons(heavyAutocannon, arbalest, hellbore, heavyMortar, pulseLaser, heavyBlaster, kineticSlug, noDealerSlug, pulseCannon, hotterSlug,
                 weakSlug, shortSlug, commonSlug, beamTaggedSlug, pointDefenseTaggedSlug, builtInButKnown, pointDefenseLaser, pointDefenseBeam,
-                strikeBeam, guidedMissile, rocket, knownMissile);
+                strikeBeam, guidedMissile, rocket, knownMissile, outlierSlug, releasedSlug);
         game.weapons(stopped.toArray(WeaponSpecAPI[]::new));
         ShipVariantAPI wingVariant = TestVariant.variant().hullVariantId("test_wing_variant").hullSpec(TestHullSpec.of(HullSize.FIGHTER))
                 .weapon("WS1", game.settings().getWeaponSpec("fighterslug")).build();
@@ -113,6 +116,8 @@ class NpcSplashesTest {
         when(game.settings().getAllFactionSpecs()).thenReturn(factionSpecs);
         TestCsv.serve(game.settings(), NpcSplashStops.WEAPON_COLUMN, NpcSplashStops.DATA_PATH,
                 new JSONArray().put(new JSONObject().put(NpcSplashStops.WEAPON_COLUMN, EXCLUDED)));
+        TestCsv.serve(game.settings(), NpcOutlierWeapons.WEAPON_COLUMN, NpcOutlierWeapons.DATA_PATH,
+                new JSONArray().put(new JSONObject().put(NpcOutlierWeapons.WEAPON_COLUMN, releasedSlug.getWeaponId())));
         NpcSplashes.load();
     }
 
@@ -188,6 +193,16 @@ class NpcSplashesTest {
         assertTrue(candidates.contains(noDealerSlug.getWeaponId()), candidates.toString());
         assertTrue(candidates.contains(kineticSlug.getWeaponId()), candidates.toString());
         assertTrue(candidates.contains(builtInButKnown.getWeaponId()), "a built-in weapon a faction knows can still splash: " + candidates);
+    }
+
+    @Test
+    void anOutlierIsNeverACandidateUnlessTheAllowListReleasesIt() {
+        Set<String> candidates = candidateIds(ballisticFaction);
+
+        assertFalse(NpcOutlierWeapons.flagsOf(outlierSlug).isEmpty());
+        assertFalse(candidates.contains(outlierSlug.getWeaponId()), candidates.toString());
+        assertTrue(candidates.contains(releasedSlug.getWeaponId()), candidates.toString());
+        assertTrue(candidates.contains(kineticSlug.getWeaponId()), candidates.toString());
     }
 
     @Test
@@ -282,8 +297,8 @@ class NpcSplashesTest {
     void splashesShareTheTemplatesCategoryAtOrJustBelowItsLevel() {
         Map<String, Integer> picks = pickCounts(ballisticFaction, slot(WeaponType.BALLISTIC, WeaponSize.MEDIUM, 0f), heavyAutocannon);
 
-        assertEquals(Set.of(kineticSlug.getWeaponId(), noDealerSlug.getWeaponId(), builtInButKnown.getWeaponId(), commonSlug.getWeaponId()),
-                picks.keySet(), picks.toString());
+        assertEquals(Set.of(kineticSlug.getWeaponId(), noDealerSlug.getWeaponId(), builtInButKnown.getWeaponId(), commonSlug.getWeaponId(),
+                releasedSlug.getWeaponId()), picks.keySet(), picks.toString());
         assertTrue(picks.get(noDealerSlug.getWeaponId()) > picks.get(kineticSlug.getWeaponId()), "the same level is likelier: " + picks);
     }
 
