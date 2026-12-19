@@ -23,6 +23,7 @@ import exiledsector.items.name.FrozenName;
 import exiledsector.items.name.ItemName;
 import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.ModifierEffect;
+import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -113,6 +114,16 @@ public abstract class Item {
     }
 
     public abstract ItemType type();
+
+    public final boolean socketable() {
+        ItemType type = type();
+        return type != null && type.socketable();
+    }
+
+    public final boolean heldBy(SkillTier tier) {
+        ItemType type = type();
+        return type != null && type.heldBy(tier);
+    }
 
     public ModifierEffects modifierEffects() {
         return ItemEffects.forType(type());

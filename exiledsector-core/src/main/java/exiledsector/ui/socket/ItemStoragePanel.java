@@ -981,7 +981,7 @@ public final class ItemStoragePanel extends HoloPanel {
     static boolean showsItem(Item item, boolean socketItemsOnly, boolean sectionItemsOnly, Set<HullItemType> chosenSections) {
         HullItemType hullItemType = item.hullItemType();
         if (socketItemsOnly) {
-            return ItemStorageFilter.SOCKET_ITEM_TYPES.contains(item.type());
+            return item.socketable();
         }
         if (sectionItemsOnly && (hullItemType == null || !hullItemType.isSection())) {
             return false;

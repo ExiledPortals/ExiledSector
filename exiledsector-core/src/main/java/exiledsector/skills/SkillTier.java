@@ -1,5 +1,7 @@
 package exiledsector.skills;
 
+import exiledsector.items.ItemType;
+
 public enum SkillTier {
 
     SMALL(1f),
@@ -26,6 +28,6 @@ public enum SkillTier {
     }
 
     public boolean holdsItem() {
-        return this == SOCKET || this == STABLE_LOCATION;
+        return ItemType.anyHeldBy(this);
     }
 }

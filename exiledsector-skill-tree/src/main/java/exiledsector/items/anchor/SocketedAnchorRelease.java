@@ -7,7 +7,6 @@ import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.persistence.OneTimeLoadPass;
@@ -62,7 +61,7 @@ public final class SocketedAnchorRelease {
         List<String> misplacedSocketIds = new ArrayList<>();
         new TreeMap<>(shipData.getSocketedItems()).forEach((socketId, itemId) -> {
             SkillNode socket = SkillTree.get(socketId);
-            if (itemLookup.apply(itemId) instanceof WormholeAnchor && socket != null && socket.getType().getTier() != SkillTier.STABLE_LOCATION) {
+            if (itemLookup.apply(itemId) instanceof WormholeAnchor anchor && socket != null && !anchor.heldBy(socket.getType().getTier())) {
                 misplacedSocketIds.add(socketId);
             }
         });

@@ -8,7 +8,6 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.NodeSocketable;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.HeldItemTransfer;
@@ -29,8 +28,6 @@ final class SocketPlacement {
 
     private static final float PANEL_TOP = SkillTreeChrome.sidePanelTop();
     private static final float PANEL_GAP = 12f;
-    private static final Predicate<Item> HELD_BY_STABLE_LOCATIONS = item -> item instanceof WormholeAnchor;
-    private static final Predicate<Item> HELD_BY_MODULAR_HULL_SOCKETS = HELD_BY_STABLE_LOCATIONS.negate();
 
     private final CustomPanelAPI hostPanel;
     private final TreeAllocationSession treeSession;
@@ -337,7 +334,7 @@ final class SocketPlacement {
     }
 
     private static boolean isSocketItem(Item item) {
-        return item instanceof NodeSocketable;
+        return item.socketable();
     }
 
     private void open(PositionAPI canvasPosition, ScreenRect shipCard) {
@@ -405,12 +402,11 @@ final class SocketPlacement {
     }
 
     static Predicate<SkillNode> socketsHolding(Item item) {
-        SkillTier socketTier = HELD_BY_STABLE_LOCATIONS.test(item) ? SkillTier.STABLE_LOCATION : SkillTier.SOCKET;
-        return node -> node.getType().getTier() == socketTier;
+        return node -> item.heldBy(node.getType().getTier());
     }
 
     private static String placingHint(Item item) {
-        String hintKey = HELD_BY_STABLE_LOCATIONS.test(item) ? "ui.socketStorage.placingHintStableLocation" : "ui.socketStorage.placingHint";
+        String hintKey = item.heldBy(SkillTier.STABLE_LOCATION) ? "ui.socketStorage.placingHintStableLocation" : "ui.socketStorage.placingHint";
         return Translation.msg(hintKey).arg("name", item.name()).text();
     }
 
@@ -435,7 +431,8 @@ final class SocketPlacement {
     }
 
     private static Predicate<Item> itemsHeldBy(SkillNode socket) {
-        return socket.getType().getTier() == SkillTier.STABLE_LOCATION ? HELD_BY_STABLE_LOCATIONS : HELD_BY_MODULAR_HULL_SOCKETS;
+        SkillTier socketTier = socket.getType().getTier();
+        return item -> item.heldBy(socketTier);
     }
 
     private void showDoctrineRemovalWarning(SkillNode socket) {

@@ -1,10 +1,9 @@
 package exiledsector.items.custody;
 
-import exiledsector.items.HullItem;
 import exiledsector.items.HullItemSocketLimits;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.anchor.WormholeAnchor;
+import exiledsector.items.NodeSocketable;
 import exiledsector.items.anchor.WormholeAnchorSocketLimits;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.persistence.SkillTreeTemplateStore;
@@ -13,7 +12,6 @@ import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.template.SkillTreeTemplate;
 
@@ -80,12 +78,12 @@ public final class TreeSocketCustody extends SlottedItemCustody {
     }
 
     public static boolean fitsTreeSocket(Item item) {
-        return item instanceof HullItem || item instanceof WormholeAnchor;
+        return item instanceof NodeSocketable;
     }
 
     private static boolean fitsTreeSocket(Item item, String nodeId) {
         SkillNode node = SkillTree.get(nodeId);
-        return fitsTreeSocket(item) && (node == null || (item instanceof WormholeAnchor) == (node.getType().getTier() == SkillTier.STABLE_LOCATION));
+        return fitsTreeSocket(item) && (node == null || item.heldBy(node.getType().getTier()));
     }
 
     @Override

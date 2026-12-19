@@ -7,7 +7,6 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.SkillTier;
 import exiledsector.skills.SocketedItem;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
@@ -34,7 +33,7 @@ public abstract class HullItem extends Item implements NodeSocketable {
 
     @Override
     public boolean canSocketInto(SkillNode socket) {
-        return socket != null && socket.getType().getTier() == SkillTier.SOCKET && hullItemType() != null;
+        return NodeSocketable.super.canSocketInto(socket) && hullItemType() != null;
     }
 
     public HullItemType socketLimitType() {
