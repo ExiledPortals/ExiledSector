@@ -8,6 +8,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.LanguageSetting;
 import exiledsector.i18n.PseudoLeaks;
 import exiledsector.i18n.PseudoLocale;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.skills.IntegrationCostSetting;
 import exiledsector.skills.IntegrationHoldSetting;
@@ -17,8 +18,6 @@ import exiledsector.skills.npc.level.NpcTreeSize;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.tags.VolumeToggle;
 import exiledsector.skills.tags.VolumeToggles;
-import exiledsector.items.hull.SectionItemDropSetting;
-import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.ui.inspect.NpcInspectConfig;
 import exiledsector.ui.refit.RefitButtonConfig;
 import lunalib.lunaSettings.LunaSettings;
@@ -120,7 +119,6 @@ class ExiledSectorSettingsTest {
                 Arguments.of(ShipLevelConfig.XP_GROWTH_RAMP_START_LEVEL_FIELD_ID, ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_START_LEVEL, SKILL_TREE_TAB),
                 Arguments.of(ShipLevelConfig.XP_GROWTH_RAMP_PERCENT_FIELD_ID, (double) ShipLevelConfig.DEFAULT_XP_GROWTH_RAMP_PERCENT, SKILL_TREE_TAB),
                 Arguments.of(SkillTreeSetting.ENABLED_FIELD_ID, SkillTreeSetting.DEFAULT_ENABLED, SKILL_TREE_TAB),
-                Arguments.of(UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID, UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL, SKILL_TREE_TAB),
                 Arguments.of(VolumeToggle.LOST_SECTOR.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
                 Arguments.of(VolumeToggle.RANDOM_ASSORTMENT.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
                 Arguments.of(VolumeToggle.NIGHTCROSS.fieldId(), VolumeToggles.AUTO, SKILL_TREE_TAB),
@@ -132,7 +130,7 @@ class ExiledSectorSettingsTest {
                 Arguments.of(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_PREVIOUS_KEY, SKILL_TREE_TAB),
                 Arguments.of(ShipCycle.NEXT_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_KEY, SKILL_TREE_TAB),
                 Arguments.of(ShipCycle.NEXT_UNUSED_KEYBIND_FIELD_ID, ShipCycle.DEFAULT_NEXT_UNUSED_KEY, SKILL_TREE_TAB),
-                Arguments.of(SectionItemDropSetting.UNLOCK_LEVEL_FIELD_ID, SectionItemDropSetting.DEFAULT_UNLOCK_LEVEL, ITEMS_TAB),
+                Arguments.of(HullItemDropSetting.UNLOCK_LEVEL_FIELD_ID, HullItemDropSetting.DEFAULT_UNLOCK_LEVEL, ITEMS_TAB),
                 Arguments.of(StarChartSettings.ENABLED_FIELD_ID, StarChartSettings.DEFAULT_ENABLED, STAR_CHARTS_TAB),
                 Arguments.of(StarChartSettings.DEBUG_TOOLS_FIELD_ID, StarChartSettings.DEFAULT_DEBUG_TOOLS, STAR_CHARTS_TAB),
                 Arguments.of(RefitButtonConfig.FIELD_ID, RefitButtonConfig.DEFAULT, MAIN_TAB),

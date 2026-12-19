@@ -6,6 +6,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
+import exiledsector.items.ItemUnlock;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 
@@ -125,6 +126,6 @@ public final class FactionFleetDrops {
         if (definition.type() == ItemType.WORMHOLE_ANCHOR) {
             return WormholeAnchorDefinitions.obtainable(definition.id(), Global.getSector());
         }
-        return true;
+        return definition.type() != ItemType.HULL_ITEM || ItemUnlock.available(definition, Global.getSector());
     }
 }

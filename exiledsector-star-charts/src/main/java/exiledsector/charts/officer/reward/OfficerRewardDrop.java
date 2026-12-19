@@ -80,6 +80,7 @@ public final class OfficerRewardDrop {
         long seed = random.nextLong();
         return switch (item.kind()) {
             case UNIQUE, DOCTRINE_ARCHIVE -> ItemData.rolled(definition, seed);
+            case HULL_ITEM -> definition.isSectionItem() ? loot.rolledWithDropLimits(definition, seed) : ItemData.rolled(definition, seed);
             case BIOME_HULL_ITEM -> BiomeModifiers.grant(loot.rolledWithDropLimits(definition, seed), item.variant(), random);
             case STAR_CHART -> {
                 int chartTier = ChartTiers.clampDropTier(loot.tier());

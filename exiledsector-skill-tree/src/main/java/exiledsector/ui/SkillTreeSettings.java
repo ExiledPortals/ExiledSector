@@ -7,9 +7,8 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.effects.NpcBonusScale;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.AnchorJanusGate;
-import exiledsector.items.hull.SectionItemDropSetting;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.schematic.MasterSchematicSetting;
-import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.skills.IntegrationCostSetting;
 import exiledsector.skills.IntegrationHoldSetting;
 import exiledsector.skills.SkillTreeSetting;
@@ -128,7 +127,6 @@ public final class SkillTreeSettings {
                 HiddenNodeDisplayConfig.DEFAULT_SHOW_HIDDEN_NODES);
 
         treePage.header("exiledSector_treeItemsHeader", "settings.treeItems.header");
-        UniqueSubroutinesSetting.UNLOCK_LEVEL.addSetting(treePage, "settings.hullItems.uniqueSubroutinesLevel");
         treePage.booleanSetting(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID,
                 new SettingsPage.Label("settings.unlock.anchorsBeforeJanus", "settings.unlock.anchorsBeforeJanus.tooltip"),
                 AnchorJanusGate.DEFAULT_ALLOW_BEFORE_JANUS);
@@ -143,7 +141,7 @@ public final class SkillTreeSettings {
     private static void registerHullItems() {
         SettingsPage itemsPage = new SettingsPage(ExiledSectorSettings.itemsTab());
         itemsPage.header("exiledSector_hullUpgradesHeader", "settings.hullUpgrades.header");
-        SectionItemDropSetting.UNLOCK_LEVEL.addSetting(itemsPage, "settings.hullItems.dropLevel");
+        HullItemDropSetting.UNLOCK_LEVEL.addSetting(itemsPage, "settings.hullItems.dropLevel");
     }
 
     private static void registerNpc() {

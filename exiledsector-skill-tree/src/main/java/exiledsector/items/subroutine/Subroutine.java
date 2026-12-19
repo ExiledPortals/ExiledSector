@@ -1,5 +1,7 @@
 package exiledsector.items.subroutine;
 
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
@@ -17,6 +19,7 @@ import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.custody.SocketPeers;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemRoller;
@@ -59,8 +62,13 @@ public final class Subroutine extends HullItem {
         }
 
         @Override
+        public boolean available(SectorAPI sector) {
+            return HullItemDropSetting.hullItemDropsOpen(sector);
+        }
+
+        @Override
         public int uniqueMinPlayerLevel() {
-            return UniqueSubroutinesSetting.unlockLevel();
+            return HullItemDropSetting.unlockLevel();
         }
 
         @Override
@@ -80,7 +88,7 @@ public final class Subroutine extends HullItem {
 
         @Override
         public List<ItemData> rollSalvage(Random random, float chance) {
-            return SkillTreeSetting.enabled() ? ModspecCaches.rollSalvage(random, chance) : List.of();
+            return available(Global.getSector()) ? ModspecCaches.rollSalvage(random, chance) : List.of();
         }
 
         @Override

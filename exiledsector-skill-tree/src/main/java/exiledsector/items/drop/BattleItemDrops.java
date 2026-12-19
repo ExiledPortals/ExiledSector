@@ -100,16 +100,16 @@ public final class BattleItemDrops {
         return loss.rules().multipliers().chances();
     }
 
-    public static Loot roll(Battle battle, Random random, Predicate<ItemDefinition> uniqueAllowed, boolean sectionItemDropsOpen) {
+    public static Loot roll(Battle battle, Random random, Predicate<ItemDefinition> uniqueAllowed, boolean hullItemDropsOpen) {
         if (battle == null || battle.isEmpty()) {
             return Loot.NONE;
         }
         List<ItemData> items = new ArrayList<>();
         List<ShipSchematic> schematics = new ArrayList<>();
-        List<HullItemType> kindsWithBasics = sectionItemDropsOpen ? DroppableDefinitions.sectionsWithBasics() : List.of();
+        List<HullItemType> kindsWithBasics = hullItemDropsOpen ? DroppableDefinitions.sectionsWithBasics() : List.of();
         Map<DropType, Float> uniqueChances = new EnumMap<>(DropType.class);
         ToDoubleFunction<DropType> uniqueChanceOf = type -> uniqueChances.computeIfAbsent(type, uniqueType -> uniqueChance(battle, uniqueType));
-        for (Planned planned : plan(battle, kindsWithBasics, random, sectionItemDropsOpen)) {
+        for (Planned planned : plan(battle, kindsWithBasics, random, hullItemDropsOpen)) {
             if (planned.drop() == Drop.MASTER_SCHEMATIC) {
                 schematics.add(MasterSchematic.INSTANCE);
             } else {
@@ -143,12 +143,12 @@ public final class BattleItemDrops {
         return planned.overcharged() ? ItemOvercharge.overcharge(item, random) : item;
     }
 
-    static List<Planned> plan(Battle battle, List<HullItemType> kindsWithBasics, Random random, boolean sectionItemDropsOpen) {
+    static List<Planned> plan(Battle battle, List<HullItemType> kindsWithBasics, Random random, boolean hullItemDropsOpen) {
         List<Planned> planned = new ArrayList<>();
         float battleDeploymentPoints = battle.deploymentPoints();
         boolean anyOvercharging = battle.fleetLosses().stream().anyMatch(loss -> loss.rules().overchargesHullItems());
         for (Drop drop : Drop.values()) {
-            if (!allowed(drop, sectionItemDropsOpen)) {
+            if (!allowed(drop, hullItemDropsOpen)) {
                 continue;
             }
             Expected expected = Expected.NONE;
@@ -181,10 +181,10 @@ public final class BattleItemDrops {
         }
     }
 
-    static boolean allowed(Drop drop, boolean sectionItemDropsOpen) {
+    static boolean allowed(Drop drop, boolean hullItemDropsOpen) {
         return switch (drop) {
             case MASTER_SCHEMATIC -> MasterSchematic.required();
-            default -> sectionItemDropsOpen;
+            default -> hullItemDropsOpen;
         };
     }
 
@@ -198,7 +198,7 @@ public final class BattleItemDrops {
             case MODS_2 -> twoModifierShare(loss);
             default -> 1f;
         };
-        float itemQuantityMult = drop.dropType() == DropType.HULL_ITEM ? loss.itemQuantityMult() : 1f;
+        float itemQuantityMult = drop.dropType().coversHullItems() ? loss.itemQuantityMult() : 1f;
         return rate.expectedFrom(loss, battleDeploymentPoints, levelScaledShare) * modifierShare * itemQuantityMult;
     }
 

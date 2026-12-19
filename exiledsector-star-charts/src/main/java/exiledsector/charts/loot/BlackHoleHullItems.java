@@ -16,17 +16,21 @@ final class BlackHoleHullItems {
     private BlackHoleHullItems() {
     }
 
-    static LootMultipliers withBonusWherePlayerIs(LootMultipliers multipliers) {
+    static float percentWherePlayerIs() {
         CampaignFleetAPI playerFleet = PlayerFleet.orNull();
-        return playerFleet == null ? multipliers : withBonus(multipliers, playerFleet.getContainingLocation());
+        return playerFleet == null ? 0f : percentAt(playerFleet.getContainingLocation());
+    }
+
+    static float percentAt(LocationAPI location) {
+        if (!ChartIds.isChartSystem(location) || !hasBlackHole((StarSystemAPI) location)) {
+            return 0f;
+        }
+        return BlackHoleSalvage.hullItemPercent(PlayerFleet.orNull());
     }
 
     static LootMultipliers withBonus(LootMultipliers multipliers, LocationAPI location) {
         ItemChances chances = multipliers.chances();
-        if (!ChartIds.isChartSystem(location) || !hasBlackHole((StarSystemAPI) location)) {
-            return multipliers;
-        }
-        ItemChances boosted = chances.plusPercent(DropType.HULL_ITEM, BlackHoleSalvage.hullItemPercent(PlayerFleet.orNull()));
+        ItemChances boosted = chances.plusPercent(DropType.HULL_ITEM, percentAt(location));
         return boosted == chances ? multipliers : multipliers.withChances(boosted);
     }
 

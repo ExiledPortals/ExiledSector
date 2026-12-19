@@ -12,6 +12,7 @@ import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
@@ -178,6 +179,13 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
             global.when(Global::getSector).thenReturn(sector);
         }
         return sector;
+    }
+
+    public TestGame playerLevel(int level) {
+        MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
+        when(playerStats.getLevel()).thenReturn(level);
+        when(sector().getPlayerStats()).thenReturn(playerStats);
+        return this;
     }
 
     public Map<String, Object> persistentData() {

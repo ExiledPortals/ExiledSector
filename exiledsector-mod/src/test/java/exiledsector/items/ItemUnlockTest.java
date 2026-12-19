@@ -7,9 +7,9 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.intel.misc.GateHaulerIntel;
 import com.fs.starfarer.campaign.rules.Memory;
-import exiledsector.items.hull.SectionItemDropSetting;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.subroutine.SubroutineKind;
-import exiledsector.items.subroutine.UniqueSubroutinesSetting;
+import exiledsector.loot.DropType;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
@@ -46,7 +46,7 @@ class ItemUnlockTest {
         intel = game.intelManager();
         when(sector.getStarSystems()).thenReturn(systems);
         player = mock(MutableCharacterStatsAPI.class);
-        when(player.getLevel()).thenReturn(UniqueSubroutinesSetting.DEFAULT_UNLOCK_LEVEL);
+        when(player.getLevel()).thenReturn(HullItemDropSetting.DEFAULT_UNLOCK_LEVEL);
         when(sector.getPlayerStats()).thenReturn(player);
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
@@ -59,8 +59,8 @@ class ItemUnlockTest {
     }
 
     private void unlockHullItemsAtLevel(int level) {
-        game.luna().set(SectionItemDropSetting.UNLOCK_LEVEL_FIELD_ID, level);
-        SectionItemDropSetting.UNLOCK_LEVEL.reload();
+        game.luna().set(HullItemDropSetting.UNLOCK_LEVEL_FIELD_ID, level);
+        HullItemDropSetting.reloadSettings();
     }
 
     private boolean canDrop(String id) {
@@ -69,40 +69,50 @@ class ItemUnlockTest {
 
     @Test
     void hullItemDropsOpenFromPlayerLevelOneUnlessTheSkillTreeIsSwitchedOff() {
-        assertFalse(SectionItemDropSetting.sectionItemDropsOpen(0));
-        assertTrue(SectionItemDropSetting.sectionItemDropsOpen(1));
-        assertFalse(SectionItemDropSetting.sectionItemDropsOpen((SectorAPI) null));
+        assertFalse(HullItemDropSetting.hullItemDropsOpen(0));
+        assertTrue(HullItemDropSetting.hullItemDropsOpen(1));
+        assertFalse(HullItemDropSetting.hullItemDropsOpen((SectorAPI) null));
 
         SkillTreeSetting.setEnabledForTests(false);
-        assertFalse(SectionItemDropSetting.sectionItemDropsOpen(50));
+        assertFalse(HullItemDropSetting.hullItemDropsOpen(50));
     }
 
     @Test
-    void theHullUpgradesLevelSettingMovesTheSectionGate() {
+    void theDropLevelSettingMovesTheGate() {
         unlockHullItemsAtLevel(5);
-        assertFalse(SectionItemDropSetting.sectionItemDropsOpen(4));
-        assertTrue(SectionItemDropSetting.sectionItemDropsOpen(5));
+        assertFalse(HullItemDropSetting.hullItemDropsOpen(4));
+        assertTrue(HullItemDropSetting.hullItemDropsOpen(5));
     }
 
     @Test
-    void uniqueHullItemsFollowTheHullUpgradesLevelAndUniqueSubroutinesTheirOwn() throws Exception {
+    void theOneDropLevelGatesEveryHullItemTypeWithUniqueSubroutinesIncluded() throws Exception {
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.uniqueRow("open_unique", "crew_quarters", "HULL_MULT:4:6"))
                 .put(ItemFixtures.subroutineRow("unique_subroutine", SubroutineKind.UNIQUE).put("unique", "true")));
-        when(player.getLevel()).thenReturn(5);
         unlockHullItemsAtLevel(5);
-        assertTrue(canDrop("open_unique"));
+
+        when(player.getLevel()).thenReturn(4);
+        for (HullItemType hullItemType : HullItemType.values()) {
+            assertFalse(ItemTypes.supportOf(hullItemType).available(sector), hullItemType.name());
+            assertEquals(5, ItemTypes.supportOf(hullItemType).uniqueMinPlayerLevel(), hullItemType.name());
+        }
+        assertFalse(ItemUnlock.hullItemsAvailable(sector));
+        assertFalse(DropType.SUBROUTINE.canDrop(sector));
+        assertFalse(DropType.DOCTRINE_ARCHIVE.canDrop(sector));
+        assertFalse(canDrop("open_unique"));
         assertFalse(canDrop("unique_subroutine"));
 
-        game.luna().set(UniqueSubroutinesSetting.UNLOCK_LEVEL_FIELD_ID, 5);
-        UniqueSubroutinesSetting.reloadSettings();
-        unlockHullItemsAtLevel(15);
+        when(player.getLevel()).thenReturn(5);
+        for (HullItemType hullItemType : HullItemType.values()) {
+            assertTrue(ItemTypes.supportOf(hullItemType).available(sector), hullItemType.name());
+        }
+        assertTrue(ItemUnlock.hullItemsAvailable(sector));
+        assertTrue(canDrop("open_unique"));
         assertTrue(canDrop("unique_subroutine"));
-        assertFalse(canDrop("open_unique"));
     }
 
     @Test
-    void uniqueSubroutinesNeverDropBeforePlayerLevelFifteenButUniqueHullItemsAndBasicsCanFromLevelOne() throws Exception {
+    void uniqueSubroutinesDropFromLevelOneByDefaultLikeEveryOtherHullItem() throws Exception {
         TestItemRows.register(new JSONArray()
                 .put(HullItemRows.uniqueRow("open_unique", "crew_quarters", "HULL_MULT:4:6"))
                 .put(HullItemRows.row("basic", "bridge", "HULL_MULT:4:6"))
@@ -111,12 +121,6 @@ class ItemUnlockTest {
 
         assertTrue(canDrop("open_unique"));
         assertTrue(canDrop("basic"));
-        assertFalse(canDrop("unique_subroutine"));
-
-        when(player.getLevel()).thenReturn(14);
-        assertFalse(canDrop("unique_subroutine"));
-
-        when(player.getLevel()).thenReturn(15);
         assertTrue(canDrop("unique_subroutine"));
     }
 

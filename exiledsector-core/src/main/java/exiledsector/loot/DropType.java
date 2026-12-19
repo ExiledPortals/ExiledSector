@@ -22,7 +22,8 @@ public enum DropType {
     SHIELD_GENERATOR(HULL_ITEM, HullItemType.SHIELD_GENERATOR),
     PHASE_COIL(HULL_ITEM, HullItemType.PHASE_COIL),
     FLIGHT_DECK(HULL_ITEM, HullItemType.FLIGHT_DECK),
-    SUBROUTINE(ITEM, HullItemType.SUBROUTINE, HullItemType.DOCTRINE_ARCHIVE),
+    SUBROUTINE(HULL_ITEM, HullItemType.SUBROUTINE),
+    DOCTRINE_ARCHIVE(HULL_ITEM, HullItemType.DOCTRINE_ARCHIVE),
     STAR_CHART(ITEM),
     SCHEMATIC(ITEM),
     CRAFTING_ITEM(ITEM),
@@ -38,12 +39,16 @@ public enum DropType {
     COLONY_ITEM(ITEM);
 
     private final DropType parent;
-    private final List<HullItemType> hullItemTypes;
+    private final HullItemType hullItemType;
     private final List<DropType> chain;
 
-    DropType(DropType parent, HullItemType... hullItemTypes) {
+    DropType(DropType parent) {
+        this(parent, null);
+    }
+
+    DropType(DropType parent, HullItemType hullItemType) {
         this.parent = parent;
-        this.hullItemTypes = List.of(hullItemTypes);
+        this.hullItemType = hullItemType;
         List<DropType> selfToRoot = new ArrayList<>();
         selfToRoot.add(this);
         for (DropType ancestor = parent; ancestor != null; ancestor = ancestor.parent) {
@@ -54,7 +59,7 @@ public enum DropType {
 
     public static DropType forHullItemType(HullItemType hullItemType) {
         for (DropType type : values()) {
-            if (hullItemType != null && type.hullItemTypes.contains(hullItemType)) {
+            if (hullItemType != null && type.hullItemType == hullItemType) {
                 return type;
             }
         }
@@ -78,29 +83,32 @@ public enum DropType {
         return chain;
     }
 
+    public HullItemType hullItemType() {
+        return hullItemType;
+    }
+
     public boolean dropsHullItems() {
-        return !hullItemTypes.isEmpty();
+        return hullItemType != null;
+    }
+
+    public boolean coversHullItems() {
+        return chain.contains(HULL_ITEM);
     }
 
     public boolean isVanilla() {
         return this == WEAPON || this == RESOURCE || this == BLUEPRINT || this == AI_CORE;
     }
 
-    public boolean isSection() {
-        return hullItemTypes.size() == 1 && hullItemTypes.get(0).isSection();
-    }
-
     public boolean canDrop(SectorAPI sector) {
         if (sector == null) {
             return true;
         }
-        if ((this == HULL_ITEM || isSection()) && !ItemUnlock.sectionItemsAvailable(sector)) {
+        if (coversHullItems() && !ItemUnlock.hullItemsAvailable(sector)) {
             return false;
         }
-        if (hullItemTypes.isEmpty()) {
+        if (hullItemType == null) {
             return true;
         }
-        return this == SUBROUTINE ? hullItemTypes.stream().anyMatch(DroppableDefinitions::hasDroppable)
-                : DroppableDefinitions.hasDroppableBasic(hullItemTypes.get(0));
+        return hullItemType.isSection() ? DroppableDefinitions.hasDroppableBasic(hullItemType) : DroppableDefinitions.hasDroppable(hullItemType);
     }
 }

@@ -10,6 +10,7 @@ import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 
+import java.util.Arrays;
 import java.util.function.Predicate;
 
 public enum ItemUnlock {
@@ -55,8 +56,8 @@ public enum ItemUnlock {
         return ItemTypes.supportOf(definition).available(sector);
     }
 
-    public static boolean sectionItemsAvailable(SectorAPI sector) {
-        return HullItemType.sections().stream().anyMatch(section -> ItemTypes.supportOf(section).available(sector));
+    public static boolean hullItemsAvailable(SectorAPI sector) {
+        return Arrays.stream(HullItemType.values()).anyMatch(hullItemType -> ItemTypes.supportOf(hullItemType).available(sector));
     }
 
     public static boolean craftingItemUsable(String itemId, SectorAPI sector) {

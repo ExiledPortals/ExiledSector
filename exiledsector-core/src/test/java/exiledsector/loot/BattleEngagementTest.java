@@ -54,7 +54,7 @@ class BattleEngagementTest {
     }
 
     @Test
-    void eachSourceFleetsLossesCanBeWeightedByThatFleet() {
+    void eachSourceFleetsLossesCanBeWeightedByThatFleetsItemQuantity() {
         CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
         FactionAPI faction = mock(FactionAPI.class);
         when(faction.getId()).thenReturn("pirates");
@@ -64,7 +64,7 @@ class BattleEngagementTest {
         BattleEngagement engagement = BattleEngagement.unfought(fleet, List.of(frigate));
 
         assertEquals(Map.of("pirates", 8f), engagement.deploymentPointsLostByFaction());
-        assertEquals(Map.of("pirates", 12f), engagement.deploymentPointsLostByFaction(sourceFleet -> sourceFleet == fleet ? 1.5 : 0));
+        assertEquals(Map.of("pirates", 12f), engagement.itemQuantityWeightedDeploymentPointsLostByFaction(sourceFleet -> sourceFleet == fleet ? 1.5 : 0));
     }
 
     private static FleetMemberAPI member(String id, float deploymentPoints) {

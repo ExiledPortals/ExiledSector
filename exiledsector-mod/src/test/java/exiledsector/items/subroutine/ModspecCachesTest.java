@@ -10,6 +10,7 @@ import exiledsector.items.Item;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.drop.FactionFleetDrops;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.loot.DropType;
@@ -20,6 +21,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.skilleffect.logistics.FoundItemQuantity;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
@@ -27,6 +29,8 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -36,6 +40,7 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -52,6 +57,7 @@ class ModspecCachesTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        game.playerLevel(1);
         for (SkillNode node : List.of(node("core_notable_a", SkillTier.NOTABLE, "core", List.of()), node("core_notable_b", SkillTier.NOTABLE, "core", List.of()),
                 node("core_choice", SkillTier.NOTABLE, "core", List.of("core_notable_a_type")), node("core_small", SkillTier.SMALL, "core", List.of()),
                 node("hegemony_notable", SkillTier.NOTABLE, "hegemony", List.of()), node("hegemony_keystone", SkillTier.KEYSTONE, "hegemony", List.of()),
@@ -187,6 +193,39 @@ class ModspecCachesTest {
 
         assertEquals(0.4f * 1.5f, salvagedCaches / (float) trials, 0.015f);
         assertEquals(0.1f, fleetCaches / (float) trials, 0.01f);
+    }
+
+    @Test
+    void aCacheInSalvageReadsEveryHullItemQuantityBonusAddedIntoOnePercent() throws Exception {
+        SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "wreck").put("chances", "0.4").put("hullItemUniqueChance", "0")));
+        ItemChances moreHullItems = ItemChances.BASE.plusPercent(DropType.HULL_ITEM, 50f).plusPercent(DropType.SUBROUTINE, 25f);
+        int trials = 20000;
+        Random random = new Random(9L);
+        int salvagedCaches = 0;
+
+        try (MockedStatic<FoundItemQuantity> found = Mockito.mockStatic(FoundItemQuantity.class)) {
+            found.when(() -> FoundItemQuantity.nodePercent(DropType.HULL_ITEM)).thenReturn(25f);
+            for (int trial = 0; trial < trials; trial++) {
+                salvagedCaches += SalvageSiteDrops.roll("wreck", random, moreHullItems, definition -> true).size();
+            }
+        }
+
+        assertEquals(0.4f * 2f, salvagedCaches / (float) trials, 0.02f);
+    }
+
+    @Test
+    void belowTheHullItemDropLevelCachesDropFromNeitherSalvageNorFleets() {
+        game.luna().set(HullItemDropSetting.UNLOCK_LEVEL_FIELD_ID, 5);
+        HullItemDropSetting.reloadSettings();
+
+        Random random = new Random(3L);
+        for (int trial = 0; trial < 50; trial++) {
+            assertTrue(SalvageSiteDrops.roll("derelict", random, ItemChances.BASE, definition -> true).isEmpty());
+        }
+        assertFalse(FactionFleetDrops.available(ItemDefinitions.get(CACHE)));
+
+        game.playerLevel(5);
+        assertTrue(FactionFleetDrops.available(ItemDefinitions.get(CACHE)));
     }
 
     @Test

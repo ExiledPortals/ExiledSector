@@ -230,7 +230,7 @@ function HullItemForm({ document, model, vocabulary, definition, index, descript
         unlock={definition.unlock ?? ''}
         vocabulary={vocabulary}
         uniqueLabel="Unique - shown with the name above in orange, and rolls every one of its unique modifiers"
-        unlockLabel="Drop condition (hull items drop from the LunaLib drop level, player level 1 by default)"
+        unlockLabel="Drop condition (hull items drop from the LunaLib hull item drop level, player level 1 by default)"
         onUnique={(checked) =>
           edit((draft) => {
             draft.unique = checked ? 'true' : '';

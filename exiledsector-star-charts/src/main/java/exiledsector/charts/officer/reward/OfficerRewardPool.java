@@ -151,10 +151,9 @@ public final class OfficerRewardPool {
 
     public static Map<RewardKind, List<RewardCandidate>> candidates(RewardContext context, Random random) {
         Map<RewardKind, List<RewardCandidate>> candidates = new EnumMap<>(RewardKind.class);
-        List<ItemDefinition> baseTypes = sectionItemDefinitions(context.itemAllowed());
-        candidates.put(RewardKind.HULL_ITEM, baseTypes.stream()
+        candidates.put(RewardKind.HULL_ITEM, hullItemBaseTypes(context.itemAllowed()).stream()
                 .map(definition -> new RewardCandidate(CarriedItem.of(RewardKind.HULL_ITEM, definition.id()), definition.rarity())).toList());
-        candidates.put(RewardKind.BIOME_HULL_ITEM, biomeItems(baseTypes, context, random));
+        candidates.put(RewardKind.BIOME_HULL_ITEM, biomeItems(sectionItemDefinitions(context.itemAllowed()), context, random));
         candidates.put(RewardKind.CRAFTING_ITEM, craftingItems(RewardKind.CRAFTING_ITEM, context));
         candidates.put(RewardKind.INHIBITOR, craftingItems(RewardKind.INHIBITOR, context));
         candidates.put(RewardKind.ENGRAM, engrams(context));
@@ -178,8 +177,10 @@ public final class OfficerRewardPool {
             case STAR_CHART -> ItemDefinitions.ofType(ItemType.STAR_CHART).stream()
                     .filter(definition -> DroppableDefinitions.isDroppable(definition) && itemAllowed.test(definition) && rollsAtAnyChartTier(definition))
                     .map(definition -> CarriedItem.of(RewardKind.STAR_CHART, definition.id())).toList();
-            case HULL_ITEM, BIOME_HULL_ITEM -> sectionItemDefinitions(itemAllowed).stream()
-                    .map(definition -> CarriedItem.of(group.kind(), definition.id())).toList();
+            case HULL_ITEM -> hullItemBaseTypes(itemAllowed).stream()
+                    .map(definition -> CarriedItem.of(RewardKind.HULL_ITEM, definition.id())).toList();
+            case BIOME_HULL_ITEM -> sectionItemDefinitions(itemAllowed).stream()
+                    .map(definition -> CarriedItem.of(RewardKind.BIOME_HULL_ITEM, definition.id())).toList();
             case DOCTRINE_ARCHIVE -> doctrineArchiveDefinitions(itemAllowed).stream()
                     .map(definition -> CarriedItem.of(RewardKind.DOCTRINE_ARCHIVE, definition.id())).toList();
             case UNIQUE -> uniqueHullItemDefinitions(itemAllowed).stream()
@@ -189,6 +190,17 @@ public final class OfficerRewardPool {
 
     private static boolean rollsAtAnyChartTier(ItemDefinition definition) {
         return IntStream.rangeClosed(ChartTiers.LOWEST_TIER, ChartTiers.HIGHEST_DROP_TIER).anyMatch(tier -> ItemTypes.rollsAtTier(definition, tier));
+    }
+
+    private static List<ItemDefinition> hullItemBaseTypes(Predicate<ItemDefinition> allowed) {
+        return ItemDefinitions.ofType(ItemType.HULL_ITEM).stream()
+                .filter(definition -> isHullItemBaseType(definition) && allowed.test(definition))
+                .toList();
+    }
+
+    private static boolean isHullItemBaseType(ItemDefinition definition) {
+        boolean inUniqueGroup = definition.unique() && DroppableDefinitions.isDroppable(definition);
+        return !inUniqueGroup && definition.rarity() > 0f && ItemVolumes.dropsNow(definition) && CarriedItem.isSafeId(definition.id());
     }
 
     private static List<ItemDefinition> sectionItemDefinitions(Predicate<ItemDefinition> allowed) {

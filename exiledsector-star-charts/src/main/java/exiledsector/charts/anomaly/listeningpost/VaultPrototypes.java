@@ -23,11 +23,11 @@ public final class VaultPrototypes {
     }
 
     static List<ItemData> offered(SectorAPI sector, long vaultSeed, int count) {
-        return ItemUnlock.sectionItemsAvailable(sector) ? roll(count, vaultSeed, definition -> ItemUnlock.canDrop(definition, sector)) : List.of();
+        return ItemUnlock.hullItemsAvailable(sector) ? roll(count, vaultSeed, definition -> ItemUnlock.canDrop(definition, sector)) : List.of();
     }
 
     static List<ItemData> dropped(SectorAPI sector, int count, Random random) {
-        return ItemUnlock.sectionItemsAvailable(sector) && count > 0
+        return ItemUnlock.hullItemsAvailable(sector) && count > 0
                 ? roll(count, random.nextLong(), definition -> ItemUnlock.canDrop(definition, sector)) : List.of();
     }
 

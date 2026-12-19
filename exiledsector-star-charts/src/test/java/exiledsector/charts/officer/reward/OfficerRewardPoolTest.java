@@ -266,6 +266,22 @@ class OfficerRewardPoolTest {
         assertEquals(1, OfficerRewardPool.picked(CarriedItem.of(RewardKind.DOCTRINE_ARCHIVE, "test_luddic_archive"), new Random(2L)).baseCount());
     }
 
+    @Test
+    void theHullItemGroupRollsFromEveryHullItemTypeWhileBiomeItemsStaySectionItems() {
+        ItemDefinitions.register(List.of(definition(BRIDGE, HullItemType.BRIDGE), definition("test_conduit", HullItemType.SUBROUTINE),
+                definition("test_archive", HullItemType.DOCTRINE_ARCHIVE), unique("test_open_unique", "")));
+        RewardContext context = new RewardContext(5, "hegemony", null, biomeId -> false, definition -> true, itemId -> true,
+                LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(5)));
+
+        List<String> hullItemCandidates = OfficerRewardPool.candidates(context, new Random(1L)).get(RewardKind.HULL_ITEM).stream()
+                .map(candidate -> candidate.item().id()).toList();
+
+        assertEquals(List.of(BRIDGE, "test_conduit", "test_archive"), hullItemCandidates);
+        assertEquals(List.of(BRIDGE, "test_conduit", "test_archive"), ids(OfficerRewardPool.possible(RewardGroup.HULL_ITEM, definition -> true, itemId -> true)));
+        assertEquals(List.of(BRIDGE), ids(OfficerRewardPool.possible(RewardGroup.BIOME_HULL_ITEM, definition -> true, itemId -> true)));
+        assertEquals(List.of("test_open_unique"), ids(OfficerRewardPool.possible(RewardGroup.UNIQUE, definition -> true, itemId -> true)));
+    }
+
     private static ItemDefinition unique(String id, String unlock) {
         return TestItemDefinition.definition(id, HullItemType.BRIDGE).unique().uniqueModifiers(HULL_UNIQUE).unlock(unlock).build();
     }

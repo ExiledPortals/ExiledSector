@@ -1,5 +1,6 @@
 package exiledsector.items.doctrine;
 
+import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -15,13 +16,13 @@ import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.Nanoswarm;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineImplicits;
 import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.skills.radius.RadiusSize;
@@ -35,8 +36,13 @@ public final class DoctrineArchive extends HullItem {
     public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(List.of(HullItemType.DOCTRINE_ARCHIVE), DoctrineArchive.class,
             "exiledSector.DoctrineArchive", DoctrineArchive::new, DoctrineArchive::new) {
         @Override
+        public boolean available(SectorAPI sector) {
+            return HullItemDropSetting.hullItemDropsOpen(sector);
+        }
+
+        @Override
         public int uniqueMinPlayerLevel() {
-            return UniqueSubroutinesSetting.unlockLevel();
+            return HullItemDropSetting.unlockLevel();
         }
 
         @Override

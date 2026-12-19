@@ -1,7 +1,6 @@
 package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.TestSaves;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
@@ -32,11 +31,13 @@ import exiledsector.loot.DropType;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.items.TestItems;
+import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.HashSet;
 import java.util.List;
@@ -53,6 +54,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class UniqueSubroutinesTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static final String FLEET_RELIC = "unique_fleet_relic";
     private static final String SITE_RELIC = "unique_site_relic";
@@ -101,7 +105,7 @@ class UniqueSubroutinesTest {
         TestItemRows.register(new JSONArray().put(uniqueRow(FLEET_RELIC, "@TOP_SPEED_PERCENT_RELIC", "faction:pirates")));
 
         assertFalse(DroppableDefinitions.hasDroppableBasic(HullItemType.SUBROUTINE));
-        assertTrue(DropType.SUBROUTINE.canDrop(mock(SectorAPI.class)));
+        assertTrue(DropType.SUBROUTINE.canDrop(game.playerLevel(1).sector()));
     }
 
     @Test

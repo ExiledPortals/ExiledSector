@@ -32,14 +32,24 @@ class DropTypeTest {
     }
 
     @Test
-    void theNineSectionsSitUnderHullItemsAndEveryItemKindHasItsOwnNode() {
-        for (HullItemType kind : HullItemType.values()) {
-            DropType type = DropType.forHullItemType(kind);
-            assertTrue(type.dropsHullItems());
-            assertEquals(kind.isSection(), type.isSection(), kind.name());
-            assertEquals(kind.isSection() ? DropType.HULL_ITEM : DropType.ITEM, type.parent(), kind.name());
+    void everyHullItemTypeHasItsOwnNodeUnderHullItems() {
+        for (HullItemType hullItemType : HullItemType.values()) {
+            DropType type = DropType.forHullItemType(hullItemType);
+            assertTrue(type.dropsHullItems(), hullItemType.name());
+            assertTrue(type.coversHullItems(), hullItemType.name());
+            assertEquals(hullItemType, type.hullItemType(), hullItemType.name());
+            assertEquals(DropType.HULL_ITEM, type.parent(), hullItemType.name());
         }
+        assertEquals(DropType.SUBROUTINE, DropType.forHullItemType(HullItemType.SUBROUTINE));
+        assertEquals(DropType.DOCTRINE_ARCHIVE, DropType.forHullItemType(HullItemType.DOCTRINE_ARCHIVE));
         assertNull(DropType.forHullItemType(null));
+    }
+
+    @Test
+    void onlyHullItemsAndTheTypesBelowThemCoverHullItems() {
+        for (DropType type : DropType.values()) {
+            assertEquals(type == DropType.HULL_ITEM || type.dropsHullItems(), type.coversHullItems(), type.name());
+        }
     }
 
     @Test
@@ -56,6 +66,7 @@ class DropTypeTest {
     void aDefinitionReadsItsKindsNodeOrTheHullItemNodeOrTheRoot() {
         assertEquals(DropType.BRIDGE, DropType.forDefinition(definition(HullItemType.BRIDGE)));
         assertEquals(DropType.SUBROUTINE, DropType.forDefinition(definition(HullItemType.SUBROUTINE)));
+        assertEquals(DropType.DOCTRINE_ARCHIVE, DropType.forDefinition(definition(HullItemType.DOCTRINE_ARCHIVE)));
     }
 
     private static ItemDefinition definition(HullItemType kind) {

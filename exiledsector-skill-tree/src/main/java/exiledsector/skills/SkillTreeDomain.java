@@ -54,12 +54,12 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.SpecLocalisation;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemVolumes;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.drop.MarketHullItemRemoval;
 import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.hull.SectionItem;
 import exiledsector.items.hull.HullItemDataRules;
 import exiledsector.items.hull.SectionItemLootSource;
-import exiledsector.items.hull.SectionItemDropSetting;
 import exiledsector.items.hull.RetiredHullUpgrades;
 import exiledsector.items.schematic.MasterSchematicActivation;
 import exiledsector.items.schematic.MasterSchematicSetting;
@@ -87,7 +87,6 @@ import exiledsector.items.subroutine.SubroutineDataRules;
 import exiledsector.items.subroutine.SubroutineImplicits;
 import exiledsector.items.custody.TreeSocketCustody;
 import exiledsector.items.subroutine.UniqueSubroutineRadii;
-import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorDataRules;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
@@ -193,10 +192,9 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public void reloadSettings() {
         SkillTreeSetting.reloadSettings();
-        UniqueSubroutinesSetting.reloadSettings();
         IntegrationCostSetting.reloadSettings();
         IntegrationHoldSetting.reloadSettings();
-        SectionItemDropSetting.reloadSettings();
+        HullItemDropSetting.reloadSettings();
         MasterSchematicSetting.reloadSettings();
     }
 

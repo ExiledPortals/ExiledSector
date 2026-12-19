@@ -8,7 +8,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext;
 import exiledsector.TestCsv;
-import exiledsector.items.hull.SectionItemDropSetting;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.charts.content.ChartContent;
@@ -81,6 +81,7 @@ class ItemLootListenerTest {
     void setUp() throws Exception {
         playerCargo = game.cargo();
         game.playerFleetData();
+        game.playerLevel(1);
         SkillType rootType = new SkillType.Builder("root_type", "root", "a.png", SkillTier.ROOT).build();
         SkillType socketType = new SkillType.Builder("socket", "socket", "a.png", SkillTier.SOCKET).build();
         SkillTree.registerType(rootType);
@@ -474,8 +475,8 @@ class ItemLootListenerTest {
             throws Exception {
         String thirtyNodeTree = "exiledSector_npcTree|generated|30|root" + ",n".repeat(30);
         int dropLevel = 15;
-        game.luna().set(SectionItemDropSetting.UNLOCK_LEVEL_FIELD_ID, dropLevel);
-        SectionItemDropSetting.reloadSettings();
+        game.luna().set(HullItemDropSetting.UNLOCK_LEVEL_FIELD_ID, dropLevel);
+        HullItemDropSetting.reloadSettings();
 
         assertEquals(2, battleHullItems(dropLevel, null).size(), "a single-prefix bridge drops only the one-modifier share");
         assertEquals(1, battleHullItems(dropLevel, thirtyNodeTree).size());

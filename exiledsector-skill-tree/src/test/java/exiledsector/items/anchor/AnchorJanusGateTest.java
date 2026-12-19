@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.effects.SkillTreeLootSource;
+import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -275,9 +276,11 @@ class AnchorJanusGateTest {
 
     @Test
     void theConsoleAndOtherItemTypesAreUnaffected() {
+        game.playerLevel(1);
         ItemDefinition subroutine = mock(ItemDefinition.class);
         when(subroutine.rarity()).thenReturn(10f);
         when(subroutine.type()).thenReturn(ItemType.HULL_ITEM);
+        when(subroutine.hullItemType()).thenReturn(HullItemType.SUBROUTINE);
         when(subroutine.id()).thenReturn("some_subroutine");
 
         assertTrue(FactionFleetDrops.available(subroutine));

@@ -14,6 +14,7 @@ import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemVolumes;
 import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.drop.SectionItemDrops;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.AffixLayout;
@@ -41,12 +42,12 @@ public final class SectionItem extends HullItem {
 
         @Override
         public boolean available(SectorAPI sector) {
-            return SectionItemDropSetting.sectionItemDropsOpen(sector);
+            return HullItemDropSetting.hullItemDropsOpen(sector);
         }
 
         @Override
         public int uniqueMinPlayerLevel() {
-            return SectionItemDropSetting.unlockLevel();
+            return HullItemDropSetting.unlockLevel();
         }
 
         @Override

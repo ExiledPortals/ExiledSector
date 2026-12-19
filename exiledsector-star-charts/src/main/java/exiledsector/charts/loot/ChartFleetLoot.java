@@ -23,6 +23,7 @@ import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootSources;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -80,18 +81,26 @@ public final class ChartFleetLoot {
         if (overchargesHullItems(fleet, run)) {
             claimedLoot = overcharged(claimedLoot, random);
         }
-        return claim.boss() ? claimedLoot.plus(doctrineArchives(sector, run, fleetLoot, claim, random)) : claimedLoot;
+        return claim.boss() ? claimedLoot.plus(doctrineArchives(sector, run, fleetLoot, claim, battle, random)) : claimedLoot;
     }
 
     static ChartLootContext fleetLootContext(ChartLootContext loot, List<LootShaper> battleAnomalies, boolean boss) {
         float battleQuantityPercent = 0f;
         float battleCraftingItemPercent = 0f;
+        float battleHullItemPercent = BlackHoleHullItems.percentWherePlayerIs();
         for (LootShaper anomaly : battleAnomalies) {
             battleQuantityPercent += anomaly.battleQuantityPercent(loot.effects());
             battleCraftingItemPercent += anomaly.battleCraftingItemPercent(loot.effects());
+            battleHullItemPercent += anomaly.battleHullItemPercent(loot.effects());
         }
-        return loot.forFleetLoot(boss).plusQuantityPercent(battleQuantityPercent).withEffects(battleCraftingItemPercent == 0f ? List.of()
-                : List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, battleCraftingItemPercent)));
+        List<ChartGenContext.AppliedEffect> battleEffects = new ArrayList<>();
+        if (battleCraftingItemPercent != 0f) {
+            battleEffects.add(new ChartGenContext.AppliedEffect(ChartModifier.CHART_CRAFTING_ITEM_PERCENT, battleCraftingItemPercent));
+        }
+        if (battleHullItemPercent != 0f) {
+            battleEffects.add(new ChartGenContext.AppliedEffect(ChartModifier.CHART_ITEM_PERCENT, battleHullItemPercent));
+        }
+        return loot.forFleetLoot(boss).plusQuantityPercent(battleQuantityPercent).withEffects(battleEffects);
     }
 
     private static Loot anomalyFleetLoot(ChartRun run, ChartLootContext loot, FleetClaim claim, Battle battle, Random random) {
@@ -102,14 +111,15 @@ public final class ChartFleetLoot {
         return anomalyLoot;
     }
 
-    private static Loot doctrineArchives(SectorAPI sector, ChartRun run, ChartLootContext bossLoot, FleetClaim claim, Random random) {
-        List<ItemData> archives = LootSources.bossDrops(run.tier(), run.contentFaction(), doctrineArchiveQuantity(bossLoot, claim.mergedFleetShare()), random,
-                definition -> ItemUnlock.canDrop(definition, sector));
+    private static Loot doctrineArchives(SectorAPI sector, ChartRun run, ChartLootContext bossLoot, FleetClaim claim, Battle battle, Random random) {
+        ItemQuantity quantity = doctrineArchiveQuantity(bossLoot, claim.mergedFleetShare() * battle.itemQuantityMult());
+        List<ItemData> archives = LootSources.bossDrops(run.tier(), run.contentFaction(), quantity, random,
+                definition -> ItemUnlock.available(definition, sector) && ItemUnlock.canDrop(definition, sector));
         return archives.isEmpty() ? Loot.NONE : new Loot(archives, List.of(), Map.of());
     }
 
-    static ItemQuantity doctrineArchiveQuantity(ChartLootContext bossLoot, float mergedFleetShare) {
-        return new ItemQuantity(bossLoot.itemChances().increasedPercent(DropType.SUBROUTINE), mergedFleetShare);
+    static ItemQuantity doctrineArchiveQuantity(ChartLootContext bossLoot, float share) {
+        return new ItemQuantity(bossLoot.itemChances().increasedPercent(DropType.DOCTRINE_ARCHIVE), share);
     }
 
     public static boolean overchargesHullItems(CampaignFleetAPI fleet, ChartRun run) {
@@ -140,7 +150,7 @@ public final class ChartFleetLoot {
             return Loot.NONE;
         }
         float expectedCacheRolls = rate.expectedAtDifficulty(lootDeploymentPoints, battle.deploymentPoints(), battle.difficultyMultiplier());
-        List<ItemData> caches = ItemTypes.rollSalvage(random, expectedCacheRolls * loot.quantityMult(DropType.SUBROUTINE));
+        List<ItemData> caches = ItemTypes.rollSalvage(random, expectedCacheRolls * loot.quantityMult(DropType.SUBROUTINE) * battle.itemQuantityMult());
         return caches.isEmpty() ? Loot.NONE : new Loot(caches, List.of(), Map.of());
     }
 

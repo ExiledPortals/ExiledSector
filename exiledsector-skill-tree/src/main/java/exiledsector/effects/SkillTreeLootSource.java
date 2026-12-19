@@ -91,7 +91,7 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
         engagement.deploymentPointsLostByFleetFaction().forEach((factionId, deploymentPoints) ->
                 defeatedDeploymentPointsByFleetFaction.merge(factionId, deploymentPoints, Float::sum));
         Map<String, Float> subroutineQuantityWeightedByFaction = subroutineQuantityWeightedDeploymentPointsByFaction(battle);
-        engagement.deploymentPointsLostByFaction(SkillTreeLootSource::subroutineQuantity).forEach((factionId, deploymentPoints) ->
+        engagement.itemQuantityWeightedDeploymentPointsLostByFaction(SkillTreeLootSource::subroutineQuantity).forEach((factionId, deploymentPoints) ->
                 subroutineQuantityWeightedByFaction.merge(factionId, deploymentPoints, Float::sum));
         GateRewardAnchors.recordEngagement(battle, engagement);
         DeserterBountyAnchors.recordEngagement(battle, engagement, Global.getSector());

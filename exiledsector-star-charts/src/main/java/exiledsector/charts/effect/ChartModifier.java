@@ -189,7 +189,7 @@ public enum ChartModifier implements ModifierEffect {
     CHART_SHIELD_GENERATOR_ITEM_PERCENT(DropType.SHIELD_GENERATOR),
     CHART_PHASE_COIL_ITEM_PERCENT(DropType.PHASE_COIL),
     CHART_FLIGHT_DECK_ITEM_PERCENT(DropType.FLIGHT_DECK),
-    CHART_SUBROUTINE_PERCENT(DropType.SUBROUTINE),
+    CHART_SUBROUTINE_PERCENT(DropType.SUBROUTINE, DropType.DOCTRINE_ARCHIVE),
     CHART_STAR_CHART_PERCENT(DropType.STAR_CHART),
     CHART_SCHEMATIC_PERCENT(DropType.SCHEMATIC),
     CHART_CRAFTING_ITEM_PERCENT(DropType.CRAFTING_ITEM),
@@ -426,6 +426,13 @@ public enum ChartModifier implements ModifierEffect {
 
     ChartModifier(DropType dropType) {
         this(false, dropType, null, null, null, (context, value) -> context.addDropPercent(dropType, value), false);
+    }
+
+    ChartModifier(DropType dropType, DropType alsoRaisedDropType) {
+        this(false, dropType, null, null, null, (context, value) -> {
+            context.addDropPercent(dropType, value);
+            context.addDropPercent(alsoRaisedDropType, value);
+        }, false);
     }
 
     ChartModifier(String grantedNodeId) {

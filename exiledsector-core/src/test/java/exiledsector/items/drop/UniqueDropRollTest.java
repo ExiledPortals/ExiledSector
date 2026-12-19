@@ -61,7 +61,8 @@ class UniqueDropRollTest {
         ItemChances chances = ItemChances.BASE.plusRarityPercent(DropType.HULL_ITEM, 100f).plusPercent(DropType.BRIDGE, 50f);
 
         assertEquals(BASE_CHANCE * 3f, rarityScaledDropShare(UNIQUE_BRIDGE, chances), 0.01f);
-        assertEquals(BASE_CHANCE, rarityScaledDropShare(UNIQUE_SUBROUTINE, chances), 0.01f);
+        assertEquals(BASE_CHANCE * 2f, rarityScaledDropShare(UNIQUE_SUBROUTINE, chances), 0.01f);
+        assertEquals(BASE_CHANCE, rarityScaledDropShare(UNIQUE_SUBROUTINE, ItemChances.BASE.plusRarityPercent(DropType.BRIDGE, 100f)), 0.01f);
         assertEquals(BASE_CHANCE * 1.5f, dropShare(UNIQUE_BRIDGE, chances), 0.01f);
     }
 
