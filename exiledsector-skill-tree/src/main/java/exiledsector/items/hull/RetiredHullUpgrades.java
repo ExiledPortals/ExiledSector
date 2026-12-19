@@ -5,6 +5,7 @@ import com.thoughtworks.xstream.XStream;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.persistence.OneTimeLoadPass;
 import exiledsector.skills.ShipSkillData;
 import org.apache.log4j.Logger;
 
@@ -27,19 +28,18 @@ public final class RetiredHullUpgrades {
     }
 
     public static void retireOnce(SectorAPI sector, Map<String, ShipSkillData> shipDataById) {
-        Map<String, Object> persistentData = sector == null ? null : sector.getPersistentData();
-        if (persistentData == null || Boolean.TRUE.equals(persistentData.get(DONE_KEY))) {
-            return;
-        }
+        OneTimeLoadPass.runOnce(sector, DONE_KEY, "Retired Hull Upgrades", () -> retire(sector, shipDataById));
+    }
+
+    private static void retire(SectorAPI sector, Map<String, ShipSkillData> shipDataById) {
         List<String> storedItemIds = clearSections(shipDataById);
         ItemStore store = ItemStore.get();
         boolean heldRefitSchematics = store.holdsRetiredRefitSchematics();
         store.clearRetiredRefitSchematics();
-        int refundedFeedstock = feedstockRefund(persistentData.remove(HULL_PATTERNS_KEY));
+        int refundedFeedstock = feedstockRefund(sector.getPersistentData().remove(HULL_PATTERNS_KEY));
         if (refundedFeedstock > 0 && sector.getPlayerFleet() != null) {
             CraftingMaterials.forPlayer(sector.getPlayerFleet().getCargo()).add(ItemDisassembly.FEEDSTOCK_ITEM_ID, refundedFeedstock);
         }
-        persistentData.put(DONE_KEY, Boolean.TRUE);
         if (!storedItemIds.isEmpty() || heldRefitSchematics || refundedFeedstock > 0) {
             LOG.info("[ExiledSector] Retired Hull Upgrades: returned " + storedItemIds.size() + " hull items from sections to storage, cleared "
                     + (heldRefitSchematics ? "" : "no ") + "Refit Schematics and refunded " + refundedFeedstock + " Nanite Feedstock for hull patterns");

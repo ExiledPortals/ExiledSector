@@ -359,7 +359,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         if (!MasterSchematic.treeOpen(shipData)) {
             return List.of();
         }
-        return AllocatedSkillEffects.treeEffects(shipData, AllocatedNode.of(shipData), hullSize);
+        return AllocatedSkillEffects.withoutHullItems(shipData, hullSize);
     }
 
     @Override

@@ -1,7 +1,7 @@
 {
     "chart.ui.craftingItem.alsoStarCharts": "Also works on Star Charts.",
     "masterSchematic.name": "Master Schematic",
-    "socketable.tooltip.storage": "Opening Hull Item Storage from a ship's skill tree, or installing this, moves it from your cargo into hull item storage.",
+    "socketable.tooltip.storage": "Opening Socket Items from a ship's skill tree, or installing this, moves it from your cargo into Socket Items.",
     "socketable.salvaged": "Recovered {name} from the wreckage into your cargo.",
     "socketable.salvagedCommon": "Recovered {count} common hull items from the wreckage into your cargo.",
     "socketable.salvagedRare": "Recovered {count} rare hull items from the wreckage into your cargo.",

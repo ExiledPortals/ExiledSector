@@ -14,6 +14,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.SocketOrigin;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.hull.HullItemOrigin;
+import exiledsector.items.hull.SocketedHullItemRequirements;
 import exiledsector.items.subroutine.doctrine.DoctrineLayer;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.schematic.MasterSchematic;
@@ -64,7 +65,8 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
         }
     }
 
-    private record CacheKey(DoctrineLayer doctrineLayer, boolean treeOpen, Set<String> formHullModIds, boolean moduleTreeDormant, int sModCount) {
+    private record CacheKey(DoctrineLayer doctrineLayer, boolean treeOpen, Set<String> formHullModIds, boolean moduleTreeDormant, int sModCount,
+                            Set<String> hullModIds) {
     }
 
     private SkillTreeEffectSource() {
@@ -79,7 +81,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     public Object cacheKey(ShipEffectContext context) {
         Set<String> formHullModIds = HullForms.bindHull(context.shipData(), context.variant());
         return new CacheKey(DoctrineOverrides.layer(context.shipData()), MasterSchematic.treeOpen(context.shipData()), formHullModIds,
-                moduleTreeDormant(context), sModCount(context.variant()));
+                moduleTreeDormant(context), sModCount(context.variant()), hullModIds(context.variant()));
     }
 
     @Override
@@ -88,6 +90,10 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
             return List.of();
         }
         return contributions(context.shipData(), context.hullSize(), sModCount(context.variant()));
+    }
+
+    private static Set<String> hullModIds(ShipVariantAPI variant) {
+        return variant == null ? Set.of() : Set.copyOf(variant.getHullMods());
     }
 
     private static int sModCount(ShipVariantAPI variant) {
@@ -173,9 +179,11 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
         ShipSkillData shipData = context.shipData();
         FleetMemberAPI member = context.member();
         ShipVariantAPI variant = context.variant();
-        if (member != null && variant != null && !shipData.isNpcBuild() && !shipData.getSocketedItems().isEmpty()
-                && !SkillDataResolver.isNpcTree(variant)) {
-            DoctrineOverrides.bindShipFacts(shipData, () -> PlayerShipFacts.of(member, variant));
+        if (variant != null && !shipData.isNpcBuild() && !shipData.getSocketedItems().isEmpty() && !SkillDataResolver.isNpcTree(variant)) {
+            SocketedHullItemRequirements.bindVariant(shipData, variant);
+            if (member != null) {
+                DoctrineOverrides.bindShipFacts(shipData, () -> PlayerShipFacts.of(member, variant));
+            }
         }
     }
 

@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import exiledsector.SectorMarkets;
 import exiledsector.items.ItemData;
+import exiledsector.persistence.OneTimeLoadPass;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
@@ -28,11 +29,10 @@ public final class HeldAnchorFinds {
     }
 
     public static void recordOnce(SectorAPI sector, Map<String, ShipSkillData> shipDataById, Set<String> ownedShipIds) {
-        Map<String, Object> persistentData = sector == null ? null : sector.getPersistentData();
-        if (persistentData == null || Boolean.TRUE.equals(persistentData.get(DONE_KEY))) {
-            return;
-        }
-        persistentData.put(DONE_KEY, Boolean.TRUE);
+        OneTimeLoadPass.runOnce(sector, DONE_KEY, "Held Anchor Finds", () -> record(sector, shipDataById, ownedShipIds));
+    }
+
+    private static void record(SectorAPI sector, Map<String, ShipSkillData> shipDataById, Set<String> ownedShipIds) {
         if (RelockedGates.isRelocked(sector, UnlockConditionType.ANCHOR_FOUND)) {
             return;
         }

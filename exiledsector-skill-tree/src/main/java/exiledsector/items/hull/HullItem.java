@@ -146,6 +146,11 @@ public final class HullItem extends Item implements NodeSocketable {
         return cachedEffectRequirementTag;
     }
 
+    public boolean hasRequirement() {
+        ShipSection section = section();
+        return (section != null && section.requirementTag() != null) || requirementTag() != null;
+    }
+
     public String unmetRequirement(ShipProfile fit) {
         if (fit == null) {
             return null;
