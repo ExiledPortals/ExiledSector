@@ -16,7 +16,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
 
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
             + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, spawnFleet, autopilot, followShip, expectPhased, speed, recordStats, recordDamage, recordModules, recordHelixBeams, recordPhaseReactions, endSimulation, "
-            + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, grantNodes, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addSchematic, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
+            + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, grantNodes, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
             + "expectPhasedPlanet";
     static final int DEFAULT_COLONY_SIZE = 4;
     static final long DEFAULT_CHART_SEED = 1L;
@@ -106,7 +106,6 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "installHullItem" -> new InstallHullItemStep(step.optString("ship", ShipSelector.FLAGSHIP), step.getString("item"),
                     step.optLong("seed", AddItemStep.ROLL_SEED));
             case "addSpecial" -> new AddSpecialStep(step.getString("item"), step.optString("data", ""), step.optInt("count", 1));
-            case "addSchematic" -> new AddSchematicStep(step.getString("tier"), step.optInt("count", 1));
             case "dumpUi" -> new DumpUiStep();
             case "visitColony" -> new VisitColonyStep();
             case "aimAtlas" -> new AimAtlasStep();
