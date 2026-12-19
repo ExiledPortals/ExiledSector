@@ -50,12 +50,12 @@ public final class SectionItem extends HullItem {
 
         @Override
         public boolean available(SectorAPI sector) {
-            return HullUpgradesSetting.hullItemDropsOpen(sector);
+            return SectionItemDropSetting.hullItemDropsOpen(sector);
         }
 
         @Override
         public int uniqueMinPlayerLevel() {
-            return HullUpgradesSetting.unlockLevel();
+            return SectionItemDropSetting.unlockLevel();
         }
 
         @Override

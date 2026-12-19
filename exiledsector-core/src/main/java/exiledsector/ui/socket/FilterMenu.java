@@ -103,9 +103,9 @@ final class FilterMenu {
                 ChipFlow.Colors.of(rarity.color()), chosen.contains(rarity), null)).toList();
     }
 
-    static List<Option> typeOptions(List<HullItemType> sectionKinds, Set<HullItemType> chosen, Function<HullItemType, Object> optionId) {
-        return sectionKinds.stream().map(sectionKind -> new Option(sectionKind.displayName(), optionId.apply(sectionKind),
-                ChipFlow.Colors.of(ItemStoragePanel.typeColor(sectionKind)), chosen.contains(sectionKind), null)).toList();
+    static List<Option> typeOptions(List<HullItemType> hullItemTypes, Set<HullItemType> chosen, Function<HullItemType, Object> optionId) {
+        return hullItemTypes.stream().map(hullItemType -> new Option(hullItemType.displayName(), optionId.apply(hullItemType),
+                ChipFlow.Colors.of(ItemStoragePanel.typeColor(hullItemType)), chosen.contains(hullItemType), null)).toList();
     }
 
     private static float widestOption(List<Option> options) {

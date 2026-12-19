@@ -19,12 +19,12 @@ import exiledsector.loot.OutsideChartShare;
 import exiledsector.loot.SiteFind;
 import org.apache.log4j.Logger;
 
-public final class HullUpgradeLootSource implements LootSource {
+public final class SectionItemLootSource implements LootSource {
 
-    public static final HullUpgradeLootSource INSTANCE = new HullUpgradeLootSource();
-    private static final Logger LOG = Logger.getLogger(HullUpgradeLootSource.class);
+    public static final SectionItemLootSource INSTANCE = new SectionItemLootSource();
+    private static final Logger LOG = Logger.getLogger(SectionItemLootSource.class);
 
-    private HullUpgradeLootSource() {
+    private SectionItemLootSource() {
     }
 
     private static BattleItemDrops.Battle battleItems(BattleLoot battle) {
@@ -47,7 +47,7 @@ public final class HullUpgradeLootSource implements LootSource {
         if (!battle.playerWon() || sector == null) {
             return Loot.NONE;
         }
-        boolean hullItemDropsOpen = HullUpgradesSetting.hullItemDropsOpen(sector);
+        boolean hullItemDropsOpen = SectionItemDropSetting.hullItemDropsOpen(sector);
         if (!hullItemDropsOpen && !MasterSchematic.required()) {
             return Loot.NONE;
         }
@@ -62,7 +62,7 @@ public final class HullUpgradeLootSource implements LootSource {
 
     @Override
     public void addSiteFinds(SiteFind find) {
-        if (HullUpgradesSetting.hullItemDropsOpen(find.sector())) {
+        if (SectionItemDropSetting.hullItemDropsOpen(find.sector())) {
             Loot hullItemLoot = HullItemDrops.rollHullItemLoot(find.dropSite(), find.random(), find.chances(),
                     definition -> ItemUnlock.canDrop(definition, find.sector()));
             find.items().addAll(hullItemLoot.items());

@@ -71,9 +71,9 @@ class AnchorJanusGateTest {
         when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
 
         SkillType exitType = TestTrees.type("wormhole_exit", "Wormhole Exit", SkillTier.WORMHOLE_EXIT).build();
-        SkillType sectionKind = TestTrees.type("socket", "Socket", SkillTier.SOCKET).build();
+        SkillType socketType = TestTrees.type("socket", "Socket", SkillTier.SOCKET).build();
         root = TestTrees.unregistered("root", TestTrees.type("root_type", "Root", SkillTier.ROOT).build());
-        socket = new SkillNode("socket", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
+        socket = new SkillNode("socket", socketType, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
         for (SkillNode node : List.of(root, socket,
                 new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")),
                 new SkillNode("exoship", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of(SkillTags.EXOTECH_VOLUME)))) {

@@ -38,7 +38,7 @@ final class AdvancedSearchPane extends HoloPanel {
 
         Collection<HullItemType> rollableKinds();
 
-        void filtersPicked(boolean sectionsChanged);
+        void filtersPicked(boolean typesChanged);
 
         void searchApplied();
 
@@ -89,7 +89,7 @@ final class AdvancedSearchPane extends HoloPanel {
     private record MenuButton(Menu menu) {
     }
 
-    private record TypeChip(HullItemType sectionKind) {
+    private record TypeChip(HullItemType hullItemType) {
     }
 
     private record RarityChip(ItemRarity rarity) {
@@ -261,7 +261,7 @@ final class AdvancedSearchPane extends HoloPanel {
 
     private String menuButtonLabel(Menu menu, float buttonWidth) {
         List<String> chosenLabels = switch (menu) {
-            case TYPE -> FilterMenu.chosenLabels(host.typeChoices(), storageFilter.sectionKinds, HullItemType::displayName);
+            case TYPE -> FilterMenu.chosenLabels(host.typeChoices(), storageFilter.hullItemTypes, HullItemType::displayName);
             case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
         };
         return FilterMenu.buttonLabel(menu.nameKey, chosenLabels, buttonWidth);
@@ -269,7 +269,7 @@ final class AdvancedSearchPane extends HoloPanel {
 
     private List<FilterMenu.Option> menuOptions(Menu menu) {
         return switch (menu) {
-            case TYPE -> FilterMenu.typeOptions(host.typeChoices(), storageFilter.sectionKinds, TypeChip::new);
+            case TYPE -> FilterMenu.typeOptions(host.typeChoices(), storageFilter.hullItemTypes, TypeChip::new);
             case RARITY -> FilterMenu.rarityOptions(storageFilter.rarities, RarityChip::new);
         };
     }
@@ -298,13 +298,13 @@ final class AdvancedSearchPane extends HoloPanel {
         menuButtons.forEach((menu, button) -> button.setChecked(filterMenu.isOpen(menu)));
     }
 
-    private void filtersPicked(boolean sectionsChanged) {
+    private void filtersPicked(boolean typesChanged) {
         Object openMenu = filterMenu.openMenuId();
         rebuildFilters();
         if (openMenu instanceof Menu menu) {
             openFilterMenu(menu);
         }
-        host.filtersPicked(sectionsChanged);
+        host.filtersPicked(typesChanged);
     }
 
     private TooltipMakerAPI buildGroups(float groupsTop, float viewHeight) {
@@ -439,7 +439,7 @@ final class AdvancedSearchPane extends HoloPanel {
             }
         } else if (id instanceof TypeChip chip) {
             closePicker();
-            storageFilter.toggleSection(chip.sectionKind());
+            storageFilter.toggleHullItemType(chip.hullItemType());
             filtersPicked(true);
         } else if (id instanceof RarityChip chip) {
             storageFilter.toggleRarity(chip.rarity());

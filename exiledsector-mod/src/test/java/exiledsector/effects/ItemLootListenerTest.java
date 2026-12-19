@@ -8,7 +8,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import data.scripts.campaign.plugins.amemory.SotfAMemoryFEContext;
 import exiledsector.TestCsv;
-import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.SectionItemDropSetting;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.charts.content.ChartContent;
@@ -82,11 +82,11 @@ class ItemLootListenerTest {
         playerCargo = game.cargo();
         game.playerFleetData();
         SkillType rootType = new SkillType.Builder("root_type", "root", "a.png", SkillTier.ROOT).build();
-        SkillType sectionKind = new SkillType.Builder("socket", "socket", "a.png", SkillTier.SOCKET).build();
+        SkillType socketType = new SkillType.Builder("socket", "socket", "a.png", SkillTier.SOCKET).build();
         SkillTree.registerType(rootType);
-        SkillTree.registerType(sectionKind);
+        SkillTree.registerType(socketType);
         SkillTree.register(new SkillNode("root", rootType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
-        SkillTree.register(new SkillNode("socket_1", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        SkillTree.register(new SkillNode("socket_1", socketType, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
         TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "volume_subroutine").put("kind", "MODSPEC_CACHE").put("rarity", "10")));
         FactionFleetDrops.register(TEST_DROPS, Map.of("volume_subroutine", FactionFleetDrops.Source.anyFaction(1f)));
     }
@@ -474,8 +474,8 @@ class ItemLootListenerTest {
             throws Exception {
         String thirtyNodeTree = "exiledSector_npcTree|generated|30|root" + ",n".repeat(30);
         int dropLevel = 15;
-        game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, dropLevel);
-        HullUpgradesSetting.reloadSettings();
+        game.luna().set(SectionItemDropSetting.UNLOCK_LEVEL_FIELD_ID, dropLevel);
+        SectionItemDropSetting.reloadSettings();
 
         assertEquals(2, battleHullItems(dropLevel, null).size(), "a single-prefix bridge drops only the one-modifier share");
         assertEquals(1, battleHullItems(dropLevel, thirtyNodeTree).size());

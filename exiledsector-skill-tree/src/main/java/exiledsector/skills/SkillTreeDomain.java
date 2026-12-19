@@ -58,8 +58,8 @@ import exiledsector.items.drop.MarketHullItemRemoval;
 import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.hull.SectionItem;
 import exiledsector.items.hull.HullItemDataRules;
-import exiledsector.items.hull.HullUpgradeLootSource;
-import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.SectionItemLootSource;
+import exiledsector.items.hull.SectionItemDropSetting;
 import exiledsector.items.hull.RetiredHullUpgrades;
 import exiledsector.items.HullItemType;
 import exiledsector.items.schematic.MasterSchematicActivation;
@@ -161,7 +161,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<LootSource> lootSources() {
-        return List.of(SkillTreeLootSource.INSTANCE, SkillTreeSchematicLootSource.INSTANCE, HullUpgradeLootSource.INSTANCE);
+        return List.of(SkillTreeLootSource.INSTANCE, SkillTreeSchematicLootSource.INSTANCE, SectionItemLootSource.INSTANCE);
     }
 
     @Override
@@ -199,7 +199,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         UniqueSubroutinesSetting.reloadSettings();
         IntegrationCostSetting.reloadSettings();
         IntegrationHoldSetting.reloadSettings();
-        HullUpgradesSetting.reloadSettings();
+        SectionItemDropSetting.reloadSettings();
         MasterSchematicSetting.reloadSettings();
     }
 

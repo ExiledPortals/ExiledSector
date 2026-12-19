@@ -19,7 +19,7 @@ class ItemTypesTest {
         ItemTypeSupport support = ItemTypes.supportOf(ItemType.STAR_CHART);
         ItemDefinition chart = TestItemDefinition.definition("chart").type(ItemType.STAR_CHART).build();
 
-        assertNull(ItemTypes.of(ItemType.STAR_CHART));
+        assertInstanceOf(UnregisteredItemType.class, support);
         assertSame(support, ItemTypes.supportOf(ItemType.STAR_CHART));
         assertSame(ItemType.STAR_CHART, support.type());
         assertFalse(support.available(null));

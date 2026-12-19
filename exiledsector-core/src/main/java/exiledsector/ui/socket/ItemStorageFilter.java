@@ -22,7 +22,7 @@ public final class ItemStorageFilter {
     String query = "";
     Sort sort = Sort.NEWEST;
     final Set<ItemRarity> rarities = EnumSet.noneOf(ItemRarity.class);
-    final Set<HullItemType> sectionKinds = EnumSet.noneOf(HullItemType.class);
+    final Set<HullItemType> hullItemTypes = EnumSet.noneOf(HullItemType.class);
     final Set<HullItemType> socketHullItemTypes = EnumSet.allOf(HullItemType.class);
     boolean socketAnchorsChosen;
     final ModifierSearch modifierSearch = new ModifierSearch();
@@ -39,8 +39,8 @@ public final class ItemStorageFilter {
         toggle(rarities, rarity);
     }
 
-    void toggleSection(HullItemType sectionKind) {
-        toggle(sectionKinds, sectionKind);
+    void toggleHullItemType(HullItemType hullItemType) {
+        toggle(hullItemTypes, hullItemType);
     }
 
     void toggleSocketHullItemType(HullItemType hullItemType) {
@@ -71,7 +71,7 @@ public final class ItemStorageFilter {
     }
 
     boolean isDefault(boolean withModifierSearch, boolean withSocketItemTypes) {
-        return statuses.equals(EnumSet.of(Status.FREE)) && query.isBlank() && sort == Sort.NEWEST && rarities.isEmpty() && sectionKinds.isEmpty()
+        return statuses.equals(EnumSet.of(Status.FREE)) && query.isBlank() && sort == Sort.NEWEST && rarities.isEmpty() && hullItemTypes.isEmpty()
                 && (!withSocketItemTypes || socketTypesAtDefault()) && (!withModifierSearch || modifierSearch.isDefault());
     }
 
@@ -81,7 +81,7 @@ public final class ItemStorageFilter {
         query = "";
         sort = Sort.NEWEST;
         rarities.clear();
-        sectionKinds.clear();
+        hullItemTypes.clear();
         socketHullItemTypes.addAll(SOCKET_HULL_ITEM_TYPES);
         socketAnchorsChosen = false;
         modifierSearch.clear();

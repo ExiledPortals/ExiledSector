@@ -125,12 +125,12 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
             boolean bonusScaled = scaled && !vanillaPassthrough;
             contributions.add(new EffectContribution(node, modIdPrefix, parts.own(), temporarySeconds,
                     vanillaPassthrough ? type.getVanillaHullModId() : null, scaled, bonusScaled));
-            if (!parts.subroutine().isEmpty()) {
+            if (!parts.socketed().isEmpty()) {
                 Item socketed = ItemStore.lookup(shipData.getSocketedItem(node.node().getId()));
                 if (socketed instanceof HullItem hullItem) {
                     String modIdPart = hullItem.socketCategory() == SocketedItem.HULL_ITEM ? HULL_ITEM_MOD_ID_PART : SUBROUTINE_MOD_ID_PART;
                     contributions.add(new EffectContribution(new HullItemOrigin(node, hullItem), modIdPrefix + modIdPart,
-                            perSMod(parts.subroutine(), sModCount), temporarySeconds, null, scaled, bonusScaled));
+                            perSMod(parts.socketed(), sModCount), temporarySeconds, null, scaled, bonusScaled));
                 }
             }
             if (!parts.doctrine().isEmpty()) {

@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.intel.misc.GateHaulerIntel;
 import com.fs.starfarer.campaign.rules.Memory;
-import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.SectionItemDropSetting;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.skills.SkillTreeSetting;
@@ -59,8 +59,8 @@ class ItemUnlockTest {
     }
 
     private void unlockHullItemsAtLevel(int level) {
-        game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, level);
-        HullUpgradesSetting.UNLOCK_LEVEL.reload();
+        game.luna().set(SectionItemDropSetting.UNLOCK_LEVEL_FIELD_ID, level);
+        SectionItemDropSetting.UNLOCK_LEVEL.reload();
     }
 
     private boolean canDrop(String id) {
@@ -69,19 +69,19 @@ class ItemUnlockTest {
 
     @Test
     void hullItemDropsOpenFromPlayerLevelOneUnlessTheSkillTreeIsSwitchedOff() {
-        assertFalse(HullUpgradesSetting.hullItemDropsOpen(0));
-        assertTrue(HullUpgradesSetting.hullItemDropsOpen(1));
-        assertFalse(HullUpgradesSetting.hullItemDropsOpen((SectorAPI) null));
+        assertFalse(SectionItemDropSetting.hullItemDropsOpen(0));
+        assertTrue(SectionItemDropSetting.hullItemDropsOpen(1));
+        assertFalse(SectionItemDropSetting.hullItemDropsOpen((SectorAPI) null));
 
         SkillTreeSetting.setEnabledForTests(false);
-        assertFalse(HullUpgradesSetting.hullItemDropsOpen(50));
+        assertFalse(SectionItemDropSetting.hullItemDropsOpen(50));
     }
 
     @Test
     void theHullUpgradesLevelSettingMovesTheSectionGate() {
         unlockHullItemsAtLevel(5);
-        assertFalse(HullUpgradesSetting.hullItemDropsOpen(4));
-        assertTrue(HullUpgradesSetting.hullItemDropsOpen(5));
+        assertFalse(SectionItemDropSetting.hullItemDropsOpen(4));
+        assertTrue(SectionItemDropSetting.hullItemDropsOpen(5));
     }
 
     @Test

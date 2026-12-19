@@ -18,7 +18,7 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.anchor.JanusDevice;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.SectionItemDropSetting;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -76,7 +76,7 @@ class MarketItemStockTest {
         clock = game.clock();
         when(clock.getTimestamp()).thenReturn(1000L);
         playerStats = mock(MutableCharacterStatsAPI.class);
-        when(playerStats.getLevel()).thenReturn(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
+        when(playerStats.getLevel()).thenReturn(SectionItemDropSetting.DEFAULT_UNLOCK_LEVEL);
         when(game.sector().getPlayerStats()).thenReturn(playerStats);
         MemoryAPI sectorMemory = mock(MemoryAPI.class);
         when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(true);

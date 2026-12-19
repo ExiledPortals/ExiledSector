@@ -5,13 +5,13 @@ import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.items.drop.LevelGateSetting;
 import exiledsector.skills.SkillTreeSetting;
 
-public final class HullUpgradesSetting {
+public final class SectionItemDropSetting {
 
     public static final String UNLOCK_LEVEL_FIELD_ID = "exiledSector_hullItemDropLevel";
     public static final int DEFAULT_UNLOCK_LEVEL = 1;
     public static final LevelGateSetting UNLOCK_LEVEL = new LevelGateSetting(UNLOCK_LEVEL_FIELD_ID, DEFAULT_UNLOCK_LEVEL);
 
-    private HullUpgradesSetting() {
+    private SectionItemDropSetting() {
     }
 
     public static void reloadSettings() {

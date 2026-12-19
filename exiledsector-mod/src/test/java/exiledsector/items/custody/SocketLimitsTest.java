@@ -61,9 +61,9 @@ class SocketLimitsTest {
                 .put(subroutineRow(UNIQUE, SubroutineKind.UNIQUE).put("unique", "true"))
                 .put(subroutineRow(LIMITED_UNIQUE, SubroutineKind.UNIQUE).put("unique", "true").put(SubroutineDefinitions.SOCKET_LIMIT_COLUMN, "1"))
                 .put(HullItemRows.row(HULL_ITEM, "armor_plating", "HULL_MULT:4:6")));
-        SkillType sectionKind = new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build();
+        SkillType socketType = new SkillType.Builder("socket_type", "Socket", "", SkillTier.SOCKET).build();
         for (String socketId : List.of("socket_1", "socket_2", "socket_3")) {
-            ShipTrees.allocate(shipData, TestTrees.node(socketId, sectionKind), 1);
+            ShipTrees.allocate(shipData, TestTrees.node(socketId, socketType), 1);
         }
     }
 

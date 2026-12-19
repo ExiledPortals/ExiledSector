@@ -5,7 +5,7 @@ import exiledsector.effects.ShipEffectSources;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.hull.HullUpgradeLootSource;
+import exiledsector.items.hull.SectionItemLootSource;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.loot.LootSources;
@@ -29,13 +29,13 @@ class DomainSwitchesTest {
 
         assertFalse(ShipEffectSources.all().contains(SkillTreeEffectSource.INSTANCE));
         assertFalse(LootSources.all().contains(SkillTreeLootSource.INSTANCE));
-        assertFalse(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
+        assertFalse(LootSources.all().contains(SectionItemLootSource.INSTANCE));
 
         switchSkillTree(true);
 
         assertTrue(ShipEffectSources.all().contains(SkillTreeEffectSource.INSTANCE));
         assertTrue(LootSources.all().contains(SkillTreeLootSource.INSTANCE));
-        assertTrue(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
+        assertTrue(LootSources.all().contains(SectionItemLootSource.INSTANCE));
     }
 
     @Test

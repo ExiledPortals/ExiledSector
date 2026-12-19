@@ -2,7 +2,7 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.SectionItemDropSetting;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,11 +64,11 @@ class SkillTreeSwitchTest {
 
     @Test
     void changingOnlyTheUnlockLevelLeavesTheFleetAlone() {
-        game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, 5);
+        game.luna().set(SectionItemDropSetting.UNLOCK_LEVEL_FIELD_ID, 5);
 
-        HullUpgradesSetting.reloadSettings();
+        SectionItemDropSetting.reloadSettings();
 
-        assertEquals(5, HullUpgradesSetting.unlockLevel());
+        assertEquals(5, SectionItemDropSetting.unlockLevel());
         verify(firstMember, never()).setStatUpdateNeeded(anyBoolean());
         verify(game.playerFleetData(), never()).setSyncNeeded();
     }

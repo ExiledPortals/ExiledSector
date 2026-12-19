@@ -38,10 +38,6 @@ public final class ItemTypes {
         support.hullItemTypes().forEach(hullItemType -> SUPPORT_BY_HULL_ITEM_TYPE.put(hullItemType, support));
     }
 
-    public static ItemTypeSupport of(ItemType type) {
-        return type == null ? null : SUPPORT_BY_TYPE.get(type);
-    }
-
     public static ItemTypeSupport supportOf(ItemType type) {
         if (type == ItemType.HULL_ITEM) {
             throw new IllegalArgumentException("each hull item type has its own support; look it up by hull item type or definition");

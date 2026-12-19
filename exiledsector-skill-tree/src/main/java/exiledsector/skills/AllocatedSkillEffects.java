@@ -20,18 +20,18 @@ import java.util.List;
 
 public final class AllocatedSkillEffects {
 
-    public record NodeParts(List<SkillTypeEffect> own, List<SkillTypeEffect> subroutine, List<SkillTypeEffect> doctrine) {
+    public record NodeParts(List<SkillTypeEffect> own, List<SkillTypeEffect> socketed, List<SkillTypeEffect> doctrine) {
 
         public NodeParts {
             own = Collections.unmodifiableList(own);
-            subroutine = Collections.unmodifiableList(subroutine);
+            socketed = Collections.unmodifiableList(socketed);
             doctrine = Collections.unmodifiableList(doctrine);
         }
 
         public List<SkillTypeEffect> all() {
-            List<SkillTypeEffect> all = new ArrayList<>(own.size() + subroutine.size() + doctrine.size());
+            List<SkillTypeEffect> all = new ArrayList<>(own.size() + socketed.size() + doctrine.size());
             all.addAll(own);
-            all.addAll(subroutine);
+            all.addAll(socketed);
             all.addAll(doctrine);
             return all;
         }
@@ -89,7 +89,7 @@ public final class AllocatedSkillEffects {
         if (isVanillaPassthrough(allocated)) {
             return new NodeParts(own, List.of(), doctrine);
         }
-        return new NodeParts(own, subroutineEffects(data, allocated, hullSize, sectionItemsIncluded), doctrine);
+        return new NodeParts(own, socketedItemEffects(data, allocated, hullSize, sectionItemsIncluded), doctrine);
     }
 
     private static List<SkillTypeEffect> doctrineEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {
@@ -106,7 +106,7 @@ public final class AllocatedSkillEffects {
         return allocated.effectiveType().getVanillaHullModId() != null;
     }
 
-    private static List<SkillTypeEffect> subroutineEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize, boolean sectionItemsIncluded) {
+    private static List<SkillTypeEffect> socketedItemEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize, boolean sectionItemsIncluded) {
         List<SkillTypeEffect> applied = new ArrayList<>();
         String socketNodeId = allocated.node().getId();
         Item socketed = ItemStore.lookup(data.getSocketedItem(socketNodeId));

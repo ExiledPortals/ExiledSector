@@ -7,7 +7,7 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.effects.NpcBonusScale;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.AnchorJanusGate;
-import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.SectionItemDropSetting;
 import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.skills.IntegrationCostSetting;
@@ -143,7 +143,7 @@ public final class SkillTreeSettings {
     private static void registerHullItems() {
         SettingsPage itemsPage = new SettingsPage(ExiledSectorSettings.itemsTab());
         itemsPage.header("exiledSector_hullUpgradesHeader", "settings.hullUpgrades.header");
-        HullUpgradesSetting.UNLOCK_LEVEL.addSetting(itemsPage, "settings.hullItems.dropLevel");
+        SectionItemDropSetting.UNLOCK_LEVEL.addSetting(itemsPage, "settings.hullItems.dropLevel");
     }
 
     private static void registerNpc() {
