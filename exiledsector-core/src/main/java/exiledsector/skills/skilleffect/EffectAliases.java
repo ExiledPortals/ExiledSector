@@ -8,7 +8,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public final class EffectAliases {
 
@@ -16,8 +18,11 @@ public final class EffectAliases {
     private static final String ALIAS_COLUMN = "alias";
     private static final String EFFECT_COLUMN = "effect";
     private static final Logger LOG = Logger.getLogger(EffectAliases.class);
-    private static final CsvTable<Map<String, String>> CURRENT_NAMES_BY_ALIAS = new CsvTable<>(dataPath(), ALIAS_COLUMN, LOG, Map.of(),
+    private static final CsvTable<AliasTable> ALIASES = new CsvTable<>(dataPath(), ALIAS_COLUMN, LOG, new AliasTable(Map.of(), Set.of()),
             (csv, rows) -> parseTable(rows));
+
+    private record AliasTable(Map<String, String> currentNamesByAlias, Set<String> retiredNames) {
+    }
 
     private EffectAliases() {
     }
@@ -27,29 +32,36 @@ public final class EffectAliases {
     }
 
     public static void load() {
-        CURRENT_NAMES_BY_ALIAS.load();
+        ALIASES.load();
     }
 
-    private static Map<String, String> parseTable(JSONArray rows) throws JSONException {
+    private static AliasTable parseTable(JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
+        Set<String> retired = new HashSet<>();
         ModCsv.forEach(rows, (index, row) -> {
             String alias = ModCsv.text(row, ALIAS_COLUMN);
             String currentName = ModCsv.text(row, EFFECT_COLUMN);
-            if (alias.isEmpty() || currentName.isEmpty()) {
+            if (alias.isEmpty()) {
                 return;
             }
-            if (!SkillEffectRegistry.contains(currentName)) {
-                LOG.error("Skipping row " + (index + 1) + " of " + dataPath() + ": " + currentName + " is not a skill effect");
-            } else if (SkillEffectRegistry.contains(alias)) {
+            if (SkillEffectRegistry.contains(alias)) {
                 LOG.warn("Skipping row " + (index + 1) + " of " + dataPath() + ": " + alias + " is still a skill effect of its own");
+            } else if (currentName.isEmpty()) {
+                retired.add(alias);
+            } else if (!SkillEffectRegistry.contains(currentName)) {
+                LOG.error("Skipping row " + (index + 1) + " of " + dataPath() + ": " + currentName + " is not a skill effect");
             } else {
                 loaded.put(alias, currentName);
             }
         });
-        return Map.copyOf(loaded);
+        return new AliasTable(Map.copyOf(loaded), Set.copyOf(retired));
     }
 
     static String currentName(String alias) {
-        return CURRENT_NAMES_BY_ALIAS.get().get(alias);
+        return ALIASES.get().currentNamesByAlias().get(alias);
+    }
+
+    public static boolean isRetired(String effectName) {
+        return ALIASES.get().retiredNames().contains(effectName);
     }
 }

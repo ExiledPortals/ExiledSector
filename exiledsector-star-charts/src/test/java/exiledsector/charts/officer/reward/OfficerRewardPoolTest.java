@@ -273,10 +273,12 @@ class OfficerRewardPoolTest {
         RewardContext context = new RewardContext(5, "hegemony", null, biomeId -> false, definition -> true, itemId -> true,
                 LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(5)));
 
-        List<String> hullItemCandidates = OfficerRewardPool.candidates(context, new Random(1L)).get(RewardKind.HULL_ITEM).stream()
-                .map(candidate -> candidate.item().id()).toList();
+        List<RewardCandidate> hullItemCandidates = OfficerRewardPool.candidates(context, new Random(1L)).get(RewardKind.HULL_ITEM);
 
-        assertEquals(List.of(BRIDGE, "test_conduit", "test_archive"), hullItemCandidates);
+        assertEquals(List.of(BRIDGE, "test_conduit", "test_archive"), hullItemCandidates.stream().map(candidate -> candidate.item().id()).toList());
+        float sectionWeight = hullItemCandidates.get(0).weight();
+        assertEquals(sectionWeight, hullItemCandidates.get(1).weight());
+        assertEquals(sectionWeight * OfficerRewardPool.DOCTRINE_ARCHIVE_HULL_ITEM_WEIGHT_MULT, hullItemCandidates.get(2).weight());
         assertEquals(List.of(BRIDGE, "test_conduit", "test_archive"), ids(OfficerRewardPool.possible(RewardGroup.HULL_ITEM, definition -> true, itemId -> true)));
         assertEquals(List.of(BRIDGE), ids(OfficerRewardPool.possible(RewardGroup.BIOME_HULL_ITEM, definition -> true, itemId -> true)));
         assertEquals(List.of("test_open_unique"), ids(OfficerRewardPool.possible(RewardGroup.UNIQUE, definition -> true, itemId -> true)));

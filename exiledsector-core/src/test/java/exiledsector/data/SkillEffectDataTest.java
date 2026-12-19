@@ -37,7 +37,7 @@ class SkillEffectDataTest {
     private static final Pattern MULTIPLICATIVE_WORDING = Pattern.compile("\\d%\\s+(more|less)\\b");
 
     @Test
-    void everyEffectAliasLeadsInOneHopFromARetiredNameToTheRegisteredEffect() throws Exception {
+    void everyEffectAliasLeadsInOneHopFromARetiredNameToTheRegisteredEffectOrIsRetired() throws Exception {
         Set<String> registered = SkillEffectNames.all();
         JSONArray rows = ProjectFiles.csvRows(EffectAliases.dataPath());
         TestCsv.load("alias", EffectAliases.dataPath(), rows, EffectAliases::load);
@@ -48,6 +48,10 @@ class SkillEffectDataTest {
             String effect = row.optString(EFFECT_KEY).trim();
             if (registered.contains(alias)) {
                 violations.add(alias + " is still a registered effect");
+            } else if (effect.isEmpty()) {
+                if (!EffectAliases.isRetired(alias)) {
+                    violations.add(alias + " has no effect but does not load as retired");
+                }
             } else if (!registered.contains(effect)) {
                 violations.add(alias + " -> " + effect + " is not a registered effect");
             } else if (SkillEffect.byName(alias) != SkillEffect.byName(effect)) {

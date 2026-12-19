@@ -110,7 +110,8 @@ class ModReleasedItemDataTest {
 
     @Test
     void everyPoolEffectThatShippedInAReleaseIsStillASkillEffect() throws Exception {
-        List<ReleasedPoolEffect> gone = ledger().stream().filter(entry -> new RolledLine(entry.effectName(), 0f).effect(ItemEffects.SKILL_EFFECTS) == null).toList();
+        List<ReleasedPoolEffect> gone = ledger().stream().filter(entry -> !EffectAliases.isRetired(entry.effectName()))
+                .filter(entry -> new RolledLine(entry.effectName(), 0f).effect(ItemEffects.SKILL_EFFECTS) == null).toList();
 
         assertEquals(List.of(), gone, "These pool effects shipped in a release but are no longer skill effects. Items that rolled them"
                 + " silently lose the bonus. Keep the effect, or add a row to " + EffectAliases.dataPath() + " naming its replacement.");

@@ -99,15 +99,15 @@ class ExtendedWarrantyContractTest {
     }
 
     @Test
-    void aWarrantySavedWithItsTargetingLineLoadsWithTheHullItemLineAndKeepsItAcrossReloads() {
+    void aWarrantySavedWithItsTargetingLineDropsItAndRollsTheHullItemLineFromItsSeed() {
         Item warranty = load(SAVED_WARRANTY.formatted(TARGETING_MODIFIER));
 
         float roll = scalingRoll(warranty);
         assertTrue(roll >= 1f && roll <= 100f, "rolled " + roll);
-        assertEquals(100f, roll);
+        assertEquals(scalingRoll(load(SAVED_WARRANTY.formatted(""))), roll);
         assertNoTargetingLeft(warranty);
-        assertEquals(List.of(WARRANTY_SCALING_MODIFIER, WARRANTY_SUPPLIES_MODIFIER), warranty.explicits().stream().map(RolledModifier::modifierId).toList());
-        assertEquals(12f, RolledModifier.lines(warranty.explicits()).get(1).magnitude());
+        assertEquals(List.of(WARRANTY_SUPPLIES_MODIFIER, WARRANTY_SCALING_MODIFIER), warranty.explicits().stream().map(RolledModifier::modifierId).toList());
+        assertEquals(12f, RolledModifier.lines(warranty.explicits()).get(0).magnitude());
 
         Item once = reloaded(warranty);
         Item twice = reloaded(once);

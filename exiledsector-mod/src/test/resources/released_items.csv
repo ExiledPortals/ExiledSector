@@ -199,7 +199,7 @@ unique_equivalent_exchange_core,AFFINITY_EXCHANGE_TO_HIGH_TECH_PERCENT,0.10.0,
 unique_equivalent_exchange_core,AFFINITY_EXCHANGE_TO_LOW_TECH_PERCENT,0.10.0,
 unique_equivalent_exchange_core,AFFINITY_EXCHANGE_TO_MIDLINE_PERCENT,0.10.0,
 unique_extended_warranty_contract,SUPPLIES_PER_MONTH_MULT,0.10.0,
-unique_extended_warranty_contract,TARGETED_HULL_ITEM_EFFECT_PERCENT,0.10.0,
+unique_extended_warranty_contract,TARGETED_HULL_ITEM_EFFECT_PERCENT,0.10.0,0.15.6
 unique_facet_mount_geometry,SMALL_SLOTS_UNIVERSAL,0.10.0,
 unique_facet_mount_geometry,SMALL_WEAPON_OP_COST_FLAT,0.10.0,
 unique_firebird_flare_launcher,AUTO_SEEKER_FLARES_PER_BURST_FLAT,0.14.0,

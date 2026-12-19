@@ -3,6 +3,7 @@ package exiledsector.charts.officer.reward;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.data.WeightedPick;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemType;
@@ -23,6 +24,8 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 public final class OfficerRewardPool {
+
+    static final float DOCTRINE_ARCHIVE_HULL_ITEM_WEIGHT_MULT = 0.05f;
 
     public static final int OFFER_COUNT = 3;
     private OfficerRewardPool() {
@@ -152,7 +155,7 @@ public final class OfficerRewardPool {
     public static Map<RewardKind, List<RewardCandidate>> candidates(RewardContext context, Random random) {
         Map<RewardKind, List<RewardCandidate>> candidates = new EnumMap<>(RewardKind.class);
         candidates.put(RewardKind.HULL_ITEM, hullItemBaseTypes(context.itemAllowed()).stream()
-                .map(definition -> new RewardCandidate(CarriedItem.of(RewardKind.HULL_ITEM, definition.id()), definition.rarity())).toList());
+                .map(definition -> new RewardCandidate(CarriedItem.of(RewardKind.HULL_ITEM, definition.id()), hullItemWeight(definition))).toList());
         candidates.put(RewardKind.BIOME_HULL_ITEM, biomeItems(sectionItemDefinitions(context.itemAllowed()), context, random));
         candidates.put(RewardKind.CRAFTING_ITEM, craftingItems(RewardKind.CRAFTING_ITEM, context));
         candidates.put(RewardKind.INHIBITOR, craftingItems(RewardKind.INHIBITOR, context));
@@ -190,6 +193,11 @@ public final class OfficerRewardPool {
 
     private static boolean rollsAtAnyChartTier(ItemDefinition definition) {
         return IntStream.rangeClosed(ChartTiers.LOWEST_TIER, ChartTiers.HIGHEST_DROP_TIER).anyMatch(tier -> ItemTypes.rollsAtTier(definition, tier));
+    }
+
+    private static float hullItemWeight(ItemDefinition definition) {
+        boolean doctrineArchive = definition.hullItemType() == HullItemType.DOCTRINE_ARCHIVE;
+        return doctrineArchive ? definition.rarity() * DOCTRINE_ARCHIVE_HULL_ITEM_WEIGHT_MULT : definition.rarity();
     }
 
     private static List<ItemDefinition> hullItemBaseTypes(Predicate<ItemDefinition> allowed) {

@@ -14,6 +14,7 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
+import exiledsector.skills.skilleffect.EffectAliases;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import org.apache.log4j.Logger;
@@ -341,7 +342,7 @@ public record ItemDefinition(String id, HullItemType hullItemType, String name, 
 
     private boolean hasUnknownEffect(RolledModifier modifier) {
         ModifierEffects effects = ItemEffects.forType(type);
-        return modifier.lines().stream().anyMatch(line -> effects.byName(line.effectName()) == null);
+        return modifier.lines().stream().anyMatch(line -> effects.byName(line.effectName()) == null && !EffectAliases.isRetired(line.effectName()));
     }
 
     private String currentId(RolledModifier modifier) {

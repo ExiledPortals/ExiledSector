@@ -7,9 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EffectAliasesTest {
 
@@ -26,6 +28,15 @@ class EffectAliasesTest {
         load(new JSONArray().put(row("OLD_HULL_MULT", "HULL_MULT")));
 
         assertSame(SkillEffect.byName("HULL_MULT"), SkillEffect.byName("OLD_HULL_MULT"));
+    }
+
+    @Test
+    void anAliasWithNoEffectIsRetired() throws Exception {
+        load(new JSONArray().put(row("OLD_RETIRED_EFFECT", "")));
+
+        assertTrue(EffectAliases.isRetired("OLD_RETIRED_EFFECT"));
+        assertNull(EffectAliases.currentName("OLD_RETIRED_EFFECT"));
+        assertFalse(EffectAliases.isRetired("HULL_MULT"));
     }
 
     @Test
