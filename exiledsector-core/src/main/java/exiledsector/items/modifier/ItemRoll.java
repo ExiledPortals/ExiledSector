@@ -2,7 +2,6 @@ package exiledsector.items.modifier;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemTraits;
-import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.modifiers.TierRange;
 
@@ -12,8 +11,8 @@ public record ItemRoll(int tier, float rarity, int modifierCount, Limits limits)
         AFFIX,
         DROP;
 
-        AffixLayout.Limits of(ItemType type) {
-            return this == DROP ? AffixLayout.dropLimits(type) : AffixLayout.limits(type);
+        AffixLayout.Limits of(ItemDefinition definition) {
+            return this == DROP ? AffixLayout.dropLimits(definition) : AffixLayout.limits(definition);
         }
     }
 
@@ -55,13 +54,13 @@ public record ItemRoll(int tier, float rarity, int modifierCount, Limits limits)
     }
 
     public ItemRoll startingAtLowestTierFor(ItemDefinition definition) {
-        boolean tierlessTieredItem = ItemTypes.tiered(definition.type()) && !hasTier() && !fixesModifierCount();
+        boolean tierlessTieredItem = ItemTypes.tiered(definition) && !hasTier() && !fixesModifierCount();
         return tierlessTieredItem ? withTier(ItemTraits.LOWEST_TIER) : this;
     }
 
     public ItemRoll resolvedFor(ItemDefinition definition) {
         int resolvedTier = hasTier() ? ItemTypes.rolledTier(definition, tier) : TIERLESS;
-        if (ItemTypes.tiered(definition.type())) {
+        if (ItemTypes.tiered(definition)) {
             return new ItemRoll(resolvedTier, BASE_RARITY, RANDOM_MODIFIER_COUNT, Limits.AFFIX);
         }
         return withTier(resolvedTier);

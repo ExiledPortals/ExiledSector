@@ -23,7 +23,7 @@ public record ItemStorageRow(Item item, int storeOrder, ItemRarity rarity, List<
             shownTexts.add(displayName.baseName());
         }
         if (definition != null) {
-            shownTexts.add(item.kindName());
+            shownTexts.add(item.typeName());
         }
         for (StyledText line : item.searchLines()) {
             shownTexts.add(line.plain());

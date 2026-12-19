@@ -1,7 +1,7 @@
 package exiledsector.ui.cargo;
 
+import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
-import exiledsector.items.ItemKind;
 
 import java.awt.Color;
 
@@ -15,7 +15,7 @@ public interface ItemIconLooks {
         return look;
     }
 
-    default Color kindColor(ItemKind kind) {
+    default Color kindColor(HullItemType kind) {
         return null;
     }
 

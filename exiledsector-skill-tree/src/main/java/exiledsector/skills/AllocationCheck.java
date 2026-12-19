@@ -2,7 +2,7 @@ package exiledsector.skills;
 
 import exiledsector.effects.FluxReservationPreview;
 import exiledsector.items.subroutine.RadiusUniques;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.skills.skilleffect.aura.FluxReservation;
 
 import java.util.ArrayList;

@@ -15,17 +15,17 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemKind;
-import exiledsector.items.ItemType;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.crafting.material.StarChartCipher;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierParts;
+import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
@@ -66,7 +66,7 @@ import static org.mockito.Mockito.when;
 class ModItemDataTest {
 
     private static final List<String> MODIFIER_FILES = List.of(ItemModifiers.dataPath(), StarChartItems.MODIFIERS_PATH);
-    private static final List<String> DEFINITION_FILES = List.of(SubroutineDefinitions.dataPath(), HullItem.definitionsPath());
+    private static final List<String> DEFINITION_FILES = List.of(SubroutineDefinitions.dataPath(), SectionItem.definitionsPath());
     private static final String MODIFIER_ID_ALIASES_PATH = ExiledSector.configPath("modifier_id_aliases.csv");
     private static final String ATLAS_REGIONS_PATH = ExiledSector.configPath("atlas_regions.csv");
     private static final Pattern ROLL_RANGE = Pattern.compile(" \\(([^()]+)-([^()]+)\\)");
@@ -114,7 +114,7 @@ class ModItemDataTest {
                 }
             }
         }
-        for (ItemDefinition definition : ItemDefinitions.ofType(ItemType.HULL_ITEM)) {
+        for (ItemDefinition definition : ItemDefinitions.sectionItems()) {
             if (definition.pool().isEmpty()) {
                 violations.add(definition.id() + " has no pool");
             }
@@ -127,7 +127,7 @@ class ModItemDataTest {
     void everySubroutineHasAKindAndOnlyUniqueSubroutinesListFixedLines() throws Exception {
         ItemFixtures.registerShippedItems();
         List<String> violations = new ArrayList<>();
-        for (ItemDefinition definition : ItemDefinitions.ofType(ItemType.SUBROUTINE)) {
+        for (ItemDefinition definition : ItemDefinitions.ofHullItemType(HullItemType.SUBROUTINE)) {
             if (SubroutineKind.of(definition) == null) {
                 violations.add(definition.id() + " has no subroutine kind");
             }
@@ -193,7 +193,7 @@ class ModItemDataTest {
         JSONArray rows = csvRows(ItemModifiers.dataPath());
         for (int index = 0; index < rows.length(); index++) {
             String modifierId = rows.getJSONObject(index).getString("id");
-            if (ItemModifiers.itemTypes(modifierId).contains(ItemType.HULL_ITEM) && !ModifierParts.index().partsByModifier().containsKey(modifierId)) {
+            if (ItemModifiers.scopes(modifierId).contains(ModifierScope.SECTION_ITEM) && !ModifierParts.index().partsByModifier().containsKey(modifierId)) {
                 violations.add(modifierId + " has no pool, unique, implicit, corruption pool or source giving it a part");
             }
         }
@@ -252,11 +252,11 @@ class ModItemDataTest {
         for (int index = 0; index < rows.length(); index++) {
             JSONObject row = rows.getJSONObject(index);
             String biomeId = row.getString("biome");
-            ItemKind kind = ItemKind.byIdOrNull(row.getString("item"));
+            HullItemType kind = HullItemType.byIdOrNull(row.getString("item"));
             if (!regionIds.contains(biomeId)) {
                 violations.add(row + " names no atlas region");
             }
-            if (kind == null || kind.type() != ItemType.HULL_ITEM) {
+            if (kind == null || !kind.isSection()) {
                 violations.add(row + " names no hull item part");
             }
             if (!seenRows.add(row.getString(BiomeModifiers.ID_COLUMN) + "|" + biomeId + "|" + row.getString("item"))) {
@@ -271,10 +271,10 @@ class ModItemDataTest {
     void everyHullSocketTypeHasImplicitsThatRollARangeAndSubroutinesHaveNone() throws Exception {
         TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(SectionItem.definitionsPath()));
         TestImplicits.loadSections(csvRows(ItemImplicits.dataPath()));
         List<String> violations = new ArrayList<>();
-        for (ItemKind kind : ItemKind.sectionItemTypes()) {
+        for (HullItemType kind : HullItemType.sections()) {
             List<Modifier> implicits = ItemImplicits.forType(kind);
             if (implicits.isEmpty()) {
                 violations.add(kind.id() + " has no implicits");
@@ -285,7 +285,7 @@ class ModItemDataTest {
                 }
             }
         }
-        if (!ItemImplicits.forType(ItemKind.SUBROUTINE).isEmpty()) {
+        if (!ItemImplicits.forType(HullItemType.SUBROUTINE).isEmpty()) {
             violations.add("subroutines have implicits");
         }
 
@@ -295,11 +295,11 @@ class ModItemDataTest {
     @Test
     void everyCommonHullItemHasRareNameWordsAndANameForEveryPoolModifier() throws Exception {
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(SectionItem.definitionsPath()));
         JSONObject words = ProjectFiles.readJson(ProjectFiles.gameFile(ItemNames.namesPath()));
         ItemNames.registerWords(words);
         List<String> violations = new ArrayList<>();
-        for (ItemDefinition definition : ItemDefinitions.ofType(ItemType.HULL_ITEM)) {
+        for (ItemDefinition definition : ItemDefinitions.sectionItems()) {
             if (definition.unique()) {
                 continue;
             }
@@ -312,7 +312,7 @@ class ModItemDataTest {
                 }
                 List<RolledModifier> explicits = TestItems.explicits(definition, List.of(new RolledLine(entry.effectName(), 1f),
                         new RolledLine(entry.effectName(), 1f)));
-                String title = ItemNames.render(definition, definition.kind(), explicits, ItemNames.freeze(definition, NAME_SEED, explicits)).title();
+                String title = ItemNames.render(definition, explicits, ItemNames.freeze(definition, NAME_SEED, explicits)).title();
                 if (title.contains("  ")) {
                     violations.add(definition.id() + " " + entry.modifier().id() + " renders \"" + title + "\"");
                 }
@@ -343,7 +343,7 @@ class ModItemDataTest {
 
     private static List<Violation> loadTimeViolationsOfServedFiles() throws Exception {
         List<ItemDataRules> rules = ExiledSector.domains().stream().flatMap(domain -> domain.itemDataRules().stream())
-                .sorted(Comparator.comparing(ItemDataRules::type)).toList();
+                .sorted(Comparator.comparing(ItemDataRules::scope)).toList();
         ItemDataIntegrity integrity = new ItemDataIntegrity();
         integrity.checkModifiers(ModCsv.rows("id", ItemModifiers.dataPath()), ItemModifiers.dataPath());
         for (ItemDataRules rule : rules) {
@@ -354,7 +354,7 @@ class ModItemDataTest {
         }
         List<Violation> violations = new ArrayList<>(integrity.finish());
         Set<String> definitionIds = new TreeSet<>();
-        for (String path : List.of(SubroutineDefinitions.dataPath(), HullItem.definitionsPath(), StarChartDefinitions.DATA_PATH)) {
+        for (String path : List.of(SubroutineDefinitions.dataPath(), SectionItem.definitionsPath(), StarChartDefinitions.DATA_PATH)) {
             definitionIds.addAll(columnOf(csvRows(path), "id"));
         }
         for (ItemDataRules rule : rules) {

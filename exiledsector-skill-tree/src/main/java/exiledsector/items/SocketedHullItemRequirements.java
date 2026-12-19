@@ -1,8 +1,7 @@
-package exiledsector.items.hull;
+package exiledsector.items;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.items.ItemStore;
 import exiledsector.skills.FittedShipProfile;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.tags.ShipProfile;

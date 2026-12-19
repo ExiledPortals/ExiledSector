@@ -8,7 +8,7 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDataIntegrity;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
@@ -24,7 +24,6 @@ import org.json.JSONObject;
 import java.awt.Color;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
@@ -35,7 +34,7 @@ public final class Engrams {
 
     public static final String PATH = "data/config/exiledSector/engrams.csv";
     static final String ID_COLUMN = "id";
-    static final Set<ModifierScope> TAKEN_SCOPES = Set.of(ModifierScope.HULL_ITEM);
+    static final Set<ModifierScope> TAKEN_SCOPES = Set.of(ModifierScope.SECTION_ITEM);
     private static final Logger LOG = Logger.getLogger(Engrams.class);
     public static final CodexModifierTable CODEX_TABLE = new CodexModifierTable("chart.codex.engramModifiers", Engrams::codexRows);
     private static final CsvTable<List<Engram>> ENGRAMS = new CsvTable<>(PATH, ID_COLUMN, LOG, List.of(), Engrams::parseTable);
@@ -97,8 +96,8 @@ public final class Engrams {
         return new Engram(id, ModCsv.text(row, "name"), modifierId, itemTypes, minTier, csv.number(row, "weight", 1f, id), color);
     }
 
-    private static List<ItemKind> parts(Engram craftingItem) {
-        return Arrays.stream(ItemKind.values()).filter(kind -> craftingItem.appliesTo(kind.type())).toList();
+    private static List<HullItemType> parts(Engram craftingItem) {
+        return HullItemType.sections().stream().filter(craftingItem::appliesToSection).toList();
     }
 
     public static void unregisterAll() {
@@ -113,8 +112,8 @@ public final class Engrams {
         return ENGRAMS.get();
     }
 
-    static List<CodexModifierTable.Row> codexRows(ItemKind kind) {
-        return ENGRAMS.get().stream().filter(craftingItem -> craftingItem.appliesTo(kind.type()))
+    static List<CodexModifierTable.Row> codexRows(HullItemType kind) {
+        return ENGRAMS.get().stream().filter(craftingItem -> craftingItem.appliesToSection(kind))
                 .map(craftingItem -> new CodexModifierTable.Row(craftingItem.modifierId(), StyledText.of(MaterialItems.displayName(craftingItem.itemId()))))
                 .toList();
     }

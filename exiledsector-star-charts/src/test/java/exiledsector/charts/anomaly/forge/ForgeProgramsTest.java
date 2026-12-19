@@ -1,8 +1,8 @@
 package exiledsector.charts.anomaly.forge;
 
 import exiledsector.ProjectFiles;
-import exiledsector.items.ItemType;
 import exiledsector.items.crafting.ForgeOperation;
+import exiledsector.items.modifier.ModifierScope;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -37,8 +37,8 @@ class ForgeProgramsTest {
             ForgePrograms.Program program = ForgePrograms.of(operation);
             assertNotNull(program, operation.id());
             assertEquals(operation, program.operation());
-            assertEquals(operation == ForgeOperation.TWICE_CORRUPT ? Set.of(ItemType.HULL_ITEM, ItemType.SUBROUTINE) : Set.of(ItemType.HULL_ITEM),
-                    program.itemTypes(), program.id());
+            assertEquals(operation == ForgeOperation.TWICE_CORRUPT ? Set.of(ModifierScope.SECTION_ITEM, ModifierScope.SUBROUTINE) : Set.of(ModifierScope.SECTION_ITEM),
+                    program.itemScopes(), program.id());
         }
     }
 

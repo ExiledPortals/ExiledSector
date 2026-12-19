@@ -46,6 +46,6 @@ public final class MarketHullItemRemoval {
     static boolean isHullItemListing(CargoStackAPI stack) {
         SpecialItemData special = stack.isSpecialStack() ? stack.getSpecialDataIfSpecial() : null;
         ItemData listing = ItemData.isMarketListing(special) ? ItemData.of(special) : null;
-        return listing != null && listing.isHullItem();
+        return listing != null && listing.isSectionItem();
     }
 }

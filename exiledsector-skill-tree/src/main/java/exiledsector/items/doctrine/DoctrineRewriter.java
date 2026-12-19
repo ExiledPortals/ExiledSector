@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import exiledsector.Seeds;
 import exiledsector.items.modifier.ModifierPool;
@@ -39,6 +39,15 @@ public final class DoctrineRewriter {
         return LOWEST_REVISION + (int) Math.floorMod(Seeds.scramble(seed ^ REVISION_SALT), (long) REVISION_SPAN);
     }
 
+    public static long seedWithNewRevision(long seed, Random random) {
+        int revisionBefore = revision(seed);
+        long newSeed;
+        do {
+            newSeed = random.nextLong();
+        } while (revision(newSeed) == revisionBefore);
+        return newSeed;
+    }
+
     public static List<String> candidateOrder(long seed, String nodeId, List<String> pool) {
         long nodeKey = nodeKey(seed, nodeId, CANDIDATE_SALT);
         List<RankedCandidate> ranked = new ArrayList<>(pool.size());
@@ -61,7 +70,7 @@ public final class DoctrineRewriter {
         return order;
     }
 
-    public static List<RolledModifier> augmentModifiers(DoctrineArchive archive, long seed, String nodeId) {
+    public static List<RolledModifier> augmentModifiers(DoctrineArchiveDefinition archive, long seed, String nodeId) {
         List<PoolEntry> pool = archive.modifierPool();
         if (pool.isEmpty()) {
             return List.of();
@@ -80,7 +89,7 @@ public final class DoctrineRewriter {
         return List.copyOf(modifiers);
     }
 
-    public static List<AugmentLine> augmentLines(DoctrineArchive archive, List<RolledModifier> modifiers) {
+    public static List<AugmentLine> augmentLines(DoctrineArchiveDefinition archive, List<RolledModifier> modifiers) {
         List<AugmentLine> lines = new ArrayList<>();
         for (RolledModifier rolled : modifiers) {
             Modifier modifier = pooledModifier(archive, rolled.modifierId());
@@ -98,7 +107,7 @@ public final class DoctrineRewriter {
         return List.copyOf(lines);
     }
 
-    private static Modifier pooledModifier(DoctrineArchive archive, String modifierId) {
+    private static Modifier pooledModifier(DoctrineArchiveDefinition archive, String modifierId) {
         for (PoolEntry entry : archive.modifierPool()) {
             if (entry.modifier().id().equals(modifierId)) {
                 return entry.modifier();

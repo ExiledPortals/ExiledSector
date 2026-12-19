@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.campaign.FactionAPI;
 import exiledsector.items.Item;
@@ -6,7 +6,6 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.cargo.AnchorLook;
 import exiledsector.ui.cargo.CargoIconLook;
@@ -46,7 +45,7 @@ class DoctrineIconLookTest {
         TestItemRows.register(new JSONArray()
                 .put(stillRow(HEGEMONY, "hegemony"))
                 .put(stillRow(MODDED, "modded"))
-                .put(ItemFixtures.subroutineRow(PLAIN_ICON, SubroutineKind.DOCTRINE))
+                .put(ItemFixtures.doctrineArchiveRow(PLAIN_ICON))
                 .put(stillRow(NO_ARCHIVE, "hegemony")));
         DoctrineArchives.register(new JSONArray()
                 .put(archiveRow(HEGEMONY, "hegemony"))
@@ -55,7 +54,7 @@ class DoctrineIconLookTest {
     }
 
     private static JSONObject stillRow(String id, String suffix) throws Exception {
-        return ItemFixtures.subroutineRow(id, SubroutineKind.DOCTRINE).put("icon", DoctrineIconFx.STILL_PREFIX + suffix + ".png");
+        return ItemFixtures.doctrineArchiveRow(id).put("icon", DoctrineIconFx.STILL_PREFIX + suffix + ".png");
     }
 
     private static JSONObject archiveRow(String id, String factionId) throws Exception {

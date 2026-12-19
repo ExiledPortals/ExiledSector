@@ -10,7 +10,7 @@ import java.util.List;
 public final class TestItemDefinition {
 
     private final String id;
-    private ItemKind kind;
+    private HullItemType kind;
     private String name;
     private String icon = ItemDefinition.FALLBACK_ICON;
     private float rarity = 1f;
@@ -37,11 +37,11 @@ public final class TestItemDefinition {
         return new TestItemDefinition(id);
     }
 
-    public static TestItemDefinition definition(String id, ItemKind kind) {
+    public static TestItemDefinition definition(String id, HullItemType kind) {
         return new TestItemDefinition(id).kind(kind);
     }
 
-    public TestItemDefinition kind(ItemKind kind) {
+    public TestItemDefinition kind(HullItemType kind) {
         this.kind = kind;
         return this;
     }

@@ -1,14 +1,12 @@
 package exiledsector.items.custody;
 
+import exiledsector.items.HullItem;
+import exiledsector.items.HullItemSocketLimits;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorSocketLimits;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.HullItemSocketLimits;
 import exiledsector.items.subroutine.NodeGrantStatus;
-import exiledsector.items.subroutine.Subroutine;
-import exiledsector.items.subroutine.SubroutineSocketLimits;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
@@ -67,7 +65,6 @@ public final class TreeSocketCustody extends SlottedItemCustody {
     @Override
     public boolean unsocketIfMisfit(ShipSkillData shipData, Item item) {
         return emptyFirstSlotHolding(shipData, item, nodeId -> !fitsTreeSocket(item, nodeId)
-                || SubroutineSocketLimits.limitReached(item, nodeId, shipData.getSocketedItems())
                 || HullItemSocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()));
     }
 
@@ -78,13 +75,12 @@ public final class TreeSocketCustody extends SlottedItemCustody {
 
     @Override
     public void enforceLimits(Map<String, ShipSkillData> shipDataById, ItemStore store) {
-        SubroutineSocketLimits.unsocketExtras(shipDataById, store);
-        WormholeAnchorSocketLimits.unsocketExtras(shipDataById, store);
         HullItemSocketLimits.unsocketExtras(shipDataById, store);
+        WormholeAnchorSocketLimits.unsocketExtras(shipDataById, store);
     }
 
     public static boolean fitsTreeSocket(Item item) {
-        return item instanceof Subroutine || item instanceof WormholeAnchor || item instanceof HullItem;
+        return item instanceof HullItem || item instanceof WormholeAnchor;
     }
 
     private static boolean fitsTreeSocket(Item item, String nodeId) {

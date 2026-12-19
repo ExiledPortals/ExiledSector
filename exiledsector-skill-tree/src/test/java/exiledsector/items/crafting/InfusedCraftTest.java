@@ -5,7 +5,7 @@ import exiledsector.i18n.EnglishCatalogueExtension;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.TestItemRows;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.TestCraftingMaterials;
@@ -69,7 +69,7 @@ class InfusedCraftTest {
         TestItemRows.register(new JSONArray()
                 .put(definitionRow(PLATE, "@T_FLUX; @T_HULL; @T_WEAPON", "@T_KINETIC; @T_HIGH_EXPLOSIVE; @T_SHIELD; @T_ARMOR"))
                 .put(HullItemRows.uniqueRow(RELIC, "armor_plating", "FLUX_CAPACITY_MULT:4:6; KINETIC_DAMAGE_TAKEN_PERCENT:-6:-4")));
-        ModifierSources.reserve(BIOME, "biome:test", Set.of(ItemKind.ARMOR_PLATING));
+        ModifierSources.reserve(BIOME, "biome:test", Set.of(HullItemType.ARMOR_PLATING));
         TestCsv.load(InfusedCraftCosts.TAG_COLUMN, InfusedCraftCosts.dataPath(), CDL.toJSONArray(COSTS), InfusedCraftCosts::load);
     }
 

@@ -1,8 +1,8 @@
 package exiledsector.ui.section;
 
+import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
-import exiledsector.items.ItemKind;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.ui.cargo.CargoIconLook;
 import exiledsector.ui.cargo.ItemIconLooks;
 
@@ -17,11 +17,11 @@ public final class SectionIconLooks implements ItemIconLooks {
 
     @Override
     public CargoIconLook decorated(Item item, CargoIconLook look) {
-        return item instanceof HullItem hullItem && hullItem.section() != null ? look.withBadge(SectionFlair.colorOf(hullItem.section())) : look;
+        return item instanceof SectionItem hullItem && hullItem.section() != null ? look.withBadge(SectionFlair.colorOf(hullItem.section())) : look;
     }
 
     @Override
-    public Color kindColor(ItemKind kind) {
-        return kind != null && kind.fitsSection() ? SectionFlair.colorOf(kind) : null;
+    public Color kindColor(HullItemType kind) {
+        return kind != null && kind.isSection() ? SectionFlair.colorOf(kind) : null;
     }
 }

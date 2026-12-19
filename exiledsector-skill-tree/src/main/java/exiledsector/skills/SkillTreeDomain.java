@@ -55,19 +55,20 @@ import exiledsector.i18n.SpecLocalisation;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemVolumes;
 import exiledsector.items.drop.MarketHullItemRemoval;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.doctrine.DoctrineArchive;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.hull.HullItemDataRules;
 import exiledsector.items.hull.HullUpgradeLootSource;
 import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.hull.RetiredHullUpgrades;
-import exiledsector.items.hull.ShipSection;
+import exiledsector.items.HullItemType;
 import exiledsector.items.schematic.MasterSchematicActivation;
 import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.items.custody.CargoRefund;
-import exiledsector.items.subroutine.doctrine.ConvertedAnchorRelease;
+import exiledsector.items.doctrine.ConvertedAnchorRelease;
 import exiledsector.items.anchor.SocketedAnchorRelease;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.FactionlessAnchors;
 import exiledsector.items.anchor.HeldAnchorFinds;
 import exiledsector.items.blueprint.NodeBlueprintStock;
@@ -139,7 +140,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     public static final List<String> LOCALISED_HULLMODS = List.of(SkillConflictWarningHullMod.ID);
 
     public SkillTreeDomain() {
-        ShipSection.all().forEach(section -> SlotItemEffect.register(SocketedItem.HULL_ITEM, section.id(), section::displayName));
+        HullItemType.sections().forEach(section -> SlotItemEffect.register(SocketedItem.HULL_ITEM, section.id(), section::displayName));
         ItemStore.absorbStacksWith(MasterSchematic.STACK_ABSORBER);
     }
 
@@ -320,7 +321,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<ItemTypeSupport> itemTypes() {
-        return List.of(Subroutine.SUPPORT, WormholeAnchor.SUPPORT, HullItem.SUPPORT);
+        return List.of(Subroutine.SUPPORT, DoctrineArchive.SUPPORT, SectionItem.SUPPORT, WormholeAnchor.SUPPORT);
     }
 
     @Override
@@ -359,7 +360,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         if (!MasterSchematic.treeOpen(shipData)) {
             return List.of();
         }
-        return AllocatedSkillEffects.withoutHullItems(shipData, hullSize);
+        return AllocatedSkillEffects.withoutSectionItems(shipData, hullSize);
     }
 
     @Override

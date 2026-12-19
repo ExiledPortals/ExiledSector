@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -100,9 +100,9 @@ class DoctrineOverridesTest {
                 .put(HullItemRows.modifierRow("ARMOR_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "ARMOR_PERCENT:2:4", ""))
                 .put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:1:3", "")));
         TestItemRows.register(new JSONArray()
-                .put(ItemFixtures.subroutineRow(REWRITE, SubroutineKind.DOCTRINE))
-                .put(ItemFixtures.subroutineRow(AUGMENT, SubroutineKind.DOCTRINE))
-                .put(ItemFixtures.subroutineRow(NARROW, SubroutineKind.DOCTRINE))
+                .put(ItemFixtures.doctrineArchiveRow(REWRITE))
+                .put(ItemFixtures.doctrineArchiveRow(AUGMENT))
+                .put(ItemFixtures.doctrineArchiveRow(NARROW))
                 .put(ItemFixtures.subroutineRow(UNIQUE_RELIC, SubroutineKind.UNIQUE).put("unique", "true").put("lines", "HULL_MULT:1:1")
                         .put("source", "faction:pirates")));
         DoctrineArchives.register(new JSONArray()
@@ -127,8 +127,8 @@ class DoctrineOverridesTest {
 
     @Test
     void anArchivesRevisionAndWhatItDoesAreExplicitLinesWhileItsRadiusStaysAProperty() {
-        Subroutine rewrite = (Subroutine) ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(REWRITE), 3L));
-        Subroutine augment = (Subroutine) ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(AUGMENT), 3L));
+        DoctrineArchive rewrite = (DoctrineArchive) ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(REWRITE), 3L));
+        DoctrineArchive augment = (DoctrineArchive) ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(AUGMENT), 3L));
 
         assertEquals(List.of(DoctrineText.revisionLine(REWRITE, rewrite.firmwareRevision()).plain(),
                 "Rewrites small nodes in its radius into doctrine small nodes.", "Rewrites notables in its radius into doctrine notables.",
@@ -354,16 +354,16 @@ class DoctrineOverridesTest {
             ShipSkillData data = shipWith(definitionId, 31L, nearNotable);
             nearNotable.resolveEffectiveType(data);
             DoctrineOverrides.addedEffects(data, nearNotable, HullSize.CRUISER);
-            Subroutine doctrine = doctrineOf(data);
+            DoctrineArchive doctrine = doctrineOf(data);
             assertFalse(doctrine.frozenDoctrineNodes().isEmpty(), definitionId);
 
             String xml = TestSaves.withItemAliases().toXML(doctrine);
-            Subroutine loaded = (Subroutine) TestSaves.withItemAliases().fromXML(xml);
-            Subroutine mirror = (Subroutine) doctrine.mirrorAs("mirror");
-            Subroutine switchedBackOn = new Subroutine(new UnresolvedItem(doctrine));
+            DoctrineArchive loaded = (DoctrineArchive) TestSaves.withItemAliases().fromXML(xml);
+            DoctrineArchive mirror = (DoctrineArchive) doctrine.mirrorAs("mirror");
+            DoctrineArchive switchedBackOn = new DoctrineArchive(new UnresolvedItem(doctrine));
 
-            assertFalse(xml.contains("exiledsector.items.subroutine.doctrine"), xml);
-            for (Subroutine copy : List.of(loaded, mirror, switchedBackOn)) {
+            assertFalse(xml.contains("exiledsector.items.doctrine"), xml);
+            for (DoctrineArchive copy : List.of(loaded, mirror, switchedBackOn)) {
                 assertEquals(doctrine.frozenDoctrineNodes().replacementPools(), copy.frozenDoctrineNodes().replacementPools(), definitionId);
                 assertEquals(RolledModifier.lines(doctrine.frozenDoctrineNodes().augmentModifiers().getOrDefault(nearNotable.getId(), List.of())),
                         RolledModifier.lines(copy.frozenDoctrineNodes().augmentModifiers().getOrDefault(nearNotable.getId(), List.of())), definitionId);
@@ -375,7 +375,7 @@ class DoctrineOverridesTest {
     void tuningForgetsTheFrozenNodes() {
         ShipSkillData data = shipWith(REWRITE, 3L, nearNotable);
         nearNotable.resolveEffectiveType(data);
-        Subroutine doctrine = doctrineOf(data);
+        DoctrineArchive doctrine = doctrineOf(data);
         assertFalse(doctrine.frozenDoctrineNodes().isEmpty());
 
         assertSame(doctrine, ItemCrafting.tune(doctrine, new Random(5L), Set.of()));
@@ -383,8 +383,8 @@ class DoctrineOverridesTest {
         assertTrue(doctrine.frozenDoctrineNodes().isEmpty());
     }
 
-    private Subroutine doctrineOf(ShipSkillData data) {
-        return (Subroutine) ItemStore.lookup(data.getSocketedItems().get(socket.getId()));
+    private DoctrineArchive doctrineOf(ShipSkillData data) {
+        return (DoctrineArchive) ItemStore.lookup(data.getSocketedItems().get(socket.getId()));
     }
 
     private static long seedWhereFirstChoiceIs(String typeId, SkillNode node, List<String> pool) {
@@ -597,7 +597,7 @@ class DoctrineOverridesTest {
         ShipSkillData data = new ShipSkillData();
         ShipTrees.allocate(data, socket, 0);
         ShipTrees.allocate(data, nearNotable, 0);
-        Subroutine doctrine = (Subroutine) ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(REWRITE), 3L));
+        DoctrineArchive doctrine = (DoctrineArchive) ItemStore.get().add(ItemData.rolled(ItemDefinitions.get(REWRITE), 3L));
         data.socketItem(socket.getId(), doctrine.id());
         int revisionBefore = doctrine.firmwareRevision();
 
@@ -612,9 +612,9 @@ class DoctrineOverridesTest {
     @Test
     void infestedArchivesShowTheirOwnRollLineAndConvertNodesWithoutARevision() throws Exception {
         TestItemRows.register(new JSONArray()
-                .put(ItemFixtures.subroutineRow(REWRITE, SubroutineKind.DOCTRINE))
-                .put(ItemFixtures.subroutineRow("seed", SubroutineKind.DOCTRINE).put("name", "Seed"))
-                .put(ItemFixtures.subroutineRow("graft", SubroutineKind.DOCTRINE).put("name", "Graft")));
+                .put(ItemFixtures.doctrineArchiveRow(REWRITE))
+                .put(ItemFixtures.doctrineArchiveRow("seed").put("name", "Seed"))
+                .put(ItemFixtures.doctrineArchiveRow("graft").put("name", "Graft")));
         DoctrineArchives.register(new JSONArray()
                 .put(archiveRow(REWRITE, "REWRITE", "large").put("notables", String.join("; ", NOTABLE_POOL)))
                 .put(archiveRow("seed", "REWRITE", "large").put("notables", String.join("; ", NOTABLE_POOL)).put("infestation", "threat"))

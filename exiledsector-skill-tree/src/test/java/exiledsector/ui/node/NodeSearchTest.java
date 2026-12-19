@@ -7,7 +7,7 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
 import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;

@@ -51,13 +51,21 @@ public enum ItemUnlock {
         return ItemTypes.supportOf(type).available(sector);
     }
 
+    public static boolean available(ItemDefinition definition, SectorAPI sector) {
+        return ItemTypes.supportOf(definition).available(sector);
+    }
+
+    public static boolean sectionItemsAvailable(SectorAPI sector) {
+        return HullItemType.sections().stream().anyMatch(section -> ItemTypes.supportOf(section).available(sector));
+    }
+
     public static boolean craftingItemUsable(String itemId, SectorAPI sector) {
         CraftingMaterialFamily craftingItem = CraftingMaterialFamilies.byItemId(itemId);
         if (craftingItem == null) {
             return true;
         }
-        for (ItemType type : ItemType.values()) {
-            if (CraftingMaterialFamilies.appliesTo(craftingItem, type) && available(type, sector)) {
+        for (ItemTypeSupport support : ItemTypes.all()) {
+            if (CraftingMaterialFamilies.appliesTo(craftingItem, support.type()) && support.acceptsCraftingItem(craftingItem) && support.available(sector)) {
                 return true;
             }
         }
@@ -82,7 +90,7 @@ public enum ItemUnlock {
     }
 
     static int uniqueMinPlayerLevel(ItemDefinition definition) {
-        return ItemTypes.supportOf(definition.type()).uniqueMinPlayerLevel();
+        return ItemTypes.supportOf(definition).uniqueMinPlayerLevel();
     }
 
     public static Predicate<ItemDefinition> craftableUniques(SectorAPI sector) {

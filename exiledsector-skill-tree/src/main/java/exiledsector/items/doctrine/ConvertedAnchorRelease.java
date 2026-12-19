@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.Item;
@@ -23,7 +23,7 @@ public final class ConvertedAnchorRelease {
     }
 
     public static void releaseOnce(SectorAPI sector, Map<String, ShipSkillData> shipDataById) {
-        if (DoctrineArchives.all().stream().anyMatch(DoctrineArchive::infested)) {
+        if (DoctrineArchives.all().stream().anyMatch(DoctrineArchiveDefinition::infested)) {
             OneTimeLoadPass.runOnce(sector, DONE_KEY, "Converted Anchor Release", () -> releaseAll(shipDataById));
         }
     }

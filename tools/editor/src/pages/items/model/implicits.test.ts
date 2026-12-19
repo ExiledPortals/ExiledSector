@@ -23,10 +23,10 @@ const vocabulary = testVocabulary({
     { name: 'FLUX_CAPACITY_PERCENT', statMode: 'PERCENT', lowerIsBetter: false },
   ],
   itemTypes: ['subroutine', 'hull_item'],
-  itemKinds: [
-    { id: 'subroutine', type: 'subroutine' },
-    { id: 'armor_plating', type: 'hull_item' },
-    { id: 'shield_generator', type: 'hull_item' },
+  hullItemTypes: [
+    { id: 'subroutine', section: false },
+    { id: 'armor_plating', section: true },
+    { id: 'shield_generator', section: true },
   ],
 });
 

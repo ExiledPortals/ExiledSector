@@ -3,6 +3,7 @@ package exiledsector.items;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
+import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.RolledModifier;
 import org.json.JSONObject;
@@ -13,6 +14,10 @@ import java.util.Random;
 public interface ItemTypeSupport {
 
     ItemType type();
+
+    default List<HullItemType> hullItemTypes() {
+        return List.of();
+    }
 
     Class<? extends Item> itemClass();
 
@@ -74,6 +79,10 @@ public interface ItemTypeSupport {
         return true;
     }
 
+    default boolean acceptsCraftingItem(CraftingMaterialFamily craftingItem) {
+        return true;
+    }
+
     default CorruptionOdds corruptionOdds(Item item) {
         return CorruptionOdds.shared(CorruptionOutcome.NANOSWARM_OUTCOMES);
     }
@@ -92,10 +101,6 @@ public interface ItemTypeSupport {
 
     default AffixLayout.Limits dropLimits() {
         return affixLimits();
-    }
-
-    default ItemKind listedKind(Item item) {
-        return item.kind();
     }
 
     default boolean stacksInStorage() {

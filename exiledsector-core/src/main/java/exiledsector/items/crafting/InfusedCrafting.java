@@ -70,7 +70,7 @@ final class InfusedCrafting {
         }
         ItemDefinition definition = item.definition();
         List<RolledModifier> modifiers = new ArrayList<>(keptOnReforge(item, inhibited));
-        int modifierCount = Math.max(AffixLayout.rolledModifierCount(AffixLayout.limits(definition.type()), random.nextFloat()), modifiers.size() + 1);
+        int modifierCount = Math.max(AffixLayout.rolledModifierCount(AffixLayout.limits(definition), random.nextFloat()), modifiers.size() + 1);
         AffixLayout.insert(modifiers, AffixLayout.rollFrom(sidesWhere(definition, modifiers, item.tier(), tagged(tag)), random, tagWeights));
         while (modifiers.size() < modifierCount) {
             List<List<PoolEntry>> openSides = AffixLayout.openSides(definition, modifiers, item.tier());

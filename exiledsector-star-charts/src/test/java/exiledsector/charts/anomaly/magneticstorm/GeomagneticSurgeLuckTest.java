@@ -12,7 +12,7 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.Luck;
@@ -42,7 +42,7 @@ class GeomagneticSurgeLuckTest {
 
     @BeforeEach
     void setUp() {
-        ItemDefinitions.register(List.of(TestItemDefinition.definition(PLATE, ItemKind.ARMOR_PLATING)
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(PLATE, HullItemType.ARMOR_PLATING)
                 .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 1f, 100f, 1f))
                 .suffixes(PoolEntry.of(ModifierSlot.SUFFIX, "ARMOR_PERCENT", 1f, 100f, 1f)).build()));
     }

@@ -45,7 +45,7 @@ public final class TrophyRefitRolls {
         }
         List<RewardCandidate> sameSection = uniques.stream().filter(candidate -> {
             ItemDefinition unique = ItemDefinitions.get(candidate.item().id());
-            return unique != null && unique.kind() == base.kind();
+            return unique != null && unique.hullItemType() == base.hullItemType();
         }).toList();
         RewardCandidate picked = WeightedPick.pick(sameSection, RewardCandidate::weight, random);
         return picked == null ? item : picked.item();

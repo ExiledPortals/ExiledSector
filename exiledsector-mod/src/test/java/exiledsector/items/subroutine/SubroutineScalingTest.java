@@ -1,6 +1,7 @@
 package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.items.HullItemOrigin;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -9,7 +10,7 @@ import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineArchives;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.SocketedItemScaling;
@@ -66,7 +67,7 @@ class SubroutineScalingTest {
         TestItemRows.register(new JSONArray()
                 .put(unique(RELIC, "HULL_PERCENT:10:10"))
                 .put(unique(AXION, "LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE:1:1"))
-                .put(ItemFixtures.subroutineRow(AUGMENT, SubroutineKind.DOCTRINE)));
+                .put(ItemFixtures.doctrineArchiveRow(AUGMENT)));
         socketTree.loadUniqueRadii(new JSONArray()
                 .put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "large")));
         DoctrineArchives.register(new JSONArray().put(new JSONObject().put("id", AUGMENT).put("behaviour", "AUGMENT").put("radius", "large")
@@ -112,7 +113,7 @@ class SubroutineScalingTest {
     void aSubroutinesLinesGetTheirOwnContributionMarkedAsTheSubroutine() {
         List<EffectContribution> contributions = SkillTreeEffectSource.contributions(shipWith(RELIC, false), HullSize.CRUISER);
 
-        assertTrue(contributions.stream().anyMatch(contribution -> contribution.origin() instanceof SubroutineOrigin origin
+        assertTrue(contributions.stream().anyMatch(contribution -> contribution.origin() instanceof HullItemOrigin origin
                 && origin.slotId().equals(socket.getId()) && contribution.effects().equals(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))));
     }
 

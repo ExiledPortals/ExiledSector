@@ -2,7 +2,7 @@ package exiledsector.items.modifier;
 
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
@@ -53,7 +53,7 @@ class LuckyRollsTest {
     }
 
     private static TestItemDefinition plate(String id) {
-        return TestItemDefinition.definition(id, ItemKind.ARMOR_PLATING);
+        return TestItemDefinition.definition(id, HullItemType.ARMOR_PLATING);
     }
 
     private static ItemData dropped(String definitionId, long seed, int modifierCount) {

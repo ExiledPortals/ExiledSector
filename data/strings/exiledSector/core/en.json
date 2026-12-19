@@ -323,6 +323,7 @@
     "combat.crewLedger.netLoss.other": "Overall, your fleet lost {count} crew members.",
     "socketable.unknown": "Unrecognised hull item",
     "section.type.subroutine": "Subroutine",
+    "section.type.doctrine_archive": "Doctrine Archive",
     "section.type.bridge": "Bridge",
     "section.type.crew_quarters": "Crew",
     "section.type.engine_room": "Engines",
@@ -341,6 +342,7 @@
     "socketable.tooltip.detailLine": "<muted>-</muted> {line}",
     "item.tooltip.implicit": "Implicit",
     "socketable.noun.subroutine": "subroutine",
+    "socketable.noun.doctrine_archive": "doctrine archive",
     "socketable.noun.bridge": "command suite",
     "socketable.noun.crew_quarters": "cybernetics",
     "socketable.noun.engine_room": "drive",
@@ -1422,5 +1424,5 @@
     "ui.tutorial.craftingBench.nanoswarms.body": "Each nanoswarm modifies the item on the bench in its own way: hover one to see how, then click it to use one.\n\nRight-click a nanoswarm to grow one from the Nanite Feedstock shown at the top of the bench. The rarest can only be found.",
     "ui.tutorial.craftingBench.replayBody": "Replays the crafting bench tutorial.",
     "ui.socketStorage.type.hullItem": "Hull Item",
-    "ui.socketStorage.emptySocketItems": "You have no subroutines, hull items or wormhole anchors in storage."
+    "ui.socketStorage.emptySocketItems": "You have no hull items or wormhole anchors in storage."
 }

@@ -843,6 +843,7 @@
     "combat.crewLedger.netLoss.other": "总体而言，你的舰队损失了{count}名船员。",
     "socketable.unknown": "无法识别的船体物品",
     "section.type.subroutine": "子程序",
+    "section.type.doctrine_archive": "条令档案",
     "section.type.bridge": "舰桥",
     "section.type.crew_quarters": "船员",
     "section.type.engine_room": "引擎",
@@ -861,6 +862,7 @@
     "socketable.tooltip.detailLine": "<muted>-</muted> {line}",
     "item.tooltip.implicit": "固有属性",
     "socketable.noun.subroutine": "子程序",
+    "socketable.noun.doctrine_archive": "条令档案",
     "socketable.noun.bridge": "指挥套件",
     "socketable.noun.crew_quarters": "义体",
     "socketable.noun.engine_room": "驱动器",
@@ -1931,5 +1933,5 @@
     "ui.tutorial.craftingBench.nanoswarms.body": "每种纳米群都以自己的方式改造制作台上的物品：悬停可查看其作用，点击即可使用一个。\n\n右键点击纳米群可消耗制作台顶部显示的纳米原料培育一个。最稀有的纳米群只能通过寻找获得。",
     "ui.tutorial.craftingBench.replayBody": "重新播放制作台教程。",
     "ui.socketStorage.type.hullItem": "船体物品",
-    "ui.socketStorage.emptySocketItems": "仓库中没有子程序、船体物品或虫洞锚点。"
+    "ui.socketStorage.emptySocketItems": "仓库中没有船体物品或虫洞锚点。"
 }

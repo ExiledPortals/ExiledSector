@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTree;
@@ -24,13 +24,13 @@ public final class DoctrineLayer {
     }
 
     private final String socketNodeId;
-    private final DoctrineArchive archive;
+    private final DoctrineArchiveDefinition archive;
     private final Map<String, DoctrineRewrite> rewritesByNodeId;
     private final Map<String, String> copyPartnerIds;
     private final Stamp stamp;
     private final Object factsFingerprint;
 
-    DoctrineLayer(String socketNodeId, DoctrineArchive archive, Map<String, DoctrineRewrite> rewritesByNodeId, Map<String, String> copyPartnerIds,
+    DoctrineLayer(String socketNodeId, DoctrineArchiveDefinition archive, Map<String, DoctrineRewrite> rewritesByNodeId, Map<String, String> copyPartnerIds,
                   Stamp stamp, Object factsFingerprint) {
         this.socketNodeId = socketNodeId;
         this.archive = archive;
@@ -60,7 +60,7 @@ public final class DoctrineLayer {
         return socketNodeId;
     }
 
-    public DoctrineArchive archive() {
+    public DoctrineArchiveDefinition archive() {
         return archive;
     }
 

@@ -1,4 +1,4 @@
-package exiledsector.items.hull;
+package exiledsector.items;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -7,11 +7,6 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.SkillTreeEffectSource;
-import exiledsector.items.HullItemRows;
-import exiledsector.items.Item;
-import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemStore;
-import exiledsector.items.TestItemRows;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.persistence.ShipSkillDataManager;

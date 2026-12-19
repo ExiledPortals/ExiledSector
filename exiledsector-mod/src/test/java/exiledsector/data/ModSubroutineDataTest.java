@@ -14,11 +14,11 @@ import exiledsector.items.subroutine.ModspecCaches;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.SubroutineNodePools;
-import exiledsector.items.subroutine.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.items.subroutine.doctrine.DoctrineLayer;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
-import exiledsector.items.subroutine.doctrine.DoctrineRewrite;
+import exiledsector.items.doctrine.DoctrineArchiveDefinition;
+import exiledsector.items.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineLayer;
+import exiledsector.items.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineRewrite;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -100,7 +100,7 @@ class ModSubroutineDataTest {
     void everyAugmentingDoctrineHasAtLeastThreeModifiersAndTheLuddicDoctrinesSmallNodesHaveNoEffects() throws Exception {
         loadShippedDoctrines();
         List<String> violations = new ArrayList<>();
-        for (DoctrineArchive archive : DoctrineArchives.all()) {
+        for (DoctrineArchiveDefinition archive : DoctrineArchives.all()) {
             if (archive.augments() && archive.modifierPool().size() < FEWEST_AUGMENT_MODIFIERS) {
                 violations.add(archive.definitionId() + " augments with only " + archive.modifierPool().size() + " modifiers");
             }
@@ -124,7 +124,7 @@ class ModSubroutineDataTest {
             if (sockets.isEmpty()) {
                 violations.add("the tree has no sockets");
             }
-            for (DoctrineArchive archive : DoctrineArchives.all()) {
+            for (DoctrineArchiveDefinition archive : DoctrineArchives.all()) {
                 int rewrittenNodes = 0;
                 for (SkillNode socket : sockets) {
                     ShipSkillData data = new ShipSkillData();
@@ -151,7 +151,7 @@ class ModSubroutineDataTest {
     void everyInfestedDoctrineDropsOnlyFromItsOwnFleetsAndNoArchiveIsBornCorrupted() throws Exception {
         loadShippedDoctrines();
         List<String> violations = new ArrayList<>();
-        for (DoctrineArchive archive : DoctrineArchives.all()) {
+        for (DoctrineArchiveDefinition archive : DoctrineArchives.all()) {
             String definitionId = archive.definitionId();
             boolean infested = archive.infestation() != null;
             FactionFleetDrops.Source fleetDrop = FactionFleetDrops.source(definitionId);
@@ -213,7 +213,7 @@ class ModSubroutineDataTest {
         DoctrineArchives.register(HullItemRows.shippedRows(DoctrineArchives.DATA_PATH));
     }
 
-    private static List<String> rewriteProblems(DoctrineArchive archive, SkillNode socket, DoctrineRewrite rewrite) {
+    private static List<String> rewriteProblems(DoctrineArchiveDefinition archive, SkillNode socket, DoctrineRewrite rewrite) {
         List<String> problems = new ArrayList<>();
         String where = archive.definitionId() + " at " + socket.getId() + ": " + rewrite;
         if (!SkillTree.radii().nodeIdsWithin(socket.getId(), archive.radiusSize()).contains(rewrite.nodeId())) {

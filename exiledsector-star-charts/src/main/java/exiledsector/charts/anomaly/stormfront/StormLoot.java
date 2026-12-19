@@ -63,7 +63,7 @@ public final class StormLoot {
 
     static ItemData withBiomeModifier(ItemData item, String systemBiomeId, Predicate<String> biomeOpen) {
         ItemDefinition definition = item == null ? null : item.definition();
-        if (definition == null || !definition.isHullItem() || definition.unique()) {
+        if (definition == null || !definition.isSectionItem() || definition.unique()) {
             return item;
         }
         Item preview = item.preview();
@@ -72,7 +72,7 @@ public final class StormLoot {
         }
         Random random = Seeds.derived(item.seed(), GRANT_SEED_SALT);
         String modifierId = modifierFor(definition, systemBiomeId, biomeOpen, random);
-        return modifierId == null ? item : GrantedModifiers.add(item, modifierId, AffixLayout.dropLimits(definition.type()), random);
+        return modifierId == null ? item : GrantedModifiers.add(item, modifierId, AffixLayout.dropLimits(definition), random);
     }
 
     private static String modifierFor(ItemDefinition definition, String systemBiomeId, Predicate<String> biomeOpen, Random random) {
@@ -80,7 +80,7 @@ public final class StormLoot {
         if (!systemModifiers.isEmpty()) {
             return BiomeModifiers.pick(systemModifiers, random);
         }
-        List<String> grantable = BiomeModifiers.modifiersFor(definition.kind()).stream()
+        List<String> grantable = BiomeModifiers.modifiersFor(definition.hullItemType()).stream()
                 .filter(modifierId -> biomeOpen.test(BiomeModifiers.biomeOfModifier(modifierId)) && GrantedModifiers.canGrant(definition, modifierId))
                 .toList();
         return BiomeModifiers.pick(grantable, random);

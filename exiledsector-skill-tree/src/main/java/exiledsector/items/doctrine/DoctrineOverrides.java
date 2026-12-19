@@ -1,11 +1,9 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.custody.SocketedItems;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.items.subroutine.Subroutine;
-import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -137,9 +135,8 @@ public final class DoctrineOverrides {
             if (socket != null && ChaoticCopies.copiesNotables(socketed.item())) {
                 return ChaoticCopies.layerFor(data, socket, socketed.item(), stamp);
             }
-            Subroutine doctrine = socket == null ? null : SubroutineKind.DOCTRINE.subroutineOf(socketed.item());
-            if (doctrine != null && doctrine.canSocketInto(socket)) {
-                DoctrineArchive archive = DoctrineArchives.get(doctrine.definitionId());
+            if (socketed.item() instanceof DoctrineArchive doctrine && doctrine.canSocketInto(socket)) {
+                DoctrineArchiveDefinition archive = doctrine.archive();
                 if (archive != null) {
                     return layerFor(data, socket, doctrine, archive, stamp);
                 }
@@ -148,7 +145,7 @@ public final class DoctrineOverrides {
         return DoctrineLayer.empty(data);
     }
 
-    private static DoctrineLayer layerFor(ShipSkillData data, SkillNode socket, Subroutine doctrine, DoctrineArchive archive,
+    private static DoctrineLayer layerFor(ShipSkillData data, SkillNode socket, DoctrineArchive doctrine, DoctrineArchiveDefinition archive,
                                           DoctrineLayer.Stamp stamp) {
         Supplier<ShipFacts> factsSupplier = BOUND_FACTS.get(data);
         ShipFacts facts = factsSupplier == null ? null : factsSupplier.get();
@@ -166,8 +163,8 @@ public final class DoctrineOverrides {
         return new DoctrineLayer(socket.getId(), archive, rewrites, Map.of(), stamp, fingerprint(archive, facts));
     }
 
-    private static Map<String, DoctrineRewrite> augmented(ShipSkillData data, List<SkillNode> rangeNodes, Subroutine doctrine,
-                                                         DoctrineArchive archive, int revision) {
+    private static Map<String, DoctrineRewrite> augmented(ShipSkillData data, List<SkillNode> rangeNodes, DoctrineArchive doctrine,
+                                                         DoctrineArchiveDefinition archive, int revision) {
         Map<String, List<RolledModifier>> frozenModifiers = byCurrentNodeId(doctrine.frozenDoctrineNodes().augmentModifiers());
         Map<String, DoctrineRewrite> rewrites = new LinkedHashMap<>();
         for (SkillNode node : rangeNodes) {
@@ -197,8 +194,8 @@ public final class DoctrineOverrides {
         return byCurrentId;
     }
 
-    private static Map<String, DoctrineRewrite> rewritten(ShipSkillData data, List<SkillNode> rangeNodes, Subroutine doctrine,
-                                                           DoctrineArchive archive, int revision, ShipFacts facts) {
+    private static Map<String, DoctrineRewrite> rewritten(ShipSkillData data, List<SkillNode> rangeNodes, DoctrineArchive doctrine,
+                                                           DoctrineArchiveDefinition archive, int revision, ShipFacts facts) {
         Set<String> rewritableIds = new HashSet<>();
         for (SkillNode node : rangeNodes) {
             if (!archive.replacementPool(node.getType().getTier()).isEmpty()) {
@@ -218,7 +215,7 @@ public final class DoctrineOverrides {
         }
     }
 
-    private static Map<SkillTier, List<String>> frozenPools(Subroutine doctrine, DoctrineArchive archive) {
+    private static Map<SkillTier, List<String>> frozenPools(DoctrineArchive doctrine, DoctrineArchiveDefinition archive) {
         Map<String, List<String>> frozenByTierId = doctrine.frozenDoctrineNodes().replacementPools();
         Map<SkillTier, List<String>> frozenPools = new EnumMap<>(SkillTier.class);
         for (SkillTier tier : REWRITTEN_TIERS) {
@@ -236,8 +233,8 @@ public final class DoctrineOverrides {
         return frozenPools;
     }
 
-    private static Map<String, DoctrineRewrite> rewritePass(ShipSkillData data, List<SkillNode> rangeNodes, Subroutine doctrine,
-                                                             DoctrineArchive archive, int revision, ShipFacts facts, Set<String> rewritableIds,
+    private static Map<String, DoctrineRewrite> rewritePass(ShipSkillData data, List<SkillNode> rangeNodes, DoctrineArchive doctrine,
+                                                             DoctrineArchiveDefinition archive, int revision, ShipFacts facts, Set<String> rewritableIds,
                                                              Set<String> keptNodeIds, Map<SkillTier, List<String>> frozenPools,
                                                              Set<String> unresolvedNodeIds) {
         List<AllocatedNode> context = new ArrayList<>();
@@ -308,7 +305,7 @@ public final class DoctrineOverrides {
         return ShieldSkillEffect.resolveDisplayShieldType(facts.hullShieldType(), effectsInOrder);
     }
 
-    private static Object fingerprint(DoctrineArchive archive, ShipFacts facts) {
+    private static Object fingerprint(DoctrineArchiveDefinition archive, ShipFacts facts) {
         if (archive == null || facts == null) {
             return null;
         }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.ItemTypes;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
@@ -145,7 +146,8 @@ class CraftingMaterialFamiliesTest {
             assertSame(craftingItem, CraftingMaterialFamilies.byItemId(craftingItem.itemId()));
             assertEquals(craftingItem.name().toLowerCase(java.util.Locale.ROOT), craftingItem.key());
         }
-        assertEquals(List.of(Nanoswarm.CORRUPTION, Nanoswarm.TUNING, Nanoswarm.REPLICATION), CraftingMaterialFamilies.forType(ItemType.SUBROUTINE));
+        assertEquals(List.of(Nanoswarm.CORRUPTION, Nanoswarm.TUNING, Nanoswarm.REPLICATION), CraftingMaterialFamilies.all().stream()
+                .filter(craftingItem -> ItemTypes.acceptsCraftingItem(ItemDefinitions.get("volume"), craftingItem)).toList());
         assertEquals(CraftingMaterialFamilies.all(), CraftingMaterialFamilies.forType(ItemType.HULL_ITEM));
         assertEquals(List.of(), CraftingMaterialFamilies.forType(null));
         assertNull(CraftingMaterialFamilies.byItemId(ItemDisassembly.FEEDSTOCK_ITEM_ID));
@@ -163,7 +165,7 @@ class CraftingMaterialFamiliesTest {
         assertSame(purge, CraftingMaterialFamilies.byItemId(PURGE_ID));
         assertEquals(purge, CraftingMaterialFamilies.all().get(Nanoswarm.values().length));
         assertTrue(CraftingMaterialFamilies.forType(ItemType.HULL_ITEM).contains(purge));
-        assertFalse(CraftingMaterialFamilies.forType(ItemType.SUBROUTINE).contains(purge));
+        assertFalse(ItemTypes.acceptsCraftingItem(subroutine.definition(), purge));
         assertTrue(MaterialItems.isMaterial(PURGE_ID));
         assertEquals(MaterialTier.RARE, MaterialItems.tier(PURGE_ID));
         assertEquals(Color.CYAN, MaterialItems.color(PURGE_ID));

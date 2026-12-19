@@ -9,7 +9,7 @@ import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
-import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -44,7 +44,7 @@ class MarketHullItemRemovalTest {
         TestItemRows.register(new JSONArray()
                 .put(row(BRIDGE, "bridge", "HULL_PERCENT:4:6"))
                 .put(uniqueRow(RELIC, "bridge", "HULL_PERCENT:4:6"))
-                .put(new JSONObject().put("id", DOCTRINE).put("name", DOCTRINE).put("rarity", "10").put("kind", SubroutineKind.DOCTRINE.id())));
+                .put(new JSONObject().put("id", DOCTRINE).put("name", DOCTRINE).put("rarity", "10").put("kind", SubroutineDefinitions.DOCTRINE_ARCHIVE_KIND)));
         economy = mock(EconomyAPI.class);
         when(game.sector().getEconomy()).thenReturn(economy);
     }

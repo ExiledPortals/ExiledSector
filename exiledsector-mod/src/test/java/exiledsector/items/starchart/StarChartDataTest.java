@@ -13,6 +13,7 @@ import exiledsector.items.modifier.PoolEntry;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.ThemeTags;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -55,16 +56,16 @@ class StarChartDataTest {
         ItemModifiers.registerPart(ModifierScope.STAR_CHART, new JSONArray().put(chartModifier("CHART_EXTRA_POIS", "suffix", "CHART_EXTRA_POIS:low=1/mid=2/high=2", "Discovery")),
                 StarChartItems.MODIFIERS_PATH);
 
-        assertEquals(TierRange.between(3, 15), PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
-        assertEquals(4f, PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).weight());
-        assertEquals(TierRange.atLeast(5), PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
-        assertEquals(1f, PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).weight());
-        assertEquals(TierRange.between(7, 7), PoolEntry.parse("@CHART_EXTRA_POIS:2:t7", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
-        assertEquals(TierRange.ANY, PoolEntry.parse("@CHART_EXTRA_POIS:2", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)).tiers());
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:3", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:t9-3", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:tx", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.STAR_CHART)));
-        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS", ModifierSlot.SUFFIX, ModifierScope.of(ItemType.HULL_ITEM)));
+        assertEquals(TierRange.between(3, 15), PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART).tiers());
+        assertEquals(4f, PoolEntry.parse("@CHART_EXTRA_POIS:4:t3-15", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART).weight());
+        assertEquals(TierRange.atLeast(5), PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART).tiers());
+        assertEquals(1f, PoolEntry.parse("@CHART_EXTRA_POIS:t5+", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART).weight());
+        assertEquals(TierRange.between(7, 7), PoolEntry.parse("@CHART_EXTRA_POIS:2:t7", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART).tiers());
+        assertEquals(TierRange.ANY, PoolEntry.parse("@CHART_EXTRA_POIS:2", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART).tiers());
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:3", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:t9-3", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS:2:tx", ModifierSlot.SUFFIX, ModifierScope.STAR_CHART));
+        assertThrows(IllegalArgumentException.class, () -> PoolEntry.parse("@CHART_EXTRA_POIS", ModifierSlot.SUFFIX, ModifierScope.SECTION_ITEM));
     }
 
     @Test
@@ -77,7 +78,7 @@ class StarChartDataTest {
                 StarChartItems.MODIFIERS_PATH);
 
         assertNotNull(ItemModifiers.get("CHART_EXTRA_POIS"));
-        assertEquals(List.of(ItemType.STAR_CHART), List.copyOf(ItemModifiers.itemTypes("CHART_EXTRA_POIS")));
+        assertEquals(Set.of(ModifierScope.STAR_CHART), ItemModifiers.scopes("CHART_EXTRA_POIS"));
         assertTrue(ItemModifiers.get("CHART_EXTRA_POIS").line().scalesWithTier());
         assertEquals("HULL_MULT", ItemModifiers.get("HULL_MULT").line().effectName(), "a chart row can never replace a ship modifier");
         assertNull(ItemModifiers.get("CHART_BOSS_SPOILS_PERCENT"), "chart rows may only roll on star charts");

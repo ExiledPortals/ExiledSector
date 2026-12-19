@@ -4,8 +4,7 @@ import com.fs.starfarer.api.Global;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.NodeSocketable;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.HullItemSocketLimits;
+import exiledsector.items.HullItem;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.PhantomConflictWatch;
@@ -42,12 +41,11 @@ import exiledsector.items.custody.HeldItemTransfer;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.items.subroutine.SubroutineSocketLimits;
 import exiledsector.items.subroutine.NodeGrantLinks;
-import exiledsector.items.subroutine.doctrine.DoctrineLayer;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineLayer;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.items.anchor.WormholeAnchorSocketLimits;
@@ -886,28 +884,13 @@ public final class TreeAllocationSession {
     static UseVerdict blockingSocketRefusal(NodeAllocator shipAllocator, SkillNode node, Item item) {
         ShipSkillData skillData = shipAllocator.data();
         if (item instanceof HullItem hullItem) {
-            return hullItemRefusal(shipAllocator, node, hullItem);
+            return hullItem.socketRefusal(node.getId(), skillData.getSocketedItems(), shipAllocator::currentFit);
         }
         if (item instanceof WormholeAnchor anchor) {
             UseVerdict anchorRefusal = anchor.socketRefusal();
-            if (anchorRefusal.allowed()) {
-                anchorRefusal = WormholeAnchorSocketLimits.refusal(anchor, node.getId(), skillData.getSocketedItems());
-            }
-            if (!anchorRefusal.allowed()) {
-                return anchorRefusal;
-            }
+            return anchorRefusal.allowed() ? WormholeAnchorSocketLimits.refusal(anchor, node.getId(), skillData.getSocketedItems()) : anchorRefusal;
         }
-        return SubroutineSocketLimits.refusal(item, node.getId(), skillData.getSocketedItems());
-    }
-
-    private static UseVerdict hullItemRefusal(NodeAllocator shipAllocator, SkillNode node, HullItem hullItem) {
-        UseVerdict limitRefusal = HullItemSocketLimits.refusal(hullItem, node.getId(), shipAllocator.data().getSocketedItems());
-        if (!limitRefusal.allowed()) {
-            return limitRefusal;
-        }
-        String unmetRequirement = hullItem.unmetRequirement(shipAllocator.currentFit());
-        return unmetRequirement == null ? UseVerdict.ALLOW
-                : UseVerdict.refused("framework.transfer.needs").with("requirement", HullItem.requirementText(unmetRequirement));
+        return UseVerdict.ALLOW;
     }
 
     static boolean socketAccepts(NodeAllocator shipAllocator, SkillNode node, Item item) {
@@ -1199,7 +1182,7 @@ public final class TreeAllocationSession {
 
     private static boolean holdsRadiusSubroutine(ShipSkillData skillData, SkillNode node) {
         Item socketed = ItemStore.lookup(skillData.getSocketedItem(node.getId()));
-        return SubroutineKind.DOCTRINE.matches(socketed) || SubroutineRadius.hasRadius(socketed);
+        return socketed instanceof DoctrineArchive || SubroutineRadius.hasRadius(socketed);
     }
 
     private boolean apply(SkillNode node, BooleanSupplier change) {

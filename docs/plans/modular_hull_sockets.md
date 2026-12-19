@@ -114,6 +114,12 @@ The save floor stays 0.10.0.
 - zh_CN glossary: the socket entry becomes Modular Hull Socket.
 - Other plans built on per-ship sections are revised or marked superseded: `sic_executive_officer.md`, `npc_fleet_pipeline.md`, `mirror_fleet.md`, `tutorials.md` and `hull_item_patterns.md`.
 
+## Hull item hierarchy
+
+Everything a Modular Hull Socket holds is a hull item. The abstract `HullItem` (skill tree `exiledsector.items`) owns the SOCKET-tier fit, the per-ship limits, the requirement check with its "Inactive: needs" line and the effect origin, and its three subclasses only add their own rules: `SectionItem` (`items.hull`, the Bridge to Flight Deck items), `Subroutine` (`items.subroutine`) and `DoctrineArchive` (`items.doctrine`, with the rest of the doctrine code). One core enum, `HullItemType`, names the eleven types and replaces `ItemKind` and `ShipSection`; `ItemType` keeps only `HULL_ITEM`, `STAR_CHART` and `WORMHOLE_ANCHOR`, and modifier rows scope through `ModifierScope`. Old saves load through the same aliases, and a Doctrine Archive saved as a subroutine converts on load with its frozen nodes.
+
+Done 2026-12-19: `HullItem`, `HullItemSocketLimits` (type, kind and definition limits), `HullItemOrigin` (replaces `SocketOrigin` and `SubroutineOrigin`), `HullItemType`, `ItemTypes.supportOf(HullItemType)`, the Socket Items filter chip per hull item type in `ItemStoragePanel`, and the editor vocabulary's `hullItemTypes`. Tests: `HullItemSaveConversionTest`, `HullItemSocketLimitsTest`, `ItemStorageFilterSocketTypesTest`.
+
 ## Steps
 
 1. [x] Hull Upgrades merged into the skill tree, with its domain switch removed. Done 2026-12-19: the `exiledsector-hull-upgrades` module is gone and its classes keep their packages in `exiledsector-skill-tree`; `SkillTreeDomain` registers its hooks, its strings are in the skill tree catalogues, and core `DomainSwitch` has no `HULL_UPGRADES`. Tests: `DomainSwitchesTest`.

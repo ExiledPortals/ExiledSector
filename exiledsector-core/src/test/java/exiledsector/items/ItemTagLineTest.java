@@ -28,7 +28,7 @@ class ItemTagLineTest {
     private static final Modifier FORTITUDE = new Modifier("HULL_MULT", ModifierSlot.SUFFIX,
             List.of(ModifierLine.range("HULL_MULT", 4f, 6f)), Set.of(), true);
 
-    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", HullItemType.BRIDGE).name("Frame")
             .prefixes(PLATED_FRAME).suffixes(SHIELDING, FORTITUDE).build();
 
     @BeforeEach

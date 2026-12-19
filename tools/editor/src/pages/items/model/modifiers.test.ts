@@ -24,9 +24,9 @@ const vocabulary = testVocabulary({
     { name: 'ARMOR_PERCENT', statMode: 'PERCENT', lowerIsBetter: false },
   ],
   itemTypes: ['subroutine', 'hull_item'],
-  itemKinds: [
-    { id: 'subroutine', type: 'subroutine' },
-    { id: 'armor_plating', type: 'hull_item' },
+  hullItemTypes: [
+    { id: 'subroutine', section: false },
+    { id: 'armor_plating', section: true },
   ],
   subroutineKinds: ['MODSPEC_CACHE', 'DOCTRINE', 'BYPASS', 'UNIQUE'],
 });
@@ -166,7 +166,7 @@ describe('item modifiers', () => {
     const withCharts = testVocabulary({
       effects: [{ name: 'HULL_MULT', statMode: 'MULT', lowerIsBetter: false }],
       itemTypes: ['subroutine', 'hull_item', 'star_chart'],
-      itemKinds: [{ id: 'subroutine', type: 'subroutine' }],
+      hullItemTypes: [{ id: 'subroutine', section: false }],
     });
     expect(shipItemTypes(withCharts)).toEqual(['hull_item']);
     expect(newModifier([], 'prefix', withCharts).itemTypes).toEqual(['hull_item']);
@@ -201,7 +201,7 @@ describe('item modifiers', () => {
     const withUniques = testVocabulary({
       effects: [{ name: 'HULL_MULT', statMode: 'MULT', lowerIsBetter: false }],
       itemTypes: ['subroutine', 'hull_item', 'star_chart'],
-      itemKinds: [{ id: 'subroutine', type: 'subroutine' }],
+      hullItemTypes: [{ id: 'subroutine', section: false }],
       modifierScopes: ['subroutine', 'unique_subroutine', 'hull_item', 'star_chart'],
     });
     const items = parseItemDefinitions(

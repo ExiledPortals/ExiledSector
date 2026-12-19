@@ -1,5 +1,6 @@
 package exiledsector.ui.socket;
 
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import org.junit.jupiter.api.Test;
 
@@ -12,19 +13,20 @@ class ItemStorageFilterSocketTypesTest {
     void wormholeAnchorsAreHiddenByDefault() {
         ItemStorageFilter filter = new ItemStorageFilter();
 
-        assertTrue(filter.showsSocketItemType(ItemType.SUBROUTINE));
-        assertTrue(filter.showsSocketItemType(ItemType.HULL_ITEM));
-        assertFalse(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
+        for (HullItemType hullItemType : HullItemType.values()) {
+            assertTrue(filter.showsSocketItem(ItemType.HULL_ITEM, hullItemType), hullItemType.name());
+        }
+        assertFalse(filter.showsSocketItem(ItemType.WORMHOLE_ANCHOR, null));
         assertTrue(filter.isDefault(true, true));
     }
 
     @Test
     void showingAnchorsTooListsBothAndIsNoLongerTheDefault() {
         ItemStorageFilter filter = new ItemStorageFilter();
-        filter.toggleSocketItemType(ItemType.WORMHOLE_ANCHOR);
+        filter.toggleSocketAnchors();
 
-        assertTrue(filter.showsSocketItemType(ItemType.SUBROUTINE));
-        assertTrue(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
+        assertTrue(filter.showsSocketItem(ItemType.HULL_ITEM, HullItemType.SUBROUTINE));
+        assertTrue(filter.showsSocketItem(ItemType.WORMHOLE_ANCHOR, null));
         assertFalse(filter.isDefault(true, true));
         assertTrue(filter.isDefault(true, false));
     }
@@ -32,28 +34,46 @@ class ItemStorageFilterSocketTypesTest {
     @Test
     void clearingEveryTypeShowsEverything() {
         ItemStorageFilter filter = new ItemStorageFilter();
-        filter.toggleSocketItemType(ItemType.SUBROUTINE);
-        filter.toggleSocketItemType(ItemType.HULL_ITEM);
+        for (HullItemType hullItemType : HullItemType.values()) {
+            filter.toggleSocketHullItemType(hullItemType);
+        }
 
-        assertTrue(filter.showsSocketItemType(ItemType.SUBROUTINE));
-        assertTrue(filter.showsSocketItemType(ItemType.HULL_ITEM));
-        assertTrue(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
+        assertTrue(filter.showsSocketItem(ItemType.HULL_ITEM, HullItemType.SUBROUTINE));
+        assertTrue(filter.showsSocketItem(ItemType.HULL_ITEM, HullItemType.BRIDGE));
+        assertTrue(filter.showsSocketItem(ItemType.WORMHOLE_ANCHOR, null));
+    }
+
+    @Test
+    void choosingOneHullItemTypeHidesTheOthers() {
+        ItemStorageFilter filter = new ItemStorageFilter();
+        for (HullItemType hullItemType : HullItemType.values()) {
+            if (hullItemType != HullItemType.DOCTRINE_ARCHIVE) {
+                filter.toggleSocketHullItemType(hullItemType);
+            }
+        }
+
+        assertTrue(filter.showsSocketItem(ItemType.HULL_ITEM, HullItemType.DOCTRINE_ARCHIVE));
+        assertFalse(filter.showsSocketItem(ItemType.HULL_ITEM, HullItemType.SUBROUTINE));
+        assertFalse(filter.showsSocketItem(ItemType.WORMHOLE_ANCHOR, null));
+        assertFalse(filter.isDefault(true, true));
     }
 
     @Test
     void otherItemTypesAreNeverFilteredByTheSocketTypes() {
         ItemStorageFilter filter = new ItemStorageFilter();
 
-        assertTrue(filter.showsSocketItemType(ItemType.STAR_CHART));
+        assertTrue(filter.showsSocketItem(ItemType.STAR_CHART, null));
     }
 
     @Test
     void resetHidesAnchorsAgain() {
         ItemStorageFilter filter = new ItemStorageFilter();
-        filter.toggleSocketItemType(ItemType.WORMHOLE_ANCHOR);
+        filter.toggleSocketAnchors();
+        filter.toggleSocketHullItemType(HullItemType.BRIDGE);
         filter.reset();
 
-        assertFalse(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
+        assertFalse(filter.showsSocketItem(ItemType.WORMHOLE_ANCHOR, null));
+        assertTrue(filter.showsSocketItem(ItemType.HULL_ITEM, HullItemType.BRIDGE));
         assertTrue(filter.isDefault(true, true));
     }
 }

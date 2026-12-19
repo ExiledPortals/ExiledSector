@@ -30,7 +30,7 @@ class ItemDefinitionsTest {
     void aRowBecomesADefinitionWithItsPrefixesAndSuffixesInOrderAndRangesLowToHigh() throws Exception {
         ItemDefinition definition = HullItemRows.registerMilitary();
 
-        assertEquals(ItemKind.BRIDGE, definition.kind());
+        assertEquals(HullItemType.BRIDGE, definition.hullItemType());
         assertNull(SubroutineKind.of(definition));
         assertEquals(20f, definition.rarity());
         assertEquals(List.of("FLUX_CAPACITY_MULT", "FLUX_DISSIPATION_MULT", "BEAM_WEAPON_DAMAGE_PERCENT"),
@@ -74,8 +74,8 @@ class ItemDefinitionsTest {
                 .put(subroutineRow("bypass").put(SubroutineDefinitions.SUBROUTINE_KIND_COLUMN, " bypass ")), new JSONArray());
 
         ItemDefinition volume = ItemDefinitions.get("volume");
-        assertEquals(ItemKind.SUBROUTINE, volume.kind());
-        assertEquals(ItemType.SUBROUTINE, volume.type());
+        assertEquals(HullItemType.SUBROUTINE, volume.hullItemType());
+        assertEquals(ItemType.HULL_ITEM, volume.type());
         assertEquals(SubroutineKind.MODSPEC_CACHE, SubroutineKind.of(volume));
         assertTrue(volume.pool().isEmpty());
         assertEquals(List.of(), ItemRoller.roll(volume, 3L));
@@ -110,7 +110,7 @@ class ItemDefinitionsTest {
     void aHullItemsKindFollowsItsDefinition() throws Exception {
         TestItemRows.register(new JSONArray().put(row("bridge_item", "bridge", "HULL_MULT:4:6")));
 
-        assertEquals(ItemKind.BRIDGE, TestItems.withLines("a", "bridge_item", 1L, List.of()).kind());
-        assertNull(TestItems.withLines("b", "not_loaded", 1L, List.of()).kind());
+        assertEquals(HullItemType.BRIDGE, TestItems.withLines("a", "bridge_item", 1L, List.of()).hullItemType());
+        assertNull(TestItems.withLines("b", "not_loaded", 1L, List.of()).hullItemType());
     }
 }

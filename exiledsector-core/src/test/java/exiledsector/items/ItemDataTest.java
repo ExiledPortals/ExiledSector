@@ -33,15 +33,15 @@ class ItemDataTest {
 
     @Test
     void aDefinitionIsAHullItemOnlyWhenItFitsAHullSection() {
-        ItemDefinition plate = TestItemDefinition.definition("plate", ItemKind.ARMOR_PLATING).build();
+        ItemDefinition plate = TestItemDefinition.definition("plate", HullItemType.ARMOR_PLATING).build();
         ItemDefinition chart = TestItemDefinition.definition("chart").type(ItemType.STAR_CHART).build();
 
-        assertTrue(plate.isHullItem());
-        assertFalse(chart.isHullItem());
+        assertTrue(plate.isSectionItem());
+        assertFalse(chart.isSectionItem());
     }
 
     @Test
     void anItemWithNoKnownDefinitionIsNotAHullItem() {
-        assertFalse(new ItemData("no_such_definition", 1L).isHullItem());
+        assertFalse(new ItemData("no_such_definition", 1L).isSectionItem());
     }
 }

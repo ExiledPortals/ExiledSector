@@ -36,7 +36,7 @@ class ItemStatPoolTest {
     @Test
     void eachPartListsTheStatsOfEveryModifierItCanCarry() {
         Set<String> listed = new LinkedHashSet<>();
-        for (ItemKind kind : ItemKind.sectionItemTypes()) {
+        for (HullItemType kind : HullItemType.sections()) {
             List<String> kindStats = ItemStatPool.stats(List.of(kind));
             Set<String> missing = statsOf(ModifierParts.index().modifiers(kind));
             kindStats.forEach(missing::remove);
@@ -53,11 +53,11 @@ class ItemStatPoolTest {
         int absentChecks = 0;
         for (int i = 0; i < biomeRows.length(); i++) {
             JSONObject row = biomeRows.getJSONObject(i);
-            ItemKind biomePart = ItemKind.byId(row.getString("item"));
+            HullItemType biomePart = HullItemType.byId(row.getString("item"));
             Set<String> biomeStats = statsOf(List.of(ItemModifiers.get(row.getString(BiomeModifiers.ID_COLUMN))));
 
             assertTrue(ItemStatPool.stats(List.of(biomePart)).containsAll(biomeStats), row.toString());
-            for (ItemKind otherPart : ItemKind.sectionItemTypes()) {
+            for (HullItemType otherPart : HullItemType.sections()) {
                 Set<String> carried = statsOf(ModifierParts.index().modifiers(otherPart));
                 List<String> otherStats = ItemStatPool.stats(List.of(otherPart));
                 for (String stat : biomeStats) {
@@ -74,13 +74,13 @@ class ItemStatPoolTest {
     @Test
     void choosingSocketTypesNarrowsTheListToWhatTheyCanRoll() {
         List<String> everyStat = ItemStatPool.stats(List.of());
-        List<String> reactorStats = ItemStatPool.stats(List.of(ItemKind.REACTOR));
-        List<String> reactorOrBridgeStats = ItemStatPool.stats(List.of(ItemKind.REACTOR, ItemKind.BRIDGE));
+        List<String> reactorStats = ItemStatPool.stats(List.of(HullItemType.REACTOR));
+        List<String> reactorOrBridgeStats = ItemStatPool.stats(List.of(HullItemType.REACTOR, HullItemType.BRIDGE));
 
         assertTrue(reactorStats.size() < everyStat.size(), reactorStats.size() + " of " + everyStat.size());
         assertTrue(reactorOrBridgeStats.containsAll(reactorStats));
-        assertTrue(reactorOrBridgeStats.containsAll(ItemStatPool.stats(List.of(ItemKind.BRIDGE))));
-        ItemKind.REACTOR.implicits().forEach(implicit -> assertTrue(reactorStats.contains(implicit.line().effectName()), implicit.id()));
+        assertTrue(reactorOrBridgeStats.containsAll(ItemStatPool.stats(List.of(HullItemType.BRIDGE))));
+        HullItemType.REACTOR.implicits().forEach(implicit -> assertTrue(reactorStats.contains(implicit.line().effectName()), implicit.id()));
     }
 
     @Test

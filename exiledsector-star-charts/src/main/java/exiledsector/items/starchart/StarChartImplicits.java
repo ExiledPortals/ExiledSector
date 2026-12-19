@@ -3,7 +3,7 @@ package exiledsector.items.starchart;
 import exiledsector.ModCsv;
 import exiledsector.Seeds;
 import exiledsector.data.CsvRows;
-import exiledsector.items.ItemType;
+import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.Modifier;
@@ -58,7 +58,7 @@ public final class StarChartImplicits {
     private static List<Modifier> parseImplicits(String implicitsText) {
         List<Modifier> implicits = new ArrayList<>();
         for (String entryText : CsvRows.entries(implicitsText)) {
-            Modifier implicit = ItemImplicits.referencedImplicit(entryText, ItemType.STAR_CHART);
+            Modifier implicit = ItemImplicits.referencedImplicit(entryText, ModifierScope.STAR_CHART);
             for (Modifier existing : implicits) {
                 if (existing.id().equals(implicit.id())) {
                     throw new IllegalArgumentException(implicit.id() + " is listed more than once");

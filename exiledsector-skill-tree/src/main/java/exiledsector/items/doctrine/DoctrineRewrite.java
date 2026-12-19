@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.ItemEffects;
@@ -31,7 +31,7 @@ public record DoctrineRewrite(String nodeId, String doctrineDefinitionId, int re
         ScaleContext context = ScaleContext.of(hullSize, TierRange.NO_TIER);
         List<SkillTypeEffect> effects = new ArrayList<>(augmentLines.size());
         for (DoctrineRewriter.AugmentLine augmentLine : augmentLines) {
-            ModifierEffect effect = ItemEffects.forType(ItemType.SUBROUTINE).byName(augmentLine.line().effectName());
+            ModifierEffect effect = ItemEffects.forType(ItemType.HULL_ITEM).byName(augmentLine.line().effectName());
             if (effect instanceof SkillEffect skillEffect) {
                 effects.add(new SkillTypeEffect(skillEffect, augmentLine.line().valueFor(augmentLine.rolledMagnitude(), context)));
             }

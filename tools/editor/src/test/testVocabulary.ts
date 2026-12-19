@@ -13,7 +13,7 @@ export function testVocabulary(overrides: TestVocabularyOverrides = {}): Vocabul
     unlockConditionTypes: [],
     blueprintCategories: [],
     itemTypes: [],
-    itemKinds: [],
+    hullItemTypes: [],
     itemUnlocks: [],
     ...fields,
     tags: { theme: [], volume: [], requirement: [], ...tags },

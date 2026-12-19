@@ -101,7 +101,7 @@ class StarChartTest {
         assertTrue(ItemDefinitions.ofType(ItemType.HULL_ITEM).stream().allMatch(definition -> definition.type() == ItemType.HULL_ITEM));
         ItemDefinition single = ItemDefinitions.get(SINGLE);
         assertEquals(ItemType.STAR_CHART, single.type());
-        assertNull(single.kind());
+        assertNull(single.hullItemType());
         assertEquals(StarChartDefinitions.ANY_SYSTEM_TYPE, StarChartDefinitions.systemType(SINGLE));
         assertEquals(StarChartDefinitions.ANY_SYSTEM_TYPE, StarChartDefinitions.systemType("not_a_chart"));
         assertTrue(ItemDefinitions.ofType(ItemType.STAR_CHART).stream().noneMatch(ItemDefinition::unique));
@@ -155,7 +155,7 @@ class StarChartTest {
     void transposingAShipItemNeverPicksAChart() {
         ItemStore store = new ItemStore();
         ItemDefinition shipUnique = ItemDefinitions.all().stream()
-                .filter(definition -> definition.unique() && definition.type() == ItemType.HULL_ITEM).findFirst().orElseThrow();
+                .filter(definition -> definition.unique() && definition.isSectionItem()).findFirst().orElseThrow();
         Item item = store.add(shipUnique, 1L);
         for (int attempt = 0; attempt < 40; attempt++) {
             Item metamorphosed = ItemCrafting.metamorph(store, item, new Random(attempt), definition -> true);
@@ -549,7 +549,7 @@ class StarChartTest {
         assertTrue(orphanLines.get(0).contains("Unreadable modifier"), orphanLines.toString());
         assertFalse(orphanLines.get(0).contains("73"), orphanLines.toString());
 
-        ItemDefinition hullDefinition = ItemDefinitions.ofType(ItemType.HULL_ITEM).stream().filter(definition -> !definition.unique()).findFirst().orElseThrow();
+        ItemDefinition hullDefinition = ItemDefinitions.sectionItems().stream().filter(definition -> !definition.unique()).findFirst().orElseThrow();
         RolledLine hullLine = new RolledLine("HULL_MULT", 73f);
         RolledLine armorLine = new RolledLine("ARMOR_FLAT", 7f);
         Item hullItem = Item.create(null, hullDefinition.id(), 4L, List.of(new RolledModifier("NOT_IN_ANY_POOL", ModifierSlot.PREFIX,

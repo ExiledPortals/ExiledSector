@@ -227,10 +227,10 @@ public enum Nanoswarm implements CraftingMaterialFamily {
 
     @Override
     public boolean appliesTo(ItemType type) {
-        return type == ItemType.HULL_ITEM || (type == ItemType.SUBROUTINE && worksWithoutRolledModifiers());
+        return type == ItemType.HULL_ITEM;
     }
 
-    private boolean worksWithoutRolledModifiers() {
+    public boolean worksWithoutRolledModifiers() {
         return this == CORRUPTION || this == TUNING || this == REPLICATION;
     }
 }

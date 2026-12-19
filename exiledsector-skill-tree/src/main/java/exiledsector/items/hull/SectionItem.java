@@ -4,14 +4,12 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.i18n.StyledText;
-import exiledsector.items.modifier.SlottedLine;
 import exiledsector.i18n.Translation;
 import exiledsector.items.BasicItemTypeSupport;
+import exiledsector.items.HullItem;
+import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
-import exiledsector.items.NodeSocketable;
-import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemVolumes;
 import exiledsector.items.UnresolvedItem;
@@ -21,12 +19,12 @@ import exiledsector.items.drop.HullItemDrops;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.skills.SkillNode;
-import exiledsector.skills.SkillTier;
+import exiledsector.items.modifier.SlottedLine;
+import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.SocketedItem;
 import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.tags.NodeRequirements;
-import exiledsector.skills.tags.ShipProfile;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -36,18 +34,18 @@ import java.util.Random;
 import java.util.SplittableRandom;
 import java.util.stream.Collectors;
 
-public final class HullItem extends Item implements NodeSocketable {
+public final class SectionItem extends HullItem {
 
-    public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(ItemType.HULL_ITEM, HullItem.class, "exiledSector.HullItem",
-            HullItem::new, HullItem::new) {
+    public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(HullItemType.sections(), SectionItem.class, "exiledSector.HullItem",
+            SectionItem::new, SectionItem::new) {
         @Override
         public String definitionsPath() {
-            return HullItem.definitionsPath();
+            return SectionItem.definitionsPath();
         }
 
         @Override
         public ItemDefinition parseDefinition(JSONObject row) {
-            return HullItem.parseDefinition(row);
+            return SectionItem.parseDefinition(row);
         }
 
         @Override
@@ -79,6 +77,7 @@ public final class HullItem extends Item implements NodeSocketable {
     };
 
     static final String DEFINITIONS_FILE = "hull_items.csv";
+    public static final String SECTION_COLUMN = "section";
     public static final String UNIQUE_SOURCE_COLUMN = "source";
     static final String MECHANIC_COLUMN = "mechanic";
     public static final List<String> MECHANICS = List.of(ItemDefinition.ONE_OF_MECHANIC);
@@ -92,11 +91,11 @@ public final class HullItem extends Item implements NodeSocketable {
     private transient boolean cachedTargetsAnotherItem;
     private transient String cachedEffectRequirementTag;
 
-    HullItem(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
+    SectionItem(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
         super(id, definitionId, seed, explicitModifiers);
     }
 
-    public HullItem(Item source) {
+    public SectionItem(Item source) {
         super(source);
         copyTraitsFrom(source);
     }
@@ -106,34 +105,25 @@ public final class HullItem extends Item implements NodeSocketable {
     }
 
     static ItemDefinition parseDefinition(JSONObject row) {
-        String sectionId = ModCsv.text(row, "section");
-        ItemKind kind = ItemKind.byIdOrNull(sectionId);
-        if (kind == null || kind.type() != ItemType.HULL_ITEM) {
+        String sectionId = ModCsv.text(row, SECTION_COLUMN);
+        HullItemType section = HullItemType.byIdOrNull(sectionId);
+        if (section == null || !section.isSection()) {
             throw new IllegalArgumentException("section \"" + sectionId + "\" is not a ship section");
         }
         String crew = ModCsv.text(row, CREW_COLUMN);
         if (!crew.isEmpty() && !CREW_VALUES.contains(crew)) {
             throw new IllegalArgumentException("crew \"" + crew + "\" is not one of " + String.join(", ", CREW_VALUES));
         }
-        return ItemDefinition.parse(row, kind, UniqueSource.parseList(row.optString(UNIQUE_SOURCE_COLUMN, "")))
+        return ItemDefinition.parseSectionItem(row, section, UniqueSource.parseList(row.optString(UNIQUE_SOURCE_COLUMN, "")))
                 .withMechanic(row.optString(MECHANIC_COLUMN, "")).withVolume(row.optString(ItemVolumes.VOLUME_COLUMN, "")).withCrew(crew);
     }
 
-    @Override
-    public ItemType type() {
-        return ItemType.HULL_ITEM;
+    public HullItemType section() {
+        HullItemType type = hullItemType();
+        return type != null && type.isSection() ? type : null;
     }
 
-    public ShipSection section() {
-        return ShipSection.of(kind());
-    }
-
-    @Override
-    public boolean canSocketInto(SkillNode socket) {
-        return socket != null && socket.getType().getTier() == SkillTier.SOCKET && section() != null;
-    }
-
-    public String requirementTag() {
+    public String itemRequirementTag() {
         ItemDefinition definition = definition();
         String crew = definition == null ? null : definition.crew();
         if (CREWED.equals(crew)) {
@@ -146,35 +136,38 @@ public final class HullItem extends Item implements NodeSocketable {
         return cachedEffectRequirementTag;
     }
 
-    public boolean hasRequirement() {
-        ShipSection section = section();
-        return (section != null && section.requirementTag() != null) || requirementTag() != null;
-    }
-
-    public String unmetRequirement(ShipProfile fit) {
-        if (fit == null) {
-            return null;
+    @Override
+    public List<String> requirementTags() {
+        String itemRequirementTag = itemRequirementTag();
+        if (itemRequirementTag == null) {
+            return super.requirementTags();
         }
-        List<String> requirementTags = new ArrayList<>(2);
-        ShipSection section = section();
-        if (section != null && section.requirementTag() != null) {
-            requirementTags.add(section.requirementTag());
-        }
-        String itemRequirementTag = requirementTag();
-        if (itemRequirementTag != null) {
-            requirementTags.add(itemRequirementTag);
-        }
-        return requirementTags.isEmpty() ? null : NodeRequirements.firstUnmet(requirementTags, fit);
-    }
-
-    public static String requirementText(String requirementTag) {
-        return Translation.text("framework.requirement." + requirementTag);
+        List<String> requirementTags = new ArrayList<>(super.requirementTags());
+        requirementTags.add(itemRequirementTag);
+        return requirementTags;
     }
 
     @Override
     public StyledText limitLine() {
-        String requirementTag = requirementTag();
-        return requirementTag == null ? null : Translation.styled("hullItem.requirement." + requirementTag);
+        String itemRequirementTag = itemRequirementTag();
+        return itemRequirementTag == null ? null : Translation.styled("hullItem.requirement." + itemRequirementTag);
+    }
+
+    @Override
+    public String socketCategory() {
+        return SocketedItem.HULL_ITEM;
+    }
+
+    @Override
+    public String socketSlotId(AllocatedNode socket) {
+        HullItemType section = section();
+        return section == null ? null : section.id();
+    }
+
+    @Override
+    public String socketTargetSlotId() {
+        HullItemType target = targetSection();
+        return target == null ? null : target.id();
     }
 
     public boolean targetsAnotherItem() {
@@ -193,17 +186,17 @@ public final class HullItem extends Item implements NodeSocketable {
         cachedEffectRequirementTag = effects.stream().map(effect -> effect.effect().requirementTag()).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
-    public List<ShipSection> targetChoices() {
-        ShipSection ownSection = section();
-        return ShipSection.all().stream().filter(choice -> choice != ownSection).toList();
+    public List<HullItemType> targetChoices() {
+        HullItemType ownSection = section();
+        return HullItemType.sections().stream().filter(choice -> choice != ownSection).toList();
     }
 
-    public ShipSection targetSection() {
-        List<ShipSection> choices = targetsAnotherItem() ? targetChoices() : List.of();
+    public HullItemType targetSection() {
+        List<HullItemType> choices = targetsAnotherItem() ? targetChoices() : List.of();
         if (choices.isEmpty()) {
             return null;
         }
-        ShipSection target = ShipSection.byIdOrNull(targetSectionId);
+        HullItemType target = HullItemType.byIdOrNull(targetSectionId);
         if (target == null || !choices.contains(target)) {
             target = choices.get(new SplittableRandom(seed()).nextInt(choices.size()));
             targetSectionId = target.id();
@@ -221,16 +214,16 @@ public final class HullItem extends Item implements NodeSocketable {
         if (!hasTunableTrait()) {
             return false;
         }
-        ShipSection current = targetSection();
-        List<ShipSection> others = targetChoices().stream().filter(choice -> choice != current).toList();
+        HullItemType current = targetSection();
+        List<HullItemType> others = targetChoices().stream().filter(choice -> choice != current).toList();
         targetSectionId = others.get(random.nextInt(others.size())).id();
         return true;
     }
 
     @Override
     public void copyTraitsFrom(Item source) {
-        if (source instanceof HullItem hullItem) {
-            targetSectionId = hullItem.targetSectionId;
+        if (source instanceof SectionItem sectionItem) {
+            targetSectionId = sectionItem.targetSectionId;
         } else if (source instanceof UnresolvedItem unresolved && unresolved.targetId() != null) {
             targetSectionId = unresolved.targetId();
         }
@@ -243,14 +236,14 @@ public final class HullItem extends Item implements NodeSocketable {
 
     @Override
     protected List<SlottedLine> implicitSlottedLines(boolean withRollRanges, DescribeContext describeContext) {
-        ShipSection target = targetSection();
+        HullItemType target = targetSection();
         if (target == null) {
             return super.implicitSlottedLines(withRollRanges, describeContext);
         }
         List<SlottedLine> lines = new ArrayList<>();
         lines.add(new SlottedLine(Translation.msg("hullItem.target.line").arg("section", target.displayName()).styled()));
         if (withRollRanges) {
-            String choices = targetChoices().stream().map(ShipSection::displayName).collect(Collectors.joining(", "));
+            String choices = targetChoices().stream().map(HullItemType::displayName).collect(Collectors.joining(", "));
             lines.add(new SlottedLine(Translation.msg("hullItem.target.choices").arg("sections", choices).styled()));
         }
         lines.addAll(super.implicitSlottedLines(withRollRanges, describeContext));

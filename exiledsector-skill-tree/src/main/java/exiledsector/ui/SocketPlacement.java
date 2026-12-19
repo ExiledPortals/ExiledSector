@@ -6,10 +6,9 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.items.ItemKind;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemTypes;
+import exiledsector.items.NodeSocketable;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.HeldItemTransfer;
@@ -338,8 +337,7 @@ final class SocketPlacement {
     }
 
     private static boolean isSocketItem(Item item) {
-        ItemKind kind = ItemTypes.listedKind(item);
-        return kind == ItemKind.SUBROUTINE || kind != null && kind.fitsSection();
+        return item instanceof NodeSocketable;
     }
 
     private void open(PositionAPI canvasPosition, ScreenRect shipCard) {

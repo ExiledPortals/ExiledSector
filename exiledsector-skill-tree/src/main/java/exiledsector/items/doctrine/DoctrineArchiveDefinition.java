@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.modifier.PoolEntry;
@@ -11,11 +11,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public record DoctrineArchive(String definitionId, DoctrineBehaviour behaviour, RadiusSize radiusSize, List<String> notableTypeIds,
+public record DoctrineArchiveDefinition(String definitionId, DoctrineBehaviour behaviour, RadiusSize radiusSize, List<String> notableTypeIds,
                               List<String> keystoneTypeIds, List<String> smallTypeIds, List<PoolEntry> modifierPool, int minLines,
                               int maxLines, String factionId, DoctrineInfestation infestation, FactionFleetDrops.Source fleetDrop) {
 
-    public DoctrineArchive {
+    public DoctrineArchiveDefinition {
         notableTypeIds = List.copyOf(notableTypeIds);
         keystoneTypeIds = List.copyOf(keystoneTypeIds);
         smallTypeIds = List.copyOf(smallTypeIds);

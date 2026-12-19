@@ -3,8 +3,8 @@ package exiledsector.ui.node;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.items.subroutine.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineArchiveDefinition;
+import exiledsector.items.doctrine.DoctrineArchives;
 
 import java.awt.Color;
 import java.util.HashMap;
@@ -18,7 +18,7 @@ public final class DoctrineColors {
     }
 
     public static Color forDoctrine(String doctrineDefinitionId) {
-        DoctrineArchive archive = doctrineDefinitionId == null ? null : DoctrineArchives.get(doctrineDefinitionId);
+        DoctrineArchiveDefinition archive = doctrineDefinitionId == null ? null : DoctrineArchives.get(doctrineDefinitionId);
         return archive == null ? null : forFaction(archive.factionId());
     }
 

@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDataChecks;
@@ -49,8 +49,8 @@ class DoctrineArchiveDataTest {
 
     private static JSONArray subroutines() throws Exception {
         return new JSONArray()
-                .put(ItemFixtures.subroutineRow("doc_a", SubroutineKind.DOCTRINE))
-                .put(ItemFixtures.subroutineRow("doc_b", SubroutineKind.DOCTRINE))
+                .put(ItemFixtures.doctrineArchiveRow("doc_a"))
+                .put(ItemFixtures.doctrineArchiveRow("doc_b"))
                 .put(ItemFixtures.subroutineRow("volume_chip", SubroutineKind.MODSPEC_CACHE));
     }
 
@@ -95,22 +95,22 @@ class DoctrineArchiveDataTest {
         assertTrue(errors.contains("doc_b is a doctrine, but HULL_PERCENT_PLATE only rolls on hull_item"), errors.toString());
         assertTrue(errors.contains("doc_b lists FLUX_CAPACITY_PERCENT_TEST_DOCTRINE in its prefix slot, but it is a suffix"), errors.toString());
         assertTrue(errors.contains("doc_b lists \"ARMOR_PERCENT:1:2\" inline; reference a modifier as @ID or @ID:weight"), errors.toString());
-        assertTrue(errors.contains("volume_chip is not a DOCTRINE subroutine in " + SubroutineDefinitions.dataPath()), errors.toString());
+        assertTrue(errors.contains("volume_chip is not a Doctrine Archive in " + SubroutineDefinitions.dataPath()), errors.toString());
         assertTrue(errors.contains("volume_chip has behaviour \"SHUFFLE\"; expected one of REWRITE, AUGMENT"), errors.toString());
     }
 
     @Test
-    void aDoctrineSubroutineWithoutARowAndASuffixDoctrineModifierAreReported() throws Exception {
+    void aDoctrineArchiveWithoutARowAndASuffixDoctrineModifierAreReported() throws Exception {
         List<String> errors = errors(new JSONArray().put(row("doc_a", "REWRITE", "large").put("notables", "notable_a")));
 
-        assertTrue(errors.contains("doc_b is a DOCTRINE subroutine with no row in " + DoctrineArchives.DATA_PATH), errors.toString());
+        assertTrue(errors.contains("doc_b is a Doctrine Archive with no row in " + DoctrineArchives.DATA_PATH), errors.toString());
         List<String> modifierErrors = ItemDataChecks.check(modifiers(), new JSONArray(), new JSONArray(), new JSONArray()).stream()
                 .filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList();
         assertTrue(modifierErrors.contains("FLUX_CAPACITY_PERCENT_TEST_DOCTRINE rolls on doctrine, so its slot must be prefix"), modifierErrors.toString());
     }
 
     @Test
-    void theLoaderSkipsRowsThatAreNotDoctrineSubroutines() throws Exception {
+    void theLoaderSkipsRowsThatAreNotDoctrineArchives() throws Exception {
         ItemModifiers.register(modifiers());
         TestItemRows.register(subroutines());
         DoctrineArchives.register(new JSONArray()

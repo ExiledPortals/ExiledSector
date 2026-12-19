@@ -10,7 +10,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.ItemCrafting;
@@ -23,7 +23,7 @@ import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
 import exiledsector.items.drop.UniqueSource;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.PoolEntry;
@@ -100,7 +100,7 @@ class UniqueSubroutinesTest {
     void theSubroutineQuantityStatCanRollWhenOnlyUniqueSubroutinesDrop() throws JSONException {
         TestItemRows.register(new JSONArray().put(uniqueRow(FLEET_RELIC, "@TOP_SPEED_PERCENT_RELIC", "faction:pirates")));
 
-        assertFalse(DroppableDefinitions.hasDroppableBasic(ItemKind.SUBROUTINE));
+        assertFalse(DroppableDefinitions.hasDroppableBasic(HullItemType.SUBROUTINE));
         assertTrue(DropType.SUBROUTINE.canDrop(mock(SectorAPI.class)));
     }
 
@@ -110,7 +110,8 @@ class UniqueSubroutinesTest {
 
         assertTrue(definition.unique());
         assertTrue(SubroutineKind.isUnique(definition));
-        assertEquals(ItemType.SUBROUTINE, definition.type());
+        assertEquals(ItemType.HULL_ITEM, definition.type());
+        assertEquals(HullItemType.SUBROUTINE, definition.hullItemType());
         assertEquals(List.of("TOP_SPEED_PERCENT", "SENSOR_PROFILE_PERCENT", "HULL_PERCENT"), definition.pool().stream().map(PoolEntry::effectName).toList());
         assertEquals(definition.pool(), definition.uniqueModifiers());
         assertTrue(definition.prefixes().isEmpty() && definition.suffixes().isEmpty());
@@ -313,10 +314,10 @@ class UniqueSubroutinesTest {
     @Test
     void theShippedUniqueSubroutinesLoadWithLines() throws Exception {
         ItemModifiers.register(HullItemRows.shippedRows(ItemModifiers.dataPath()));
-        TestItemRows.register(HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(HullItem.definitionsPath()));
+        TestItemRows.register(HullItemRows.shippedRows(SubroutineDefinitions.dataPath()), HullItemRows.shippedRows(SectionItem.definitionsPath()));
         JSONArray shippedRows = HullItemRows.shippedRows(SubroutineDefinitions.dataPath());
 
-        List<ItemDefinition> uniques = ItemDefinitions.ofType(ItemType.SUBROUTINE).stream().filter(SubroutineKind::isUnique).toList();
+        List<ItemDefinition> uniques = ItemDefinitions.ofHullItemType(HullItemType.SUBROUTINE).stream().filter(SubroutineKind::isUnique).toList();
 
         int uniqueRows = 0;
         for (int index = 0; index < shippedRows.length(); index++) {

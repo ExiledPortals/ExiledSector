@@ -4,7 +4,7 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemCodec;
 import exiledsector.items.TestItemRows;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.RolledModifier;
@@ -75,8 +75,8 @@ class ItemForgingGraftTest {
                 .put(HullItemRows.row(SHIELDS, "shield_generator", "", "@T_SHIELD_UPKEEP"))
                 .put(HullItemRows.row(PHASE, "phase_coil", INLINE_COOLDOWN + ":-10:-5"))
                 .put(HullItemRows.uniqueRow(RELIC, "bridge", "@T_RELIC_TIMEFLOW")));
-        ModifierSources.reserve(ENGINE_FUEL, "biome:test", ItemKind.sectionItemTypes());
-        ModifierSources.reserve(BIOME_VENTS, "biome:test", ItemKind.sectionItemTypes());
+        ModifierSources.reserve(ENGINE_FUEL, "biome:test", HullItemType.sections());
+        ModifierSources.reserve(BIOME_VENTS, "biome:test", HullItemType.sections());
     }
 
     private static RolledModifier rolled(String modifierId, long seed) {
@@ -91,7 +91,7 @@ class ItemForgingGraftTest {
         return Item.create("plate", PLATE, 1L, modifiers);
     }
 
-    private static Set<String> graftedIds(ItemKind sourceType, String... present) {
+    private static Set<String> graftedIds(HullItemType sourceType, String... present) {
         Set<String> seen = new HashSet<>();
         Random random = new Random(1L);
         for (int attempt = 0; attempt < SEEDS; attempt++) {
@@ -106,25 +106,25 @@ class ItemForgingGraftTest {
     void graftOffersEveryOtherHullItemTypeWithAModifierToGiveButNeverTheItemsOwn() {
         Item item = plate(PLATE_ARMOR);
 
-        assertEquals(List.of(ItemKind.ENGINE_ROOM, ItemKind.REACTOR, ItemKind.SHIELD_GENERATOR, ItemKind.PHASE_COIL), ItemForging.graftTypes(item));
-        assertEquals(List.of(ForgeChoice.itemType(ItemKind.ENGINE_ROOM), ForgeChoice.itemType(ItemKind.REACTOR),
-                ForgeChoice.itemType(ItemKind.SHIELD_GENERATOR), ForgeChoice.itemType(ItemKind.PHASE_COIL)), ForgeOperation.GRAFT.choices(item));
-        assertNull(ItemForging.graft(item, ItemKind.ARMOR_PLATING, new Random(1L)));
-        assertNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(ItemKind.ARMOR_PLATING), ForgeInfusions.Source.NONE, new Random(1L)));
+        assertEquals(List.of(HullItemType.ENGINE_ROOM, HullItemType.REACTOR, HullItemType.SHIELD_GENERATOR, HullItemType.PHASE_COIL), ItemForging.graftTypes(item));
+        assertEquals(List.of(ForgeChoice.itemType(HullItemType.ENGINE_ROOM), ForgeChoice.itemType(HullItemType.REACTOR),
+                ForgeChoice.itemType(HullItemType.SHIELD_GENERATOR), ForgeChoice.itemType(HullItemType.PHASE_COIL)), ForgeOperation.GRAFT.choices(item));
+        assertNull(ItemForging.graft(item, HullItemType.ARMOR_PLATING, new Random(1L)));
+        assertNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(HullItemType.ARMOR_PLATING), ForgeInfusions.Source.NONE, new Random(1L)));
         assertEquals(List.of(PLATE_ARMOR), item.explicits().stream().map(RolledModifier::modifierId).toList());
     }
 
     @Test
     void aGraftAddsOnlyModifiersOfTheChosenTypeThatTheItemsOwnTypeCannotRoll() {
-        assertEquals(Set.of(REACTOR_VENTS, REACTOR_FLUX), graftedIds(ItemKind.REACTOR, PLATE_SENSOR), "no shared armor effect, no part-bound line");
-        assertEquals(Set.of(SHIELD_UPKEEP), graftedIds(ItemKind.SHIELD_GENERATOR, PLATE_SENSOR));
+        assertEquals(Set.of(REACTOR_VENTS, REACTOR_FLUX), graftedIds(HullItemType.REACTOR, PLATE_SENSOR), "no shared armor effect, no part-bound line");
+        assertEquals(Set.of(SHIELD_UPKEEP), graftedIds(HullItemType.SHIELD_GENERATOR, PLATE_SENSOR));
     }
 
     @Test
     void aGraftedModifierWorksAndShowsLikeTheItemsOwn() {
         Item item = plate(PLATE_ARMOR, PLATE_HULL);
 
-        assertNotNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(ItemKind.REACTOR), ForgeInfusions.Source.NONE, new Random(3L)));
+        assertNotNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(HullItemType.REACTOR), ForgeInfusions.Source.NONE, new Random(3L)));
 
         RolledModifier grafted = item.explicits().get(2);
         assertEquals(REACTOR_FLUX, grafted.modifierId());
@@ -139,7 +139,7 @@ class ItemForgingGraftTest {
     @Test
     void aGraftedModifierKeepsItsFlagAndResolvesAfterASaveRoundTrip() {
         Item item = plate(PLATE_SENSOR);
-        RolledModifier added = ItemForging.graft(item, ItemKind.SHIELD_GENERATOR, new Random(1L));
+        RolledModifier added = ItemForging.graft(item, HullItemType.SHIELD_GENERATOR, new Random(1L));
 
         String saved = ItemCodec.modifiers(item.explicits());
         List<RolledModifier> loaded = ItemCodec.decodeModifiers(saved, PLATE);
@@ -153,30 +153,30 @@ class ItemForgingGraftTest {
 
     @Test
     void aGraftFillsOnlyAnOpenSide() {
-        assertEquals(Set.of(REACTOR_FLUX), graftedIds(ItemKind.REACTOR, PLATE_ARMOR, PLATE_HULL), "the prefixes are full");
-        assertEquals(Set.of(REACTOR_VENTS), graftedIds(ItemKind.REACTOR, PLATE_ARMOR, PLATE_EMP, PLATE_SENSOR), "the suffixes are full");
+        assertEquals(Set.of(REACTOR_FLUX), graftedIds(HullItemType.REACTOR, PLATE_ARMOR, PLATE_HULL), "the prefixes are full");
+        assertEquals(Set.of(REACTOR_VENTS), graftedIds(HullItemType.REACTOR, PLATE_ARMOR, PLATE_EMP, PLATE_SENSOR), "the suffixes are full");
 
         Item fullSuffixes = plate(PLATE_ARMOR, PLATE_EMP, PLATE_SENSOR);
-        assertFalse(ItemForging.graftTypes(fullSuffixes).contains(ItemKind.SHIELD_GENERATOR), "shield generators give only suffixes");
+        assertFalse(ItemForging.graftTypes(fullSuffixes).contains(HullItemType.SHIELD_GENERATOR), "shield generators give only suffixes");
     }
 
     @Test
     void aGraftRespectsExclusiveGroupsAndNeverAddsAModifierTwice() {
-        assertEquals(Set.of(ENGINE_TURN), graftedIds(ItemKind.ENGINE_ROOM, PLATE_HULL), "top speed shares the plating group");
+        assertEquals(Set.of(ENGINE_TURN), graftedIds(HullItemType.ENGINE_ROOM, PLATE_HULL), "top speed shares the plating group");
 
         Item item = plate(PLATE_ARMOR, PLATE_HULL);
-        assertNotNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(ItemKind.REACTOR), ForgeInfusions.Source.NONE, new Random(1L)));
-        assertFalse(ItemForging.graftTypes(item).contains(ItemKind.REACTOR), "the reactor's only suffix is already on it");
+        assertNotNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(HullItemType.REACTOR), ForgeInfusions.Source.NONE, new Random(1L)));
+        assertFalse(ItemForging.graftTypes(item).contains(HullItemType.REACTOR), "the reactor's only suffix is already on it");
     }
 
     @Test
     void aGraftNeverAddsAReservedModifierNorOneSharingAReservedModifiersEffect() {
-        assertFalse(ItemForging.graftTypes(plate(PLATE_ARMOR, PLATE_HULL)).contains(ItemKind.ENGINE_ROOM),
+        assertFalse(ItemForging.graftTypes(plate(PLATE_ARMOR, PLATE_HULL)).contains(HullItemType.ENGINE_ROOM),
                 "the engine room's only suffix is a reserved biome modifier");
 
         Item biome = plate(PLATE_ARMOR);
         biome.addExplicit(rolled(BIOME_VENTS, 1L));
-        assertEquals(Set.of(REACTOR_FLUX), Set.copyOf(graftedFrom(biome, ItemKind.REACTOR)));
+        assertEquals(Set.of(REACTOR_FLUX), Set.copyOf(graftedFrom(biome, HullItemType.REACTOR)));
     }
 
     @Test
@@ -190,7 +190,7 @@ class ItemForgingGraftTest {
         assertEquals(PLATE_ARMOR, item.frozenName().prefixModifierId());
     }
 
-    private static List<String> graftedFrom(Item source, ItemKind sourceType) {
+    private static List<String> graftedFrom(Item source, HullItemType sourceType) {
         List<String> seen = new ArrayList<>();
         Random random = new Random(1L);
         for (int attempt = 0; attempt < SEEDS; attempt++) {
@@ -209,7 +209,7 @@ class ItemForgingGraftTest {
             List<RolledModifier> before = item.explicits();
             assertEquals(List.of(), ForgeOperation.GRAFT.choices(item));
             assertFalse(ForgeOperation.GRAFT.verdict(item, ForgeInfusions.Source.NONE).allowed());
-            assertNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(ItemKind.REACTOR), ForgeInfusions.Source.NONE, new Random(1L)));
+            assertNull(ForgeOperation.GRAFT.forge(item, ForgeChoice.itemType(HullItemType.REACTOR), ForgeInfusions.Source.NONE, new Random(1L)));
             assertEquals(before, item.explicits());
         }
         assertEquals(ForgeOperation.REFUSAL_PREFIX + "graft", ForgeOperation.GRAFT.verdict(full, ForgeInfusions.Source.NONE).refusalKey());
@@ -219,7 +219,7 @@ class ItemForgingGraftTest {
     void aModifierFromAnInlinePoolEntryResolvesFromTheChosenTypesPool() {
         Item item = plate(PLATE_ARMOR);
 
-        RolledModifier added = ItemForging.graft(item, ItemKind.PHASE_COIL, new Random(1L));
+        RolledModifier added = ItemForging.graft(item, HullItemType.PHASE_COIL, new Random(1L));
 
         assertEquals(INLINE_COOLDOWN, added.modifierId());
         assertNotNull(item.explicitModifier(INLINE_COOLDOWN));

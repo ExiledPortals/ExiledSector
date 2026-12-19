@@ -2,7 +2,7 @@ package exiledsector.ui;
 
 import exiledsector.items.Item;
 import exiledsector.items.anchor.WormholeAnchor;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -34,7 +34,7 @@ class SocketPlacementFocusTest {
 
     @Test
     void placingASubroutineOrHullItemHighlightsOnlyModularHullSockets() {
-        for (Item item : new Item[]{mock(Subroutine.class), mock(HullItem.class)}) {
+        for (Item item : new Item[]{mock(Subroutine.class), mock(SectionItem.class)}) {
             Predicate<SkillNode> highlighted = SocketPlacement.socketsHolding(item);
 
             assertTrue(highlighted.test(modularHullSocket));

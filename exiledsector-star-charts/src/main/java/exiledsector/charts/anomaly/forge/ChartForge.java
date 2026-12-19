@@ -72,7 +72,7 @@ public final class ChartForge {
 
         @Override
         public List<String> modifiersFor(ItemDefinition definition) {
-            return BiomeModifiers.modifiersFor(biomeId, definition.kind());
+            return BiomeModifiers.modifiersFor(biomeId, definition.hullItemType());
         }
 
         @Override
@@ -90,7 +90,7 @@ public final class ChartForge {
         if (run == null || program == null || ForgeStates.runsLeft(run, site) <= 0 || !ForgeStates.programs(run, site).contains(program)) {
             return DARK;
         }
-        if (item != null && !program.takes(item.type())) {
+        if (item != null && !program.takes(item)) {
             return ITEM_TYPE;
         }
         UseVerdict operationVerdict = program.operation().verdict(item, infusionFor(run, site));

@@ -4,7 +4,6 @@ import exiledsector.data.EnumKeys;
 
 public enum ItemType {
 
-    SUBROUTINE("subroutine"),
     HULL_ITEM("hull_item"),
     STAR_CHART("star_chart"),
     WORMHOLE_ANCHOR("wormhole_anchor");

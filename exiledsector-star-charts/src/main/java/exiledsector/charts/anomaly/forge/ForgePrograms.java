@@ -4,8 +4,9 @@ import exiledsector.ModCsv;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
-import exiledsector.items.ItemType;
+import exiledsector.items.Item;
 import exiledsector.items.crafting.ForgeOperation;
+import exiledsector.items.modifier.ModifierScope;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,14 +25,20 @@ public final class ForgePrograms {
     private static final Logger LOG = Logger.getLogger(ForgePrograms.class);
     private static final CsvTable<Map<String, Program>> PROGRAMS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), ForgePrograms::parseTable);
 
-    public record Program(String id, ForgeOperation operation, Set<ItemType> itemTypes, int feedstock, int infusedFeedstockEach) {
+    private static final Set<ModifierScope> FORGEABLE_SCOPES = Set.of(ModifierScope.SECTION_ITEM, ModifierScope.SUBROUTINE, ModifierScope.STAR_CHART);
+
+    public record Program(String id, ForgeOperation operation, Set<ModifierScope> itemScopes, int feedstock, int infusedFeedstockEach) {
 
         public Program {
-            itemTypes = itemTypes.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(itemTypes));
+            itemScopes = itemScopes.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(itemScopes));
         }
 
-        public boolean takes(ItemType type) {
-            return itemTypes.contains(type);
+        public boolean takes(ModifierScope scope) {
+            return itemScopes.contains(scope);
+        }
+
+        public boolean takes(Item item) {
+            return itemScopes.stream().anyMatch(scope -> scope.covers(item.definition()));
         }
     }
 
@@ -53,20 +60,20 @@ public final class ForgePrograms {
     }
 
     private static Program parse(CsvRows csv, JSONObject row, String id) {
-        Set<ItemType> itemTypes = EnumSet.noneOf(ItemType.class);
+        Set<ModifierScope> itemScopes = EnumSet.noneOf(ModifierScope.class);
         for (String typeId : CsvRows.entries(ModCsv.text(row, "item_types"))) {
-            ItemType type = ItemType.byIdOrNull(typeId);
-            if (type == null || type == ItemType.WORMHOLE_ANCHOR) {
+            ModifierScope scope = ModifierScope.byIdOrNull(typeId);
+            if (!FORGEABLE_SCOPES.contains(scope)) {
                 csv.problem(id, "item_types", typeId);
             } else {
-                itemTypes.add(type);
+                itemScopes.add(scope);
             }
         }
-        if (itemTypes.isEmpty()) {
+        if (itemScopes.isEmpty()) {
             csv.skipRow(id, "no item type it can forge");
             return null;
         }
-        return new Program(id, ForgeOperation.byIdOrNull(id), itemTypes, Math.max(0, csv.integer(row, "feedstock", 0, id)),
+        return new Program(id, ForgeOperation.byIdOrNull(id), itemScopes, Math.max(0, csv.integer(row, "feedstock", 0, id)),
                 Math.max(0, csv.integer(row, "infused_feedstock_each", 0, id)));
     }
 

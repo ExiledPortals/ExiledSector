@@ -241,10 +241,6 @@ public final class ItemModifiers {
         return entryText.startsWith(REFERENCE_MARK);
     }
 
-    public static Modifier referenced(String referenceId, ModifierSlot expectedSlot, ItemType itemType) {
-        return referenced(referenceId, expectedSlot, ModifierScope.of(itemType));
-    }
-
     public static Modifier referenced(String referenceId, ModifierSlot expectedSlot, ModifierScope scope) {
         Modifier modifier = get(referenceId);
         if (modifier == null) {
@@ -271,8 +267,8 @@ public final class ItemModifiers {
         return modifierId == null ? Set.of() : LOADED.get().exclusiveGroupsById().getOrDefault(modifierId, Set.of());
     }
 
-    public static Set<ItemType> itemTypes(String modifierId) {
-        return itemTypesOf(scopes(modifierId));
+    public static boolean rollsOn(String modifierId, ItemDefinition definition) {
+        return scopes(modifierId).stream().anyMatch(scope -> scope.covers(definition));
     }
 
     public static Collection<Modifier> all() {

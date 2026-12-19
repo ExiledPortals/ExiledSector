@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
@@ -13,7 +13,6 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.subroutine.SubroutineDefinitions;
-import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -63,7 +62,7 @@ public final class DoctrineArchives {
             0.010f, 0.013f, 0.017f, 0.020f, 0.023f, 0.027f, 0.030f, 0.033f, 0.037f, 0.040f, 0.045f, 0.050f, 0.060f, 0.070f, 0.070f, 0.080f};
     private static final Pattern WHOLE_NUMBER = Pattern.compile("\\d{1,4}");
     private static final Logger LOG = Logger.getLogger(DoctrineArchives.class);
-    private static final CsvTable<Map<String, DoctrineArchive>> BY_ID = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, Map.of(),
+    private static final CsvTable<Map<String, DoctrineArchiveDefinition>> BY_ID = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, Map.of(),
             (csv, rows) -> parseTable(rows));
     private static final AtomicInteger GENERATION = new AtomicInteger();
 
@@ -80,26 +79,26 @@ public final class DoctrineArchives {
         GENERATION.incrementAndGet();
     }
 
-    private static Map<String, DoctrineArchive> parseTable(JSONArray rows) throws JSONException {
-        Map<String, DoctrineArchive> loaded = new LinkedHashMap<>();
+    private static Map<String, DoctrineArchiveDefinition> parseTable(JSONArray rows) throws JSONException {
+        Map<String, DoctrineArchiveDefinition> loaded = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, DATA_PATH, LOG, (index, row) -> {
-            DoctrineArchive archive = parse(row);
+            DoctrineArchiveDefinition archive = parse(row);
             if (loaded.putIfAbsent(archive.definitionId(), archive) != null) {
                 throw new IllegalArgumentException(archive.definitionId() + " is listed more than once");
             }
         });
-        for (ItemDefinition definition : SubroutineKind.DOCTRINE.definitions()) {
+        for (ItemDefinition definition : DoctrineArchive.definitions()) {
             if (!loaded.containsKey(definition.id())) {
-                LOG.error(definition.id() + " is a " + SubroutineKind.DOCTRINE.id() + " subroutine with no row in " + DATA_PATH
+                LOG.error(definition.id() + " is a Doctrine Archive with no row in " + DATA_PATH
                         + ", so it rewrites nothing");
             }
         }
         return Collections.unmodifiableMap(loaded);
     }
 
-    private static Map<String, FactionFleetDrops.Source> fleetDrops(Collection<DoctrineArchive> archives) {
+    private static Map<String, FactionFleetDrops.Source> fleetDrops(Collection<DoctrineArchiveDefinition> archives) {
         Map<String, FactionFleetDrops.Source> fleetDrops = new LinkedHashMap<>();
-        for (DoctrineArchive archive : archives) {
+        for (DoctrineArchiveDefinition archive : archives) {
             if (archive.fleetDrop() != null) {
                 fleetDrops.put(archive.definitionId(), archive.fleetDrop());
             }
@@ -107,14 +106,14 @@ public final class DoctrineArchives {
         return fleetDrops;
     }
 
-    static DoctrineArchive parse(JSONObject row) {
+    static DoctrineArchiveDefinition parse(JSONObject row) {
         String definitionId = ModCsv.text(row, ID_COLUMN);
         if (definitionId.isEmpty()) {
             throw new IllegalArgumentException("a row has no id");
         }
         ItemDefinition definition = ItemDefinitions.get(definitionId);
-        if (!SubroutineKind.DOCTRINE.matches(definition)) {
-            throw new IllegalArgumentException(definitionId + " is not a " + SubroutineKind.DOCTRINE.id() + " subroutine in "
+        if (!DoctrineArchive.isDoctrineArchive(definition)) {
+            throw new IllegalArgumentException(definitionId + " is not a Doctrine Archive in "
                     + SubroutineDefinitions.dataPath());
         }
         List<String> problems = problems(definitionId, row);
@@ -131,7 +130,7 @@ public final class DoctrineArchives {
         DoctrineInfestation infestation = DoctrineInfestation.byDataKeyOrNull(ModCsv.text(row, INFESTATION_COLUMN));
         FactionFleetDrops.Source fleetDrop = fleetDrop(row);
         if (behaviour == DoctrineBehaviour.REWRITE) {
-            return new DoctrineArchive(definitionId, behaviour, radiusSize, typeIds(ModCsv.text(row, NOTABLES_COLUMN)),
+            return new DoctrineArchiveDefinition(definitionId, behaviour, radiusSize, typeIds(ModCsv.text(row, NOTABLES_COLUMN)),
                     typeIds(ModCsv.text(row, KEYSTONES_COLUMN)), typeIds(ModCsv.text(row, SMALL_NODES_COLUMN)), List.of(), minLines, maxLines,
                     factionId, infestation, fleetDrop);
         }
@@ -139,7 +138,7 @@ public final class DoctrineArchives {
         if (modifierPool.isEmpty()) {
             throw new IllegalArgumentException(definitionId + " augments nodes but lists no modifiers");
         }
-        return new DoctrineArchive(definitionId, behaviour, radiusSize, List.of(), List.of(), List.of(), modifierPool, minLines, maxLines,
+        return new DoctrineArchiveDefinition(definitionId, behaviour, radiusSize, List.of(), List.of(), List.of(), modifierPool, minLines, maxLines,
                 factionId, infestation, fleetDrop);
     }
 
@@ -236,16 +235,16 @@ public final class DoctrineArchives {
         return pool;
     }
 
-    public static DoctrineArchive get(String definitionId) {
+    public static DoctrineArchiveDefinition get(String definitionId) {
         return definitionId == null ? null : BY_ID.get().get(ItemIdAliases.currentId(definitionId));
     }
 
-    public static Collection<DoctrineArchive> all() {
+    public static Collection<DoctrineArchiveDefinition> all() {
         return BY_ID.get().values();
     }
 
     public static boolean rewritesIntoIntegrable(SkillTier tier) {
-        for (DoctrineArchive archive : all()) {
+        for (DoctrineArchiveDefinition archive : all()) {
             if (!archive.rewritesNodes()) {
                 continue;
             }
@@ -277,7 +276,7 @@ public final class DoctrineArchives {
     static ItemDefinition pickFor(String factionId, Random random, Predicate<ItemDefinition> allowed) {
         List<ItemDefinition> candidates = new ArrayList<>();
         List<ItemDefinition> factionMatches = new ArrayList<>();
-        for (DoctrineArchive archive : all()) {
+        for (DoctrineArchiveDefinition archive : all()) {
             ItemDefinition definition = ItemDefinitions.get(archive.definitionId());
             if (definition == null || !allowed.test(definition)) {
                 continue;
@@ -306,7 +305,7 @@ public final class DoctrineArchives {
     }
 
     public static boolean infested(String definitionId) {
-        DoctrineArchive archive = get(definitionId);
+        DoctrineArchiveDefinition archive = get(definitionId);
         return archive != null && archive.infested();
     }
 }

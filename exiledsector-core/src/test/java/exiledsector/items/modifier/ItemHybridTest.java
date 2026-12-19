@@ -5,7 +5,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.modifiers.Modifier;
@@ -34,7 +34,7 @@ class ItemHybridTest {
     private static final Modifier CAPACITY = Modifier.single(ModifierSlot.PREFIX, ModifierLine.range("FLUX_CAPACITY_MULT", 4f, 6f));
     private static final Modifier SHIELDING = Modifier.single(ModifierSlot.SUFFIX, ModifierLine.range("SHIELD_DAMAGE_TAKEN_MULT", -6f, -4f));
 
-    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", HullItemType.BRIDGE).name("Frame")
             .prefixes(PLATED_FRAME, CAPACITY).suffixes(FORTITUDE, SHIELDING).build();
 
     @BeforeEach

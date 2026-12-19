@@ -8,7 +8,7 @@ import exiledsector.skills.BallisticEnergyMirror;
 import exiledsector.skills.EffectContribution;
 import exiledsector.compat.SecondInCommandCompat;
 import exiledsector.effects.ResolvedTree;
-import exiledsector.items.SocketOrigin;
+import exiledsector.items.HullItemOrigin;
 import exiledsector.items.subroutine.RadiusLineOrigin;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.HullModNames;
@@ -91,7 +91,7 @@ final class StatSources {
     private static void addNodeIds(Object origin, Set<String> nodeIds) {
         if (origin instanceof AllocatedNode node) {
             nodeIds.add(node.node().getId());
-        } else if (origin instanceof SocketOrigin socketed) {
+        } else if (origin instanceof HullItemOrigin socketed) {
             nodeIds.add(socketed.socket().node().getId());
         } else if (origin instanceof RadiusLineOrigin radiusLine) {
             nodeIds.add(radiusLine.node().node().getId());

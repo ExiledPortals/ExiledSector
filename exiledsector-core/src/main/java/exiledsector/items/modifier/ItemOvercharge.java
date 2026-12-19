@@ -18,7 +18,7 @@ public final class ItemOvercharge {
     }
 
     public static ItemData overchargeHullItem(ItemData item, Random random) {
-        return item != null && item.isHullItem() ? overcharge(item, random) : item;
+        return item != null && item.isSectionItem() ? overcharge(item, random) : item;
     }
 
     public static ItemData overcharge(ItemData item, Random random) {

@@ -14,16 +14,16 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
+import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRollOdds;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
-import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.items.subroutine.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.items.subroutine.doctrine.DoctrineText;
+import exiledsector.items.doctrine.DoctrineArchiveDefinition;
+import exiledsector.items.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineText;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
@@ -65,7 +65,7 @@ public class ItemCodexEntry extends BoxedCodexEntry {
     }
 
     private String subtitle() {
-        String socketName = definition.kind().displayName();
+        String socketName = definition.hullItemType().displayName();
         return definition.unique() ? Translation.msg("codex.socketables.uniqueSubtitle").arg("socket", socketName).text() : socketName;
     }
 
@@ -88,15 +88,15 @@ public class ItemCodexEntry extends BoxedCodexEntry {
         TooltipMakerAPI header = info.beginImageWithText(definition.icon(), ICON_SIZE);
         header.setTitleOrbitronLarge();
         header.addTitle(definition.displayName(), definition.hasUniqueRarity() ? ItemRarity.UNIQUE.color() : Misc.getBasePlayerColor());
-        String installsInKey = definition.kind().fitsSection() ? "codex.hullItems.section" : "codex.socketables.socket";
-        VanillaText.addPara(header, Translation.msg(installsInKey).arg("socket", definition.kind().displayName()).styled(), LINE_PAD, Misc.getTextColor());
+        String installsInKey = definition.hullItemType().isSection() ? "codex.hullItems.section" : "codex.socketables.socket";
+        VanillaText.addPara(header, Translation.msg(installsInKey).arg("socket", definition.hullItemType().displayName()).styled(), LINE_PAD, Misc.getTextColor());
         info.addImageWithText(0f);
         StyledText description = definition.descriptionText();
         if (description != null) {
             VanillaText.addPara(info, description, PAD, Misc.getGrayColor());
         }
         writeImplicits(info);
-        DoctrineArchive doctrine = SubroutineKind.DOCTRINE.matches(definition) ? DoctrineArchives.get(definition.id()) : null;
+        DoctrineArchiveDefinition doctrine = DoctrineArchive.isDoctrineArchive(definition) ? DoctrineArchives.get(definition.id()) : null;
         if (doctrine != null) {
             writeDoctrine(info, doctrine, textWidth);
         } else if (definition.unique()) {
@@ -107,7 +107,7 @@ public class ItemCodexEntry extends BoxedCodexEntry {
     }
 
     private void writeImplicits(TooltipMakerAPI info) {
-        List<Modifier> implicits = definition.kind().implicits();
+        List<Modifier> implicits = definition.hullItemType().implicits();
         if (implicits.isEmpty()) {
             return;
         }
@@ -135,7 +135,7 @@ public class ItemCodexEntry extends BoxedCodexEntry {
         }
     }
 
-    private void writeDoctrine(TooltipMakerAPI info, DoctrineArchive doctrine, float textWidth) {
+    private void writeDoctrine(TooltipMakerAPI info, DoctrineArchiveDefinition doctrine, float textWidth) {
         VanillaText.addPara(info, DoctrineText.limitLine(), PAD, Misc.getGrayColor());
         String radiusName = SubroutineRadius.radiusName(doctrine.radiusSize());
         if (doctrine.augments()) {
@@ -178,7 +178,7 @@ public class ItemCodexEntry extends BoxedCodexEntry {
         for (CodexModifierTable table : DOMAIN_TABLES.all()) {
             List<TableEntry> prefixes = new ArrayList<>();
             List<TableEntry> suffixes = new ArrayList<>();
-            for (CodexModifierTable.Row row : table.rows(definition.kind())) {
+            for (CodexModifierTable.Row row : table.rows(definition.hullItemType())) {
                 Modifier modifier = ItemModifiers.get(row.modifierId());
                 if (modifier != null && modifier.slot() == ModifierSlot.PREFIX) {
                     prefixes.add(new TableEntry(modifier, row.source()));

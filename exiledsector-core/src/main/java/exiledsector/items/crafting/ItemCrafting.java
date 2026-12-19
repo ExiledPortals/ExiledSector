@@ -1,6 +1,5 @@
 package exiledsector.items.crafting;
 
-import exiledsector.data.WeightedPick;
 import exiledsector.items.Consumable;
 import exiledsector.items.Consumables;
 import exiledsector.items.Item;
@@ -10,7 +9,6 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
-import exiledsector.items.crafting.material.CraftingMaterialFamilies;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.crafting.material.GrowableMaterial;
@@ -61,8 +59,7 @@ public final class ItemCrafting {
     public static boolean canUse(CraftingMaterialFamily craftingItem, Item item, Predicate<ItemDefinition> allowedUniques,
                                  Collection<CraftingInhibitor> inhibitors) {
         ItemDefinition definition = item == null ? null : item.definition();
-        if (definition == null || !ItemTypes.takesCraftingItem(definition.type()) || item.mirrored()
-                || !CraftingMaterialFamilies.appliesTo(craftingItem, definition.type())) {
+        if (definition == null || item.mirrored() || !ItemTypes.acceptsCraftingItem(definition, craftingItem)) {
             return false;
         }
         if ((item.corrupted() || isLockedFromCraftingItem(definition)) && !(craftingItem == Nanoswarm.TUNING && item.tuningSwapsKeptModifier())) {
@@ -330,7 +327,7 @@ public final class ItemCrafting {
         if (best == null) {
             return null;
         }
-        item.replaceExplicits(keepImmutable(item.explicits(), best, AffixLayout.limits(definition.type()).maxPerSide(), random));
+        item.replaceExplicits(keepImmutable(item.explicits(), best, AffixLayout.limits(definition).maxPerSide(), random));
         item.refreezeName();
         return item;
     }
@@ -385,7 +382,7 @@ public final class ItemCrafting {
     private static boolean otherUnique(ItemDefinition definition, ItemDefinition currentDefinition, int tier,
                                        Predicate<ItemDefinition> allowedUniques) {
         boolean tierAllowed = ItemTypes.rollsAtTier(definition, tier);
-        return definition.unique() && definition.type() == currentDefinition.type() && !isLockedFromCraftingItem(definition)
+        return definition.unique() && ItemTypes.supportOf(definition) == ItemTypes.supportOf(currentDefinition) && !isLockedFromCraftingItem(definition)
                 && !definition.id().equals(currentDefinition.id()) && definition.rarity() > 0f && tierAllowed && allowedUniques.test(definition);
     }
 }

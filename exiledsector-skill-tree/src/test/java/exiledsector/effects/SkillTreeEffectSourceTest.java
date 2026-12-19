@@ -2,8 +2,9 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import exiledsector.items.HullItem;
+import exiledsector.items.HullItemOrigin;
 import exiledsector.items.subroutine.RadiusLineOrigin;
-import exiledsector.items.subroutine.SubroutineOrigin;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.EffectContribution;
@@ -22,6 +23,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 class SkillTreeEffectSourceTest {
 
@@ -56,7 +58,7 @@ class SkillTreeEffectSourceTest {
         List<SkillTreeEffectSource.NodeEffects> nodeEffects = SkillTreeEffectSource.nodeEffectsOf(List.of(
                 contribution(socket, 1f),
                 contribution(covered, 2f),
-                contribution(new SubroutineOrigin(socket), 10f),
+                contribution(new HullItemOrigin(socket, mock(HullItem.class)), 10f),
                 contribution(new RadiusLineOrigin(covered, "socket"), 20f)));
 
         assertEquals(List.of(socket, covered), nodeEffects.stream().map(SkillTreeEffectSource.NodeEffects::node).toList());

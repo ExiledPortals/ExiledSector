@@ -1,5 +1,7 @@
 package exiledsector.items.hull;
 
+import exiledsector.items.HullItemSocketLimits;
+import exiledsector.items.HullItemType;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.items.HullItemRows;
@@ -88,7 +90,7 @@ class HullItemSocketingTest {
 
     @Test
     void aWarrantySavedBeforeItsTargetingModifierExistedGainsItOnLoad() {
-        HullItem saved = new HullItem("old_warranty", "warranty", 7L,
+        SectionItem saved = new SectionItem("old_warranty", "warranty", 7L,
                 List.of(RolledModifier.single(ModifierSlot.PREFIX, new RolledLine("HULL_PERCENT", 1f))));
 
         assertEquals(2, saved.explicits().size());
@@ -98,27 +100,27 @@ class HullItemSocketingTest {
 
     @Test
     void theTuningNanoswarmRerollsATargetingItemsTargetToAnotherSectionEvenWithFixedModifiers() {
-        HullItem warranty = (HullItem) owned("warranty", 7L);
-        ShipSection firstTarget = warranty.targetSection();
+        SectionItem warranty = (SectionItem) owned("warranty", 7L);
+        HullItemType firstTarget = warranty.targetSection();
 
         assertTrue(ItemCrafting.canTune(warranty, warranty.definition(), Set.of()));
         assertNotNull(ItemCrafting.tune(warranty, new Random(3L), Set.of()));
 
         assertNotEquals(firstTarget, warranty.targetSection());
-        assertNotEquals(ShipSection.BRIDGE, warranty.targetSection());
+        assertNotEquals(HullItemType.BRIDGE, warranty.targetSection());
         assertTrue(warranty.implicitLines(true).size() >= 2);
-        HullItem restored = new HullItem(new UnresolvedItem(warranty));
+        SectionItem restored = new SectionItem(new UnresolvedItem(warranty));
         assertEquals(warranty.targetSection(), restored.targetSection());
     }
 
     @Test
     void aTargetingItemNeverTargetsItsOwnSectionAndAPlainItemTargetsNothing() {
         for (long seed = 1L; seed < 200L; seed++) {
-            HullItem warranty = (HullItem) owned("warranty", seed);
+            SectionItem warranty = (SectionItem) owned("warranty", seed);
             assertTrue(warranty.targetsAnotherItem());
-            assertNotEquals(ShipSection.BRIDGE, warranty.targetSection());
+            assertNotEquals(HullItemType.BRIDGE, warranty.targetSection());
         }
-        HullItem plain = (HullItem) owned("officer", 1L);
+        SectionItem plain = (SectionItem) owned("officer", 1L);
         assertFalse(plain.targetsAnotherItem());
         assertNull(plain.targetSection());
     }
@@ -156,14 +158,14 @@ class HullItemSocketingTest {
 
     @Test
     void sectionAndCrewRequirementsAreCheckedAgainstTheFit() {
-        HullItem veteran = (HullItem) owned("veteran", 1L);
-        HullItem relay = (HullItem) owned("relay", 2L);
-        HullItem officer = (HullItem) owned("officer", 3L);
-        HullItem emitter = (HullItem) owned("emitter", 4L);
+        SectionItem veteran = (SectionItem) owned("veteran", 1L);
+        SectionItem relay = (SectionItem) owned("relay", 2L);
+        SectionItem officer = (SectionItem) owned("officer", 3L);
+        SectionItem emitter = (SectionItem) owned("emitter", 4L);
 
-        assertEquals("req_crewed", veteran.requirementTag());
-        assertEquals("req_automated", relay.requirementTag());
-        assertNull(officer.requirementTag());
+        assertEquals("req_crewed", veteran.itemRequirementTag());
+        assertEquals("req_automated", relay.itemRequirementTag());
+        assertNull(officer.itemRequirementTag());
         assertNotNull(veteran.limitLine());
         assertNull(officer.limitLine());
         assertEquals("req_crewed", veteran.unmetRequirement(automatedFit()));
@@ -178,7 +180,7 @@ class HullItemSocketingTest {
 
     @Test
     void anUnknownCrewValueIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> HullItem.parseDefinition(HullItemRows.row("robot", "bridge", "HULL_PERCENT:1:1").put("crew", "robots")));
+        assertThrows(IllegalArgumentException.class, () -> SectionItem.parseDefinition(HullItemRows.row("robot", "bridge", "HULL_PERCENT:1:1").put("crew", "robots")));
     }
 
     @Test

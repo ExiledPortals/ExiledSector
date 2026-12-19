@@ -1,7 +1,7 @@
 package exiledsector.items;
 
+import exiledsector.items.doctrine.FrozenDoctrineNodes;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.items.subroutine.doctrine.FrozenDoctrineNodes;
 
 import java.util.List;
 

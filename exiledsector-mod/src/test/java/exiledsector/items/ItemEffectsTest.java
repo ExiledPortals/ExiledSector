@@ -56,10 +56,9 @@ class ItemEffectsTest {
 
     @Test
     void shipItemTypesResolveTheirEffectsThroughTheSkillEffects() {
-        assertSame(ItemEffects.SKILL_EFFECTS, ItemEffects.forType(ItemType.SUBROUTINE));
         assertSame(ItemEffects.SKILL_EFFECTS, ItemEffects.forType(ItemType.HULL_ITEM));
         assertSame(ItemEffects.SKILL_EFFECTS, ItemEffects.forType(null));
-        assertSame(ItemEffects.SKILL_EFFECTS, ItemEffects.forTypes(Set.of(ItemType.SUBROUTINE, ItemType.HULL_ITEM)));
+        assertSame(ItemEffects.SKILL_EFFECTS, ItemEffects.forTypes(Set.of(ItemType.HULL_ITEM)));
         assertSame(ItemEffects.SKILL_EFFECTS, ItemEffects.forTypes(Set.of()));
         assertSame(SkillEffect.byName("ARMOR_PERCENT"), ItemEffects.SKILL_EFFECTS.byName("ARMOR_PERCENT"));
         assertEquals("ARMOR_PERCENT", ItemEffects.SKILL_EFFECTS.currentName("ARMOR_PERCENT"));
@@ -70,18 +69,18 @@ class ItemEffectsTest {
 
     @Test
     void aTypeWithItsOwnResolverLoadsItsModifiersThroughIt() throws Exception {
-        ItemEffects.register(ItemType.HULL_ITEM, plunderEffects);
+        ItemEffects.register(ItemType.STAR_CHART, plunderEffects);
         ItemModifiers.register(new JSONArray()
-                .put(HullItemRows.modifierRow(PLUNDER, "prefix", "hull_item", OLD_PLUNDER + ":10:20", "Plundering"))
-                .put(HullItemRows.modifierRow("ARMOR_PERCENT", "prefix", "hull_item", "ARMOR_PERCENT:5:10", "Plated"))
+                .put(HullItemRows.modifierRow(PLUNDER, "prefix", "star_chart", OLD_PLUNDER + ":10:20", "Plundering"))
+                .put(HullItemRows.modifierRow("ARMOR_PERCENT", "prefix", "star_chart", "ARMOR_PERCENT:5:10", "Plated"))
                 .put(HullItemRows.modifierRow("HULL_MULT", "prefix", "subroutine", "HULL_MULT:4:6", "Reinforced"))
-                .put(HullItemRows.modifierRow("HULL_PERCENT", "prefix", HullItemRows.EVERY_ITEM_TYPE, "HULL_PERCENT:4:6", "Sturdy")));
+                .put(HullItemRows.modifierRow("HULL_PERCENT", "prefix", "subroutine;star_chart", "HULL_PERCENT:4:6", "Sturdy")));
 
         assertEquals(PLUNDER, ItemModifiers.get(PLUNDER).line().effectName());
-        assertNull(ItemModifiers.get("ARMOR_PERCENT"), "a skill effect is not an effect of the hull item resolver");
-        assertNotNull(ItemModifiers.get("HULL_MULT"), "subroutines still resolve skill effects");
+        assertNull(ItemModifiers.get("ARMOR_PERCENT"), "a skill effect is not an effect of the star chart resolver");
+        assertNotNull(ItemModifiers.get("HULL_MULT"), "hull items still resolve skill effects");
         assertNull(ItemModifiers.get("HULL_PERCENT"), "one modifier cannot span two resolvers");
-        assertThrows(IllegalArgumentException.class, () -> ItemEffects.forTypes(Set.of(ItemType.SUBROUTINE, ItemType.HULL_ITEM)));
+        assertThrows(IllegalArgumentException.class, () -> ItemEffects.forTypes(Set.of(ItemType.STAR_CHART, ItemType.HULL_ITEM)));
     }
 
     @Test

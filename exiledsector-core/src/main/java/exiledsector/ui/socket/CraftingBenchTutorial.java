@@ -50,7 +50,7 @@ final class CraftingBenchTutorial {
 
     void benchOpened(BenchMode mode) {
         Tutorial shown = build();
-        if (offeredIn(mode) && ItemTypes.anyHullItem(ItemStore.get().owned()) && overlay.shouldShow(shown)) {
+        if (offeredIn(mode) && ItemTypes.anySectionItem(ItemStore.get().owned()) && overlay.shouldShow(shown)) {
             start(shown);
         }
     }

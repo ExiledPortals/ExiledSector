@@ -1,5 +1,7 @@
 package exiledsector.items.hull;
 
+import exiledsector.items.HullItemOrigin;
+import exiledsector.items.HullItemType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.items.HullItemRows;
@@ -48,8 +50,8 @@ class HullItemEffectsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        SlotItemEffect platingItemEffect = SlotItemEffect.register(SocketedItem.HULL_ITEM, ShipSection.ARMOR_PLATING.id(),
-                ShipSection.ARMOR_PLATING::displayName);
+        SlotItemEffect platingItemEffect = SlotItemEffect.register(SocketedItem.HULL_ITEM, HullItemType.ARMOR_PLATING.id(),
+                HullItemType.ARMOR_PLATING::displayName);
         SkillTree.registerType(type("socket_type", SkillTier.SOCKET, DefenseSkillEffect.HULL_PERCENT, 2f));
         SkillTree.registerType(type("tuning", SkillTier.SMALL, SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f));
         SkillTree.registerType(type("plating_focus", SkillTier.SMALL, platingItemEffect, 50f));
@@ -60,13 +62,13 @@ class HullItemEffectsTest {
         JSONArray rows = new JSONArray()
                 .put(HullItemRows.uniqueRow("warranty", "bridge", "TARGETED_HULL_ITEM_EFFECT_PERCENT:100:100"))
                 .put(HullItemRows.uniqueRow("tally", "reactor", "HIGHEST_AFFINITY_FLAT_PER_S_MOD:1:1"));
-        for (ShipSection section : ShipSection.all()) {
+        for (HullItemType section : HullItemType.sections()) {
             rows.put(HullItemRows.uniqueRow(itemFor(section), section.id(), "HULL_PERCENT:10:10"));
         }
         TestItemRows.register(rows);
     }
 
-    private static String itemFor(ShipSection section) {
+    private static String itemFor(HullItemType section) {
         return "item_" + section.id();
     }
 
@@ -102,7 +104,7 @@ class HullItemEffectsTest {
 
     @Test
     void aSocketedHullItemsLinesComeThroughItsSocketKeyedByItsSection() {
-        Item plating = owned(itemFor(ShipSection.ARMOR_PLATING), 1L);
+        Item plating = owned(itemFor(HullItemType.ARMOR_PLATING), 1L);
 
         List<EffectContribution> contributions = SkillTreeEffectSource.contributions(shipWith(plating), HullSize.CRUISER);
 
@@ -110,7 +112,7 @@ class HullItemEffectsTest {
                 .findFirst().orElseThrow();
         HullItemOrigin origin = (HullItemOrigin) itemContribution.origin();
         assertEquals(SocketedItem.HULL_ITEM, origin.category());
-        assertEquals(ShipSection.ARMOR_PLATING.id(), origin.slotId());
+        assertEquals(HullItemType.ARMOR_PLATING.id(), origin.slotId());
         assertEquals(firstSocket.getId(), origin.socket().node().getId());
         assertEquals("exiledSector_skill_socket_1_hullItem_", itemContribution.modIdPrefix());
         assertEquals(10f, hullItemTotal(contributions, DefenseSkillEffect.HULL_PERCENT), TOLERANCE);
@@ -118,8 +120,8 @@ class HullItemEffectsTest {
 
     @Test
     void componentTuningAndASectionsItemEffectScaleSocketedHullItems() {
-        Item plating = owned(itemFor(ShipSection.ARMOR_PLATING), 1L);
-        Item bridge = owned(itemFor(ShipSection.BRIDGE), 2L);
+        Item plating = owned(itemFor(HullItemType.ARMOR_PLATING), 1L);
+        Item bridge = owned(itemFor(HullItemType.BRIDGE), 2L);
 
         assertEquals(20f, hullItemTotal(shipWith(plating, tuning), DefenseSkillEffect.HULL_PERCENT), TOLERANCE);
         assertEquals(15f, hullItemTotal(shipWith(plating, platingFocus), DefenseSkillEffect.HULL_PERCENT), TOLERANCE);
@@ -129,10 +131,10 @@ class HullItemEffectsTest {
 
     @Test
     void aTargetingItemScalesOnlyTheItemInTheSectionItTargets() {
-        HullItem warranty = (HullItem) owned("warranty", 7L);
-        ShipSection target = warranty.targetSection();
-        ShipSection other = ShipSection.all().stream().filter(section -> section != target && section != ShipSection.BRIDGE).findFirst().orElseThrow();
-        assertNotEquals(ShipSection.BRIDGE, target);
+        SectionItem warranty = (SectionItem) owned("warranty", 7L);
+        HullItemType target = warranty.targetSection();
+        HullItemType other = HullItemType.sections().stream().filter(section -> section != target && section != HullItemType.BRIDGE).findFirst().orElseThrow();
+        assertNotEquals(HullItemType.BRIDGE, target);
 
         ShipSkillData targeted = shipWith(warranty);
         targeted.socketItem(secondSocket.getId(), owned(itemFor(target), 1L).id());
@@ -156,7 +158,7 @@ class HullItemEffectsTest {
 
     @Test
     void socketingAndUnsocketingAHullItemChangesTheShipsRevision() {
-        Item plating = owned(itemFor(ShipSection.ARMOR_PLATING), 1L);
+        Item plating = owned(itemFor(HullItemType.ARMOR_PLATING), 1L);
         ShipSkillData shipData = shipWith(plating);
         int socketedRevision = shipData.revision();
 

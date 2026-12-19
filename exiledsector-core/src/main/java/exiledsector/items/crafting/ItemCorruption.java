@@ -80,11 +80,11 @@ public final class ItemCorruption {
     }
 
     static CorruptionOdds corruptionOdds(Item item) {
-        return ItemTypes.supportOf(item.type()).corruptionOdds(item);
+        return ItemTypes.supportOf(item).corruptionOdds(item);
     }
 
     static CorruptionOdds twiceCorruptionOdds(Item item) {
-        return ItemTypes.supportOf(item.type()).twiceCorruptionOdds(item);
+        return ItemTypes.supportOf(item).twiceCorruptionOdds(item);
     }
 
     static Result roll(CorruptionOdds odds, Random random, Function<CorruptionOutcome, Item> attempt) {
@@ -228,7 +228,7 @@ public final class ItemCorruption {
     }
 
     private static boolean sameKind(ItemDefinition definition, ItemDefinition other) {
-        return definition.kind() == other.kind() && Objects.equals(definition.subtype(), other.subtype());
+        return definition.hullItemType() == other.hullItemType() && Objects.equals(definition.subtype(), other.subtype());
     }
 
     private static Item replaced(ItemStore store, Item item, Item replacement) {

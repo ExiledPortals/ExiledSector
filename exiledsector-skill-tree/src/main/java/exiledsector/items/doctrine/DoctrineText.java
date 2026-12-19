@@ -1,12 +1,12 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import exiledsector.i18n.NumberText;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.subroutine.RadiusUniques;
-import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.skills.SkillTier;
 
 import java.util.ArrayList;
@@ -43,7 +43,7 @@ public final class DoctrineText {
         return Translation.msg(key).arg("doctrine", doctrineName).arg("revision", String.valueOf(rewrite.revision())).styled();
     }
 
-    public static List<StyledText> effectLines(DoctrineArchive archive) {
+    public static List<StyledText> effectLines(DoctrineArchiveDefinition archive) {
         if (archive.augments()) {
             return List.of(Translation.msg("socketable.doctrine.augments").count(archive.maxLines()).arg("lines", lineCountText(archive)).styled());
         }
@@ -61,7 +61,7 @@ public final class DoctrineText {
         return lines;
     }
 
-    public static String lineCountText(DoctrineArchive archive) {
+    public static String lineCountText(DoctrineArchiveDefinition archive) {
         String fewest = NumberText.format(archive.minLines());
         if (archive.minLines() == archive.maxLines()) {
             return fewest;
@@ -69,17 +69,17 @@ public final class DoctrineText {
         return Translation.msg("codex.socketables.range").arg("low", fewest).arg("high", NumberText.format(archive.maxLines())).text();
     }
 
-    public static String rewritesCodexKey(DoctrineArchive archive) {
+    public static String rewritesCodexKey(DoctrineArchiveDefinition archive) {
         return archive.infested() ? "codex.doctrine.converts" : "codex.doctrine.rewrites";
     }
 
     public static StyledText limitLine() {
-        int limit = SubroutineKind.DOCTRINE.socketLimitPerShip();
+        int limit = HullItemType.DOCTRINE_ARCHIVE.socketLimitPerShip();
         return Translation.msg("socketable.doctrine.limit").count(limit).arg("limit", limit).styled();
     }
 
     private static DoctrineInfestation infestationOf(String doctrineDefinitionId) {
-        DoctrineArchive archive = DoctrineArchives.get(doctrineDefinitionId);
+        DoctrineArchiveDefinition archive = DoctrineArchives.get(doctrineDefinitionId);
         return archive == null ? null : archive.infestation();
     }
 }

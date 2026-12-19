@@ -3,7 +3,7 @@ package exiledsector.items.drop;
 import exiledsector.data.RandomRounding;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.modifier.ItemOvercharge;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.ItemRoller;
@@ -73,7 +73,7 @@ public final class BattleItemDrops {
         }
     }
 
-    record Planned(Drop drop, ItemKind kind, boolean overcharged) {
+    record Planned(Drop drop, HullItemType kind, boolean overcharged) {
     }
 
     private record Expected(float regular, float overcharged) {
@@ -106,7 +106,7 @@ public final class BattleItemDrops {
         }
         List<ItemData> items = new ArrayList<>();
         List<ShipSchematic> schematics = new ArrayList<>();
-        List<ItemKind> kindsWithBasics = hullItemDropsOpen ? DroppableDefinitions.hullItemKindsWithBasics() : List.of();
+        List<HullItemType> kindsWithBasics = hullItemDropsOpen ? DroppableDefinitions.hullItemKindsWithBasics() : List.of();
         Map<DropType, Float> uniqueChances = new EnumMap<>(DropType.class);
         ToDoubleFunction<DropType> uniqueChanceOf = type -> uniqueChances.computeIfAbsent(type, uniqueType -> uniqueChance(battle, uniqueType));
         for (Planned planned : plan(battle, kindsWithBasics, random, hullItemDropsOpen)) {
@@ -143,7 +143,7 @@ public final class BattleItemDrops {
         return planned.overcharged() ? ItemOvercharge.overcharge(item, random) : item;
     }
 
-    static List<Planned> plan(Battle battle, List<ItemKind> kindsWithBasics, Random random, boolean hullItemDropsOpen) {
+    static List<Planned> plan(Battle battle, List<HullItemType> kindsWithBasics, Random random, boolean hullItemDropsOpen) {
         List<Planned> planned = new ArrayList<>();
         float battleDeploymentPoints = battle.deploymentPoints();
         boolean anyOvercharging = battle.fleetLosses().stream().anyMatch(loss -> loss.rules().overchargesHullItems());
@@ -157,7 +157,7 @@ public final class BattleItemDrops {
             }
             addPlanned(planned, drop, null, expected, anyOvercharging, random);
         }
-        for (ItemKind kind : kindsWithBasics) {
+        for (HullItemType kind : kindsWithBasics) {
             for (Drop drop : Drop.values()) {
                 if (drop.modifierCount() == 0) {
                     continue;
@@ -166,7 +166,7 @@ public final class BattleItemDrops {
                 for (FleetLoss loss : battle.fleetLosses()) {
                     expected = expected.plus(loss,
                             expected(loss, drop, battleDeploymentPoints, battle.levelScaledShare())
-                                    * chancesOf(loss).extraOverParent(DropType.forItemKind(kind)) / kindsWithBasics.size());
+                                    * chancesOf(loss).extraOverParent(DropType.forHullItemType(kind)) / kindsWithBasics.size());
                 }
                 addPlanned(planned, drop, kind, expected, anyOvercharging, random);
             }
@@ -174,7 +174,7 @@ public final class BattleItemDrops {
         return planned;
     }
 
-    private static void addPlanned(List<Planned> planned, Drop drop, ItemKind kind, Expected expected, boolean anyOvercharging, Random random) {
+    private static void addPlanned(List<Planned> planned, Drop drop, HullItemType kind, Expected expected, boolean anyOvercharging, Random random) {
         addPlanned(planned, drop, kind, false, RandomRounding.round(expected.regular(), random));
         if (anyOvercharging) {
             addPlanned(planned, drop, kind, true, RandomRounding.round(expected.overcharged(), random));
@@ -219,7 +219,7 @@ public final class BattleItemDrops {
         return hullItems > 0f ? uniques / hullItems : 0f;
     }
 
-    private static void addPlanned(List<Planned> planned, Drop drop, ItemKind kind, boolean overcharged, int count) {
+    private static void addPlanned(List<Planned> planned, Drop drop, HullItemType kind, boolean overcharged, int count) {
         for (int i = 0; i < count; i++) {
             planned.add(new Planned(drop, kind, overcharged));
         }

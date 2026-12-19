@@ -8,8 +8,8 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.NodeSocketable;
 import exiledsector.items.UseVerdict;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.HullItemSocketLimits;
+import exiledsector.items.hull.SectionItem;
+import exiledsector.items.HullItemSocketLimits;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
@@ -47,7 +47,7 @@ final class InstallHullItemStep extends CampaignStep {
             return StepOutcome.failed("no item definition \"" + definitionId + "\"");
         }
         Item item = ItemStore.get().add(definition, seed);
-        if (!(item instanceof HullItem hullItem) || hullItem.section() == null) {
+        if (!(item instanceof SectionItem hullItem) || hullItem.section() == null) {
             return StepOutcome.failed(definitionId + " is not a hull item");
         }
         ShipSkillData shipData = ShipSkillDataManager.get(member.getId());

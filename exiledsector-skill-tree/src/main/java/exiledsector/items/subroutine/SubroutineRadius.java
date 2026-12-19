@@ -2,9 +2,8 @@ package exiledsector.items.subroutine;
 
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.items.HullItem;
 import exiledsector.items.Item;
-import exiledsector.items.subroutine.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
 import exiledsector.skills.radius.RadiusSize;
 
 public final class SubroutineRadius {
@@ -16,42 +15,15 @@ public final class SubroutineRadius {
     }
 
     public static RadiusSize sizeOf(Item item) {
-        if (!(item instanceof Subroutine subroutine) || subroutine.subroutineKind() == null) {
-            return null;
-        }
-        return switch (subroutine.subroutineKind()) {
-            case DOCTRINE -> {
-                DoctrineArchive archive = DoctrineArchives.get(subroutine.definitionId());
-                yield archive == null ? null : archive.radiusSize();
-            }
-            case UNIQUE -> UniqueSubroutineRadii.sizeOf(subroutine.definitionId());
-            case MODSPEC_CACHE, BYPASS, ROOT_CONDUIT -> null;
-        };
-    }
-
-    public static String centreNodeId(Item item, String socketNodeId) {
-        if (!(item instanceof Subroutine subroutine) || subroutine.subroutineKind() == null) {
-            return null;
-        }
-        return switch (subroutine.subroutineKind()) {
-            case DOCTRINE, UNIQUE -> socketNodeId;
-            case MODSPEC_CACHE, BYPASS, ROOT_CONDUIT -> null;
-        };
+        return item instanceof HullItem hullItem ? hullItem.radiusSize() : null;
     }
 
     public static Footprint footprint(Item item, String socketNodeId) {
-        RadiusSize size = sizeOf(item);
-        String centreNodeId = size == null ? null : centreNodeId(item, socketNodeId);
-        return centreNodeId == null ? null : new Footprint(centreNodeId, size, factionIdOf(item));
-    }
-
-    static String factionIdOf(Item item) {
-        Subroutine doctrine = SubroutineKind.DOCTRINE.subroutineOf(item);
-        if (doctrine == null) {
+        if (!(item instanceof HullItem hullItem) || socketNodeId == null) {
             return null;
         }
-        DoctrineArchive archive = DoctrineArchives.get(doctrine.definitionId());
-        return archive == null ? null : archive.factionId();
+        RadiusSize size = hullItem.radiusSize();
+        return size == null ? null : new Footprint(socketNodeId, size, hullItem.radiusFactionId());
     }
 
     public static boolean hasRadius(Item item) {

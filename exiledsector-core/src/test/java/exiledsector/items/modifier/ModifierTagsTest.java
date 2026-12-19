@@ -1,7 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.HullItemRows;
-import exiledsector.items.ItemType;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
@@ -69,6 +68,6 @@ class ModifierTagsTest {
         ItemModifiers.register(new JSONArray()
                 .put(HullItemRows.modifierRow("TAGGED_ARMOR", "prefix", "ARMOR_PERCENT:5:10", "Plated").put(ItemModifiers.TAGS_COLUMN, "armour")));
 
-        assertEquals(Set.of("armour"), PoolEntry.parse("@TAGGED_ARMOR:3", ModifierSlot.PREFIX, ModifierScope.of(ItemType.HULL_ITEM)).modifier().tags());
+        assertEquals(Set.of("armour"), PoolEntry.parse("@TAGGED_ARMOR:3", ModifierSlot.PREFIX, ModifierScope.SECTION_ITEM).modifier().tags());
     }
 }

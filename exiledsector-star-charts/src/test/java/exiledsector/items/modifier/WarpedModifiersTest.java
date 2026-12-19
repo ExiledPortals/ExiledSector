@@ -3,7 +3,7 @@ package exiledsector.items.modifier;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,11 +40,11 @@ class WarpedModifiersTest {
                 .put(HullItemRows.modifierRow(SCALING, "suffix", "SOCKETED_HULL_ITEM_EFFECT_PERCENT:5:10", "Resonant"))
                 .put(HullItemRows.modifierRow(GROUNDED, "suffix", "EMP_DAMAGE_TAKEN_PERCENT:-25:-20", "Grounded"))
                 .put(HullItemRows.modifierRow(TIMEFLOW, "unique", "TIMEFLOW_PERCENT:3:5", "Hasted")));
-        ModifierSources.reserve(GROUNDED, "test_owner", ItemKind.sectionItemTypes());
+        ModifierSources.reserve(GROUNDED, "test_owner", HullItemType.sections());
         ItemDefinitions.register(List.of(
-                TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE).prefixes(entry(BRIDGE_ARMOR)).suffixes(entry(BRIDGE_HULL)).build(),
-                TestItemDefinition.definition(REACTOR, ItemKind.REACTOR).prefixes(entry(VENTS)).suffixes(entry(REACTOR_ARMOR), entry(SCALING), entry(GROUNDED)).build(),
-                TestItemDefinition.definition(RELIC, ItemKind.ENGINE_ROOM).unique().uniqueModifiers(entry(TIMEFLOW)).build()));
+                TestItemDefinition.definition(BRIDGE, HullItemType.BRIDGE).prefixes(entry(BRIDGE_ARMOR)).suffixes(entry(BRIDGE_HULL)).build(),
+                TestItemDefinition.definition(REACTOR, HullItemType.REACTOR).prefixes(entry(VENTS)).suffixes(entry(REACTOR_ARMOR), entry(SCALING), entry(GROUNDED)).build(),
+                TestItemDefinition.definition(RELIC, HullItemType.ENGINE_ROOM).unique().uniqueModifiers(entry(TIMEFLOW)).build()));
     }
 
     private static PoolEntry entry(String modifierId) {

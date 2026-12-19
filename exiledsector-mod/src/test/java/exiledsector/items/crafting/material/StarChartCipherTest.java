@@ -108,7 +108,6 @@ class StarChartCipherTest {
         assertEquals(List.of(Nanoswarm.AUGMENTATION, Nanoswarm.CORRUPTION, Nanoswarm.ANNULMENT, Nanoswarm.TUNING,
                         StarChartCipher.REFORGE, StarChartCipher.ERASURE, StarChartCipher.CARTOGRAPHY),
                 CraftingMaterialFamilies.forType(ItemType.STAR_CHART));
-        assertEquals(List.of(Nanoswarm.CORRUPTION, Nanoswarm.TUNING, Nanoswarm.REPLICATION), CraftingMaterialFamilies.forType(ItemType.SUBROUTINE));
         assertEquals(Arrays.asList(Nanoswarm.values()), CraftingMaterialFamilies.forType(ItemType.HULL_ITEM));
         for (StarChartCipher craftingItem : StarChartCipher.values()) {
             assertSame(craftingItem, CraftingMaterialFamilies.byItemId(craftingItem.itemId()));
@@ -355,7 +354,7 @@ class StarChartCipherTest {
 
             assertEquals(suffixes, chart.explicits().stream().filter(rolled -> rolled.slot() == ModifierSlot.SUFFIX).toList());
             prefixesChanged |= !prefixes.equals(chart.explicits().stream().filter(rolled -> rolled.slot() == ModifierSlot.PREFIX).toList());
-            assertTrue(side(chart, ModifierSlot.PREFIX) <= AffixLayout.limits(ItemType.STAR_CHART).maxPerSide());
+            assertTrue(side(chart, ModifierSlot.PREFIX) <= AffixLayout.limits(chart.definition()).maxPerSide());
             assertEquals(chart.explicits().size() <= 2 ? ItemRarity.COMMON : ItemRarity.RARE, chart.rarity());
         }
         assertTrue(prefixesChanged);

@@ -1,4 +1,4 @@
-package exiledsector.items.subroutine.doctrine;
+package exiledsector.items.doctrine;
 
 import exiledsector.items.Item;
 import exiledsector.items.subroutine.RadiusUniques;

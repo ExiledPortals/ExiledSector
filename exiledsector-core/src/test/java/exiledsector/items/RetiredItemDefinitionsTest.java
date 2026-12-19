@@ -23,7 +23,7 @@ class RetiredItemDefinitionsTest {
     private static final String CURRENT = "current_cell";
 
     private static ItemDefinition definition(String id) {
-        return TestItemDefinition.definition(id, ItemKind.BRIDGE).build();
+        return TestItemDefinition.definition(id, HullItemType.BRIDGE).build();
     }
 
     private static ShipSkillData shipHolding(String socketedItemId, String otherSocketedItemId) {

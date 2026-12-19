@@ -7,7 +7,7 @@ import exiledsector.data.CsvRows;
 import exiledsector.data.RandomRounding;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.crafting.ItemDisassembly;
@@ -55,7 +55,7 @@ public final class SalvageSiteDrops {
         }
 
         float uniqueChance(ItemDefinition unique) {
-            return unique.isHullItem() ? hullItemUniqueChance : subroutineUniqueChance;
+            return unique.isSectionItem() ? hullItemUniqueChance : subroutineUniqueChance;
         }
     }
 
@@ -124,7 +124,7 @@ public final class SalvageSiteDrops {
     }
 
     public static String uniqueChanceColumn(ItemDefinition unique) {
-        return unique.isHullItem() ? HULL_ITEM_UNIQUE_CHANCE_COLUMN : SUBROUTINE_UNIQUE_CHANCE_COLUMN;
+        return unique.isSectionItem() ? HULL_ITEM_UNIQUE_CHANCE_COLUMN : SUBROUTINE_UNIQUE_CHANCE_COLUMN;
     }
 
     public static Loot rollSite(String siteId, Random random, LootMultipliers multipliers) {
@@ -143,7 +143,7 @@ public final class SalvageSiteDrops {
         }
         List<ItemData> droppedItems = new ArrayList<>();
         ItemDefinition uniqueDefinition = UniqueDropRoll.rollScaledByRarity(random, rule.subroutineUniqueChance(), chances,
-                picker -> DroppableDefinitions.pickUniqueAtSite(siteId, picker, candidate -> !candidate.isHullItem() && uniqueAllowed.test(candidate)));
+                picker -> DroppableDefinitions.pickUniqueAtSite(siteId, picker, candidate -> !candidate.isSectionItem() && uniqueAllowed.test(candidate)));
         if (uniqueDefinition != null && ItemTypes.keptFromSalvage(uniqueDefinition, random)) {
             droppedItems.add(ItemData.rolled(uniqueDefinition, random.nextLong()));
         }
@@ -185,13 +185,13 @@ public final class SalvageSiteDrops {
         return feedstockFound;
     }
 
-    static void rollTargeted(Rule rule, Random random, float extraShare, ItemChances chances, int sharedKinds, ItemKind kind,
+    static void rollTargeted(Rule rule, Random random, float extraShare, ItemChances chances, int sharedKinds, HullItemType kind,
                              List<ItemData> droppedItems) {
         if (!(extraShare > 0f) || !DroppableDefinitions.hasDroppableBasic(kind)) {
             return;
         }
         int extraCount = RandomRounding.round(expectedCascadeCount(rule.chances()) * extraShare / sharedKinds, random);
-        float rarity = chances.rarity(DropType.forItemKind(kind));
+        float rarity = chances.rarity(DropType.forHullItemType(kind));
         for (int i = 0; i < extraCount; i++) {
             ItemDefinition definition = DroppableDefinitions.pickBasicOfKind(kind, random);
             if (definition != null) {

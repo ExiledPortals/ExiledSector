@@ -104,7 +104,7 @@ class ItemOverchargeTest {
     void onlyHullItemsAreOverchargedThroughTheHullItemEntry() {
         ItemData plate = item(PLATE, new RolledLine("FLUX_CAPACITY_MULT", 5f));
 
-        assertTrue(plate.isHullItem());
+        assertTrue(plate.isSectionItem());
         assertEquals(1, overchargedModifiers(ItemOvercharge.overchargeHullItem(plate, new Random(1L))).size());
         ItemData unknown = new ItemData("missing_definition", 1L);
         assertSame(unknown, ItemOvercharge.overchargeHullItem(unknown, new Random(1L)));

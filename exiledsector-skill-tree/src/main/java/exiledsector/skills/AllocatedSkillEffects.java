@@ -2,11 +2,12 @@ package exiledsector.skills;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.subroutine.EmptyShells;
+import exiledsector.items.HullItem;
 import exiledsector.items.Item;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.SocketedHullItemRequirements;
+import exiledsector.items.hull.SectionItem;
+import exiledsector.items.SocketedHullItemRequirements;
 import exiledsector.items.ItemStore;
 import exiledsector.items.NodeSocketable;
 import exiledsector.items.subroutine.RadiusUniques;
@@ -55,17 +56,17 @@ public final class AllocatedSkillEffects {
         return treeEffects(data, allocatedNodes, hullSize, true);
     }
 
-    public static List<SkillTypeEffect> withoutHullItems(ShipSkillData data, HullSize hullSize) {
+    public static List<SkillTypeEffect> withoutSectionItems(ShipSkillData data, HullSize hullSize) {
         return treeEffects(data, AllocatedNode.of(data), hullSize, false);
     }
 
     private static List<SkillTypeEffect> treeEffects(ShipSkillData data, List<AllocatedNode> allocatedNodes, HullSize hullSize,
-                                                     boolean hullItemsIncluded) {
+                                                     boolean sectionItemsIncluded) {
         List<SkillTypeEffect> effects = new ArrayList<>();
         RadiusUniques.Shaping shaping = RadiusUniques.of(data);
         for (AllocatedNode allocated : allocatedNodes) {
             if (!shaping.silences(allocated.node().getId())) {
-                effects.addAll(nodeParts(data, allocated, hullSize, shaping, hullItemsIncluded).all());
+                effects.addAll(nodeParts(data, allocated, hullSize, shaping, sectionItemsIncluded).all());
             }
         }
         return effects;
@@ -81,14 +82,14 @@ public final class AllocatedSkillEffects {
     }
 
     private static NodeParts nodeParts(ShipSkillData data, AllocatedNode allocated, HullSize hullSize, RadiusUniques.Shaping shaping,
-                                       boolean hullItemsIncluded) {
+                                       boolean sectionItemsIncluded) {
         float factor = shaping.effectFactor(allocated.node().getId());
         List<SkillTypeEffect> doctrine = RadiusUniques.boosted(doctrineEffects(data, allocated, hullSize), factor);
         List<SkillTypeEffect> own = RadiusUniques.boosted(ownEffects(data, allocated, hullSize), factor);
         if (isVanillaPassthrough(allocated)) {
             return new NodeParts(own, List.of(), doctrine);
         }
-        return new NodeParts(own, subroutineEffects(data, allocated, hullSize, hullItemsIncluded), doctrine);
+        return new NodeParts(own, subroutineEffects(data, allocated, hullSize, sectionItemsIncluded), doctrine);
     }
 
     private static List<SkillTypeEffect> doctrineEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {
@@ -105,7 +106,7 @@ public final class AllocatedSkillEffects {
         return allocated.effectiveType().getVanillaHullModId() != null;
     }
 
-    private static List<SkillTypeEffect> subroutineEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize, boolean hullItemsIncluded) {
+    private static List<SkillTypeEffect> subroutineEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize, boolean sectionItemsIncluded) {
         List<SkillTypeEffect> applied = new ArrayList<>();
         String socketNodeId = allocated.node().getId();
         Item socketed = ItemStore.lookup(data.getSocketedItem(socketNodeId));
@@ -113,7 +114,7 @@ public final class AllocatedSkillEffects {
         if (conduit != null && conduit.magnitude() > 0f) {
             applied.add(conduit);
         }
-        if (socketed != null && NodeSocketable.fits(socketed, allocated.node()) && socketedItemApplies(data, socketed, socketNodeId, hullItemsIncluded)) {
+        if (socketed != null && NodeSocketable.fits(socketed, allocated.node()) && socketedItemApplies(data, socketed, socketNodeId, sectionItemsIncluded)) {
             for (SkillTypeEffect effect : socketed.skillEffects(hullSize)) {
                 SkillEffect emptyShellAffinity = EmptyShells.affinityOf(effect.effect());
                 if (emptyShellAffinity != null) {
@@ -126,11 +127,12 @@ public final class AllocatedSkillEffects {
         return applied;
     }
 
-    private static boolean socketedItemApplies(ShipSkillData data, Item socketed, String socketNodeId, boolean hullItemsIncluded) {
-        if (!(socketed instanceof HullItem)) {
-            return true;
+    private static boolean socketedItemApplies(ShipSkillData data, Item socketed, String socketNodeId, boolean sectionItemsIncluded) {
+        if (socketed instanceof SectionItem && !sectionItemsIncluded) {
+            return false;
         }
-        return hullItemsIncluded && SocketedHullItemRequirements.unmetRequirement(data, socketNodeId) == null;
+        return !(socketed instanceof HullItem hullItem) || !hullItem.hasRequirement()
+                || SocketedHullItemRequirements.unmetRequirement(data, socketNodeId) == null;
     }
 
     private static List<SkillTypeEffect> ownEffects(ShipSkillData data, AllocatedNode allocated, HullSize hullSize) {

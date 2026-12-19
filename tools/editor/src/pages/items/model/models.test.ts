@@ -21,9 +21,9 @@ const vocabulary = testVocabulary({
     { name: 'ARMOR_FLAT', statMode: 'FLAT', lowerIsBetter: false },
   ],
   itemTypes: ['subroutine', 'hull_item'],
-  itemKinds: [
-    { id: 'subroutine', type: 'subroutine' },
-    { id: 'bridge', type: 'hull_item' },
+  hullItemTypes: [
+    { id: 'subroutine', section: false },
+    { id: 'bridge', section: true },
   ],
   subroutineKinds: ['MODSPEC_CACHE', 'DOCTRINE', 'BYPASS', 'UNIQUE'],
   itemUnlocks: ['defeated_ziggurat'],

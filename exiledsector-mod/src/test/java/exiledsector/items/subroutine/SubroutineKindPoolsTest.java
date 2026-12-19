@@ -26,7 +26,7 @@ class SubroutineKindPoolsTest {
     void setUp() throws Exception {
         TestItemRows.register(new JSONArray()
                 .put(ItemFixtures.subroutineRow("volume_chip", SubroutineKind.MODSPEC_CACHE))
-                .put(ItemFixtures.subroutineRow("doctrine_chip", SubroutineKind.DOCTRINE))
+                .put(ItemFixtures.doctrineArchiveRow("doctrine_chip"))
                 .put(ItemFixtures.subroutineRow("bypass_chip", SubroutineKind.BYPASS))
                 .put(ItemFixtures.subroutineRow("relic", SubroutineKind.UNIQUE).put("unique", "true").put("lines", "HULL_MULT:5:5")
                         .put("source", "faction:pirates"))

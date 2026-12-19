@@ -277,7 +277,7 @@ class AnchorJanusGateTest {
     void theConsoleAndOtherItemTypesAreUnaffected() {
         ItemDefinition subroutine = mock(ItemDefinition.class);
         when(subroutine.rarity()).thenReturn(10f);
-        when(subroutine.type()).thenReturn(ItemType.SUBROUTINE);
+        when(subroutine.type()).thenReturn(ItemType.HULL_ITEM);
         when(subroutine.id()).thenReturn("some_subroutine");
 
         assertTrue(FactionFleetDrops.available(subroutine));

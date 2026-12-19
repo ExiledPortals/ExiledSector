@@ -25,8 +25,6 @@ import java.util.stream.IntStream;
 public final class OfficerRewardPool {
 
     public static final int OFFER_COUNT = 3;
-    private static final List<ItemType> UNIQUE_TYPES = List.of(ItemType.HULL_ITEM, ItemType.SUBROUTINE);
-
     private OfficerRewardPool() {
     }
 
@@ -153,7 +151,7 @@ public final class OfficerRewardPool {
 
     public static Map<RewardKind, List<RewardCandidate>> candidates(RewardContext context, Random random) {
         Map<RewardKind, List<RewardCandidate>> candidates = new EnumMap<>(RewardKind.class);
-        List<ItemDefinition> baseTypes = definitions(ItemType.HULL_ITEM, false, context.itemAllowed());
+        List<ItemDefinition> baseTypes = sectionItemDefinitions(context.itemAllowed());
         candidates.put(RewardKind.HULL_ITEM, baseTypes.stream()
                 .map(definition -> new RewardCandidate(CarriedItem.of(RewardKind.HULL_ITEM, definition.id()), definition.rarity())).toList());
         candidates.put(RewardKind.BIOME_HULL_ITEM, biomeItems(baseTypes, context, random));
@@ -180,11 +178,11 @@ public final class OfficerRewardPool {
             case STAR_CHART -> ItemDefinitions.ofType(ItemType.STAR_CHART).stream()
                     .filter(definition -> DroppableDefinitions.isDroppable(definition) && itemAllowed.test(definition) && rollsAtAnyChartTier(definition))
                     .map(definition -> CarriedItem.of(RewardKind.STAR_CHART, definition.id())).toList();
-            case HULL_ITEM, BIOME_HULL_ITEM -> definitions(ItemType.HULL_ITEM, false, itemAllowed).stream()
+            case HULL_ITEM, BIOME_HULL_ITEM -> sectionItemDefinitions(itemAllowed).stream()
                     .map(definition -> CarriedItem.of(group.kind(), definition.id())).toList();
             case DOCTRINE_ARCHIVE -> doctrineArchiveDefinitions(itemAllowed).stream()
                     .map(definition -> CarriedItem.of(RewardKind.DOCTRINE_ARCHIVE, definition.id())).toList();
-            case UNIQUE -> UNIQUE_TYPES.stream().flatMap(type -> definitions(type, true, itemAllowed).stream())
+            case UNIQUE -> uniqueHullItemDefinitions(itemAllowed).stream()
                     .map(definition -> CarriedItem.of(RewardKind.UNIQUE, definition.id())).toList();
         };
     }
@@ -193,9 +191,17 @@ public final class OfficerRewardPool {
         return IntStream.rangeClosed(ChartTiers.LOWEST_TIER, ChartTiers.HIGHEST_DROP_TIER).anyMatch(tier -> ItemTypes.rollsAtTier(definition, tier));
     }
 
-    private static List<ItemDefinition> definitions(ItemType type, boolean unique, Predicate<ItemDefinition> allowed) {
-        return ItemDefinitions.ofType(type).stream()
-                .filter(definition -> definition.unique() == unique && DroppableDefinitions.isDroppable(definition) && allowed.test(definition))
+    private static List<ItemDefinition> sectionItemDefinitions(Predicate<ItemDefinition> allowed) {
+        return hullItemDefinitions(definition -> !definition.unique() && definition.isSectionItem() && allowed.test(definition));
+    }
+
+    private static List<ItemDefinition> uniqueHullItemDefinitions(Predicate<ItemDefinition> allowed) {
+        return hullItemDefinitions(definition -> definition.unique() && allowed.test(definition));
+    }
+
+    private static List<ItemDefinition> hullItemDefinitions(Predicate<ItemDefinition> wanted) {
+        return ItemDefinitions.ofType(ItemType.HULL_ITEM).stream()
+                .filter(definition -> DroppableDefinitions.isDroppable(definition) && wanted.test(definition))
                 .toList();
     }
 
@@ -215,7 +221,7 @@ public final class OfficerRewardPool {
         if (!BiomeModifiers.grantableFor(definition, centreBiomeId).isEmpty() && CarriedItem.isSafeId(centreBiomeId)) {
             return centreBiomeId;
         }
-        List<String> openBiomes = BiomeModifiers.modifiersFor(definition.kind()).stream()
+        List<String> openBiomes = BiomeModifiers.modifiersFor(definition.hullItemType()).stream()
                 .filter(modifierId -> GrantedModifiers.canGrant(definition, modifierId))
                 .map(BiomeModifiers::biomeOfModifier)
                 .filter(biomeId -> CarriedItem.isSafeId(biomeId) && context.biomeOpen().test(biomeId))
@@ -283,11 +289,9 @@ public final class OfficerRewardPool {
 
     private static List<RewardCandidate> uniques(RewardContext context) {
         List<RewardCandidate> uniques = new ArrayList<>();
-        for (ItemType type : UNIQUE_TYPES) {
-            for (ItemDefinition definition : definitions(type, true, context.itemAllowed())) {
-                uniques.add(new RewardCandidate(CarriedItem.of(RewardKind.UNIQUE, definition.id()),
-                        (float) DroppableDefinitions.factionWeight(definition, context.factionId())));
-            }
+        for (ItemDefinition definition : uniqueHullItemDefinitions(context.itemAllowed())) {
+            uniques.add(new RewardCandidate(CarriedItem.of(RewardKind.UNIQUE, definition.id()),
+                    (float) DroppableDefinitions.factionWeight(definition, context.factionId())));
         }
         return uniques;
     }

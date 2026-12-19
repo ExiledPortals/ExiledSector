@@ -5,7 +5,7 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.schematic.MasterSchematic;
@@ -191,12 +191,12 @@ class BattleItemDropsTest {
     @Test
     void aSectionsQuantityAddsItemsOfThatSectionOnTopOfTheHullItemRoll() {
         ItemChances bridgeBonus = ItemChances.BASE.plusPercent(DropType.BRIDGE, 100f);
-        List<ItemKind> kindsWithBasics = List.of(ItemKind.BRIDGE, ItemKind.REACTOR);
+        List<HullItemType> kindsWithBasics = List.of(HullItemType.BRIDGE, HullItemType.REACTOR);
         List<BattleItemDrops.Planned> planned = BattleItemDrops.plan(battle(source(2000f, bridgeBonus)), kindsWithBasics, neverLucky(), true);
 
         long targeted = planned.stream().filter(entry -> entry.kind() != null).count();
         int untargeted = hullItems(counts(planned.stream().filter(entry -> entry.kind() == null).toList()));
-        assertTrue(planned.stream().filter(entry -> entry.kind() != null).allMatch(entry -> entry.kind() == ItemKind.BRIDGE));
+        assertTrue(planned.stream().filter(entry -> entry.kind() != null).allMatch(entry -> entry.kind() == HullItemType.BRIDGE));
         assertEquals(2 * HULL_ITEMS_PER_THOUSAND_DP, untargeted);
         assertEquals(untargeted / kindsWithBasics.size(), targeted);
     }
@@ -339,9 +339,9 @@ class BattleItemDropsTest {
         assertEquals(planned, unlocked.size());
         assertEquals(planned, locked.size());
         assertTrue(locked.stream().noneMatch(item -> item.definition().unique()));
-        assertTrue(unlocked.stream().anyMatch(item -> item.definition().kind() == ItemKind.BRIDGE));
-        assertTrue(unlocked.stream().filter(item -> item.definition().kind() == ItemKind.BRIDGE).noneMatch(item -> item.definition().unique()));
-        assertTrue(unlocked.stream().filter(item -> item.definition().kind() != ItemKind.BRIDGE).allMatch(item -> HULL_RELIC.equals(item.definitionId())));
+        assertTrue(unlocked.stream().anyMatch(item -> item.definition().hullItemType() == HullItemType.BRIDGE));
+        assertTrue(unlocked.stream().filter(item -> item.definition().hullItemType() == HullItemType.BRIDGE).noneMatch(item -> item.definition().unique()));
+        assertTrue(unlocked.stream().filter(item -> item.definition().hullItemType() != HullItemType.BRIDGE).allMatch(item -> HULL_RELIC.equals(item.definitionId())));
     }
 
     @Test

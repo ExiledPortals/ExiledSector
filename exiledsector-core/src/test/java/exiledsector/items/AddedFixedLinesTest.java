@@ -25,7 +25,7 @@ class AddedFixedLinesTest {
 
     @BeforeEach
     void register() {
-        ItemDefinitions.register(List.of(TestItemDefinition.definition("suite", ItemKind.WEAPON_MOUNT).name("Suite")
+        ItemDefinitions.register(List.of(TestItemDefinition.definition("suite", HullItemType.WEAPON_MOUNT).name("Suite")
                 .prefixes(PRISMATIC).suffixes(HARDENED).build()));
     }
 
