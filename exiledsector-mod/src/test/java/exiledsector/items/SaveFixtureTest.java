@@ -70,8 +70,8 @@ class SaveFixtureTest {
         assertEquals(1, ship.getLevel());
         assertEquals(250f, ship.getXp());
         assertEquals(Set.of("fixture_root", "fixture_small"), ship.getAllocatedNodeIds());
-        assertTrue(ship.isSectionUnlocked("bridge"));
-        assertEquals("socketable_1", ship.getSectionItem("bridge"));
+        assertTrue(ship.holdsRetiredHullUpgrades());
+        assertEquals(List.of("socketable_1"), ship.clearRetiredHullUpgrades());
 
         List<Item> items = ((ItemStore) saved.get("exiledSector_socketables")).owned();
         assertEquals(List.of(HullItem.class, Subroutine.class, WormholeAnchor.class), items.stream().map(Object::getClass).toList());

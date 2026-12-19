@@ -14,8 +14,8 @@ public final class ItemStorageFilter {
 
     public enum Sort {NEWEST, OLDEST, RAREST}
 
-    static final List<ItemType> SOCKET_ITEM_TYPES = List.of(ItemType.SUBROUTINE, ItemType.WORMHOLE_ANCHOR);
-    private static final Set<ItemType> DEFAULT_SOCKET_ITEM_TYPES = EnumSet.of(ItemType.SUBROUTINE);
+    static final List<ItemType> SOCKET_ITEM_TYPES = List.of(ItemType.SUBROUTINE, ItemType.HULL_ITEM, ItemType.WORMHOLE_ANCHOR);
+    private static final Set<ItemType> DEFAULT_SOCKET_ITEM_TYPES = EnumSet.of(ItemType.SUBROUTINE, ItemType.HULL_ITEM);
 
     static final ItemStorageFilter SESSION = new ItemStorageFilter();
 

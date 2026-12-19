@@ -8,7 +8,6 @@ import exiledsector.items.modifier.ItemOvercharge;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.schematic.MasterSchematic;
-import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.schematic.ShipSchematic;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropType;
@@ -34,7 +33,6 @@ public final class BattleItemDrops {
     public enum Drop {
         MODS_1(HULL_ITEM_RATE, 1, DropType.HULL_ITEM),
         MODS_2(HULL_ITEM_RATE, 2, DropType.HULL_ITEM),
-        REFIT_SCHEMATIC("refit_schematic", 0, DropType.SCHEMATIC),
         MASTER_SCHEMATIC("master_schematic", 0, DropType.SCHEMATIC);
 
         private final String rateId;
@@ -112,9 +110,7 @@ public final class BattleItemDrops {
         Map<DropType, Float> uniqueChances = new EnumMap<>(DropType.class);
         ToDoubleFunction<DropType> uniqueChanceOf = type -> uniqueChances.computeIfAbsent(type, uniqueType -> uniqueChance(battle, uniqueType));
         for (Planned planned : plan(battle, kindsWithBasics, random, hullItemDropsOpen)) {
-            if (planned.drop() == Drop.REFIT_SCHEMATIC) {
-                schematics.add(RefitSchematic.roll(random));
-            } else if (planned.drop() == Drop.MASTER_SCHEMATIC) {
+            if (planned.drop() == Drop.MASTER_SCHEMATIC) {
                 schematics.add(MasterSchematic.INSTANCE);
             } else {
                 ItemData unique = rolledUnique(battle, planned, random, uniqueAllowed, uniqueChanceOf);
@@ -188,7 +184,6 @@ public final class BattleItemDrops {
     static boolean allowed(Drop drop, boolean hullItemDropsOpen) {
         return switch (drop) {
             case MASTER_SCHEMATIC -> MasterSchematic.required();
-            case REFIT_SCHEMATIC -> hullItemDropsOpen && RefitSchematic.dropsAllowed();
             default -> hullItemDropsOpen;
         };
     }

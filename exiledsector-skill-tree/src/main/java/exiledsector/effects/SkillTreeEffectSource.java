@@ -11,6 +11,9 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
+import exiledsector.items.SocketOrigin;
+import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.HullItemOrigin;
 import exiledsector.items.subroutine.doctrine.DoctrineLayer;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.schematic.MasterSchematic;
@@ -28,6 +31,7 @@ import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.ui.VanillaText;
 
 import java.util.ArrayList;
@@ -44,6 +48,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     public static final SkillTreeEffectSource INSTANCE = new SkillTreeEffectSource();
     static final String MOD_ID_PREFIX = "exiledSector_skill_";
     static final String SUBROUTINE_MOD_ID_PART = "subroutine_";
+    static final String HULL_ITEM_MOD_ID_PART = "hullItem_";
     static final String DOCTRINE_MOD_ID_PART = "doctrine_";
     static final Set<String> UNSCALED_NODE_TAGS = Set.of("logistics", "fleet_support", "campaign_only");
 
@@ -59,7 +64,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
         }
     }
 
-    private record CacheKey(DoctrineLayer doctrineLayer, boolean treeOpen, Set<String> formHullModIds, boolean moduleTreeDormant) {
+    private record CacheKey(DoctrineLayer doctrineLayer, boolean treeOpen, Set<String> formHullModIds, boolean moduleTreeDormant, int sModCount) {
     }
 
     private SkillTreeEffectSource() {
@@ -74,7 +79,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     public Object cacheKey(ShipEffectContext context) {
         Set<String> formHullModIds = HullForms.bindHull(context.shipData(), context.variant());
         return new CacheKey(DoctrineOverrides.layer(context.shipData()), MasterSchematic.treeOpen(context.shipData()), formHullModIds,
-                moduleTreeDormant(context));
+                moduleTreeDormant(context), sModCount(context.variant()));
     }
 
     @Override
@@ -82,7 +87,11 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
         if (!MasterSchematic.treeOpen(context.shipData()) || moduleTreeDormant(context)) {
             return List.of();
         }
-        return contributions(context.shipData(), context.hullSize());
+        return contributions(context.shipData(), context.hullSize(), sModCount(context.variant()));
+    }
+
+    private static int sModCount(ShipVariantAPI variant) {
+        return variant == null ? 0 : variant.getSMods().size();
     }
 
     static boolean moduleTreeDormant(ShipEffectContext context) {
@@ -91,6 +100,10 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
     }
 
     public static List<EffectContribution> contributions(ShipSkillData shipData, HullSize hullSize) {
+        return contributions(shipData, hullSize, 0);
+    }
+
+    public static List<EffectContribution> contributions(ShipSkillData shipData, HullSize hullSize, int sModCount) {
         List<EffectContribution> contributions = new ArrayList<>();
         RadiusUniques.Shaping shaping = RadiusUniques.of(shipData);
         String doctrineSocketId = DoctrineOverrides.layer(shipData).socketNodeId();
@@ -108,8 +121,14 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
             contributions.add(new EffectContribution(node, modIdPrefix, parts.own(), temporarySeconds,
                     vanillaPassthrough ? type.getVanillaHullModId() : null, scaled, bonusScaled));
             if (!parts.subroutine().isEmpty()) {
-                contributions.add(new EffectContribution(new SubroutineOrigin(node), modIdPrefix + SUBROUTINE_MOD_ID_PART, parts.subroutine(),
-                        temporarySeconds, null, scaled, bonusScaled));
+                Item socketed = ItemStore.lookup(shipData.getSocketedItem(node.node().getId()));
+                if (socketed instanceof HullItem hullItem) {
+                    contributions.add(new EffectContribution(new HullItemOrigin(node, hullItem), modIdPrefix + HULL_ITEM_MOD_ID_PART,
+                            perSMod(parts.subroutine(), sModCount), temporarySeconds, null, scaled, bonusScaled));
+                } else {
+                    contributions.add(new EffectContribution(new SubroutineOrigin(node), modIdPrefix + SUBROUTINE_MOD_ID_PART, parts.subroutine(),
+                            temporarySeconds, null, scaled, bonusScaled));
+                }
             }
             if (!parts.doctrine().isEmpty()) {
                 contributions.add(new EffectContribution(new RadiusLineOrigin(node, doctrineSocketId), modIdPrefix + DOCTRINE_MOD_ID_PART,
@@ -117,6 +136,11 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
             }
         }
         return contributions;
+    }
+
+    private static List<SkillTypeEffect> perSMod(List<SkillTypeEffect> effects, int sModCount) {
+        return effects.stream().map(effect -> effect.effect() == SpecialSkillEffect.HIGHEST_AFFINITY_FLAT_PER_S_MOD
+                ? new SkillTypeEffect(effect.effect(), effect.magnitude() * sModCount) : effect).toList();
     }
 
     static List<AllocatedNode> placingNodes(ShipSkillData shipData) {
@@ -135,10 +159,10 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
 
     @Override
     public String originName(Object origin, ShipSkillData shipData) {
-        if (origin instanceof SubroutineOrigin subroutine) {
-            String itemId = shipData == null ? null : shipData.getSocketedItem(subroutine.socket().node().getId());
+        if (origin instanceof SocketOrigin socketed) {
+            String itemId = shipData == null ? null : shipData.getSocketedItem(socketed.socket().node().getId());
             Item item = itemId == null ? null : ItemStore.lookup(itemId);
-            return item != null ? item.name() : subroutine.socket().effectiveType().getDisplayName();
+            return item != null ? item.name() : socketed.socket().effectiveType().getDisplayName();
         }
         AllocatedNode node = nodeOf(origin);
         return node == null ? null : node.effectiveType().getDisplayName();
@@ -206,7 +230,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
                     nodesById.putIfAbsent(nodeId, node);
                 }
                 effectsById.computeIfAbsent(nodeId, id -> new ArrayList<>()).addAll(contribution.effects());
-                if (contribution.origin() instanceof SubroutineOrigin) {
+                if (contribution.origin() instanceof SocketOrigin) {
                     socketedById.computeIfAbsent(nodeId, id -> new ArrayList<>()).addAll(contribution.effects());
                 }
             }
@@ -221,8 +245,8 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
         if (origin instanceof AllocatedNode node) {
             return node;
         }
-        if (origin instanceof SubroutineOrigin subroutine) {
-            return subroutine.socket();
+        if (origin instanceof SocketOrigin socketed) {
+            return socketed.socket();
         }
         return origin instanceof RadiusLineOrigin radiusLine ? radiusLine.node() : null;
     }

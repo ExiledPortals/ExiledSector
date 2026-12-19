@@ -1,9 +1,9 @@
 package exiledsector.items.hull;
 
-import exiledsector.skills.SocketedItem;
-import exiledsector.skills.ShipSections;
+import exiledsector.items.SocketOrigin;
+import exiledsector.skills.AllocatedNode;
 
-public record HullItemOrigin(ShipSections.UnlockedSection unlocked) implements SocketedItem {
+public record HullItemOrigin(AllocatedNode socket, HullItem item) implements SocketOrigin {
 
     @Override
     public String category() {
@@ -12,12 +12,13 @@ public record HullItemOrigin(ShipSections.UnlockedSection unlocked) implements S
 
     @Override
     public String slotId() {
-        return unlocked.section().id();
+        ShipSection section = item.section();
+        return section == null ? null : section.id();
     }
 
     @Override
     public String targetSlotId() {
-        ShipSection target = ShipSections.targetSection(unlocked);
+        ShipSection target = item.targetSection();
         return target == null ? null : target.id();
     }
 }

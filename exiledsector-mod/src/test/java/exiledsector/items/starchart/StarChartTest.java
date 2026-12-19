@@ -32,7 +32,7 @@ import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
-import exiledsector.items.schematic.RefitSchematic;
+import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.loot.DropType;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.npc.build.RealSkillData;
@@ -374,7 +374,7 @@ class StarChartTest {
         ItemData hullItem = ItemData.rolled(ItemDefinitions.all().iterator().next(), 4L);
         CargoStackAPI chartStack = stack(chart.toSpecialItem(), 2f);
         CargoStackAPI hullStack = stack(hullItem.toSpecialItem(), 1f);
-        CargoStackAPI upgradeStack = stack(RefitSchematic.MILITARY.toSpecialItem(), 1f);
+        CargoStackAPI upgradeStack = stack(MasterSchematic.INSTANCE.toSpecialItem(), 1f);
         CargoAPI cargo = mock(CargoAPI.class);
         when(cargo.getStacksCopy()).thenReturn(new ArrayList<>(List.of(chartStack, hullStack, upgradeStack)));
 
@@ -388,7 +388,7 @@ class StarChartTest {
         assertTrue(chartStore.owned().stream().allMatch(item -> item.tier() == 5));
         assertTrue(ItemStore.carriesStarCharts(cargo));
         assertEquals(1, hullStore.owned().size());
-        assertEquals(1, hullStore.schematicCount(RefitSchematic.MILITARY));
+        assertEquals(1, hullStore.masterSchematicCount());
     }
 
     @Test

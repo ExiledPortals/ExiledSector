@@ -4,6 +4,8 @@ import com.fs.starfarer.api.Global;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.NodeSocketable;
+import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.HullItemSocketLimits;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.PhantomConflictWatch;
@@ -636,7 +638,7 @@ public final class TreeAllocationSession {
 
     private boolean acceptsAnchor(SkillNode socket, AnchorRoute.Anchor anchor) {
         Item item = ItemStore.lookup(anchor.itemId());
-        return socketAccepts(allocator.data(), socket, item);
+        return socketAccepts(allocator, socket, item);
     }
 
     private void planPath(SkillNode target, List<AllocationPath.Step> path) {
@@ -873,7 +875,7 @@ public final class TreeAllocationSession {
         if (node == null || item == null) {
             return null;
         }
-        UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
+        UseVerdict refusal = blockingSocketRefusal(allocator, node, item);
         if (!refusal.allowed()) {
             return refusal.text(item.name());
         }
@@ -881,7 +883,11 @@ public final class TreeAllocationSession {
         return reservationRefusal != null ? reservationRefusal : releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
     }
 
-    static UseVerdict blockingSocketRefusal(ShipSkillData skillData, SkillNode node, Item item) {
+    static UseVerdict blockingSocketRefusal(NodeAllocator shipAllocator, SkillNode node, Item item) {
+        ShipSkillData skillData = shipAllocator.data();
+        if (item instanceof HullItem hullItem) {
+            return hullItemRefusal(shipAllocator, node, hullItem);
+        }
         if (item instanceof WormholeAnchor anchor) {
             UseVerdict anchorRefusal = anchor.socketRefusal();
             if (anchorRefusal.allowed()) {
@@ -894,16 +900,26 @@ public final class TreeAllocationSession {
         return SubroutineSocketLimits.refusal(item, node.getId(), skillData.getSocketedItems());
     }
 
-    static boolean socketAccepts(ShipSkillData skillData, SkillNode node, Item item) {
-        return NodeSocketable.fits(item, node) && blockingSocketRefusal(skillData, node, item).allowed();
+    private static UseVerdict hullItemRefusal(NodeAllocator shipAllocator, SkillNode node, HullItem hullItem) {
+        UseVerdict limitRefusal = HullItemSocketLimits.refusal(hullItem, node.getId(), shipAllocator.data().getSocketedItems());
+        if (!limitRefusal.allowed()) {
+            return limitRefusal;
+        }
+        String unmetRequirement = hullItem.unmetRequirement(shipAllocator.currentFit());
+        return unmetRequirement == null ? UseVerdict.ALLOW
+                : UseVerdict.refused("framework.transfer.needs").with("requirement", HullItem.requirementText(unmetRequirement));
+    }
+
+    static boolean socketAccepts(NodeAllocator shipAllocator, SkillNode node, Item item) {
+        return NodeSocketable.fits(item, node) && blockingSocketRefusal(shipAllocator, node, item).allowed();
     }
 
     public boolean fitsSocket(SkillNode node, Item item) {
-        return node != null && item != null && socketAccepts(allocator.data(), node, item);
+        return node != null && item != null && socketAccepts(allocator, node, item);
     }
 
     public boolean installInSocket(SkillNode node, Item item) {
-        if (isBusy() || node == null || item == null || !socketAccepts(allocator.data(), node, item)
+        if (isBusy() || node == null || item == null || !socketAccepts(allocator, node, item)
                 || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())
                 || refusedForReservation(allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM))
                 || !confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
@@ -973,7 +989,7 @@ public final class TreeAllocationSession {
         if (!isAllocatedSocket(node) || !NodeSocketable.fits(item, node)) {
             return Translation.msg("ui.socketStorage.transfer.noFit").arg("name", item.name()).text();
         }
-        UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
+        UseVerdict refusal = blockingSocketRefusal(allocator, node, item);
         if (!refusal.allowed()) {
             return refusal.text(item.name());
         }

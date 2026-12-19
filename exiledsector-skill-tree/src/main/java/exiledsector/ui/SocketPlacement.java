@@ -324,7 +324,12 @@ final class SocketPlacement {
 
     private static int socketItemCount() {
         List<Item> owned = Global.getSector() == null ? List.of() : ItemStore.get().owned();
-        return (int) owned.stream().filter(item -> ItemTypes.listedKind(item) == ItemKind.SUBROUTINE).count();
+        return (int) owned.stream().filter(SocketPlacement::isSocketItem).count();
+    }
+
+    private static boolean isSocketItem(Item item) {
+        ItemKind kind = ItemTypes.listedKind(item);
+        return kind == ItemKind.SUBROUTINE || kind != null && kind.fitsSection();
     }
 
     private void open(PositionAPI canvasPosition, ScreenRect shipCard) {

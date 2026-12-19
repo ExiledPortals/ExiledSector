@@ -46,12 +46,11 @@ class HullItemDropsTest {
     void hullItemRollsKeepTheirSalvageShareOfTheSiteCascadeAndOnlyDrawHullItemBasics() {
         Random random = new Random(5L);
         int[] itemCounts = new int[3];
-        int schematicCount = 0;
         for (int i = 0; i < TRIALS; i++) {
             Loot loot = rollHullItemLoot("station", random, ItemChances.BASE);
             itemCounts[loot.items().size()]++;
-            schematicCount += loot.schematics().size();
             for (ItemData item : loot.items()) {
+                assertTrue(loot.schematics().isEmpty());
                 assertTrue(Set.of("bridge_basic", "emitter_basic").contains(item.definitionId()), item.definitionId());
             }
         }
@@ -59,7 +58,6 @@ class HullItemDropsTest {
         assertEquals(0.375, itemCounts[0] / (double) TRIALS, 0.02);
         assertEquals(0.5, itemCounts[1] / (double) TRIALS, 0.02);
         assertEquals(0.125, itemCounts[2] / (double) TRIALS, 0.02);
-        assertEquals(HullItemDrops.REFIT_SCHEMATIC_SALVAGE_SHARE, schematicCount / (double) TRIALS, 0.02);
     }
 
     @Test

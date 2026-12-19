@@ -1,12 +1,10 @@
-package exiledsector.items.hull;
+package exiledsector.items.custody;
 
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.custody.ShipCustody;
-import exiledsector.items.custody.SocketCustody;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.ui.CampaignMessages;
@@ -16,9 +14,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public final class SectionFitMigration {
+public final class SocketFitRepair {
 
-    private SectionFitMigration() {
+    private SocketFitRepair() {
     }
 
     public static void run() {

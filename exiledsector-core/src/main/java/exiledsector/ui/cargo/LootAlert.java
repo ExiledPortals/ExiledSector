@@ -9,7 +9,6 @@ import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.schematic.MasterSchematic;
-import exiledsector.items.schematic.RefitSchematic;
 
 import java.util.Set;
 
@@ -17,7 +16,7 @@ public enum LootAlert {
 
     STANDARD("exiledSector_loot_alert"),
     VALUABLE("exiledSector_loot_alert_valuable"),
-    REFIT_SCHEMATIC("exiledSector_loot_alert_refit_schematic"),
+    MASTER_SCHEMATIC("exiledSector_loot_alert_master_schematic"),
     STAR_CHART("exiledSector_loot_alert_star_chart");
 
     private static final Set<String> VALUABLE_CRAFTING_ITEM_IDS = Set.of(Nanoswarm.TUNING.itemId(),
@@ -40,8 +39,8 @@ public enum LootAlert {
 
     static LootAlert of(SpecialItemData special) {
         String itemId = special.getId();
-        if (RefitSchematic.of(special) != null || MasterSchematic.is(special)) {
-            return REFIT_SCHEMATIC;
+        if (MasterSchematic.is(special)) {
+            return MASTER_SCHEMATIC;
         }
         if (ItemData.STAR_CHART_ITEM_ID.equals(itemId)) {
             return STAR_CHART;

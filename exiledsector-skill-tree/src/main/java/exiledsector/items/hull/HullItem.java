@@ -10,6 +10,7 @@ import exiledsector.items.BasicItemTypeSupport;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemKind;
+import exiledsector.items.NodeSocketable;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemVolumes;
@@ -20,6 +21,8 @@ import exiledsector.items.drop.HullItemDrops;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.tags.NodeRequirements;
@@ -31,10 +34,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.SplittableRandom;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-public final class HullItem extends Item {
+public final class HullItem extends Item implements NodeSocketable {
 
     public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(ItemType.HULL_ITEM, HullItem.class, "exiledSector.HullItem",
             HullItem::new, HullItem::new) {
@@ -126,8 +128,9 @@ public final class HullItem extends Item {
         return ShipSection.of(kind());
     }
 
-    public boolean canSocketInto(ShipSection section) {
-        return section != null && section == section();
+    @Override
+    public boolean canSocketInto(SkillNode socket) {
+        return socket != null && socket.getType().getTier() == SkillTier.SOCKET && section() != null;
     }
 
     public String requirementTag() {
@@ -144,11 +147,23 @@ public final class HullItem extends Item {
     }
 
     public String unmetRequirement(ShipProfile fit) {
-        String requirementTag = requirementTag();
-        if (requirementTag == null || fit == null) {
+        if (fit == null) {
             return null;
         }
-        return NodeRequirements.firstUnmet(List.of(requirementTag), fit);
+        List<String> requirementTags = new ArrayList<>(2);
+        ShipSection section = section();
+        if (section != null && section.requirementTag() != null) {
+            requirementTags.add(section.requirementTag());
+        }
+        String itemRequirementTag = requirementTag();
+        if (itemRequirementTag != null) {
+            requirementTags.add(itemRequirementTag);
+        }
+        return requirementTags.isEmpty() ? null : NodeRequirements.firstUnmet(requirementTags, fit);
+    }
+
+    public static String requirementText(String requirementTag) {
+        return Translation.text("framework.requirement." + requirementTag);
     }
 
     @Override
@@ -235,13 +250,5 @@ public final class HullItem extends Item {
         }
         lines.addAll(super.implicitSlottedLines(withRollRanges, describeContext));
         return lines;
-    }
-
-    public static boolean fits(Item item, ShipSection section) {
-        return item instanceof HullItem hullItem && hullItem.canSocketInto(section);
-    }
-
-    public static Predicate<Item> suitedTo(ShipProfile fit) {
-        return item -> !(item instanceof HullItem hullItem) || hullItem.unmetRequirement(fit) == null;
     }
 }

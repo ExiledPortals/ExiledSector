@@ -19,6 +19,6 @@ public class MasterSchematicItemPlugin extends SchematicItemPlugin {
 
     @Override
     protected void writeTooltip(TooltipMakerAPI tooltip) {
-        RefitSchematicTooltip.writeMasterSchematic(tooltip, () -> List.of(Translation.styled("schematic.tooltip.storage")));
+        MasterSchematicTooltip.write(tooltip, () -> List.of(Translation.styled("schematic.tooltip.storage")));
     }
 }

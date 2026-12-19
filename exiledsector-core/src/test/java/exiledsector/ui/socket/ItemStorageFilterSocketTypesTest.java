@@ -13,6 +13,7 @@ class ItemStorageFilterSocketTypesTest {
         ItemStorageFilter filter = new ItemStorageFilter();
 
         assertTrue(filter.showsSocketItemType(ItemType.SUBROUTINE));
+        assertTrue(filter.showsSocketItemType(ItemType.HULL_ITEM));
         assertFalse(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
         assertTrue(filter.isDefault(true, true));
     }
@@ -32,8 +33,10 @@ class ItemStorageFilterSocketTypesTest {
     void clearingEveryTypeShowsEverything() {
         ItemStorageFilter filter = new ItemStorageFilter();
         filter.toggleSocketItemType(ItemType.SUBROUTINE);
+        filter.toggleSocketItemType(ItemType.HULL_ITEM);
 
         assertTrue(filter.showsSocketItemType(ItemType.SUBROUTINE));
+        assertTrue(filter.showsSocketItemType(ItemType.HULL_ITEM));
         assertTrue(filter.showsSocketItemType(ItemType.WORMHOLE_ANCHOR));
     }
 
@@ -41,7 +44,7 @@ class ItemStorageFilterSocketTypesTest {
     void otherItemTypesAreNeverFilteredByTheSocketTypes() {
         ItemStorageFilter filter = new ItemStorageFilter();
 
-        assertTrue(filter.showsSocketItemType(ItemType.HULL_ITEM));
+        assertTrue(filter.showsSocketItemType(ItemType.STAR_CHART));
     }
 
     @Test

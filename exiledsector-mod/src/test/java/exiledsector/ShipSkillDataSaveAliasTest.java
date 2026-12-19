@@ -4,6 +4,7 @@ import exiledsector.skills.ShipSkillData;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,15 +31,15 @@ class ShipSkillDataSaveAliasTest {
     }
 
     @Test
-    void renamedFieldsKeepTheirSavedNames() {
-        ShipSkillData data = new ShipSkillData();
-        data.grantUnlockedSection("bridge");
+    void retiredSectionsAreStillReadFromTheirSavedNames() {
+        String xml = ModTestSaves.withPlugin().toXML(new ShipSkillData()).replace("<level>",
+                "<unlockedSocketTypes><string>bridge</string></unlockedSocketTypes>"
+                        + "<frameworkItemsBySocketType><entry><string>bridge</string><string>socketable_1</string></entry></frameworkItemsBySocketType><level>");
 
-        String xml = ModTestSaves.withPlugin().toXML(data);
         ShipSkillData loaded = (ShipSkillData) ModTestSaves.withPlugin().fromXML(xml);
 
-        assertTrue(xml.contains("<unlockedSocketTypes>"), xml);
-        assertTrue(loaded.isSectionUnlocked("bridge"));
+        assertTrue(loaded.holdsRetiredHullUpgrades());
+        assertEquals(List.of("socketable_1"), loaded.clearRetiredHullUpgrades());
     }
 
     @Test

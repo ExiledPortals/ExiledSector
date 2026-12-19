@@ -54,21 +54,14 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.SpecLocalisation;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemVolumes;
-import exiledsector.items.custody.HullPatternCustody;
-import exiledsector.items.custody.SectionCustody;
 import exiledsector.items.drop.MarketHullItems;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.hull.HullItemDataRules;
-import exiledsector.items.hull.HullUpgradeEffectSource;
 import exiledsector.items.hull.HullUpgradeLootSource;
-import exiledsector.items.hull.HullUpgradePoints;
 import exiledsector.items.hull.HullUpgradesSetting;
-import exiledsector.items.hull.ModuleHullItems;
+import exiledsector.items.hull.RetiredHullUpgrades;
 import exiledsector.items.hull.ShipSection;
-import exiledsector.items.pattern.HullPatternActivity;
-import exiledsector.items.pattern.HullPatterns;
 import exiledsector.items.schematic.MasterSchematicActivation;
-import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.custody.CargoRefund;
 import exiledsector.items.subroutine.doctrine.ConvertedAnchorRelease;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
@@ -117,7 +110,6 @@ import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.OmegaAnchorAcquisition;
 import exiledsector.skills.unlock.UnlockConditionOverrides;
 import exiledsector.skills.unlock.UnlockConditionType;
-import exiledsector.ui.HullItemsRefitButton;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.SkillTreeSettings;
 import exiledsector.ui.TreeCameraMemory;
@@ -127,13 +119,11 @@ import exiledsector.ui.decoration.TreeFactionColours;
 import exiledsector.ui.decoration.TreeFleetFactions;
 import exiledsector.ui.inspect.ItemCodex;
 import exiledsector.ui.inspect.NpcTreeInspectInput;
-import exiledsector.ui.inspect.ShipSummaryPart;
 import exiledsector.ui.inspect.ShipTreeSummaryRenderer;
 import exiledsector.ui.inspect.SkillTreeCodexListener;
 import exiledsector.ui.refit.PhantomHullModRefitHider;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.section.SectionIconLooks;
-import exiledsector.ui.section.SectionShipSummary;
 import exiledsector.ui.socket.ItemCodexLink;
 
 import java.util.LinkedHashSet;
@@ -148,7 +138,6 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     public SkillTreeDomain() {
         ShipSection.all().forEach(section -> SlotItemEffect.register(SocketedItem.HULL_ITEM, section.id(), section::displayName));
-        ItemStore.absorbStacksWith(RefitSchematic.STACK_ABSORBER);
         ItemStore.absorbStacksWith(MasterSchematic.STACK_ABSORBER);
     }
 
@@ -159,7 +148,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<ShipEffectSource> shipEffectSources() {
-        return List.of(SkillTreeEffectSource.INSTANCE, HullUpgradeEffectSource.INSTANCE);
+        return List.of(SkillTreeEffectSource.INSTANCE);
     }
 
     @Override
@@ -188,19 +177,12 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     }
 
     @Override
-    public List<ShipSummaryPart> shipSummaryParts() {
-        return List.of(SectionShipSummary.INSTANCE);
-    }
-
-    @Override
     public void onApplicationLoad() {
         ItemVolumes.bind(VolumeToggles.ITEM_VOLUMES);
         I18n.forGameText(() -> LOCALISED_HULLMODS.forEach(SpecLocalisation::hullMod));
         SkillTreeRefitButton.addButton();
         MasterSchematic.onChange(PlayerTreePower::invalidate);
-        HullUpgradePoints.install();
         MasterSchematic.requiredWhen(HullUpgradesSetting::masterSchematicsRequired);
-        HullItemsRefitButton.addButton();
     }
 
     @Override
@@ -258,6 +240,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public void configureXStream(XStream xstream) {
+        RetiredHullUpgrades.configureXStream(xstream);
     }
 
     @Override
@@ -273,14 +256,10 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         TreeCameraMemory.forgetAll();
         NpcBonusScale.invalidate();
         NpcItems.clearCache();
+        RetiredHullUpgrades.retireOnce(Global.getSector(), ShipSkillDataManager.all());
         ConvertedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         HeldAnchorFinds.recordOnce(Global.getSector(), ShipSkillDataManager.all(), SocketCustody.ownedShipIds());
-        ShipSections.clearCache();
-        HullPatternActivity.reset();
-        HullPatterns.markChanged();
-        HullUpgradePoints.markChanged();
         MasterSchematicActivation.sync(Global.getSector());
-        ModuleHullItems.sync();
     }
 
     @Override
@@ -352,7 +331,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<RefitButtonColumn.ButtonSpec> refitButtons() {
-        return List.of(SkillTreeRefitButton.COLUMN_BUTTON, HullItemsRefitButton.COLUMN_BUTTON);
+        return List.of(SkillTreeRefitButton.COLUMN_BUTTON);
     }
 
     @Override
@@ -369,7 +348,6 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public void memberChanged(FleetMemberAPI member, ShipVariantAPI editedVariant) {
         ShipTreeSync.memberChanged(member, editedVariant);
-        HullPatternActivity.memberChanged(member);
     }
 
     @Override
@@ -403,12 +381,11 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public void playerFleetSynced() {
         ShipTreeSync.requestPlayerFleetSync();
-        HullPatternActivity.playerFleetSynced();
     }
 
     @Override
     public List<ShipCustody> shipCustodies() {
-        return List.of(TreeSocketCustody.INSTANCE, HullPatternCustody.INSTANCE, SectionCustody.INSTANCE);
+        return List.of(TreeSocketCustody.INSTANCE);
     }
 
     @Override

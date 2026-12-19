@@ -31,8 +31,6 @@ import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.drop.HullItemDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.ShipSection;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
@@ -260,7 +258,6 @@ class WormholeAnchorTest {
         assertTrue(NodeSocketable.fits(hegemony, socket));
         assertFalse(NodeSocketable.fits(hegemony, exit));
         assertFalse(NodeSocketable.fits(hegemony, null));
-        assertFalse(HullItem.fits(hegemony, ShipSection.BRIDGE));
         assertFalse(NodeSocketable.fits(abyss, socket), "the abyss exit is not in the active tree, as when its volume is off");
         assertTrue(TreeSocketCustody.fitsTreeSocket(hegemony));
         assertTrue(TreeSocketCustody.fitsTreeSocket(abyss));

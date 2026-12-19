@@ -14,7 +14,7 @@ import java.util.List;
 final class SocketTutorial {
 
     static final String ID = "sockets";
-    static final int VERSION = 1;
+    static final int VERSION = 2;
     static final String EXAMPLE_VOLUME = "hegemony";
     private static final String KEY_PREFIX = "ui.tutorial.sockets.";
 
@@ -33,6 +33,7 @@ final class SocketTutorial {
         return new Tutorial(ID, VERSION, List.of(
                 step("socketItems", () -> chrome.socketItemsBounds(screen.mode())),
                 step("sockets", this::socketBounds).onEntering(this::showSocket).onLeaving(() -> shownSocket = null),
+                step("hullItems", () -> chrome.socketItemsBounds(screen.mode())),
                 step("hyperspace", () -> volumeBounds(SkillTags.CORE_VOLUME)).onEntering(screen::enterHyperspace),
                 step("volumes", () -> volumeBounds(EXAMPLE_VOLUME))));
     }

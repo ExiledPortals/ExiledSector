@@ -1038,7 +1038,7 @@ class ShipSkillDataTest {
         ShipSkillData credited = new ShipSkillData();
         credited.addFreeAllocation();
         ShipSkillData sectioned = new ShipSkillData();
-        sectioned.unlockSection("bridge");
+        sectioned.frameworkPoints = 1;
         ShipSkillData autoAllocating = new ShipSkillData();
         autoAllocating.setAutoAllocateTemplate(true);
 

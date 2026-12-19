@@ -6,13 +6,9 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemKind;
-import exiledsector.items.hull.HullUpgradePoints;
-import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.schematic.MasterSchematic;
-import exiledsector.items.schematic.RefitSchematic;
-import exiledsector.items.schematic.ShipSchematic;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropType;
 import exiledsector.loot.FleetLoss;
@@ -20,7 +16,6 @@ import exiledsector.loot.FleetLootRules;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.skills.skilleffect.logistics.FoundItemQuantity;
-import exiledsector.testkit.TestLuna;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,7 +60,6 @@ class BattleItemDropsTest {
                 .put(uniqueRow(HULL_RELIC, "weapon_mount", "HULL_PERCENT:4:6")));
         TestCsv.load("drop", BattleLootRates.DATA_PATH, new JSONArray()
                 .put(rateRow("hull_item", "0.6", "linear"))
-                .put(rateRow("refit_schematic", "0.1", "linear"))
                 .put(rateRow("master_schematic", "0.1", "linear")), BattleLootRates::load);
     }
 
@@ -125,8 +119,8 @@ class BattleItemDropsTest {
     void eachRowExpectsDeploymentPointsOverAHundredTimesItsRateAndTheBaseShareOfHullItemsRollTwoModifiers() {
         int twoModifierItems = Math.round(HULL_ITEMS_PER_THOUSAND_DP * BattleItemDrops.BASE_TWO_MODIFIER_SHARE);
 
-        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, HULL_ITEMS_PER_THOUSAND_DP - twoModifierItems, BattleItemDrops.Drop.MODS_2, twoModifierItems,
-                BattleItemDrops.Drop.REFIT_SCHEMATIC, SCHEMATICS_PER_THOUSAND_DP), counts(plan(battle(source(1000f)))));
+        assertEquals(Map.of(BattleItemDrops.Drop.MODS_1, HULL_ITEMS_PER_THOUSAND_DP - twoModifierItems, BattleItemDrops.Drop.MODS_2, twoModifierItems),
+                counts(plan(battle(source(1000f)))));
     }
 
     static Stream<Arguments> quantitySources() {
@@ -140,6 +134,7 @@ class BattleItemDropsTest {
     @MethodSource("quantitySources")
     void aQuantitySourceScalesTheRowsItCovers(String scenario, float fleetItemQuantityMult, DropType playerNodeType,
             float hullItemFactor, float schematicFactor) {
+        MasterSchematic.requiredWhen(() -> true);
         try (MockedStatic<FoundItemQuantity> found = Mockito.mockStatic(FoundItemQuantity.class)) {
             if (playerNodeType != null) {
                 found.when(() -> FoundItemQuantity.nodePercent(playerNodeType)).thenReturn(100f);
@@ -148,7 +143,7 @@ class BattleItemDropsTest {
                     new FleetLoss(10000f, 1f, 0f, rules(ItemChances.BASE, true), fleetItemQuantityMult))));
 
             assertEquals(Math.round(10 * HULL_ITEMS_PER_THOUSAND_DP * hullItemFactor), hullItems(counts));
-            assertEquals(Math.round(10 * SCHEMATICS_PER_THOUSAND_DP * schematicFactor), counts.get(BattleItemDrops.Drop.REFIT_SCHEMATIC));
+            assertEquals(Math.round(10 * SCHEMATICS_PER_THOUSAND_DP * schematicFactor), counts.get(BattleItemDrops.Drop.MASTER_SCHEMATIC));
         }
     }
 
@@ -270,23 +265,6 @@ class BattleItemDropsTest {
     }
 
     @Test
-    void noRefitSchematicDropsFromBattlesWhileStarChartProgressIsOn() {
-        HullUpgradePoints.install();
-        usePoints(HullUpgradesSetting.STAR_CHART_PROGRESS);
-        assertEquals(Map.of(), schematicTiersDropped(200));
-
-        usePoints(HullUpgradesSetting.REFIT_SCHEMATICS);
-        assertFalse(schematicTiersDropped(200).isEmpty());
-    }
-
-    private static void usePoints(String pointsOption) {
-        try (TestLuna luna = new TestLuna()) {
-            luna.set(HullUpgradesSetting.POINTS_FIELD_ID, pointsOption);
-            HullUpgradesSetting.reloadSettings();
-        }
-    }
-
-    @Test
     void schematicsOnlyDropWhileTheyAreRequired() {
         BattleItemDrops.Battle battle = battle(source(1000f));
 
@@ -308,20 +286,6 @@ class BattleItemDropsTest {
                 definition -> true, false);
         assertEquals(List.of(MasterSchematic.INSTANCE), loot.schematics());
         assertTrue(loot.items().isEmpty());
-    }
-
-    private static Map<RefitSchematic, Integer> schematicTiersDropped(int battles) {
-        BattleItemDrops.Battle battle = battle(source(2000f));
-        Random random = new Random(5L);
-        Map<RefitSchematic, Integer> tierCounts = new EnumMap<>(RefitSchematic.class);
-        for (int trial = 0; trial < battles; trial++) {
-            for (ShipSchematic upgrade : BattleItemDrops.roll(battle, random, definition -> true, true).schematics()) {
-                if (upgrade instanceof RefitSchematic schematic) {
-                    tierCounts.merge(schematic, 1, Integer::sum);
-                }
-            }
-        }
-        return tierCounts;
     }
 
     @Test
@@ -387,10 +351,8 @@ class BattleItemDropsTest {
         Map<BattleItemDrops.Drop, Integer> moreSchematics = counts(plan(battle(source(10000f, ItemChances.BASE.plusPercent(DropType.SCHEMATIC, 100f)))));
         Map<BattleItemDrops.Drop, Integer> moreHullItems = counts(plan(battle(source(10000f, ItemChances.BASE.plusPercent(DropType.HULL_ITEM, 100f)))));
 
-        assertTrue(moreSchematics.get(BattleItemDrops.Drop.REFIT_SCHEMATIC) > plain.get(BattleItemDrops.Drop.REFIT_SCHEMATIC));
         assertTrue(moreSchematics.get(BattleItemDrops.Drop.MASTER_SCHEMATIC) > plain.get(BattleItemDrops.Drop.MASTER_SCHEMATIC));
         assertEquals(plain.get(BattleItemDrops.Drop.MODS_1), moreSchematics.get(BattleItemDrops.Drop.MODS_1));
-        assertEquals(plain.get(BattleItemDrops.Drop.REFIT_SCHEMATIC), moreHullItems.get(BattleItemDrops.Drop.REFIT_SCHEMATIC));
         assertEquals(plain.get(BattleItemDrops.Drop.MASTER_SCHEMATIC), moreHullItems.get(BattleItemDrops.Drop.MASTER_SCHEMATIC));
     }
 

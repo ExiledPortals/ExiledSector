@@ -1,9 +1,9 @@
 package exiledsector.items.subroutine;
 
-import exiledsector.skills.SocketedItem;
+import exiledsector.items.SocketOrigin;
 import exiledsector.skills.AllocatedNode;
 
-public record SubroutineOrigin(AllocatedNode socket) implements SocketedItem {
+public record SubroutineOrigin(AllocatedNode socket) implements SocketOrigin {
 
     @Override
     public String category() {

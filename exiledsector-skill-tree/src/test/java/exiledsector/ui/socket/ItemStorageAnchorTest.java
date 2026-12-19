@@ -49,16 +49,15 @@ class ItemStorageAnchorTest {
     }
 
     @Test
-    void anchorsAreListedWithSubroutinesAndNeverWithSectionItems() {
+    void anchorsAreListedWithSocketItemsAndNeverWithSectionItems() {
         Set<ItemKind> noChips = EnumSet.noneOf(ItemKind.class);
 
         assertEquals(ItemKind.SUBROUTINE, ItemTypes.listedKind(anchor));
-        assertTrue(ItemStoragePanel.showsItem(anchor, ItemKind.SUBROUTINE, false, noChips));
-        assertTrue(ItemStoragePanel.showsItem(anchor, null, false, noChips));
-        assertTrue(ItemStoragePanel.showsItem(anchor, null, false, EnumSet.of(ItemKind.SUBROUTINE)));
-        assertFalse(ItemStoragePanel.showsItem(anchor, null, false, EnumSet.of(ItemKind.BRIDGE)));
-        assertFalse(ItemStoragePanel.showsItem(anchor, ItemKind.BRIDGE, true, noChips));
-        assertFalse(ItemStoragePanel.showsItem(anchor, null, true, noChips));
+        assertTrue(ItemStoragePanel.showsItem(anchor, true, false, noChips));
+        assertTrue(ItemStoragePanel.showsItem(anchor, false, false, noChips));
+        assertTrue(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(ItemKind.SUBROUTINE)));
+        assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(ItemKind.BRIDGE)));
+        assertFalse(ItemStoragePanel.showsItem(anchor, false, true, noChips));
     }
 
     @Test

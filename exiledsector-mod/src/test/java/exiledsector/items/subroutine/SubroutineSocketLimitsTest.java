@@ -7,8 +7,8 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.items.custody.SocketFitRepair;
 import exiledsector.items.drop.NpcItems;
-import exiledsector.items.hull.SectionFitMigration;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -163,12 +163,12 @@ class SubroutineSocketLimitsTest {
     }
 
     @Test
-    void theLoadSweepRunsWithTheSocketTypeMigrationOnGameLoad() {
+    void theLoadSweepRunsWithTheSocketFitRepairOnGameLoad() {
         shipData.socketItem("socket_1", owned(BYPASS, 1L).id());
         shipData.socketItem("socket_2", owned(BYPASS, 2L).id());
         ShipSkillDataManager.put("ship", shipData);
 
-        SectionFitMigration.run();
+        SocketFitRepair.run();
 
         assertEquals(1, shipData.getSocketedItems().size());
     }

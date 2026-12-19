@@ -21,7 +21,7 @@ public final class HeldSocketEditor {
     }
 
     public static HeldSocketEditor of(HeldItem heldItem) {
-        if (heldItem == null || heldItem.member() == null || heldItem.installation().isSection()) {
+        if (heldItem == null || heldItem.member() == null) {
             return null;
         }
         SkillNode socket = SkillTree.get(heldItem.installation().nodeId());
@@ -43,7 +43,7 @@ public final class HeldSocketEditor {
     }
 
     boolean accepts(Item item) {
-        return allocator.data().isAllocated(socket.getId()) && TreeAllocationSession.socketAccepts(allocator.data(), socket, item);
+        return allocator.data().isAllocated(socket.getId()) && TreeAllocationSession.socketAccepts(allocator, socket, item);
     }
 
     boolean unequip(Item item) {
