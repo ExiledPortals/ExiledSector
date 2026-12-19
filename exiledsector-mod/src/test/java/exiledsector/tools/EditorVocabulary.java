@@ -9,15 +9,15 @@ import exiledsector.charts.atlas.AtlasModifier;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.EnumKeys;
-import exiledsector.items.subroutine.doctrine.DoctrineBehaviour;
-import exiledsector.items.subroutine.doctrine.DoctrineInfestation;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.ShipSection;
-import exiledsector.items.ItemKind;
+import exiledsector.items.doctrine.DoctrineBehaviour;
+import exiledsector.items.doctrine.DoctrineInfestation;
+import exiledsector.items.hull.SectionItem;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.starchart.StarChartDefinitions;
+import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.drop.UniqueSource;
 import exiledsector.modifiers.TierGroup;
@@ -43,6 +43,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 public final class EditorVocabulary {
 
@@ -62,7 +63,7 @@ public final class EditorVocabulary {
         json.append("  \"effects\": [\n");
         List<String> effectLines = new ArrayList<>();
         Set<String> effectNames = new TreeSet<>(SkillEffectNames.all());
-        ShipSection.all().forEach(section -> effectNames.add(SlotItemEffect.register(SocketedItem.HULL_ITEM, section.id(), section::displayName).name()));
+        HullItemType.sections().forEach(section -> effectNames.add(SlotItemEffect.register(SocketedItem.HULL_ITEM, section.id(), section::displayName).name()));
         for (String name : effectNames) {
             SkillEffect effect = SkillEffect.byName(name);
             StatMode statMode = effect.statMode();
@@ -88,11 +89,13 @@ public final class EditorVocabulary {
         json.append("  \"blueprintCategories\": ")
                 .append(list(Arrays.stream(BlueprintCategory.values()).map(category -> camelCase(category.name())).toList())).append(",\n");
         json.append("  \"itemTypes\": ").append(list(Arrays.stream(ItemType.values()).map(ItemType::id).toList())).append(",\n");
-        json.append("  \"itemKinds\": [")
-                .append(Arrays.stream(ItemKind.values()).map(kind -> "{\"id\": " + quote(kind.id()) + ", \"type\": " + quote(kind.type().id()) + "}")
+        json.append("  \"hullItemTypes\": [")
+                .append(Arrays.stream(HullItemType.values())
+                        .map(hullItemType -> "{\"id\": " + quote(hullItemType.id()) + ", \"section\": " + hullItemType.isSection() + "}")
                         .collect(Collectors.joining(", ")))
                 .append("],\n");
-        json.append("  \"subroutineKinds\": ").append(list(Arrays.stream(SubroutineKind.values()).map(SubroutineKind::id).toList())).append(",\n");
+        json.append("  \"subroutineKinds\": ").append(list(Stream.concat(Arrays.stream(SubroutineKind.values()).map(SubroutineKind::id),
+                Stream.of(SubroutineDefinitions.DOCTRINE_ARCHIVE_KIND)).toList())).append(",\n");
         json.append("  \"modifierScopes\": ").append(list(Arrays.stream(ModifierScope.values()).map(ModifierScope::id).toList())).append(",\n");
         json.append("  \"doctrineBehaviours\": ").append(list(Arrays.stream(DoctrineBehaviour.values()).map(DoctrineBehaviour::id).toList())).append(",\n");
         json.append("  \"radiusSizes\": ").append(list(Arrays.stream(RadiusSize.values()).map(RadiusSize::dataKey).toList())).append(",\n");
@@ -100,8 +103,8 @@ public final class EditorVocabulary {
                 .append(list(EnumKeys.keys(DoctrineInfestation.class))).append(",\n");
         json.append("  \"uniqueSourceKinds\": ")
                 .append(list(Arrays.stream(UniqueSource.Kind.values()).map(UniqueSource.Kind::prefix).toList())).append(",\n");
-        json.append("  \"hullItemMechanics\": ").append(list(HullItem.MECHANICS)).append(",\n");
-        json.append("  \"hullItemCrew\": ").append(list(HullItem.CREW_VALUES)).append(",\n");
+        json.append("  \"hullItemMechanics\": ").append(list(SectionItem.MECHANICS)).append(",\n");
+        json.append("  \"hullItemCrew\": ").append(list(SectionItem.CREW_VALUES)).append(",\n");
         json.append("  \"itemVolumes\": ").append(list(VolumeToggles.ITEM_VOLUMES.volumes().stream().sorted().toList())).append(",\n");
         json.append("  \"itemUnlocks\": ")
                 .append(list(Arrays.stream(ItemUnlock.values()).map(ItemUnlock::id).toList())).append(",\n");

@@ -2,6 +2,8 @@
 
 Hull items leave the per-ship sections and socket into the skill tree. The tree's sockets become Modular Hull Sockets that take both subroutines and hull items, with at most one hull item of each section per ship. Hull Upgrades stops being a module of its own and becomes part of the skill tree. Hull Upgrade points, Refit Schematics, hull patterns and market hull item stock are retired. Wormhole anchors leave the sockets for six new tree nodes, the Stable Locations.
 
+Status: built 2026-12-19, apart from the circular Stable Location icon copy and the re-recorded `hull_upgrades.gif` and `hull_items.gif`. Each step below says where it lives.
+
 ## Decisions
 
 - Ships no longer have sections. Hull items socket into the ship's skill tree.
@@ -112,12 +114,18 @@ The save floor stays 0.10.0.
 - zh_CN glossary: the socket entry becomes Modular Hull Socket.
 - Other plans built on per-ship sections are revised or marked superseded: `sic_executive_officer.md`, `npc_fleet_pipeline.md`, `mirror_fleet.md`, `tutorials.md` and `hull_item_patterns.md`.
 
+## Hull item hierarchy
+
+Everything a Modular Hull Socket holds is a hull item. The abstract `HullItem` (skill tree `exiledsector.items`) owns the SOCKET-tier fit, the per-ship limits, the requirement check with its "Inactive: needs" line and the effect origin, and its three subclasses only add their own rules: `SectionItem` (`items.hull`, the Bridge to Flight Deck items), `Subroutine` (`items.subroutine`) and `DoctrineArchive` (`items.doctrine`, with the rest of the doctrine code). One core enum, `HullItemType`, names the eleven types and replaces `ItemKind` and `ShipSection`; `ItemType` keeps only `HULL_ITEM`, `STAR_CHART` and `WORMHOLE_ANCHOR`, and modifier rows scope through `ModifierScope`. Old saves load through the same aliases, and a Doctrine Archive saved as a subroutine converts on load with its frozen nodes.
+
+Done 2026-12-19: `HullItem`, `HullItemSocketLimits` (type, kind and definition limits), `HullItemOrigin` (replaces `SocketOrigin` and `SubroutineOrigin`), `HullItemType`, `ItemTypes.supportOf(HullItemType)`, the Socket Items filter chip per hull item type in `ItemStoragePanel`, and the editor vocabulary's `hullItemTypes`. Tests: `HullItemSaveConversionTest`, `HullItemSocketLimitsTest`, `ItemStorageFilterSocketTypesTest`.
+
 ## Steps
 
-1. Hull Upgrades merged into the skill tree, with its domain switch removed.
-2. Hull items in Modular Hull Sockets: socket rules, the one-per-section limit, effects, scaling, module reach, storage status and the ship summary. The six new sockets on the outer edges.
-3. Sections, the Hull Items screen, hull upgrade points, Refit Schematics and patterns removed, with the save migration.
-4. Master Schematic on the Skill Tree button.
-5. The drop changes and market stock removed.
-6. Stable Locations: tier, node art, tree placement, anchor code, NPCs, editor and the anchor migration.
-7. Docs, README, forum post, glossary, tutorials, harness and editor.
+1. [x] Hull Upgrades merged into the skill tree, with its domain switch removed. Done 2026-12-19: the `exiledsector-hull-upgrades` module is gone and its classes keep their packages in `exiledsector-skill-tree`; `SkillTreeDomain` registers its hooks, its strings are in the skill tree catalogues, and core `DomainSwitch` has no `HULL_UPGRADES`. Tests: `DomainSwitchesTest`.
+2. [x] Hull items in Modular Hull Sockets: socket rules, the one-per-section limit, effects, scaling, module reach, storage status and the ship summary. The six new sockets on the outer edges. Done 2026-12-19: `HullItem.canSocketInto` and `unmetRequirement`, `HullItemSocketLimits` (through `SocketPeers`), `TreeSocketCustody`, `SkillTreeEffectSource` with `HullItemOrigin` and the shared `SocketOrigin` (so `SocketedItemScaling`, Component Tuning and `ModuleTreeShare` treat hull items as socketed items), `ItemStoragePanel`, `ShipTreeSummaryRenderer` and `SkillTreeBonusSummary`; the sockets are `subroutine_socket_21` to `_26` in `ship_skill_tree.json`. Tests: `HullItemSocketingTest`, `HullItemEffectsTest`.
+3. [x] Sections, the Hull Items screen, hull upgrade points, Refit Schematics and patterns removed, with the save migration. Done 2026-12-19: `RetiredHullUpgrades` (section items to storage, points and stored Refit Schematics cleared) and `RetiredHullPattern` (the Feedstock refund), run once from `SkillTreeDomain.onGameLoad`; `SocketFitRepair` replaces the section fit repair, and the Refit Schematic special item row is retired. Tests: `RetiredHullUpgradesTest`, `SocketFitRepairTest`, `ShipSkillDataSaveAliasTest`.
+4. [x] Master Schematic on the Skill Tree button. Done 2026-12-19: `MasterSchematicOffer`, `MasterSchematicRules`, `MasterSchematicSetting` and `MasterSchematicTooltip`, opened from `SkillTreeRefitButton` and every other way into a locked tree. Tests: `MasterSchematicOfferTest`, `MasterSchematicRulesTest`, `SkillTreeRefitButtonTest`.
+5. [x] The drop changes and market stock removed. Done 2026-12-19: `battle_loot.csv` (`hull_item` 0.096, `prototype` 0.06), `HullItemDrops.HULL_ITEM_SALVAGE_SHARE` 0.25, `MarketHullItems` and `market_hull_items.csv` deleted, `MarketHullItemRemoval` clears old stock once, and `LevelGateSetting` takes a default per gate (`HullUpgradesSetting` 1, `UniqueSubroutinesSetting` 15). Tests: `MarketHullItemRemovalTest`, `HullItemDropsTest`, `ItemUnlockTest`.
+6. [x] Stable Locations: tier, node art, tree placement, anchor code, NPCs, editor and the anchor migration. Done 2026-12-19: `SkillTier.STABLE_LOCATION`, the `stable_location` skill type, `stable_location_1` to `_6` in `ship_skill_tree.json`, `StableLocationArt`, `SocketPlacement` and `AnchorFan`, `AnchorRoute`, `TemplateCodec`, `NpcFactionVolume`, `NpcTreeTag` and `SocketedAnchorRelease`; the editor tier is in `tools/editor/src/pages/tree/model/types.ts`. Tests: `SocketedAnchorReleaseTest`, `WormholeAnchorSocketingTest`, `NpcTreeTagTest`, `TemplateCodecTest`. Still to do: the circular copy of the Stable Location icon.
+7. [x] Docs, README, forum post, glossary, tutorials, harness and editor. Done 2026-12-19: `docs.md`, `README.md` with `forum_post.bbcode`, `tooltip_wording.md` and the zh_CN glossary; superseded notes on `npc_fleet_pipeline.md`, `mirror_fleet.md` and `tutorials.md`, and `hull_item_patterns.md` moved to `completed/`; the socket tutorial's hull items step is in `SocketTutorial`; the harness anchor, hull items, hull upgrades and Concord forge scenarios in `tools/harness/examples/`; the editor's socket label and drop level labels. `sic_executive_officer.md` is left to its own session. Still to do: re-recording `hull_upgrades.gif` and `hull_items.gif` from the updated scenarios.

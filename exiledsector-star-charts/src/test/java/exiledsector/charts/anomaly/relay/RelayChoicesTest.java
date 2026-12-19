@@ -29,7 +29,7 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.drop.CraftingDrops;
@@ -229,7 +229,7 @@ class RelayChoicesTest {
 
     @Test
     void theBossDropsAnItemOfEachPickedGroupAsAnOfficerRewardOfThatGroupDrops() {
-        ItemDefinitions.register(List.of(TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE)
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(BRIDGE, HullItemType.BRIDGE)
                 .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)).build()));
         ChartRun run = wokenRun("run1");
         List<RelayChoice> picks = List.of(new RelayChoice(RewardGroup.LOW_CRAFTING, "kited", List.of()), new RelayChoice(RewardGroup.FEEDSTOCK, "rammed", List.of()),

@@ -72,7 +72,7 @@ export interface CorruptionPoolModel {
 }
 
 export function sectionKinds(vocabulary: Vocabulary): string[] {
-  return vocabulary.itemKinds.filter((kind) => vocabulary.itemKindTypes.get(kind) === HULL_ITEM_TYPE);
+  return vocabulary.sectionItemTypes.slice();
 }
 
 export function implicitGroups(family: ItemFamily, vocabulary: Vocabulary): string[] {

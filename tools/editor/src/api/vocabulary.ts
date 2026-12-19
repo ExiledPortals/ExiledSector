@@ -37,7 +37,7 @@ export interface VocabularyFile {
   parameterlessUnlockConditionTypes?: string[];
   blueprintCategories: string[];
   itemTypes: string[];
-  itemKinds: { id: string; type: string }[];
+  hullItemTypes: { id: string; section: boolean }[];
   subroutineKinds?: string[];
   modifierScopes?: string[];
   doctrineBehaviours?: string[];
@@ -73,8 +73,8 @@ export interface Vocabulary {
   parameterlessUnlockConditionTypes: string[];
   blueprintCategories: string[];
   itemTypes: string[];
-  itemKinds: string[];
-  itemKindTypes: Map<string, string>;
+  hullItemTypes: string[];
+  sectionItemTypes: string[];
   subroutineKinds: string[];
   modifierScopes: string[];
   doctrineBehaviours: string[];
@@ -117,8 +117,8 @@ export function buildVocabulary(file: VocabularyFile): Vocabulary {
     parameterlessUnlockConditionTypes: (file.parameterlessUnlockConditionTypes ?? []).slice(),
     blueprintCategories: file.blueprintCategories.slice(),
     itemTypes: file.itemTypes.slice(),
-    itemKinds: file.itemKinds.map((kind) => kind.id),
-    itemKindTypes: new Map(file.itemKinds.map((kind) => [kind.id, kind.type])),
+    hullItemTypes: file.hullItemTypes.map((hullItemType) => hullItemType.id),
+    sectionItemTypes: file.hullItemTypes.filter((hullItemType) => hullItemType.section).map((hullItemType) => hullItemType.id),
     subroutineKinds: (file.subroutineKinds ?? []).slice(),
     modifierScopes: (file.modifierScopes ?? file.itemTypes).slice(),
     doctrineBehaviours: (file.doctrineBehaviours ?? ['REWRITE', 'AUGMENT']).slice(),

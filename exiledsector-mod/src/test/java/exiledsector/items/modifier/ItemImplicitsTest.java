@@ -6,9 +6,9 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItems;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.EffectAliases;
@@ -33,15 +33,15 @@ class ItemImplicitsTest {
     void loadRealData() throws Exception {
         TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(SectionItem.definitionsPath()));
         TestImplicits.loadSections(csvRows(ItemImplicits.dataPath()));
     }
 
     @Test
     void subroutinesCannotBeGivenImplicits() {
-        assertThrows(IllegalArgumentException.class, () -> ItemImplicits.parseImplicits(ItemKind.SUBROUTINE, "HULL_PERCENT:5:10"));
+        assertThrows(IllegalArgumentException.class, () -> ItemImplicits.parseImplicits(HullItemType.SUBROUTINE, "HULL_PERCENT:5:10"));
         assertThrows(IllegalArgumentException.class,
-                () -> ItemImplicits.parseImplicits(ItemKind.ARMOR_PLATING, "ARMOR_FLAT:10/15/20/30"));
+                () -> ItemImplicits.parseImplicits(HullItemType.ARMOR_PLATING, "ARMOR_FLAT:10/15/20/30"));
     }
 
     @Test
@@ -58,14 +58,14 @@ class ItemImplicitsTest {
 
     @Test
     void uniquesGetTheirTypeImplicitsAndSubroutinesGetNone() throws Exception {
-        TestItemRows.register(new JSONArray().put(ItemFixtures.subroutineRow(ItemFixtures.SUBROUTINE)), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(new JSONArray().put(ItemFixtures.subroutineRow(ItemFixtures.SUBROUTINE)), csvRows(SectionItem.definitionsPath()));
         ItemDefinition unique = ItemDefinitions.all().stream()
-                .filter(definition -> definition.unique() && definition.kind() == ItemKind.WEAPON_MOUNT).findFirst().orElseThrow();
+                .filter(definition -> definition.unique() && definition.hullItemType() == HullItemType.WEAPON_MOUNT).findFirst().orElseThrow();
         ItemDefinition subroutine = ItemDefinitions.get(ItemFixtures.SUBROUTINE);
 
         List<RolledModifier> uniqueImplicits = TestItems.withLines("u", unique.id(), 7L, List.of()).implicits();
         assertFalse(uniqueImplicits.isEmpty());
-        assertEquals(ItemImplicits.roll(ItemKind.WEAPON_MOUNT, 7L), uniqueImplicits);
+        assertEquals(ItemImplicits.roll(HullItemType.WEAPON_MOUNT, 7L), uniqueImplicits);
         assertTrue(TestItems.withLines("s", subroutine.id(), 7L, List.of()).implicits().isEmpty());
     }
 

@@ -2,7 +2,7 @@ package exiledsector.items;
 
 import exiledsector.ExiledSector;
 import exiledsector.TestCsv;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -30,17 +30,25 @@ public final class ItemFixtures {
     }
 
     public static JSONObject subroutineRow(String id, SubroutineKind subroutineKind) throws JSONException {
+        return subroutineRow(id, subroutineKind.id());
+    }
+
+    public static JSONObject doctrineArchiveRow(String id) throws JSONException {
+        return subroutineRow(id, SubroutineDefinitions.DOCTRINE_ARCHIVE_KIND);
+    }
+
+    private static JSONObject subroutineRow(String id, String kindText) throws JSONException {
         return new JSONObject()
                 .put("id", id)
                 .put("name", "Test Subroutine")
                 .put("icon", "graphics/icons/cargo/chip1.png")
                 .put("rarity", "20")
-                .put(SubroutineDefinitions.SUBROUTINE_KIND_COLUMN, subroutineKind.id());
+                .put(SubroutineDefinitions.SUBROUTINE_KIND_COLUMN, kindText);
     }
 
     public static void registerShippedItems() throws Exception {
         ItemModifiers.register(shippedRows(ItemModifiers.dataPath()));
-        TestItemRows.register(shippedRows(SubroutineDefinitions.dataPath()), shippedRows(HullItem.definitionsPath()));
+        TestItemRows.register(shippedRows(SubroutineDefinitions.dataPath()), shippedRows(SectionItem.definitionsPath()));
     }
 
     public static void loadItemIdAliases(JSONArray rows) {

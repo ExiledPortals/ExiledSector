@@ -3,7 +3,7 @@ package exiledsector.charts.anomaly.listeningpost;
 import exiledsector.TestCsv;
 import exiledsector.items.ItemData;
 import exiledsector.items.TestItemRows;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PrototypeImplicits;
@@ -26,7 +26,7 @@ class VaultPrototypesTest {
     void loadRealData() throws Exception {
         TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(SectionItem.definitionsPath()));
         TestImplicits.load(csvRows(ItemImplicits.dataPath()), null, csvRows(PrototypeImplicits.dataPath()));
     }
 

@@ -190,8 +190,7 @@ class ExiledSectorSettingsTest {
             boolean untranslated = text.isEmpty() || text.startsWith("exiledSector") || text.equals(options)
                     || LanguageSetting.OPTIONS.contains(text) || text.equals(areaOptions) || text.equals(String.join(",", VolumeToggles.REQUIRED_MOD_OPTIONS))
                     || VolumeToggles.OPTIONS.contains(text) || ItemAnimationSetting.OPTIONS.contains(text)
-                    || text.equals(String.join(",", ItemAnimationSetting.OPTIONS)) || HullUpgradesSetting.POINTS_OPTIONS.contains(text)
-                    || text.equals(String.join(",", HullUpgradesSetting.POINTS_OPTIONS)) || NpcTreeConfig.LEVEL_MODE_OPTIONS.contains(text)
+                    || text.equals(String.join(",", ItemAnimationSetting.OPTIONS)) || NpcTreeConfig.LEVEL_MODE_OPTIONS.contains(text)
                     || text.equals(String.join(",", NpcTreeConfig.LEVEL_MODE_OPTIONS))
                     || IntegrationCostSetting.OPTIONS.contains(text) || text.equals(String.join(",", IntegrationCostSetting.OPTIONS));
             assertFalse(!untranslated && PseudoLeaks.hasLeak(text), () -> "Hardcoded settings text: " + text);

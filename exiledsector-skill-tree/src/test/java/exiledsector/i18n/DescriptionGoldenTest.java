@@ -157,7 +157,7 @@ class DescriptionGoldenTest {
                 if (hullSize == null) {
                     continue;
                 }
-                List<DescriptionLine> bonuses = SkillTreeBonusSummary.of(everything, hullSize, 1f, List.of(), StatBaseline.NONE, DiminishingReturns.OFF).bonuses();
+                List<DescriptionLine> bonuses = SkillTreeBonusSummary.of(everything, hullSize, 1f, 0, StatBaseline.NONE, DiminishingReturns.OFF).bonuses();
                 for (int i = 0; i < bonuses.size(); i++) {
                     DescriptionLine line = bonuses.get(i);
                     addLine(lines, "summary|option" + option + "|" + hullSize + "|" + i, line.text(), line.lowerIsBetter());

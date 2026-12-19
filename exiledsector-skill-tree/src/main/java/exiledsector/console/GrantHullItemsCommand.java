@@ -3,8 +3,7 @@ package exiledsector.console;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
-import exiledsector.items.ItemType;
+import exiledsector.items.HullItemType;
 import org.lazywizard.console.Console;
 
 import java.util.List;
@@ -30,10 +29,10 @@ public class GrantHullItemsCommand extends RandomPlayerFleetCommand {
         if (tokens.size() > 2) {
             return CommandResult.BAD_SYNTAX;
         }
-        ItemKind sectionKind = null;
+        HullItemType sectionKind = null;
         if (!tokens.isEmpty()) {
-            sectionKind = ItemKind.byIdOrNull(tokens.get(0).toLowerCase(Locale.ROOT));
-            if (sectionKind == null || !sectionKind.fitsSection()) {
+            sectionKind = HullItemType.byIdOrNull(tokens.get(0).toLowerCase(Locale.ROOT));
+            if (sectionKind == null || !sectionKind.isSection()) {
                 Console.showMessage("Unknown section \"" + tokens.get(0) + "\"; give one of " + sectionKindIds() + ".");
                 return CommandResult.BAD_SYNTAX;
             }
@@ -43,10 +42,10 @@ public class GrantHullItemsCommand extends RandomPlayerFleetCommand {
             Console.showMessage("Give an amount from 1 to " + MAX_AMOUNT + ".");
             return CommandResult.BAD_SYNTAX;
         }
-        ItemKind wantedSection = sectionKind;
-        List<ItemDefinition> hullItems = ItemDefinitions.ofType(ItemType.HULL_ITEM).stream()
+        HullItemType wantedSection = sectionKind;
+        List<ItemDefinition> hullItems = ItemDefinitions.sectionItems().stream()
                 .filter(definition -> !definition.unique())
-                .filter(definition -> wantedSection == null || definition.kind() == wantedSection)
+                .filter(definition -> wantedSection == null || definition.hullItemType() == wantedSection)
                 .toList();
         if (hullItems.isEmpty()) {
             Console.showMessage(sectionKind == null ? "No non-unique hull items are defined."
@@ -60,6 +59,6 @@ public class GrantHullItemsCommand extends RandomPlayerFleetCommand {
     }
 
     private static String sectionKindIds() {
-        return ItemKind.sectionItemTypes().stream().map(ItemKind::id).collect(Collectors.joining(", "));
+        return HullItemType.sections().stream().map(HullItemType::id).collect(Collectors.joining(", "));
     }
 }

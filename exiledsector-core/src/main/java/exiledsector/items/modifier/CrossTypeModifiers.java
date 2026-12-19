@@ -1,9 +1,9 @@
 package exiledsector.items.modifier;
 
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemEffects;
-import exiledsector.items.ItemKind;
 import exiledsector.items.ItemType;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierEffects;
@@ -20,29 +20,29 @@ public final class CrossTypeModifiers {
     private CrossTypeModifiers() {
     }
 
-    public static List<PoolEntry> poolOf(ItemKind itemType) {
+    public static List<PoolEntry> poolOf(HullItemType section) {
         Map<String, PoolEntry> entriesById = new LinkedHashMap<>();
         for (ItemDefinition definition : ItemDefinitions.all()) {
-            if (itemType != null && definition.kind() == itemType && !definition.unique()) {
+            if (section != null && definition.hullItemType() == section && !definition.unique()) {
                 definition.pool().forEach(entry -> entriesById.putIfAbsent(entry.modifier().id(), entry));
             }
         }
         return List.copyOf(entriesById.values());
     }
 
-    public static Set<String> effectsOf(ItemKind itemType) {
+    public static Set<String> effectsOf(HullItemType section) {
         Set<String> effects = new HashSet<>();
-        poolOf(itemType).forEach(entry -> effects.addAll(entry.modifier().effectNames()));
+        poolOf(section).forEach(entry -> effects.addAll(entry.modifier().effectNames()));
         return effects;
     }
 
-    public static List<PoolEntry> foreignPool(ItemKind sourceType, ItemDefinition target) {
-        ItemKind ownType = target == null ? null : target.kind();
-        if (ownType == null || sourceType == null || sourceType == ownType || !sourceType.fitsSection() || sourceType.type() != target.type()) {
+    public static List<PoolEntry> foreignPool(HullItemType sourceSection, ItemDefinition target) {
+        HullItemType ownSection = target == null ? null : target.hullItemType();
+        if (ownSection == null || sourceSection == null || sourceSection == ownSection || !sourceSection.isSection() || !ownSection.isSection()) {
             return List.of();
         }
-        Set<String> ownEffects = effectsOf(ownType);
-        return poolOf(sourceType).stream().filter(entry -> carriesOver(entry.modifier(), ownEffects)).toList();
+        Set<String> ownEffects = effectsOf(ownSection);
+        return poolOf(sourceSection).stream().filter(entry -> carriesOver(entry.modifier(), ownEffects)).toList();
     }
 
     public static boolean carriesOver(Modifier modifier, Set<String> ownEffects) {
@@ -55,13 +55,13 @@ public final class CrossTypeModifiers {
                 .anyMatch(line -> effects.byName(line.effectName()) instanceof SkillEffect skillEffect && skillEffect.socketedItemScaling() != null);
     }
 
-    public static Modifier resolve(String modifierId, ItemType itemType) {
+    public static Modifier resolve(String modifierId, ItemDefinition target) {
         Modifier catalogued = ItemModifiers.get(modifierId);
         if (catalogued != null) {
-            return ItemModifiers.itemTypes(modifierId).contains(itemType) ? catalogued : null;
+            return ItemModifiers.rollsOn(modifierId, target) ? catalogued : null;
         }
-        for (ItemDefinition definition : ItemDefinitions.ofType(itemType)) {
-            PoolEntry entry = definition.poolEntryFor(modifierId);
+        for (ItemDefinition definition : ItemDefinitions.ofType(target.type())) {
+            PoolEntry entry = definition.isSectionItem() == target.isSectionItem() ? definition.poolEntryFor(modifierId) : null;
             if (entry != null) {
                 return entry.modifier();
             }

@@ -3,8 +3,7 @@ package exiledsector.ui.socket;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
-import exiledsector.items.ItemTypes;
+import exiledsector.items.HullItemType;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -49,16 +48,15 @@ class ItemStorageAnchorTest {
     }
 
     @Test
-    void anchorsAreListedWithSubroutinesAndNeverWithSectionItems() {
-        Set<ItemKind> noChips = EnumSet.noneOf(ItemKind.class);
+    void anchorsAreListedWithSocketItemsButUnderNoHullItemType() {
+        Set<HullItemType> noChips = EnumSet.noneOf(HullItemType.class);
 
-        assertEquals(ItemKind.SUBROUTINE, ItemTypes.listedKind(anchor));
-        assertTrue(ItemStoragePanel.showsItem(anchor, ItemKind.SUBROUTINE, false, noChips));
-        assertTrue(ItemStoragePanel.showsItem(anchor, null, false, noChips));
-        assertTrue(ItemStoragePanel.showsItem(anchor, null, false, EnumSet.of(ItemKind.SUBROUTINE)));
-        assertFalse(ItemStoragePanel.showsItem(anchor, null, false, EnumSet.of(ItemKind.BRIDGE)));
-        assertFalse(ItemStoragePanel.showsItem(anchor, ItemKind.BRIDGE, true, noChips));
-        assertFalse(ItemStoragePanel.showsItem(anchor, null, true, noChips));
+        assertNull(anchor.hullItemType());
+        assertTrue(ItemStoragePanel.showsItem(anchor, true, false, noChips));
+        assertTrue(ItemStoragePanel.showsItem(anchor, false, false, noChips));
+        assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(HullItemType.SUBROUTINE)));
+        assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(HullItemType.BRIDGE)));
+        assertFalse(ItemStoragePanel.showsItem(anchor, false, true, noChips));
     }
 
     @Test

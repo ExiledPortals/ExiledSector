@@ -1,8 +1,9 @@
 package exiledsector.items;
 
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
+import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.starchart.StarChartDataRules;
 import exiledsector.items.starchart.StarChartDefinitions;
 import exiledsector.items.starchart.StarChartItems;
@@ -37,14 +38,14 @@ public final class ItemDataChecks {
         ItemDataIntegrity integrity = new ItemDataIntegrity();
         integrity.checkModifiers(modifierRows, ItemModifiers.dataPath());
         integrity.checkModifiers(chartModifierRows, StarChartItems.MODIFIERS_PATH);
-        integrity.checkDefinitions(subroutineRows, SubroutineDefinitions.dataPath(), ItemType.SUBROUTINE);
-        integrity.checkDefinitions(hullItemRows, HullItem.definitionsPath(), ItemType.HULL_ITEM);
-        integrity.checkDefinitions(chartRows, StarChartDefinitions.DATA_PATH, ItemType.STAR_CHART);
+        integrity.checkDefinitions(subroutineRows, SubroutineDefinitions.dataPath(), ModifierScope.SUBROUTINE);
+        integrity.checkDefinitions(hullItemRows, SectionItem.definitionsPath(), ModifierScope.SECTION_ITEM);
+        integrity.checkDefinitions(chartRows, StarChartDefinitions.DATA_PATH, ModifierScope.STAR_CHART);
         integrity.checkKindImplicits(implicitRows, ItemImplicits.dataPath());
         StarChartDataRules.checkImplicits(integrity, chartImplicitRows);
-        integrity.checkCorruptionPool(subroutineImplicitRows, SubroutineImplicits.DATA_PATH, "the subroutine corruption pool", ItemType.SUBROUTINE);
+        integrity.checkCorruptionPool(subroutineImplicitRows, SubroutineImplicits.DATA_PATH, "the subroutine corruption pool", ModifierScope.SUBROUTINE);
         integrity.checkCorruptionPool(hullItemCorruptionRows, ItemImplicits.corruptionDataPath(), "the hull item corruption pool",
-                ItemType.HULL_ITEM);
+                ModifierScope.SECTION_ITEM);
         return integrity.finish();
     }
 }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.NodeSocketable;
+import exiledsector.items.HullItem;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.PhantomConflictWatch;
@@ -40,12 +41,11 @@ import exiledsector.items.custody.HeldItemTransfer;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.items.subroutine.SubroutineSocketLimits;
 import exiledsector.items.subroutine.NodeGrantLinks;
-import exiledsector.items.subroutine.doctrine.DoctrineLayer;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineLayer;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.items.anchor.WormholeAnchorSocketLimits;
@@ -636,7 +636,7 @@ public final class TreeAllocationSession {
 
     private boolean acceptsAnchor(SkillNode socket, AnchorRoute.Anchor anchor) {
         Item item = ItemStore.lookup(anchor.itemId());
-        return socketAccepts(allocator.data(), socket, item);
+        return socketAccepts(allocator, socket, item);
     }
 
     private void planPath(SkillNode target, List<AllocationPath.Step> path) {
@@ -873,7 +873,7 @@ public final class TreeAllocationSession {
         if (node == null || item == null) {
             return null;
         }
-        UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
+        UseVerdict refusal = blockingSocketRefusal(allocator, node, item);
         if (!refusal.allowed()) {
             return refusal.text(item.name());
         }
@@ -881,29 +881,28 @@ public final class TreeAllocationSession {
         return reservationRefusal != null ? reservationRefusal : releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
     }
 
-    static UseVerdict blockingSocketRefusal(ShipSkillData skillData, SkillNode node, Item item) {
+    static UseVerdict blockingSocketRefusal(NodeAllocator shipAllocator, SkillNode node, Item item) {
+        ShipSkillData skillData = shipAllocator.data();
+        if (item instanceof HullItem hullItem) {
+            return hullItem.socketRefusal(node.getId(), skillData.getSocketedItems(), shipAllocator::currentFit);
+        }
         if (item instanceof WormholeAnchor anchor) {
             UseVerdict anchorRefusal = anchor.socketRefusal();
-            if (anchorRefusal.allowed()) {
-                anchorRefusal = WormholeAnchorSocketLimits.refusal(anchor, node.getId(), skillData.getSocketedItems());
-            }
-            if (!anchorRefusal.allowed()) {
-                return anchorRefusal;
-            }
+            return anchorRefusal.allowed() ? WormholeAnchorSocketLimits.refusal(anchor, node.getId(), skillData.getSocketedItems()) : anchorRefusal;
         }
-        return SubroutineSocketLimits.refusal(item, node.getId(), skillData.getSocketedItems());
+        return UseVerdict.ALLOW;
     }
 
-    static boolean socketAccepts(ShipSkillData skillData, SkillNode node, Item item) {
-        return NodeSocketable.fits(item, node) && blockingSocketRefusal(skillData, node, item).allowed();
+    static boolean socketAccepts(NodeAllocator shipAllocator, SkillNode node, Item item) {
+        return NodeSocketable.fits(item, node) && blockingSocketRefusal(shipAllocator, node, item).allowed();
     }
 
     public boolean fitsSocket(SkillNode node, Item item) {
-        return node != null && item != null && socketAccepts(allocator.data(), node, item);
+        return node != null && item != null && socketAccepts(allocator, node, item);
     }
 
     public boolean installInSocket(SkillNode node, Item item) {
-        if (isBusy() || node == null || item == null || !socketAccepts(allocator.data(), node, item)
+        if (isBusy() || node == null || item == null || !socketAccepts(allocator, node, item)
                 || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())
                 || refusedForReservation(allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM))
                 || !confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
@@ -973,7 +972,7 @@ public final class TreeAllocationSession {
         if (!isAllocatedSocket(node) || !NodeSocketable.fits(item, node)) {
             return Translation.msg("ui.socketStorage.transfer.noFit").arg("name", item.name()).text();
         }
-        UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
+        UseVerdict refusal = blockingSocketRefusal(allocator, node, item);
         if (!refusal.allowed()) {
             return refusal.text(item.name());
         }
@@ -1183,7 +1182,7 @@ public final class TreeAllocationSession {
 
     private static boolean holdsRadiusSubroutine(ShipSkillData skillData, SkillNode node) {
         Item socketed = ItemStore.lookup(skillData.getSocketedItem(node.getId()));
-        return SubroutineKind.DOCTRINE.matches(socketed) || SubroutineRadius.hasRadius(socketed);
+        return socketed instanceof DoctrineArchive || SubroutineRadius.hasRadius(socketed);
     }
 
     private boolean apply(SkillNode node, BooleanSupplier change) {

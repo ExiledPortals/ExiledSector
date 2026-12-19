@@ -10,8 +10,8 @@ import exiledsector.items.ItemVolumes;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierReference;
 import exiledsector.items.modifier.ModifierScope;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.items.subroutine.doctrine.DoctrineBehaviour;
+import exiledsector.items.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineBehaviour;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.SkillNode;
@@ -41,8 +41,8 @@ public final class SubroutineDataRules implements ItemDataRules {
     }
 
     @Override
-    public ItemType type() {
-        return ItemType.SUBROUTINE;
+    public ModifierScope scope() {
+        return ModifierScope.SUBROUTINE;
     }
 
     @Override
@@ -53,9 +53,9 @@ public final class SubroutineDataRules implements ItemDataRules {
     @Override
     public void checkItemFiles(ItemDataIntegrity integrity) throws IOException, JSONException {
         integrity.checkDefinitions(ModCsv.rows("id", SubroutineDefinitions.dataPath()), SubroutineDefinitions.dataPath(),
-                ItemType.SUBROUTINE);
+                ModifierScope.SUBROUTINE);
         integrity.checkCorruptionPool(ModCsv.rows(SubroutineImplicits.IMPLICIT_COLUMN, SubroutineImplicits.DATA_PATH), SubroutineImplicits.DATA_PATH,
-                "the subroutine corruption pool", ItemType.SUBROUTINE);
+                "the subroutine corruption pool", ModifierScope.SUBROUTINE);
     }
 
     @Override
@@ -89,8 +89,8 @@ public final class SubroutineDataRules implements ItemDataRules {
     public void checkDefinitionRow(ItemDataIntegrity integrity, String file, int line, String definitionId, JSONObject row) {
         String kindText = ModCsv.text(row, SubroutineDefinitions.SUBROUTINE_KIND_COLUMN);
         SubroutineKind subroutineKind = SubroutineKind.byIdOrNull(kindText);
-        if (subroutineKind == null) {
-            integrity.error(file, line, definitionId + " has kind \"" + kindText + "\"; expected one of " + SubroutineKind.ids());
+        if (subroutineKind == null && !SubroutineDefinitions.isDoctrineArchiveRow(row)) {
+            integrity.error(file, line, definitionId + " has kind \"" + kindText + "\"; expected one of " + SubroutineDefinitions.kindIds());
         }
         if (!ModCsv.text(row, "prefixes").isEmpty() || !ModCsv.text(row, "suffixes").isEmpty()) {
             integrity.error(file, line, definitionId + " lists prefixes or suffixes, but subroutines do not roll them");
@@ -174,7 +174,7 @@ public final class SubroutineDataRules implements ItemDataRules {
             integrity.error(file, line, definitionId + " gives " + parsed.line().effectName() + " tier groups, but only star charts have tiers");
         }
         String effectName = parsed.line().effectName();
-        integrity.checkEffectName(file, line, definitionId, ItemEffects.forType(ItemType.SUBROUTINE), effectName);
+        integrity.checkEffectName(file, line, definitionId, ItemEffects.forType(ItemType.HULL_ITEM), effectName);
         return new ItemDataIntegrity.ModifierRow(effectName, ModifierSlot.UNIQUE, Set.of(ModifierScope.UNIQUE_SUBROUTINE), List.of(effectName),
                 false, line, file);
     }
@@ -252,21 +252,20 @@ public final class SubroutineDataRules implements ItemDataRules {
         String file = DoctrineArchives.DATA_PATH;
         Set<String> doctrineIds = new LinkedHashSet<>();
         ModCsv.forEach(subroutineRows, (index, row) -> {
-            if (SubroutineKind.byIdOrNull(ModCsv.text(row, SubroutineDefinitions.SUBROUTINE_KIND_COLUMN)) == SubroutineKind.DOCTRINE) {
+            if (SubroutineDefinitions.isDoctrineArchiveRow(row)) {
                 doctrineIds.add(ModCsv.text(row, "id"));
             }
         });
         Map<String, Integer> linesById = integrity.forEachIdRow(doctrineRows, file, DoctrineArchives.ID_COLUMN, (line, definitionId, row, firstUse) -> {
             if (!doctrineIds.contains(definitionId)) {
-                integrity.error(file, line, definitionId + " is not a " + SubroutineKind.DOCTRINE.id() + " subroutine in "
+                integrity.error(file, line, definitionId + " is not a Doctrine Archive in "
                         + SubroutineDefinitions.dataPath());
             }
             checkDoctrineRow(integrity, file, line, definitionId, row, types);
         });
         for (String doctrineId : doctrineIds) {
             if (!linesById.containsKey(doctrineId)) {
-                integrity.error(SubroutineDefinitions.dataPath(), 0, doctrineId + " is a " + SubroutineKind.DOCTRINE.id()
-                        + " subroutine with no row in " + file);
+                integrity.error(SubroutineDefinitions.dataPath(), 0, doctrineId + " is a Doctrine Archive with no row in " + file);
             }
         }
         for (ItemDataIntegrity.ModifierRow modifier : integrity.modifiersById().values()) {

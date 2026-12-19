@@ -700,8 +700,8 @@ export function validateItemDefinitions(
     }
     if (family === 'chart') {
       issues.push(...starChartIssues(label, definition, vocabulary));
-    } else if (!vocabulary.itemKinds.includes(definition.kind)) {
-      issues.push(`${label}: kind must be one of ${vocabulary.itemKinds.join(', ')}`);
+    } else if (!vocabulary.hullItemTypes.includes(definition.kind)) {
+      issues.push(`${label}: kind must be one of ${vocabulary.hullItemTypes.join(', ')}`);
     }
     if (isUnshippedImagePath(definition.icon)) {
       issues.push(`${label}: icon ${definition.icon} is in a folder that is not deployed`);

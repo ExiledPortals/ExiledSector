@@ -12,7 +12,7 @@ import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStatPool;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.ui.VanillaText;
@@ -34,9 +34,9 @@ final class AdvancedSearchPane extends HoloPanel {
 
     interface Host {
 
-        List<ItemKind> typeChoices();
+        List<HullItemType> typeChoices();
 
-        Collection<ItemKind> rollableKinds();
+        Collection<HullItemType> rollableKinds();
 
         void filtersPicked(boolean sectionsChanged);
 
@@ -89,7 +89,7 @@ final class AdvancedSearchPane extends HoloPanel {
     private record MenuButton(Menu menu) {
     }
 
-    private record TypeChip(ItemKind sectionKind) {
+    private record TypeChip(HullItemType sectionKind) {
     }
 
     private record RarityChip(ItemRarity rarity) {
@@ -261,7 +261,7 @@ final class AdvancedSearchPane extends HoloPanel {
 
     private String menuButtonLabel(Menu menu, float buttonWidth) {
         List<String> chosenLabels = switch (menu) {
-            case TYPE -> FilterMenu.chosenLabels(host.typeChoices(), storageFilter.sectionKinds, ItemKind::displayName);
+            case TYPE -> FilterMenu.chosenLabels(host.typeChoices(), storageFilter.sectionKinds, HullItemType::displayName);
             case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
         };
         return FilterMenu.buttonLabel(menu.nameKey, chosenLabels, buttonWidth);

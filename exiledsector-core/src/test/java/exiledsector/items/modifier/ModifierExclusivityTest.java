@@ -3,7 +3,7 @@ package exiledsector.items.modifier;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.Modifier;
 import org.json.JSONArray;
@@ -42,7 +42,7 @@ class ModifierExclusivityTest {
                 .put(row("FREE_DISSIPATION", "prefix", "FLUX_DISSIPATION_MULT:5:10", ""))
                 .put(row("GROUPED_SHIELD", "suffix", "SHIELD_DAMAGE_TAKEN_MULT:-10:-5", GROUP))
                 .put(row("FREE_HULL", "suffix", "HULL_MULT:5:10", "")));
-        definition = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+        definition = TestItemDefinition.definition("frame", HullItemType.BRIDGE).name("Frame")
                 .prefixes(modifiers("GROUPED_ARMOR", "GROUPED_HULL", "GROUPED_FLUX", "FREE_DISSIPATION")).suffixes(modifiers("GROUPED_SHIELD", "FREE_HULL")).build();
         ItemDefinitions.register(List.of(definition));
     }

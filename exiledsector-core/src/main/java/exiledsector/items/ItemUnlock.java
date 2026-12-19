@@ -10,8 +10,6 @@ import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
 public enum ItemUnlock {
@@ -27,12 +25,6 @@ public enum ItemUnlock {
     public static final String CLEARED_CHART_TIER_PREFIX = "cleared_chart_tier_";
     static final String CLEARED_CHART_TIER_KEY = "$exiledSector_chartsClearedTier";
     static final int NO_CLEARED_TIER = 0;
-    private static final List<ChartClearListener> CHART_CLEAR_LISTENERS = new CopyOnWriteArrayList<>();
-
-    @FunctionalInterface
-    public interface ChartClearListener {
-        void clearedTierRaised(SectorAPI sector, int previousTier, int clearedTier);
-    }
 
     private final String id;
     private final Predicate<SectorAPI> condition;
@@ -59,13 +51,21 @@ public enum ItemUnlock {
         return ItemTypes.supportOf(type).available(sector);
     }
 
+    public static boolean available(ItemDefinition definition, SectorAPI sector) {
+        return ItemTypes.supportOf(definition).available(sector);
+    }
+
+    public static boolean sectionItemsAvailable(SectorAPI sector) {
+        return HullItemType.sections().stream().anyMatch(section -> ItemTypes.supportOf(section).available(sector));
+    }
+
     public static boolean craftingItemUsable(String itemId, SectorAPI sector) {
         CraftingMaterialFamily craftingItem = CraftingMaterialFamilies.byItemId(itemId);
         if (craftingItem == null) {
             return true;
         }
-        for (ItemType type : ItemType.values()) {
-            if (CraftingMaterialFamilies.appliesTo(craftingItem, type) && available(type, sector)) {
+        for (ItemTypeSupport support : ItemTypes.all()) {
+            if (CraftingMaterialFamilies.appliesTo(craftingItem, support.type()) && support.acceptsCraftingItem(craftingItem) && support.available(sector)) {
                 return true;
             }
         }
@@ -90,7 +90,7 @@ public enum ItemUnlock {
     }
 
     static int uniqueMinPlayerLevel(ItemDefinition definition) {
-        return ItemTypes.supportOf(definition.type()).uniqueMinPlayerLevel();
+        return ItemTypes.supportOf(definition).uniqueMinPlayerLevel();
     }
 
     public static Predicate<ItemDefinition> craftableUniques(SectorAPI sector) {
@@ -146,14 +146,7 @@ public enum ItemUnlock {
             return false;
         }
         sectorMemory.set(CLEARED_CHART_TIER_KEY, clearedTier);
-        CHART_CLEAR_LISTENERS.forEach(listener -> listener.clearedTierRaised(sector, previousTier, clearedTier));
         return true;
-    }
-
-    public static void addChartClearListener(ChartClearListener listener) {
-        if (listener != null && !CHART_CLEAR_LISTENERS.contains(listener)) {
-            CHART_CLEAR_LISTENERS.add(listener);
-        }
     }
 
     boolean isMet(SectorAPI sector) {

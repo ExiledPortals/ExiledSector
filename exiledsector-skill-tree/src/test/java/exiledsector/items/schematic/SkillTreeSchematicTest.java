@@ -100,8 +100,8 @@ class SkillTreeSchematicTest {
     }
 
     @Test
-    void siteFindsScaleTheChanceByTheMatchedRefitSchematicShare() {
-        assertEquals(0.5f * SkillTreeSchematicDrops.matchedTierShare(), SkillTreeSchematicDrops.siteFindChance(0.5f, 1f), 1e-6f);
+    void siteFindsScaleTheChanceByTheirFixedShare() {
+        assertEquals(0.5f * 0.1f, SkillTreeSchematicDrops.siteFindChance(0.5f, 1f), 1e-6f);
     }
 
     @Test

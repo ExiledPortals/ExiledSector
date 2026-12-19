@@ -3,6 +3,7 @@ package exiledsector.console;
 import exiledsector.items.ItemData;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.subroutine.ModspecCaches;
+import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -25,8 +26,8 @@ class GrantModspecCacheCommandTest {
     void setUp() throws Exception {
         fixture = new ConsoleFixture();
         JSONArray rows = new JSONArray()
-                .put(subroutine("contraband_modspec_cache", SubroutineKind.MODSPEC_CACHE))
-                .put(subroutine("doctrine_archive_hegemony", SubroutineKind.DOCTRINE));
+                .put(subroutine("contraband_modspec_cache", SubroutineKind.MODSPEC_CACHE.id()))
+                .put(subroutine("doctrine_archive_hegemony", SubroutineDefinitions.DOCTRINE_ARCHIVE_KIND));
         TestItemRows.register(rows);
         ModspecCaches.register(rows);
     }
@@ -36,8 +37,8 @@ class GrantModspecCacheCommandTest {
         fixture.close();
     }
 
-    private static JSONObject subroutine(String id, SubroutineKind kind) throws Exception {
-        return new JSONObject().put("id", id).put("name", id).put("rarity", "10").put("kind", kind.id());
+    private static JSONObject subroutine(String id, String kindText) throws Exception {
+        return new JSONObject().put("id", id).put("name", id).put("rarity", "10").put("kind", kindText);
     }
 
     @Test

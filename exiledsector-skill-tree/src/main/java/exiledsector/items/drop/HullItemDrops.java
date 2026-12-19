@@ -2,10 +2,9 @@ package exiledsector.items.drop;
 
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.schematic.MasterSchematic;
-import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.schematic.ShipSchematic;
 import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
@@ -19,7 +18,6 @@ import java.util.function.Predicate;
 public final class HullItemDrops {
 
     public static final float HULL_ITEM_SALVAGE_SHARE = 0.25f;
-    public static final float REFIT_SCHEMATIC_SALVAGE_SHARE = 0.5f;
     public static final AffixLayout.Limits DROP_LIMITS = new AffixLayout.Limits(2, 2, AffixLayout.MAX_PER_SIDE, List.of(0.64f));
 
     private HullItemDrops() {
@@ -42,23 +40,19 @@ public final class HullItemDrops {
         for (ItemData item : cascadeItems) {
             droppedItems.add(uniqueOrCommon(item, siteId, null, rule, chances, random, uniqueAllowed));
         }
-        List<ShipSchematic> droppedSchematics = new ArrayList<>();
-        if (random.nextFloat() < rule.chances().get(0) * chances.quantity(DropType.SCHEMATIC) * REFIT_SCHEMATIC_SALVAGE_SHARE && RefitSchematic.dropsAllowed()) {
-            droppedSchematics.add(RefitSchematic.roll(random));
-        }
-        List<ItemKind> kindsWithBasics = DroppableDefinitions.hullItemKindsWithBasics();
-        for (ItemKind kind : kindsWithBasics) {
+        List<HullItemType> kindsWithBasics = DroppableDefinitions.hullItemKindsWithBasics();
+        for (HullItemType kind : kindsWithBasics) {
             List<ItemData> targetedItems = new ArrayList<>();
-            SalvageSiteDrops.rollTargeted(rule, random, chances.extraOverParent(DropType.forItemKind(kind)) * HULL_ITEM_SALVAGE_SHARE, chances, kindsWithBasics.size(),
+            SalvageSiteDrops.rollTargeted(rule, random, chances.extraOverParent(DropType.forHullItemType(kind)) * HULL_ITEM_SALVAGE_SHARE, chances, kindsWithBasics.size(),
                     kind, targetedItems);
             for (ItemData item : targetedItems) {
                 droppedItems.add(uniqueOrCommon(item, siteId, kind, rule, chances, random, uniqueAllowed));
             }
         }
-        return new Loot(droppedItems, droppedSchematics, Map.of());
+        return new Loot(droppedItems, List.of(), Map.of());
     }
 
-    private static ItemData uniqueOrCommon(ItemData common, String siteId, ItemKind kind, SalvageSiteDrops.Rule rule, ItemChances chances,
+    private static ItemData uniqueOrCommon(ItemData common, String siteId, HullItemType kind, SalvageSiteDrops.Rule rule, ItemChances chances,
                                            Random random, Predicate<ItemDefinition> uniqueAllowed) {
         Predicate<ItemDefinition> candidates = DroppableDefinitions.uniqueHullItems(kind, uniqueAllowed);
         ItemDefinition unique = UniqueDropRoll.rollConversion(random, rule.hullItemUniqueShareOfCascade(), chances,

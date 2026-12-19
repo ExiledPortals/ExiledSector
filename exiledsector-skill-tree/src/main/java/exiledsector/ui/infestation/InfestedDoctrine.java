@@ -1,9 +1,9 @@
 package exiledsector.ui.infestation;
 
-import exiledsector.items.subroutine.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.doctrine.DoctrineInfestation;
-import exiledsector.items.subroutine.doctrine.DoctrineLayer;
-import exiledsector.items.subroutine.doctrine.DoctrineRewrite;
+import exiledsector.items.doctrine.DoctrineArchiveDefinition;
+import exiledsector.items.doctrine.DoctrineInfestation;
+import exiledsector.items.doctrine.DoctrineLayer;
+import exiledsector.items.doctrine.DoctrineRewrite;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.layout.TreeTopology;
@@ -17,7 +17,7 @@ import java.util.Set;
 public record InfestedDoctrine(InfestationLook look, InfestationScene scene) {
 
     public static InfestedDoctrine of(DoctrineLayer doctrineLayer) {
-        DoctrineArchive archive = doctrineLayer == null ? null : doctrineLayer.archive();
+        DoctrineArchiveDefinition archive = doctrineLayer == null ? null : doctrineLayer.archive();
         if (archive == null || !archive.infested()) {
             return null;
         }

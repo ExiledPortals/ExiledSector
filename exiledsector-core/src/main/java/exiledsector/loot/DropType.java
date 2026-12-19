@@ -2,8 +2,7 @@ package exiledsector.loot;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
-import exiledsector.items.ItemType;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.drop.DroppableDefinitions;
@@ -12,39 +11,39 @@ import java.util.ArrayList;
 import java.util.List;
 
 public enum DropType {
-    ITEM(null, null),
-    HULL_ITEM(ITEM, null),
-    BRIDGE(HULL_ITEM, ItemKind.BRIDGE),
-    CREW_QUARTERS(HULL_ITEM, ItemKind.CREW_QUARTERS),
-    ENGINE_ROOM(HULL_ITEM, ItemKind.ENGINE_ROOM),
-    REACTOR(HULL_ITEM, ItemKind.REACTOR),
-    ARMOR_PLATING(HULL_ITEM, ItemKind.ARMOR_PLATING),
-    WEAPON_MOUNT(HULL_ITEM, ItemKind.WEAPON_MOUNT),
-    SHIELD_GENERATOR(HULL_ITEM, ItemKind.SHIELD_GENERATOR),
-    PHASE_COIL(HULL_ITEM, ItemKind.PHASE_COIL),
-    FLIGHT_DECK(HULL_ITEM, ItemKind.FLIGHT_DECK),
-    SUBROUTINE(ITEM, ItemKind.SUBROUTINE),
-    STAR_CHART(ITEM, null),
-    SCHEMATIC(ITEM, null),
-    CRAFTING_ITEM(ITEM, null),
-    BASIC_CRAFTING_ITEM(CRAFTING_ITEM, null),
-    ENGRAM(CRAFTING_ITEM, null),
-    INHIBITOR(CRAFTING_ITEM, null),
-    FEEDSTOCK(ITEM, null),
-    CATALYST(ITEM, null),
-    WEAPON(ITEM, null),
-    RESOURCE(ITEM, null),
-    BLUEPRINT(ITEM, null),
-    AI_CORE(ITEM, null),
-    COLONY_ITEM(ITEM, null);
+    ITEM(null),
+    HULL_ITEM(ITEM),
+    BRIDGE(HULL_ITEM, HullItemType.BRIDGE),
+    CREW_QUARTERS(HULL_ITEM, HullItemType.CREW_QUARTERS),
+    ENGINE_ROOM(HULL_ITEM, HullItemType.ENGINE_ROOM),
+    REACTOR(HULL_ITEM, HullItemType.REACTOR),
+    ARMOR_PLATING(HULL_ITEM, HullItemType.ARMOR_PLATING),
+    WEAPON_MOUNT(HULL_ITEM, HullItemType.WEAPON_MOUNT),
+    SHIELD_GENERATOR(HULL_ITEM, HullItemType.SHIELD_GENERATOR),
+    PHASE_COIL(HULL_ITEM, HullItemType.PHASE_COIL),
+    FLIGHT_DECK(HULL_ITEM, HullItemType.FLIGHT_DECK),
+    SUBROUTINE(ITEM, HullItemType.SUBROUTINE, HullItemType.DOCTRINE_ARCHIVE),
+    STAR_CHART(ITEM),
+    SCHEMATIC(ITEM),
+    CRAFTING_ITEM(ITEM),
+    BASIC_CRAFTING_ITEM(CRAFTING_ITEM),
+    ENGRAM(CRAFTING_ITEM),
+    INHIBITOR(CRAFTING_ITEM),
+    FEEDSTOCK(ITEM),
+    CATALYST(ITEM),
+    WEAPON(ITEM),
+    RESOURCE(ITEM),
+    BLUEPRINT(ITEM),
+    AI_CORE(ITEM),
+    COLONY_ITEM(ITEM);
 
     private final DropType parent;
-    private final ItemKind itemKind;
+    private final List<HullItemType> hullItemTypes;
     private final List<DropType> chain;
 
-    DropType(DropType parent, ItemKind itemKind) {
+    DropType(DropType parent, HullItemType... hullItemTypes) {
         this.parent = parent;
-        this.itemKind = itemKind;
+        this.hullItemTypes = List.of(hullItemTypes);
         List<DropType> selfToRoot = new ArrayList<>();
         selfToRoot.add(this);
         for (DropType ancestor = parent; ancestor != null; ancestor = ancestor.parent) {
@@ -53,9 +52,9 @@ public enum DropType {
         this.chain = List.copyOf(selfToRoot);
     }
 
-    public static DropType forItemKind(ItemKind kind) {
+    public static DropType forHullItemType(HullItemType hullItemType) {
         for (DropType type : values()) {
-            if (type.itemKind != null && type.itemKind == kind) {
+            if (hullItemType != null && type.hullItemTypes.contains(hullItemType)) {
                 return type;
             }
         }
@@ -63,11 +62,8 @@ public enum DropType {
     }
 
     public static DropType forDefinition(ItemDefinition definition) {
-        DropType type = forItemKind(definition.kind());
-        if (type != null) {
-            return type;
-        }
-        return definition.isHullItem() ? HULL_ITEM : ITEM;
+        DropType type = forHullItemType(definition.hullItemType());
+        return type != null ? type : ITEM;
     }
 
     public static DropType forCraftingItem(String itemId) {
@@ -82,8 +78,8 @@ public enum DropType {
         return chain;
     }
 
-    public ItemKind itemKind() {
-        return itemKind;
+    public boolean dropsHullItems() {
+        return !hullItemTypes.isEmpty();
     }
 
     public boolean isVanilla() {
@@ -91,19 +87,20 @@ public enum DropType {
     }
 
     public boolean isSection() {
-        return itemKind != null && itemKind.fitsSection();
+        return hullItemTypes.size() == 1 && hullItemTypes.get(0).isSection();
     }
 
     public boolean canDrop(SectorAPI sector) {
         if (sector == null) {
             return true;
         }
-        if ((this == HULL_ITEM || isSection()) && !ItemUnlock.available(ItemType.HULL_ITEM, sector)) {
+        if ((this == HULL_ITEM || isSection()) && !ItemUnlock.sectionItemsAvailable(sector)) {
             return false;
         }
-        if (itemKind == null) {
+        if (hullItemTypes.isEmpty()) {
             return true;
         }
-        return this == SUBROUTINE ? DroppableDefinitions.hasDroppable(itemKind) : DroppableDefinitions.hasDroppableBasic(itemKind);
+        return this == SUBROUTINE ? hullItemTypes.stream().anyMatch(DroppableDefinitions::hasDroppable)
+                : DroppableDefinitions.hasDroppableBasic(hullItemTypes.get(0));
     }
 }

@@ -61,7 +61,7 @@ class ItemStoreTest {
         Item first = store.add(military, 7L);
         Item second = store.add(military, 7L);
 
-        assertEquals(ItemKind.BRIDGE, first.kind());
+        assertEquals(HullItemType.BRIDGE, first.hullItemType());
         assertNotEquals(first.id(), second.id());
         assertEquals(ItemRoller.roll(military, 7L), first.explicits());
         assertEquals(List.of(first, second), store.owned());

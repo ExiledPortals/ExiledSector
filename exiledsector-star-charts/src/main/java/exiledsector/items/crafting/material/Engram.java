@@ -5,6 +5,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CraftingContext;
 import exiledsector.items.modifier.AffixLayout;
@@ -70,6 +71,10 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
         return type != null && itemTypes.contains(type);
     }
 
+    public boolean appliesToSection(HullItemType hullItemType) {
+        return hullItemType.isSection() && appliesTo(ItemType.HULL_ITEM);
+    }
+
     public Modifier modifier() {
         return ItemModifiers.get(modifierId);
     }
@@ -120,7 +125,7 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
         List<RolledModifier> others = keptModifiers(item, inhibited).stream().filter(rolled -> !rolled.modifierId().equals(granted.id())).toList();
         Set<String> grantedEffects = granted.effectNames();
         ItemDefinition definition = item.definition();
-        AffixLayout.Limits limits = AffixLayout.limits(definition == null ? null : definition.type());
+        AffixLayout.Limits limits = AffixLayout.limits(definition);
         long grantedSide = others.stream().filter(rolled -> rolled.slot() == granted.slot()).count();
         return grantedSide >= limits.maxPerSide() || others.size() >= limits.maxModifiers()
                 || others.stream().anyMatch(rolled -> rolled.sharesEffectWith(grantedEffects))
@@ -133,7 +138,7 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
             return false;
         }
         boolean sharesEffect = locked.sharesEffectWith(granted.effectNames());
-        boolean sideFull = locked.slot() == granted.slot() && AffixLayout.limits(item.definition().type()).maxPerSide() < 2;
+        boolean sideFull = locked.slot() == granted.slot() && AffixLayout.limits(item.definition()).maxPerSide() < 2;
         return sharesEffect || sideFull || ModifierExclusivity.clashes(granted.id(), List.of(locked.modifierId()));
     }
 
@@ -143,7 +148,7 @@ public record Engram(String itemId, String englishName, String modifierId, Set<I
             return null;
         }
         item.replaceExplicits(reroll(item.definition(), modifier(), keptModifiers(item, context.inhibitedSlots()),
-                AffixLayout.limits(item.definition().type()), context.tagWeights(), random));
+                AffixLayout.limits(item.definition()), context.tagWeights(), random));
         item.refreezeName();
         return item;
     }

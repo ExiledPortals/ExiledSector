@@ -3,7 +3,7 @@ package exiledsector.items.drop;
 import exiledsector.data.WeightedPick;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.ItemVolumes;
@@ -28,28 +28,28 @@ public final class DroppableDefinitions {
                 && SAFE_ID.matcher(definition.id()).matches() && ItemVolumes.dropsNow(definition);
     }
 
-    public static boolean hasDroppable(ItemKind kind) {
-        return ItemDefinitions.all().stream().anyMatch(definition -> definition.kind() == kind && isDroppable(definition));
+    public static boolean hasDroppable(HullItemType kind) {
+        return ItemDefinitions.all().stream().anyMatch(definition -> definition.hullItemType() == kind && isDroppable(definition));
     }
 
-    public static boolean hasDroppableBasic(ItemKind kind) {
+    public static boolean hasDroppableBasic(HullItemType kind) {
         return hasDroppableBasic(kind, definition -> true);
     }
 
-    private static boolean hasDroppableBasic(ItemKind kind, Predicate<ItemDefinition> filter) {
+    private static boolean hasDroppableBasic(HullItemType kind, Predicate<ItemDefinition> filter) {
         return ItemDefinitions.all().stream().anyMatch(definition -> isDroppableBasic(definition, kind) && filter.test(definition));
     }
 
-    private static boolean isDroppableBasic(ItemDefinition definition, ItemKind kind) {
-        return definition.kind() == kind && !definition.unique() && isDroppable(definition);
+    private static boolean isDroppableBasic(ItemDefinition definition, HullItemType kind) {
+        return definition.hullItemType() == kind && !definition.unique() && isDroppable(definition);
     }
 
-    public static ItemDefinition pickBasicOfKind(ItemKind kind, Random random) {
+    public static ItemDefinition pickBasicOfKind(HullItemType kind, Random random) {
         return pickBasicOfKind(kind, random, definition -> true);
     }
 
-    public static ItemDefinition pickBasicOfKind(ItemKind kind, Random random, Predicate<ItemDefinition> filter) {
-        return pick(random, definition -> definition.kind() == kind && !definition.unique() && filter.test(definition));
+    public static ItemDefinition pickBasicOfKind(HullItemType kind, Random random, Predicate<ItemDefinition> filter) {
+        return pick(random, definition -> definition.hullItemType() == kind && !definition.unique() && filter.test(definition));
     }
 
     public static ItemDefinition pickHullItemBasic(Random random) {
@@ -57,17 +57,17 @@ public final class DroppableDefinitions {
     }
 
     public static ItemDefinition pickHullItemBasic(Random random, Predicate<ItemDefinition> filter) {
-        List<ItemKind> kindsWithBasics = hullItemKindsWithBasics(filter);
+        List<HullItemType> kindsWithBasics = hullItemKindsWithBasics(filter);
         return kindsWithBasics.isEmpty() ? null : pickBasicOfKind(kindsWithBasics.get(random.nextInt(kindsWithBasics.size())), random, filter);
     }
 
-    public static List<ItemKind> hullItemKindsWithBasics() {
+    public static List<HullItemType> hullItemKindsWithBasics() {
         return hullItemKindsWithBasics(definition -> true);
     }
 
-    private static List<ItemKind> hullItemKindsWithBasics(Predicate<ItemDefinition> filter) {
-        List<ItemKind> kindsWithBasics = new ArrayList<>();
-        for (ItemKind kind : ItemKind.sectionItemTypes()) {
+    private static List<HullItemType> hullItemKindsWithBasics(Predicate<ItemDefinition> filter) {
+        List<HullItemType> kindsWithBasics = new ArrayList<>();
+        for (HullItemType kind : HullItemType.sections()) {
             if (hasDroppableBasic(kind, filter)) {
                 kindsWithBasics.add(kind);
             }
@@ -75,8 +75,8 @@ public final class DroppableDefinitions {
         return kindsWithBasics;
     }
 
-    public static Predicate<ItemDefinition> uniqueHullItems(ItemKind kind, Predicate<ItemDefinition> allowedUniques) {
-        return candidate -> candidate.isHullItem() && (kind == null || candidate.kind() == kind) && allowedUniques.test(candidate);
+    public static Predicate<ItemDefinition> uniqueHullItems(HullItemType kind, Predicate<ItemDefinition> allowedUniques) {
+        return candidate -> candidate.isSectionItem() && (kind == null || candidate.hullItemType() == kind) && allowedUniques.test(candidate);
     }
 
     public static ItemDefinition pickUnique(Random random, Predicate<ItemDefinition> allowedUniques) {

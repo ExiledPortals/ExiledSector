@@ -5,7 +5,6 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemType;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRoller;
@@ -68,7 +67,7 @@ class StarChartNamesTest {
 
     @Test
     void theChartWordsNeverNameAShipItem() {
-        ItemDefinition shipItem = ItemDefinitions.all().stream().filter(definition -> definition.type() == ItemType.HULL_ITEM && !definition.unique())
+        ItemDefinition shipItem = ItemDefinitions.all().stream().filter(definition -> definition.isSectionItem() && !definition.unique())
                 .findFirst().orElseThrow();
         List<RolledModifier> threeModifiers = new ArrayList<>();
         for (long seed = 0; threeModifiers.size() < 3 && seed < 500; seed++) {

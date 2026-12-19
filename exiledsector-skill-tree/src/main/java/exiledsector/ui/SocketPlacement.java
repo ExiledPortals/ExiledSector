@@ -6,10 +6,9 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
-import exiledsector.items.ItemKind;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemTypes;
+import exiledsector.items.NodeSocketable;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.HeldItemTransfer;
@@ -31,7 +30,7 @@ final class SocketPlacement {
     private static final float PANEL_TOP = SkillTreeChrome.sidePanelTop();
     private static final float PANEL_GAP = 12f;
     private static final Predicate<Item> HELD_BY_STABLE_LOCATIONS = item -> item instanceof WormholeAnchor;
-    private static final Predicate<Item> HELD_BY_SUBROUTINE_SOCKETS = HELD_BY_STABLE_LOCATIONS.negate();
+    private static final Predicate<Item> HELD_BY_MODULAR_HULL_SOCKETS = HELD_BY_STABLE_LOCATIONS.negate();
 
     private final CustomPanelAPI hostPanel;
     private final TreeAllocationSession treeSession;
@@ -334,7 +333,11 @@ final class SocketPlacement {
 
     private static int socketItemCount() {
         List<Item> owned = Global.getSector() == null ? List.of() : ItemStore.get().owned();
-        return (int) owned.stream().filter(item -> ItemTypes.listedKind(item) == ItemKind.SUBROUTINE).count();
+        return (int) owned.stream().filter(SocketPlacement::isSocketItem).count();
+    }
+
+    private static boolean isSocketItem(Item item) {
+        return item instanceof NodeSocketable;
     }
 
     private void open(PositionAPI canvasPosition, ScreenRect shipCard) {
@@ -397,9 +400,13 @@ final class SocketPlacement {
     }
 
     private void startPlacing(Item item) {
-        boolean anchor = HELD_BY_STABLE_LOCATIONS.test(item);
-        nodeSearch.focusSockets(node -> (node.getType().getTier() == SkillTier.STABLE_LOCATION) == anchor);
+        nodeSearch.focusSockets(socketsHolding(item));
         storage.startPlacing(item);
+    }
+
+    static Predicate<SkillNode> socketsHolding(Item item) {
+        SkillTier socketTier = HELD_BY_STABLE_LOCATIONS.test(item) ? SkillTier.STABLE_LOCATION : SkillTier.SOCKET;
+        return node -> node.getType().getTier() == socketTier;
     }
 
     private static String placingHint(Item item) {
@@ -428,7 +435,7 @@ final class SocketPlacement {
     }
 
     private static Predicate<Item> itemsHeldBy(SkillNode socket) {
-        return socket.getType().getTier() == SkillTier.STABLE_LOCATION ? HELD_BY_STABLE_LOCATIONS : HELD_BY_SUBROUTINE_SOCKETS;
+        return socket.getType().getTier() == SkillTier.STABLE_LOCATION ? HELD_BY_STABLE_LOCATIONS : HELD_BY_MODULAR_HULL_SOCKETS;
     }
 
     private void showDoctrineRemovalWarning(SkillNode socket) {

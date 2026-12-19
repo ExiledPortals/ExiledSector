@@ -2,6 +2,7 @@ package exiledsector.items;
 
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
+import java.util.List;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -9,9 +10,10 @@ import org.json.JSONObject;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
@@ -27,37 +29,33 @@ public final class ItemDefinitions {
     }
 
     public static void load() {
-        Map<ItemType, JSONArray> rowsByType = new EnumMap<>(ItemType.class);
+        Map<String, JSONArray> rowsByPath = new LinkedHashMap<>();
         for (ItemTypeSupport support : ItemTypes.all()) {
             if (support.definitionsPath() != null) {
-                rowsByType.put(support.type(), ModCsv.rowsOrEmpty(ID_COLUMN, support.definitionsPath(), LOG));
+                rowsByPath.put(support.definitionsPath(), ModCsv.rowsOrEmpty(ID_COLUMN, support.definitionsPath(), LOG));
             }
         }
         try {
-            register(rowsByType);
+            register(rowsByPath);
         } catch (JSONException e) {
             LOG.error("Failed to load the item definitions", e);
         }
     }
 
-    public static void register(Map<ItemType, JSONArray> rowsByType) throws JSONException {
+    public static void register(Map<String, JSONArray> rowsByPath) throws JSONException {
         Map<String, ItemDefinition> loaded = new LinkedHashMap<>();
-        for (ItemType type : ItemType.values()) {
-            JSONArray rows = rowsByType.get(type);
+        for (ItemTypeSupport support : ItemTypes.all()) {
+            JSONArray rows = support.definitionsPath() == null ? null : rowsByPath.get(support.definitionsPath());
             if (rows != null) {
-                ItemTypeSupport support = support(type);
                 addRows(loaded, rows, support.definitionsPath(), support::parseDefinition);
             }
         }
-        BY_ID.set(Collections.unmodifiableMap(loaded));
-    }
-
-    private static ItemTypeSupport support(ItemType type) {
-        ItemTypeSupport support = ItemTypes.of(type);
-        if (support == null) {
-            throw new IllegalStateException("No domain supports " + type + " items");
+        Set<String> unsupportedPaths = new LinkedHashSet<>(rowsByPath.keySet());
+        ItemTypes.all().forEach(support -> unsupportedPaths.remove(support.definitionsPath()));
+        if (!unsupportedPaths.isEmpty()) {
+            throw new IllegalStateException("No domain loads item definitions from " + unsupportedPaths);
         }
-        return support;
+        BY_ID.set(Collections.unmodifiableMap(loaded));
     }
 
     private static void addRows(Map<String, ItemDefinition> loaded, JSONArray rows, String source,
@@ -122,5 +120,13 @@ public final class ItemDefinitions {
             return ownType.values();
         }
         return BY_ID.get().values().stream().filter(definition -> definition.type() == type).toList();
+    }
+
+    public static List<ItemDefinition> sectionItems() {
+        return BY_ID.get().values().stream().filter(ItemDefinition::isSectionItem).toList();
+    }
+
+    public static List<ItemDefinition> ofHullItemType(HullItemType hullItemType) {
+        return BY_ID.get().values().stream().filter(definition -> definition.hullItemType() == hullItemType).toList();
     }
 }

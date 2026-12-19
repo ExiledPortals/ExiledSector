@@ -5,7 +5,6 @@ import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.data.CsvRows;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
-import exiledsector.items.ItemType;
 import exiledsector.items.crafting.material.Engrams;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
@@ -34,8 +33,8 @@ public final class StarChartDataRules implements ItemDataRules {
     }
 
     @Override
-    public ItemType type() {
-        return ItemType.STAR_CHART;
+    public ModifierScope scope() {
+        return ModifierScope.STAR_CHART;
     }
 
     @Override
@@ -51,7 +50,7 @@ public final class StarChartDataRules implements ItemDataRules {
     @Override
     public void checkItemFiles(ItemDataIntegrity integrity) throws IOException, JSONException {
         integrity.checkDefinitions(ModCsv.rows("id", StarChartDefinitions.DATA_PATH), StarChartDefinitions.DATA_PATH,
-                ItemType.STAR_CHART);
+                ModifierScope.STAR_CHART);
         checkImplicits(integrity, ModCsv.rows(StarChartImplicits.SYSTEM_TYPE_COLUMN, StarChartImplicits.DATA_PATH));
         Engrams.checkData(integrity);
         checkBiomeModifiers(integrity, ModCsv.rows(BiomeModifiers.ID_COLUMN, BiomeModifiers.PATH));
@@ -59,7 +58,7 @@ public final class StarChartDataRules implements ItemDataRules {
 
     public static void checkBiomeModifiers(ItemDataIntegrity integrity, JSONArray rows) throws JSONException {
         ModCsv.forEach(rows, (index, row) -> integrity.checkReservedModifier(BiomeModifiers.PATH, index + FIRST_DATA_LINE,
-                BiomeModifiers.OWNER_PREFIX + ModCsv.text(row, "biome"), ModCsv.text(row, BiomeModifiers.ID_COLUMN), Set.of(ModifierScope.HULL_ITEM)));
+                BiomeModifiers.OWNER_PREFIX + ModCsv.text(row, "biome"), ModCsv.text(row, BiomeModifiers.ID_COLUMN), Set.of(ModifierScope.SECTION_ITEM)));
     }
 
     @Override
@@ -145,7 +144,7 @@ public final class StarChartDataRules implements ItemDataRules {
             }
             List<ItemDataIntegrity.ModifierRow> implicits = new ArrayList<>();
             for (String entryText : CsvRows.entries(ModCsv.text(row, "implicits"))) {
-                integrity.checkImplicitEntry(file, line, systemTypeText, entryText, implicits, ItemType.STAR_CHART);
+                integrity.checkImplicitEntry(file, line, systemTypeText, entryText, implicits, ModifierScope.STAR_CHART);
             }
         });
     }

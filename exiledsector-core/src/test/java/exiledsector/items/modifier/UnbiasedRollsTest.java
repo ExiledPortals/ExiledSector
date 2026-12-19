@@ -2,7 +2,7 @@ package exiledsector.items.modifier;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
@@ -26,7 +26,7 @@ class UnbiasedRollsTest {
 
     @BeforeEach
     void register() {
-        definition = TestItemDefinition.definition("weighted_frame", ItemKind.BRIDGE).name("Frame").prefixes(
+        definition = TestItemDefinition.definition("weighted_frame", HullItemType.BRIDGE).name("Frame").prefixes(
                 PoolEntry.of(ModifierSlot.PREFIX, "FLUX_CAPACITY_MULT", 4f, 6f, 1f),
                 PoolEntry.of(ModifierSlot.PREFIX, "FLUX_DISSIPATION_MULT", 4f, 6f, 3.5f),
                 PoolEntry.of(ModifierSlot.PREFIX, "BEAM_WEAPON_DAMAGE_PERCENT", 10f, 15f, 0.3f),

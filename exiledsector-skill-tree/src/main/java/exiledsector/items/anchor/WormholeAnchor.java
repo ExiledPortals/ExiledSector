@@ -9,7 +9,6 @@ import exiledsector.items.BasicItemTypeSupport;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
@@ -66,11 +65,6 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
         @Override
         public boolean takesCraftingItem() {
             return false;
-        }
-
-        @Override
-        public ItemKind listedKind(Item item) {
-            return ItemKind.SUBROUTINE;
         }
 
         @Override

@@ -61,18 +61,14 @@ everything else stays with the parent. A node with a drawback that wouldn't pass
 Charge's shield damage taken, passes nothing at all, though drawbacks to the ship's speed and maneuverability don't
 count, since modules don't move on their own. Effects that add a flat amount that grows with hull size, such as Flux Coil
 Adjunct's flux capacity, use the module's own size, and a hullmod the parent's tree already provides is taken off a
-module that has it installed, refunding its OP. Socketed subroutines pass on each of their lines from that list, whatever
-their other lines do. Hull items pass on everything instead: every line of the parent's hull
-items, drawbacks included, and the affinity bonuses they add reach every module in full, apart from auras and a few
-effects that don't work on modules, such as venting speed. A ship docked into another ship's module slot, such as Arma Armatura's
-core units, keeps its own tree and hull items instead.
+module that has it installed, refunding its OP. Socketed subroutines and hull items pass on each of their lines from
+that list, whatever their other lines do. A ship docked into another ship's module slot, such as Arma Armatura's core
+units, keeps its own tree instead.
 
 With the Module Skill Trees setting on, each module of your ships has its own tree instead of a share of its parent's.
-A module always has its parent's level, and so the same free nodes, but pays for further nodes with its own ordnance
-points at its own hull size's cost. Other fleets' modules still share their parent's tree. With the Module Hull
-Items setting on, each module holds its own hull items, opened from its tab in the refit screen, and no longer gets its
-parent's; switching it off returns them to Hull Item Storage. An aura item placed on a module projects its aura from that
-module and reserves that module's flux.
+A module always has its parent's level, and so the same free nodes, but spends its own ordnance points on further nodes
+at its own hull size's cost. Other fleets' modules still share their parent's tree. An aura item socketed in a
+module's own tree projects its aura from that module and reserves that module's flux.
 
 ### Refunded nodes
 
@@ -138,8 +134,9 @@ the exception. Secrets of the Frontier's scripted story fights drop no Exiled Se
 A unique hull item follows its current definition. When an update adds a modifier to a unique, the copies you already
 have roll it on load, and they lose modifiers the update took out. Your existing rolls stay the same.
 
-A hull item with a targeting effect picks one other section of the ship as its target. The Extended Warranty Contract
-doubles the targeted item's effects, drawbacks included.
+A hull item with a targeting effect picks one other section as its target, and works on the hull item of that section
+socketed in the same ship's tree. The Extended Warranty Contract doubles the targeted item's effects, drawbacks
+included.
 
 ### Wormhole anchors
 
@@ -200,9 +197,9 @@ the gap keeps narrowing however much rarity you stack.
 
 ### Biome modifiers
 
-Each atlas biome has its own modifier for each hull item section, which drops only there. A non-unique hull item that
-drops while you're in a chart of that biome has a 30% chance to get it, replacing a random modifier if that side is
-full. Adaptive Reforge and Biome Graft in the Infused Crafting tray add them too, and an item holds at most two.
+Each atlas biome has its own modifier for each hull item section, such as bridge or reactor, which drops only there. A
+non-unique hull item that drops while you're in a chart of that biome has a 30% chance to get it, replacing a random
+modifier if that side is full. Adaptive Reforge and Biome Graft in the Infused Crafting tray add them too, and an item holds at most two.
 
 ### Atlas officers
 

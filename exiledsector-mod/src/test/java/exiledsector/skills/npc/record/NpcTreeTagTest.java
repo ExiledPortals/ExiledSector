@@ -13,7 +13,6 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
-import exiledsector.items.hull.HullUpgradePoints;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.items.TestItemRows;
@@ -177,8 +176,7 @@ class NpcTreeTagTest {
                 + "|frameworkSockets:0=npc:x/1");
 
         for (ShipSkillData decoded : List.of(sections, legacy)) {
-            assertEquals(List.of(), decoded.getUnlockedSectionIds());
-            assertEquals(Map.of(), decoded.getSectionItems());
+            assertFalse(decoded.holdsRetiredHullUpgrades());
         }
         assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1", NpcTreeTag.encode(sections, null));
     }
@@ -244,19 +242,13 @@ class NpcTreeTagTest {
     }
 
     @Test
-    void anNpcBuildHasNoHullUpgradesBeforeAndAfterTheTagAndACapturedShipStartsAtThePlayersPoints() {
+    void anNpcBuildHasNoHullUpgradesBeforeOrAfterTheTag() {
         ShipSkillData built = build(5);
         ShipSkillData restored = NpcTreeTag.decode(NpcTreeTag.encode(built, null));
 
         for (ShipSkillData npcShip : List.of(built, restored)) {
-            assertEquals(0, npcShip.getStoredHullUpgradePoints());
-            assertEquals(List.of(), npcShip.getUnlockedSectionIds());
-            assertEquals(Map.of(), npcShip.getSectionItems());
-            assertEquals(0, HullUpgradePoints.of(npcShip));
+            assertFalse(npcShip.holdsRetiredHullUpgrades());
         }
-        restored.clearNpcBuild();
-        assertEquals(HullUpgradePoints.STARTING_POINTS, HullUpgradePoints.of(restored));
-        assertEquals(HullUpgradePoints.STARTING_POINTS, HullUpgradePoints.unspent(restored));
     }
 
     @Test

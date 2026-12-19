@@ -3,7 +3,7 @@ package exiledsector.items.subroutine;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemVolumes;
 import exiledsector.items.drop.UniqueSource;
@@ -19,6 +19,7 @@ public final class SubroutineDefinitions {
 
     static final String DATA_FILE = "subroutines.csv";
     public static final String SUBROUTINE_KIND_COLUMN = "kind";
+    public static final String DOCTRINE_ARCHIVE_KIND = "DOCTRINE";
     public static final String UNIQUE_LINES_COLUMN = ItemDefinition.UNIQUE_LINES_COLUMN;
     public static final String UNIQUE_SOURCE_COLUMN = "source";
     public static final String SOCKET_LIMIT_COLUMN = "socket_limit";
@@ -32,12 +33,21 @@ public final class SubroutineDefinitions {
         return ExiledSector.configPath(DATA_FILE);
     }
 
+    public static boolean isDoctrineArchiveRow(JSONObject row) {
+        return DOCTRINE_ARCHIVE_KIND.equalsIgnoreCase(ModCsv.text(row, SUBROUTINE_KIND_COLUMN).trim());
+    }
+
+    public static String kindIds() {
+        return SubroutineKind.ids() + ", " + DOCTRINE_ARCHIVE_KIND;
+    }
+
     static ItemDefinition parse(JSONObject row) {
         String definitionId = ItemDefinition.definitionId(row);
         String kindText = ModCsv.text(row, SUBROUTINE_KIND_COLUMN);
         SubroutineKind subroutineKind = SubroutineKind.byIdOrNull(kindText);
-        if (subroutineKind == null) {
-            throw new IllegalArgumentException(definitionId + " has kind \"" + kindText + "\"; expected one of " + SubroutineKind.ids());
+        boolean doctrineArchive = isDoctrineArchiveRow(row);
+        if (subroutineKind == null && !doctrineArchive) {
+            throw new IllegalArgumentException(definitionId + " has kind \"" + kindText + "\"; expected one of " + kindIds());
         }
         String linesText = ModCsv.text(row, UNIQUE_LINES_COLUMN);
         List<PoolEntry> uniqueLines = List.of();
@@ -62,7 +72,8 @@ public final class SubroutineDefinitions {
             throw new IllegalArgumentException(definitionId + " has socket limit \"" + socketLimitText.trim()
                     + "\"; expected a whole number of 0 or more, or blank for no limit");
         }
-        return ItemDefinition.parseShared(row, ItemKind.SUBROUTINE, ItemType.SUBROUTINE, ItemDefinition.Pools.unique(uniqueLines),
+        HullItemType hullItemType = doctrineArchive ? HullItemType.DOCTRINE_ARCHIVE : HullItemType.SUBROUTINE;
+        return ItemDefinition.parseShared(row, hullItemType, ItemType.HULL_ITEM, ItemDefinition.Pools.unique(uniqueLines),
                 subroutineKind, sources).withSocketLimit(socketLimit).withMechanic(mechanic).withVolume(row.optString(ItemVolumes.VOLUME_COLUMN, ""));
     }
 

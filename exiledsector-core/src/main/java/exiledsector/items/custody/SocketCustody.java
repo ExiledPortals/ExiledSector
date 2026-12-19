@@ -39,19 +39,7 @@ public final class SocketCustody {
     static final String LOST_KEY = "exiledSector_socketShipsLostInCombat";
     private static final DomainContributions<ShipCustody> CUSTODIES = DomainContributions.fromEveryDomain(ExiledSectorDomain::shipCustodies);
 
-    public record Installation(String shipId, String nodeId, String sectionType) {
-
-        public Installation(String shipId, String nodeId) {
-            this(shipId, nodeId, null);
-        }
-
-        public static Installation inSection(String shipId, String sectionType) {
-            return new Installation(shipId, null, sectionType);
-        }
-
-        public boolean isSection() {
-            return sectionType != null;
-        }
+    public record Installation(String shipId, String nodeId) {
     }
 
     private SocketCustody() {
@@ -59,11 +47,8 @@ public final class SocketCustody {
 
     public static Map<String, Installation> installations(Map<String, ShipSkillData> shipDataById) {
         Map<String, Installation> installations = new HashMap<>();
-        shipDataById.forEach((shipId, shipData) -> {
-            shipData.getSocketedItems().forEach((nodeId, itemId) -> installations.put(itemId, new Installation(shipId, nodeId)));
-            shipData.getSectionItems().forEach((sectionKindId, itemId) ->
-                    installations.put(itemId, Installation.inSection(shipId, sectionKindId)));
-        });
+        shipDataById.forEach((shipId, shipData) ->
+                shipData.getSocketedItems().forEach((nodeId, itemId) -> installations.put(itemId, new Installation(shipId, nodeId))));
         return installations;
     }
 

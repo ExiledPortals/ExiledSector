@@ -53,8 +53,8 @@ import exiledsector.items.RetiredItemDefinitions;
 import exiledsector.items.RetiredItems;
 import exiledsector.items.custody.SavedCargo;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.items.custody.SocketFitRepair;
 import exiledsector.items.custody.SocketLossListener;
-import exiledsector.items.hull.SectionFitMigration;
 import exiledsector.items.drop.UniqueSourceCheck;
 import exiledsector.officers.OfficerSkills;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -187,7 +187,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         MarketBench.install(sector);
         RecoveryDModAvoidance.install(sector);
         DOMAINS.forEach(ExiledSectorDomain::afterLootListeners);
-        SectionFitMigration.run();
+        SocketFitRepair.run();
         SocketCustody.reconcile();
         DOMAINS.forEach(ExiledSectorDomain::afterSocketCustody);
         ShownScreens.clear();

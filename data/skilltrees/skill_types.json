@@ -5652,12 +5652,12 @@
 		},
 		{
 			"id": "subroutine_socket",
-			"name": "Subroutine Socket",
+			"name": "Modular Hull Socket",
 			"icon": "",
 			"tier": "SOCKET",
 			"flavour": "A stripped-out compartment wired straight into the ship's computer core.",
 			"effectText": [
-				"Holds one subroutine."
+				"Holds one subroutine or hull item."
 			]
 		},
 		{

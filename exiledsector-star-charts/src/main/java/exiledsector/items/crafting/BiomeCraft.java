@@ -103,7 +103,7 @@ public enum BiomeCraft implements HullItemCraft {
             return List.of();
         }
         List<RolledModifier> kept = Engram.keptModifiers(item, inhibited);
-        return BiomeModifiers.modifiersFor(definition.kind()).stream()
+        return BiomeModifiers.modifiersFor(definition.hullItemType()).stream()
                 .filter(modifierId -> GrantedModifiers.canGrant(definition, modifierId))
                 .filter(modifierId -> BiomeModifiers.hasRoomFor(kept, modifierId))
                 .filter(modifierId -> !Engram.keptClash(item, ItemModifiers.get(modifierId), inhibited))
@@ -122,7 +122,7 @@ public enum BiomeCraft implements HullItemCraft {
             AffixLayout.insert(modifiers, RolledModifier.roll(granted, random));
         }
         int otherCount = MIN_OTHER_MODIFIERS + random.nextInt(MAX_OTHER_MODIFIERS - MIN_OTHER_MODIFIERS + 1);
-        int targetCount = Math.min(AffixLayout.limits(definition.type()).maxModifiers(), 1 + otherCount);
+        int targetCount = Math.min(AffixLayout.limits(definition).maxModifiers(), 1 + otherCount);
         while (modifiers.size() < targetCount) {
             List<List<PoolEntry>> openSides = AffixLayout.openSides(definition, modifiers);
             if (openSides.isEmpty()) {
@@ -146,10 +146,10 @@ public enum BiomeCraft implements HullItemCraft {
             return List.of();
         }
         List<RolledModifier> remaining = remainingAfter(item, removed);
-        AffixLayout.Limits limits = AffixLayout.limits(definition.type());
+        AffixLayout.Limits limits = AffixLayout.limits(definition);
         Set<String> remainingIds = remaining.stream().map(RolledModifier::modifierId).collect(Collectors.toSet());
         Set<String> remainingEffects = RolledModifier.effectNames(remaining);
-        return BiomeModifiers.modifiersFor(definition.kind()).stream()
+        return BiomeModifiers.modifiersFor(definition.hullItemType()).stream()
                 .filter(modifierId -> !modifierId.equals(removed.modifierId()) && !remainingIds.contains(modifierId))
                 .filter(modifierId -> GrantedModifiers.canGrant(definition, modifierId))
                 .filter(modifierId -> BiomeModifiers.hasRoomFor(remaining, modifierId))

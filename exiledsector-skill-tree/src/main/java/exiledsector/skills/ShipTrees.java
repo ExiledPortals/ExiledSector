@@ -1,7 +1,7 @@
 package exiledsector.skills;
 
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.subroutine.RadiusUniques;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 
 import java.util.ArrayList;
 import java.util.Collection;

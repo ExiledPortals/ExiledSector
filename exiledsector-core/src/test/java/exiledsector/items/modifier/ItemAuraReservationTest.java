@@ -4,7 +4,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
@@ -27,7 +27,7 @@ class ItemAuraReservationTest {
     private static final Modifier GRAVITY_DRAG = Modifier.single(ModifierSlot.PREFIX, ModifierLine.range("GRAVITY_DRAG_TIMEFLOW_MULT", 5f, 8f));
     private static final Modifier PHASED_GRAVITY_DRAG = Modifier.single(ModifierSlot.SUFFIX,
             ModifierLine.range("GRAVITY_DRAG_PHASED_TIMEFLOW_MULT", 10f, 15f));
-    private static final ItemDefinition COIL = TestItemDefinition.definition("coil", ItemKind.PHASE_COIL).name("Coil")
+    private static final ItemDefinition COIL = TestItemDefinition.definition("coil", HullItemType.PHASE_COIL).name("Coil")
             .prefixes(GRAVITY_DRAG).suffixes(PHASED_GRAVITY_DRAG).build();
 
     @BeforeEach

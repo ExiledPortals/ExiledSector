@@ -125,7 +125,7 @@ public final class ItemCodex {
             if (definitions.isEmpty() || CodexDataV2.ROOT == null) {
                 return;
             }
-            I18n.forGameText(() -> definitions.sort(Comparator.comparing((ItemDefinition definition) -> definition.kind().ordinal())
+            I18n.forGameText(() -> definitions.sort(Comparator.comparing((ItemDefinition definition) -> definition.hullItemType().ordinal())
                     .thenComparing(ItemDefinition::unique).thenComparing(ItemDefinition::displayName)));
             CodexEntryV2 category = new CodexEntryV2(CATEGORY_ID, Translation.gameText("codex.socketables.category"), definitions.get(0).icon()) {
                 @Override

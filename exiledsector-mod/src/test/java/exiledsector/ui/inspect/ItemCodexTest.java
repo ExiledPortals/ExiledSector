@@ -5,7 +5,7 @@ import exiledsector.modifiers.ModifierSlot;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.TestItemRows;
 import exiledsector.testkit.TestGame;
@@ -25,7 +25,7 @@ class ItemCodexTest {
     final TestGame game = TestGame.inCampaign();
 
     private static ItemDefinition definition(String id, boolean unique, String unlock) {
-        TestItemDefinition definition = TestItemDefinition.definition(id, ItemKind.BRIDGE).unlock(unlock);
+        TestItemDefinition definition = TestItemDefinition.definition(id, HullItemType.BRIDGE).unlock(unlock);
         return (unique ? definition.unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "HULL_MULT", 1f, 2f, 1f))
                 : definition.prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_MULT", 1f, 2f, 1f))).build();
     }

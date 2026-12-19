@@ -144,10 +144,6 @@ public final class SkillTreeSettings {
         SettingsPage itemsPage = new SettingsPage(ExiledSectorSettings.itemsTab());
         itemsPage.header("exiledSector_hullUpgradesHeader", "settings.hullUpgrades.header");
         HullUpgradesSetting.UNLOCK_LEVEL.addSetting(itemsPage, "settings.hullItems.dropLevel");
-        itemsPage.radioSetting(HullUpgradesSetting.POINTS_FIELD_ID, "settings.hullItems.hullUpgradePoints",
-                HullUpgradesSetting.REFIT_SCHEMATICS, HullUpgradesSetting.POINTS_OPTIONS);
-        itemsPage.booleanSetting(HullUpgradesSetting.MODULE_HULL_ITEMS_FIELD_ID, "settings.hullItems.moduleHullItems",
-                HullUpgradesSetting.DEFAULT_MODULE_HULL_ITEMS);
     }
 
     private static void registerNpc() {

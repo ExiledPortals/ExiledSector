@@ -19,6 +19,7 @@ import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
+import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.UseVerdict;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.socket.BenchMode;
@@ -56,12 +57,12 @@ public final class ForgeCraftingBench implements BenchModeSupport {
 
     @Override
     public boolean accepts(Item item) {
-        return item != null && (item.type() == ItemType.HULL_ITEM || item.type() == ItemType.SUBROUTINE);
+        return item != null && item.type() == ItemType.HULL_ITEM;
     }
 
     @Override
     public boolean pickerShowsSectionItemsOnly(OpenTarget target) {
-        return target == null || !(target.target() instanceof ChartForge.Order order) || !order.program().takes(ItemType.SUBROUTINE);
+        return target == null || !(target.target() instanceof ChartForge.Order order) || !order.program().takes(ModifierScope.SUBROUTINE);
     }
 
     @Override

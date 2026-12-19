@@ -4,6 +4,9 @@ import exiledsector.TestSaves;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import static exiledsector.skills.TestTrees.node;
@@ -43,18 +46,27 @@ class ShipSkillDataSocketTest {
     }
 
     @Test
-    void installedHullItemsCoverTreeSocketsAndSectionSlots() {
+    void aShipHoldsOnlyTheItemsInItsTreeSockets() {
         ShipSkillData data = socketed();
+
         assertTrue(data.holdsItem("socketable_1"));
         assertFalse(data.holdsItem("socketable_2"));
-
-        data.setStoredHullUpgradePoints(1);
-        assertTrue(data.unlockSection("bridge"));
-        assertTrue(data.installInSection("bridge", "socketable_2"));
-
-        assertTrue(data.holdsItem("socketable_1"));
-        assertTrue(data.holdsItem("socketable_2"));
         assertFalse(new ShipSkillData().holdsItem("socketable_1"));
+    }
+
+    @Test
+    void clearingRetiredSectionsHandsBackTheirItemsAndKeepsTheTreeSockets() {
+        ShipSkillData data = socketed();
+        data.unlockedSections = new ArrayList<>(List.of("bridge", "reactor"));
+        data.hullItemsBySection = new LinkedHashMap<>(Map.of("bridge", "socketable_2"));
+        data.frameworkPoints = 2;
+        assertTrue(data.holdsRetiredHullUpgrades());
+
+        assertEquals(List.of("socketable_2"), data.clearRetiredHullUpgrades());
+
+        assertFalse(data.holdsRetiredHullUpgrades());
+        assertTrue(data.holdsItem("socketable_1"));
+        assertFalse(data.holdsItem("socketable_2"));
     }
 
     @Test

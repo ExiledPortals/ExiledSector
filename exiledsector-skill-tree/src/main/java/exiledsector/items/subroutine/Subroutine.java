@@ -5,25 +5,27 @@ import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.BasicItemTypeSupport;
+import exiledsector.items.HullItem;
+import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypeSupport;
-import exiledsector.items.NodeSocketable;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
+import exiledsector.items.crafting.material.CraftingMaterialFamily;
+import exiledsector.items.crafting.material.Nanoswarm;
+import exiledsector.items.custody.SocketPeers;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemRoller;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
-import exiledsector.items.subroutine.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.items.subroutine.doctrine.DoctrineRewriter;
-import exiledsector.items.subroutine.doctrine.DoctrineText;
-import exiledsector.items.subroutine.doctrine.FrozenDoctrineNodes;
+import exiledsector.items.UseVerdict;
+import exiledsector.items.doctrine.DoctrineRewriter;
+import exiledsector.items.doctrine.DoctrineText;
+import exiledsector.items.doctrine.FrozenDoctrineNodes;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.skills.AffinitySteps;
@@ -32,7 +34,6 @@ import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.NodeReplacements;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.ThemeTagLine;
@@ -43,9 +44,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.SplittableRandom;
 
-public final class Subroutine extends Item implements NodeSocketable {
+public final class Subroutine extends HullItem {
 
-    public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(ItemType.SUBROUTINE, Subroutine.class, "exiledSector.Subroutine",
+    public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(List.of(HullItemType.SUBROUTINE), Subroutine.class, "exiledSector.Subroutine",
             Subroutine::new, Subroutine::new) {
         @Override
         public String definitionsPath() {
@@ -91,6 +92,11 @@ public final class Subroutine extends Item implements NodeSocketable {
         @Override
         public boolean lockedFromCraftingItem(ItemDefinition definition) {
             return SubroutineKind.isUnique(definition);
+        }
+
+        @Override
+        public boolean acceptsCraftingItem(CraftingMaterialFamily craftingItem) {
+            return craftingItem instanceof Nanoswarm nanoswarm && nanoswarm.worksWithoutRolledModifiers();
         }
 
         @Override
@@ -155,12 +161,8 @@ public final class Subroutine extends Item implements NodeSocketable {
         if (kind == null) {
             return;
         }
-        boolean infested = DoctrineArchives.infested(definitionId());
-        if ((kind.bornCorrupted() || EmptyShells.emptyShells(definition())) && !infested && corruption() == null) {
+        if ((kind.bornCorrupted() || EmptyShells.emptyShells(definition())) && corruption() == null) {
             corrupt(CorruptionOutcome.INNATE);
-        }
-        if (infested && corruption() == CorruptionOutcome.INNATE) {
-            corrupt(null);
         }
         if (kind.rollsNode() && rolledNodeIds == null) {
             List<String> rolled = SubroutineNodePools.roll(definition(), seed());
@@ -185,11 +187,6 @@ public final class Subroutine extends Item implements NodeSocketable {
     public void keepWhenUnresolved(UnresolvedItem unresolved) {
         unresolved.keepRolledNodeIds(rolledNodeIds());
         unresolved.keepFrozenDoctrineNodes(frozenDoctrineNodes == null ? null : frozenDoctrineNodes.copy());
-    }
-
-    @Override
-    public ItemType type() {
-        return ItemType.SUBROUTINE;
     }
 
     @Override
@@ -253,8 +250,23 @@ public final class Subroutine extends Item implements NodeSocketable {
     }
 
     @Override
-    public boolean canSocketInto(SkillNode socket) {
-        return socket != null && socket.getType().getTier() == SkillTier.SOCKET && subroutineKind() != null;
+    public HullItemType socketLimitType() {
+        return RadiusUniques.copiesNotables(definition()) ? HullItemType.DOCTRINE_ARCHIVE : HullItemType.SUBROUTINE;
+    }
+
+    @Override
+    public List<SocketPeers.Limit> ownSocketLimits() {
+        SubroutineKind kind = subroutineKind();
+        if (kind == null || !kind.limitsSocketsPerShip()) {
+            return List.of();
+        }
+        return List.of(new SocketPeers.Limit(kind, kind.socketLimitPerShip(),
+                () -> UseVerdict.refused("socketable.socket.kindLimit").with("limit", String.valueOf(kind.socketLimitPerShip()))));
+    }
+
+    @Override
+    public RadiusSize radiusSize() {
+        return subroutineKind() == SubroutineKind.UNIQUE ? UniqueSubroutineRadii.sizeOf(definitionId()) : null;
     }
 
     @Override
@@ -284,24 +296,10 @@ public final class Subroutine extends Item implements NodeSocketable {
                 NodeGrantStatus status = NodeGrantStatus.find(grantStatuses, nodeId);
                 addAllocationLines(lines, nodeId, status != null ? status : idleStatus(nodeId), withRollRanges, hullSize);
             }
-        } else if (kind == SubroutineKind.DOCTRINE) {
-            DoctrineArchive archive = DoctrineArchives.get(definitionId());
-            if (archive != null) {
-                addKindEffect(lines, DoctrineText.revisionLine(definitionId(), firmwareRevision()), withRollRanges);
-                DoctrineText.effectLines(archive).forEach(effectLine -> addKindEffect(lines, effectLine, withRollRanges));
-            }
         } else if (RadiusUniques.copiesNotables(definition())) {
             addKindEffect(lines, DoctrineText.revisionLine(definitionId(), firmwareRevision()), withRollRanges);
         }
         return lines;
-    }
-
-    private void addKindEffect(List<SlottedLine> lines, StyledText effectLine, boolean withRollRanges) {
-        SlottedLine caption = withRollRanges ? kindEffectCaption(null) : null;
-        if (caption != null) {
-            lines.add(caption);
-        }
-        lines.add(new SlottedLine(effectLine));
     }
 
     private static List<StyledText> nodeEffectLines(SkillNode node, HullSize hullSize) {
@@ -362,7 +360,7 @@ public final class Subroutine extends Item implements NodeSocketable {
 
     @Override
     public boolean hasTunableTrait() {
-        return subroutineKind() == SubroutineKind.DOCTRINE || RadiusUniques.copiesNotables(definition()) || tuningSwapsKeptModifier();
+        return RadiusUniques.copiesNotables(definition()) || tuningSwapsKeptModifier();
     }
 
     @Override
@@ -380,10 +378,7 @@ public final class Subroutine extends Item implements NodeSocketable {
         if (!hasTunableTrait()) {
             return false;
         }
-        int revisionBefore = firmwareRevision();
-        do {
-            reseed(random.nextLong());
-        } while (firmwareRevision() == revisionBefore);
+        reseed(DoctrineRewriter.seedWithNewRevision(seed(), random));
         frozenDoctrineNodes = null;
         return true;
     }
@@ -395,19 +390,12 @@ public final class Subroutine extends Item implements NodeSocketable {
 
     @Override
     public List<StyledText> kindLines() {
-        if (subroutineKind() == SubroutineKind.UNIQUE) {
-            RadiusSize radiusSize = UniqueSubroutineRadii.sizeOf(definitionId());
-            return radiusSize == null ? List.of() : List.of(SubroutineRadius.radiusLine(radiusSize));
-        }
-        if (subroutineKind() != SubroutineKind.DOCTRINE) {
-            return List.of();
-        }
-        DoctrineArchive archive = DoctrineArchives.get(definitionId());
-        return List.of(archive == null ? Translation.styled("socketable.doctrine.inert") : SubroutineRadius.radiusLine(archive.radiusSize()));
+        RadiusSize radiusSize = radiusSize();
+        return radiusSize == null ? List.of() : List.of(SubroutineRadius.radiusLine(radiusSize));
     }
 
     @Override
     public StyledText limitLine() {
-        return subroutineKind() == SubroutineKind.DOCTRINE || RadiusUniques.copiesNotables(definition()) ? DoctrineText.limitLine() : null;
+        return RadiusUniques.copiesNotables(definition()) ? DoctrineText.limitLine() : null;
     }
 }

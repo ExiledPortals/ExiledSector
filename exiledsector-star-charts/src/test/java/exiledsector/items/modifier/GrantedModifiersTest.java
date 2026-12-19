@@ -3,7 +3,7 @@ package exiledsector.items.modifier;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
@@ -33,10 +33,10 @@ class GrantedModifiersTest {
                 .put(HullItemRows.modifierRow(GROUNDED, "prefix", "EMP_DAMAGE_TAKEN_PERCENT:-25:-25", "Grounded"))
                 .put(HullItemRows.modifierRow(PLAIN_PREFIX, "prefix", "TIMEFLOW_PERCENT:3:5", "Plain")));
         ItemDefinitions.register(List.of(
-                TestItemDefinition.definition(BASE, ItemKind.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
+                TestItemDefinition.definition(BASE, HullItemType.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
                         .suffixes(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT")).build(),
-                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "ARMOR_PERCENT", 4f, 6f, 1f)).build()));
-        ModifierSources.reserve(GROUNDED, "test_owner", ItemKind.sectionItemTypes());
+                TestItemDefinition.definition(RELIC, HullItemType.BRIDGE).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "ARMOR_PERCENT", 4f, 6f, 1f)).build()));
+        ModifierSources.reserve(GROUNDED, "test_owner", HullItemType.sections());
     }
 
     private static PoolEntry prefix(String effectName) {

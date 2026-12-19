@@ -85,7 +85,7 @@ class MasterSchematicTest {
         assertEquals(3, MasterSchematic.STACK_ABSORBER.absorb(store, cargo, schematics));
         assertEquals(3, store.masterSchematicCount());
         verify(cargo).removeStack(schematics);
-        assertNull(MasterSchematic.STACK_ABSORBER.absorb(store, cargo, stack(RefitSchematic.STANDARD.toSpecialItem(), 1f)));
+        assertNull(MasterSchematic.STACK_ABSORBER.absorb(store, cargo, stack(new SpecialItemData("exiledSector_refit_schematic", null), 1f)));
     }
 
     @Test

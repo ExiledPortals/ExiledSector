@@ -33,6 +33,7 @@ final class SocketTutorial {
         return new Tutorial(ID, VERSION, List.of(
                 step("socketItems", () -> chrome.socketItemsBounds(screen.mode())),
                 nodeStep("sockets", SkillTier.SOCKET),
+                step("hullItems", () -> chrome.socketItemsBounds(screen.mode())),
                 nodeStep("stableLocations", SkillTier.STABLE_LOCATION),
                 step("hyperspace", () -> volumeBounds(SkillTags.CORE_VOLUME)).onEntering(screen::enterHyperspace),
                 step("volumes", () -> volumeBounds(EXAMPLE_VOLUME))));

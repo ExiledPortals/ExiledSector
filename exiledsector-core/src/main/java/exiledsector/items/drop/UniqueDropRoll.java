@@ -44,7 +44,7 @@ public final class UniqueDropRoll {
     private static float highestChance(ToDoubleFunction<DropType> chanceOf) {
         float highest = Math.max((float) chanceOf.applyAsDouble(DropType.ITEM), (float) chanceOf.applyAsDouble(DropType.HULL_ITEM));
         for (DropType type : DropType.values()) {
-            if (type.itemKind() != null) {
+            if (type.dropsHullItems()) {
                 highest = Math.max(highest, (float) chanceOf.applyAsDouble(type));
             }
         }

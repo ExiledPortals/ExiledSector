@@ -1,7 +1,7 @@
 package exiledsector.loot;
 
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import org.junit.jupiter.api.Test;
@@ -33,13 +33,13 @@ class DropTypeTest {
 
     @Test
     void theNineSectionsSitUnderHullItemsAndEveryItemKindHasItsOwnNode() {
-        for (ItemKind kind : ItemKind.values()) {
-            DropType type = DropType.forItemKind(kind);
-            assertEquals(kind, type.itemKind());
-            assertEquals(kind.fitsSection(), type.isSection(), kind.name());
-            assertEquals(kind.fitsSection() ? DropType.HULL_ITEM : DropType.ITEM, type.parent(), kind.name());
+        for (HullItemType kind : HullItemType.values()) {
+            DropType type = DropType.forHullItemType(kind);
+            assertTrue(type.dropsHullItems());
+            assertEquals(kind.isSection(), type.isSection(), kind.name());
+            assertEquals(kind.isSection() ? DropType.HULL_ITEM : DropType.ITEM, type.parent(), kind.name());
         }
-        assertNull(DropType.forItemKind(null));
+        assertNull(DropType.forHullItemType(null));
     }
 
     @Test
@@ -54,11 +54,11 @@ class DropTypeTest {
 
     @Test
     void aDefinitionReadsItsKindsNodeOrTheHullItemNodeOrTheRoot() {
-        assertEquals(DropType.BRIDGE, DropType.forDefinition(definition(ItemKind.BRIDGE)));
-        assertEquals(DropType.SUBROUTINE, DropType.forDefinition(definition(ItemKind.SUBROUTINE)));
+        assertEquals(DropType.BRIDGE, DropType.forDefinition(definition(HullItemType.BRIDGE)));
+        assertEquals(DropType.SUBROUTINE, DropType.forDefinition(definition(HullItemType.SUBROUTINE)));
     }
 
-    private static ItemDefinition definition(ItemKind kind) {
+    private static ItemDefinition definition(HullItemType kind) {
         return TestItemDefinition.definition("test_" + kind.name(), kind).build();
     }
 

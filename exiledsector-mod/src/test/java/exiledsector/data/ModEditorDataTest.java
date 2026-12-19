@@ -47,7 +47,7 @@ class ModEditorDataTest {
     private static final String ITEM_DEFINITIONS = "exiledsector/items/ItemDefinitions.java";
     private static final String ITEM_DEFINITION = "exiledsector/items/ItemDefinition.java";
     private static final String SUBROUTINE_DEFINITIONS = "exiledsector/items/subroutine/SubroutineDefinitions.java";
-    private static final String HULL_ITEM = "exiledsector/items/hull/HullItem.java";
+    private static final String SECTION_ITEM = "exiledsector/items/hull/SectionItem.java";
     private static final String HULL_ITEM_IMPLICITS = "exiledsector/items/modifier/ItemImplicits.java";
     private static final String ITEM_MODIFIERS = "exiledsector/items/modifier/ItemModifiers.java";
     private static final String STAR_CHART_DEFINITIONS = "exiledsector/items/starchart/StarChartDefinitions.java";
@@ -56,12 +56,12 @@ class ModEditorDataTest {
     private static final String CORRUPTION_IMPLICIT_POOL = "exiledsector/items/modifier/CorruptionImplicitPool.java";
     private static final String STAR_CHART_ITEMS = "exiledsector/items/starchart/StarChartItems.java";
     private static final String WORMHOLE_ANCHOR_DEFINITIONS = "exiledsector/items/anchor/WormholeAnchorDefinitions.java";
-    private static final String DOCTRINE_ARCHIVES = "exiledsector/items/subroutine/doctrine/DoctrineArchives.java";
+    private static final String DOCTRINE_ARCHIVES = "exiledsector/items/doctrine/DoctrineArchives.java";
     private static final String MODSPEC_CACHES = "exiledsector/items/subroutine/ModspecCaches.java";
     private static final String UNIQUE_SUBROUTINE_RADII = "exiledsector/items/subroutine/UniqueSubroutineRadii.java";
 
     private static final List<String> LOADERS = List.of(TYPE_LOADER, TREE_LOADER, TREE_LAYOUT_READER, DECORATION_LOADER, ATLAS_TREE_DATA, ITEM_DEFINITIONS, ITEM_DEFINITION, SUBROUTINE_DEFINITIONS,
-            HULL_ITEM, HULL_ITEM_IMPLICITS, ITEM_MODIFIERS, STAR_CHART_DEFINITIONS, STAR_CHART_IMPLICITS, STAR_CHART_ITEMS,
+            SECTION_ITEM, HULL_ITEM_IMPLICITS, ITEM_MODIFIERS, STAR_CHART_DEFINITIONS, STAR_CHART_IMPLICITS, STAR_CHART_ITEMS,
             WORMHOLE_ANCHOR_DEFINITIONS, DOCTRINE_ARCHIVES, MODSPEC_CACHES, UNIQUE_SUBROUTINE_RADII, SUBROUTINE_IMPLICITS,
             CORRUPTION_IMPLICIT_POOL);
 
@@ -134,11 +134,11 @@ class ModEditorDataTest {
             new Pin("ship_skill_tree.json hypershunt decoration", DECORATION_LOADER, List.of("parseHypershunt", "parseOrbit"), orbitingDecoration("HYPERSHUNT"), true),
             new Pin("subroutines.csv and hull_items.csv row key", ITEM_DEFINITIONS, List.of("load"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS"), new EditorSource(ITEM_DEFINITIONS_MODEL, "HULL_ITEM_COLUMNS")), true),
-            new Pin("subroutines.csv columns", SUBROUTINE_DEFINITIONS, List.of("parse"),
+            new Pin("subroutines.csv columns", SUBROUTINE_DEFINITIONS, List.of("parse", "isDoctrineArchiveRow"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS")), true),
             new Pin("subroutines.csv shared item columns", ITEM_DEFINITION, List.of("definitionId", "parseShared", "parseCommon", "parseBasics"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS")), true),
-            new Pin("hull_items.csv columns", HULL_ITEM, List.of("parseDefinition"),
+            new Pin("hull_items.csv columns", SECTION_ITEM, List.of("parseDefinition"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "HULL_ITEM_COLUMNS")), true),
             new Pin("hull_items.csv shared item columns", ITEM_DEFINITION, List.of("parseItemPools", "parsePools", "definitionId", "parseShared", "parseCommon",
                     "parseBasics"),

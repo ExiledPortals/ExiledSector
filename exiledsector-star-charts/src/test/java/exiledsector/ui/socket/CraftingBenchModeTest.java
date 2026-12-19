@@ -85,17 +85,9 @@ class CraftingBenchModeTest {
     }
 
     @Test
-    void theHullItemsOnlyBayHidesWormholeOpening() {
-        CraftingBench.openHullItemsOnly(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
-
-        assertEquals(BenchMode.HULL_ITEMS, openedMode.get());
-        assertNull(benchListener.get().openTarget());
-    }
-
-    @Test
-    void theHullItemsOnlyBayLoadsTheItemItWasOpenedWith() {
+    void aBayLoadsTheItemItIsGiven() {
         Item benchItem = mock(Item.class);
-        CraftingBench bay = CraftingBench.openHullItemsOnly(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
+        CraftingBench bay = CraftingBench.open(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
 
         bay.load(benchItem);
 
@@ -104,7 +96,7 @@ class CraftingBenchModeTest {
 
     @Test
     void aClosedBayLoadsNothing() {
-        CraftingBench bay = CraftingBench.openHullItemsOnly(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
+        CraftingBench bay = CraftingBench.open(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, item -> null, bayListener);
         bay.close();
 
         bay.load(mock(Item.class));

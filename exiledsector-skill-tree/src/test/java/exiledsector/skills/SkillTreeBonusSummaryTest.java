@@ -40,7 +40,7 @@ class SkillTreeBonusSummaryTest {
     }
 
     private Summary summary(HullSize hullSize) {
-        return SkillTreeBonusSummary.of(data, hullSize, 1f, List.of(), StatBaseline.NONE, DiminishingReturns.OFF);
+        return SkillTreeBonusSummary.of(data, hullSize, 1f, 0, StatBaseline.NONE, DiminishingReturns.OFF);
     }
 
     private static List<String> texts(Summary summary) {

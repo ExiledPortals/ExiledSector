@@ -9,7 +9,7 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.LuckyRolls;
@@ -55,9 +55,9 @@ class StormLootTest {
                 .put(modifierRow(CHARGED, "ARMOR_PERCENT:3:5", "Charged"))
                 .put(modifierRow(PLASMATIC, "SHIELD_UPKEEP_MULT:-20:-15", "Plasmatic")));
         ItemDefinitions.register(List.of(
-                definition(BRIDGE, ItemKind.BRIDGE, false),
-                definition(EMITTER, ItemKind.SHIELD_GENERATOR, false),
-                definition(RELIC, ItemKind.BRIDGE, true)));
+                definition(BRIDGE, HullItemType.BRIDGE, false),
+                definition(EMITTER, HullItemType.SHIELD_GENERATOR, false),
+                definition(RELIC, HullItemType.BRIDGE, true)));
         BiomeModifiers.register(new JSONArray()
                 .put(biomeRow(CHRONAL, RIFT, "bridge"))
                 .put(biomeRow(CHARGED, BELT, "bridge"))
@@ -72,7 +72,7 @@ class StormLootTest {
         return new JSONObject().put("modifier", modifierId).put("biome", biomeId).put("item", item);
     }
 
-    private static ItemDefinition definition(String id, ItemKind kind, boolean unique) {
+    private static ItemDefinition definition(String id, HullItemType kind, boolean unique) {
         TestItemDefinition definition = TestItemDefinition.definition(id, kind);
         return (unique ? definition.unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "HULL_PERCENT", 4f, 6f, 1f))
                 : definition.prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f))).build();

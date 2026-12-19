@@ -38,9 +38,10 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipOpBudget;
 import exiledsector.skills.progression.SkillNodeOpCost;
+import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.ui.refit.ShipEditSession;
 
@@ -226,6 +227,10 @@ final class NodeAllocator {
 
     String shipId() {
         return fleetMember.getId();
+    }
+
+    ShipProfile currentFit() {
+        return shipEdit.currentFit();
     }
 
     int opCostPerNode() {

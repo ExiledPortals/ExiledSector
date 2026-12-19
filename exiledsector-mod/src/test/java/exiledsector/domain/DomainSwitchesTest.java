@@ -5,7 +5,6 @@ import exiledsector.effects.ShipEffectSources;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.hull.HullUpgradeEffectSource;
 import exiledsector.items.hull.HullUpgradeLootSource;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.loot.FleetDifficulties;
@@ -14,8 +13,6 @@ import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.testkit.TestLuna;
-import exiledsector.ui.inspect.ShipSummaryParts;
-import exiledsector.ui.section.SectionShipSummary;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -27,22 +24,18 @@ import static org.mockito.Mockito.mock;
 class DomainSwitchesTest {
 
     @Test
-    void switchingTheSkillTreeOffDropsItsAndItsHullItemsEffectsLootAndSummaryUntilItIsSwitchedBackOn() {
+    void switchingTheSkillTreeOffDropsItsEffectsAndItsAndItsHullItemsLootUntilItIsSwitchedBackOn() {
         switchSkillTree(false);
 
         assertFalse(ShipEffectSources.all().contains(SkillTreeEffectSource.INSTANCE));
-        assertFalse(ShipEffectSources.all().contains(HullUpgradeEffectSource.INSTANCE));
         assertFalse(LootSources.all().contains(SkillTreeLootSource.INSTANCE));
         assertFalse(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
-        assertFalse(ShipSummaryParts.all().contains(SectionShipSummary.INSTANCE));
 
         switchSkillTree(true);
 
         assertTrue(ShipEffectSources.all().contains(SkillTreeEffectSource.INSTANCE));
-        assertTrue(ShipEffectSources.all().contains(HullUpgradeEffectSource.INSTANCE));
         assertTrue(LootSources.all().contains(SkillTreeLootSource.INSTANCE));
         assertTrue(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
-        assertTrue(ShipSummaryParts.all().contains(SectionShipSummary.INSTANCE));
     }
 
     @Test

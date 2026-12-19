@@ -15,7 +15,7 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.items.Item;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.items.subroutine.doctrine.DoctrineLayer;
+import exiledsector.items.doctrine.DoctrineLayer;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;

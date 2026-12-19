@@ -2,14 +2,15 @@ package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.items.HullItemSocketLimits;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
-import exiledsector.items.subroutine.doctrine.DoctrineRewriter;
+import exiledsector.items.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineRewriter;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.AllocationCheck;
@@ -78,7 +79,7 @@ class RadiusUniquesTest {
                 .put(unique(MEEK, "RADIUS_SMALL_NODE_EFFECT_PERCENT:100:100"))
                 .put(unique(LEAP, "RADIUS_NODES_ALLOCATE_UNCONNECTED:1:1"))
                 .put(unique(CHAOTIC, "RADIUS_NOTABLES_COPY_OUTSIDE_NOTABLES:1:1"))
-                .put(ItemFixtures.subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE)));
+                .put(ItemFixtures.doctrineArchiveRow(DOCTRINE)));
         socketTree.loadUniqueRadii(new JSONArray().put(radius(MEEK, "extra_large")).put(radius(LEAP, "extra_large")).put(radius(CHAOTIC, "large")));
     }
 
@@ -217,7 +218,7 @@ class RadiusUniquesTest {
         ShipSkillData data = shipWith(CHAOTIC);
         ShipTrees.allocate(data, secondSocket, 0);
 
-        assertTrue(SubroutineSocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(DOCTRINE), 9L), secondSocket.getId(), data.getSocketedItems()));
-        assertFalse(SubroutineSocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(MEEK), 9L), secondSocket.getId(), data.getSocketedItems()));
+        assertTrue(HullItemSocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(DOCTRINE), 9L), secondSocket.getId(), data.getSocketedItems()));
+        assertFalse(HullItemSocketLimits.limitReached(ItemStore.get().add(ItemDefinitions.get(MEEK), 9L), secondSocket.getId(), data.getSocketedItems()));
     }
 }

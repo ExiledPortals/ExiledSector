@@ -48,7 +48,7 @@ public final class ItemDataIntegrity {
     static final String HYBRID_ID_PREFIX = "HYBRID_";
     public static final int FIRST_DATA_LINE = 2;
     static final String TAG_BESIDE_ANCESTOR = " beside its ancestor ";
-    private static final List<ModifierScope> UNIQUE_SCOPES = List.of(ModifierScope.HULL_ITEM, ModifierScope.UNIQUE_SUBROUTINE);
+    private static final List<ModifierScope> UNIQUE_SCOPES = List.of(ModifierScope.SECTION_ITEM, ModifierScope.UNIQUE_SUBROUTINE);
     private static final Logger LOG = Logger.getLogger(ItemDataIntegrity.class);
     private static final DomainContributions<ItemDataRules> RULES = DomainContributions.fromEveryDomain(ExiledSectorDomain::itemDataRules);
 
@@ -72,11 +72,11 @@ public final class ItemDataIntegrity {
     }
 
     static List<ItemDataRules> rules() {
-        return RULES.all().stream().sorted(Comparator.comparing(ItemDataRules::type)).toList();
+        return RULES.all().stream().sorted(Comparator.comparing(ItemDataRules::scope)).toList();
     }
 
-    private static ItemDataRules rulesFor(ItemType type) {
-        return RULES.all().stream().filter(rules -> rules.type() == type).findFirst().orElse(null);
+    private static ItemDataRules rulesFor(ModifierScope scope) {
+        return RULES.all().stream().filter(rules -> rules.scope() == scope).findFirst().orElse(null);
     }
 
     public static void logLoaded() {
@@ -332,14 +332,14 @@ public final class ItemDataIntegrity {
         }
     }
 
-    public void checkDefinitions(JSONArray rows, String file, ItemType itemType) throws JSONException {
-        ItemDataRules rules = rulesFor(itemType);
+    public void checkDefinitions(JSONArray rows, String file, ModifierScope scope) throws JSONException {
+        ItemDataRules rules = rulesFor(scope);
         forEachIdRow(rows, file, "id", (line, definitionId, row, firstUse) -> {
             String otherSource = definitionSourcesById.putIfAbsent(definitionId, file);
             if (firstUse && otherSource != null) {
                 error(file, line, "id " + definitionId + " is already used in " + otherSource);
             }
-            if (itemType == ItemType.HULL_ITEM) {
+            if (scope == ModifierScope.SECTION_ITEM) {
                 checkSection(file, line, definitionId, ModCsv.text(row, "section"));
             }
             if (rules != null) {
@@ -358,7 +358,7 @@ public final class ItemDataIntegrity {
                     error(file, line, definitionId + " is unique, so its modifiers belong in " + ItemDefinition.UNIQUE_LINES_COLUMN
                             + ", not in prefixes or suffixes");
                 }
-                checkPool(file, line, definitionId, linesText, ModifierSlot.UNIQUE, itemType, true, pool);
+                checkPool(file, line, definitionId, linesText, ModifierSlot.UNIQUE, scope, true, pool);
                 if (pool.isEmpty()) {
                     error(file, line, definitionId + " is unique but has no " + ItemDefinition.UNIQUE_LINES_COLUMN);
                 }
@@ -367,8 +367,8 @@ public final class ItemDataIntegrity {
             if (!linesText.isEmpty()) {
                 error(file, line, definitionId + " lists " + ItemDefinition.UNIQUE_LINES_COLUMN + ", but only uniques have them");
             }
-            checkPool(file, line, definitionId, prefixesText, ModifierSlot.PREFIX, itemType, false, pool);
-            checkPool(file, line, definitionId, suffixesText, ModifierSlot.SUFFIX, itemType, false, pool);
+            checkPool(file, line, definitionId, prefixesText, ModifierSlot.PREFIX, scope, false, pool);
+            checkPool(file, line, definitionId, suffixesText, ModifierSlot.SUFFIX, scope, false, pool);
             if (pool.isEmpty()) {
                 error(file, line, definitionId + " has no prefixes or suffixes");
             }
@@ -376,8 +376,8 @@ public final class ItemDataIntegrity {
     }
 
     private void checkSection(String file, int line, String definitionId, String sectionId) {
-        ItemKind kind = ItemKind.byIdOrNull(sectionId);
-        if (kind == null || kind.type() != ItemType.HULL_ITEM) {
+        HullItemType kind = HullItemType.byIdOrNull(sectionId);
+        if (kind == null || !kind.isSection()) {
             error(file, line, definitionId + " has section \"" + sectionId + "\", which is not a ship section");
         }
     }
@@ -390,7 +390,7 @@ public final class ItemDataIntegrity {
         }
     }
 
-    private void checkPool(String file, int line, String definitionId, String poolText, ModifierSlot slot, ItemType itemType, boolean unique,
+    private void checkPool(String file, int line, String definitionId, String poolText, ModifierSlot slot, ModifierScope scope, boolean unique,
                            List<ModifierRow> pool) {
         for (String entryText : CsvRows.entries(poolText)) {
             if (!ItemModifiers.isReference(entryText)) {
@@ -410,9 +410,9 @@ public final class ItemDataIntegrity {
                 checkWeight(file, line, definitionId, entryText, reference.weightText());
             }
             if (reference.tierText() != null) {
-                checkTierGate(file, line, definitionId, entryText, reference.tierText(), itemType);
+                checkTierGate(file, line, definitionId, entryText, reference.tierText(), scope);
             }
-            ModifierRow modifier = referencedModifier(file, line, definitionId, reference.id(), slot, ModifierScope.of(itemType));
+            ModifierRow modifier = referencedModifier(file, line, definitionId, reference.id(), slot, scope);
             if (modifier == null) {
                 continue;
             }
@@ -424,8 +424,8 @@ public final class ItemDataIntegrity {
         }
     }
 
-    private void checkTierGate(String file, int line, String definitionId, String entryText, String tierText, ItemType itemType) {
-        ItemDataRules rules = rulesFor(itemType);
+    private void checkTierGate(String file, int line, String definitionId, String entryText, String tierText, ModifierScope scope) {
+        ItemDataRules rules = rulesFor(scope);
         if (rules != null) {
             rules.checkTierGate(this, file, line, definitionId, entryText, tierText);
         } else {
@@ -462,7 +462,7 @@ public final class ItemDataIntegrity {
 
     private static String modifierFileFor(ModifierScope scope) {
         for (ItemDataRules rules : rules()) {
-            if (rules.modifierFile() != null && ModifierScope.of(rules.type()) == scope) {
+            if (rules.modifierFile() != null && rules.scope() == scope) {
                 return rules.modifierFile();
             }
         }
@@ -485,8 +485,8 @@ public final class ItemDataIntegrity {
         ModCsv.forEach(rows, (index, row) -> {
             int line = index + FIRST_DATA_LINE;
             String typeId = ModCsv.text(row, "section");
-            ItemKind type = ItemKind.byIdOrNull(typeId);
-            if (type == null || !type.fitsSection()) {
+            HullItemType type = HullItemType.byIdOrNull(typeId);
+            if (type == null || !type.isSection()) {
                 error(file, line, "\"" + typeId + "\" is not a ship section");
             }
             Integer earlierLine = linesByType.putIfAbsent(typeId, line);
@@ -495,18 +495,18 @@ public final class ItemDataIntegrity {
             }
             List<ModifierRow> implicits = new ArrayList<>();
             for (String entryText : CsvRows.entries(ModCsv.text(row, "implicits"))) {
-                checkImplicitEntry(file, line, typeId, entryText, implicits, ItemType.HULL_ITEM);
+                checkImplicitEntry(file, line, typeId, entryText, implicits, ModifierScope.SECTION_ITEM);
             }
         });
     }
 
-    public void checkCorruptionPool(JSONArray rows, String file, String poolName, ItemType itemType) throws JSONException {
+    public void checkCorruptionPool(JSONArray rows, String file, String poolName, ModifierScope scope) throws JSONException {
         List<ModifierRow> baseImplicits = new ArrayList<>();
         Set<String> listedIds = new HashSet<>();
         ModCsv.forEach(rows, (index, row) -> {
             int line = index + FIRST_DATA_LINE;
             int implicitsBefore = baseImplicits.size();
-            checkImplicitEntry(file, line, poolName, ModCsv.text(row, CorruptionImplicitPool.IMPLICIT_COLUMN), baseImplicits, itemType);
+            checkImplicitEntry(file, line, poolName, ModCsv.text(row, CorruptionImplicitPool.IMPLICIT_COLUMN), baseImplicits, scope);
             if (baseImplicits.size() == implicitsBefore) {
                 return;
             }
@@ -529,12 +529,12 @@ public final class ItemDataIntegrity {
                     }
                     continue;
                 }
-                checkCorruptionTier(file, line, poolName, itemType, base, tier, overrideText, listedIds);
+                checkCorruptionTier(file, line, poolName, scope, base, tier, overrideText, listedIds);
             }
         });
     }
 
-    private void checkCorruptionTier(String file, int line, String poolName, ItemType itemType, ModifierRow base, CorruptionTier tier, String overrideText,
+    private void checkCorruptionTier(String file, int line, String poolName, ModifierScope scope, ModifierRow base, CorruptionTier tier, String overrideText,
                                      Set<String> listedIds) {
         if (overrideText.isEmpty()) {
             String generatedId = tier.generatedId(base.id());
@@ -549,7 +549,7 @@ public final class ItemDataIntegrity {
             return;
         }
         String overrideId = ModifierReference.parse(overrideText).id();
-        ModifierRow override = referencedModifier(file, line, poolName, overrideId, ModifierSlot.IMPLICIT, ModifierScope.of(itemType));
+        ModifierRow override = referencedModifier(file, line, poolName, overrideId, ModifierSlot.IMPLICIT, scope);
         if (override == null) {
             return;
         }
@@ -592,7 +592,7 @@ public final class ItemDataIntegrity {
                     .filter(Objects::nonNull).forEach(implicits::add);
             int ownCount = implicits.size();
             for (String entryText : CsvRows.entries(ModCsv.text(row, PrototypeImplicits.IMPLICITS_COLUMN))) {
-                checkImplicitEntry(file, line, baseId, entryText.trim(), implicits, ItemType.HULL_ITEM);
+                checkImplicitEntry(file, line, baseId, entryText.trim(), implicits, ModifierScope.SECTION_ITEM);
             }
             if (implicits.size() == ownCount) {
                 error(file, line, baseId + " has no prototype implicits");
@@ -606,7 +606,7 @@ public final class ItemDataIntegrity {
         });
     }
 
-    public void checkImplicitEntry(String file, int line, String typeId, String entryText, List<ModifierRow> implicits, ItemType itemType) {
+    public void checkImplicitEntry(String file, int line, String typeId, String entryText, List<ModifierRow> implicits, ModifierScope scope) {
         if (entryText.isEmpty()) {
             return;
         }
@@ -619,7 +619,7 @@ public final class ItemDataIntegrity {
             error(file, line, typeId + " entry \"" + entryText + "\" has a weight, but implicits always roll");
             return;
         }
-        ModifierRow implicit = referencedModifier(file, line, typeId, reference.id(), ModifierSlot.IMPLICIT, ModifierScope.of(itemType));
+        ModifierRow implicit = referencedModifier(file, line, typeId, reference.id(), ModifierSlot.IMPLICIT, scope);
         if (implicit == null) {
             return;
         }

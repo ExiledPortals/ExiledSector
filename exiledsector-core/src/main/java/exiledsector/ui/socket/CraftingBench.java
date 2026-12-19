@@ -35,7 +35,6 @@ public final class CraftingBench {
     private BenchSideBySide sideBySide;
     private BenchMode benchMode = BenchMode.HULL_ITEMS;
     private BenchModeSupport.OpenTarget openTarget;
-    private boolean hullItemsOnly;
     private boolean drawer;
     private boolean closing;
     private Item craftedItem;
@@ -51,14 +50,6 @@ public final class CraftingBench {
     public static CraftingBench open(CustomPanelAPI hostPanel, SocketPanelPlacement area, Function<Item, String> installedShipLookup,
                                        Listener bayListener) {
         CraftingBench bay = new CraftingBench(hostPanel, installedShipLookup, bayListener);
-        bay.layOut(area);
-        return bay;
-    }
-
-    public static CraftingBench openHullItemsOnly(CustomPanelAPI hostPanel, SocketPanelPlacement area, Function<Item, String> installedShipLookup,
-                                                    Listener bayListener) {
-        CraftingBench bay = new CraftingBench(hostPanel, installedShipLookup, bayListener);
-        bay.hullItemsOnly = true;
         bay.layOut(area);
         return bay;
     }
@@ -159,7 +150,7 @@ public final class CraftingBench {
 
             @Override
             public BenchModeSupport.OpenTarget openTarget() {
-                return hullItemsOnly ? null : openTarget;
+                return openTarget;
             }
 
             @Override
@@ -248,7 +239,7 @@ public final class CraftingBench {
             picker = BenchModes.of(benchMode).pickerSession();
         }
         if (picker == null) {
-            picker = new ItemStoragePicker(item -> installedShipLookup.apply(item), hullItemsOnly || BenchModes.of(benchMode).pickerShowsSectionItemsOnly(openTarget));
+            picker = new ItemStoragePicker(item -> installedShipLookup.apply(item), BenchModes.of(benchMode).pickerShowsSectionItemsOnly(openTarget));
         }
         picker.open(hostPanel, placement, benchPanel == null ? null : benchPanel.loaded(), new BenchModeSupport.PickerListener() {
             @Override

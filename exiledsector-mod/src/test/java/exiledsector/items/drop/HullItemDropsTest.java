@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import exiledsector.items.ItemData;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
@@ -46,12 +46,11 @@ class HullItemDropsTest {
     void hullItemRollsKeepTheirSalvageShareOfTheSiteCascadeAndOnlyDrawHullItemBasics() {
         Random random = new Random(5L);
         int[] itemCounts = new int[3];
-        int schematicCount = 0;
         for (int i = 0; i < TRIALS; i++) {
             Loot loot = rollHullItemLoot("station", random, ItemChances.BASE);
             itemCounts[loot.items().size()]++;
-            schematicCount += loot.schematics().size();
             for (ItemData item : loot.items()) {
+                assertTrue(loot.schematics().isEmpty());
                 assertTrue(Set.of("bridge_basic", "emitter_basic").contains(item.definitionId()), item.definitionId());
             }
         }
@@ -61,7 +60,6 @@ class HullItemDropsTest {
         assertEquals(0.5 * lost + 0.5 * lost * lost, itemCounts[0] / (double) TRIALS, 0.02);
         assertEquals(0.5 * kept + 0.5 * 2 * kept * lost, itemCounts[1] / (double) TRIALS, 0.02);
         assertEquals(0.5 * kept * kept, itemCounts[2] / (double) TRIALS, 0.02);
-        assertEquals(HullItemDrops.REFIT_SCHEMATIC_SALVAGE_SHARE, schematicCount / (double) TRIALS, 0.02);
     }
 
     @Test
@@ -78,30 +76,30 @@ class HullItemDropsTest {
     @Test
     void basicsArePickedTypeFirstSoEveryTypeWithABasicIsEquallyLikely() {
         Random random = new Random(1L);
-        Map<ItemKind, Integer> counts = new HashMap<>();
+        Map<HullItemType, Integer> counts = new HashMap<>();
         for (int i = 0; i < TRIALS; i++) {
-            counts.merge(DroppableDefinitions.pickHullItemBasic(random).kind(), 1, Integer::sum);
+            counts.merge(DroppableDefinitions.pickHullItemBasic(random).hullItemType(), 1, Integer::sum);
         }
 
-        assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.SHIELD_GENERATOR), counts.keySet());
-        assertEquals(0.5, counts.get(ItemKind.BRIDGE) / (double) TRIALS, 0.02);
-        assertNull(DroppableDefinitions.pickBasicOfKind(ItemKind.PHASE_COIL, random));
+        assertEquals(Set.of(HullItemType.BRIDGE, HullItemType.SHIELD_GENERATOR), counts.keySet());
+        assertEquals(0.5, counts.get(HullItemType.BRIDGE) / (double) TRIALS, 0.02);
+        assertNull(DroppableDefinitions.pickBasicOfKind(HullItemType.PHASE_COIL, random));
     }
 
     @Test
     void aSectionsQuantityAddsOnlyItsOwnTypeByItsPercent() {
         Random random = new Random(3L);
         ItemChances bridgeBonus = ItemChances.BASE.plusPercent(DropType.BRIDGE, 40f);
-        Map<ItemKind, Integer> counts = new HashMap<>();
+        Map<HullItemType, Integer> counts = new HashMap<>();
         for (int i = 0; i < TRIALS; i++) {
             for (ItemData item : rollHullItemLoot("station", random, bridgeBonus).items()) {
-                counts.merge(item.definition().kind(), 1, Integer::sum);
+                counts.merge(item.definition().hullItemType(), 1, Integer::sum);
             }
         }
 
         double keptPerType = 1.5 * HullItemDrops.HULL_ITEM_SALVAGE_SHARE / 2;
-        assertEquals(keptPerType, counts.get(ItemKind.SHIELD_GENERATOR) / (double) TRIALS, 0.03);
-        assertEquals(keptPerType * 1.4, counts.get(ItemKind.BRIDGE) / (double) TRIALS, 0.03);
+        assertEquals(keptPerType, counts.get(HullItemType.SHIELD_GENERATOR) / (double) TRIALS, 0.03);
+        assertEquals(keptPerType * 1.4, counts.get(HullItemType.BRIDGE) / (double) TRIALS, 0.03);
     }
 
     @Test
@@ -110,7 +108,7 @@ class HullItemDropsTest {
 
         assertEquals(rollHullItemLoot("station", new Random(4L), ItemChances.BASE).items(),
                 rollHullItemLoot("station", new Random(4L), phaseCoilBonus).items());
-        assertFalse(DroppableDefinitions.hasDroppableBasic(ItemKind.PHASE_COIL));
+        assertFalse(DroppableDefinitions.hasDroppableBasic(HullItemType.PHASE_COIL));
     }
 
     @Test

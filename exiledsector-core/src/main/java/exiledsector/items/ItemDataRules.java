@@ -12,7 +12,7 @@ import java.util.Set;
 
 public interface ItemDataRules {
 
-    ItemType type();
+    ModifierScope scope();
 
     default String modifierFile() {
         return null;

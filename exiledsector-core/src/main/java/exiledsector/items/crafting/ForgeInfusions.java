@@ -73,7 +73,7 @@ public final class ForgeInfusions {
 
     private static Block block(Item item, ItemDefinition definition, Source source, String modifierId) {
         Modifier modifier = modifierId == null ? null : ItemModifiers.get(modifierId);
-        if (modifier == null || !modifier.slot().isAffix() || !ItemModifiers.itemTypes(modifierId).contains(definition.type())) {
+        if (modifier == null || !modifier.slot().isAffix() || !ItemModifiers.rollsOn(modifierId, definition)) {
             return Block.NONE;
         }
         List<RolledModifier> present = item.explicits();
@@ -88,7 +88,7 @@ public final class ForgeInfusions {
         if (!source.hasRoomFor(present, modifierId)) {
             return Block.LIMIT;
         }
-        AffixLayout.Limits limits = AffixLayout.limits(definition.type());
+        AffixLayout.Limits limits = AffixLayout.limits(definition);
         long sameSide = present.stream().filter(rolled -> rolled.slot() == modifier.slot()).count();
         return present.size() >= limits.maxModifiers() || sameSide >= limits.maxPerSide() ? Block.FULL : null;
     }

@@ -1,6 +1,5 @@
 package exiledsector.skills;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -110,15 +109,6 @@ public class ShipSkillData {
         return socketedItems == null ? null : socketedItems.remove(nodeId);
     }
 
-    public int getStoredHullUpgradePoints() {
-        return frameworkPoints;
-    }
-
-    public void setStoredHullUpgradePoints(int storedPoints) {
-        revision++;
-        frameworkPoints = Math.max(0, storedPoints);
-    }
-
     public int getExtraLogisticsSlots() {
         return extraLogisticsSlots;
     }
@@ -141,76 +131,21 @@ public class ShipSkillData {
         return true;
     }
 
-    public List<String> getUnlockedSectionIds() {
-        return unlockedSections == null ? List.of() : Collections.unmodifiableList(unlockedSections);
+    public boolean holdsRetiredHullUpgrades() {
+        return unlockedSections != null || hullItemsBySection != null || frameworkPoints != 0;
     }
 
-    public boolean isSectionUnlocked(String sectionKindId) {
-        return unlockedSections != null && unlockedSections.contains(sectionKindId);
-    }
-
-    public boolean unlockSection(String sectionKindId) {
+    public List<String> clearRetiredHullUpgrades() {
         revision++;
-        if (sectionKindId == null || isSectionUnlocked(sectionKindId)) {
-            return false;
-        }
-        if (unlockedSections == null) unlockedSections = new ArrayList<>();
-        unlockedSections.add(sectionKindId);
-        return true;
-    }
-
-    public void grantUnlockedSection(String sectionKindId) {
-        revision++;
-        if (sectionKindId == null || isSectionUnlocked(sectionKindId)) {
-            return;
-        }
-        frameworkPoints++;
-        if (unlockedSections == null) unlockedSections = new ArrayList<>();
-        unlockedSections.add(sectionKindId);
-    }
-
-    public List<String> clearHullUpgrades() {
-        revision++;
-        List<String> removedItemIds = new ArrayList<>(getSectionItems().values());
+        List<String> sectionItemIds = hullItemsBySection == null ? List.of() : List.copyOf(hullItemsBySection.values());
         unlockedSections = null;
         hullItemsBySection = null;
         frameworkPoints = 0;
-        return removedItemIds;
-    }
-
-    public String lockSection(String sectionKindId) {
-        revision++;
-        if (unlockedSections == null || !unlockedSections.remove(sectionKindId)) {
-            return null;
-        }
-        return hullItemsBySection == null ? null : hullItemsBySection.remove(sectionKindId);
-    }
-
-    public Map<String, String> getSectionItems() {
-        return hullItemsBySection == null ? Map.of() : Collections.unmodifiableMap(hullItemsBySection);
+        return sectionItemIds;
     }
 
     public boolean holdsItem(String itemId) {
-        return getSocketedItems().containsValue(itemId) || getSectionItems().containsValue(itemId);
-    }
-
-    public String getSectionItem(String sectionKindId) {
-        return hullItemsBySection == null ? null : hullItemsBySection.get(sectionKindId);
-    }
-
-    public boolean installInSection(String sectionKindId, String itemId) {
-        revision++;
-        if (!isSectionUnlocked(sectionKindId)) {
-            return false;
-        }
-        if (hullItemsBySection == null) hullItemsBySection = new LinkedHashMap<>();
-        hullItemsBySection.put(sectionKindId, itemId);
-        return true;
-    }
-
-    public String removeFromSection(String sectionKindId) {
-        revision++;
-        return hullItemsBySection == null ? null : hullItemsBySection.remove(sectionKindId);
+        return getSocketedItems().containsValue(itemId);
     }
 
     public void markChanged() {
@@ -310,10 +245,7 @@ public class ShipSkillData {
         copy.paidItemCostIds = paidItemCostIds == null ? null : new LinkedHashMap<>(paidItemCostIds);
         copy.paidItemCostQuantities = paidItemCostQuantities == null ? null : new LinkedHashMap<>(paidItemCostQuantities);
         copy.dormantNodeIds = copyOf(dormantNodeIds);
-        copy.frameworkPoints = frameworkPoints;
         copy.skillTreeUnlocked = skillTreeUnlocked;
-        copy.unlockedSections = unlockedSections == null ? null : new ArrayList<>(unlockedSections);
-        copy.hullItemsBySection = hullItemsBySection == null ? null : new LinkedHashMap<>(hullItemsBySection);
         copy.autoAllocateTemplate = autoAllocateTemplate;
         copy.extraLogisticsSlots = extraLogisticsSlots;
         return copy;
@@ -379,9 +311,8 @@ public class ShipSkillData {
     }
 
     public boolean isBlank() {
-        return allocatedNodeIds.isEmpty() && getDormantNodeIds().isEmpty() && level == 0 && xp == 0f && bankedFreeAllocations == 0 && frameworkPoints == 0
-                && !skillTreeUnlocked && extraLogisticsSlots == 0 && (unlockedSections == null || unlockedSections.isEmpty())
-                && (hullItemsBySection == null || hullItemsBySection.isEmpty()) && (integratedNodeIds == null || integratedNodeIds.isEmpty())
+        return allocatedNodeIds.isEmpty() && getDormantNodeIds().isEmpty() && level == 0 && xp == 0f && bankedFreeAllocations == 0
+                && !skillTreeUnlocked && extraLogisticsSlots == 0 && !holdsRetiredHullUpgrades() && (integratedNodeIds == null || integratedNodeIds.isEmpty())
                 && !autoAllocateTemplate;
     }
 

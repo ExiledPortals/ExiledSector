@@ -8,6 +8,7 @@ import exiledsector.DockedStorage;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.items.HullItem;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.IntegrationLines;
 import exiledsector.skills.ResearchStationAccess;
@@ -36,12 +37,13 @@ import exiledsector.skills.TypeAffinity;
 import exiledsector.skills.tags.ModCredit;
 import exiledsector.skills.tags.ThemeTagLine;
 import exiledsector.items.subroutine.RadiusUniques;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
-import exiledsector.items.subroutine.doctrine.DoctrineRewrite;
-import exiledsector.items.subroutine.doctrine.DoctrineText;
+import exiledsector.items.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineRewrite;
+import exiledsector.items.doctrine.DoctrineText;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.Subroutine;
+import exiledsector.items.SocketedHullItemRequirements;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.ui.SkillTreePanelStyle;
@@ -137,6 +139,8 @@ final class SkillTreeNodeTooltipRenderer {
         ItemCostLine costLine = hidden || socketed != null ? null : itemCostLine(node, null, allocation);
         String refusalReason = withoutItemCostRefusal(allocation.refusalReason(node), costLine, () -> allocation.gate().allocation(node));
         List<NodeGrantStatus> socketGrantStatuses = socketed instanceof Subroutine ? allocation.nodeGrantStatuses(node.getId()) : List.of();
+        String unmetHullItemRequirement = socketed instanceof HullItem hullItem && hullItem.hasRequirement()
+                ? SocketedHullItemRequirements.unmetRequirement(skillData, fleetMember.getVariant(), node.getId()) : null;
         boolean affinityTooltip = TypeAffinity.of(effectiveType) != null;
         boolean shipStateTooltip = socketed instanceof WormholeAnchor || affinityTooltip;
         Object shipState = shipStateTooltip ? skillData : "";
@@ -153,7 +157,7 @@ final class SkillTreeNodeTooltipRenderer {
                 socketed == null ? "" : socketed.id(), refusalReason == null ? "" : refusalReason, shipState, shipStateRevision,
                 rewrite == null ? "" : rewrite, radiusLine == null ? "" : radiusLine, tooltipWarning == null ? "" : tooltipWarning,
                 socketGrantStatuses, grantingItem == null ? "" : grantingItem.id(), costLine == null ? "" : costLine, logistics == null ? "" : logistics,
-                integration, station);
+                integration, station, unmetHullItemRequirement == null ? "" : unmetHullItemRequirement);
 
         TextLabel title = tooltipTitles.computeIfAbsent(node.getId(), id -> titleLabel()).refresh(signature, label -> {
             if (socketed != null) {
@@ -168,6 +172,7 @@ final class SkillTreeNodeTooltipRenderer {
                         .withEffect(radiusLine)
                         .withEffect(grantLine(grantingItem))
                         .withLeadingEffect(costText(costLine))
+                        .withLeadingEffect(inactiveHullItemLine(unmetHullItemRequirement))
                         .withLeadingEffects(logistics == null ? List.of() : logistics.lines())
                         .withLeadingEffects(station.leadingLines())
                         .withEffects(station.trailingLines()),
@@ -413,12 +418,12 @@ final class SkillTreeNodeTooltipRenderer {
             if (socketed instanceof WormholeAnchor anchor) {
                 anchor.socketStatusLines(skillData, node.getId()).forEach(statusLine -> lines.add(new DescriptionLine(statusLine, false)));
             }
-            if (socketed instanceof Subroutine subroutine) {
-                StyledText limitLine = subroutine.limitLine();
+            if (socketed instanceof HullItem hullItem && !hullItem.hasRequirement()) {
+                StyledText limitLine = hullItem.limitLine();
                 if (limitLine != null) {
                     lines.add(new DescriptionLine(limitLine, false));
                 }
-                subroutine.kindLines().forEach(kindLine -> lines.add(new DescriptionLine(kindLine, false)));
+                hullItem.kindLines().forEach(kindLine -> lines.add(new DescriptionLine(kindLine, false)));
             }
             HullSize hullSize = fleetMember.getHullSpec().getHullSize();
             List<StyledText> effectLines = socketed instanceof Subroutine subroutine ? subroutine.effectLines(expanded, hullSize, socketGrantStatuses)
@@ -488,6 +493,11 @@ final class SkillTreeNodeTooltipRenderer {
         }
         effects.add(new DescriptionLine(DoctrineText.rewrittenBy(rewrite), false));
         return effects;
+    }
+
+    private static StyledText inactiveHullItemLine(String unmetRequirement) {
+        return unmetRequirement == null ? null
+                : Translation.msg("hullItem.socket.inactive").arg("requirement", HullItem.requirementText(unmetRequirement)).styled();
     }
 
     private static DescriptionLine plainLine(String key) {

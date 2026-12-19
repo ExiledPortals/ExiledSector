@@ -1,8 +1,7 @@
 package exiledsector.ui.section;
 
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.items.ItemKind;
-import exiledsector.items.hull.ShipSection;
+import exiledsector.items.HullItemType;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.cargo.AnimatedItemIcons;
@@ -33,29 +32,25 @@ public final class SectionFlair {
             new Color(0, 0, 0, 190),
             new HoloSocketFrame.ScanLines(0.5f, 3, 0.7f, 0.25f));
     private static final SpriteCache ICONS = new SpriteCache(SectionFlair.class);
-    private static final Map<ShipSection, Color> SECTION_COLORS = new EnumMap<>(ShipSection.class);
+    private static final Map<HullItemType, Color> SECTION_COLORS = new EnumMap<>(HullItemType.class);
 
     static {
-        SECTION_COLORS.put(ShipSection.BRIDGE, new Color(255, 205, 90));
-        SECTION_COLORS.put(ShipSection.CREW_QUARTERS, new Color(120, 220, 170));
-        SECTION_COLORS.put(ShipSection.ENGINE_ROOM, new Color(255, 150, 60));
-        SECTION_COLORS.put(ShipSection.REACTOR, new Color(190, 255, 110));
-        SECTION_COLORS.put(ShipSection.ARMOR_PLATING, new Color(205, 175, 140));
-        SECTION_COLORS.put(ShipSection.WEAPON_MOUNT, new Color(255, 95, 85));
-        SECTION_COLORS.put(ShipSection.SHIELD_GENERATOR, new Color(90, 170, 255));
-        SECTION_COLORS.put(ShipSection.PHASE_COIL, new Color(200, 120, 255));
-        SECTION_COLORS.put(ShipSection.FLIGHT_DECK, new Color(90, 230, 255));
+        SECTION_COLORS.put(HullItemType.BRIDGE, new Color(255, 205, 90));
+        SECTION_COLORS.put(HullItemType.CREW_QUARTERS, new Color(120, 220, 170));
+        SECTION_COLORS.put(HullItemType.ENGINE_ROOM, new Color(255, 150, 60));
+        SECTION_COLORS.put(HullItemType.REACTOR, new Color(190, 255, 110));
+        SECTION_COLORS.put(HullItemType.ARMOR_PLATING, new Color(205, 175, 140));
+        SECTION_COLORS.put(HullItemType.WEAPON_MOUNT, new Color(255, 95, 85));
+        SECTION_COLORS.put(HullItemType.SHIELD_GENERATOR, new Color(90, 170, 255));
+        SECTION_COLORS.put(HullItemType.PHASE_COIL, new Color(200, 120, 255));
+        SECTION_COLORS.put(HullItemType.FLIGHT_DECK, new Color(90, 230, 255));
     }
 
     private SectionFlair() {
     }
 
-    public static Color colorOf(ShipSection section) {
+    public static Color colorOf(HullItemType section) {
         return SECTION_COLORS.getOrDefault(section, Misc.getBasePlayerColor());
-    }
-
-    public static Color colorOf(ItemKind itemType) {
-        return itemType == null ? Misc.getBasePlayerColor() : colorOf(ShipSection.of(itemType));
     }
 
     public static Color inactiveColor() {

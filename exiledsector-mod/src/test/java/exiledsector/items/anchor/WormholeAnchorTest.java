@@ -31,8 +31,6 @@ import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.drop.HullItemDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.ShipSection;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
@@ -112,7 +110,7 @@ class WormholeAnchorTest {
         ItemDefinition hegemony = ItemDefinitions.get(HEGEMONY_ANCHOR);
 
         assertEquals(ItemType.WORMHOLE_ANCHOR, hegemony.type());
-        assertNull(hegemony.kind());
+        assertNull(hegemony.hullItemType());
         assertFalse(hegemony.unique());
         assertTrue(hegemony.pool().isEmpty());
         assertEquals(3, ItemDefinitions.ofType(ItemType.WORMHOLE_ANCHOR).size());
@@ -168,7 +166,7 @@ class WormholeAnchorTest {
                 .put(AnchorRows.row(ItemFixtures.SUBROUTINE, "luddic", "luddic_2")));
 
         assertEquals(List.of("first_hegemony"), ItemDefinitions.ofType(ItemType.WORMHOLE_ANCHOR).stream().map(ItemDefinition::id).toList());
-        assertEquals(ItemType.SUBROUTINE, ItemDefinitions.get(ItemFixtures.SUBROUTINE).type());
+        assertEquals(ItemType.HULL_ITEM, ItemDefinitions.get(ItemFixtures.SUBROUTINE).type());
     }
 
     @Test
@@ -238,7 +236,7 @@ class WormholeAnchorTest {
         }
         verify(cargo, never()).removeItems(Mockito.any(), Mockito.any(), anyFloat());
         assertTrue(CraftingMaterialFamilies.forType(ItemType.WORMHOLE_ANCHOR).isEmpty());
-        assertFalse(ItemTypes.takesCraftingItem(ItemType.WORMHOLE_ANCHOR));
+        assertFalse(ItemTypes.takesCraftingItem(anchor.definition()));
     }
 
     @Test
@@ -263,7 +261,6 @@ class WormholeAnchorTest {
         assertFalse(NodeSocketable.fits(hegemony, socket));
         assertFalse(NodeSocketable.fits(hegemony, exit));
         assertFalse(NodeSocketable.fits(hegemony, null));
-        assertFalse(HullItem.fits(hegemony, ShipSection.BRIDGE));
         assertFalse(NodeSocketable.fits(abyss, stableLocation), "the abyss exit is not in the active tree, as when its volume is off");
         assertTrue(TreeSocketCustody.fitsTreeSocket(hegemony));
         assertTrue(TreeSocketCustody.fitsTreeSocket(abyss));
@@ -279,7 +276,7 @@ class WormholeAnchorTest {
         assertEquals(List.of(), hegemony.statusLines());
         assertEquals(List.of("Leads to the Hegemony volume."), hegemony.effectLines(false).stream().map(StyledText::plain).toList());
         assertEquals(1, abyss.statusLines().size());
-        assertEquals("wormhole anchor", abyss.kindName());
+        assertEquals("wormhole anchor", abyss.typeName());
     }
 
     @Test

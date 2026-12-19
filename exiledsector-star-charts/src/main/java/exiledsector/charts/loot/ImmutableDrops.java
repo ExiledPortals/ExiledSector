@@ -29,7 +29,7 @@ public final class ImmutableDrops {
     }
 
     public static ItemData withChance(ItemData item, float chance) {
-        if (item == null || !item.isHullItem()) {
+        if (item == null || !item.isSectionItem()) {
             return item;
         }
         Random random = Seeds.derived(item.seed(), SEED_SALT);

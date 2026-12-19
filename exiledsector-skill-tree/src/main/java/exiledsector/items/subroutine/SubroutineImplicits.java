@@ -1,8 +1,8 @@
 package exiledsector.items.subroutine;
 
-import exiledsector.items.ItemType;
 import exiledsector.items.modifier.CorruptionImplicitPool;
 import exiledsector.items.modifier.CorruptionTier;
+import exiledsector.items.modifier.ModifierScope;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import org.apache.log4j.Logger;
@@ -13,7 +13,7 @@ public final class SubroutineImplicits {
 
     public static final String DATA_PATH = "data/config/exiledSector/subroutine_corruption_implicits.csv";
     public static final String IMPLICIT_COLUMN = CorruptionImplicitPool.IMPLICIT_COLUMN;
-    private static final CorruptionImplicitPool CORRUPTION_POOL = new CorruptionImplicitPool(DATA_PATH, ItemType.SUBROUTINE,
+    private static final CorruptionImplicitPool CORRUPTION_POOL = new CorruptionImplicitPool(DATA_PATH, ModifierScope.SUBROUTINE,
             Logger.getLogger(SubroutineImplicits.class));
 
     private SubroutineImplicits() {
@@ -27,15 +27,15 @@ public final class SubroutineImplicits {
         return CORRUPTION_POOL.implicits();
     }
 
-    static CorruptionTier tierOf(String modifierId) {
+    public static CorruptionTier tierOf(String modifierId) {
         return CORRUPTION_POOL.tierOf(modifierId);
     }
 
-    static Modifier byId(String modifierId) {
+    public static Modifier byId(String modifierId) {
         return CORRUPTION_POOL.byId(modifierId);
     }
 
-    static ModifierLine line(String effectName) {
+    public static ModifierLine line(String effectName) {
         return CORRUPTION_POOL.line(effectName);
     }
 }

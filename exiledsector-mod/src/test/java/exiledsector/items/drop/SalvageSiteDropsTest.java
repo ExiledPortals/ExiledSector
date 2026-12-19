@@ -10,7 +10,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.Nanoswarm;
@@ -167,7 +167,7 @@ class SalvageSiteDropsTest {
     void basicDrawsNeverPickAUniqueAndUniqueDrawsOnlyPickUniques() {
         Random random = new Random(5L);
         for (int i = 0; i < 200; i++) {
-            assertEquals(MILITARY, DroppableDefinitions.pickBasicOfKind(ItemKind.BRIDGE, random).id());
+            assertEquals(MILITARY, DroppableDefinitions.pickBasicOfKind(HullItemType.BRIDGE, random).id());
             assertEquals("relic", DroppableDefinitions.pickUnique(random, definition -> true).id());
         }
     }

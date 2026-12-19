@@ -63,7 +63,7 @@ class ModspecCachesTest {
                         .put(ModspecCaches.SALVAGE_CHANCE_COLUMN, "1").put(ModspecCaches.DROP_CHANCE_COLUMN, "0.5"))
                 .put(cacheRow(ALWAYS_NODE_CACHE, "1", "1"))
                 .put(ItemFixtures.subroutineRow("plain_cache", SubroutineKind.MODSPEC_CACHE))
-                .put(ItemFixtures.subroutineRow("doctrine_chip", SubroutineKind.DOCTRINE));
+                .put(ItemFixtures.doctrineArchiveRow("doctrine_chip"));
         TestItemRows.register(rows);
         ModspecCaches.register(rows);
         SalvageSiteDrops.register(new JSONArray().put(new JSONObject().put("site", "derelict").put("chances", "1").put("hullItemUniqueChance", "0")));
@@ -219,7 +219,7 @@ class ModspecCachesTest {
                 .put(cacheRow("excluding", "", "").put(ModspecCaches.EXCLUDED_NODES_COLUMN,
                                 "core_notable_a; core_notable_b; hegemony_notable; abyss_notable; core_small; missing")
                         .put(ModspecCaches.DROP_CHANCE_COLUMN, "0.1"))
-                .put(ItemFixtures.subroutineRow("doctrine_chip", SubroutineKind.DOCTRINE).put(ModspecCaches.SALVAGE_CHANCE_COLUMN, "0.1"));
+                .put(ItemFixtures.doctrineArchiveRow("doctrine_chip").put(ModspecCaches.SALVAGE_CHANCE_COLUMN, "0.1"));
 
         List<String> messages = SubroutineDataRules.checkModspecCaches(checkedRows, treeNodes).stream()
                 .filter(violation -> violation.severity() == Severity.ERROR).map(Violation::message).toList();

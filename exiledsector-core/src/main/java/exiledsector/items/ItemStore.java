@@ -5,15 +5,12 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.ExiledSector;
-import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.persistence.SaveData;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -210,52 +207,16 @@ public final class ItemStore {
         return removed;
     }
 
-    public int schematicCount(RefitSchematic schematic) {
-        return refitSchematics == null || schematic == null ? 0 : refitSchematics.getOrDefault(schematic.name(), 0);
+    public boolean holdsRetiredRefitSchematics() {
+        return refitSchematics != null;
+    }
+
+    public void clearRetiredRefitSchematics() {
+        refitSchematics = null;
     }
 
     public int shipSchematicRevision() {
         return shipSchematicRevision;
-    }
-
-    public Map<RefitSchematic, Integer> schematicCounts() {
-        Map<RefitSchematic, Integer> counts = new EnumMap<>(RefitSchematic.class);
-        for (RefitSchematic schematic : RefitSchematic.values()) {
-            int count = schematicCount(schematic);
-            if (count > 0) {
-                counts.put(schematic, count);
-            }
-        }
-        return counts;
-    }
-
-    public void addSchematics(RefitSchematic schematic, int count) {
-        if (schematic == null || count <= 0) {
-            return;
-        }
-        if (refitSchematics == null) {
-            refitSchematics = new LinkedHashMap<>();
-        }
-        refitSchematics.merge(schematic.name(), count, Integer::sum);
-        shipSchematicRevision++;
-    }
-
-    public boolean takeSchematic(RefitSchematic schematic) {
-        return takeSchematics(schematic, 1);
-    }
-
-    public boolean takeSchematics(RefitSchematic schematic, int taken) {
-        int count = schematicCount(schematic);
-        if (taken <= 0 || count < taken) {
-            return false;
-        }
-        if (count == taken) {
-            refitSchematics.remove(schematic.name());
-        } else {
-            refitSchematics.put(schematic.name(), count - taken);
-        }
-        shipSchematicRevision++;
-        return true;
     }
 
     public int masterSchematicCount() {

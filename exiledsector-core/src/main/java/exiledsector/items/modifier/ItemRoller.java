@@ -1,7 +1,6 @@
 package exiledsector.items.modifier;
 
 import exiledsector.Seeds;
-import exiledsector.data.WeightedPick;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemTypes;
 import exiledsector.modifiers.TierRange;
@@ -29,10 +28,10 @@ public final class ItemRoller {
     }
 
     public static boolean canRollModifierCount(ItemDefinition definition, int modifierCount) {
-        if (definition.unique() || ItemTypes.tiered(definition.type())) {
+        if (definition.unique() || ItemTypes.tiered(definition)) {
             return false;
         }
-        AffixLayout.Limits limits = AffixLayout.limits(definition.type());
+        AffixLayout.Limits limits = AffixLayout.limits(definition);
         int prefixRoom = Math.min(limits.maxPerSide(), AffixLayout.rollableAt(definition.type(), definition.prefixes(), TierRange.NO_TIER).size());
         int suffixRoom = Math.min(limits.maxPerSide(), AffixLayout.rollableAt(definition.type(), definition.suffixes(), TierRange.NO_TIER).size());
         return modifierCount >= 1 && modifierCount <= limits.maxModifiers() && modifierCount <= prefixRoom + suffixRoom;
@@ -50,7 +49,7 @@ public final class ItemRoller {
             }
             return rolledModifiers;
         }
-        AffixLayout.Limits limits = resolvedRoll.limits().of(definition.type());
+        AffixLayout.Limits limits = resolvedRoll.limits().of(definition);
         float modifierCountRoll = random.nextFloat();
         int modifierCount = resolvedRoll.fixesModifierCount() ? resolvedRoll.modifierCount()
                 : AffixLayout.rolledModifierCount(limits, modifierCountRoll, resolvedRoll.rarity());

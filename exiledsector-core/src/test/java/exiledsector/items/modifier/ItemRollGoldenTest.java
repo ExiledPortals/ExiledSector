@@ -1,12 +1,12 @@
 package exiledsector.items.modifier;
 
 import exiledsector.items.BasicItemTypeSupport;
+import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
 import exiledsector.items.ItemCodec;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
@@ -16,6 +16,9 @@ import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.modifiers.TierRange;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,11 +59,11 @@ class ItemRollGoldenTest {
             PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f, 1f).withTiers(TierRange.between(1, 4)),
             PoolEntry.of(ModifierSlot.SUFFIX, "HULL_PERCENT", 5f, 10f, 2f));
 
-    private static final ItemDefinition SUBROUTINE = golden("golden_chip", "Chip", PREFIXES, SUFFIXES).kind(ItemKind.SUBROUTINE).build();
-    private static final ItemDefinition HULL_ITEM = golden("golden_plate", "Plate", PREFIXES, SUFFIXES).kind(ItemKind.ARMOR_PLATING).build();
+    private static final ItemDefinition SUBROUTINE = golden("golden_chip", "Chip", PREFIXES, SUFFIXES).kind(HullItemType.SUBROUTINE).build();
+    private static final ItemDefinition HULL_ITEM = golden("golden_plate", "Plate", PREFIXES, SUFFIXES).kind(HullItemType.ARMOR_PLATING).build();
     private static final ItemDefinition UNIQUE = goldenUnique("golden_relic", "Relic", PREFIXES.subList(0, 2), SUFFIXES.subList(0, 2))
-            .kind(ItemKind.REACTOR).build();
-    private static final ItemDefinition KEEPS_ONE = goldenUnique("golden_one_of", "One Of", PREFIXES, SUFFIXES).kind(ItemKind.BRIDGE)
+            .kind(HullItemType.REACTOR).build();
+    private static final ItemDefinition KEEPS_ONE = goldenUnique("golden_one_of", "One Of", PREFIXES, SUFFIXES).kind(HullItemType.BRIDGE)
             .mechanic(ItemDefinition.ONE_OF_MECHANIC).build();
     private static final ItemDefinition CHART = chart("golden_chart");
     private static final ItemDefinition CHART_FROM_TIER_FIVE = chart(CHART_WITH_MINIMUM_TIER);
@@ -100,8 +103,8 @@ class ItemRollGoldenTest {
     }
 
     @BeforeEach
-    void registerTypes() {
-        ItemTypes.register(new BasicItemTypeSupport(ItemType.HULL_ITEM, Item.class, "golden.HullItem", UnresolvedItem::new, null) {
+    void registerTypes() throws JSONException {
+        ItemTypes.register(new BasicItemTypeSupport(HullItemType.sections(), Item.class, "golden.HullItem", UnresolvedItem::new, null) {
             @Override
             public AffixLayout.Limits dropLimits() {
                 return HULL_DROP_LIMITS;
@@ -133,8 +136,9 @@ class ItemRollGoldenTest {
                 return new ItemTraits(tier, 0, null, List.of(RolledModifier.single(ModifierSlot.IMPLICIT, new RolledLine("HULL_MULT", seed % 7))));
             }
         });
-        ItemNames.useTypeWords(ItemType.SUBROUTINE, new ItemNames.NameWords(ItemNames.Style.CODENAME, List.of("Iron", "Ash", "Vane"),
-                List.of("Wake", "Spire", "Gale"), List.of("Mk I", "Mk II")));
+        ItemNames.registerWords(new JSONObject().put(SUBROUTINE.id(), new JSONObject().put("style", "codename")
+                .put("first", new JSONArray().put("Iron").put("Ash").put("Vane")).put("second", new JSONArray().put("Wake").put("Spire").put("Gale"))
+                .put("models", new JSONArray().put("Mk I").put("Mk II"))));
         ItemNames.useTypeWords(ItemType.HULL_ITEM, new ItemNames.NameWords(ItemNames.Style.PRODUCT, List.of("Kite", "Lance"),
                 List.of("Works", "Yards"), List.of("A", "B", "C")));
         ItemDefinitions.register(DEFINITIONS);

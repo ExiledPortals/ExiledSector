@@ -4,7 +4,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -83,7 +83,7 @@ class GrantHullItemsCommandTest {
     @Test
     void subroutinesAreNotGranted() {
         List<ItemDefinition> definitions = new ArrayList<>(ItemDefinitions.all());
-        definitions.add(TestItemDefinition.definition("a_subroutine", ItemKind.SUBROUTINE).name("Subroutine").build());
+        definitions.add(TestItemDefinition.definition("a_subroutine", HullItemType.SUBROUTINE).name("Subroutine").build());
         ItemDefinitions.register(definitions);
 
         assertEquals(CommandResult.SUCCESS, new GrantHullItemsCommand(new Random(3L)).runCommand("", CommandContext.CAMPAIGN_MAP));

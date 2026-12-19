@@ -25,7 +25,6 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.ui.cargo.ItemIconLooks;
 import exiledsector.ui.inspect.CodexModifierTable;
-import exiledsector.ui.inspect.ShipSummaryPart;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.BenchTray;
@@ -164,10 +163,6 @@ public interface ExiledSectorDomain {
     }
 
     default List<GrantedNodeEffects> grantedNodeEffects() {
-        return List.of();
-    }
-
-    default List<ShipSummaryPart> shipSummaryParts() {
         return List.of();
     }
 

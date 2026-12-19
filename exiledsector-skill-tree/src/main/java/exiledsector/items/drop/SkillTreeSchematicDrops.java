@@ -3,7 +3,6 @@ package exiledsector.items.drop;
 import exiledsector.data.RandomRounding;
 import exiledsector.items.schematic.DeintegrationSchematic;
 import exiledsector.items.schematic.LogisticsSchematic;
-import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.schematic.ShipSchematic;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropType;
@@ -17,7 +16,7 @@ public enum SkillTreeSchematicDrops {
     LOGISTICS(LogisticsSchematic.INSTANCE, "logistics_schematic"),
     DEINTEGRATION(DeintegrationSchematic.INSTANCE, "deintegration_schematic");
 
-    static final RefitSchematic MATCHED_TIER = RefitSchematic.MILITARY;
+    static final float SITE_FIND_SHARE = 0.1f;
 
     private final ShipSchematic schematic;
     private final String rateId;
@@ -49,14 +48,6 @@ public enum SkillTreeSchematicDrops {
     }
 
     public static float siteFindChance(float firstItemChance, float itemQuantityMult) {
-        return firstItemChance * itemQuantityMult * matchedTierShare();
-    }
-
-    public static float matchedTierShare() {
-        float totalWeight = 0f;
-        for (RefitSchematic tier : RefitSchematic.values()) {
-            totalWeight += tier.dropWeight();
-        }
-        return totalWeight > 0f ? MATCHED_TIER.dropWeight() / totalWeight : 0f;
+        return firstItemChance * itemQuantityMult * SITE_FIND_SHARE;
     }
 }

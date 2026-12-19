@@ -5,8 +5,7 @@ import exiledsector.data.EnumKeys;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemType;
-import java.util.ArrayList;
+import exiledsector.items.HullItemType;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,7 +13,6 @@ import java.util.stream.Collectors;
 public enum SubroutineKind {
 
     MODSPEC_CACHE(false, true, SubroutineKind.UNLIMITED_PER_SHIP, false, false),
-    DOCTRINE(false, false, 1, false, true),
     BYPASS(true, true, 1, false, false),
     UNIQUE(false, false, SubroutineKind.UNLIMITED_PER_SHIP, true, true),
     ROOT_CONDUIT(true, false, 1, false, true);
@@ -69,13 +67,7 @@ public enum SubroutineKind {
     }
 
     public List<ItemDefinition> definitions() {
-        List<ItemDefinition> definitions = new ArrayList<>();
-        for (ItemDefinition definition : ItemDefinitions.ofType(ItemType.SUBROUTINE)) {
-            if (matches(definition)) {
-                definitions.add(definition);
-            }
-        }
-        return definitions;
+        return ItemDefinitions.ofHullItemType(HullItemType.SUBROUTINE).stream().filter(this::matches).toList();
     }
 
     public static SubroutineKind of(ItemDefinition definition) {
