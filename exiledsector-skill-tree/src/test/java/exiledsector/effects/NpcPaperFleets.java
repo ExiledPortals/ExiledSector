@@ -39,6 +39,7 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
+import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.role.NpcRole;
@@ -69,6 +70,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -184,7 +186,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     }
 
     public record PipelineFleet(List<PaperShip> ships, Map<String, String> fitsByShip, Map<String, ShipOrdnance> ordnanceByShip, int auditRepairs,
-                                int splashRolls, int splashedShips, String themeId, String doctrineJobId) {
+                                int splashRolls, int splashedShips, String themeId, String doctrineJobId, Map<String, List<String>> weaponIdsByShip) {
 
         public int shipsFittedDifferentlyFrom(PipelineFleet other) {
             int differing = 0;
@@ -206,6 +208,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private record ComposedMember(FleetMemberAPI member, String name) {
     }
 
+    static final int MAX_MOD_FACTIONS = 4;
     private static final int MIN_OTHER_SHIPS = 3;
     private static final int MAX_OTHER_SHIPS = 6;
     private static final int MIN_MOUNTED_WEAPONS = 2;
@@ -229,6 +232,8 @@ public final class NpcPaperFleets implements AutoCloseable {
     private final Map<String, List<Candidate>> candidatesByFaction = new TreeMap<>();
     private final Map<String, Set<String>> paletteByFaction = new TreeMap<>();
     private final Map<String, Set<String>> knownHullModsByFaction = new TreeMap<>();
+    private final Map<String, Set<String>> knownHullsByFaction = new TreeMap<>();
+    private final List<String> factionIds = new ArrayList<>(FACTIONS);
     private final List<Object> sharedSpecs = new ArrayList<>();
     private final Map<String, ShipHullSpecAPI> hullSpecsById = new HashMap<>();
     private final List<ShipHullSpecAPI> allCombatHullSpecs = new ArrayList<>();
@@ -348,7 +353,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private void findCandidates(VanillaWeaponData weapons, Set<String> autofitWeaponIds) throws Exception {
         VanillaShipData ships = VanillaShipData.load();
         Set<String> skippedHullIds = new LinkedHashSet<>();
-        for (Map<String, String> row : VanillaWeaponData.csvRows(VanillaCombatData.DATA_FOLDER.resolve("hulls/ship_data.csv"))) {
+        for (Map<String, String> row : GameContent.current().csvRows(VanillaShipData.SHIP_DATA_PATH)) {
             if (VanillaWeaponData.listEntries(row.getOrDefault("hints", "")).stream().anyMatch(hint -> SKIPPED_HINTS.contains(hint.trim()))) {
                 skippedHullIds.add(row.getOrDefault("id", "").trim());
             }
@@ -381,13 +386,34 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
         Map<String, Set<String>> knownHulls = ships.knownHullIdsByFaction();
         Map<String, Set<String>> knownWeapons = weapons.knownWeaponIdsByFaction();
-        for (String factionId : FACTIONS) {
+        List<String> candidateFactionIds = new ArrayList<>(FACTIONS);
+        if (GameContent.current().modded()) {
+            knownHulls.keySet().stream().filter(factionId -> !FACTIONS.contains(factionId)).forEach(candidateFactionIds::add);
+        }
+        for (String factionId : candidateFactionIds) {
             Set<String> hulls = knownHulls.getOrDefault(factionId, Set.of());
             candidatesByFaction.put(factionId, candidates.stream().filter(candidate -> hulls.contains(candidate.hull().hullId())).toList());
             Set<String> palette = new LinkedHashSet<>(knownWeapons.getOrDefault(factionId, Set.of()));
             palette.retainAll(autofitWeaponIds);
             paletteByFaction.put(factionId, palette);
+            knownHullsByFaction.put(factionId, hulls);
         }
+        Set<String> vanillaFactionIds = new HashSet<>();
+        GameContent.vanilla().factions().forEach(faction -> vanillaFactionIds.add(faction.optString("id")));
+        candidateFactionIds.stream().filter(factionId -> !factionId.isEmpty() && !vanillaFactionIds.contains(factionId) && canCompose(factionId)
+                        && !paletteByFaction.get(factionId).isEmpty())
+                .sorted(Comparator.comparingInt((String factionId) -> -candidatesByFaction.get(factionId).size()).thenComparing(factionId -> factionId))
+                .limit(MAX_MOD_FACTIONS).forEach(factionIds::add);
+    }
+
+    private boolean canCompose(String factionId) {
+        List<Candidate> candidates = candidatesByFaction.getOrDefault(factionId, List.of());
+        return candidates.stream().anyMatch(candidate -> FLAGSHIP_SIZES.contains(candidate.hull().spec().getHullSize()))
+                && candidates.stream().anyMatch(candidate -> OTHER_SIZES.contains(candidate.hull().spec().getHullSize()));
+    }
+
+    public List<String> factionIds() {
+        return List.copyOf(factionIds);
     }
 
     private void forgetInvocations() {
@@ -567,8 +593,10 @@ public final class NpcPaperFleets implements AutoCloseable {
         String themeId = NpcFleetThemeRecord.themeIdOf(fleet.getMemoryWithoutUpdate());
         String doctrineRoleId = NpcFleetLeveller.doctrineOf(fleet).doctrineRoleId();
         NpcRole doctrineRole = doctrineRoleId == null ? null : NpcRoles.byId(doctrineRoleId);
+        Map<String, List<String>> weaponIdsByShip = new LinkedHashMap<>();
+        composed.forEach(entry -> weaponIdsByShip.put(entry.name(), fittedWeaponIds(entry.member())));
         return new PipelineFleet(ships, fitsByShip, ordnanceByShip, auditRepairs, splashRolls, splashedShips, themeId,
-                doctrineRole == null ? null : doctrineRole.jobId());
+                doctrineRole == null ? null : doctrineRole.jobId(), weaponIdsByShip);
     }
 
     public OldFleet oldBaseline(String factionId, long seed, Integer nodeCount) throws IOException, JSONException {
@@ -715,6 +743,33 @@ public final class NpcPaperFleets implements AutoCloseable {
         return fit.toString();
     }
 
+    private List<String> fittedWeaponIds(FleetMemberAPI member) {
+        ShipVariantAPI variant = member.getVariant();
+        Collection<String> builtInWeaponIds = data.hull(member.getHullId()) == null ? Set.of() : data.hull(member.getHullId()).builtInWeapons().values();
+        List<String> weaponIds = new ArrayList<>();
+        for (String slotId : new TreeSet<>(variant.getFittedWeaponSlots())) {
+            String weaponId = variant.getWeaponId(slotId);
+            if (weaponId != null && !builtInWeaponIds.contains(weaponId)) {
+                weaponIds.add(weaponId);
+            }
+        }
+        return weaponIds;
+    }
+
+    public boolean fromMod(String weaponId) {
+        VanillaCombatData.WeaponRow row = data.weapon(weaponId);
+        return row != null && row.fromMod();
+    }
+
+    public boolean scripted(String weaponId) {
+        VanillaCombatData.WeaponRow row = data.weapon(weaponId);
+        return row != null && row.scripted();
+    }
+
+    public boolean nativeTo(String factionId, String weaponId) {
+        return paletteByFaction.getOrDefault(factionId, Set.of()).contains(weaponId);
+    }
+
     private boolean hasSplash(String factionId, FleetMemberAPI member) {
         ShipVariantAPI variant = member.getVariant();
         Set<String> palette = paletteByFaction.getOrDefault(factionId, Set.of());
@@ -824,6 +879,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         when(fleet.getId()).thenReturn(fleetId);
         when(fleet.getFaction().getId()).thenReturn(factionId);
         when(fleet.getFaction().getKnownWeapons()).thenReturn(paletteByFaction.getOrDefault(factionId, Set.of()));
+        when(fleet.getFaction().getKnownShips()).thenReturn(knownHullsByFaction.getOrDefault(factionId, Set.of()));
+        when(fleet.getFaction().isShipKnownAt(anyString(), any())).thenReturn(true);
         Set<String> knownHullMods = knownHullModsByFaction.getOrDefault(factionId, Set.of());
         when(fleet.getFaction().getKnownHullMods()).thenAnswer(call -> new LinkedHashSet<>(knownHullMods));
         when(fleet.getFaction().knowsHullMod(anyString())).thenAnswer(call -> knownHullMods.contains(call.<String>getArgument(0)));

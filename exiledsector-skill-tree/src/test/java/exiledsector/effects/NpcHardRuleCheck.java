@@ -28,6 +28,7 @@ record NpcHardRuleCheck(Set<String> unmet, boolean splitLayer, boolean mixJob, f
     static final String TREE_FOCUS = "tree focus";
     static final String SHIELD_LAYER = "shield layer";
     static final String HARDENED_SHIELDS = "hardened shields";
+    static final Set<String> TREE_FLOORS = Set.of(TREE_FOCUS, SHIELD_LAYER, HARDENED_SHIELDS);
     static final NpcHardRuleCheck NONE = new NpcHardRuleCheck(Set.of(), false, false, 1f);
     private static final String HARDENED_SHIELDS_TYPE_ID = "hardened_shields";
 

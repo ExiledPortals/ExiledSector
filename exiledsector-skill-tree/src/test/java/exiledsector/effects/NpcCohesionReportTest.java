@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -31,17 +32,6 @@ class NpcCohesionReportTest {
 
     private static String noiseText() throws Exception {
         long[] seeds = NpcCohesionReport.seeds();
-        String seedText = System.getProperty(NpcCohesionReport.SEEDS_PROPERTY);
-        NpcCohesionReport.NoiseSamples samples = new NpcCohesionReport.NoiseSamples();
-        try {
-            for (long seed : seeds) {
-                System.setProperty(NpcCohesionReport.SEEDS_PROPERTY, Long.toString(seed));
-                NpcCohesionReport.NoiseSamples seedSamples = NpcPaperCombatReport.runInOwnJvm(NpcCohesionReport.class, "npc_cohesion", Path.of("target"));
-                samples.add(seedSamples);
-            }
-        } finally {
-            System.setProperty(NpcCohesionReport.SEEDS_PROPERTY, seedText);
-        }
-        return NpcCohesionReport.noiseText(seeds, samples);
+        return NpcCohesionReport.noiseText(seeds, NpcCohesionReport.noiseSamplesPerSeed("npc_cohesion", seeds, Map.of()));
     }
 }

@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.data.EnumKeys;
+import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestVariant;
@@ -32,18 +33,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.stream.Stream;
 
 public final class VanillaWeaponData {
 
     public static final Path GAME_DATA_FOLDER = Path.of("E:/Dev/Starsector Installs/Starsector-0.98.5a-RC10/starsector-core/data");
-    private static final Path WEAPONS_FOLDER = GAME_DATA_FOLDER.resolve("weapons");
-    private static final Path PROJECTILES_FOLDER = WEAPONS_FOLDER.resolve("proj");
-    private static final Path WEAPON_DATA_FILE = WEAPONS_FOLDER.resolve("weapon_data.csv");
-    private static final Path FACTIONS_FOLDER = GAME_DATA_FOLDER.resolve("world/factions");
+    private static final Path WEAPON_DATA_FILE = GAME_DATA_FOLDER.resolve("weapons/weapon_data.csv");
     private static final Path WING_DATA_FILE = GAME_DATA_FOLDER.resolve("hulls/wing_data.csv");
     private static final Path VARIANTS_FOLDER = GAME_DATA_FOLDER.resolve("variants");
-    private static final Path HULLS_FOLDER = GAME_DATA_FOLDER.resolve("hulls");
+    public static final String WEAPON_DATA_PATH = "weapons/weapon_data.csv";
+    public static final String WING_DATA_PATH = "hulls/wing_data.csv";
+    public static final String FACTIONS_PATH = "world/factions";
+    public static final String VARIANTS_PATH = "variants";
     private static final String TURRET_MOUNT = "TURRET";
     private static final String BUILT_IN_SLOT_TYPE = "BUILT_IN";
     private static final float BEAM_CHARGE_DAMAGE_SHARE = 0.333f;
@@ -67,21 +67,34 @@ public final class VanillaWeaponData {
     }
 
     public static VanillaWeaponData load() throws IOException, JSONException {
+        GameContent content = GameContent.current();
         Map<String, WeaponSpecAPI> specsById = new LinkedHashMap<>();
-        for (Map<String, String> row : csvRows(WEAPON_DATA_FILE)) {
+        for (Map<String, String> row : content.csvRows(WEAPON_DATA_PATH)) {
             String weaponId = text(row, "id");
-            Path weaponFile = WEAPONS_FOLDER.resolve(weaponId + ".wpn");
-            if (!weaponId.isEmpty() && !weaponId.startsWith("#") && Files.isRegularFile(weaponFile)) {
-                specsById.putIfAbsent(weaponId, spec(row, readLenientJson(weaponFile)));
+            JSONObject weaponFile = content.json(content.file(weaponFilePath(weaponId)));
+            if (weaponFile == null) {
+                if (!GameContent.VANILLA_SOURCE_ID.equals(GameContent.sourceOf(row))) {
+                    content.skip(GameContent.sourceOf(row), "weapon " + weaponId, "no readable .wpn file");
+                }
+                continue;
+            }
+            try {
+                specsById.putIfAbsent(weaponId, spec(row, weaponFile));
+            } catch (RuntimeException e) {
+                content.skip(GameContent.sourceOf(row), "weapon " + weaponId, e.getClass().getSimpleName());
             }
         }
         Map<String, String> variantIdByWing = new LinkedHashMap<>();
-        for (Map<String, String> row : csvRows(WING_DATA_FILE)) {
+        for (Map<String, String> row : content.csvRows(WING_DATA_PATH)) {
             if (!text(row, "id").isEmpty() && !text(row, "variant").isEmpty()) {
                 variantIdByWing.put(text(row, "id"), text(row, "variant"));
             }
         }
         return new VanillaWeaponData(specsById, weaponsOfEveryVariant(), variantIdByWing);
+    }
+
+    public static String weaponFilePath(String weaponId) {
+        return "weapons/" + weaponId + ".wpn";
     }
 
     public List<WeaponSpecAPI> specs() {
@@ -90,12 +103,7 @@ public final class VanillaWeaponData {
 
     public Map<String, Set<String>> knownWeaponIdsByFaction() throws IOException, JSONException {
         Map<String, Set<String>> knownWeaponIdsByFaction = new TreeMap<>();
-        List<Path> factionFiles;
-        try (Stream<Path> files = Files.list(FACTIONS_FOLDER)) {
-            factionFiles = files.filter(path -> path.toString().endsWith(".faction")).sorted().toList();
-        }
-        for (Path factionFile : factionFiles) {
-            JSONObject faction = readLenientJson(factionFile);
+        for (JSONObject faction : GameContent.current().factions()) {
             JSONObject knownWeapons = faction.optJSONObject("knownWeapons");
             if (knownWeapons == null) {
                 continue;
@@ -105,7 +113,7 @@ public final class VanillaWeaponData {
             specsById.values().stream().filter(spec -> !Collections.disjoint(spec.getTags(), blueprintTags))
                     .forEach(spec -> known.add(spec.getWeaponId()));
             known.retainAll(specsById.keySet());
-            knownWeaponIdsByFaction.put(faction.optString("id"), known);
+            knownWeaponIdsByFaction.computeIfAbsent(faction.optString("id"), factionId -> new TreeSet<>()).addAll(known);
         }
         return knownWeaponIdsByFaction;
     }
@@ -113,7 +121,7 @@ public final class VanillaWeaponData {
     public static List<String> strings(JSONArray array) throws JSONException {
         List<String> strings = new ArrayList<>();
         for (int index = 0; array != null && index < array.length(); index++) {
-            strings.add(array.getString(index));
+            strings.add(array.optString(index));
         }
         return strings;
     }
@@ -147,8 +155,8 @@ public final class VanillaWeaponData {
     public static Map<String, List<NpcFitFactSurvey.FittedWeapon>> mountedWeaponsByVariant(Set<String> variantIds) throws IOException, JSONException {
         Map<String, List<NpcFitFactSurvey.FittedWeapon>> mountedWeaponsByVariant = new LinkedHashMap<>();
         for (Path variantFile : variantFiles()) {
-            JSONObject variant = readLenientJson(variantFile);
-            String variantId = variant.optString("variantId");
+            JSONObject variant = GameContent.current().json(variantFile);
+            String variantId = variant == null ? "" : variant.optString("variantId");
             if (variantIds.contains(variantId) && !mountedWeaponsByVariant.containsKey(variantId)) {
                 mountedWeaponsByVariant.put(variantId, mountedWeapons(variant));
             }
@@ -157,7 +165,7 @@ public final class VanillaWeaponData {
     }
 
     private static List<NpcFitFactSurvey.FittedWeapon> mountedWeapons(JSONObject variant) throws IOException, JSONException {
-        JSONObject hull = readLenientJson(HULLS_FOLDER.resolve(variant.getString("hullId") + ".ship"));
+        JSONObject hull = readLenientJson(GAME_DATA_FOLDER.resolve("hulls").resolve(variant.getString("hullId") + ".ship"));
         Map<String, JSONObject> slotsById = new HashMap<>();
         JSONArray weaponSlots = hull.optJSONArray("weaponSlots");
         for (int slotIndex = 0; weaponSlots != null && slotIndex < weaponSlots.length(); slotIndex++) {
@@ -181,10 +189,8 @@ public final class VanillaWeaponData {
         return mountedWeapons;
     }
 
-    private static List<Path> variantFiles() throws IOException {
-        try (Stream<Path> files = Files.walk(VARIANTS_FOLDER)) {
-            return files.filter(path -> path.toString().endsWith(".variant")).sorted().toList();
-        }
+    private static List<Path> variantFiles() {
+        return GameContent.current().files(VARIANTS_PATH, ".variant", true);
     }
 
     private static Map<String, String> weaponIdsBySlot(JSONObject variant) throws JSONException {
@@ -195,7 +201,7 @@ public final class VanillaWeaponData {
             Iterator<?> slotIds = weapons == null ? List.of().iterator() : weapons.keys();
             while (slotIds.hasNext()) {
                 String slotId = String.valueOf(slotIds.next());
-                weaponIdsBySlot.put(slotId, weapons.getString(slotId));
+                weaponIdsBySlot.put(slotId, weapons.optString(slotId));
             }
         }
         return weaponIdsBySlot;
@@ -204,8 +210,15 @@ public final class VanillaWeaponData {
     private static Map<String, Map<String, String>> weaponsOfEveryVariant() throws IOException, JSONException {
         Map<String, Map<String, String>> weaponIdsBySlotByVariant = new LinkedHashMap<>();
         for (Path variantFile : variantFiles()) {
-            JSONObject variant = readLenientJson(variantFile);
-            weaponIdsBySlotByVariant.putIfAbsent(variant.optString("variantId"), weaponIdsBySlot(variant));
+            JSONObject variant = GameContent.current().json(variantFile);
+            if (variant == null) {
+                continue;
+            }
+            try {
+                weaponIdsBySlotByVariant.putIfAbsent(variant.optString("variantId"), weaponIdsBySlot(variant));
+            } catch (JSONException e) {
+                GameContent.current().skip(GameContent.current().modOf(variantFile), variantFile.getFileName().toString(), "odd weapon groups");
+            }
         }
         return weaponIdsBySlotByVariant;
     }
@@ -297,8 +310,7 @@ public final class VanillaWeaponData {
     }
 
     private static JSONObject projectileFile(String projectileSpecId) throws IOException, JSONException {
-        Path projectileFile = PROJECTILES_FOLDER.resolve(projectileSpecId + ".proj");
-        return projectileSpecId.isEmpty() || !Files.isRegularFile(projectileFile) ? null : readLenientJson(projectileFile);
+        return projectileSpecId.isEmpty() ? null : GameContent.current().json(GameContent.current().file("weapons/proj/" + projectileSpecId + ".proj"));
     }
 
     private static float barrelsFiringTogether(JSONObject weaponFile) {

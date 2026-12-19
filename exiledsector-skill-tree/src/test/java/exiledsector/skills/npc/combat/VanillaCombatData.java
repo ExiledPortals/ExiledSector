@@ -1,6 +1,9 @@
 package exiledsector.skills.npc.combat;
 
 import exiledsector.npc.combat.PaperRules;
+import exiledsector.skills.npc.inflate.VanillaShipData;
+import exiledsector.skills.npc.modpool.GameContent;
+import exiledsector.skills.npc.modpool.ScriptedWeapons;
 import exiledsector.skills.npc.weapon.VanillaWeaponData;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,10 +27,8 @@ import java.util.stream.Stream;
 public final class VanillaCombatData {
 
     public static final Path DATA_FOLDER = VanillaWeaponData.GAME_DATA_FOLDER;
-    private static final Path HULLS_FOLDER = DATA_FOLDER.resolve("hulls");
-    private static final Path WEAPONS_FOLDER = DATA_FOLDER.resolve("weapons");
     private static final Path SKILLS_FOLDER = DATA_FOLDER.resolve("characters/skills");
-    private static final Path FACTIONS_FOLDER = DATA_FOLDER.resolve("world/factions");
+    public static final String HULL_MODS_PATH = "hullmods/hull_mods.csv";
     private static final Path SETTINGS_FILE = DATA_FOLDER.resolve("config/settings.json");
     private static final String MISSILE_SPEC_CLASS = "missile";
     private static final String MIRV_BEHAVIOR = "MIRV";
@@ -44,6 +45,12 @@ public final class VanillaCombatData {
             return "PHASE".equals(shieldType);
         }
 
+        HullRow withBuiltInMods(List<String> keptBuiltInMods) {
+            return new HullRow(hullId, size, hitpoints, armour, maxFlux, dissipation, maxSpeed, shieldType, shieldArc, shieldUpkeep, shieldEfficiency,
+                    phaseCost, phaseUpkeep, deploymentPoints, fighterBays, spriteWidth, spriteHeight, centerX, centerY, keptBuiltInMods, builtInWeapons,
+                    builtInWings, manufacturer, systemId, defenseId, suppliesPerMonth, fleetPoints, largestBallisticSlot);
+        }
+
         public boolean shielded() {
             return "FRONT".equals(shieldType) || "OMNI".equals(shieldType);
         }
@@ -53,7 +60,11 @@ public final class VanillaCombatData {
                             float energyPerShot, float energyPerSecond, float chargeUp, float chargeDown, float burstSize, float burstDelay, int ammo,
                             float ammoPerSecond, int reloadSize, float projectileSpeed, float projectileHitpoints, Set<String> hints, Set<String> tags,
                             int barrels, boolean missile, boolean fullChargeOnly, String size, String mountType, float flightSeconds,
-                            int submunitions) {
+                            int submunitions, String sourceModId, boolean scripted) {
+
+        public boolean fromMod() {
+            return !GameContent.VANILLA_SOURCE_ID.equals(sourceModId);
+        }
     }
 
     public record WingRow(String wingId, String variantId, int fighters, float refitSeconds, float range) {
@@ -97,18 +108,47 @@ public final class VanillaCombatData {
         Map<String, Map<String, String>> weaponsByVariant = new HashMap<>();
         Map<String, String> hullByVariant = new HashMap<>();
         Map<String, VariantExtras> extrasByVariant = new HashMap<>();
-        for (Path variantFile : files(DATA_FOLDER.resolve("variants"), ".variant")) {
-            JSONObject variant = VanillaWeaponData.readLenientJson(variantFile);
-            String variantId = variant.optString("variantId");
-            if (extrasByVariant.containsKey(variantId)) {
+        GameContent content = GameContent.current();
+        for (Path variantFile : content.files(VanillaWeaponData.VARIANTS_PATH, ".variant", true)) {
+            JSONObject variant = content.json(variantFile);
+            String variantId = variant == null ? "" : variant.optString("variantId");
+            if (variant == null || extrasByVariant.containsKey(variantId)) {
                 continue;
             }
-            extrasByVariant.put(variantId, new VariantExtras(VanillaWeaponData.strings(variant.optJSONArray("hullMods")),
-                    VanillaWeaponData.strings(variant.optJSONArray("permaMods")), VanillaWeaponData.strings(variant.optJSONArray("wings"))));
-            weaponsByVariant.put(variantId, weaponIdsBySlot(variant));
-            hullByVariant.put(variantId, variant.optString("hullId"));
+            try {
+                Map<String, String> weaponIdsBySlot = weaponIdsBySlot(variant);
+                extrasByVariant.put(variantId, new VariantExtras(VanillaWeaponData.strings(variant.optJSONArray("hullMods")),
+                        VanillaWeaponData.strings(variant.optJSONArray("permaMods")), VanillaWeaponData.strings(variant.optJSONArray("wings"))));
+                weaponsByVariant.put(variantId, weaponIdsBySlot);
+                hullByVariant.put(variantId, variant.optString("hullId"));
+            } catch (JSONException e) {
+                content.skip(content.modOf(variantFile), variantFile.getFileName().toString(), "odd weapon groups");
+            }
         }
-        return new VanillaCombatData(hulls(), weapons(), wings(), extrasByVariant, weaponsByVariant, hullByVariant, hullModRows(), skills());
+        Map<String, HullModRow> hullModsById = hullModRows();
+        Map<String, WingRow> wingsById = wings();
+        Map<String, HullRow> hullsById = hulls();
+        if (content.modded()) {
+            extrasByVariant.replaceAll((variantId, extras) -> new VariantExtras(
+                    known(extras.hullMods(), hullModsById.keySet(), "variant " + variantId, "hull mod", content),
+                    known(extras.permaMods(), hullModsById.keySet(), "variant " + variantId, "hull mod", content),
+                    known(extras.wings(), wingsById.keySet(), "variant " + variantId, "wing", content)));
+            hullsById.replaceAll((hullId, hull) -> hull.withBuiltInMods(known(hull.builtInMods(), hullModsById.keySet(), "hull " + hullId, "hull mod",
+                    content)));
+        }
+        return new VanillaCombatData(hullsById, weapons(), wingsById, extrasByVariant, weaponsByVariant, hullByVariant, hullModsById, skills());
+    }
+
+    private static List<String> known(List<String> ids, Set<String> knownIds, String owner, String kind, GameContent content) {
+        List<String> kept = new ArrayList<>();
+        for (String id : ids) {
+            if (knownIds.contains(id)) {
+                kept.add(id);
+            } else if (!id.isEmpty()) {
+                content.skip(GameContent.UNKNOWN_SOURCE_ID, owner, "names " + kind + " " + id + ", which no loaded mod has");
+            }
+        }
+        return kept;
     }
 
     public HullRow hull(String hullId) {
@@ -141,8 +181,7 @@ public final class VanillaCombatData {
 
     public Map<String, Set<String>> knownHullModIdsByFaction() throws IOException, JSONException {
         Map<String, Set<String>> knownByFaction = new TreeMap<>();
-        for (Path factionFile : files(FACTIONS_FOLDER, ".faction")) {
-            JSONObject faction = VanillaWeaponData.readLenientJson(factionFile);
+        for (JSONObject faction : GameContent.current().factions()) {
             JSONObject knownHullMods = faction.optJSONObject("knownHullMods");
             if (knownHullMods == null) {
                 continue;
@@ -151,7 +190,7 @@ public final class VanillaCombatData {
             Set<String> known = new TreeSet<>(VanillaWeaponData.strings(knownHullMods.optJSONArray("hullMods")));
             hullModsById.values().stream().filter(row -> !Collections.disjoint(row.tags(), blueprintTags)).forEach(row -> known.add(row.id()));
             known.retainAll(hullModsById.keySet());
-            knownByFaction.put(faction.optString("id"), known);
+            knownByFaction.computeIfAbsent(faction.optString("id"), factionId -> new TreeSet<>()).addAll(known);
         }
         return knownByFaction;
     }
@@ -165,13 +204,16 @@ public final class VanillaCombatData {
     }
 
     private static Map<String, HullRow> hulls() throws IOException, JSONException {
+        GameContent content = GameContent.current();
         Map<String, JSONObject> shipFilesByHull = new HashMap<>();
-        for (Path shipFile : files(HULLS_FOLDER, ".ship")) {
-            JSONObject ship = VanillaWeaponData.readLenientJson(shipFile);
-            shipFilesByHull.put(ship.optString("hullId"), ship);
+        for (Path shipFile : content.files(VanillaShipData.HULLS_PATH, ".ship", true)) {
+            JSONObject ship = content.json(shipFile);
+            if (ship != null) {
+                shipFilesByHull.put(ship.optString("hullId"), ship);
+            }
         }
         Map<String, HullRow> hullsById = new LinkedHashMap<>();
-        for (Map<String, String> row : VanillaWeaponData.csvRows(HULLS_FOLDER.resolve("ship_data.csv"))) {
+        for (Map<String, String> row : content.csvRows(VanillaShipData.SHIP_DATA_PATH)) {
             String hullId = text(row, "id");
             JSONObject ship = shipFilesByHull.get(hullId);
             if (hullId.isEmpty() || ship == null) {
@@ -179,8 +221,11 @@ public final class VanillaCombatData {
             }
             hullsById.put(hullId, hullRow(hullId, row, ship));
         }
-        for (Path skinFile : files(HULLS_FOLDER.resolve("skins"), ".skin")) {
-            JSONObject skin = VanillaWeaponData.readLenientJson(skinFile);
+        for (Path skinFile : content.files(VanillaShipData.SKINS_PATH, ".skin", true)) {
+            JSONObject skin = content.json(skinFile);
+            if (skin == null) {
+                continue;
+            }
             HullRow base = hullsById.get(skin.optString("baseHullId"));
             if (base != null && !hullsById.containsKey(skin.optString("skinHullId"))) {
                 Map<String, String> builtInWeapons = new LinkedHashMap<>(base.builtInWeapons());
@@ -229,13 +274,14 @@ public final class VanillaCombatData {
 
     private static Map<String, WeaponRow> weapons() throws IOException, JSONException {
         Map<String, WeaponRow> weaponsById = new LinkedHashMap<>();
-        for (Map<String, String> row : VanillaWeaponData.csvRows(WEAPONS_FOLDER.resolve("weapon_data.csv"))) {
+        GameContent content = GameContent.current();
+        for (Map<String, String> row : content.csvRows(VanillaWeaponData.WEAPON_DATA_PATH)) {
             String weaponId = text(row, "id");
-            Path weaponFile = WEAPONS_FOLDER.resolve(weaponId + ".wpn");
-            if (weaponId.isEmpty() || weaponsById.containsKey(weaponId) || !Files.isRegularFile(weaponFile)) {
-                continue;
+            JSONObject weaponFile = weaponId.isEmpty() || weaponsById.containsKey(weaponId) ? null
+                    : content.json(content.file(VanillaWeaponData.weaponFilePath(weaponId)));
+            if (weaponFile != null) {
+                weaponsById.put(weaponId, weaponRow(weaponId, row, weaponFile));
             }
-            weaponsById.put(weaponId, weaponRow(weaponId, row, VanillaWeaponData.readLenientJson(weaponFile)));
         }
         return weaponsById;
     }
@@ -260,17 +306,16 @@ public final class VanillaCombatData {
                 new HashSet<>(VanillaWeaponData.listEntries(text(row, "hints"))), new HashSet<>(VanillaWeaponData.listEntries(text(row, "tags"))),
                 barrels, missile, weaponFile.optBoolean("beamFireOnlyOnFullCharge"), weaponFile.optString("size"),
                 weaponFile.optString("mountTypeOverride", weaponFile.optString("type")), flightSeconds > 0f ? flightSeconds
-                : PaperRules.DEFAULT_MISSILE_FLIGHT_SECONDS, submunitions);
+                : PaperRules.DEFAULT_MISSILE_FLIGHT_SECONDS, submunitions, GameContent.sourceOf(row), ScriptedWeapons.scripted(weaponFile, projectile));
     }
 
     private static JSONObject projectileFile(String projectileSpecId) throws IOException, JSONException {
-        Path projectileFile = WEAPONS_FOLDER.resolve("proj").resolve(projectileSpecId + ".proj");
-        return projectileSpecId.isEmpty() || !Files.isRegularFile(projectileFile) ? null : VanillaWeaponData.readLenientJson(projectileFile);
+        return projectileSpecId.isEmpty() ? null : GameContent.current().json(GameContent.current().file("weapons/proj/" + projectileSpecId + ".proj"));
     }
 
     private static Map<String, WingRow> wings() throws IOException {
         Map<String, WingRow> wingsById = new LinkedHashMap<>();
-        for (Map<String, String> row : VanillaWeaponData.csvRows(HULLS_FOLDER.resolve("wing_data.csv"))) {
+        for (Map<String, String> row : GameContent.current().csvRows(VanillaWeaponData.WING_DATA_PATH)) {
             String wingId = text(row, "id");
             if (!wingId.isEmpty() && !text(row, "variant").isEmpty()) {
                 float range = number(row, "range");
@@ -283,7 +328,7 @@ public final class VanillaCombatData {
 
     private static Map<String, HullModRow> hullModRows() throws IOException {
         Map<String, HullModRow> hullModsById = new LinkedHashMap<>();
-        for (Map<String, String> row : VanillaWeaponData.csvRows(DATA_FOLDER.resolve("hullmods/hull_mods.csv"))) {
+        for (Map<String, String> row : GameContent.current().csvRows(HULL_MODS_PATH)) {
             String hullModId = text(row, "id");
             if (!hullModId.isEmpty()) {
                 hullModsById.putIfAbsent(hullModId, new HullModRow(hullModId, text(row, "script"), new int[]{

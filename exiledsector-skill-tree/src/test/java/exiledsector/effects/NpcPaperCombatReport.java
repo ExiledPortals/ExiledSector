@@ -13,12 +13,15 @@ import exiledsector.npc.combat.PaperSideTally;
 import exiledsector.npc.combat.PaperTactics;
 import exiledsector.skills.npc.combat.PaperEffectCoverage;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.modpool.ModPool;
 import exiledsector.skills.tags.ThemeTagsExtension;
 
+import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.lang.management.ManagementFactory;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -29,6 +32,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public final class NpcPaperCombatReport {
 
@@ -79,6 +83,7 @@ public final class NpcPaperCombatReport {
         new EnglishCatalogueExtension().beforeAll(null);
         new DomainsExtension().beforeAll(null);
         new ThemeTagsExtension().beforeAll(null);
+        ModPool.useContentFromProperty();
     }
 
     static void writeResult(Serializable result, String resultPath) throws Exception {
@@ -92,7 +97,21 @@ public final class NpcPaperCombatReport {
         return runInOwnJvm(NpcPaperCombatReport.class, "npc_paper_combat", workFolder);
     }
 
+    private static String firstException(Path logFile) throws IOException {
+        if (!Files.isRegularFile(logFile)) {
+            return "";
+        }
+        try (Stream<String> lines = Files.lines(logFile, StandardCharsets.ISO_8859_1)) {
+            return lines.filter(line -> line.startsWith("Exception in thread") || line.startsWith("Caused by:")).reduce((first, second) -> second)
+                    .map(line -> " (" + line.trim() + ")").orElse("");
+        }
+    }
+
     static <T> T runInOwnJvm(Class<?> mainClass, String baseName, Path workFolder) throws Exception {
+        return runInOwnJvm(mainClass, baseName, workFolder, Map.of());
+    }
+
+    static <T> T runInOwnJvm(Class<?> mainClass, String baseName, Path workFolder, Map<String, String> properties) throws Exception {
         Files.createDirectories(workFolder);
         Path resultFile = workFolder.resolve(baseName + "_result.bin");
         Path logFile = workFolder.resolve(baseName + "_jvm.log");
@@ -100,13 +119,19 @@ public final class NpcPaperCombatReport {
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.addAll(ManagementFactory.getRuntimeMXBean().getInputArguments().stream().filter(argument -> !argument.startsWith("-agentlib")).toList());
-        System.getProperties().stringPropertyNames().stream().filter(name -> name.startsWith(PROPERTY_PREFIX))
+        String heap = System.getProperty(NpcPaperJvms.JVM_HEAP_PROPERTY);
+        if (heap != null && !heap.isBlank()) {
+            command.add("-Xmx" + heap.trim());
+        }
+        System.getProperties().stringPropertyNames().stream().filter(name -> name.startsWith(PROPERTY_PREFIX) && !properties.containsKey(name))
                 .forEach(name -> command.add("-D" + name + "=" + System.getProperty(name)));
+        properties.forEach((name, value) -> command.add("-D" + name + "=" + value));
         command.addAll(List.of("-cp", System.getProperty("java.class.path"), mainClass.getName(), resultFile.toString()));
         Process process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(logFile.toFile()).start();
         int exitCode = process.waitFor();
         if (exitCode != 0 || !Files.isRegularFile(resultFile)) {
-            throw new IllegalStateException(mainClass.getSimpleName() + " JVM exited with " + exitCode + "; see " + logFile.toAbsolutePath());
+            throw new IllegalStateException(mainClass.getSimpleName() + " JVM exited with " + exitCode + firstException(logFile) + "; see "
+                    + logFile.toAbsolutePath());
         }
         try (ObjectInputStream input = new ObjectInputStream(Files.newInputStream(resultFile))) {
             @SuppressWarnings("unchecked") T result = (T) input.readObject();

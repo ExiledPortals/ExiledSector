@@ -1,0 +1,388 @@
+NPC mod pool report over seeds 1. Mod data is read from [C:\Games\Starsector-0.98.5a-RC9\mods, E:\Dev\other mods] as CSV and JSON only; no mod code runs, so a mod weapon's or hull mod's script does nothing on paper. Power is the fleet size vanilla autofit needs to match ours on the same content.
+
+Pool: 48 mods
+  mod                                 weapons  scripted  hulls own system  factions  distance  archetypes
+  arthrships                              119        71     78         45         0      0.21  hull pack, script heavy
+  aotd_vok                                  4         3      1          0         0      0.54  
+  A_S-F                                   194       118     78         53         1      0.23  vanilla like faction, script heavy
+  better_variants                           0         0      0          0         0      0.00  
+  Csp                                     162        32     67         23         0      0.23  weapon pack
+  dex-ae                                    5         0     52          0         0      0.19  hull pack
+  dex                                      42        11     56          1         0      0.18  hull pack
+  EmergentThreats_Vice                     89        47     50         19         7      0.23  vanilla like faction, script heavy
+  EmergentThreats_IX_Revival               84        64     35         19         7      0.27  vanilla like faction, script heavy
+  GalacticConstellate                      29        20     13         12         1      0.18  vanilla like faction, script heavy
+  hte                                      23        10     14          6         0      0.33  hull pack, script heavy
+  IndEvo                                   10         7      1          0         2      0.26  vanilla like faction, script heavy
+  knights_of_ludd                          99        45     48         34         4      0.29  vanilla like faction, script heavy
+  lost.sector                              47        39     40         39         4      0.30  far from vanilla faction, script heavy
+  MagicLib                                  0         0      0          0         1      0.00  vanilla like faction
+  more_hullmods                             0         0      0          0         0      0.00  
+  more_procgen_names                        0         0      0          0         0      0.00  
+  more_ship_names                           0         0      0          0         0      0.00  
+  navarchy_of_tania                        52        31     26         19         6      0.45  far from vanilla faction, script heavy
+  nexerelin                                 2         2      1          1         1      0.00  vanilla like faction
+  Nightcross                              134        70     30         30         3      0.26  vanilla like faction, script heavy
+  NSP                                      16         5     74         15         0      0.21  hull pack
+  PirateMiniMegaMod                         6         3     16          5         0      0.26  hull pack
+  PMMMVanillaEdits                          6         3      2          0         0      0.00  
+  su_CarrierHullmod                         0         0      0          0         0      0.00  
+  assortment_of_things                     88        33     21         20         9      0.28  vanilla like faction, script heavy
+  roider                                   39        12     29         10         2      0.15  vanilla like faction
+  advent_seven                             21        18     18         14         1      0.32  far from vanilla faction, script heavy
+  second_in_command                         0         0      0          0         0      0.00  
+  sicdustkeeper                             0         0      0          0         0      0.00  
+  secretsofthefrontier                     48        26     37         13         6      0.24  vanilla like faction, script heavy
+  diyplanets                                0         0      2          0         0      0.00  
+  tahlan                                  229       135    110         68         6      0.51  far from vanilla faction, script heavy
+  unthemedweapons                          46        27      0          0         0      0.26  weapon pack, script heavy
+  Vexlia_JunkhubStart                       2         0      3          0         0      0.00  
+  niko_morePlanetaryConditions              6         2     11          7         6      1.53  far from vanilla faction, script heavy
+  advanced_hullmods                         0         0      0          0         0      0.00  
+  beyondthesector                           0         0      1          0         7      0.00  vanilla like faction
+  chief_navigator                          27        18      7          1         4      0.38  far from vanilla faction, script heavy
+  pt_exiledSpace                            1         1      5          2         1      0.00  vanilla like faction
+  lyr_ehm                                  17         0      0          0         0      0.00  weapon pack
+  timid_xiv                                68        27     13         12         2      0.22  vanilla like faction, script heavy
+  N84_Phase_Pack                            3         0      0          0         0      0.00  
+  pathmaker_prototype                       4         3      2          0         0      0.00  
+  SEEKER                                  140        97     54         30         1      0.18  vanilla like faction, script heavy
+  armaa                                   404       239     52         31         7      0.34  far from vanilla faction, script heavy
+  scalartech                               43        20     26         26         3      0.26  vanilla like faction, script heavy
+  uaf                                     334       233     74         51         4      0.20  vanilla like faction, script heavy
+
+Archetype counts: weapon pack 3; vanilla like faction 18; far from vanilla faction 7; hull pack 6; script heavy 23;
+
+Left out of the pool
+  C:\Games\Starsector-0.98.5a-RC9\mods\! PatchLib !-1.1.2: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Absolute Movement: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\AdvancedGunneryControl: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Animated Items: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Ashes of  The Domain - Dreams of Past: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Ashes of  The Domain - Theory of Toolbox: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Ashes of  The Domain -Seats Of Power: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Ashlib_: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Building Menu Overhaul: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Campaign Smoothing: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\ClearCommands-1.0.h: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Console Commands-4.0.9: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Detailed Combat Results-6.0.2: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Emergent Threats-Nexerelin IX Loader: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\ExiledSector: the mod under test
+  C:\Games\Starsector-0.98.5a-RC9\mods\FleetSizeByDP: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\foiler_hydro: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\foiler_override: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\foiler_terrain: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Grand.Colonies-2.1.c: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Illustrated.Entities-2.1.a: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Kaleidoscope-1.0.f: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Larger Zoom Out: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\LazyLib: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\LunaLib-2.1.0: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\More Military Missions-0.5.1: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Officer Extension: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Particle Engine-0.10.2: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\PortraitChanger: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\QoL Pack-1.5.2: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Quality Perks: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Radial.Menu: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Refit Filters-4.0.0: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\RetroLib: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\SpeedUp-1.3.0: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\StarsectorPrepatcher: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\StarUILib: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\stelnet: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Terraforming & Station Construction-11.0.0: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\ThirstSector Portraits v1.44: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Tidy.Panels: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\Unknown Skies: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\VariantsLib: no weapons, hulls, hull mods or factions
+  C:\Games\Starsector-0.98.5a-RC9\mods\zz GraphicsLib-1.12.4: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\Advanced Modifications Old: older or same copy of advanced_hullmods (1.4), using E:\Dev\other mods\Advanced Modifications (1.4.3)
+  E:\Dev\other mods\AoTD-Theory-Of-Toolbox-Scheduler-Fork: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\DivisionAI: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\Industrial.Evolution: older or same copy of IndEvo (5.0.b), using C:\Games\Starsector-0.98.5a-RC9\mods\Industrial.Evolution (5.1.a)
+  E:\Dev\other mods\Knights_of_Ludd-master: older or same copy of knights_of_ludd (1.4.0), using C:\Games\Starsector-0.98.5a-RC9\mods\Knights of Ludd (1.4.0)
+  E:\Dev\other mods\Lost.Sector: older or same copy of lost.sector (1.0.b), using C:\Games\Starsector-0.98.5a-RC9\mods\Lost.Sector1.0.b (1.0.b)
+  E:\Dev\other mods\MorePlanetaryConditions: older or same copy of niko_morePlanetaryConditions (4.5.3), using C:\Games\Starsector-0.98.5a-RC9\mods\What We Left Behind (4.5.3)
+  E:\Dev\other mods\Navarchy of Tania - 1.3.1: older or same copy of navarchy_of_tania (1.3.1), using C:\Games\Starsector-0.98.5a-RC9\mods\Navarchy of Tania - 1.4.0 (1.4.0)
+  E:\Dev\other mods\nightcross-armory-main: older or same copy of Nightcross (2.1.6), using C:\Games\Starsector-0.98.5a-RC9\mods\Nightcross Armory-2.2.2 (2.2.2)
+  E:\Dev\other mods\PatchLib-master: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\Random-Assortment-of-Things-main: older or same copy of assortment_of_things (3.3.1), using C:\Games\Starsector-0.98.5a-RC9\mods\Random Assortment of Things-3.5.0 (3.5.0)
+  E:\Dev\other mods\Ruthless Sector: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\secrets-of-the-frontier-main: older or same copy of secretsofthefrontier (0.15.1), using C:\Games\Starsector-0.98.5a-RC9\mods\Secrets.of.the.Frontier.0.15.3a (0.15.3a)
+  E:\Dev\other mods\starsector-advanced-weapon-control-master: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\StarSectorDIYPlanets-main: older or same copy of diyplanets (1.0.31), using C:\Games\Starsector-0.98.5a-RC9\mods\StarSectorDIYPlanets-1.31 (1.0.31)
+  E:\Dev\other mods\StarsectorPrepatcher: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\StarsectorPrepatcher-RC9: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\Unknown-Skies-master: no weapons, hulls, hull mods or factions
+  E:\Dev\other mods\Voidfaring_Hubship_Start: older or same copy of Vexlia_JunkhubStart (1.1c), using C:\Games\Starsector-0.98.5a-RC9\mods\Voidfaring_Hubship_Start (1.1c)
+  E:\Dev\other mods\WeaponTooltipPreview: no weapons, hulls, hull mods or factions
+
+Mod sets (every archetype in each; dependencies pulled in)
+  small-1-1    EmergentThreats_Vice, MagicLib, NSP, lost.sector, unthemedweapons
+  small-1-2    MagicLib, PirateMiniMegaMod, armaa, uaf, unthemedweapons
+  small-1-3    Csp, MagicLib, hte, lost.sector, pt_exiledSpace
+  large-1-4    IndEvo, MagicLib, Nightcross, PMMMVanillaEdits, PirateMiniMegaMod, Vexlia_JunkhubStart, beyondthesector, dex-ae, lost.sector, lyr_ehm, nexerelin, niko_morePlanetaryConditions, secretsofthefrontier, timid_xiv
+  large-1-5    Csp, MagicLib, advanced_hullmods, assortment_of_things, dex, lost.sector, lyr_ehm, nexerelin, pathmaker_prototype, unthemedweapons
+  large-1-6    MagicLib, N84_Phase_Pack, PirateMiniMegaMod, dex, lost.sector, lyr_ehm, nexerelin, pt_exiledSpace, second_in_command, secretsofthefrontier, sicdustkeeper, timid_xiv, uaf
+  generated extremes generated weapons and hulls at the edges of the stat space, known to every measured faction, a fresh draw per seed
+
+Power per set: geometric mean [90% bootstrap interval] over every measured faction and seed. mods: share of fitted mounts holding a mod weapon; scripted: share holding a mod weapon with an effect script; rules: hard armament rules broken, out of all ships (tree floors are listed below and not counted here; a hull whose mounts or OP cannot meet a rule still counts).
+set                  FACTION default (1.3)        ELITE 60 nodes (2.0)            mods  scripted        rules  flags
+vanilla              2.13 [1.64-2.83]             2.09 [1.54-2.76]                  0%        0%         0/36  
+small-1-1            1.18 [0.90-1.43]             1.52 [1.09-1.95]                  9%        4%        10/57  below target
+small-1-2            1.86 [1.57-2.23]             2.50 [2.03-3.05]                  6%        1%         2/56  
+small-1-3            1.49 [1.14-1.98]             2.01 [1.62-2.42]                  6%        6%         9/50  
+large-1-4            1.84 [1.52-2.26]             2.10 [1.74-2.51]                  7%        6%         6/59  
+large-1-5            1.43 [1.22-1.65]             1.82 [1.58-2.08]                 13%        6%        10/54  
+large-1-6            1.53 [1.29-1.77]             2.28 [1.96-2.65]                  5%        1%         5/60  
+generated extremes   1.68 [1.37-2.10]             1.92 [1.60-2.40]                 41%        0%        14/41  hard rules broken on over 25% of ships
+
+FACTION default over 7 sets: mean 1.56, worst 1.18 in small-1-1
+ELITE 60 nodes over 7 sets: mean 2.00, worst 1.52 in small-1-1
+
+Sets below target (under 85% of a target) and their mods
+  small-1-1: EmergentThreats_Vice, MagicLib, NSP, lost.sector, unthemedweapons
+    FACTION default lowest: vice_light_of_ludd 0.28
+    ELITE 60 nodes lowest: vice_light_of_ludd 0.28
+
+Hard rules and tree floors unmet per set, with the ships breaking an armament rule
+  vanilla              {hardened shields=3, shield layer=1, tree focus=36}
+  small-1-1            {hardened shields=3, main family=8, range spread=2, shield layer=3, tree focus=57}
+    main family: hegemony seed 1 mule_Fighter_Support#6 [annihilator, annihilator, typhoon, lightac, vulcan, lightac]
+    main family: hegemony seed 1 nsp_hobgoblin_standard#3 [harpoonpod, harpoonpod, sabot, lightneedler, lightneedler, sabot, lightac]
+    main family: kesteven seed 1 nskr_nighthawk_bal#1 [ioncannon, ioncannon, railgun, railgun, lightdualmg, lightdualmg, vulcan, nskr_bc_single, nskr_bc_single, hveldriver, hveldriver, nskr_bc_tube, nskr_bc_tube, ioncannon, ioncannon, ioncannon]
+    main family: persean seed 1 eagle_Balanced#1 [gorgon, gorgon, pdlaser, pdlaser, wpnxt_boltstreamer, wpnxt_boltstreamer, heavyac, heavyac, wpnxt_boltstreamer, pdlaser, pdlaser, pdlaser, heavyac]
+    main family: tritachyon seed 1 aurora_Strike#4 [pdburst, lrpdlaser, wpnxt_miniblaster, wpnxt_miniblaster, wpnxt_miniblaster, harpoonpod, phasebeam, phasebeam, harpoonpod, reaper, reaper, reaper, reaper]
+    main family: tritachyon seed 1 vice_howler_ex_assault#2 [phasebeam, pdburst, pdburst, ioncannon, ioncannon]
+    main family: vice_light_of_ludd seed 1 venture_Exploration#1 [flak, pulselaser, flak, harpoon_single, harpoonpod, harpoonpod, harpoon_single]
+    main family: vice_project_mayfly seed 1 champion_Assault#5 [taclaser, taclaser, pdburst, pdburst, heavyac, heavyac, guardian, hydra, taclaser, taclaser]
+    range spread: kesteven seed 1 nskr_nighthawk_bal#1 [ioncannon, ioncannon, railgun, railgun, lightdualmg, lightdualmg, vulcan, nskr_bc_single, nskr_bc_single, hveldriver, hveldriver, nskr_bc_tube, nskr_bc_tube, ioncannon, ioncannon, ioncannon]
+    range spread: sindrian_diktat seed 1 eagle_LG_Mercenary#0 [sabot_single, sabot_single, taclaser, taclaser, gravitonbeam, gravitonbeam, gravitonbeam, gravitonbeam, gravitonbeam, lrpdlaser, lrpdlaser, lrpdlaser, wpnxt_heavypounder]
+  small-1-2            {hardened shields=1, main family=2, shield layer=1, tree focus=56}
+    main family: hegemony seed 1 mule_Fighter_Support#6 [annihilator, annihilator, typhoon, lightac, vulcan, lightac]
+    main family: independent seed 1 drover_Starting#1 [lightag, lightdualmg, harpoon, harpoon, harpoon, harpoon]
+  small-1-3            {hardened shields=1, main family=7, range spread=2, shield layer=3, tree focus=50}
+    main family: ML_bounty seed 1 champion_Assault#3 [drg_arc_s, drg_arc_s, pdlaser, pdlaser, heavyac, heavyac, plasma, hammerrack, drg_arc_s, drg_arc_s]
+    main family: hegemony seed 1 venture_Outdated#0 [heavyac, phasebeam, atropos_single, typhoon, typhoon, atropos_single]
+    main family: kesteven seed 1 nskr_nighthawk_agr#2 [amblaster, amblaster, amblaster, amblaster, lightdualmg, lightdualmg, lightdualmg, lightdualmg, sabot, sabot, sabotpod, sabotpod, typhoon, typhoon, lightdualmg, lightdualmg, ioncannon]
+    main family: kesteven seed 1 nskr_nighthawk_bal#1 [ioncannon, ioncannon, railgun, railgun, lightdualmg, lightdualmg, vulcan, nskr_bc_single, nskr_bc_single, hveldriver, hveldriver, nskr_bc_tube, nskr_bc_tube, ioncannon, ioncannon, ioncannon]
+    main family: pirates seed 1 eradicator_pirates_Overdriven#0 [hammer, hammer, hammer_single, hammer, hammer, heavymg, heavymortar, heavymg, vulcan, vulcan, lightmg, vulcan, vulcan, lightdualmg, lightmg]
+    main family: pirates seed 1 mule_Fighter_Support#1 [annihilator, annihilator, annihilatorpod, lightac, vulcan, lightac]
+    main family: sindrian_diktat seed 1 eagle_Assault#3 [swarmer, swarmer, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdlaser, pdlaser, heavyac]
+    range spread: kesteven seed 1 nskr_nighthawk_bal#1 [ioncannon, ioncannon, railgun, railgun, lightdualmg, lightdualmg, vulcan, nskr_bc_single, nskr_bc_single, hveldriver, hveldriver, nskr_bc_tube, nskr_bc_tube, ioncannon, ioncannon, ioncannon]
+    range spread: prot_ops seed 1 nskr_epoch_boss#4 [railgun, railgun, heavymauler, heavymauler]
+  large-1-4            {hardened shields=2, main family=5, range spread=1, shield layer=1, tree focus=59}
+    main family: MPC_IAIIC seed 1 champion_Assault#2 [taclaser, taclaser, pdburst, pdburst, heavyac, heavyac, guardian, hammerrack, taclaser, taclaser]
+    main family: MPC_IAIIC seed 1 falcon_LG_Attack#3 [sabot, sabot, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, pdlaser, pdlaser]
+    main family: hegemony seed 1 eagle_xiv_Elite#5 [breach, breach, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdlaser, pdlaser, pdlaser, heavyac]
+    main family: independent seed 1 champion_Assault#0 [na_lasermini, na_lasermini, pdburst, pdburst, heavyac, heavyac, guardian, hammerrack, na_lasermini, na_lasermini]
+    main family: sotf_dreaminggestalt seed 1 gryphon_DEM#0 [dragonpod, heavyac, lightneedler, lightneedler, lightdualmg, lightdualmg, lightdualmg, gazerpod, MPC_pinprickPod, sabot, sabot, sabot]
+    range spread: sotf_symphony seed 1 na_tessera_beam#2 [reaper, reaper, haas_beamer, haas_beamer, haas_beamer, haas_beamer, irautolance, irautolance, treble_ciws]
+  large-1-5            {hardened shields=4, main family=6, range spread=4, shield layer=4, tree focus=54}
+    main family: kesteven seed 1 nskr_nighthawk_bal#1 [ioncannon, ioncannon, railgun, railgun, lightdualmg, lightdualmg, vulcan, nskr_bc_single, nskr_bc_single, hveldriver, hveldriver, nskr_bc_tube, nskr_bc_tube, ioncannon, ioncannon, ioncannon]
+    main family: persean seed 1 champion_Elite#0 [pdburst, pdburst, pdburst, pdburst, heavyneedler, heavyneedler, wpnxt_boltstorm, dragonpod]
+    main family: persean seed 1 eagle_Balanced#3 [gorgon, gorgon, pdlaser, pdlaser, wpnxt_boltstreamer, wpnxt_boltstreamer, heavyac, heavyac, wpnxt_boltstreamer, pdlaser, pdlaser, pdlaser, heavyac]
+    main family: persean seed 1 nskr_stalwart_std#1 [pdlaser, pdlaser, pdlaser, pdlaser, pdlaser, pdlaser, wpnxt_boltstreamer, gazer, gazer, gazer, gazer, gazer, gazer, dragon, dragon]
+    main family: pirates seed 1 condor_Support#1 [vulcan, lightac, salamanderpod]
+    main family: sindrian_diktat seed 1 eagle_Assault#3 [atropos, atropos, pdlaser, pdlaser, gravitonbeam, gravitonbeam, wpnxt_heavyrailgun, wpnxt_heavyrailgun, wpnxt_enhtaclaser, lrpdlaser, lrpdlaser, wpnxt_heavyrailgun]
+    range spread: hegemony seed 1 cerberus_Hardened#3 [lightmg, lightmg, lightac, heavymauler]
+    range spread: kesteven seed 1 nskr_nighthawk_bal#1 [ioncannon, ioncannon, railgun, railgun, lightdualmg, lightdualmg, vulcan, nskr_bc_single, nskr_bc_single, hveldriver, hveldriver, nskr_bc_tube, nskr_bc_tube, ioncannon, ioncannon, ioncannon]
+    range spread: prot_ops seed 1 nskr_epoch_boss#4 [railgun, railgun, heavymauler, heavymauler]
+    range spread: rat_exotech seed 1 rat_arkas_Strike#0 [rat_stardust_lance, rat_stardust_lance, rat_p_wave_launcher, rat_starburst, rat_hyper_javelin, lrpdlaser, lrpdlaser, ioncannon, ioncannon]
+  large-1-6            {hardened shields=3, main family=3, range spread=2, shield layer=1, tree focus=60}
+    main family: hegemony seed 1 eagle_xiv_Elite#5 [breach, breach, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdlaser, pdlaser, pdlaser, heavyac]
+    main family: pirates seed 1 pmm_hammerhead_p_Raider#3 [annihilatorpod, annihilatorpod, atropos_single, atropos_single, lightdualac, mininglaser, mininglaser, mininglaser]
+    main family: sotf_symphony seed 1 nskr_stalwart_sup#0 [n84_s_taclaser, n84_s_taclaser, taclaser, taclaser, pdburst, pdburst, pdburst, pdburst, hveldriver, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, gazerpod, gazerpod]
+    range spread: ironsentinel seed 1 cerberus_Standard#2 [lightmg, lightmg, lightag, heavymauler]
+    range spread: sotf_symphony seed 1 sotf_champion_Warhorn#4 [pdburst, pdburst, irpulse, irpulse, pdburst, pdburst, dualflak, dualflak, sotf_edict, squall, irpulse, irpulse]
+  generated extremes   {damage mix=2, hardened shields=1, main family=11, range spread=1, shield layer=2, tree focus=41}
+    damage mix: pirates seed 1 gen_cruiser_tiny_op_generated#2 [lightmortar, mininglaser, gen_energy_large_tiny_op, gen_energy_large_tiny_op]
+    damage mix: tritachyon seed 1 gen_cruiser_tiny_op_generated#0 [gen_energy_large_tiny_op, gen_energy_large_tiny_op]
+    main family: generated_extremes seed 1 gen_cruiser_flux_rich_generated#0 [gen_ballistic_large_point_blank, gen_ballistic_large_point_blank, gen_missile_medium_plain, gen_missile_medium_plain, gen_missile_large_one_big_shot, gen_missile_large_one_big_shot, gen_energy_large_point_blank, gen_energy_large_point_blank]
+    main family: generated_extremes seed 1 gen_cruiser_glass_generated#2 [gen_missile_large_zero_flux, gen_missile_large_zero_flux, gen_energy_large_zero_flux, gen_energy_large_zero_flux, gen_missile_large_tiny_op, gen_missile_large_tiny_op, gen_missile_small_extreme_range, gen_missile_small_extreme_range]
+    main family: generated_extremes seed 1 gen_destroyer_many_small_mounts_generated#3 [gen_missile_small_fragmentation, gen_missile_small_fragmentation, breach, breach, gen_missile_small_giant_op, gen_missile_small_giant_op, gen_missile_small_giant_op, gen_missile_small_giant_op, atropos_single, atropos_single, atropos_single, atropos_single, gen_energy_small_point_defense, gen_energy_small_point_defense, gen_energy_small_plain, gen_energy_small_plain]
+    main family: generated_extremes seed 1 gen_destroyer_phase_generated#4 [gen_ballistic_medium_zero_flux, gen_ballistic_medium_zero_flux, mininglaser, mininglaser, gen_energy_medium_tiny_op, gen_energy_medium_tiny_op]
+    main family: generated_extremes seed 1 gen_destroyer_tiny_op_generated#1 [gen_missile_medium_tiny_op, gen_missile_medium_tiny_op, lightmortar, gen_missile_small_tiny_op]
+    main family: independent seed 1 dominator_AntiCV#3 [lightmg, lightmg, lightac, lightac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
+    main family: luddic_church seed 1 gen_frigate_many_small_mounts_generated#2 [gen_missile_small_zero_flux, gen_missile_small_zero_flux, gen_missile_small_zero_flux, gen_missile_small_zero_flux, lightac, lightac, swarmer]
+    main family: persean seed 1 drover_Starting#3 [lightag, lightdualmg, sabot, gorgon, gorgon, sabot]
+    main family: pirates seed 1 gen_cruiser_flux_rich_generated#3 [gen_ballistic_large_zero_flux, gen_ballistic_large_zero_flux, gen_missile_medium_giant_op, pilum, gen_missile_large_zero_flux, gen_missile_large_zero_flux, gen_energy_large_beam, gen_energy_large_beam]
+    main family: sindrian_diktat seed 1 gen_capital_ship_strong_armour_weak_shield_generated#0 [gen_energy_large_tiny_op, gen_energy_large_tiny_op, gen_ballistic_medium_zero_flux, gen_ballistic_medium_zero_flux, gen_missile_small_giant_op, gen_missile_small_giant_op, gen_energy_large_zero_flux, gen_energy_large_giant_op, gen_ballistic_large_zero_flux, gen_ballistic_large_zero_flux]
+    main family: sindrian_diktat seed 1 gen_destroyer_phase_generated#3 [gen_ballistic_medium_zero_flux, gen_ballistic_medium_zero_flux, pdlaser, pdlaser, pulselaser, pulselaser]
+    range spread: pirates seed 1 gen_cruiser_tiny_op_generated#2 [lightmortar, mininglaser, gen_energy_large_tiny_op, gen_energy_large_tiny_op]
+
+Power per faction and set (FACTION default / ELITE 60 nodes)
+  vanilla
+    hegemony                       1.49   2.47
+    tritachyon                     2.28   2.42
+    luddic_church                  3.98   3.00
+    sindrian_diktat                4.00   1.43
+    persean                        1.63   3.54
+    independent                    1.87   2.36
+    pirates                        1.23   0.81
+  small-1-1
+    hegemony                       1.20   1.57
+    tritachyon                     1.19   2.66
+    luddic_church                  1.24   1.54
+    sindrian_diktat                1.85   1.70
+    persean                        1.56   2.70
+    independent                    1.19   1.37
+    pirates                        1.47   1.76
+    ML_bounty                      1.21   1.64
+    vice_light_of_ludd             0.28   0.28
+    vice_project_mayfly            1.65   2.07
+    kesteven                       1.24   1.51
+  small-1-2
+    hegemony                       1.35   1.66
+    tritachyon                     2.21   2.48
+    luddic_church                  1.57   1.51
+    sindrian_diktat                1.19   4.00
+    persean                        1.33   1.86
+    independent                    1.84   1.94
+    pirates                        2.01   4.00
+    armaarmatura                   2.94   2.81
+    ML_bounty                      2.05   4.00
+    armaarmatura_atac              4.00   4.00
+    armaarmatura_pirates           1.41   1.46
+  small-1-3
+    hegemony                       1.25   1.59
+    tritachyon                     0.69   2.50
+    luddic_church                  4.00   3.13
+    sindrian_diktat                2.85   2.83
+    persean                        0.87   0.87
+    independent                    1.13   2.08
+    pirates                        2.68   2.67
+    ML_bounty                      1.29   2.30
+    kesteven                       1.20   1.94
+    prot_ops                       1.39   1.43
+  large-1-4
+    hegemony                       2.44   3.21
+    tritachyon                     1.26   2.27
+    luddic_church                  1.71   1.82
+    sindrian_diktat                4.00   1.43
+    persean                        1.96   2.65
+    independent                    1.27   1.27
+    pirates                        1.89   2.42
+    sotf_dreaminggestalt           3.17   3.51
+    ML_bounty                      1.13   1.64
+    MPC_IAIIC                      1.20   1.22
+    sotf_symphony                  1.98   3.27
+  large-1-5
+    hegemony                       1.58   1.72
+    tritachyon                     1.59   2.92
+    luddic_church                  1.58   1.93
+    sindrian_diktat                1.23   1.18
+    persean                        1.04   1.19
+    independent                    1.56   1.62
+    pirates                        1.96   2.52
+    ML_bounty                      0.76   2.01
+    kesteven                       1.20   2.08
+    prot_ops                       1.39   1.39
+    rat_exotech                    2.49   2.25
+  large-1-6
+    hegemony                       2.44   3.23
+    tritachyon                     1.69   2.52
+    luddic_church                  1.71   1.81
+    sindrian_diktat                1.30   4.00
+    persean                        1.96   2.65
+    independent                    0.73   1.47
+    pirates                        1.87   2.40
+    sotf_dreaminggestalt           1.99   2.14
+    ML_bounty                      1.52   2.75
+    sotf_symphony                  1.30   1.70
+    ironsentinel                   1.12   1.55
+  generated extremes
+    hegemony                       1.69   1.69
+    tritachyon                     2.09   2.77
+    luddic_church                  1.16   1.61
+    sindrian_diktat                3.29   4.00
+    persean                        1.98   1.85
+    independent                    1.16   1.29
+    pirates                        1.96   1.64
+    generated_extremes             1.06   1.59
+
+Seeds that threw
+  none
+
+Mod data skipped while loading, per set
+  vanilla: 0 lines
+  small-1-1: 1 lines
+    EmergentThreats_Vice: cabal.faction (no faction id, so it patches a faction no loaded mod has)
+  small-1-2: 18 lines
+    PirateMiniMegaMod: weapon pmm_derelict_fonsi_target_assist_beam (no readable .wpn file)
+    armaa: weapon Slow (no readable .wpn file)
+    armaa: weapon armaa_aleste_flamer_right_copy (no readable .wpn file)
+    armaa: weapon armaa_ashura_torso_green (no readable .wpn file)
+    armaa: weapon armaa_corsair_leftShoulder_p (no readable .wpn file)
+    armaa: weapon armaa_corsair_lights_p (no readable .wpn file)
+    armaa: weapon armaa_corsair_rightShoulder_p (no readable .wpn file)
+    armaa: weapon armaa_guardual_bs_arm_blade_weapon (no readable .wpn file)
+    armaa: weapon armaa_guardual_minigun_right (no readable .wpn file)
+    armaa: weapon armaa_hazardHead (no readable .wpn file)
+    armaa: weapon speedStr (no readable .wpn file)
+    uaf: weapon uaf_catapult (no readable .wpn file)
+    uaf: weapon uaf_crescendo (no readable .wpn file)
+    uaf: weapon uaf_fighterflare (no readable .wpn file)
+    uaf: weapon uaf_frequency_barrier (no readable .wpn file)
+    uaf: weapon uaf_neuxoria_reactor (no readable .wpn file)
+    uaf: weapon uaf_shipflare (no readable .wpn file)
+    uaf: weapon uaf_songAttack (no readable .wpn file)
+  small-1-3: 8 lines
+    Csp: armaa_derelict.faction (no faction id, so it patches a faction no loaded mod has)
+    Csp: armaarmatura.faction (no faction id, so it patches a faction no loaded mod has)
+    Csp: armaarmatura_market.faction (no faction id, so it patches a faction no loaded mod has)
+    Csp: armaarmatura_pirates.faction (no faction id, so it patches a faction no loaded mod has)
+    Csp: weapon csp_built_in_breach_srm (no readable .wpn file)
+    hte: remnant.faction (no faction id, so it patches a faction no loaded mod has)
+    pt_exiledSpace: weapon ptes_decoEnginesController (no readable .wpn file)
+    pt_exiledSpace: weapon ptes_vernierEngine_white (no readable .wpn file)
+  large-1-4: 7 lines
+    Nightcross: weapon naai_mare_deco (no readable .wpn file)
+    Nightcross: weapon naai_sop_deco (no readable .wpn file)
+    PMMMVanillaEdits: weapon pmm_derelict_fonsi_target_assist_beam (no readable .wpn file)
+    a loaded mod: variant DEX_pasture_proxy_default (names wing DEX_spartan_wing, which no loaded mod has)
+    a loaded mod: variant DEX_torus_proxy_default (names wing DEX_panel_wing, which no loaded mod has)
+    timid_xiv: weapon eis_acg (no readable .wpn file)
+    timid_xiv: weapon eis_lunarrose (no readable .wpn file)
+  large-1-5: 15 lines
+    Csp: armaa_derelict.faction (no faction id, so it patches a faction no loaded mod has)
+    Csp: armaarmatura.faction (no faction id, so it patches a faction no loaded mod has)
+    Csp: armaarmatura_market.faction (no faction id, so it patches a faction no loaded mod has)
+    Csp: armaarmatura_pirates.faction (no faction id, so it patches a faction no loaded mod has)
+    Csp: weapon csp_built_in_breach_srm (no readable .wpn file)
+    dex: brighton.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: domres.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: hmi.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: hmi_exec.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: mess.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: mess_remnants.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: rb.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: roiders.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: taj.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: taj_killteam.faction (no faction id, so it patches a faction no loaded mod has)
+  large-1-6: 22 lines
+    PirateMiniMegaMod: weapon pmm_derelict_fonsi_target_assist_beam (no readable .wpn file)
+    dex: brighton.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: domres.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: hmi.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: hmi_exec.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: mess.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: mess_remnants.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: rb.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: roiders.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: taj.faction (no faction id, so it patches a faction no loaded mod has)
+    dex: taj_killteam.faction (no faction id, so it patches a faction no loaded mod has)
+    pt_exiledSpace: weapon ptes_decoEnginesController (no readable .wpn file)
+    pt_exiledSpace: weapon ptes_vernierEngine_white (no readable .wpn file)
+    timid_xiv: weapon eis_acg (no readable .wpn file)
+    timid_xiv: weapon eis_lunarrose (no readable .wpn file)
+    uaf: weapon uaf_catapult (no readable .wpn file)
+    uaf: weapon uaf_crescendo (no readable .wpn file)
+    uaf: weapon uaf_fighterflare (no readable .wpn file)
+    uaf: weapon uaf_frequency_barrier (no readable .wpn file)
+    uaf: weapon uaf_neuxoria_reactor (no readable .wpn file)
+    uaf: weapon uaf_shipflare (no readable .wpn file)
+    uaf: weapon uaf_songAttack (no readable .wpn file)
+  generated extremes: 0 lines
