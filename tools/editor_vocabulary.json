@@ -939,7 +939,7 @@
     {"id": "feedstock", "parent": "loot", "scopes": ["star_chart"]},
     {"id": "vanilla_loot", "parent": "loot", "scopes": ["star_chart"]}
   ],
-  "tiers": ["SMALL", "NOTABLE", "KEYSTONE", "WORMHOLE", "WORMHOLE_EXIT", "ROOT", "SOCKET"],
+  "tiers": ["SMALL", "NOTABLE", "KEYSTONE", "WORMHOLE", "WORMHOLE_EXIT", "ROOT", "SOCKET", "STABLE_LOCATION"],
   "unlockConditionTypes": ["blueprint", "characterStat", "minShipLevel", "memoryFlag", "ratPlayerExoship", "ratSingularityDefeated", "anchorFound", "nightcrossExistentialThreatDefeated", "nightcrossAncientPrototypeFound", "lostSectorFrozenHeartVisited", "taniaBloodTrailDefeated", "taniaFrostFireDefeated", "taniaLastStriveCompleted", "threatFought", "remnantFought", "dwellerFought", "omegaFound", "mothershipDefeated"],
   "parameterlessUnlockConditionTypes": ["ratPlayerExoship", "ratSingularityDefeated", "nightcrossExistentialThreatDefeated", "nightcrossAncientPrototypeFound", "lostSectorFrozenHeartVisited", "taniaBloodTrailDefeated", "taniaFrostFireDefeated", "taniaLastStriveCompleted", "threatFought", "remnantFought", "dwellerFought", "omegaFound", "mothershipDefeated"],
   "blueprintCategories": ["hullmod", "node"],

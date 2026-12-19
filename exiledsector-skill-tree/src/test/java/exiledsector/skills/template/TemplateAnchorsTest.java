@@ -41,8 +41,8 @@ class TemplateAnchorsTest {
     @BeforeEach
     void setUp() throws Exception {
         root = taggedNode("root", SkillTier.ROOT, "core");
-        socket = taggedNode("socket_a", SkillTier.SOCKET, "core", "root");
-        secondSocket = taggedNode("socket_b", SkillTier.SOCKET, "core", "root");
+        socket = taggedNode("socket_a", SkillTier.STABLE_LOCATION, "core", "root");
+        secondSocket = taggedNode("socket_b", SkillTier.STABLE_LOCATION, "core", "root");
         taggedNode("abyss_exit", SkillTier.WORMHOLE_EXIT, "core");
         WormholeAnchorDefinitions.register(new JSONArray().put(new JSONObject().put("id", ANCHOR_ID).put("volume", "abyss")
                 .put("exit_node", "abyss_exit").put("name", "Abyss Wormhole Anchor").put("description", "Opens a wormhole.")));

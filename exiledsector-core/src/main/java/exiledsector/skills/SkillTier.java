@@ -8,7 +8,8 @@ public enum SkillTier {
     WORMHOLE(1.3f),
     WORMHOLE_EXIT(1.3f),
     ROOT(2.5f),
-    SOCKET(1.2f);
+    SOCKET(1.2f),
+    STABLE_LOCATION(1.2f);
 
     private final float sizeMultiplier;
 
@@ -22,5 +23,9 @@ public enum SkillTier {
 
     public boolean isWormhole() {
         return this == WORMHOLE || this == WORMHOLE_EXIT;
+    }
+
+    public boolean holdsItem() {
+        return this == SOCKET || this == STABLE_LOCATION;
     }
 }

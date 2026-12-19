@@ -36,7 +36,7 @@ import { testVocabulary, type TestVocabularyOverrides } from '../../../test/test
 const vocabularyFields: TestVocabularyOverrides = {
   effects: [{ name: 'HULL_PERCENT', statMode: 'PERCENT', lowerIsBetter: false }],
   tags: { theme: ['armor'], volume: ['north', 'south'], requirement: ['req_civilian_hull'] },
-  tiers: ['SMALL', 'NOTABLE', 'KEYSTONE', 'WORMHOLE', 'WORMHOLE_EXIT', 'ROOT', 'SOCKET'],
+  tiers: ['SMALL', 'NOTABLE', 'KEYSTONE', 'WORMHOLE', 'WORMHOLE_EXIT', 'ROOT', 'SOCKET', 'STABLE_LOCATION'],
   unlockConditionTypes: ['blueprint'],
   blueprintCategories: ['hullmod'],
 };

@@ -69,10 +69,10 @@ class WormholeAnchorSocketingTest {
         NodeGates.register(new JSONObject("{\"" + GATE_TAG + "\": {\"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \"" + GATE_FLAG + "\"}]}}"));
 
         SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
-        SkillType sectionKind = new SkillType.Builder("socket", "Socket", "", SkillTier.SOCKET).build();
+        SkillType stableLocationType = new SkillType.Builder("stable_location", "Stable Location", "", SkillTier.STABLE_LOCATION).build();
         root = new SkillNode("root", new SkillType.Builder("root_type", "Root", "", SkillTier.ROOT).build(), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
-        socket = new SkillNode("socket", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
-        secondSocket = new SkillNode("socket_b", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
+        socket = new SkillNode("socket", stableLocationType, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
+        secondSocket = new SkillNode("socket_b", stableLocationType, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
         for (SkillNode node : List.of(root, socket, secondSocket,
                 new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")),
                 new SkillNode("rat_abyss_wormhole_1", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("abyss", GATE_TAG)))) {
@@ -162,7 +162,7 @@ class WormholeAnchorSocketingTest {
 
         ShipTrees.openAnchorWormholes(data, 100);
 
-        assertEquals("The wormhole to the Hegemony volume is open. Right-click the socket to travel through it.",
+        assertEquals("The wormhole to the Hegemony volume is open. Right-click the Stable Location to travel through it.",
                 plain(first.socketStatusLines(data, "socket")).get(0));
         assertEquals("Inert: another anchor on this ship already opens the Hegemony volume.",
                 plain(second.socketStatusLines(data, "socket_b")).get(0));
