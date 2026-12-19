@@ -48,6 +48,8 @@ import exiledsector.testkit.TestWeaponSpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.MockedConstruction;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -73,6 +75,7 @@ import static org.mockito.Mockito.when;
 
 class NpcFleetAuditRefitTest {
 
+    private static final String SHIP_VARIETY_CLASS = "exiledsector.skills.npc.inflate.NpcShipVariety";
     private static final int HULL_MOD_COST = 5;
     private static final int MAX_STEPS = 20;
     private static final List<String> KNOWN_HULL_MODS = List.of(HullMods.HEAVYARMOR, HullMods.FLUX_COIL, HullMods.FLUX_DISTRIBUTOR);
@@ -389,8 +392,11 @@ class NpcFleetAuditRefitTest {
     }
 
     @Test
-    void theSwapPlannerNeverSpendsTheOrdnanceTheTreeReserved() {
-        CampaignFleetAPI fleet = inflatedFleet("fleet-shape", 1L);
+    void theSwapPlannerNeverSpendsTheOrdnanceTheTreeReserved() throws Exception {
+        CampaignFleetAPI fleet;
+        try (MockedConstruction<?> noVariety = Mockito.mockConstruction(Class.forName(SHIP_VARIETY_CLASS))) {
+            fleet = inflatedFleet("fleet-shape", 1L);
+        }
         when(shortCannon.getOrdnancePointCost(any(), any())).thenReturn(SHORT_CANNON_OP);
         when(midCannon.getOrdnancePointCost(any(), any())).thenReturn(SHORT_CANNON_OP + 1f);
         FleetMemberAPI line = memberWithId(fleet, "fleet-shape_line");

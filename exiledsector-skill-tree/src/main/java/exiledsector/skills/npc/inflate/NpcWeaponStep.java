@@ -23,6 +23,7 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.tags.ShipProfile;
 
@@ -81,6 +82,16 @@ final class NpcWeaponStep {
         List<ShipFit> fittedShips = fitsByMember.values().stream().filter(shipFit -> fittedMembers.contains(shipFit.member())).toList();
         NpcShipSplashes splashes = new NpcShipSplashes(fleet, buildQuality, new NpcCommanderOrdnance(fleet.getCommander()), this::armamentRulesFor);
         splashes.place(fittedShips, paletteFaction, fleetQuality, params);
+    }
+
+    void varyBetweenShips(Collection<FleetMemberAPI> fittedMembers) {
+        List<ShipFit> fittedShips = fitsByMember.values().stream().filter(shipFit -> fittedMembers.contains(shipFit.member())).toList();
+        new NpcShipVariety(fleet, new NpcCommanderOrdnance(fleet.getCommander()), this::armamentRulesFor).vary(fittedShips, palettesByMember);
+    }
+
+    NpcKindredPalette kindredPalette(FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
+        boolean splashesForbidden = NpcSplashRates.forbids(NpcShipSplashes.fleetToSplash(fleet, buildQuality, fleetQuality, params));
+        return NpcKindredPalette.of(fleet, paletteFaction, params, splashesForbidden);
     }
 
     void offerPalette(FleetMemberAPI member, List<AvailableWeapon> palette) {

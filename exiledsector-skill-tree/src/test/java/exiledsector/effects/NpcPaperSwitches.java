@@ -11,6 +11,7 @@ import exiledsector.skills.npc.identity.NpcLayerBalance;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.ship.NpcFreedOp;
+import exiledsector.skills.npc.splash.NpcKindredWeapons;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponRange;
 import org.mockito.MockedStatic;
@@ -34,6 +35,7 @@ import static org.mockito.Mockito.withSettings;
 final class NpcPaperSwitches implements AutoCloseable {
 
     private static final String SHIELD_LAYER_FIRST_CLASS = "exiledsector.skills.npc.build.NpcShieldLayerFirst";
+    private static final String SHIP_VARIETY_CLASS = "exiledsector.skills.npc.inflate.NpcShipVariety";
 
     private final List<AutoCloseable> overrides = new ArrayList<>();
 
@@ -55,7 +57,13 @@ final class NpcPaperSwitches implements AutoCloseable {
             switches.relaxArmamentRules(off);
         }
         if (off.contains(NpcPaperFleets.Switch.SHIELD_FIRST)) {
-            switches.skipShieldLayerFirst();
+            switches.skipConstruction(SHIELD_LAYER_FIRST_CLASS);
+        }
+        if (off.contains(NpcPaperFleets.Switch.KINDRED)) {
+            switches.staticMock(NpcKindredWeapons.class).when(() -> NpcKindredWeapons.closest(any())).thenReturn(List.of());
+        }
+        if (off.contains(NpcPaperFleets.Switch.VARIETY)) {
+            switches.skipConstruction(SHIP_VARIETY_CLASS);
         }
         if (off.contains(NpcPaperFleets.Switch.PHASE_ZERO)) {
             switches.staticMock(NpcBuildIdentity.class).when(() -> NpcBuildIdentity.focusOf(any(), any()))
@@ -113,9 +121,9 @@ final class NpcPaperSwitches implements AutoCloseable {
         });
     }
 
-    private void skipShieldLayerFirst() {
+    private void skipConstruction(String className) {
         try {
-            overrides.add(Mockito.mockConstruction(Class.forName(SHIELD_LAYER_FIRST_CLASS), withSettings().stubOnly()));
+            overrides.add(Mockito.mockConstruction(Class.forName(className), withSettings().stubOnly()));
         } catch (ClassNotFoundException e) {
             throw new IllegalStateException(e);
         }

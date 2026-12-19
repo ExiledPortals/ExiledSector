@@ -34,6 +34,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
     private transient List<AvailableWeapon> unorderedPalette;
     private transient FleetMemberAPI paletteMember;
     private transient List<AvailableWeapon> orderedPalette;
+    private transient NpcKindredPalette kindredPalette;
 
     public NpcFleetInflater(DefaultFleetInflaterParams params) {
         super(params);
@@ -81,6 +82,11 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             if (weapon != null && (maxTier == null || weapon.getTier() <= maxTier) && !NpcSplashStops.stops(weapon)) {
                 known.add(weapon);
             }
+        }
+        if (fitsThroughWeaponStep(fleet)) {
+            Set<String> knownIds = new TreeSet<>(knownWeaponIds);
+            NpcWeaponStep.start(fleet).kindredPalette(faction, getQuality(), p).all().stream()
+                    .filter(kindred -> !knownIds.contains(kindred.getWeaponId())).forEach(known::add);
         }
         return known;
     }
@@ -185,7 +191,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         if (palette != unorderedPalette || currMember != paletteMember) {
             unorderedPalette = palette;
             paletteMember = currMember;
-            orderedPalette = NpcWeaponPalette.ordered(palette, currentShipFit().paletteBiases());
+            orderedPalette = NpcWeaponPalette.ordered(kindredPalette().addTo(palette, currMember), currentShipFit().paletteBiases());
             weaponStep.offerPalette(currMember, orderedPalette);
         }
         return orderedPalette;
@@ -239,6 +245,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             }
         }
         if (weaponStep != null) {
+            weaponStep.varyBetweenShips(fitting);
             weaponStep.splash(fitting, faction, getQuality(), p);
             weaponStep.finishFits(fitting);
             fleet.getFleetData().setSyncNeeded();
@@ -253,6 +260,14 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         unorderedPalette = null;
         paletteMember = null;
         orderedPalette = null;
+        kindredPalette = null;
+    }
+
+    private NpcKindredPalette kindredPalette() {
+        if (kindredPalette == null) {
+            kindredPalette = weaponStep.kindredPalette(faction, getQuality(), p);
+        }
+        return kindredPalette;
     }
 
     private boolean isFittingMainHull() {

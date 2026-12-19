@@ -280,6 +280,11 @@ class VanillaSplashSampleTest {
     }
 
     @Test
+    void theSplashScalingStartsAtTheVanillaCountOfEligibleWeapons() {
+        assertEquals(NpcSplashRates.VANILLA_ELIGIBLE_WEAPONS, NpcSplashPool.eligibleCount());
+    }
+
+    @Test
     void noVanillaHardStopIsEverACandidate() {
         for (FactionAPI faction : factionsById.values()) {
             for (NpcSplashPool.Candidate candidate : NpcSplashPool.forFaction(faction, null).candidates()) {

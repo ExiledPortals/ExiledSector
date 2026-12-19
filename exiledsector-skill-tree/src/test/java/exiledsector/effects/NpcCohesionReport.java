@@ -495,14 +495,15 @@ public final class NpcCohesionReport {
     static String diversityText(NoiseSamples samples) {
         StringBuilder text = new StringBuilder("\nWeapon diversity of the FACTION default fleets (built-in weapons left out). distinct per faction: different"
                 + " weapons across all of the faction's fleets. The other columns are means per fleet: different weapons in one fleet, the share of"
-                + " fitted mounts whose weapon the faction doesn't know (kindred weapons and splashes), the share from mods, the share of mod weapons"
+                + " fitted mounts carrying kindred weapons, the share carrying other weapons the faction doesn't know (splashes), the share from mods, the share of mod weapons"
                 + " with an effect script the paper model doesn't run, and the share of same-hull ship pairs in a fleet with identical weapons.\n");
-        text.append(String.format(Locale.ROOT, "%-24s %12s %10s %9s %9s %9s %10s%n", "faction", "per faction", "per fleet", "foreign", "mods", "scripted",
+        text.append(String.format(Locale.ROOT, "%-24s %12s %10s %9s %9s %9s %9s %10s%n", "faction", "per faction", "per fleet", "kindred", "splashes", "mods", "scripted",
                 "identical"));
-        samples.measuresByFaction.forEach((factionId, measures) -> text.append(String.format(Locale.ROOT, "%-24s %12d %10.1f %9s %9s %9s %10s%n",
+        samples.measuresByFaction.forEach((factionId, measures) -> text.append(String.format(Locale.ROOT, "%-24s %12d %10.1f %9s %9s %9s %9s %10s%n",
                 factionId, samples.weaponIdsByFaction.getOrDefault(factionId, new TreeSet<>()).size(),
                 mean(measures.getOrDefault(NpcWeaponDiversity.DISTINCT_PER_FLEET, new ArrayList<>())),
-                percent(mean(measures.getOrDefault(NpcWeaponDiversity.FOREIGN_SHARE, new ArrayList<>()))),
+                percent(mean(measures.getOrDefault(NpcWeaponDiversity.KINDRED_SHARE, new ArrayList<>()))),
+                percent(mean(measures.getOrDefault(NpcWeaponDiversity.SPLASH_SHARE, new ArrayList<>()))),
                 percent(mean(measures.getOrDefault(NpcWeaponDiversity.MOD_SHARE, new ArrayList<>()))),
                 percent(mean(measures.getOrDefault(NpcWeaponDiversity.SCRIPTED_MOD_SHARE, new ArrayList<>()))),
                 measures.containsKey(NpcWeaponDiversity.IDENTICAL_SAME_HULL)

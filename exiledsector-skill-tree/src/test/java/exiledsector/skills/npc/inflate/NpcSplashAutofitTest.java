@@ -26,8 +26,10 @@ import exiledsector.TestCsv;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.splash.NpcAutofitWeapons;
-import exiledsector.skills.npc.splash.NpcSplashRates;
+import exiledsector.skills.npc.splash.NpcKindredWeapons;
 import exiledsector.skills.npc.splash.NpcOutlierWeapons;
+import exiledsector.skills.npc.splash.NpcSplashPool;
+import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
@@ -43,6 +45,8 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -55,11 +59,14 @@ import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 class NpcSplashAutofitTest {
 
@@ -71,6 +78,7 @@ class NpcSplashAutofitTest {
             HullMods.FLUX_DISTRIBUTOR);
     private static final String ALWAYS_SPLASH = "alwaysSplash";
     private static final String NEVER_SPLASH = "neverSplash";
+    private static final String NO_SPLASH_ROW = "noSplashRow";
     private static final String LOW_TECH = "Low Tech";
     private static final float OUTLIER_ORDNANCE_POINTS = 0.5f;
 
@@ -90,6 +98,7 @@ class NpcSplashAutofitTest {
     private final WeaponSpecAPI knownMissile = missile("knownmissile", 11, AIHints.DO_NOT_AIM);
     private final WeaponSpecAPI guidedMissile = missile("guidedmissile", 10, AIHints.DO_NOT_AIM);
     private final WeaponSpecAPI rocket = missile("unguidedrocket", 10);
+    private final WeaponSpecAPI closeSlug = kineticGun("closeslug", 13, 1, "no_drop");
     private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 14, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
     private final List<WeaponSpecAPI> stopped = List.of(kineticGun("restrictedslug", 14, 1, "restricted"),
             kineticGun("omegaslug", 14, 1, "omega"), kineticGunBuilder("systemslug", 14, 1).hints(AIHints.SYSTEM).build());
@@ -111,7 +120,7 @@ class NpcSplashAutofitTest {
         NpcAxisTags.load();
         NpcSplashes.load();
         game.weapons(heavyAutocannon, arbalest, shortTemplate, splashSlug, shortSlug, beamTaggedSlug, pointDefenseLaser, pointDefenseSplash,
-                attackBeam, knownMissile, guidedMissile, rocket, outlierSlug);
+                attackBeam, knownMissile, guidedMissile, rocket, outlierSlug, closeSlug);
         game.weapons(stopped.toArray(WeaponSpecAPI[]::new));
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
         when(game.settings().createEmptyVariant(anyString(), any()))
@@ -316,6 +325,13 @@ class NpcSplashAutofitTest {
 
     @Test
     void theRealSplashRatePerFleetTypeMatchesTheTable() throws Exception {
+        try (MockedStatic<NpcKindredWeapons> noKindred = Mockito.mockStatic(NpcKindredWeapons.class, withSettings().defaultAnswer(CALLS_REAL_METHODS))) {
+            noKindred.when(() -> NpcKindredWeapons.closest(any())).thenReturn(List.of());
+            measureTheRealSplashRate();
+        }
+    }
+
+    private void measureTheRealSplashRate() throws Exception {
         TestCsv.serve(game.settings(), NpcSplashRates.SOURCE_COLUMN, NpcSplashRates.DATA_PATH, ProjectFiles.csvRows(NpcSplashRates.DATA_PATH));
         NpcSplashRates.load();
         StringBuilder report = new StringBuilder("Splash rate through the real inflater, gunships with a slot for a splash:\n");
@@ -336,6 +352,88 @@ class NpcSplashAutofitTest {
             assertEquals(table, measured, RATE_TOLERANCE, fleet[0] + " " + fleet[1]);
         }
         System.out.println(report);
+    }
+
+    @Test
+    void shipsOfOneHullTakeTurnsAmongCloseWeaponsWhereVanillaRepeatsOne() {
+        int vanillaIdenticalNeighbours = 0;
+        for (long seed = 1; seed <= 20; seed++) {
+            List<Map<String, String>> ours = weaponsOf(inflatedSameHullFleet(new NpcFleetInflater(params(seed)), seed, NEVER_SPLASH));
+            List<Map<String, String>> vanilla = weaponsOf(inflatedSameHullFleet(new DefaultFleetInflater(params(seed)), seed, NEVER_SPLASH));
+            for (int index = 1; index < ours.size(); index++) {
+                assertNotEquals(ours.get(index - 1), ours.get(index), "seed " + seed + " ship " + index);
+                vanillaIdenticalNeighbours += vanilla.get(index - 1).equals(vanilla.get(index)) ? 1 : 0;
+            }
+        }
+        assertTrue(vanillaIdenticalNeighbours > 0, "vanilla never repeats a loadout, so the comparison proves nothing");
+    }
+
+    @Test
+    void kindredWeaponsReachFleetsThatMaySplashAndNoOthers() throws Exception {
+        TestCsv.serve(game.settings(), NpcSplashRates.SOURCE_COLUMN, NpcSplashRates.DATA_PATH, new JSONArray()
+                .put(rate(NpcSplashRates.FLEET_TYPE_PREFIX + NEVER_SPLASH, "0", "")));
+        NpcSplashRates.load();
+        Loadout gunships = new Loadout(heavyAutocannon, seed -> frontSlots(WeaponType.BALLISTIC, WeaponSize.MEDIUM), heavyAutocannon, arbalest,
+                closeSlug);
+        Set<String> kindredIds = new LinkedHashSet<>();
+        NpcSplashPool.forFaction(fleet("probe", Factions.HEGEMONY, NO_SPLASH_ROW, ship("probe", heavyAutocannon, List.of()), heavyAutocannon,
+                arbalest, closeSlug).getFaction(), null).kindred().forEach(kindred -> kindredIds.add(kindred.weaponId()));
+        Set<String> knownIds = Set.of(heavyAutocannon.getWeaponId(), arbalest.getWeaponId(), closeSlug.getWeaponId());
+        Set<String> mayAdopt = new LinkedHashSet<>();
+        Set<String> forbidden = new LinkedHashSet<>();
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            mayAdopt.addAll(fittedWeapons(NpcFleetInflater::new, seed, Factions.HEGEMONY, NO_SPLASH_ROW, gunships).values());
+            forbidden.addAll(fittedWeapons(NpcFleetInflater::new, seed, Factions.HEGEMONY, NEVER_SPLASH, gunships).values());
+        }
+        mayAdopt.removeAll(knownIds);
+        forbidden.removeAll(knownIds);
+
+        assertFalse(kindredIds.isEmpty());
+        assertFalse(mayAdopt.isEmpty(), "no kindred weapon was ever fitted");
+        assertTrue(kindredIds.containsAll(mayAdopt), mayAdopt + " outside kindred " + kindredIds);
+        assertTrue(forbidden.isEmpty(), forbidden.toString());
+    }
+
+    @Test
+    void kindredWeaponsAndTurnsAmongCloseWeaponsAreTheSameOnRespawnAndWhenFittedMemberByMember() {
+        int variedNeighbours = 0;
+        for (long seed = 1; seed <= 20; seed++) {
+            List<Map<String, String>> whole = weaponsOf(inflatedSameHullFleet(new NpcFleetInflater(params(seed)), seed, FleetTypes.PATROL_MEDIUM));
+            List<Map<String, String>> respawned = weaponsOf(inflatedSameHullFleet(new NpcFleetInflater(params(seed)), seed, FleetTypes.PATROL_MEDIUM));
+            List<FleetMemberAPI> batchedMembers = sameHullMembers(seed);
+            CampaignFleetAPI batchedFleet = fleet("fleet-" + seed, Factions.HEGEMONY, FleetTypes.PATROL_MEDIUM, batchedMembers, heavyAutocannon,
+                    arbalest, closeSlug);
+            NpcFleetInflater inflater = new NpcFleetInflater(params(seed));
+            TestFleet.inflatesThrough(batchedFleet, inflater);
+            int fitCalls = 0;
+            while (!inflater.fitNextMember(batchedFleet)) {
+                fitCalls++;
+            }
+
+            assertTrue(fitCalls > 0, "seed " + seed + " was never fitted member by member");
+            assertEquals(whole, respawned, "seed " + seed);
+            assertEquals(whole, weaponsOf(batchedMembers), "seed " + seed);
+            for (int index = 1; index < whole.size(); index++) {
+                variedNeighbours += whole.get(index - 1).equals(whole.get(index)) ? 0 : 1;
+            }
+        }
+        assertTrue(variedNeighbours > 0, "no ship varied, so the comparison proves nothing");
+    }
+
+    private List<FleetMemberAPI> sameHullMembers(long seed) {
+        List<FleetMemberAPI> members = new ArrayList<>();
+        for (int memberIndex = 0; memberIndex < 4; memberIndex++) {
+            members.add(ship("s" + seed + "_" + memberIndex, heavyAutocannon, frontSlots(WeaponType.BALLISTIC, WeaponSize.MEDIUM)));
+        }
+        return members;
+    }
+
+    private List<FleetMemberAPI> inflatedSameHullFleet(FleetInflater inflater, long seed, String fleetType) {
+        List<FleetMemberAPI> members = sameHullMembers(seed);
+        CampaignFleetAPI fleet = fleet("fleet-" + seed, Factions.HEGEMONY, fleetType, members, heavyAutocannon, arbalest, closeSlug);
+        TestFleet.inflatesThrough(fleet, inflater);
+        fleet.inflateIfNeeded();
+        return members;
     }
 
     @Test

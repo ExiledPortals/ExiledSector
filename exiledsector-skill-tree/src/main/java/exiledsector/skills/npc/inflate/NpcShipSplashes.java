@@ -55,10 +55,11 @@ final class NpcShipSplashes {
         if (shipFits.isEmpty() || paletteFaction == null) {
             return;
         }
-        NpcSplashRates.Rate rate = rateOf(fleetQuality, params);
+        NpcSplashRates.Rate rate = NpcSplashRates.of(fleetToSplash(fleet, buildQuality, fleetQuality, params));
         if (rate.shipChance() <= 0f) {
             return;
         }
+        float shipChance = NpcSplashRates.scaledByLoadedWeapons(rate.shipChance(), NpcSplashPool.eligibleCount());
         List<NpcSplashPool.Candidate> candidates = NpcSplashPool.forFaction(paletteFaction, params == null ? null : params.timestamp).candidates();
         if (candidates.isEmpty()) {
             return;
@@ -66,7 +67,7 @@ final class NpcShipSplashes {
         for (NpcWeaponStep.ShipFit shipFit : shipFits) {
             if (hasRoom(shipFit, candidates, rate.maxTier())) {
                 Random random = NpcFleetLeveller.shipRandom(fleet, shipFit.member(), SPLASH_SEED);
-                if (random.nextFloat() < rate.shipChance()) {
+                if (random.nextFloat() < shipChance) {
                     splashShip(shipFit, candidates, rate.maxTier(), random);
                 }
             }
@@ -183,10 +184,11 @@ final class NpcShipSplashes {
         return true;
     }
 
-    private NpcSplashRates.Rate rateOf(float fleetQuality, DefaultFleetInflaterParams params) {
+    static NpcSplashRates.FleetToSplash fleetToSplash(CampaignFleetAPI fleet, NpcBuildQuality buildQuality, float fleetQuality,
+                                                      DefaultFleetInflaterParams params) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         String fleetType = fleetMemory == null ? null : fleetMemory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE);
-        return NpcSplashRates.of(new NpcSplashRates.FleetToSplash(FleetFactions.realFactionIdOf(fleet), fleetType,
-                NpcFleetThemeRecord.themeIdOf(fleetMemory), NpcFleetInflater.everyShipAutomated(fleet), buildQuality, fleetQuality, NpcInflaterMaxTier.of(params)));
+        return new NpcSplashRates.FleetToSplash(FleetFactions.realFactionIdOf(fleet), fleetType, NpcFleetThemeRecord.themeIdOf(fleetMemory),
+                NpcFleetInflater.everyShipAutomated(fleet), buildQuality, fleetQuality, NpcInflaterMaxTier.of(params));
     }
 }

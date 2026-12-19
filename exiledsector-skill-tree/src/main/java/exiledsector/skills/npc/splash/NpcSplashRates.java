@@ -26,6 +26,9 @@ public final class NpcSplashRates {
     public static final int HIGHEST_TIER = 3;
     static final float LOW_QUALITY_CHANCE_MULT = 1.5f;
     static final int LOWEST_QUALITY_TIER_CAP = 1;
+    public static final int VANILLA_ELIGIBLE_WEAPONS = 84;
+    static final float LOADED_WEAPONS_MULT_CAP = 2f;
+    static final float LOADED_WEAPONS_SHARE_AT_CAP = 4f;
     private static final String SHIP_CHANCE_COLUMN = "ship_chance";
     private static final String MAX_TIER_COLUMN = "max_tier";
     private static final Logger LOG = Logger.getLogger(NpcSplashRates.class);
@@ -84,6 +87,26 @@ public final class NpcSplashRates {
             maxTier = Math.min(maxTier, fleet.inflaterMaxTier());
         }
         return maxTier < 0 ? Rate.NONE : new Rate(Math.min(1f, rate.shipChance() * qualityMult), maxTier);
+    }
+
+    public static boolean forbids(FleetToSplash fleet) {
+        Map<String, Rate> ratesBySource = RATES_BY_SOURCE.get();
+        boolean matched = false;
+        for (String source : sourcesOf(fleet)) {
+            Rate sourceRate = ratesBySource.get(source);
+            if (sourceRate != null && sourceRate.shipChance() <= 0f) {
+                return true;
+            }
+            matched |= sourceRate != null;
+        }
+        Rate defaultRate = ratesBySource.get(DEFAULT_SOURCE);
+        return !matched && defaultRate != null && defaultRate.shipChance() <= 0f;
+    }
+
+    public static float scaledByLoadedWeapons(float shipChance, int eligibleWeapons) {
+        float loadedShare = eligibleWeapons / (float) VANILLA_ELIGIBLE_WEAPONS;
+        float mult = 1f + (LOADED_WEAPONS_MULT_CAP - 1f) * (loadedShare - 1f) / (LOADED_WEAPONS_SHARE_AT_CAP - 1f);
+        return Math.min(1f, shipChance * Math.max(1f, Math.min(LOADED_WEAPONS_MULT_CAP, mult)));
     }
 
     static int qualityTierCap(float fleetQuality) {

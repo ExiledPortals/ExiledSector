@@ -41,7 +41,8 @@ public final class NpcSplashPool {
         }
     }
 
-    public record FactionPool(Set<String> knownWeaponIds, Set<String> knownHullIds, NpcFactionWeaponProfile profile, List<Candidate> candidates) {
+    public record FactionPool(Set<String> knownWeaponIds, Set<String> knownHullIds, NpcFactionWeaponProfile profile, List<Candidate> candidates,
+                              List<Candidate> kindred) {
     }
 
     private NpcSplashPool() {
@@ -49,7 +50,7 @@ public final class NpcSplashPool {
 
     public static FactionPool forFaction(FactionAPI faction, Long timestamp) {
         if (faction == null) {
-            return new FactionPool(Set.of(), Set.of(), NpcFactionWeaponProfile.of(List.of(), Map.of()), List.of());
+            return new FactionPool(Set.of(), Set.of(), NpcFactionWeaponProfile.of(List.of(), Map.of()), List.of(), List.of());
         }
         Set<String> knownWeaponIds = new TreeSet<>();
         for (String weaponId : orEmpty(faction.getKnownWeapons())) {
@@ -72,6 +73,10 @@ public final class NpcSplashPool {
         return pool;
     }
 
+    public static int eligibleCount() {
+        return eligible().size();
+    }
+
     public static void clearCache() {
         cachedProfiledById = null;
         cachedEligible = null;
@@ -89,18 +94,16 @@ public final class NpcSplashPool {
             }
         }
         NpcFactionWeaponProfile factionProfile = NpcFactionWeaponProfile.of(knownWeapons, NpcStockMounts.onHulls(knownHullIds));
-        List<Candidate> candidates = new ArrayList<>();
+        List<Candidate> foreign = new ArrayList<>();
         for (ProfiledWeapon eligible : eligible()) {
-            if (knownWeaponIds.contains(eligible.spec().getWeaponId())) {
-                continue;
-            }
-            float fit = factionProfile.fitOf(eligible.spec(), eligible.profile());
-            if (fit >= MIN_FIT) {
-                candidates.add(new Candidate(eligible.spec(), eligible.profile(), fit));
+            if (!knownWeaponIds.contains(eligible.spec().getWeaponId())) {
+                foreign.add(new Candidate(eligible.spec(), eligible.profile(), factionProfile.fitOf(eligible.spec(), eligible.profile())));
             }
         }
+        List<Candidate> candidates = new ArrayList<>(foreign.stream().filter(candidate -> candidate.fit() >= MIN_FIT).toList());
         candidates.sort(Comparator.comparing(Candidate::weaponId));
-        return new FactionPool(Set.copyOf(knownWeaponIds), Set.copyOf(knownHullIds), factionProfile, List.copyOf(candidates));
+        return new FactionPool(Set.copyOf(knownWeaponIds), Set.copyOf(knownHullIds), factionProfile, List.copyOf(candidates),
+                List.copyOf(NpcKindredWeapons.closest(foreign)));
     }
 
     private static Map<String, ProfiledWeapon> profiledById() {

@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.inflate;
 
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 
 import java.util.ArrayList;
@@ -19,7 +20,7 @@ public final class NpcWeaponPalette {
         }
         List<PreferredWeapon> preferred = new ArrayList<>(palette.size());
         for (AvailableWeapon weapon : palette) {
-            preferred.add(new PreferredWeapon(weapon, preferenceFor(weapon, biases)));
+            preferred.add(new PreferredWeapon(weapon, preferenceFor(weapon.getSpec(), biases)));
         }
         preferred.sort(Comparator.comparingInt(PreferredWeapon::preference).reversed());
         List<AvailableWeapon> ordered = new ArrayList<>(palette.size());
@@ -32,10 +33,10 @@ public final class NpcWeaponPalette {
         return ordered;
     }
 
-    private static int preferenceFor(AvailableWeapon weapon, List<NpcPaletteBias> biases) {
+    static int preferenceFor(WeaponSpecAPI weapon, List<NpcPaletteBias> biases) {
         int preference = NpcPaletteBias.NEUTRAL;
         for (NpcPaletteBias bias : biases) {
-            preference += bias.preferenceFor(weapon.getSpec());
+            preference += bias.preferenceFor(weapon);
         }
         return preference;
     }

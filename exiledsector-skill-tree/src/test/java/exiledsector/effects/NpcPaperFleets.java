@@ -45,8 +45,9 @@ import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcFocus;
-import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcOutlierWeapons;
+import exiledsector.skills.npc.splash.NpcSplashPool;
+import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.theme.NpcFleetTheme;
@@ -119,7 +120,9 @@ public final class NpcPaperFleets implements AutoCloseable {
         PHASE_ZERO,
         SPLIT_LAYER,
         GRANTS,
-        ELITE_MODIFIERS
+        ELITE_MODIFIERS,
+        KINDRED,
+        VARIETY
     }
 
     public interface ShipEdit {
@@ -187,7 +190,8 @@ public final class NpcPaperFleets implements AutoCloseable {
     }
 
     public record PipelineFleet(List<PaperShip> ships, Map<String, String> fitsByShip, Map<String, ShipOrdnance> ordnanceByShip, int auditRepairs,
-                                int splashRolls, int splashedShips, String themeId, String doctrineJobId, Map<String, List<String>> weaponIdsByShip) {
+                                int splashRolls, int splashedShips, String themeId, String doctrineJobId, Map<String, List<String>> weaponIdsByShip,
+                                Set<String> kindredWeaponIds) {
 
         public int shipsFittedDifferentlyFrom(PipelineFleet other) {
             int differing = 0;
@@ -601,7 +605,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         Map<String, List<String>> weaponIdsByShip = new LinkedHashMap<>();
         composed.forEach(entry -> weaponIdsByShip.put(entry.name(), fittedWeaponIds(entry.member())));
         return new PipelineFleet(ships, fitsByShip, ordnanceByShip, auditRepairs, splashRolls, splashedShips, themeId,
-                doctrineRole == null ? null : doctrineRole.jobId(), weaponIdsByShip);
+                doctrineRole == null ? null : doctrineRole.jobId(), weaponIdsByShip, kindredWeaponIds(fleet));
     }
 
     public OldFleet oldBaseline(String factionId, long seed, Integer nodeCount) throws IOException, JSONException {
@@ -709,9 +713,10 @@ public final class NpcPaperFleets implements AutoCloseable {
     private static int splashRolls(CampaignFleetAPI fleet, String factionId, NpcBuildQuality quality, float fleetQuality, List<FleetMemberAPI> members) {
         NpcSplashRates.Rate rate = NpcSplashRates.of(new NpcSplashRates.FleetToSplash(factionId, null,
                 NpcFleetThemeRecord.themeIdOf(fleet.getMemoryWithoutUpdate()), false, quality, fleetQuality, null));
+        float shipChance = NpcSplashRates.scaledByLoadedWeapons(rate.shipChance(), NpcSplashPool.eligibleCount());
         int rolls = 0;
         for (FleetMemberAPI member : members) {
-            if (NpcFleetLeveller.shipRandom(fleet, member, SPLASH_PURPOSE).nextFloat() < rate.shipChance()) {
+            if (NpcFleetLeveller.shipRandom(fleet, member, SPLASH_PURPOSE).nextFloat() < shipChance) {
                 rolls++;
             }
         }
@@ -759,6 +764,12 @@ public final class NpcPaperFleets implements AutoCloseable {
             }
         }
         return weaponIds;
+    }
+
+    private static Set<String> kindredWeaponIds(CampaignFleetAPI fleet) {
+        Set<String> kindredWeaponIds = new TreeSet<>();
+        NpcSplashPool.forFaction(fleet.getFaction(), null).kindred().forEach(kindred -> kindredWeaponIds.add(kindred.weaponId()));
+        return kindredWeaponIds;
     }
 
     public boolean fromMod(String weaponId) {

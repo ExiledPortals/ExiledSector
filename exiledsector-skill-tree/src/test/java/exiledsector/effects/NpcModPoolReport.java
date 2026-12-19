@@ -159,13 +159,15 @@ final class NpcModPoolReport {
 
     static String resultsText(List<SetResult> results) {
         List<NpcCohesionReport.Headline> lines = targetLines();
-        StringBuilder text = new StringBuilder("\nPower per set: geometric mean [90% bootstrap interval] over every measured faction and seed. mods:"
-                + " share of fitted mounts holding a mod weapon; scripted: share holding a mod weapon with an effect script; rules: hard armament rules"
+        StringBuilder text = new StringBuilder("\nPower per set: geometric mean [90% bootstrap interval] over every measured faction and seed. distinct:"
+                + " different weapons per fleet; kindred and splashes: share of fitted mounts holding a kindred weapon or another weapon the faction"
+                + " doesn't know; mods: share of fitted mounts holding a mod weapon; scripted: share holding a mod weapon with an effect script; rules: hard armament rules"
                 + " broken, out of all ships (tree floors are listed below and not counted here; a hull whose mounts or OP cannot meet a rule still"
                 + " counts).\n");
         text.append(String.format(Locale.ROOT, "%-20s", "set"));
         lines.forEach(line -> text.append(String.format(Locale.ROOT, " %-28s", line.label() + " (" + line.target() + ")")));
-        text.append(String.format(Locale.ROOT, " %7s %9s %12s  %s%n", "mods", "scripted", "rules", "flags"));
+        text.append(String.format(Locale.ROOT, " %8s %8s %9s %7s %9s %12s  %s%n", "distinct", "kindred", "splashes", "mods", "scripted", "rules",
+                "flags"));
         List<SetResult> modSets = results.stream().filter(result -> !result.name().equals(VANILLA_SET) && !result.samples().headlineByFaction.isEmpty())
                 .toList();
         for (SetResult result : results) {
@@ -193,7 +195,10 @@ final class NpcModPoolReport {
             if (!result.failures().isEmpty()) {
                 flags.add(result.failures().size() + " seeds threw");
             }
-            text.append(String.format(Locale.ROOT, " %7s %9s %12s  %s%n", NpcCohesionReport.percent(result.measure(NpcWeaponDiversity.MOD_SHARE)),
+            text.append(String.format(Locale.ROOT, " %8.1f %8s %9s %7s %9s %12s  %s%n", result.measure(NpcWeaponDiversity.DISTINCT_PER_FLEET),
+                    NpcCohesionReport.percent(result.measure(NpcWeaponDiversity.KINDRED_SHARE)),
+                    NpcCohesionReport.percent(result.measure(NpcWeaponDiversity.SPLASH_SHARE)),
+                    NpcCohesionReport.percent(result.measure(NpcWeaponDiversity.MOD_SHARE)),
                     NpcCohesionReport.percent(result.measure(NpcWeaponDiversity.SCRIPTED_MOD_SHARE)),
                     result.unmetRules() + "/" + result.samples().ships, String.join(", ", flags)));
         }
