@@ -8,7 +8,9 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.PlayerFleet;
 import exiledsector.effects.ModuleTrees;
+import exiledsector.effects.ShipTreeSync;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.schematic.MasterSchematic;
@@ -35,11 +37,11 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
     public static final RefitButtonColumn.ButtonSpec COLUMN_BUTTON = new RefitButtonColumn.ButtonSpec("exiledSector_skillTreeButton",
             BUTTON_KEY, RefitButtonConfig::skillTreeKey, RefitButtonConfig::buttonUnderHullMods, () -> openPanel(null));
     static final float SHIP_CARD_ICON_SIZE = 128f;
-    private static final String LOCKED_SOUND = "ui_button_disabled_pressed";
     private static final ModuleTabParent SELECTED_PARENT = new ModuleTabParent(RefitFleetList::selectedMember);
 
     private ScreenPerformance shownPerformance;
     private SkillTreeCanvasPlugin shownCanvas;
+    private MasterSchematicOffer shownOffer;
     private ModularShip carriedOnOpen;
 
     public static void addButton() {
@@ -51,10 +53,6 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
             return false;
         }
         RefitButtonAdder adder = RefitPanelLauncher.refitButtonAdder();
-        if (adder != null && adder.getMember() != null && !treeOpen(adder.getMember(), adder.getVariant())) {
-            SkillTreeSounds.play(LOCKED_SOUND);
-            return false;
-        }
         if (adder != null && opensThroughParent(adder.getMember(), adder.getVariant())) {
             return openThroughParent(adder.getVariant());
         }
@@ -113,11 +111,6 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
     }
 
     @Override
-    public boolean isClickable(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
-        return treeOpen(member, variant);
-    }
-
-    @Override
     public boolean hasTooltip(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
         return !treeOpen(member, variant);
     }
@@ -128,14 +121,27 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
     }
 
     static boolean treeOpen(FleetMemberAPI member, ShipVariantAPI variant) {
+        return lockedTreeOwner(member, variant) == null;
+    }
+
+    static FleetMemberAPI lockedTreeOwner(FleetMemberAPI member, ShipVariantAPI variant) {
         if (!MasterSchematic.required() || member == null) {
-            return true;
+            return null;
         }
-        if (opensThroughParent(member, variant)) {
-            FleetMemberAPI parent = SELECTED_PARENT.of(member);
-            return parent == null || MasterSchematic.treeOpen(SkillDataResolver.resolve(parent, parent.getVariant()));
+        FleetMemberAPI owner = treeOwner(member, variant);
+        if (owner == null) {
+            return null;
         }
-        return MasterSchematic.treeOpen(SkillDataResolver.resolve(member, variant));
+        ShipVariantAPI ownerVariant = owner == member ? variant : owner.getVariant();
+        return MasterSchematic.treeOpen(SkillDataResolver.resolve(owner, ownerVariant)) ? null : owner;
+    }
+
+    private static FleetMemberAPI treeOwner(FleetMemberAPI member, ShipVariantAPI variant) {
+        if (ModuleTrees.isModule(member)) {
+            FleetMemberAPI parent = PlayerFleet.member(ModuleTrees.parentIdOf(member.getId()));
+            return parent != null ? parent : member;
+        }
+        return opensThroughParent(member, variant) ? SELECTED_PARENT.of(member) : member;
     }
 
     @Override
@@ -151,10 +157,14 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
     @Override
     public void onPanelClose(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
         super.onPanelClose(member, variant, market);
-        forgetShownCanvas();
+        forgetShownScreen();
     }
 
-    private void forgetShownCanvas() {
+    private void forgetShownScreen() {
+        if (shownOffer != null) {
+            shownOffer.dismiss();
+            shownOffer = null;
+        }
         if (shownPerformance != null) {
             shownPerformance.closed();
             shownPerformance = null;
@@ -176,7 +186,17 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
 
     private void buildPanel(CustomPanelAPI backgroundPanel, FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market,
                             HyperspaceCamera carriedCamera, ModularShip carriedShip, boolean carriedPartsExpanded) {
-        forgetShownCanvas();
+        forgetShownScreen();
+        FleetMemberAPI lockedOwner = lockedTreeOwner(member, variant);
+        if (lockedOwner != null) {
+            shownOffer = MasterSchematicOffer.open(backgroundPanel, lockedOwner.getId(), () -> {
+                if (lockedOwner != member) {
+                    ShipTreeSync.memberChanged(lockedOwner, null);
+                }
+                buildPanel(backgroundPanel, member, variant, market, carriedCamera, carriedShip, carriedPartsExpanded);
+            }, this::closePanel);
+            return;
+        }
         ScreenPerformance performance = ScreenPerformance.begin();
         try {
             SkillTreeCanvasPlugin canvasPlugin = buildTimedPanel(backgroundPanel, member, variant, market, carriedCamera, carriedShip, performance);

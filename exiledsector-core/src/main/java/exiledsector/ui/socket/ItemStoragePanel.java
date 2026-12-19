@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class ItemStoragePanel extends HoloPanel {
 
@@ -157,6 +158,7 @@ public final class ItemStoragePanel extends HoloPanel {
     private String materialsNotice;
     private String disassembledNotice;
     private final boolean socketItemsOnly;
+    private Predicate<Item> targetedSocketHolds;
     private Consumer<Item> modifyHandler;
     private boolean pickerMode;
     private String titleKey = "ui.socketStorage.title";
@@ -329,6 +331,18 @@ public final class ItemStoragePanel extends HoloPanel {
             disassembly.leave();
         }
         queue(this::rebuildFooter);
+    }
+
+    public void showOnlyItemsFitting(Predicate<Item> socketHolds) {
+        if (socketHolds == targetedSocketHolds) {
+            return;
+        }
+        targetedSocketHolds = socketHolds;
+        queue(() -> {
+            closeFilterMenu();
+            reloadRows();
+            rebuildControls();
+        });
     }
 
     public void refresh(Function<Item, String> installedShipLookup) {
@@ -936,8 +950,18 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private boolean showsItem(Item item) {
-        return showsItem(item, socketItemsOnly, sectionItemsOnly, storageFilter.sectionKinds)
-                && (!socketItemsOnly || storageFilter.showsSocketItemType(item.type()));
+        return showsItem(item, socketItemsOnly, sectionItemsOnly, storageFilter.sectionKinds) && showsSocketItemType(item);
+    }
+
+    private boolean showsSocketItemType(Item item) {
+        if (targetedSocketHolds != null) {
+            return targetedSocketHolds.test(item);
+        }
+        return !offersSocketItemTypes() || storageFilter.showsSocketItemType(item.type());
+    }
+
+    private boolean offersSocketItemTypes() {
+        return socketItemsOnly && targetedSocketHolds == null;
     }
 
     private boolean socketItemTypeHidesOwnedItems() {
@@ -985,7 +1009,7 @@ public final class ItemStoragePanel extends HoloPanel {
 
     private List<Menu> menus() {
         List<Menu> shown = new ArrayList<>(List.of(Menu.STATUS, Menu.RARITY));
-        if (!chipTypes().isEmpty() || socketItemsOnly) {
+        if (!chipTypes().isEmpty() || offersSocketItemTypes()) {
             shown.add(Menu.TYPE);
         }
         shown.add(Menu.SORT);
@@ -1015,7 +1039,7 @@ public final class ItemStoragePanel extends HoloPanel {
             case STATUS -> Arrays.stream(ItemStorageFilter.Status.values()).map(status -> new FilterMenu.Option(statusLabel(status),
                     new StatusChip(status), ChipFlow.Colors.player(), storageFilter.statuses.contains(status), null)).toList();
             case RARITY -> FilterMenu.rarityOptions(storageFilter.rarities, RarityChip::new);
-            case TYPE -> socketItemsOnly ? socketItemTypeOptions() : FilterMenu.typeOptions(chipTypes(), storageFilter.sectionKinds, TypeChip::new);
+            case TYPE -> offersSocketItemTypes() ? socketItemTypeOptions() : FilterMenu.typeOptions(chipTypes(), storageFilter.sectionKinds, TypeChip::new);
             case SORT -> Arrays.stream(ItemStorageFilter.Sort.values()).map(sort -> new FilterMenu.Option(Translation.text(sortKey(sort)),
                     new SortChip(sort), ChipFlow.Colors.player(), storageFilter.sort == sort, Translation.text(sortKey(sort) + ".tooltip"))).toList();
         };
@@ -1026,7 +1050,7 @@ public final class ItemStoragePanel extends HoloPanel {
             case STATUS -> FilterMenu.chosenLabels(Arrays.asList(ItemStorageFilter.Status.values()), storageFilter.statuses,
                     ItemStoragePanel::statusLabel);
             case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
-            case TYPE -> socketItemsOnly
+            case TYPE -> offersSocketItemTypes()
                     ? FilterMenu.chosenLabels(ItemStorageFilter.SOCKET_ITEM_TYPES, storageFilter.socketItemTypes, ItemStoragePanel::socketItemTypeLabel)
                     : FilterMenu.chosenLabels(chipTypes(), storageFilter.sectionKinds, ItemKind::displayName);
             case SORT -> List.of(Translation.text(sortKey(storageFilter.sort)));
@@ -1143,7 +1167,7 @@ public final class ItemStoragePanel extends HoloPanel {
         keepGridScroll = false;
         forgetHover();
         if (resetFiltersButton != null) {
-            resetFiltersButton.setEnabled(!storageFilter.isDefault(offersAdvancedSearch(), socketItemsOnly));
+            resetFiltersButton.setEnabled(!storageFilter.isDefault(offersAdvancedSearch(), offersSocketItemTypes()));
         }
         List<ItemStorageRow> matching = spotlightFirst(ItemStorageQuery.apply(storageRows, storageFilter, offersAdvancedSearch()));
         TooltipMakerAPI element;
@@ -1177,7 +1201,7 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private String emptyText() {
-        if (storageRows.isEmpty() && socketItemsOnly && socketItemTypeHidesOwnedItems()) {
+        if (storageRows.isEmpty() && offersSocketItemTypes() && socketItemTypeHidesOwnedItems()) {
             return Translation.text("ui.socketStorage.noMatches");
         }
         if (storageRows.isEmpty() && socketItemsOnly) {

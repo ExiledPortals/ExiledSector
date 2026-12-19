@@ -115,7 +115,7 @@ public final class ShipTrees {
 
     public static boolean isFleetGrantable(SkillNode node) {
         SkillTier tier = node.getType().getTier();
-        return !tier.isWormhole() && tier != SkillTier.ROOT && tier != SkillTier.SOCKET;
+        return !tier.isWormhole() && tier != SkillTier.ROOT && !tier.holdsItem();
     }
 
     public static List<String> dropFleetGrants(ShipSkillData data) {
@@ -613,7 +613,7 @@ public final class ShipTrees {
                 if (!node.getType().isChoice() && data.choiceSelections != null) {
                     data.choiceSelections.remove(nodeId);
                 }
-                if (node.getType().getTier() != SkillTier.SOCKET) {
+                if (!node.getType().getTier().holdsItem()) {
                     data.unsocketItem(nodeId);
                 }
             }

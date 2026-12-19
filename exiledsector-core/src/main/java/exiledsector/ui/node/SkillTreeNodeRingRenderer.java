@@ -44,6 +44,7 @@ public final class SkillTreeNodeRingRenderer {
     private final NodeRingArt ringArt = new NodeRingArt();
     private final WormholeArt wormholeArt = new WormholeArt(ringArt);
     private final NodeBeams beams = new NodeBeams(ringArt);
+    private final StableLocationArt stableLocationArt = new StableLocationArt(ringArt, beams);
     private final WormholeOpenness wormholeOpenness;
     private final Map<String, Color> wormholeColors = new HashMap<>();
     private final Map<String, Color> ringBeltColors = new HashMap<>();
@@ -74,6 +75,8 @@ public final class SkillTreeNodeRingRenderer {
         SkillTier tier = node.getTier();
         if (tier == SkillTier.KEYSTONE || tier == SkillTier.SOCKET) {
             reachRadius = Math.max(reachRadius, beltOuterRadius(footprintSize, resolveRingBeltWidth(node)) * KEYSTONE_BELT_REACH_MARGIN);
+        } else if (tier == SkillTier.STABLE_LOCATION) {
+            reachRadius = Math.max(reachRadius, StableLocationArt.reach(footprintSize));
         }
         return reachRadius;
     }
@@ -107,6 +110,8 @@ public final class SkillTreeNodeRingRenderer {
                 }
             } else if (tier.isWormhole()) {
                 drawWormhole(cx, cy, footprintSize, alphaMult, nodeId, resolveWormholeColor(node), wormholeOpenness.of(nodeId));
+            } else if (tier == SkillTier.STABLE_LOCATION) {
+                stableLocationArt.drawGlow(cx, cy, footprintSize, nodeId, alphaMult);
             }
         }
 
@@ -125,6 +130,9 @@ public final class SkillTreeNodeRingRenderer {
             return;
         }
         beams.nodeRing(cx, cy, ringRadius, null, ringLight(ringState), accent, nodeId, alphaMult, widthScale);
+        if (tier == SkillTier.STABLE_LOCATION) {
+            stableLocationArt.drawPulse(cx, cy, ringRadius, nodeId, alphaMult, widthScale);
+        }
         if (ringState == RingState.ALLOCATED_BREATHING) {
             beams.ring(cx, cy, ringRadius, null, beams.lit(accent), beams.lightAlpha(NodeBeams.RingLight.BREATHING) * alphaMult, widthScale);
         }

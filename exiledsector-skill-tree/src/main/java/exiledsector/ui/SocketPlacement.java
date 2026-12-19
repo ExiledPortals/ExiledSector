@@ -24,11 +24,14 @@ import exiledsector.ui.socket.ItemStoragePanel;
 import exiledsector.ui.socket.StoragePlacement;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 final class SocketPlacement {
 
     private static final float PANEL_TOP = SkillTreeChrome.sidePanelTop();
     private static final float PANEL_GAP = 12f;
+    private static final Predicate<Item> HELD_BY_STABLE_LOCATIONS = item -> item instanceof WormholeAnchor;
+    private static final Predicate<Item> HELD_BY_MODULAR_HULL_SOCKETS = HELD_BY_STABLE_LOCATIONS.negate();
 
     private final CustomPanelAPI hostPanel;
     private final TreeAllocationSession treeSession;
@@ -185,7 +188,7 @@ final class SocketPlacement {
     }
 
     boolean emptySocket(SkillNode node) {
-        if (node == null || node.getType().getTier() != SkillTier.SOCKET) {
+        if (node == null || !node.getType().getTier().holdsItem()) {
             return false;
         }
         if (treeSession.emptySocket(node)) {
@@ -294,12 +297,19 @@ final class SocketPlacement {
     }
 
     boolean handleSocketClick(SkillNode node, boolean ctrlDown, PositionAPI canvasPosition, ScreenRect shipCard) {
-        if (ctrlDown && node.getType().getTier() == SkillTier.SOCKET) {
+        if (ctrlDown && node.getType().getTier().holdsItem()) {
             if (!treeSession.isAllocated(node)) {
                 treeSession.clickNode(node, false);
             }
-            if (treeSession.isAllocated(node)) {
+            if (!treeSession.isAllocated(node)) {
+                return true;
+            }
+            if (node.getType().getTier() == SkillTier.STABLE_LOCATION) {
                 openFan(node);
+            } else {
+                closeFan();
+                setTargetSocket(node);
+                open(canvasPosition, shipCard);
             }
             return true;
         }
@@ -378,6 +388,7 @@ final class SocketPlacement {
         });
         storage.opened(storagePanel, treeSession.statsRevision());
         storagePanel.setTargetingSocket(storage.target() != null);
+        showItemsFittingTarget();
         showDoctrineRemovalWarning(storage.target());
         refreshButtonSelected();
     }
@@ -385,30 +396,44 @@ final class SocketPlacement {
     private void forgetStorage() {
         storage.forget();
         hoveredStorageItem = null;
-        nodeSearch.setSocketFocus(false);
+        nodeSearch.clearSocketFocus();
         treeSession.setTargetedSocket(null);
         refreshButtonSelected();
     }
 
     private void startPlacing(Item item) {
-        nodeSearch.setSocketFocus(true, true);
+        boolean anchor = HELD_BY_STABLE_LOCATIONS.test(item);
+        nodeSearch.focusSockets(node -> (node.getType().getTier() == SkillTier.STABLE_LOCATION) == anchor);
         storage.startPlacing(item);
     }
 
     private static String placingHint(Item item) {
-        return Translation.msg("ui.socketStorage.placingHint").arg("name", item.name()).text();
+        String hintKey = HELD_BY_STABLE_LOCATIONS.test(item) ? "ui.socketStorage.placingHintStableLocation" : "ui.socketStorage.placingHint";
+        return Translation.msg(hintKey).arg("name", item.name()).text();
     }
 
     private void stopPlacing() {
         storage.stopPlacing();
-        nodeSearch.setSocketFocus(false);
+        nodeSearch.clearSocketFocus();
     }
 
     private void setTargetSocket(SkillNode socket) {
         stopPlacing();
         storage.setTarget(socket);
         treeSession.setTargetedSocket(socket);
+        showItemsFittingTarget();
         showDoctrineRemovalWarning(socket);
+    }
+
+    private void showItemsFittingTarget() {
+        SkillNode targetSocket = storage.target();
+        if (storage.isOpen()) {
+            storage.panel().showOnlyItemsFitting(targetSocket == null ? null : itemsHeldBy(targetSocket));
+        }
+    }
+
+    private static Predicate<Item> itemsHeldBy(SkillNode socket) {
+        return socket.getType().getTier() == SkillTier.STABLE_LOCATION ? HELD_BY_STABLE_LOCATIONS : HELD_BY_MODULAR_HULL_SOCKETS;
     }
 
     private void showDoctrineRemovalWarning(SkillNode socket) {
@@ -421,6 +446,7 @@ final class SocketPlacement {
     private void clearTargetSocket() {
         storage.setTarget(null);
         treeSession.setTargetedSocket(null);
+        showItemsFittingTarget();
     }
 
     private boolean installInTargetSocket(Item item) {

@@ -473,9 +473,12 @@ class ItemLootListenerTest {
     void aWonBattleDropsHullItemsByTheDefeatedDeploymentPointsFromPlayerLevelFifteenAndABiggerEnemyTreeTurnsMoreTwoModifier()
             throws Exception {
         String thirtyNodeTree = "exiledSector_npcTree|generated|30|root" + ",n".repeat(30);
+        int dropLevel = 15;
+        game.luna().set(HullUpgradesSetting.UNLOCK_LEVEL_FIELD_ID, dropLevel);
+        HullUpgradesSetting.reloadSettings();
 
-        assertEquals(2, battleHullItems(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, null).size(), "a single-prefix bridge drops only the one-modifier share");
-        assertEquals(1, battleHullItems(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL, thirtyNodeTree).size());
-        assertEquals(0, battleHullItems(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1, thirtyNodeTree).size());
+        assertEquals(2, battleHullItems(dropLevel, null).size(), "a single-prefix bridge drops only the one-modifier share");
+        assertEquals(1, battleHullItems(dropLevel, thirtyNodeTree).size());
+        assertEquals(0, battleHullItems(dropLevel - 1, thirtyNodeTree).size());
     }
 }

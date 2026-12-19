@@ -26,7 +26,7 @@ public final class AnchorRoute {
         int cheapestCost = Integer.MAX_VALUE;
         for (Anchor anchor : anchors) {
             int beyondExit = stepsBeyondExit(target, anchor.exitNodeId(), gate, topology, hidden);
-            SkillNode socket = beyondExit < 0 ? null : nearestSocket(fromTree, anchor, socketAccepts, gate.data(), topology);
+            SkillNode socket = beyondExit < 0 ? null : nearestStableLocation(fromTree, anchor, socketAccepts, gate.data(), topology);
             if (socket == null) {
                 continue;
             }
@@ -51,11 +51,11 @@ public final class AnchorRoute {
         return path.isEmpty() ? -1 : path.size();
     }
 
-    private static SkillNode nearestSocket(TreeSearch fromTree, Anchor anchor, BiPredicate<SkillNode, Anchor> socketAccepts, ShipSkillData data,
+    private static SkillNode nearestStableLocation(TreeSearch fromTree, Anchor anchor, BiPredicate<SkillNode, Anchor> socketAccepts, ShipSkillData data,
                                            SkillTreeTopology topology) {
         for (String reachedId : fromTree.reached()) {
             SkillNode reached = topology.node(reachedId);
-            if (reached != null && reached.getType().getTier() == SkillTier.SOCKET && data.getSocketedItem(reachedId) == null
+            if (reached != null && reached.getType().getTier() == SkillTier.STABLE_LOCATION && data.getSocketedItem(reachedId) == null
                     && socketAccepts.test(reached, anchor)) {
                 return reached;
             }

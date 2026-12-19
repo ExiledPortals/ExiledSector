@@ -54,7 +54,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.SpecLocalisation;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemVolumes;
-import exiledsector.items.drop.MarketHullItems;
+import exiledsector.items.drop.MarketHullItemRemoval;
 import exiledsector.items.hull.HullItem;
 import exiledsector.items.hull.HullItemDataRules;
 import exiledsector.items.hull.HullUpgradeLootSource;
@@ -62,8 +62,10 @@ import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.items.hull.RetiredHullUpgrades;
 import exiledsector.items.hull.ShipSection;
 import exiledsector.items.schematic.MasterSchematicActivation;
+import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.items.custody.CargoRefund;
 import exiledsector.items.subroutine.doctrine.ConvertedAnchorRelease;
+import exiledsector.items.anchor.SocketedAnchorRelease;
 import exiledsector.items.subroutine.doctrine.DoctrineArchives;
 import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.FactionlessAnchors;
@@ -173,7 +175,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<MarketStock> marketStocks() {
-        return List.of(SkillTreeLootSource.INSTANCE, HullUpgradeLootSource.INSTANCE);
+        return List.of(SkillTreeLootSource.INSTANCE);
     }
 
     @Override
@@ -182,7 +184,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         I18n.forGameText(() -> LOCALISED_HULLMODS.forEach(SpecLocalisation::hullMod));
         SkillTreeRefitButton.addButton();
         MasterSchematic.onChange(PlayerTreePower::invalidate);
-        MasterSchematic.requiredWhen(HullUpgradesSetting::masterSchematicsRequired);
+        MasterSchematic.requiredWhen(MasterSchematicSetting::required);
     }
 
     @Override
@@ -197,6 +199,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         IntegrationCostSetting.reloadSettings();
         IntegrationHoldSetting.reloadSettings();
         HullUpgradesSetting.reloadSettings();
+        MasterSchematicSetting.reloadSettings();
     }
 
     @Override
@@ -229,7 +232,6 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         RootConduits.registerDrops();
         UniqueSubroutineRadii.load();
         NodeGrantLinks.install();
-        MarketHullItems.load();
     }
 
     @Override
@@ -257,8 +259,10 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcBonusScale.invalidate();
         NpcItems.clearCache();
         RetiredHullUpgrades.retireOnce(Global.getSector(), ShipSkillDataManager.all());
+        SocketedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         ConvertedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         HeldAnchorFinds.recordOnce(Global.getSector(), ShipSkillDataManager.all(), SocketCustody.ownedShipIds());
+        MarketHullItemRemoval.removeOnce(Global.getSector());
         MasterSchematicActivation.sync(Global.getSector());
     }
 

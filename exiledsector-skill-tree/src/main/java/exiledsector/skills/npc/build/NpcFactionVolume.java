@@ -71,7 +71,7 @@ final class NpcFactionVolume {
 
     String exitThrough(SkillNode socket) {
         ShipSkillData shipData = context.shipData();
-        boolean canTakeAnchor = exitId != null && socket.getType().getTier() == SkillTier.SOCKET && anchorSocketId == null
+        boolean canTakeAnchor = exitId != null && socket.getType().getTier() == SkillTier.STABLE_LOCATION && anchorSocketId == null
                 && shipData.getSocketedItem(socket.getId()) == null && !shipData.isAllocated(exitId);
         return canTakeAnchor ? exitId : null;
     }
@@ -90,7 +90,7 @@ final class NpcFactionVolume {
         ShipSkillData shipData = context.shipData();
         for (String nodeId : shipData.getAllocatedNodeIds()) {
             SkillNode node = context.node(nodeId);
-            if (node != null && node.getType().getTier() == SkillTier.SOCKET && shipData.getSocketedItem(nodeId) == null) {
+            if (node != null && node.getType().getTier() == SkillTier.STABLE_LOCATION && shipData.getSocketedItem(nodeId) == null) {
                 return nodeId;
             }
         }

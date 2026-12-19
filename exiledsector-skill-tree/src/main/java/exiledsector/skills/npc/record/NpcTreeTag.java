@@ -150,10 +150,11 @@ public final class NpcTreeTag {
                 readAnchors(anchorsBySocketId, tagFields[fieldIndex].substring(SOCKETS_MARKER.length()));
             }
         }
+        Map<String, String> anchorsByStableLocationId = anchorsInStableLocations(anchorsBySocketId, nodeEntries);
         for (int i = 1; i < nodeEntries.length; i++) {
             NodeEntry entry = NodeEntry.parse(nodeEntries[i]);
             if (entry != null) {
-                restore(shipData, entry, anchorsBySocketId);
+                restore(shipData, entry, anchorsByStableLocationId);
             }
         }
         ShipTrees.releaseUnreachable(shipData, SkillTree.topology(), rootNode.getId());
@@ -184,6 +185,48 @@ public final class NpcTreeTag {
         }
     }
 
+    private static Map<String, String> anchorsInStableLocations(Map<String, String> anchorsBySocketId, String[] nodeEntries) {
+        List<SkillNode> allocatedStableLocations = new ArrayList<>();
+        for (int i = 1; i < nodeEntries.length; i++) {
+            NodeEntry entry = NodeEntry.parse(nodeEntries[i]);
+            SkillNode node = entry == null ? null : SkillTree.get(entry.nodeId());
+            if (node != null && node.getType().getTier() == SkillTier.STABLE_LOCATION) {
+                allocatedStableLocations.add(node);
+            }
+        }
+        Map<String, String> anchorsByStableLocationId = new LinkedHashMap<>();
+        anchorsBySocketId.forEach((socketId, anchorItemId) -> {
+            SkillNode socket = SkillTree.get(socketId);
+            if (socket != null && socket.getType().getTier() == SkillTier.STABLE_LOCATION) {
+                anchorsByStableLocationId.put(socketId, anchorItemId);
+            }
+        });
+        anchorsBySocketId.forEach((socketId, anchorItemId) -> {
+            SkillNode socket = SkillTree.get(socketId);
+            if (socket == null || socket.getType().getTier() == SkillTier.STABLE_LOCATION) {
+                return;
+            }
+            SkillNode stableLocation = nearestEmpty(socket, allocatedStableLocations, anchorsByStableLocationId.keySet());
+            if (stableLocation != null) {
+                anchorsByStableLocationId.put(stableLocation.getId(), anchorItemId);
+            }
+        });
+        return anchorsByStableLocationId;
+    }
+
+    private static SkillNode nearestEmpty(SkillNode socket, List<SkillNode> stableLocations, Set<String> filledIds) {
+        SkillNode nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (SkillNode stableLocation : stableLocations) {
+            double distance = Math.hypot(stableLocation.getOffsetX() - socket.getOffsetX(), stableLocation.getOffsetY() - socket.getOffsetY());
+            if (!filledIds.contains(stableLocation.getId()) && distance < nearestDistance) {
+                nearest = stableLocation;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
     private static void restore(ShipSkillData shipData, NodeEntry entry, Map<String, String> anchorsBySocketId) {
         String nodeId = entry.nodeId();
         SkillNode node = SkillTree.get(nodeId);
@@ -208,7 +251,7 @@ public final class NpcTreeTag {
     }
 
     private static void socketAnchor(ShipSkillData shipData, SkillNode node, String anchorItemId) {
-        if (anchorItemId != null && node.getType().getTier() == SkillTier.SOCKET) {
+        if (anchorItemId != null && node.getType().getTier() == SkillTier.STABLE_LOCATION) {
             shipData.socketItem(node.getId(), anchorItemId);
         }
     }

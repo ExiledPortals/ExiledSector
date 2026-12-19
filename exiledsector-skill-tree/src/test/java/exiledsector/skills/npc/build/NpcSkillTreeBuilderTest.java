@@ -78,7 +78,8 @@ class NpcSkillTreeBuilderTest {
     }
 
     private static void anchorVolume(String socketId, String coreLink, String exitId, String volume) {
-        SkillType socket = SkillTree.getType("socket") != null ? SkillTree.getType("socket") : registered(type("socket", SkillTier.SOCKET).build());
+        SkillType socket = SkillTree.getType("stable_location") != null ? SkillTree.getType("stable_location")
+                : registered(type("stable_location", SkillTier.STABLE_LOCATION).build());
         SkillType exit = SkillTree.getType("wormhole_exit") != null ? SkillTree.getType("wormhole_exit")
                 : registered(type("wormhole_exit", SkillTier.WORMHOLE_EXIT).build());
         if (socketId != null) {

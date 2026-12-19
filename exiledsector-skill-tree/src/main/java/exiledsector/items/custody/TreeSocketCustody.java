@@ -14,6 +14,8 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillItemCost;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.template.SkillTreeTemplate;
 
@@ -64,14 +66,14 @@ public final class TreeSocketCustody extends SlottedItemCustody {
 
     @Override
     public boolean unsocketIfMisfit(ShipSkillData shipData, Item item) {
-        return emptyFirstSlotHolding(shipData, item, nodeId -> !fitsTreeSocket(item)
+        return emptyFirstSlotHolding(shipData, item, nodeId -> !fitsTreeSocket(item, nodeId)
                 || SubroutineSocketLimits.limitReached(item, nodeId, shipData.getSocketedItems())
                 || HullItemSocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()));
     }
 
     @Override
     public List<Item> returnMisfits(ShipSkillData shipData, ItemStore store) {
-        return emptyMisfitSlots(shipData, store, (socketedItem, nodeId) -> !fitsTreeSocket(socketedItem));
+        return emptyMisfitSlots(shipData, store, (socketedItem, nodeId) -> !fitsTreeSocket(socketedItem, nodeId));
     }
 
     @Override
@@ -83,6 +85,11 @@ public final class TreeSocketCustody extends SlottedItemCustody {
 
     public static boolean fitsTreeSocket(Item item) {
         return item instanceof Subroutine || item instanceof WormholeAnchor || item instanceof HullItem;
+    }
+
+    private static boolean fitsTreeSocket(Item item, String nodeId) {
+        SkillNode node = SkillTree.get(nodeId);
+        return fitsTreeSocket(item) && (node == null || (item instanceof WormholeAnchor) == (node.getType().getTier() == SkillTier.STABLE_LOCATION));
     }
 
     @Override

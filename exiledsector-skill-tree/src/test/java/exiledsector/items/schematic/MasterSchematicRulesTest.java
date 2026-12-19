@@ -1,8 +1,6 @@
 package exiledsector.items.schematic;
 
 import exiledsector.items.ItemStore;
-import exiledsector.items.hull.HullUpgradeRules;
-import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTreeSetting;
@@ -26,13 +24,13 @@ class MasterSchematicRulesTest {
 
     @BeforeEach
     void setUp() {
-        MasterSchematic.requiredWhen(HullUpgradesSetting::masterSchematicsRequired);
+        MasterSchematic.requiredWhen(MasterSchematicSetting::required);
         requireMasterSchematics(true);
     }
 
     private void requireMasterSchematics(boolean required) {
-        game.luna().set(HullUpgradesSetting.MASTER_SCHEMATICS_FIELD_ID, required);
-        HullUpgradesSetting.reloadSettings();
+        game.luna().set(MasterSchematicSetting.REQUIRED_FIELD_ID, required);
+        MasterSchematicSetting.reloadSettings();
     }
 
     private static ShipSkillData shipWithNodes(int nodeCount) {
@@ -59,13 +57,13 @@ class MasterSchematicRulesTest {
         ShipSkillData shipData = new ShipSkillData();
         store.addMasterSchematics(2);
 
-        assertNull(HullUpgradeRules.masterSchematicBlock(shipData, store.masterSchematicCount()));
-        assertTrue(HullUpgradeRules.applyMasterSchematic(shipData, store));
+        assertNull(MasterSchematicRules.block(shipData, store.masterSchematicCount()));
+        assertTrue(MasterSchematicRules.use(shipData, store));
 
         assertTrue(shipData.isMasterSchematicd());
         assertEquals(1, store.masterSchematicCount());
-        assertEquals(HullUpgradeRules.MasterSchematicBlock.ALREADY_UNLOCKED, HullUpgradeRules.masterSchematicBlock(shipData, 1));
-        assertFalse(HullUpgradeRules.applyMasterSchematic(shipData, store));
+        assertEquals(MasterSchematicRules.Block.TREE_ALREADY_OPEN, MasterSchematicRules.block(shipData, 1));
+        assertFalse(MasterSchematicRules.use(shipData, store));
         assertEquals(1, store.masterSchematicCount());
     }
 
@@ -73,13 +71,13 @@ class MasterSchematicRulesTest {
     void aMasterSchematicIsRefusedWithoutOneInStorageOrWhileNotRequired() {
         ShipSkillData shipData = new ShipSkillData();
 
-        assertEquals(HullUpgradeRules.MasterSchematicBlock.NONE_IN_STORAGE, HullUpgradeRules.masterSchematicBlock(shipData, 0));
-        assertFalse(HullUpgradeRules.applyMasterSchematic(shipData, store));
+        assertEquals(MasterSchematicRules.Block.NONE_IN_STORAGE, MasterSchematicRules.block(shipData, 0));
+        assertFalse(MasterSchematicRules.use(shipData, store));
 
         requireMasterSchematics(false);
         store.addMasterSchematics(1);
-        assertEquals(HullUpgradeRules.MasterSchematicBlock.NOT_REQUIRED, HullUpgradeRules.masterSchematicBlock(shipData, 1));
-        assertFalse(HullUpgradeRules.applyMasterSchematic(shipData, store));
+        assertEquals(MasterSchematicRules.Block.NOT_REQUIRED, MasterSchematicRules.block(shipData, 1));
+        assertFalse(MasterSchematicRules.use(shipData, store));
         assertEquals(1, store.masterSchematicCount());
         assertFalse(shipData.isMasterSchematicd());
     }

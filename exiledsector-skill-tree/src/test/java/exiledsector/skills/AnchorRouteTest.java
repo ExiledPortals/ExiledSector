@@ -28,7 +28,7 @@ class AnchorRouteTest {
     }
 
     private static SkillNode socket(String id, String... connectedTo) {
-        return node(id, SkillTier.SOCKET, connectedTo);
+        return node(id, SkillTier.STABLE_LOCATION, connectedTo);
     }
 
     private AnchorRoute.Route routeTo(SkillNode target, BiPredicate<SkillNode, AnchorRoute.Anchor> socketAccepts, AnchorRoute.Anchor... anchors) {

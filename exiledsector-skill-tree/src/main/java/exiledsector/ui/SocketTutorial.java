@@ -21,7 +21,7 @@ final class SocketTutorial {
     private final SkillTreeTutorialScreen screen;
     private final TutorialTreeNodes nodes;
     private final SkillTreeChrome chrome;
-    private SkillNode shownSocket;
+    private SkillNode shownNode;
 
     SocketTutorial(String memberId, SkillTreeTutorialScreen screen, TreeAllocationSession session, SkillTreeChrome chrome) {
         this.screen = screen;
@@ -32,8 +32,9 @@ final class SocketTutorial {
     Tutorial build() {
         return new Tutorial(ID, VERSION, List.of(
                 step("socketItems", () -> chrome.socketItemsBounds(screen.mode())),
-                step("sockets", this::socketBounds).onEntering(this::showSocket).onLeaving(() -> shownSocket = null),
+                nodeStep("sockets", SkillTier.SOCKET),
                 step("hullItems", () -> chrome.socketItemsBounds(screen.mode())),
+                nodeStep("stableLocations", SkillTier.STABLE_LOCATION),
                 step("hyperspace", () -> volumeBounds(SkillTags.CORE_VOLUME)).onEntering(screen::enterHyperspace),
                 step("volumes", () -> volumeBounds(EXAMPLE_VOLUME))));
     }
@@ -47,20 +48,24 @@ final class SocketTutorial {
                 () -> List.of(Translation.styled(KEY_PREFIX + name + ".body")), focus);
     }
 
-    private ScreenRect socketBounds() {
-        SkillNode socket = shownSocket != null ? shownSocket : nearestSocket();
-        return socket == null ? null : screen.nodeBounds(socket);
+    private TutorialStep nodeStep(String name, SkillTier tier) {
+        return step(name, () -> nodeBounds(tier)).onEntering(() -> showNearest(tier)).onLeaving(() -> shownNode = null);
     }
 
-    private SkillNode nearestSocket() {
-        return nodes.nearest(node -> node.getType().getTier() == SkillTier.SOCKET);
+    private ScreenRect nodeBounds(SkillTier tier) {
+        SkillNode node = shownNode != null ? shownNode : nearest(tier);
+        return node == null ? null : screen.nodeBounds(node);
     }
 
-    private void showSocket() {
-        shownSocket = nearestSocket();
-        ScreenRect bounds = shownSocket == null ? null : screen.nodeBounds(shownSocket);
+    private SkillNode nearest(SkillTier tier) {
+        return nodes.nearest(node -> node.getType().getTier() == tier);
+    }
+
+    private void showNearest(SkillTier tier) {
+        shownNode = nearest(tier);
+        ScreenRect bounds = shownNode == null ? null : screen.nodeBounds(shownNode);
         if (bounds != null && !nodes.isOnScreen(bounds)) {
-            screen.panTo(shownSocket);
+            screen.panTo(shownNode);
         }
     }
 

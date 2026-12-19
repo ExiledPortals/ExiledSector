@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 
 public final class HullItemDrops {
 
-    public static final float HULL_ITEM_SALVAGE_SHARE = 0.5f;
+    public static final float HULL_ITEM_SALVAGE_SHARE = 0.25f;
     public static final AffixLayout.Limits DROP_LIMITS = new AffixLayout.Limits(2, 2, AffixLayout.MAX_PER_SIDE, List.of(0.64f));
 
     private HullItemDrops() {
