@@ -68,6 +68,7 @@ import exiledsector.items.hull.ShipSection;
 import exiledsector.items.pattern.HullPatternActivity;
 import exiledsector.items.pattern.HullPatterns;
 import exiledsector.items.schematic.MasterSchematicActivation;
+import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.items.custody.CargoRefund;
 import exiledsector.items.subroutine.doctrine.ConvertedAnchorRelease;
@@ -199,7 +200,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         SkillTreeRefitButton.addButton();
         MasterSchematic.onChange(PlayerTreePower::invalidate);
         HullUpgradePoints.install();
-        MasterSchematic.requiredWhen(HullUpgradesSetting::masterSchematicsRequired);
+        MasterSchematic.requiredWhen(MasterSchematicSetting::required);
         HullItemsRefitButton.addButton();
     }
 
@@ -215,6 +216,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         IntegrationCostSetting.reloadSettings();
         IntegrationHoldSetting.reloadSettings();
         HullUpgradesSetting.reloadSettings();
+        MasterSchematicSetting.reloadSettings();
     }
 
     @Override

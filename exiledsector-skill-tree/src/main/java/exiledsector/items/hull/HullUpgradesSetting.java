@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.ModSettings;
 import exiledsector.items.drop.LevelGateSetting;
-import exiledsector.items.schematic.MasterSchematicActivation;
 import exiledsector.skills.SkillTreeSetting;
 
 import java.util.List;
@@ -18,15 +17,12 @@ public final class HullUpgradesSetting {
     public static final String REFIT_SCHEMATICS = "Refit Schematics";
     public static final String STAR_CHART_PROGRESS = "Star Chart Progress";
     public static final List<String> POINTS_OPTIONS = List.of(REFIT_SCHEMATICS, STAR_CHART_PROGRESS);
-    public static final String MASTER_SCHEMATICS_FIELD_ID = "exiledSector_masterSchematicsRequired";
-    public static final boolean DEFAULT_MASTER_SCHEMATICS_REQUIRED = false;
     public static final String MODULE_HULL_ITEMS_FIELD_ID = "exiledSector_moduleHullItems";
     public static final boolean DEFAULT_MODULE_HULL_ITEMS = false;
 
     public enum PointsMode {REFIT_SCHEMATICS, STAR_CHART_PROGRESS}
 
     private static volatile PointsMode pointsModeSetting = PointsMode.REFIT_SCHEMATICS;
-    private static volatile boolean masterSchematicsRequiredSetting = DEFAULT_MASTER_SCHEMATICS_REQUIRED;
     private static volatile boolean moduleHullItemsSetting = DEFAULT_MODULE_HULL_ITEMS;
 
     private HullUpgradesSetting() {
@@ -39,15 +35,9 @@ public final class HullUpgradesSetting {
             pointsModeSetting = pointsMode;
             HullUpgradePoints.markChanged();
         }
-        boolean masterSchematicsRequired = ModSettings.booleanOr(MASTER_SCHEMATICS_FIELD_ID, DEFAULT_MASTER_SCHEMATICS_REQUIRED);
-        boolean masterSchematicsChanged = masterSchematicsRequired != masterSchematicsRequiredSetting;
-        masterSchematicsRequiredSetting = masterSchematicsRequired;
         boolean moduleHullItems = ModSettings.booleanOr(MODULE_HULL_ITEMS_FIELD_ID, DEFAULT_MODULE_HULL_ITEMS);
         boolean moduleHullItemsChanged = moduleHullItems != moduleHullItemsSetting;
         moduleHullItemsSetting = moduleHullItems;
-        if (masterSchematicsChanged) {
-            MasterSchematicActivation.settingChanged();
-        }
         if (moduleHullItemsChanged) {
             ModuleHullItems.settingChanged();
         }
@@ -59,10 +49,6 @@ public final class HullUpgradesSetting {
 
     public static void setModuleHullItemsForTests(boolean moduleHullItems) {
         moduleHullItemsSetting = moduleHullItems;
-    }
-
-    public static boolean masterSchematicsRequired() {
-        return SkillTreeSetting.enabled() && masterSchematicsRequiredSetting;
     }
 
     public static PointsMode pointsMode() {

@@ -83,7 +83,7 @@ final class FleetShipList extends BaseCustomUIPanelPlugin {
             boolean selected = index == roster.selectedIndex();
             boolean alreadyShown = !shownShipPickable && index == roster.shownIndex();
             boolean treeOpen = SkillTreeRefitButton.treeOpen(member, member.getVariant());
-            ShipCardClickTarget clickTarget = new ShipCardClickTarget(() -> pick(member, alreadyShown), () -> treeOpen, selected);
+            ShipCardClickTarget clickTarget = new ShipCardClickTarget(() -> pick(member, alreadyShown), () -> true, selected);
             clickTargets.add(clickTarget);
             CustomPanelAPI rowPanel = row(member, cardWidth, clickTarget);
             if (!treeOpen) {
