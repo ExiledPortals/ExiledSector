@@ -5,12 +5,14 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.theme.NpcFleetTheme;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -23,6 +25,10 @@ public final class NpcCohesionReport {
     static final List<Float> PAID_OP_SHARES = List.of(0f, 0.3f, 0.6f, 0.9f);
     static final long[] THEME_SEEDS = {1L, 2L};
     private static final int WORST_SHIPS = 12;
+    static final String SEEDS_PROPERTY = "exiledsector.paperSeeds";
+    static final int COMPARED_SEED_COUNT = 5;
+    private static final int BOOTSTRAP_DRAWS = 2000;
+    private static final float INTERVAL_TAIL = 0.05f;
     private static final NpcPaperFleets.Build FACTION_DEFAULT = NpcPaperFleets.Build.of(NpcBuildQuality.FACTION);
     private static final NpcPaperFleets.Build STEP_BASE = FACTION_DEFAULT.withNodes(STEP_NODE_COUNT);
     private static final NpcPaperFleets.Build ELITE_STEP_BASE = NpcPaperFleets.Build.of(NpcBuildQuality.ELITE).withNodes(STEP_NODE_COUNT);
@@ -185,12 +191,42 @@ public final class NpcCohesionReport {
 
     public static void main(String[] args) throws Exception {
         NpcPaperCombatReport.setUpLikeATestRun();
-        NpcPaperCombatReport.writeResult(run(), args[0]);
+        if (System.getProperty(SEEDS_PROPERTY) == null) {
+            NpcPaperCombatReport.writeResult(run(), args[0]);
+        } else {
+            NpcPaperCombatReport.writeResult(noiseSamples(), args[0]);
+        }
     }
 
     public static String run() throws Exception {
         try (NpcPaperFleets fleets = NpcPaperFleets.open()) {
-            return runWith(fleets);
+            return runWith(fleets, null);
+        }
+    }
+
+    static NoiseSamples noiseSamples() throws Exception {
+        NoiseSamples samples = new NoiseSamples();
+        try (NpcPaperFleets fleets = NpcPaperFleets.open()) {
+            runWith(fleets, samples);
+        }
+        return samples;
+    }
+
+    static final class NoiseSamples implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+        final LinkedHashMap<String, LinkedHashMap<Headline, ArrayList<Float>>> headlineByFaction = new LinkedHashMap<>();
+        final LinkedHashMap<String, LinkedHashMap<String, ArrayList<Float>>> stepsByFaction = new LinkedHashMap<>();
+
+        void add(Map<String, ? extends Map<Headline, ? extends List<Float>>> headlines, Map<String, ? extends Map<String, ? extends List<Float>>> steps) {
+            headlines.forEach((factionId, powers) -> powers.forEach((line, values) -> headlineByFaction
+                    .computeIfAbsent(factionId, key -> new LinkedHashMap<>()).computeIfAbsent(line, key -> new ArrayList<>()).addAll(values)));
+            steps.forEach((factionId, powers) -> powers.forEach((label, values) -> stepsByFaction
+                    .computeIfAbsent(factionId, key -> new LinkedHashMap<>()).computeIfAbsent(label, key -> new ArrayList<>()).addAll(values)));
+        }
+
+        void add(NoiseSamples other) {
+            add(other.headlineByFaction, other.stepsByFaction);
         }
     }
 
@@ -210,7 +246,7 @@ public final class NpcCohesionReport {
         return steps;
     }
 
-    private static String runWith(NpcPaperFleets fleets) {
+    private static String runWith(NpcPaperFleets fleets, NoiseSamples samples) {
         List<Step> steps = steps();
         Map<String, Map<Headline, List<Float>>> headlineByFaction = new LinkedHashMap<>();
         Map<String, CohesionTally> cohesionByFaction = new LinkedHashMap<>();
@@ -220,6 +256,8 @@ public final class NpcCohesionReport {
         Map<String, Map<Transplant, List<Float>>> transplantsByFaction = new LinkedHashMap<>();
         Map<String, Map<String, ThemeTally>> themesByFaction = new LinkedHashMap<>();
         List<WorstShip> worstShips = new ArrayList<>();
+        long[] seeds = seeds();
+        boolean noiseOnly = samples != null;
         for (String factionId : NpcPaperFleets.FACTIONS) {
             Map<Headline, List<Float>> headline = new LinkedHashMap<>();
             CohesionTally cohesion = new CohesionTally();
@@ -227,7 +265,7 @@ public final class NpcCohesionReport {
             Map<Float, List<Float>> opSharePowers = new LinkedHashMap<>();
             Map<Integer, List<Float>> nodeCountPowers = new LinkedHashMap<>();
             Map<Transplant, List<Float>> transplantPowers = new LinkedHashMap<>();
-            for (long seed : NpcPaperCombatReport.SEEDS) {
+            for (long seed : seeds) {
                 List<PaperShip> vanilla = fleets.vanilla(factionId, seed);
                 if (vanilla.isEmpty()) {
                     continue;
@@ -246,6 +284,9 @@ public final class NpcCohesionReport {
                     float offPower = NpcPaperCombatReport.power(vanilla, fleets.pipeline(factionId, seed, step.off()).ships(), 1f);
                     stepPowers.computeIfAbsent(step.label(), key -> new ArrayList<>()).add(powerOf.apply(step.full()) / offPower);
                 }
+                if (noiseOnly) {
+                    continue;
+                }
                 for (float share : PAID_OP_SHARES) {
                     NpcPaperFleets.Build build = share == NpcFreedOp.PAID_NODE_OP_SHARE ? STEP_BASE : STEP_BASE.withPaidOpShare(share);
                     opSharePowers.computeIfAbsent(share, key -> new ArrayList<>()).add(powerOf.apply(build));
@@ -263,7 +304,7 @@ public final class NpcCohesionReport {
                         .add(NpcPaperCombatReport.power(vanilla, ships, 1f)));
             }
             Map<String, ThemeTally> themes = new LinkedHashMap<>();
-            for (NpcFleetTheme theme : fleets.themesFor(factionId)) {
+            for (NpcFleetTheme theme : noiseOnly ? List.<NpcFleetTheme>of() : fleets.themesFor(factionId)) {
                 ThemeTally tally = new ThemeTally();
                 for (long seed : THEME_SEEDS) {
                     NpcPaperFleets.PipelineFleet ours = fleets.pipeline(factionId, seed, FACTION_DEFAULT.withTheme(theme.id()));
@@ -280,6 +321,10 @@ public final class NpcCohesionReport {
             transplantsByFaction.put(factionId, transplantPowers);
             themesByFaction.put(factionId, themes);
         }
+        if (noiseOnly) {
+            samples.add(headlineByFaction, stepsByFaction);
+            return "";
+        }
         StringBuilder text = new StringBuilder();
         text.append(headlineText(headlineByFaction));
         text.append(cohesionText(cohesionByFaction, worstShips));
@@ -290,6 +335,80 @@ public final class NpcCohesionReport {
                 share -> percent(share)));
         text.append(sweepText("Node count sweep at FACTION: power against vanilla autofit (no tree).", nodeCountsByFaction, nodes -> nodes + " nodes"));
         text.append(dividendText(headlineByFaction, transplantsByFaction));
+        return text.toString();
+    }
+
+    static long[] seeds() {
+        String seedText = System.getProperty(SEEDS_PROPERTY);
+        if (seedText == null || seedText.isBlank()) {
+            return NpcPaperCombatReport.SEEDS;
+        }
+        List<Long> seeds = new ArrayList<>();
+        for (String part : seedText.split(",")) {
+            String[] range = part.trim().split("-");
+            long first = Long.parseLong(range[0].trim());
+            long last = range.length > 1 ? Long.parseLong(range[1].trim()) : first;
+            for (long seed = first; seed <= last; seed++) {
+                seeds.add(seed);
+            }
+        }
+        return seeds.stream().mapToLong(Long::longValue).toArray();
+    }
+
+    record Spread(float mean, float low, float high, float firstSeedsMean) {
+
+        static Spread of(List<Float> values) {
+            float mean = NpcPaperCombatReport.geometricMean(values);
+            Random random = new Random(1L);
+            List<Float> draws = new ArrayList<>();
+            for (int draw = 0; draw < BOOTSTRAP_DRAWS && !values.isEmpty(); draw++) {
+                List<Float> sample = new ArrayList<>();
+                for (int index = 0; index < values.size(); index++) {
+                    sample.add(values.get(random.nextInt(values.size())));
+                }
+                draws.add(NpcPaperCombatReport.geometricMean(sample));
+            }
+            draws.sort(Float::compare);
+            float low = draws.isEmpty() ? mean : draws.get(Math.round(INTERVAL_TAIL * (draws.size() - 1)));
+            float high = draws.isEmpty() ? mean : draws.get(Math.round((1f - INTERVAL_TAIL) * (draws.size() - 1)));
+            float firstSeedsMean = NpcPaperCombatReport.geometricMean(values.subList(0, Math.min(COMPARED_SEED_COUNT, values.size())));
+            return new Spread(mean, low, high, firstSeedsMean);
+        }
+
+        String cell() {
+            return String.format(Locale.ROOT, "%.2f [%.2f-%.2f] %+.2f", mean, low, high, firstSeedsMean - mean);
+        }
+    }
+
+    static String noiseText(long[] seeds, NoiseSamples samples) {
+        Map<String, LinkedHashMap<Headline, ArrayList<Float>>> headlineByFaction = samples.headlineByFaction;
+        Map<String, LinkedHashMap<String, ArrayList<Float>>> stepsByFaction = samples.stepsByFaction;
+        List<String> stepLabels = stepsByFaction.values().stream().findFirst().map(labels -> List.copyOf(labels.keySet())).orElse(List.of());
+        StringBuilder text = new StringBuilder("NPC cohesion noise over seeds " + seedList(seeds) + ". Each cell: geometric mean [90% bootstrap"
+                + " interval over seeds] and the first " + COMPARED_SEED_COUNT + " seeds' mean minus the full mean. Headline marks: clearly over or"
+                + " under when the whole interval is above or below the target. Step marks: * when the interval excludes 1.00.\n\nHeadline\n");
+        text.append(String.format(Locale.ROOT, "%-16s", "faction"));
+        for (Headline line : Headline.values()) {
+            text.append(String.format(Locale.ROOT, " %-34s", line.label + (line.target == null ? "" : " (" + ratio(line.target) + ")")));
+        }
+        text.append('\n');
+        headlineByFaction.forEach((factionId, powers) -> {
+            text.append(String.format(Locale.ROOT, "%-16s", factionId));
+            for (Headline line : Headline.values()) {
+                Spread spread = Spread.of(powers.getOrDefault(line, new ArrayList<>()));
+                String mark = line.target == null ? "" : spread.low() > line.target ? " OVER" : spread.high() < line.target ? " UNDER" : "";
+                text.append(String.format(Locale.ROOT, " %-34s", spread.cell() + mark));
+            }
+            text.append('\n');
+        });
+        text.append("\nRebuilt steps at FACTION ").append(STEP_NODE_COUNT).append(" nodes (full power over switched-off power, both against vanilla)\n");
+        for (String stepLabel : stepLabels) {
+            text.append(stepLabel).append('\n');
+            stepsByFaction.forEach((factionId, powers) -> {
+                Spread spread = Spread.of(powers.getOrDefault(stepLabel, new ArrayList<>()));
+                text.append(String.format(Locale.ROOT, "    %-16s %s%s%n", factionId, spread.cell(), spread.low() > 1f || spread.high() < 1f ? " *" : ""));
+            });
+        }
         return text.toString();
     }
 
