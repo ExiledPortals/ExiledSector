@@ -112,9 +112,6 @@ public final class ItemStoragePanel extends HoloPanel {
     private record SortChip(ItemStorageFilter.Sort sort) {
     }
 
-    private record TypeChip(HullItemType hullItemType) {
-    }
-
     private record SocketTypeChip(HullItemType hullItemType) {
     }
 

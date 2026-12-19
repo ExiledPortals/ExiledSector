@@ -89,9 +89,6 @@ final class AdvancedSearchPane extends HoloPanel {
     private record MenuButton(Menu menu) {
     }
 
-    private record TypeChip(HullItemType hullItemType) {
-    }
-
     private record RarityChip(ItemRarity rarity) {
     }
 
