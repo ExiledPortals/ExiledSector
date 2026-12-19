@@ -1,6 +1,6 @@
 # NPC fleet pipeline
 
-Status: built. Steps 1 to 18 are built; placeholders stay open to tuning as the `power` column and magnitudes change. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
+Status: steps 1 to 18 are built; step 19 (weapon diversity) is planned; placeholders stay open to tuning as the `power` column and magnitudes change. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
 
 Levelled NPC fleets should be hard to fight and readable from a distance. A fleet is built top down: its doctrine and theme decide each ship's job, the job decides the weapons, the weapons decide the tree, and the officers amplify what the tree built. For NPCs the tree replaces hull mods. How strictly a fleet follows all this becomes a difficulty dial.
 
@@ -156,6 +156,17 @@ The autofit is offered only the template's own removable hull mods, the main hul
 ### Symmetry
 
 Splashes, swaps and removals act on mirrored slot pairs together, so a ship stays symmetric. A slot's partner is the slot of the same size and type at the mirrored position and angle, found from the hull's slots, not a hand table; a slot with no partner is free. Asymmetry is allowed on purpose for pirates, scavengers, the Luddic Path and a small chance for other fleets (placeholder one in twenty ships), which then treat each slot alone.
+
+### Weapon diversity
+
+Installing more mods should make NPC fleets more varied. Today it barely does: autofit draws only from a faction's known weapons, a mod's weapons reach a faction only when that mod edits the faction's file, and weapon-only mods rarely do, so their weapons appear in faction fleets only as rare splashes. The hard rules make each ship tidier, which narrows it further unless variety moves between ships and fleets. Four changes, all inside the weapon step and all still bound by the hard armament rules, so variety never produces a fit that breaks them:
+
+- Kindred weapons. Each faction adopts foreign weapons that closely match its own weapon profile (the same closeness splashes use) as if it knew them, instead of only as splashes. A weapon-only mod's ballistics join the low-tech factions whose arsenals they resemble and its energy weapons the high-tech ones; a mod faction's vanilla-like weapons reach vanilla factions, and the other way round. The closeness a weapon needs and the share of picks kindred weapons may take are placeholders (closeness in the top quarter of foreign weapons, at most 30% of a fleet's picks). Markets the faction or its allies own that sell a weapon raise its closeness. The never-splashed exclusions apply.
+- Variety between ships. When several candidates for a slot score within a small margin of the best (placeholder 10%), the ship picks among them by its own seed instead of always taking the top one. Within a fleet, a weapon already fitted on ships of the same hull scores slightly lower (placeholder 10% per repeat), so two ships of one hull rarely carry the identical loadout.
+- Splashes scale with the installed weapons. A fleet type's splash rate rises with the number of eligible foreign weapons loaded, so a heavily modded game shows more of them (placeholder: the table's rate at vanilla's count, rising to double at four times as many).
+- Same ship every time. Kindred weapons, close-score picks and repeat penalties read only the fleet's seed and loaded data, so reinflation and save loads rebuild the same ships.
+
+The cohesion report measures it: distinct weapons per fleet and per faction, the share of picks from kindred weapons and splashes, and the share from mods, run once on vanilla data and once on the playthrough mod list's weapons, hulls and factions.
 
 ## 4. Tree
 
@@ -380,6 +391,7 @@ Fixture archetypes gain installed hull mods and real weapon loadouts from vanill
 16. Fit facts and their `never` and `first` rows. Done: `weapon/NpcFitFactSurvey`, `weapon/NpcFireTraits`, `ship/NpcFitFacts`, `ship/NpcRoleFact`; rows in `npc_node_tags.csv`, at most two `first` goals per build inside the direction allowance.
 17. Elite ship modifiers on the grant source: aura and critical strike ship selection stored with the seed, the doctrine-to-aura-item table, and the tree building around them (reservation first, critical strike nodes on identity). Done: `skills/npc/elite/` (`NpcEliteShips`, `NpcEliteAuraTable`, `NpcAuraReservation`, `NpcCriticalStrikeNodes`), table `npc_elite_auras.csv`, `build/NpcReservationFirst`, crit payoff roles in the `critical_strike_payoffs` column of `npc_roles.csv`; flux balance fills capacitors first on ships whose auras reserve flux.
 18. Tuning against the report. Done: the reports in skill-tree tests write to `target/`: `NpcCohesionReportTest` (identity, focus, layer, supplement, conversion, affinity and targeting core shares per archetype, node count and build quality; flux balance per quality in `npc-flux-balance-report.txt`; supplements and their gaps in `npc-supplement-report.txt`; volume grants per volume and quality), `NpcEliteModifierReportTest` (aura and critical strike ships at 15, 25, 40 and 60 nodes) and `VanillaSplashSampleTest` (the splash rate among ships with room against the table, and the share of ships with room, `npc-splash-rate-report.txt`). Tuned: identity pressure (1 per deficit node, cap 6), low-quality sharpening 1, elite power weight 1.5, reservation-first budget share 0.5, loadout-neutral volume grant weight 0.05; the splash table's rate now counts ships with room for a splash, checked before the ship rolls (`inflate/NpcShipSplashes`). The 50% focus minimum is out of reach on the core tree, which holds few nodes per weapon family, and two auras stay above the 15% threshold since the core tree has eight flux reservation nodes.
+19. Weapon diversity: kindred weapons adopted by closeness to the faction's profile, close-score picks by the ship's seed, the repeat penalty within a fleet, splash rates scaled by the loaded foreign weapons, and the diversity measures in the cohesion report on vanilla and on the playthrough mod list (see Weapon diversity under the weapon step).
 
 Step 2 comes first because every later stage reads the profiles, and step 3 before anything that grants. Steps 4 to 8 change the tree builder and can land before the inflater; step 8 reads weapons as autofit leaves them until step 9 lands. Steps 9 and 10 depend on each other; 11 to 17 build on them independently. Step 17 only needs steps 3, 4 and 12, so it can land before the inflater too.
 
