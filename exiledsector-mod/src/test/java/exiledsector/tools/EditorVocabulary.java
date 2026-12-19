@@ -23,7 +23,6 @@ import exiledsector.items.drop.UniqueSource;
 import exiledsector.modifiers.TierGroup;
 import exiledsector.modifiers.TierRange;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.SocketedItem;
 import exiledsector.skills.skilleffect.special.SlotItemEffect;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
@@ -63,7 +62,7 @@ public final class EditorVocabulary {
         json.append("  \"effects\": [\n");
         List<String> effectLines = new ArrayList<>();
         Set<String> effectNames = new TreeSet<>(SkillEffectNames.all());
-        HullItemType.sections().forEach(section -> effectNames.add(SlotItemEffect.register(SocketedItem.SECTION_ITEM, section.id(), section::displayName).name()));
+        HullItemType.sections().forEach(section -> effectNames.add(SlotItemEffect.register(section.id(), section::displayName).name()));
         for (String name : effectNames) {
             SkillEffect effect = SkillEffect.byName(name);
             StatMode statMode = effect.statMode();

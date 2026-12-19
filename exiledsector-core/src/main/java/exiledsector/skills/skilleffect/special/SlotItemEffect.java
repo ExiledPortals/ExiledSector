@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.special;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.SocketedItem;
 import exiledsector.skills.SocketedItemScaling;
 import exiledsector.skills.skilleffect.SkillEffect;
 
@@ -21,14 +22,14 @@ public final class SlotItemEffect implements SkillEffect {
     private final Supplier<String> slotName;
     private final SocketedItemScaling scaling;
 
-    private SlotItemEffect(String category, String slotId, Supplier<String> slotName) {
+    private SlotItemEffect(String slotId, Supplier<String> slotName) {
         this.name = slotId.toUpperCase(Locale.ROOT) + NAME_SUFFIX;
         this.slotName = slotName;
-        this.scaling = new SocketedItemScaling(SocketedItemScaling.Scope.SLOT, category, slotId);
+        this.scaling = new SocketedItemScaling(SocketedItemScaling.Scope.SLOT, SocketedItem.Category.SECTION_ITEM, slotId);
     }
 
-    public static synchronized SlotItemEffect register(String category, String slotId, Supplier<String> slotName) {
-        SlotItemEffect effect = new SlotItemEffect(category, slotId, slotName);
+    public static synchronized SlotItemEffect register(String slotId, Supplier<String> slotName) {
+        SlotItemEffect effect = new SlotItemEffect(slotId, slotName);
         return BY_NAME.computeIfAbsent(effect.name, name -> effect);
     }
 

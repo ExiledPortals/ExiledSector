@@ -20,9 +20,7 @@ import exiledsector.items.drop.UniqueSource;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
-import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.SocketedItem;
 import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.tags.NodeRequirements;
 import org.json.JSONObject;
@@ -118,11 +116,6 @@ public final class SectionItem extends HullItem {
                 .withMechanic(row.optString(MECHANIC_COLUMN, "")).withVolume(row.optString(ItemVolumes.VOLUME_COLUMN, "")).withCrew(crew);
     }
 
-    public HullItemType section() {
-        HullItemType type = hullItemType();
-        return type != null && type.isSection() ? type : null;
-    }
-
     public String itemRequirementTag() {
         ItemDefinition definition = definition();
         String crew = definition == null ? null : definition.crew();
@@ -154,20 +147,8 @@ public final class SectionItem extends HullItem {
     }
 
     @Override
-    public String socketCategory() {
-        return SocketedItem.SECTION_ITEM;
-    }
-
-    @Override
-    public String socketSlotId(AllocatedNode socket) {
-        HullItemType section = section();
-        return section == null ? null : section.id();
-    }
-
-    @Override
-    public String socketTargetSlotId() {
-        HullItemType target = targetSection();
-        return target == null ? null : target.id();
+    public HullItemType socketTarget() {
+        return targetSection();
     }
 
     public boolean targetsAnotherItem() {

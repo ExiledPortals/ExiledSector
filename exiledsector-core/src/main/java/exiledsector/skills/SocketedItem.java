@@ -2,10 +2,11 @@ package exiledsector.skills;
 
 public interface SocketedItem {
 
-    String SECTION_ITEM = "hull_item";
-    String SUBROUTINE = "subroutine";
+    enum Category {
+        SECTION_ITEM, SUBROUTINE
+    }
 
-    String category();
+    Category category();
 
     String slotId();
 

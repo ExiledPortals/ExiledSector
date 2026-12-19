@@ -6,8 +6,8 @@ import exiledsector.skills.AllocatedNode;
 public record RadiusLineOrigin(AllocatedNode node, String sourceSocketNodeId) implements SocketedItem {
 
     @Override
-    public String category() {
-        return SUBROUTINE;
+    public Category category() {
+        return Category.SUBROUTINE;
     }
 
     @Override

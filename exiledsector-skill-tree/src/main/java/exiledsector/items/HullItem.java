@@ -6,9 +6,7 @@ import exiledsector.items.custody.SocketLimits;
 import exiledsector.items.custody.SocketPeers;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
-import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.SocketedItem;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.ShipProfile;
@@ -107,15 +105,12 @@ public abstract class HullItem extends Item implements NodeSocketable {
         return null;
     }
 
-    public String socketCategory() {
-        return SocketedItem.SUBROUTINE;
+    public final HullItemType section() {
+        HullItemType type = hullItemType();
+        return type != null && type.isSection() ? type : null;
     }
 
-    public String socketSlotId(AllocatedNode socket) {
-        return socket.node().getId();
-    }
-
-    public String socketTargetSlotId() {
+    public HullItemType socketTarget() {
         return null;
     }
 

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class SocketedItemScalingTest {
 
-    private record Slot(String category, String slotId, String targetSlotId) implements SocketedItem {
+    private record Slot(SocketedItem.Category category, String slotId, String targetSlotId) implements SocketedItem {
     }
 
     private static SkillTypeEffect effect(SkillEffect effect, float magnitude) {
@@ -26,11 +26,11 @@ class SocketedItemScalingTest {
     }
 
     private static EffectContribution item(String slotId, String targetSlotId, SkillTypeEffect... effects) {
-        return EffectContribution.scaledPermanent(new Slot(SocketedItem.SECTION_ITEM, slotId, targetSlotId), slotId + "_", List.of(effects));
+        return EffectContribution.scaledPermanent(new Slot(SocketedItem.Category.SECTION_ITEM, slotId, targetSlotId), slotId + "_", List.of(effects));
     }
 
     private static EffectContribution subroutine(String socketId, SkillTypeEffect... effects) {
-        return EffectContribution.scaledPermanent(new Slot(SocketedItem.SUBROUTINE, socketId, null), socketId + "_", List.of(effects));
+        return EffectContribution.scaledPermanent(new Slot(SocketedItem.Category.SUBROUTINE, socketId, null), socketId + "_", List.of(effects));
     }
 
     private static EffectContribution node(SkillTypeEffect... effects) {
@@ -112,7 +112,7 @@ class SocketedItemScalingTest {
 
     @Test
     void aSlotEffectScalesOnlyTheItemInItsSlotAndIsFoundByName() {
-        SlotItemEffect slotEffect = SlotItemEffect.register(SocketedItem.SECTION_ITEM, "test_slot", () -> "Test Slot");
+        SlotItemEffect slotEffect = SlotItemEffect.register("test_slot", () -> "Test Slot");
 
         List<EffectContribution> scaled = SocketedItemScaling.withScaledItems(List.of(
                 item("test_slot", null, hull(10f)),
@@ -120,7 +120,7 @@ class SocketedItemScalingTest {
                 node(effect(slotEffect, 50f))));
 
         assertEquals(25f, total(scaled, DefenseSkillEffect.HULL_PERCENT), 1e-4f);
-        assertSame(slotEffect, SlotItemEffect.register(SocketedItem.SECTION_ITEM, "test_slot", () -> "Renamed"));
+        assertSame(slotEffect, SlotItemEffect.register("test_slot", () -> "Renamed"));
         assertSame(slotEffect, SkillEffect.byName("TEST_SLOT_ITEM_EFFECT_PERCENT"));
     }
 

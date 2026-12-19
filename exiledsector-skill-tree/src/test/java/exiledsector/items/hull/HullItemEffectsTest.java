@@ -1,5 +1,6 @@
 package exiledsector.items.hull;
 
+import exiledsector.items.HullItem;
 import exiledsector.items.HullItemOrigin;
 import exiledsector.items.HullItemType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -10,6 +11,8 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.subroutine.SocketTreeFixture;
+import exiledsector.items.subroutine.SubroutineDefinitions;
+import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -25,6 +28,7 @@ import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.special.SlotItemEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -34,6 +38,7 @@ import java.util.List;
 import static exiledsector.skills.TestTrees.placed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HullItemEffectsTest {
@@ -50,7 +55,7 @@ class HullItemEffectsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        SlotItemEffect platingItemEffect = SlotItemEffect.register(SocketedItem.SECTION_ITEM, HullItemType.ARMOR_PLATING.id(),
+        SlotItemEffect platingItemEffect = SlotItemEffect.register(HullItemType.ARMOR_PLATING.id(),
                 HullItemType.ARMOR_PLATING::displayName);
         SkillTree.registerType(type("socket_type", SkillTier.SOCKET, DefenseSkillEffect.HULL_PERCENT, 2f));
         SkillTree.registerType(type("tuning", SkillTier.SMALL, SpecialSkillEffect.SOCKETED_HULL_ITEM_EFFECT_PERCENT, 100f));
@@ -111,11 +116,23 @@ class HullItemEffectsTest {
         EffectContribution itemContribution = contributions.stream().filter(contribution -> contribution.origin() instanceof HullItemOrigin)
                 .findFirst().orElseThrow();
         HullItemOrigin origin = (HullItemOrigin) itemContribution.origin();
-        assertEquals(SocketedItem.SECTION_ITEM, origin.category());
+        assertEquals(SocketedItem.Category.SECTION_ITEM, origin.category());
         assertEquals(HullItemType.ARMOR_PLATING.id(), origin.slotId());
         assertEquals(firstSocket.getId(), origin.socket().node().getId());
         assertEquals("exiledSector_skill_socket_1_hullItem_", itemContribution.modIdPrefix());
         assertEquals(10f, hullItemTotal(contributions, DefenseSkillEffect.HULL_PERCENT), TOLERANCE);
+    }
+
+    @Test
+    void aSubroutineScalesAsASubroutineWithNoSectionSlotOrTarget() throws Exception {
+        TestItemRows.register(new JSONArray().put(new JSONObject().put("id", "cache").put("name", "cache").put("rarity", "10")
+                .put(SubroutineDefinitions.SUBROUTINE_KIND_COLUMN, SubroutineKind.MODSPEC_CACHE.id())));
+
+        HullItemOrigin origin = new HullItemOrigin(null, (HullItem) owned("cache", 1L));
+
+        assertEquals(SocketedItem.Category.SUBROUTINE, origin.category());
+        assertNull(origin.slotId());
+        assertNull(origin.targetSlotId());
     }
 
     @Test

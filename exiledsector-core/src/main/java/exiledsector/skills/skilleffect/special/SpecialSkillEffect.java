@@ -232,11 +232,11 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
             return EffectText.templated(this, magnitude);
         }
     },
-    SOCKETED_HULL_ITEM_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.ALL, SocketedItem.SECTION_ITEM)),
-    TARGETED_HULL_ITEM_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.TARGETED, SocketedItem.SECTION_ITEM)),
-    SOCKETED_HULL_ITEM_DRAWBACK_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.DRAWBACKS, SocketedItem.SECTION_ITEM)),
-    SOCKETED_SUBROUTINE_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.ALL, SocketedItem.SUBROUTINE)),
-    SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.DRAWBACKS, SocketedItem.SUBROUTINE)),
+    SOCKETED_HULL_ITEM_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.ALL, SocketedItem.Category.SECTION_ITEM)),
+    TARGETED_HULL_ITEM_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.TARGETED, SocketedItem.Category.SECTION_ITEM)),
+    SOCKETED_HULL_ITEM_DRAWBACK_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.DRAWBACKS, SocketedItem.Category.SECTION_ITEM)),
+    SOCKETED_SUBROUTINE_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.ALL, SocketedItem.Category.SUBROUTINE)),
+    SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.DRAWBACKS, SocketedItem.Category.SUBROUTINE)),
     CHOSEN_NOTABLES_EFFECT_PERCENT(new NotableEffectScaling(3));
 
     private final EffectBacking backing;

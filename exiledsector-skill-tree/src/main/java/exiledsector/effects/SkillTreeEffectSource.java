@@ -29,7 +29,6 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.SocketedItem;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.ui.VanillaText;
@@ -128,7 +127,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
             if (!parts.socketed().isEmpty()) {
                 Item socketed = ItemStore.lookup(shipData.getSocketedItem(node.node().getId()));
                 if (socketed instanceof HullItem hullItem) {
-                    String modIdPart = hullItem.socketCategory() == SocketedItem.SECTION_ITEM ? SECTION_ITEM_MOD_ID_PART : SUBROUTINE_MOD_ID_PART;
+                    String modIdPart = hullItem.section() != null ? SECTION_ITEM_MOD_ID_PART : SUBROUTINE_MOD_ID_PART;
                     contributions.add(new EffectContribution(new HullItemOrigin(node, hullItem), modIdPrefix + modIdPart,
                             perSMod(parts.socketed(), sModCount), temporarySeconds, null, scaled, bonusScaled));
                 }

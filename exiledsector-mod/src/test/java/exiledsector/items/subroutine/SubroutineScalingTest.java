@@ -13,6 +13,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.doctrine.DoctrineArchives;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.SocketedItem;
 import exiledsector.skills.SocketedItemScaling;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
@@ -114,7 +115,8 @@ class SubroutineScalingTest {
         List<EffectContribution> contributions = SkillTreeEffectSource.contributions(shipWith(RELIC, false), HullSize.CRUISER);
 
         assertTrue(contributions.stream().anyMatch(contribution -> contribution.origin() instanceof HullItemOrigin origin
-                && origin.slotId().equals(socket.getId()) && contribution.effects().equals(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))));
+                && origin.category() == SocketedItem.Category.SUBROUTINE && origin.socket().node().getId().equals(socket.getId())
+                && contribution.effects().equals(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))));
     }
 
     @Test

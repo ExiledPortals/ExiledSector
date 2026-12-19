@@ -6,17 +6,19 @@ import exiledsector.skills.SocketedItem;
 public record HullItemOrigin(AllocatedNode socket, HullItem item) implements SocketedItem {
 
     @Override
-    public String category() {
-        return item.socketCategory();
+    public Category category() {
+        return item.section() == null ? Category.SUBROUTINE : Category.SECTION_ITEM;
     }
 
     @Override
     public String slotId() {
-        return item.socketSlotId(socket);
+        HullItemType section = item.section();
+        return section == null ? null : section.id();
     }
 
     @Override
     public String targetSlotId() {
-        return item.socketTargetSlotId();
+        HullItemType target = item.socketTarget();
+        return target == null ? null : target.id();
     }
 }

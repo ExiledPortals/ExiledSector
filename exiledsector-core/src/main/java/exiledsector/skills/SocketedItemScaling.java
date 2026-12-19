@@ -7,20 +7,21 @@ import exiledsector.skills.skilleffect.SkillEffect;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public record SocketedItemScaling(Scope scope, String category, String slotId) implements EffectBacking {
+public record SocketedItemScaling(Scope scope, SocketedItem.Category category, String slotId) implements EffectBacking {
 
     public enum Scope {
         ALL, TARGETED, SLOT, DRAWBACKS
     }
 
-    private record SlotKey(String category, String slotId) {
+    private record SlotKey(SocketedItem.Category category, String slotId) {
     }
 
-    private record Percents(Map<String, Float> all, Map<String, Float> drawbacks, Map<SlotKey, Float> targeted, Map<SlotKey, Float> slotScoped) {
+    private record Percents(Map<SocketedItem.Category, Float> all, Map<SocketedItem.Category, Float> drawbacks, Map<SlotKey, Float> targeted, Map<SlotKey, Float> slotScoped) {
 
         boolean none() {
             return all.isEmpty() && drawbacks.isEmpty() && targeted.isEmpty() && slotScoped.isEmpty();
@@ -36,7 +37,7 @@ public record SocketedItemScaling(Scope scope, String category, String slotId) i
         }
     }
 
-    public SocketedItemScaling(Scope scope, String category) {
+    public SocketedItemScaling(Scope scope, SocketedItem.Category category) {
         this(scope, category, null);
     }
 
@@ -68,8 +69,8 @@ public record SocketedItemScaling(Scope scope, String category, String slotId) i
     }
 
     private static Percents percents(List<EffectContribution> contributions) {
-        Map<String, Float> all = new HashMap<>();
-        Map<String, Float> drawbacks = new HashMap<>();
+        Map<SocketedItem.Category, Float> all = new EnumMap<>(SocketedItem.Category.class);
+        Map<SocketedItem.Category, Float> drawbacks = new EnumMap<>(SocketedItem.Category.class);
         Map<SlotKey, Float> targeted = new HashMap<>();
         Map<SlotKey, Float> slotScoped = new HashMap<>();
         for (EffectContribution contribution : contributions) {
