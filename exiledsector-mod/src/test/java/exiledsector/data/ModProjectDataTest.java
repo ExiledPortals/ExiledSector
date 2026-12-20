@@ -45,11 +45,13 @@ class ModProjectDataTest {
     private static final Map<String, String> CATALOGUE_BY_PART = Map.of(
             CORE_PART, "data/strings/exiledSector/core/en.json",
             "skill-tree", "data/strings/exiledSector/skillTree/en.json",
-            "star-charts", "data/strings/exiledSector/starCharts/en.json");
+            "star-charts", "data/strings/exiledSector/starCharts/en.json",
+            "unlocked", "data/strings/exiledSector/unlocked/en.json");
     private static final Map<String, String> PART_BY_MODULE = Map.of(
             "exiledsector-core", CORE_PART,
             "exiledsector-skill-tree", "skill-tree",
             "exiledsector-star-charts", "star-charts",
+            "exiledsector-unlocked", "unlocked",
             "exiledsector-mod", CORE_PART);
 
     @Test

@@ -3,6 +3,8 @@ crafting_item,1.132,linear,0,"Expected drops per 100 deployment points an enemy 
 feedstock,5,linear,1,"Nanite Feedstock; every fleet drops the full rate whatever its level, and station fleets in Star Charts drop it at the base rate with no difficulty or chart bonus"
 modspec_cache,0.16,diminishing,1,"Contraband Modspec Cache rolls from chart fleets: each roll tries every cache at its salvage chance; Star Charts fleets only"
 hull_item,0.096,diminishing,1,"Hull items; enemy tree size raises the share that drop with two modifiers instead of the count, and rarity turns more of them unique (1 in 12 at base) instead of adding drops"
+unlocked_weapon,0.02,diminishing,1,"DRM-unlocked weapons from every defeated fleet once the DRM-unlocked drop level is reached, about a fifth of the hull item rate, scaled by the level share outside Star Charts; 70 common, 25 rare and 5 unique in 100 before item rarity, a common or rare one built on a weapon the fleet lost, picked by ordnance points"
+unlocked_lpc,0.01,diminishing,1,"DRM-unlocked LPCs from every defeated fleet once the DRM-unlocked drop level is reached, half the DRM-unlocked weapon rate since fleets fit far fewer wings, scaled by the level share outside Star Charts; 70 common, 25 rare and 5 unique in 100 before item rarity, a common or rare one built on a wing the fleet lost, picked by ordnance points"
 logistics_schematic,0.0213,diminishing,1,"Logistics Schematics from the skill tree domain; the old Military Refit Schematic rate"
 deintegration_schematic,0.0252,diminishing,0,"Deintegration Schematics from the skill tree domain; the old Tuning Nanoswarm rate"
 master_schematic,0.1333,diminishing,1,"Only while the Master Schematic is still needed"

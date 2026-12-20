@@ -7,7 +7,9 @@ public enum ItemType {
 
     HULL_ITEM("hull_item", SkillTier.SOCKET),
     STAR_CHART("star_chart", null),
-    WORMHOLE_ANCHOR("wormhole_anchor", SkillTier.STABLE_LOCATION);
+    WORMHOLE_ANCHOR("wormhole_anchor", SkillTier.STABLE_LOCATION),
+    WEAPON("unlocked_weapon", null),
+    LPC("unlocked_lpc", null);
 
     private static final ItemType[] ALL = values();
 

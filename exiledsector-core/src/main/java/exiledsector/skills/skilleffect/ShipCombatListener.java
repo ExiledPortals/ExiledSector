@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.WeaponAPI;
 
 public abstract class ShipCombatListener {
 
@@ -24,6 +25,14 @@ public abstract class ShipCombatListener {
 
     protected final float magnitude(String key) {
         return magnitudeHolder.getMutableStats().getDynamic().getValue(key, 0f);
+    }
+
+    protected final float magnitude(String key, WeaponAPI weapon) {
+        return magnitude(key) + WeaponLocalMagnitudes.of(magnitudeHolder, weapon, key);
+    }
+
+    protected final boolean anyMagnitude(String key) {
+        return magnitude(key) != 0f || WeaponLocalMagnitudes.any(magnitudeHolder, key);
     }
 
     protected final boolean ownerIsAliveNotHulk() {

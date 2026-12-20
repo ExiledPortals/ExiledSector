@@ -219,7 +219,7 @@ class ItemDataIntegrityTest {
 
         assertTrue(errors.contains("HULL_PERCENT needs at least one item type in item_types"), errors.toString());
         assertTrue(errors.contains("TOP_SPEED_PERCENT lists item type \"star_map\"; expected subroutine, unique_subroutine, doctrine, hull_item, star_chart, "
-                        + "wormhole_anchor"), errors.toString());
+                        + "wormhole_anchor, unlocked_weapon, unlocked_lpc"), errors.toString());
     }
 
     @Test

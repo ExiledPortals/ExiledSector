@@ -74,6 +74,7 @@ The zh_CN catalogue was drafted by Claude and still needs review by a native spe
 | Domain (of Man) | 人类领域 | As in the community translation of vanilla |
 | Hull item / section | 船体物品 / 舱段 | Anything a Modular Hull Socket holds: section items (bridge, reactor, ...; a ship holds at most one of each section), subroutines and Doctrine Archives |
 | Hull Items | 船体物品 | Where hull items wait until they are installed; also the name of the item category |
+| DRM-unlocked weapons / DRM-unlocked LPCs | DRM解锁武器 / DRM解锁LPC | Weapons and strikecraft wing LPCs dropped as items with their own rolled modifiers |
 | Common / Rare / Unique | 普通 / 稀有 / 独特 | Hull item rarities |
 | Nanite Feedstock / disassemble | 纳米原料 / 拆解 | What disassembling a hull item gives |
 | Crafting Bench | 制作台 | The panel for growing materials and modifying hull items and Star Charts |

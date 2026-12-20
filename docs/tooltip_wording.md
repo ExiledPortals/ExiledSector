@@ -56,6 +56,8 @@ Don't use "higher", "lower", "larger", "shorter", "richer" or "bigger" for a per
 
 A share of one quantity turned into another is "N% of X is Y" or "equal to N% of X": "25% of damage taken by shields is converted to soft flux", "raid strength equal to 10% of this ship's maximum crew capacity". Damage added as a share of a hit is "extra": "deal extra EMP damage equal to 10% of each hit's damage".
 
+A DRM-unlocked weapon's "increased" lines join the ship's increases to the same stat for that weapon, so 20% increased damage on the weapon and 30% increased ballistic weapon damage on the ship make 50% increased. Its "less" lines are their own multiplier, and "+N to range" adds to the weapon's base range. A DRM-unlocked LPC's lines speak of "strikecraft" and apply to that wing's craft only; its engagement range increases join the carrier's increases the same way.
+
 Per-stack and per-unit bonuses put the scaling after the stat with "for each" or "for every", never "per": "5% increased missile damage for each Heartless stack", "1% increased weapon damage for every su/s of current speed". Rates such as "per second" and "per deployment" stay.
 
 ## Flat values
@@ -100,6 +102,8 @@ When a roll affects a whole category, name the category, not its members. "51% i
 | subroutines, Doctrine Archives | hull items of that type |
 | colony items | vanilla colony items (nanoforges, synchrotrons, ...) |
 | strikecraft | every craft launched from a bay: fighters, bombers, interceptors and support craft |
+| DRM-unlocked weapons | weapons dropped as items with their own rolled modifiers |
+| DRM-unlocked LPCs | strikecraft wing LPCs dropped as items with their own rolled modifiers |
 
 "Fighter" only ever means the fighter wing role, never strikecraft in general, so the roles under strikecraft stay exact. Bays and wings are "strikecraft bays" and "strikecraft wings". Vanilla proper names such as Converted Fighter Bay keep their wording. Flavour uses vanilla's "strike craft" instead.
 

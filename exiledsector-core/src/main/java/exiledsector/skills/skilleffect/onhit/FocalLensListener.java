@@ -35,10 +35,10 @@ final class FocalLensListener extends HitSideEffectListener {
     @Override
     protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         ShipAPI hitShip = CombatQueries.hostileShip(ownerShip, target);
-        if (!(param instanceof MissileAPI) || hitShip == null || !ownerIsAliveNotHulk()) {
+        if (!(param instanceof MissileAPI missile) || hitShip == null || !ownerIsAliveNotHulk()) {
             return;
         }
-        float burst = burstDamage(CombatQueries.hitDamage(damage), magnitude(SHARE_PERCENT_KEY));
+        float burst = burstDamage(CombatQueries.hitDamage(damage), magnitude(SHARE_PERCENT_KEY, missile.getWeapon()));
         if (burst <= 0f) {
             return;
         }

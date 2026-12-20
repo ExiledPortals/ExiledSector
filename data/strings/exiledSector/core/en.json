@@ -360,6 +360,8 @@
     "socketable.noun.flight_deck": "launch assembly",
     "socketable.noun.star_chart": "star chart",
     "socketable.noun.wormhole_anchor": "wormhole anchor",
+    "socketable.noun.unlocked_weapon": "DRM-unlocked weapon",
+    "socketable.noun.unlocked_lpc": "DRM-unlocked LPC",
     "socketable.commonName.both": "{prefix} {noun} of {suffix}",
     "socketable.commonName.prefix": "{prefix} {noun}",
     "socketable.commonName.suffix": "{noun} of {suffix}",

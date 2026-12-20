@@ -2,6 +2,7 @@ export const STRING_CATALOGUES = [
   { part: 'core', file: 'data/strings/exiledSector/core/en.json' },
   { part: 'skill-tree', file: 'data/strings/exiledSector/skillTree/en.json' },
   { part: 'star-charts', file: 'data/strings/exiledSector/starCharts/en.json' },
+  { part: 'unlocked', file: 'data/strings/exiledSector/unlocked/en.json' },
 ] as const;
 
 const RESOURCE_PREFIX = 'strings-en:';

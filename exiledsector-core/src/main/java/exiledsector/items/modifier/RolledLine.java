@@ -110,27 +110,27 @@ public final class RolledLine {
     }
 
     public StyledText scaledValuesDescription(ModifierEffects effects, ModifierLine scaledLine, DescribeContext describeContext) {
-        if (scaledLine.scaling() instanceof ValueScaling.PerTierGroup tierGroups && tierGroups.variesWithinAPoint()) {
-            return tierGroupRangesDescription(effects, tierGroups, describeContext);
+        if (scaledLine.scaling().rangesPerPoint() && scaledLine.scaling().variesWithinAPoint()) {
+            return pointRangesDescription(effects, scaledLine.scaling(), describeContext);
         }
         return scaledValuesDescription(effects, scaledLine.scaledValues(), describeContext);
     }
 
-    private StyledText tierGroupRangesDescription(ModifierEffects effects, ValueScaling.PerTierGroup tierGroups, DescribeContext describeContext) {
+    private StyledText pointRangesDescription(ModifierEffects effects, ValueScaling pointScaling, DescribeContext describeContext) {
         ModifierEffect effect = effect(effects);
         if (effect == null) {
             return null;
         }
-        StyledText firstGroupText = display(effect, tierGroups.lowAt(0), describeContext);
-        List<String> groupTexts = new ArrayList<>(tierGroups.values().size());
-        for (int group = 0; group < tierGroups.values().size(); group++) {
-            String groupText = groupRangeText(effect, tierGroups.lowAt(group), tierGroups.highAt(group));
-            if (groupText == null || firstGroupText.spans().isEmpty()) {
-                return firstGroupText;
+        StyledText firstPointText = display(effect, pointScaling.lowAt(0), describeContext);
+        List<String> pointTexts = new ArrayList<>(pointScaling.values().size());
+        for (int point = 0; point < pointScaling.values().size(); point++) {
+            String pointText = groupRangeText(effect, pointScaling.lowAt(point), pointScaling.highAt(point));
+            if (pointText == null || firstPointText.spans().isEmpty()) {
+                return firstPointText;
             }
-            groupTexts.add(groupText);
+            pointTexts.add(pointText);
         }
-        return replaceValue(firstGroupText, joinSharingAffixes(groupTexts));
+        return replaceValue(firstPointText, joinSharingAffixes(pointTexts));
     }
 
     private static String groupRangeText(ModifierEffect effect, float groupLow, float groupHigh) {

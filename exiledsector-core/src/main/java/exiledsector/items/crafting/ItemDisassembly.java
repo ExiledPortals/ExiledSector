@@ -25,7 +25,7 @@ public final class ItemDisassembly {
     }
 
     public static int disassemble(Item item, CraftingMaterials materials, ItemStore store, Map<String, ShipSkillData> shipDataById) {
-        if (item == null ||SocketCustody.isInstalled(shipDataById, item) || !store.remove(item)) {
+        if (item == null ||SocketCustody.isInstalledRightNow(shipDataById, item) || !store.remove(item)) {
             return 0;
         }
         int feedstockGained = item.rarity().disassemblyFeedstock();

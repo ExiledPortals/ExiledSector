@@ -281,6 +281,16 @@ public enum OnHitSkillEffect implements BackedSkillEffect {
     SMALL_ENERGY_MOUNT_DAMAGE_TO_EMP(new DamageConversion(DamageConversion.KEY_PREFIX + "smallEnergyMountDamageToEmp",
             WeaponType.ENERGY, WeaponSize.SMALL, DamageConversion.Mounting.ANY, false, null, null, 1f));
 
+    public static final float ARMOR_BURN_SECONDS = ArmorBurnListener.BURN_SECONDS;
+    public static final float REPAIR_DISRUPTION_SECONDS = HullHitRepairDisruptionListener.DISRUPTION_SECONDS;
+    public static final float MISSILE_SNARE_SECONDS = MissileSnareListener.SNARE_SECONDS;
+    public static final float MISSILE_ARC_RANGE = FocalLensListener.RANGE;
+    public static final float ION_ARC_DAMAGE_PERCENT = IonArcListener.ARC_DAMAGE_FRACTION * 100f;
+    public static final float REFRACTION_FALLOFF_PERCENT = RefractionListener.WEAPON_LINE_FALLOFF_PERCENT;
+    public static final int RIFTS_PER_SERIES = ResonatorPayloadListener.RIFTS_PER_SERIES;
+    public static final float RIFT_SERIES_DAMAGE_SHARE_PERCENT = ResonatorPayloadListener.DAMAGE_SHARE_PERCENT;
+    public static final float RIFT_SERIES_MAX_DAMAGE = ResonatorPayloadListener.MAX_DAMAGE;
+
     private static List<DamageConversion> damageConversions;
 
     public static StyledText describeRiftSeries(Message line, DescribeContext context) {

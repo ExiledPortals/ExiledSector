@@ -25,7 +25,8 @@ public final class ForgePrograms {
     private static final Logger LOG = Logger.getLogger(ForgePrograms.class);
     private static final CsvTable<Map<String, Program>> PROGRAMS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), ForgePrograms::parseTable);
 
-    private static final Set<ModifierScope> FORGEABLE_SCOPES = Set.of(ModifierScope.SECTION_ITEM, ModifierScope.SUBROUTINE, ModifierScope.STAR_CHART);
+    private static final Set<ModifierScope> FORGEABLE_SCOPES = Set.of(ModifierScope.SECTION_ITEM, ModifierScope.SUBROUTINE, ModifierScope.STAR_CHART,
+            ModifierScope.WEAPON, ModifierScope.LPC);
 
     public record Program(String id, ForgeOperation operation, Set<ModifierScope> itemScopes, int feedstock, int infusedFeedstockEach) {
 

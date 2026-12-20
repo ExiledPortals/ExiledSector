@@ -43,6 +43,7 @@ public final class ItemCodec {
     private static final String TWICE_CORRUPTED_KEY = "c2";
     private static final String IMPLICITS_KEY = "i";
     private static final String MIRRORED_KEY = "m";
+    private static final String BASE_SPEC_KEY = "w";
     private static final String IMMUTABLE_FLAG = "i";
     private static final String OVERCHARGED_FLAG = "o";
     private static final String WARPED_FLAG = "w";
@@ -272,16 +273,17 @@ public final class ItemCodec {
         if (traits.mirrored()) {
             json.put(MIRRORED_KEY, true);
         }
+        putText(json, BASE_SPEC_KEY, traits.baseSpecId());
     }
 
     private static ItemTraits traits(JSONObject json, String definitionId) throws JSONException {
         if (!json.has(TIER_KEY) && !json.has(QUANTITY_KEY) && !json.has(CORRUPTED_KEY) && !json.has(IMPLICITS_KEY) && !json.has(MIRRORED_KEY)
-                && !json.has(TWICE_CORRUPTED_KEY)) {
+                && !json.has(TWICE_CORRUPTED_KEY) && !json.has(BASE_SPEC_KEY)) {
             return null;
         }
         List<RolledModifier> implicits = json.has(IMPLICITS_KEY) ? decodeModifiers(json.getString(IMPLICITS_KEY), definitionId) : null;
         return new ItemTraits(json.optInt(TIER_KEY, ItemTraits.LOWEST_TIER), json.optInt(QUANTITY_KEY, 0), corruption(json), implicits,
-                json.optBoolean(MIRRORED_KEY, false), corruption(json, TWICE_CORRUPTED_KEY));
+                json.optBoolean(MIRRORED_KEY, false), corruption(json, TWICE_CORRUPTED_KEY), text(json, BASE_SPEC_KEY));
     }
 
     private static CorruptionOutcome corruption(JSONObject json) {

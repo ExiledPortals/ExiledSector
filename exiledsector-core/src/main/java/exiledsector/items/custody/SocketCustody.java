@@ -28,6 +28,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -101,7 +102,11 @@ public final class SocketCustody {
         }
         Map<String, ShipPlace> placesById = ownedShipPlaces();
         CargoAPI refundCargo = PlayerFleet.cargoOrNull();
-        Set<String> lostForGood = reconcile(ShipSkillDataManager.all(), placesById.keySet(), lostInCombat(), ItemStore.get(),
+        Set<String> lostShipIds = lostInCombat();
+        for (ShipCustody custody : custodies()) {
+            custody.reconcileFittings(placesById, lostShipIds, ItemStore.get());
+        }
+        Set<String> lostForGood = reconcile(ShipSkillDataManager.all(), placesById.keySet(), lostShipIds, ItemStore.get(),
                 refundedCharge -> refundedCharge.refundTo(refundCargo));
         if (!lostForGood.isEmpty()) {
             forget(lostForGood);
@@ -133,16 +138,53 @@ public final class SocketCustody {
                 return true;
             }
         }
+        return fittedShipId(item) != null;
+    }
+
+    public static boolean isInstalledRightNow(Item item) {
+        return isInstalledRightNow(ShipSkillDataManager.all(), item);
+    }
+
+    public static boolean isInstalledRightNow(Map<String, ShipSkillData> shipDataById, Item item) {
+        return isInstalled(shipDataById, item) || isMountedRightNow(item);
+    }
+
+    public static boolean isMountedRightNow(Item item) {
+        if (item == null || Global.getSector() == null) {
+            return false;
+        }
+        List<FleetMemberAPI> ownedMembers = null;
+        for (ShipCustody custody : custodies()) {
+            if (custody.checksLiveMounts(item)) {
+                if (ownedMembers == null) {
+                    ownedMembers = ownedShipPlaces().values().stream().map(ShipPlace::member).filter(Objects::nonNull).distinct().toList();
+                }
+                if (custody.isMountedOn(item, ownedMembers)) {
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
-    public static void markHostsChanged(Item item) {
+    private static String fittedShipId(Item item) {
+        for (ShipCustody custody : custodies()) {
+            String hostShipId = custody.hostShipId(item);
+            if (hostShipId != null) {
+                return hostShipId;
+            }
+        }
+        return null;
+    }
+
+    public static void itemChanged(Item item) {
         String itemId = item.id();
         for (ShipSkillData shipData : ShipSkillDataManager.all().values()) {
             if (shipData.holdsItem(itemId)) {
                 shipData.markChanged();
             }
         }
+        custodies().forEach(custody -> custody.itemChanged(item));
     }
 
     public static boolean unsocketIfMisfit(Item item) {
@@ -210,11 +252,12 @@ public final class SocketCustody {
         Map<String, Installation> installations = installations(ShipSkillDataManager.all());
         return item -> {
             Installation installation = installations.get(item.id());
-            if (installation == null) {
+            String hostShipId = installation == null ? fittedShipId(item) : installation.shipId();
+            if (hostShipId == null) {
                 return null;
             }
-            FleetMemberAPI ownerMember = ownedShipsById.get(installation.shipId());
-            return ownerMember == null ? installation.shipId() : ownerMember.getShipName();
+            FleetMemberAPI ownerMember = ownedShipsById.get(hostShipId);
+            return ownerMember == null ? hostShipId : ownerMember.getShipName();
         };
     }
 

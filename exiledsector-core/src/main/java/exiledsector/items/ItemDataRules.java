@@ -22,6 +22,10 @@ public interface ItemDataRules {
         return true;
     }
 
+    default boolean definitionsAreUnique() {
+        return false;
+    }
+
     default void checkModifierRow(ItemDataIntegrity integrity, String file, int line, String modifierId, Set<ModifierScope> scopes,
                                   List<ModifierLine> lines) {
     }

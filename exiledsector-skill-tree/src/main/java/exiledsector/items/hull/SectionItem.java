@@ -56,7 +56,7 @@ public final class SectionItem extends HullItem {
         }
 
         @Override
-        public AffixLayout.Limits dropLimits() {
+        public AffixLayout.Limits dropLimits(ItemDefinition definition) {
             return SectionItemDrops.DROP_LIMITS;
         }
 

@@ -27,9 +27,13 @@ public final class UiReflection {
     private static final MethodHandle METHOD_INVOKE = virtual(METHOD, "invoke", Object.class, Object.class, Object[].class);
     private static final MethodHandle FIELD_TYPE = virtual(FIELD, "getType", Class.class);
     private static final MethodHandle FIELD_NAME = virtual(FIELD, "getName", String.class);
+    private static final Class<?> TYPE = reflectionClass("Type");
+    private static final MethodHandle FIELD_GENERIC_TYPE = virtual(FIELD, "getGenericType", TYPE);
+    private static final MethodHandle TYPE_NAME = virtual(TYPE, "getTypeName", String.class);
     private static final MethodHandle METHOD_TRY_SET_ACCESSIBLE = virtual(METHOD, "trySetAccessible", boolean.class);
     private static final MethodHandle FIELD_TRY_SET_ACCESSIBLE = virtual(FIELD, "trySetAccessible", boolean.class);
     private static final MethodHandle FIELD_GET = virtual(FIELD, "get", Object.class, Object.class);
+    private static final MethodHandle FIELD_SET_FLOAT = virtual(FIELD, "setFloat", void.class, Object.class, float.class);
     private static final MethodHandle FIELD_MODIFIERS = virtual(FIELD, "getModifiers", int.class);
     private static final MethodHandle METHOD_MODIFIERS = virtual(METHOD, "getModifiers", int.class);
     private static final int STATIC_MODIFIER = 0x0008;
@@ -212,6 +216,26 @@ public final class UiReflection {
         return fields;
     }
 
+    public static List<DeclaredField> staticFields(Class<?> type) throws Throwable {
+        List<DeclaredField> fields = new ArrayList<>();
+        for (Object candidate : (Object[]) GET_DECLARED_FIELDS.invoke(type)) {
+            int modifiers = (int) FIELD_MODIFIERS.invoke(candidate);
+            if ((modifiers & STATIC_MODIFIER) != 0) {
+                fields.add(new DeclaredField(type, (String) FIELD_NAME.invoke(candidate), (Class<?>) FIELD_TYPE.invoke(candidate), modifiers));
+            }
+        }
+        return fields;
+    }
+
+    public static String genericTypeName(DeclaredField field) throws Throwable {
+        for (Object candidate : (Object[]) GET_DECLARED_FIELDS.invoke(field.owner())) {
+            if (field.name().equals(FIELD_NAME.invoke(candidate))) {
+                return (String) TYPE_NAME.invoke(FIELD_GENERIC_TYPE.invoke(candidate));
+            }
+        }
+        throw new NoSuchFieldException(field.owner().getName() + "." + field.name());
+    }
+
     static float[] declaredFloats(Object target) throws Throwable {
         if (target == null) return new float[0];
         List<Float> values = new ArrayList<>();
@@ -227,6 +251,19 @@ public final class UiReflection {
             floats[index] = values.get(index);
         }
         return floats;
+    }
+
+    public static boolean replaceFirstDeclaredFloat(Object target, Class<?> declaringType, float currentValue, float newValue) throws Throwable {
+        if (target == null || !declaringType.isInstance(target)) return false;
+        for (Object candidate : (Object[]) GET_DECLARED_FIELDS.invoke(declaringType)) {
+            if (FIELD_TYPE.invoke(candidate) == float.class && ((int) FIELD_MODIFIERS.invoke(candidate) & (STATIC_MODIFIER | FINAL_MODIFIER)) == 0
+                    && (boolean) FIELD_TRY_SET_ACCESSIBLE.invoke(candidate)
+                    && FIELD_GET.invoke(candidate, target) instanceof Float value && value == currentValue) {
+                FIELD_SET_FLOAT.invoke(candidate, target, newValue);
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Object method(Class<?> type, String name, int parameterCount) throws Throwable {

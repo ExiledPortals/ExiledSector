@@ -17,11 +17,19 @@ public final class HullItemCraftRefusals {
     }
 
     public static UseVerdict ofItem(Item item) {
+        return ofItem(item, ItemDefinition::isSectionItem);
+    }
+
+    public static UseVerdict ofInfusedItem(Item item) {
+        return ofItem(item, ItemTypes::takesInfusedCrafting);
+    }
+
+    private static UseVerdict ofItem(Item item, Predicate<ItemDefinition> takesCraft) {
         if (item == null) {
             return UseVerdict.refused(PREFIX + "loadFirst");
         }
         ItemDefinition definition = item.definition();
-        if (definition == null || !definition.isSectionItem() || !ItemTypes.takesCraftingItem(definition)) {
+        if (definition == null || !takesCraft.test(definition) || !ItemTypes.takesCraftingItem(definition)) {
             return UseVerdict.refused(PREFIX + "itemType");
         }
         if (item.mirrored()) {

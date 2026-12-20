@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 
 import java.util.Random;
 
@@ -34,6 +35,8 @@ public final class CriticalHits {
         private final float basePercent;
         private final boolean dealerSide;
         private final String[] keysByScope = new String[SCOPES.length];
+        private final String weaponFlatKey = "exiledSector_CRITICAL_HIT_" + name() + "_WEAPON_FLAT";
+        private final String weaponPercentKey = "exiledSector_CRITICAL_HIT_" + name() + "_WEAPON_PERCENT";
 
         Stat(float basePercent, boolean dealerSide) {
             this.basePercent = basePercent;
@@ -49,6 +52,14 @@ public final class CriticalHits {
 
         public String key(WeaponScope scope) {
             return keysByScope[scope.ordinal()];
+        }
+
+        public String weaponFlatKey() {
+            return weaponFlatKey;
+        }
+
+        public String weaponPercentKey() {
+            return weaponPercentKey;
         }
 
         public StatBonus bonus(MutableShipStatsAPI stats, WeaponScope scope) {
@@ -103,7 +114,7 @@ public final class CriticalHits {
 
     static MutableShipStatsAPI chanceAndMultiplierStats(ShipAPI dealer) {
         ShipAPI carrier = dealer.isFighter() ? CombatQueries.carrierOf(dealer) : null;
-        if (carrier != null && flagged(carrier.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY)) {
+        if (carrier != null && (flagged(carrier.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY) || flagged(dealer.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY))) {
             return carrier.getMutableStats();
         }
         return dealer.getMutableStats();
@@ -115,7 +126,8 @@ public final class CriticalHits {
             return null;
         }
         MutableShipStatsAPI carrierStats = carrier.getMutableStats();
-        return flagged(carrierStats, STRIKECRAFT_ADD_CARRIER_KEY) && !flagged(carrierStats, STRIKECRAFT_USE_CARRIER_KEY) ? carrierStats : null;
+        boolean usesCarrier = flagged(carrierStats, STRIKECRAFT_USE_CARRIER_KEY) || flagged(dealer.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY);
+        return flagged(carrierStats, STRIKECRAFT_ADD_CARRIER_KEY) && !usesCarrier ? carrierStats : null;
     }
 
     static boolean hasLuckyChance(MutableShipStatsAPI stats) {
@@ -152,8 +164,9 @@ public final class CriticalHits {
     }
 
     private static float pooledPercent(MutableShipStatsAPI stats, MutableShipStatsAPI addedStats, WeaponAPI weapon, Stat stat, float extraFlat) {
-        float flat = stat.basePercent + extraFlat;
-        float increasedPercent = 0f;
+        ShipAPI weaponShip = weapon == null ? null : weapon.getShip();
+        float flat = stat.basePercent + extraFlat + WeaponLocalMagnitudes.of(weaponShip, weapon, stat.weaponFlatKey);
+        float increasedPercent = WeaponLocalMagnitudes.of(weaponShip, weapon, stat.weaponPercentKey);
         float more = 1f;
         for (WeaponScope scope : SCOPES) {
             if (scope.matches(weapon)) {

@@ -28,8 +28,8 @@ public final class ItemCorruption {
 
     public static final float CORRUPTION_RANGE_STRETCH = 0.35f;
     public static final float TWICE_CORRUPTION_RANGE_STRETCH = 0.5f;
-    static final int RARE_BASE_MIN_MODIFIERS = 3;
-    static final int RARE_BASE_MAX_MODIFIERS = 4;
+    public static final int RARE_BASE_MIN_MODIFIERS = 3;
+    public static final int RARE_BASE_MAX_MODIFIERS = 4;
     static final int TWO_IMPLICITS = 2;
 
     public record Result(CorruptionOutcome outcome, Item item) {
@@ -122,8 +122,8 @@ public final class ItemCorruption {
             case TWO_IMPLICITS -> replaceImplicitsWithTwo(item, random) ? item : null;
             case VALUES_RANDOMISED -> randomiseValues(item, random, attempt.rangeStretch());
             case MODIFIERS_RANDOMISED -> ItemCrafting.randomiseModifiers(attempt.store(), item, random, attempt.allowedUniques());
-            case BECAME_RARE -> reforgeAsRareBase(attempt.store(), item, random);
-            case BECAME_UNIQUE -> reforgeAsUnique(attempt.store(), item, random, attempt.allowedUniques());
+            case BECAME_RARE -> ItemTypes.supportOf(item).becomeRare(attempt.store(), item, random);
+            case BECAME_UNIQUE -> ItemTypes.supportOf(item).becomeUnique(attempt.store(), item, random, attempt.allowedUniques());
             case TIER_RAISED, MODIFIERS_EXPANDED, NODE_ADDED -> ItemTypes.corrupt(outcome, item, random);
         };
     }
@@ -180,7 +180,7 @@ public final class ItemCorruption {
         return new RolledModifier(chosen.id(), ModifierSlot.IMPLICIT, RolledModifier.roll(chosen, random).lines());
     }
 
-    static Item reforgeAsRareBase(ItemStore store, Item item, Random random) {
+    public static Item reforgeAsRareBase(ItemStore store, Item item, Random random) {
         ItemDefinition uniqueDefinition = item.definition();
         if (uniqueDefinition == null || !uniqueDefinition.unique()) {
             return null;
@@ -198,7 +198,7 @@ public final class ItemCorruption {
         return replaced(store, item, replacement);
     }
 
-    private static List<Integer> rareBaseModifierCounts(ItemDefinition base) {
+    public static List<Integer> rareBaseModifierCounts(ItemDefinition base) {
         List<Integer> counts = new ArrayList<>();
         for (int count = RARE_BASE_MIN_MODIFIERS; count <= RARE_BASE_MAX_MODIFIERS; count++) {
             if (ItemRoller.canRollModifierCount(base, count)) {
@@ -208,7 +208,7 @@ public final class ItemCorruption {
         return counts;
     }
 
-    static Item reforgeAsUnique(ItemStore store, Item item, Random random, Predicate<ItemDefinition> allowedUniques) {
+    public static Item reforgeAsUnique(ItemStore store, Item item, Random random, Predicate<ItemDefinition> allowedUniques) {
         ItemDefinition currentDefinition = item.definition();
         if (currentDefinition == null) {
             return null;
@@ -231,7 +231,7 @@ public final class ItemCorruption {
         return definition.hullItemType() == other.hullItemType() && Objects.equals(definition.subtype(), other.subtype());
     }
 
-    private static Item replaced(ItemStore store, Item item, Item replacement) {
+    public static Item replaced(ItemStore store, Item item, Item replacement) {
         replacement.replaceImplicits(item.implicits());
         replacement.copyTraitsFrom(item);
         replacement.freezeName();

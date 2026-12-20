@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 record CompiledClass(String name, String superName, List<String> interfaces, int access, Set<String> referencedTypes,
-                     List<MemberRef> memberRefs, Map<String, Integer> memberAccess) {
+                     List<MemberRef> memberRefs, Map<String, Integer> memberAccess, Map<String, String> staticFieldSignatures) {
 
     static final int ACC_PRIVATE = 0x0002;
     static final int ACC_STATIC = 0x0008;
@@ -23,6 +23,7 @@ record CompiledClass(String name, String superName, List<String> interfaces, int
     static final int ACC_ABSTRACT = 0x0400;
 
     private static final int CLASS_FILE_HEADER_BYTES = 8;
+    private static final String SIGNATURE_ATTRIBUTE = "Signature";
     private static final Pattern TYPE_IN_DESCRIPTOR = Pattern.compile("L([\\w/$]+)[;<]");
 
     record MemberRef(String owner, String name, String descriptor, boolean field) {
@@ -94,27 +95,40 @@ record CompiledClass(String name, String superName, List<String> interfaces, int
             interfaces.add(pool.className(in.readUnsignedShort()));
         }
         Map<String, Integer> memberAccess = new HashMap<>();
-        readMembers(in, pool, true, memberAccess);
-        readMembers(in, pool, false, memberAccess);
-        return new CompiledClass(name, superName, interfaces, access, pool.referencedTypes(), pool.memberRefs(), memberAccess);
+        Map<String, String> staticFieldSignatures = new HashMap<>();
+        readMembers(in, pool, true, memberAccess, staticFieldSignatures);
+        readMembers(in, pool, false, memberAccess, new HashMap<>());
+        return new CompiledClass(name, superName, interfaces, access, pool.referencedTypes(), pool.memberRefs(), memberAccess,
+                staticFieldSignatures);
     }
 
-    private static void readMembers(DataInputStream in, ConstantPool pool, boolean fields, Map<String, Integer> memberAccess)
-            throws IOException {
+    private static void readMembers(DataInputStream in, ConstantPool pool, boolean fields, Map<String, Integer> memberAccess,
+                                    Map<String, String> staticFieldSignatures) throws IOException {
         int memberCount = in.readUnsignedShort();
         for (int i = 0; i < memberCount; i++) {
             int access = in.readUnsignedShort();
-            memberAccess.put(MemberRef.signature(fields, pool.utf8(in.readUnsignedShort()), pool.utf8(in.readUnsignedShort())), access);
-            skipAttributes(in);
+            String memberName = pool.utf8(in.readUnsignedShort());
+            memberAccess.put(MemberRef.signature(fields, memberName, pool.utf8(in.readUnsignedShort())), access);
+            String genericSignature = readAttributes(in, pool);
+            if (fields && (access & ACC_STATIC) != 0 && genericSignature != null) {
+                staticFieldSignatures.put(memberName, genericSignature);
+            }
         }
     }
 
-    private static void skipAttributes(DataInputStream in) throws IOException {
+    private static String readAttributes(DataInputStream in, ConstantPool pool) throws IOException {
+        String genericSignature = null;
         int attributeCount = in.readUnsignedShort();
         for (int i = 0; i < attributeCount; i++) {
-            in.readUnsignedShort();
-            in.skipNBytes(in.readInt() & 0xFFFFFFFFL);
+            String attributeName = pool.utf8(in.readUnsignedShort());
+            long attributeLength = in.readInt() & 0xFFFFFFFFL;
+            if (SIGNATURE_ATTRIBUTE.equals(attributeName)) {
+                genericSignature = pool.utf8(in.readUnsignedShort());
+            } else {
+                in.skipNBytes(attributeLength);
+            }
         }
+        return genericSignature;
     }
 
     private static final class ConstantPool {

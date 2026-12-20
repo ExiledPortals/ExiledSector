@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.AmmoSpentTracker;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 
 import java.util.Random;
 
@@ -36,16 +37,24 @@ final class AmmoSaveListener extends ShipCombatListener implements AdvanceableLi
             return;
         }
         if (ammo == null) {
-            ammo = new AmmoSpentTracker(ownerShip.getAllWeapons().stream().filter(AmmoSaveListener::savesAmmo).toList());
+            ammo = new AmmoSpentTracker(ownerShip.getAllWeapons().stream().filter(this::tracks).toList());
         }
-        float chance = magnitude(CHANCE_PERCENT_KEY) / 100f;
         for (int index = 0; index < ammo.weaponCount(); index++) {
             int spent = ammo.spentSinceLastCheck(index);
-            int saved = spent > 0 && chance > 0f ? savedShots(spent, chance) : 0;
+            float chance = spent > 0 ? chancePercentFor(ammo.weapon(index)) / 100f : 0f;
+            int saved = chance > 0f ? savedShots(spent, chance) : 0;
             if (saved > 0) {
                 ammo.refund(index, saved);
             }
         }
+    }
+
+    private boolean tracks(WeaponAPI weapon) {
+        return savesAmmo(weapon) || weapon.usesAmmo() && !weapon.isDecorative() && WeaponLocalMagnitudes.of(ownerShip, weapon, CHANCE_PERCENT_KEY) > 0f;
+    }
+
+    private float chancePercentFor(WeaponAPI weapon) {
+        return (savesAmmo(weapon) ? magnitude(CHANCE_PERCENT_KEY) : 0f) + WeaponLocalMagnitudes.of(ownerShip, weapon, CHANCE_PERCENT_KEY);
     }
 
     private int savedShots(int spent, float chance) {

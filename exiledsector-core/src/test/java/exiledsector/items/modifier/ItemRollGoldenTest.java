@@ -106,7 +106,7 @@ class ItemRollGoldenTest {
     void registerTypes() throws JSONException {
         ItemTypes.register(new BasicItemTypeSupport(HullItemType.sections(), Item.class, "golden.HullItem", UnresolvedItem::new, null) {
             @Override
-            public AffixLayout.Limits dropLimits() {
+            public AffixLayout.Limits dropLimits(ItemDefinition definition) {
                 return HULL_DROP_LIMITS;
             }
         });
@@ -117,7 +117,7 @@ class ItemRollGoldenTest {
             }
 
             @Override
-            public AffixLayout.Limits affixLimits() {
+            public AffixLayout.Limits affixLimits(ItemDefinition definition) {
                 return CHART_LIMITS;
             }
 

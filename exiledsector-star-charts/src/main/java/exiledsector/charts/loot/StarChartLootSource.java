@@ -21,6 +21,8 @@ import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.effects.TechMiningItemListener;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.ItemData;
+import exiledsector.items.ItemDefinition;
+import exiledsector.items.ItemType;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.charts.run.ChartRun;
@@ -300,11 +302,19 @@ public final class StarChartLootSource implements LootSource {
 
     @Override
     public ItemData shape(ItemData item, DropOrigin origin, LocationAPI location) {
+        if (!shapeable(item)) {
+            return item;
+        }
         return switch (origin.kind()) {
             case ANYWHERE -> shapedWhereFound(item, location);
             case BATTLE -> shapedAfterBattle(item, location);
             case SITE -> immutableAtSite(item, origin.site());
         };
+    }
+
+    private static boolean shapeable(ItemData item) {
+        ItemDefinition definition = item.definition();
+        return definition == null || definition.type() != ItemType.WEAPON && definition.type() != ItemType.LPC;
     }
 
     private static ItemData shapedWhereFound(ItemData item, LocationAPI location) {

@@ -97,22 +97,27 @@ abstract class AuraField<S extends AuraField.Source> extends BaseEveryFrameComba
                     && CombatQueries.withinRadius(other.getLocation(), sourceShip.getLocation(), range))) {
                 strongest.merge(covered, sourceStrength, Float::max);
             }
-            if (source.coversOwnStrikecraftAtAnyDistance()) {
-                coverOwnStrikecraft(sourceShip, sourceStrength, covers, strongest);
-            }
+            coverOwnStrikecraft(sourceShip, source.coversOwnStrikecraftAtAnyDistance(), sourceStrength, covers, strongest);
         }
         return strongest;
     }
 
-    private static void coverOwnStrikecraft(ShipAPI sourceShip, float sourceStrength, BiPredicate<ShipAPI, ShipAPI> covers,
+    private static void coverOwnStrikecraft(ShipAPI sourceShip, boolean everyWing, float sourceStrength, BiPredicate<ShipAPI, ShipAPI> covers,
                                             Map<ShipAPI, Float> strongest) {
+        if (!everyWing && !OwnStrikecraftReach.carrierMarked(sourceShip)) {
+            return;
+        }
         for (FighterWingAPI wing : sourceShip.getAllWings()) {
             for (ShipAPI strikecraft : wing.getWingMembers()) {
-                if (covers.test(sourceShip, strikecraft)) {
+                if ((everyWing || coveredAtAnyDistance(strikecraft)) && covers.test(sourceShip, strikecraft)) {
                     strongest.merge(strikecraft, sourceStrength, Float::max);
                 }
             }
         }
+    }
+
+    private static boolean coveredAtAnyDistance(ShipAPI strikecraft) {
+        return strikecraft.getMutableStats() != null && strikecraft.getMutableStats().getDynamic().getValue(AuraSourceListener.OWN_STRIKECRAFT_AT_ANY_DISTANCE_KEY, 0f) > 0f;
     }
 
     static boolean isHostileShip(ShipAPI sourceShip, ShipAPI other) {

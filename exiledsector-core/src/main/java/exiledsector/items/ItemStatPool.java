@@ -2,6 +2,7 @@ package exiledsector.items;
 
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
+import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierParts;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierEffect;
@@ -32,18 +33,25 @@ public final class ItemStatPool {
     private static final Pattern LEADING_NON_LETTERS = Pattern.compile("^[^\\p{L}]+");
     private static final AtomicReference<Pools> CACHED = new AtomicReference<>();
 
-    private record Pools(ModifierParts.Index index, Map<HullItemType, Set<String>> statsByKind, Set<String> allStats,
-                         Map<String, Float> sampleValues, Map<String, String> labels) {
+    private record Pools(ModifierParts.Index index, Map<HullItemType, Set<String>> statsByKind, Map<ItemType, Set<String>> statsByItemType,
+                         Set<String> allStats, Map<String, Float> sampleValues, Map<String, ItemType> itemTypeByStat, Map<String, String> labels) {
     }
 
     private ItemStatPool() {
     }
 
     public static List<String> stats(Collection<HullItemType> chosenKinds) {
+        return stats(chosenKinds, List.of());
+    }
+
+    public static List<String> stats(Collection<HullItemType> chosenKinds, Collection<ItemType> chosenItemTypes) {
         Pools pools = pools();
         Set<String> stats = new LinkedHashSet<>();
         for (HullItemType kind : chosenKinds) {
             stats.addAll(pools.statsByKind().getOrDefault(kind, Set.of()));
+        }
+        for (ItemType itemType : chosenItemTypes) {
+            stats.addAll(pools.statsByItemType().getOrDefault(itemType, Set.of()));
         }
         Collection<String> listed = stats.isEmpty() ? pools.allStats() : stats;
         return listed.stream().sorted(Comparator.comparing(statName -> sortKey(label(pools, statName)))).toList();
@@ -55,7 +63,8 @@ public final class ItemStatPool {
 
     private static String label(Pools pools, String statName) {
         String localeKey = I18n.locale() + LOCALE_SEPARATOR + statName;
-        return pools.labels().computeIfAbsent(localeKey, key -> labelFor(statName, pools.sampleValues().get(statName)));
+        ItemType itemType = pools.itemTypeByStat().getOrDefault(statName, ItemType.HULL_ITEM);
+        return pools.labels().computeIfAbsent(localeKey, key -> labelFor(statName, pools.sampleValues().get(statName), itemType));
     }
 
     private static String sortKey(String statLabel) {
@@ -84,7 +93,30 @@ public final class ItemStatPool {
             statsByKind.put(kind, kindStats);
             allStats.addAll(kindStats);
         }
-        return new Pools(index, statsByKind, Set.copyOf(allStats), sampleValues, new ConcurrentHashMap<>());
+        Map<ItemType, Set<String>> statsByItemType = new EnumMap<>(ItemType.class);
+        Map<String, ItemType> itemTypeByStat = new LinkedHashMap<>();
+        for (ItemTypeSupport support : ItemTypes.all()) {
+            if (support.storageChipKey() != null) {
+                statsByItemType.put(support.type(), itemTypeStats(support.type(), sampleValues, itemTypeByStat, allStats));
+            }
+        }
+        return new Pools(index, statsByKind, statsByItemType, Set.copyOf(allStats), sampleValues, itemTypeByStat, new ConcurrentHashMap<>());
+    }
+
+    private static Set<String> itemTypeStats(ItemType itemType, Map<String, Float> sampleValues, Map<String, ItemType> itemTypeByStat,
+                                             Set<String> hullItemStats) {
+        ModifierEffects effects = ItemEffects.forType(itemType);
+        Set<String> typeStats = new LinkedHashSet<>();
+        for (ItemDefinition definition : ItemDefinitions.ofType(itemType)) {
+            definition.pool().forEach(entry -> addLines(typeStats, entry.modifier(), effects, sampleValues));
+        }
+        for (Modifier modifier : ItemModifiers.all()) {
+            if (ItemModifiers.scopes(modifier.id()).stream().anyMatch(scope -> scope.itemType() == itemType)) {
+                addLines(typeStats, modifier, effects, sampleValues);
+            }
+        }
+        typeStats.stream().filter(statName -> !hullItemStats.contains(statName)).forEach(statName -> itemTypeByStat.putIfAbsent(statName, itemType));
+        return typeStats;
     }
 
     private static void addLines(Set<String> stats, Modifier modifier, ModifierEffects effects, Map<String, Float> sampleValues) {
@@ -96,8 +128,8 @@ public final class ItemStatPool {
         }
     }
 
-    static String labelFor(String statName, Float sampleValue) {
-        ModifierEffect effect = ItemEffects.forType(ItemType.HULL_ITEM).byName(statName);
+    static String labelFor(String statName, Float sampleValue, ItemType itemType) {
+        ModifierEffect effect = ItemEffects.forType(itemType).byName(statName);
         if (effect == null || sampleValue == null) {
             return statName;
         }

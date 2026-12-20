@@ -24,6 +24,10 @@ public final class AmmoSpentTracker {
         return weapons.size();
     }
 
+    public WeaponAPI weapon(int index) {
+        return weapons.get(index);
+    }
+
     public int spentSinceLastCheck(int index) {
         WeaponAPI weapon = weapons.get(index);
         int ammo = weapon.getAmmo();

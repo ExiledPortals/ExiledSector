@@ -24,6 +24,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
@@ -293,11 +294,15 @@ public final class TestVariant {
                     return allWings();
                 case "getFittedWings":
                 case "getNonBuiltInWings":
-                    return new ArrayList<>(fittedWings);
+                    return fittedWings.stream().filter(wingId -> wingId != null && !wingId.isEmpty()).collect(Collectors.toCollection(ArrayList::new));
                 case "getWingId":
                     int wingIndex = (Integer) arguments[0];
                     List<String> wingIds = allWings();
-                    return wingIndex < wingIds.size() ? wingIds.get(wingIndex) : null;
+                    String wingId = wingIndex >= 0 && wingIndex < wingIds.size() ? wingIds.get(wingIndex) : null;
+                    return wingId == null || wingId.isEmpty() ? null : wingId;
+                case "setWingId":
+                    setWingId((Integer) arguments[0], (String) arguments[1]);
+                    return null;
                 case "clearWings":
                     fittedWings.clear();
                     return null;
@@ -354,8 +359,24 @@ public final class TestVariant {
             }
         }
 
+        private void setWingId(int wingIndex, String wingId) {
+            int builtInCount = builtInWings().size();
+            if (wingIndex < builtInCount) {
+                return;
+            }
+            int fittedIndex = wingIndex - builtInCount;
+            while (fittedWings.size() <= fittedIndex) {
+                fittedWings.add("");
+            }
+            fittedWings.set(fittedIndex, wingId == null ? "" : wingId);
+        }
+
+        private List<String> builtInWings() {
+            return hullSpec.getBuiltInWings() == null ? List.of() : hullSpec.getBuiltInWings();
+        }
+
         private List<String> allWings() {
-            List<String> wingIds = new ArrayList<>(hullSpec.getBuiltInWings() == null ? List.of() : hullSpec.getBuiltInWings());
+            List<String> wingIds = new ArrayList<>(builtInWings());
             wingIds.addAll(fittedWings);
             return wingIds;
         }

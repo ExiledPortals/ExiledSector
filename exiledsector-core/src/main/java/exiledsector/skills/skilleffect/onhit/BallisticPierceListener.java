@@ -44,13 +44,13 @@ final class BallisticPierceListener extends HitSideEffectListener implements Dro
     void handleHit(DamagingProjectileAPI projectile, ShipAPI hitShip, Vector2f point) {
         WeaponAPI weapon = projectile.getWeapon();
         int earlierPierces = piercesOf(projectile);
-        if (!canPierce(weapon) || earlierPierces > Math.round(magnitude(ADDITIONAL_PIERCES_KEY))
+        if (!canPierce(weapon) || earlierPierces > Math.round(magnitude(ADDITIONAL_PIERCES_KEY, weapon))
                 || projectile.getAI() instanceof ProximityFuseAIAPI
                 || hitShip.isFighter() || !hitShip.isAlive()
                 || !ownerShip.isAlive() || !CombatQueries.isHostile(ownerShip, hitShip)) {
             return;
         }
-        if (!Chance.roll(ThreadLocalRandom.current(), magnitude(CHANCE_KEY)) || !WeaponDroneFactory.supportsProjectile(weapon)) {
+        if (!Chance.roll(ThreadLocalRandom.current(), magnitude(CHANCE_KEY, weapon)) || !WeaponDroneFactory.supportsProjectile(weapon)) {
             return;
         }
         drones.launch(weapon, hitShip, point, travelFacing(projectile), earlierPierces + 1);

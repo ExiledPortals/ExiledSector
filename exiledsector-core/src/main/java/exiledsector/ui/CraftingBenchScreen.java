@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
+import exiledsector.items.Item;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.ui.socket.BenchMode;
 import exiledsector.ui.socket.BenchModeSupport;
@@ -41,6 +42,7 @@ final class CraftingBenchScreen extends BaseCustomUIPanelPlugin implements Campa
     private final BenchMode benchMode;
     private final BenchModeSupport.OpenTarget openTarget;
     private final Consumer<String> opened;
+    private final Item loadedOnOpen;
     private CustomPanelAPI hostPanel;
     private CraftingBench bay;
     private Map<String, FleetMemberAPI> ownedShips = Map.of();
@@ -48,14 +50,19 @@ final class CraftingBenchScreen extends BaseCustomUIPanelPlugin implements Campa
     private boolean bayOpened;
 
     CraftingBenchScreen(CampaignOverlay.Host host) {
-        this(host, null, null, null);
+        this(host, null, null, null, null);
     }
 
     CraftingBenchScreen(CampaignOverlay.Host host, BenchMode benchMode, BenchModeSupport.OpenTarget openTarget, Consumer<String> opened) {
+        this(host, benchMode, openTarget, opened, null);
+    }
+
+    CraftingBenchScreen(CampaignOverlay.Host host, BenchMode benchMode, BenchModeSupport.OpenTarget openTarget, Consumer<String> opened, Item loadedOnOpen) {
         this.host = host;
         this.benchMode = benchMode;
         this.openTarget = openTarget;
         this.opened = opened;
+        this.loadedOnOpen = loadedOnOpen;
     }
 
     @Override
@@ -97,6 +104,9 @@ final class CraftingBenchScreen extends BaseCustomUIPanelPlugin implements Campa
             };
             bay = benchMode == null ? CraftingBench.open(hostPanel, area, SocketCustody.shipNames(ownedShips), bayListener)
                     : CraftingBench.openMode(hostPanel, area, benchMode, SocketCustody.shipNames(ownedShips), openTarget, bayListener);
+            if (loadedOnOpen != null) {
+                bay.load(loadedOnOpen);
+            }
         }
         if (finishedClosing) {
             host.close();

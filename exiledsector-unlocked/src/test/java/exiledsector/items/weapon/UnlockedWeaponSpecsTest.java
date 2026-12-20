@@ -1,0 +1,172 @@
+package exiledsector.items.weapon;
+
+import exiledsector.items.unlocked.UnlockedItemIndex;
+import exiledsector.items.unlocked.UnlockedItemsSettings;
+import com.fs.starfarer.api.impl.campaign.ids.Tags;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.i18n.StyledText;
+import exiledsector.items.ItemEffects;
+import exiledsector.items.ItemStore;
+import exiledsector.items.ItemType;
+import exiledsector.items.modifier.RolledLine;
+import exiledsector.items.modifier.RolledModifier;
+import exiledsector.modifiers.ModifierEffect;
+import exiledsector.modifiers.ModifierEffects;
+import exiledsector.modifiers.ModifierSlot;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestWeaponSpec;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
+
+class UnlockedWeaponSpecsTest {
+
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
+    @Test
+    void aSpecIdIsThePrefixAndTheUid() {
+        assertEquals("exiledSector_weapon_aaa", UnlockedWeaponSpecs.specId("aaa"));
+        assertEquals("aaa", UnlockedWeaponSpecs.uidOf("exiledSector_weapon_aaa"));
+        assertNull(UnlockedWeaponSpecs.uidOf("lightmortar"));
+        assertTrue(UnlockedWeaponSpecs.isUnlockedWeaponId("exiledSector_weapon_aaa"));
+        assertFalse(UnlockedWeaponSpecs.isUnlockedWeaponId("lightmortar"));
+    }
+
+    @Test
+    void registeringPutsATaggedCopyUnderThePrivateId() throws Exception {
+        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+
+        WeaponSpecAPI copiedSpec = UnlockedWeaponSpecs.register("aaa", "lightmortar");
+
+        assertSame(copiedSpec, registry.find("exiledSector_weapon_aaa"));
+        for (String tag : List.of(Tags.NO_DROP, Tags.NO_BP_DROP, Tags.WEAPON_NO_SELL, Tags.HIDE_IN_CODEX, Tags.INVISIBLE_IN_CODEX,
+                UnlockedWeaponSpecs.MARKER_TAG)) {
+            verify(copiedSpec).addTag(tag);
+        }
+    }
+
+    @Test
+    void aMissingBaseWeaponRegistersNothing() throws Exception {
+        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install();
+
+        assertNull(UnlockedWeaponSpecs.register("aaa", "removed_mod_weapon"));
+        assertTrue(registry.specsById.isEmpty());
+    }
+
+    @Test
+    void anUnlockedWeaponIsNeverTheBaseOfAnother() throws Exception {
+        UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedWeaponSpecs.register("aaa", "lightmortar");
+
+        assertNull(UnlockedWeaponSpecs.register("bbb", "exiledSector_weapon_aaa"));
+    }
+
+    @Test
+    void theIndexRegistersEveryEntryWhoseBaseWeaponIsInstalled() throws Exception {
+        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedItemIndex.shared().append(UnlockedItemIndex.UNTAGGED_FAMILY, "aaa", "lightmortar");
+        UnlockedItemIndex.shared().append(UnlockedItemIndex.UNTAGGED_FAMILY, "bbb", "removed_mod_weapon");
+
+        UnlockedWeaponSpecs.registerIndexed();
+
+        assertNotNull(registry.find("exiledSector_weapon_aaa"));
+        assertNull(registry.find("exiledSector_weapon_bbb"));
+    }
+
+    @Test
+    void trackingAddsTheWeaponToTheIndexAndRegistersItsSpec() throws Exception {
+        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
+
+        assertTrue(UnlockedWeaponSpecs.track(weapon));
+
+        assertTrue(UnlockedItemIndex.shared().contains(UnlockedItemIndex.UNTAGGED_FAMILY, "aaa"));
+        assertNotNull(registry.find(weapon.specId()));
+    }
+
+    @Test
+    void rebuildingReplacesTheSpecWithAFreshCopy() throws Exception {
+        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
+        UnlockedWeaponSpecs.track(weapon);
+        WeaponSpecAPI firstSpec = registry.find(weapon.specId());
+
+        UnlockedWeaponSpecs.rebuild(weapon);
+
+        assertNotSame(firstSpec, registry.find(weapon.specId()));
+    }
+
+    @Test
+    void specEffectsOnTheRecordEditItsSpec() throws Exception {
+        UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        List<Float> appliedMagnitudes = new ArrayList<>();
+        WeaponSpecEffect rangeEffect = new RecordingSpecEffect(appliedMagnitudes);
+        ItemEffects.register(ItemType.WEAPON, new ModifierEffects() {
+            @Override
+            public ModifierEffect byName(String effectName) {
+                return rangeEffect.name().equals(effectName) ? rangeEffect : null;
+            }
+        });
+        UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
+        weapon.replaceExplicits(List.of(new RolledModifier("TEST_RANGE", ModifierSlot.PREFIX, List.of(new RolledLine(rangeEffect.name(), 40f)))));
+
+        UnlockedWeaponSpecs.applyModifiers(weapon, TestWeaponSpec.weapon("exiledSector_weapon_aaa").build());
+
+        assertEquals(List.of(40f), appliedMagnitudes);
+    }
+
+    @Test
+    void aSwitchedOffDomainRebuildsSpecsAsPlainCopiesUntilItIsSwitchedBackOn() throws Exception {
+        UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        List<Float> appliedMagnitudes = new ArrayList<>();
+        WeaponSpecEffect rangeEffect = new RecordingSpecEffect(appliedMagnitudes);
+        ItemEffects.register(ItemType.WEAPON, new ModifierEffects() {
+            @Override
+            public ModifierEffect byName(String effectName) {
+                return rangeEffect.name().equals(effectName) ? rangeEffect : null;
+            }
+        });
+        UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
+        weapon.replaceExplicits(List.of(new RolledModifier("TEST_RANGE", ModifierSlot.PREFIX, List.of(new RolledLine(rangeEffect.name(), 40f)))));
+
+        UnlockedItemsSettings.SWITCH.setForTests(false);
+
+        assertTrue(UnlockedWeaponSpecs.rebuild(weapon));
+        assertEquals(List.of(), appliedMagnitudes);
+
+        UnlockedItemsSettings.SWITCH.setForTests(true);
+
+        assertTrue(UnlockedWeaponSpecs.rebuild(weapon));
+        assertEquals(List.of(40f), appliedMagnitudes);
+    }
+
+    private record RecordingSpecEffect(List<Float> appliedMagnitudes) implements WeaponSpecEffect {
+
+        @Override
+        public String name() {
+            return "TEST_WEAPON_RANGE";
+        }
+
+        @Override
+        public StyledText description(float magnitude) {
+            return StyledText.of("range");
+        }
+
+        @Override
+        public void applyTo(WeaponSpecEdit edit, float magnitude) {
+            appliedMagnitudes.add(magnitude);
+        }
+    }
+}

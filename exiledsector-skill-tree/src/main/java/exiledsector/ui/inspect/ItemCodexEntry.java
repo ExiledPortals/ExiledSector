@@ -1,9 +1,7 @@
 package exiledsector.ui.inspect;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModSpecAPI;
 import com.fs.starfarer.api.ui.Alignment;
-import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.domain.DomainContributions;
@@ -15,45 +13,40 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.doctrine.DoctrineArchive;
-import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.ItemRollOdds;
 import exiledsector.items.modifier.PoolEntry;
-import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.subroutine.SubroutineRadius;
 import exiledsector.items.doctrine.DoctrineArchiveDefinition;
 import exiledsector.items.doctrine.DoctrineArchives;
 import exiledsector.items.doctrine.DoctrineText;
 import exiledsector.modifiers.Modifier;
-import exiledsector.modifiers.ModifierLine;
-import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
-import exiledsector.skills.tags.ThemeTagLine;
 import exiledsector.ui.VanillaText;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 public class ItemCodexEntry extends BoxedCodexEntry {
 
-    private static final float LINE_PAD = 3f;
+    private static final float LINE_PAD = CodexAffixTable.LINE_PAD;
     private static final float ICON_SIZE = 64f;
     private static final float CHANCE_COLUMN_WIDTH = 60f;
-    private static final float COLUMN_GAP = 10f;
+    private static final float COLUMN_GAP = CodexAffixTable.COLUMN_GAP;
     private static final float SOURCE_COLUMN_WIDTH = 90f;
     private static final DomainContributions<CodexModifierTable> DOMAIN_TABLES = new DomainContributions<>(ExiledSectorDomain::codexModifierTables);
 
     private final ItemDefinition definition;
+    private final CodexAffixTable affixTable;
 
     public ItemCodexEntry(ItemDefinition definition) {
         super(ItemCodex.entryId(definition.id()), I18n.forGameText(definition::displayName), definition.icon(), definition);
         this.definition = definition;
+        this.affixTable = new CodexAffixTable(ItemEffects.forType(definition.type()));
     }
 
     @Override
@@ -168,86 +161,18 @@ public class ItemCodexEntry extends BoxedCodexEntry {
         }
     }
 
-    private record TableEntry(Modifier modifier, StyledText lead) {
-    }
-
     private void writeAffixes(TooltipMakerAPI info, float textWidth) {
         Map<String, Double> weightShares = ItemRollOdds.weightShares(definition);
-        writeTable(info, "codex.socketables.effects", poolEntries(definition.prefixes(), weightShares), poolEntries(definition.suffixes(), weightShares),
-                CHANCE_COLUMN_WIDTH, textWidth);
+        affixTable.write(info, "codex.socketables.effects", new CodexAffixTable.Columns(poolEntries(definition.prefixes(), weightShares),
+                poolEntries(definition.suffixes(), weightShares)), CHANCE_COLUMN_WIDTH, textWidth);
         for (CodexModifierTable table : DOMAIN_TABLES.all()) {
-            List<TableEntry> prefixes = new ArrayList<>();
-            List<TableEntry> suffixes = new ArrayList<>();
-            for (CodexModifierTable.Row row : table.rows(definition.hullItemType())) {
-                Modifier modifier = ItemModifiers.get(row.modifierId());
-                if (modifier != null && modifier.slot() == ModifierSlot.PREFIX) {
-                    prefixes.add(new TableEntry(modifier, row.source()));
-                } else if (modifier != null && modifier.slot() == ModifierSlot.SUFFIX) {
-                    suffixes.add(new TableEntry(modifier, row.source()));
-                }
-            }
-            writeTable(info, table.headingKey(), prefixes, suffixes, SOURCE_COLUMN_WIDTH, textWidth);
+            affixTable.write(info, table.headingKey(), CodexAffixTable.columns(table.rows(definition.hullItemType())), SOURCE_COLUMN_WIDTH, textWidth);
         }
     }
 
-    private static List<TableEntry> poolEntries(List<PoolEntry> pool, Map<String, Double> weightShares) {
-        return pool.stream().map(entry -> new TableEntry(entry.modifier(), Translation.msg("codex.socketables.chance")
+    private static List<CodexAffixTable.Entry> poolEntries(List<PoolEntry> pool, Map<String, Double> weightShares) {
+        return pool.stream().map(entry -> new CodexAffixTable.Entry(entry.modifier(), Translation.msg("codex.socketables.chance")
                 .arg("chance", percentText(weightShares.getOrDefault(entry.modifier().id(), 0.0))).styled())).toList();
-    }
-
-    private void writeTable(TooltipMakerAPI info, String headingKey, List<TableEntry> prefixes, List<TableEntry> suffixes, float leadWidth,
-                            float textWidth) {
-        if (prefixes.isEmpty() && suffixes.isEmpty()) {
-            return;
-        }
-        info.addSectionHeading(Translation.text(headingKey), Alignment.MID, PAD);
-        float columnWidth = (textWidth - COLUMN_GAP) / 2f;
-        CustomPanelAPI tablePanel = Global.getSettings().createCustom(textWidth, 0f, null);
-        float prefixHeight = writeColumn(tablePanel, "codex.socketables.prefixes", prefixes, 0f, columnWidth, leadWidth);
-        float suffixHeight = writeColumn(tablePanel, "codex.socketables.suffixes", suffixes, columnWidth + COLUMN_GAP, columnWidth, leadWidth);
-        tablePanel.getPosition().setSize(textWidth, Math.max(prefixHeight, suffixHeight));
-        info.addCustom(tablePanel, PAD);
-    }
-
-    private float writeColumn(CustomPanelAPI tablePanel, String headingKey, List<TableEntry> entries, float columnLeft, float columnWidth,
-                              float leadWidth) {
-        float cursorY = addCell(tablePanel, columnLeft, 0f, columnWidth,
-                cell -> VanillaText.plainPara(cell, Translation.text(headingKey), 0f, Misc.getBasePlayerColor()).setAlignment(Alignment.MID));
-        float effectLeft = columnLeft + leadWidth + COLUMN_GAP;
-        float effectWidth = columnWidth - leadWidth - COLUMN_GAP;
-        for (TableEntry entry : entries) {
-            List<StyledText> effectTexts = effectTexts(entry.modifier());
-            if (effectTexts.isEmpty()) {
-                continue;
-            }
-            float rowTop = cursorY + PAD;
-            float leadHeight = addCell(tablePanel, columnLeft, rowTop, leadWidth,
-                    cell -> VanillaText.addPara(cell, entry.lead(), 0f, Misc.getTextColor()).setAlignment(Alignment.RMID));
-            float effectHeight = addCell(tablePanel, effectLeft, rowTop, effectWidth, cell -> {
-                float linePad = 0f;
-                for (StyledText effectText : effectTexts) {
-                    VanillaText.addPara(cell, effectText, linePad, Misc.getTextColor());
-                    linePad = LINE_PAD;
-                }
-            });
-            cursorY = rowTop + Math.max(leadHeight, effectHeight);
-            StyledText tagLine = ThemeTagLine.of(entry.modifier().tags());
-            if (tagLine != null) {
-                float tagTop = cursorY + LINE_PAD;
-                cursorY = tagTop + addCell(tablePanel, effectLeft, tagTop, effectWidth,
-                        cell -> VanillaText.addPara(cell, tagLine, 0f, Misc.getGrayColor()).setAlignment(Alignment.RMID));
-            }
-        }
-        return cursorY;
-    }
-
-    private static float addCell(CustomPanelAPI tablePanel, float cellLeft, float cellTop, float cellWidth, Consumer<TooltipMakerAPI> writer) {
-        TooltipMakerAPI cell = tablePanel.createUIElement(cellWidth, 0f, false);
-        writer.accept(cell);
-        float cellHeight = cell.getHeightSoFar();
-        cell.getPosition().setSize(cellWidth, cellHeight);
-        tablePanel.addUIElement(cell).inTL(cellLeft, cellTop);
-        return cellHeight;
     }
 
     private void writePool(TooltipMakerAPI info, String headingKey, List<PoolEntry> pool, Map<String, Double> weightShares,
@@ -286,18 +211,7 @@ public class ItemCodexEntry extends BoxedCodexEntry {
     }
 
     private List<StyledText> effectTexts(Modifier modifier) {
-        List<StyledText> effectTexts = new ArrayList<>(modifier.lines().size());
-        for (ModifierLine line : modifier.lines()) {
-            StyledText effectText = effectText(line);
-            if (effectText != null) {
-                effectTexts.add(effectText);
-            }
-        }
-        return effectTexts;
-    }
-
-    private StyledText effectText(ModifierLine line) {
-        return new RolledLine(line.effectName(), line.boundFarthestFromZero()).rangeDescription(ItemEffects.forType(definition.type()), line);
+        return affixTable.effectTexts(modifier);
     }
 
     static String percentText(double chance) {

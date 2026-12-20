@@ -10,6 +10,7 @@ import exiledsector.skills.skilleffect.SkillEffectNames;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.aura.Aura;
 import exiledsector.skills.skilleffect.aura.AuraReservations;
+import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -154,6 +155,23 @@ class SkillEffectDataTest {
         for (Aura aura : Aura.values()) {
             if (aura.reserves() != AuraReservations.percentOf(aura) > 0f) {
                 violations.add(aura + (aura.reserves() ? " reserves but loads no percent" : " does not reserve but loads a percent"));
+            }
+        }
+
+        assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void everyRefractionFalloffNodeFallsOffByTheShareAWeaponsRefractionLineUses() throws Exception {
+        List<String> violations = new ArrayList<>();
+        for (JSONObject skillType : skillTypes()) {
+            JSONArray effects = skillType.optJSONArray("effects");
+            for (int index = 0; effects != null && index < effects.length(); index++) {
+                JSONObject effect = effects.getJSONObject(index);
+                boolean falloff = OnHitSkillEffect.NON_BEAM_ENERGY_WEAPON_REFRACTION_FALLOFF_MULT.name().equals(effect.getString(EFFECT_KEY));
+                if (falloff && (float) effect.getDouble("magnitude") != OnHitSkillEffect.REFRACTION_FALLOFF_PERCENT) {
+                    violations.add(skillType.getString("id"));
+                }
             }
         }
 

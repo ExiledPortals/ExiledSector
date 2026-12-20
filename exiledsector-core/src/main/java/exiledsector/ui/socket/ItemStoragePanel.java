@@ -17,6 +17,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStore;
+import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingMaterials;
@@ -35,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -463,7 +465,7 @@ public final class ItemStoragePanel extends HoloPanel {
             closeFilterMenu();
             rebuildControls();
         } else if (id instanceof TypeChip chip) {
-            storageFilter.toggleHullItemType(chip.hullItemType());
+            chip.type().toggleIn(storageFilter);
             reloadRows();
             filtersChanged();
             refreshAdvancedSearch();
@@ -604,13 +606,18 @@ public final class ItemStoragePanel extends HoloPanel {
     private final class AdvancedSearchHost implements AdvancedSearchPane.Host {
 
         @Override
-        public List<HullItemType> typeChoices() {
-            return chipTypes();
+        public List<StorageType> typeChoices() {
+            return ItemStoragePanel.this.typeChoices();
         }
 
         @Override
         public Collection<HullItemType> rollableKinds() {
-            return chipTypes().stream().filter(storageFilter.hullItemTypes::contains).toList();
+            return noTypeChosen() ? chipTypes() : chipTypes().stream().filter(storageFilter.hullItemTypes::contains).toList();
+        }
+
+        @Override
+        public Collection<ItemType> rollableItemTypes() {
+            return noTypeChosen() ? chipItemTypes() : chosenItemTypes();
         }
 
         @Override
@@ -954,7 +961,9 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private void reloadRows() {
-        storageRows = ItemStorageStacks.rows(ItemStore.get().owned(), this::showsItem, installedShipLookup, this::preferredInStack);
+        Set<ItemType> chosenItemTypes = chosenItemTypes();
+        storageRows = ItemStorageStacks.rows(ItemStore.get().owned(), item -> showsItem(item, chosenItemTypes), installedShipLookup,
+                this::preferredInStack);
     }
 
     private boolean preferredInStack(Item item) {
@@ -962,11 +971,13 @@ public final class ItemStoragePanel extends HoloPanel {
                 || (craftingBenchPanel != null && item == craftingBenchPanel.loaded());
     }
 
-    private boolean showsItem(Item item) {
-        return showsItem(item, hullItemsOnly, sectionItemsOnly, storageFilter.hullItemTypes) && (targetedSocketHolds == null || targetedSocketHolds.test(item));
+    private boolean showsItem(Item item, Set<ItemType> chosenItemTypes) {
+        return showsItem(item, hullItemsOnly, sectionItemsOnly, storageFilter.hullItemTypes, chosenItemTypes)
+                && (targetedSocketHolds == null || targetedSocketHolds.test(item));
     }
 
-    static boolean showsItem(Item item, boolean hullItemsOnly, boolean sectionItemsOnly, Set<HullItemType> chosenHullItemTypes) {
+    static boolean showsItem(Item item, boolean hullItemsOnly, boolean sectionItemsOnly, Set<HullItemType> chosenHullItemTypes,
+                             Set<ItemType> chosenItemTypes) {
         HullItemType hullItemType = item.hullItemType();
         if (hullItemsOnly && hullItemType == null) {
             return false;
@@ -974,7 +985,26 @@ public final class ItemStoragePanel extends HoloPanel {
         if (sectionItemsOnly && (hullItemType == null || !hullItemType.isSection())) {
             return false;
         }
-        return chipTypes(sectionItemsOnly).stream().noneMatch(chosenHullItemTypes::contains) || chosenHullItemTypes.contains(hullItemType);
+        boolean typeChosen = chipTypes(sectionItemsOnly).stream().anyMatch(chosenHullItemTypes::contains) || !chosenItemTypes.isEmpty();
+        return !typeChosen || hullItemType != null && chosenHullItemTypes.contains(hullItemType) || chosenItemTypes.contains(item.type());
+    }
+
+    private List<StorageType> typeChoices() {
+        return StorageType.choices(chipTypes(), chipItemTypes());
+    }
+
+    private boolean noTypeChosen() {
+        return chipTypes().stream().noneMatch(storageFilter.hullItemTypes::contains) && chosenItemTypes().isEmpty();
+    }
+
+    private List<ItemType> chipItemTypes() {
+        return hullItemsOnly || sectionItemsOnly ? List.of() : StorageType.chipItemTypes(Global.getSector());
+    }
+
+    private Set<ItemType> chosenItemTypes() {
+        Set<ItemType> chosen = EnumSet.noneOf(ItemType.class);
+        chipItemTypes().stream().filter(storageFilter.itemTypes::contains).forEach(chosen::add);
+        return chosen;
     }
 
     private List<HullItemType> chipTypes() {
@@ -1024,7 +1054,7 @@ public final class ItemStoragePanel extends HoloPanel {
             case STATUS -> Arrays.stream(ItemStorageFilter.Status.values()).map(status -> new FilterMenu.Option(statusLabel(status),
                     new StatusChip(status), ChipFlow.Colors.player(), storageFilter.statuses.contains(status), null)).toList();
             case RARITY -> FilterMenu.rarityOptions(storageFilter.rarities, RarityChip::new);
-            case TYPE -> FilterMenu.typeOptions(chipTypes(), storageFilter.hullItemTypes, TypeChip::new);
+            case TYPE -> FilterMenu.typeOptions(typeChoices(), storageFilter, TypeChip::new);
             case SORT -> Arrays.stream(ItemStorageFilter.Sort.values()).map(sort -> new FilterMenu.Option(Translation.text(sortKey(sort)),
                     new SortChip(sort), ChipFlow.Colors.player(), storageFilter.sort == sort, Translation.text(sortKey(sort) + ".tooltip"))).toList();
         };
@@ -1035,7 +1065,7 @@ public final class ItemStoragePanel extends HoloPanel {
             case STATUS -> FilterMenu.chosenLabels(Arrays.asList(ItemStorageFilter.Status.values()), storageFilter.statuses,
                     ItemStoragePanel::statusLabel);
             case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
-            case TYPE -> FilterMenu.chosenLabels(chipTypes(), storageFilter.hullItemTypes, HullItemType::displayName);
+            case TYPE -> StorageType.chosenLabels(typeChoices(), storageFilter);
             case SORT -> List.of(Translation.text(sortKey(storageFilter.sort)));
         };
         return FilterMenu.buttonLabel("ui.socketStorage.menu." + menu.name().toLowerCase(Locale.ROOT), chosenLabels, buttonWidth);
@@ -1179,7 +1209,7 @@ public final class ItemStoragePanel extends HoloPanel {
     }
 
     private String emptyText() {
-        return Translation.text(storageRows.isEmpty() && chipTypes().stream().noneMatch(storageFilter.hullItemTypes::contains) ? "ui.socketStorage.empty"
+        return Translation.text(storageRows.isEmpty() && noTypeChosen() ? "ui.socketStorage.empty"
                 : "ui.socketStorage.noMatches");
     }
 
@@ -1238,7 +1268,7 @@ public final class ItemStoragePanel extends HoloPanel {
             return heldLines;
         }
         if (row.installed()) {
-            return List.of(Translation.msg("ui.socketStorage.cell.installed").arg("ship", row.installedShipName()).styled());
+            return List.of(Translation.msg(ItemTypes.supportOf(row.item()).installedLineKey()).arg("ship", row.installedShipName()).styled());
         }
         if (disassembly.active()) {
             return List.of(disassembly.cellLine(row.item()));

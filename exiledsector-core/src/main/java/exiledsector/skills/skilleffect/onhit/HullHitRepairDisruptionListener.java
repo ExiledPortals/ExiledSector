@@ -36,7 +36,7 @@ final class HullHitRepairDisruptionListener extends HitSideEffectListener {
         if (shieldHit || weapon == null || weapon.getShip() != ownerShip || hitShip == null || hitShip.isFighter() || !ownerIsAliveNotHulk()) {
             return;
         }
-        if (Chance.roll(random, chancePercentFor(damage, magnitude(CHANCE_PERCENT_KEY)))) {
+        if (Chance.roll(random, chancePercentFor(damage, magnitude(CHANCE_PERCENT_KEY, weapon)))) {
             disrupt(hitShip);
         }
     }

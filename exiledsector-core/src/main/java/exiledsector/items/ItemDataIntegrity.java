@@ -348,7 +348,7 @@ public final class ItemDataIntegrity {
                     return;
                 }
             }
-            boolean unique = ModCsv.isTrue(row, "unique");
+            boolean unique = rules != null && rules.definitionsAreUnique() || ModCsv.isTrue(row, "unique");
             String prefixesText = ModCsv.text(row, ItemDefinition.PREFIXES_COLUMN);
             String suffixesText = ModCsv.text(row, ItemDefinition.SUFFIXES_COLUMN);
             String linesText = ModCsv.text(row, ItemDefinition.UNIQUE_LINES_COLUMN);

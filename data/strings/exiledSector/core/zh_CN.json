@@ -880,6 +880,8 @@
     "socketable.noun.flight_deck": "起降总成",
     "socketable.noun.star_chart": "星图",
     "socketable.noun.wormhole_anchor": "虫洞锚点",
+    "socketable.noun.unlocked_weapon": "DRM解锁武器",
+    "socketable.noun.unlocked_lpc": "DRM解锁LPC",
     "socketable.commonName.both": "{prefix}{noun}·{suffix}",
     "socketable.commonName.prefix": "{prefix}{noun}",
     "socketable.commonName.suffix": "{noun}·{suffix}",

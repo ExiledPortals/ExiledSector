@@ -7,7 +7,7 @@ import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatMods;
 import exiledsector.skills.skilleffect.TickTimer;
 
-final class WeaponRangeEngagementListener extends ShipCombatListener implements AdvanceableListener {
+public final class WeaponRangeEngagementListener extends ShipCombatListener implements AdvanceableListener {
 
     static final String SHARE_PERCENT_KEY = "exiledSector_weaponRangeEngagementSharePercent";
     static final float UPDATE_INTERVAL_SECONDS = 0.5f;
@@ -26,7 +26,7 @@ final class WeaponRangeEngagementListener extends ShipCombatListener implements 
         }
     }
 
-    static float engagementRangePercent(MutableShipStatsAPI stats, float sharePercent) {
+    public static float engagementRangePercent(MutableShipStatsAPI stats, float sharePercent) {
         float nonBeamEnergyPercent = stats.getEnergyWeaponRangeBonus().getPercentMod();
         float beamPercent = nonBeamEnergyPercent + stats.getBeamWeaponRangeBonus().getPercentMod();
         float weaponRangePercent = Math.max(stats.getBallisticWeaponRangeBonus().getPercentMod(), Math.max(nonBeamEnergyPercent, beamPercent));

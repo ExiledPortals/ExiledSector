@@ -156,4 +156,21 @@ class SharedStatAuraFieldTest {
         assertEquals(10f, bonuses.get(ownStrikecraft), EPSILON);
         assertFalse(bonuses.containsKey(otherStrikecraft));
     }
+
+    @Test
+    void aStrikecraftCoveredAtAnyDistanceIsReachedOnlyOnceItsCarrierIsMarked() {
+        ShipAPI carrier = ship(0, new Vector2f(), Map.of(DAMAGE.magnitudeKey(), 10f));
+        ShipAPI farStrikecraft = TestShip.fighter().dynamic(Map.of(AuraSourceListener.OWN_STRIKECRAFT_AT_ANY_DISTANCE_KEY, 1f))
+                .at(100000f, 0f).build();
+        FighterWingAPI wing = mock(FighterWingAPI.class);
+        when(wing.getWingMembers()).thenReturn(List.of(farStrikecraft));
+        when(carrier.getAllWings()).thenReturn(List.of(wing));
+
+        Map<ShipAPI, Float> unmarked = SharedStatAuraField.strongestPerCoveredShip(List.of(auraSource(carrier)), among(carrier, farStrikecraft), DAMAGE);
+        OwnStrikecraftReach.markCarrier(carrier);
+        Map<ShipAPI, Float> marked = SharedStatAuraField.strongestPerCoveredShip(List.of(auraSource(carrier)), among(carrier, farStrikecraft), DAMAGE);
+
+        assertFalse(unmarked.containsKey(farStrikecraft));
+        assertEquals(10f, marked.get(farStrikecraft), EPSILON);
+    }
 }
