@@ -63,7 +63,7 @@ public final class UnlockedWeaponCombat implements ShipEffectSource {
         }
     }
 
-    private static UnlockedWeapon ownedWeaponOrNull(String weaponUid) {
+    static UnlockedWeapon ownedWeaponOrNull(String weaponUid) {
         if (Global.getSector() == null) {
             return null;
         }

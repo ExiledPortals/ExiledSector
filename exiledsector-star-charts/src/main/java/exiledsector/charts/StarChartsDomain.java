@@ -63,6 +63,7 @@ import exiledsector.items.weapon.UnlockedWeaponDrops;
 import exiledsector.items.weapon.UnlockedWeaponSupport;
 import exiledsector.items.weapon.UnlockedWeaponTokens;
 import exiledsector.items.weapon.UnlockedWeapons;
+import exiledsector.items.weapon.UnlockedWeaponAffinity;
 import exiledsector.items.weapon.UnlockedWeaponCombat;
 import exiledsector.items.weapon.WeaponModifierCodex;
 import exiledsector.loot.FleetDifficulty;
@@ -115,7 +116,8 @@ public final class StarChartsDomain implements ExiledSectorDomain {
 
     @Override
     public List<ShipEffectSource> shipEffectSources() {
-        return List.of(ChartPlayerModifierSource.INSTANCE, ChartEnemyShipEffects.INSTANCE, ScarEffectSource.INSTANCE, UnlockedWeaponCombat.INSTANCE);
+        return List.of(ChartPlayerModifierSource.INSTANCE, ChartEnemyShipEffects.INSTANCE, ScarEffectSource.INSTANCE, UnlockedWeaponCombat.INSTANCE,
+                UnlockedWeaponAffinity.INSTANCE);
     }
 
     @Override

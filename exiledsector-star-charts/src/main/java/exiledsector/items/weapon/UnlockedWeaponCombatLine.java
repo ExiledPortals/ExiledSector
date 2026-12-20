@@ -9,6 +9,7 @@ import exiledsector.skills.skilleffect.ListenerEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.HelixBeams;
 
 @FunctionalInterface
@@ -28,6 +29,13 @@ public interface UnlockedWeaponCombatLine {
         return (ship, weapon, value) -> {
             WeaponLocalMagnitudes.add(ship, weapon.getId(), key, value);
             SkillEffectSupport.ensureListener(ship, UnlockedWeaponDamageListener.class, UnlockedWeaponDamageListener::new);
+        };
+    }
+
+    static UnlockedWeaponCombatLine critical(String key) {
+        return (ship, weapon, value) -> {
+            WeaponLocalMagnitudes.add(ship, weapon.getId(), key, value);
+            CriticalHits.install(ship);
         };
     }
 

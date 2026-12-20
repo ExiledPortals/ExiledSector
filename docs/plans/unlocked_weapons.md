@@ -12,10 +12,10 @@ Status: approved 2026-12-20, being built on the `unlocked-weapons` branch.
 - Rarity is rolled at the drop and crafting never changes it: augmenting a common weapon stops at 2 modifiers. Only corruption changes rarity (see Crafting).
 - Common weapons hold at most 2 modifiers and rare ones at most 4, split evenly between prefixes and suffixes (1 / 2 a side). A drop rolls 1-2 or 3-4.
 - Uniques are hand-designed: each is its own definition with a fixed base weapon, a name and up to 6 fixed lines, like unique hull items. They roll nothing from the pools. The first version builds uniques on vanilla weapons only, and there is no promise of a unique for every weapon.
-- Every modifier affects only the weapon it is on. Nothing touches the ship, other weapons or the fleet.
+- Every modifier affects only the weapon it is on. Nothing touches the ship, other weapons or the fleet, with one exception: affinity lines. Affinity is a ship-level stat with no meaning for one weapon, so a mounted weapon carrying one raises its ship's affinity, only while mounted and while the Star Charts domain is on. The lines reuse the tree's flat affinity effects through a per-ship effect source (`UnlockedWeaponAffinity`), so they add to the tree's flat affinity before the ordered affinity effects (increased Low Tech affinity, the s-mod bonus, lowest-as-highest, exchanges).
 - The modifiers come from one pool of prefixes and suffixes. A line that only suits some weapons names what it requires of the base weapon (missile, ammo, charge-up and so on), and a weapon that fails a requirement never rolls that line.
 - Every modifier value is written per weapon size, small/medium/large, the way hull item modifiers are written per hull size, and rolls a range at each size unless a row says it is fixed.
-- Weapon modifiers change the weapon's base values only, like local modifiers on a Path of Exile weapon. A raise reads "increased", never "more"; a cut reads "less" (recoil, flux cost to fire).
+- A weapon's "increased" lines join the ship's increases to the same stat for that weapon (see Modifier effects); flat "+N" lines add to the flat sum. A raise reads "increased", never "more"; a cut reads "less" (recoil, flux cost to fire) and is its own multiplier.
 - An unlocked weapon starts with no implicit modifier. Corruption can add implicits.
 - Common and rare weapons keep the base weapon's name. A unique shows its own name with the base weapon's name beneath it.
 - Every unlocked weapon's icon has a rarity border like a hull item's, on the loot screen, in item storage and on the benches, so it never reads as an ordinary weapon.
@@ -143,6 +143,12 @@ Prefixes
 | Up to N% increased damage, scaling with flux level | 15-20 | 250 |  |
 | N% increased damage for every su/s of this ship's current speed | 0.04 | 250 | not missile; not beam |
 | N% increased damage for the first 120 seconds after this ship deploys | 10-15 | 250 |  |
+| +N% to critical strike chance | 2-4 | 500 |  |
+| N% increased critical strike chance | 10-15 | 500 |  |
+| +N to High Tech Affinity | 5-10 | 500 |  |
+| +N to Low Tech Affinity | 5-10 | 500 |  |
+| +N to Midline Affinity | 5-10 | 500 |  |
+| +N to each Affinity | 4-6 | 500 |  |
 
 Suffixes
 
@@ -182,7 +188,7 @@ Suffixes
 | The first time this weapon runs out of ammo in a battle, it reloads N% of its maximum ammo | 25 | 250 | ammo |
 | Reloads N% of its base ammo every minute in combat | 10-20 | 5 | ammo; not regenerating |
 | N% chance not to consume ammo when firing | 10 | 500 | ammo |
-| Gets the best possible target leading, regardless of combat readiness. Identifies and ignores decoy flares. |  | 50 | point defense |
+| +N% to critical strike multiplier | 5-10 | 500 |  |
 
 ### Ideas for unique lines
 
@@ -320,3 +326,4 @@ Considered and rejected: filtering inside vanilla's filter step with a PatchLib 
 15. [x] Infused crafting. Every pool line in `weapon_modifiers.csv` carries theme tags, and Focused Reforge and Focused Exchange take DRM-unlocked weapons through `ItemTypeSupport.takesInfusedCrafting` (answered by `UnlockedWeaponSupport`); Engrams stay hull-item only. Tests in `UnlockedWeaponInfusedCraftTest` and `WeaponModifierTagsTest`.
 16. [x] Mounted weapons are never destroyed or changed by disassembly, nanoswarms or forge programs: `SocketCustody.isMountedRightNow` checks every player-owned ship's live slots, modules and stored ships included, through `ShipCustody.isMountedOn`, right before acting.
 17. [x] Increased lines join the ship's increases (see Modifier effects). `WeaponIncreaseStage`, `UnlockedWeaponRangeListener`, `UnlockedWeaponCombatLine.ammoCapacity` and `ammoRegeneration`; tests in `UnlockedWeaponIncreaseStageTest`.
+18. [x] Critical strike and affinity lines. The three critical strike lines add to this weapon's hits only, in the same flat and increased sums as the ship's critical strike chance and multiplier (`CriticalHits` reads weapon-local magnitudes). The four affinity lines feed the ship's affinity through `UnlockedWeaponAffinity`. Tests in `UnlockedWeaponCritAndAffinityTest`.

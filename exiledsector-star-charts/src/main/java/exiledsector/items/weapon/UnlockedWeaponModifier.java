@@ -5,9 +5,13 @@ import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import exiledsector.i18n.Message;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
+import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
+import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 
 public enum UnlockedWeaponModifier implements WeaponSpecEffect {
@@ -122,7 +126,15 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
     },
     UNLOCKED_WEAPON_RESERVE_RELOAD_PERCENT(UnlockedWeaponCombatLine.reusing(WeaponSkillEffect.MISSILE_RESERVE_RELOAD_PERCENT)),
     UNLOCKED_WEAPON_RELOAD_PERCENT_PER_MINUTE(UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.RELOAD_PER_MINUTE_KEY)),
-    UNLOCKED_WEAPON_AMMO_SAVE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(WeaponSkillEffect.BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT));
+    UNLOCKED_WEAPON_AMMO_SAVE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(WeaponSkillEffect.BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT)),
+    UNLOCKED_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT(UnlockedWeaponCombatLine.critical(CriticalHits.Stat.CHANCE.weaponFlatKey())),
+    UNLOCKED_WEAPON_CRITICAL_STRIKE_CHANCE_PERCENT(UnlockedWeaponCombatLine.critical(CriticalHits.Stat.CHANCE.weaponPercentKey())),
+    UNLOCKED_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT(UnlockedWeaponCombatLine.critical(CriticalHits.Stat.DAMAGE_BONUS.weaponFlatKey())),
+    UNLOCKED_WEAPON_HIGH_TECH_AFFINITY_FLAT(List.of(SpecialSkillEffect.HIGH_TECH_AFFINITY_FLAT)),
+    UNLOCKED_WEAPON_LOW_TECH_AFFINITY_FLAT(List.of(SpecialSkillEffect.LOW_TECH_AFFINITY_FLAT)),
+    UNLOCKED_WEAPON_MIDLINE_AFFINITY_FLAT(List.of(SpecialSkillEffect.MIDLINE_AFFINITY_FLAT)),
+    UNLOCKED_WEAPON_EACH_AFFINITY_FLAT(List.of(SpecialSkillEffect.LOW_TECH_AFFINITY_FLAT, SpecialSkillEffect.MIDLINE_AFFINITY_FLAT,
+            SpecialSkillEffect.HIGH_TECH_AFFINITY_FLAT));
 
     static final String KEY_PREFIX = "unlockedWeapon.effect.";
     static final float FULL_CONVERSION_PERCENT = 100f;
@@ -130,6 +142,7 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
 
     private final BiConsumer<WeaponSpecEdit, Float> specChange;
     private final UnlockedWeaponCombatLine combatLine;
+    private final List<SkillEffect> shipEffects;
 
     UnlockedWeaponModifier(BiConsumer<WeaponSpecEdit, Float> specChange) {
         this(specChange, null);
@@ -147,9 +160,18 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
         }, UnlockedWeaponCombatLine.partialConversion(convertedTo));
     }
 
+    UnlockedWeaponModifier(List<SkillEffect> shipEffects) {
+        this(null, null, shipEffects);
+    }
+
     UnlockedWeaponModifier(BiConsumer<WeaponSpecEdit, Float> specChange, UnlockedWeaponCombatLine combatLine) {
+        this(specChange, combatLine, List.of());
+    }
+
+    UnlockedWeaponModifier(BiConsumer<WeaponSpecEdit, Float> specChange, UnlockedWeaponCombatLine combatLine, List<SkillEffect> shipEffects) {
         this.specChange = specChange;
         this.combatLine = combatLine;
+        this.shipEffects = shipEffects;
     }
 
     private static BiConsumer<WeaponSpecEdit, Float> spec(BiConsumer<WeaponSpecEdit, Float> change) {
@@ -169,6 +191,10 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
 
     public UnlockedWeaponCombatLine combatLine() {
         return combatLine;
+    }
+
+    public List<SkillEffect> shipEffects() {
+        return shipEffects;
     }
 
     String messageKey() {
