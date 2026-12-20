@@ -1,6 +1,8 @@
 {
     "chart.system.name": "Charted Space",
     "unlockedWeapon.storage.mounted": "Mounted on {ship}.",
+    "unlockedWeapon.refit.standard": "Standard",
+    "unlockedWeapon.refit.unlocked": "Unlocked ({count})",
     "socketable.unlocked_weapon_common.name": "DRM-unlocked weapon",
     "socketable.unlocked_weapon_rare.name": "DRM-unlocked weapon",
     "chart.wormhole.outer.name": "Wormhole",

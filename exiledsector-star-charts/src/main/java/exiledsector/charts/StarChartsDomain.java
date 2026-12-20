@@ -31,6 +31,7 @@ import exiledsector.charts.wormhole.LimboBlueprintCache;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.compat.DiyPlanetsCompat;
 import exiledsector.compat.FoilerCompat;
+import exiledsector.compat.RefitFiltersCompat;
 import exiledsector.compat.RuthlessSectorCompat;
 import exiledsector.compat.UnknownSkiesCompat;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
@@ -74,6 +75,7 @@ import exiledsector.ui.inspect.CodexModifierTable;
 import exiledsector.ui.chart.ForgeCraftingBench;
 import exiledsector.ui.chart.StarChartCraftingBench;
 import exiledsector.ui.chart.WormholeGatewayOption;
+import exiledsector.ui.refit.UnlockedWeaponRefitWatcher;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.BenchTray;
 import exiledsector.ui.socket.EngramTray;
@@ -222,6 +224,7 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     public void afterSaveRepair() {
         Global.getSector().getListenerManager().addListener(new WormholeGatewayOption(), true);
         Global.getSector().getListenerManager().addListener(new ChartEnemyInflationListener(), true);
+        UnlockedWeaponRefitWatcher.register(Global.getSector());
     }
 
     @Override
@@ -290,6 +293,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public List<CompatTarget> compatTargets() {
         return List.of(VaultsOfKnowledgeCompat.TARGET, FoilerCompat.TERRAIN_FX, FoilerCompat.HYDROFOIL, UnknownSkiesCompat.TARGET,
-                RuthlessSectorCompat.TARGET, DiyPlanetsCompat.TARGET);
+                RuthlessSectorCompat.TARGET, DiyPlanetsCompat.TARGET, RefitFiltersCompat.TARGET);
     }
 }
