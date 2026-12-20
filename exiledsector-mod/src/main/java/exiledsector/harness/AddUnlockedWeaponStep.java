@@ -95,8 +95,15 @@ final class AddUnlockedWeaponStep extends CampaignStep {
         }
         ShipVariantAPI variant = member.getVariant();
         String chosenSlotId = slotId != null ? slotId : fittingSlot(variant, baseSpec);
-        if (chosenSlotId == null || variant.getSlot(chosenSlotId) == null || !variant.getSlot(chosenSlotId).weaponFits(baseSpec)) {
-            return StepOutcome.failed(added + ", but " + member.getShipName() + " has no slot " + (slotId == null ? "that fits it" : slotId + " that fits it"));
+        if (chosenSlotId == null) {
+            return StepOutcome.failed(added + ", but " + member.getShipName() + " has no slot that fits it");
+        }
+        WeaponSlotAPI chosenSlot = variant.getSlot(chosenSlotId);
+        if (chosenSlot == null) {
+            return StepOutcome.failed(added + ", but " + member.getShipName() + " has no slot \"" + chosenSlotId + "\"");
+        }
+        if (!chosenSlot.weaponFits(baseSpec)) {
+            return StepOutcome.failed(added + ", but it doesn't fit " + chosenSlotId + " on " + member.getShipName());
         }
         UnlockedWeaponFitting.INSTANCE.fit(variant, chosenSlotId, weapon.specId());
         UnlockedItemCustody.noteFleetMounts(PlayerFleet.members(), ItemStore.get());
