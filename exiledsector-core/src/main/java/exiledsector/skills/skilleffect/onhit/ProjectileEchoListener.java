@@ -43,7 +43,7 @@ final class ProjectileEchoListener extends HitSideEffectListener {
                 || !hitShip.isAlive() || !CombatQueries.isHostile(ownerShip, hitShip)) {
             return;
         }
-        if (!Chance.roll(ThreadLocalRandom.current(), magnitude(CHANCE_KEY))) {
+        if (!Chance.roll(ThreadLocalRandom.current(), magnitude(CHANCE_KEY, weapon))) {
             return;
         }
         fireEcho(weapon, hitShip);

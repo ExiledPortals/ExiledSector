@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.util.vector.Vector2f;
@@ -68,5 +69,30 @@ class ArmorBurnListenerTest {
 
         verify(enemy, never()).addListener(any());
         verify(ally, never()).addListener(any());
+    }
+
+    @Test
+    void aBurnGrantedToOneWeaponBurnsOnlyThatWeaponsHits() {
+        Vector2f point = new Vector2f();
+        ArmorGridAPI grid = mock(ArmorGridAPI.class);
+        ShipAPI enemy = armoredTarget(grid, point, 1);
+        ShipAPI ownerShip = TestShip.ship().owner(0).build();
+        WeaponLocalMagnitudes.add(ownerShip, "burning_gun", ArmorBurnListener.BURN_PERCENT_KEY, 5f);
+        ArmorBurnListener listener = new ArmorBurnListener(ownerShip);
+
+        listener.modifyDamageDealt(shotFrom("plain_gun"), enemy, damage(300f), point, false);
+        verify(enemy, never()).addListener(any());
+        listener.modifyDamageDealt(shotFrom("burning_gun"), enemy, damage(300f), point, false);
+
+        decay(enemy).advance(ArmorBurnListener.BURN_SECONDS / 3f);
+        verify(grid).setArmorValue(2, 2, 95f);
+    }
+
+    private static DamagingProjectileAPI shotFrom(String weaponId) {
+        WeaponAPI weapon = mock(WeaponAPI.class);
+        when(weapon.getId()).thenReturn(weaponId);
+        DamagingProjectileAPI shot = mock(DamagingProjectileAPI.class);
+        when(shot.getWeapon()).thenReturn(weapon);
+        return shot;
     }
 }

@@ -37,7 +37,7 @@ final class FourCountListener extends DamagePercentListener {
             return 0f;
         }
         WeaponAPI weapon = projectile.getWeapon();
-        float percent = magnitude(DAMAGE_PERCENT_KEY);
+        float percent = magnitude(DAMAGE_PERCENT_KEY, weapon);
         if (weapon == null || percent <= 0f || !countHit(weapon)) {
             return 0f;
         }

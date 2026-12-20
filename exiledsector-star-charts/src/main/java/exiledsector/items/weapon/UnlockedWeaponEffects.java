@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 public final class UnlockedWeaponEffects implements ModifierEffects {
 
-    public static final UnlockedWeaponEffects RESOLVER = new UnlockedWeaponEffects(List.of());
+    public static final UnlockedWeaponEffects RESOLVER = new UnlockedWeaponEffects(List.of(UnlockedWeaponModifier.values()));
 
     private final Map<String, ModifierEffect> effectsByName;
 

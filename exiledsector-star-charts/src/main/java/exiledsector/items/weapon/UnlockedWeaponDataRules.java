@@ -4,6 +4,8 @@ import exiledsector.ModCsv;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.modifier.ModifierScope;
+import exiledsector.modifiers.ModifierSlot;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -24,6 +26,35 @@ public final class UnlockedWeaponDataRules implements ItemDataRules {
     @Override
     public boolean definitionsAreUnique() {
         return true;
+    }
+
+    @Override
+    public String modifierFile() {
+        return WeaponModifierPool.PATH;
+    }
+
+    @Override
+    public void checkModifierFiles(ItemDataIntegrity integrity) throws IOException, JSONException {
+        JSONArray rows = ModCsv.rows("id", WeaponModifierPool.PATH);
+        integrity.checkModifiers(rows, WeaponModifierPool.PATH);
+        checkModifierPool(integrity, rows);
+    }
+
+    public static void checkModifierPool(ItemDataIntegrity integrity, JSONArray rows) throws JSONException {
+        ModCsv.forEach(rows, (index, row) -> {
+            int line = index + ItemDataIntegrity.FIRST_DATA_LINE;
+            String modifierId = ModCsv.text(row, "id");
+            ModifierSlot slot = ModifierSlot.byIdOrNull(ModCsv.text(row, "affix"));
+            if (slot != null) {
+                integrity.referencedModifier(WeaponModifierPool.PATH, line, WeaponModifierPool.PATH, modifierId, slot, ModifierScope.WEAPON);
+            }
+            try {
+                WeaponRequirements.parse(ModCsv.text(row, WeaponModifierPool.REQUIRES_COLUMN));
+                WeaponModifierPool.parsedWeight(modifierId, ModCsv.text(row, WeaponModifierPool.WEIGHT_COLUMN));
+            } catch (IllegalArgumentException e) {
+                integrity.error(WeaponModifierPool.PATH, line, modifierId + ": " + e.getMessage());
+            }
+        });
     }
 
     @Override

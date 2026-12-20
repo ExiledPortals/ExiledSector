@@ -88,7 +88,7 @@ final class LionsGazeListener extends ShipCombatListener implements DamageDealtM
             drones.claim(beam, List.of());
             return null;
         }
-        int sharedSplitCount = Math.max(0, Math.round(magnitude(TARGETS_KEY)));
+        int sharedSplitCount = Math.max(0, Math.round(magnitude(TARGETS_KEY, weapon)));
         int fullDamageSplitCount = Math.max(0, Math.round(magnitude(FULL_DAMAGE_TARGETS_KEY)));
         int splitCount = sharedSplitCount + fullDamageSplitCount;
         List<ShipAPI> splitTargets = splitCount <= 0 ? List.of()
@@ -198,7 +198,7 @@ final class LionsGazeListener extends ShipCombatListener implements DamageDealtM
         }
         if (!hitDamage.isForceHardFlux()) {
             FluxMoves.convertToHardFlux(flux, flux.getCurrFlux() - fluxBefore,
-                    magnitude(BeamHardFluxListener.HARD_FLUX_PERCENT_KEY));
+                    magnitude(BeamHardFluxListener.HARD_FLUX_PERCENT_KEY, sourceBeam.getWeapon()));
         }
 
         float impactSize = sourceBeam.getWidth() * 2f;

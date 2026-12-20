@@ -9,6 +9,7 @@ import exiledsector.modifiers.TierRange;
 import exiledsector.skills.tags.TagWeights;
 import exiledsector.skills.tags.ThemeTags;
 
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -36,7 +37,12 @@ public record PoolEntry(Modifier modifier, float weight, TierRange tiers) {
         ModifierLine.Parsed parsed = ModifierLine.parse(entryText);
         float weight = parseWeight(parsed.trailingField(), entryText);
         String effectName = ItemDefinition.currentEffectName(parsed.line().effectName(), ItemEffects.forType(scope == null ? null : scope.itemType()));
-        return effectName == null ? null : new PoolEntry(Modifier.single(slot, parsed.line().named(effectName)), weight);
+        if (effectName == null) {
+            return null;
+        }
+        Modifier modifier = Modifier.single(slot, parsed.line().named(effectName));
+        ItemModifiers.rejectMismatchedSizes(modifier, scope == null ? Set.of() : Set.of(scope));
+        return new PoolEntry(modifier, weight);
     }
 
     private static PoolEntry parseReference(String entryText, ModifierSlot slot, ModifierScope scope) {

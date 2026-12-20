@@ -52,7 +52,7 @@ final class IonArcListener extends HitSideEffectListener {
                 || !BallisticAsEnergy.nonBeamCountsAsEnergy(projectile.getWeapon()) || !ownerIsAliveNotHulk()) {
             return;
         }
-        if (random.nextFloat() < arcChance(magnitude(CHANCE_AT_FULL_HARD_FLUX_KEY), hitShip)) {
+        if (random.nextFloat() < arcChance(magnitude(CHANCE_AT_FULL_HARD_FLUX_KEY, projectile.getWeapon()), hitShip)) {
             arc(hitShip, point, damage.getDamage());
         }
     }

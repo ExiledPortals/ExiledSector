@@ -10,6 +10,7 @@ import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.CsvIdList;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
+import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -49,7 +50,7 @@ final class RefractionListener extends HitSideEffectListener implements DroneSpa
             HitDamageRestorer.scaleDamageForThisHit(damage, link.dealtMult(), hitShip);
         }
         if (CombatQueries.isHostile(ownerShip, hitShip)) {
-            tryChain(projectile.getWeapon(), hitShip, point, link, magnitude(shieldHit ? CHANCE_KEY : HULL_CHANCE_KEY));
+            tryChain(projectile.getWeapon(), hitShip, point, link, magnitude(shieldHit ? CHANCE_KEY : HULL_CHANCE_KEY, projectile.getWeapon()));
         }
     }
 
@@ -64,7 +65,7 @@ final class RefractionListener extends HitSideEffectListener implements DroneSpa
         if (!chains) {
             return;
         }
-        RefractionLink next = link.next(hitShip, magnitude(FALLOFF_KEY));
+        RefractionLink next = link.next(hitShip, Math.max(magnitude(FALLOFF_KEY), WeaponLocalMagnitudes.of(ownerShip, weapon, FALLOFF_KEY)));
         if (next.dealtMult() <= 0f || !WeaponDroneFactory.supportsProjectile(weapon)) {
             return;
         }

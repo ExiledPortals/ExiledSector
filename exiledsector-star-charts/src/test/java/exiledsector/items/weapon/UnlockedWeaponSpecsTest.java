@@ -138,7 +138,7 @@ class UnlockedWeaponSpecsTest {
         }
 
         @Override
-        public void applyTo(WeaponSpecAPI spec, float magnitude) {
+        public void applyTo(WeaponSpecEdit edit, float magnitude) {
             appliedMagnitudes.add(magnitude);
         }
     }

@@ -25,8 +25,8 @@ final class MissileSnareListener extends HitSideEffectListener {
 
     @Override
     protected void onHit(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        if (param instanceof MissileAPI && target instanceof ShipAPI targetShip && !targetShip.isHulk() && CombatQueries.isHostile(ownerShip, targetShip)) {
-            float percent = Math.min(MAX_SNARE_PERCENT, magnitude(TOP_SPEED_PERCENT_KEY));
+        if (param instanceof MissileAPI missile && target instanceof ShipAPI targetShip && !targetShip.isHulk() && CombatQueries.isHostile(ownerShip, targetShip)) {
+            float percent = Math.min(MAX_SNARE_PERCENT, magnitude(TOP_SPEED_PERCENT_KEY, missile.getWeapon()));
             if (percent > 0f) {
                 TimedTargetDebuff.refresh(targetShip, SNARE, percent);
             }

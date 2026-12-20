@@ -50,7 +50,7 @@ final class ResonatorPayloadListener extends HitSideEffectListener implements Ad
                 || CombatQueries.hostileLiveShip(ownerShip, target) == null || !ownerIsAliveNotHulk()) {
             return;
         }
-        if (Chance.roll(random, magnitude(CHANCE_PERCENT_KEY))) {
+        if (Chance.roll(random, magnitude(CHANCE_PERCENT_KEY, missile.getWeapon()))) {
             Vector2f impactPoint = new Vector2f(point);
             activeSeries.add(new RiftSeries(ownerShip, riftsPerSeries(), SECONDS_BETWEEN_RIFTS, riftDamage(missile.getWeapon().getSpec()),
                     () -> scatteredAround(impactPoint), random));
