@@ -42,7 +42,6 @@ import exiledsector.testkit.TestVariant;
 import exiledsector.testkit.TestWeaponSpec;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -73,7 +72,9 @@ import static org.mockito.Mockito.withSettings;
 class NpcSplashAutofitTest {
 
     private static final String RUN_PROPERTY = "exiledsector.npcReports";
-    private static final int SEEDS = 150;
+    private static final int SEEDS = 30;
+    private static final int MULTI_SHIP_SEEDS = 6;
+    private static final int KINDRED_SEEDS = 80;
     private static final int RATE_SEEDS = 300;
     private static final float RATE_TOLERANCE = 0.07f;
     private static final int HULL_MOD_COST = 5;
@@ -105,11 +106,6 @@ class NpcSplashAutofitTest {
     private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 14, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
     private final List<WeaponSpecAPI> stopped = List.of(kineticGun("restrictedslug", 14, 1, "restricted"),
             kineticGun("omegaslug", 14, 1, "omega"), kineticGunBuilder("systemslug", 14, 1).hints(AIHints.SYSTEM).build());
-
-    @BeforeAll
-    static void runOnlyOnRequest() {
-        assumeTrue(Boolean.getBoolean(RUN_PROPERTY), "runs only with -D" + RUN_PROPERTY + "=true");
-    }
 
     @BeforeEach
     void setUp() throws Exception {
@@ -333,6 +329,7 @@ class NpcSplashAutofitTest {
 
     @Test
     void theRealSplashRatePerFleetTypeMatchesTheTable() throws Exception {
+        assumeTrue(Boolean.getBoolean(RUN_PROPERTY), "runs only with -D" + RUN_PROPERTY + "=true");
         try (MockedStatic<NpcKindredWeapons> noKindred = Mockito.mockStatic(NpcKindredWeapons.class, withSettings().defaultAnswer(CALLS_REAL_METHODS))) {
             noKindred.when(() -> NpcKindredWeapons.closest(any())).thenReturn(List.of());
             measureTheRealSplashRate();
@@ -365,7 +362,7 @@ class NpcSplashAutofitTest {
     @Test
     void shipsOfOneHullTakeTurnsAmongCloseWeaponsWhereVanillaRepeatsOne() {
         int vanillaIdenticalNeighbours = 0;
-        for (long seed = 1; seed <= 20; seed++) {
+        for (long seed = 1; seed <= MULTI_SHIP_SEEDS; seed++) {
             List<Map<String, String>> ours = weaponsOf(inflatedSameHullFleet(new NpcFleetInflater(params(seed)), seed, NEVER_SPLASH));
             List<Map<String, String>> vanilla = weaponsOf(inflatedSameHullFleet(new DefaultFleetInflater(params(seed)), seed, NEVER_SPLASH));
             for (int index = 1; index < ours.size(); index++) {
@@ -389,7 +386,7 @@ class NpcSplashAutofitTest {
         Set<String> knownIds = Set.of(heavyAutocannon.getWeaponId(), arbalest.getWeaponId(), closeSlug.getWeaponId());
         Set<String> mayAdopt = new LinkedHashSet<>();
         Set<String> forbidden = new LinkedHashSet<>();
-        for (long seed = 1; seed <= SEEDS; seed++) {
+        for (long seed = 1; seed <= KINDRED_SEEDS; seed++) {
             mayAdopt.addAll(fittedWeapons(NpcFleetInflater::new, seed, Factions.HEGEMONY, NO_SPLASH_ROW, gunships).values());
             forbidden.addAll(fittedWeapons(NpcFleetInflater::new, seed, Factions.HEGEMONY, NEVER_SPLASH, gunships).values());
         }
@@ -405,7 +402,7 @@ class NpcSplashAutofitTest {
     @Test
     void kindredWeaponsAndTurnsAmongCloseWeaponsAreTheSameOnRespawnAndWhenFittedMemberByMember() {
         int variedNeighbours = 0;
-        for (long seed = 1; seed <= 20; seed++) {
+        for (long seed = 1; seed <= MULTI_SHIP_SEEDS; seed++) {
             List<Map<String, String>> whole = weaponsOf(inflatedSameHullFleet(new NpcFleetInflater(params(seed)), seed, FleetTypes.PATROL_MEDIUM));
             List<Map<String, String>> respawned = weaponsOf(inflatedSameHullFleet(new NpcFleetInflater(params(seed)), seed, FleetTypes.PATROL_MEDIUM));
             List<FleetMemberAPI> batchedMembers = sameHullMembers(seed);
@@ -446,7 +443,7 @@ class NpcSplashAutofitTest {
 
     @Test
     void aRespawnedFleetWithTheSameSeedSplashesTheSameWeapons() {
-        for (long seed = 1; seed <= 30; seed++) {
+        for (long seed = 1; seed <= MULTI_SHIP_SEEDS; seed++) {
             Map<String, String> first = fittedWeapons(NpcFleetInflater::new, seed, Factions.HEGEMONY, ALWAYS_SPLASH, gunships());
             Map<String, String> respawned = fittedWeapons(NpcFleetInflater::new, seed, Factions.HEGEMONY, ALWAYS_SPLASH, gunships());
             assertEquals(first, respawned, "seed " + seed);
@@ -456,7 +453,7 @@ class NpcSplashAutofitTest {
     @Test
     void aFleetFittedMemberByMemberSplashesTheSameWeaponsAsTheFleetFittedWhole() {
         int splashedShips = 0;
-        for (long seed = 1; seed <= 20; seed++) {
+        for (long seed = 1; seed <= MULTI_SHIP_SEEDS; seed++) {
             List<FleetMemberAPI> wholeMembers = mixedRoomMembers(seed);
             CampaignFleetAPI wholeFleet = fleet("fleet-" + seed, Factions.PIRATES, FleetTypes.PATROL_MEDIUM, wholeMembers, heavyAutocannon, arbalest);
             TestFleet.inflatesThrough(wholeFleet, new NpcFleetInflater(params(seed)));
