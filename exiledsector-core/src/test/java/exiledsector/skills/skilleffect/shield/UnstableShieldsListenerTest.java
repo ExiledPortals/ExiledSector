@@ -1,7 +1,12 @@
 package exiledsector.skills.skilleffect.shield;
 
 import com.fs.starfarer.api.combat.ShieldAPI;
+import com.fs.starfarer.api.combat.ShipAIPlugin;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipCommand;
+import com.fs.starfarer.api.combat.ShipwideAIFlags;
+import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
@@ -12,8 +17,12 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class UnstableShieldsListenerTest {
 
     @RegisterExtension
@@ -28,6 +37,26 @@ class UnstableShieldsListenerTest {
 
     private static float absorptionMult(ShipAPI ship) {
         return ship.getMutableStats().getShieldAbsorptionMult().getMultStatMod("exiledSector_unstableShields_aegis").getValue();
+    }
+
+    private static ShipwideAIFlags aiPilot(ShipAPI ship) {
+        ShipAIPlugin pilot = mock(ShipAIPlugin.class);
+        ShipwideAIFlags flags = mock(ShipwideAIFlags.class);
+        when(pilot.getAIFlags()).thenReturn(flags);
+        when(ship.getShipAI()).thenReturn(pilot);
+        return flags;
+    }
+
+    private static ShieldAPI raisedShield() {
+        ShieldAPI shield = mock(ShieldAPI.class);
+        when(shield.isOn()).thenReturn(true);
+        return shield;
+    }
+
+    private static ShieldAPI loweredShield() {
+        ShieldAPI shield = mock(ShieldAPI.class);
+        when(shield.isOff()).thenReturn(true);
+        return shield;
     }
 
     private void advance(UnstableShieldsListener listener, float seconds) {
@@ -95,5 +124,75 @@ class UnstableShieldsListenerTest {
         advance(listener, steady.recoveryDelaySeconds());
         advance(listener, steady.recoverySeconds() / 4f);
         assertEquals(UnstableShieldsListener.damageTakenMult(-20f, 0.25f), absorptionMult(ship), 1e-5f);
+    }
+
+    @Test
+    void anAiShipLowersItsShieldOnceTheHoldRunsOutWithNothingIncoming() {
+        ShieldAPI shield = raisedShield();
+        ShipAPI ship = ship(shield, Map.of(UnstableShieldsListener.DAMAGE_TAKEN_PERCENT_KEY, -30f));
+        aiPilot(ship);
+        UnstableShieldsListener listener = new UnstableShieldsListener(ship);
+
+        advance(listener, UnstableShieldsListener.UNSTEADY.holdSeconds() + 0.5f);
+
+        verify(shield).toggleOff();
+        verify(ship).blockCommandForOneFrame(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK);
+    }
+
+    @Test
+    void anAiShipKeepsItsShieldUpWithinTheHold() {
+        ShieldAPI shield = raisedShield();
+        ShipAPI ship = ship(shield, Map.of(UnstableShieldsListener.DAMAGE_TAKEN_PERCENT_KEY, -30f));
+        aiPilot(ship);
+        UnstableShieldsListener listener = new UnstableShieldsListener(ship);
+
+        advance(listener, UnstableShieldsListener.UNSTEADY.holdSeconds() - 0.5f);
+
+        verify(shield, never()).toggleOff();
+        verify(ship, never()).blockCommandForOneFrame(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK);
+    }
+
+    @Test
+    void anAiShipKeepsItsShieldUpPastTheHoldWhileDamageIsIncoming() {
+        ShieldAPI shield = raisedShield();
+        ShipAPI ship = ship(shield, Map.of(UnstableShieldsListener.DAMAGE_TAKEN_PERCENT_KEY, -30f));
+        when(aiPilot(ship).hasFlag(AIFlags.HAS_INCOMING_DAMAGE)).thenReturn(true);
+        UnstableShieldsListener listener = new UnstableShieldsListener(ship);
+
+        advance(listener, UnstableShieldsListener.UNSTEADY.holdSeconds() + 0.5f);
+
+        verify(shield, never()).toggleOff();
+        verify(ship, never()).blockCommandForOneFrame(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK);
+    }
+
+    @Test
+    void aManuallyFlownShipIsNeverCycled() {
+        ShieldAPI shield = raisedShield();
+        ShipAPI ship = ship(shield, Map.of(UnstableShieldsListener.DAMAGE_TAKEN_PERCENT_KEY, -30f));
+        UnstableShieldsListener listener = new UnstableShieldsListener(ship);
+
+        advance(listener, UnstableShieldsListener.UNSTEADY.holdSeconds() + 0.5f);
+        when(shield.isOn()).thenReturn(false);
+        when(shield.isOff()).thenReturn(true);
+        advance(listener, 0.5f);
+
+        verify(shield, never()).toggleOff();
+        verify(ship, never()).blockCommandForOneFrame(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK);
+    }
+
+    @Test
+    void anAiShipIsKeptFromRaisingItsShieldOnlyWhileNothingIsIncoming() {
+        ShieldAPI shield = loweredShield();
+        ShipAPI ship = ship(shield, Map.of(UnstableShieldsListener.DAMAGE_TAKEN_PERCENT_KEY, -30f));
+        ShipwideAIFlags flags = aiPilot(ship);
+        UnstableShieldsListener listener = new UnstableShieldsListener(ship);
+
+        advance(listener, 0.5f);
+        verify(ship).blockCommandForOneFrame(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK);
+
+        when(flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)).thenReturn(true);
+        advance(listener, 0.5f);
+        verify(ship, times(1)).blockCommandForOneFrame(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK);
+        verify(shield, never()).toggleOff();
     }
 }

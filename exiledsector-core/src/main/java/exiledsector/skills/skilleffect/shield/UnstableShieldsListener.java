@@ -1,7 +1,10 @@
 package exiledsector.skills.skilleffect.shield;
 
 import com.fs.starfarer.api.combat.ShieldAPI;
+import com.fs.starfarer.api.combat.ShipAIPlugin;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipCommand;
+import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.LiveCombat;
 import exiledsector.i18n.Translation;
@@ -47,7 +50,9 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
             ownerShip.getMutableStats().getShieldAbsorptionMult().unmodify(modId);
             return;
         }
-        updateInstability(shield, amount, LiveCombat.elapsedSeconds(), magnitude(STEADY_FLAG_KEY) > 0f ? STEADY : UNSTEADY);
+        Timings timings = magnitude(STEADY_FLAG_KEY) > 0f ? STEADY : UNSTEADY;
+        float elapsedSeconds = LiveCombat.elapsedSeconds();
+        updateInstability(shield, amount, elapsedSeconds, timings);
         float damageTakenMult = damageTakenMult(magnitude(DAMAGE_TAKEN_PERCENT_KEY), instability);
         if (damageTakenMult != appliedMult) {
             appliedMult = damageTakenMult;
@@ -55,6 +60,7 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
         }
         shield.setInnerColor(blend(CHARGED_COLOR, UNSTABLE_COLOR, instability));
         showStatus(damageTakenMult);
+        cycleForAiPilot(shield, elapsedSeconds - lastLoweredAt > timings.holdSeconds());
     }
 
     static float damageTakenMult(float chargedPercent, float instability) {
@@ -76,6 +82,17 @@ final class UnstableShieldsListener extends ShipCombatListener implements Advanc
             }
             recoveryDelayLeft = timings.recoveryDelaySeconds();
         }
+    }
+
+    private void cycleForAiPilot(ShieldAPI shield, boolean holdExpired) {
+        ShipAIPlugin pilot = ownerShip.getShipAI();
+        if (pilot == null || pilot.getAIFlags().hasFlag(AIFlags.HAS_INCOMING_DAMAGE) || shield.isOn() && !holdExpired) {
+            return;
+        }
+        if (shield.isOn()) {
+            shield.toggleOff();
+        }
+        ownerShip.blockCommandForOneFrame(ShipCommand.TOGGLE_SHIELD_OR_PHASE_CLOAK);
     }
 
     private static Color blend(Color from, Color to, float share) {

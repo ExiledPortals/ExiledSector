@@ -91,6 +91,12 @@ class NpcCaptainPersonalityTest {
     }
 
     @Test
+    void aBoldBuildIsAtLeastAggressiveEvenAtLongRange() {
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, ARTILLERY, "artillery", NpcRangeBand.LONG, true));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.TIMID, BASTION, NpcShipJobs.LINE, NpcRangeBand.LONG, true));
+    }
+
+    @Test
     void aMissingOrUnknownBaseCountsAsSteady() {
         assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(null, ARTILLERY, "artillery", NpcRangeBand.LONG, false));
         assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(null, BASTION, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
@@ -114,7 +120,7 @@ class NpcCaptainPersonalityTest {
     }
 
     @Test
-    void anOfficerKeepsHisOwnPersonalityOutsideSafetyOverridesBuilds() {
+    void anOfficerKeepsHisOwnPersonalityOutsideBoldBuilds() {
         for (String personality : List.of(Personalities.TIMID, Personalities.CAUTIOUS, Personalities.STEADY, Personalities.AGGRESSIVE,
                 Personalities.RECKLESS, "fearless")) {
             assertEquals(personality, NpcCaptainPersonality.officerPersonality(personality, false));
@@ -122,7 +128,7 @@ class NpcCaptainPersonalityTest {
     }
 
     @Test
-    void aSafetyOverridesBuildLiftsOnlyATimidOrCautiousOfficerToAggressive() {
+    void aBoldBuildLiftsOnlyATimidOrCautiousOfficerToAggressive() {
         assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.officerPersonality(Personalities.TIMID, true));
         assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.officerPersonality(Personalities.CAUTIOUS, true));
         assertEquals(Personalities.STEADY, NpcCaptainPersonality.officerPersonality(Personalities.STEADY, true));

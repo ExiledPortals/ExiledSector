@@ -44,9 +44,10 @@ public final class NpcOfficers {
         }
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         NpcBuildIdentity identity = treeBuild.identity();
+        boolean needsBoldness = NpcCaptainPersonality.needsBoldness(treeBuild);
         String personality = NpcCaptainPersonality.forBuild(basePersonality(fleet, member), roleOf(treeBuild.roleId()),
-                NpcShipJobs.stored(fleetMemory, member), identity.band(), identity.safetyOverrides());
-        NpcOfficerFit fit = NpcOfficerFit.of(identity, treeBuild.roleId(), personality);
+                NpcShipJobs.stored(fleetMemory, member), identity.band(), needsBoldness);
+        NpcOfficerFit fit = NpcOfficerFit.of(identity, treeBuild.roleId(), personality, needsBoldness);
         NpcOfficerFits.store(fleetMemory, member, fit);
         apply(fleet, member, fit);
     }
@@ -96,7 +97,7 @@ public final class NpcOfficers {
     private static void fitOfficer(CampaignFleetAPI fleet, FleetMemberAPI member, PersonAPI captain, NpcOfficerFit fit) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         String ownPersonality = captain.getPersonalityAPI() == null ? null : captain.getPersonalityAPI().getId();
-        String personality = NpcCaptainPersonality.officerPersonality(ownPersonality, fit.safetyOverrides());
+        String personality = NpcCaptainPersonality.officerPersonality(ownPersonality, fit.needsBoldness());
         if (!Objects.equals(personality, ownPersonality)) {
             captain.setPersonality(personality);
         }

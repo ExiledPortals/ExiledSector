@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
 
 import java.util.LinkedHashMap;
@@ -20,6 +21,7 @@ public final class NpcMobility {
     static final Set<SkillEffect> SPEED_AND_MANEUVER_EFFECTS = Set.of(MovementSkillEffect.TOP_SPEED_PERCENT, MovementSkillEffect.TOP_SPEED_FLAT,
             MovementSkillEffect.TOP_SPEED_MULT, MovementSkillEffect.TOP_SPEED_PER_MAX_CREW_PERCENT, MovementSkillEffect.HYPER_ENGINE_ZERO_FLUX_SPEED_FLAT,
             MovementSkillEffect.MANEUVERABILITY_PERCENT, MovementSkillEffect.MANEUVERABILITY_MULT);
+    static final Set<SkillEffect> PERMANENT_SPEED_EFFECTS = Set.of(FluxSkillEffect.ZERO_FLUX_AT_ANY_LEVEL);
 
     private NpcMobility() {
     }
@@ -64,6 +66,7 @@ public final class NpcMobility {
     }
 
     private static boolean raisesSpeedOrManeuver(SkillTypeEffect typeEffect) {
-        return typeEffect.magnitude() > 0f && SPEED_AND_MANEUVER_EFFECTS.contains(typeEffect.effect());
+        return PERMANENT_SPEED_EFFECTS.contains(typeEffect.effect())
+                || typeEffect.magnitude() > 0f && SPEED_AND_MANEUVER_EFFECTS.contains(typeEffect.effect());
     }
 }
