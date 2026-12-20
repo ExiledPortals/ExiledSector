@@ -17,6 +17,7 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 final class UnlockedWeaponDamageListener extends ShipCombatListener implements DamageDealtModifier, AdvanceableListener {
 
@@ -35,7 +36,7 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
     static final String RELOAD_MOD_ID_PREFIX = "exiledSector_unlockedWeaponReload_";
     private static final float NOT_YET = -1f;
 
-    private record Reloading(WeaponAPI weapon, String modId, float percentPerMinute) {
+    private record Reloading(Predicate<WeaponAPI> reloaded, String modId, float percentPerMinute) {
     }
 
     private boolean wasPhased;
@@ -58,7 +59,7 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
         }
         for (int index = 0; index < reloading.size(); index++) {
             Reloading entry = reloading.get(index);
-            MissileReloader.advance(ownerShip, entry.modId(), candidate -> candidate == entry.weapon(), entry.percentPerMinute(), amount);
+            MissileReloader.advance(ownerShip, entry.modId(), entry.reloaded(), entry.percentPerMinute(), amount);
         }
     }
 
@@ -67,7 +68,7 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
         for (WeaponAPI weapon : ownerShip.getAllWeapons()) {
             float percent = WeaponLocalMagnitudes.of(ownerShip, weapon, RELOAD_PER_MINUTE_KEY);
             if (percent > 0f && weapon.usesAmmo()) {
-                found.add(new Reloading(weapon, RELOAD_MOD_ID_PREFIX + found.size() + "_" + ownerShip.getId(), percent));
+                found.add(new Reloading(candidate -> candidate == weapon, RELOAD_MOD_ID_PREFIX + found.size() + "_" + ownerShip.getId(), percent));
             }
         }
         return found;
