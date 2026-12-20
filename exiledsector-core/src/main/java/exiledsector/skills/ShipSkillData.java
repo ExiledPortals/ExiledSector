@@ -29,6 +29,7 @@ public class ShipSkillData {
     Set<String> integratedNodeIds;
     transient int revision;
     Map<String, String> socketedItems;
+    Map<String, String> ghostedItems;
     Map<String, String> paidItemCostIds;
     Map<String, Float> paidItemCostQuantities;
     Set<String> dormantNodeIds;
@@ -101,12 +102,37 @@ public class ShipSkillData {
         }
         if (socketedItems == null) socketedItems = new LinkedHashMap<>();
         socketedItems.put(nodeId, itemId);
+        forgetGhostsOf(itemId);
         return true;
     }
 
     public String unsocketItem(String nodeId) {
         revision++;
         return socketedItems == null ? null : socketedItems.remove(nodeId);
+    }
+
+    public String getGhostedItem(String nodeId) {
+        return ghostedItems == null ? null : ghostedItems.get(nodeId);
+    }
+
+    void ghostItem(String nodeId, String itemId) {
+        revision++;
+        if (ghostedItems == null) ghostedItems = new LinkedHashMap<>();
+        ghostedItems.put(nodeId, itemId);
+    }
+
+    public String clearGhostedItem(String nodeId) {
+        String itemId = ghostedItems == null ? null : ghostedItems.remove(nodeId);
+        if (itemId != null) {
+            revision++;
+        }
+        return itemId;
+    }
+
+    public void forgetGhostsOf(String itemId) {
+        if (ghostedItems != null && ghostedItems.values().removeIf(itemId::equals)) {
+            revision++;
+        }
     }
 
     public int getExtraLogisticsSlots() {
@@ -242,6 +268,7 @@ public class ShipSkillData {
         copy.npcBuild = npcBuild;
         copy.integratedNodeIds = copyOf(integratedNodeIds);
         copy.socketedItems = socketedItems == null ? null : new LinkedHashMap<>(socketedItems);
+        copy.ghostedItems = ghostedItems == null ? null : new LinkedHashMap<>(ghostedItems);
         copy.paidItemCostIds = paidItemCostIds == null ? null : new LinkedHashMap<>(paidItemCostIds);
         copy.paidItemCostQuantities = paidItemCostQuantities == null ? null : new LinkedHashMap<>(paidItemCostQuantities);
         copy.dormantNodeIds = copyOf(dormantNodeIds);

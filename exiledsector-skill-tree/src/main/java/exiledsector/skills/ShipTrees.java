@@ -434,6 +434,7 @@ public final class ShipTrees {
         data.revision++;
         ItemCostLedger.discard(data, node.getId());
         data.allocatedNodeIds.add(node.getId());
+        data.clearGhostedItem(node.getId());
         data.charge(node.getId(), opCost);
 
         String pairedId = ShipTreeLinks.wormholePartner(data, node);
@@ -466,10 +467,18 @@ public final class ShipTrees {
         data.revision++;
         ItemCostLedger.ensure(data);
         data.allocatedNodeIds.remove(node.getId());
-        data.release(node.getId());
+        releaseKeepingGhost(data, node);
 
         if (pairedId != null && data.allocatedNodeIds.remove(pairedId)) {
             data.release(pairedId);
+        }
+    }
+
+    private static void releaseKeepingGhost(ShipSkillData data, SkillNode node) {
+        String socketedItemId = node.getType().getTier() == SkillTier.SOCKET ? data.getSocketedItem(node.getId()) : null;
+        data.release(node.getId());
+        if (socketedItemId != null) {
+            data.ghostItem(node.getId(), socketedItemId);
         }
     }
 

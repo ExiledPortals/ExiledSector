@@ -98,6 +98,56 @@ class ShipSkillDataSocketTest {
     }
 
     @Test
+    void deallocatingTheSocketLeavesItsItemAsAGhostUntilItIsAllocatedAgain() {
+        ShipSkillData data = socketed();
+
+        ShipTrees.deallocate(data, socket);
+        assertEquals("socketable_1", data.getGhostedItem("socket"));
+        assertFalse(data.holdsItem("socketable_1"));
+
+        ShipTrees.allocate(data, socket, 3);
+        assertNull(data.getGhostedItem("socket"));
+    }
+
+    @Test
+    void aGhostIsForgottenOnceItsItemIsSocketedAnywhereOrCleared() {
+        ShipSkillData data = socketed();
+        ShipTrees.deallocate(data, socket);
+        SkillNode secondSocket = node("socket_2", SkillTier.SOCKET, "root");
+        ShipTrees.allocate(data, secondSocket, 3);
+
+        data.socketItem("socket_2", "socketable_1");
+        assertNull(data.getGhostedItem("socket"));
+
+        ShipTrees.deallocate(data, secondSocket);
+        assertEquals("socketable_1", data.clearGhostedItem("socket_2"));
+        assertNull(data.getGhostedItem("socket_2"));
+    }
+
+    @Test
+    void aStableLocationLeavesNoGhostAnchor() {
+        SkillNode stableLocation = node("stable_location", SkillTier.STABLE_LOCATION, "root");
+        ShipSkillData data = new ShipSkillData();
+        ShipTrees.chooseStartingRoot(data, root);
+        ShipTrees.allocate(data, stableLocation, 3);
+        data.socketItem("stable_location", "anchor_1");
+
+        ShipTrees.deallocate(data, stableLocation);
+
+        assertNull(data.getGhostedItem("stable_location"));
+    }
+
+    @Test
+    void ghostsSurviveASaveAndLoad() {
+        ShipSkillData data = socketed();
+        ShipTrees.deallocate(data, socket);
+
+        ShipSkillData loaded = TestSaves.roundTrip(TestSaves.plain(), data);
+
+        assertEquals("socketable_1", loaded.getGhostedItem("socket"));
+    }
+
+    @Test
     void aRespecOrResetEmptiesEverySocket() {
         ShipSkillData data = socketed();
 

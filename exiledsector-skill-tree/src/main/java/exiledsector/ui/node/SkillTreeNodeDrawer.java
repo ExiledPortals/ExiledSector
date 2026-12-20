@@ -51,6 +51,7 @@ public final class SkillTreeNodeDrawer {
     private static final float ROOT_ICON_ALPHA = 0.3f;
     private static final float SOCKET_WORMHOLE_START_SCALE = 0.3f;
     private static final float UNALLOCATED_CIRCUIT_ALPHA = 0.35f;
+    private static final float GHOST_ITEM_ALPHA = 0.4f;
     private static final int NODE_GHOST_COUNT = 3;
     private static final float NODE_GHOST_SIZE_RATIO = 0.4f;
     private static final float NODE_GHOST_SCATTER_RATIO = 0.3f;
@@ -221,8 +222,13 @@ public final class SkillTreeNodeDrawer {
                 ringRenderer.drawDoctrineSocketBelt(nodeX, nodeY, socketSize, socketDoctrineColor, live, socketAlpha, zoom);
             }
             socketRenderer.drawFrame(nodeX, nodeY, socketSize, live, panelStyle.getAccentColor(), socketAlpha);
-            socketRenderer.drawContent(nodeX, nodeY, socketSize, socketed == null ? null : socketed.iconPath(),
-                    iconTint(node, allocation, allocated), socketAlpha);
+            Item ghost = socketed == null ? allocation.ghostItem(node) : null;
+            if (ghost != null) {
+                socketRenderer.drawContent(nodeX, nodeY, socketSize, ghost.iconPath(), UNALLOCATED_TINT, socketAlpha * GHOST_ITEM_ALPHA);
+            } else {
+                socketRenderer.drawContent(nodeX, nodeY, socketSize, socketed == null ? null : socketed.iconPath(),
+                        iconTint(node, allocation, allocated), socketAlpha);
+            }
         }
         if (integrated && IntegratedNodes.isIntegrated(skillData, node.getId(), effectiveType)) {
             float circuitAlpha = nodeAlpha * (allocated ? 1f : UNALLOCATED_CIRCUIT_ALPHA);

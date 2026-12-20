@@ -197,7 +197,10 @@ final class SocketPlacement {
         if (node == null || !node.getType().getTier().holdsItem()) {
             return false;
         }
-        if (treeSession.emptySocket(node)) {
+        if (treeSession.clearGhost(node)) {
+            SkillTreeSounds.deallocated();
+            refresh();
+        } else if (treeSession.emptySocket(node)) {
             refresh();
         } else if (storage.isOpen() && treeSession.releaseWarning(node) != null) {
             storage.panel().showRefusal(treeSession.releaseWarning(node));

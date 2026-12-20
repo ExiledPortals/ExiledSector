@@ -410,9 +410,26 @@ public final class TreeAllocationSession {
             }
         } else if (allocation.gate().offersOptions(node)) {
             chooseOption(node, ctrlDown);
-        } else if (allocator.allocate(node, null, allocation)) {
-            afterAllocationChange(allocatedBefore, node);
+        } else {
+            Item ghost = allocation.ghostItem(node);
+            if (allocator.allocate(node, null, allocation)) {
+                afterAllocationChange(allocatedBefore, node);
+                reinstallGhost(node, ghost);
+            }
         }
+    }
+
+    private void reinstallGhost(SkillNode socket, Item ghost) {
+        if (ghost != null && ItemStore.lookup(ghost.id()) != null) {
+            installInSocket(socket, ghost);
+        }
+    }
+
+    public boolean clearGhost(SkillNode socket) {
+        if (isBusy() || socket == null || planner.isActive() || snapshot().ghostItem(socket) == null) {
+            return false;
+        }
+        return apply(socket, () -> allocator.clearGhost(socket));
     }
 
     public boolean clickStationSubsystem(SkillNode subsystem) {
