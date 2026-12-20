@@ -26,9 +26,17 @@ final class FighterPickerKind implements PickerKind {
 
     static final FighterPickerKind INSTANCE = new FighterPickerKind();
 
+    private static final InjectionGuard GUARD = new InjectionGuard(FighterPickerKind.class,
+            "[ExiledSector] The fighter picker's DRM-unlocked list is off until the game restarts; fitted unlocked LPCs keep working");
+
     private Class<?> pickerClass;
 
     private FighterPickerKind() {
+    }
+
+    @Override
+    public InjectionGuard guard() {
+        return GUARD;
     }
 
     @Override

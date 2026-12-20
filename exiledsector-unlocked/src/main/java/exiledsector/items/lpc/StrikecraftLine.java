@@ -10,6 +10,8 @@ import exiledsector.items.weapon.UnlockedWeaponCombatLine;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
+import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
+import exiledsector.skills.skilleffect.aura.OwnStrikecraftReach;
 import exiledsector.skills.skilleffect.defense.ArmorCells;
 import exiledsector.skills.skilleffect.fighter.AffinityStrikecraft;
 
@@ -73,6 +75,16 @@ public interface StrikecraftLine {
         return (strikecraft, carrier, modId, value) -> {
             treeEffect.apply(strikecraft.getMutableStats(), modId, 1f);
             treeEffect.applyToFighterSpawnedByShip(strikecraft, carrier, modId, 1f);
+        };
+    }
+
+    static StrikecraftLine carrierAurasAtAnyDistance() {
+        StrikecraftLine flag = localFlag(AuraSkillEffect.AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE);
+        return (strikecraft, carrier, modId, value) -> {
+            flag.apply(strikecraft, carrier, modId, value);
+            if (carrier != null) {
+                OwnStrikecraftReach.markCarrier(carrier);
+            }
         };
     }
 

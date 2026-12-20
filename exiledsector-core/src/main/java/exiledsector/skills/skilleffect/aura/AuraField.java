@@ -104,6 +104,9 @@ abstract class AuraField<S extends AuraField.Source> extends BaseEveryFrameComba
 
     private static void coverOwnStrikecraft(ShipAPI sourceShip, boolean everyWing, float sourceStrength, BiPredicate<ShipAPI, ShipAPI> covers,
                                             Map<ShipAPI, Float> strongest) {
+        if (!everyWing && !OwnStrikecraftReach.carrierMarked(sourceShip)) {
+            return;
+        }
         for (FighterWingAPI wing : sourceShip.getAllWings()) {
             for (ShipAPI strikecraft : wing.getWingMembers()) {
                 if ((everyWing || coveredAtAnyDistance(strikecraft)) && covers.test(sourceShip, strikecraft)) {

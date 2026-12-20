@@ -23,6 +23,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     private boolean inRefit;
     private Object dialogParent;
     private Object trackedPicker;
+    private PickerKind trackedKind;
     private UnlockedPickerTabs trackedTabs;
     private UnlockedWeaponSlotRings slotRings;
 
@@ -63,7 +64,11 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     }
 
     static boolean featureOn(PickerKind kind) {
-        return !GUARD.failed() && kind.familyOn();
+        return pickerWorking(kind) && kind.familyOn();
+    }
+
+    static boolean pickerWorking(PickerKind kind) {
+        return !GUARD.failed() && !kind.guard().failed();
     }
 
     // java:S1181: the refit screen is reached by reflection; any failure turns the unlocked list off instead of breaking the screen
@@ -85,6 +90,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         inRefit = false;
         dialogParent = null;
         trackedPicker = null;
+        trackedKind = null;
         trackedTabs = null;
         slotRings = null;
         UnlockedPickerMode.forget();
@@ -113,7 +119,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
             if (trackedTabs != null) {
                 trackedTabs.fail(e);
             } else {
-                GUARD.disable(e);
+                (trackedKind != null ? trackedKind.guard() : GUARD).disable(e);
                 takeBackTokens();
             }
         }
@@ -122,7 +128,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     private OpenPicker findPicker() throws Throwable {
         for (Object child : UiReflection.children(dialogParent)) {
             for (PickerKind kind : PickerKind.ALL) {
-                if (kind.pickerClass().isInstance(child)) {
+                if (isPickerOf(kind, child)) {
                     return new OpenPicker(child, kind);
                 }
             }
@@ -130,8 +136,19 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         return null;
     }
 
+    private static boolean isPickerOf(PickerKind kind, Object child) {
+        if (kind.guard().failed()) return false;
+        try {
+            return kind.pickerClass().isInstance(child);
+        } catch (ClassNotFoundException e) {
+            kind.guard().disable(e);
+            return false;
+        }
+    }
+
     private void pickerClosed() {
         trackedPicker = null;
+        trackedKind = null;
         trackedTabs = null;
         takeBackTokens();
         if (slotRings != null) {
@@ -142,10 +159,11 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     private void pickerOpened(OpenPicker openPicker) throws Throwable {
         trackedPicker = openPicker.panel();
         PickerKind kind = openPicker.kind();
+        trackedKind = kind;
         if (!(openPicker.panel() instanceof UIPanelAPI dialog)) {
             throw new IllegalStateException("The refit picker is not a panel");
         }
-        if (takeBackTokens() > 0 && !GUARD.failed()) {
+        if (takeBackTokens() > 0 && pickerWorking(kind)) {
             new UnlockedPicker(kind, dialog).rebuild();
         }
         if (featureOn(kind)) {

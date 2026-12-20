@@ -13,6 +13,8 @@ interface PickerKind {
 
     Class<?> pickerClass() throws ClassNotFoundException;
 
+    InjectionGuard guard();
+
     String standardTabId();
 
     String unlockedTabId();

@@ -32,9 +32,17 @@ final class WeaponPickerKind implements PickerKind {
     private static final String ROW_CONTENT_MARKER = "getInfo";
     private static final int UNIQUE_BASE_NAME_LABEL_INDEX = 1;
 
+    private static final InjectionGuard GUARD = new InjectionGuard(WeaponPickerKind.class,
+            "[ExiledSector] The weapon picker's DRM-unlocked list is off until the game restarts; mounted unlocked weapons keep working");
+
     private Class<?> pickerClass;
 
     private WeaponPickerKind() {
+    }
+
+    @Override
+    public InjectionGuard guard() {
+        return GUARD;
     }
 
     @Override

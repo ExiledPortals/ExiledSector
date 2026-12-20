@@ -184,7 +184,7 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
 
     void fail(Throwable e) {
         failed = true;
-        UnlockedRefitWatcher.GUARD.disable(e);
+        picker.kind().guard().disable(e);
         rowFrames.clear();
         CargoAPI cargo = PlayerFleet.cargoOrNull();
         if (cargo != null) {

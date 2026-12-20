@@ -10,7 +10,6 @@ import exiledsector.items.weapon.UnlockedWeaponCombatLine;
 import exiledsector.modifiers.ModifierEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
-import exiledsector.skills.skilleffect.aura.AuraSkillEffect;
 import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 
@@ -91,7 +90,7 @@ public enum UnlockedLpcModifier implements ModifierEffect {
         }
     },
     UNLOCKED_LPC_SHARE_OF_CARRIER_WEAPON_BONUSES_PERCENT(StrikecraftLine.launched(FighterSkillEffect.STRIKECRAFT_SHARE_OF_CARRIER_WEAPON_BONUSES_PERCENT)),
-    UNLOCKED_LPC_CARRIER_AURAS_AT_ANY_DISTANCE(StrikecraftLine.localFlag(AuraSkillEffect.AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE)),
+    UNLOCKED_LPC_CARRIER_AURAS_AT_ANY_DISTANCE(StrikecraftLine.carrierAurasAtAnyDistance()),
     UNLOCKED_LPC_CRITICAL_STRIKES_EQUAL_TO_CARRIER(StrikecraftLine.localFlag(FighterSkillEffect.STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER)),
     UNLOCKED_LPC_GAIN_AFFINITY_BONUSES(StrikecraftLine.carrierAffinity()),
     UNLOCKED_LPC_ENGAGEMENT_RANGE_FROM_WEAPON_RANGE_PERCENT(spec(WingSpecEdit::shareCarrierWeaponRange)),

@@ -43,6 +43,14 @@ class UnlockedRefitWatcherTest {
     }
 
     @Test
+    void aFighterPickerFailureLeavesTheWeaponPickerWorking() {
+        FighterPickerKind.INSTANCE.guard().disable(new IllegalStateException("fighter picker layout changed"));
+
+        assertTrue(UnlockedRefitWatcher.pickerWorking(WeaponPickerKind.INSTANCE));
+        assertFalse(UnlockedRefitWatcher.pickerWorking(FighterPickerKind.INSTANCE));
+    }
+
+    @Test
     void leavingTheRefitScreenTakesTokensBackAndForgetsTheChosenList() {
         showTab(CoreUITabId.REFIT);
         UnlockedPickerMode.choose(true);
