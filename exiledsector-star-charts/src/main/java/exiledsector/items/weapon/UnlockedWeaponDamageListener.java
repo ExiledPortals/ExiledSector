@@ -21,6 +21,7 @@ import java.util.function.Predicate;
 
 final class UnlockedWeaponDamageListener extends ShipCombatListener implements DamageDealtModifier, AdvanceableListener {
 
+    static final String DAMAGE_KEY = "exiledSector_unlockedWeaponDamagePercent";
     static final String SHIELD_KEY = "exiledSector_unlockedWeaponShieldDamagePercent";
     static final String ARMOR_KEY = "exiledSector_unlockedWeaponArmorDamagePercent";
     static final String HULL_KEY = "exiledSector_unlockedWeaponHullDamagePercent";
@@ -84,12 +85,12 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
         if (percent == 0f) {
             return null;
         }
-        damage.getModifier().modifyPercent(modId, percent);
+        damage.getModifier().modifyMult(modId, WeaponIncreaseStage.joinedMult(WeaponIncreaseStage.damagePercent(ownerShip, weapon), percent));
         return modId;
     }
 
     float damagePercent(WeaponAPI weapon, CombatEntityAPI target, Vector2f point, boolean shieldHit) {
-        float percent = 0f;
+        float percent = local(weapon, DAMAGE_KEY);
         if (shieldHit) {
             percent += local(weapon, SHIELD_KEY);
         } else if (target instanceof ShipAPI hitShip && !hitShip.isFighter()) {

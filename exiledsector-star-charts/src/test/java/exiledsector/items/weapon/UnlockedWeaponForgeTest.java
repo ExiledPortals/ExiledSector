@@ -1,5 +1,7 @@
 package exiledsector.items.weapon;
 
+import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.charts.anomaly.forge.ForgePrograms;
 import exiledsector.items.ItemData;
@@ -9,6 +11,8 @@ import exiledsector.items.crafting.ForgeChoice;
 import exiledsector.items.crafting.ForgeOperation;
 import exiledsector.items.crafting.ForgeResult;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import exiledsector.testkit.TestWeaponSpec;
 import org.json.CDL;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,7 +28,9 @@ import static exiledsector.items.weapon.UnlockedWeaponPools.BASE_WEAPON;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 class UnlockedWeaponForgeTest {
 
@@ -75,5 +81,16 @@ class UnlockedWeaponForgeTest {
         weapon.mountOn("ship");
 
         assertFalse(ForgeOperation.TWICE_CORRUPT.verdict(weapon, null).allowed());
+    }
+
+    @Test
+    void theForgeRefusesAWeaponFoundOnAnOwnedShipEvenWhenItsRecordSaysStored() {
+        UnlockedWeapon weapon = storedWeapon("aaa");
+        weapon.corrupt(CorruptionOutcome.NOTHING);
+        ShipVariantAPI variant = TestVariant.variant().weapon("WS0", TestWeaponSpec.weapon(weapon.specId()).build()).build();
+        FleetMemberAPI ship = TestMember.member("ship").variant(variant).build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(ship));
+
+        assertNull(ForgeOperation.TWICE_CORRUPT.forge(weapon, ForgeChoice.WHOLE_ITEM, null, new Random(3L)));
     }
 }

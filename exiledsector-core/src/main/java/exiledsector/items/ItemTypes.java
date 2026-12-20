@@ -75,6 +75,10 @@ public final class ItemTypes {
         return supportOf(definition).takesCraftingItem();
     }
 
+    public static boolean takesInfusedCrafting(ItemDefinition definition) {
+        return supportOf(definition).takesInfusedCrafting(definition);
+    }
+
     public static boolean acceptsCraftingItem(ItemDefinition definition, CraftingMaterialFamily craftingItem) {
         ItemTypeSupport support = supportOf(definition);
         return support.takesCraftingItem() && CraftingMaterialFamilies.appliesTo(craftingItem, definition.type())

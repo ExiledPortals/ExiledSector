@@ -82,6 +82,10 @@ public interface ItemTypeSupport {
         return true;
     }
 
+    default boolean takesInfusedCrafting(ItemDefinition definition) {
+        return definition.isSectionItem();
+    }
+
     default boolean acceptsCraftingItem(CraftingMaterialFamily craftingItem) {
         return true;
     }

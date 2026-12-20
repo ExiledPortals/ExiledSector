@@ -12,8 +12,8 @@ import java.util.function.BiConsumer;
 
 public enum UnlockedWeaponModifier implements WeaponSpecEffect {
 
-    UNLOCKED_WEAPON_DAMAGE_PERCENT(spec((edit, value) -> edit.scaleDamage(1f + value / 100f))),
-    UNLOCKED_WEAPON_RANGE_PERCENT(spec((edit, value) -> edit.setRange(WeaponSpecEdit.raised(edit.spec().getMaxRange(), value)))),
+    UNLOCKED_WEAPON_DAMAGE_PERCENT(UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.DAMAGE_KEY)),
+    UNLOCKED_WEAPON_RANGE_PERCENT(UnlockedWeaponCombatLine.rangePercent()),
     UNLOCKED_WEAPON_RANGE_FLAT(spec((edit, value) -> edit.setRange(edit.spec().getMaxRange() + value))),
     UNLOCKED_WEAPON_SHIELD_DAMAGE_PERCENT(UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.SHIELD_KEY)),
     UNLOCKED_WEAPON_ARMOR_DAMAGE_PERCENT(UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.ARMOR_KEY)),
@@ -68,8 +68,8 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
     UNLOCKED_WEAPON_ADDED_KINETIC_DAMAGE_PERCENT(UnlockedWeaponCombatLine.hitMix(UnlockedWeaponHitMixListener.addedKey(DamageType.KINETIC))),
     UNLOCKED_WEAPON_ADDED_HIGH_EXPLOSIVE_DAMAGE_PERCENT(UnlockedWeaponCombatLine.hitMix(UnlockedWeaponHitMixListener.addedKey(DamageType.HIGH_EXPLOSIVE))),
     UNLOCKED_WEAPON_ADDED_EMP_DAMAGE_PERCENT(UnlockedWeaponCombatLine.hitMix(UnlockedWeaponHitMixListener.ADDED_EMP_KEY)),
-    UNLOCKED_WEAPON_AMMO_CAPACITY_PERCENT(spec(WeaponSpecEdit::raiseAmmoCapacity)),
-    UNLOCKED_WEAPON_AMMO_REGENERATION_PERCENT(spec(WeaponSpecEdit::raiseAmmoRegeneration)),
+    UNLOCKED_WEAPON_AMMO_CAPACITY_PERCENT(UnlockedWeaponCombatLine.ammoCapacity()),
+    UNLOCKED_WEAPON_AMMO_REGENERATION_PERCENT(UnlockedWeaponCombatLine.ammoRegeneration()),
     UNLOCKED_WEAPON_ALSO_TARGETS_MISSILES_AND_FIGHTERS(spec((edit, value) -> edit.addAiHint(AIHints.PD_ALSO))),
     UNLOCKED_WEAPON_CHARGE_UP_PERCENT(spec(WeaponSpecEdit::speedUpChargeUp)),
     UNLOCKED_WEAPON_MISSILE_MANEUVERABILITY_PERCENT(spec(WeaponSpecEdit::raiseMissileManeuverability)),

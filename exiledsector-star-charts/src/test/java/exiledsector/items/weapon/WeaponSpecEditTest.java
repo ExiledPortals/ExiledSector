@@ -33,16 +33,20 @@ class WeaponSpecEditTest {
     }
 
     @Test
-    void increasedDamageRaisesTheShotAndItsDpsAndCutsFluxPerDamage() {
+    void increasedLinesThatJoinTheShipsIncreasesLeaveTheSpecAlone() {
         FakeWeaponSpecs.Derived derived = derived(100f, 100f, 0.5f, 1f);
         ProjectileWeaponSpecAPI spec = standardGun(derived);
 
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_DAMAGE_PERCENT, 50f);
+        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_RANGE_PERCENT, 10f);
+        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_AMMO_CAPACITY_PERCENT, 10f);
+        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_AMMO_REGENERATION_PERCENT, 20f);
 
-        assertEquals(150f, shotDamage(spec), TOLERANCE);
-        assertEquals(150f, derived.dps, TOLERANCE);
-        assertEquals(150f, derived.damagePerShot, TOLERANCE);
-        assertEquals(50f / 150f, derived.fluxPerDam, TOLERANCE);
+        assertEquals(100f, shotDamage(spec), TOLERANCE);
+        assertEquals(100f, derived.dps, TOLERANCE);
+        assertEquals(600f, spec.getMaxRange(), TOLERANCE);
+        assertEquals(20, spec.getMaxAmmo());
+        assertEquals(0.5f, spec.getAmmoPerSecond(), TOLERANCE);
     }
 
     @Test
@@ -71,28 +75,24 @@ class WeaponSpecEditTest {
     }
 
     @Test
-    void beamDamageAndFluxMoveTheBeamsDerivedStats() {
+    void lessBeamDamageMovesTheBeamsDerivedStats() {
         FakeWeaponSpecs.Derived derived = derived(200f, 0f, 0.5f, 0f);
         BeamWeaponSpecAPI spec = beam(200f, 100f, derived);
 
-        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_DAMAGE_PERCENT, 10f);
-        assertEquals(220f, spec.getDamagePerSecond(), TOLERANCE);
-        assertEquals(220f, derived.dps, TOLERANCE);
-        assertEquals(100f / 220f, derived.fluxPerDam, TOLERANCE);
-
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_HELIX_BEAM, 60f);
-        assertEquals(88f, spec.getDamagePerSecond(), TOLERANCE);
+
+        assertEquals(80f, spec.getDamagePerSecond(), TOLERANCE);
+        assertEquals(80f, derived.dps, TOLERANCE);
     }
 
     @Test
-    void rangeEditsMoveTheWeaponAndItsProjectileTogether() {
+    void flatRangeMovesTheWeaponAndItsProjectileTogether() {
         ProjectileWeaponSpecAPI spec = standardGun(derived(100f, 100f, 0.5f, 1f));
 
-        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_RANGE_PERCENT, 10f);
-        assertEquals(660f, spec.getMaxRange(), TOLERANCE);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_RANGE_FLAT, 40f);
-        assertEquals(700f, spec.getMaxRange(), TOLERANCE);
-        assertEquals(700f, ((ProjectileSpecAPI) spec.getProjectileSpec()).getMaxRange(), TOLERANCE);
+
+        assertEquals(640f, spec.getMaxRange(), TOLERANCE);
+        assertEquals(640f, ((ProjectileSpecAPI) spec.getProjectileSpec()).getMaxRange(), TOLERANCE);
     }
 
     @Test
@@ -102,8 +102,6 @@ class WeaponSpecEditTest {
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_RECOIL_MULT, 20f);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_ORDNANCE_POINT_COST_FLAT, 2f);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_PROJECTILE_SPEED_PERCENT, 10f);
-        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_AMMO_CAPACITY_PERCENT, 10f);
-        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_AMMO_REGENERATION_PERCENT, 20f);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_ALSO_TARGETS_MISSILES_AND_FIGHTERS, 1f);
 
         assertEquals(8f, spec.getMaxSpread(), TOLERANCE);
@@ -111,8 +109,6 @@ class WeaponSpecEditTest {
         assertEquals(8f, spec.getOrdnancePointCost(null), TOLERANCE);
         assertEquals(880f, spec.getProjectileSpeed(null, null), TOLERANCE);
         assertEquals(880f, ((ProjectileSpecAPI) spec.getProjectileSpec()).getMoveSpeed(null, null), TOLERANCE);
-        assertEquals(22, spec.getMaxAmmo());
-        assertEquals(0.6f, spec.getAmmoPerSecond(), TOLERANCE);
         assertTrue(spec.getAIHints().contains(AIHints.PD_ALSO));
     }
 

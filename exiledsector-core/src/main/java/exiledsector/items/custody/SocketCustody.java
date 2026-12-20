@@ -28,6 +28,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -138,6 +139,32 @@ public final class SocketCustody {
             }
         }
         return fittedShipId(item) != null;
+    }
+
+    public static boolean isInstalledRightNow(Item item) {
+        return isInstalledRightNow(ShipSkillDataManager.all(), item);
+    }
+
+    public static boolean isInstalledRightNow(Map<String, ShipSkillData> shipDataById, Item item) {
+        return isInstalled(shipDataById, item) || isMountedRightNow(item);
+    }
+
+    public static boolean isMountedRightNow(Item item) {
+        if (item == null || Global.getSector() == null) {
+            return false;
+        }
+        List<FleetMemberAPI> ownedMembers = null;
+        for (ShipCustody custody : custodies()) {
+            if (custody.checksLiveMounts(item)) {
+                if (ownedMembers == null) {
+                    ownedMembers = ownedShipPlaces().values().stream().map(ShipPlace::member).filter(Objects::nonNull).distinct().toList();
+                }
+                if (custody.isMountedOn(item, ownedMembers)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static String fittedShipId(Item item) {

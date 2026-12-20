@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import com.fs.starfarer.api.combat.AmmoTrackerAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
@@ -27,6 +28,36 @@ public interface UnlockedWeaponCombatLine {
         return (ship, weapon, value) -> {
             WeaponLocalMagnitudes.add(ship, weapon.getId(), key, value);
             SkillEffectSupport.ensureListener(ship, UnlockedWeaponDamageListener.class, UnlockedWeaponDamageListener::new);
+        };
+    }
+
+    static UnlockedWeaponCombatLine rangePercent() {
+        return (ship, weapon, value) -> {
+            WeaponLocalMagnitudes.add(ship, weapon.getId(), UnlockedWeaponRangeListener.RANGE_PERCENT_KEY, value);
+            SkillEffectSupport.ensureListener(ship, UnlockedWeaponRangeListener.class, owner -> new UnlockedWeaponRangeListener());
+        };
+    }
+
+    static UnlockedWeaponCombatLine ammoCapacity() {
+        return (ship, weapon, value) -> {
+            int maxAmmo = weapon.getMaxAmmo();
+            if (!weapon.usesAmmo() || maxAmmo <= 0 || value <= 0f) {
+                return;
+            }
+            float mult = WeaponIncreaseStage.joinedMult(WeaponIncreaseStage.ammoPercent(ship, weapon), value);
+            weapon.setMaxAmmo(Math.max(maxAmmo + 1, Math.round(maxAmmo * mult)));
+            weapon.resetAmmo();
+        };
+    }
+
+    static UnlockedWeaponCombatLine ammoRegeneration() {
+        return (ship, weapon, value) -> {
+            AmmoTrackerAPI tracker = weapon.getAmmoTracker();
+            if (tracker == null || tracker.getAmmoPerSecond() <= 0f) {
+                return;
+            }
+            float mult = WeaponIncreaseStage.joinedMult(WeaponIncreaseStage.ammoRegenerationPercent(ship, weapon), value);
+            tracker.setAmmoPerSecond(tracker.getAmmoPerSecond() * mult);
         };
     }
 

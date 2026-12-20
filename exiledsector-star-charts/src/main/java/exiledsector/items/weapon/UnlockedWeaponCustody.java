@@ -49,6 +49,17 @@ public final class UnlockedWeaponCustody implements ShipCustody {
     }
 
     @Override
+    public boolean checksLiveMounts(Item item) {
+        return item instanceof UnlockedWeapon weapon && weapon.specId() != null;
+    }
+
+    @Override
+    public boolean isMountedOn(Item item, Collection<FleetMemberAPI> ownedMembers) {
+        return item instanceof UnlockedWeapon weapon && weapon.specId() != null
+                && WeaponMount.unlockedMountsBySpecId(ownedMembers).containsKey(weapon.specId());
+    }
+
+    @Override
     public void itemChanged(Item item) {
         if (item instanceof UnlockedWeapon weapon) {
             UnlockedWeaponSpecs.track(weapon);

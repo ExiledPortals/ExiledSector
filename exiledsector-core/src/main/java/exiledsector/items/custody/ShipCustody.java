@@ -4,6 +4,9 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.skills.ShipSkillData;
 
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +38,14 @@ public interface ShipCustody {
 
     default String hostShipId(Item item) {
         return null;
+    }
+
+    default boolean checksLiveMounts(Item item) {
+        return false;
+    }
+
+    default boolean isMountedOn(Item item, Collection<FleetMemberAPI> ownedMembers) {
+        return false;
     }
 
     default void itemChanged(Item item) {

@@ -14,7 +14,11 @@ import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.modifier.ItemRarity;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
 import exiledsector.testkit.TestWeaponSpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 class UnlockedWeaponCraftingTest {
 
@@ -219,5 +224,20 @@ class UnlockedWeaponCraftingTest {
         assertEquals(0, ItemDisassembly.disassemble(weapon, TestCraftingMaterials.stored(new HashMap<>()), store, Map.of()));
 
         assertSame(weapon, store.find(weapon.id()));
+    }
+
+    @Test
+    void aWeaponSittingOnAnOwnedModuleIsNeitherDisassembledNorCorruptedEvenWhenItsRecordSaysStored() {
+        UnlockedWeapon weapon = common("aaa");
+        ShipVariantAPI moduleVariant = TestVariant.variant().weapon("WS0", TestWeaponSpec.weapon(weapon.specId()).build()).build();
+        FleetMemberAPI station = TestMember.member("station").variant(TestVariant.variant().module("MODULE", moduleVariant).build()).build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(station));
+
+        assertEquals(0, ItemDisassembly.disassemble(weapon, TestCraftingMaterials.stored(new HashMap<>()), store, Map.of()));
+        assertNull(use(Nanoswarm.CORRUPTION, weapon, 1L));
+
+        assertSame(weapon, store.find(weapon.id()));
+        assertFalse(weapon.corrupted());
+        assertTrue(SocketCustody.isMountedRightNow(weapon));
     }
 }

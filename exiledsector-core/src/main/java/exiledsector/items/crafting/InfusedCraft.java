@@ -100,7 +100,7 @@ public enum InfusedCraft {
 
     private UseVerdict refusal(Item item, String tag, Set<ModifierSlot> inhibited) {
         ItemDefinition definition = item == null ? null : item.definition();
-        UseVerdict itemRefusal = HullItemCraftRefusals.ofItem(item);
+        UseVerdict itemRefusal = HullItemCraftRefusals.ofInfusedItem(item);
         if (definition == null || !itemRefusal.allowed()) {
             return itemRefusal;
         }

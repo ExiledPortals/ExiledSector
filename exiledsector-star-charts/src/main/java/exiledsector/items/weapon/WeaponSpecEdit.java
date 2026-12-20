@@ -117,16 +117,6 @@ public final class WeaponSpecEdit {
         }
     }
 
-    public void raiseAmmoCapacity(float percent) {
-        if (spec.usesAmmo() && spec.getMaxAmmo() > 0) {
-            spec.setMaxAmmo(Math.max(spec.getMaxAmmo() + 1, Math.round(raised(spec.getMaxAmmo(), percent))));
-        }
-    }
-
-    public void raiseAmmoRegeneration(float percent) {
-        spec.setAmmoPerSecond(raised(spec.getAmmoPerSecond(), percent));
-    }
-
     public void addAiHint(AIHints hint) {
         spec.getAIHints().add(hint);
     }

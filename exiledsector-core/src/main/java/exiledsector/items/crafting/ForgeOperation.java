@@ -157,7 +157,7 @@ public enum ForgeOperation {
     }
 
     public ForgeResult forge(Item item, ForgeChoice choice, ForgeInfusions.Source infusion, Random random) {
-        if (!verdict(item, infusion).allowed() || choice == null || !choices(item, infusion).contains(choice)) {
+        if (!verdict(item, infusion).allowed() || choice == null || !choices(item, infusion).contains(choice) || SocketCustody.isMountedRightNow(item)) {
             return null;
         }
         return run(item, choice, infusion, random);

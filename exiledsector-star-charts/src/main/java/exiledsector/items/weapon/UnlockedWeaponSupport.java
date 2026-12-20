@@ -38,6 +38,11 @@ public final class UnlockedWeaponSupport extends BasicItemTypeSupport {
     }
 
     @Override
+    public boolean takesInfusedCrafting(ItemDefinition definition) {
+        return true;
+    }
+
+    @Override
     public ItemRarity fixedRarity(ItemDefinition definition) {
         return definition != null && UnlockedWeaponDefinitions.RARE_ID.equals(definition.id()) ? ItemRarity.RARE : ItemRarity.COMMON;
     }
