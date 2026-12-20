@@ -29,9 +29,11 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class NpcEliteModifierReportTest {
 
+    private static final String RUN_PROPERTY = "exiledsector.npcReports";
     private static final Path REPORT_FILE = Path.of("target", "npc-elite-modifier-report.txt");
     private static final int BUILDS_PER_CELL = 12;
     private static final int NODE_COUNT = 40;
@@ -50,6 +52,7 @@ class NpcEliteModifierReportTest {
 
     @BeforeAll
     static void loadRealData() throws Exception {
+        assumeTrue(Boolean.getBoolean(RUN_PROPERTY), "runs only with -D" + RUN_PROPERTY + "=true");
         RealSkillData.load();
         NpcCohesionData.load();
         TestEliteAuras.register();

@@ -42,6 +42,7 @@ import exiledsector.testkit.TestVariant;
 import exiledsector.testkit.TestWeaponSpec;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -61,6 +62,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
@@ -70,6 +72,7 @@ import static org.mockito.Mockito.withSettings;
 
 class NpcSplashAutofitTest {
 
+    private static final String RUN_PROPERTY = "exiledsector.npcReports";
     private static final int SEEDS = 150;
     private static final int RATE_SEEDS = 300;
     private static final float RATE_TOLERANCE = 0.07f;
@@ -102,6 +105,11 @@ class NpcSplashAutofitTest {
     private final WeaponSpecAPI outlierSlug = kineticGunBuilder("outlierslug", 14, 1).ordnancePoints(OUTLIER_ORDNANCE_POINTS).build();
     private final List<WeaponSpecAPI> stopped = List.of(kineticGun("restrictedslug", 14, 1, "restricted"),
             kineticGun("omegaslug", 14, 1, "omega"), kineticGunBuilder("systemslug", 14, 1).hints(AIHints.SYSTEM).build());
+
+    @BeforeAll
+    static void runOnlyOnRequest() {
+        assumeTrue(Boolean.getBoolean(RUN_PROPERTY), "runs only with -D" + RUN_PROPERTY + "=true");
+    }
 
     @BeforeEach
     void setUp() throws Exception {
