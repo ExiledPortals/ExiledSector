@@ -13,6 +13,9 @@ import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.defense.ArmorCells;
 import exiledsector.skills.skilleffect.fighter.AffinityStrikecraft;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public interface StrikecraftLine {
 
     void apply(ShipAPI strikecraft, ShipAPI carrier, String modId, float value);
@@ -84,8 +87,11 @@ public interface StrikecraftLine {
 
     static StrikecraftLine everyWeapon(UnlockedWeaponCombatLine weaponLine) {
         return (strikecraft, carrier, modId, value) -> {
+            Set<String> installedWeaponIds = new HashSet<>();
             for (WeaponAPI weapon : strikecraft.getAllWeapons()) {
-                weaponLine.install(strikecraft, weapon, value);
+                if (installedWeaponIds.add(weapon.getId())) {
+                    weaponLine.install(strikecraft, weapon, value);
+                }
             }
         };
     }

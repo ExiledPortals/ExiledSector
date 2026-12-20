@@ -2,6 +2,7 @@ package exiledsector.items.lpc;
 
 import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestStats;
@@ -61,6 +62,24 @@ class UnlockedLpcCombatTest {
         assertEquals(1.1f, strikecraft.getMutableStats().getDamageToTargetHullMult().getModifiedValue(), 1e-4f);
         assertEquals(0.9f, strikecraft.getMutableStats().getShieldDamageTakenMult().getModifiedValue(), 1e-4f);
         assertEquals(1f, wingmate.getMutableStats().getDamageToTargetHullMult().getModifiedValue(), 1e-4f);
+    }
+
+    @Test
+    void aWeaponLineIsInstalledOncePerWeaponIdSoTwinWeaponsDoNotDoubleIt() {
+        ShipAPI strikecraft = strikecraftOfWing(UnlockedLpcSpecs.specId("aaa"));
+        WeaponAPI leftGun = mock(WeaponAPI.class);
+        WeaponAPI rightGun = mock(WeaponAPI.class);
+        WeaponAPI bomb = mock(WeaponAPI.class);
+        when(leftGun.getId()).thenReturn("lightmg");
+        when(rightGun.getId()).thenReturn("lightmg");
+        when(bomb.getId()).thenReturn("bomb");
+        when(strikecraft.getAllWeapons()).thenReturn(List.of(leftGun, rightGun, bomb));
+        List<String> installedWeaponIds = new ArrayList<>();
+
+        StrikecraftLine.everyWeapon((ship, weapon, value) -> installedWeaponIds.add(weapon.getId()))
+                .apply(strikecraft, TestShip.ship().build(), "lpc", 10f);
+
+        assertEquals(List.of("lightmg", "bomb"), installedWeaponIds);
     }
 
     @Test
