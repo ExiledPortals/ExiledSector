@@ -9,6 +9,7 @@ import exiledsector.items.weapon.UnlockedWeapon;
 import exiledsector.items.weapon.UnlockedWeaponFitting;
 import exiledsector.items.weapon.UnlockedWeaponFixtures;
 import exiledsector.items.weapon.UnlockedWeaponSpecs;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
@@ -30,6 +31,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class UnlockedItemLoanTest {
 
     @RegisterExtension
