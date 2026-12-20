@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -90,6 +91,15 @@ class PaperStatSheetTest {
         PaperWeapon.Projectile firing = (PaperWeapon.Projectile) weapon.firing();
         assertEquals(mauler.range() * (1f + 0.2f + 0.1f), weapon.range(), TOLERANCE);
         assertEquals(mauler.damagePerShot() * (1f + 0.1f + 0.05f), firing.damagePerProjectile(), TOLERANCE);
+    }
+
+    @Test
+    void hullsWithAPhaseDefenceSlotButNoPhaseCloakDoNotPhase() {
+        for (String hullId : List.of("vanguard", "invictus")) {
+            assertEquals("PHASE", data.hull(hullId).shieldType(), hullId);
+            assertFalse(data.hull(hullId).phase(), hullId);
+        }
+        assertTrue(data.hull("afflictor").phase());
     }
 
     @Test

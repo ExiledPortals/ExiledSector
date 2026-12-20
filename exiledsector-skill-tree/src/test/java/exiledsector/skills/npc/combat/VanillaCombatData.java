@@ -34,6 +34,7 @@ public final class VanillaCombatData {
     private static final String MIRV_BEHAVIOR = "MIRV";
     private static final String LINKED_BARREL_MODE = "LINKED";
     private static final float DEFAULT_WING_RANGE = 4000f;
+    private static final String PHASE_CLOAK_DEFENSE = "phasecloak";
 
     public record HullRow(String hullId, String size, float hitpoints, float armour, float maxFlux, float dissipation, float maxSpeed,
                           String shieldType, float shieldArc, float shieldUpkeep, float shieldEfficiency, float phaseCost, float phaseUpkeep,
@@ -42,7 +43,7 @@ public final class VanillaCombatData {
                           String systemId, String defenseId, float suppliesPerMonth, int fleetPoints, String largestBallisticSlot) {
 
         public boolean phase() {
-            return "PHASE".equals(shieldType);
+            return "PHASE".equals(shieldType) && PHASE_CLOAK_DEFENSE.equals(defenseId);
         }
 
         HullRow withBuiltInMods(List<String> keptBuiltInMods) {

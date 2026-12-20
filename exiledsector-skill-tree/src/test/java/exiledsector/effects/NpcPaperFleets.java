@@ -452,7 +452,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         when(spec.getEngineSpec()).thenReturn(engine);
         ShieldType shieldType = row.shieldType().isEmpty() ? ShieldType.NONE : ShieldType.valueOf(row.shieldType());
         when(spec.getShieldType()).thenReturn(shieldType);
-        when(spec.isPhase()).thenReturn(shieldType == ShieldType.PHASE);
+        when(spec.isPhase()).thenReturn(row.phase());
         ShipHullSpecAPI.ShieldSpecAPI shield = mock(ShipHullSpecAPI.ShieldSpecAPI.class, withSettings().stubOnly());
         when(shield.getType()).thenReturn(shieldType);
         when(shield.getArc()).thenReturn(row.shieldArc());
