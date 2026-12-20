@@ -322,6 +322,10 @@ public class SkillTreeHullMod extends BaseHullMod implements HullModFleetEffect 
         combatPlanFor(ship).advance(ship, amount);
     }
 
+    public static ResolvedTree combatTreeOf(ShipAPI ship) {
+        return combatPlanFor(ship).resolvedTree();
+    }
+
     private static ShipCombatPlan combatPlanFor(ShipAPI ship) {
         Map<String, Object> customData = ship.getCustomData();
         if (customData != null && customData.get(COMBAT_PLAN_KEY) instanceof ShipCombatPlan combatPlan) {

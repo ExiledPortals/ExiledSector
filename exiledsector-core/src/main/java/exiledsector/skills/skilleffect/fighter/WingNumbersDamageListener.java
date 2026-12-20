@@ -34,7 +34,7 @@ final class WingNumbersDamageListener implements DamageTakenModifier {
 
     @Override
     public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        float reductionPercentPerFighter = FighterListenerEffect.carrierValue(carrier, REDUCTION_PERCENT_PER_FIGHTER_KEY);
+        float reductionPercentPerFighter = FighterListenerEffect.strikecraftValue(fighter, carrier, REDUCTION_PERCENT_PER_FIGHTER_KEY);
         if (PhaseEntangledWingsListener.isApplyingSharedDamage() || reductionPercentPerFighter <= 0f) {
             return null;
         }

@@ -463,6 +463,11 @@ public enum FighterSkillEffect implements BackedSkillEffect {
     },
     HARDLIGHT_MARKING_MAX_DAMAGE_PERCENT(HardlightMarking.backing(HardlightMarking.MAX_PERCENT_KEY));
 
+    public static final float SWARM_LINK_RANGE = SwarmLinkListener.RANGE;
+    public static final float SWARM_LINK_MAX_DAMAGE_PERCENT = SwarmLinkListener.MAX_DAMAGE_PERCENT;
+    public static final float DEATH_BURST_RADIUS = CinderBurstListener.BURST_RADIUS;
+    public static final float WING_NUMBERS_MAX_REDUCTION_PERCENT = WingNumbersDamageListener.MAX_REDUCTION_PERCENT;
+
     private static int builtInWingCount(MutableShipStatsAPI stats) {
         if (stats.getVariant() == null || stats.getVariant().getHullSpec() == null || stats.getVariant().getHullSpec().getBuiltInWings() == null) {
             return 0;

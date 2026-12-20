@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.items.unlocked.UnlockedItemReforging;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -110,7 +111,7 @@ class WeaponModifierPoolTest {
         UnlockedWeapon unique = (UnlockedWeapon) store.add(new ItemData("unique_lance", 1L));
         unique.bind("tachyonlance", "aaa");
 
-        UnlockedWeapon became = (UnlockedWeapon) UnlockedWeaponReforging.becomeRare(store, unique, new Random(1L));
+        UnlockedWeapon became = (UnlockedWeapon) UnlockedItemReforging.becomeRare(store, unique, new Random(1L));
 
         assertTrue(became.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals("UW_SPLIT")), became.explicits().toString());
     }

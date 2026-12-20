@@ -314,7 +314,7 @@ public final class StarChartLootSource implements LootSource {
 
     private static boolean shapeable(ItemData item) {
         ItemDefinition definition = item.definition();
-        return definition == null || definition.type() != ItemType.WEAPON;
+        return definition == null || definition.type() != ItemType.WEAPON && definition.type() != ItemType.LPC;
     }
 
     private static ItemData shapedWhereFound(ItemData item, LocationAPI location) {

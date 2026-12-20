@@ -65,6 +65,14 @@ class RefitFiltersCompatTest {
     }
 
     @Test
+    void bothPickersAreChecked() {
+        List<String> missing = RefitFiltersCompat.missingPickerMethods(CompletePicker.class.getName(), "com.fs.starfarer.coreui.refit.NoSuchFighterPicker");
+
+        assertEquals(1, missing.size());
+        assertTrue(missing.get(0).contains("NoSuchFighterPicker"));
+    }
+
+    @Test
     void theTargetNamesItsModAndTestedVersion() {
         assertEquals(List.of(RefitFiltersCompat.MOD_ID), RefitFiltersCompat.TARGET.modIds());
         assertEquals(List.of("4.0.0"), RefitFiltersCompat.TARGET.testedVersions());

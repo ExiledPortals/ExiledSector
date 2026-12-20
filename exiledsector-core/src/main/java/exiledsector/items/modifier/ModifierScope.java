@@ -16,7 +16,8 @@ public enum ModifierScope {
     SECTION_ITEM("hull_item", ItemType.HULL_ITEM, HullItemType.sections()),
     STAR_CHART("star_chart", ItemType.STAR_CHART, List.of()),
     WORMHOLE_ANCHOR("wormhole_anchor", ItemType.WORMHOLE_ANCHOR, List.of()),
-    WEAPON("unlocked_weapon", ItemType.WEAPON, List.of());
+    WEAPON("unlocked_weapon", ItemType.WEAPON, List.of()),
+    LPC("unlocked_lpc", ItemType.LPC, List.of());
 
     private final String id;
     private final ItemType itemType;

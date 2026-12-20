@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.items.unlocked.UnlockedItemLines;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -22,10 +23,10 @@ final class UnlockedWeaponTooltip {
     private UnlockedWeaponTooltip() {
     }
 
-    static void write(WeaponSpecAPI spec, UnlockedWeapon weapon, List<UnlockedWeaponLines.Line> lines) {
+    static void write(WeaponSpecAPI spec, UnlockedWeapon weapon, List<UnlockedItemLines.Line> lines) {
         List<StyledText> paragraphs = new ArrayList<>();
         paragraphs.add(Translation.msg("unlockedWeapon.tooltip.header").arg("rarity", rarityName(weapon.rarity())).styled());
-        for (UnlockedWeaponLines.Line line : lines) {
+        for (UnlockedItemLines.Line line : lines) {
             paragraphs.add(line.effect().description(line.value()));
         }
         Block block = blockOf(paragraphs);

@@ -76,6 +76,26 @@ public interface UnlockedWeaponCombatLine {
         };
     }
 
+    static UnlockedWeaponCombatLine armorDamage() {
+        return damage(UnlockedWeaponDamageListener.ARMOR_KEY);
+    }
+
+    static UnlockedWeaponCombatLine hitConversion(DamageType convertedTo) {
+        return hitMix(UnlockedWeaponHitMixListener.conversionKey(convertedTo));
+    }
+
+    static UnlockedWeaponCombatLine empConversion() {
+        return hitMix(UnlockedWeaponHitMixListener.EMP_CONVERSION_KEY);
+    }
+
+    static UnlockedWeaponCombatLine addedDamage(DamageType addedType) {
+        return hitMix(UnlockedWeaponHitMixListener.addedKey(addedType));
+    }
+
+    static UnlockedWeaponCombatLine addedEmp() {
+        return hitMix(UnlockedWeaponHitMixListener.ADDED_EMP_KEY);
+    }
+
     static UnlockedWeaponCombatLine partialConversion(DamageType convertedTo) {
         UnlockedWeaponCombatLine conversion = hitMix(UnlockedWeaponHitMixListener.conversionKey(convertedTo));
         return (ship, weapon, value) -> {

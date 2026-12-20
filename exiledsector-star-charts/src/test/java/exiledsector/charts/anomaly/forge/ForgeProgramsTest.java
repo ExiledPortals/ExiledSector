@@ -43,8 +43,8 @@ class ForgeProgramsTest {
 
     private static Set<ModifierScope> shippedScopes(ForgeOperation operation) {
         return switch (operation) {
-            case TWICE_CORRUPT -> Set.of(ModifierScope.SECTION_ITEM, ModifierScope.SUBROUTINE, ModifierScope.WEAPON);
-            case EXCISE, PERFECT -> Set.of(ModifierScope.SECTION_ITEM, ModifierScope.WEAPON);
+            case TWICE_CORRUPT -> Set.of(ModifierScope.SECTION_ITEM, ModifierScope.SUBROUTINE, ModifierScope.WEAPON, ModifierScope.LPC);
+            case EXCISE, PERFECT -> Set.of(ModifierScope.SECTION_ITEM, ModifierScope.WEAPON, ModifierScope.LPC);
             case GRAFT, INFUSE, BIOME_INFUSE -> Set.of(ModifierScope.SECTION_ITEM);
         };
     }

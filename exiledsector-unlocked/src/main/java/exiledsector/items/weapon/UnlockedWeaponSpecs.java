@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.items.unlocked.UnlockedItemLines;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
@@ -107,8 +108,8 @@ public final class UnlockedWeaponSpecs {
 
     static void applyModifiers(UnlockedWeapon weapon, WeaponSpecAPI spec) {
         WeaponSpecEdit edit = new WeaponSpecEdit(spec);
-        List<UnlockedWeaponLines.Line> lines = UnlockedWeaponLines.of(weapon);
-        for (UnlockedWeaponLines.Line line : lines.stream().sorted(Comparator.comparingInt(UnlockedWeaponSpecs::specOrder)).toList()) {
+        List<UnlockedItemLines.Line> lines = UnlockedItemLines.of(weapon);
+        for (UnlockedItemLines.Line line : lines.stream().sorted(Comparator.comparingInt(UnlockedWeaponSpecs::specOrder)).toList()) {
             if (line.effect() instanceof WeaponSpecEffect specEffect) {
                 specEffect.applyTo(edit, line.value());
             }
@@ -117,7 +118,7 @@ public final class UnlockedWeaponSpecs {
         UnlockedWeaponTooltip.write(spec, weapon, lines);
     }
 
-    private static int specOrder(UnlockedWeaponLines.Line line) {
+    private static int specOrder(UnlockedItemLines.Line line) {
         return line.effect() instanceof Enum<?> ordered ? ordered.ordinal() : Integer.MAX_VALUE;
     }
 }

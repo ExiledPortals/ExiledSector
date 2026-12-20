@@ -7,7 +7,7 @@ import exiledsector.modifiers.TierRange;
 import java.util.List;
 
 public record ItemTraits(int tier, int quantity, CorruptionOutcome corruption, List<RolledModifier> implicits, boolean mirrored,
-                         CorruptionOutcome twiceCorruption, String baseWeaponId) {
+                         CorruptionOutcome twiceCorruption, String baseSpecId) {
 
     public static final int LOWEST_TIER = 1;
     public static final int HIGHEST_DROP_TIER = 15;
@@ -19,7 +19,7 @@ public record ItemTraits(int tier, int quantity, CorruptionOutcome corruption, L
 
     public ItemTraits {
         implicits = implicits == null ? null : List.copyOf(implicits);
-        baseWeaponId = baseWeaponId == null || baseWeaponId.isEmpty() ? null : baseWeaponId;
+        baseSpecId = baseSpecId == null || baseSpecId.isEmpty() ? null : baseSpecId;
     }
 
     public ItemTraits(int tier, int quantity, CorruptionOutcome corruption, List<RolledModifier> implicits, boolean mirrored,
@@ -39,11 +39,11 @@ public record ItemTraits(int tier, int quantity, CorruptionOutcome corruption, L
         return new ItemTraits(tier, 0, null, null);
     }
 
-    public static ItemTraits ofBaseWeapon(String baseWeaponId) {
-        return new ItemTraits(TierRange.NO_TIER, 0, null, null, false, null, baseWeaponId);
+    public static ItemTraits ofBaseSpec(String baseSpecId) {
+        return new ItemTraits(TierRange.NO_TIER, 0, null, null, false, null, baseSpecId);
     }
 
-    public ItemTraits withBaseWeaponId(String replacementBaseWeaponId) {
-        return new ItemTraits(tier, quantity, corruption, implicits, mirrored, twiceCorruption, replacementBaseWeaponId);
+    public ItemTraits withBaseSpecId(String replacementBaseSpecId) {
+        return new ItemTraits(tier, quantity, corruption, implicits, mirrored, twiceCorruption, replacementBaseSpecId);
     }
 }

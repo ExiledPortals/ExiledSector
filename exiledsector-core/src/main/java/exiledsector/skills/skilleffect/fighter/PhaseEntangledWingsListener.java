@@ -65,7 +65,7 @@ final class PhaseEntangledWingsListener implements DamageTakenModifier, DamageLi
     public String modifyDamageTaken(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
         sharePending = false;
         recipients.clear();
-        float sharedPercent = FighterListenerEffect.carrierValue(carrier, SHARED_PERCENT_KEY);
+        float sharedPercent = FighterListenerEffect.strikecraftValue(fighter, carrier, SHARED_PERCENT_KEY);
         if (applyingSharedDamage || sharedPercent <= 0f || protectedByAnotherMod(fighter)) {
             return null;
         }

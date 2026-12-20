@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.items.unlocked.UnlockedItemDrops;
 import exiledsector.items.unlocked.UnlockedItemIndex;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
@@ -95,11 +96,11 @@ class UnlockedWeaponDropsTest {
                 .put("description", "").put("lines", "").put("source", source).put("rarity", "1");
     }
 
-    private static UnlockedWeaponDrops.Source mounts(Map<String, Integer> weaponMounts) {
-        return new UnlockedWeaponDrops.Source(weaponMounts, "hegemony");
+    private static UnlockedItemDrops.Source mounts(Map<String, Integer> weaponMounts) {
+        return new UnlockedItemDrops.Source(weaponMounts, "hegemony");
     }
 
-    private static List<ItemData> roll(int dropCount, UnlockedWeaponDrops.Source source, ItemChances chances, long seed) {
+    private static List<ItemData> roll(int dropCount, UnlockedItemDrops.Source source, ItemChances chances, long seed) {
         return UnlockedWeaponDrops.roll(dropCount, source, chances, definition -> true, new Random(seed));
     }
 
@@ -107,7 +108,7 @@ class UnlockedWeaponDropsTest {
         Map<ItemRarity, Integer> counts = new EnumMap<>(ItemRarity.class);
         Random random = new Random(7L);
         for (int i = 0; i < DRAWS; i++) {
-            counts.merge(UnlockedWeaponDrops.rollRarity(chances, random), 1, Integer::sum);
+            counts.merge(UnlockedItemDrops.rollRarity(UnlockedWeaponCatalogue.INSTANCE, chances, random), 1, Integer::sum);
         }
         return counts;
     }
@@ -116,8 +117,8 @@ class UnlockedWeaponDropsTest {
     void beforeItemRaritySeventyInAHundredAreCommonTwentyFiveRareAndFiveUnique() {
         Map<ItemRarity, Integer> counts = rarityCounts(ItemChances.BASE);
 
-        assertEquals(0.05f, UnlockedWeaponDrops.uniqueShare(ItemChances.BASE), 1e-6f);
-        assertEquals(0.25f, UnlockedWeaponDrops.rareShare(ItemChances.BASE), 1e-6f);
+        assertEquals(0.05f, UnlockedItemDrops.uniqueShare(UnlockedWeaponCatalogue.INSTANCE, ItemChances.BASE), 1e-6f);
+        assertEquals(0.25f, UnlockedItemDrops.rareShare(UnlockedWeaponCatalogue.INSTANCE, ItemChances.BASE), 1e-6f);
         assertEquals(0.70, counts.get(ItemRarity.COMMON) / (double) DRAWS, 0.015);
         assertEquals(0.25, counts.get(ItemRarity.RARE) / (double) DRAWS, 0.015);
         assertEquals(0.05, counts.get(ItemRarity.UNIQUE) / (double) DRAWS, 0.006);
@@ -127,11 +128,11 @@ class UnlockedWeaponDropsTest {
     void itemRarityRaisesTheRareAndUniqueSharesAndCommonTakesWhatIsLeft() {
         Map<ItemRarity, Integer> counts = rarityCounts(DOUBLED_RARITY);
 
-        assertEquals(0.10f, UnlockedWeaponDrops.uniqueShare(DOUBLED_RARITY), 1e-6f);
-        assertEquals(0.50f, UnlockedWeaponDrops.rareShare(DOUBLED_RARITY), 1e-6f);
+        assertEquals(0.10f, UnlockedItemDrops.uniqueShare(UnlockedWeaponCatalogue.INSTANCE, DOUBLED_RARITY), 1e-6f);
+        assertEquals(0.50f, UnlockedItemDrops.rareShare(UnlockedWeaponCatalogue.INSTANCE, DOUBLED_RARITY), 1e-6f);
         assertEquals(0.40, counts.get(ItemRarity.COMMON) / (double) DRAWS, 0.015);
-        assertEquals(1f, UnlockedWeaponDrops.uniqueShare(CERTAIN_UNIQUE), 1e-6f);
-        assertEquals(0f, UnlockedWeaponDrops.rareShare(CERTAIN_UNIQUE), 1e-6f);
+        assertEquals(1f, UnlockedItemDrops.uniqueShare(UnlockedWeaponCatalogue.INSTANCE, CERTAIN_UNIQUE), 1e-6f);
+        assertEquals(0f, UnlockedItemDrops.rareShare(UnlockedWeaponCatalogue.INSTANCE, CERTAIN_UNIQUE), 1e-6f);
     }
 
     @Test
@@ -154,7 +155,7 @@ class UnlockedWeaponDropsTest {
         assertEquals(5, drops.size());
         for (ItemData drop : drops) {
             assertEquals("unique_hellbore", drop.definitionId());
-            assertEquals("hellbore", drop.traits().baseWeaponId());
+            assertEquals("hellbore", drop.traits().baseSpecId());
         }
     }
 
@@ -166,12 +167,12 @@ class UnlockedWeaponDropsTest {
         Random random = new Random(5L);
 
         for (int i = 0; i < 9000; i++) {
-            picks.merge(UnlockedWeaponDrops.pickUnique("hegemony", definition -> true, random).id(), 1, Integer::sum);
+            picks.merge(UnlockedItemDrops.pickUnique(UnlockedWeaponCatalogue.INSTANCE, "hegemony", definition -> true, random).id(), 1, Integer::sum);
         }
 
         assertFalse(picks.containsKey("unique_site"));
         assertEquals(2.0, picks.get("unique_hegemony") / (double) picks.get("unique_any"), 0.15);
-        assertNull(UnlockedWeaponDrops.pickUnique("hegemony", definition -> false, random));
+        assertNull(UnlockedItemDrops.pickUnique(UnlockedWeaponCatalogue.INSTANCE, "hegemony", definition -> false, random));
     }
 
     @Test
@@ -200,7 +201,7 @@ class UnlockedWeaponDropsTest {
         install();
 
         assertTrue(roll(20, mounts(Map.of("system_gun", 2, "no_drop_gun", 1)), ItemChances.BASE, 1L).isEmpty());
-        assertTrue(roll(20, UnlockedWeaponDrops.Source.NONE, ItemChances.BASE, 1L).isEmpty());
+        assertTrue(roll(20, UnlockedItemDrops.Source.NONE, ItemChances.BASE, 1L).isEmpty());
     }
 
     @Test
@@ -211,7 +212,7 @@ class UnlockedWeaponDropsTest {
 
         for (ItemData drop : roll(400, mounts(Map.of("hellbore", 1)), DOUBLED_RARITY, 11L)) {
             Item preview = drop.preview();
-            assertEquals("hellbore", drop.traits().baseWeaponId());
+            assertEquals("hellbore", drop.traits().baseSpecId());
             (preview.rarity() == ItemRarity.RARE ? rareCounts : commonCounts).add(preview.explicits().size());
         }
 
@@ -231,7 +232,7 @@ class UnlockedWeaponDropsTest {
         assertEquals("lightmortar", preview.baseWeaponId());
         assertNull(preview.weaponUid());
         assertEquals("Light Mortar", preview.displayName().title());
-        assertEquals("lightmortar", ItemData.of(preview).traits().baseWeaponId());
+        assertEquals("lightmortar", ItemData.of(preview).traits().baseSpecId());
     }
 
     @Test
@@ -266,7 +267,7 @@ class UnlockedWeaponDropsTest {
     void aWeaponThatCannotBeStoredStaysInTheLoot() throws Exception {
         install();
         ItemData orphan = roll(1, mounts(Map.of("hellbore", 1)), ItemChances.BASE, 4L).get(0)
-                .withTraits(ItemTraits.ofBaseWeapon("removed_gun"));
+                .withTraits(ItemTraits.ofBaseSpec("removed_gun"));
         CargoStackAPI stack = mock(CargoStackAPI.class);
         when(stack.getSpecialDataIfSpecial()).thenReturn(orphan.toSpecialItem());
         when(stack.getSize()).thenReturn(1f);

@@ -13,6 +13,8 @@ public final class UnresolvedItem extends Item {
     private FrozenDoctrineNodes frozenDoctrineNodes;
     private String baseWeaponId;
     private String weaponUid;
+    private String baseWingId;
+    private String lpcUid;
     private String mountedOnShipId;
 
     public UnresolvedItem(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
@@ -30,12 +32,29 @@ public final class UnresolvedItem extends Item {
         unresolved.keepRolledNodeIds(rolledNodeIds);
         unresolved.keepFrozenDoctrineNodes(frozenDoctrineNodes);
         unresolved.keepWeapon(baseWeaponId, weaponUid, mountedOnShipId);
+        unresolved.keepLpc(baseWingId, lpcUid, mountedOnShipId);
     }
 
     public void keepWeapon(String keptBaseWeaponId, String keptWeaponUid, String keptMountedOnShipId) {
         baseWeaponId = keptBaseWeaponId;
         weaponUid = keptWeaponUid;
         mountedOnShipId = keptMountedOnShipId;
+    }
+
+    public void keepLpc(String keptBaseWingId, String keptLpcUid, String keptMountedOnShipId) {
+        baseWingId = keptBaseWingId;
+        lpcUid = keptLpcUid;
+        if (keptLpcUid != null || mountedOnShipId == null) {
+            mountedOnShipId = keptMountedOnShipId;
+        }
+    }
+
+    public String baseWingId() {
+        return baseWingId;
+    }
+
+    public String lpcUid() {
+        return lpcUid;
     }
 
     public String baseWeaponId() {

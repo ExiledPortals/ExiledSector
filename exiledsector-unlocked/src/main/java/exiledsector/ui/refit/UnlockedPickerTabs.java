@@ -4,25 +4,16 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import com.fs.starfarer.api.loading.WeaponSlotAPI;
-import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
-import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
-import exiledsector.i18n.I18n;
-import exiledsector.i18n.Translation;
-import exiledsector.items.ItemStore;
-import exiledsector.items.modifier.ItemRarity;
-import exiledsector.items.weapon.UnlockedWeapon;
+import exiledsector.items.unlocked.UnlockedItem;
 import exiledsector.items.unlocked.UnlockedItemLoan;
-import exiledsector.items.weapon.UnlockedWeaponFitting;
-import exiledsector.items.weapon.UnlockedWeaponSpecs;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.UiClip;
 import org.lwjgl.opengl.GL11;
@@ -32,18 +23,15 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
+final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
 
     static final float TAB_WIDTH = 120f;
     static final float TAB_HEIGHT = 25f;
     static final float TAB_GAP = 3f;
     static final float EDGE_GAP = 4f;
     static final float FRAME_LINE_WIDTH = 1f;
-    static final String STANDARD_TAB_ID = "exiledSector_weaponPickerStandard";
-    static final String UNLOCKED_TAB_ID = "exiledSector_weaponPickerUnlocked";
-    private static final int UNIQUE_BASE_NAME_LABEL_INDEX = 1;
 
-    private final UnlockedWeaponPicker picker;
+    private final UnlockedPicker picker;
     private final RowFrames rowFrames = new RowFrames();
     private CustomPanelAPI tabsPanel;
     private PositionAPI placement;
@@ -56,19 +44,18 @@ final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
     private float placedForRight = Float.NaN;
     private boolean failed;
 
-    private UnlockedWeaponPickerTabs(UnlockedWeaponPicker picker) {
+    private UnlockedPickerTabs(UnlockedPicker picker) {
         this.picker = picker;
     }
 
     // java:S1181: the picker is a vanilla panel reached by reflection; any failure turns the toggle off instead of breaking the refit screen
     @SuppressWarnings("java:S1181")
-    static UnlockedWeaponPickerTabs attach(UIPanelAPI dialog) {
-        UnlockedWeaponPickerTabs tabs = new UnlockedWeaponPickerTabs(new UnlockedWeaponPicker(dialog));
+    static UnlockedPickerTabs attach(PickerKind kind, UIPanelAPI dialog) {
+        UnlockedPickerTabs tabs = new UnlockedPickerTabs(new UnlockedPicker(kind, dialog));
         try {
-            WeaponSlotAPI slot = tabs.picker.slot();
-            tabs.fittingCount = slot == null ? 0 : UnlockedWeaponSpecs.countFitting(storedWeapons(), slot::weaponFits);
+            tabs.fittingCount = kind.fittingCount(dialog);
             tabs.build();
-            if (UnlockedWeaponPickerMode.unlockedChosen() && tabs.fittingCount > 0) {
+            if (UnlockedPickerMode.unlockedChosen() && tabs.fittingCount > 0) {
                 tabs.show(true);
             }
             tabs.syncTabs();
@@ -78,10 +65,6 @@ final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
         return tabs;
     }
 
-    private static List<UnlockedWeapon> storedWeapons() {
-        return UnlockedItemLoan.stored(ItemStore.get(), PlayerFleet.members(), UnlockedWeaponFitting.INSTANCE);
-    }
-
     private void build() {
         float panelHeight = TAB_HEIGHT * 2f + TAB_GAP;
         tabsPanel = Global.getSettings().createCustom(TAB_WIDTH, panelHeight, this);
@@ -89,10 +72,9 @@ final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
         Color base = Misc.getBasePlayerColor();
         Color dark = Misc.getDarkPlayerColor();
         Color bright = Misc.getBrightPlayerColor();
-        standardTab = element.addAreaCheckbox(I18n.forGameText(() -> Translation.text("unlockedWeapon.refit.standard")), STANDARD_TAB_ID,
-                base, dark, bright, TAB_WIDTH, TAB_HEIGHT, 0f);
-        unlockedTab = element.addAreaCheckbox(I18n.forGameText(() -> Translation.msg("unlockedWeapon.refit.unlocked").arg("count", fittingCount).text()),
-                UNLOCKED_TAB_ID, base, dark, bright, TAB_WIDTH, TAB_HEIGHT, TAB_GAP);
+        PickerKind kind = picker.kind();
+        standardTab = element.addAreaCheckbox(kind.standardTabText(), kind.standardTabId(), base, dark, bright, TAB_WIDTH, TAB_HEIGHT, 0f);
+        unlockedTab = element.addAreaCheckbox(kind.unlockedTabText(fittingCount), kind.unlockedTabId(), base, dark, bright, TAB_WIDTH, TAB_HEIGHT, TAB_GAP);
         tabsPanel.addUIElement(element).inTL(0f, 0f);
         placement = picker.dialog().addComponent(tabsPanel);
         place();
@@ -101,8 +83,8 @@ final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
     @Override
     public void buttonPressed(Object buttonId) {
         if (failed) return;
-        boolean unlockedPressed = UNLOCKED_TAB_ID.equals(buttonId);
-        if (STANDARD_TAB_ID.equals(buttonId) || unlockedPressed) {
+        boolean unlockedPressed = picker.kind().unlockedTabId().equals(buttonId);
+        if (picker.kind().standardTabId().equals(buttonId) || unlockedPressed) {
             boolean unlockedWanted = unlockedPressed && fittingCount > 0;
             pendingUnlocked = unlockedWanted == showingUnlocked ? null : unlockedWanted;
             syncTabs();
@@ -132,7 +114,7 @@ final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
                 boolean unlocked = pendingUnlocked;
                 pendingUnlocked = null;
                 show(unlocked);
-                UnlockedWeaponPickerMode.choose(unlocked);
+                UnlockedPickerMode.choose(unlocked);
                 syncTabs();
             }
             if (showingUnlocked) {
@@ -153,7 +135,7 @@ final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
         CargoAPI cargo = PlayerFleet.cargoOrNull();
         if (cargo == null) return;
         if (unlocked) {
-            UnlockedItemLoan.lend(cargo, UnlockedWeaponFitting.INSTANCE, storedWeapons());
+            picker.kind().lend(cargo);
             showingUnlocked = true;
             picker.rebuild();
             Object list = picker.list();
@@ -173,33 +155,14 @@ final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
         prunedList = list;
         picker.pruneToUnlocked(list);
         rowFrames.clear();
-        Map<String, UnlockedWeapon> weaponsBySpecId = UnlockedItemLoan.bySpecId(ItemStore.get().owned(), UnlockedWeapon.class);
-        for (Object row : UnlockedWeaponPicker.rows(list)) {
-            WeaponSpecAPI spec = UnlockedWeaponPicker.specOf(row);
-            UnlockedWeapon weapon = spec == null ? null : weaponsBySpecId.get(spec.getWeaponId());
-            if (weapon != null && row instanceof UIComponentAPI rowComponent) {
-                dress(row, spec, weapon);
-                rowFrames.add(rowComponent, weapon.rarity().color());
+        Map<String, ? extends UnlockedItem> itemsBySpecId = picker.kind().ownedBySpecId();
+        for (Object row : UnlockedPicker.rows(list)) {
+            String specId = picker.specIdOf(row);
+            UnlockedItem item = specId == null ? null : itemsBySpecId.get(specId);
+            if (item != null && row instanceof UIComponentAPI rowComponent) {
+                picker.kind().dress(row, specId, item);
+                rowFrames.add(rowComponent, item.rarity().color());
             }
-        }
-    }
-
-    private static void dress(Object row, WeaponSpecAPI spec, UnlockedWeapon weapon) throws Throwable {
-        UIPanelAPI content = UnlockedWeaponPicker.contentOf(row);
-        if (content == null) return;
-        List<?> contentChildren = UiReflection.children(content);
-        Color rarityColor = weapon.rarity().color();
-        for (Object child : contentChildren) {
-            if (child instanceof LabelAPI nameLabel && spec.getWeaponName().equals(nameLabel.getText())) {
-                int alpha = nameLabel.getColor() == null ? 255 : nameLabel.getColor().getAlpha();
-                nameLabel.setColor(new Color(rarityColor.getRed(), rarityColor.getGreen(), rarityColor.getBlue(), alpha));
-                break;
-            }
-        }
-        WeaponSpecAPI baseSpec = UnlockedWeaponSpecs.baseSpec(weapon.baseWeaponId());
-        if (weapon.rarity() == ItemRarity.UNIQUE && baseSpec != null && contentChildren.size() > UNIQUE_BASE_NAME_LABEL_INDEX
-                && contentChildren.get(UNIQUE_BASE_NAME_LABEL_INDEX) instanceof LabelAPI baseNameLabel) {
-            baseNameLabel.setText(baseSpec.getWeaponName());
         }
     }
 
@@ -221,7 +184,7 @@ final class UnlockedWeaponPickerTabs extends BaseCustomUIPanelPlugin {
 
     void fail(Throwable e) {
         failed = true;
-        UnlockedWeaponRefitWatcher.GUARD.disable(e);
+        UnlockedRefitWatcher.GUARD.disable(e);
         rowFrames.clear();
         CargoAPI cargo = PlayerFleet.cargoOrNull();
         if (cargo != null) {

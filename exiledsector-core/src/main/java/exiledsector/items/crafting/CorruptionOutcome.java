@@ -25,7 +25,7 @@ public enum CorruptionOutcome {
             MODIFIERS_RANDOMISED, BECAME_RARE);
     public static final List<CorruptionOutcome> SUBROUTINE_OUTCOMES = List.of(NOTHING, IMPLICIT_ADDED, VALUES_RANDOMISED, MODIFIERS_RANDOMISED,
             BECAME_RARE);
-    public static final List<CorruptionOutcome> UNLOCKED_WEAPON_OUTCOMES = List.of(NOTHING, IMPLICIT_ADDED, VALUES_RANDOMISED, MODIFIERS_RANDOMISED,
+    public static final List<CorruptionOutcome> UNLOCKED_ITEM_OUTCOMES = List.of(NOTHING, IMPLICIT_ADDED, VALUES_RANDOMISED, MODIFIERS_RANDOMISED,
             BECAME_RARE);
     public static final List<CorruptionOutcome> TWICE_CORRUPTION_OUTCOMES = List.of(DESTROYED, TWO_IMPLICITS, VALUES_RANDOMISED, BECAME_RARE,
             BECAME_UNIQUE);

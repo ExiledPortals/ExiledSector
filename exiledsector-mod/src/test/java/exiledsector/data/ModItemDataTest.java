@@ -38,6 +38,7 @@ import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.items.starchart.StarChartItems;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.items.lpc.UnlockedLpcEffects;
 import exiledsector.items.weapon.UnlockedWeaponEffects;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
@@ -336,6 +337,7 @@ class ModItemDataTest {
         RealSkillData.load();
         ChartEffects.register();
         UnlockedWeaponEffects.register();
+        UnlockedLpcEffects.register();
         try (TestGame game = TestGame.open()) {
             when(game.settings().getMergedSpreadsheetDataForMod(anyString(), anyString(), anyString()))
                     .thenAnswer(call -> csvRows(call.getArgument(1, String.class)));

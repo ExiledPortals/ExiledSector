@@ -6,7 +6,10 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemUnlock;
+import exiledsector.items.ItemDefinition;
+import exiledsector.items.lpc.UnlockedLpcDrops;
 import exiledsector.items.weapon.UnlockedWeaponDrops;
+import exiledsector.loot.FleetFittings;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.DropOrigin;
 import exiledsector.loot.Loot;
@@ -16,8 +19,10 @@ import exiledsector.loot.LootSources;
 import exiledsector.loot.OutsideChartShare;
 import org.apache.log4j.Logger;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public final class UnlockedItemLootSource implements LootSource {
 
@@ -39,15 +44,22 @@ public final class UnlockedItemLootSource implements LootSource {
 
     public static Loot battleDrops(BattleLoot battle) {
         SectorAPI sector = Global.getSector();
-        if (!battle.playerWon() || sector == null || !UnlockedItemsSettings.dropsOpen(sector) || !ItemUnlock.available(ItemType.WEAPON, sector)) {
+        if (!battle.playerWon() || sector == null || !UnlockedItemsSettings.dropsOpen(sector)) {
             return Loot.NONE;
         }
         try {
-            List<ItemData> weapons = UnlockedWeaponDrops.rollBattle(battle.losses().fleetFittings(LootSources::fleetLootRules), OutsideChartShare.current(),
-                    definition -> ItemUnlock.canDrop(definition, sector), battle.independentRandom());
-            return weapons.isEmpty() ? Loot.NONE : new Loot(weapons, List.of(), Map.of());
+            List<FleetFittings> defeatedFleets = battle.losses().fleetFittings(LootSources::fleetLootRules);
+            Predicate<ItemDefinition> uniqueAllowed = definition -> ItemUnlock.canDrop(definition, sector);
+            List<ItemData> drops = new ArrayList<>();
+            if (ItemUnlock.available(ItemType.WEAPON, sector)) {
+                drops.addAll(UnlockedWeaponDrops.rollBattle(defeatedFleets, OutsideChartShare.current(), uniqueAllowed, battle.independentRandom()));
+            }
+            if (ItemUnlock.available(ItemType.LPC, sector)) {
+                drops.addAll(UnlockedLpcDrops.rollBattle(defeatedFleets, OutsideChartShare.current(), uniqueAllowed, battle.independentRandom()));
+            }
+            return drops.isEmpty() ? Loot.NONE : new Loot(drops, List.of(), Map.of());
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Rolling DRM-unlocked weapon drops failed", e);
+            LOG.error("[ExiledSector] Rolling DRM-unlocked item drops failed", e);
             return Loot.NONE;
         }
     }

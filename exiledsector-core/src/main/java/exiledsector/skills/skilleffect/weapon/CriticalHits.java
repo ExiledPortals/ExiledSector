@@ -114,7 +114,7 @@ public final class CriticalHits {
 
     static MutableShipStatsAPI chanceAndMultiplierStats(ShipAPI dealer) {
         ShipAPI carrier = dealer.isFighter() ? CombatQueries.carrierOf(dealer) : null;
-        if (carrier != null && flagged(carrier.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY)) {
+        if (carrier != null && (flagged(carrier.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY) || flagged(dealer.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY))) {
             return carrier.getMutableStats();
         }
         return dealer.getMutableStats();
@@ -126,7 +126,8 @@ public final class CriticalHits {
             return null;
         }
         MutableShipStatsAPI carrierStats = carrier.getMutableStats();
-        return flagged(carrierStats, STRIKECRAFT_ADD_CARRIER_KEY) && !flagged(carrierStats, STRIKECRAFT_USE_CARRIER_KEY) ? carrierStats : null;
+        boolean usesCarrier = flagged(carrierStats, STRIKECRAFT_USE_CARRIER_KEY) || flagged(dealer.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY);
+        return flagged(carrierStats, STRIKECRAFT_ADD_CARRIER_KEY) && !usesCarrier ? carrierStats : null;
     }
 
     static boolean hasLuckyChance(MutableShipStatsAPI stats) {

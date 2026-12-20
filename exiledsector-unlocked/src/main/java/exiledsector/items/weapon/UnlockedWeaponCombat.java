@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.items.unlocked.UnlockedItemLines;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
@@ -49,14 +50,14 @@ public final class UnlockedWeaponCombat implements ShipEffectSource {
             String weaponUid = UnlockedWeaponSpecs.uidOf(weapon.getId());
             UnlockedWeapon record = weaponUid == null ? null : lookedUp.computeIfAbsent(weaponUid, weaponsByUid);
             if (record != null) {
-                installLines(ship, weapon, UnlockedWeaponLines.of(record));
+                installLines(ship, weapon, UnlockedItemLines.of(record));
             }
         }
         ship.setCustomData(INSTALLED_KEY, Boolean.TRUE);
     }
 
-    private static void installLines(ShipAPI ship, WeaponAPI weapon, List<UnlockedWeaponLines.Line> lines) {
-        for (UnlockedWeaponLines.Line line : lines) {
+    private static void installLines(ShipAPI ship, WeaponAPI weapon, List<UnlockedItemLines.Line> lines) {
+        for (UnlockedItemLines.Line line : lines) {
             if (line.effect() instanceof UnlockedWeaponModifier modifier && modifier.combatLine() != null) {
                 modifier.combatLine().install(ship, weapon, line.value());
             }

@@ -46,8 +46,8 @@ final class SwarmLinkListener {
     }
 
     void refresh(SwarmLinkCensus census) {
-        float percentPerStrikecraft = FighterListenerEffect.carrierValue(carrier, DAMAGE_PERCENT_PER_STRIKECRAFT_KEY);
-        float maxDamagePercent = maxDamagePercent(FighterListenerEffect.carrierValue(carrier, MAX_DAMAGE_FLAT_KEY));
+        float percentPerStrikecraft = FighterListenerEffect.strikecraftValue(fighter, carrier, DAMAGE_PERCENT_PER_STRIKECRAFT_KEY);
+        float maxDamagePercent = maxDamagePercent(FighterListenerEffect.strikecraftValue(fighter, carrier, MAX_DAMAGE_FLAT_KEY));
         int nearbyStrikecraft = CombatQueries.isAliveNotHulk(fighter)
                 ? census.strikecraftNear(fighter, RANGE, strikecraftNeededToReachCap(percentPerStrikecraft, maxDamagePercent)) : 0;
         swarmDamage.apply(fighter.getMutableStats(), DAMAGE_MOD_ID, damagePercent(percentPerStrikecraft, nearbyStrikecraft, maxDamagePercent));

@@ -19,12 +19,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class UnlockedWeaponRefitWatcherTest {
+class UnlockedRefitWatcherTest {
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
 
-    private final UnlockedWeaponRefitWatcher watcher = new UnlockedWeaponRefitWatcher();
+    private final UnlockedRefitWatcher watcher = new UnlockedRefitWatcher();
     private CargoAPI cargo;
     private CargoStackAPI token;
 
@@ -45,22 +45,22 @@ class UnlockedWeaponRefitWatcherTest {
     @Test
     void leavingTheRefitScreenTakesTokensBackAndForgetsTheChosenList() {
         showTab(CoreUITabId.REFIT);
-        UnlockedWeaponPickerMode.choose(true);
+        UnlockedPickerMode.choose(true);
 
         showTab(CoreUITabId.FLEET);
 
         verify(cargo).removeStack(token);
-        assertFalse(UnlockedWeaponPickerMode.unlockedChosen());
+        assertFalse(UnlockedPickerMode.unlockedChosen());
     }
 
     @Test
     void theChosenListStaysWhileTheRefitScreenIsOpen() {
         showTab(CoreUITabId.REFIT);
-        UnlockedWeaponPickerMode.choose(true);
+        UnlockedPickerMode.choose(true);
 
         showTab(CoreUITabId.REFIT);
 
-        assertTrue(UnlockedWeaponPickerMode.unlockedChosen());
+        assertTrue(UnlockedPickerMode.unlockedChosen());
         verify(cargo, never()).removeStack(token);
     }
 
@@ -73,11 +73,11 @@ class UnlockedWeaponRefitWatcherTest {
 
     @Test
     void theWatcherIsRegisteredOncePerSector() {
-        when(game.sector().hasTransientScript(UnlockedWeaponRefitWatcher.class)).thenReturn(false, true);
+        when(game.sector().hasTransientScript(UnlockedRefitWatcher.class)).thenReturn(false, true);
 
-        UnlockedWeaponRefitWatcher.register(game.sector());
-        UnlockedWeaponRefitWatcher.register(game.sector());
+        UnlockedRefitWatcher.register(game.sector());
+        UnlockedRefitWatcher.register(game.sector());
 
-        verify(game.sector()).addTransientScript(any(UnlockedWeaponRefitWatcher.class));
+        verify(game.sector()).addTransientScript(any(UnlockedRefitWatcher.class));
     }
 }

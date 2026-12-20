@@ -5,12 +5,13 @@ import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.items.unlocked.SpecCondition;
+import exiledsector.items.unlocked.SpecRequirements;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 
-public enum WeaponCondition {
+public enum WeaponCondition implements SpecCondition<WeaponSpecAPI> {
 
     MISSILE("missile", spec -> spec.getType() == WeaponType.MISSILE),
     BALLISTIC("ballistic", spec -> spec.getType() == WeaponType.BALLISTIC),
@@ -39,24 +40,17 @@ public enum WeaponCondition {
         this.test = test;
     }
 
+    @Override
     public String id() {
         return id;
     }
 
+    @Override
     public boolean holdsFor(WeaponSpecAPI spec) {
         return spec != null && test.test(spec);
     }
 
-    public static WeaponCondition byIdOrNull(String conditionId) {
-        for (WeaponCondition condition : values()) {
-            if (condition.id.equals(conditionId)) {
-                return condition;
-            }
-        }
-        return null;
-    }
-
-    public static List<String> ids() {
-        return Arrays.stream(values()).map(WeaponCondition::id).toList();
+    public static SpecRequirements<WeaponSpecAPI> parse(String requirementsText) {
+        return SpecRequirements.parse(requirementsText, List.of(values()), "weapon");
     }
 }

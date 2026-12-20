@@ -38,7 +38,7 @@ abstract class StrikecraftDeathBurst implements HullDamageAboutToBeTakenListener
     abstract void showBurst(CombatEngineAPI engine, ShipAPI fighter, Vector2f burstPoint);
 
     private void burst() {
-        float damage = FighterListenerEffect.carrierValue(carrier, damageKey);
+        float damage = FighterListenerEffect.strikecraftValue(fighter, carrier, damageKey);
         CombatEngineAPI engine = Global.getCombatEngine();
         if (damage <= 0f || engine == null) {
             return;

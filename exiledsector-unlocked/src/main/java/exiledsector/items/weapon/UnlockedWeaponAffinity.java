@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.items.unlocked.UnlockedItemLines;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.ExiledSector;
 import exiledsector.effects.ShipEffectContext;
@@ -79,7 +80,7 @@ public final class UnlockedWeaponAffinity implements ShipEffectSource {
 
     private static List<SkillTypeEffect> affinityEffects(UnlockedWeapon record) {
         List<SkillTypeEffect> effects = new ArrayList<>();
-        for (UnlockedWeaponLines.Line line : UnlockedWeaponLines.of(record)) {
+        for (UnlockedItemLines.Line line : UnlockedItemLines.of(record)) {
             if (line.effect() instanceof UnlockedWeaponModifier modifier) {
                 for (SkillEffect shipEffect : modifier.shipEffects()) {
                     effects.add(new SkillTypeEffect(shipEffect, line.value()));

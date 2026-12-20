@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.items.unlocked.UnlockedItemReforging;
 import exiledsector.TestCsv;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
@@ -115,16 +116,16 @@ class UnlockedWeaponCorruptionTest {
         UnlockedWeaponPools.withoutUniques();
 
         assertFalse(twiceCorruptionOutcomes(UnlockedWeaponDefinitions.COMMON_ID).contains(CorruptionOutcome.BECAME_UNIQUE));
-        assertNull(UnlockedWeaponReforging.becomeUnique(store, common("aaa", prefix(0)), new Random(1L), ANY_UNIQUE));
+        assertNull(UnlockedItemReforging.becomeUnique(store, common("aaa", prefix(0)), new Random(1L), ANY_UNIQUE));
     }
 
     @Test
     void becomingUniqueOnlyPicksAllowedUniquesOfTheSameBaseWeapon() {
         UnlockedWeapon foreign = unique(UnlockedWeaponPools.FOREIGN_UNIQUE, "aaa");
-        assertNull(UnlockedWeaponReforging.becomeUnique(store, foreign, new Random(1L), ANY_UNIQUE));
-        assertNull(UnlockedWeaponReforging.becomeUnique(store, common("bbb", prefix(0)), new Random(1L), definition -> false));
+        assertNull(UnlockedItemReforging.becomeUnique(store, foreign, new Random(1L), ANY_UNIQUE));
+        assertNull(UnlockedItemReforging.becomeUnique(store, common("bbb", prefix(0)), new Random(1L), definition -> false));
 
-        UnlockedWeapon became = (UnlockedWeapon) UnlockedWeaponReforging.becomeUnique(store, unique(UNIQUE, "ccc"), new Random(1L), ANY_UNIQUE);
+        UnlockedWeapon became = (UnlockedWeapon) UnlockedItemReforging.becomeUnique(store, unique(UNIQUE, "ccc"), new Random(1L), ANY_UNIQUE);
 
         assertEquals(OTHER_UNIQUE, became.definitionId());
         assertEquals(BASE_WEAPON, became.baseWeaponId());
@@ -136,7 +137,7 @@ class UnlockedWeaponCorruptionTest {
     void aCommonBecomesRareWithTwoMoreModifiers() {
         UnlockedWeapon weapon = common("aaa", prefix(0));
 
-        UnlockedWeapon became = (UnlockedWeapon) UnlockedWeaponReforging.becomeRare(store, weapon, new Random(1L));
+        UnlockedWeapon became = (UnlockedWeapon) UnlockedItemReforging.becomeRare(store, weapon, new Random(1L));
 
         assertEquals(UnlockedWeaponDefinitions.RARE_ID, became.definitionId());
         assertEquals(ItemRarity.RARE, became.rarity());
@@ -150,7 +151,7 @@ class UnlockedWeaponCorruptionTest {
     void aRareBecomesCommonKeepingOnePrefixAndOneSuffix() {
         UnlockedWeapon weapon = rare("aaa", prefix(0), prefix(1), suffix(0), suffix(1));
 
-        UnlockedWeapon became = (UnlockedWeapon) UnlockedWeaponReforging.becomeRare(store, weapon, new Random(1L));
+        UnlockedWeapon became = (UnlockedWeapon) UnlockedItemReforging.becomeRare(store, weapon, new Random(1L));
 
         assertEquals(UnlockedWeaponDefinitions.COMMON_ID, became.definitionId());
         assertEquals(ItemRarity.COMMON, became.rarity());
@@ -161,7 +162,7 @@ class UnlockedWeaponCorruptionTest {
     void aRareWithOnlyPrefixesBecomesCommonKeepingTwoPrefixes() {
         UnlockedWeapon weapon = rare("aaa", prefix(0), prefix(1));
 
-        UnlockedWeapon became = (UnlockedWeapon) UnlockedWeaponReforging.becomeRare(store, weapon, new Random(1L));
+        UnlockedWeapon became = (UnlockedWeapon) UnlockedItemReforging.becomeRare(store, weapon, new Random(1L));
 
         assertEquals(List.of(prefix(0), prefix(1)), became.explicits());
     }
@@ -171,7 +172,7 @@ class UnlockedWeaponCorruptionTest {
         for (int seed = 0; seed < 20; seed++) {
             UnlockedWeapon weapon = unique(UNIQUE, "u" + seed);
 
-            UnlockedWeapon became = (UnlockedWeapon) UnlockedWeaponReforging.becomeRare(store, weapon, new Random(seed));
+            UnlockedWeapon became = (UnlockedWeapon) UnlockedItemReforging.becomeRare(store, weapon, new Random(seed));
 
             assertEquals(UnlockedWeaponDefinitions.RARE_ID, became.definitionId());
             assertEquals(BASE_WEAPON, became.baseWeaponId());

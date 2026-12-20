@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.fighter;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.util.DynamicStatsAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
@@ -14,6 +15,16 @@ record FighterListenerEffect<T>(String magnitudeKey, Class<T> listenerType, BiFu
 
     static float carrierValue(ShipAPI carrier, String magnitudeKey) {
         return carrier == null ? 0f : carrier.getMutableStats().getDynamic().getValue(magnitudeKey, 0f);
+    }
+
+    static float strikecraftValue(ShipAPI strikecraft, ShipAPI carrier, String magnitudeKey) {
+        return carrierValue(carrier, magnitudeKey) + ownValue(strikecraft, magnitudeKey);
+    }
+
+    private static float ownValue(ShipAPI strikecraft, String magnitudeKey) {
+        MutableShipStatsAPI strikecraftStats = strikecraft == null ? null : strikecraft.getMutableStats();
+        DynamicStatsAPI dynamicStats = strikecraftStats == null ? null : strikecraftStats.getDynamic();
+        return dynamicStats == null ? 0f : dynamicStats.getValue(magnitudeKey, 0f);
     }
 
     @Override

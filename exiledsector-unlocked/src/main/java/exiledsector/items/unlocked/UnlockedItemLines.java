@@ -1,4 +1,4 @@
-package exiledsector.items.weapon;
+package exiledsector.items.unlocked;
 
 import exiledsector.items.modifier.SlottedRoll;
 import exiledsector.modifiers.ModifierEffect;
@@ -8,19 +8,19 @@ import exiledsector.modifiers.ScaleContext;
 import java.util.ArrayList;
 import java.util.List;
 
-final class UnlockedWeaponLines {
+public final class UnlockedItemLines {
 
-    record Line(SlottedRoll roll, ModifierEffect effect, float value) {
+    public record Line(SlottedRoll roll, ModifierEffect effect, float value) {
     }
 
-    private UnlockedWeaponLines() {
+    private UnlockedItemLines() {
     }
 
-    static List<Line> of(UnlockedWeapon weapon) {
-        ModifierEffects effects = weapon.modifierEffects();
-        ScaleContext context = weapon.scaleContext(null);
+    public static List<Line> of(UnlockedItem item) {
+        ModifierEffects effects = item.modifierEffects();
+        ScaleContext context = item.scaleContext(null);
         List<Line> lines = new ArrayList<>();
-        for (SlottedRoll slottedRoll : weapon.rolls()) {
+        for (SlottedRoll slottedRoll : item.rolls()) {
             ModifierEffect effect = slottedRoll.roll().effect(effects);
             if (effect != null) {
                 float rolledMagnitude = slottedRoll.roll().magnitude();

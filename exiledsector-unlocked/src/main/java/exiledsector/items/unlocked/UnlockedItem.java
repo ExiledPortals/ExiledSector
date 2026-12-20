@@ -29,6 +29,8 @@ public abstract class UnlockedItem extends Item {
 
     public abstract PrivateFitting<?> fitting();
 
+    public abstract UnlockedCatalogue catalogue();
+
     public String specId() {
         return uid() == null ? null : fitting().family().specId(uid());
     }

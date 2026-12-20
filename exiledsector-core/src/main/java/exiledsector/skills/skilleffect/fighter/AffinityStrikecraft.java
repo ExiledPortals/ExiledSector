@@ -33,9 +33,12 @@ public final class AffinityStrikecraft {
     }
 
     public static void apply(ShipAPI fighter, List<EffectContribution> contributions) {
-        if (!granted(contributions)) {
-            return;
+        if (granted(contributions)) {
+            applyGranted(fighter, contributions);
         }
+    }
+
+    public static void applyGranted(ShipAPI fighter, List<EffectContribution> contributions) {
         List<CarriedBonus> carried = carriedBonuses(contributions);
         if (carried.isEmpty()) {
             return;

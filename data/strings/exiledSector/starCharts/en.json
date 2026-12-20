@@ -87,6 +87,7 @@
     "chart.dropType.FEEDSTOCK": "Nanite Feedstock",
     "chart.dropType.CATALYST": "Atlas Catalysts",
     "chart.dropType.UNLOCKED_WEAPON": "DRM-unlocked weapons",
+    "chart.dropType.UNLOCKED_LPC": "DRM-unlocked LPCs",
     "chart.dropType.WEAPON": "Weapons and strikecraft wings",
     "chart.dropType.RESOURCE": "Commodities",
     "chart.dropType.BLUEPRINT": "Blueprints and modspecs",

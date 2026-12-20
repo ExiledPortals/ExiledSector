@@ -1,0 +1,150 @@
+package exiledsector.items.lpc;
+
+import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.items.Item;
+import exiledsector.items.ItemData;
+import exiledsector.items.ItemDefinition;
+import exiledsector.items.ItemStore;
+import exiledsector.items.ItemType;
+import exiledsector.items.crafting.ItemCrafting;
+import exiledsector.items.crafting.ItemDisassembly;
+import exiledsector.items.crafting.material.CraftingMaterialFamilies;
+import exiledsector.items.crafting.material.CraftingMaterials;
+import exiledsector.items.crafting.material.Nanoswarm;
+import exiledsector.items.crafting.material.TestCraftingMaterials;
+import exiledsector.items.custody.SocketCustody;
+import exiledsector.items.modifier.ItemRarity;
+import exiledsector.items.modifier.RolledLine;
+import exiledsector.items.modifier.RolledModifier;
+import exiledsector.items.unlocked.UnlockedItemReforging;
+import exiledsector.modifiers.ModifierSlot;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
+import exiledsector.testkit.TestVariant;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.function.Predicate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
+
+class UnlockedLpcCraftingTest {
+
+    private static final Predicate<ItemDefinition> ANY_UNIQUE = definition -> true;
+    private static final String BASE_WING = "talon_wing";
+
+    @RegisterExtension
+    final TestGame game = TestGame.inCampaign();
+
+    private final ItemStore store = new ItemStore();
+
+    private static JSONObject row(String modifierId, String affix, String lines) throws Exception {
+        return new JSONObject().put("id", modifierId).put("affix", affix).put("scopes", "unlocked_lpc").put("lines", lines)
+                .put("name", "").put("tags", "strikecraft").put("weight", "500").put("requires", "");
+    }
+
+    @BeforeEach
+    void install() throws Exception {
+        UnlockedLpcFixtures.install(FakeWingSpec.wing(BASE_WING, WingRole.INTERCEPTOR));
+        UnlockedLpcEffects.register();
+        LpcModifierPool.register(new JSONArray()
+                .put(row("UL_DAMAGE", "prefix", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT:5:10"))
+                .put(row("UL_SPEED", "prefix", "UNLOCKED_LPC_TOP_SPEED_PERCENT:5:10"))
+                .put(row("UL_ARMOR", "prefix", "UNLOCKED_LPC_ARMOR_PERCENT:10:20"))
+                .put(row("UL_REFIT", "suffix", "UNLOCKED_LPC_REFIT_TIME_MULT:5:10"))
+                .put(row("UL_RANGE", "suffix", "UNLOCKED_LPC_ENGAGEMENT_RANGE_FLAT:200:400"))
+                .put(row("UL_COST", "suffix", "UNLOCKED_LPC_ORDNANCE_POINT_COST_FLAT:1:3")));
+        UnlockedLpcDefinitions.register(new JSONArray());
+        UnlockedLpcs.extendNanoswarms();
+    }
+
+    private UnlockedLpc lpc(String definitionId, String lpcUid, RolledModifier... modifiers) {
+        UnlockedLpc lpc = (UnlockedLpc) store.add(new ItemData(definitionId, 1L));
+        lpc.bind(BASE_WING, lpcUid);
+        lpc.replaceExplicits(List.of(modifiers));
+        UnlockedLpcSpecs.track(lpc);
+        return lpc;
+    }
+
+    private static RolledModifier prefix(String modifierId, String effectName) {
+        return new RolledModifier(modifierId, ModifierSlot.PREFIX, List.of(new RolledLine(effectName, 5f)));
+    }
+
+    private static CraftingMaterials materialsHolding(Nanoswarm nanoswarm) {
+        Map<String, Integer> storedCounts = new HashMap<>();
+        storedCounts.put(nanoswarm.itemId(), 5);
+        return TestCraftingMaterials.stored(storedCounts);
+    }
+
+    private Item use(Nanoswarm nanoswarm, Item item, long seed) {
+        return ItemCrafting.use(nanoswarm, item, materialsHolding(nanoswarm), store, new Random(seed), ANY_UNIQUE, Set.of());
+    }
+
+    @Test
+    void everyNanoswarmWorksOnLpcsAndTheyTakeForgeProgramsAndInfusedCrafting() {
+        for (Nanoswarm nanoswarm : Nanoswarm.values()) {
+            assertTrue(CraftingMaterialFamilies.appliesTo(nanoswarm, ItemType.LPC), nanoswarm.name());
+        }
+        assertTrue(UnlockedLpcSupport.INSTANCE.takesForgePrograms());
+        assertTrue(UnlockedLpcSupport.INSTANCE.takesInfusedCrafting(null));
+    }
+
+    @Test
+    void augmentationStopsAtTheCommonCap() {
+        UnlockedLpc common = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
+
+        assertNotNull(use(Nanoswarm.AUGMENTATION, common, 1L));
+        assertEquals(2, common.explicits().size());
+        assertFalse(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, common, ANY_UNIQUE));
+    }
+
+    @Test
+    void aCommonLpcCorruptedIntoRareGainsTwoModifiersAndKeepsItsWingAndUid() {
+        UnlockedLpc common = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
+
+        UnlockedLpc rare = (UnlockedLpc) UnlockedItemReforging.becomeRare(store, common, new Random(2L));
+
+        assertEquals(ItemRarity.RARE, rare.rarity());
+        assertEquals(3, rare.explicits().size());
+        assertEquals(BASE_WING, rare.baseWingId());
+        assertEquals("aaa", rare.lpcUid());
+    }
+
+    @Test
+    void specLinesReachThePrivateWing() {
+        UnlockedLpc lpc = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa",
+                new RolledModifier("UL_COST", ModifierSlot.SUFFIX, List.of(new RolledLine("UNLOCKED_LPC_ORDNANCE_POINT_COST_FLAT", 3f))));
+
+        assertEquals(7f, UnlockedLpcSpecs.spec(lpc.lpcUid()).getOpCost(null));
+        assertEquals(10f, UnlockedLpcSpecs.baseSpec(BASE_WING).getOpCost(null));
+    }
+
+    @Test
+    void anLpcFittedInAnOwnedCarriersBayIsNeitherDisassembledNorCorrupted() {
+        UnlockedLpc lpc = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
+        ShipVariantAPI carrier = TestVariant.variant().wings(lpc.specId()).build();
+        FleetMemberAPI ship = TestMember.member("carrier").variant(carrier).build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(ship));
+
+        assertEquals(0, ItemDisassembly.disassemble(lpc, TestCraftingMaterials.stored(new HashMap<>()), store, Map.of()));
+        assertNull(use(Nanoswarm.CORRUPTION, lpc, 1L));
+        assertSame(lpc, store.find(lpc.id()));
+        assertTrue(SocketCustody.isMountedRightNow(lpc));
+    }
+}

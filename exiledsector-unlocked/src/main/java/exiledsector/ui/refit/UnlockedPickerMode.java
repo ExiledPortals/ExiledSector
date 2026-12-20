@@ -1,10 +1,10 @@
 package exiledsector.ui.refit;
 
-final class UnlockedWeaponPickerMode {
+final class UnlockedPickerMode {
 
     private static boolean unlockedChosen;
 
-    private UnlockedWeaponPickerMode() {
+    private UnlockedPickerMode() {
     }
 
     static boolean unlockedChosen() {

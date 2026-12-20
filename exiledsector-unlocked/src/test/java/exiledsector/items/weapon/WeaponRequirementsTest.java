@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.items.unlocked.SpecRequirements;
 import exiledsector.testkit.TestWeaponSpec;
 import org.junit.jupiter.api.Test;
 
@@ -19,14 +20,14 @@ class WeaponRequirementsTest {
 
     @Test
     void everyListedConditionMustHoldAndNotNegatesOne() {
-        WeaponRequirements requirements = WeaponRequirements.parse("ballistic;projectile;not small");
+        SpecRequirements<WeaponSpecAPI> requirements = WeaponCondition.parse("ballistic;projectile;not small");
         WeaponSpecAPI mediumGun = TestWeaponSpec.weapon("medium_gun").size(WeaponSize.MEDIUM).build();
         WeaponSpecAPI smallGun = TestWeaponSpec.weapon("small_gun").size(WeaponSize.SMALL).build();
         WeaponSpecAPI mediumBeam = TestWeaponSpec.weapon("medium_beam").size(WeaponSize.MEDIUM).type(WeaponType.ENERGY).beam().build();
 
-        assertEquals(List.of(new WeaponRequirements.Requirement(WeaponCondition.BALLISTIC, false),
-                new WeaponRequirements.Requirement(WeaponCondition.PROJECTILE, false),
-                new WeaponRequirements.Requirement(WeaponCondition.SMALL, true)), requirements.requirements());
+        assertEquals(List.of(new SpecRequirements.Requirement<>(WeaponCondition.BALLISTIC, false),
+                new SpecRequirements.Requirement<>(WeaponCondition.PROJECTILE, false),
+                new SpecRequirements.Requirement<>(WeaponCondition.SMALL, true)), requirements.requirements());
         assertTrue(requirements.allow(mediumGun));
         assertFalse(requirements.allow(smallGun));
         assertFalse(requirements.allow(mediumBeam));
@@ -34,12 +35,12 @@ class WeaponRequirementsTest {
 
     @Test
     void anUnknownConditionIsRefusedAndAnEmptyColumnRequiresNothing() {
-        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> WeaponRequirements.parse("ballistic;laser"));
+        IllegalArgumentException refused = assertThrows(IllegalArgumentException.class, () -> WeaponCondition.parse("ballistic;laser"));
 
         assertTrue(refused.getMessage().contains("laser"));
-        assertEquals(WeaponRequirements.NONE, WeaponRequirements.parse(""));
-        assertTrue(WeaponRequirements.NONE.allow(TestWeaponSpec.weapon("any_gun").build()));
-        assertFalse(WeaponRequirements.parse("beam").allow(null));
+        assertTrue(WeaponCondition.parse("").isEmpty());
+        assertTrue(WeaponCondition.parse("").allow(TestWeaponSpec.weapon("any_gun").build()));
+        assertFalse(WeaponCondition.parse("beam").allow(null));
     }
 
     @Test
@@ -60,6 +61,6 @@ class WeaponRequirementsTest {
         WeaponSpecAPI rocket = TestWeaponSpec.weapon("rocket").type(WeaponType.MISSILE).missile(50f).build();
 
         assertTrue(WeaponCondition.MISSILE.holdsFor(rocket));
-        assertThrows(IllegalArgumentException.class, () -> WeaponRequirements.parse("guided"));
+        assertThrows(IllegalArgumentException.class, () -> WeaponCondition.parse("guided"));
     }
 }

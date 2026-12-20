@@ -154,6 +154,10 @@ public final class ItemModifiers {
                 throw new IllegalArgumentException(modifier.id() + " gives " + line.effectName() + " hull size values, but rolls on "
                         + ModifierScope.WEAPON.id() + ", whose values are small/medium/large");
             }
+            if (line.scalesWithHullSize() && scopes.contains(ModifierScope.LPC)) {
+                throw new IllegalArgumentException(modifier.id() + " gives " + line.effectName() + " hull size values, but rolls on "
+                        + ModifierScope.LPC.id() + ", whose values are one range for every wing");
+            }
         }
     }
 

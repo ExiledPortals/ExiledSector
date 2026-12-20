@@ -10,14 +10,23 @@ public final class RefitFiltersCompat {
     public static final String MOD_ID = "refitfilters";
     public static final List<String> TESTED_VERSIONS = List.of("4.0.0");
     public static final String PICKER_CLASS = "com.fs.starfarer.coreui.refit.WeaponPickerDialog";
+    public static final String FIGHTER_PICKER_CLASS = "com.fs.starfarer.coreui.refit.FighterPickerDialog";
     public static final List<String> PICKER_METHODS = List.of("notifyFilterChanged", "updateYPosition", "getInnerPanel", "getSlotButton");
     public static final CompatTarget TARGET = new CompatTarget("Refit Filters", List.of(MOD_ID), TESTED_VERSIONS,
-            () -> missingPickerMethods(PICKER_CLASS));
+            () -> missingPickerMethods(PICKER_CLASS, FIGHTER_PICKER_CLASS));
 
     private RefitFiltersCompat() {
     }
 
-    static List<String> missingPickerMethods(String pickerClassName) {
+    static List<String> missingPickerMethods(String... pickerClassNames) {
+        List<String> missing = new ArrayList<>();
+        for (String pickerClassName : pickerClassNames) {
+            missing.addAll(missingMethodsOf(pickerClassName));
+        }
+        return missing;
+    }
+
+    private static List<String> missingMethodsOf(String pickerClassName) {
         Class<?> pickerClass;
         try {
             pickerClass = Class.forName(pickerClassName, false, RefitFiltersCompat.class.getClassLoader());
@@ -27,7 +36,7 @@ public final class RefitFiltersCompat {
         List<String> missing = new ArrayList<>();
         for (String methodName : PICKER_METHODS) {
             if (!hasNoArgumentMethod(pickerClass, methodName)) {
-                missing.add(pickerClassName + "." + methodName + "(), which both mods call to rebuild and place the weapon picker");
+                missing.add(pickerClassName + "." + methodName + "(), which both mods call to rebuild and place the picker");
             }
         }
         return missing;

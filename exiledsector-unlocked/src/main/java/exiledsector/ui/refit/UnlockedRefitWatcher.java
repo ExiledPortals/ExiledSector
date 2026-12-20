@@ -8,30 +8,27 @@ import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
-import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemType;
 import exiledsector.items.unlocked.UnlockedItemCustody;
 import exiledsector.items.unlocked.UnlockedItemLoan;
-import exiledsector.items.weapon.UnlockedWeaponSpecs;
 
-public final class UnlockedWeaponRefitWatcher implements EveryFrameScript {
+public final class UnlockedRefitWatcher implements EveryFrameScript {
 
-    static final InjectionGuard GUARD = new InjectionGuard(UnlockedWeaponRefitWatcher.class,
-            "[ExiledSector] The refit weapon picker's DRM-unlocked list is off until the game restarts; mounted unlocked weapons keep working");
+    static final InjectionGuard GUARD = new InjectionGuard(UnlockedRefitWatcher.class,
+            "[ExiledSector] The refit pickers' DRM-unlocked lists are off until the game restarts; mounted unlocked weapons and LPCs keep working");
     static final float SHIP_DISPLAY_CHECK_SECONDS = 1f;
 
     private final IntervalUtil shipDisplayCheck = new IntervalUtil(SHIP_DISPLAY_CHECK_SECONDS, SHIP_DISPLAY_CHECK_SECONDS);
     private boolean inRefit;
     private Object dialogParent;
     private Object trackedPicker;
-    private UnlockedWeaponPickerTabs trackedTabs;
+    private UnlockedPickerTabs trackedTabs;
     private UnlockedWeaponSlotRings slotRings;
 
     public static void register(SectorAPI sector) {
-        if (!sector.hasTransientScript(UnlockedWeaponRefitWatcher.class)) {
-            sector.addTransientScript(new UnlockedWeaponRefitWatcher());
+        if (!sector.hasTransientScript(UnlockedRefitWatcher.class)) {
+            sector.addTransientScript(new UnlockedRefitWatcher());
         }
     }
 
@@ -65,19 +62,15 @@ public final class UnlockedWeaponRefitWatcher implements EveryFrameScript {
         watchPicker();
     }
 
-    static boolean familyOn() {
-        return UnlockedWeaponSpecs.available() && ExiledSector.domainEnabledFor(ItemType.WEAPON);
-    }
-
-    static boolean featureOn() {
-        return !GUARD.failed() && familyOn();
+    static boolean featureOn(PickerKind kind) {
+        return !GUARD.failed() && kind.familyOn();
     }
 
     // java:S1181: the refit screen is reached by reflection; any failure turns the unlocked list off instead of breaking the screen
     @SuppressWarnings("java:S1181")
     private void enterRefit(CampaignUIAPI campaignUI) {
         inRefit = true;
-        UnlockedWeaponPickerMode.forget();
+        UnlockedPickerMode.forget();
         try {
             Object coreUi = UiReflection.coreUI(campaignUI);
             Object subDialogParent = UiReflection.call(coreUi, "getDialogParentForSubDialog");
@@ -94,7 +87,7 @@ public final class UnlockedWeaponRefitWatcher implements EveryFrameScript {
         trackedPicker = null;
         trackedTabs = null;
         slotRings = null;
-        UnlockedWeaponPickerMode.forget();
+        UnlockedPickerMode.forget();
         takeBackTokens();
         UnlockedItemCustody.noteFleetMounts(PlayerFleet.members(), ItemStore.get());
     }
@@ -108,8 +101,8 @@ public final class UnlockedWeaponRefitWatcher implements EveryFrameScript {
     private void watchPicker() {
         if (dialogParent == null) return;
         try {
-            Object openPicker = findPicker();
-            if (openPicker == trackedPicker) return;
+            OpenPicker openPicker = findPicker();
+            if ((openPicker == null ? null : openPicker.panel()) == trackedPicker) return;
             if (trackedPicker != null) {
                 pickerClosed();
             }
@@ -126,11 +119,12 @@ public final class UnlockedWeaponRefitWatcher implements EveryFrameScript {
         }
     }
 
-    private Object findPicker() throws Throwable {
-        Class<?> pickerClass = UnlockedWeaponPicker.pickerClass();
+    private OpenPicker findPicker() throws Throwable {
         for (Object child : UiReflection.children(dialogParent)) {
-            if (pickerClass.isInstance(child)) {
-                return child;
+            for (PickerKind kind : PickerKind.ALL) {
+                if (kind.pickerClass().isInstance(child)) {
+                    return new OpenPicker(child, kind);
+                }
             }
         }
         return null;
@@ -145,17 +139,21 @@ public final class UnlockedWeaponRefitWatcher implements EveryFrameScript {
         }
     }
 
-    private void pickerOpened(Object openPicker) throws Throwable {
-        trackedPicker = openPicker;
-        if (!(openPicker instanceof UIPanelAPI dialog)) {
-            throw new IllegalStateException("The weapon picker is not a panel");
+    private void pickerOpened(OpenPicker openPicker) throws Throwable {
+        trackedPicker = openPicker.panel();
+        PickerKind kind = openPicker.kind();
+        if (!(openPicker.panel() instanceof UIPanelAPI dialog)) {
+            throw new IllegalStateException("The refit picker is not a panel");
         }
         if (takeBackTokens() > 0 && !GUARD.failed()) {
-            new UnlockedWeaponPicker(dialog).rebuild();
+            new UnlockedPicker(kind, dialog).rebuild();
         }
-        if (featureOn()) {
-            trackedTabs = UnlockedWeaponPickerTabs.attach(dialog);
+        if (featureOn(kind)) {
+            trackedTabs = UnlockedPickerTabs.attach(kind, dialog);
         }
+    }
+
+    private record OpenPicker(Object panel, PickerKind kind) {
     }
 
     private static int takeBackTokens() {

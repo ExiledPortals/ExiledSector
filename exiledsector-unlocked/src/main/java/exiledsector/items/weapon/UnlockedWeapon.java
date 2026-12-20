@@ -67,6 +67,11 @@ public final class UnlockedWeapon extends UnlockedItem {
         return UnlockedWeaponFitting.INSTANCE;
     }
 
+    @Override
+    public UnlockedWeaponCatalogue catalogue() {
+        return UnlockedWeaponCatalogue.INSTANCE;
+    }
+
     void bind(String boundBaseWeaponId, String boundWeaponUid) {
         baseWeaponId = boundBaseWeaponId;
         weaponUid = boundWeaponUid;
@@ -75,8 +80,8 @@ public final class UnlockedWeapon extends UnlockedItem {
     @Override
     public void applyTraits(ItemTraits traits) {
         super.applyTraits(traits);
-        if (traits.baseWeaponId() != null) {
-            baseWeaponId = traits.baseWeaponId();
+        if (traits.baseSpecId() != null) {
+            baseWeaponId = traits.baseSpecId();
         }
     }
 
@@ -93,7 +98,7 @@ public final class UnlockedWeapon extends UnlockedItem {
 
     @Override
     public ItemTraits traits() {
-        return super.traits().withBaseWeaponId(baseWeaponId);
+        return super.traits().withBaseSpecId(baseWeaponId);
     }
 
     @Override

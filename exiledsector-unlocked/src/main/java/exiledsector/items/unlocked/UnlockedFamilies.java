@@ -1,6 +1,7 @@
 package exiledsector.items.unlocked;
 
 import exiledsector.items.Item;
+import exiledsector.items.lpc.UnlockedLpcFitting;
 import exiledsector.items.weapon.UnlockedWeaponFitting;
 
 import java.util.ArrayList;
@@ -8,7 +9,7 @@ import java.util.List;
 
 public final class UnlockedFamilies {
 
-    private static final List<PrivateFitting<?>> FITTINGS = List.of(UnlockedWeaponFitting.INSTANCE);
+    private static final List<PrivateFitting<?>> FITTINGS = List.of(UnlockedWeaponFitting.INSTANCE, UnlockedLpcFitting.INSTANCE);
 
     private UnlockedFamilies() {
     }

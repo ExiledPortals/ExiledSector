@@ -83,6 +83,7 @@
     "chart.dropType.FEEDSTOCK": "纳米原料",
     "chart.dropType.CATALYST": "星图册催化物",
     "chart.dropType.UNLOCKED_WEAPON": "DRM解锁武器",
+    "chart.dropType.UNLOCKED_LPC": "DRM解锁LPC",
     "chart.dropType.WEAPON": "武器和战机联队",
     "chart.dropType.RESOURCE": "商品",
     "chart.dropType.BLUEPRINT": "蓝图和船体改装规格",

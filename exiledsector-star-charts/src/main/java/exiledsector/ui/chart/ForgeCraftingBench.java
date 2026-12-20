@@ -64,7 +64,8 @@ public final class ForgeCraftingBench implements BenchModeSupport {
     @Override
     public boolean pickerShowsSectionItemsOnly(OpenTarget target) {
         return target == null || !(target.target() instanceof ChartForge.Order order)
-                || !order.program().takes(ModifierScope.SUBROUTINE) && !order.program().takes(ModifierScope.WEAPON);
+                || !order.program().takes(ModifierScope.SUBROUTINE) && !order.program().takes(ModifierScope.WEAPON)
+                && !order.program().takes(ModifierScope.LPC);
     }
 
     @Override

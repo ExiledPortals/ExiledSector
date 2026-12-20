@@ -95,7 +95,7 @@ final class UnlockedWeaponSlotRings extends BaseCustomUIPanelPlugin {
 
     private void refresh() throws Throwable {
         clearRings();
-        if (!UnlockedWeaponRefitWatcher.familyOn()
+        if (!WeaponPickerKind.INSTANCE.familyOn()
                 || !(UiReflection.call(shipDisplay, RefitShipDisplay.GET_CURRENT_VARIANT) instanceof ShipVariantAPI variant)) {
             return;
         }
