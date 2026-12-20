@@ -75,7 +75,8 @@ final class RecordBattleStep implements HarnessStep {
     }
 
     private JSONObject toJson(CombatEngineAPI engine, float elapsed, String winner) throws JSONException {
-        return new JSONObject().put("combatSeconds", elapsed).put("timeMult", engine.getTimeMult().getModifiedValue()).put("winner", winner)
+        return new JSONObject().put("combatSeconds", elapsed).put("timeMult", engine.getTimeMult().getModifiedValue())
+                .put("stepsPerFrame", SpeedStep.stepsPerFrame()).put("winner", winner)
                 .put("secondsToFinish", NO_WINNER.equals(winner) ? JSONObject.NULL : elapsed)
                 .put("playerSide", battleTally.sideJson(CombatShips.PLAYER_SIDE, elapsed, damageTally))
                 .put("enemySide", battleTally.sideJson(CombatShips.ENEMY_SIDE, elapsed, damageTally));

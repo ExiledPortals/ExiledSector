@@ -21,7 +21,7 @@ final class EndSimulationStep implements HarnessStep {
             if (engine == null) {
                 return StepOutcome.failed("no simulation is running");
             }
-            engine.getTimeMult().unmodify(SpeedStep.TIME_SOURCE);
+            SpeedStep.resetSpeed(engine);
             if (!SimulatorAccess.leaveCombat(engine)) {
                 return StepOutcome.failed("the simulator has no state to return to");
             }

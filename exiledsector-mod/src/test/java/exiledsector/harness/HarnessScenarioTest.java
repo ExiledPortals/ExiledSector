@@ -44,6 +44,7 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"spawn\", \"variant\": \"wolf_CS\", \"side\": \"ally\", \"count\": 2, \"distance\": 800}", "spawn 2 wolf_CS for the player side"),
                 Arguments.of("{\"step\": \"autopilot\"}", "autopilot on"),
                 Arguments.of("{\"step\": \"speed\", \"mult\": 3}", "speed x3.0"),
+                Arguments.of("{\"step\": \"speed\", \"mult\": 4, \"mode\": \"steps\"}", "speed x4.0 in engine steps per frame"),
                 Arguments.of("{\"step\": \"recordStats\"}", "recordStats player as stats_player"),
                 Arguments.of("{\"step\": \"recordStats\", \"ship\": \"enemy\", \"name\": \"target\"}", "recordStats enemy as target"),
                 Arguments.of("{\"step\": \"recordDamage\", \"seconds\": 10, \"untilNoEnemies\": true}", "recordDamage damage for 10.0 combat s or until no enemies are left"),
@@ -153,6 +154,8 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"spawn\", \"variant\": \"x\", \"side\": \"neutral\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"spawn\", \"variant\": \"x\", \"count\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"speed\", \"mult\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"speed\", \"mult\": 2.5, \"mode\": \"steps\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"speed\", \"mult\": 2, \"mode\": \"warp\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"spawn\"}", JSONException.class),
                 Arguments.of("{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"flagship\": true}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 2, \"captain\": \"c\"}", IllegalArgumentException.class),
@@ -361,8 +364,10 @@ class HarnessScenarioTest {
         assertEquals(2, wideBattles.steps().stream().filter(RecordBattleStep.class::isInstance).count());
         HarnessScenario speedCheck = parse(Files.readString(examples.resolve("npc-fleet-speed-check.json")));
 
-        assertEquals(16, speedCheck.steps().stream().filter(RecordBattleStep.class::isInstance).count());
-        assertEquals(16, speedCheck.steps().stream().filter(WatchBattleStep.class::isInstance).count());
+        assertEquals(20, speedCheck.steps().stream().filter(RecordBattleStep.class::isInstance).count());
+        assertEquals(20, speedCheck.steps().stream().filter(WatchBattleStep.class::isInstance).count());
+        assertEquals(4, speedCheck.steps().stream().filter(step -> step.name().endsWith("in engine steps per frame")).count());
+        assertTrue(battles.steps().stream().filter(SpeedStep.class::isInstance).allMatch(step -> step.name().endsWith("in engine steps per frame")));
     }
 
     private static HarnessStep step(String stepJson) throws JSONException {

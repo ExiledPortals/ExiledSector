@@ -11,16 +11,16 @@ if (Test-Path $Results -PathType Container) {
 $run = Get-Content $Results -Raw | ConvertFrom-Json
 $battlesByCase = @{}
 foreach ($property in $run.data.PSObject.Properties) {
-    if ($property.Name -match '^(.+)_seed(\d+)_x(\d+)$') {
+    if ($property.Name -match '^(.+)_seed(\d+)_([xs])(\d+)$') {
         $caseKey = "$($Matches[1]) seed $($Matches[2])"
         if (-not $battlesByCase.ContainsKey($caseKey)) {
             $battlesByCase[$caseKey] = @{}
         }
-        $battlesByCase[$caseKey][[int]$Matches[3]] = $property.Value
+        $battlesByCase[$caseKey]["$($Matches[3])$($Matches[4])"] = $property.Value
     }
 }
 if ($battlesByCase.Count -eq 0) {
-    Write-Host "No <faction>_seed<n>_x<speed> battle records in $Results"
+    Write-Host "No <faction>_seed<n>_x<speed> or _s<steps> battle records in $Results"
     exit 1
 }
 
@@ -57,18 +57,18 @@ foreach ($caseKey in ($battlesByCase.Keys | Sort-Object)) {
     $battlesBySpeed = $battlesByCase[$caseKey]
     Write-Host ""
     Write-Host "== $caseKey =="
-    if (-not $battlesBySpeed.ContainsKey(1)) {
+    if (-not $battlesBySpeed.ContainsKey("x1")) {
         Write-Host "no x1 battle to compare against"
         continue
     }
-    $baseRates = Get-WeaponRates $battlesBySpeed[1]
+    $baseRates = Get-WeaponRates $battlesBySpeed["x1"]
     $fastestWeapons = @($baseRates.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First $Weapons | ForEach-Object { $_.Key })
-    $rows = foreach ($speed in ($battlesBySpeed.Keys | Sort-Object)) {
+    $rows = foreach ($speed in ($battlesBySpeed.Keys | Sort-Object { $_.Substring(0, 1) -eq "s" }, { [int]$_.Substring(1) })) {
         $battle = $battlesBySpeed[$speed]
         $dealtByPipeline = $battle.enemySide.took.total
         $dealtByVanilla = $battle.playerSide.took.total
         $row = [ordered]@{
-            speed = "x$speed"
+            speed = if ($speed.StartsWith("s")) { "x$($speed.Substring(1)) steps" } else { $speed }
             winner = Get-Winner $battle
             "pipeline DP lost" = [math]::Round($battle.playerSide.deploymentPointsLost, 1)
             "vanilla DP lost" = [math]::Round($battle.enemySide.deploymentPointsLost, 1)

@@ -76,7 +76,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "expectPhased" -> new ExpectPhasedStep(step.optString("ship", CombatShips.PLAYER), step.optBoolean("phased", true),
                     (float) step.optDouble("seconds", ExpectPhasedStep.DEFAULT_SECONDS));
             case "autopilot" -> new AutopilotStep(step.optBoolean("on", true));
-            case "speed" -> new SpeedStep((float) step.getDouble("mult"));
+            case "speed" -> new SpeedStep((float) step.getDouble("mult"), SpeedStep.Mode.parse(step.optString("mode", null)));
             case "followShip" -> new FollowShipStep(step.optString("ship", CombatShips.PLAYER), (float) step.optDouble("zoom", FollowShipStep.KEEP_ZOOM));
             case "watchBattle" -> new WatchBattleStep((float) step.optDouble("minZoom", WatchBattleStep.ENGINE_ZOOM_LIMIT),
                     (float) step.optDouble("maxZoom", WatchBattleStep.ENGINE_ZOOM_LIMIT), (float) step.optDouble("margin", WatchBattleStep.DEFAULT_MARGIN),
