@@ -3,6 +3,7 @@ package exiledsector.items;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
+import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemRarity;
@@ -11,6 +12,7 @@ import org.json.JSONObject;
 
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 
 public interface ItemTypeSupport {
 
@@ -133,6 +135,22 @@ public interface ItemTypeSupport {
     }
 
     default Item corrupt(CorruptionOutcome outcome, Item item, Random random) {
+        return null;
+    }
+
+    default Item becomeRare(ItemStore store, Item item, Random random) {
+        return ItemCorruption.reforgeAsRareBase(store, item, random);
+    }
+
+    default Item becomeUnique(ItemStore store, Item item, Random random, Predicate<ItemDefinition> allowedUniques) {
+        return ItemCorruption.reforgeAsUnique(store, item, random, allowedUniques);
+    }
+
+    default boolean metamorphsInto(Item item, ItemDefinition unique) {
+        return true;
+    }
+
+    default String storageChipKey() {
         return null;
     }
 }

@@ -3,6 +3,7 @@ package exiledsector.items.weapon;
 import exiledsector.ModCsv;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
+import exiledsector.items.modifier.CorruptionImplicitPool;
 import exiledsector.items.modifier.ModifierScope;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -30,6 +31,8 @@ public final class UnlockedWeaponDataRules implements ItemDataRules {
     public void checkItemFiles(ItemDataIntegrity integrity) throws IOException, JSONException {
         integrity.checkDefinitions(ModCsv.rows("id", UnlockedWeaponDefinitions.UNIQUES_PATH), UnlockedWeaponDefinitions.UNIQUES_PATH,
                 ModifierScope.WEAPON);
+        integrity.checkCorruptionPool(ModCsv.rows(CorruptionImplicitPool.IMPLICIT_COLUMN, UnlockedWeaponImplicits.DATA_PATH),
+                UnlockedWeaponImplicits.DATA_PATH, "the DRM-unlocked weapon corruption pool", ModifierScope.WEAPON);
     }
 
     @Override

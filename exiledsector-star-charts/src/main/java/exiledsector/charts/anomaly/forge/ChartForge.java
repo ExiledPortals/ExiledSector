@@ -114,7 +114,7 @@ public final class ChartForge {
         infusedFeedstockIds().forEach(feedstockId -> materials.take(feedstockId, cost.infusedFeedstockEach()));
         ForgeStates.spendRun(run, site);
         if (!result.destroyed()) {
-            SocketCustody.markHostsChanged(result.item());
+            SocketCustody.itemChanged(result.item());
         }
         return result;
     }

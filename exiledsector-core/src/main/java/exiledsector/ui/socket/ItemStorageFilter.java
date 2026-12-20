@@ -1,6 +1,7 @@
 package exiledsector.ui.socket;
 
 import exiledsector.items.HullItemType;
+import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
 
 import java.util.EnumSet;
@@ -19,6 +20,7 @@ public final class ItemStorageFilter {
     Sort sort = Sort.NEWEST;
     final Set<ItemRarity> rarities = EnumSet.noneOf(ItemRarity.class);
     final Set<HullItemType> hullItemTypes = EnumSet.noneOf(HullItemType.class);
+    final Set<ItemType> itemTypes = EnumSet.noneOf(ItemType.class);
     final ModifierSearch modifierSearch = new ModifierSearch();
 
     void toggleStatus(Status status) {
@@ -37,13 +39,17 @@ public final class ItemStorageFilter {
         toggle(hullItemTypes, hullItemType);
     }
 
+    void toggleItemType(ItemType itemType) {
+        toggle(itemTypes, itemType);
+    }
+
     void setQuery(String value) {
         query = value == null ? "" : value;
     }
 
     boolean isDefault(boolean withModifierSearch) {
         return statuses.equals(EnumSet.of(Status.FREE)) && query.isBlank() && sort == Sort.NEWEST && rarities.isEmpty() && hullItemTypes.isEmpty()
-                && (!withModifierSearch || modifierSearch.isDefault());
+                && itemTypes.isEmpty() && (!withModifierSearch || modifierSearch.isDefault());
     }
 
     void reset() {
@@ -53,6 +59,7 @@ public final class ItemStorageFilter {
         sort = Sort.NEWEST;
         rarities.clear();
         hullItemTypes.clear();
+        itemTypes.clear();
         modifierSearch.clear();
     }
 

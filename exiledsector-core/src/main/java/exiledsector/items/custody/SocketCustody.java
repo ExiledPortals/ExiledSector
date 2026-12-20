@@ -150,13 +150,14 @@ public final class SocketCustody {
         return null;
     }
 
-    public static void markHostsChanged(Item item) {
+    public static void itemChanged(Item item) {
         String itemId = item.id();
         for (ShipSkillData shipData : ShipSkillDataManager.all().values()) {
             if (shipData.holdsItem(itemId)) {
                 shipData.markChanged();
             }
         }
+        custodies().forEach(custody -> custody.itemChanged(item));
     }
 
     public static boolean unsocketIfMisfit(Item item) {

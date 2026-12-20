@@ -147,7 +147,7 @@ class SocketedHullItemRequirementsTest {
 
         Item emitter = ItemCrafting.metamorph(store, officer, new Random(1L), definition -> definition.id().equals("emitter"));
         assertNotNull(emitter);
-        SocketCustody.markHostsChanged(emitter);
+        SocketCustody.itemChanged(emitter);
 
         assertEquals(officer.id(), shipData.getSocketedItem(SOCKET_ID));
         assertFalse(appliedEffects(shieldless).contains(DefenseSkillEffect.HULL_PERCENT));

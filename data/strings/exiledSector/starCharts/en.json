@@ -1,6 +1,7 @@
 {
     "chart.system.name": "Charted Space",
     "unlockedWeapon.storage.mounted": "Mounted on {ship}.",
+    "unlockedWeapon.storage.chip": "Weapons",
     "socketable.unlocked_weapon_common.name": "DRM-unlocked weapon",
     "socketable.unlocked_weapon_rare.name": "DRM-unlocked weapon",
     "chart.wormhole.outer.name": "Wormhole",
@@ -1349,7 +1350,7 @@
     "chart.anomaly.derelict_forge.program.infuse.name": "Abyssal Infusion",
     "chart.anomaly.derelict_forge.program.infuse.description": "Adds the Abyssal Rift modifier for the item's part.",
     "chart.anomaly.derelict_forge.program.twice_corrupt.name": "Twice Corruption",
-    "chart.anomaly.derelict_forge.program.twice_corrupt.description": "Corrupts a corrupted hull item or subroutine a second time. It may be destroyed.",
+    "chart.anomaly.derelict_forge.program.twice_corrupt.description": "Corrupts a corrupted hull item, subroutine or DRM-unlocked weapon a second time. It may be destroyed.",
     "chart.anomaly.derelict_forge.bench.title": "Derelict Forge",
     "chart.anomaly.derelict_forge.bench.empty": "Click an item in storage to place it in the forge.",
     "chart.anomaly.derelict_forge.bench.run": "Run Program",

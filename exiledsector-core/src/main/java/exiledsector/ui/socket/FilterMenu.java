@@ -6,7 +6,6 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.i18n.Translation;
-import exiledsector.items.HullItemType;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.ui.util.FramedPanelPlugin;
 
@@ -103,9 +102,9 @@ final class FilterMenu {
                 ChipFlow.Colors.of(rarity.color()), chosen.contains(rarity), null)).toList();
     }
 
-    static List<Option> typeOptions(List<HullItemType> hullItemTypes, Set<HullItemType> chosen, Function<HullItemType, Object> optionId) {
-        return hullItemTypes.stream().map(hullItemType -> new Option(hullItemType.displayName(), optionId.apply(hullItemType),
-                ChipFlow.Colors.of(ItemStoragePanel.typeColor(hullItemType)), chosen.contains(hullItemType), null)).toList();
+    static List<Option> typeOptions(List<StorageType> choices, ItemStorageFilter filter, Function<StorageType, Object> optionId) {
+        return choices.stream().map(type -> new Option(type.label(), optionId.apply(type), ChipFlow.Colors.of(type.color()), type.chosenIn(filter), null))
+                .toList();
     }
 
     private static float widestOption(List<Option> options) {

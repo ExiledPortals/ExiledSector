@@ -6,6 +6,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
+import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.material.CraftingInhibitor;
@@ -307,7 +308,7 @@ public final class ItemCrafting {
             return null;
         }
         if (definition.unique()) {
-            return canMetamorph(definition, item.tier(), allowedUniques) ? metamorph(store, item, random, allowedUniques) : null;
+            return canMetamorph(item, allowedUniques) ? metamorph(store, item, random, allowedUniques) : null;
         }
         if (definition.prefixes().isEmpty() && definition.suffixes().isEmpty()) {
             return null;
@@ -349,12 +350,13 @@ public final class ItemCrafting {
         return merged;
     }
 
-    public static boolean canMetamorph(ItemDefinition currentDefinition, int tier, Predicate<ItemDefinition> allowedUniques) {
-        if (!currentDefinition.unique()) {
+    public static boolean canMetamorph(Item item, Predicate<ItemDefinition> allowedUniques) {
+        ItemDefinition currentDefinition = item.definition();
+        if (currentDefinition == null || !currentDefinition.unique()) {
             return false;
         }
-        for (ItemDefinition definition : ItemDefinitions.all()) {
-            if (otherUnique(definition, currentDefinition, tier, allowedUniques)) {
+        for (ItemDefinition definition : ItemDefinitions.ofType(currentDefinition.type())) {
+            if (otherUnique(definition, item, currentDefinition, allowedUniques)) {
                 return true;
             }
         }
@@ -366,7 +368,7 @@ public final class ItemCrafting {
         if (currentDefinition == null) {
             return null;
         }
-        Predicate<ItemDefinition> otherUniques = definition -> otherUnique(definition, currentDefinition, item.tier(), allowedUniques);
+        Predicate<ItemDefinition> otherUniques = definition -> otherUnique(definition, item, currentDefinition, allowedUniques);
         ItemDefinition nextDefinition = ItemDefinitions.isOwnType(currentDefinition.type()) ? DroppableDefinitions.pickOfType(random, currentDefinition.type(), otherUniques)
                 : DroppableDefinitions.pickUnique(random, otherUniques);
         if (nextDefinition == null) {
@@ -379,10 +381,11 @@ public final class ItemCrafting {
         return store.replace(item, replacement) ? replacement : null;
     }
 
-    private static boolean otherUnique(ItemDefinition definition, ItemDefinition currentDefinition, int tier,
-                                       Predicate<ItemDefinition> allowedUniques) {
-        boolean tierAllowed = ItemTypes.rollsAtTier(definition, tier);
-        return definition.unique() && ItemTypes.supportOf(definition) == ItemTypes.supportOf(currentDefinition) && !isLockedFromCraftingItem(definition)
-                && !definition.id().equals(currentDefinition.id()) && definition.rarity() > 0f && tierAllowed && allowedUniques.test(definition);
+    private static boolean otherUnique(ItemDefinition definition, Item item, ItemDefinition currentDefinition, Predicate<ItemDefinition> allowedUniques) {
+        ItemTypeSupport support = ItemTypes.supportOf(currentDefinition);
+        boolean tierAllowed = ItemTypes.rollsAtTier(definition, item.tier());
+        return definition.unique() && ItemTypes.supportOf(definition) == support && !isLockedFromCraftingItem(definition)
+                && !definition.id().equals(currentDefinition.id()) && definition.rarity() > 0f && tierAllowed && allowedUniques.test(definition)
+                && support.metamorphsInto(item, definition);
     }
 }

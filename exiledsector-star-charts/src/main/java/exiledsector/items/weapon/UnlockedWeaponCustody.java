@@ -49,6 +49,13 @@ public final class UnlockedWeaponCustody implements ShipCustody {
     }
 
     @Override
+    public void itemChanged(Item item) {
+        if (item instanceof UnlockedWeapon weapon) {
+            UnlockedWeaponSpecs.track(weapon);
+        }
+    }
+
+    @Override
     public void moveShip(String fromShipId, String toShipId) {
         for (UnlockedWeapon weapon : weapons(ItemStore.get().owned())) {
             if (fromShipId.equals(weapon.mountedOnShipId())) {

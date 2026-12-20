@@ -99,7 +99,7 @@ class ItemStatPoolTest {
     void anAurasLabelLeavesOutItsFluxReservation() throws Exception {
         AuraReservations.register(new JSONArray().put(new JSONObject().put("aura", "gravity_drag").put("percent", "20")));
 
-        String auraLabel = ItemStatPool.labelFor("GRAVITY_DRAG_TIMEFLOW_MULT", 6f);
+        String auraLabel = ItemStatPool.labelFor("GRAVITY_DRAG_TIMEFLOW_MULT", 6f, ItemType.HULL_ITEM);
 
         assertTrue(auraLabel.contains("time flow"), auraLabel);
         assertFalse(auraLabel.contains("reserved"), auraLabel);
