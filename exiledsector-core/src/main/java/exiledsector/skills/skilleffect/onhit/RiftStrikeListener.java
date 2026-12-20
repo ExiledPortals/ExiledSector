@@ -44,9 +44,9 @@ public final class RiftStrikeListener extends HitSideEffectListener {
             return;
         }
         if (RiftStrike.firesRifts(weapon)) {
-            rollRift(magnitude(chancePercentKey), weapon, point);
+            rollRift(magnitude(chancePercentKey, weapon), weapon, point);
         } else if (beamChancePercentKey != null && RiftStrike.beamFiresRifts(weapon)) {
-            float beamChancePercent = magnitude(beamChancePercentKey);
+            float beamChancePercent = magnitude(beamChancePercentKey, weapon);
             if (beamChancePercent > 0f && beamRollIsDue(weapon)) {
                 rollRift(beamChancePercent, weapon, point);
             }

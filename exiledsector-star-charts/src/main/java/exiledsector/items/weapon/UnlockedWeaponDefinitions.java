@@ -72,7 +72,8 @@ public final class UnlockedWeaponDefinitions {
     }
 
     private static ItemDefinition rolled(String definitionId) {
-        return new ItemDefinition(definitionId, null, ROLLED_NAME, ItemDefinition.FALLBACK_ICON, 1f, false, "", List.of(), List.of(), "",
+        return new ItemDefinition(definitionId, null, ROLLED_NAME, ItemDefinition.FALLBACK_ICON, 1f, false, "",
+                WeaponModifierPool.rollableOn(WeaponModifierPool.prefixes(), null), WeaponModifierPool.rollableOn(WeaponModifierPool.suffixes(), null), "",
                 ItemType.WEAPON, null, List.of(), ItemDefinition.NO_SOCKET_LIMIT);
     }
 

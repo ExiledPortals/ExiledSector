@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.IntervalUtil;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -27,6 +28,14 @@ final class ReserveRacksListener extends ShipCombatListener implements Advanceab
         return WeaponQueries.isAmmoLauncher(weapon) && weapon.getMaxAmmo() > 0;
     }
 
+    private boolean tracks(WeaponAPI weapon) {
+        return holdsReserve(weapon) || weapon.usesAmmo() && weapon.getMaxAmmo() > 0 && WeaponLocalMagnitudes.of(ownerShip, weapon, RELOAD_PERCENT_KEY) > 0f;
+    }
+
+    private float reloadPercentFor(WeaponAPI weapon) {
+        return (holdsReserve(weapon) ? magnitude(RELOAD_PERCENT_KEY) : 0f) + WeaponLocalMagnitudes.of(ownerShip, weapon, RELOAD_PERCENT_KEY);
+    }
+
     static int reloadedAmmo(int maxAmmo, float reloadPercent) {
         return Math.max(1, Math.min(maxAmmo, Math.round(maxAmmo * reloadPercent / 100f)));
     }
@@ -40,16 +49,16 @@ final class ReserveRacksListener extends ShipCombatListener implements Advanceab
         if (!checkInterval.intervalElapsed()) {
             return;
         }
-        float reloadPercent = magnitude(RELOAD_PERCENT_KEY);
-        if (reloadPercent <= 0f) {
+        if (!anyMagnitude(RELOAD_PERCENT_KEY)) {
             return;
         }
         if (launchers == null) {
-            launchers = WeaponQueries.matching(ownerShip, ReserveRacksListener::holdsReserve);
+            launchers = WeaponQueries.matching(ownerShip, this::tracks);
         }
         for (int i = 0; i < launchers.size(); i++) {
             WeaponAPI launcher = launchers.get(i);
-            if (launcher.getAmmo() <= 0 && reloadedLaunchers.add(launcher)) {
+            float reloadPercent = launcher.getAmmo() <= 0 && !reloadedLaunchers.contains(launcher) ? reloadPercentFor(launcher) : 0f;
+            if (reloadPercent > 0f && reloadedLaunchers.add(launcher)) {
                 launcher.setAmmo(reloadedAmmo(launcher.getMaxAmmo(), reloadPercent));
             }
         }

@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
+import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import org.lwjgl.util.vector.Vector2f;
 
 public final class BeamHardFluxListener implements DamageDealtModifier {
@@ -48,7 +49,8 @@ public final class BeamHardFluxListener implements DamageDealtModifier {
                     || beam.getDamage().isForceHardFlux()) return;
 
             FluxMoves.convertToHardFlux(shieldedShip.getFluxTracker(), shieldFlux,
-                    beam.getSource().getMutableStats().getDynamic().getValue(HARD_FLUX_PERCENT_KEY, 0f));
+                    beam.getSource().getMutableStats().getDynamic().getValue(HARD_FLUX_PERCENT_KEY, 0f)
+                            + WeaponLocalMagnitudes.of(beam.getSource(), beam.getWeapon(), HARD_FLUX_PERCENT_KEY));
         }
     }
 }

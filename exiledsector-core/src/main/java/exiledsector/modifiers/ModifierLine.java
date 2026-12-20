@@ -20,6 +20,7 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
     private static final String TIER_GROUP_VALUE_SEPARATOR = "=";
     private static final String NUMBER = "-?\\d+(?:\\.\\d+)?";
     private static final Pattern TIER_GROUP = Pattern.compile("([a-z]+)=(" + NUMBER + ")(?:-(" + NUMBER + "))?");
+    private static final Pattern SIZE_VALUE = Pattern.compile("(" + NUMBER + ")(?:-(" + NUMBER + "))?");
     public static final float TIER_ROLL_POSITIONS = 100f;
 
     public ModifierLine {
@@ -43,6 +44,14 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
         return new ModifierLine(effectName, 0f, TIER_ROLL_POSITIONS, tierGroups);
     }
 
+    public static ModifierLine perWeaponSizeRanges(String effectName, List<Float> sizeLowValues, List<Float> sizeHighValues) {
+        ValueScaling weaponSizes = ValueScaling.perWeaponSize(sizeLowValues, sizeHighValues);
+        if (!weaponSizes.variesWithinAPoint()) {
+            return new ModifierLine(effectName, sizeLowValues.get(0), sizeLowValues.get(0), weaponSizes);
+        }
+        return new ModifierLine(effectName, 0f, TIER_ROLL_POSITIONS, weaponSizes);
+    }
+
     public record Parsed(ModifierLine line, String trailingField) {
     }
 
@@ -57,7 +66,8 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
         boolean scaled = perTier || perHullSize;
         if (scaled ? entryFields.length > 3 : entryFields.length < 3 || entryFields.length > 4) {
             throw new IllegalArgumentException("entry \"" + entryText + "\" is not EFFECT:min:max, EFFECT:min:max:weight, "
-                    + "EFFECT:frigate/destroyer/cruiser/capital, EFFECT:frigate/destroyer/cruiser/capital:weight "
+                    + "EFFECT:frigate/destroyer/cruiser/capital, EFFECT:frigate/destroyer/cruiser/capital:weight, "
+                    + "EFFECT:small/medium/large with an optional min-max at each size and an optional :weight "
                     + "or EFFECT:low=min-max/mid=min-max/high=min-max with an optional :weight");
         }
         String effectName = entryFields[0].trim();
@@ -65,6 +75,9 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
         String trailingField = entryFields.length > trailingIndex ? entryFields[trailingIndex] : null;
         if (perTier) {
             return new Parsed(parseTierGroups(effectName, entryFields[1], entryText), trailingField);
+        }
+        if (perHullSize && isWeaponSizeText(entryFields[1])) {
+            return new Parsed(parseWeaponSizes(effectName, entryFields[1], entryText), trailingField);
         }
         if (perHullSize) {
             return new Parsed(perHullSize(effectName, parseHullValues(entryFields[1], entryText)), trailingField);
@@ -96,12 +109,33 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
         }
     }
 
+    private static boolean isWeaponSizeText(String valuesText) {
+        return valuesText.split(HULL_VALUE_SEPARATOR, -1).length == ValueScaling.PerWeaponSize.ORDER.size();
+    }
+
+    private static ModifierLine parseWeaponSizes(String effectName, String sizesText, String entryText) {
+        List<Float> lowValues = new ArrayList<>();
+        List<Float> highValues = new ArrayList<>();
+        for (String sizeText : sizesText.trim().split(HULL_VALUE_SEPARATOR, -1)) {
+            Matcher sizeMatch = SIZE_VALUE.matcher(sizeText.trim());
+            if (!sizeMatch.matches()) {
+                throw new IllegalArgumentException("entry \"" + entryText + "\" has the weapon size value \"" + sizeText.trim()
+                        + "\"; write each of small/medium/large as a value or min-max");
+            }
+            float firstValue = parseNumber(sizeMatch.group(1), entryText);
+            float secondValue = sizeMatch.group(2) == null ? firstValue : parseNumber(sizeMatch.group(2), entryText);
+            lowValues.add(Math.min(firstValue, secondValue));
+            highValues.add(Math.max(firstValue, secondValue));
+        }
+        return perWeaponSizeRanges(effectName, lowValues, highValues);
+    }
+
     public ModifierLine rangeFor(ScaleContext context) {
-        if (!(scaling instanceof ValueScaling.PerTierGroup tierGroups)) {
+        if (!scaling.rangesPerPoint()) {
             return this;
         }
-        int point = tierGroups.pointFor(context);
-        return point == ValueScaling.NO_POINT ? this : range(effectName, tierGroups.lowAt(point), tierGroups.highAt(point));
+        int point = scaling.pointFor(context);
+        return point == ValueScaling.NO_POINT ? this : range(effectName, scaling.lowAt(point), scaling.highAt(point));
     }
 
     public ModifierLine named(String currentEffectName) {
@@ -128,6 +162,8 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
             scaledScaling = ValueScaling.perHullSize(scaledValues(perHullSize.values(), factor));
         } else if (scaling instanceof ValueScaling.PerTierGroup tierGroups) {
             scaledScaling = ValueScaling.perTierGroup(tierGroups.groups(), scaledValues(tierGroups.values(), factor), scaledValues(tierGroups.highValues(), factor));
+        } else if (scaling instanceof ValueScaling.PerWeaponSize weaponSizes) {
+            scaledScaling = ValueScaling.perWeaponSize(scaledValues(weaponSizes.values(), factor), scaledValues(weaponSizes.highValues(), factor));
         }
         if (scaledScaling.variesWithinAPoint()) {
             return new ModifierLine(effectName, min, max, scaledScaling);
@@ -212,6 +248,10 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
 
     public boolean scalesWithTier() {
         return scaling instanceof ValueScaling.PerTierGroup;
+    }
+
+    public boolean scalesWithWeaponSize() {
+        return scaling instanceof ValueScaling.PerWeaponSize;
     }
 
     public boolean rollsAtTier(int tier) {

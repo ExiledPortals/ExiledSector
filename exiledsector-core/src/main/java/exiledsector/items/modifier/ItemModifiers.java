@@ -125,6 +125,7 @@ public final class ItemModifiers {
                 throw new IllegalArgumentException(modifier.id() + " lists item types " + scopes.stream().map(ModifierScope::id).toList()
                         + ", which do not belong in this file");
             }
+            rejectMismatchedSizes(modifier, scopes);
             if (takenIds.contains(modifier.id()) || modifiersById.putIfAbsent(modifier.id(), modifier) != null) {
                 throw new IllegalArgumentException(modifier.id() + " is listed more than once");
             }
@@ -140,6 +141,20 @@ public final class ItemModifiers {
         });
         return new Catalogue(Collections.unmodifiableMap(modifiersById), Collections.unmodifiableMap(namesById),
                 Collections.unmodifiableMap(scopesById), Collections.unmodifiableMap(exclusiveGroupsById));
+    }
+
+    static void rejectMismatchedSizes(Modifier modifier, Set<ModifierScope> scopes) {
+        boolean weaponsOnly = scopes.equals(Set.of(ModifierScope.WEAPON));
+        for (ModifierLine line : modifier.lines()) {
+            if (line.scalesWithWeaponSize() && !weaponsOnly) {
+                throw new IllegalArgumentException(modifier.id() + " gives " + line.effectName()
+                        + " small/medium/large values, which only modifiers rolling on " + ModifierScope.WEAPON.id() + " alone can have");
+            }
+            if (line.scalesWithHullSize() && scopes.contains(ModifierScope.WEAPON)) {
+                throw new IllegalArgumentException(modifier.id() + " gives " + line.effectName() + " hull size values, but rolls on "
+                        + ModifierScope.WEAPON.id() + ", whose values are small/medium/large");
+            }
+        }
     }
 
     static Set<String> parseExclusiveGroups(String modifierId, String groupsText) {

@@ -6,15 +6,12 @@ import exiledsector.ExiledSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
-import exiledsector.items.modifier.SlottedRoll;
-import exiledsector.modifiers.ModifierEffect;
-import exiledsector.modifiers.ModifierEffects;
-import exiledsector.modifiers.ScaleContext;
 import exiledsector.ui.refit.InjectionGuard;
 import org.apache.log4j.Logger;
 
 import java.io.IOException;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -155,14 +152,18 @@ public final class UnlockedWeaponSpecs {
     }
 
     static void applyModifiers(UnlockedWeapon weapon, WeaponSpecAPI spec) {
-        ModifierEffects effects = weapon.modifierEffects();
-        ScaleContext context = weapon.scaleContext(null);
-        for (SlottedRoll slottedRoll : weapon.rolls()) {
-            ModifierEffect resolvedEffect = slottedRoll.roll().effect(effects);
-            if (resolvedEffect instanceof WeaponSpecEffect specEffect) {
-                float rolledMagnitude = slottedRoll.roll().magnitude();
-                specEffect.applyTo(spec, slottedRoll.line() == null ? rolledMagnitude : slottedRoll.line().valueFor(rolledMagnitude, context));
+        WeaponSpecEdit edit = new WeaponSpecEdit(spec);
+        List<UnlockedWeaponLines.Line> lines = UnlockedWeaponLines.of(weapon);
+        for (UnlockedWeaponLines.Line line : lines.stream().sorted(Comparator.comparingInt(UnlockedWeaponSpecs::specOrder)).toList()) {
+            if (line.effect() instanceof WeaponSpecEffect specEffect) {
+                specEffect.applyTo(edit, line.value());
             }
         }
+        edit.finish();
+        UnlockedWeaponTooltip.write(spec, weapon, lines);
+    }
+
+    private static int specOrder(UnlockedWeaponLines.Line line) {
+        return line.effect() instanceof Enum<?> ordered ? ordered.ordinal() : Integer.MAX_VALUE;
     }
 }

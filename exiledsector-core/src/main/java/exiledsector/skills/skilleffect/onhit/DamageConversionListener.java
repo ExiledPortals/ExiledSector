@@ -46,12 +46,12 @@ final class DamageConversionListener extends HitMixListener {
         } else if (conversion != null) {
             hit.convert(conversion.fromType(), conversion.toType(), conversion.share());
         }
-        adaptDamageType(hit);
+        adaptDamageType(hit, weapon);
     }
 
-    private void adaptDamageType(HitMix.Hit hit) {
+    private void adaptDamageType(HitMix.Hit hit, WeaponAPI weapon) {
         DamageType adapted = hit.shieldHit() ? DamageType.KINETIC : DamageType.HIGH_EXPLOSIVE;
-        float chancePercent = magnitude(ADAPTIVE_CHANCE_PERCENT_KEY);
+        float chancePercent = magnitude(ADAPTIVE_CHANCE_PERCENT_KEY, weapon);
         if (hit.target() instanceof ShipAPI && !hit.originalShares().equals(TypeShares.single(adapted)) && Chance.roll(random, chancePercent)) {
             hit.convert(null, adapted, 1f);
         }

@@ -10,6 +10,7 @@ import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 public final class HelixBeams {
@@ -34,7 +35,10 @@ public final class HelixBeams {
     }
 
     private static HelixBeamWeapon helixOf(WeaponAPI weapon) {
-        ShipAPI ship = weapon == null ? null : weapon.getShip();
+        return weapon == null ? null : helixOn(weapon.getShip(), weapon);
+    }
+
+    private static HelixBeamWeapon helixOn(ShipAPI ship, WeaponAPI weapon) {
         if (ship == null || !ship.hasListenerOfClass(HelixBeamSweep.class)) {
             return null;
         }
@@ -53,11 +57,15 @@ public final class HelixBeams {
     }
 
     public static void apply(ShipAPI ship) {
-        if (ship.hasListenerOfClass(HelixBeamSweep.class)) {
-            return;
-        }
+        apply(ship, weapon -> true);
+    }
+
+    public static void apply(ShipAPI ship, Predicate<WeaponAPI> splits) {
         List<HelixBeamWeapon> helixWeapons = new ArrayList<>();
         for (WeaponAPI weapon : ship.getAllWeapons()) {
+            if (!splits.test(weapon) || helixOn(ship, weapon) != null) {
+                continue;
+            }
             HelixBeamWeapon helix = split(weapon, (float) (Math.random() * 2.0 * Math.PI));
             if (helix != null) {
                 helixWeapons.add(helix);

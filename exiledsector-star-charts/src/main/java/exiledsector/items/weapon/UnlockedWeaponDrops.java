@@ -94,7 +94,7 @@ public final class UnlockedWeaponDrops {
             rarity = ItemRarity.RARE;
         }
         String baseWeaponId = pickBaseWeapon(source.destroyedWeaponMounts(), random);
-        ItemDefinition definition = UnlockedWeaponDefinitions.forRarity(rarity);
+        ItemDefinition definition = WeaponModifierPool.forBaseWeapon(UnlockedWeaponDefinitions.forRarity(rarity), baseWeaponId);
         if (baseWeaponId == null || definition == null) {
             return null;
         }

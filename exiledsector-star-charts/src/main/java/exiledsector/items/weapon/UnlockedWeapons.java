@@ -19,8 +19,9 @@ public final class UnlockedWeapons {
 
     public static void loadItems() {
         UnlockedWeaponEligibility.load();
-        UnlockedWeaponDefinitions.load();
         UnlockedWeaponEffects.register();
+        WeaponModifierPool.load();
+        UnlockedWeaponDefinitions.load();
         UnlockedWeaponImplicits.load();
         extendNanoswarms();
     }

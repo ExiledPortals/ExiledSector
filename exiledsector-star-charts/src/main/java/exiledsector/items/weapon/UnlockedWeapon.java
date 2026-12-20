@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
@@ -12,6 +13,7 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemName;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
+import exiledsector.modifiers.ScaleContext;
 
 import java.util.List;
 
@@ -74,6 +76,17 @@ public final class UnlockedWeapon extends Item {
         if (traits.baseWeaponId() != null) {
             baseWeaponId = traits.baseWeaponId();
         }
+    }
+
+    @Override
+    public ItemDefinition definition() {
+        return WeaponModifierPool.forBaseWeapon(super.definition(), baseWeaponId);
+    }
+
+    @Override
+    public ScaleContext scaleContext(HullSize hullSize) {
+        WeaponSpecAPI baseSpec = UnlockedWeaponSpecs.baseSpec(baseWeaponId);
+        return baseSpec == null ? super.scaleContext(hullSize) : ScaleContext.ofWeaponSize(baseSpec.getSize());
     }
 
     @Override
