@@ -352,24 +352,11 @@ final class NpcFluxLoop {
             removeVentsThenCapacitors(-spare);
             return;
         }
-        int addedFirst = capacitorsFirst ? addCapacitors(spare) : addVents(spare);
         if (capacitorsFirst) {
-            addVents(spare - addedFirst);
+            NpcVentsAndCapacitors.addVents(variant, ordnance, spare - NpcVentsAndCapacitors.addCapacitors(variant, ordnance, spare));
         } else {
-            addCapacitors(spare - addedFirst);
+            NpcVentsAndCapacitors.addCapacitors(variant, ordnance, spare - NpcVentsAndCapacitors.addVents(variant, ordnance, spare));
         }
-    }
-
-    private int addVents(int op) {
-        int added = Math.max(0, Math.min(op, ordnance.maxVents(variant) - variant.getNumFluxVents()));
-        variant.setNumFluxVents(variant.getNumFluxVents() + added);
-        return added;
-    }
-
-    private int addCapacitors(int op) {
-        int added = Math.max(0, Math.min(op, ordnance.maxCapacitors(variant) - variant.getNumFluxCapacitors()));
-        variant.setNumFluxCapacitors(variant.getNumFluxCapacitors() + added);
-        return added;
     }
 
     private void removeVentsThenCapacitors(int deficit) {

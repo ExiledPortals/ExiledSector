@@ -88,16 +88,19 @@ public final class NpcFluxBalance {
             return;
         }
         NpcOrdnance ordnance = NpcFleetInflater.ordnanceOf(fleet);
+        boolean phase = fitted.getHullSpec().isPhase();
+        if (phase) {
+            NpcVentsAndCapacitors.moveVentsIntoCapacitors(fitted, ordnance);
+        }
         int spareOp = (int) Math.floor(ordnance.spareOrdnance(fitted) - treeOp + OP_ROUNDING);
         if (spareOp < 0) {
             int removedVents = Math.min(-spareOp, fitted.getNumFluxVents());
             fitted.setNumFluxVents(fitted.getNumFluxVents() - removedVents);
             fitted.setNumFluxCapacitors(Math.max(0, fitted.getNumFluxCapacitors() + spareOp + removedVents));
+        } else if (phase) {
+            NpcVentsAndCapacitors.addVents(fitted, ordnance, spareOp - NpcVentsAndCapacitors.addCapacitors(fitted, ordnance, spareOp));
         } else {
-            int addedVents = Math.max(0, Math.min(spareOp, ordnance.maxVents(fitted) - fitted.getNumFluxVents()));
-            fitted.setNumFluxVents(fitted.getNumFluxVents() + addedVents);
-            int addedCapacitors = Math.max(0, Math.min(spareOp - addedVents, ordnance.maxCapacitors(fitted) - fitted.getNumFluxCapacitors()));
-            fitted.setNumFluxCapacitors(fitted.getNumFluxCapacitors() + addedCapacitors);
+            NpcVentsAndCapacitors.addCapacitors(fitted, ordnance, spareOp - NpcVentsAndCapacitors.addVents(fitted, ordnance, spareOp));
         }
         member.setStatUpdateNeeded(true);
     }
@@ -137,6 +140,9 @@ public final class NpcFluxBalance {
         NpcFluxBand band = baseline.band().balances() && meter.dissipationWith(0) > 0f ? baseline.band() : NpcFluxBand.NONE;
         NpcFluxJudge judge = NpcFluxJudge.of(baseline.jobId(), baseline.fittedWeaponIds(), baseline.focusFamilies(), fit.quality(), baseline.phase());
         boolean capacitorsFirst = baseline.phase() || baseline.reservesCapacity();
+        if (baseline.phase()) {
+            NpcVentsAndCapacitors.moveVentsIntoCapacitors(fitted, fit.ordnance());
+        }
         NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp,
                 fit.protectedSlotIds(), armamentRulesOf(member, baseline.focusFamilies(), baseline.jobId()));
         int unspentOp = new NpcFluxLoop(fitted, NpcFluxUnit.of(fitted, fit.asymmetric()), NpcFluxUnit.builtInWeapons(fitted), setup).run();
