@@ -57,12 +57,13 @@ public final class ForgeCraftingBench implements BenchModeSupport {
 
     @Override
     public boolean accepts(Item item) {
-        return item != null && item.type() == ItemType.HULL_ITEM;
+        return item != null && (item.type() == ItemType.HULL_ITEM || item.type() == ItemType.WEAPON);
     }
 
     @Override
     public boolean pickerShowsSectionItemsOnly(OpenTarget target) {
-        return target == null || !(target.target() instanceof ChartForge.Order order) || !order.program().takes(ModifierScope.SUBROUTINE);
+        return target == null || !(target.target() instanceof ChartForge.Order order)
+                || !order.program().takes(ModifierScope.SUBROUTINE) && !order.program().takes(ModifierScope.WEAPON);
     }
 
     @Override

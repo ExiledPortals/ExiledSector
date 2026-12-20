@@ -24,8 +24,11 @@ public final class DroppableDefinitions {
     }
 
     public static boolean isDroppable(ItemDefinition definition) {
-        return ItemTypes.inGenericPools(definition) && definition.rarity() > 0f
-                && SAFE_ID.matcher(definition.id()).matches() && ItemVolumes.dropsNow(definition);
+        return ItemTypes.inGenericPools(definition) && isDroppableOfItsType(definition);
+    }
+
+    public static boolean isDroppableOfItsType(ItemDefinition definition) {
+        return definition.rarity() > 0f && SAFE_ID.matcher(definition.id()).matches() && ItemVolumes.dropsNow(definition);
     }
 
     public static boolean hasDroppable(HullItemType kind) {
@@ -105,7 +108,7 @@ public final class DroppableDefinitions {
     public static ItemDefinition pickOfType(Random random, ItemType type, Predicate<ItemDefinition> filter) {
         List<ItemDefinition> candidates = new ArrayList<>();
         for (ItemDefinition definition : ItemDefinitions.ofType(type)) {
-            if (filter.test(definition) && isDroppable(definition)) {
+            if (filter.test(definition) && isDroppableOfItsType(definition)) {
                 candidates.add(definition);
             }
         }

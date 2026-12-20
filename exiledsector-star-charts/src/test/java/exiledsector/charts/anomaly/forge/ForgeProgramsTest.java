@@ -37,9 +37,16 @@ class ForgeProgramsTest {
             ForgePrograms.Program program = ForgePrograms.of(operation);
             assertNotNull(program, operation.id());
             assertEquals(operation, program.operation());
-            assertEquals(operation == ForgeOperation.TWICE_CORRUPT ? Set.of(ModifierScope.SECTION_ITEM, ModifierScope.SUBROUTINE) : Set.of(ModifierScope.SECTION_ITEM),
-                    program.itemScopes(), program.id());
+            assertEquals(shippedScopes(operation), program.itemScopes(), program.id());
         }
+    }
+
+    private static Set<ModifierScope> shippedScopes(ForgeOperation operation) {
+        return switch (operation) {
+            case TWICE_CORRUPT -> Set.of(ModifierScope.SECTION_ITEM, ModifierScope.SUBROUTINE, ModifierScope.WEAPON);
+            case EXCISE, PERFECT -> Set.of(ModifierScope.SECTION_ITEM, ModifierScope.WEAPON);
+            case GRAFT, INFUSE, BIOME_INFUSE -> Set.of(ModifierScope.SECTION_ITEM);
+        };
     }
 
     @Test

@@ -5,6 +5,8 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
+import exiledsector.items.crafting.material.CraftingMaterialFamilies;
+import exiledsector.items.crafting.material.Nanoswarm;
 
 public final class UnlockedWeapons {
 
@@ -19,6 +21,14 @@ public final class UnlockedWeapons {
         UnlockedWeaponEligibility.load();
         UnlockedWeaponDefinitions.load();
         UnlockedWeaponEffects.register();
+        UnlockedWeaponImplicits.load();
+        extendNanoswarms();
+    }
+
+    static void extendNanoswarms() {
+        for (Nanoswarm nanoswarm : Nanoswarm.values()) {
+            CraftingMaterialFamilies.extend(nanoswarm, ItemType.WEAPON);
+        }
     }
 
     public static void rebuildOwned() {

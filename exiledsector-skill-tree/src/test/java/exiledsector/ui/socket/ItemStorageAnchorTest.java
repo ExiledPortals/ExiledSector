@@ -52,11 +52,11 @@ class ItemStorageAnchorTest {
         Set<HullItemType> noChips = EnumSet.noneOf(HullItemType.class);
 
         assertNull(anchor.hullItemType());
-        assertFalse(ItemStoragePanel.showsItem(anchor, true, false, noChips));
-        assertTrue(ItemStoragePanel.showsItem(anchor, false, false, noChips));
-        assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(HullItemType.SUBROUTINE)));
-        assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(HullItemType.BRIDGE)));
-        assertFalse(ItemStoragePanel.showsItem(anchor, false, true, noChips));
+        assertFalse(ItemStoragePanel.showsItem(anchor, true, false, noChips, Set.of()));
+        assertTrue(ItemStoragePanel.showsItem(anchor, false, false, noChips, Set.of()));
+        assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(HullItemType.SUBROUTINE), Set.of()));
+        assertFalse(ItemStoragePanel.showsItem(anchor, false, false, EnumSet.of(HullItemType.BRIDGE), Set.of()));
+        assertFalse(ItemStoragePanel.showsItem(anchor, false, true, noChips, Set.of()));
     }
 
     @Test

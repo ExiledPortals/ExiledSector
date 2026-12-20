@@ -14,6 +14,7 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStatPool;
+import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.GLDraw;
@@ -34,9 +35,11 @@ final class AdvancedSearchPane extends HoloPanel {
 
     interface Host {
 
-        List<HullItemType> typeChoices();
+        List<StorageType> typeChoices();
 
         Collection<HullItemType> rollableKinds();
+
+        Collection<ItemType> rollableItemTypes();
 
         void filtersPicked(boolean typesChanged);
 
@@ -258,7 +261,7 @@ final class AdvancedSearchPane extends HoloPanel {
 
     private String menuButtonLabel(Menu menu, float buttonWidth) {
         List<String> chosenLabels = switch (menu) {
-            case TYPE -> FilterMenu.chosenLabels(host.typeChoices(), storageFilter.hullItemTypes, HullItemType::displayName);
+            case TYPE -> StorageType.chosenLabels(host.typeChoices(), storageFilter);
             case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
         };
         return FilterMenu.buttonLabel(menu.nameKey, chosenLabels, buttonWidth);
@@ -266,7 +269,7 @@ final class AdvancedSearchPane extends HoloPanel {
 
     private List<FilterMenu.Option> menuOptions(Menu menu) {
         return switch (menu) {
-            case TYPE -> FilterMenu.typeOptions(host.typeChoices(), storageFilter.hullItemTypes, TypeChip::new);
+            case TYPE -> FilterMenu.typeOptions(host.typeChoices(), storageFilter, TypeChip::new);
             case RARITY -> FilterMenu.rarityOptions(storageFilter.rarities, RarityChip::new);
         };
     }
@@ -436,7 +439,7 @@ final class AdvancedSearchPane extends HoloPanel {
             }
         } else if (id instanceof TypeChip chip) {
             closePicker();
-            storageFilter.toggleHullItemType(chip.hullItemType());
+            chip.type().toggleIn(storageFilter);
             filtersPicked(true);
         } else if (id instanceof RarityChip chip) {
             storageFilter.toggleRarity(chip.rarity());
@@ -540,7 +543,7 @@ final class AdvancedSearchPane extends HoloPanel {
             activePicker.closeList();
         }
         activePicker = picker;
-        List<String> statNames = StatPicker.matching(ItemStatPool.stats(host.rollableKinds()), ItemStatPool::label, picker.filterText());
+        List<String> statNames = StatPicker.matching(ItemStatPool.stats(host.rollableKinds(), host.rollableItemTypes()), ItemStatPool::label, picker.filterText());
         picker.openList(panelRoot, panelPosition, statNames, this::buttonPressed);
         refreshOpacity();
     }

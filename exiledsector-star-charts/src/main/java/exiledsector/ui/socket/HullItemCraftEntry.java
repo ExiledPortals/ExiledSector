@@ -113,7 +113,7 @@ abstract class HullItemCraftEntry implements InfusedCraftingTray.CraftRow {
             context.notice(verdict.allowed() ? costText(context, notEnoughKey()) : refusalText(verdict, item));
             return;
         }
-        SocketCustody.markHostsChanged(item);
+        SocketCustody.itemChanged(item);
         context.crafted(item, item.frameColor(), spent.get());
     }
 

@@ -36,4 +36,7 @@ public interface ShipCustody {
     default String hostShipId(Item item) {
         return null;
     }
+
+    default void itemChanged(Item item) {
+    }
 }

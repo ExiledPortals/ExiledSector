@@ -6,9 +6,12 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
 import exiledsector.items.UnresolvedItem;
+import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.ItemName;
+import exiledsector.modifiers.Modifier;
+import exiledsector.modifiers.ModifierLine;
 
 import java.util.List;
 
@@ -100,6 +103,27 @@ public final class UnlockedWeapon extends Item {
     @Override
     public void keepWhenUnresolved(UnresolvedItem unresolved) {
         unresolved.keepWeapon(baseWeaponId, weaponUid, mountedOnShipId);
+    }
+
+    @Override
+    public Modifier implicitModifier(String modifierId) {
+        return UnlockedWeaponImplicits.byId(modifierId);
+    }
+
+    @Override
+    public ModifierLine implicitLine(String effectName) {
+        return UnlockedWeaponImplicits.line(effectName);
+    }
+
+    @Override
+    public List<Modifier> implicitCorruptionPool() {
+        // TODO: leave out implicits whose requires conditions the base weapon fails, once the weapon modifier pool has its requires check
+        return UnlockedWeaponImplicits.corruptionPool();
+    }
+
+    @Override
+    public CorruptionTier implicitCorruptionTier(String modifierId) {
+        return UnlockedWeaponImplicits.tierOf(modifierId);
     }
 
     @Override

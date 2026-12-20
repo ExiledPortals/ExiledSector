@@ -3,12 +3,18 @@ package exiledsector.items.weapon;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.items.BasicItemTypeSupport;
+import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
+import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
+import exiledsector.items.crafting.CorruptionOdds;
+import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemRarity;
 
 import java.util.List;
+import java.util.Random;
+import java.util.function.Predicate;
 
 public final class UnlockedWeaponSupport extends BasicItemTypeSupport {
 
@@ -44,5 +50,30 @@ public final class UnlockedWeaponSupport extends BasicItemTypeSupport {
     @Override
     public String installedLineKey() {
         return "unlockedWeapon.storage.mounted";
+    }
+
+    @Override
+    public String storageChipKey() {
+        return "unlockedWeapon.storage.chip";
+    }
+
+    @Override
+    public CorruptionOdds corruptionOdds(Item item) {
+        return CorruptionOdds.shared(CorruptionOutcome.UNLOCKED_WEAPON_OUTCOMES);
+    }
+
+    @Override
+    public Item becomeRare(ItemStore store, Item item, Random random) {
+        return item instanceof UnlockedWeapon weapon ? UnlockedWeaponReforging.becomeRare(store, weapon, random) : null;
+    }
+
+    @Override
+    public Item becomeUnique(ItemStore store, Item item, Random random, Predicate<ItemDefinition> allowedUniques) {
+        return item instanceof UnlockedWeapon weapon ? UnlockedWeaponReforging.becomeUnique(store, weapon, random, allowedUniques) : null;
+    }
+
+    @Override
+    public boolean metamorphsInto(Item item, ItemDefinition unique) {
+        return item instanceof UnlockedWeapon weapon && UnlockedWeaponReforging.sharesBaseWeapon(weapon, unique);
     }
 }

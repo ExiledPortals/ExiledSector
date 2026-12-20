@@ -153,7 +153,7 @@ public final class HullCraftingBench implements BenchModeSupport {
         if (result == null) {
             return null;
         }
-        SocketCustody.markHostsChanged(result);
+        SocketCustody.itemChanged(result);
         if (craftingItem.mayChangeDefinition()) {
             SocketCustody.unsocketIfMisfit(result);
         }

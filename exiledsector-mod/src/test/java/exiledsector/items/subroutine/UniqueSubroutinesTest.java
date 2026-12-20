@@ -203,7 +203,7 @@ class UniqueSubroutinesTest {
         }
 
         assertTrue(ItemCrafting.isLockedFromCraftingItem(item.definition()));
-        assertFalse(ItemCrafting.canMetamorph(item.definition(), item.tier(), definition -> true));
+        assertFalse(ItemCrafting.canMetamorph(item, definition -> true));
         assertEquals(rolled, item.explicits());
         assertFalse(item.corrupted());
         assertEquals(List.of(item), store.owned());
