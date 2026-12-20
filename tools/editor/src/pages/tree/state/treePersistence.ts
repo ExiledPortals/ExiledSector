@@ -128,6 +128,8 @@ export function createTreePersistence(kind: TreeKind, store: TreeStore) {
       const document = parseTreeDocument(files, typesFile.content, layoutFile.content);
       store.setState({
         document,
+        undoDocuments: [],
+        redoDocuments: [],
         replacedNodeIds: new Set(reservedIds.replaced),
         releasedNodeIds: new Set(reservedIds.released),
         baseHashes: { [typesResource]: typesFile.hash, [layoutResource]: layoutFile.hash },

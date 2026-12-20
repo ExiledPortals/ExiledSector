@@ -31,6 +31,8 @@ export type TreeLoadState = { status: 'idle' } | { status: 'loading' } | { statu
 export interface TreeStoreState {
   load: TreeLoadState;
   document: TreeDocument;
+  undoDocuments: readonly TreeDocument[];
+  redoDocuments: readonly TreeDocument[];
   baseHashes: Record<string, string>;
   lineEndings: TreeLineEndings;
   dirty: boolean;
@@ -64,6 +66,8 @@ function initialTreeState(): TreeStoreState {
   return {
     load: { status: 'idle' },
     document: EMPTY_DOCUMENT,
+    undoDocuments: [],
+    redoDocuments: [],
     baseHashes: {},
     lineEndings: { types: '\n', tree: '\n' },
     dirty: false,

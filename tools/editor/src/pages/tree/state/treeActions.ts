@@ -14,6 +14,7 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
   selectionCount,
+  type ActiveDrag,
   type EditorMode,
   type Selection,
   type SelectionKind,
@@ -21,6 +22,8 @@ import {
 } from './treeStore.ts';
 
 export type DocumentRecipe = (document: Draft<TreeDocument>) => void;
+
+const MAX_UNDO_STEPS = 200;
 
 export function uniqueNodeId(document: TreeDocument, typeId: string, isReserved: (id: string) => boolean = () => false): string {
   return firstFreeNumberedId(nodeIdStem(document, typeId), (id) => Boolean(nodeById(document, id)) || isReserved(id), 1);
@@ -47,13 +50,66 @@ function nearestRegionTag(document: TreeDocument, vocabulary: Vocabulary, x: num
   return best;
 }
 
+function selectionWithin(document: TreeDocument, selection: Selection): Selection {
+  return {
+    nodes: selection.nodes.filter((id) => Boolean(nodeById(document, id))),
+    anchors: selection.anchors.filter((id) => Boolean(anchorById(document, id))),
+    decorations: selection.decorations.filter((id) => Boolean(decorationById(document, id))),
+  };
+}
+
 export function createTreeActions(store: TreeStore) {
+  let dragOfLastEdit: ActiveDrag | null = null;
+
   function editDocument(recipe: DocumentRecipe): void {
     const state = store.getState();
     const next = produce(state.document, recipe);
-    if (next !== state.document) {
-      store.setState({ document: next, dirty: true, revision: state.revision + 1 });
+    if (next === state.document) {
+      return;
     }
+    const continuesDrag = state.activeDrag !== null && state.activeDrag === dragOfLastEdit;
+    dragOfLastEdit = state.activeDrag;
+    store.setState({
+      document: next,
+      undoDocuments: continuesDrag ? state.undoDocuments : [...state.undoDocuments, state.document].slice(-MAX_UNDO_STEPS),
+      redoDocuments: [],
+      dirty: true,
+      revision: state.revision + 1,
+    });
+  }
+
+  function undo(): void {
+    const state = store.getState();
+    const restored = state.undoDocuments[state.undoDocuments.length - 1];
+    if (!restored || state.activeDrag !== null) {
+      return;
+    }
+    dragOfLastEdit = null;
+    store.setState({
+      document: restored,
+      undoDocuments: state.undoDocuments.slice(0, -1),
+      redoDocuments: [...state.redoDocuments, state.document],
+      selection: selectionWithin(restored, state.selection),
+      dirty: true,
+      revision: state.revision + 1,
+    });
+  }
+
+  function redo(): void {
+    const state = store.getState();
+    const restored = state.redoDocuments[state.redoDocuments.length - 1];
+    if (!restored || state.activeDrag !== null) {
+      return;
+    }
+    dragOfLastEdit = null;
+    store.setState({
+      document: restored,
+      undoDocuments: [...state.undoDocuments, state.document],
+      redoDocuments: state.redoDocuments.slice(0, -1),
+      selection: selectionWithin(restored, state.selection),
+      dirty: true,
+      revision: state.revision + 1,
+    });
   }
 
   function setSelection(selection: Partial<Selection>): void {
@@ -236,6 +292,8 @@ export function createTreeActions(store: TreeStore) {
 
   return {
     editDocument,
+    undo,
+    redo,
     setSelection,
     setMode,
     clearSelection,
