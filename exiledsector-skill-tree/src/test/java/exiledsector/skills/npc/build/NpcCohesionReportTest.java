@@ -56,6 +56,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NpcCohesionReportTest {
 
     private static final int BUILDS_PER_ARCHETYPE = 24;
+    private static final int GRANT_FEED_BUILDS_PER_SHIP = 120;
     private static final int NODE_COUNT = 40;
     private static final float MIN_PAYOFF_REACH = 0.9f;
     private static final float MIN_DIRECTION_SHARE = 0.25f;
@@ -835,7 +836,7 @@ class NpcCohesionReportTest {
             Set<String> fedTypeIds = new TreeSet<>();
             picks.nodeIds().forEach(nodeId -> fedTypeIds.addAll(NpcSynergies.fedBy(SkillTree.get(nodeId).getType().getId()).keySet()));
             assertFalse(fedTypeIds.isEmpty(), String.valueOf(picks));
-            for (int buildIndex = 0; buildIndex < BUILDS_PER_ARCHETYPE; buildIndex++) {
+            for (int buildIndex = 0; buildIndex < GRANT_FEED_BUILDS_PER_SHIP; buildIndex++) {
                 fedWithGrants += fedNodes(NpcSkillTreeBuilder.generate(request.withMoreGrants(picks.nodeIds()), new Random(buildIndex)), fedTypeIds);
                 fedWithout += fedNodes(NpcSkillTreeBuilder.generate(request, new Random(buildIndex)), fedTypeIds);
             }

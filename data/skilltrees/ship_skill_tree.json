@@ -389,8 +389,8 @@
 			"connectedTo": [
 				"missile_weapon_damage_4"
 			],
-			"x": -2706,
-			"y": 2692,
+			"x": -2687,
+			"y": 2641,
 			"orbitAnchorId": "anchor_20",
 			"orbitAngle": 0,
 			"tags": [
@@ -696,8 +696,8 @@
 			"connectedTo": [
 				"fuel_1"
 			],
-			"x": 2613,
-			"y": 2776,
+			"x": 2537,
+			"y": 2677,
 			"orbitAnchorId": "flat_fuel_anchor",
 			"orbitAngle": -174.00351584298858,
 			"tags": [
@@ -1235,8 +1235,8 @@
 				"affinity_44",
 				"affinity_2",
 				"flux_dissipation_1",
-				"subroutine_socket_18",
-				"stable_location_2"
+				"stable_location_2",
+				"affinity_162"
 			],
 			"x": 0,
 			"y": -3000,
@@ -1521,8 +1521,8 @@
 				"fuel_2",
 				"auxiliary_fuel_tanks_1"
 			],
-			"x": 2773,
-			"y": 2974,
+			"x": 2697,
+			"y": 2875,
 			"orbitAnchorId": "flat_fuel_anchor",
 			"orbitAngle": 96,
 			"tags": [
@@ -1536,8 +1536,8 @@
 				"affinity_12",
 				"fuel_1"
 			],
-			"x": 2971,
-			"y": 2814,
+			"x": 2895,
+			"y": 2715,
 			"orbitAnchorId": "flat_fuel_anchor",
 			"orbitAngle": 5.996484157011423,
 			"tags": [
@@ -2004,7 +2004,7 @@
 				"affinity_31",
 				"affinity_11",
 				"affinity_34",
-				"subroutine_socket_17"
+				"affinity_214"
 			],
 			"x": 2810,
 			"y": 1051,
@@ -2181,7 +2181,7 @@
 				"affinity_45",
 				"crew_capacity_1",
 				"cargo_capacity_2",
-				"subroutine_socket_16"
+				"affinity_218"
 			],
 			"x": -2831,
 			"y": 992,
@@ -2827,8 +2827,8 @@
 				"missile_weapon_damage_4",
 				"affinity_18"
 			],
-			"x": -3066,
-			"y": 2692,
+			"x": -3047,
+			"y": 2641,
 			"orbitAnchorId": "anchor_20",
 			"orbitAngle": 180,
 			"tags": [
@@ -2842,8 +2842,8 @@
 				"missile_weapon_damage_3",
 				"eccm_package_1"
 			],
-			"x": -2886,
-			"y": 2512,
+			"x": -2867,
+			"y": 2461,
 			"orbitAnchorId": "anchor_20",
 			"orbitAngle": 270,
 			"tags": [
@@ -6977,10 +6977,12 @@
 			"id": "subroutine_socket_16",
 			"type": "subroutine_socket",
 			"connectedTo": [
-				"affinity_39"
+				"affinity_220"
 			],
-			"x": -2438,
-			"y": 1267,
+			"x": -2297,
+			"y": 1226,
+			"orbitAnchorId": "anchor_70",
+			"orbitAngle": -26.40000000000001,
 			"tags": [
 				"core"
 			]
@@ -6989,10 +6991,12 @@
 			"id": "subroutine_socket_17",
 			"type": "subroutine_socket",
 			"connectedTo": [
-				"affinity_30"
+				"affinity_216"
 			],
-			"x": 2389,
-			"y": 1315,
+			"x": 2325,
+			"y": 1257,
+			"orbitAnchorId": "anchor_54",
+			"orbitAngle": -151.50000000000006,
 			"tags": [
 				"core"
 			]
@@ -7001,10 +7005,12 @@
 			"id": "subroutine_socket_18",
 			"type": "subroutine_socket",
 			"connectedTo": [
-				"affinity_4"
+				"affinity_212"
 			],
-			"x": 521,
-			"y": -3350,
+			"x": 468,
+			"y": -3427,
+			"orbitAnchorId": "anchor_53",
+			"orbitAngle": -44.646832125962604,
 			"tags": [
 				"core"
 			]
@@ -14114,6 +14120,96 @@
 			"tags": [
 				"core"
 			]
+		},
+		{
+			"id": "affinity_162",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_4",
+				"affinity_212"
+			],
+			"x": 255,
+			"y": -3216,
+			"orbitAnchorId": "anchor_53",
+			"orbitAngle": 135.13123053203407,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "affinity_212",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_162",
+				"subroutine_socket_18"
+			],
+			"x": 451,
+			"y": -3202,
+			"orbitAnchorId": "anchor_53",
+			"orbitAngle": 53.04239177494807,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "affinity_214",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_30",
+				"affinity_216"
+			],
+			"x": 2585,
+			"y": 1251,
+			"orbitAnchorId": "anchor_54",
+			"orbitAngle": -31.500000000000025,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "affinity_216",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_214",
+				"subroutine_socket_17"
+			],
+			"x": 2461,
+			"y": 1479,
+			"orbitAnchorId": "anchor_54",
+			"orbitAngle": 88.50000000000006,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "affinity_218",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_39",
+				"affinity_220"
+			],
+			"x": -2556,
+			"y": 1210,
+			"orbitAnchorId": "anchor_70",
+			"orbitAngle": -146.4,
+			"tags": [
+				"core"
+			]
+		},
+		{
+			"id": "affinity_220",
+			"type": "affinity",
+			"connectedTo": [
+				"affinity_218",
+				"subroutine_socket_16"
+			],
+			"x": -2440,
+			"y": 1443,
+			"orbitAnchorId": "anchor_70",
+			"orbitAngle": 93.59999999999987,
+			"tags": [
+				"core"
+			]
 		}
 	],
 	"connectorCurves": [
@@ -14432,14 +14528,14 @@
 		{
 			"a": "missile_weapon_damage_3",
 			"b": "missile_weapon_damage_4",
-			"controlX": -3013,
-			"controlY": 2565
+			"controlX": -2994,
+			"controlY": 2514
 		},
 		{
 			"a": "eccm_package_1",
 			"b": "missile_weapon_damage_4",
-			"controlX": -2759,
-			"controlY": 2565
+			"controlX": -2740,
+			"controlY": 2514
 		},
 		{
 			"a": "point_defense_damage_to_missiles_and_fighters_3",
@@ -15314,14 +15410,14 @@
 		{
 			"a": "fuel_1",
 			"b": "fuel_2",
-			"controlX": 2905,
-			"controlY": 2935
+			"controlX": 2829,
+			"controlY": 2836
 		},
 		{
 			"a": "auxiliary_fuel_tanks_1",
 			"b": "fuel_1",
-			"controlX": 2652,
-			"controlY": 2908
+			"controlX": 2576,
+			"controlY": 2809
 		},
 		{
 			"a": "engine_durability_and_sensor_profile_1",
@@ -17986,6 +18082,42 @@
 			"b": "subroutine_socket_25",
 			"controlX": 627,
 			"controlY": -5967
+		},
+		{
+			"a": "affinity_162",
+			"b": "affinity_212",
+			"controlX": 350,
+			"controlY": -3172
+		},
+		{
+			"a": "affinity_212",
+			"b": "subroutine_socket_18",
+			"controlX": 511,
+			"controlY": -3311
+		},
+		{
+			"a": "affinity_214",
+			"b": "affinity_216",
+			"controlX": 2523,
+			"controlY": 1365
+		},
+		{
+			"a": "affinity_216",
+			"b": "subroutine_socket_17",
+			"controlX": 2393,
+			"controlY": 1368
+		},
+		{
+			"a": "affinity_218",
+			"b": "affinity_220",
+			"controlX": -2498,
+			"controlY": 1326
+		},
+		{
+			"a": "affinity_220",
+			"b": "subroutine_socket_16",
+			"controlX": -2369,
+			"controlY": 1335
 		}
 	],
 	"hiddenConnectors": [
@@ -18047,8 +18179,8 @@
 		},
 		{
 			"id": "flat_fuel_anchor",
-			"x": 2792,
-			"y": 2795,
+			"x": 2716,
+			"y": 2696,
 			"radius": 180
 		},
 		{
@@ -18174,8 +18306,8 @@
 		},
 		{
 			"id": "anchor_20",
-			"x": -2886,
-			"y": 2692,
+			"x": -2867,
+			"y": 2641,
 			"radius": 180
 		},
 		{
@@ -18958,6 +19090,28 @@
 			"x": 5300,
 			"y": -490,
 			"radius": 185
+		},
+		{
+			"id": "anchor_53",
+			"x": 361,
+			"y": -3322,
+			"radius": 150
+		},
+		{
+			"id": "anchor_54",
+			"x": 2457,
+			"y": 1329,
+			"radius": 150,
+			"shape": "triangle",
+			"rotation": 298.5
+		},
+		{
+			"id": "anchor_70",
+			"x": -2431,
+			"y": 1293,
+			"radius": 150,
+			"shape": "triangle",
+			"rotation": 63.6
 		}
 	],
 	"decorations": [
