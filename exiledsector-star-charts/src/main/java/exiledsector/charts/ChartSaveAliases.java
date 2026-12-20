@@ -39,7 +39,6 @@ import exiledsector.charts.run.ChartRunState;
 import exiledsector.charts.wormhole.ChartWormholePlugin;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.items.starchart.StarChart;
-import exiledsector.items.weapon.StrippedMount;
 import exiledsector.ui.atlas.AtlasAbility;
 
 import java.util.Map;
@@ -86,8 +85,7 @@ public final class ChartSaveAliases {
             Map.entry("exiledSector.PhaseDisplacementGate", PhaseDisplacementGate.class),
             Map.entry("exiledSector.PhaseDisplacementIntel", PhaseDisplacementIntel.class),
             Map.entry("exiledSector.PhaseGateEntityPlugin", PhaseGateEntityPlugin.class),
-            Map.entry("exiledSector.FlareTempo", FlareTempo.class),
-            Map.entry("exiledSector.StrippedWeaponMount", StrippedMount.class));
+            Map.entry("exiledSector.FlareTempo", FlareTempo.class));
 
     private ChartSaveAliases() {
     }

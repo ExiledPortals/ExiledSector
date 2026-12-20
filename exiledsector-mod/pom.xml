@@ -34,6 +34,11 @@
         </dependency>
         <dependency>
             <groupId>starsector.mods.exiledsector</groupId>
+            <artifactId>exiledsector-unlocked</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>starsector.mods.exiledsector</groupId>
             <artifactId>exiledsector-core</artifactId>
             <version>${project.version}</version>
             <type>test-jar</type>
@@ -53,6 +58,13 @@
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>starsector.mods.exiledsector</groupId>
+            <artifactId>exiledsector-unlocked</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -63,7 +75,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <systemPropertyVariables>
-                        <exiledsector.test.domains>exiledsector.skills.SkillTreeDomain,exiledsector.charts.StarChartsDomain</exiledsector.test.domains>
+                        <exiledsector.test.domains>exiledsector.skills.SkillTreeDomain,exiledsector.charts.StarChartsDomain,exiledsector.items.unlocked.UnlockedItemsDomain</exiledsector.test.domains>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

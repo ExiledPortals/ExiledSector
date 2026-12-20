@@ -22,6 +22,7 @@ import exiledsector.skills.skilleffect.logistics.FleetWideEffects;
 import exiledsector.skills.skilleffect.logistics.PlayerFleetConditionScript;
 import exiledsector.skills.skilleffect.logistics.RecoveryDModAvoidance;
 import exiledsector.charts.StarChartsDomain;
+import exiledsector.items.unlocked.UnlockedItemsDomain;
 import exiledsector.compat.CompatChecks;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.effects.ItemLootListener;
@@ -82,7 +83,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     public static final List<ExiledSectorDomain> DOMAINS;
 
     static {
-        ExiledSector.install(List.of(new SkillTreeDomain(), new StarChartsDomain()));
+        ExiledSector.install(List.of(new SkillTreeDomain(), new StarChartsDomain(), new UnlockedItemsDomain()));
         DOMAINS = ExiledSector.domains();
     }
 

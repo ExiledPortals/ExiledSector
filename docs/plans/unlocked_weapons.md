@@ -8,11 +8,11 @@ Status: approved 2026-12-20, being built on the `unlocked-weapons` branch.
 
 ## Decisions
 
-- Star Charts only. The family belongs to the Star Charts domain and its switch. No market stock, no NPC use (bosses included), no drops outside chart fleets, no biome modifiers in the first version.
+- Own domain. The family belongs to the DRM-unlocked weapons and LPCs domain (`exiledsector-unlocked`, `UnlockedItemsDomain`) and its own switch. They drop from every defeated fleet like hull items, gated by the domain's own unlock level. No market stock, no NPC use (bosses included), no biome modifiers in the first version.
 - Rarity is rolled at the drop and crafting never changes it: augmenting a common weapon stops at 2 modifiers. Only corruption changes rarity (see Crafting).
 - Common weapons hold at most 2 modifiers and rare ones at most 4, split evenly between prefixes and suffixes (1 / 2 a side). A drop rolls 1-2 or 3-4.
 - Uniques are hand-designed: each is its own definition with a fixed base weapon, a name and up to 6 fixed lines, like unique hull items. They roll nothing from the pools. The first version builds uniques on vanilla weapons only, and there is no promise of a unique for every weapon.
-- Every modifier affects only the weapon it is on. Nothing touches the ship, other weapons or the fleet, with one exception: affinity lines. Affinity is a ship-level stat with no meaning for one weapon, so a mounted weapon carrying one raises its ship's affinity, only while mounted and while the Star Charts domain is on. The lines reuse the tree's flat affinity effects through a per-ship effect source (`UnlockedWeaponAffinity`), so they add to the tree's flat affinity before the ordered affinity effects (increased Low Tech affinity, the s-mod bonus, lowest-as-highest, exchanges).
+- Every modifier affects only the weapon it is on. Nothing touches the ship, other weapons or the fleet, with one exception: affinity lines. Affinity is a ship-level stat with no meaning for one weapon, so a mounted weapon carrying one raises its ship's affinity, only while mounted and while the DRM-unlocked domain is on. The lines reuse the tree's flat affinity effects through a per-ship effect source (`UnlockedWeaponAffinity`), so they add to the tree's flat affinity before the ordered affinity effects (increased Low Tech affinity, the s-mod bonus, lowest-as-highest, exchanges).
 - The modifiers come from one pool of prefixes and suffixes. A line that only suits some weapons names what it requires of the base weapon (missile, ammo, charge-up and so on), and a weapon that fails a requirement never rolls that line.
 - Every modifier value is written per weapon size, small/medium/large, the way hull item modifiers are written per hull size, and rolls a range at each size unless a row says it is fixed.
 - A weapon's "increased" lines join the ship's increases to the same stat for that weapon (see Modifier effects); flat "+N" lines add to the flat sum. A raise reads "increased", never "more"; a cut reads "less" (recoil, flux cost to fire) and is its own multiplier.
@@ -23,7 +23,9 @@ Status: approved 2026-12-20, being built on the `unlocked-weapons` branch.
 - Unmounted unlocked weapons live in Exiled Sector storage, not in vanilla cargo. A dropped one is absorbed from the loot cargo when loot is taken, exactly as hull items are, and a weapon taken off a ship goes back to storage.
 - Crafting follows the hull item rules. The crafting bench and the market crafting bench get a Weapons category filter.
 - Disassembly returns feedstock only.
-- A common or rare drop takes its base weapon from the weapons mounted on the chart ships destroyed in that battle, so it is always something the player just fought and other mods' weapons arrive without any list. Uniques drop the way unique hull items do.
+- "-N to ordnance point cost" never takes a weapon below 1 OP, and never raises one whose base cost is already below 1.
+- Refraction falls off by 20% a hop whenever the weapon has a refraction line (shield, or armor and hull) or the ship has the refraction falloff node. It is one falloff, never compounded: a weapon line on a ship with the node still falls off once. Both refraction lines say so. The 20% is `OnHitSkillEffect.REFRACTION_FALLOFF_PERCENT`, and a data test holds every falloff node in `skill_types.json` to it, since the node data lives in the skill tree module.
+- A common or rare drop takes its base weapon from the weapons mounted on the ships each defeated fleet lost in that battle, so it is always something the player just fought and other mods' weapons arrive without any list. Uniques drop the way unique hull items do.
 
 ## How a wrapped weapon exists in the game
 
@@ -71,14 +73,14 @@ Decompiled from 0.98.5a-RC10 and checked against 0.98a-RC8, which has the same s
 - Common files: one `writeTextFileToCommon` call takes at most 1,048,576 characters, and a session at most 524,288,000 in all. The index rolls over at 1,000,000 characters.
 ## Item family
 
-- A new `ItemType.WEAPON` and `ModifierScope.WEAPON`, with the item class, support, definitions, store and effects in `exiledsector.items.weapon` in the Star Charts module. Tests mirror the package.
+- A new `ItemType.WEAPON` and `ModifierScope.WEAPON`, with the item class, support, definitions, store and effects in `exiledsector.items.weapon` in the `exiledsector-unlocked` module. Tests mirror the package.
 - Definitions are registered as an own type (`ItemDefinitions.registerOwnType`): one for common, one for rare, and one per unique from `unique_weapons.csv` (id, name, base weapon id, description, `lines`, sources, drop weight). Rarity is the definition, so `AffixLayout.rarityFor`'s count rule never applies; the support returns the limits for its definition (1 or 2 a side).
 - A unique whose base weapon isn't installed is not registered and never drops. The first uniques are all vanilla weapons, so this only matters later.
 - The icon is the base weapon's own turret sprite inside the family's rarity border. The record returns that sprite as its `iconPath()`, so the default rarity look draws it wherever items are drawn, with no `ItemIconLooks` of its own.
 - The record adds `baseWeaponId`, `weaponUid` and `mountedOnShipId` (the ship it was last found on, which tells a sold ship from a lost one) to the `Item` fields. Save alias `exiledSector.UnlockedWeapon`.
 - Modifiers resolve through their own `ModifierEffects` (`ItemEffects.register`), as star charts do with `ChartEffects`.
-- Data rules (`ItemDataRules`), icon looks and the codex modifier table are registered from the Star Charts domain like the star chart family's.
-- Custody follows hull items: a sold or scuttled ship returns its unlocked weapons to storage and its slots are cleared, a lost ship that isn't recovered destroys them, a recovered ship keeps them. A `ShipCustody` from the Star Charts domain does this from the variant's weapon ids.
+- Data rules (`ItemDataRules`), icon looks and the codex modifier table are registered from the DRM-unlocked domain like the star chart family's.
+- Custody follows hull items: a sold or scuttled ship returns its unlocked weapons to storage and its slots are cleared, a lost ship that isn't recovered destroys them, a recovered ship keeps them. A `ShipCustody` from the DRM-unlocked domain does this from the variant's weapon ids.
 - Item storage shows "Mounted on {ship}" for a mounted weapon, as it shows "Socketed in {ship}" for hull items.
 - Domain switched off: drops stop, every private spec is reset to a plain copy of its base weapon, and no listener attaches. The weapons stay usable as ordinary copies and regain their modifiers when the switch goes back on.
 
@@ -113,7 +115,7 @@ Two kinds, chosen per modifier:
 - A weapon's "increased" lines join the ship's increases to the same stat for that weapon only, so damage comes out as base x (1 + weapon increase + ship increases) x more and less multipliers. Damage lines (plain, against shields, armor, hull, missiles and fighters, flux level, speed, opening seconds, phase exit) scale each hit by (1 + ship% + weapon%) / (1 + ship%) in `UnlockedWeaponDamageListener`, where ship% is the ship's weapon damage percent for that weapon type (energy plus beam for beams). Range % is a `WeaponRangeModifier` percent mod (`UnlockedWeaponRangeListener`), which the engine adds to the ship's range percent. Ammo capacity and regeneration rescale that weapon's ammo after ship creation by the same ratio over the ship's ammo percent. The refit and cargo tooltips don't show these; the weapon's custom text line does.
 - Rate of fire, charge-up, projectile speed, missile speed, maneuverability and missile hit points stay spec edits: game 0.98a-RC8 has no per-weapon hook for them, so they multiply with the ship's increases.
 - Spec modifiers edit the private spec once, when it is built. A cut reads "less" with a `_MULT` name (recoil and flux cost) and is its own multiplier; flat values "+N to" add to the base.
-- Combat modifiers need the fight: bonus damage by target, on-hit effects, changes to spawned missiles. One listener per kind is added to a ship only when one of its weapons has that modifier, and it filters on the firing weapon's spec id (the `param` weapon, as `HardlightFocusListener` does). A `ShipEffectSource` from the Star Charts domain finds a ship's unlocked weapons from its variant's weapon ids, cached per ship in the combat plan.
+- Combat modifiers need the fight: bonus damage by target, on-hit effects, changes to spawned missiles. One listener per kind is added to a ship only when one of its weapons has that modifier, and it filters on the firing weapon's spec id (the `param` weapon, as `HardlightFocusListener` does). A `ShipEffectSource` from the DRM-unlocked domain finds a ship's unlocked weapons from its variant's weapon ids, cached per ship in the combat plan.
 
 ## Draft pool
 
@@ -268,10 +270,10 @@ Considered and rejected: filtering inside vanilla's filter step with a PatchLib 
 
 ## Drops
 
-- An `unlocked_weapon` row in `battle_loot.csv`, rolled only for fleets with a chart loot ledger, from `ChartFleetLoot.roll`. Starting rate: 0.02 per 100 DP destroyed, about a fifth of the hull item rate.
-- A new `DropType`, so item quantity and item rarity apply to it like any other chart drop.
+- An `unlocked_weapon` row in `battle_loot.csv`, rolled for every defeated fleet once the player reaches the domain's unlock level (default 1, the hull item default). Starting rate: 0.02 per 100 DP destroyed, about a fifth of the hull item rate. Outside Star Charts the rate is scaled by the level share hull items use (`OutsideChartShare`); a chart fleet's own ledger skips it.
+- A new `DropType`, so item quantity and item rarity apply to it like any other drop. A chart fleet's quantity and rarity reach it through the fleet's loot rules (`LootSources.fleetLootRules`), so the domain never names Star Charts.
 - Rarity split before item rarity: 70 common, 25 rare, 5 unique. Item rarity raises the rare and unique shares as it raises hull items' unique share (`UniqueDropRoll.conversionChance`).
-- A unique drop picks among the registered uniques the way unique hull items do: only uniques whose sources allow battle drops, weighted double when a unique's sources favour the fleet's faction (`DroppableDefinitions.pickUniqueFromFaction`). With no unique left to pick, the drop stays rare.
+- A unique drop picks among the registered uniques the way unique hull items do: only uniques whose sources allow battle drops, weighted double when a unique's sources favour the defeated fleet's faction (`DroppableDefinitions.pickUniqueFromFaction`). With no unique left to pick, the drop stays rare.
 - A common or rare drop's base weapon is a random pick, weighted by OP cost, from the eligible weapons mounted on that fleet's destroyed ships. No eligible weapon, no drop.
 - The drop goes into the loot cargo as a special item stack like a hull item's, and is absorbed into storage when loot is taken. The private spec, the index entry and the record are only made on absorption, so loot left behind leaves nothing. `shape` (biome and anomaly shaping) does not apply.
 - A loot alert in the rarity colour, as hull items have.
@@ -298,14 +300,13 @@ Considered and rejected: filtering inside vanilla's filter step with a PatchLib 
 
 - `docs.md` gets a short section: what a DRM-unlocked weapon is, that rarity is fixed, and what selling or losing the ship does to it.
 - `tooltip_wording.md` gets "DRM-unlocked weapons" as a fixed category name and the rule that weapon modifiers change base values, with raises as "increased" and cuts as "less".
-- README and `forum_post.bbcode` gain a line in the Star Charts rewards.
+- README and `forum_post.bbcode` gain a line in the loot rewards.
 - zh_CN glossary entry for the term.
 
 ## Open decisions
 
 1. The corruption implicit pool, which isn't drafted yet. Until it is, the pool is empty and the implicit-adding outcomes can't apply.
 2. The unique definitions: none ship until each is approved, so the unique drop and the became unique outcome have nothing to pick yet.
-3. The shield refraction line still says each refraction deals 20% less damage, but it now uses the ship's global refraction falloff, which is 0 without a falloff node. The beam reflection and point defense targeting lines were removed.
 
 ## Steps
 
@@ -327,3 +328,4 @@ Considered and rejected: filtering inside vanilla's filter step with a PatchLib 
 16. [x] Mounted weapons are never destroyed or changed by disassembly, nanoswarms or forge programs: `SocketCustody.isMountedRightNow` checks every player-owned ship's live slots, modules and stored ships included, through `ShipCustody.isMountedOn`, right before acting.
 17. [x] Increased lines join the ship's increases (see Modifier effects). `WeaponIncreaseStage`, `UnlockedWeaponRangeListener`, `UnlockedWeaponCombatLine.ammoCapacity` and `ammoRegeneration`; tests in `UnlockedWeaponIncreaseStageTest`.
 18. [x] Critical strike and affinity lines. The three critical strike lines add to this weapon's hits only, in the same flat and increased sums as the ship's critical strike chance and multiplier (`CriticalHits` reads weapon-local magnitudes). The four affinity lines feed the ship's affinity through `UnlockedWeaponAffinity`. Tests in `UnlockedWeaponCritAndAffinityTest`.
+19. [x] Own domain and drops from every fleet. The family moved out of Star Charts into `exiledsector-unlocked` (`UnlockedItemsDomain`, switch and unlock level in `UnlockedItemsSettings`, strings in `data/strings/exiledSector/unlocked/`), with the shared private-spec layer in `exiledsector.items.unlocked` (see the LPC plan, step 1). Save aliases are unchanged. Drops: core `FleetLossTally.fleetFittings` records each defeated fleet's fitted weapons and wings (`FleetFittings`), `UnlockedItemLootSource` rolls them through `UnlockedWeaponDrops.rollBattle`; the chart-only roll left `ChartFleetLoot`. The Derelict Forge takes weapons through `ItemTypeSupport.takesForgePrograms`. Tests in `UnlockedItemLootSourceTest`, `UnlockedItemsDomainTest`, `FleetFittingsTest`, `GameSpecTableTest`.

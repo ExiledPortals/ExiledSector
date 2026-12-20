@@ -24,7 +24,6 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.RolledModifier;
-import exiledsector.items.weapon.UnlockedWeaponDrops;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.loot.BattleLoot;
@@ -56,7 +55,6 @@ public final class StarChartLootSource implements LootSource {
         private final Map<CampaignFleetAPI, Float> chartFleetDeploymentPoints = new LinkedHashMap<>();
         private final Map<CampaignFleetAPI, Float> chartFleetDifficultyWeighted = new LinkedHashMap<>();
         private final Map<CampaignFleetAPI, Float> chartFleetItemQuantityWeighted = new LinkedHashMap<>();
-        private final Map<CampaignFleetAPI, Map<String, Integer>> chartFleetWeaponMounts = new LinkedHashMap<>();
         private final ChartShipSalvage shipSalvage = new ChartShipSalvage();
         private float deploymentPointsDefeated;
         private float chartDpDefeated;
@@ -97,8 +95,6 @@ public final class StarChartLootSource implements LootSource {
                     losses.chartFleetDifficultyWeighted.merge(sourceFleet,
                             deploymentPoints * BattleLootRates.difficulty(engagement.difficultyMultiplier()), Float::sum);
                     losses.chartFleetItemQuantityWeighted.merge(sourceFleet, itemQuantityWeighted(sourceFleet, members), Float::sum);
-                    Map<String, Integer> weaponMounts = losses.chartFleetWeaponMounts.computeIfAbsent(sourceFleet, fleet -> new LinkedHashMap<>());
-                    members.forEach(member -> UnlockedWeaponDrops.countMountedWeapons(member, weaponMounts));
                 }
             }
             if (spent) {
@@ -195,8 +191,7 @@ public final class StarChartLootSource implements LootSource {
                 float itemQuantityMult = deploymentPoints > 0f
                         ? losses.chartFleetItemQuantityWeighted.getOrDefault(fleetLosses.getKey(), deploymentPoints) / deploymentPoints : 1f;
                 ChartFleetLoot.Battle fleetBattle = new ChartFleetLoot.Battle(losses.deploymentPointsDefeated, difficulty,
-                        losses.battleAnomalies == null ? List.of() : losses.battleAnomalies, itemQuantityMult,
-                        losses.chartFleetWeaponMounts.get(fleetLosses.getKey()));
+                        losses.battleAnomalies == null ? List.of() : losses.battleAnomalies, itemQuantityMult);
                 chartLoot = chartLoot.plus(ChartFleetLoot.roll(sector, fleetLosses.getKey(), deploymentPoints, fleetBattle, battle.independentRandom()));
             } catch (RuntimeException e) {
                 LOG.error("[ExiledSector] Rolling Star Chart fleet loot failed for fleet " + fleetLosses.getKey().getId(), e);

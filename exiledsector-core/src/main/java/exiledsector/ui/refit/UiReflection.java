@@ -27,6 +27,9 @@ public final class UiReflection {
     private static final MethodHandle METHOD_INVOKE = virtual(METHOD, "invoke", Object.class, Object.class, Object[].class);
     private static final MethodHandle FIELD_TYPE = virtual(FIELD, "getType", Class.class);
     private static final MethodHandle FIELD_NAME = virtual(FIELD, "getName", String.class);
+    private static final Class<?> TYPE = reflectionClass("Type");
+    private static final MethodHandle FIELD_GENERIC_TYPE = virtual(FIELD, "getGenericType", TYPE);
+    private static final MethodHandle TYPE_NAME = virtual(TYPE, "getTypeName", String.class);
     private static final MethodHandle METHOD_TRY_SET_ACCESSIBLE = virtual(METHOD, "trySetAccessible", boolean.class);
     private static final MethodHandle FIELD_TRY_SET_ACCESSIBLE = virtual(FIELD, "trySetAccessible", boolean.class);
     private static final MethodHandle FIELD_GET = virtual(FIELD, "get", Object.class, Object.class);
@@ -222,6 +225,15 @@ public final class UiReflection {
             }
         }
         return fields;
+    }
+
+    public static String genericTypeName(DeclaredField field) throws Throwable {
+        for (Object candidate : (Object[]) GET_DECLARED_FIELDS.invoke(field.owner())) {
+            if (field.name().equals(FIELD_NAME.invoke(candidate))) {
+                return (String) TYPE_NAME.invoke(FIELD_GENERIC_TYPE.invoke(candidate));
+            }
+        }
+        throw new NoSuchFieldException(field.owner().getName() + "." + field.name());
     }
 
     static float[] declaredFloats(Object target) throws Throwable {

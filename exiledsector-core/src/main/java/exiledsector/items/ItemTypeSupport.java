@@ -86,6 +86,10 @@ public interface ItemTypeSupport {
         return definition.isSectionItem();
     }
 
+    default boolean takesForgePrograms() {
+        return false;
+    }
+
     default boolean acceptsCraftingItem(CraftingMaterialFamily craftingItem) {
         return true;
     }

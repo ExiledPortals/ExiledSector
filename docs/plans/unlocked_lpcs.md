@@ -17,6 +17,15 @@ Status: draft 2026-12-20, plan and engine groundwork only, on the `unlocked-lpcs
 - Drops: like the weapons, from every defeated fleet the way hull items drop (per 100 DP destroyed, scaled by `OutsideChartShare`, behind an unlock level setting of the domain's own), with chart item quantity and rarity applied to chart fleets. A common or rare drop's base wing is picked from the wings fitted on the destroyed ships, weighted by OP cost. No market stock, no NPC use.
 - Unmounted LPCs live in Exiled Sector storage. A mounted LPC can't be disassembled, crafted on or fed to a forge program, as with weapons.
 - An LPC's icon is the base wing's own fighter sprite inside the rarity border, as the weapon icon is the base weapon's turret sprite.
+- Pool wording (2026-12-20): "strikecraft" throughout the pool lines, never "fighter", and "damage taken by shields" for shield damage taken. The prefix "N% less damage taken by fighter shields" is dropped; the suffix stays.
+- "N% increased damage for each strikecraft of this wing lost in the last M seconds" caps at X = 15%.
+- No private fighter variants. Uniques keep the base wing's name in vanilla rows, with their own name in the appended tooltip lines and in our item tooltip.
+- "One additional strikecraft in the wing" is free everywhere: it never raises the wing's OP cost.
+- "-N to ordnance point cost" stays a flat 1-3 but never takes a wing below 1 OP, as for weapons.
+- Support wings may roll the engagement range lines; there is no `not support` condition on them.
+- The replacement rate line is out of the pool.
+- "Critical strike chance and critical strike multiplier equal to the carrier's" stays as it is: it replaces the strikecraft's own critical stats, so the LPC's own critical lines do nothing beside it.
+- "N% increased engagement range" and the carrier weapon range share join the carrier's increases by rescaling the private wing spec against the carrier's engagement range percent (see Modifier effects).
 
 ## How a private wing exists
 
@@ -49,12 +58,12 @@ Decompiled from 0.98.5a-RC10 and checked against 0.98a-RC8 and 0.98.5a-RC9.
 The weapon family's private-spec code is generalised once, in the new domain module, and both families use it. Nothing is copied.
 
 - Module `exiledsector-unlocked` (jar `ExiledSector-Unlocked.jar`, listed by hand in `mod_info.json`), depending on core only, with `UnlockedItemsDomain` as its `ExiledSectorDomain` and `DomainSwitch` (on by default). Packages: `exiledsector.items.unlocked` for the shared layer, `exiledsector.items.weapon` for weapons, `exiledsector.items.lpc` for LPCs, `exiledsector.ui.refit` for the two pickers' shared watcher and tabs. Tests mirror them.
-- `GameSpecTable<S>` finds a game spec table by the generic value type of a static map in `com.fs.starfarer.loading` and puts into it. `WeaponSpecRegistry` and a new `WingSpecRegistry` are two instances; a variant table instance follows only if uniques get private fighter variants (open decision 4).
+- `GameSpecTable<S>` (a `SpecRegistry<S>`) finds a game spec table by the generic value type of a static map in `com.fs.starfarer.loading` and puts into it. The weapon family builds one over `WeaponSpecAPI`; the wing family builds one over `FighterWingSpecAPI`. No variant table: uniques get no private fighter variants.
 - `PrivateSpecFamily<S, R>` holds what `UnlockedWeaponSpecs` does today for one family: id prefix, hiding tags, the copier, `register`, `track`, `rebuild`, `rebuildAll` and the `InjectionGuard`. `WeaponSpecCopier` and a new `WingSpecCopier` are its copiers.
 - `UnlockedItemIndex` replaces `UnlockedWeaponIndex`: one index in `saves/common`, each entry tagged with its family (`w` or `l`), the uid and the base id. Old weapon entries without a tag read as weapons, so the existing index file needs no migration; the file name stays.
 - `UnlockedItem` is the shared record base: base id, uid, the ship last found on and its stripped mounts. `UnlockedWeapon` and `UnlockedLpc` extend it and keep their save aliases.
-- Custody, save stripping, loan and tokens go through one `PrivateFitting` per family: how to find its ids on a variant (weapon slots, or the wing list), clear one, swap it for the base id and back, and whether a cargo stack is its token. `UnlockedWeaponCustody`, `UnlockedWeaponSaves`, `UnlockedWeaponLoan` and `UnlockedWeaponTokens` become `UnlockedItemCustody`, `UnlockedItemSaves`, `UnlockedItemLoan` and `UnlockedItemTokens` over both fittings. `WeaponMount` and a new `WingMount` (ship id, variant, wing index) are the two mount records.
-- Drops: core's `FleetLossTally` records each destroyed fleet's fitted weapon ids and non-built-in wing ids beside its DP, so the domain's loot source picks base weapons and base wings from any defeated fleet, chart or not. `UnlockedWeaponDrops` becomes `UnlockedItemDrops` with a per-family base pick. Chart fleets add their item quantity and rarity through the existing chart loot ledger, which reaches the domain through a core hook, not a module dependency.
+- Custody, save stripping, loan and tokens go through one `PrivateFitting` per family: how to find its ids on a variant (weapon slots, or the wing list), clear one, swap it for the base id and back, and whether a cargo stack is its token. `UnlockedWeaponCustody`, `UnlockedWeaponSaves`, `UnlockedWeaponLoan` and `UnlockedWeaponTokens` become `UnlockedItemCustody`, `UnlockedItemSaves`, `UnlockedItemLoan` and `UnlockedItemTokens` over both fittings. One `PrivateMount` record (fitting, host ship id, module slot, variant, slot key) serves both; the wing fitting uses the wing index as its slot key.
+- Drops: core's `FleetLossTally` records each destroyed fleet's fitted weapon ids and non-built-in wing ids beside its DP, so the domain's loot source picks base weapons and base wings from any defeated fleet, chart or not. `UnlockedItemLootSource` rolls each family's drops per defeated fleet (weapons through `UnlockedWeaponDrops.rollBattle`; the wing roll joins it in step 9). Chart fleets add their item quantity and rarity through the existing chart loot ledger, which reaches the domain through a core hook, not a module dependency.
 - Picker: the watcher, the tabs panel, the pruning and the resize take a `PickerKind` (dialog class, how to read a row's spec id, how to count what fits). The weapon picker's slot fit test and the fighter picker's "any non-built-in bay" test are the two kinds.
 - Crafting and corruption: `UnlockedWeaponReforging`, the corruption outcome list and the nanoswarm extension take the item type as a parameter. The Derelict Forge programs list item types in `chart_forge_programs.csv`; the forge bench finds which item types it may take through `ItemTypeSupport`, so Star Charts never imports the domain.
 
@@ -86,29 +95,28 @@ Three kinds:
 
 ## Pool
 
-Approved from the user's "Strikecraft" sheet. "a-b" is a rolled range, a single number is fixed, "N=2, M=10" are fixed parameters; lines with M, R, S or X keep the source effect's other constants. Weights are on the hull item scale. Kind is spec (wing spec), stat (strikecraft stats at launch) or combat (listener). Wording is as approved; open decision 1 covers the tooltip wording rules.
+Approved from the user's "Strikecraft" sheet. "a-b" is a rolled range, a single number is fixed, "N=2, M=10" are fixed parameters; lines with M, R, S or X keep the source effect's other constants. Weights are on the hull item scale. Kind is spec (wing spec), stat (strikecraft stats at launch) or combat (listener). Wording is as approved, with "strikecraft" for every strikecraft of the wing and "damage taken by shields" (decision of 2026-12-20).
 
 Prefixes
 
 | Line | Value | Weight | Requires | Kind | Reuses |
 |---|---|---|---|---|---|
-| N% increased fighter weapon damage | 5-10 | 500 |  | stat | `FIGHTER_WEAPON_DAMAGE_PERCENT` |
-| N% increased fighter weapon damage to shields | 7-12 | 750 |  | stat | `getDamageToTargetShieldsMult` percent |
-| N% increased fighter weapon damage to armor | 7-12 | 750 |  | combat | the weapon family's damage-to-armor line |
-| N% increased fighter weapon damage to hull | 7-12 | 750 |  | stat | `getDamageToTargetHullMult` percent |
-| N% increased fighter weapon damage to missiles and fighters | 7-12 | 750 | not bomber | stat | `getDamageToMissiles`, `getDamageToFighters` percent |
-| N% increased fighter weapon rate of fire | 4-6 | 500 |  | stat | `FIGHTER_RATE_OF_FIRE_PERCENT` |
-| N% increased fighter weapon range | 5-10 | 500 |  | stat | `FIGHTER_WEAPON_RANGE_PERCENT` |
-| N% increased fighter top speed | 5-10 | 750 |  | stat | `FIGHTER_TOP_SPEED_PERCENT` |
-| N% increased fighter maneuverability | 10-20 | 500 |  | stat | acceleration, deceleration, turn rate and turn acceleration percent |
-| N% increased fighter armor | 10-20 | 750 |  | stat | `FIGHTER_ARMOR_PERCENT` |
-| N% increased fighter hull | 10-20 | 750 |  | stat | hull bonus percent, hit points rescaled |
-| N% less damage taken by fighter shields | 5-10 | 250 | shields | stat | shield damage taken mult |
+| N% increased strikecraft weapon damage | 5-10 | 500 |  | stat | `FIGHTER_WEAPON_DAMAGE_PERCENT` |
+| N% increased strikecraft weapon damage to shields | 7-12 | 750 |  | stat | `getDamageToTargetShieldsMult` percent |
+| N% increased strikecraft weapon damage to armor | 7-12 | 750 |  | combat | the weapon family's damage-to-armor line |
+| N% increased strikecraft weapon damage to hull | 7-12 | 750 |  | stat | `getDamageToTargetHullMult` percent |
+| N% increased strikecraft weapon damage to missiles and strikecraft | 7-12 | 750 | not bomber | stat | `getDamageToMissiles`, `getDamageToFighters` percent |
+| N% increased strikecraft weapon rate of fire | 4-6 | 500 |  | stat | `FIGHTER_RATE_OF_FIRE_PERCENT` |
+| N% increased strikecraft weapon range | 5-10 | 500 |  | stat | `FIGHTER_WEAPON_RANGE_PERCENT` |
+| N% increased strikecraft top speed | 5-10 | 750 |  | stat | `FIGHTER_TOP_SPEED_PERCENT` |
+| N% increased strikecraft maneuverability | 10-20 | 500 |  | stat | acceleration, deceleration, turn rate and turn acceleration percent |
+| N% increased strikecraft armor | 10-20 | 750 |  | stat | `FIGHTER_ARMOR_PERCENT` |
+| N% increased strikecraft hull | 10-20 | 750 |  | stat | hull bonus percent, hit points rescaled |
 | +N% to critical strike chance | 2-4 | 500 |  | stat | `FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT` |
 | N% increased critical strike chance | 10-15 | 500 |  | stat | `FIGHTER_CRITICAL_STRIKE_CHANCE_PERCENT` |
 | N% increased weapon damage for every allied strikecraft within R su, up to a maximum of M% | N=2, M=10 | 250 |  | combat | `STRIKECRAFT_WEAPON_DAMAGE_PERCENT_PER_NEARBY_STRIKECRAFT` |
 | Each hit marks the enemy ship it hits, which then takes N% increased damage from this wing for each mark, up to a maximum of M% | N=2, M=10 | 50 |  | combat | `HARDLIGHT_MARKING_*` |
-| N% increased damage for each strikecraft of this wing lost in the last M seconds, up to a maximum of X% | N=5, M=15 | 250 |  | combat | `STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT` |
+| N% increased damage for each strikecraft of this wing lost in the last M seconds, up to a maximum of X% | N=5, M=15, X=15 | 250 |  | combat | `STRIKECRAFT_DAMAGE_PER_LOST_STRIKECRAFT_PERCENT` |
 | N% chance for energy projectile hits to trigger a rift explosion | 10 | 25 | energy | combat | `STRIKECRAFT_RIFT_STRIKE_CHANCE_PERCENT` |
 | Every fourth hit deals N% increased damage | 16 | 250 |  | combat | the weapon family's every-fourth-hit line, per fighter weapon |
 
@@ -119,14 +127,14 @@ Suffixes
 | +N to engagement range | 200-400 | 750 |  | spec | `setRange` |
 | N% increased engagement range | 10-15 | 500 |  | spec | `setRange`, joined with the carrier's increases |
 | N% less refit time | 5-10 | 750 |  | spec | `setRefitTime` |
-| -N to ordnance point cost | 1-3 | 50 |  | spec | `setOpCost`, floored at 0 |
-| N% less damage taken by fighters | 5-10 | 500 |  | stat | `FIGHTER_DAMAGE_TAKEN_MULT` |
+| -N to ordnance point cost | 1-3 | 50 |  | spec | `setOpCost`, floored at 1 |
+| N% less damage taken by strikecraft | 5-10 | 500 |  | stat | `FIGHTER_DAMAGE_TAKEN_MULT` |
 | N% increased bomb and missile speed | 8-12 | 250 | bomber | stat | missile max speed and acceleration percent |
-| Fighter weapons deal N% of their damage as additional EMP damage | 5-8 | 250 |  | combat | `STRIKECRAFT_EMP_DAMAGE_PERCENT` |
-| Fighter hits on enemy armor burn it for N% of the hit's damage over M seconds | 3-5 | 250 |  | combat | `ARMOR_BURN_DAMAGE_PERCENT` |
-| One additional fighter in the wing | 1 | 25 |  | spec | `setNumFighters` |
-| +N to fighter armor | 40-80 | 250 |  | stat | armor flat, grid rescaled |
-| N% less shield damage taken by fighters | 5-10 | 250 |  | stat | shield damage taken mult |
+| Strikecraft weapons deal N% of their damage as additional EMP damage | 5-8 | 250 |  | combat | `STRIKECRAFT_EMP_DAMAGE_PERCENT` |
+| Strikecraft hits on enemy armor burn it for N% of the hit's damage over M seconds | 3-5 | 250 |  | combat | `ARMOR_BURN_DAMAGE_PERCENT` |
+| One additional strikecraft in the wing | 1 | 25 |  | spec | `setNumFighters`, no OP rise |
+| +N to strikecraft armor | 40-80 | 250 |  | stat | armor flat, grid rescaled |
+| N% less damage taken by strikecraft shields | 5-10 | 250 |  | stat | shield damage taken mult |
 | N% of weapon damage converted to Energy damage | 100 | 50 |  | combat | core `HitConversions` |
 | N% of weapon damage converted to Fragmentation damage | 100 | 100 |  | combat | core `HitConversions` |
 | N% of weapon damage converted to High Explosive damage | 100 | 50 |  | combat | core `HitConversions` |
@@ -136,7 +144,6 @@ Suffixes
 | Strikecraft burst when destroyed, dealing N fragmentation damage to enemy ships and strikecraft within R su | 100-150 | 250 |  | combat | `STRIKECRAFT_DEATH_BURST_DAMAGE_FLAT` |
 | When a strikecraft of this wing takes a hit smaller than its max hull or flux, N% of that damage is shared across its wing | 100 | 50 |  | combat | `FIGHTER_WING_SHARED_DAMAGE_PERCENT` |
 | N% less damage taken for every living strikecraft of this wing out in space, up to a maximum of M% less | 1-2 | 500 |  | combat | `FIGHTER_WING_DAMAGE_TAKEN_MULT_PER_FIGHTER` |
-| N% reduced replacement rate lost when this wing's strikecraft are replaced | 4-6 | 500 |  | combat | own: per-bay give-back |
 | Gains N% of the carrier's increased weapon damage and rate of fire at launch | 25-35 | 250 |  | stat | `STRIKECRAFT_SHARE_OF_CARRIER_WEAPON_BONUSES_PERCENT` |
 | Affected by the carrier's auras at any distance | - | 50 |  | combat | `AURAS_COVER_OWN_STRIKECRAFT_AT_ANY_DISTANCE` |
 | Critical strike chance and critical strike multiplier equal to the carrier's | - | 50 |  | stat | `STRIKECRAFT_CRITICAL_STRIKES_EQUAL_TO_CARRIER` |
@@ -148,7 +155,7 @@ Suffixes
 ## Names and tooltip
 
 - Common and rare LPCs keep the base wing's name. The wing name comes from the fighter hull through the variant id, so a unique can't rename the spec alone.
-- The modifier list has no vanilla text block to ride on. The refit screen is the only place a mounted or lent LPC shows a vanilla wing tooltip (the picker rows, the "Currently installed" row and the bay hover); the loot screen, item storage and the benches already draw our own item tooltip. So the refit watcher that dresses the picker rows also appends "DRM-unlocked" with the rarity, the implicits and one line per modifier to those vanilla wing tooltips, through the tooltip's before-showing hook, and does the same for the bay button tooltips on the ship display. If that hook can't be reached, the lines are still on the item tooltip in storage. The alternative is open decision 4.
+- The modifier list has no vanilla text block to ride on. The refit screen is the only place a mounted or lent LPC shows a vanilla wing tooltip (the picker rows, the "Currently installed" row and the bay hover); the loot screen, item storage and the benches already draw our own item tooltip. So the refit watcher that dresses the picker rows also appends "DRM-unlocked" with the rarity, the implicits and one line per modifier to those vanilla wing tooltips, through the tooltip's before-showing hook, and does the same for the bay button tooltips on the ship display. If that hook can't be reached, the lines are still on the item tooltip in storage. Uniques get no private fighter variant, so this is the only place a unique's own name shows in a vanilla wing tooltip.
 
 ## Refit screen
 
@@ -178,22 +185,9 @@ Suffixes
 - README and `forum_post.bbcode`: one line for both families.
 - zh_CN glossary entry.
 
-## Open decisions
-
-1. Wording against `tooltip_wording.md`, which says "fighter" only ever means the fighter role and strikecraft in general are "strikecraft". Most approved lines say "fighter" for every strikecraft of the wing ("fighter weapon damage", "fighter armor", "damage taken by fighters"). Suggested: "strikecraft" throughout ("N% increased strikecraft weapon damage", "+N to strikecraft armor"), keeping "fighter" only in "One additional fighter in the wing" if wanted. Also "shield damage taken" is written "damage taken by shields" there.
-2. Duplicate line: the prefix "N% less damage taken by fighter shields" (shields) and the suffix "N% less shield damage taken by fighters" (no condition) are the same effect. Drop one, or give the suffix the shields condition too.
-3. "N% increased damage for each strikecraft of this wing lost in the last M seconds, up to a maximum of X%": X has no value. The source effect caps at a number of strikecraft, not a percent. Suggested X = 15% (3 strikecraft).
-4. Uniques' names and the tooltip. A unique can only show its own name in vanilla UI through a private fighter variant: a clone of the base variant with a copied hull spec renamed and given a private description id, registered in the variant table (`static Map<String, HullVariantSpec>`, found the same way) with a `Description` put through `SettingsAPI.putSpec`. That would also carry the modifier list in the description, but only as one plain paragraph, since the tooltip prints the description's first paragraph without highlights. Recommended: no private variants; uniques keep the base wing's name in vanilla rows (with the unique name in the appended tooltip lines and our own item tooltip), and the modifier list is appended to the refit tooltips as described above.
-5. The extra fighter. Wing OP cost scales with fighter count, so "One additional fighter in the wing" could raise OP by the per-fighter cost (base OP / fighters, rounded up), or stay free. Only one droppable vanilla wing has a single fighter (Cobra, 15 OP), where the line doubles the wing. Options: free everywhere; OP rise by the per-fighter cost everywhere; or kept off single-fighter wings (a `not single` condition).
-6. "-N to ordnance point cost" with 1-3 takes a 2 OP Talon or a 5 OP Wasp to near nothing and is minor on a 20 OP Trident. Options: keep the flat 1-3; scale it by the base wing's OP (for example 1 / 2 / 3 for wings below 8, 8-14 and 15 or more OP); or make it a percent, "N% less ordnance point cost".
-7. Support wings have an engagement range of 0 and stay with the carrier. "+N to engagement range", "N% increased engagement range" and the carrier weapon range share either do nothing on them or turn them into wings that leave the carrier. Suggested `not support` on all three.
-8. "N% reduced replacement rate lost when this wing's strikecraft are replaced": "reduced" means it joins the carrier's own reductions, but the carrier's stat is ship-wide. It can still be built that way (the bay gives back N / (100 + carrier%) of its loss), or worded "less" as its own multiplier, which is simpler. Vanilla loses rate while the bay is rebuilding, not per strikecraft replaced; "while this wing's strikecraft are being replaced" is closer.
-9. "Critical strike chance and critical strike multiplier equal to the carrier's" replaces the strikecraft's own critical stats, so the LPC's own critical strike lines do nothing beside it. Keep (the roll is rare), or have the wing's own critical lines add on top of the carrier's values.
-10. "N% increased engagement range" and the carrier weapon range share join the carrier's increases by rescaling the spec against the carrier's engagement range percent, refreshed in combat every half second. The alternative is the weapon family's exception for spec-only lines: let them multiply with the carrier's increases.
-
 ## Steps
 
-1. [ ] Move and generalise. After `unlocked-weapons-decisions` lands: create `exiledsector-unlocked` with `UnlockedItemsDomain` and its switch and drop level setting; move the weapon family (`exiledsector.items.weapon`, its refit UI, `RefitFiltersCompat`, data files and strings) out of Star Charts; build the shared layer (`GameSpecTable` with the generic-type scan, which also fixes RC9; `PrivateSpecFamily`; `UnlockedItemIndex` reading old weapon entries; `UnlockedItem`; `PrivateFitting` with custody, saves, loan and tokens; the picker kinds); move the weapon drops to every defeated fleet through `FleetLossTally`'s fitted weapons and wings and the core chart loot hook; reach the Derelict Forge programs and chart loot multipliers through core hooks. Weapons behave as before, tests move with them.
+1. [x] Move and generalise. Built on `unlocked-domain`: module `exiledsector-unlocked`; `UnlockedItemsDomain` with `UnlockedItemsSettings` (switch `exiledSector_unlockedItemsEnabled`, unlock level `exiledSector_unlockedItemDropLevel`, default 1, on the Items tab; strings in `data/strings/exiledSector/unlocked/`); the shared layer in `exiledsector.items.unlocked` (`GameSpecTable`, `SpecRegistry`, `SpecFields`, `PrivateSpecFamily`, `UnlockedItemIndex`, `UnlockedItem`, `PrivateFitting`, `PrivateMount`, `StrippedMount`, `UnlockedFamilies`, `UnlockedItemCustody`, `UnlockedItemSaves`, `UnlockedItemLoan`, `UnlockedItemTokens`, `UnlockedItems`, `UnlockedItemLootSource`); the weapon fitting is `UnlockedWeaponFitting`. Drops: core `FleetFittings` and `FleetLossTally.fleetFittings`; chart quantity and rarity arrive through `LootSources.fleetLootRules`. The Derelict Forge reaches weapons through `ItemTypeSupport.takesForgePrograms`. The picker kinds are left to step 8, and `UnlockedWeaponReforging` keeps its weapon type until step 10. Original brief: create `exiledsector-unlocked` with `UnlockedItemsDomain` and its switch and drop level setting; move the weapon family (`exiledsector.items.weapon`, its refit UI, `RefitFiltersCompat`, data files and strings) out of Star Charts; build the shared layer (`GameSpecTable` with the generic-type scan, which also fixes RC9; `PrivateSpecFamily`; `UnlockedItemIndex` reading old weapon entries; `UnlockedItem`; `PrivateFitting` with custody, saves, loan and tokens; the picker kinds); move the weapon drops to every defeated fleet through `FleetLossTally`'s fitted weapons and wings and the core chart loot hook; reach the Derelict Forge programs and chart loot multipliers through core hooks. Weapons behave as before, tests move with them.
 2. [ ] Private wings: `WingSpecCopier`, the wing `GameSpecTable`, `PrivateSpecFamily` for wings, hiding tags, exclusions and the never-wrapped rules.
 3. [ ] The LPC item family: type, scope, record, support, definitions, data rules, save alias, custody and save stripping through the wing `PrivateFitting`, the bordered icon, the storage chip.
 4. [ ] The pool: `lpc_modifiers.csv` with the approved rows once the open wording decisions are settled, the wing conditions, theme tags.

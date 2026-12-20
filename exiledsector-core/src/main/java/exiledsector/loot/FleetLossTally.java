@@ -16,6 +16,8 @@ public final class FleetLossTally {
         private float difficultyWeighted;
         private float shipLevelWeighted;
         private float itemQuantityWeighted;
+        private final Map<String, Integer> fittedWeapons = new LinkedHashMap<>();
+        private final Map<String, Integer> fittedWings = new LinkedHashMap<>();
 
         FleetLoss toLoss(FleetLootRules rules) {
             return new FleetLoss(deploymentPoints, difficultyWeighted / deploymentPoints, shipLevelWeighted / deploymentPoints, rules,
@@ -47,6 +49,7 @@ public final class FleetLossTally {
                     totals.difficultyWeighted += deploymentPoints * cappedDifficulty;
                     totals.shipLevelWeighted += deploymentPoints * shipLevel;
                     totals.itemQuantityWeighted += itemQuantityWeighted;
+                    FleetFittings.count(member, totals.fittedWeapons, totals.fittedWings);
                     engagementShipLevelWeighted += deploymentPoints * shipLevel;
                 }
             }
@@ -72,6 +75,17 @@ public final class FleetLossTally {
         List<FleetLoss> fleetLosses = new ArrayList<>(totalsByFleet.size());
         totalsByFleet.forEach((fleet, totals) -> fleetLosses.add(totals.toLoss(currentRules.apply(fleet))));
         return fleetLosses;
+    }
+
+    public List<FleetFittings> fleetFittings(Function<CampaignFleetAPI, FleetLootRules> currentRules) {
+        List<FleetFittings> fittings = new ArrayList<>(totalsByFleet.size());
+        totalsByFleet.forEach((fleet, totals) -> fittings.add(new FleetFittings(totals.toLoss(currentRules.apply(fleet)), factionIdOf(fleet),
+                totals.fittedWeapons, totals.fittedWings)));
+        return fittings;
+    }
+
+    private static String factionIdOf(CampaignFleetAPI fleet) {
+        return fleet == null || fleet.getFaction() == null ? null : fleet.getFaction().getId();
     }
 
     public List<FleetLoss> engagementLossesAtRecordTime() {

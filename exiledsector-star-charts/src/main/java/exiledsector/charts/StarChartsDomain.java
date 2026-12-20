@@ -31,7 +31,6 @@ import exiledsector.charts.wormhole.LimboBlueprintCache;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.compat.DiyPlanetsCompat;
 import exiledsector.compat.FoilerCompat;
-import exiledsector.compat.RefitFiltersCompat;
 import exiledsector.compat.RuthlessSectorCompat;
 import exiledsector.compat.UnknownSkiesCompat;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
@@ -55,17 +54,6 @@ import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.starchart.StarChartDataRules;
 import exiledsector.items.starchart.StarChartItems;
 import exiledsector.items.starchart.WormholeTechItems;
-import exiledsector.items.ItemStore;
-import exiledsector.items.custody.ShipCustody;
-import exiledsector.items.weapon.UnlockedWeaponCustody;
-import exiledsector.items.weapon.UnlockedWeaponDataRules;
-import exiledsector.items.weapon.UnlockedWeaponDrops;
-import exiledsector.items.weapon.UnlockedWeaponSupport;
-import exiledsector.items.weapon.UnlockedWeaponTokens;
-import exiledsector.items.weapon.UnlockedWeapons;
-import exiledsector.items.weapon.UnlockedWeaponAffinity;
-import exiledsector.items.weapon.UnlockedWeaponCombat;
-import exiledsector.items.weapon.WeaponModifierCodex;
 import exiledsector.loot.FleetDifficulty;
 import exiledsector.loot.LootSource;
 import exiledsector.loot.LootTakenListener;
@@ -75,12 +63,10 @@ import exiledsector.ui.cargo.BiomeItemIconLooks;
 import exiledsector.ui.cargo.CatalystIconFx;
 import exiledsector.ui.cargo.InfusedFeedstockIconLooks;
 import exiledsector.ui.cargo.ItemIconLooks;
-import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.inspect.CodexModifierTable;
 import exiledsector.ui.chart.ForgeCraftingBench;
 import exiledsector.ui.chart.StarChartCraftingBench;
 import exiledsector.ui.chart.WormholeGatewayOption;
-import exiledsector.ui.refit.UnlockedWeaponRefitWatcher;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.BenchTray;
 import exiledsector.ui.socket.EngramTray;
@@ -99,11 +85,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
 
     private boolean loadingNewGame;
 
-    public StarChartsDomain() {
-        ItemStore.absorbStacksWith(UnlockedWeaponTokens.ABSORBER);
-        ItemStore.absorbStacksWith(UnlockedWeaponDrops.ABSORBER);
-    }
-
     @Override
     public String id() {
         return ID;
@@ -116,8 +97,7 @@ public final class StarChartsDomain implements ExiledSectorDomain {
 
     @Override
     public List<ShipEffectSource> shipEffectSources() {
-        return List.of(ChartPlayerModifierSource.INSTANCE, ChartEnemyShipEffects.INSTANCE, ScarEffectSource.INSTANCE, UnlockedWeaponCombat.INSTANCE,
-                UnlockedWeaponAffinity.INSTANCE);
+        return List.of(ChartPlayerModifierSource.INSTANCE, ChartEnemyShipEffects.INSTANCE, ScarEffectSource.INSTANCE);
     }
 
     @Override
@@ -158,7 +138,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public void onApplicationLoad() {
         StarChartCipher.registerAll();
-        UnlockedWeapons.onApplicationLoad();
         ChartAnomalies.all().forEach(ChartAnomaly::preloadTextures);
         AbyssArt.preload();
         CatalystIconFx.preload();
@@ -200,7 +179,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
         StarChartSettings.reloadSettings();
         SectorAnomalies.reloadSettings();
         ColonyFreeAtlas.onSettingsChanged();
-        UnlockedWeapons.rebuildOwned();
     }
 
     @Override
@@ -211,7 +189,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public void loadItems() {
         StarChartItems.load();
-        UnlockedWeapons.loadItems();
         Engrams.load();
         BiomeModifiers.load();
         ChartAnomalies.all().forEach(ChartAnomaly::loadItems);
@@ -231,13 +208,11 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     public void afterSaveRepair() {
         Global.getSector().getListenerManager().addListener(new WormholeGatewayOption(), true);
         Global.getSector().getListenerManager().addListener(new ChartEnemyInflationListener(), true);
-        UnlockedWeaponRefitWatcher.register(Global.getSector());
     }
 
     @Override
     public void onGameLoad(boolean newGame, List<CargoAPI> savedCargoes) {
         loadingNewGame = newGame;
-        UnlockedWeapons.onGameLoad();
     }
 
     @Override
@@ -250,28 +225,16 @@ public final class StarChartsDomain implements ExiledSectorDomain {
             GatewayUpgradeRewards.onGameLoad(Global.getSector());
         }
         ColonyFreeAtlas.onGameLoad(Global.getSector());
-        UnlockedWeapons.rebuildOwned();
     }
 
     @Override
     public void beforeGameSave() {
         ChartTransverseJump.restoreBeforeSave(PlayerFleet.orNull());
-        UnlockedWeapons.beforeGameSave();
-    }
-
-    @Override
-    public void afterGameSave() {
-        UnlockedWeapons.afterGameSave();
-    }
-
-    @Override
-    public void onGameSaveFailed() {
-        UnlockedWeapons.afterGameSave();
     }
 
     @Override
     public List<ItemTypeSupport> itemTypes() {
-        return List.of(StarChart.SUPPORT, UnlockedWeaponSupport.INSTANCE);
+        return List.of(StarChart.SUPPORT);
     }
 
     @Override
@@ -282,11 +245,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public List<CodexModifierTable> codexModifierTables() {
         return List.of(BiomeModifiers.CODEX_TABLE, Engrams.CODEX_TABLE);
-    }
-
-    @Override
-    public List<CodexModifierPage> codexModifierPages() {
-        return List.of(WeaponModifierCodex.PAGE);
     }
 
     @Override
@@ -301,12 +259,7 @@ public final class StarChartsDomain implements ExiledSectorDomain {
 
     @Override
     public List<ItemDataRules> itemDataRules() {
-        return List.of(StarChartDataRules.INSTANCE, UnlockedWeaponDataRules.INSTANCE);
-    }
-
-    @Override
-    public List<ShipCustody> shipCustodies() {
-        return List.of(UnlockedWeaponCustody.INSTANCE);
+        return List.of(StarChartDataRules.INSTANCE);
     }
 
     @Override
@@ -317,6 +270,6 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public List<CompatTarget> compatTargets() {
         return List.of(VaultsOfKnowledgeCompat.TARGET, FoilerCompat.TERRAIN_FX, FoilerCompat.HYDROFOIL, UnknownSkiesCompat.TARGET,
-                RuthlessSectorCompat.TARGET, DiyPlanetsCompat.TARGET, RefitFiltersCompat.TARGET);
+                RuthlessSectorCompat.TARGET, DiyPlanetsCompat.TARGET);
     }
 }

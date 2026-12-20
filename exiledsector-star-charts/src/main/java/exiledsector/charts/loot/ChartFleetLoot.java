@@ -13,14 +13,11 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTier;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.run.ChartRun;
-import exiledsector.data.RandomRounding;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.drop.ItemQuantity;
 import exiledsector.items.modifier.ItemOvercharge;
-import exiledsector.items.weapon.UnlockedWeaponDrops;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
@@ -34,23 +31,16 @@ import java.util.Random;
 public final class ChartFleetLoot {
 
     static final String MODSPEC_CACHE_RATE = "modspec_cache";
-    static final String UNLOCKED_WEAPON_RATE = "unlocked_weapon";
     static final int TWINNED_BOSS_FLEETS = 2;
 
     private ChartFleetLoot() {
     }
 
-    public record Battle(float deploymentPoints, float difficultyMultiplier, List<LootShaper> anomalies, float itemQuantityMult,
-                         Map<String, Integer> destroyedWeaponMounts) {
+    public record Battle(float deploymentPoints, float difficultyMultiplier, List<LootShaper> anomalies, float itemQuantityMult) {
 
         public Battle {
             anomalies = anomalies == null ? List.of() : List.copyOf(anomalies);
             itemQuantityMult = itemQuantityMult > 0f ? itemQuantityMult : 1f;
-            destroyedWeaponMounts = destroyedWeaponMounts == null ? Map.of() : Map.copyOf(destroyedWeaponMounts);
-        }
-
-        public Battle(float deploymentPoints, float difficultyMultiplier, List<LootShaper> anomalies, float itemQuantityMult) {
-            this(deploymentPoints, difficultyMultiplier, anomalies, itemQuantityMult, Map.of());
         }
     }
 
@@ -87,7 +77,6 @@ public final class ChartFleetLoot {
         Loot claimedLoot = modspecCaches(fleetLoot, claim.lootDeploymentPoints(), battle, random)
                 .plus(List.of(), List.of(), craftingItems(fleetLoot, claim.lootDeploymentPoints() * battle.itemQuantityMult(), battle, random))
                 .plus(chartDrops(run, fleetLoot, claim, random))
-                .plus(unlockedWeapons(sector, fleet, fleetLoot, claim.lootDeploymentPoints(), battle, random))
                 .plus(anomalyFleetLoot(run, fleetLoot, claim, battle, random));
         if (overchargesHullItems(fleet, run)) {
             claimedLoot = overcharged(claimedLoot, random);
@@ -163,24 +152,6 @@ public final class ChartFleetLoot {
         float expectedCacheRolls = rate.expectedAtDifficulty(lootDeploymentPoints, battle.deploymentPoints(), battle.difficultyMultiplier());
         List<ItemData> caches = ItemTypes.rollSalvage(random, expectedCacheRolls * loot.quantityMult(DropType.SUBROUTINE) * battle.itemQuantityMult());
         return caches.isEmpty() ? Loot.NONE : new Loot(caches, List.of(), Map.of());
-    }
-
-    static Loot unlockedWeapons(SectorAPI sector, CampaignFleetAPI fleet, ChartLootContext loot, float lootDeploymentPoints, Battle battle,
-                                Random random) {
-        BattleLootRates.Rate rate = BattleLootRates.rate(UNLOCKED_WEAPON_RATE);
-        if (rate == null || !ItemUnlock.available(ItemType.WEAPON, sector)) {
-            return Loot.NONE;
-        }
-        float expectedDrops = rate.expectedAtDifficulty(lootDeploymentPoints, battle.deploymentPoints(), battle.difficultyMultiplier())
-                * loot.quantityMult(DropType.UNLOCKED_WEAPON) * battle.itemQuantityMult();
-        int dropCount = RandomRounding.round(expectedDrops, random);
-        if (dropCount <= 0) {
-            return Loot.NONE;
-        }
-        String factionId = fleet.getFaction() == null ? null : fleet.getFaction().getId();
-        List<ItemData> weapons = UnlockedWeaponDrops.roll(dropCount, new UnlockedWeaponDrops.Source(battle.destroyedWeaponMounts(), factionId),
-                loot.itemChances(), definition -> ItemUnlock.canDrop(definition, sector), random);
-        return weapons.isEmpty() ? Loot.NONE : new Loot(weapons, List.of(), Map.of());
     }
 
     private static Loot chartDrops(ChartRun run, ChartLootContext loot, FleetClaim claim, Random random) {

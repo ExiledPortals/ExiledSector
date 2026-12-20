@@ -13,6 +13,7 @@
         <module>exiledsector-core</module>
         <module>exiledsector-skill-tree</module>
         <module>exiledsector-star-charts</module>
+        <module>exiledsector-unlocked</module>
         <module>exiledsector-mod</module>
     </modules>
 
