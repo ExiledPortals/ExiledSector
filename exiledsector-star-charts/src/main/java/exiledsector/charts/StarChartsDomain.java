@@ -58,6 +58,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.custody.ShipCustody;
 import exiledsector.items.weapon.UnlockedWeaponCustody;
 import exiledsector.items.weapon.UnlockedWeaponDataRules;
+import exiledsector.items.weapon.UnlockedWeaponDrops;
 import exiledsector.items.weapon.UnlockedWeaponSupport;
 import exiledsector.items.weapon.UnlockedWeaponTokens;
 import exiledsector.items.weapon.UnlockedWeapons;
@@ -94,6 +95,7 @@ public final class StarChartsDomain implements ExiledSectorDomain {
 
     public StarChartsDomain() {
         ItemStore.absorbStacksWith(UnlockedWeaponTokens.ABSORBER);
+        ItemStore.absorbStacksWith(UnlockedWeaponDrops.ABSORBER);
     }
 
     @Override

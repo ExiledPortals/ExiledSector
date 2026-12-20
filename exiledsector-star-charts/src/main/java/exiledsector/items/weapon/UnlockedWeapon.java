@@ -3,6 +3,7 @@ package exiledsector.items.weapon;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
+import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.modifier.CorruptionTier;
@@ -65,6 +66,19 @@ public final class UnlockedWeapon extends Item {
 
     void mountOn(String shipId) {
         mountedOnShipId = shipId;
+    }
+
+    @Override
+    public void applyTraits(ItemTraits traits) {
+        super.applyTraits(traits);
+        if (traits.baseWeaponId() != null) {
+            baseWeaponId = traits.baseWeaponId();
+        }
+    }
+
+    @Override
+    public ItemTraits traits() {
+        return super.traits().withBaseWeaponId(baseWeaponId);
     }
 
     @Override
