@@ -23,6 +23,8 @@ interface PickerKind {
 
     String unlockedTabText(int fittingCount);
 
+    boolean tabsOnLeft();
+
     boolean familyOn();
 
     int fittingCount(UIPanelAPI dialog) throws Throwable;

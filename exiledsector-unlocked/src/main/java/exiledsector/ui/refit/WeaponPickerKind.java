@@ -74,6 +74,11 @@ final class WeaponPickerKind implements PickerKind {
     }
 
     @Override
+    public boolean tabsOnLeft() {
+        return true;
+    }
+
+    @Override
     public boolean familyOn() {
         return UnlockedWeaponSpecs.available() && ExiledSector.domainEnabledFor(ItemType.WEAPON);
     }

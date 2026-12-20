@@ -68,6 +68,11 @@ final class FighterPickerKind implements PickerKind {
     }
 
     @Override
+    public boolean tabsOnLeft() {
+        return false;
+    }
+
+    @Override
     public boolean familyOn() {
         return UnlockedLpcSpecs.available() && ExiledSector.domainEnabledFor(ItemType.LPC);
     }

@@ -4,21 +4,24 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SoundPlayerAPI;
 import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.graphics.SpriteAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.input.InputEventAPI;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
-import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
-import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.items.unlocked.UnlockedItem;
 import exiledsector.items.unlocked.UnlockedItemLoan;
-import exiledsector.ui.util.GLDraw;
+import exiledsector.ui.UiFonts;
 import exiledsector.ui.util.GlScope;
+import exiledsector.ui.util.TextLabel;
 import exiledsector.ui.util.UiClip;
+import org.lazywizard.lazylib.ui.LazyFont;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
@@ -28,40 +31,52 @@ import java.util.Map;
 
 final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
 
-    static final float TAB_WIDTH = 160f;
-    static final float TAB_HEIGHT = 40f;
-    static final float TAB_GAP = 5f;
-    static final float EDGE_GAP = 4f;
+    static final float MAX_TAB_LENGTH = 140f;
+    static final float TAB_THICKNESS = 18f;
+    static final float TAB_GAP = 1f;
+    static final float TAB_CUT = 6f;
+    static final float TAB_ANGLE = 90f;
     static final float FRAME_LINE_WIDTH = 1f;
-    static final float LABEL_INSET = 22f;
-    static final float MARKER_WIDTH = 8f;
-    static final float MARKER_INSET = 4f;
-    static final float SELECTED_FILL_ALPHA = 0.9f;
-    static final float HOVERED_FILL_ALPHA = 0.45f;
-    static final float IDLE_FILL_ALPHA = 0.75f;
-    static final float DISABLED_TEXT_SCALE = 0.45f;
-    static final String TAB_FONT = "graphics/fonts/orbitron20aa.fnt";
+    static final float SELECTED_HIGHLIGHT = 0.65f;
+    static final float HOVERED_HIGHLIGHT = 0.4f;
+    static final float DISABLED_SHADE = 0.5f;
+    static final float DISABLED_TEXT_ALPHA = 0.75f;
+    static final float SCANLINE_WIDTH = 32f;
+    static final float SCANLINE_HEIGHT = 2f;
+    static final float SCANLINE_HALF_TEXEL = 0.5f;
+    static final float GLOW_ALPHA_FLOOR = 50f;
+    static final float GLOW_SHARE = 0.5f;
+    static final float FULL_CHANNEL = 255f;
+    static final String TAB_COLOUR_FACTION = Factions.HEGEMONY;
+    static final String SCANLINE_CATEGORY = "ui";
+    static final String SCANLINE_KEY = "scanline11";
     static final String CLICK_SOUND = "ui_button_pressed";
     static final int STANDARD_TAB = 0;
     static final int UNLOCKED_TAB = 1;
     static final int NO_TAB = -1;
 
+    private record TabLook(Color fillColor, Color glowColor, float glowAlpha, Color textColor) {
+    }
+
     private final UnlockedPicker picker;
     private final RowFrames rowFrames = new RowFrames();
-    private final Color baseColor = Misc.getBasePlayerColor();
-    private final Color darkColor = Misc.getDarkPlayerColor();
-    private final Color brightColor = Misc.getBrightPlayerColor();
-    private final Color disabledTextColor = Misc.scaleColorOnly(Misc.getBasePlayerColor(), DISABLED_TEXT_SCALE);
+    private final TextLabel[] tabLabels = new TextLabel[2];
+    private TabLook idleLook;
+    private TabLook hoveredLook;
+    private TabLook selectedLook;
+    private TabLook disabledLook;
+    private SpriteAPI scanline;
     private CustomPanelAPI tabsPanel;
     private PositionAPI placement;
-    private LabelAPI standardLabel;
-    private LabelAPI unlockedLabel;
+    private boolean tabsOnLeft;
+    private float tabLength = MAX_TAB_LENGTH;
     private int hoveredTab = NO_TAB;
     private int fittingCount;
     private boolean showingUnlocked;
     private Boolean pendingUnlocked;
     private Object prunedList;
     private float placedForLeft = Float.NaN;
+    private float placedForHeight = Float.NaN;
     private boolean failed;
 
     private UnlockedPickerTabs(UnlockedPicker picker) {
@@ -78,7 +93,6 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
             if (UnlockedPickerMode.unlockedChosen() && tabs.fittingCount > 0) {
                 tabs.show(true);
             }
-            tabs.syncTabs();
         } catch (Throwable e) {
             tabs.fail(e);
         }
@@ -86,29 +100,34 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
     }
 
     private void build() throws Throwable {
-        float panelHeight = TAB_HEIGHT * 2f + TAB_GAP;
-        tabsPanel = Global.getSettings().createCustom(TAB_WIDTH, panelHeight, this);
-        TooltipMakerAPI element = tabsPanel.createUIElement(TAB_WIDTH, panelHeight, false);
-        element.setParaFont(TAB_FONT);
+        buildLooks();
+        scanline = Global.getSettings().getSprite(SCANLINE_CATEGORY, SCANLINE_KEY);
+        scanline.setColor(Color.BLACK);
+        scanline.setSize(SCANLINE_WIDTH, SCANLINE_HEIGHT);
         PickerKind kind = picker.kind();
-        standardLabel = addTabLabel(element, kind.standardTabText(), STANDARD_TAB);
-        unlockedLabel = addTabLabel(element, kind.unlockedTabText(fittingCount), UNLOCKED_TAB);
-        element.setParaFontDefault();
-        tabsPanel.addUIElement(element).inTL(0f, 0f);
+        tabLabels[STANDARD_TAB] = new TextLabel(UiFonts.HINT, idleLook.textColor(), LazyFont.TextAnchor.CENTER).set(kind.standardTabText());
+        tabLabels[UNLOCKED_TAB] = new TextLabel(UiFonts.HINT, idleLook.textColor(), LazyFont.TextAnchor.CENTER).set(kind.unlockedTabText(fittingCount));
+        tabsPanel = Global.getSettings().createCustom(TAB_THICKNESS, MAX_TAB_LENGTH * 2f + TAB_GAP, this);
         placement = picker.dialog().addComponent(tabsPanel);
         place();
     }
 
-    private static LabelAPI addTabLabel(TooltipMakerAPI element, String text, int tabIndex) {
-        LabelAPI label = element.addPara(text, 0f);
-        label.setAlignment(Alignment.LMID);
-        label.getPosition().setSize(TAB_WIDTH - LABEL_INSET, TAB_HEIGHT);
-        label.getPosition().inTL(LABEL_INSET, tabTop(tabIndex));
-        return label;
+    private void buildLooks() {
+        SectorAPI sector = Global.getSector();
+        FactionAPI tabFaction = sector == null ? null : sector.getFaction(TAB_COLOUR_FACTION);
+        Color baseColor = tabFaction == null ? Misc.getBasePlayerColor() : tabFaction.getBaseUIColor();
+        Color darkColor = tabFaction == null ? Misc.getDarkPlayerColor() : tabFaction.getDarkUIColor();
+        idleLook = new TabLook(darkColor, null, 0f, baseColor);
+        hoveredLook = highlighted(baseColor, darkColor, HOVERED_HIGHLIGHT);
+        selectedLook = highlighted(baseColor, darkColor, SELECTED_HIGHLIGHT);
+        disabledLook = new TabLook(Misc.interpolateColor(darkColor, Color.BLACK, DISABLED_SHADE), null, 0f,
+                Misc.scaleAlpha(Misc.interpolateColor(baseColor, Color.BLACK, DISABLED_SHADE), DISABLED_TEXT_ALPHA));
     }
 
-    private static float tabTop(int tabIndex) {
-        return tabIndex * (TAB_HEIGHT + TAB_GAP);
+    private static TabLook highlighted(Color baseColor, Color darkColor, float highlight) {
+        float glowAlpha = highlight * GLOW_SHARE * Math.min(1f, (darkColor.getAlpha() + GLOW_ALPHA_FLOOR) / FULL_CHANNEL);
+        return new TabLook(darkColor, Misc.interpolateColor(baseColor, Color.WHITE, highlight * GLOW_SHARE), glowAlpha,
+                Misc.interpolateColor(baseColor, Color.WHITE, highlight));
     }
 
     private void pressTab(int tabIndex) {
@@ -119,7 +138,6 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
             soundPlayer.playUISound(CLICK_SOUND, 1f, 1f);
         }
         pendingUnlocked = unlockedPressed == showingUnlocked ? null : unlockedPressed;
-        syncTabs();
     }
 
     @Override
@@ -141,13 +159,17 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
         }
     }
 
-    private static int tabAt(PositionAPI panelPosition, float screenY) {
+    private int tabAt(PositionAPI panelPosition, float screenY) {
         float fromTop = panelPosition.getY() + panelPosition.getHeight() - screenY;
         for (int tabIndex = STANDARD_TAB; tabIndex <= UNLOCKED_TAB; tabIndex++) {
             float top = tabTop(tabIndex);
-            if (fromTop >= top && fromTop <= top + TAB_HEIGHT) return tabIndex;
+            if (fromTop >= top && fromTop <= top + tabLength) return tabIndex;
         }
         return NO_TAB;
+    }
+
+    private float tabTop(int tabIndex) {
+        return tabIndex * (tabLength + TAB_GAP);
     }
 
     // java:S1181: the picker is a vanilla panel reached by reflection; any failure turns the toggle off instead of breaking the refit screen
@@ -161,7 +183,6 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
                 pendingUnlocked = null;
                 show(unlocked);
                 UnlockedPickerMode.choose(unlocked);
-                syncTabs();
             }
             if (showingUnlocked) {
                 Object list = picker.list();
@@ -169,7 +190,8 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
                     pruneAndDress(list);
                 }
             }
-            if (picker.dialog().getPosition().getX() != placedForLeft) {
+            PositionAPI dialogPosition = picker.dialog().getPosition();
+            if (dialogPosition.getX() != placedForLeft || dialogPosition.getHeight() != placedForHeight) {
                 place();
             }
         } catch (Throwable e) {
@@ -215,15 +237,14 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
     private void place() throws Throwable {
         PositionAPI dialogPosition = picker.dialog().getPosition();
         float dialogLeft = dialogPosition.getX();
-        float leftOffset = -(EDGE_GAP + TAB_WIDTH);
-        if (dialogLeft + leftOffset >= shipDisplayLeft()) {
-            placement.inTL(leftOffset, 0f);
-        } else {
-            float rightOffset = dialogPosition.getWidth() + EDGE_GAP;
-            float screenClampOffset = Global.getSettings().getScreenWidth() - TAB_WIDTH - dialogLeft;
-            placement.inTL(Math.min(rightOffset, screenClampOffset), 0f);
-        }
+        tabLength = Math.min(MAX_TAB_LENGTH, 2f * (float) Math.floor((dialogPosition.getHeight() - TAB_GAP) / 4f));
+        tabsPanel.getPosition().setSize(TAB_THICKNESS, tabLength * 2f + TAB_GAP);
+        boolean leftFits = dialogLeft - TAB_THICKNESS >= shipDisplayLeft();
+        boolean rightFits = dialogLeft + dialogPosition.getWidth() + TAB_THICKNESS <= Global.getSettings().getScreenWidth();
+        tabsOnLeft = leftFits && (picker.kind().tabsOnLeft() || !rightFits);
+        placement.inTL(tabsOnLeft ? -TAB_THICKNESS : dialogPosition.getWidth(), 0f);
         placedForLeft = dialogLeft;
+        placedForHeight = dialogPosition.getHeight();
     }
 
     private static float shipDisplayLeft() throws Throwable {
@@ -232,20 +253,15 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
         return shipDisplay instanceof UIComponentAPI displayComponent ? displayComponent.getPosition().getX() : 0f;
     }
 
-    private void syncTabs() {
-        boolean unlockedSelected = pendingUnlocked != null ? pendingUnlocked : showingUnlocked;
-        standardLabel.setColor(tabTextColor(!unlockedSelected, true));
-        unlockedLabel.setColor(tabTextColor(unlockedSelected, fittingCount > 0));
-    }
-
-    private Color tabTextColor(boolean selected, boolean enabled) {
-        if (!enabled) return disabledTextColor;
-        return selected ? brightColor : baseColor;
-    }
-
     private boolean tabSelected(int tabIndex) {
         boolean unlockedSelected = pendingUnlocked != null ? pendingUnlocked : showingUnlocked;
         return (tabIndex == UNLOCKED_TAB) == unlockedSelected;
+    }
+
+    private TabLook lookOf(int tabIndex) {
+        if (tabIndex == UNLOCKED_TAB && fittingCount <= 0) return disabledLook;
+        if (tabSelected(tabIndex)) return selectedLook;
+        return hoveredTab == tabIndex ? hoveredLook : idleLook;
     }
 
     void fail(Throwable e) {
@@ -281,44 +297,77 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
     public void render(float alphaMult) {
         if (failed || tabsPanel == null) return;
         PositionAPI panelPosition = tabsPanel.getPosition();
-        renderTab(panelPosition, STANDARD_TAB, true, alphaMult);
-        renderTab(panelPosition, UNLOCKED_TAB, fittingCount > 0, alphaMult);
+        float centreX = panelPosition.getCenterX();
+        float panelTop = panelPosition.getY() + panelPosition.getHeight();
+        for (int tabIndex = STANDARD_TAB; tabIndex <= UNLOCKED_TAB; tabIndex++) {
+            renderTab(tabIndex, centreX, panelTop - tabTop(tabIndex) - tabLength / 2f, alphaMult);
+        }
         if (showingUnlocked && prunedList instanceof UIComponentAPI listComponent) {
             rowFrames.render(listComponent.getPosition(), alphaMult);
         }
     }
 
-    @Override
-    public void renderBelow(float alphaMult) {
-        if (failed || tabsPanel == null) return;
-        PositionAPI panelPosition = tabsPanel.getPosition();
-        for (int tabIndex = STANDARD_TAB; tabIndex <= UNLOCKED_TAB; tabIndex++) {
-            float fillAlpha = tabSelected(tabIndex) ? SELECTED_FILL_ALPHA : hoveredTab == tabIndex ? HOVERED_FILL_ALPHA : IDLE_FILL_ALPHA;
-            Color fillColor = tabSelected(tabIndex) || hoveredTab == tabIndex ? darkColor : Color.BLACK;
-            GLDraw.fillQuad(panelPosition.getX(), tabBottom(panelPosition, tabIndex), TAB_WIDTH, TAB_HEIGHT, fillColor, fillAlpha * alphaMult);
-        }
-    }
-
-    private void renderTab(PositionAPI panelPosition, int tabIndex, boolean enabled, float alphaMult) {
-        boolean selected = tabSelected(tabIndex);
-        float left = panelPosition.getX();
-        float bottom = tabBottom(panelPosition, tabIndex);
-        Color frameColor = !enabled ? disabledTextColor : selected || hoveredTab == tabIndex ? brightColor : baseColor;
-        GLDraw.strokeQuad(left + 0.5f, bottom + 0.5f, TAB_WIDTH - 1f, TAB_HEIGHT - 1f, frameColor, FRAME_LINE_WIDTH, alphaMult);
-        if (selected) {
-            try (GlScope scope = GlScope.flat()) {
-                Misc.setColor(brightColor, alphaMult);
-                GL11.glBegin(GL11.GL_TRIANGLES);
-                GL11.glVertex2f(left + MARKER_INSET, bottom + MARKER_INSET);
-                GL11.glVertex2f(left + MARKER_INSET + MARKER_WIDTH, bottom + TAB_HEIGHT / 2f);
-                GL11.glVertex2f(left + MARKER_INSET, bottom + TAB_HEIGHT - MARKER_INSET);
-                GL11.glEnd();
+    private void renderTab(int tabIndex, float centreX, float centreY, float alphaMult) {
+        TabLook look = lookOf(tabIndex);
+        float left = -tabLength / 2f;
+        float bottom = -TAB_THICKNESS / 2f;
+        GL11.glPushMatrix();
+        GL11.glTranslatef(Math.round(centreX), Math.round(centreY), 0f);
+        GL11.glRotatef(TAB_ANGLE, 0f, 0f, 1f);
+        try (GlScope scope = GlScope.save(GlScope.DRAW_ATTRIBS)) {
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glColorMask(false, false, false, true);
+            GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ZERO);
+            GL11.glColor4f(0f, 0f, 0f, 0f);
+            GL11.glRectf(left - 1f, bottom - 1f, left + tabLength + 1f, bottom + TAB_THICKNESS + 1f);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ZERO);
+            GL11.glColor4f(0f, 0f, 0f, alphaMult);
+            fillTabShape(left, bottom);
+            scanline.setBlendFunc(GL11.GL_ZERO, GL11.GL_SRC_ALPHA);
+            scanline.renderRegion(left, bottom + SCANLINE_HALF_TEXEL, 0f, 0f, tabLength / SCANLINE_WIDTH, TAB_THICKNESS / SCANLINE_HEIGHT);
+            GL11.glColorMask(true, true, true, false);
+            scanline.setBlendFunc(GL11.GL_DST_ALPHA, GL11.GL_ONE_MINUS_DST_ALPHA);
+            scanline.renderRegion(left, bottom + SCANLINE_HALF_TEXEL, 0f, 0f, tabLength / SCANLINE_WIDTH, TAB_THICKNESS / SCANLINE_HEIGHT);
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            Misc.setColor(look.fillColor(), alphaMult);
+            fillTabShape(left, bottom);
+            if (look.glowColor() != null) {
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+                Misc.setColor(look.glowColor(), look.glowAlpha() * alphaMult);
+                fillTabShape(left, bottom);
             }
+            GL11.glColorMask(true, true, true, true);
         }
+        TextLabel label = tabLabels[tabIndex];
+        label.setColor(look.textColor());
+        label.setAlpha(alphaMult);
+        label.draw(0f, 0f);
+        GL11.glPopMatrix();
     }
 
-    private static float tabBottom(PositionAPI panelPosition, int tabIndex) {
-        return panelPosition.getY() + panelPosition.getHeight() - tabTop(tabIndex) - TAB_HEIGHT;
+    private void fillTabShape(float left, float bottom) {
+        float right = left + tabLength;
+        float top = bottom + TAB_THICKNESS;
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
+        if (tabsOnLeft) {
+            GL11.glVertex2f(left, bottom);
+            GL11.glVertex2f(right, bottom);
+            GL11.glVertex2f(left, top - TAB_CUT);
+            GL11.glVertex2f(right, top - TAB_CUT);
+            GL11.glVertex2f(left + TAB_CUT, top);
+            GL11.glVertex2f(right - TAB_CUT, top);
+        } else {
+            GL11.glVertex2f(left + TAB_CUT, bottom);
+            GL11.glVertex2f(right - TAB_CUT, bottom);
+            GL11.glVertex2f(left, bottom + TAB_CUT);
+            GL11.glVertex2f(right, bottom + TAB_CUT);
+            GL11.glVertex2f(left, top);
+            GL11.glVertex2f(right, top);
+        }
+        GL11.glEnd();
     }
 
     static final class RowFrames {
