@@ -1123,7 +1123,7 @@
     "skillType.rift_harmonics.flavour": "“弹着点在事后片刻读数为空。不是损毁，不是冰冷。是空。我已申请重新校准传感器组件。”\n——阿尔法站回收的实验记录，作者不明",
     "skillType.subroutine_socket.flavour": "一间模块化舱室，可用于为船体安装各类定制改进。",
     "skillType.subroutine_socket.effectText.0": "分配后，可在此安装一件船体物品。",
-    "skillType.stable_location.effectText.0": "可容纳一个虫洞锚点。",
+    "skillType.stable_location.effectText.0": "在此安装虫洞锚点，即可将你的技能树延伸至该虫洞所通往的星域。",
     "skillType.dynamic_grid.flavour": "动态线圈取自一艘 NCA 残骸，上面还裹着公司的防拆封条。轮机部门花了将近一周，才弄清哪些引线载着电流，哪些只载着夜十字的标志。",
     "skillType.dynamic_grid.flavourAutomated": "动态线圈取自一艘 NCA 残骸，上面还裹着公司的防拆封条。舰载核心测绘出哪些引线载着电流、哪些只载着夜十字的标志，改装班组按它的图纸接线。",
     "skillType.ion_bolter_rounds.flavour": "NCA Vendor 把 Ion Bolter 卖给任何出得起钱的雇佣兵，拆开一门就能让船员学会以同样的方式让本舰的能量弹超载。销售条款明令禁止的正是这种做法，只是字印得很小。",
