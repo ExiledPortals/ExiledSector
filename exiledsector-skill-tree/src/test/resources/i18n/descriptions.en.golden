@@ -5450,7 +5450,7 @@ flavourAutomated|stiff_mounts	0	Extra bracing welded onto every mount until the 
 flavour|strategic_fuel_reserve	0	Diktat burn tables treat every unit of fuel aboard as state property on loan.
 flavour|stress_fracture_charts	0	Hit hard. Hit once.
 flavourAutomated|stress_fracture_charts	0	Optimal shot count per target: one.
-flavour|subroutine_socket	0	A stripped-out compartment wired straight into the ship's computer core.
+flavour|subroutine_socket	0	A modular compartment that can be used to install various kinds of custom improvements to the hull.
 flavour|superconducting_conduits	0	Superconducting cable off a Nightcross missile tender goes to the launchers first.
 flavourAutomated|superconducting_conduits	0	The refit crew strips superconducting cable from a Nightcross missile tender, launchers first.
 flavour|tania_carina_charge	0	War, war never changes. In order to survive the Luddic Path mayhem, Carina Forces had to act fast, or expire. Your crew learns from these hit and run tactics, and by executing them at high speeds, they exploit enemy weaknesses.

@@ -5655,9 +5655,9 @@
 			"name": "Modular Hull Socket",
 			"icon": "",
 			"tier": "SOCKET",
-			"flavour": "A stripped-out compartment wired straight into the ship's computer core.",
+			"flavour": "A modular compartment that can be used to install various kinds of custom improvements to the hull.",
 			"effectText": [
-				"Holds one subroutine or hull item."
+				"Once allocated, a Hull Item can be installed here."
 			]
 		},
 		{
