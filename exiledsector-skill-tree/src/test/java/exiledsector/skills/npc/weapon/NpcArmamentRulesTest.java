@@ -90,12 +90,51 @@ class NpcArmamentRulesTest {
     }
 
     @Test
-    void anEscortIsExemptFromTheDamageMix() {
-        game.weapons(needler, pointDefense);
+    void anEscortNeedsAHullFinisherButNoShieldPressure() {
+        ballisticLine();
         NpcArmamentRules escort = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "escort", NpcWeaponRange.UNMODIFIED);
 
-        assertFalse(escort.needsDamageMix());
-        assertEquals(Set.of(), escort.broken(List.of(needler, needler, pointDefense)));
+        assertEquals(Set.of(NpcWeaponAxis.ARMOUR_CRACKING), escort.mixMissing(List.of(autocannon, autocannon, pointDefense)));
+        assertEquals(Set.of(), escort.mixMissing(List.of(mauler, pointDefense)));
+    }
+
+    @Test
+    void aShipWithoutAntiShipGunsNeedsNoHullFinisher() {
+        game.weapons(pointDefense, missile);
+        NpcArmamentRules escort = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "escort", NpcWeaponRange.UNMODIFIED);
+
+        assertEquals(Set.of(), escort.broken(List.of(pointDefense, pointDefense, missile)));
+    }
+
+    @Test
+    void aPureCarrierNeedsNoHullFinisher() {
+        game.weapons(needler, pointDefense);
+        NpcArmamentRules carrier = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "pure_carrier", NpcWeaponRange.UNMODIFIED);
+
+        assertFalse(carrier.needsDamageMix());
+        assertEquals(Set.of(), carrier.broken(List.of(needler, needler, pointDefense)));
+    }
+
+    @Test
+    void missilesDoNotFinishAHull() {
+        NpcArmamentRules rules = ballisticLine();
+
+        assertEquals(Set.of(NpcWeaponAxis.ARMOUR_CRACKING), rules.mixMissing(List.of(autocannon, missile, missile)));
+        assertFalse(rules.keeps(List.of(autocannon, mauler, missile), List.of(autocannon, autocannon, missile)));
+    }
+
+    @Test
+    void onlyAnOffFocusHullFinisherFillsAnEscortsMixGap() {
+        WeaponSpecAPI heBlaster = TestWeaponSpec.weapon("heblaster").type(WeaponType.ENERGY)
+                .damageType(DamageType.HIGH_EXPLOSIVE).range(650f).damagePerShot(300f).dps(200f)
+                .fluxPerDamage(1f).build();
+        WeaponSpecAPI kineticBlaster = TestWeaponSpec.weapon("kineticblaster").type(WeaponType.ENERGY)
+                .range(700f).damagePerShot(50f).dps(150f).fluxPerDamage(1f).build();
+        game.weapons(needler, mortar, laser, autocannon, mauler, heBlaster, kineticBlaster);
+        NpcArmamentRules escort = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "escort", NpcWeaponRange.UNMODIFIED);
+
+        assertTrue(escort.fillsMixGap(heBlaster, List.of(autocannon, heBlaster)));
+        assertFalse(escort.fillsMixGap(kineticBlaster, List.of(mauler, kineticBlaster)));
     }
 
     @Test

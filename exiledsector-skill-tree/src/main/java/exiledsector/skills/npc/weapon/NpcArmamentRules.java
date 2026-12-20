@@ -23,27 +23,36 @@ public final class NpcArmamentRules {
     public static final float MAIN_FAMILY_MOUNT_SHARE = 0.6f;
     public static final Set<String> DAMAGE_MIX_JOBS = Set.of("line", "anchor", "strike");
     public static final Set<NpcWeaponAxis> DAMAGE_MIX_AXES = Set.of(NpcWeaponAxis.SHIELD_PRESSURE, NpcWeaponAxis.ARMOUR_CRACKING);
-    public static final NpcArmamentRules NONE = new NpcArmamentRules(Set.of(), false, NpcWeaponRange.UNMODIFIED);
+    public static final Set<NpcWeaponAxis> HULL_FINISHER_AXES = Set.of(NpcWeaponAxis.ARMOUR_CRACKING);
+    public static final Set<String> FINISHER_FREE_JOBS = Set.of("pure_carrier");
+    public static final NpcArmamentRules NONE = new NpcArmamentRules(Set.of(), Set.of(), NpcWeaponRange.UNMODIFIED);
     private static final float TOLERANCE = 0.001f;
 
     public enum Rule { RANGE_SPREAD, DAMAGE_MIX, MAIN_FAMILY }
 
     private final Set<NpcWeaponFamily> focusFamilies;
-    private final boolean needsDamageMix;
+    private final Set<NpcWeaponAxis> neededMixAxes;
     private final NpcWeaponRange range;
     private final Map<WeaponSpecAPI, WeaponFacts> factsByWeapon = new IdentityHashMap<>();
 
     private record WeaponFacts(boolean antiShip, boolean focus, Set<NpcWeaponAxis> mixAxes, float mountWeight, float range) {
     }
 
-    private NpcArmamentRules(Set<NpcWeaponFamily> focusFamilies, boolean needsDamageMix, NpcWeaponRange range) {
+    private NpcArmamentRules(Set<NpcWeaponFamily> focusFamilies, Set<NpcWeaponAxis> neededMixAxes, NpcWeaponRange range) {
         this.focusFamilies = focusFamilies.isEmpty() ? Set.of() : EnumSet.copyOf(focusFamilies);
-        this.needsDamageMix = needsDamageMix;
+        this.neededMixAxes = neededMixAxes;
         this.range = range == null ? NpcWeaponRange.UNMODIFIED : range;
     }
 
     public static NpcArmamentRules of(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range) {
-        return new NpcArmamentRules(focusFamilies, jobId != null && DAMAGE_MIX_JOBS.contains(jobId), range);
+        return new NpcArmamentRules(focusFamilies, neededMixAxes(jobId), range);
+    }
+
+    private static Set<NpcWeaponAxis> neededMixAxes(String jobId) {
+        if (jobId == null || FINISHER_FREE_JOBS.contains(jobId)) {
+            return Set.of();
+        }
+        return DAMAGE_MIX_JOBS.contains(jobId) ? DAMAGE_MIX_AXES : HULL_FINISHER_AXES;
     }
 
     public static boolean isAntiShip(WeaponSpecAPI weapon) {
@@ -58,7 +67,7 @@ public final class NpcArmamentRules {
 
     public static Set<NpcWeaponAxis> mixAxesOf(WeaponSpecAPI weapon) {
         Set<NpcWeaponAxis> axes = EnumSet.noneOf(NpcWeaponAxis.class);
-        if (weapon == null || isPointDefense(weapon)) {
+        if (!isAntiShip(weapon)) {
             return axes;
         }
         axes.addAll(NpcJobGap.strongAxesOf(NpcWeaponProfiles.of(weapon.getWeaponId())));
@@ -96,7 +105,7 @@ public final class NpcArmamentRules {
     }
 
     public boolean needsDamageMix() {
-        return needsDamageMix;
+        return !neededMixAxes.isEmpty();
     }
 
     public float rangeOf(WeaponSpecAPI weapon) {
@@ -156,21 +165,29 @@ public final class NpcArmamentRules {
 
     public Set<NpcWeaponAxis> mixMissing(Collection<WeaponSpecAPI> fitted) {
         Set<NpcWeaponAxis> missing = EnumSet.noneOf(NpcWeaponAxis.class);
-        if (needsDamageMix) {
-            missing.addAll(DAMAGE_MIX_AXES);
+        if (fitted.stream().anyMatch(weapon -> factsOf(weapon).antiShip())) {
+            missing.addAll(neededMixAxes);
             missing.removeAll(mixCovered(fitted));
         }
         return missing;
     }
 
+    public boolean keepsMix(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
+        Set<NpcWeaponAxis> keptAxes = EnumSet.noneOf(NpcWeaponAxis.class);
+        keptAxes.addAll(neededMixAxes);
+        keptAxes.retainAll(mixCovered(before));
+        return mixCovered(after).containsAll(keptAxes);
+    }
+
     public boolean fillsMixGap(WeaponSpecAPI weapon, Collection<WeaponSpecAPI> fitted) {
-        if (!needsDamageMix || isFocus(weapon)) {
+        if (!needsDamageMix() || isFocus(weapon)) {
             return false;
         }
         Set<NpcWeaponAxis> focusAxes = EnumSet.noneOf(NpcWeaponAxis.class);
         fitted.stream().filter(this::isFocus).forEach(focusWeapon -> focusAxes.addAll(factsOf(focusWeapon).mixAxes()));
         Set<NpcWeaponAxis> filled = EnumSet.noneOf(NpcWeaponAxis.class);
         filled.addAll(factsOf(weapon).mixAxes());
+        filled.retainAll(neededMixAxes);
         filled.removeAll(focusAxes);
         return !filled.isEmpty();
     }
@@ -220,7 +237,7 @@ public final class NpcArmamentRules {
         if (spreadExcess(after) > excessBefore + TOLERANCE) {
             return false;
         }
-        if (needsDamageMix && !mixCovered(after).containsAll(mixCovered(before))) {
+        if (!keepsMix(before, after)) {
             return false;
         }
         return focusShare(after) >= Math.min(MAIN_FAMILY_MOUNT_SHARE, focusShare(before)) - TOLERANCE;
