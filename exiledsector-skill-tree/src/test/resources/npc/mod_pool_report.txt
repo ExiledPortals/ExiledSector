@@ -130,23 +130,23 @@ Mod sets (every archetype in each; dependencies pulled in)
 
 Power per set: geometric mean [90% bootstrap interval] over every measured faction and seed. distinct: different weapons per fleet; kindred and splashes: share of fitted mounts holding a kindred weapon or another weapon the faction doesn't know; mods: share of fitted mounts holding a mod weapon; scripted: share holding a mod weapon with an effect script; rules: hard armament rules broken, out of all ships (tree floors are listed below and not counted here; a hull whose mounts or OP cannot meet a rule still counts).
 set                  FACTION default (1.3)        ELITE 60 nodes (2.0)         distinct  kindred  splashes    mods  scripted        rules  flags
-vanilla              1.51 [1.41-1.61]             1.99 [1.84-2.15]                 15.9      10%        0%      0%        0%       86/577  
-small-1-1            1.39 [1.32-1.46]             1.80 [1.71-1.90]                 16.9      15%        0%      9%        4%      134/907  
-small-1-2            1.59 [1.49-1.69]             2.01 [1.89-2.14]                 16.6      12%        0%     11%        6%       79/905  
-small-1-3            1.39 [1.31-1.50]             1.91 [1.78-2.04]                 16.1      11%        0%      7%        5%      114/826  
-large-1-4            1.48 [1.39-1.57]             1.92 [1.80-2.03]                 17.7      14%        0%      8%        6%      134/901  
-large-1-5            1.56 [1.48-1.64]             2.08 [1.97-2.18]                 16.4      12%        0%     16%        8%      126/907  
-large-1-6            1.48 [1.39-1.58]             1.88 [1.76-2.02]                 17.9      15%        0%      5%        2%      127/903  
-generated extremes   1.70 [1.61-1.81]             1.97 [1.86-2.09]                 17.6       7%        0%     43%        0%      133/660  
+vanilla              1.57 [1.45-1.68]             2.01 [1.85-2.17]                 15.8      10%        0%      0%        0%       86/577  
+small-1-1            1.36 [1.29-1.42]             1.80 [1.70-1.90]                 17.0      15%        0%      9%        4%      136/907  
+small-1-2            1.51 [1.42-1.60]             2.01 [1.89-2.14]                 16.6      12%        0%     10%        6%       81/905  
+small-1-3            1.41 [1.34-1.50]             1.88 [1.76-2.02]                 16.1      11%        0%      7%        5%      115/826  
+large-1-4            1.47 [1.39-1.56]             1.95 [1.83-2.06]                 17.7      14%        0%      8%        6%      135/901  
+large-1-5            1.57 [1.48-1.66]             2.07 [1.96-2.18]                 16.5      12%        0%     16%        8%      126/907  
+large-1-6            1.47 [1.38-1.56]             1.86 [1.75-2.00]                 17.9      15%        0%      5%        2%      133/903  
+generated extremes   1.71 [1.63-1.82]             2.00 [1.89-2.13]                 17.5       7%        0%     43%        0%      132/660  
 
-FACTION default over 7 sets: mean 1.51, worst 1.39 in small-1-1
+FACTION default over 7 sets: mean 1.50, worst 1.36 in small-1-1
 ELITE 60 nodes over 7 sets: mean 1.94, worst 1.80 in small-1-1
 
 Sets below target (under 85% of a target) and their mods
   none
 
 Hard rules and tree floors unmet per set, with the ships breaking an armament rule
-  vanilla              {hardened shields=27, main family=68, range spread=18, shield layer=19, tree focus=577}
+  vanilla              {hardened shields=51, main family=68, range spread=18, shield layer=36, tree focus=577}
     main family: hegemony seed 11 dominator_AntiCV#1 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: hegemony seed 13 dominator_AntiCV#2 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: hegemony seed 14 dominator_AntiCV#0 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
@@ -158,12 +158,13 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: hegemony seed 6 mule_Fighter_Support#4 [annihilator, annihilator, annihilatorpod, lightac, lightdualmg, lightac]
     main family: hegemony seed 6 venture_Exploration#2 [flak, pulselaser, flak, breach, gorgonpod, gorgonpod, breach]
     main family: hegemony seed 9 eagle_Assault#1 [atropos, atropos, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, lrpdlaser, lrpdlaser, heavyac]
+    main family: independent seed 1 buffalo2_FS#1 [irpulse, vulcan, vulcan, swarmer, swarmer, swarmer, ioncannon, pilum]
     main family: independent seed 10 venture_Outdated#1 [heavyac, pulselaser, hammer_single, annihilatorpod, annihilatorpod, hammer_single]
     main family: independent seed 11 champion_Assault#1 [taclaser, taclaser, pdlaser, pdlaser, heavyac, heavyac, guardian, hammerrack, taclaser, taclaser]
     main family: independent seed 13 eagle_Assault#0 [atropos, atropos, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, ionbeam, pdburst, pdburst, heavyac]
     main family: independent seed 14 drover_Starting#3 [lightag, vulcan, gorgon, gorgon, gorgon, gorgon]
     main family: independent seed 4 heron_Strike#6 [pdlaser, pdlaser, pdlaser, taclaser, jackhammer, pdlaser, pdlaser]
-    main family: independent seed 5 gryphon_Standard#2 [hurricane, heavymortar, vulcan, vulcan, lightdualmg, vulcan, vulcan, harpoonpod, harpoonpod, reaper, reaper, reaper]
+    main family: independent seed 5 gryphon_Standard#2 [hurricane, heavyneedler, vulcan, vulcan, lightdualmg, vulcan, vulcan, harpoonpod, harpoonpod, reaper, reaper, reaper]
     main family: independent seed 8 buffalo2_FS#3 [lrpdlaser, vulcan, vulcan, swarmer, swarmer, swarmer, irpulse, salamanderpod]
     main family: independent seed 8 venture_Outdated#0 [heavyac, phasebeam, hammer, annihilatorpod, annihilatorpod, hammer]
     main family: luddic_church seed 12 venture_Exploration#0 [flak, miningblaster, flak, sabot_single, harpoonpod, harpoonpod, sabot_single]
@@ -180,7 +181,6 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: persean seed 14 champion_Assault#0 [ioncannon, ioncannon, pdburst, pdburst, arbalest, arbalest, guardian, hydra, ioncannon, ioncannon]
     main family: persean seed 14 drover_Starting#3 [lightag, vulcan, gorgon, harpoon, harpoon, gorgon]
     main family: persean seed 3 champion_Assault#2 [taclaser, taclaser, lrpdlaser, lrpdlaser, heavyac, heavyac, guardian, hydra, taclaser, taclaser]
-    main family: persean seed 4 eagle_Balanced#2 [sabot, sabot, pdlaser, pdlaser, phasebeam, phasebeam, heavyac, heavyac, phasebeam, pdburst, pdburst, pdburst, heavyac]
     main family: persean seed 4 falcon_CS#1 [sabot, sabot, pdlaser, pdlaser, ionbeam, ionbeam, heavymauler, heavymauler, pdlaser, pdlaser]
     main family: persean seed 5 heron_Strike#0 [pdlaser, pdlaser, pdburst, taclaser, dragon, pdlaser, pdlaser]
     main family: persean seed 7 gryphon_DEM#4 [dragonpod, heavyac, lightmg, lightac, vulcan, lightmg, lightmg, harpoonpod, harpoonpod, harpoon, harpoon, harpoon]
@@ -225,7 +225,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: luddic_church seed 4 venture_Outdated#1 [heavyac, miningblaster, hammer_single, annihilatorpod, annihilatorpod, hammer_single]
     range spread: luddic_church seed 9 eradicator_Overdriven#2 [hammer, hammer, hammer, hammer, hammer, shredder, chaingun, shredder, vulcan, lightmg, vulcan, vulcan, vulcan, lightmg, lightmg]
     range spread: persean seed 13 sunder_CS#4 [sabot, gravitonbeam, hil, gravitonbeam, sabot, lightac, lightac, vulcan]
-    range spread: persean seed 3 sunder_Assault#4 [harpoon, phasebeam, hil, phasebeam, harpoon, lightac, lightac, lightdualmg]
+    range spread: persean seed 3 sunder_Assault#4 [harpoon, phasebeam, hil, phasebeam, harpoon, vulcan, vulcan, lightdualmg]
     range spread: pirates seed 6 venture_p_Pirate#2 [flak, irautolance, flak, gazer, arbalest, arbalest, hurricane]
     range spread: sindrian_diktat seed 15 sunder_CS#2 [harpoon, gravitonbeam, hil, gravitonbeam, harpoon, railgun, railgun, lightdualmg]
     range spread: sindrian_diktat seed 6 hammerhead_Overdriven#2 [chaingun, heavyac, hammer, hammer, vulcan, vulcan]
@@ -233,7 +233,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: sindrian_diktat seed 8 hammerhead_Overdriven#5 [chaingun, heavyac, hammer, hammer, lightdualmg, lightdualmg]
     range spread: sindrian_diktat seed 8 sunder_CS#1 [gorgon, gravitonbeam, hil, gravitonbeam, gorgon, lightag, lightag, lightdualmg]
     range spread: tritachyon seed 13 aurora_Balanced#0 [pdlaser, pdlaser, pdburst, pdburst, pdburst, breachpod, ionbeam, phasebeam, typhoon, sabot, gorgon, sabot, gorgon]
-  small-1-1            {damage mix=13, hardened shields=36, main family=82, range spread=39, shield layer=36, tree focus=907}
+  small-1-1            {damage mix=13, hardened shields=74, main family=83, range spread=40, shield layer=62, tree focus=907}
     damage mix: pirates seed 10 nsp_explorator_standard#4 [vulcan, vulcan, vulcan, vulcan, flak, flak, flak]
     damage mix: pirates seed 13 nsp_explorator_standard#6 [lightdualmg, lightdualmg, lightdualmg, lightdualmg, flak, flak, flak]
     damage mix: pirates seed 4 nsp_bernard_standard#4 [lightdualmg, lightdualmg, lightdualmg, lightdualmg, mark9, lightdualmg]
@@ -249,8 +249,8 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     damage mix: vice_light_of_ludd seed 7 vice_colossus_path#3 [lightmortar, vulcan, vulcan]
     main family: ML_bounty seed 10 vice_glycon_standard#2 [dragonpod, sabot, sabot, sabot, sabot, ioncannon, ioncannon, irpulse, irpulse, pdburst, pdburst, pdburst]
     main family: ML_bounty seed 13 drover_Starting#3 [wpnxt_fragcannon, vulcan, gorgon, gorgon, gorgon, gorgon]
-    main family: ML_bounty seed 14 nskr_stalwart_std#6 [pdlaser, pdlaser, wpnxt_boltrepeater, wpnxt_boltrepeater, pdburst, pdburst, pdlaser, pdlaser, heavymortar, harpoon_single, harpoon_single, harpoon_single, harpoon_single, harpoon_single, harpoon_single, dragon, dragon]
-    main family: ML_bounty seed 4 vice_glycon_standard#3 [dragonpod, breach, breach, gorgon, gorgon, wpnxt_impactbeam, wpnxt_impactbeam, wpnxt_boltrepeater, wpnxt_boltrepeater, wpnxt_boltrepeater, wpnxt_boltrepeater, pdlaser]
+    main family: ML_bounty seed 14 nskr_stalwart_std#6 [pdlaser, pdlaser, wpnxt_boltrepeater, wpnxt_boltrepeater, pdburst, pdburst, pdlaser, pdlaser, wpnxt_boltstreamer, harpoon_single, harpoon_single, harpoon_single, harpoon_single, harpoon_single, harpoon_single, dragon, dragon]
+    main family: ML_bounty seed 4 vice_glycon_standard#3 [dragonpod, breach, breach, gorgon, gorgon, wpnxt_impactbeam, wpnxt_impactbeam, wpnxt_boltrepeater, wpnxt_boltrepeater, wpnxt_boltrepeater, wpnxt_boltrepeater, pdburst]
     main family: ML_bounty seed 5 vice_flamebreaker_ex_support#6 [wpnxt_fragpdbeam, vice_fandance_seeker, irautolance, irautolance, pdburst, pdburst, harpoon_single, harpoon_single, harpoon_single, pdburst, lrpdlaser, pilum_large]
     main family: ML_bounty seed 8 nskr_stalwart_cb#2 [wpnxt_boltrepeater, wpnxt_boltrepeater, wpnxt_boltrepeater, wpnxt_boltrepeater, mininglaser, mininglaser, mininglaser, mininglaser, phasebeam, harpoon, harpoon, harpoon, harpoon, harpoon, harpoon, gazerpod, gazerpod]
     main family: ML_bounty seed 9 champion_Assault#1 [taclaser, taclaser, pdburst, pdburst, wpnxt_heavyrailgun, wpnxt_heavyrailgun, guardian, hurricane, taclaser, taclaser]
@@ -274,7 +274,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: kesteven seed 5 mule_Fighter_Support#5 [annihilator, annihilator, annihilatorpod, lightag, vulcan, lightag]
     main family: kesteven seed 5 nskr_kingstork_agr#1 [sabot, harpoon, harpoon, railgun, sabot, ioncannon]
     main family: kesteven seed 7 mule_Starting#6 [heatseeker, heatseeker, wpnxt_impaler, lightdualac, vulcan, lightdualac]
-    main family: kesteven seed 7 nskr_mercenary_sup#1 [phasebeam, phasebeam, lightag, lightag, ioncannon, lightac, lightac, pilum, pilum]
+    main family: kesteven seed 7 nskr_mercenary_sup#1 [phasebeam, phasebeam, lightac, lightac, lightac, lightac, pilum, pilum]
     main family: luddic_church seed 11 mule_Fighter_Support#4 [annihilator, annihilator, annihilatorpod, lightac, vulcan, lightac]
     main family: luddic_church seed 14 venture_Exploration#0 [flak, miningblaster, flak, breach, gazerpod, gazerpod, breach]
     main family: luddic_church seed 14 venture_Outdated#1 [heavyac, miningblaster, hammer, annihilatorpod, annihilatorpod, hammer]
@@ -309,7 +309,8 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: pirates seed 2 venture_Exploration#1 [flak, pulselaser, flak, sabot_single, gazerpod, gazerpod, sabot_single]
     main family: pirates seed 4 venture_Exploration#1 [flak, miningblaster, flak, breach, breachpod, sabotpod, breach]
     main family: pirates seed 5 eradicator_pirates_Overdriven#3 [hammer, hammer, gorgon, hammer, hammer_single, heavymg, chaingun, heavymg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightmg, lightmg]
-    main family: sindrian_diktat seed 4 sunder_Assault#6 [sabot, phasebeam, autopulse, phasebeam, sabot, vulcan, vulcan, lightdualmg]
+    main family: sindrian_diktat seed 4 sunder_Assault#6 [sabot, phasebeam, autopulse, phasebeam, sabot, wpnxt_lightrailburst, wpnxt_lightrailburst, lightdualmg]
+    main family: sindrian_diktat seed 5 hammerhead_Support#6 [heavymauler, hveldriver, annihilator, heatseeker, taclaser, taclaser, taclaser, taclaser]
     main family: tritachyon seed 1 aurora_Strike#4 [pdburst, pdburst, wpnxt_miniblaster, wpnxt_miniblaster, wpnxt_miniblaster, sabotpod, phasebeam, phasebeam, sabotpod, reaper, reaper, reaper, reaper]
     main family: tritachyon seed 12 aurora_Balanced#3 [pdlaser, pdlaser, lrpdlaser, pdburst, lrpdlaser, breachpod, ionbeam, heavyblaster, typhoon, sabot, sabot, sabot, sabot]
     main family: tritachyon seed 14 nskr_reverie_mss#3 [gazerpod, gazerpod, harpoonpod, harpoonpod, irpulse, irpulse, pdburst, pdburst, amblaster, amblaster]
@@ -348,6 +349,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: luddic_church seed 12 venture_Balanced#4 [heavyac, miningblaster, heavyac, nskr_bc_single, harpoonpod, harpoonpod, nskr_bc_single]
     range spread: luddic_church seed 14 venture_Outdated#1 [heavyac, miningblaster, hammer, annihilatorpod, annihilatorpod, hammer]
     range spread: luddic_church seed 15 nsp_sisyphus_standard#3 [lightac, shredder, chaingun, harpoonpod, harpoonpod]
+    range spread: luddic_church seed 3 nsp_sisyphus_standard#3 [wpnxt_fragcannon, shredder, chaingun, harpoonpod, harpoonpod]
     range spread: luddic_church seed 3 venture_Outdated#1 [heavyac, miningblaster, hammer, annihilatorpod, annihilatorpod, hammer]
     range spread: luddic_church seed 4 eradicator_Overdriven#0 [hammer, hammer, gorgon, hammer, hammer, shredder, chaingun, shredder, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan]
     range spread: luddic_church seed 5 cerberus_Standard#3 [lightdualmg, lightdualmg, wpnxt_fragcannon, heavymauler]
@@ -360,7 +362,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: sindrian_diktat seed 15 vice_torchbearer_lg_elite#6 [wpnxt_impactbeam, vulcan, vulcan, gravitonbeam, swarmer]
     range spread: sindrian_diktat seed 5 hammerhead_Overdriven#5 [chaingun, heavyac, hammer, hammer, lightdualmg, lightdualmg]
     range spread: sindrian_diktat seed 6 vice_torchbearer_lg_elite#4 [wpnxt_impactbeam, vulcan, vulcan, gravitonbeam, atropos]
-    range spread: sindrian_diktat seed 8 vice_torchbearer_lg_elite#5 [lightac, lightdualmg, lightdualmg, gravitonbeam, wpnxt_minispiker]
+    range spread: sindrian_diktat seed 8 vice_torchbearer_lg_elite#5 [wpnxt_lightrailburst, lightdualmg, lightdualmg, gravitonbeam, wpnxt_minispiker]
     range spread: tritachyon seed 12 aurora_Balanced#3 [pdlaser, pdlaser, lrpdlaser, pdburst, lrpdlaser, breachpod, ionbeam, heavyblaster, typhoon, sabot, sabot, sabot, sabot]
     range spread: tritachyon seed 14 vice_mandrake_ex_overdriven#5 [vice_x-ray_pulse, irpulse, irpulse, harpoon, harpoon]
     range spread: tritachyon seed 3 vice_bellicose_ex_strike#5 [wpnxt_boltstorm, vice_lrburstpd, vice_lrburstpd, pdburst, pdburst, wpnxt_impactbeam, wpnxt_impactbeam, gazerpod]
@@ -368,14 +370,14 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: vice_project_mayfly seed 10 hammerhead_Overdriven#4 [chaingun, heavyneedler, swarmer, swarmer, vulcan, vulcan]
     range spread: vice_project_mayfly seed 12 sunder_CS#6 [harpoon, irautolance, hil, irautolance, harpoon, lightac, lightac, lightdualmg]
     range spread: vice_project_mayfly seed 7 hammerhead_Overdriven#6 [heavymauler, heavyneedler, gorgon, gorgon, vulcan, vulcan]
-  small-1-2            {hardened shields=39, main family=53, range spread=26, shield layer=29, tree focus=905}
+  small-1-2            {hardened shields=106, main family=55, range spread=26, shield layer=73, tree focus=905}
     main family: ML_bounty seed 10 mora_Torpedo#5 [lightdualmg, gorgonpod, gorgonpod, vulcan, wpnxt_fragcannon, vulcan, wpnxt_fragcannon, vulcan]
     main family: ML_bounty seed 14 venture_Exploration#2 [flak, miningblaster, flak, gazer, sabotpod, sabotpod, gazer]
     main family: ML_bounty seed 14 venture_Outdated#0 [heavyac, phasebeam, hammer, annihilatorpod, annihilatorpod, hammer]
     main family: ML_bounty seed 2 eradicator_Overdriven#0 [hammer, hammer, hammer, hammer, hammer, heavymg, wpnxt_shotgun, heavymg, vulcan, lightdualmg, vulcan, vulcan, vulcan, vulcan, vulcan]
     main family: ML_bounty seed 3 champion_Elite#5 [wpnxt_impactbeam, wpnxt_impactbeam, wpnxt_impactbeam, wpnxt_impactbeam, heavyac, heavyac, autopulse, cyclone]
     main family: ML_bounty seed 6 venture_Outdated#3 [arbalest, wpnxt_boltstreamer, hammer, annihilatorpod, annihilatorpod]
-    main family: armaarmatura seed 11 gryphon_FS#1 [hurricane, heavymortar, lightac, lightneedler, lightdualmg, lightdualmg, lightdualmg, salamanderpod, salamanderpod, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small]
+    main family: armaarmatura seed 11 gryphon_FS#1 [hurricane, arbalest, lightac, lightac, lightag, lightdualmg, lightdualmg, salamanderpod, salamanderpod, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small]
     main family: armaarmatura seed 12 venture_Outdated#6 [wpnxt_heavyrailgun, gravitonbeam, hammer_single, annihilatorpod, annihilatorpod, hammer_single]
     main family: armaarmatura seed 5 eradicator_Overdriven#0 [hammer, wpnxt_iontorpedo, hammer, hammer, hammer, heavymg, heavymortar, heavymg, lightdualmg, vulcan, vulcan, vulcan, lightdualmg, lightdualmg, lightdualmg]
     main family: armaarmatura seed 6 mule_Fighter_Support#6 [annihilator, annihilator, annihilatorpod, lightac, vulcan, lightac]
@@ -395,7 +397,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: independent seed 1 drover_Starting#1 [lightmortar, lightdualmg, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small]
     main family: independent seed 12 gryphon_Standard#1 [hurricane, wpnxt_heavyrailgun, vulcan, vulcan, vulcan, vulcan, vulcan, harpoonpod, sabotpod, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, reaper]
     main family: independent seed 2 gryphon_Standard#2 [hurricane, heavyneedler, vulcan, vulcan, lightmg, vulcan, vulcan, gazerpod, gazerpod, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, reaper]
-    main family: independent seed 3 gryphon_FS#5 [squall, heavyac, lightac, lightneedler, vulcan, vulcan, vulcan, salamanderpod, salamanderpod, gazer, sabot, sabot]
+    main family: independent seed 3 gryphon_FS#5 [squall, heavyac, railgun, lightneedler, vulcan, vulcan, vulcan, salamanderpod, salamanderpod, gazer, sabot, sabot]
     main family: independent seed 4 gryphon_FS#5 [squall, heavyac, lightac, lightac, vulcan, lightmg, lightmg, pilum, pilum, sabot, harpoon, harpoon]
     main family: independent seed 6 armaa_zanac_assault_gry#6 [autopulse, heavymortar, lightmortar, lightmortar]
     main family: independent seed 8 drover_Starting#3 [lightag, lightmg, gorgon, sabot, sabot, gorgon]
@@ -421,19 +423,21 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: pirates seed 6 pmm_hammerhead_p_Raider#5 [annihilatorpod, annihilatorpod, reaper, reaper, lightdualac, mininglaser]
     main family: pirates seed 7 eradicator_pirates_Overdriven#4 [hammer, gorgon, hammer, hammer, hammer, heavymg, chaingun, heavymg, vulcan, vulcan, lightdualmg, vulcan, vulcan, vulcan, vulcan]
     main family: pirates seed 8 buffalo2_FS#4 [lrpdlaser, vulcan, vulcan, swarmer, swarmer, swarmer, irpulse, pilum]
-    main family: sindrian_diktat seed 3 eagle_Assault#1 [reaper, atropos, pdlaser, pdlaser, wpnxt_enhtaclaser, wpnxt_enhtaclaser, wpnxt_heavyrailgun, wpnxt_heavyrailgun, gravitonbeam, lrpdlaser, lrpdlaser, wpnxt_heavyrailgun]
+    main family: sindrian_diktat seed 3 eagle_Assault#1 [reaper, swarmer, pdlaser, pdlaser, wpnxt_enhtaclaser, wpnxt_enhtaclaser, wpnxt_heavyrailgun, wpnxt_heavyrailgun, gravitonbeam, lrpdlaser, lrpdlaser, wpnxt_heavyrailgun]
+    main family: sindrian_diktat seed 3 sunder_Assault#5 [sabot, phasebeam, autopulse, phasebeam, sabot, railgun, railgun, lightdualmg]
+    main family: sindrian_diktat seed 5 sunder_Assault#6 [sabot, phasebeam, autopulse, phasebeam, sabot, railgun, railgun, lightdualmg]
     range spread: ML_bounty seed 7 sunder_Overdriven#1 [sabot, miningblaster, wpnxt_boltstorm, miningblaster, sabot, wpnxt_minivulcan]
     range spread: ML_bounty seed 8 apogee_Starting#0 [phasebeam, irautolance, atropos_single, wpnxt_boltstreamer, wpnxt_boltgun, wpnxt_ultrablaster, locust]
     range spread: armaarmatura seed 1 armaa_zanac_overdriven#1 [wpnxt_boltstorm, miningblaster, gorgon, gorgon]
-    range spread: armaarmatura seed 12 sunder_CS#2 [gorgon, wpnxt_enhtaclaser, hil, wpnxt_enhtaclaser, gorgon, vulcan, lightac, lightdualmg]
+    range spread: armaarmatura seed 12 sunder_CS#2 [gorgon, wpnxt_enhtaclaser, hil, wpnxt_enhtaclaser, gorgon, lightac, lightac, lightdualmg]
     range spread: armaarmatura seed 13 wpnxt_eradicator_Cache#3 [gorgon, sabot, sabot, gorgon, gorgon, wpnxt_heavyrailgun, heavyac, heavyac, vulcan, lightneedler, lightneedler, lightneedler, vulcan, vulcan, vulcan]
     range spread: armaarmatura_atac seed 14 sunder_CS#4 [harpoon, wpnxt_enhtaclaser, hil, wpnxt_enhtaclaser, harpoon, lightac, lightac, vulcan]
-    range spread: armaarmatura_atac seed 2 sunder_CS#4 [sabot, wpnxt_enhtaclaser, hil, wpnxt_enhtaclaser, sabot, lightac, lightac, vulcan]
     range spread: armaarmatura_atac seed 8 apogee_Starting#1 [wpnxt_enhtaclaser, wpnxt_enhtaclaser, mininglaser, mininglaser, sabot_single, phasebeam, mininglaser, wpnxt_boltstorm, locust]
     range spread: armaarmatura_atac seed 8 armaa_valkenx_frig_support#2 [ionbeam, pdburst, pdburst, railgun]
     range spread: armaarmatura_atac seed 8 hammerhead_Overdriven#4 [chaingun, shredder, hammer, hammer, vulcan, vulcan]
     range spread: armaarmatura_pirates seed 10 armaa_valkenx_frig_support#3 [ionbeam, pdburst, pdburst, railgun]
     range spread: armaarmatura_pirates seed 10 armaa_viator_overdriven#6 [lightmortar, lightmortar, lightmortar, lightac, lightac, wpnxt_miniblaster, irpulse, chaingun]
+    range spread: armaarmatura_pirates seed 13 pmm_nebula2_Raider#1 [gazerpod, gazerpod, lightmortar, lightmortar, arbalest, arbalest, hellbore]
     range spread: hegemony seed 2 enforcer_Overdriven#1 [heavyac, chaingun, heavyac, annihilator, annihilator, annihilator, annihilator]
     range spread: hegemony seed 3 enforcer_Overdriven#4 [heavyneedler, chaingun, heavyneedler, annihilator, annihilator, annihilator, annihilator]
     range spread: independent seed 12 apogee_Starting#0 [ionbeam, wpnxt_enhtaclaser, mininglaser, phasebeam, mininglaser, wpnxt_boltstorm, locust]
@@ -448,7 +452,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: sindrian_diktat seed 14 sunder_CS#4 [gorgon, wpnxt_enhtaclaser, hil, wpnxt_enhtaclaser, gorgon, wpnxt_lightrailburst, wpnxt_lightrailburst, vulcan]
     range spread: sindrian_diktat seed 9 falcon_Escort#2 [harpoon_single, harpoon_single, wpnxt_enhtaclaser, wpnxt_enhtaclaser, wpnxt_heavyrailgun, wpnxt_heavyrailgun, wpnxt_impactbeam, wpnxt_impactbeam]
     range spread: tritachyon seed 15 doom_Support#0 [gorgonpod, gorgonpod, wpnxt_impactbeam, wpnxt_impactbeam, wpnxt_impactbeam, wpnxt_impactbeam, wpnxt_enhtaclaser, wpnxt_enhtaclaser, pdburst, pdburst, pdburst, pdburst]
-  small-1-3            {hardened shields=45, main family=84, range spread=30, shield layer=64, tree focus=826}
+  small-1-3            {hardened shields=66, main family=85, range spread=30, shield layer=82, tree focus=826}
     main family: ML_bounty seed 1 champion_Assault#3 [drg_arc_s, drg_arc_s, pdlaser, pdlaser, heavyac, heavyac, plasma, hammerrack, drg_arc_s, drg_arc_s]
     main family: ML_bounty seed 11 nskr_stalwart_std#0 [pdlaser, lrpdlaser, pdlaser, pdlaser, pdlaser, pdlaser, ionpulser, harpoon_single, harpoon_single, harpoon_single, harpoon_single, harpoon_single, harpoon_single, annihilatorpod, annihilatorpod]
     main family: ML_bounty seed 12 drover_Starting#2 [lightag, vulcan, gorgon, breach, breach, gorgon]
@@ -497,14 +501,14 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: luddic_church seed 8 venture_Exploration#4 [flak, miningblaster, flak, breach, harpoonpod, harpoonpod, breach]
     main family: persean seed 1 nskr_stalwart_std#1 [pdlaser, pdlaser, pdlaser, pdlaser, pdlaser, pdlaser, irautolance, gazer, gazer, gazer, gazer, gazer, gazer, dragon, dragon]
     main family: persean seed 10 heron_Strike#2 [pdlaser, pdlaser, pdburst, taclaser, dragon, pdlaser, pdlaser]
-    main family: persean seed 12 gryphon_DEM#0 [dragonpod, heavyac, lightac, lightac, lightmg, lightmg, lightmg, gazerpod, gorgonpod, gorgon, gorgon, gorgon]
-    main family: persean seed 12 nskr_stalwart_sup#1 [pdburst, pdburst, taclaser, taclaser, pdlaser, pdlaser, lrpdlaser, lrpdlaser, heavyburst, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, gazerpod, gazerpod]
+    main family: persean seed 12 gryphon_DEM#0 [dragonpod, heavyac, lightdualmg, lightac, lightmg, lightmg, lightmg, gazerpod, gorgonpod, gorgon, gorgon, gorgon]
+    main family: persean seed 12 nskr_stalwart_sup#1 [taclaser, taclaser, taclaser, taclaser, pdlaser, pdlaser, lrpdlaser, lrpdlaser, heavyburst, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, gazerpod, gazerpod]
     main family: persean seed 14 nskr_stalwart_sup#0 [taclaser, taclaser, taclaser, taclaser, pdlaser, pdlaser, pdlaser, pdlaser, hveldriver, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, gazerpod, gazerpod]
     main family: persean seed 15 gryphon_DEM#0 [dragonpod, heavyac, lightdualmg, lightac, lightmg, lightdualmg, lightdualmg, harpoonpod, harpoonpod, gorgon, gorgon, gorgon]
     main family: persean seed 3 champion_Assault#0 [taclaser, taclaser, lrpdlaser, lrpdlaser, heavyac, heavyac, guardian, hydra, taclaser, taclaser]
     main family: persean seed 4 falcon_CS#1 [sabot, sabot, pdlaser, pdlaser, ionbeam, ionbeam, heavymauler, heavymauler, pdlaser, pdlaser]
     main family: persean seed 4 nskr_stalwart_merc#2 [pdburst, pdburst, mininglaser, mininglaser, mininglaser, mininglaser, mininglaser, mininglaser, phasebeam, gorgon, harpoon, harpoon, gorgon, harpoon, harpoon, phasecl, phasecl]
-    main family: persean seed 5 nskr_stalwart_elite#5 [pdlaser, pdlaser, lrpdlaser, lrpdlaser, pdlaser, pdlaser, pdlaser, pdlaser, heavyneedler, gorgon, reaper, reaper, gorgon, harpoon, harpoon, typhoon, typhoon]
+    main family: persean seed 5 nskr_stalwart_elite#5 [pdlaser, pdlaser, pdburst, pdburst, pdlaser, pdlaser, pdlaser, pdlaser, heavyneedler, gorgon, reaper, reaper, gorgon, harpoon, harpoon, typhoon, typhoon]
     main family: persean seed 5 sunder_Overdriven#2 [sabot, irautolance, drg_tpr_l, irautolance, sabot, lightdualmg]
     main family: persean seed 6 nskr_stalwart_elite#1 [pdlaser, pdlaser, ioncannon, ioncannon, pdlaser, pdlaser, pdlaser, pdlaser, phasebeam, gorgon, reaper, reaper, gorgon, harpoon, harpoon, typhoon, typhoon]
     main family: persean seed 9 champion_Assault#4 [taclaser, taclaser, pdburst, pdburst, heavyac, heavyac, guardian, hydra, taclaser, taclaser]
@@ -512,11 +516,12 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: pirates seed 1 eradicator_pirates_Overdriven#0 [hammer, hammer, hammer, hammer, hammer, heavymg, heavymortar, heavymg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, vulcan, lightdualmg]
     main family: pirates seed 1 mule_Fighter_Support#1 [annihilator, annihilator, annihilatorpod, lightac, lightdualmg, lightac]
     main family: pirates seed 4 buffalo2_FS#3 [pdlaser, vulcan, lightdualmg, swarmer, swarmer, swarmer, ioncannon, drg_kneecapper_m]
+    main family: pirates seed 5 buffalo2_FS#3 [mininglaser, lightac, vulcan, heatseeker, heatseeker, heatseeker, ioncannon, pilum]
     main family: pirates seed 8 eradicator_pirates_Overdriven#2 [hammer, hammer, hammer, hammer, gorgon, heavymg, chaingun, heavymg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg]
     main family: pirates seed 8 venture_Exploration#1 [flak, miningblaster, flak, breach, gorgonpod, gorgonpod, breach]
     main family: pirates seed 9 eradicator_pirates_Overdriven#1 [hammer_single, hammer, hammer, hammer, hammer, heavymg, chaingun, heavymg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg]
     main family: prot_ops seed 14 nskr_sovereign_boss#1 [sabot, gorgon, drg_plp, nskr_arcgen, nskr_arcgen, nskr_emgl, nskr_emgl, lightdualmg, lightdualmg, nskr_tremorm, nskr_tremorm]
-    main family: prot_ops seed 9 nskr_torpor_ops#3 [railgun, reaper, reaper, reaper]
+    main family: prot_ops seed 9 nskr_torpor_ops#3 [lightneedler, reaper, reaper, reaper]
     main family: sindrian_diktat seed 1 eagle_Assault#3 [swarmer, swarmer, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdlaser, pdlaser, heavyac]
     main family: sindrian_diktat seed 11 falcon_Escort#2 [hammer, hammer, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, lrpdlaser, lrpdlaser]
     main family: sindrian_diktat seed 11 falcon_Escort#3 [harpoon_single, harpoon_single, lrpdlaser, lrpdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, lrpdlaser, lrpdlaser]
@@ -552,29 +557,28 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: luddic_church seed 5 venture_Balanced#4 [heavyac, miningblaster, heavyac, atropos_single, harpoonpod, harpoonpod, atropos_single]
     range spread: luddic_church seed 5 venture_Outdated#0 [heavyac, miningblaster, hammer, annihilatorpod, annihilatorpod, hammer]
     range spread: luddic_church seed 7 csp_advocator_support#2 [devastator, lightdualmg, lightmortar, lightmortar, pilum_large, mark9, mark9]
-    range spread: persean seed 2 sunder_CS#2 [harpoon, irautolance, hil, irautolance, harpoon, lightag, lightag, lightmg]
+    range spread: persean seed 2 sunder_CS#2 [harpoon, irautolance, hil, irautolance, harpoon, lightac, lightac, lightmg]
     range spread: persean seed 5 sunder_Overdriven#2 [sabot, irautolance, drg_tpr_l, irautolance, sabot, lightdualmg]
     range spread: persean seed 9 sunder_Overdriven#5 [gorgon, irautolance, autopulse, irautolance, gorgon, lightmg]
     range spread: prot_ops seed 1 nskr_epoch_boss#4 [railgun, railgun, heavymauler, heavymauler]
     range spread: prot_ops seed 6 nskr_sovereign_tac#3 [nskr_arcgen, nskr_arcgen, nskr_plasmal, nskr_tremors, nskr_tremors, heavyneedler, heavyneedler, lightdualmg, lightdualmg, nskr_tremorm, nskr_tremorm]
-    range spread: sindrian_diktat seed 11 sunder_CS#1 [sabot, gravitonbeam, hil, gravitonbeam, sabot, railgun, railgun, vulcan]
-    range spread: sindrian_diktat seed 2 eagle_Support#1 [sabot_single, sabot_single, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavymortar, heavymortar, gravitonbeam, pdlaser, taclaser, pdlaser, heavyac]
+    range spread: sindrian_diktat seed 11 sunder_CS#1 [sabot, gravitonbeam, hil, gravitonbeam, sabot, lightac, lightac, vulcan]
+    range spread: sindrian_diktat seed 2 eagle_Support#1 [sabot_single, sabot_single, pdlaser, pdlaser, gravitonbeam, gravitonbeam, arbalest, arbalest, gravitonbeam, pdlaser, taclaser, pdlaser, heavymortar]
     range spread: sindrian_diktat seed 6 hammerhead_Overdriven#4 [chaingun, heavyac, hammer, hammer, vulcan, vulcan]
     range spread: sindrian_diktat seed 8 hammerhead_Overdriven#1 [chaingun, heavyac, hammer, hammer, lightdualmg, lightdualmg]
     range spread: sindrian_diktat seed 8 sunder_CS#5 [sabot, gravitonbeam, hil, gravitonbeam, sabot, railgun, railgun, vulcan]
     range spread: tritachyon seed 8 aurora_Balanced#0 [pdlaser, pdburst, pdburst, pdburst, pdburst, sabotpod, ionbeam, phasebeam, typhoon, gorgon, gazer, gorgon, gorgon]
-  large-1-4            {hardened shields=37, main family=102, range spread=32, shield layer=22, tree focus=901}
+  large-1-4            {hardened shields=65, main family=103, range spread=32, shield layer=39, tree focus=901}
     main family: ML_bounty seed 11 nskr_stalwart_cb#0 [detuned_haas_beamer, detuned_haas_beamer, na_lasermini, na_lasermini, mininglaser, mininglaser, mininglaser, mininglaser, pulselaser, harpoon, harpoon, harpoon, harpoon, harpoon, harpoon, gorgonpod, gorgonpod]
     main family: ML_bounty seed 11 nskr_stalwart_std#1 [treble_ciws, treble_ciws, ioncannon, ioncannon, pdburst, pdburst, detuned_haas_beamer, detuned_haas_beamer, pulselaser, gazer, gazer, gazer, gazer, gazer, gazer, dragon, dragon]
     main family: ML_bounty seed 12 na_tempus_dual#0 [na_metahelium, kineticblaster, vulcan, vulcan, lightdualac, lightdualac, lightdualac, lightdualac, vulcan, vulcan, na_wavefront_pod]
     main family: ML_bounty seed 12 nskr_stalwart_elite#1 [pdlaser, pdlaser, na_pyrorifle, na_pyrorifle, pdlaser, pdlaser, pdlaser, pdlaser, chaingun, gorgon, reaper, reaper, gorgon, gorgon, gorgon, na_rkkv_medium, na_rkkv_medium]
-    main family: ML_bounty seed 13 gryphon_DEM#0 [cyclone, heavyac, lightdualmg, lightac, vulcan, vulcan, vulcan, gazerpod, gazerpod, sabot, sabot, sabot]
+    main family: ML_bounty seed 13 gryphon_DEM#0 [cyclone, heavyac, lightac, lightac, vulcan, vulcan, vulcan, gazerpod, gazerpod, sabot, sabot, sabot]
     main family: ML_bounty seed 15 eagle_Assault#3 [atropos, atropos, taclaser, taclaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, na_mutepd, na_mutepd, heavyac]
     main family: ML_bounty seed 2 gryphon_FS#0 [hurricane, heavyac, lightac, lightac, lightdualmg, lightdualmg, lightdualmg, salamanderpod, salamanderpod, gorgon, gorgon, sabot]
     main family: ML_bounty seed 3 champion_Elite#1 [na_chirppd, na_chirppd, na_chirppd, na_chirppd, heavyac, heavyac, autopulse, dragonpod]
     main family: ML_bounty seed 4 dominator_AntiCV#1 [lightmg, lightmg, lightac, lightac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: ML_bounty seed 4 nskr_stalwart_elite#0 [pdlaser, pdlaser, na_pyrorifle, na_pyrorifle, treble_ciws, treble_ciws, mininglaser, mininglaser, heavyblaster, gazer, reaper, reaper, gazer, breach, breach, typhoon, typhoon]
-    main family: ML_bounty seed 5 nskr_reverie_mss#5 [gorgonpod, gorgonpod, MPC_pinprickPod, MPC_pinprickPod, irpulse, irpulse, pdburst, pdburst, irpulse, irpulse]
     main family: ML_bounty seed 6 drover_Starting#1 [lightag, lightdualmg, gorgon, gorgon, gorgon, gorgon]
     main family: ML_bounty seed 6 na_tempus_dual#2 [na_metahelium, na_pyrokinetic, vulcan, vulcan, lightdualac, lightdualac, lightdualac, lightdualac, vulcan, vulcan, na_rkkv_he_medium]
     main family: ML_bounty seed 9 nskr_stalwart_elite#3 [pdlaser, pdlaser, irpulse, irpulse, pdlaser, pdlaser, pdlaser, pdlaser, phasebeam, harpoon, reaper, reaper, harpoon, harpoon, harpoon, typhoon, typhoon]
@@ -590,6 +594,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: MPC_IAIIC seed 3 gryphon_Standard#0 [hurricane, heavyac, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, sabotpod, sabotpod, reaper, reaper, reaper]
     main family: MPC_IAIIC seed 6 eagle_Balanced#5 [harpoon, harpoon, pdlaser, pdlaser, gravitonbeam, gravitonbeam, hveldriver, hveldriver, ionbeam, lrpdlaser, lrpdlaser, lrpdlaser, hveldriver]
     main family: MPC_IAIIC seed 8 dominator_AntiCV#3 [lightmg, lightmg, lightac, lightac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
+    main family: MPC_IAIIC seed 9 eagle_Support#1 [sabot_single, sabot_single, pdlaser, pdlaser, na_laser, na_laser, hveldriver, hveldriver, ionbeam, pdburst, pdburst, pdburst, hveldriver]
     main family: hegemony seed 1 eagle_xiv_Elite#5 [breach, breach, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdlaser, pdlaser, pdlaser, heavyac]
     main family: hegemony seed 13 dominator_AntiCV#0 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: hegemony seed 14 venture_Outdated#1 [heavyac, phasebeam, swarmer, annihilatorpod, annihilatorpod, hammer]
@@ -599,12 +604,14 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: independent seed 11 eagle_Assault#0 [atropos, atropos, pdlaser, pdlaser, gravitonbeam, gravitonbeam, hveldriver, hveldriver, ionbeam, pdburst, pdburst, hveldriver]
     main family: independent seed 11 gryphon_Standard#3 [hurricane, heavyac, vulcan, lightdualmg, vulcan, vulcan, vulcan, gorgonpod, gorgonpod, reaper, reaper, reaper]
     main family: independent seed 13 champion_Elite#0 [na_chirppd, na_chirppd, na_chirppd, na_chirppd, heavyac, heavyac, autopulse, dragonpod]
+    main family: independent seed 13 na_kasei_x_auto#1 [lightneedler, lightneedler, na_chirppd, irautolance]
     main family: independent seed 14 venture_Exploration#0 [flak, pulselaser, flak, sabot_single, harpoonpod, harpoonpod, sabot_single]
-    main family: independent seed 15 gryphon_FS#3 [hydra, heavyac, lightac, lightac, vulcan, vulcan, vulcan, salamanderpod, salamanderpod, sabot, sabot, sabot]
+    main family: independent seed 15 gryphon_FS#3 [hydra, heavyac, lightac, lightneedler, vulcan, vulcan, vulcan, salamanderpod, salamanderpod, sabot, sabot, sabot]
     main family: independent seed 3 nskr_stalwart_std#3 [pdlaser, pdlaser, irpulse, irpulse, pdlaser, pdlaser, pdlaser, pdlaser, miningblaster, gazer, gazer, gazer, gazer, gazer, gazer, dragon, dragon]
     main family: independent seed 4 venture_Outdated#0 [heavyac, na_laser, na_wavefront_single, annihilatorpod, annihilatorpod, na_wavefront_single]
     main family: independent seed 7 drover_Starting#1 [lightmortar, vulcan, gorgon, sabot, sabot, gorgon]
     main family: independent seed 8 nskr_stalwart_std#0 [pdlaser, pdlaser, ioncannon, ioncannon, pdlaser, pdlaser, pdlaser, pdlaser, miningblaster, gazer, sabot_single, sabot_single, gazer, gazer, gazer, sabotpod, sabotpod]
+    main family: independent seed 9 buffalo2_FS#3 [na_lasermini, vulcan, vulcan, swarmer, swarmer, swarmer, irpulse, pilum]
     main family: independent seed 9 dominator_AntiCV#2 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: luddic_church seed 11 eradicator_Overdriven#2 [hammer, hammer, hammer, hammer, hammer, heavymg, chaingun, heavymg, lightdualmg, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan]
     main family: luddic_church seed 11 venture_Exploration#1 [flak, miningblaster, flak, na_corrosion, harpoonpod, harpoonpod, na_corrosion]
@@ -634,11 +641,11 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: pirates seed 2 eradicator_pirates_Overdriven#2 [hammer, hammer, hammer, hammer, hammer, heavymg, chaingun, heavymg, vulcan, vulcan, vulcan, vulcan, lightdualmg]
     main family: pirates seed 3 buffalo2_FS#4 [lrpdlaser, vulcan, vulcan, swarmer, swarmer, swarmer, irpulse, salamanderpod]
     main family: pirates seed 6 pmm_hammerhead_p_Raider#3 [annihilatorpod, annihilatorpod, reaper, reaper, lightdualac, mininglaser]
-    main family: pirates seed 9 pmm_fulgent_p_Raider#1 [irpulse, heavymortar, irpulse, eis_ironhammer, typhoon, gorgonpod, gazerpod, swarmer, swarmer]
+    main family: pirates seed 9 pmm_fulgent_p_Raider#1 [irpulse, arbalest, irpulse, eis_ironhammer, typhoon, gorgonpod, gazerpod, swarmer, swarmer]
     main family: sindrian_diktat seed 10 eagle_Assault#1 [atropos, atropos, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdburst, pdburst, heavyac]
     main family: sindrian_diktat seed 12 falcon_Escort#1 [gazer, gazer, pdburst, pdburst, gravitonbeam, gravitonbeam, heavyac, heavyac, lrpdlaser, lrpdlaser]
     main family: sindrian_diktat seed 13 eagle_Balanced#0 [harpoon, harpoon, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdburst, pdburst, pdburst, heavyac]
-    main family: sindrian_diktat seed 13 falcon_Escort#1 [nskr_bc_single, sabot_single, pdburst, pdburst, irautolance, gravitonbeam, heavyac, heavyac, pdburst, pdburst]
+    main family: sindrian_diktat seed 13 falcon_Escort#1 [gazer, reaper, pdburst, pdburst, irautolance, gravitonbeam, heavyac, heavyac, pdburst, pdburst]
     main family: sindrian_diktat seed 15 eagle_Balanced#0 [harpoon, harpoon, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdburst, pdburst, pdburst, heavyac]
     main family: sindrian_diktat seed 2 eagle_Support#0 [sabot_single, sabot_single, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdlaser, pdlaser, pdlaser, heavyac]
     main family: sindrian_diktat seed 4 eagle_Support#0 [harpoon_single, harpoon_single, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdlaser, pdlaser, pdlaser, heavyac]
@@ -665,7 +672,6 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: tritachyon seed 3 nskr_reverie_mss#2 [gazerpod, gazerpod, gazerpod, gazerpod, irpulse, irpulse, pdburst, pdburst, amblaster, amblaster]
     main family: tritachyon seed 8 nskr_reverie_mss#0 [gazerpod, gazerpod, harpoonpod, harpoonpod, irpulse, irpulse, pdburst, pdburst, amblaster, amblaster]
     main family: tritachyon seed 9 aurora_Balanced#1 [pdlaser, pdlaser, pdburst, pdburst, pdburst, gazerpod, heavyburst, heavyblaster, typhoon, sabot, sabot, harpoon, sabot]
-    main family: tritachyon seed 9 aurora_Balanced#5 [pdlaser, pdlaser, pdburst, pdburst, pdburst, gazerpod, heavyburst, pulselaser, typhoon, gorgon, gorgon, gorgon, gorgon]
     range spread: MPC_IAIIC seed 2 brawler_Elite#5 [hveldriver, heavymortar, pdburst, pdburst]
     range spread: hegemony seed 12 eis_courageous_overdriven#2 [lightac, lightac, chaingun]
     range spread: hegemony seed 12 eis_falcon_xiv_Elite#1 [harpoon, harpoon, pdlaser, pdlaser, phasebeam, phasebeam, arbalest, arbalest, taclaser, taclaser]
@@ -674,6 +680,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: hegemony seed 4 eis_eradicator_overdriven#4 [na_corrosion, na_corrosion, reaper, reaper, reaper, heavymauler, heavymauler, heavymauler, vulcan, lightdualac, lightdualac, vulcan, vulcan, vulcan, vulcan]
     range spread: independent seed 10 nskr_borealis_std#0 [autopulse, autopulse, taclaser, taclaser, taclaser, taclaser, taclaser, taclaser, taclaser, taclaser, salamanderpod, salamanderpod, taclaser, taclaser, hammer, hammer]
     range spread: independent seed 11 cerberus_Hardened#2 [lightmg, lightmg, lightac, heavymauler]
+    range spread: independent seed 13 na_kasei_x_auto#1 [lightneedler, lightneedler, na_chirppd, irautolance]
     range spread: luddic_church seed 1 eradicator_Overdriven#0 [hammer, hammer, hammer, hammer, hammer, shredder, chaingun, shredder, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg]
     range spread: luddic_church seed 1 eradicator_Overdriven#3 [hammer_single, hammer, hammer_single, hammer, hammer, shredder, chaingun, shredder, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan]
     range spread: luddic_church seed 1 venture_Balanced#1 [heavyac, miningblaster, heavyac, harpoon, pilum, pilum, harpoon]
@@ -685,8 +692,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: luddic_church seed 7 eradicator_Overdriven#3 [hammer, hammer, hammer_single, hammer, hammer, shredder, chaingun, shredder, lightdualmg, vulcan, lightdualmg, vulcan, vulcan, vulcan, vulcan]
     range spread: persean seed 10 nskr_stalwart_std#2 [pdlaser, pdlaser, irpulse, irpulse, pdlaser, pdlaser, pdlaser, pdlaser, heavyac, harpoon, atropos, atropos, harpoon, harpoon, harpoon, dragon, dragon]
     range spread: persean seed 14 sunder_CS#3 [harpoon, irautolance, hil, irautolance, harpoon, railgun, railgun, vulcan]
-    range spread: persean seed 5 sunder_CS#1 [harpoon, gravitonbeam, hil, gravitonbeam, harpoon, lightac, lightac, vulcan]
-    range spread: pirates seed 1 pmm_brawler_p_Overdriven#5 [gravitonbeam, gravitonbeam, na_corrosion, lightmortar]
+    range spread: persean seed 5 sunder_CS#1 [harpoon, gravitonbeam, hil, gravitonbeam, harpoon, railgun, railgun, vulcan]
     range spread: pirates seed 14 DEX_rampart_p_attack#3 [hurricane, locust, hephag, arbalest, arbalest, gorgonpod, vulcan, vulcan, lightdualac, lightmg, lightmg, lightag, lightmg, vulcan, vulcan]
     range spread: pirates seed 5 DEX_rampart_p_attack#0 [hurricane, locust, hephag, arbalest, arbalest, gorgonpod, vulcan, lightdualmg, lightdualac, lightmg, lightmg, lightmortar, lightmg, vulcan, lightdualmg]
     range spread: pirates seed 6 nskr_kingslayer_rat#0 [heavymg, heavymg, flak, vulcan, vulcan, gorgon, gorgon, railgun, railgun, vulcan, vulcan, arbalest, arbalest, mark9, hephag, gorgonpod, gorgonpod]
@@ -698,7 +704,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: sotf_symphony seed 1 na_tessera_beam#2 [hammer, hammer, na_pyrolance_small, na_pyrolance_small, na_pyrolance_small, na_pyrolance_small, gravitonbeam, gravitonbeam, treble_ciws]
     range spread: sotf_symphony seed 5 apogee_Balanced#1 [heavyburst, heavyburst, treble_ciws, treble_ciws, breach, irautolance, detuned_haas_beamer, autopulse, locust]
     range spread: tritachyon seed 14 aurora_Balanced#1 [pdburst, pdlaser, pdburst, pdburst, pdburst, sabotpod, ionbeam, pulselaser, typhoon, gorgon, gorgon, gorgon, gorgon]
-  large-1-5            {hardened shields=57, main family=94, range spread=32, shield layer=60, tree focus=907}
+  large-1-5            {hardened shields=98, main family=95, range spread=31, shield layer=92, tree focus=907}
     main family: ML_bounty seed 10 dominator_AntiCV#2 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: ML_bounty seed 10 gryphon_DEM#0 [dragonpod, heavyac, lightdualmg, lightac, vulcan, lightdualmg, vulcan, gazerpod, gazerpod, gorgon, gorgon, gorgon]
     main family: ML_bounty seed 10 nskr_stalwart_ast#3 [ioncannon, ioncannon, pdburst, pdburst, pdlaser, pdlaser, phasebeam, sabot, sabot, sabot, sabot, sabot, sabot, dragon, dragon]
@@ -709,7 +715,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: ML_bounty seed 2 nskr_stalwart_ast#2 [wpnxt_impactbeam, wpnxt_impactbeam, pdburst, pdburst, pdburst, pdburst, arbalest, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, dragon, dragon]
     main family: ML_bounty seed 2 nskr_stalwart_sup#3 [taclaser, taclaser, taclaser, taclaser, mininglaser, mininglaser, mininglaser, mininglaser, hveldriver, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, gorgonpod, gorgonpod]
     main family: ML_bounty seed 4 shrike_Attack#5 [ioncannon, heavyburst, gazerpod, pdburst, pdburst]
-    main family: ML_bounty seed 8 gryphon_FS#3 [hydra, heavyac, lightac, lightac, vulcan, vulcan, vulcan, salamanderpod, salamanderpod, harpoon, harpoon, harpoon]
+    main family: ML_bounty seed 8 gryphon_FS#3 [hydra, heavyac, lightac, lightneedler, vulcan, vulcan, vulcan, salamanderpod, salamanderpod, harpoon, harpoon, harpoon]
     main family: hegemony seed 11 dominator_AntiCV#1 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: hegemony seed 13 dominator_AntiCV#2 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: hegemony seed 5 venture_Exploration#1 [flak, pulselaser, flak, harpoon_single, harpoonpod, harpoonpod, harpoon_single]
@@ -719,8 +725,8 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: independent seed 15 venture_Exploration#0 [flak, miningblaster, flak, gazer, gazerpod, gazerpod, gazer]
     main family: independent seed 3 champion_Elite#0 [pdlaser, pdlaser, pdlaser, pdlaser, heavyneedler, heavyneedler, autopulse, dragonpod]
     main family: independent seed 4 drover_Starting#2 [lightag, lightmg, swarmer, gorgon, gorgon, swarmer]
-    main family: independent seed 4 gryphon_DEM#6 [dragonpod, heavyac, lightac, lightac, lightmg, vulcan, vulcan, gazerpod, gazerpod, harpoon_single, gazer, harpoon_single]
-    main family: independent seed 5 champion_Escort#1 [pdlaser, pdlaser, pdlaser, pdlaser, pdlaser, pdlaser, shredder, shredder, plasma, locust, pdlaser, pdlaser]
+    main family: independent seed 4 gryphon_DEM#6 [dragonpod, heavyac, lightmg, lightac, lightmg, vulcan, vulcan, gazerpod, gazerpod, harpoon_single, gazer, harpoon_single]
+    main family: independent seed 5 champion_Escort#1 [pdlaser, pdlaser, pdlaser, pdlaser, pdlaser, pdlaser, heavyac, heavyac, plasma, locust, pdlaser, pdlaser]
     main family: independent seed 5 dominator_AntiCV#4 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: independent seed 5 nskr_stalwart_sup#0 [taclaser, taclaser, taclaser, taclaser, mininglaser, mininglaser, mininglaser, mininglaser, hveldriver, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, gazerpod, gazerpod]
     main family: independent seed 6 champion_Elite#0 [mininglaser, mininglaser, mininglaser, mininglaser, DEX_heavy_mass_driver, DEX_heavy_mass_driver, autopulse, hammerrack]
@@ -770,8 +776,9 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: pirates seed 4 mule_Fighter_Support#4 [annihilator, annihilator, annihilatorpod, lightac, vulcan, lightac]
     main family: pirates seed 5 buffalo2_FS#3 [lrpdlaser, lightdualmg, vulcan, swarmer, swarmer, swarmer, wpnxt_mininglasermk2, pilum]
     main family: pirates seed 5 mule_Fighter_Support#4 [annihilator, annihilator, annihilatorpod, lightac, vulcan, lightac]
+    main family: pirates seed 9 condor_Support#1 [vulcan, lightac, pilum]
     main family: prot_ops seed 13 nskr_sovereign_boss#3 [gorgon, gorgon, autopulse, nskr_arcgen, nskr_arcgen, heavyneedler, heavyneedler, lightdualmg, lightdualmg, nskr_tremorm, nskr_tremorm]
-    main family: prot_ops seed 9 nskr_torpor_ops#3 [railgun, reaper, reaper, reaper]
+    main family: prot_ops seed 9 nskr_torpor_ops#3 [lightneedler, reaper, reaper, reaper]
     main family: rat_exotech seed 10 rat_thestia_Rapid_Response#3 [dragon, dragon, taclaser, taclaser]
     main family: rat_exotech seed 10 rat_thestia_Rapid_Response#4 [rat_starburst, rat_starburst, taclaser, taclaser]
     main family: rat_exotech seed 10 rat_thestia_Support#6 [rat_starburst, rat_starburst, taclaser, taclaser]
@@ -821,16 +828,16 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: prot_ops seed 11 nskr_minokawa_boss#0 [nskr_hshotgun, nskr_mfrocketpod, nskr_mfrocketpod, heavymg, heavymg, vulcan, vulcan, railgun, railgun, railgun, railgun, vulcan, vulcan, phasebeam, phasebeam]
     range spread: prot_ops seed 6 nskr_sovereign_tac#3 [nskr_arcgen, nskr_arcgen, nskr_plasmal, nskr_tremors, nskr_tremors, nskr_scannonm, nskr_scannonm, lightdualmg, lightdualmg, nskr_tremorm, nskr_tremorm]
     range spread: sindrian_diktat seed 10 sunder_Overdriven#3 [harpoon, gravitonbeam, autopulse, gravitonbeam, harpoon, lightdualmg]
-    range spread: sindrian_diktat seed 2 sunder_CS#1 [swarmer, wpnxt_enhtaclaser, hil, wpnxt_enhtaclaser, swarmer, lightac, lightac, lightdualmg]
     range spread: sindrian_diktat seed 7 eagle_Balanced#0 [harpoon, harpoon, wpnxt_impactbeam, wpnxt_impactbeam, gravitonbeam, gravitonbeam, wpnxt_heavyrailgun, wpnxt_heavyrailgun, wpnxt_enhtaclaser, lrpdlaser, lrpdlaser, lrpdlaser, wpnxt_heavypounder]
     range spread: sindrian_diktat seed 8 sunder_CS#1 [sabot, wpnxt_enhtaclaser, hil, wpnxt_enhtaclaser, sabot, lightac, lightac, vulcan]
     range spread: tritachyon seed 9 aurora_Balanced#1 [pdburst, pdburst, pdburst, pdburst, pdburst, harpoonpod, wpnxt_enhtaclaser, heavyblaster, typhoon, sabot, sabot, sabot, harpoon]
-  large-1-6            {hardened shields=48, main family=90, range spread=37, shield layer=24, tree focus=903}
+  large-1-6            {hardened shields=93, main family=95, range spread=38, shield layer=50, tree focus=903}
     main family: ML_bounty seed 10 drover_Starting#4 [lightag, lightdualmg, harpoon, harpoon, harpoon, harpoon]
     main family: ML_bounty seed 11 dominator_AntiCV#2 [lightmg, lightmg, lightac, lightac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
-    main family: ML_bounty seed 11 gryphon_DEM#0 [dragonpod, heavyac, lightac, lightac, vulcan, vulcan, vulcan, gazerpod, gazerpod, harpoon, harpoon, harpoon_single]
+    main family: ML_bounty seed 11 gryphon_DEM#0 [dragonpod, heavymortar, lightac, lightac, vulcan, vulcan, vulcan, gazerpod, gazerpod, harpoon, harpoon, harpoon_single]
     main family: ML_bounty seed 12 gryphon_Standard#0 [hydra, arbalest, vulcan, vulcan, vulcan, vulcan, vulcan, gazerpod, breachpod, reaper, reaper, reaper]
     main family: ML_bounty seed 15 drover_Starting#3 [lightag, vulcan, sabot, harpoon, harpoon, sabot]
+    main family: ML_bounty seed 4 heron_Strike#5 [pdlaser, pdlaser, pdlaser, irpulse, dragon, pdlaser, pdlaser]
     main family: ML_bounty seed 7 falcon_CS#2 [sabot, sabot, pdlaser, pdlaser, gravitonbeam, gravitonbeam, hveldriver, hveldriver, lrpdlaser, lrpdlaser]
     main family: ML_bounty seed 8 nskr_stalwart_sup#2 [taclaser, taclaser, taclaser, taclaser, pdlaser, pdlaser, pdlaser, pdlaser, hveldriver, swarmer, gorgon, gorgon, swarmer, gorgon, gorgon, gazerpod, gazerpod]
     main family: hegemony seed 1 eagle_xiv_Elite#5 [breach, breach, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdlaser, pdlaser, pdlaser, heavyac]
@@ -841,6 +848,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: independent seed 11 sotf_champion_Realmguard#0 [pdlaser, pdlaser, lrpdlaser, lrpdlaser, arbalest, arbalest, plasma, locust, lrpdlaser, lrpdlaser]
     main family: independent seed 12 dominator_AntiCV#3 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: independent seed 12 nskr_reverie_mss#0 [gazerpod, gazerpod, gazerpod, gazerpod, irpulse, irpulse, pdburst, pdburst, amblaster, amblaster]
+    main family: independent seed 14 nskr_malediction_pre#1 [irpulse, irpulse, pdburst, pdburst, phasebeam]
     main family: independent seed 2 venture_Outdated#2 [heavyac, gravitonbeam, hammer, annihilatorpod, annihilatorpod, hammer]
     main family: independent seed 4 champion_Assault#5 [irpulse, irpulse, pdburst, pdburst, heavyac, heavyac, guardian, hammerrack, irpulse, irpulse]
     main family: independent seed 5 eradicator_Overdriven#5 [hammer, hammer, hammer, hammer, hammer_single, heavymg, chaingun, heavymg, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan]
@@ -881,7 +889,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: pirates seed 13 eradicator_pirates_Overdriven#0 [hammer, hammer, hammer, uaf_clemente_base, hammer_single, heavymg, heavymortar, heavymg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg]
     main family: pirates seed 15 buffalo2_FS#1 [lrpdlaser, lightdualmg, lightdualmg, swarmer, swarmer, swarmer, ioncannon, salamanderpod]
     main family: pirates seed 3 pmm_scarab_p_Overdriven#3 [lightdualac, atropos_single, reaper, irpulse, lightmg, lightmortar, irpulse]
-    main family: pirates seed 4 venture_Exploration#1 [flak, pulselaser, flak, gazer, gorgonpod, harpoonpod, gazer]
+    main family: pirates seed 4 venture_Exploration#1 [DEX_flashlight, pulselaser, flak, gazer, gorgonpod, harpoonpod, gazer]
     main family: pirates seed 4 venture_Outdated#0 [DEX_heavy_mass_driver, pulselaser, hammer, annihilatorpod, annihilatorpod, hammer]
     main family: pirates seed 7 mule_Fighter_Support#1 [annihilator, annihilator, annihilatorpod, lightac, lightdualmg, lightac]
     main family: pirates seed 7 pmm_champion_p_Strike#0 [pdlaser, pdlaser, lightdualmg, lightdualmg, DEX_heavy_mass_driver, DEX_heavy_mass_driver, autopulse, DEX_dart_lrg, swarmer, swarmer]
@@ -889,6 +897,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: sindrian_diktat seed 10 eagle_Assault#1 [atropos, atropos, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, gravitonbeam, pdburst, pdburst, heavyac]
     main family: sindrian_diktat seed 11 eagle_Balanced#0 [sabot_single, sabot_single, pdlaser, pdlaser, gravitonbeam, gravitonbeam, DEX_heavy_mass_driver, DEX_heavy_mass_driver, gravitonbeam, lrpdlaser, lrpdlaser, lrpdlaser, heavyac]
     main family: sindrian_diktat seed 12 sunder_Overdriven#3 [sabot, gravitonbeam, autopulse, gravitonbeam, sabot, vulcan]
+    main family: sindrian_diktat seed 13 eagle_Balanced#0 [harpoon, harpoon, pdlaser, pdlaser, pulselaser, pulselaser, arbalest, arbalest, phasebeam, lrpdlaser, lrpdlaser, lrpdlaser, heavymortar]
     main family: sindrian_diktat seed 13 falcon_Escort#1 [gazer, gazer, lrpdlaser, lrpdlaser, gravitonbeam, gravitonbeam, DEX_heavy_mass_driver, heavyac, pdlaser, pdlaser]
     main family: sindrian_diktat seed 14 sunder_Assault#4 [breach, phasebeam, autopulse, phasebeam, breach, lightag, lightag, lightdualmg]
     main family: sindrian_diktat seed 3 falcon_CS#1 [gorgon, gorgon, pdlaser, pdlaser, gravitonbeam, gravitonbeam, heavyac, heavyac, lrpdlaser, lrpdlaser]
@@ -905,16 +914,18 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: sotf_dreaminggestalt seed 8 dominator_AntiCV#5 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: sotf_dreaminggestalt seed 8 nskr_stalwart_merc#0 [pdburst, pdburst, mininglaser, mininglaser, mininglaser, mininglaser, mininglaser, mininglaser, ionpulser, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, phasecl, phasecl]
     main family: sotf_dreaminggestalt seed 9 eradicator_Overdriven#3 [hammer, hammer, hammer, hammer, hammer, heavymg, chaingun, heavymg, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan]
+    main family: sotf_symphony seed 1 heron_Strike#3 [pdlaser, pdlaser, pdlaser, irpulse, dragon, pdlaser, pdlaser]
     main family: sotf_symphony seed 1 nskr_stalwart_sup#0 [taclaser, taclaser, taclaser, taclaser, mininglaser, mininglaser, mininglaser, mininglaser, hveldriver, gorgon, gorgon, gorgon, gorgon, gorgon, gorgon, gazerpod, gazerpod]
-    main family: sotf_symphony seed 15 venture_Exploration#4 [flak, irautolance, flak, breach, gazerpod, gazerpod, breach]
-    main family: sotf_symphony seed 3 champion_Elite#1 [pdburst, pdburst, pdburst, pdburst, arbalest, arbalest, uaf_cyrexa_ii_sxc, dragonpod]
+    main family: sotf_symphony seed 15 venture_Exploration#4 [flak, gravitonbeam, flak, breach, gazerpod, gazerpod, breach]
+    main family: sotf_symphony seed 3 champion_Elite#1 [pdburst, pdburst, pdburst, pdburst, heavyneedler, heavyneedler, uaf_cyrexa_ii_sxc, dragonpod]
     main family: sotf_symphony seed 4 gryphon_Standard#0 [hydra, heavyneedler, vulcan, vulcan, vulcan, vulcan, vulcan, gorgonpod, gorgonpod, uaf_minibreve_tnt_s, uaf_minibreve_tnt_s, uaf_minibreve_tnt_s]
     main family: sotf_symphony seed 6 drover_Starting#3 [lightag, vulcan, sabot, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, sabot]
+    main family: sotf_symphony seed 6 nskr_malediction_pre#2 [irpulse, irpulse, pdlaser, pdlaser, phasebeam]
     main family: sotf_symphony seed 7 dominator_AntiCV#0 [lightmg, lightmg, lightac, lightac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: sotf_symphony seed 7 gryphon_DEM#2 [cyclone, arbalest, lightac, lightac, lightdualmg, lightdualmg, lightdualmg, harpoonpod, harpoonpod, gorgon, gorgon, gorgon]
     main family: sotf_symphony seed 8 aurora_Balanced#0 [pdlaser, pdlaser, pdburst, pdburst, pdburst, gorgonpod, irautolance, heavyblaster, eis_ironhammer, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small]
     main family: sotf_symphony seed 9 champion_Assault#0 [n84_s_taclaser, n84_s_taclaser, pdburst, pdburst, heavyac, heavyac, guardian, hammerrack, n84_s_taclaser, n84_s_taclaser]
-    main family: tritachyon seed 11 nskr_reverie_str#2 [typhoon, typhoon, heavyblaster, sabotpod, railgun, railgun, pdburst, pdburst, lrpdlaser, lrpdlaser]
+    main family: tritachyon seed 11 nskr_reverie_str#2 [typhoon, typhoon, heavyblaster, sabotpod, pdburst, pdburst, pdburst, pdburst, pdburst, pdburst]
     main family: tritachyon seed 8 nskr_reverie_mss#3 [gazerpod, gazerpod, gorgonpod, gorgonpod, irpulse, irpulse, pdburst, pdburst, amblaster, amblaster]
     range spread: ML_bounty seed 10 eradicator_Overdriven#6 [hammer, hammer, hammer, hammer, hammer, hveldriver, chaingun, hveldriver, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan]
     range spread: hegemony seed 12 eis_courageous_overdriven#2 [lightac, lightac, chaingun]
@@ -929,6 +940,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: independent seed 8 champion_Assault#1 [lrpdlaser, lrpdlaser, lrpdlaser, lrpdlaser, DEX_heavy_mass_driver, DEX_heavy_mass_driver, plasma, hammerrack, n84_s_taclaser, n84_s_taclaser]
     range spread: ironsentinel seed 1 cerberus_Standard#2 [lightmg, lightmg, lightag, heavymauler]
     range spread: ironsentinel seed 10 eis_vengeance_standard#1 [lightac, lightac, gorgon, gorgon, hveldriver, hveldriver, hellbore]
+    range spread: ironsentinel seed 14 eis_valorous_standard#3 [lightac, heavymauler, heavymauler]
     range spread: luddic_church seed 1 eradicator_Overdriven#0 [hammer, hammer, hammer, hammer, hammer, shredder, chaingun, shredder, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg, lightdualmg]
     range spread: luddic_church seed 1 eradicator_Overdriven#3 [hammer_single, hammer, hammer_single, hammer, hammer, shredder, chaingun, shredder, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan, vulcan]
     range spread: luddic_church seed 1 venture_Balanced#1 [heavyac, miningblaster, heavyac, sabot_single, gazerpod, gazerpod, sabot_single]
@@ -940,7 +952,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: luddic_church seed 5 venture_Balanced#4 [heavyac, miningblaster, heavyac, atropos_single, harpoonpod, harpoonpod, atropos_single]
     range spread: persean seed 10 nskr_stalwart_std#2 [pdlaser, pdlaser, irpulse, irpulse, pdlaser, pdlaser, pdlaser, pdlaser, heavyac, harpoon, atropos, atropos, harpoon, harpoon, harpoon, dragon, dragon]
     range spread: persean seed 14 sunder_CS#3 [harpoon, irautolance, hil, irautolance, harpoon, railgun, railgun, vulcan]
-    range spread: persean seed 5 sunder_CS#1 [harpoon, gravitonbeam, hil, gravitonbeam, harpoon, lightac, lightac, vulcan]
+    range spread: persean seed 5 sunder_CS#1 [harpoon, gravitonbeam, hil, gravitonbeam, harpoon, railgun, railgun, vulcan]
     range spread: pirates seed 12 nskr_kingslayer_rat#0 [heavymg, heavymg, flak, vulcan, lightdualmg, sabot, gorgon, lightac, lightac, vulcan, vulcan, vulcan, lightdualmg, DEX_cassette, DEX_cassette, mark9, hellbore, gorgonpod, gorgonpod]
     range spread: pirates seed 15 venture_p_Pirate#2 [flak, gravitonbeam, flak, harpoon_single, arbalest, arbalest, sabot_single, DEX_dart_lrg]
     range spread: pirates seed 7 pmm_brawler_p_Overdriven#3 [n84_m_taclaser, heavymg, reaper, lightmortar]
@@ -953,7 +965,7 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: sotf_symphony seed 2 apogee_Balanced#3 [pulselaser, phasebeam, lrpdlaser, lrpdlaser, gorgon, irautolance, ioncannon, autopulse, locust]
     range spread: sotf_symphony seed 5 sunder_CS#3 [sabot, n84_m_taclaser, hil, n84_m_taclaser, sabot, lightac, lightac, lightmg]
     range spread: sotf_symphony seed 8 aurora_Balanced#0 [pdlaser, pdlaser, pdburst, pdburst, pdburst, gorgonpod, irautolance, heavyblaster, eis_ironhammer, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small, uaf_clarinet_mirv_small]
-  generated extremes   {damage mix=9, hardened shields=26, main family=92, range spread=32, shield layer=25, tree focus=660}
+  generated extremes   {damage mix=9, hardened shields=46, main family=92, range spread=31, shield layer=37, tree focus=660}
     damage mix: luddic_church seed 10 gen_cruiser_tiny_op_generated#5 [gen_missile_large_tiny_op, gen_missile_large_tiny_op, gen_ballistic_large_tiny_op, gen_ballistic_large_tiny_op, mininglaser]
     damage mix: luddic_church seed 13 gen_cruiser_tiny_op_generated#5 [gen_ballistic_large_tiny_op, gen_ballistic_large_tiny_op]
     damage mix: persean seed 10 gen_cruiser_tiny_op_generated#4 [gen_ballistic_large_tiny_op, gen_ballistic_large_tiny_op]
@@ -976,18 +988,19 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: hegemony seed 2 dominator_Outdated#0 [vulcan, vulcan, lightac, lightac, lightac, vulcan, vulcan, vulcan, vulcan, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: hegemony seed 3 mule_Fighter_Support#4 [annihilator, annihilator, annihilatorpod, lightac, vulcan, lightac]
     main family: hegemony seed 4 eagle_xiv_Elite#0 [gen_missile_small_plain, gen_missile_small_plain, pdlaser, pdlaser, gravitonbeam, gravitonbeam, hveldriver, hveldriver, gravitonbeam, pdlaser, pdlaser, pdlaser, hveldriver]
+    main family: hegemony seed 5 condor_Support#2 [vulcan, lightac, pilum]
     main family: hegemony seed 6 dominator_AntiCV#5 [lightmg, lightmg, lightac, lightdualac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
     main family: hegemony seed 6 gen_destroyer_no_shield_generated#3 [gen_missile_medium_fragmentation, gen_missile_medium_fragmentation, sabotpod, sabotpod, gen_ballistic_small_tiny_op, gen_ballistic_small_tiny_op]
     main family: hegemony seed 8 falcon_xiv_Elite#1 [hammer, hammer, pdlaser, pdlaser, gen_energy_medium_fragmentation, gen_energy_medium_fragmentation, gen_ballistic_medium_fragmentation, gen_ballistic_medium_fragmentation, pdlaser, pdlaser]
     main family: hegemony seed 8 venture_Exploration#0 [gen_ballistic_medium_point_defense, gen_energy_medium_fragmentation, gen_ballistic_medium_point_defense, harpoon_single, gorgonpod, gorgonpod, harpoon_single]
     main family: hegemony seed 9 gen_capital_ship_universal_mounts_generated#0 [gen_missile_large_point_blank, gen_missile_large_point_blank, gen_ballistic_medium_fragmentation, gen_ballistic_medium_fragmentation, gen_energy_medium_zero_flux, gen_energy_medium_zero_flux, gen_energy_medium_zero_flux, gen_energy_medium_zero_flux, gen_missile_large_one_big_shot, gen_missile_large_one_big_shot]
     main family: independent seed 1 dominator_AntiCV#3 [lightmg, lightmg, lightac, lightac, lightac, lightmg, lightmg, lightmg, lightmg, flak, flak, devastator, devastator, annihilatorpod, annihilatorpod, annihilatorpod]
-    main family: independent seed 10 gryphon_DEM#0 [dragonpod, arbalest, lightac, lightac, vulcan, lightdualmg, vulcan, gazerpod, gazerpod, gorgon, sabot, gorgon]
+    main family: independent seed 10 gryphon_DEM#0 [dragonpod, heavyac, lightac, lightac, vulcan, lightdualmg, vulcan, gazerpod, gazerpod, gorgon, sabot, gorgon]
     main family: independent seed 11 buffalo2_Fighter_Support#4 [gen_energy_small_point_defense, lightmg, vulcan, swarmer, swarmer, heatseeker, gen_energy_small_one_big_shot, salamanderpod]
     main family: independent seed 11 gen_destroyer_strong_armour_weak_shield_generated#6 [jackhammer, jackhammer, shredder, shredder, gen_energy_medium_plain, gen_energy_medium_plain]
     main family: independent seed 12 gryphon_FS#0 [hurricane, gen_ballistic_medium_tiny_op, lightac, railgun, vulcan, vulcan, vulcan, salamanderpod, pilum, sabot, gen_missile_small_extreme_range, gen_missile_small_extreme_range]
     main family: independent seed 14 eagle_Support#1 [gazer, gazer, pdlaser, pdlaser, gravitonbeam, gravitonbeam, hveldriver, hveldriver, ionbeam, pdlaser, pdlaser, pdlaser, hveldriver]
-    main family: independent seed 2 gen_cruiser_giant_op_generated#3 [gen_missile_large_zero_flux, gen_missile_large_zero_flux, lightmortar, lightmortar, gen_ballistic_large_plain, gen_ballistic_large_plain, gen_energy_large_fragmentation, gen_energy_large_fragmentation]
+    main family: independent seed 2 gen_cruiser_giant_op_generated#3 [gen_missile_large_zero_flux, gen_missile_large_zero_flux, gen_ballistic_small_zero_flux, gen_ballistic_small_zero_flux, gen_ballistic_large_plain, gen_ballistic_large_plain, gen_energy_large_fragmentation, gen_energy_large_fragmentation]
     main family: independent seed 2 heron_Strike#2 [pdlaser, pdlaser, pdlaser, taclaser, dragon, pdlaser, pdlaser]
     main family: independent seed 3 venture_Exploration#0 [flak, miningblaster, flak, gazer, harpoonpod, harpoonpod, gazer]
     main family: independent seed 4 drover_Starting#1 [gen_ballistic_small_tiny_op, gen_ballistic_small_point_defense, gen_missile_small_fragmentation, gen_missile_small_fragmentation, gen_missile_small_fragmentation, gen_missile_small_fragmentation]
@@ -995,10 +1008,9 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     main family: independent seed 8 mule_Fighter_Support#4 [annihilator, annihilator, phasecl, lightac, vulcan, lightac]
     main family: independent seed 9 gen_capital_ship_many_small_mounts_generated#0 [gen_energy_small_point_defense, gen_energy_small_point_defense, gen_missile_small_fragmentation, gen_missile_small_fragmentation, gen_energy_small_giant_op, gen_energy_small_giant_op, gen_energy_small_fragmentation, gen_energy_small_fragmentation, sabot, sabot, gen_missile_small_fragmentation, gen_missile_small_fragmentation, gen_ballistic_small_tiny_op, gen_ballistic_small_tiny_op, sabot, sabot, gen_missile_small_one_big_shot, gen_missile_small_one_big_shot, gen_missile_small_point_blank, gen_missile_small_point_blank, gen_missile_small_zero_flux, gen_missile_small_zero_flux, gen_missile_small_fragmentation, gen_missile_small_fragmentation]
     main family: luddic_church seed 1 gen_frigate_many_small_mounts_generated#2 [swarmer, swarmer, gen_missile_small_zero_flux, gen_missile_small_zero_flux, lightac, lightac, atropos]
-    main family: luddic_church seed 12 gen_cruiser_plain_generated#0 [gen_missile_large_fragmentation, gen_missile_large_fragmentation, gen_energy_large_one_big_shot, gen_energy_large_one_big_shot, pilum_large, pilum_large, gen_missile_large_tiny_op, gen_missile_large_tiny_op]
     main family: luddic_church seed 13 mule_Fighter_Support#2 [annihilator, annihilator, annihilatorpod, lightac, lightdualmg, lightac]
-    main family: luddic_church seed 15 buffalo2_Fighter_Support#2 [gen_energy_small_point_defense, lightdualmg, lightdualmg, swarmer, swarmer, heatseeker, gen_energy_small_tiny_op, pilum]
-    main family: luddic_church seed 2 gen_cruiser_giant_op_generated#6 [dragonpod, dragonpod, gen_ballistic_small_tiny_op, gen_ballistic_small_tiny_op, gen_ballistic_large_point_defense, gen_ballistic_large_point_defense, gen_energy_large_point_defense, gen_energy_large_point_defense]
+    main family: luddic_church seed 15 buffalo2_Fighter_Support#2 [gen_energy_small_point_defense, lightdualmg, lightdualmg, swarmer, swarmer, heatseeker, gen_energy_small_plain, pilum]
+    main family: luddic_church seed 2 gen_cruiser_giant_op_generated#6 [dragonpod, dragonpod, gen_ballistic_small_huge_flux, gen_ballistic_small_huge_flux, gen_ballistic_large_point_defense, gen_ballistic_large_point_defense, gen_energy_large_point_defense, gen_energy_large_point_defense]
     main family: luddic_church seed 2 gen_frigate_flux_rich_generated#2 [gen_ballistic_small_giant_op, gen_ballistic_small_giant_op, gen_energy_small_one_big_shot, gen_energy_small_one_big_shot]
     main family: luddic_church seed 5 venture_Exploration#0 [flak, miningblaster, flak, sabot_single, harpoonpod, harpoonpod, sabot_single]
     main family: luddic_church seed 8 gen_cruiser_strong_armour_weak_shield_generated#0 [gen_energy_large_extreme_range, gen_energy_large_extreme_range, gen_ballistic_large_zero_flux, gen_ballistic_large_zero_flux, gen_ballistic_small_one_big_shot, gen_ballistic_small_one_big_shot]
@@ -1063,7 +1075,6 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
     range spread: generated_extremes seed 8 gen_cruiser_plain_generated#5 [gen_missile_large_plain, gen_missile_large_plain, gen_energy_large_point_defense, gen_energy_large_point_defense, chaingun, chaingun, gen_ballistic_large_tiny_op, gen_ballistic_large_tiny_op]
     range spread: generated_extremes seed 9 gen_cruiser_glass_generated#2 [gen_missile_large_extreme_range, gen_missile_large_extreme_range, gen_energy_large_beam, gen_energy_large_beam, taclaser, taclaser, gen_energy_medium_tiny_op, gen_energy_medium_tiny_op]
     range spread: generated_extremes seed 9 gen_cruiser_glass_generated#6 [gen_missile_large_fragmentation, gen_missile_large_fragmentation, gen_energy_large_zero_flux, gen_energy_large_zero_flux, taclaser, taclaser, gen_energy_medium_plain, gen_energy_medium_plain]
-    range spread: hegemony seed 5 wolf_hegemony_CS#3 [taclaser, lrpdlaser, lrpdlaser, gen_energy_medium_beam, gorgon, gorgon]
     range spread: independent seed 10 sunder_CS#5 [gen_missile_small_tiny_op, gravitonbeam, hil, gravitonbeam, gen_missile_small_tiny_op, lightag, lightag, vulcan]
     range spread: independent seed 4 gen_destroyer_phase_generated#4 [gen_ballistic_medium_point_blank, gen_ballistic_medium_point_blank, gen_missile_medium_zero_flux, gen_missile_medium_zero_flux, gen_ballistic_small_tiny_op, gen_ballistic_small_tiny_op]
     range spread: luddic_church seed 12 eradicator_Overdriven#1 [hammer, hammer, hammer, hammer, hammer, shredder, chaingun, shredder, lightdualmg, lightdualmg, lightdualmg, vulcan, lightdualmg, vulcan, vulcan]
@@ -1090,93 +1101,93 @@ Hard rules and tree floors unmet per set, with the ships breaking an armament ru
 
 Power per faction and set (FACTION default / ELITE 60 nodes)
   vanilla
-    hegemony                       1.53   2.03
-    tritachyon                     1.30   1.62
-    luddic_church                  1.63   1.94
-    sindrian_diktat                1.77   2.52
-    persean                        1.70   2.03
-    independent                    1.18   1.69
-    pirates                        1.57   2.25
+    hegemony                       1.51   1.93
+    tritachyon                     1.41   1.67
+    luddic_church                  1.64   1.93
+    sindrian_diktat                2.01   2.64
+    persean                        1.74   2.10
+    independent                    1.22   1.73
+    pirates                        1.58   2.21
   small-1-1
-    hegemony                       1.38   1.81
-    tritachyon                     1.45   1.51
-    luddic_church                  1.55   1.93
-    sindrian_diktat                1.58   2.21
-    persean                        1.18   1.55
-    independent                    1.42   1.80
-    pirates                        1.29   1.89
-    ML_bounty                      1.41   1.82
-    vice_light_of_ludd             1.15   1.50
-    vice_project_mayfly            1.52   1.97
-    kesteven                       1.41   1.98
+    hegemony                       1.37   1.82
+    tritachyon                     1.46   1.51
+    luddic_church                  1.46   1.89
+    sindrian_diktat                1.55   2.12
+    persean                        1.25   1.55
+    independent                    1.36   1.79
+    pirates                        1.26   1.91
+    ML_bounty                      1.43   1.85
+    vice_light_of_ludd             1.19   1.50
+    vice_project_mayfly            1.30   2.03
+    kesteven                       1.39   1.98
   small-1-2
-    hegemony                       1.50   1.80
-    tritachyon                     1.48   1.59
-    luddic_church                  1.42   2.24
-    sindrian_diktat                2.04   2.45
-    persean                        1.22   1.46
-    independent                    1.59   1.98
-    pirates                        1.83   2.40
-    armaarmatura                   1.84   2.33
-    ML_bounty                      1.79   2.39
-    armaarmatura_atac              1.38   1.65
-    armaarmatura_pirates           1.55   2.18
+    hegemony                       1.49   1.83
+    tritachyon                     1.41   1.64
+    luddic_church                  1.37   2.25
+    sindrian_diktat                1.80   2.30
+    persean                        1.33   1.42
+    independent                    1.51   2.09
+    pirates                        1.53   2.34
+    armaarmatura                   1.78   2.30
+    ML_bounty                      1.73   2.38
+    armaarmatura_atac              1.32   1.69
+    armaarmatura_pirates           1.45   2.21
   small-1-3
-    hegemony                       1.44   1.82
-    tritachyon                     1.38   2.07
-    luddic_church                  1.60   2.12
-    sindrian_diktat                1.55   1.98
-    persean                        1.33   1.33
-    independent                    1.26   1.71
-    pirates                        1.49   2.04
-    ML_bounty                      1.30   1.80
-    kesteven                       1.30   1.91
-    prot_ops                       1.32   2.51
+    hegemony                       1.41   1.79
+    tritachyon                     1.40   1.96
+    luddic_church                  1.53   2.04
+    sindrian_diktat                1.63   1.94
+    persean                        1.29   1.33
+    independent                    1.34   1.75
+    pirates                        1.50   2.03
+    ML_bounty                      1.25   1.88
+    kesteven                       1.36   1.82
+    prot_ops                       1.49   2.51
   large-1-4
-    hegemony                       1.84   2.17
-    tritachyon                     1.56   1.85
+    hegemony                       1.69   2.22
+    tritachyon                     1.52   1.89
     luddic_church                  1.67   2.10
-    sindrian_diktat                1.51   2.27
-    persean                        1.16   1.36
-    independent                    1.14   1.32
-    pirates                        1.78   2.43
-    sotf_dreaminggestalt           1.54   2.29
-    ML_bounty                      1.51   2.13
-    MPC_IAIIC                      1.50   1.71
-    sotf_symphony                  1.22   1.83
+    sindrian_diktat                1.72   2.34
+    persean                        1.11   1.41
+    independent                    1.16   1.34
+    pirates                        1.79   2.45
+    sotf_dreaminggestalt           1.56   2.30
+    ML_bounty                      1.53   2.09
+    MPC_IAIIC                      1.38   1.71
+    sotf_symphony                  1.25   1.93
   large-1-5
-    hegemony                       1.61   2.19
-    tritachyon                     1.33   1.84
-    luddic_church                  1.58   1.94
-    sindrian_diktat                1.64   2.33
-    persean                        1.32   1.63
-    independent                    1.50   2.08
-    pirates                        1.71   2.28
-    ML_bounty                      1.70   2.03
-    kesteven                       1.37   1.93
+    hegemony                       1.56   2.21
+    tritachyon                     1.37   1.97
+    luddic_church                  1.60   1.92
+    sindrian_diktat                1.98   2.27
+    persean                        1.33   1.60
+    independent                    1.54   2.13
+    pirates                        1.65   2.30
+    ML_bounty                      1.57   1.91
+    kesteven                       1.36   1.91
     prot_ops                       1.47   2.49
-    rat_exotech                    2.09   2.26
+    rat_exotech                    1.95   2.26
   large-1-6
-    hegemony                       1.91   2.47
-    tritachyon                     1.86   2.13
-    luddic_church                  1.42   1.81
-    sindrian_diktat                1.54   2.55
-    persean                        1.37   1.52
-    independent                    1.61   1.78
-    pirates                        1.41   2.03
-    sotf_dreaminggestalt           1.36   1.67
-    ML_bounty                      1.17   1.18
-    sotf_symphony                  1.47   1.98
-    ironsentinel                   1.34   1.99
+    hegemony                       2.10   2.48
+    tritachyon                     1.74   2.14
+    luddic_church                  1.44   1.82
+    sindrian_diktat                1.73   2.55
+    persean                        1.26   1.55
+    independent                    1.51   1.86
+    pirates                        1.42   2.04
+    sotf_dreaminggestalt           1.37   1.59
+    ML_bounty                      1.10   1.16
+    sotf_symphony                  1.38   1.92
+    ironsentinel                   1.33   1.82
   generated extremes
-    hegemony                       1.47   1.68
-    tritachyon                     2.03   2.20
-    luddic_church                  1.70   1.81
+    hegemony                       1.43   1.88
+    tritachyon                     1.92   2.20
+    luddic_church                  1.81   1.82
     sindrian_diktat                2.15   2.44
-    persean                        1.54   1.83
-    independent                    1.48   1.96
-    pirates                        1.68   1.96
-    generated_extremes             1.71   1.96
+    persean                        1.56   1.88
+    independent                    1.53   1.89
+    pirates                        1.67   1.99
+    generated_extremes             1.76   1.95
 
 Seeds that threw
   none

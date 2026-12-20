@@ -8,9 +8,9 @@ import java.util.Random;
 import java.util.function.Supplier;
 
 public enum NpcBuildQuality {
-    LOW(0.5f, 0f, 1f, true, 0.25f),
-    FACTION(1f, 0.5f, 2f, true, 0.5f),
-    ELITE(1f, 1.5f, 2.5f, false, 1f);
+    LOW(0.5f, 0f, 1f, true),
+    FACTION(1f, 0.5f, 2f, true),
+    ELITE(1f, 1.5f, 2.5f, false);
 
     public static final String MEMORY_KEY = "$exiledSector_npcBuildQuality";
 
@@ -18,14 +18,12 @@ public enum NpcBuildQuality {
     private final float powerWeight;
     private final float goalSharpness;
     private final boolean takesOffFocusNodes;
-    private final float officerRepickShare;
 
-    NpcBuildQuality(float identityCutStrength, float powerWeight, float goalSharpness, boolean takesOffFocusNodes, float officerRepickShare) {
+    NpcBuildQuality(float identityCutStrength, float powerWeight, float goalSharpness, boolean takesOffFocusNodes) {
         this.identityCutStrength = identityCutStrength;
         this.powerWeight = powerWeight;
         this.goalSharpness = goalSharpness;
         this.takesOffFocusNodes = takesOffFocusNodes;
-        this.officerRepickShare = officerRepickShare;
     }
 
     public static NpcBuildQuality of(CampaignFleetAPI fleet, Supplier<Random> eliteRoll) {
@@ -92,9 +90,5 @@ public enum NpcBuildQuality {
 
     public boolean takesOffFocusNodes() {
         return takesOffFocusNodes;
-    }
-
-    public float officerRepickShare() {
-        return officerRepickShare;
     }
 }

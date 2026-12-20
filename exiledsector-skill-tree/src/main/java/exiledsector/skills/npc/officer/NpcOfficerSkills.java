@@ -12,7 +12,6 @@ import exiledsector.skills.npc.inflate.NpcShipJobs;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
@@ -55,12 +54,12 @@ public final class NpcOfficerSkills {
         }
     }
 
-    public static boolean repick(MutableCharacterStatsAPI stats, NpcOfficerBuild build, float repickShare, Random random) {
+    public static boolean repick(MutableCharacterStatsAPI stats, NpcOfficerBuild build, Random random) {
         Held held = heldBy(stats);
         if (held.skillIds().isEmpty()) {
             return false;
         }
-        Pick pick = pick(build, held.skillIds(), held.eliteCount(), repickShare, random);
+        Pick pick = pick(build, held.skillIds(), held.eliteCount(), random);
         for (String skillId : held.skillIds()) {
             stats.setSkillLevel(skillId, 0f);
         }
@@ -95,7 +94,7 @@ public final class NpcOfficerSkills {
         return false;
     }
 
-    public static Pick pick(NpcOfficerBuild build, List<String> heldSkillIds, int eliteCount, float repickShare, Random random) {
+    public static Pick pick(NpcOfficerBuild build, List<String> heldSkillIds, int eliteCount, Random random) {
         int skillCount = heldSkillIds.size();
         List<String> focusAndLayerSkillIds = new ArrayList<>(focusSkillIds(build));
         focusAndLayerSkillIds.addAll(layerSkillIds(build));
@@ -122,28 +121,10 @@ public final class NpcOfficerSkills {
             }
             picked.add(heldSkillId);
         }
-        Set<String> kept = keptAfterRepick(new ArrayList<>(picked), heldSkillIds, Math.round(repickShare * skillCount));
         List<String> eliteOrder = new ArrayList<>();
-        kept.stream().filter(focusAndLayerSkillIds::contains).forEach(eliteOrder::add);
-        kept.stream().filter(skillId -> !focusAndLayerSkillIds.contains(skillId)).forEach(eliteOrder::add);
-        return new Pick(new ArrayList<>(kept), new LinkedHashSet<>(eliteOrder.subList(0, Math.min(Math.max(0, eliteCount), eliteOrder.size()))));
-    }
-
-    private static Set<String> keptAfterRepick(List<String> pickedSkillIds, List<String> heldSkillIds, int repickedCount) {
-        int skillCount = pickedSkillIds.size();
-        Set<String> kept = new LinkedHashSet<>(pickedSkillIds.subList(0, Math.min(skillCount, Math.max(0, repickedCount))));
-        heldSkillIds.stream().sorted(Comparator.comparingInt(MANAGED_SKILL_IDS::indexOf)).forEach(skillId -> {
-            if (kept.size() < skillCount) {
-                kept.add(skillId);
-            }
-        });
-        for (String skillId : pickedSkillIds) {
-            if (kept.size() >= skillCount) {
-                break;
-            }
-            kept.add(skillId);
-        }
-        return kept;
+        picked.stream().filter(focusAndLayerSkillIds::contains).forEach(eliteOrder::add);
+        picked.stream().filter(skillId -> !focusAndLayerSkillIds.contains(skillId)).forEach(eliteOrder::add);
+        return new Pick(new ArrayList<>(picked), new LinkedHashSet<>(eliteOrder.subList(0, Math.min(Math.max(0, eliteCount), eliteOrder.size()))));
     }
 
     static List<String> coreSkillIds(NpcOfficerBuild build) {

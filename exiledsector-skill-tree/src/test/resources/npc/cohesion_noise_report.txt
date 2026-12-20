@@ -2,47 +2,47 @@ NPC cohesion noise over seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15.
 
 Headline
 faction          FACTION default (1.30)             ELITE 60 nodes (2.00)              LOW default                        FACTION 40 nodes                  
-hegemony         1.44 [1.31-1.60] +0.03 OVER        1.93 [1.68-2.24] +0.36             1.33 [1.09-1.60] +0.31             1.66 [1.48-1.90] +0.30            
-tritachyon       1.34 [1.03-1.66] -0.34             1.67 [1.25-2.14] -0.12             1.20 [0.91-1.53] -0.11             1.35 [1.03-1.70] -0.16            
-luddic_church    1.55 [1.30-1.88] +0.34             1.93 [1.71-2.21] +0.15             1.53 [1.36-1.75] -0.09             1.76 [1.47-2.14] +0.26            
-sindrian_diktat  1.60 [1.23-2.09] +0.33             2.64 [2.19-3.16] -0.36 OVER        1.42 [1.06-1.88] +0.11             1.98 [1.48-2.59] +0.21            
-persean          1.69 [1.47-1.98] +0.23 OVER        2.10 [1.89-2.33] +0.31             1.46 [1.33-1.62] +0.21             1.96 [1.73-2.22] +0.14            
-independent      1.02 [0.79-1.29] -0.12 UNDER       1.73 [1.23-2.35] +0.61             1.07 [0.86-1.30] -0.11             1.12 [0.80-1.56] -0.17            
-pirates          1.52 [1.36-1.70] -0.04 OVER        2.21 [1.84-2.63] -0.04             1.49 [1.33-1.67] +0.14             1.78 [1.54-2.06] +0.33            
+hegemony         1.51 [1.41-1.62] -0.01 OVER        1.93 [1.68-2.24] +0.36             1.47 [1.30-1.68] +0.33             1.68 [1.48-1.92] +0.35            
+tritachyon       1.41 [1.06-1.79] -0.37             1.67 [1.25-2.14] -0.12             1.32 [1.05-1.64] -0.02             1.29 [0.95-1.69] -0.22            
+luddic_church    1.64 [1.41-1.94] +0.25 OVER        1.93 [1.71-2.21] +0.15             1.74 [1.52-2.01] +0.14             1.80 [1.55-2.10] +0.13            
+sindrian_diktat  2.01 [1.56-2.57] +0.24 OVER        2.64 [2.19-3.16] -0.36 OVER        1.77 [1.35-2.26] +0.37             2.18 [1.66-2.82] +0.43            
+persean          1.74 [1.52-2.02] +0.17 OVER        2.10 [1.89-2.33] +0.31             1.51 [1.37-1.68] +0.17             1.95 [1.82-2.10] +0.06            
+independent      1.22 [0.95-1.49] +0.01             1.73 [1.23-2.35] +0.61             1.33 [1.05-1.62] +0.08             1.52 [1.15-1.90] +0.12            
+pirates          1.58 [1.41-1.76] -0.05 OVER        2.21 [1.84-2.63] -0.04             1.67 [1.50-1.86] +0.19             1.85 [1.62-2.09] +0.11            
 
 Rebuilt steps at FACTION 25 nodes (full power over switched-off power, both against vanilla)
 range spread
-    hegemony         1.02 [0.99-1.05] +0.02
-    tritachyon       1.08 [0.96-1.23] -0.05
-    luddic_church    1.02 [1.00-1.04] -0.01 *
-    sindrian_diktat  1.05 [1.00-1.13] -0.03 *
-    persean          1.01 [0.96-1.07] -0.05
-    independent      0.92 [0.80-1.04] -0.07
-    pirates          0.98 [0.94-1.00] +0.03
+    hegemony         1.00 [0.93-1.09] -0.00
+    tritachyon       1.06 [0.97-1.16] -0.10
+    luddic_church    1.01 [0.99-1.04] -0.02
+    sindrian_diktat  1.05 [1.00-1.12] +0.07
+    persean          1.02 [0.98-1.06] -0.06
+    independent      1.00 [0.93-1.08] -0.06
+    pirates          0.98 [0.97-1.00] +0.00 *
 damage mix
-    hegemony         1.00 [0.97-1.02] +0.00
-    tritachyon       1.07 [0.95-1.24] -0.09
-    luddic_church    0.99 [0.92-1.04] +0.07
-    sindrian_diktat  1.06 [1.00-1.14] -0.06
-    persean          1.20 [1.03-1.46] +0.29 *
-    independent      0.93 [0.83-1.01] -0.15
+    hegemony         1.01 [0.99-1.04] -0.01
+    tritachyon       1.06 [0.97-1.16] -0.10
+    luddic_church    0.95 [0.85-1.01] +0.06
+    sindrian_diktat  0.94 [0.84-1.02] +0.06
+    persean          1.20 [1.06-1.39] +0.19 *
+    independent      1.00 [0.96-1.06] -0.04
     pirates          1.00 [1.00-1.00] +0.00
 main family
-    hegemony         1.00 [1.00-1.00] -0.00
-    tritachyon       0.99 [0.97-1.00] +0.01
+    hegemony         1.01 [1.00-1.02] -0.01
+    tritachyon       1.00 [1.00-1.00] -0.00
     luddic_church    1.00 [1.00-1.00] +0.00
-    sindrian_diktat  1.01 [1.00-1.04] -0.01
-    persean          1.00 [1.00-1.01] +0.01
+    sindrian_diktat  1.08 [1.00-1.28] -0.08
+    persean          0.99 [0.99-1.00] +0.00 *
     independent      1.00 [0.99-1.00] +0.00
     pirates          1.00 [1.00-1.00] +0.00
 shield first
-    hegemony         0.98 [0.90-1.05] +0.01
-    tritachyon       1.07 [0.93-1.25] -0.10
-    luddic_church    1.03 [1.00-1.07] -0.01
-    sindrian_diktat  1.11 [1.02-1.24] +0.03 *
-    persean          1.06 [0.99-1.15] +0.14
-    independent      1.07 [0.94-1.29] -0.14
-    pirates          0.94 [0.90-0.98] +0.03 *
+    hegemony         1.03 [0.99-1.08] +0.03
+    tritachyon       0.96 [0.90-1.03] -0.07
+    luddic_church    1.00 [0.96-1.05] +0.01
+    sindrian_diktat  1.06 [0.88-1.28] -0.06
+    persean          1.02 [0.92-1.11] +0.03
+    independent      1.03 [0.99-1.07] -0.01
+    pirates          0.99 [0.95-1.04] +0.00
 phase zero
     hegemony         1.00 [1.00-1.00] +0.00
     tritachyon       1.00 [1.00-1.00] +0.00
@@ -52,21 +52,21 @@ phase zero
     independent      1.00 [1.00-1.00] +0.00
     pirates          1.00 [1.00-1.00] +0.00
 split layer
-    hegemony         0.99 [0.91-1.07] -0.03
-    tritachyon       1.00 [1.00-1.00] +0.00
+    hegemony         1.02 [0.92-1.13] -0.01
+    tritachyon       0.99 [0.97-1.00] +0.01
     luddic_church    1.00 [1.00-1.00] +0.00
-    sindrian_diktat  0.87 [0.76-0.98] +0.14 *
-    persean          0.99 [0.92-1.05] -0.05
-    independent      1.01 [0.95-1.07] +0.04
+    sindrian_diktat  1.10 [0.91-1.38] -0.04
+    persean          1.04 [0.92-1.17] -0.06
+    independent      1.01 [0.97-1.06] +0.01
     pirates          1.00 [1.00-1.00] +0.00
 grants
-    hegemony         1.03 [1.00-1.07] -0.02
-    tritachyon       1.02 [0.88-1.15] -0.17
-    luddic_church    1.19 [1.00-1.58] +0.43
-    sindrian_diktat  1.07 [1.03-1.11] -0.06 *
-    persean          0.99 [0.95-1.04] -0.00
+    hegemony         1.04 [0.96-1.13] -0.07
+    tritachyon       1.04 [0.89-1.20] -0.19
+    luddic_church    1.18 [0.99-1.57] +0.40
+    sindrian_diktat  0.95 [0.84-1.05] -0.04
+    persean          1.05 [0.99-1.14] -0.07
     independent      1.00 [1.00-1.00] +0.00
-    pirates          1.01 [0.97-1.05] -0.04
+    pirates          1.04 [0.99-1.10] -0.01
 elite modifiers (ELITE 25)
     hegemony         1.06 [0.96-1.18] +0.23
     tritachyon       0.95 [0.82-1.06] +0.03
@@ -76,53 +76,53 @@ elite modifiers (ELITE 25)
     independent      0.88 [0.78-0.98] -0.00 *
     pirates          0.96 [0.90-1.01] -0.02
 kindred
-    hegemony         1.09 [0.98-1.26] -0.14
-    tritachyon       0.95 [0.79-1.15] -0.18
-    luddic_church    1.21 [1.00-1.60] +0.44
-    sindrian_diktat  1.12 [0.92-1.39] +0.12
-    persean          1.11 [0.93-1.34] -0.05
-    independent      1.02 [0.93-1.12] -0.02
-    pirates          1.02 [0.96-1.09] -0.04
+    hegemony         0.99 [0.88-1.12] -0.04
+    tritachyon       1.00 [0.84-1.23] -0.12
+    luddic_church    1.14 [0.93-1.53] +0.47
+    sindrian_diktat  1.08 [0.92-1.29] +0.09
+    persean          1.13 [0.96-1.33] -0.09
+    independent      1.01 [0.99-1.02] +0.02
+    pirates          0.98 [0.94-1.03] -0.08
 variety
-    hegemony         1.00 [0.94-1.09] +0.05
-    tritachyon       1.06 [0.94-1.20] -0.09
-    luddic_church    1.01 [0.96-1.06] +0.03
-    sindrian_diktat  1.08 [0.95-1.27] +0.15
-    persean          1.05 [0.99-1.12] +0.03
-    independent      0.85 [0.72-0.98] -0.12 *
-    pirates          0.99 [0.95-1.04] +0.04
+    hegemony         1.01 [0.94-1.07] -0.02
+    tritachyon       1.01 [0.91-1.12] -0.09
+    luddic_church    1.01 [0.96-1.08] +0.02
+    sindrian_diktat  0.92 [0.76-1.12] +0.31
+    persean          1.07 [1.01-1.14] -0.00 *
+    independent      0.93 [0.84-1.01] -0.03
+    pirates          0.96 [0.94-0.98] +0.04 *
 officer repick
-    hegemony         1.05 [0.97-1.13] -0.03
-    tritachyon       1.07 [0.95-1.21] -0.15
-    luddic_church    1.23 [1.00-1.51] +0.31
-    sindrian_diktat  1.05 [0.95-1.19] -0.04
-    persean          1.13 [1.03-1.25] +0.03 *
-    independent      0.92 [0.76-1.11] -0.22
-    pirates          1.09 [0.98-1.22] +0.24
+    hegemony         1.09 [1.02-1.19] -0.07 *
+    tritachyon       1.13 [0.96-1.32] -0.17
+    luddic_church    1.30 [1.09-1.56] +0.23 *
+    sindrian_diktat  1.32 [1.11-1.59] -0.14 *
+    persean          1.16 [1.06-1.28] -0.01 *
+    independent      1.10 [0.96-1.29] -0.14
+    pirates          1.13 [1.01-1.27] +0.24 *
 flux balance
-    hegemony         1.06 [1.00-1.12] -0.08
-    tritachyon       1.05 [0.99-1.12] -0.06
-    luddic_church    1.04 [0.98-1.10] -0.02
-    sindrian_diktat  1.01 [1.00-1.03] -0.01 *
-    persean          0.94 [0.86-1.00] -0.01
-    independent      0.98 [0.95-1.01] +0.02
-    pirates          0.97 [0.92-1.01] +0.09
+    hegemony         1.02 [1.00-1.03] -0.01 *
+    tritachyon       1.03 [1.00-1.07] -0.01 *
+    luddic_church    1.01 [0.96-1.06] +0.04
+    sindrian_diktat  0.97 [0.88-1.02] +0.03
+    persean          0.91 [0.82-0.98] -0.05 *
+    independent      0.93 [0.87-1.00] -0.03 *
+    pirates          1.01 [0.99-1.05] +0.05
 audit
-    hegemony         1.00 [1.00-1.00] +0.00
-    tritachyon       1.18 [1.00-1.40] -0.18 *
-    luddic_church    1.00 [1.00-1.00] -0.00
-    sindrian_diktat  1.01 [1.00-1.03] +0.02
-    persean          1.07 [0.94-1.24] +0.13
-    independent      0.99 [0.97-1.00] -0.02
-    pirates          0.98 [0.96-1.00] +0.02
-splashes
     hegemony         1.00 [1.00-1.00] -0.00
-    tritachyon       1.00 [1.00-1.01] -0.00
-    luddic_church    1.02 [1.00-1.07] -0.02
-    sindrian_diktat  0.93 [0.81-1.00] +0.07
-    persean          1.00 [0.99-1.00] +0.01
-    independent      0.99 [0.98-1.00] +0.01
-    pirates          1.00 [0.99-1.02] +0.01
+    tritachyon       1.06 [0.99-1.21] -0.06
+    luddic_church    1.00 [0.99-1.00] +0.00
+    sindrian_diktat  1.04 [0.99-1.11] -0.01
+    persean          1.06 [0.95-1.19] +0.02
+    independent      0.98 [0.95-1.01] -0.04
+    pirates          1.00 [0.99-1.00] +0.00
+splashes
+    hegemony         1.00 [1.00-1.00] +0.00
+    tritachyon       0.99 [0.98-1.00] +0.01
+    luddic_church    1.00 [1.00-1.01] -0.00
+    sindrian_diktat  1.00 [1.00-1.00] +0.00
+    persean          1.00 [0.99-1.00] +0.00
+    independent      1.00 [1.00-1.00] +0.00
+    pirates          0.99 [0.98-1.00] -0.01
 
 Weapon diversity of the FACTION default fleets (built-in weapons left out). distinct per faction: different weapons across all of the faction's fleets. The other columns are means per fleet: different weapons in one fleet, the share of fitted mounts carrying kindred weapons, the share carrying other weapons the faction doesn't know (splashes), the share from mods, the share of mod weapons with an effect script the paper model doesn't run, and the share of same-hull ship pairs in a fleet with identical weapons.
 faction                   per faction  per fleet   kindred  splashes      mods  scripted  identical
