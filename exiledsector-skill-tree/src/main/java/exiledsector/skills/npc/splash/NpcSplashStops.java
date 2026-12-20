@@ -1,7 +1,6 @@
 package exiledsector.skills.npc.splash;
 
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
-import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.data.CsvRows;
@@ -58,6 +57,6 @@ public final class NpcSplashStops {
             return true;
         }
         Set<String> tags = wing.getTags();
-        return tags != null && (tags.contains(Tags.AUTOMATED_FIGHTER) || !Collections.disjoint(tags, STOP_TAGS));
+        return tags != null && !Collections.disjoint(tags, STOP_TAGS);
     }
 }

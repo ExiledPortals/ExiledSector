@@ -15,6 +15,7 @@ import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.TestCsv;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.splash.NpcAutomatedWings;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.npc.splash.NpcSplashes;
@@ -60,6 +61,8 @@ class NpcShipWingSplashesTest {
     private final FighterWingSpecAPI foreignBomber = bomber("foreign_bomber", 12f);
     private final FighterWingSpecAPI otherForeignBomber = bomber("other_foreign_bomber", 13f);
     private final FighterWingSpecAPI dearForeignBomber = bomber("dear_foreign_bomber", 20f);
+    private final FighterWingSpecAPI droneForeignBomber = TestWingSpec.wing("drone_foreign_bomber").role(WingRole.BOMBER).opCost(12f).tier(1)
+            .fighterMinCrew(0f).build();
     private final FighterWingSpecAPI hangarInterceptor = interceptor("hangar_interceptor", 4f);
     private final FighterWingSpecAPI cheapForeignInterceptor = interceptor("cheap_foreign_interceptor", 5f);
     private final FighterWingSpecAPI dearForeignInterceptor = interceptor("dear_foreign_interceptor", 5.5f);
@@ -90,11 +93,12 @@ class NpcShipWingSplashesTest {
                 .put(rate(NpcSplashRates.FLEET_TYPE_PREFIX + HALF_SPLASH, "0.5"))
                 .put(rate(NpcSplashRates.FLEET_TYPE_PREFIX + NEVER_SPLASH, "0")));
         TestCsv.serve(game.settings(), NpcSplashStops.WING_COLUMN, NpcSplashStops.WING_DATA_PATH, new JSONArray());
-        game.fighterWings(knownBomber, knownFighter, builtInBomber, foreignBomber, otherForeignBomber, dearForeignBomber, hangarInterceptor,
-                cheapForeignInterceptor, dearForeignInterceptor);
+        TestCsv.serve(game.settings(), NpcAutomatedWings.WING_COLUMN, NpcAutomatedWings.DATA_PATH, new JSONArray());
+        game.fighterWings(knownBomber, knownFighter, builtInBomber, foreignBomber, otherForeignBomber, dearForeignBomber, droneForeignBomber,
+                hangarInterceptor, cheapForeignInterceptor, dearForeignInterceptor);
         FactionSpecAPI otherFaction = mock(FactionSpecAPI.class);
         when(otherFaction.getId()).thenReturn("other_faction");
-        Set<String> otherKnownWingIds = Set.of(foreignBomber.getId(), otherForeignBomber.getId(), dearForeignBomber.getId(),
+        Set<String> otherKnownWingIds = Set.of(foreignBomber.getId(), otherForeignBomber.getId(), dearForeignBomber.getId(), droneForeignBomber.getId(),
                 cheapForeignInterceptor.getId(), dearForeignInterceptor.getId());
         when(otherFaction.getKnownFighters()).thenReturn(otherKnownWingIds);
         List<FactionSpecAPI> factionSpecs = List.of(otherFaction);
@@ -120,15 +124,21 @@ class NpcShipWingSplashesTest {
     private static FleetMemberAPI carrier(String memberId, Carrier carrierShape) {
         ShipHullSpecAPI hullSpec = TestHullSpec.hullSpec().hullSize(HullSize.CRUISER).ordnancePoints(carrierShape.ordnancePoints())
                 .builtInWings(carrierShape.builtInWingIds()).build();
-        ShipVariantAPI variant = TestVariant.variant().hullSpec(hullSpec).wings(carrierShape.fittedWingIds()).fluxVents(carrierShape.fluxVents()).build();
+        ShipVariantAPI variant = TestVariant.variant().hullSpec(hullSpec).wings(carrierShape.fittedWingIds()).fluxVents(carrierShape.fluxVents())
+                .mods(carrierShape.hullModIds()).build();
         return TestMember.member(memberId).shipName("ISS " + memberId).hullSize(HullSize.CRUISER).hullSpec(hullSpec).variant(variant).build();
     }
 
-    private record Carrier(int ordnancePoints, int fluxVents, String[] builtInWingIds, String... fittedWingIds) {
+    private record Carrier(int ordnancePoints, int fluxVents, String[] builtInWingIds, String[] hullModIds, String... fittedWingIds) {
     }
 
     private Carrier roomyCarrier(String... builtInWingIds) {
-        return new Carrier(ROOMY_ORDNANCE_POINTS, 4, builtInWingIds, knownBomber.getId(), knownBomber.getId(), knownFighter.getId());
+        return new Carrier(ROOMY_ORDNANCE_POINTS, 4, builtInWingIds, new String[0], knownBomber.getId(), knownBomber.getId(), knownFighter.getId());
+    }
+
+    private Carrier automatedCarrier() {
+        return new Carrier(ROOMY_ORDNANCE_POINTS, 4, new String[0], new String[]{HullMods.AUTOMATED}, knownBomber.getId(), knownBomber.getId(),
+                knownFighter.getId());
     }
 
     private CampaignFleetAPI fleet(String fleetId, String fleetType, List<FleetMemberAPI> members) {
@@ -180,6 +190,17 @@ class NpcShipWingSplashesTest {
     }
 
     @Test
+    void anAutomatedCarrierMayTakeACrewlessWing() {
+        List<String> before = List.of(knownBomber.getId(), knownBomber.getId(), knownFighter.getId());
+        Set<String> splashed = new LinkedHashSet<>();
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            wingsOf(splashedCarriers(seed, ALWAYS_SPLASH, automatedCarrier())).forEach(splashed::addAll);
+        }
+        splashed.removeAll(before);
+        assertEquals(Set.of(foreignBomber.getId(), otherForeignBomber.getId(), droneForeignBomber.getId()), splashed);
+    }
+
+    @Test
     void builtInWingsAreNeverSwapped() {
         for (long seed = 1; seed <= SEEDS; seed++) {
             for (List<String> wings : wingsOf(splashedCarriers(seed, ALWAYS_SPLASH, roomyCarrier(builtInBomber.getId())))) {
@@ -192,7 +213,7 @@ class NpcShipWingSplashesTest {
 
     @Test
     void aSwapTheOrdnancePointsCannotCoverIsSkipped() {
-        Carrier fullCarrier = new Carrier(TIGHT_ORDNANCE_POINTS, 0, new String[0], knownBomber.getId(), knownFighter.getId());
+        Carrier fullCarrier = new Carrier(TIGHT_ORDNANCE_POINTS, 0, new String[0], new String[0], knownBomber.getId(), knownFighter.getId());
         for (long seed = 1; seed <= SEEDS; seed++) {
             for (FleetMemberAPI member : splashedCarriers(seed, ALWAYS_SPLASH, fullCarrier)) {
                 ShipVariantAPI variant = member.getVariant();

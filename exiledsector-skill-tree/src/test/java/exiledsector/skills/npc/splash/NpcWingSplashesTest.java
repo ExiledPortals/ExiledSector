@@ -35,6 +35,9 @@ class NpcWingSplashesTest {
 
     private static final int SEEDS = 2000;
     private static final String EXCLUDED = "excluded_wing";
+    private static final String WHITELISTED = "wasp_wing";
+    private static final String WHITELISTED_RESTRICTED = "whitelisted_restricted_wing";
+    private static final String MISSING_MOD_WING = "missing_mod_wing";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -49,11 +52,23 @@ class NpcWingSplashesTest {
     private final FighterWingSpecAPI noSellBomber = TestWingSpec.wing("nosell_bomber").role(WingRole.BOMBER).opCost(12f).tier(1).tags("no_sell")
             .build();
     private final FighterWingSpecAPI orphanBomber = bomber("orphan_bomber", 12f, 1);
+    private final FighterWingSpecAPI taggedDroneBomber = TestWingSpec.wing("tagged_drone_bomber").role(WingRole.BOMBER).opCost(12f).tier(1)
+            .tags(Tags.AUTOMATED_FIGHTER).build();
+    private final FighterWingSpecAPI crewlessBomber = TestWingSpec.wing("crewless_bomber").role(WingRole.BOMBER).opCost(12f).tier(1)
+            .fighterMinCrew(0f).build();
+    private final FighterWingSpecAPI crewedBomber = TestWingSpec.wing("crewed_bomber").role(WingRole.BOMBER).opCost(12f).tier(1)
+            .fighterMinCrew(1f).build();
+    private final FighterWingSpecAPI waspBomber = TestWingSpec.wing(WHITELISTED).role(WingRole.BOMBER).opCost(12f).tier(1)
+            .tags(Tags.AUTOMATED_FIGHTER).fighterMinCrew(0f).build();
+    private final FighterWingSpecAPI whitelistedRestrictedBomber = TestWingSpec.wing(WHITELISTED_RESTRICTED).role(WingRole.BOMBER).opCost(12f)
+            .tier(1).tags(Tags.AUTOMATED_FIGHTER, "restricted").build();
     private final List<FighterWingSpecAPI> stopped = Stream.concat(
-            Stream.of("restricted", "no_drop", "omega", "threat", "dweller", Tags.AUTOMATED_FIGHTER)
+            Stream.of("restricted", "no_drop", "omega", "threat", "dweller")
                     .map(tag -> TestWingSpec.wing(tag + "_bomber").role(WingRole.BOMBER).opCost(12f).tier(1).tags(tag).build()),
-            Stream.of(TestWingSpec.wing("rarity_bomber").role(WingRole.BOMBER).opCost(12f).tier(1).rarity(0f).build(), bomber(EXCLUDED, 12f, 1)))
+            Stream.of(TestWingSpec.wing("rarity_bomber").role(WingRole.BOMBER).opCost(12f).tier(1).rarity(0f).build(), bomber(EXCLUDED, 12f, 1),
+                    whitelistedRestrictedBomber))
             .toList();
+    private final List<FighterWingSpecAPI> automatedWings = List.of(taggedDroneBomber, crewlessBomber, waspBomber);
 
     private final FactionAPI carrierFaction = faction(knownBomber);
 
@@ -61,9 +76,12 @@ class NpcWingSplashesTest {
     void setUp() throws Exception {
         game.fighterWings(knownBomber, closeBomber, nearBomber, dearBomber, rareBomber, foreignInterceptor, noSellBomber, orphanBomber);
         game.fighterWings(stopped.toArray(FighterWingSpecAPI[]::new));
+        game.fighterWings(crewedBomber);
+        game.fighterWings(automatedWings.toArray(FighterWingSpecAPI[]::new));
         Set<String> knownSomewhere = new LinkedHashSet<>(List.of(knownBomber.getId(), closeBomber.getId(), nearBomber.getId(), dearBomber.getId(),
-                rareBomber.getId(), foreignInterceptor.getId(), noSellBomber.getId()));
+                rareBomber.getId(), foreignInterceptor.getId(), noSellBomber.getId(), crewedBomber.getId()));
         stopped.forEach(wing -> knownSomewhere.add(wing.getId()));
+        automatedWings.forEach(wing -> knownSomewhere.add(wing.getId()));
         FactionSpecAPI otherFaction = mock(FactionSpecAPI.class);
         when(otherFaction.getId()).thenReturn("other_faction");
         when(otherFaction.getKnownFighters()).thenReturn(knownSomewhere);
@@ -71,6 +89,10 @@ class NpcWingSplashesTest {
         when(game.settings().getAllFactionSpecs()).thenReturn(factionSpecs);
         TestCsv.serve(game.settings(), NpcSplashStops.WING_COLUMN, NpcSplashStops.WING_DATA_PATH,
                 new JSONArray().put(new JSONObject().put(NpcSplashStops.WING_COLUMN, EXCLUDED)));
+        TestCsv.serve(game.settings(), NpcAutomatedWings.WING_COLUMN, NpcAutomatedWings.DATA_PATH, new JSONArray()
+                .put(new JSONObject().put(NpcAutomatedWings.WING_COLUMN, WHITELISTED))
+                .put(new JSONObject().put(NpcAutomatedWings.WING_COLUMN, WHITELISTED_RESTRICTED))
+                .put(new JSONObject().put(NpcAutomatedWings.WING_COLUMN, MISSING_MOD_WING)));
         NpcSplashes.load();
     }
 
@@ -94,7 +116,11 @@ class NpcWingSplashesTest {
     }
 
     private List<NpcWingSplashes.Weighted> splashesFor(FighterWingSpecAPI fitted, int maxTier) {
-        return NpcWingSplashes.candidatesFor(new NpcWingSplashes.WingToSplash(fitted, fitted.getOpCost(null)),
+        return splashesFor(fitted, maxTier, false);
+    }
+
+    private List<NpcWingSplashes.Weighted> splashesFor(FighterWingSpecAPI fitted, int maxTier, boolean automatedShip) {
+        return NpcWingSplashes.candidatesFor(new NpcWingSplashes.WingToSplash(fitted, fitted.getOpCost(null), automatedShip),
                 NpcWingSplashPool.forFaction(carrierFaction, null), maxTier, wing -> wing.getOpCost(null));
     }
 
@@ -113,6 +139,34 @@ class NpcWingSplashesTest {
         assertFalse(candidates.contains(knownBomber.getId()), candidates.toString());
         assertTrue(candidates.contains(closeBomber.getId()), candidates.toString());
         assertTrue(candidates.contains(noSellBomber.getId()), candidates.toString());
+    }
+
+    @Test
+    void automatedWingsStayOffCrewedShipsUnlessWhitelisted() {
+        Set<String> placeable = idsOf(splashesFor(knownBomber, 1));
+
+        assertFalse(placeable.contains(taggedDroneBomber.getId()), placeable.toString());
+        assertFalse(placeable.contains(crewlessBomber.getId()), placeable.toString());
+        assertTrue(placeable.contains(crewedBomber.getId()), placeable.toString());
+        assertTrue(placeable.contains(waspBomber.getId()), placeable.toString());
+    }
+
+    @Test
+    void automatedShipsMayTakeAutomatedWings() {
+        Set<String> placeable = idsOf(splashesFor(knownBomber, 1, true));
+
+        assertTrue(placeable.containsAll(Set.of(taggedDroneBomber.getId(), crewlessBomber.getId(), waspBomber.getId(), crewedBomber.getId())),
+                placeable.toString());
+    }
+
+    @Test
+    void stopTagsWinOverTheWhitelistAndUnknownWhitelistIdsAreIgnored() {
+        Set<String> candidates = candidateIds();
+
+        assertFalse(candidates.contains(whitelistedRestrictedBomber.getId()), candidates.toString());
+        assertFalse(candidates.contains(MISSING_MOD_WING), candidates.toString());
+        assertTrue(NpcAutomatedWings.fitsShip(waspBomber, false));
+        assertFalse(NpcAutomatedWings.fitsShip(taggedDroneBomber, false));
     }
 
     @Test

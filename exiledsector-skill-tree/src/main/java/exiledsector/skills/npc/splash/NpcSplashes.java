@@ -25,6 +25,7 @@ public final class NpcSplashes {
     public static void load() {
         NpcSplashRates.load();
         NpcSplashStops.load();
+        NpcAutomatedWings.load();
         NpcOutlierWeapons.load();
         NpcSplashPool.clearCache();
         NpcWingSplashPool.clearCache();

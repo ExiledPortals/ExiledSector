@@ -1,5 +1,7 @@
 package exiledsector.testkit;
 
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 
@@ -19,6 +21,7 @@ public final class TestWingSpec {
     private float opCost;
     private int tier;
     private float rarity = 1f;
+    private Float fighterMinCrew;
     private final Set<String> tags = new LinkedHashSet<>();
 
     private TestWingSpec() {
@@ -50,6 +53,11 @@ public final class TestWingSpec {
         return this;
     }
 
+    public TestWingSpec fighterMinCrew(float minCrew) {
+        this.fighterMinCrew = minCrew;
+        return this;
+    }
+
     public TestWingSpec tags(String... wingTags) {
         tags.addAll(Arrays.asList(wingTags));
         return this;
@@ -65,6 +73,11 @@ public final class TestWingSpec {
         when(spec.getRarity()).thenReturn(rarity);
         when(spec.getTags()).thenReturn(Collections.unmodifiableSet(new LinkedHashSet<>(tags)));
         when(spec.hasTag(anyString())).thenAnswer(call -> tags.contains(call.<String>getArgument(0)));
+        if (fighterMinCrew != null) {
+            ShipVariantAPI fighterVariant = TestVariant.of(TestHullSpec.hullSpec(wingId + "_fighter").hullSize(HullSize.FIGHTER).minCrew(fighterMinCrew)
+                    .build());
+            when(spec.getVariant()).thenReturn(fighterVariant);
+        }
         return spec;
     }
 }

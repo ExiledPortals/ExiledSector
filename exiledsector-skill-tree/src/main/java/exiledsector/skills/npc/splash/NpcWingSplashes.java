@@ -13,7 +13,7 @@ public final class NpcWingSplashes {
     static final float SMALLEST_COST_SCALE = 4f;
     static final float CLOSENESS_AT_BAND_EDGE = 0.25f;
 
-    public record WingToSplash(FighterWingSpecAPI fitted, float fittedCost) {
+    public record WingToSplash(FighterWingSpecAPI fitted, float fittedCost, boolean automatedShip) {
     }
 
     public record Weighted(FighterWingSpecAPI wing, float weight) {
@@ -31,7 +31,8 @@ public final class NpcWingSplashes {
         float costScale = Math.max(SMALLEST_COST_SCALE, target.fittedCost());
         List<Weighted> matching = new ArrayList<>();
         for (FighterWingSpecAPI wing : candidates) {
-            if (wing.getTier() > maxTier || wing.getRole() != fitted.getRole() || wing.getId().equals(fitted.getId())) {
+            if (wing.getTier() > maxTier || wing.getRole() != fitted.getRole() || wing.getId().equals(fitted.getId())
+                    || !NpcAutomatedWings.fitsShip(wing, target.automatedShip())) {
                 continue;
             }
             float costGap = Math.abs((float) costOf.applyAsDouble(wing) - target.fittedCost()) / costScale;

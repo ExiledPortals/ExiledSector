@@ -12,6 +12,7 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcWingSplashPool;
 import exiledsector.skills.npc.splash.NpcWingSplashes;
+import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,7 +28,7 @@ final class NpcShipWingSplashes {
     private final NpcBuildQuality buildQuality;
     private final NpcOrdnance ordnance;
 
-    private record Bay(ShipVariantAPI variant, int bayIndex, FighterWingSpecAPI fitted) {
+    private record Bay(ShipVariantAPI variant, int bayIndex, FighterWingSpecAPI fitted, boolean automatedShip) {
     }
 
     NpcShipWingSplashes(CampaignFleetAPI fleet, NpcBuildQuality buildQuality, NpcOrdnance ordnance) {
@@ -84,7 +85,8 @@ final class NpcShipWingSplashes {
         ShipVariantAPI variant = bay.variant();
         boolean convertedBay = NpcConvertedHangar.isConvertedBay(variant, bay.bayIndex());
         List<NpcWingSplashes.Weighted> affordable = new ArrayList<>();
-        NpcWingSplashes.WingToSplash target = new NpcWingSplashes.WingToSplash(bay.fitted(), ordnance.wingCost(bay.fitted(), variant));
+        NpcWingSplashes.WingToSplash target = new NpcWingSplashes.WingToSplash(bay.fitted(), ordnance.wingCost(bay.fitted(), variant),
+                bay.automatedShip());
         for (NpcWingSplashes.Weighted weighted : NpcWingSplashes.candidatesFor(target, candidates, maxTier, wing -> ordnance.wingCost(wing, variant))) {
             boolean withinHangarCap = !convertedBay || NpcConvertedHangar.withinWingCap(weighted.wing(), variant.getHullSpec().getHullSize());
             if (withinHangarCap && NpcSlotSwap.wingAffordable(ordnance, variant, bay.bayIndex(), weighted.wing())) {
@@ -100,20 +102,21 @@ final class NpcShipWingSplashes {
         if (fitted == null) {
             return bays;
         }
-        addBays(bays, fitted);
+        boolean automatedShip = ShipProfile.automated(fitted);
+        addBays(bays, fitted, automatedShip);
         List<String> moduleSlotIds = fitted.getModuleSlots();
         for (String moduleSlotId : moduleSlotIds == null ? List.<String>of() : moduleSlotIds.stream().sorted().toList()) {
-            addBays(bays, fitted.getModuleVariant(moduleSlotId));
+            addBays(bays, fitted.getModuleVariant(moduleSlotId), automatedShip);
         }
         return bays;
     }
 
-    private static void addBays(List<Bay> bays, ShipVariantAPI variant) {
+    private static void addBays(List<Bay> bays, ShipVariantAPI variant, boolean automatedShip) {
         List<String> wingIds = variant == null || variant.getHullSpec() == null ? null : variant.getWings();
         for (int bayIndex = 0; wingIds != null && bayIndex < wingIds.size(); bayIndex++) {
             FighterWingSpecAPI fittedWing = variant.getHullSpec().isBuiltInWing(bayIndex) ? null : NpcSlotSwap.wingSpec(variant.getWingId(bayIndex));
             if (fittedWing != null) {
-                bays.add(new Bay(variant, bayIndex, fittedWing));
+                bays.add(new Bay(variant, bayIndex, fittedWing, automatedShip));
             }
         }
     }
