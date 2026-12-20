@@ -271,7 +271,7 @@ Considered and rejected: filtering inside vanilla's filter step with a PatchLib 
 
 ## Drops
 
-- An `unlocked_weapon` row in `battle_loot.csv`, rolled for every defeated fleet once the player reaches the domain's unlock level (default 1, the hull item default). Starting rate: 0.02 per 100 DP destroyed, about a fifth of the hull item rate. Outside Star Charts the rate is scaled by the level share hull items use (`OutsideChartShare`); a chart fleet's own ledger skips it.
+- An `unlocked_weapon` row in `battle_loot.csv`, rolled for every defeated fleet once the player reaches the domain's unlock level (default 1, the hull item default). Rate: 0.005 per 100 DP destroyed, about a twentieth of the hull item rate. Outside Star Charts the rate is scaled by the level share hull items use (`OutsideChartShare`); a chart fleet's own ledger skips it.
 - A new `DropType`, so item quantity and item rarity apply to it like any other drop. A chart fleet's quantity and rarity reach it through the fleet's loot rules (`LootSources.fleetLootRules`), so the domain never names Star Charts.
 - Rarity split before item rarity: 70 common, 25 rare, 5 unique. Item rarity raises the rare and unique shares as it raises hull items' unique share (`UniqueDropRoll.conversionChance`).
 - A unique drop picks among the registered uniques the way unique hull items do: only uniques whose sources allow battle drops, weighted double when a unique's sources favour the defeated fleet's faction (`DroppableDefinitions.pickUniqueFromFaction`). With no unique left to pick, the drop stays rare.

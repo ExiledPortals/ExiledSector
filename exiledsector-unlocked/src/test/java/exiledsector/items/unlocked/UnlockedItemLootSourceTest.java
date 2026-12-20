@@ -38,7 +38,7 @@ import static org.mockito.Mockito.when;
 
 class UnlockedItemLootSourceTest {
 
-    private static final int ROLLS = 20000;
+    private static final int ROLLS = 100000;
     private static final Map<String, Integer> LOST_MORTARS = Map.of("lightmortar", 2);
     private static final FleetLootRules CHART_FLEET = FleetLootRules.ownLedger(LootMultipliers.NONE);
     private static final FleetLootRules CHART_FLEET_WITH_DOUBLE_QUANTITY = FleetLootRules.ownLedger(
@@ -83,12 +83,12 @@ class UnlockedItemLootSourceTest {
     }
 
     @Test
-    void theShippedRateIsTwoInAHundredPerHundredDeploymentPointsForAChartFleetAndAtTheTopLevelShare() {
+    void theShippedRateIsFiveInAThousandPerHundredDeploymentPointsForAChartFleetAndAtTheTopLevelShare() {
         BattleLootRates.Rate rate = BattleLootRates.rate(UnlockedWeaponDrops.RATE_ID);
 
-        assertEquals(0.02f, rate.per100DeploymentPoints(), 1e-6f);
-        assertEquals(0.02, meanDrops(fleet(CHART_FLEET, LOST_MORTARS), 0.5f), 0.003);
-        assertEquals(0.02, meanDrops(fleet(FleetLootRules.LEVEL_SCALED, LOST_MORTARS), 1f), 0.003);
+        assertEquals(0.005f, rate.per100DeploymentPoints(), 1e-6f);
+        assertEquals(0.005, meanDrops(fleet(CHART_FLEET, LOST_MORTARS), 0.5f), 0.001);
+        assertEquals(0.005, meanDrops(fleet(FleetLootRules.LEVEL_SCALED, LOST_MORTARS), 1f), 0.001);
     }
 
     @Test
