@@ -1,11 +1,9 @@
 package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
-import com.fs.starfarer.api.loading.MissileSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.testkit.TestWeaponSpec;
 import org.junit.jupiter.api.Test;
@@ -16,22 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class WeaponRequirementsTest {
-
-    private static WeaponSpecAPI missileWith(String missileType, float maxTurnRate) {
-        WeaponSpecAPI spec = TestWeaponSpec.weapon("test_missile").type(WeaponType.MISSILE).missile(100f).build();
-        MissileSpecAPI missile = (MissileSpecAPI) spec.getProjectileSpec();
-        ShipHullSpecAPI hull = mock(ShipHullSpecAPI.class);
-        ShipHullSpecAPI.EngineSpecAPI engine = mock(ShipHullSpecAPI.EngineSpecAPI.class);
-        when(engine.getMaxTurnRate()).thenReturn(maxTurnRate);
-        when(hull.getEngineSpec()).thenReturn(engine);
-        when(missile.getHullSpec()).thenReturn(hull);
-        when(missile.getTypeString()).thenReturn(missileType);
-        return spec;
-    }
 
     @Test
     void everyListedConditionMustHoldAndNotNegatesOne() {
@@ -72,14 +56,10 @@ class WeaponRequirementsTest {
     }
 
     @Test
-    void guidedMissilesTurnWhileRocketsAndTorpedoesFlyStraight() {
-        WeaponSpecAPI heatseeker = TestWeaponSpec.weapon("seeker").type(WeaponType.MISSILE).hints(AIHints.HEATSEEKER).missile(50f).build();
+    void everyMissileMeetsTheMissileConditionAndGuidedIsNoLongerOne() {
+        WeaponSpecAPI rocket = TestWeaponSpec.weapon("rocket").type(WeaponType.MISSILE).missile(50f).build();
 
-        assertTrue(WeaponCondition.GUIDED.holdsFor(missileWith("MISSILE", 90f)));
-        assertTrue(WeaponCondition.GUIDED.holdsFor(heatseeker));
-        assertFalse(WeaponCondition.GUIDED.holdsFor(missileWith("ROCKET", 30f)));
-        assertFalse(WeaponCondition.GUIDED.holdsFor(missileWith("TORPEDO", 30f)));
-        assertFalse(WeaponCondition.GUIDED.holdsFor(missileWith("MISSILE", 0f)));
-        assertFalse(WeaponCondition.GUIDED.holdsFor(TestWeaponSpec.weapon("gun").build()));
+        assertTrue(WeaponCondition.MISSILE.holdsFor(rocket));
+        assertThrows(IllegalArgumentException.class, () -> WeaponRequirements.parse("guided"));
     }
 }

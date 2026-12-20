@@ -9,13 +9,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-record WeaponMount(String shipId, ShipVariantAPI variant, String slotId) {
+record WeaponMount(String hostId, String moduleSlotId, ShipVariantAPI variant, String slotId) {
 
     static Map<String, List<WeaponMount>> unlockedMountsBySpecId(Iterable<FleetMemberAPI> members) {
         Map<String, List<WeaponMount>> mountsBySpecId = new LinkedHashMap<>();
         for (FleetMemberAPI member : members) {
-            addUnlockedMounts(member.getId(), member.getVariant(), mountsBySpecId);
+            addUnlockedMounts(member.getId(), null, member.getVariant(), mountsBySpecId);
         }
+        return mountsBySpecId;
+    }
+
+    static Map<String, List<WeaponMount>> unlockedMountsBySpecId(Map<String, ShipVariantAPI> variantsByHostId) {
+        Map<String, List<WeaponMount>> mountsBySpecId = new LinkedHashMap<>();
+        variantsByHostId.forEach((hostId, variant) -> addUnlockedMounts(hostId, null, variant, mountsBySpecId));
         return mountsBySpecId;
     }
 
@@ -23,19 +29,35 @@ record WeaponMount(String shipId, ShipVariantAPI variant, String slotId) {
         return unlockedMountsBySpecId(List.of(member)).getOrDefault(specId, List.of());
     }
 
-    private static void addUnlockedMounts(String shipId, ShipVariantAPI variant, Map<String, List<WeaponMount>> mountsBySpecId) {
+    static WeaponMount preferred(List<WeaponMount> mounts, String previousHostId) {
+        for (WeaponMount mount : mounts) {
+            if (mount.hostId().equals(previousHostId)) {
+                return mount;
+            }
+        }
+        return mounts.get(0);
+    }
+
+    private static void addUnlockedMounts(String hostId, String moduleSlotId, ShipVariantAPI variant, Map<String, List<WeaponMount>> mountsBySpecId) {
         if (variant == null) {
             return;
         }
         for (String slotId : variant.getFittedWeaponSlots()) {
             String weaponId = variant.getWeaponId(slotId);
             if (UnlockedWeaponSpecs.isUnlockedWeaponId(weaponId)) {
-                mountsBySpecId.computeIfAbsent(weaponId, key -> new ArrayList<>()).add(new WeaponMount(shipId, variant, slotId));
+                mountsBySpecId.computeIfAbsent(weaponId, key -> new ArrayList<>()).add(new WeaponMount(hostId, moduleSlotId, variant, slotId));
             }
         }
-        for (String moduleSlotId : variant.getModuleSlots()) {
-            addUnlockedMounts(shipId, variant.getModuleVariant(moduleSlotId), mountsBySpecId);
+        if (moduleSlotId != null || variant.getModuleSlots() == null) {
+            return;
         }
+        for (String moduleSlot : variant.getModuleSlots()) {
+            addUnlockedMounts(hostId, moduleSlot, variant.getModuleVariant(moduleSlot), mountsBySpecId);
+        }
+    }
+
+    void swapTo(String weaponId) {
+        variant.addWeapon(slotId, weaponId);
     }
 
     void clear() {

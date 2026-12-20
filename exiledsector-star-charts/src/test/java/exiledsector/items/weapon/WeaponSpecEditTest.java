@@ -63,7 +63,7 @@ class WeaponSpecEditTest {
         FakeWeaponSpecs.Derived derived = derived(100f, 100f, 0.5f, 1f);
         ProjectileWeaponSpecAPI spec = standardGun(derived);
 
-        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_FLUX_COST_PERCENT, 10f);
+        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_FLUX_COST_MULT, 10f);
 
         assertEquals(45f, spec.getEnergyPerShot(), TOLERANCE);
         assertEquals(0.45f, derived.fluxPerDam, TOLERANCE);
@@ -99,13 +99,12 @@ class WeaponSpecEditTest {
     void handlingAndCostLinesEditTheirOwnSpecValues() {
         ProjectileWeaponSpecAPI spec = standardGun(derived(100f, 100f, 0.5f, 1f));
 
-        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_RECOIL_PERCENT, 20f);
+        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_RECOIL_MULT, 20f);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_ORDNANCE_POINT_COST_FLAT, 2f);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_PROJECTILE_SPEED_PERCENT, 10f);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_AMMO_CAPACITY_PERCENT, 10f);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_AMMO_REGENERATION_PERCENT, 20f);
         apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_ALSO_TARGETS_MISSILES_AND_FIGHTERS, 1f);
-        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_POINT_DEFENSE_TARGETING, 1f);
 
         assertEquals(8f, spec.getMaxSpread(), TOLERANCE);
         assertEquals(3.2f, spec.getSpreadBuildup(), TOLERANCE);
@@ -115,7 +114,6 @@ class WeaponSpecEditTest {
         assertEquals(22, spec.getMaxAmmo());
         assertEquals(0.6f, spec.getAmmoPerSecond(), TOLERANCE);
         assertTrue(spec.getAIHints().contains(AIHints.PD_ALSO));
-        assertTrue(spec.getAIHints().contains(AIHints.IGNORES_FLARES));
     }
 
     @Test

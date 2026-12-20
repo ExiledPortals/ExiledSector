@@ -64,6 +64,7 @@ import exiledsector.items.weapon.UnlockedWeaponSupport;
 import exiledsector.items.weapon.UnlockedWeaponTokens;
 import exiledsector.items.weapon.UnlockedWeapons;
 import exiledsector.items.weapon.UnlockedWeaponCombat;
+import exiledsector.items.weapon.WeaponModifierCodex;
 import exiledsector.loot.FleetDifficulty;
 import exiledsector.loot.LootSource;
 import exiledsector.loot.LootTakenListener;
@@ -73,6 +74,7 @@ import exiledsector.ui.cargo.BiomeItemIconLooks;
 import exiledsector.ui.cargo.CatalystIconFx;
 import exiledsector.ui.cargo.InfusedFeedstockIconLooks;
 import exiledsector.ui.cargo.ItemIconLooks;
+import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.inspect.CodexModifierTable;
 import exiledsector.ui.chart.ForgeCraftingBench;
 import exiledsector.ui.chart.StarChartCraftingBench;
@@ -233,6 +235,7 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public void onGameLoad(boolean newGame, List<CargoAPI> savedCargoes) {
         loadingNewGame = newGame;
+        UnlockedWeapons.onGameLoad();
     }
 
     @Override
@@ -251,6 +254,17 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public void beforeGameSave() {
         ChartTransverseJump.restoreBeforeSave(PlayerFleet.orNull());
+        UnlockedWeapons.beforeGameSave();
+    }
+
+    @Override
+    public void afterGameSave() {
+        UnlockedWeapons.afterGameSave();
+    }
+
+    @Override
+    public void onGameSaveFailed() {
+        UnlockedWeapons.afterGameSave();
     }
 
     @Override
@@ -266,6 +280,11 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public List<CodexModifierTable> codexModifierTables() {
         return List.of(BiomeModifiers.CODEX_TABLE, Engrams.CODEX_TABLE);
+    }
+
+    @Override
+    public List<CodexModifierPage> codexModifierPages() {
+        return List.of(WeaponModifierCodex.PAGE);
     }
 
     @Override

@@ -206,4 +206,14 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         MarketBench.beforeGameSave();
         DOMAINS.forEach(ExiledSectorDomain::beforeGameSave);
     }
+
+    @Override
+    public void afterGameSave() {
+        DOMAINS.forEach(ExiledSectorDomain::afterGameSave);
+    }
+
+    @Override
+    public void onGameSaveFailed() {
+        DOMAINS.forEach(ExiledSectorDomain::onGameSaveFailed);
+    }
 }

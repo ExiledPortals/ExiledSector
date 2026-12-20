@@ -1,16 +1,13 @@
 package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
-import com.fs.starfarer.api.loading.MissileSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Predicate;
 
 public enum WeaponCondition {
@@ -25,7 +22,6 @@ public enum WeaponCondition {
     FLUX_COST("flux cost", spec -> spec.getDerivedStats() != null && spec.getDerivedStats().getFluxPerDam() > 0f),
     SPREAD("spread", spec -> spec.getMaxSpread() > 0f),
     CHARGE_UP("charge-up", spec -> spec.getChargeTime() > 0f || spec.isBurstBeam() && spec.getBeamChargeupTime() > 0f),
-    GUIDED("guided", WeaponCondition::isGuided),
     POINT_DEFENSE("point defense", spec -> spec.getAIHints().contains(AIHints.PD)),
     SMALL("small", spec -> spec.getSize() == WeaponSize.SMALL),
     MEDIUM("medium", spec -> spec.getSize() == WeaponSize.MEDIUM),
@@ -34,9 +30,6 @@ public enum WeaponCondition {
     HIGH_EXPLOSIVE("high explosive", spec -> spec.getDamageType() == DamageType.HIGH_EXPLOSIVE),
     ENERGY_DAMAGE("energy damage", spec -> spec.getDamageType() == DamageType.ENERGY),
     FRAGMENTATION("fragmentation", spec -> spec.getDamageType() == DamageType.FRAGMENTATION);
-
-    static final Set<String> UNGUIDED_MISSILE_TYPES = Set.of("ROCKET", "TORPEDO", "BOMB", "BOMB_WITH_SLOW", "BOMB_WITH_ACCEL", "NO_AI",
-            "PHASE_MINE", "PHASE_CHARGE");
 
     private final String id;
     private final Predicate<WeaponSpecAPI> test;
@@ -65,20 +58,5 @@ public enum WeaponCondition {
 
     public static List<String> ids() {
         return Arrays.stream(values()).map(WeaponCondition::id).toList();
-    }
-
-    static boolean isGuided(WeaponSpecAPI spec) {
-        if (spec.getType() != WeaponType.MISSILE) {
-            return false;
-        }
-        if (spec.getAIHints().contains(AIHints.HEATSEEKER)) {
-            return true;
-        }
-        if (!(spec.getProjectileSpec() instanceof MissileSpecAPI missileSpec) || UNGUIDED_MISSILE_TYPES.contains(missileSpec.getTypeString())) {
-            return false;
-        }
-        ShipHullSpecAPI missileHull = missileSpec.getHullSpec();
-        ShipHullSpecAPI.EngineSpecAPI engine = missileHull == null ? null : missileHull.getEngineSpec();
-        return engine != null && engine.getMaxTurnRate() > 0f;
     }
 }

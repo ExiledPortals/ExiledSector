@@ -101,7 +101,7 @@ class WeaponModifierPoolTest {
         WeaponModifierPool.register(new JSONArray()
                 .put(row("UW_DAMAGE", "prefix", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10", "500", ""))
                 .put(row("UW_RATE", "prefix", "UNLOCKED_WEAPON_RATE_OF_FIRE_PERCENT:4:6", "500", ""))
-                .put(row("UW_FLUX", "suffix", "UNLOCKED_WEAPON_FLUX_COST_PERCENT:5:10", "500", ""))
+                .put(row("UW_FLUX", "suffix", "UNLOCKED_WEAPON_FLUX_COST_MULT:5:10", "500", ""))
                 .put(row("UW_SPLIT", "suffix", "UNLOCKED_WEAPON_SPLIT_TARGETS_FLAT:1:1", "100000", "beam")));
         UnlockedWeaponDefinitions.register(new JSONArray().put(new JSONObject().put("id", "unique_lance").put("name", "Test Unique")
                 .put("base_weapon", "tachyonlance").put("icon", "").put("description", "").put("lines", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10")

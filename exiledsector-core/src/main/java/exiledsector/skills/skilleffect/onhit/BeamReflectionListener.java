@@ -5,12 +5,10 @@ import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.HashMap;
@@ -18,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-final class BeamReflectionListener extends ShipCombatListener implements DamageTakenModifier, DamageDealtModifier {
+final class BeamReflectionListener extends ShipCombatListener implements DamageTakenModifier {
 
     static final String REFLECTION_KEY = "exiledSector_armorBeamReflection";
     static final float REFLECTED_DAMAGE_LESS_PERCENT = 70f;
@@ -52,7 +50,7 @@ final class BeamReflectionListener extends ShipCombatListener implements DamageT
             return null;
         }
         WeaponAPI weapon = beam.getWeapon();
-        ShipAPI reflectionTarget = shieldHit || weapon == null || !reflects(beam) ? null : reflectionTarget(beam, point, ownerShip);
+        ShipAPI reflectionTarget = shieldHit || weapon == null || !reflects(beam) ? null : reflectionTarget(beam, point);
         if (reflectionTarget == null) {
             drones.claim(beam, List.of());
             return null;
@@ -62,43 +60,21 @@ final class BeamReflectionListener extends ShipCombatListener implements DamageT
         return null;
     }
 
-    // java:S3516: the engine reads a null return as "leave the damage modifier unchanged"; the reflection is a side effect of the hit
-    @SuppressWarnings("java:S3516")
-    @Override
-    public String modifyDamageDealt(Object param, CombatEntityAPI target, DamageAPI damage, Vector2f point, boolean shieldHit) {
-        if (!(param instanceof BeamAPI beam) || shieldHit || beam.getSource() != ownerShip || LionsGazeListener.isApplyingSimulatedHit()
-                || !(target instanceof ShipAPI hitShip) || !reflectsOwnBeam(beam) || !CombatQueries.isHostile(ownerShip, hitShip)) {
-            return null;
-        }
-        ShipAPI reflectionTarget = reflectionTarget(beam, point, hitShip);
-        drones.claim(beam, reflectionTarget == null ? List.of() : List.of(reflectionTarget));
-        if (reflectionTarget != null) {
-            drones.refresh(beam.getWeapon(), hitShip, reflectionTarget, point, REFLECTED_DAMAGE_SHARE);
-        }
-        return null;
-    }
-
-    private boolean reflectsOwnBeam(BeamAPI beam) {
-        return WeaponLocalMagnitudes.of(ownerShip, beam.getWeapon(), REFLECTION_KEY) > 0f && WeaponDroneFactory.supportsBeam(beam.getWeapon());
-    }
-
     private boolean reflects(BeamAPI beam) {
         return magnitude(REFLECTION_KEY) > 0f && !WeaponDroneFactory.isWeaponDrone(beam.getSource())
                 && WeaponDroneFactory.supportsBeam(beam.getWeapon());
     }
 
-    private ShipAPI reflectionTarget(BeamAPI beam, Vector2f point, ShipAPI hitShip) {
+    private ShipAPI reflectionTarget(BeamAPI beam, Vector2f point) {
         float now = LiveCombat.elapsedSeconds();
         reflectionsByBeam.values().removeIf(reflection -> now < reflection.lastHitAt || now - reflection.lastHitAt > FORGOTTEN_BEAM_SECONDS);
         float radius = beam.getWeapon().getRange() * SEARCH_RADIUS_MULT_OF_BEAM_RANGE;
         Reflection kept = reflectionsByBeam.get(beam);
-        if (kept != null && kept.target != hitShip && CombatQueries.isAliveNotHulk(kept.target)
-                && CombatQueries.withinRadius(kept.target.getLocation(), point, radius)) {
+        if (kept != null && CombatQueries.isAliveNotHulk(kept.target) && CombatQueries.withinRadius(kept.target.getLocation(), point, radius)) {
             kept.lastHitAt = now;
             return kept.target;
         }
-        List<ShipAPI> candidates = CombatQueries.hostilesNear(ownerShip, point, radius,
-                other -> other != ownerShip && other != hitShip && !other.isFighter());
+        List<ShipAPI> candidates = CombatQueries.hostilesNear(ownerShip, point, radius, other -> other != ownerShip && !other.isFighter());
         if (candidates.isEmpty()) {
             reflectionsByBeam.remove(beam);
             return null;

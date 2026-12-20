@@ -13,17 +13,7 @@ import exiledsector.skills.skilleffect.weapon.HelixBeams;
 @FunctionalInterface
 public interface UnlockedWeaponCombatLine {
 
-    float SHIELD_REFRACTION_FALLOFF_PERCENT = 20f;
-
     void install(ShipAPI ship, WeaponAPI weapon, float value);
-
-    default UnlockedWeaponCombatLine alsoSetting(SkillEffect source, float fixedValue) {
-        UnlockedWeaponCombatLine extra = reusing(source);
-        return (ship, weapon, value) -> {
-            install(ship, weapon, value);
-            extra.install(ship, weapon, fixedValue);
-        };
-    }
 
     static UnlockedWeaponCombatLine reusing(SkillEffect source) {
         ListenerEffect<?> listener = listenerOf(source);

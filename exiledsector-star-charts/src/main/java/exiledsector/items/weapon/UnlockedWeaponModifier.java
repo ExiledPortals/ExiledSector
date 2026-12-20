@@ -19,7 +19,7 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
     UNLOCKED_WEAPON_ARMOR_DAMAGE_PERCENT(UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.ARMOR_KEY)),
     UNLOCKED_WEAPON_HULL_DAMAGE_PERCENT(UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.HULL_KEY)),
     UNLOCKED_WEAPON_RATE_OF_FIRE_PERCENT(spec(WeaponSpecEdit::raiseRateOfFire)),
-    UNLOCKED_WEAPON_RECOIL_PERCENT(spec(WeaponSpecEdit::cutRecoil)),
+    UNLOCKED_WEAPON_RECOIL_MULT(spec(WeaponSpecEdit::cutRecoil)),
     UNLOCKED_WEAPON_DAMAGE_TO_ENERGY_CONVERSION_PERCENT(DamageType.ENERGY),
     UNLOCKED_WEAPON_DAMAGE_TO_FRAGMENTATION_CONVERSION_PERCENT(DamageType.FRAGMENTATION),
     UNLOCKED_WEAPON_DAMAGE_TO_HIGH_EXPLOSIVE_CONVERSION_PERCENT(DamageType.HIGH_EXPLOSIVE),
@@ -37,7 +37,7 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
             return line.arg("seconds", UnlockedWeaponDamageListener.EARLY_BATTLE_SECONDS);
         }
     },
-    UNLOCKED_WEAPON_FLUX_COST_PERCENT(spec((edit, value) -> edit.scaleFluxCost(WeaponSpecEdit.lowered(1f, value)))),
+    UNLOCKED_WEAPON_FLUX_COST_MULT(spec((edit, value) -> edit.scaleFluxCost(WeaponSpecEdit.lowered(1f, value)))),
     UNLOCKED_WEAPON_ORDNANCE_POINT_COST_FLAT(spec(WeaponSpecEdit::lowerOrdnancePointCost)),
     UNLOCKED_WEAPON_HELIX_BEAM(spec((edit, value) -> edit.scaleDamage(WeaponSpecEdit.lowered(1f, value))), UnlockedWeaponCombatLine.helix()),
     UNLOCKED_WEAPON_SPLIT_TARGETS_FLAT(spec((edit, value) -> edit.makeBeamInstant()),
@@ -47,11 +47,10 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
             return Translation.msg(messageKey()).count(Math.round(magnitude)).arg("value", magnitude).styled();
         }
     },
-    UNLOCKED_WEAPON_SHIELD_REFRACTION_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.NON_BEAM_ENERGY_WEAPON_REFRACTION_CHANCE_PERCENT)
-            .alsoSetting(OnHitSkillEffect.NON_BEAM_ENERGY_WEAPON_REFRACTION_FALLOFF_MULT, UnlockedWeaponCombatLine.SHIELD_REFRACTION_FALLOFF_PERCENT)) {
+    UNLOCKED_WEAPON_SHIELD_REFRACTION_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.NON_BEAM_ENERGY_WEAPON_REFRACTION_CHANCE_PERCENT)) {
         @Override
         Message withArgs(Message line) {
-            return line.arg("falloff", UnlockedWeaponCombatLine.SHIELD_REFRACTION_FALLOFF_PERCENT);
+            return line.arg("falloff", SHIELD_REFRACTION_FALLOFF_TEXT_PERCENT);
         }
     },
     UNLOCKED_WEAPON_PHASE_EXIT_DAMAGE_PERCENT(UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.PHASE_EXIT_KEY)) {
@@ -74,12 +73,6 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
     UNLOCKED_WEAPON_ALSO_TARGETS_MISSILES_AND_FIGHTERS(spec((edit, value) -> edit.addAiHint(AIHints.PD_ALSO))),
     UNLOCKED_WEAPON_CHARGE_UP_PERCENT(spec(WeaponSpecEdit::speedUpChargeUp)),
     UNLOCKED_WEAPON_MISSILE_MANEUVERABILITY_PERCENT(spec(WeaponSpecEdit::raiseMissileManeuverability)),
-    UNLOCKED_WEAPON_BEAM_REFLECTION(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.ARMOR_BEAM_HIT_REFLECTION)) {
-        @Override
-        public StyledText description(float magnitude) {
-            return Translation.msg(messageKey()).arg("less", OnHitSkillEffect.BEAM_REFLECTION_LESS_PERCENT).styled();
-        }
-    },
     UNLOCKED_WEAPON_BEAM_RIFT_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.BEAM_RIFT_STRIKE_CHANCE_PERCENT)),
     UNLOCKED_WEAPON_PROJECTILE_ECHO_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.NON_MISSILE_PROJECTILE_ECHO_CHANCE_PERCENT)),
     UNLOCKED_WEAPON_ADAPTIVE_DAMAGE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.ADAPTIVE_DAMAGE_TYPE_CHANCE_PERCENT)),
@@ -129,11 +122,11 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
     },
     UNLOCKED_WEAPON_RESERVE_RELOAD_PERCENT(UnlockedWeaponCombatLine.reusing(WeaponSkillEffect.MISSILE_RESERVE_RELOAD_PERCENT)),
     UNLOCKED_WEAPON_RELOAD_PERCENT_PER_MINUTE(UnlockedWeaponCombatLine.damage(UnlockedWeaponDamageListener.RELOAD_PER_MINUTE_KEY)),
-    UNLOCKED_WEAPON_AMMO_SAVE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(WeaponSkillEffect.BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT)),
-    UNLOCKED_WEAPON_POINT_DEFENSE_TARGETING(spec((edit, value) -> edit.addAiHint(AIHints.IGNORES_FLARES)));
+    UNLOCKED_WEAPON_AMMO_SAVE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(WeaponSkillEffect.BALLISTIC_AND_ENERGY_WEAPON_AMMO_SAVE_CHANCE_PERCENT));
 
     static final String KEY_PREFIX = "unlockedWeapon.effect.";
     static final float FULL_CONVERSION_PERCENT = 100f;
+    static final float SHIELD_REFRACTION_FALLOFF_TEXT_PERCENT = 20f;
 
     private final BiConsumer<WeaponSpecEdit, Float> specChange;
     private final UnlockedWeaponCombatLine combatLine;

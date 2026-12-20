@@ -78,9 +78,9 @@ public final class UnlockedWeaponCustody implements ShipCustody {
         for (UnlockedWeapon weapon : weapons(store.owned())) {
             List<WeaponMount> mounts = weapon.specId() == null ? null : mountsBySpecId.remove(weapon.specId());
             if (mounts != null && !mounts.isEmpty()) {
-                WeaponMount keptMount = preferredMount(mounts, weapon.mountedOnShipId());
+                WeaponMount keptMount = WeaponMount.preferred(mounts, weapon.mountedOnShipId());
                 mounts.stream().filter(mount -> mount != keptMount).forEach(WeaponMount::clear);
-                weapon.mountOn(keptMount.shipId());
+                weapon.mountOn(keptMount.hostId());
             } else if (weapon.mountedOnShipId() != null) {
                 if (lostShipIds.contains(weapon.mountedOnShipId())) {
                     store.remove(weapon);
@@ -106,20 +106,11 @@ public final class UnlockedWeaponCustody implements ShipCustody {
         for (UnlockedWeapon weapon : weapons(store.owned())) {
             List<WeaponMount> mounts = weapon.specId() == null ? null : mountsBySpecId.get(weapon.specId());
             if (mounts != null && !mounts.isEmpty()) {
-                weapon.mountOn(preferredMount(mounts, weapon.mountedOnShipId()).shipId());
+                weapon.mountOn(WeaponMount.preferred(mounts, weapon.mountedOnShipId()).hostId());
             } else if (weapon.mountedOnShipId() != null && fleetShipIds.contains(weapon.mountedOnShipId())) {
                 weapon.mountOn(null);
             }
         }
-    }
-
-    private static WeaponMount preferredMount(List<WeaponMount> mounts, String previousShipId) {
-        for (WeaponMount mount : mounts) {
-            if (mount.shipId().equals(previousShipId)) {
-                return mount;
-            }
-        }
-        return mounts.get(0);
     }
 
     private static Set<String> recordedUids(List<Item> items) {

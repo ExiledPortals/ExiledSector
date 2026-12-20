@@ -1,6 +1,7 @@
 package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
@@ -36,6 +37,22 @@ public final class UnlockedWeapons {
         if (Global.getSector() != null) {
             UnlockedWeaponSpecs.rebuildAll(ItemStore.get().owned());
         }
+    }
+
+    public static void onGameLoad() {
+        SectorAPI sector = Global.getSector();
+        if (sector != null) {
+            UnlockedWeaponSaves.registerSpecs(ItemStore.get());
+            UnlockedWeaponSaves.restore(sector);
+        }
+    }
+
+    public static void beforeGameSave() {
+        UnlockedWeaponSaves.stripBeforeSave(Global.getSector());
+    }
+
+    public static void afterGameSave() {
+        UnlockedWeaponSaves.restore(Global.getSector());
     }
 
     public static UnlockedWeapon add(ItemStore store, ItemData itemData, String baseWeaponId) {

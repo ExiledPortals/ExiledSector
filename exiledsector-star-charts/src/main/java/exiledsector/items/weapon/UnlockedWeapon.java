@@ -15,6 +15,7 @@ import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ScaleContext;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class UnlockedWeapon extends Item {
@@ -22,6 +23,7 @@ public final class UnlockedWeapon extends Item {
     private String baseWeaponId;
     private String weaponUid;
     private String mountedOnShipId;
+    private List<StrippedMount> strippedMounts;
 
     UnlockedWeapon(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
         super(id, definitionId, seed, explicitModifiers);
@@ -33,6 +35,7 @@ public final class UnlockedWeapon extends Item {
             baseWeaponId = weapon.baseWeaponId;
             weaponUid = weapon.weaponUid;
             mountedOnShipId = weapon.mountedOnShipId;
+            strippedMounts = weapon.strippedMounts;
         } else if (source instanceof UnresolvedItem unresolved) {
             baseWeaponId = unresolved.baseWeaponId();
             weaponUid = unresolved.weaponUid();
@@ -68,6 +71,19 @@ public final class UnlockedWeapon extends Item {
 
     void mountOn(String shipId) {
         mountedOnShipId = shipId;
+    }
+
+    void recordStripped(StrippedMount mount) {
+        if (strippedMounts == null) {
+            strippedMounts = new ArrayList<>();
+        }
+        strippedMounts.add(mount);
+    }
+
+    List<StrippedMount> takeStrippedMounts() {
+        List<StrippedMount> taken = strippedMounts == null ? List.of() : List.copyOf(strippedMounts);
+        strippedMounts = null;
+        return taken;
     }
 
     @Override
@@ -109,6 +125,7 @@ public final class UnlockedWeapon extends Item {
         if (copy instanceof UnlockedWeapon weaponCopy) {
             weaponCopy.weaponUid = UnlockedWeaponSpecs.newUid();
             weaponCopy.mountedOnShipId = null;
+            weaponCopy.strippedMounts = null;
         }
         return copy;
     }

@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.CsvIdList;
+import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
@@ -157,6 +158,20 @@ class RefractionListenerTest {
 
         verify(damage).setDamage(50f);
         verify(drones, never()).launch(any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void aWeaponsOwnRefractionChanceUsesTheShipsGlobalFalloffAndIgnoresAnyFalloffOfItsOwn() {
+        WeaponAPI weapon = energyGun();
+        WeaponLocalMagnitudes.add(ship, weapon.getId(), RefractionListener.HULL_CHANCE_KEY, 100f);
+        WeaponLocalMagnitudes.add(ship, weapon.getId(), RefractionListener.FALLOFF_KEY, 50f);
+        ShipAPI hit = enemy(new Vector2f(0f, 0f));
+        ShipAPI near = enemy(new Vector2f(100f, 0f));
+        stubShips(ship, hit, near);
+
+        listener.modifyDamageDealt(shot(weapon, null), hit, damage(100f), new Vector2f(), false);
+
+        assertEquals(0.8f, launchedLink(weapon, hit, near).dealtMult(), 0.0001f);
     }
 
     @Test

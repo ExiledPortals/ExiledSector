@@ -286,7 +286,6 @@ public enum OnHitSkillEffect implements BackedSkillEffect {
     public static final float MISSILE_SNARE_SECONDS = MissileSnareListener.SNARE_SECONDS;
     public static final float MISSILE_ARC_RANGE = FocalLensListener.RANGE;
     public static final float ION_ARC_DAMAGE_PERCENT = IonArcListener.ARC_DAMAGE_FRACTION * 100f;
-    public static final float BEAM_REFLECTION_LESS_PERCENT = BeamReflectionListener.REFLECTED_DAMAGE_LESS_PERCENT;
     public static final int RIFTS_PER_SERIES = ResonatorPayloadListener.RIFTS_PER_SERIES;
     public static final float RIFT_SERIES_DAMAGE_SHARE_PERCENT = ResonatorPayloadListener.DAMAGE_SHARE_PERCENT;
     public static final float RIFT_SERIES_MAX_DAMAGE = ResonatorPayloadListener.MAX_DAMAGE;

@@ -9,6 +9,8 @@ import com.fs.starfarer.api.impl.codex.CodexEntryV2;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ExiledSector;
+import exiledsector.domain.DomainContributions;
+import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.ItemDefinition;
@@ -42,6 +44,8 @@ public final class ItemCodex {
             return ItemCodex.open(definitionId);
         }
     };
+
+    private static final DomainContributions<CodexModifierPage> DOMAIN_PAGES = new DomainContributions<>(ExiledSectorDomain::codexModifierPages);
 
     private static volatile UnlockState unlockState = UnlockState.NONE;
 
@@ -144,6 +148,10 @@ public final class ItemCodex {
             for (ItemDefinition definition : definitions) {
                 iconPaths.add(definition.icon());
                 category.addChild(new ItemCodexEntry(definition));
+            }
+            for (CodexModifierPage page : DOMAIN_PAGES.all()) {
+                iconPaths.add(page.icon());
+                category.addChild(new ModifierPageCodexEntry(page));
             }
             iconPaths.forEach(ItemCodex::loadIcon);
             CodexDataV2.ROOT.addChild(category);

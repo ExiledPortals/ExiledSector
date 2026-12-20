@@ -26,6 +26,7 @@ import exiledsector.npc.grant.NpcGrantOrigin;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.ui.cargo.ItemIconLooks;
+import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.inspect.CodexModifierTable;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.socket.BenchModeSupport;
@@ -68,6 +69,10 @@ public interface ExiledSectorDomain {
         return List.of();
     }
 
+    default List<CodexModifierPage> codexModifierPages() {
+        return List.of();
+    }
+
     default void configureXStream(XStream xstream) {
     }
 
@@ -87,6 +92,12 @@ public interface ExiledSectorDomain {
     }
 
     default void beforeGameSave() {
+    }
+
+    default void afterGameSave() {
+    }
+
+    default void onGameSaveFailed() {
     }
 
     default List<CompatTarget> compatTargets() {
