@@ -110,9 +110,9 @@ public final class NpcFluxBalance {
         }
         NpcOpCostStats.refresh(fitted);
         NpcArmamentRules rules = armamentRulesOf(member, focusFamilies, jobId);
-        NpcFluxJudge judge = NpcFluxJudge.of(jobId, NpcWeaponProfiles.fittedWeaponIds(fitted), focusFamilies, fit.quality());
-        NpcArmamentRepair.Setup setup = new NpcArmamentRepair.Setup(judge, fit.ordnance(), fit.palette(), fit.protectedSlotIds(), rules,
-                fitted.getHullSpec().isPhase());
+        boolean phase = fitted.getHullSpec().isPhase();
+        NpcFluxJudge judge = NpcFluxJudge.of(jobId, NpcWeaponProfiles.fittedWeaponIds(fitted), focusFamilies, fit.quality(), phase);
+        NpcArmamentRepair.Setup setup = new NpcArmamentRepair.Setup(judge, fit.ordnance(), fit.palette(), fit.protectedSlotIds(), rules, phase);
         Set<NpcArmamentRules.Rule> broken = new NpcArmamentRepair(fitted, NpcFluxUnit.of(fitted, fit.asymmetric()), setup).repair();
         member.setStatUpdateNeeded(true);
         return broken;
@@ -132,9 +132,10 @@ public final class NpcFluxBalance {
             return 0;
         }
         NpcOpCostStats.refresh(fitted);
-        NpcFluxMeter meter = NpcFluxMeter.of(baseline, imprint, Global.getSettings().getFloat(NpcFluxMeter.DISSIPATION_PER_VENT_SETTING));
+        NpcFluxMeter meter = NpcFluxMeter.of(baseline, imprint, Global.getSettings().getFloat(NpcFluxMeter.DISSIPATION_PER_VENT_SETTING),
+                Global.getSettings().getFloat(NpcFluxMeter.FLUX_PER_CAPACITOR_SETTING));
         NpcFluxBand band = baseline.band().balances() && meter.dissipationWith(0) > 0f ? baseline.band() : NpcFluxBand.NONE;
-        NpcFluxJudge judge = NpcFluxJudge.of(baseline.jobId(), baseline.fittedWeaponIds(), baseline.focusFamilies(), fit.quality());
+        NpcFluxJudge judge = NpcFluxJudge.of(baseline.jobId(), baseline.fittedWeaponIds(), baseline.focusFamilies(), fit.quality(), baseline.phase());
         boolean capacitorsFirst = baseline.phase() || baseline.reservesCapacity();
         NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, fit.ordnance(), fit.palette(), capacitorsFirst, reservedOp,
                 fit.protectedSlotIds(), armamentRulesOf(member, baseline.focusFamilies(), baseline.jobId()));

@@ -96,7 +96,7 @@ final class NpcFluxLoop {
         int actions = 0;
         while (true) {
             if (capacitorsFirst) {
-                ventCapacitorsWhileOverBand();
+                tradeVentsAndCapacitorsWhileOverBand();
             }
             if (actions >= MAX_ACTIONS || !lightenOneIfOver()) {
                 break;
@@ -117,7 +117,8 @@ final class NpcFluxLoop {
     List<Reading> candidates() {
         List<Reading> fitted = fittedReadings();
         float dissipation = meter.dissipationWith(variant.getNumFluxVents());
-        float limit = band.limit() * dissipation;
+        float capacity = meter.capacityWith(variant.getNumFluxCapacitors());
+        float limit = band.allowedFlux(dissipation, capacity);
         float weaponFlux = totalFlux(fitted);
         List<Reading> fluxing = new ArrayList<>(fitted);
         fluxing.removeIf(reading -> reading.flux() <= 0f);
@@ -127,7 +128,8 @@ final class NpcFluxLoop {
         if (fitted.size() < 2 || weaponFlux < (1f - GROUP_RULE_MARGIN) * limit) {
             return List.of();
         }
-        fluxing.removeIf(reading -> reading.standing() == NpcFluxStanding.FOCUS || !NpcFluxBand.groupExceeds(reading.flux(), dissipation));
+        float groupBudget = band.groupBudget(dissipation, capacity);
+        fluxing.removeIf(reading -> reading.standing() == NpcFluxStanding.FOCUS || reading.flux() <= groupBudget);
         return fluxing;
     }
 
@@ -144,7 +146,11 @@ final class NpcFluxLoop {
     }
 
     private boolean overBand() {
-        return weaponFlux() > band.limit() * meter.dissipationWith(variant.getNumFluxVents());
+        return weaponFlux() > allowedFlux(variant.getNumFluxVents(), variant.getNumFluxCapacitors());
+    }
+
+    private float allowedFlux(int vents, int capacitors) {
+        return band.allowedFlux(meter.dissipationWith(vents), meter.capacityWith(capacitors));
     }
 
     private List<Reading> fittedReadings() {
@@ -433,11 +439,23 @@ final class NpcFluxLoop {
         variant.setNumFluxVents(variant.getNumFluxVents() - removedVents);
     }
 
-    private void ventCapacitorsWhileOverBand() {
-        while (variant.getNumFluxCapacitors() > 0 && variant.getNumFluxVents() < ordnance.maxVents(variant) && overBand()) {
-            variant.setNumFluxCapacitors(variant.getNumFluxCapacitors() - 1);
-            variant.setNumFluxVents(variant.getNumFluxVents() + 1);
+    private void tradeVentsAndCapacitorsWhileOverBand() {
+        boolean traded = true;
+        while (traded && overBand()) {
+            traded = tradeIfItAllowsMoreFlux(1) || tradeIfItAllowsMoreFlux(-1);
         }
+    }
+
+    private boolean tradeIfItAllowsMoreFlux(int ventsGained) {
+        int vents = variant.getNumFluxVents() + ventsGained;
+        int capacitors = variant.getNumFluxCapacitors() - ventsGained;
+        if (vents < 0 || capacitors < 0 || vents > ordnance.maxVents(variant) || capacitors > ordnance.maxCapacitors(variant)
+                || allowedFlux(vents, capacitors) <= allowedFlux(variant.getNumFluxVents(), variant.getNumFluxCapacitors())) {
+            return false;
+        }
+        variant.setNumFluxVents(vents);
+        variant.setNumFluxCapacitors(capacitors);
+        return true;
     }
 
     private void trimToOrdnance() {

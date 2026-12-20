@@ -45,6 +45,7 @@ public final class NpcFluxReport {
     private static final Path VARIANTS_FOLDER = VanillaWeaponData.GAME_DATA_FOLDER.resolve("variants");
     private static final Path SHIP_DATA_FILE = HULLS_FOLDER.resolve("ship_data.csv");
     private static final float DISSIPATION_PER_VENT = 10f;
+    private static final float FLUX_PER_CAPACITOR = 200f;
     private static final String REPORTED_JOB = "line";
     private static final String BLUEPRINT_TAG_SUFFIX = "_bp";
     private static final List<WeaponType> UNFITTED_SLOT_TYPES = List.of(WeaponType.DECORATIVE, WeaponType.SYSTEM, WeaponType.LAUNCH_BAY,
@@ -104,10 +105,14 @@ public final class NpcFluxReport {
         JSONObject shipJson = VanillaWeaponData.readLenientJson(shipFile);
         ShipVariantAPI variant = variantOf(variantJson, shipJson, Math.round(number(shipRow, "ordnance points")));
         MutableStat dissipation = new MutableStat(number(shipRow, "flux dissipation"));
-        NpcFluxMeter meter = new NpcFluxMeter(dissipation, DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED);
+        float hullCapacity = number(shipRow, "max flux");
+        NpcFluxMeter meter = new NpcFluxMeter(dissipation, DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED, new MutableStat(hullCapacity),
+                FLUX_PER_CAPACITOR);
         boolean safetyOverrides = listOf(variantJson.optJSONArray("hullMods")).contains(HullMods.SAFETYOVERRIDES);
-        NpcFluxBand band = NpcFluxBand.of(focus.frame(), phase, safetyOverrides, REPORTED_JOB, null);
-        NpcFluxJudge judge = NpcFluxJudge.of(REPORTED_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), focus.focusFamilies(), quality);
+        NpcPhaseCloak phaseCloak = phase ? new NpcPhaseCloak(number(shipRow, "phase cost") * hullCapacity, number(shipRow, "phase upkeep") * hullCapacity)
+                : null;
+        NpcFluxBand band = NpcFluxBand.of(focus.frame(), phaseCloak, safetyOverrides, REPORTED_JOB, null);
+        NpcFluxJudge judge = NpcFluxJudge.of(REPORTED_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), focus.focusFamilies(), quality, phase);
         NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, new VariantOrdnance(variant), fieldable(), phase, 0);
         List<NpcFluxUnit> units = NpcFluxUnit.of(variant, false);
         NpcFluxLoop fluxLoop = new NpcFluxLoop(variant, units, NpcFluxUnit.builtInWeapons(variant), setup);
@@ -117,8 +122,11 @@ public final class NpcFluxReport {
         if (band.balances()) {
             fluxLoop.run();
         }
-        float fluxAfter = fluxLoop.weaponFlux() / meter.dissipationWith(variant.getNumFluxVents());
-        return new Measure(fluxBefore, fluxAfter, mountWeightBefore <= 0f ? 1f : mountWeight(variant, units) / mountWeightBefore, band.limit(),
+        float dissipationAfter = meter.dissipationWith(variant.getNumFluxVents());
+        float fluxAfter = fluxLoop.weaponFlux() / dissipationAfter;
+        float bandLimit = band.balances() ? band.allowedFlux(dissipationAfter, meter.capacityWith(variant.getNumFluxCapacitors())) / dissipationAfter
+                : band.limit();
+        return new Measure(fluxBefore, fluxAfter, mountWeightBefore <= 0f ? 1f : mountWeight(variant, units) / mountWeightBefore, bandLimit,
                 changedWeapons(weaponIdsBefore, weaponIdsBySlot(variant)));
     }
 

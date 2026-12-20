@@ -71,7 +71,7 @@ class NpcArmamentRepairTest {
 
     private static Set<NpcArmamentRules.Rule> repair(ShipVariantAPI variant, String jobId, WeaponSpecAPI... palette) {
         Set<NpcWeaponFamily> focus = Set.of(NpcWeaponFamily.BALLISTIC);
-        NpcFluxJudge judge = NpcFluxJudge.of(jobId, NpcWeaponProfiles.fittedWeaponIds(variant), focus, NpcBuildQuality.FACTION);
+        NpcFluxJudge judge = NpcFluxJudge.of(jobId, NpcWeaponProfiles.fittedWeaponIds(variant), focus, NpcBuildQuality.FACTION, false);
         NpcArmamentRules rules = NpcArmamentRules.of(focus, jobId, NpcWeaponRange.UNMODIFIED);
         NpcArmamentRepair.Setup setup = new NpcArmamentRepair.Setup(judge, new NpcFluxWeapons.HullOrdnance(), List.of(palette), Set.of(), rules,
                 false);

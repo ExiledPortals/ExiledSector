@@ -96,7 +96,7 @@ final class NpcPaperSwitches implements AutoCloseable {
     }
 
     private void limitFluxBands(float limit) {
-        staticMock(NpcFluxBand.class).when(() -> NpcFluxBand.of(any(), anyBoolean(), anyBoolean(), any(), any())).thenAnswer(call -> {
+        staticMock(NpcFluxBand.class).when(() -> NpcFluxBand.of(any(), any(), anyBoolean(), any(), any())).thenAnswer(call -> {
             NpcFluxBand band = (NpcFluxBand) call.callRealMethod();
             return band.balances() ? new NpcFluxBand(limit) : band;
         });
