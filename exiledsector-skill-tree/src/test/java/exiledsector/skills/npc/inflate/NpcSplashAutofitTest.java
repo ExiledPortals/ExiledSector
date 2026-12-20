@@ -45,6 +45,8 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -59,7 +61,6 @@ import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -363,14 +364,36 @@ class NpcSplashAutofitTest {
     void shipsOfOneHullTakeTurnsAmongCloseWeaponsWhereVanillaRepeatsOne() {
         int vanillaIdenticalNeighbours = 0;
         for (long seed = 1; seed <= MULTI_SHIP_SEEDS; seed++) {
-            List<Map<String, String>> ours = weaponsOf(inflatedSameHullFleet(new NpcFleetInflater(params(seed)), seed, NEVER_SPLASH));
-            List<Map<String, String>> vanilla = weaponsOf(inflatedSameHullFleet(new DefaultFleetInflater(params(seed)), seed, NEVER_SPLASH));
-            for (int index = 1; index < ours.size(); index++) {
-                assertNotEquals(ours.get(index - 1), ours.get(index), "seed " + seed + " ship " + index);
-                vanillaIdenticalNeighbours += vanilla.get(index - 1).equals(vanilla.get(index)) ? 1 : 0;
-            }
+            vanillaIdenticalNeighbours += neighboursVanillaRepeats(seed);
         }
         assertTrue(vanillaIdenticalNeighbours > 0, "vanilla never repeats a loadout, so the comparison proves nothing");
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {69, 95, 111, 124, 151, 178})
+    void shipsOfOneHullRepeatALoadoutOnlyWhereTheirTierRollLeftNoCloseWeapon(long seed) {
+        assertTrue(neighboursVanillaRepeats(seed) > 0, "seed " + seed + " no longer rolls a low-tier pair, so it proves nothing");
+    }
+
+    private int neighboursVanillaRepeats(long seed) {
+        List<Map<String, String>> ours = weaponsOf(inflatedSameHullFleet(new NpcFleetInflater(params(seed)), seed, NEVER_SPLASH));
+        List<Map<String, String>> vanilla = weaponsOf(inflatedSameHullFleet(new DefaultFleetInflater(params(seed)), seed, NEVER_SPLASH));
+        int vanillaIdenticalNeighbours = 0;
+        for (int index = 1; index < ours.size(); index++) {
+            if (ours.get(index - 1).equals(ours.get(index))) {
+                Map<String, String> onlyLowTier = allOf(arbalest, ours.get(index).keySet());
+                assertEquals(onlyLowTier, ours.get(index), "seed " + seed + " ship " + index);
+                assertEquals(List.of(onlyLowTier, onlyLowTier), vanilla.subList(index - 1, index + 1), "seed " + seed + " ship " + index);
+            }
+            vanillaIdenticalNeighbours += vanilla.get(index - 1).equals(vanilla.get(index)) ? 1 : 0;
+        }
+        return vanillaIdenticalNeighbours;
+    }
+
+    private static Map<String, String> allOf(WeaponSpecAPI weapon, Set<String> slotIds) {
+        Map<String, String> weaponIdsBySlot = new LinkedHashMap<>();
+        slotIds.forEach(slotId -> weaponIdsBySlot.put(slotId, weapon.getWeaponId()));
+        return weaponIdsBySlot;
     }
 
     @Test
