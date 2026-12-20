@@ -620,8 +620,8 @@ class NpcFluxLoopTest {
         NpcFluxJudge lineJudge = NpcFluxJudge.of(LINE_JOB, List.of(), Set.of(), NpcBuildQuality.FACTION, false);
         NpcFluxJudge phaseJudge = NpcFluxJudge.of(LINE_JOB, List.of(), Set.of(), NpcBuildQuality.FACTION, true);
 
-        assertTrue(lineJudge.wanted().score(NpcWeaponAxis.BURST) < NpcFluxJudge.PHASE_BURST_WANT);
-        assertEquals(NpcFluxJudge.PHASE_BURST_WANT, phaseJudge.wanted().score(NpcWeaponAxis.BURST), 0.0001f);
+        assertTrue(lineJudge.wanted().score(NpcWeaponAxis.BURST) < NpcJobs.PHASE_BURST_WANT);
+        assertEquals(NpcJobs.PHASE_BURST_WANT, phaseJudge.wanted().score(NpcWeaponAxis.BURST), 0.0001f);
         assertEquals(lineJudge.wanted().score(NpcWeaponAxis.SHIELD_PRESSURE), phaseJudge.wanted().score(NpcWeaponAxis.SHIELD_PRESSURE), 0.0001f);
     }
 

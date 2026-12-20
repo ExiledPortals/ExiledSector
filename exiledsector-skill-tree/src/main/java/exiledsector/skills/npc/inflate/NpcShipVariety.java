@@ -62,7 +62,7 @@ final class NpcShipVariety {
         NpcArmamentRules rules = armamentRules.apply(shipFit.member());
         for (MountGroup group : groupsOf(variant, shipFit.template())) {
             List<WeaponSpecAPI> close = closeCandidates(variant, rules, group, palette, shipFit.paletteBiases());
-            if (close.size() < 2) {
+            if (close.isEmpty() || close.size() == 1 && close.get(0) == group.fitted()) {
                 continue;
             }
             Random random = NpcFleetLeveller.shipRandom(fleet, firstOfHull, VARIETY_SEED + "|" + group.key());

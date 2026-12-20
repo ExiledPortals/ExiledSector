@@ -69,6 +69,18 @@ class NpcJobsTest {
     }
 
     @Test
+    void phaseHullsWantAtLeastThePhaseBurstWhateverJobTheyRoll() throws Exception {
+        load(ProjectFiles.csvRows(NpcJobs.DATA_PATH));
+
+        assertEquals(0f, NpcJobs.burstWant("escort", false));
+        assertEquals(NpcJobs.PHASE_BURST_WANT, NpcJobs.burstWant("escort", true), TOLERANCE);
+        assertEquals(NpcJobs.PHASE_BURST_WANT, NpcJobs.burstWant(null, true), TOLERANCE);
+        assertEquals(NpcJobs.wantedBy("line").score(NpcWeaponAxis.BURST), NpcJobs.burstWant("line", false), TOLERANCE);
+        assertTrue(NpcJobs.burstWant("line", true) > NpcJobs.burstWant("line", false));
+        assertEquals(NpcJobs.wantedBy("strike").score(NpcWeaponAxis.BURST), NpcJobs.burstWant("strike", true), TOLERANCE);
+    }
+
+    @Test
     void badValuesAreSkippedAndJobsWantingNothingAreIgnored() throws Exception {
         load(new JSONArray("[{\"job\": \"escort\", \"sustain\": \"0.7\", \"burst\": \"lots\", \"point_defense\": \"1.5\"},"
                 + "{\"job\": \"idle\", \"burst\": \"\"},"

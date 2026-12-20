@@ -18,6 +18,7 @@ public final class NpcJobs {
 
     public static final String DATA_PATH = "data/config/exiledSector/npc_jobs.csv";
     public static final String JOB_COLUMN = "job";
+    public static final float PHASE_BURST_WANT = 0.8f;
     private static final Logger LOG = Logger.getLogger(NpcJobs.class);
     private static final CsvTable<Map<String, NpcRoleProfile>> WANTED_BY_JOB = new CsvTable<>(DATA_PATH, JOB_COLUMN, LOG, Map.of(),
             (csv, rows) -> parseTable(rows));
@@ -61,6 +62,11 @@ public final class NpcJobs {
 
     public static NpcRoleProfile wantedBy(String jobId) {
         return jobId == null ? NpcRoleProfile.NONE : WANTED_BY_JOB.get().getOrDefault(jobId, NpcRoleProfile.NONE);
+    }
+
+    public static float burstWant(String jobId, boolean phase) {
+        float jobBurstWant = wantedBy(jobId).score(NpcWeaponAxis.BURST);
+        return phase ? Math.max(jobBurstWant, PHASE_BURST_WANT) : jobBurstWant;
     }
 
     public static NpcRoleProfile gap(String jobId, NpcRoleProfile shipProfile) {

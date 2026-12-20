@@ -31,6 +31,10 @@ public final class NpcPaletteBiases {
         if (jobLean != null) {
             biases.add(jobLean);
         }
+        NpcBurstLean burstLean = NpcBurstLean.forShip(shipToFit);
+        if (burstLean != null) {
+            biases.add(burstLean);
+        }
         NpcFocusLean focusLean = NpcFocusLean.forShip(shipToFit);
         if (focusLean != null) {
             biases.add(focusLean);
