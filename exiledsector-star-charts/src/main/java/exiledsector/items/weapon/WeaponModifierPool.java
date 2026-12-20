@@ -9,6 +9,7 @@ import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.modifiers.Modifier;
+import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -34,9 +35,10 @@ public final class WeaponModifierPool {
     private record Widened(ItemDefinition registered, ItemDefinition widened) {
     }
 
-    record Catalogue(List<PoolEntry> prefixes, List<PoolEntry> suffixes, Map<String, WeaponRequirements> requirementsByModifierId) {
+    record Catalogue(List<PoolEntry> prefixes, List<PoolEntry> suffixes, Map<String, WeaponRequirements> requirementsByModifierId,
+                     Map<String, WeaponRequirements> requirementsByEffect) {
 
-        static final Catalogue EMPTY = new Catalogue(List.of(), List.of(), Map.of());
+        static final Catalogue EMPTY = new Catalogue(List.of(), List.of(), Map.of(), Map.of());
     }
 
     private WeaponModifierPool() {
@@ -51,6 +53,7 @@ public final class WeaponModifierPool {
         List<PoolEntry> prefixes = new ArrayList<>();
         List<PoolEntry> suffixes = new ArrayList<>();
         Map<String, WeaponRequirements> requirementsByModifierId = new LinkedHashMap<>();
+        Map<String, WeaponRequirements> requirementsByEffect = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, PATH, LOG, (index, row) -> {
             String modifierId = ModCsv.text(row, "id");
             Modifier modifier = ItemModifiers.get(modifierId);
@@ -68,8 +71,12 @@ public final class WeaponModifierPool {
                 throw new IllegalArgumentException(modifierId + " is a " + modifier.slot().id() + "; " + PATH + " holds prefixes and suffixes");
             }
             requirementsByModifierId.put(modifierId, requirements);
+            if (!requirements.requirements().isEmpty()) {
+                modifier.lines().forEach(line -> requirementsByEffect.put(line.effectName(), requirements));
+            }
         });
-        LOADED.set(new Catalogue(List.copyOf(prefixes), List.copyOf(suffixes), Collections.unmodifiableMap(requirementsByModifierId)));
+        LOADED.set(new Catalogue(List.copyOf(prefixes), List.copyOf(suffixes), Collections.unmodifiableMap(requirementsByModifierId),
+                Collections.unmodifiableMap(requirementsByEffect)));
         DEFINITIONS_BY_BASE_WEAPON.clear();
     }
 
@@ -92,6 +99,20 @@ public final class WeaponModifierPool {
     public static boolean canRoll(Modifier modifier, WeaponSpecAPI baseSpec) {
         WeaponRequirements requirements = requirements(modifier.id());
         return requirements.requirements().isEmpty() || requirements.allow(baseSpec);
+    }
+
+    public static boolean canRollImplicit(Modifier implicit, WeaponSpecAPI baseSpec) {
+        if (!canRoll(implicit, baseSpec)) {
+            return false;
+        }
+        Map<String, WeaponRequirements> requirementsByEffect = LOADED.get().requirementsByEffect();
+        for (ModifierLine line : implicit.lines()) {
+            WeaponRequirements requirements = requirementsByEffect.get(line.effectName());
+            if (requirements != null && !requirements.allow(baseSpec)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static List<PoolEntry> prefixes() {

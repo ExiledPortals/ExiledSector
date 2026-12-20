@@ -76,7 +76,7 @@ final class UnlockedWeaponReforging {
     }
 
     private static Item uniqueBecameRare(ItemStore store, UnlockedWeapon weapon, Random random) {
-        ItemDefinition rare = ItemDefinitions.get(UnlockedWeaponDefinitions.RARE_ID);
+        ItemDefinition rare = WeaponModifierPool.forBaseWeapon(ItemDefinitions.get(UnlockedWeaponDefinitions.RARE_ID), weapon.baseWeaponId());
         List<Integer> modifierCounts = rare == null ? List.of() : ItemCorruption.rareBaseModifierCounts(rare);
         if (modifierCounts.isEmpty()) {
             return null;

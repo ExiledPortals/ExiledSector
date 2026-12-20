@@ -1,11 +1,17 @@
 package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.ItemStatPool;
 import exiledsector.items.ItemStore;
+import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PoolEntry;
+import exiledsector.modifiers.Modifier;
+import exiledsector.modifiers.ModifierLine;
+import exiledsector.modifiers.ModifierSlot;
 import exiledsector.testkit.TestWeaponSpec;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -13,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -73,8 +80,47 @@ class WeaponModifierPoolTest {
     }
 
     @Test
+    void anImplicitRollsOnlyWhereThePoolRowSharingItsEffectCouldRoll() {
+        Modifier tieredHardFlux = new Modifier("UW_BEAM_HARD_FLUX_T2", ModifierSlot.IMPLICIT,
+                List.of(ModifierLine.range("UNLOCKED_WEAPON_BEAM_HARD_FLUX_PERCENT", 8f, 12f)));
+        Modifier anyWeapon = new Modifier("UW_DAMAGE_IMPLICIT", ModifierSlot.IMPLICIT,
+                List.of(ModifierLine.range("UNLOCKED_WEAPON_DAMAGE_PERCENT", 5f, 10f)));
+
+        assertTrue(WeaponModifierPool.canRollImplicit(tieredHardFlux, UnlockedWeaponSpecs.baseSpec("tachyonlance")));
+        assertFalse(WeaponModifierPool.canRollImplicit(tieredHardFlux, UnlockedWeaponSpecs.baseSpec("lightmortar")));
+        assertTrue(WeaponModifierPool.canRollImplicit(anyWeapon, UnlockedWeaponSpecs.baseSpec("lightmortar")));
+    }
+
+    @Test
     void aRowNamingAnUnknownConditionStaysOutOfThePool() {
         assertEquals(List.of("UW_RANGE_FLAT"), ids(WeaponModifierPool.suffixes()));
+    }
+
+    @Test
+    void aUniqueBecomingRareRollsFromItsBaseWeaponsPool() throws Exception {
+        WeaponModifierPool.register(new JSONArray()
+                .put(row("UW_DAMAGE", "prefix", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10", "500", ""))
+                .put(row("UW_RATE", "prefix", "UNLOCKED_WEAPON_RATE_OF_FIRE_PERCENT:4:6", "500", ""))
+                .put(row("UW_FLUX", "suffix", "UNLOCKED_WEAPON_FLUX_COST_PERCENT:5:10", "500", ""))
+                .put(row("UW_SPLIT", "suffix", "UNLOCKED_WEAPON_SPLIT_TARGETS_FLAT:1:1", "100000", "beam")));
+        UnlockedWeaponDefinitions.register(new JSONArray().put(new JSONObject().put("id", "unique_lance").put("name", "Test Unique")
+                .put("base_weapon", "tachyonlance").put("icon", "").put("description", "").put("lines", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10")
+                .put("source", "").put("rarity", "1")));
+        ItemStore store = new ItemStore();
+        UnlockedWeapon unique = (UnlockedWeapon) store.add(new ItemData("unique_lance", 1L));
+        unique.bind("tachyonlance", "aaa");
+
+        UnlockedWeapon became = (UnlockedWeapon) UnlockedWeaponReforging.becomeRare(store, unique, new Random(1L));
+
+        assertTrue(became.explicits().stream().anyMatch(rolled -> rolled.modifierId().equals("UW_SPLIT")), became.explicits().toString());
+    }
+
+    @Test
+    void theAdvancedSearchListsLinesWithConditionsUnderTheWeaponsChip() {
+        List<String> weaponStats = ItemStatPool.stats(List.of(), List.of(ItemType.WEAPON));
+
+        assertTrue(weaponStats.contains("UNLOCKED_WEAPON_BEAM_HARD_FLUX_PERCENT"), weaponStats.toString());
+        assertTrue(weaponStats.contains("UNLOCKED_WEAPON_RANGE_FLAT"), weaponStats.toString());
     }
 
     @Test

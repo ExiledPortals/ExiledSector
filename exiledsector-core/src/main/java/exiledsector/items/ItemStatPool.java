@@ -2,6 +2,7 @@ package exiledsector.items;
 
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
+import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierParts;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierEffect;
@@ -108,6 +109,11 @@ public final class ItemStatPool {
         Set<String> typeStats = new LinkedHashSet<>();
         for (ItemDefinition definition : ItemDefinitions.ofType(itemType)) {
             definition.pool().forEach(entry -> addLines(typeStats, entry.modifier(), effects, sampleValues));
+        }
+        for (Modifier modifier : ItemModifiers.all()) {
+            if (ItemModifiers.scopes(modifier.id()).stream().anyMatch(scope -> scope.itemType() == itemType)) {
+                addLines(typeStats, modifier, effects, sampleValues);
+            }
         }
         typeStats.stream().filter(statName -> !hullItemStats.contains(statName)).forEach(statName -> itemTypeByStat.putIfAbsent(statName, itemType));
         return typeStats;

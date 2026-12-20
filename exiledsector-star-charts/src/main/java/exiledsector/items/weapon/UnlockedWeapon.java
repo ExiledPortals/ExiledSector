@@ -130,8 +130,8 @@ public final class UnlockedWeapon extends Item {
 
     @Override
     public List<Modifier> implicitCorruptionPool() {
-        // TODO: leave out implicits whose requires conditions the base weapon fails, once the weapon modifier pool has its requires check
-        return UnlockedWeaponImplicits.corruptionPool();
+        WeaponSpecAPI baseSpec = UnlockedWeaponSpecs.baseSpec(baseWeaponId);
+        return UnlockedWeaponImplicits.corruptionPool().stream().filter(implicit -> WeaponModifierPool.canRollImplicit(implicit, baseSpec)).toList();
     }
 
     @Override
