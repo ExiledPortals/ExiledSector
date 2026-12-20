@@ -1,6 +1,8 @@
 {
     "chart.system.name": "测绘星域",
     "unlockedWeapon.storage.mounted": "已装配于{ship}。",
+    "unlockedWeapon.refit.standard": "标准",
+    "unlockedWeapon.refit.unlocked": "DRM解锁（{count}）",
     "chart.wormhole.outer.name": "虫洞",
     "chart.wormhole.inner.name": "出口虫洞",
     "chart.wormhole.dialog.outer.description": "虫洞稳稳锁定在星图坐标上，另一端固定在一个没有跳跃点的星系。尽管如此，你的领航员仍紧盯着力场读数。",
