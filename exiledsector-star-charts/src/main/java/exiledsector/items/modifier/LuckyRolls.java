@@ -106,7 +106,7 @@ public final class LuckyRolls {
         }
         ItemTraits traits = item.traits() != null ? item.traits() : preview.traits();
         return item.withTraits(new ItemTraits(traits.tier(), traits.quantity(), traits.corruption(), implicits, traits.mirrored(),
-                traits.twiceCorruption()));
+                traits.twiceCorruption(), traits.baseWeaponId()));
     }
 
     private static boolean canVary(Item item, RolledModifier rolled) {
