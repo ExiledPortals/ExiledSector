@@ -7,6 +7,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.effects.NpcFleetLeveller;
+import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcWingSplashPool;
@@ -81,10 +82,12 @@ final class NpcShipWingSplashes {
 
     private List<NpcWingSplashes.Weighted> affordableSplashes(Bay bay, List<FighterWingSpecAPI> candidates, int maxTier) {
         ShipVariantAPI variant = bay.variant();
+        boolean convertedBay = NpcConvertedHangar.isConvertedBay(variant, bay.bayIndex());
         List<NpcWingSplashes.Weighted> affordable = new ArrayList<>();
         NpcWingSplashes.WingToSplash target = new NpcWingSplashes.WingToSplash(bay.fitted(), ordnance.wingCost(bay.fitted(), variant));
         for (NpcWingSplashes.Weighted weighted : NpcWingSplashes.candidatesFor(target, candidates, maxTier, wing -> ordnance.wingCost(wing, variant))) {
-            if (NpcSlotSwap.wingAffordable(ordnance, variant, bay.bayIndex(), weighted.wing())) {
+            boolean withinHangarCap = !convertedBay || NpcConvertedHangar.withinWingCap(weighted.wing(), variant.getHullSpec().getHullSize());
+            if (withinHangarCap && NpcSlotSwap.wingAffordable(ordnance, variant, bay.bayIndex(), weighted.wing())) {
                 affordable.add(weighted);
             }
         }

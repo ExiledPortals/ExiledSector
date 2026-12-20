@@ -49,16 +49,18 @@ public final class NpcBuildIdentity {
     private final Map<NpcDefenceLayer, Float> layerWeights;
     private final NpcRangeBand band;
     private final boolean safetyOverrides;
+    private final boolean convertedHangar;
     private final NpcSupplements supplements;
     private final Map<String, Set<String>> keysByTypeId = new HashMap<>();
 
     private NpcBuildIdentity(Frame frame, Set<NpcWeaponFamily> focusFamilies, Map<NpcDefenceLayer, Float> layerWeights, NpcRangeBand band,
-                             boolean safetyOverrides, NpcSupplements supplements) {
+                             boolean safetyOverrides, boolean convertedHangar, NpcSupplements supplements) {
         this.frame = frame;
         this.focusFamilies = focusFamilies.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(focusFamilies));
         this.layerWeights = Collections.unmodifiableMap(layerWeights.isEmpty() ? Map.of() : new EnumMap<>(layerWeights));
         this.band = band;
         this.safetyOverrides = safetyOverrides;
+        this.convertedHangar = convertedHangar;
         this.supplements = supplements;
     }
 
@@ -72,7 +74,7 @@ public final class NpcBuildIdentity {
         if (frame != Frame.PURE_CARRIER && gunFamily != null) {
             focusFamilies.add(gunFamily);
         }
-        return new NpcBuildIdentity(frame, focusFamilies, Map.of(), NpcRangeBand.NONE, false, NpcSupplements.NONE);
+        return new NpcBuildIdentity(frame, focusFamilies, Map.of(), NpcRangeBand.NONE, false, hullFrame.convertedHangarBays() > 0, NpcSupplements.NONE);
     }
 
     public NpcBuildIdentity withRole(NpcRole role, ShipProfile profile, boolean safetyOverridesBuild, Random random,
@@ -84,9 +86,13 @@ public final class NpcBuildIdentity {
                                      NpcSupplements.Source supplementSource, boolean balancedLayer) {
         NpcRangeBand rangeBand = frame == Frame.PURE_CARRIER ? NpcRangeBand.NONE : safetyOverridesBuild ? NpcRangeBand.CLOSE : NpcRangeBand.LONG;
         NpcBuildIdentity withoutSupplements = new NpcBuildIdentity(frame, focusFamilies, layersFor(profile, role, random, balancedLayer), rangeBand,
-                safetyOverridesBuild, NpcSupplements.NONE);
+                safetyOverridesBuild, convertedHangar, NpcSupplements.NONE);
         NpcSupplements fittedSupplements = supplementSource.supplementsFor(withoutSupplements, role == null ? null : role.id());
-        return new NpcBuildIdentity(frame, focusFamilies, withoutSupplements.layerWeights, rangeBand, safetyOverridesBuild, fittedSupplements);
+        if (convertedHangar && frame == Frame.GUNSHIP) {
+            fittedSupplements = fittedSupplements.with(NpcConvertedHangar.STRIKECRAFT_SUPPLEMENT);
+        }
+        return new NpcBuildIdentity(frame, focusFamilies, withoutSupplements.layerWeights, rangeBand, safetyOverridesBuild, convertedHangar,
+                fittedSupplements);
     }
 
     private static NpcWeaponFamily focusGunFamily(NpcWeaponShare weaponShare, NpcHullFrame hullFrame) {
@@ -140,7 +146,7 @@ public final class NpcBuildIdentity {
     }
 
     private static Frame frameOf(NpcWeaponShare weaponShare, NpcHullFrame hullFrame, boolean hasGuns) {
-        int fighterBays = hullFrame.fighterBays();
+        int fighterBays = hullFrame.carrierBays();
         if (fighterBays <= 0) {
             return Frame.GUNSHIP;
         }
@@ -201,6 +207,10 @@ public final class NpcBuildIdentity {
 
     public boolean safetyOverrides() {
         return safetyOverrides;
+    }
+
+    public boolean convertedHangar() {
+        return convertedHangar;
     }
 
     public NpcSupplements supplements() {
@@ -322,6 +332,7 @@ public final class NpcBuildIdentity {
         layerWeights.keySet().forEach(layer -> layers.add(layer.name().toLowerCase()));
         String bandText = band == NpcRangeBand.NONE ? "no band" : band.name().toLowerCase();
         return frame.name().toLowerCase() + " " + (focusFamilies.isEmpty() ? "no focus" : focus) + " / " + layers + " / " + bandText
-                + (safetyOverrides ? " / safety overrides" : "") + (supplements.isEmpty() ? "" : " / supplements " + supplements.describe());
+                + (safetyOverrides ? " / safety overrides" : "") + (convertedHangar ? " / converted hangar" : "")
+                + (supplements.isEmpty() ? "" : " / supplements " + supplements.describe());
     }
 }

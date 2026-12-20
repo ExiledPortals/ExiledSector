@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.identity;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -27,6 +28,12 @@ public record NpcSupplements(List<Supplement> supplements, float shareCap) {
 
     public NpcSupplements {
         supplements = supplements == null ? List.of() : List.copyOf(supplements);
+    }
+
+    public NpcSupplements with(Supplement addedSupplement) {
+        List<Supplement> withAdded = new ArrayList<>(supplements);
+        withAdded.add(addedSupplement);
+        return new NpcSupplements(withAdded, shareCap);
     }
 
     public boolean isEmpty() {

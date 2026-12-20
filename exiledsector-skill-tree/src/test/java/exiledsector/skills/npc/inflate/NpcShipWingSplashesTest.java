@@ -7,11 +7,13 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.TestCsv;
+import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashStops;
@@ -58,6 +60,9 @@ class NpcShipWingSplashesTest {
     private final FighterWingSpecAPI foreignBomber = bomber("foreign_bomber", 12f);
     private final FighterWingSpecAPI otherForeignBomber = bomber("other_foreign_bomber", 13f);
     private final FighterWingSpecAPI dearForeignBomber = bomber("dear_foreign_bomber", 20f);
+    private final FighterWingSpecAPI hangarInterceptor = interceptor("hangar_interceptor", 4f);
+    private final FighterWingSpecAPI cheapForeignInterceptor = interceptor("cheap_foreign_interceptor", 5f);
+    private final FighterWingSpecAPI dearForeignInterceptor = interceptor("dear_foreign_interceptor", 5.5f);
 
     private static final class BudgetOrdnance implements NpcOrdnance {
 
@@ -85,14 +90,23 @@ class NpcShipWingSplashesTest {
                 .put(rate(NpcSplashRates.FLEET_TYPE_PREFIX + HALF_SPLASH, "0.5"))
                 .put(rate(NpcSplashRates.FLEET_TYPE_PREFIX + NEVER_SPLASH, "0")));
         TestCsv.serve(game.settings(), NpcSplashStops.WING_COLUMN, NpcSplashStops.WING_DATA_PATH, new JSONArray());
-        game.fighterWings(knownBomber, knownFighter, builtInBomber, foreignBomber, otherForeignBomber, dearForeignBomber);
+        game.fighterWings(knownBomber, knownFighter, builtInBomber, foreignBomber, otherForeignBomber, dearForeignBomber, hangarInterceptor,
+                cheapForeignInterceptor, dearForeignInterceptor);
         FactionSpecAPI otherFaction = mock(FactionSpecAPI.class);
         when(otherFaction.getId()).thenReturn("other_faction");
-        Set<String> otherKnownWingIds = Set.of(foreignBomber.getId(), otherForeignBomber.getId(), dearForeignBomber.getId());
+        Set<String> otherKnownWingIds = Set.of(foreignBomber.getId(), otherForeignBomber.getId(), dearForeignBomber.getId(),
+                cheapForeignInterceptor.getId(), dearForeignInterceptor.getId());
         when(otherFaction.getKnownFighters()).thenReturn(otherKnownWingIds);
         List<FactionSpecAPI> factionSpecs = List.of(otherFaction);
         when(game.settings().getAllFactionSpecs()).thenReturn(factionSpecs);
         NpcSplashes.load();
+        TestCsv.serve(game.settings(), NpcConvertedHangar.HULL_SIZE_COLUMN, NpcConvertedHangar.DATA_PATH, new JSONArray().put(new JSONObject()
+                .put(NpcConvertedHangar.HULL_SIZE_COLUMN, "DESTROYER").put("wing_op_cap", "5").put("chance_per_lean", "0")));
+        NpcConvertedHangar.load();
+    }
+
+    private static FighterWingSpecAPI interceptor(String wingId, float opCost) {
+        return TestWingSpec.wing(wingId).role(WingRole.INTERCEPTOR).opCost(opCost).tier(1).build();
     }
 
     private static JSONObject rate(String source, String shipChance) throws Exception {
@@ -210,5 +224,22 @@ class NpcShipWingSplashesTest {
             }
         }
         assertTrue(splashedShips > 0 && keptShips > 0, "splashed " + splashedShips + " kept " + keptShips);
+    }
+    @Test
+    void aConvertedHangarBaySplashesOnlyToWingsWithinTheHangarCap() {
+        Set<String> splashedWingIds = new LinkedHashSet<>();
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            String fleetId = "hangar-fleet-" + seed;
+            ShipHullSpecAPI hullSpec = TestHullSpec.hullSpec().hullSize(HullSize.DESTROYER).ordnancePoints(ROOMY_ORDNANCE_POINTS).build();
+            ShipVariantAPI variant = TestVariant.variant().hullSpec(hullSpec).mods(HullMods.CONVERTED_HANGAR).tags(NpcConvertedHangar.VARIANT_TAG)
+                    .wings(hangarInterceptor.getId()).build();
+            FleetMemberAPI member = TestMember.member(fleetId + "_0").shipName("ISS hangar").hullSize(HullSize.DESTROYER).hullSpec(hullSpec)
+                    .variant(variant).build();
+            CampaignFleetAPI fleet = fleet(fleetId, ALWAYS_SPLASH, List.of(member));
+            new NpcShipWingSplashes(fleet, NpcBuildQuality.FACTION, new BudgetOrdnance()).place(List.of(member), fleet.getFaction(), 1f, null);
+            splashedWingIds.add(variant.getWingId(0));
+        }
+
+        assertEquals(Set.of(cheapForeignInterceptor.getId()), splashedWingIds);
     }
 }

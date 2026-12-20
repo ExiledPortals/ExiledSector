@@ -100,6 +100,7 @@ import exiledsector.loot.MarketStock;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.npc.elite.NpcEliteAuraTable;
+import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
@@ -244,6 +245,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcSynergies.load();
         NpcRoles.load();
         NpcFleetThemes.load();
+        NpcConvertedHangar.load();
         NpcEliteAuraTable.load();
         NpcLevelCaps.load();
         NpcJobs.load();

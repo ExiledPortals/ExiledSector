@@ -12,16 +12,22 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
+import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.TestCsv;
+import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
+import exiledsector.testkit.TestWingSpec;
 import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -216,5 +222,31 @@ class NpcFleetInflaterAutofitTest {
             fits.add(variant.getHullVariantId() + " " + new ArrayList<>(variant.getHullMods()) + " " + new ArrayList<>(variant.getSMods()));
         }
         return fits;
+    }
+    @Test
+    void aConvertedHangarDecidedBeforeTheFitHoldsACheapWingThroughTheAutofit() throws Exception {
+        ShipHullSpecAPI destroyerHull = TestHullSpec.hullSpec().hullSize(HullSize.DESTROYER).ordnancePoints(60).build();
+        FleetMemberAPI member = TestMember.member("m1").shipName("ISS m1").hullSize(HullSize.DESTROYER).hullSpec(destroyerHull)
+                .variant(TestVariant.variant().hullSpec(destroyerHull).build()).build();
+        CampaignFleetAPI fleet = fleetOf(member);
+        FighterWingSpecAPI talon = TestWingSpec.wing("talon_wing").role(WingRole.INTERCEPTOR).opCost(2f).tier(0).build();
+        FighterWingSpecAPI dagger = TestWingSpec.wing("dagger_wing").role(WingRole.BOMBER).opCost(18f).tier(2).build();
+        game.fighterWings(talon, dagger);
+        Set<String> knownWingIds = new LinkedHashSet<>(List.of(talon.getId(), dagger.getId()));
+        when(fleet.getFaction().getKnownFighters()).thenReturn(knownWingIds);
+        hullMod(HullMods.CONVERTED_HANGAR);
+        TestCsv.serve(game.settings(), "faction", NpcFocus.FACTION_PATH, new JSONArray().put(new JSONObject()
+                .put("faction", fleet.getFaction().getId()).put("focus", "strikecraft:2")));
+        NpcFocus.load();
+        TestCsv.serve(game.settings(), NpcConvertedHangar.HULL_SIZE_COLUMN, NpcConvertedHangar.DATA_PATH, new JSONArray().put(new JSONObject()
+                .put(NpcConvertedHangar.HULL_SIZE_COLUMN, "DESTROYER").put("wing_op_cap", "6").put("chance_per_lean", "1")));
+        NpcConvertedHangar.load();
+
+        new NpcFleetInflater(params(1L, 0)).inflate(fleet);
+
+        ShipVariantAPI fitted = member.getVariant();
+        assertTrue(fitted.hasHullMod(HullMods.CONVERTED_HANGAR), fitted.getHullMods().toString());
+        assertTrue(NpcConvertedHangar.carries(fitted));
+        assertEquals(talon.getId(), fitted.getWingId(0));
     }
 }

@@ -258,7 +258,7 @@ class VanillaSplashSampleTest {
             FleetMemberAPI member = TestMember.member(fleetRow[0] + fleetIndex + "_" + shipIndex).shipName("ISS " + fleetIndex + " " + shipIndex)
                     .hullSpec(template.getHullSpec()).variant(fitted).build();
             members.add(member);
-            shipFits.add(new NpcWeaponStep.ShipFit(member, template, null, null, false));
+            shipFits.add(new NpcWeaponStep.ShipFit(member, template, null, null, false, false));
         }
         CampaignFleetAPI fleet = TestFleet.fleet().faction(fleetRow[0]).members(members.toArray(FleetMemberAPI[]::new)).build();
         when(fleet.getId()).thenReturn(fleetRow[0] + "_" + fleetRow[1] + "_" + fleetIndex);
@@ -311,7 +311,7 @@ class VanillaSplashSampleTest {
                 ShipVariantAPI fitted = template.clone();
                 ordnance.register(fitted);
                 FleetMemberAPI member = TestMember.member(stock.variantId() + seed).hullSpec(template.getHullSpec()).variant(fitted).build();
-                NpcWeaponStep.ShipFit shipFit = new NpcWeaponStep.ShipFit(member, template, null, null, false);
+                NpcWeaponStep.ShipFit shipFit = new NpcWeaponStep.ShipFit(member, template, null, null, false, false);
                 tried++;
                 boolean splashedShip = splashes.splashShip(shipFit, pool.candidates(), NpcSplashRates.HIGHEST_TIER,
                         Seeds.random(stock.variantId() + "|" + seed));

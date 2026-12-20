@@ -10,6 +10,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.util.ListMap;
+import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.EnumMap;
@@ -20,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterBays, boolean stockSafetyOverrides,
-                           Map<WeaponType, Float> slotWeightByType) {
+                           Map<WeaponType, Float> slotWeightByType, int convertedHangarBays) {
 
     private static final Map<String, Boolean> STOCK_SAFETY_OVERRIDES_BY_HULL = new HashMap<>();
     private static final Set<WeaponType> NOT_MOUNTS = EnumSet.of(WeaponType.DECORATIVE, WeaponType.SYSTEM, WeaponType.STATION_MODULE,
@@ -32,6 +33,15 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
 
     public NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterBays, boolean stockSafetyOverrides) {
         this(carrierHint, combatHint, fighterBays, stockSafetyOverrides, Map.of());
+    }
+
+    public NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterBays, boolean stockSafetyOverrides,
+                        Map<WeaponType, Float> slotWeightByType) {
+        this(carrierHint, combatHint, fighterBays, stockSafetyOverrides, slotWeightByType, 0);
+    }
+
+    public int carrierBays() {
+        return Math.max(0, fighterBays - convertedHangarBays);
     }
 
     public static NpcHullFrame of(ShipProfile profile) {
@@ -61,7 +71,10 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
         if (!profile.station()) {
             addModuleSlotWeights(slotWeightByType, member.getVariant());
         }
-        return new NpcHullFrame(carrierHint, combatHint, fighterBays, stockVariantsMostlyCarrySafetyOverrides(hullSpec), slotWeightByType);
+        int convertedHangarBays = NpcConvertedHangar.carries(member.getVariant()) && hullSpec != null
+                ? Math.max(0, profile.fighterBays() - hullSpec.getFighterBays()) : 0;
+        return new NpcHullFrame(carrierHint, combatHint, fighterBays, stockVariantsMostlyCarrySafetyOverrides(hullSpec), slotWeightByType,
+                convertedHangarBays);
     }
 
     private static void addModuleSlotWeights(Map<WeaponType, Float> slotWeightByType, ShipVariantAPI variant) {
@@ -103,7 +116,7 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
         return moduleBays;
     }
 
-    private static boolean stockVariantsMostlyCarrySafetyOverrides(ShipHullSpecAPI hullSpec) {
+    public static boolean stockVariantsMostlyCarrySafetyOverrides(ShipHullSpecAPI hullSpec) {
         SettingsAPI settings = Global.getSettings();
         if (hullSpec == null || settings == null) {
             return false;

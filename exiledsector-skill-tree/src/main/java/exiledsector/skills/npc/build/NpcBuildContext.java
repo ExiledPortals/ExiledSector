@@ -8,16 +8,19 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.npc.elite.NpcAuraReservation;
 import exiledsector.skills.npc.elite.NpcCriticalStrikeNodes;
 import exiledsector.skills.npc.elite.NpcEliteModifiers;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
+import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
@@ -222,7 +225,20 @@ final class NpcBuildContext {
                 || reservationCannotCarry(type) || identity.lacksLayerFor(type)) {
             return true;
         }
-        return neverTakenByType.computeIfAbsent(type, candidateType -> NpcNodeTags.neverTakenBy(candidateType, profile, weaponShare));
+        return neverTakenByType.computeIfAbsent(type, candidateType -> NpcNodeTags.neverTakenBy(candidateType, profile, weaponShare)
+                || removesTheBaysOfAStrikecraftFocus(candidateType));
+    }
+
+    private boolean removesTheBaysOfAStrikecraftFocus(SkillType type) {
+        if (!identity.focusFamilies().contains(NpcWeaponFamily.STRIKECRAFT)) {
+            return false;
+        }
+        for (SkillTypeEffect effect : type.getEffects()) {
+            if (effect.effect() == FighterSkillEffect.REMOVE_ALL_FIGHTER_BAYS) {
+                return true;
+            }
+        }
+        return false;
     }
 
     boolean isLockedWormhole(SkillType type) {
