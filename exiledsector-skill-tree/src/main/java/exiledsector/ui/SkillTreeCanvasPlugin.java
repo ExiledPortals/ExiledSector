@@ -448,7 +448,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private boolean volumeCompassWanted(CanvasMode mode) {
-        return mode == CanvasMode.TREE && !tutorial.isRunning() && !treeSession.isChoicePickerOpen() && socketPlacement.placingItem() == null
+        return mode.showsVolumeCompass() && !tutorial.isRunning() && !treeSession.isChoicePickerOpen() && socketPlacement.placingItem() == null
                 && !socketPlacement.isFanOpen() && VolumeCompass.altHeld();
     }
 
