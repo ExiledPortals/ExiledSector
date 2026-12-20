@@ -40,6 +40,12 @@ A scenario with a `"newGame"` object starts a new game instead of loading a save
 .\tools\harness\run-harness.ps1 -Scenario tools\harness\examples\npc-fleet-battles.json -TimeoutSeconds 5400 -Record
 ```
 
+`examples\npc-fleet-battles-wide.json` films the Hegemony and Tri-Tachyon battles of that suite with `watchBattle` instead of `followShip`, so the zoomed-out camera keeps every ship of both sides in frame. It records damage under `data.<faction>_battle` for at most 300 seconds and cuts one clip per case with `-Record`:
+
+```powershell
+.\tools\harness\run-harness.ps1 -Scenario tools\harness\examples\npc-fleet-battles-wide.json -TimeoutSeconds 1800 -Record
+```
+
 ## Scenario
 
 ```json
@@ -87,6 +93,7 @@ A scenario with a `"newGame"` object starts a new game instead of loading a save
 | `expectPhased` | `ship` (`player`, `enemy`, a hull id, a variant id or a ship name), `phased` (true), `seconds` of real time (2) | the ship was in that phase state on every unpaused frame sampled over that time |
 | `speed` | `mult` | combat time runs at that multiple; `1` resets it |
 | `followShip` | `ship`, as for `expectPhased` (`player` by default), or `ally` (the first fighting ship on the player's side other than the player ship); `zoom` (the current zoom) | the combat camera locks onto that ship at that zoom, ignoring the mouse; when it dies the camera moves to the next ship the selector matches, and lets go when none is left or the combat ends |
+| `watchBattle` | `minZoom` and `maxZoom` (the game's `minCombatZoom` and `maxCombatZoom` settings, 0.5 and 2 in vanilla), `margin` in world units kept free around the ships (600), `easeSeconds` (1) | some ship is fighting; from then on the combat camera, ignoring the mouse, keeps every live ship of both sides in frame (fighters and a sidelined player ship aside), centred on them and zoomed to fit within the zoom range, easing toward each new framing, and lets go when the combat ends or no ship is left |
 | `recordStats` | `ship`: `player` (default), `enemy`, a hull id, a variant id or a ship name; `name` | the ship's modified stats, dynamic stats included as `dynamic:<key>`, with each mod by source, its affinity totals, variant tags and whether a module finds its parent, are in `results.json` under `data.<name>` |
 | `expectStatMod` | `ship`, as for `recordStats`; `source` (the start of a modifier source id, such as `exiledSector_officerSkill_`), `stat` (one stat name as `recordStats` writes it, any by default), `present` (true) | the ship has (or, with `present` false, has no) modifier whose source starts with `source`, on that stat when `stat` is set |
 | `recordDamage` | `name` (`damage`), `seconds` of combat time (20), `untilNoEnemies`, `untilOneSideLeft`, `minEnemyDamage` (0) | the time is up, no enemy is left (with either flag) or no ship on the player's side is left besides a sidelined player ship (with `untilOneSideLeft`), and the enemy side took at least `minEnemyDamage`; hull, armor, shield and EMP damage per side and per ship go under `data.<name>` |

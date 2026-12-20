@@ -1,0 +1,50 @@
+{
+  "groups": [
+    {"id": "npc_fleet_battles_wide", "setup": [{"step": "wait", "frames": 5}], "cases": [
+      {"id": "hegemony", "steps": [
+        {"step": "clearFleets", "radius": 3000},
+        {"step": "pipelineFleet", "faction": "hegemony", "quality": "faction", "level": 25},
+        {"step": "pipelineFleet", "faction": "hegemony", "vanilla": true},
+        {"step": "simulate", "ship": "flagship"},
+        {"step": "wait", "frames": 30},
+        {"step": "spawnFleet", "fleet": "pipeline", "side": "ally", "sidelinePlayer": true},
+        {"step": "spawnFleet", "fleet": "vanilla", "side": "enemy", "sidelinePlayer": true},
+        {"step": "showcase"},
+        {"step": "watchBattle"},
+        {"step": "startClip", "name": "npc_fleet_battle_wide_hegemony"},
+        {"step": "speed", "mult": 2},
+        {"step": "wait", "seconds": 2},
+        {"step": "screenshot", "name": "hegemony_wide_battle_start"},
+        {"step": "recordDamage", "name": "hegemony_battle", "seconds": 300, "untilOneSideLeft": true},
+        {"step": "screenshot", "name": "hegemony_wide_battle_end"},
+        {"step": "endClip"},
+        {"step": "wait", "seconds": 2},
+        {"step": "endSimulation"},
+        {"step": "wait", "frames": 30},
+        {"step": "clearFleets", "radius": 3000}
+      ]},
+      {"id": "tritachyon", "steps": [
+        {"step": "clearFleets", "radius": 3000},
+        {"step": "pipelineFleet", "faction": "tritachyon", "quality": "faction", "level": 25},
+        {"step": "pipelineFleet", "faction": "tritachyon", "vanilla": true},
+        {"step": "simulate", "ship": "flagship"},
+        {"step": "wait", "frames": 30},
+        {"step": "spawnFleet", "fleet": "pipeline", "side": "ally", "sidelinePlayer": true},
+        {"step": "spawnFleet", "fleet": "vanilla", "side": "enemy", "sidelinePlayer": true},
+        {"step": "showcase"},
+        {"step": "watchBattle"},
+        {"step": "startClip", "name": "npc_fleet_battle_wide_tritachyon"},
+        {"step": "speed", "mult": 2},
+        {"step": "wait", "seconds": 2},
+        {"step": "screenshot", "name": "tritachyon_wide_battle_start"},
+        {"step": "recordDamage", "name": "tritachyon_battle", "seconds": 300, "untilOneSideLeft": true},
+        {"step": "screenshot", "name": "tritachyon_wide_battle_end"},
+        {"step": "endClip"},
+        {"step": "wait", "seconds": 2},
+        {"step": "endSimulation"},
+        {"step": "wait", "frames": 30},
+        {"step": "clearFleets", "radius": 3000}
+      ]}
+    ]}
+  ]
+}

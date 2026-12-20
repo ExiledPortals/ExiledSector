@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSetup newGame, List<String> skippedCases) {
 
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
-            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, pipelineFleet, spawnFleet, autopilot, followShip, expectPhased, speed, recordStats, recordDamage, recordModules, recordHelixBeams, recordPhaseReactions, endSimulation, "
+            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, pipelineFleet, spawnFleet, autopilot, followShip, watchBattle, expectPhased, speed, recordStats, recordDamage, recordModules, recordHelixBeams, recordPhaseReactions, endSimulation, "
             + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, grantNodes, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
             + "expectPhasedPlanet";
     static final int DEFAULT_COLONY_SIZE = 4;
@@ -78,6 +78,9 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "autopilot" -> new AutopilotStep(step.optBoolean("on", true));
             case "speed" -> new SpeedStep((float) step.getDouble("mult"));
             case "followShip" -> new FollowShipStep(step.optString("ship", CombatShips.PLAYER), (float) step.optDouble("zoom", FollowShipStep.KEEP_ZOOM));
+            case "watchBattle" -> new WatchBattleStep((float) step.optDouble("minZoom", WatchBattleStep.ENGINE_ZOOM_LIMIT),
+                    (float) step.optDouble("maxZoom", WatchBattleStep.ENGINE_ZOOM_LIMIT), (float) step.optDouble("margin", WatchBattleStep.DEFAULT_MARGIN),
+                    (float) step.optDouble("easeSeconds", WatchBattleStep.DEFAULT_EASE_SECONDS));
             case "recordStats" -> {
                 String shipSelector = step.optString("ship", CombatShips.PLAYER);
                 yield new RecordStatsStep(shipSelector, step.optString("name", "stats_" + shipSelector));

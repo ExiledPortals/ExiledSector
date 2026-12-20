@@ -55,6 +55,8 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"Vanilla\"}", "spawnFleet vanilla for the enemy side"),
                 Arguments.of("{\"step\": \"recordDamage\", \"name\": \"battle\", \"seconds\": 300, \"untilOneSideLeft\": true}", "recordDamage battle for 300.0 combat s or until one side has no ships left"),
                 Arguments.of("{\"step\": \"followShip\", \"ship\": \"ally\", \"zoom\": 3}", "followShip ally at zoom 3.0"),
+                Arguments.of("{\"step\": \"watchBattle\"}", "watchBattle"),
+                Arguments.of("{\"step\": \"watchBattle\", \"minZoom\": 1, \"maxZoom\": 3, \"margin\": 400}", "watchBattle from zoom 1.0 up to zoom 3.0"),
                 Arguments.of("{\"step\": \"endSimulation\"}", "endSimulation"),
                 Arguments.of("{\"step\": \"addShip\", \"variant\": \"astral_Elite\", \"name\": \"ISS Aldebaran Rising\", \"weapons\": {\"WS 001\": \"harpoon\"}, \"wings\": [\"dagger_wing\"], \"hullMods\": [\"eccm\"], \"flagship\": true, \"replaceFleet\": true}", "addShip 1 astral_Elite as ISS Aldebaran Rising (flagship)"),
                 Arguments.of("{\"step\": \"levelShip\", \"ship\": \"0\", \"level\": 15}", "levelShip 0 to 15"),
