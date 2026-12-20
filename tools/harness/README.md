@@ -91,7 +91,7 @@ A scenario with a `"newGame"` object starts a new game instead of loading a save
 | `dumpUi` | | always; lists the shown buttons and custom panels of the core tab and dialog, with their text or custom data, centre and size, to find `moveMouse` targets |
 | `screenshot` | `name` | the frame was saved as `screenshots\<name>.png` |
 | `expectScreen` | `name`: `atlas`, `atlasTree`, `skillTree`, `craftingBench`, a screen class name or `none` | the top Exiled Sector screen matches |
-| `expectNoErrors` | | no ERROR log line since the last error check |
+| `expectNoErrors` | | no ERROR log line since the last error check; other mods' known noise listed in `HarnessLog.TOLERATED_ERRORS` (by logger and exact message) isn't counted and shows as `errorsTolerated` in `results.json` |
 | `ignoreErrorsSoFar` | | always; later error checks skip earlier errors |
 | `expectLog` | `contains`, `withinSeconds` (10) | a log line since the suite case started (since launch outside a suite) contains the text |
 | `simulate` | `ship`, as for `openSkillTree` | the refit screen ran the combat simulator on that ship and its opponent picker is closed |

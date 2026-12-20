@@ -12,11 +12,21 @@ final class HarnessLog extends AppenderSkeleton {
 
     static final int MAX_KEPT_LINES = 50_000;
     static final int MAX_KEPT_ERRORS = 5_000;
+    static final List<ToleratedError> TOLERATED_ERRORS = List.of(new ToleratedError("lunalib.lunaSettings.LunaSettings",
+            "LunaSettings: Value enableFullExplosionEffects of type String not found in JSONObject (ModID: shaderLib)"));
+
+    record ToleratedError(String loggerName, String message) {
+
+        boolean matches(LoggingEvent event) {
+            return loggerName.equals(event.getLoggerName()) && message.equals(event.getRenderedMessage());
+        }
+    }
 
     private final List<String> keptLines = new ArrayList<>();
     private final List<String> errors = new ArrayList<>();
     private int droppedLineCount;
     private int errorCount;
+    private int toleratedErrorCount;
 
     @Override
     protected void append(LoggingEvent event) {
@@ -27,11 +37,16 @@ final class HarnessLog extends AppenderSkeleton {
             droppedLineCount += dropped;
         }
         keptLines.add(line);
-        if (event.getLevel().isGreaterOrEqual(Level.ERROR)) {
-            errorCount++;
-            if (errors.size() < MAX_KEPT_ERRORS) {
-                errors.add(line);
-            }
+        if (!event.getLevel().isGreaterOrEqual(Level.ERROR)) {
+            return;
+        }
+        if (TOLERATED_ERRORS.stream().anyMatch(tolerated -> tolerated.matches(event))) {
+            toleratedErrorCount++;
+            return;
+        }
+        errorCount++;
+        if (errors.size() < MAX_KEPT_ERRORS) {
+            errors.add(line);
         }
     }
 
@@ -47,6 +62,10 @@ final class HarnessLog extends AppenderSkeleton {
 
     synchronized int errorCount() {
         return errorCount;
+    }
+
+    synchronized int toleratedErrorCount() {
+        return toleratedErrorCount;
     }
 
     synchronized List<String> errorsFrom(int firstError) {

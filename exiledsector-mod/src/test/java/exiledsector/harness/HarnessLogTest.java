@@ -41,6 +41,24 @@ class HarnessLogTest {
     }
 
     @Test
+    void onlyTheToleratedForeignSettingsErrorIsLeftOutOfTheErrors() {
+        Logger lunaSettings = Logger.getLogger("lunalib.lunaSettings.LunaSettings");
+        String toleratedMessage = "LunaSettings: Value enableFullExplosionEffects of type String not found in JSONObject (ModID: shaderLib)";
+        String otherSettingMessage = "LunaSettings: Value exiledSector_npcTrees of type Boolean not found in JSONObject (ModID: exiledSector)";
+        HarnessLog log = new HarnessLog();
+        log.doAppend(new LoggingEvent(Logger.class.getName(), lunaSettings, Level.ERROR, toleratedMessage, null));
+        log.doAppend(new LoggingEvent(Logger.class.getName(), lunaSettings, Level.ERROR, toleratedMessage, null));
+        log.doAppend(new LoggingEvent(Logger.class.getName(), lunaSettings, Level.ERROR, otherSettingMessage, null));
+        log.doAppend(event(Level.ERROR, toleratedMessage));
+
+        assertEquals(4, log.lineCount());
+        assertEquals(2, log.toleratedErrorCount());
+        assertEquals(2, log.errorCount());
+        assertEquals(List.of("ERROR lunalib.lunaSettings.LunaSettings - " + otherSettingMessage, "ERROR exiledsector.Source - " + toleratedMessage),
+                log.errorsFrom(0));
+    }
+
+    @Test
     void searchesStartAtTheGivenLine() {
         HarnessLog log = new HarnessLog();
         log.doAppend(event(Level.INFO, "[perf] Atlas opened 1"));
