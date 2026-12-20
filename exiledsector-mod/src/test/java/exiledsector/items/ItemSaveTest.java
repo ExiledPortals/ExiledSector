@@ -3,7 +3,7 @@ package exiledsector.items;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.TestCsv;
 import exiledsector.TestSaves;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.FrozenName;
@@ -46,7 +46,7 @@ class ItemSaveTest {
         HullItemRows.registerMilitary();
         String resaved = TestSaves.withItemAliases().toXML(restored);
         assertTrue(resaved.startsWith("<exiledSector.Socketable>"), resaved);
-        assertEquals(HullItem.class, TestSaves.withItemAliases().fromXML(resaved).getClass());
+        assertEquals(SectionItem.class, TestSaves.withItemAliases().fromXML(resaved).getClass());
     }
 
     @Test
@@ -74,7 +74,7 @@ class ItemSaveTest {
         assertTrue(xml.contains("<exiledSector.SocketableStore>") && xml.contains("<exiledSector.HullItem>") && xml.contains("<exiledSector.RolledEffect>"), xml);
         assertFalse(xml.contains("exiledsector.socketables"), xml);
         Item restored = loaded.owned().get(0);
-        assertEquals(ItemKind.BRIDGE, restored.kind());
+        assertEquals(HullItemType.BRIDGE, restored.hullItemType());
         assertEquals(saved.id(), restored.id());
         assertEquals(RolledModifier.lines(saved.explicits()), RolledModifier.lines(restored.explicits()));
         assertEquals(99L, restored.seed());
@@ -107,9 +107,9 @@ class ItemSaveTest {
 
         assertTrue(unresolvedXml.contains("<" + ItemSaveAliases.UNRESOLVED_ITEM_ALIAS + ">"), unresolvedXml);
         Item restored = loaded.owned().get(0);
-        assertEquals(HullItem.class, restored.getClass());
+        assertEquals(SectionItem.class, restored.getClass());
         assertEquals(RolledModifier.lines(saved.explicits()), RolledModifier.lines(restored.explicits()));
-        assertEquals(ItemKind.BRIDGE, restored.kind());
+        assertEquals(HullItemType.BRIDGE, restored.hullItemType());
         assertTrue(TestSaves.withItemAliases().toXML(loaded).contains("<exiledSector.HullItem>"));
     }
 

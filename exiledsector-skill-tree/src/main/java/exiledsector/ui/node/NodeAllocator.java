@@ -15,6 +15,9 @@ import exiledsector.effects.PhantomConflictWatch;
 import exiledsector.effects.PlayerShipFacts;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.i18n.Translation;
+import exiledsector.items.Item;
+import exiledsector.items.ItemStore;
+import exiledsector.items.custody.SocketCustody;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.HullForms;
@@ -33,14 +36,16 @@ import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipOpBudget;
 import exiledsector.skills.progression.SkillNodeOpCost;
+import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.ui.refit.ShipEditSession;
 
@@ -71,6 +76,7 @@ final class NodeAllocator {
         private final RefusalDescriber describer;
         private final Map<String, String> reasonsByKey = new HashMap<>();
         private final Map<String, List<NodeGrantStatus>> grantStatusesBySocketId = new HashMap<>();
+        private final Map<String, String> shownGhostItemIdsBySocketId = new HashMap<>();
 
         Snapshot(ShipSkillData skillData, ShipOpBudget opBudget, int statsRevision, Set<String> hiddenNodeIds, Set<String> concealedNodeIds,
                  AllocationCheck gate, RefusalDescriber describer) {
@@ -126,6 +132,20 @@ final class NodeAllocator {
 
         boolean isConcealed(SkillNode node) {
             return concealedNodeIds.contains(node.getId());
+        }
+
+        Item ghostItem(SkillNode socket) {
+            String socketId = socket.getId();
+            if (socket.getType().getTier() != SkillTier.SOCKET || skillData.isAllocated(socketId) || skillData.getGhostedItem(socketId) == null) {
+                return null;
+            }
+            String itemId = shownGhostItemIdsBySocketId.computeIfAbsent(socketId, id -> shownGhostItemId(skillData.getGhostedItem(id)));
+            return itemId.isEmpty() ? null : ItemStore.lookup(itemId);
+        }
+
+        private static String shownGhostItemId(String ghostedItemId) {
+            Item item = ItemStore.lookup(ghostedItemId);
+            return item == null || SocketCustody.isInstalled(item) ? "" : ghostedItemId;
         }
 
         boolean isCurrent(ShipSkillData currentData) {
@@ -226,6 +246,10 @@ final class NodeAllocator {
 
     String shipId() {
         return fleetMember.getId();
+    }
+
+    ShipProfile currentFit() {
+        return shipEdit.currentFit();
     }
 
     int opCostPerNode() {
@@ -384,7 +408,12 @@ final class NodeAllocator {
         }
         releaseStranded(skillData, reachableBefore);
         ShipTrees.openAnchorWormholes(skillData, ShipLevelConfig.maxAllocatedNodes());
+        ShipSkillDataManager.all().values().forEach(shipData -> shipData.forgetGhostsOf(itemId));
         return changed(true);
+    }
+
+    boolean clearGhost(SkillNode socket) {
+        return changed(data().clearGhostedItem(socket.getId()) != null);
     }
 
     boolean unsocketItem(SkillNode node) {

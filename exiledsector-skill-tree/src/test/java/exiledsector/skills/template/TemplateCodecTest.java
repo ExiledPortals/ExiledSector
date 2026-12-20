@@ -1,6 +1,8 @@
 package exiledsector.skills.template;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.TestTrees;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -52,6 +54,17 @@ class TemplateCodecTest {
 
         assertEquals(withAnchor, TemplateCodec.decode(TemplateCodec.toJson(withAnchor).toString()));
         assertEquals(Map.of(), TemplateCodec.decode(TemplateCodec.toJson(TEMPLATE).toString()).anchorsBySocket());
+    }
+
+    @Test
+    void anAnchorPlannedForASubroutineSocketIsDroppedWhileOneForAStableLocationStays() {
+        TestTrees.node("socket_1", SkillTier.SOCKET);
+        TestTrees.node("stable_1", SkillTier.STABLE_LOCATION);
+        SkillTreeTemplate planned = new SkillTreeTemplate("id-4", "Old", "root_midline_1", null,
+                List.of(new TemplateStep("socket_1", null), new TemplateStep("stable_1", null)),
+                Map.of("socket_1", "wormhole_anchor_abyss", "stable_1", "wormhole_anchor_hegemony"), Set.of());
+
+        assertEquals(Map.of("stable_1", "wormhole_anchor_hegemony"), TemplateCodec.decode(TemplateCodec.toJson(planned).toString()).anchorsBySocket());
     }
 
     @Test

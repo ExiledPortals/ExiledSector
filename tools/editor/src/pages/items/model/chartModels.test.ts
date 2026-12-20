@@ -30,9 +30,9 @@ import { testVocabulary } from '../../../test/testVocabulary.ts';
 const vocabulary = testVocabulary({
   effects: [{ name: 'HULL_MULT', statMode: 'MULT', lowerIsBetter: false }],
   itemTypes: ['subroutine', 'hull_item', 'star_chart'],
-  itemKinds: [
-    { id: 'subroutine', type: 'subroutine' },
-    { id: 'bridge', type: 'hull_item' },
+  hullItemTypes: [
+    { id: 'subroutine', section: false },
+    { id: 'bridge', section: true },
   ],
   itemUnlocks: ['defeated_ziggurat'],
   clearedChartTierPrefix: 'cleared_chart_tier_',

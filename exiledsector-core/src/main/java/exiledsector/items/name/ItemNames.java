@@ -1,7 +1,7 @@
 package exiledsector.items.name;
 
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemModifiers;
@@ -98,16 +98,17 @@ public final class ItemNames {
         return definitionWords == null && definition.type() != null ? TYPE_WORDS.get(definition.type()) : definitionWords;
     }
 
-    public static ItemName render(ItemDefinition definition, ItemKind kind, List<RolledModifier> modifiers, FrozenName frozen) {
+    public static ItemName render(ItemDefinition definition, List<RolledModifier> modifiers, FrozenName frozen) {
         ItemRarity rarity = AffixLayout.rarityFor(definition, modifiers.size());
         if (definition == null) {
             return new ItemName(Translation.text("socketable.unknown"), null, rarity);
         }
         FrozenName nameParts = frozen == null ? FrozenName.NONE : frozen;
+        HullItemType hullItemType = definition.hullItemType();
         return switch (rarity) {
-            case UNIQUE -> new ItemName(definition.displayName(), kind != null && kind.fitsSection() ? kind.displayName() : null, rarity);
+            case UNIQUE -> new ItemName(definition.displayName(), hullItemType != null && hullItemType.isSection() ? hullItemType.displayName() : null, rarity);
             case COMMON -> {
-                String commonText = commonName(definition, kind, modifiers, frozen);
+                String commonText = commonName(definition, modifiers, frozen);
                 boolean plainName = commonText.equals(definition.displayName());
                 yield new ItemName(commonText, plainName ? null : definition.displayName(), rarity);
             }
@@ -119,7 +120,7 @@ public final class ItemNames {
         };
     }
 
-    private static String commonName(ItemDefinition definition, ItemKind kind, List<RolledModifier> modifiers, FrozenName frozen) {
+    private static String commonName(ItemDefinition definition, List<RolledModifier> modifiers, FrozenName frozen) {
         String prefix = frozenWord(definition, modifiers, frozen == null ? null : frozen.prefixModifierId(), ModifierSlot.PREFIX);
         String suffix = frozenWord(definition, modifiers, frozen == null ? null : frozen.suffixModifierId(), ModifierSlot.SUFFIX);
         if (prefix == null && suffix == null) {
@@ -127,7 +128,7 @@ public final class ItemNames {
         }
         String affixForm = prefix == null ? "suffix" : suffix == null ? "prefix" : "both";
         Message nameMessage = Translation.msg("socketable.commonName." + affixForm)
-                .arg("noun", kind != null ? kind.noun() : definition.noun());
+                .arg("noun", definition.noun());
         if (prefix != null) {
             nameMessage.arg("prefix", prefix);
         }

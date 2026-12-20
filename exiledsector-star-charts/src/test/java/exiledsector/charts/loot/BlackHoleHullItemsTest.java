@@ -46,7 +46,7 @@ class BlackHoleHullItemsTest {
     }
 
     @Test
-    void theBonusAddsAtTheHullItemNodeSoEverySectionGetsItAndTheRestDoesNot() {
+    void theBonusAddsAtTheHullItemNodeSoEveryHullItemTypeGetsItAndTheRestDoesNot() {
         ItemChances chances = new ItemChances(Map.of(DropType.ITEM, 50f, DropType.BRIDGE, 20f), Map.of(DropType.ITEM, 10f), 1f);
         LootMultipliers multipliers = new LootMultipliers(chances, 1f);
         StarSystemAPI blackHoleChart = system(true, star(true));
@@ -58,7 +58,8 @@ class BlackHoleHullItemsTest {
             assertEquals(1.6f, boosted.quantity(DropType.HULL_ITEM), 0.0001f);
             assertEquals(1.8f, boosted.quantity(DropType.BRIDGE), 0.0001f);
             assertEquals(1.6f, boosted.quantity(DropType.FLIGHT_DECK), 0.0001f);
-            assertEquals(1.5f, boosted.quantity(DropType.SUBROUTINE), 0.0001f);
+            assertEquals(1.6f, boosted.quantity(DropType.SUBROUTINE), 0.0001f);
+            assertEquals(1.6f, boosted.quantity(DropType.DOCTRINE_ARCHIVE), 0.0001f);
             assertEquals(1.5f, boosted.quantity(DropType.STAR_CHART), 0.0001f);
             assertEquals(1.1f, boosted.rarity(DropType.BRIDGE), 0.0001f);
 

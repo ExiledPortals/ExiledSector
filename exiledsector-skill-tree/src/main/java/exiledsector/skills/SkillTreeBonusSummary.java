@@ -33,7 +33,7 @@ public final class SkillTreeBonusSummary {
     private SkillTreeBonusSummary() {
     }
 
-    public static Summary of(ShipSkillData data, HullSize hullSize, float bonusScale, List<EffectContribution> otherContributions,
+    public static Summary of(ShipSkillData data, HullSize hullSize, float bonusScale, int sModCount,
                              StatBaseline statBaseline, DiminishingReturns.Config diminishing) {
         SkillType root = null;
         int nodeCount = 0;
@@ -53,9 +53,7 @@ public final class SkillTreeBonusSummary {
                         (counted, added) -> new NotableCount(counted.type(), counted.count() + 1, integrated));
             }
         }
-        List<EffectContribution> contributions = new ArrayList<>(SkillTreeEffectSource.contributions(data, hullSize));
-        contributions.addAll(otherContributions);
-        EffectTotals effectTotals = EffectTotals.of(contributions, bonusScale, statBaseline, diminishing);
+        EffectTotals effectTotals = EffectTotals.of(SkillTreeEffectSource.contributions(data, hullSize, sModCount), bonusScale, statBaseline, diminishing);
         Map<SkillEffect, Float> permanentTotals = permanentTotals(effectTotals.groups());
         return new Summary(root, data.getLevel(), nodeCount, List.copyOf(notables.values()), describe(effectTotals.groups()), effectTotals.diminishedStats(),
                 FluxReservation.reservedPercent(permanentTotals), permanentTotals);

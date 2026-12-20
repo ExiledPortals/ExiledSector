@@ -14,6 +14,7 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
+import exiledsector.skills.skilleffect.EffectAliases;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import org.apache.log4j.Logger;
@@ -23,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public record ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique,
+public record ItemDefinition(String id, HullItemType hullItemType, String name, String icon, float rarity, boolean unique,
                                    String description, List<PoolEntry> prefixes, List<PoolEntry> suffixes, List<PoolEntry> uniqueModifiers,
                                    String unlock, ItemType type,
                                    Enum<?> subtype, List<UniqueSource> uniqueSources, int socketLimit, String mechanic,
@@ -38,10 +39,10 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     private static final Logger LOG = Logger.getLogger(ItemDefinition.class);
 
     public ItemDefinition {
-        if (kind != null) {
-            type = kind.type();
+        if (hullItemType != null) {
+            type = ItemType.HULL_ITEM;
         }
-        if (type != ItemType.SUBROUTINE) {
+        if (hullItemType != HullItemType.SUBROUTINE) {
             subtype = null;
         }
         uniqueModifiers = uniqueModifiers == null ? List.of() : List.copyOf(uniqueModifiers);
@@ -52,15 +53,15 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         crew = crew == null || crew.isBlank() ? null : crew.trim();
     }
 
-    public ItemDefinition(String id, ItemKind kind, String name, String icon, float rarity, boolean unique, String description,
+    public ItemDefinition(String id, HullItemType hullItemType, String name, String icon, float rarity, boolean unique, String description,
                           List<PoolEntry> prefixes, List<PoolEntry> suffixes, String unlock, ItemType type, Enum<?> subtype,
                           List<UniqueSource> uniqueSources, int socketLimit) {
-        this(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, List.of(), unlock, type, subtype, uniqueSources, socketLimit,
+        this(id, hullItemType, name, icon, rarity, unique, description, prefixes, suffixes, List.of(), unlock, type, subtype, uniqueSources, socketLimit,
                 null, null, null);
     }
 
-    public boolean isHullItem() {
-        return type == ItemType.HULL_ITEM;
+    public boolean isSectionItem() {
+        return hullItemType != null && hullItemType.isSection();
     }
 
     public boolean keepsOneModifier() {
@@ -72,49 +73,45 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     }
 
     public ItemDefinition withSocketLimit(int limit) {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
+        return new ItemDefinition(id, hullItemType, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
                 uniqueSources, limit, mechanic, volume, crew);
     }
 
     public ItemDefinition withMechanic(String itemMechanic) {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
+        return new ItemDefinition(id, hullItemType, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
                 uniqueSources, socketLimit, itemMechanic, volume, crew);
     }
 
     public ItemDefinition withVolume(String itemArea) {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
+        return new ItemDefinition(id, hullItemType, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
                 uniqueSources, socketLimit, mechanic, itemArea, crew);
     }
 
     public ItemDefinition withCrew(String itemCrew) {
-        return new ItemDefinition(id, kind, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
+        return new ItemDefinition(id, hullItemType, name, icon, rarity, unique, description, prefixes, suffixes, uniqueModifiers, unlock, type, subtype,
                 uniqueSources, socketLimit, mechanic, volume, itemCrew);
     }
 
     public static ItemDefinition parseStarChart(JSONObject row) {
-        return parseBasics(row, null, ItemType.STAR_CHART, parsePools(row, ItemType.STAR_CHART), null, false, "", List.of());
+        return parseBasics(row, null, ItemType.STAR_CHART, parsePools(row, ModifierScope.STAR_CHART), null, false, "", List.of());
     }
 
-    public static ItemDefinition parse(JSONObject row, ItemKind kind, List<UniqueSource> uniqueSources) {
-        return parse(row, kind, kind.type(), uniqueSources);
+    public static ItemDefinition parseSectionItem(JSONObject row, HullItemType section, List<UniqueSource> uniqueSources) {
+        return parseShared(row, section, ItemType.HULL_ITEM, parseItemPools(row, ModifierScope.SECTION_ITEM), null, uniqueSources);
     }
 
-    private static ItemDefinition parse(JSONObject row, ItemKind kind, ItemType itemType, List<UniqueSource> uniqueSources) {
-        return parseShared(row, kind, itemType, parseItemPools(row, itemType), null, uniqueSources);
-    }
-
-    private static Pools parseItemPools(JSONObject row, ItemType itemType) {
+    private static Pools parseItemPools(JSONObject row, ModifierScope scope) {
         String linesText = ModCsv.text(row, UNIQUE_LINES_COLUMN);
         if (!ModCsv.isTrue(row, "unique")) {
             if (!linesText.isEmpty()) {
                 throw new IllegalArgumentException("it lists " + UNIQUE_LINES_COLUMN + ", but only uniques have them");
             }
-            return parsePools(row, itemType);
+            return parsePools(row, scope);
         }
         if (!ModCsv.text(row, PREFIXES_COLUMN).isEmpty() || !ModCsv.text(row, SUFFIXES_COLUMN).isEmpty()) {
             throw new IllegalArgumentException("it is unique, so its modifiers belong in " + UNIQUE_LINES_COLUMN + ", not in prefixes or suffixes");
         }
-        List<PoolEntry> uniqueModifiers = parsePool(definitionId(row), linesText, ModifierSlot.UNIQUE, itemType);
+        List<PoolEntry> uniqueModifiers = parsePool(definitionId(row), linesText, ModifierSlot.UNIQUE, scope);
         if (uniqueModifiers.isEmpty()) {
             throw new IllegalArgumentException("it is unique but has no " + UNIQUE_LINES_COLUMN);
         }
@@ -122,10 +119,10 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         return Pools.unique(uniqueModifiers);
     }
 
-    private static Pools parsePools(JSONObject row, ItemType itemType) {
+    private static Pools parsePools(JSONObject row, ModifierScope scope) {
         String definitionId = definitionId(row);
-        List<PoolEntry> prefixes = parsePool(definitionId, ModCsv.text(row, PREFIXES_COLUMN), ModifierSlot.PREFIX, itemType);
-        List<PoolEntry> suffixes = parsePool(definitionId, ModCsv.text(row, SUFFIXES_COLUMN), ModifierSlot.SUFFIX, itemType);
+        List<PoolEntry> prefixes = parsePool(definitionId, ModCsv.text(row, PREFIXES_COLUMN), ModifierSlot.PREFIX, scope);
+        List<PoolEntry> suffixes = parsePool(definitionId, ModCsv.text(row, SUFFIXES_COLUMN), ModifierSlot.SUFFIX, scope);
         if (prefixes.isEmpty() && suffixes.isEmpty()) {
             throw new IllegalArgumentException("it has no prefixes or suffixes");
         }
@@ -154,18 +151,18 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         return definitionId;
     }
 
-    public static ItemDefinition parseShared(JSONObject row, ItemKind kind, ItemType itemType, Pools pools, Enum<?> subtype,
+    public static ItemDefinition parseShared(JSONObject row, HullItemType hullItemType, ItemType itemType, Pools pools, Enum<?> subtype,
                                               List<UniqueSource> uniqueSources) {
         boolean unique = ModCsv.isTrue(row, "unique");
-        return parseCommon(row, kind, itemType, pools, subtype, unique, uniqueSources);
+        return parseCommon(row, hullItemType, itemType, pools, subtype, unique, uniqueSources);
     }
 
-    public static ItemDefinition parseCommon(JSONObject row, ItemKind kind, ItemType itemType, Pools pools, Enum<?> subtype,
+    public static ItemDefinition parseCommon(JSONObject row, HullItemType hullItemType, ItemType itemType, Pools pools, Enum<?> subtype,
                                               boolean unique, List<UniqueSource> uniqueSources) {
-        return parseBasics(row, kind, itemType, pools, subtype, unique, ModCsv.text(row, "unlock"), uniqueSources);
+        return parseBasics(row, hullItemType, itemType, pools, subtype, unique, ModCsv.text(row, "unlock"), uniqueSources);
     }
 
-    private static ItemDefinition parseBasics(JSONObject row, ItemKind kind, ItemType itemType, Pools pools, Enum<?> subtype,
+    private static ItemDefinition parseBasics(JSONObject row, HullItemType hullItemType, ItemType itemType, Pools pools, Enum<?> subtype,
                                               boolean unique, String unlock, List<UniqueSource> uniqueSources) {
         String definitionId = definitionId(row);
         String icon = ModCsv.text(row, "icon");
@@ -173,7 +170,7 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
         if (!(rarity >= 0f)) {
             throw new IllegalArgumentException("rarity must be zero or more");
         }
-        return new ItemDefinition(definitionId, kind,
+        return new ItemDefinition(definitionId, hullItemType,
                 nameOrId(ModCsv.text(row, "name"), definitionId), icon.isEmpty() ? FALLBACK_ICON : icon, rarity, unique,
                 ModCsv.text(row, "description"), pools.prefixes(), pools.suffixes(), pools.uniqueModifiers(),
                 unlock, itemType, subtype, uniqueSources, NO_SOCKET_LIMIT, null, null, null);
@@ -201,8 +198,8 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
     }
 
     public String noun() {
-        if (kind != null) {
-            return kind.noun();
+        if (hullItemType != null) {
+            return hullItemType.noun();
         }
         return type == null ? Translation.text("socketable.unknown") : Translation.text("socketable.noun." + type.id());
     }
@@ -345,7 +342,7 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
 
     private boolean hasUnknownEffect(RolledModifier modifier) {
         ModifierEffects effects = ItemEffects.forType(type);
-        return modifier.lines().stream().anyMatch(line -> effects.byName(line.effectName()) == null);
+        return modifier.lines().stream().anyMatch(line -> effects.byName(line.effectName()) == null && !EffectAliases.isRetired(line.effectName()));
     }
 
     private String currentId(RolledModifier modifier) {
@@ -368,10 +365,6 @@ public record ItemDefinition(String id, ItemKind kind, String name, String icon,
 
     private static String nameOrId(String name, String id) {
         return name.isEmpty() ? id : name;
-    }
-
-    private static List<PoolEntry> parsePool(String definitionId, String poolText, ModifierSlot slot, ItemType itemType) {
-        return parsePool(definitionId, poolText, slot, ModifierScope.of(itemType));
     }
 
     public static List<PoolEntry> parsePool(String definitionId, String poolText, ModifierSlot slot, ModifierScope scope) {

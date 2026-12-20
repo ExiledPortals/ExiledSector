@@ -5,8 +5,8 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
-import exiledsector.items.subroutine.doctrine.DoctrineRewrite;
+import exiledsector.items.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineRewrite;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.IntegratedNodes;
 import exiledsector.skills.ShipSkillData;
@@ -51,6 +51,7 @@ public final class SkillTreeNodeDrawer {
     private static final float ROOT_ICON_ALPHA = 0.3f;
     private static final float SOCKET_WORMHOLE_START_SCALE = 0.3f;
     private static final float UNALLOCATED_CIRCUIT_ALPHA = 0.35f;
+    private static final float GHOST_ITEM_ALPHA = 0.4f;
     private static final int NODE_GHOST_COUNT = 3;
     private static final float NODE_GHOST_SIZE_RATIO = 0.4f;
     private static final float NODE_GHOST_SCATTER_RATIO = 0.3f;
@@ -204,7 +205,7 @@ public final class SkillTreeNodeDrawer {
 
         float nodeAlpha = alphaMult * nodeSearch.nodeAlpha(node, allocation);
         stardustMotes.observe(node, viewport, nodeAlpha, live);
-        float wormholeMorph = tier == SkillTier.SOCKET ? socketWormholes.morph(node.getId()) : 0f;
+        float wormholeMorph = tier == SkillTier.STABLE_LOCATION ? socketWormholes.morph(node.getId()) : 0f;
         float socketAlpha = nodeAlpha * (1f - wormholeMorph);
         float socketSize = footprintSize * (1f - SOCKET_COLLAPSE_SHARE * wormholeMorph);
         if (wormholeMorph > 0f) {
@@ -213,7 +214,7 @@ public final class SkillTreeNodeDrawer {
             ringRenderer.drawSocketWormhole(nodeX, nodeY, wormholeSize, nodeAlpha * wormholeMorph, node.getId(),
                     socketWormholes.exit(node.getId()), socketWormholes.openness(node.getId()));
         }
-        DoctrineRewrite rewrite = tier == SkillTier.SOCKET || tier.isWormhole() ? null : DoctrineOverrides.rewrite(skillData, node.getId());
+        DoctrineRewrite rewrite = tier.holdsItem() || tier.isWormhole() ? null : DoctrineOverrides.rewrite(skillData, node.getId());
         if (tier == SkillTier.SOCKET && socketAlpha > 0f) {
             Item socketed = ItemStore.lookup(skillData.getSocketedItem(node.getId()));
             Color socketDoctrineColor = socketed == null ? null : DoctrineColors.forDoctrine(socketed.definitionId());
@@ -221,8 +222,13 @@ public final class SkillTreeNodeDrawer {
                 ringRenderer.drawDoctrineSocketBelt(nodeX, nodeY, socketSize, socketDoctrineColor, live, socketAlpha, zoom);
             }
             socketRenderer.drawFrame(nodeX, nodeY, socketSize, live, panelStyle.getAccentColor(), socketAlpha);
-            socketRenderer.drawContent(nodeX, nodeY, socketSize, socketed == null ? null : socketed.iconPath(),
-                    iconTint(node, allocation, allocated), socketAlpha);
+            Item ghost = socketed == null ? allocation.ghostItem(node) : null;
+            if (ghost != null) {
+                socketRenderer.drawContent(nodeX, nodeY, socketSize, ghost.iconPath(), UNALLOCATED_TINT, socketAlpha * GHOST_ITEM_ALPHA);
+            } else {
+                socketRenderer.drawContent(nodeX, nodeY, socketSize, socketed == null ? null : socketed.iconPath(),
+                        iconTint(node, allocation, allocated), socketAlpha);
+            }
         }
         if (integrated && IntegratedNodes.isIntegrated(skillData, node.getId(), effectiveType)) {
             float circuitAlpha = nodeAlpha * (allocated ? 1f : UNALLOCATED_CIRCUIT_ALPHA);
@@ -235,12 +241,17 @@ public final class SkillTreeNodeDrawer {
         }
         Color notableDoctrineColor = rewrite != null && tier == SkillTier.NOTABLE ? DoctrineColors.forDoctrine(rewrite.doctrineDefinitionId()) : null;
         Color grantColor = allocated ? grantMarkers.colorFor(node.getId()) : null;
-        ringRenderer.draw(nodeX, nodeY, footprintSize, nodeAlpha, SkillTreeNodeRingRenderer.RingState.of(live, breathing), zoom, node,
+        float ringAlpha = tier == SkillTier.STABLE_LOCATION ? socketAlpha : nodeAlpha;
+        ringRenderer.draw(nodeX, nodeY, footprintSize, ringAlpha, SkillTreeNodeRingRenderer.RingState.of(live, breathing), zoom, node,
                 notableDoctrineColor, grantColor);
 
         if (tier == SkillTier.SOCKET) {
             if (live && socketAlpha > 0f) {
                 socketRenderer.drawArcs(node.getId(), nodeX, nodeY, socketSize, panelStyle.getAccentColor(), socketAlpha);
+            }
+        } else if (tier == SkillTier.STABLE_LOCATION) {
+            if (socketAlpha > 0f) {
+                drawStableLocationContent(node, skillData, effectiveType, nodeX, nodeY, iconSize, iconTint(node, allocation, allocated), socketAlpha);
             }
         } else if (!tier.isWormhole()) {
             Color tint = doctrineTint(rewrite, iconTint(node, allocation, allocated));
@@ -249,6 +260,16 @@ public final class SkillTreeNodeDrawer {
             } else {
                 iconRenderer.drawIcon(effectiveType.getIconPath(), nodeX, nodeY, iconSize, nodeAlpha, tint);
             }
+        }
+    }
+
+    private void drawStableLocationContent(SkillNode node, ShipSkillData skillData, SkillType effectiveType, float nodeX, float nodeY, float iconSize,
+                                           Color tint, float alpha) {
+        Item anchor = ItemStore.lookup(skillData.getSocketedItem(node.getId()));
+        if (anchor == null) {
+            iconRenderer.drawIcon(effectiveType.getIconPath(), nodeX, nodeY, iconSize, alpha, tint);
+        } else {
+            socketRenderer.drawContent(nodeX, nodeY, iconSize, anchor.iconPath(), tint, alpha);
         }
     }
 

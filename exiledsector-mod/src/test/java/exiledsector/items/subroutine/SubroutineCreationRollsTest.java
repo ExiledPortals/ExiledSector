@@ -7,10 +7,12 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemStore;
+import exiledsector.items.ItemTypes;
 import exiledsector.items.UnresolvedItem;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.material.Nanoswarm;
+import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.SlottedLine;
@@ -32,9 +34,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static exiledsector.items.ItemFixtures.doctrineArchiveRow;
 import static exiledsector.items.ItemFixtures.subroutineRow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,12 +63,16 @@ class SubroutineCreationRollsTest {
         TestItemRows.register(new JSONArray()
                 .put(subroutineRow(VOLUME, SubroutineKind.MODSPEC_CACHE))
                 .put(subroutineRow(BYPASS, SubroutineKind.BYPASS))
-                .put(subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE))
+                .put(doctrineArchiveRow(DOCTRINE))
                 .put(subroutineRow(UNIQUE, SubroutineKind.UNIQUE).put("unique", "true")));
     }
 
     private Subroutine stored(String definitionId, long seed) {
-        return (Subroutine) store.add(ItemDefinitions.get(definitionId), seed);
+        return (Subroutine) storedItem(definitionId, seed);
+    }
+
+    private Item storedItem(String definitionId, long seed) {
+        return store.add(ItemDefinitions.get(definitionId), seed);
     }
 
     private static List<String> plainLines(Item item) {
@@ -97,16 +105,17 @@ class SubroutineCreationRollsTest {
     @Test
     void doctrineUniqueAndCacheSubroutinesAreNotBornCorrupted() {
         for (String definitionId : List.of(DOCTRINE, UNIQUE, VOLUME)) {
-            assertFalse(stored(definitionId, 3L).corrupted(), definitionId);
+            assertFalse(storedItem(definitionId, 3L).corrupted(), definitionId);
             assertFalse(NpcItems.resolve(NpcItems.id(definitionId, 7L)).corrupted(), definitionId);
-            assertFalse(new Subroutine(new UnresolvedItem("converted", definitionId, 9L, List.of())).corrupted(), definitionId);
+            assertFalse(ItemTypes.supportOf(ItemDefinitions.get(definitionId)).convert(new UnresolvedItem("converted", definitionId, 9L, List.of())).corrupted(),
+                    definitionId);
         }
     }
 
     @Test
     void doctrineArchivesAreUniqueAndShowTheirPerShipLimit() {
-        Item doctrine = stored(DOCTRINE, 3L);
-        Item volume = stored(VOLUME, 3L);
+        Item doctrine = storedItem(DOCTRINE, 3L);
+        Item volume = storedItem(VOLUME, 3L);
 
         assertEquals(ItemRarity.UNIQUE, doctrine.rarity());
         assertFalse(doctrine.definition().unique());
@@ -117,7 +126,7 @@ class SubroutineCreationRollsTest {
 
     @Test
     void aBornCorruptedSubroutineRefusesEveryCraftingItemThatAnUncorruptedOneTakes() {
-        Item doctrine = stored(DOCTRINE, 3L);
+        Item doctrine = storedItem(DOCTRINE, 3L);
         assertTrue(ItemCrafting.canUse(Nanoswarm.CORRUPTION, doctrine, definition -> true));
         assertTrue(ItemCrafting.canUse(Nanoswarm.REPLICATION, doctrine, definition -> true));
 
@@ -179,14 +188,13 @@ class SubroutineCreationRollsTest {
     @Test
     void onlyKindsThatRollANodeGetOneAndEachPathAgreesOnIt() {
         SubroutineNodePools.use(SubroutineKind.MODSPEC_CACHE, definition -> FIRST_POOL);
-        SubroutineNodePools.use(SubroutineKind.DOCTRINE, definition -> FIRST_POOL);
         List<String> expected = SubroutineNodePools.pick(FIRST_POOL, 42L, 1);
 
         assertEquals(expected, stored(VOLUME, 42L).rolledNodeIds());
         assertEquals(expected, ((Subroutine) NpcItems.resolve(NpcItems.id(VOLUME, 42L))).rolledNodeIds());
         assertEquals(expected, ((Subroutine) store.add(NpcItems.item(NpcItems.id(VOLUME, 42L)))).rolledNodeIds());
         assertEquals(expected, ((Subroutine) ItemData.of(new ItemData(VOLUME, 42L).toSpecialItem()).preview()).rolledNodeIds());
-        assertEquals(List.of(), stored(DOCTRINE, 42L).rolledNodeIds());
+        assertInstanceOf(DoctrineArchive.class, storedItem(DOCTRINE, 42L));
         assertEquals(List.of(), stored(UNIQUE, 42L).rolledNodeIds());
     }
 

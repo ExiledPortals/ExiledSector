@@ -51,7 +51,6 @@ public final class RetiredItemDefinitions {
             }
             for (ShipSkillData shipData : shipRecords) {
                 emptySlotsHolding(shipData.getSocketedItems(), retiredItemIds, shipData::unsocketItem);
-                emptySlotsHolding(shipData.getSectionItems(), retiredItemIds, shipData::removeFromSection);
             }
             for (String itemId : retiredItemIds) {
                 removedCount += store.remove(store.find(itemId)) ? 1 : 0;

@@ -109,7 +109,7 @@ export interface TreeDocument {
   decorations: Decoration[];
 }
 
-export type Tier = 'SMALL' | 'NOTABLE' | 'KEYSTONE' | 'WORMHOLE' | 'WORMHOLE_EXIT' | 'ROOT' | 'SOCKET';
+export type Tier = 'SMALL' | 'NOTABLE' | 'KEYSTONE' | 'WORMHOLE' | 'WORMHOLE_EXIT' | 'ROOT' | 'SOCKET' | 'STABLE_LOCATION';
 
 export const TIER_RADIUS: Record<Tier, number> = {
   SMALL: 32,
@@ -119,6 +119,7 @@ export const TIER_RADIUS: Record<Tier, number> = {
   WORMHOLE_EXIT: 41.6,
   ROOT: 80,
   SOCKET: 38.4,
+  STABLE_LOCATION: 38.4,
 };
 
 export const TIER_LABELS: Record<string, string> = {
@@ -127,7 +128,8 @@ export const TIER_LABELS: Record<string, string> = {
   KEYSTONE: 'Keystone',
   WORMHOLE: 'Wormhole',
   WORMHOLE_EXIT: 'Wormhole Exit',
-  SOCKET: 'Subroutine Socket',
+  SOCKET: 'Modular Hull Socket',
+  STABLE_LOCATION: 'Stable Location',
   ROOT: 'Root',
 };
 
@@ -139,6 +141,7 @@ export const TIER_COLOR_VARIABLES: Record<Tier, string> = {
   WORMHOLE_EXIT: 'var(--tree-wormhole)',
   ROOT: 'var(--tree-root)',
   SOCKET: 'var(--tree-socket)',
+  STABLE_LOCATION: 'var(--tree-stable-location)',
 };
 
 export function tierOf(type: Pick<SkillType, 'tier'> | null | undefined): Tier {
@@ -195,6 +198,7 @@ export const UNLOCK_CONDITION_LABELS: Record<string, string> = {
   dwellerFought: 'Player has fought the Shrouded Dwellers',
   omegaFound: "Player has beaten an Omega fleet or opened the Alpha Site cache",
   mothershipDefeated: "Player has beaten a Domain-era survey mothership",
+  stableLocationsRevealed: 'Player has the Janus Device or an anchor that works without it',
 };
 
 export const PARAMETERISED_UNLOCK_CONDITIONS: ReadonlySet<string> = new Set(['blueprint', 'characterStat', 'minShipLevel', 'memoryFlag', 'anchorFound']);

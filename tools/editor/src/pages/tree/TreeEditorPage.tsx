@@ -29,6 +29,15 @@ function useTreeShortcuts(): void {
       }
       const key = event.key.toLowerCase();
       const commandKey = event.ctrlKey || event.metaKey;
+      if (commandKey && (key === 'z' || key === 'y')) {
+        event.preventDefault();
+        if (key === 'y' || event.shiftKey) {
+          actions.redo();
+        } else {
+          actions.undo();
+        }
+        return;
+      }
       if (commandKey && key === 'd') {
         event.preventDefault();
         const selectedNodes = store.getState().selection.nodes;

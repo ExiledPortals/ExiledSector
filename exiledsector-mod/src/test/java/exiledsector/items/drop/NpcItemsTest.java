@@ -89,10 +89,10 @@ class NpcItemsTest {
 
     @Test
     void unsocketingEverythingLeavesOnlyThePlayersOwnItems() {
-        SkillType sectionKind = TestTrees.registered(TestTrees.type("socket", SkillTier.SOCKET).build());
+        SkillType socketType = TestTrees.registered(TestTrees.type("socket", SkillTier.SOCKET).build());
         TestTrees.node("root", TestTrees.registered(TestTrees.type("root_type", SkillTier.ROOT).build()));
-        TestTrees.node("socket_a", sectionKind, "root");
-        TestTrees.node("socket_b", sectionKind, "root");
+        TestTrees.node("socket_a", socketType, "root");
+        TestTrees.node("socket_b", socketType, "root");
         ShipSkillData data = NpcTreeRoots.rootedTree(SkillTree.get("root"), 2);
         ShipTrees.allocate(data, SkillTree.get("socket_a"), 1);
         ShipTrees.allocate(data, SkillTree.get("socket_b"), 1);

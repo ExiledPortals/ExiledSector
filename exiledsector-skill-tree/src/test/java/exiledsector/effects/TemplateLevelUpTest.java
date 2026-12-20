@@ -79,7 +79,7 @@ class TemplateLevelUpTest {
 
     @Test
     void aTemplateSocketTakesItsAnchorFromStorageOnceTheLevelUpAllocatesIt() throws Exception {
-        node("socket", SkillTier.SOCKET, "first");
+        node("socket", SkillTier.STABLE_LOCATION, "first");
         node("abyss_exit", SkillTier.WORMHOLE_EXIT);
         WormholeAnchorDefinitions.register(new JSONArray().put(new JSONObject().put("id", "wormhole_anchor_abyss").put("volume", "abyss")
                 .put("exit_node", "abyss_exit").put("name", "Abyss Wormhole Anchor").put("description", "Opens a wormhole.")));

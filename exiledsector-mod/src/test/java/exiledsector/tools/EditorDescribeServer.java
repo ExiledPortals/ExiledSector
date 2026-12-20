@@ -6,7 +6,6 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.ExiledSector;
 import exiledsector.charts.StarChartsDomain;
-import exiledsector.items.hull.HullUpgradesDomain;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.npc.build.RealSkillData;
 
@@ -28,7 +27,7 @@ public final class EditorDescribeServer {
     public static void main(String[] args) throws Exception {
         PrintStream protocolOut = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
         System.setOut(System.err);
-        ExiledSector.install(List.of(new SkillTreeDomain(), new HullUpgradesDomain(), new StarChartsDomain()));
+        ExiledSector.install(List.of(new SkillTreeDomain(), new StarChartsDomain()));
         try (HeadlessGameText ignored = HeadlessGameText.install(() -> true)) {
             I18n.install(RealCatalogue.english(), RealCatalogue.english());
             RealSkillData.load();

@@ -5,18 +5,14 @@ import exiledsector.effects.ShipEffectSources;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.hull.HullUpgradeEffectSource;
-import exiledsector.items.hull.HullUpgradeLootSource;
-import exiledsector.items.hull.HullUpgradesDomain;
-import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.hull.SectionItemLootSource;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.loot.LootSources;
+import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.testkit.TestLuna;
-import exiledsector.ui.inspect.ShipSummaryParts;
-import exiledsector.ui.section.SectionShipSummary;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -28,41 +24,30 @@ import static org.mockito.Mockito.mock;
 class DomainSwitchesTest {
 
     @Test
-    void switchingHullUpgradesOffDropsItsEffectsLootAndSummaryUntilItIsSwitchedBackOn() {
-        switchHullUpgrades(false);
+    void switchingTheSkillTreeOffDropsItsEffectsAndItsAndItsHullItemsLootUntilItIsSwitchedBackOn() {
+        switchSkillTree(false);
 
-        assertFalse(ShipEffectSources.all().contains(HullUpgradeEffectSource.INSTANCE));
-        assertFalse(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
-        assertFalse(ShipSummaryParts.all().contains(SectionShipSummary.INSTANCE));
+        assertFalse(ShipEffectSources.all().contains(SkillTreeEffectSource.INSTANCE));
+        assertFalse(LootSources.all().contains(SkillTreeLootSource.INSTANCE));
+        assertFalse(LootSources.all().contains(SectionItemLootSource.INSTANCE));
+
+        switchSkillTree(true);
+
         assertTrue(ShipEffectSources.all().contains(SkillTreeEffectSource.INSTANCE));
-
-        switchHullUpgrades(true);
-
-        assertTrue(ShipEffectSources.all().contains(HullUpgradeEffectSource.INSTANCE));
-        assertTrue(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
-        assertTrue(ShipSummaryParts.all().contains(SectionShipSummary.INSTANCE));
+        assertTrue(LootSources.all().contains(SkillTreeLootSource.INSTANCE));
+        assertTrue(LootSources.all().contains(SectionItemLootSource.INSTANCE));
     }
 
     @Test
     void aSwitchedOffDomainLeavesTheEnabledDomainsButStaysInstalledForItsStateHooks() {
-        switchHullUpgrades(false);
+        switchSkillTree(false);
 
-        assertFalse(ExiledSector.enabledDomains().stream().anyMatch(HullUpgradesDomain.class::isInstance));
-        assertTrue(ExiledSector.domains().stream().anyMatch(HullUpgradesDomain.class::isInstance));
+        assertFalse(ExiledSector.enabledDomains().stream().anyMatch(SkillTreeDomain.class::isInstance));
+        assertTrue(ExiledSector.domains().stream().anyMatch(SkillTreeDomain.class::isInstance));
 
-        switchHullUpgrades(true);
+        switchSkillTree(true);
 
-        assertTrue(ExiledSector.enabledDomains().stream().anyMatch(HullUpgradesDomain.class::isInstance));
-    }
-
-    @Test
-    void switchingTheSkillTreeOffDropsItsEffectsAndLootButKeepsHullUpgrades() {
-        SkillTreeSetting.setEnabledForTests(false);
-
-        assertFalse(ShipEffectSources.all().contains(SkillTreeEffectSource.INSTANCE));
-        assertFalse(LootSources.all().contains(SkillTreeLootSource.INSTANCE));
-        assertTrue(ShipEffectSources.all().contains(HullUpgradeEffectSource.INSTANCE));
-        assertTrue(LootSources.all().contains(HullUpgradeLootSource.INSTANCE));
+        assertTrue(ExiledSector.enabledDomains().stream().anyMatch(SkillTreeDomain.class::isInstance));
     }
 
     @Test
@@ -83,10 +68,10 @@ class DomainSwitchesTest {
         assertFalse(NpcTreeConfig.isEnabled());
     }
 
-    private static void switchHullUpgrades(boolean on) {
+    private static void switchSkillTree(boolean on) {
         try (TestLuna luna = new TestLuna()) {
-            luna.set(HullUpgradesSetting.ENABLED_FIELD_ID, on);
-            HullUpgradesSetting.SWITCH.reload();
+            luna.set(SkillTreeSetting.ENABLED_FIELD_ID, on);
+            SkillTreeSetting.SWITCH.reload();
         }
     }
 }

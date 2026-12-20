@@ -21,7 +21,7 @@ public final class IconTileCell extends BaseCustomUIPanelPlugin {
     private static final float ICON_INSET = 10f;
     private static final SpriteCache ICONS = new SpriteCache(IconTileCell.class);
 
-    record Hooks(Runnable onClick, Consumer<PositionAPI> onHover, Runnable onLeave) {
+    record Hooks(Runnable onClick, Runnable onRightClick, Consumer<PositionAPI> onHover, Runnable onLeave) {
     }
 
     private final String iconPath;

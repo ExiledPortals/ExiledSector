@@ -1,6 +1,8 @@
 package exiledsector.charts.effect;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.npc.grant.NpcGrants;
 
@@ -16,6 +18,14 @@ public final class ChartFleetMembers {
 
     public static CampaignFleetAPI sourceFleetOf(FleetMemberAPI member) {
         return NpcGrants.sourceFleetOf(member);
+    }
+
+    public static MemoryAPI sourceFleetMemoryOf(FleetMemberAPI member) {
+        if (Global.LOADING_SAVE) {
+            return null;
+        }
+        CampaignFleetAPI fleet = sourceFleetOf(member);
+        return fleet == null ? null : fleet.getMemoryWithoutUpdate();
     }
 
     static List<FleetMemberAPI> shuffledCombatShips(List<FleetMemberAPI> members, Random random) {

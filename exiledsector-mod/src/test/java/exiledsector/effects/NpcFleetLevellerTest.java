@@ -261,6 +261,28 @@ class NpcFleetLevellerTest {
     }
 
     @Test
+    void aNodeClashingWithAnSModFromInflationIsDroppedFromTheTree() {
+        Set<String> hullMods = new LinkedHashSet<>();
+        List<String> tags = new ArrayList<>();
+        ShipVariantAPI variant = statefulVariant(hullMods, tags);
+        FleetMemberAPI officered = member("m1", variant, true);
+        CampaignFleetAPI fleet = fleetOf(officered);
+        NpcFleetLeveller.ensure(fleet);
+        assertTrue(NpcTreeTag.find(variant).endsWith("|root_1,a_1,armor_1"));
+
+        hullMods.clear();
+        hullMods.add("heavyarmor");
+        when(variant.getSMods()).thenReturn(new LinkedHashSet<>(Set.of("heavyarmor")));
+        tags.clear();
+        new NpcFleetInflationListener().reportFleetInflated(fleet, null);
+
+        String tag = NpcTreeTag.find(variant);
+        assertTrue(tag.endsWith("|root_1,a_1"), tag);
+        assertEquals(tag, records(fleet).get("m1"));
+        assertTrue(hullMods.contains("heavyarmor"));
+    }
+
+    @Test
     void inflationReappliesGrownTreesAndLeavesMissingOnesToTheSweep() {
         List<String> grownTags = new ArrayList<>();
         FleetMemberAPI grown = member("grown", statefulVariant(new LinkedHashSet<>(), grownTags), true);
@@ -762,7 +784,7 @@ class NpcFleetLevellerTest {
     @Test
     void anOlderNpcTreeWithASocketedAnchorKeepsItUntilItsTreeIsRebuilt() throws Exception {
         registerHegemonyVolume();
-        SkillTree.register(new SkillNode("socket_1", type("socket", SkillTier.SOCKET).build(), List.of("a_1"), 0f, 0f,
+        SkillTree.register(new SkillNode("stable_1", type("stable_location", SkillTier.STABLE_LOCATION).build(), List.of("a_1"), 0f, 0f,
                 SkillNodeDecoration.NONE, List.of("core")));
         SkillTree.register(new SkillNode("gate_far", type("wormhole_exit", SkillTier.WORMHOLE_EXIT).build(), List.of(), 0f, 0f,
                 SkillNodeDecoration.NONE, List.of("hegemony")));
@@ -773,7 +795,7 @@ class NpcFleetLevellerTest {
                 .put("exit_node", "gate_far").put("name", "Hegemony Anchor").put("icon", "graphics/exiledSector/tree/base/nav_relay.png").put("rarity", "10")
                 .put("description", "Opens a wormhole.")));
         WormholeAnchorLinks.install();
-        String olderTag = NpcTreeTag.PREFIX + "generated|5|root_1,a_1,socket_1,gate_far,hegemony_notable|sockets:socket_1=npc:wormhole_anchor_hegemony/0";
+        String olderTag = NpcTreeTag.PREFIX + "generated|5|root_1,a_1,stable_1,gate_far,hegemony_notable|sockets:stable_1=npc:wormhole_anchor_hegemony/0";
         FleetMemberAPI officered = member("m1", statefulVariant(new LinkedHashSet<>(), new ArrayList<>()), true);
         CampaignFleetAPI fleet = fleetOf(officered);
         when(fleet.getFaction().getId()).thenReturn("hegemony");
@@ -785,9 +807,9 @@ class NpcFleetLevellerTest {
         assertEquals(olderTag, NpcTreeTag.find(officered.getVariant()));
         assertTrue(volumeGrants(fleet, "m1").isEmpty());
         ShipSkillData decoded = NpcTreeTag.decode(olderTag);
-        assertEquals("npc:wormhole_anchor_hegemony/0", decoded.getSocketedItems().get("socket_1"));
-        assertTrue(NpcItems.isAnchor(decoded.getSocketedItems().get("socket_1")));
-        assertEquals("gate_far", ShipTreeLinks.anchorExit(decoded, "socket_1"));
+        assertEquals("npc:wormhole_anchor_hegemony/0", decoded.getSocketedItems().get("stable_1"));
+        assertTrue(NpcItems.isAnchor(decoded.getSocketedItems().get("stable_1")));
+        assertEquals("gate_far", ShipTreeLinks.anchorExit(decoded, "stable_1"));
         assertTrue(decoded.isAllocated("hegemony_notable"));
     }
 

@@ -25,7 +25,7 @@ class UniquePoolRepairTest {
             List.of(new RolledLine("NOT_A_LOADED_EFFECT", 10f)));
 
     private static void register(boolean unique, String mechanic) {
-        TestItemDefinition cell = TestItemDefinition.definition("cell", ItemKind.BRIDGE).name("Cell").mechanic(mechanic);
+        TestItemDefinition cell = TestItemDefinition.definition("cell", HullItemType.BRIDGE).name("Cell").mechanic(mechanic);
         ItemDefinitions.register(List.of((unique ? cell.unique().uniqueModifiers(inUniqueSlot(ZEAL), inUniqueSlot(PENANCE), inUniqueSlot(VOW))
                 : cell.prefixes(ZEAL, PENANCE).suffixes(VOW)).build()));
     }

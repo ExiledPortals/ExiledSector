@@ -1,8 +1,8 @@
 package exiledsector.items;
 
 import exiledsector.items.crafting.CorruptionOutcome;
-import exiledsector.items.subroutine.Subroutine;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineArchive;
+import exiledsector.items.doctrine.DoctrineArchives;
 import exiledsector.skills.npc.build.RealSkillData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,7 +29,7 @@ class InfestedAnchorConversionTest {
     void aSavedRetiredAnchorLoadsAsItsUncorruptedInfestedArchiveWithTheSameSeed(String anchorId, String archiveId) {
         Object loaded = new UnresolvedItem("saved_anchor", anchorId, 4471L, List.of()).readResolve();
 
-        Subroutine archive = assertInstanceOf(Subroutine.class, loaded);
+        DoctrineArchive archive = assertInstanceOf(DoctrineArchive.class, loaded);
         assertEquals(archiveId, archive.definitionId());
         assertEquals("saved_anchor", archive.id());
         assertEquals(4471L, archive.seed());
@@ -44,7 +44,7 @@ class InfestedAnchorConversionTest {
         UnresolvedItem nanoswarmCorrupted = new UnresolvedItem("crafted", archiveId, 4471L, List.of());
         nanoswarmCorrupted.corrupt(CorruptionOutcome.VALUES_RANDOMISED);
 
-        assertFalse(assertInstanceOf(Subroutine.class, bornCorrupted.readResolve()).corrupted());
-        assertEquals(CorruptionOutcome.VALUES_RANDOMISED, assertInstanceOf(Subroutine.class, nanoswarmCorrupted.readResolve()).corruption());
+        assertFalse(assertInstanceOf(DoctrineArchive.class, bornCorrupted.readResolve()).corrupted());
+        assertEquals(CorruptionOutcome.VALUES_RANDOMISED, assertInstanceOf(DoctrineArchive.class, nanoswarmCorrupted.readResolve()).corruption());
     }
 }

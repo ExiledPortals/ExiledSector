@@ -1,5 +1,6 @@
 package exiledsector.npc.grant;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -53,7 +54,7 @@ public final class NpcGrants {
     }
 
     public static NpcGrantRecord activeFor(FleetMemberAPI member) {
-        return recorded(sourceFleetOf(member)).active();
+        return Global.LOADING_SAVE ? NpcGrantRecord.NONE : recorded(sourceFleetOf(member)).active();
     }
 
     public static List<String> fleetNodeIds(MemoryAPI fleetMemory) {

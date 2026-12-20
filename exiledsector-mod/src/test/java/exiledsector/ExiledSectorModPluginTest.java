@@ -17,7 +17,7 @@ import exiledsector.effects.NpcFleetSweepScript;
 import exiledsector.effects.PlayerEngagementPipeline;
 import exiledsector.effects.SkillTreeInstaller;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.custody.SocketLossListener;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.subroutine.SubroutineKind;
@@ -355,7 +355,7 @@ class ExiledSectorModPluginTest {
 
     static Stream<Arguments> filesMergedAcrossMods() {
         return Stream.of(
-                Arguments.of("item definitions", (Supplier<Object>) () -> ItemDefinitions.get("chip").kind(), ItemKind.SUBROUTINE),
+                Arguments.of("item definitions", (Supplier<Object>) () -> ItemDefinitions.get("chip").hullItemType(), HullItemType.SUBROUTINE),
                 Arguments.of("subroutine kinds", (Supplier<Object>) () -> SubroutineKind.of(ItemDefinitions.get("chip")), SubroutineKind.MODSPEC_CACHE),
                 Arguments.of("NPC faction volumes", (Supplier<Object>) () -> NpcFactionVolumes.volumeFor("hegemony"), "hegemony"),
                 Arguments.of("NPC focus", (Supplier<Object>) () -> NpcFocus.of("hegemony", "damper"), List.of(Map.of("armour", 2f), Map.of("armour", 2f))),

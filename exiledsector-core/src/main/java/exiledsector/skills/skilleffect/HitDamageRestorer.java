@@ -52,9 +52,9 @@ public final class HitDamageRestorer implements DamageListener {
             return dealSideDamage.get();
         }
         Mults carrierBlend = DamageTypeMults.current(MixedHitBlender.CARRIER);
-        boolean blended = !DamageTypeMults.atDefaults(MixedHitBlender.CARRIER);
+        boolean blended = DamageTypeMults.carrierBlended();
         if (blended) {
-            DamageTypeMults.set(MixedHitBlender.CARRIER, DamageTypeMults.defaults(MixedHitBlender.CARRIER));
+            DamageTypeMults.set(MixedHitBlender.CARRIER, DamageTypeMults.unblended(MixedHitBlender.CARRIER));
         }
         restorer.sideDamageDepth++;
         try {

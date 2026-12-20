@@ -9,7 +9,7 @@ import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.StarChartCipher;
@@ -204,7 +204,7 @@ class OfficerRewardPoolTest {
 
     @Test
     void theShownPoolLeavesOutUniquesTheSectorHasNotUnlocked() {
-        ItemDefinitions.register(List.of(definition(BRIDGE, ItemKind.BRIDGE), unique("test_planetkiller_core", "found_planetkiller"),
+        ItemDefinitions.register(List.of(definition(BRIDGE, HullItemType.BRIDGE), unique("test_planetkiller_core", "found_planetkiller"),
                 unique("test_open_unique", "")));
         MemoryAPI memory = mock(MemoryAPI.class);
         MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
@@ -247,8 +247,8 @@ class OfficerRewardPoolTest {
 
     @Test
     void doctrineArchivesAreOfferedByTheirTableWeightWhateverTheOfficersFaction() throws Exception {
-        ItemDefinitions.register(List.of(definition("test_hegemony_archive", ItemKind.SUBROUTINE), definition("test_luddic_archive", ItemKind.SUBROUTINE),
-                definition("test_locked_archive", ItemKind.SUBROUTINE)));
+        ItemDefinitions.register(List.of(definition("test_hegemony_archive", HullItemType.SUBROUTINE), definition("test_luddic_archive", HullItemType.SUBROUTINE),
+                definition("test_locked_archive", HullItemType.SUBROUTINE)));
         loadRewards(new JSONArray()
                 .put(new JSONObject().put("id", "test_hegemony_archive").put("category", "doctrine_archive").put("weight", "1"))
                 .put(new JSONObject().put("id", "test_luddic_archive").put("category", "doctrine_archive").put("weight", "3"))
@@ -266,8 +266,26 @@ class OfficerRewardPoolTest {
         assertEquals(1, OfficerRewardPool.picked(CarriedItem.of(RewardKind.DOCTRINE_ARCHIVE, "test_luddic_archive"), new Random(2L)).baseCount());
     }
 
+    @Test
+    void theHullItemGroupRollsFromEveryHullItemTypeWhileBiomeItemsStaySectionItems() {
+        ItemDefinitions.register(List.of(definition(BRIDGE, HullItemType.BRIDGE), definition("test_conduit", HullItemType.SUBROUTINE),
+                definition("test_archive", HullItemType.DOCTRINE_ARCHIVE), unique("test_open_unique", "")));
+        RewardContext context = new RewardContext(5, "hegemony", null, biomeId -> false, definition -> true, itemId -> true,
+                LootMultipliers.atTierCraftingRarity(ChartTiers.craftingRarity(5)));
+
+        List<RewardCandidate> hullItemCandidates = OfficerRewardPool.candidates(context, new Random(1L)).get(RewardKind.HULL_ITEM);
+
+        assertEquals(List.of(BRIDGE, "test_conduit", "test_archive"), hullItemCandidates.stream().map(candidate -> candidate.item().id()).toList());
+        float sectionWeight = hullItemCandidates.get(0).weight();
+        assertEquals(sectionWeight, hullItemCandidates.get(1).weight());
+        assertEquals(sectionWeight * OfficerRewardPool.DOCTRINE_ARCHIVE_HULL_ITEM_WEIGHT_MULT, hullItemCandidates.get(2).weight());
+        assertEquals(List.of(BRIDGE, "test_conduit", "test_archive"), ids(OfficerRewardPool.possible(RewardGroup.HULL_ITEM, definition -> true, itemId -> true)));
+        assertEquals(List.of(BRIDGE), ids(OfficerRewardPool.possible(RewardGroup.BIOME_HULL_ITEM, definition -> true, itemId -> true)));
+        assertEquals(List.of("test_open_unique"), ids(OfficerRewardPool.possible(RewardGroup.UNIQUE, definition -> true, itemId -> true)));
+    }
+
     private static ItemDefinition unique(String id, String unlock) {
-        return TestItemDefinition.definition(id, ItemKind.BRIDGE).unique().uniqueModifiers(HULL_UNIQUE).unlock(unlock).build();
+        return TestItemDefinition.definition(id, HullItemType.BRIDGE).unique().uniqueModifiers(HULL_UNIQUE).unlock(unlock).build();
     }
 
     private static List<String> ids(List<CarriedItem> items) {
@@ -316,7 +334,7 @@ class OfficerRewardPoolTest {
         ItemModifiers.register(new JSONArray()
                 .put(modifierRow(CHRONAL, "TIMEFLOW_PERCENT:3:5", "Chronal"))
                 .put(modifierRow(CHARGED, "ARMOR_PERCENT:3:5", "Charged")));
-        ItemDefinitions.register(List.of(definition(BRIDGE, ItemKind.BRIDGE), definition(EMITTER, ItemKind.SHIELD_GENERATOR)));
+        ItemDefinitions.register(List.of(definition(BRIDGE, HullItemType.BRIDGE), definition(EMITTER, HullItemType.SHIELD_GENERATOR)));
         BiomeModifiers.register(new JSONArray()
                 .put(biomeRow(CHRONAL, RIFT, "bridge"))
                 .put(biomeRow(CHARGED, BELT, "bridge")));
@@ -330,7 +348,7 @@ class OfficerRewardPoolTest {
         return new JSONObject().put("modifier", modifierId).put("biome", biomeId).put("item", item);
     }
 
-    private static ItemDefinition definition(String id, ItemKind kind) {
+    private static ItemDefinition definition(String id, HullItemType kind) {
         return TestItemDefinition.definition(id, kind).prefixes(HULL_PREFIX).build();
     }
 

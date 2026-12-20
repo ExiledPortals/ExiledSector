@@ -86,7 +86,7 @@ public final class MixedHitBlender implements DamageDealtModifier, DamageTakenMo
     }
 
     private static MixedHitBlender startIn(CombatEngineAPI engine) {
-        DamageTypeMults.restoreDefaults();
+        DamageTypeMults.releaseCarrier();
         MixedHitBlender blender = new MixedHitBlender();
         engine.getListenerManager().addListener(blender);
         blender.restorer = SkillEffectSupport.ensureEngineListener(HitDamageRestorer.class, HitDamageRestorer::new);
@@ -235,7 +235,7 @@ public final class MixedHitBlender implements DamageDealtModifier, DamageTakenMo
         if (damage.getType() != CARRIER) {
             damage.setType(CARRIER);
         }
-        DamageTypeMults.set(CARRIER, blend);
+        DamageTypeMults.blendCarrier(blend);
     }
 
     void closeHit(CombatEntityAPI target, ApplyDamageResultAPI result) {
@@ -251,14 +251,27 @@ public final class MixedHitBlender implements DamageDealtModifier, DamageTakenMo
         restore(top);
     }
 
-    private static void restore(OpenHit hit) {
+    private void restore(OpenHit hit) {
         if (!hit.blended()) {
             return;
         }
         if (hit.damage().getType() != hit.ownType()) {
             hit.damage().setType(hit.ownType());
         }
-        DamageTypeMults.set(CARRIER, hit.previousBlend());
+        if (hasBlendedOpenHit()) {
+            DamageTypeMults.set(CARRIER, hit.previousBlend());
+        } else {
+            DamageTypeMults.releaseCarrier();
+        }
+    }
+
+    private boolean hasBlendedOpenHit() {
+        for (OpenHit open : openHits) {
+            if (open.blended()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void dropStaleHits(float now) {
@@ -285,7 +298,7 @@ public final class MixedHitBlender implements DamageDealtModifier, DamageTakenMo
         while (!openHits.isEmpty()) {
             restore(openHits.pop());
         }
-        DamageTypeMults.restoreDefaults();
+        DamageTypeMults.releaseCarrier();
     }
 
     private Map<HitKey, HitMix.Hit> hitsThisFrame() {
@@ -306,7 +319,7 @@ public final class MixedHitBlender implements DamageDealtModifier, DamageTakenMo
                 blender.resetAll();
                 blender.endRestorerFrame();
             } else {
-                DamageTypeMults.restoreDefaults();
+                DamageTypeMults.releaseCarrier();
             }
         }
     }

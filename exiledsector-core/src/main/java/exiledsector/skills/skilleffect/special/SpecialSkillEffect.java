@@ -1,9 +1,9 @@
 package exiledsector.skills.skilleffect.special;
 
 import exiledsector.i18n.StyledText;
+import exiledsector.items.HullItemType;
 import exiledsector.skills.AffinityScaling;
 import exiledsector.skills.NotableEffectScaling;
-import exiledsector.skills.SocketedItem;
 import exiledsector.skills.SocketedItemScaling;
 import exiledsector.skills.skilleffect.BackedSkillEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
@@ -232,11 +232,9 @@ public enum SpecialSkillEffect implements BackedSkillEffect {
             return EffectText.templated(this, magnitude);
         }
     },
-    SOCKETED_HULL_ITEM_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.ALL, SocketedItem.HULL_ITEM)),
-    TARGETED_HULL_ITEM_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.TARGETED, SocketedItem.HULL_ITEM)),
-    SOCKETED_HULL_ITEM_DRAWBACK_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.DRAWBACKS, SocketedItem.HULL_ITEM)),
-    SOCKETED_SUBROUTINE_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.ALL, SocketedItem.SUBROUTINE)),
-    SOCKETED_SUBROUTINE_DRAWBACK_EFFECT_PERCENT(new SocketedItemScaling(SocketedItemScaling.Scope.DRAWBACKS, SocketedItem.SUBROUTINE)),
+    SOCKETED_HULL_ITEM_EFFECT_PERCENT(SocketedItemScaling.ofAllHullItems(SocketedItemScaling.Scope.EFFECT)),
+    SOCKETED_HULL_ITEM_DRAWBACK_EFFECT_PERCENT(SocketedItemScaling.ofAllHullItems(SocketedItemScaling.Scope.DRAWBACKS)),
+    SUBROUTINE_DRAWBACK_EFFECT_PERCENT(SocketedItemScaling.ofType(SocketedItemScaling.Scope.DRAWBACKS, HullItemType.SUBROUTINE)),
     CHOSEN_NOTABLES_EFFECT_PERCENT(new NotableEffectScaling(3));
 
     private final EffectBacking backing;

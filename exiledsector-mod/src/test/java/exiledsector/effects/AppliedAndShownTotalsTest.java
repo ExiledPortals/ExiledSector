@@ -157,7 +157,7 @@ class AppliedAndShownTotalsTest {
         List<String> expected = new ArrayList<>();
         appliedPermanentTotals(resolvedTree).forEach((effect, total) -> addExpectedLine(expected, "", effect, total));
         appliedTemporaryTotals(resolvedTree).forEach((effect, total) -> addExpectedLine(expected, TEMPORARY_PREFIX, effect, total));
-        List<String> shown = new ArrayList<>(SkillTreeBonusSummary.of(shipData, hullSize, bonusScale, List.of(), StatBaseline.NONE, DiminishingReturns.OFF).bonuses().stream()
+        List<String> shown = new ArrayList<>(SkillTreeBonusSummary.of(shipData, hullSize, bonusScale, 0, StatBaseline.NONE, DiminishingReturns.OFF).bonuses().stream()
                 .map(DescriptionLine::plain).toList());
         Collections.sort(expected);
         Collections.sort(shown);

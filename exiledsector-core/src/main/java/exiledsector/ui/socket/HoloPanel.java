@@ -34,10 +34,7 @@ import org.lwjgl.input.Keyboard;
 
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 abstract class HoloPanel extends BaseCustomUIPanelPlugin {
@@ -54,8 +51,6 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     private static final DomainContributions<String> DOMAIN_FEEDSTOCKS = new DomainContributions<>(ExiledSectorDomain::craftingBenchFeedstockIds);
     private static final float CONFIRM_BUTTON_HEIGHT = 26f;
     private static final float TAB_TEXT_PADDING = 24f;
-    private static final float NARROW_TAB_TEXT_PADDING = 16f;
-    static final List<String> TAB_FONTS = List.of(Fonts.ORBITRON_20AABOLD, Fonts.ORBITRON_20AA, Fonts.ORBITRON_12);
     static final float FEEDSTOCK_ROOM = 80f;
     static final float VANILLA_TAB_HEIGHT = 18f;
     static final float VANILLA_TAB_WIDTH = 140f;
@@ -73,9 +68,6 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     private enum VanillaTab {
         TITLE,
         COUNTS
-    }
-
-    private record TabButton(SocketPanelTab tab) {
     }
 
     private static final class ConfirmDialog {
@@ -105,9 +97,6 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     private ConfirmDialog openDialog;
     private boolean closing;
     private boolean closeButtonShown = true;
-    private Consumer<SocketPanelTab> tabListener;
-    private Set<SocketPanelTab> shownTabs = EnumSet.allOf(SocketPanelTab.class);
-    private ButtonAPI activeTabButton;
     private VanillaLook vanillaLook;
 
     HoloPanel(CustomPanelAPI hostPanel) {
@@ -194,36 +183,7 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         return panelWidth - PAD * 2f;
     }
 
-    protected SocketPanelTab tab() {
-        return null;
-    }
-
     protected void rebuildHeader() {
-    }
-
-    protected float headerToolsWidth() {
-        return 0f;
-    }
-
-    public final void setTabListener(Consumer<SocketPanelTab> listener) {
-        if (listener == tabListener) {
-            return;
-        }
-        tabListener = listener;
-        if (panelRoot != null) {
-            queue(this::rebuildHeader);
-        }
-    }
-
-    public final void setShownTabs(Set<SocketPanelTab> tabs) {
-        Set<SocketPanelTab> wanted = tabs == null || tabs.isEmpty() ? EnumSet.allOf(SocketPanelTab.class) : EnumSet.copyOf(tabs);
-        if (wanted.equals(shownTabs)) {
-            return;
-        }
-        shownTabs = wanted;
-        if (panelRoot != null && tabListener != null) {
-            queue(this::rebuildHeader);
-        }
     }
 
     public final void swapOut() {
@@ -295,7 +255,15 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
     }
 
     final IconTileCell.Hooks tooltipTile(Object tooltipKey, Consumer<PositionAPI> showTooltip, Runnable click) {
-        return new IconTileCell.Hooks(() -> queue(click), tilePosition -> queueHoverTooltip(() -> showTooltip.accept(tilePosition)),
+        return tooltipTile(tooltipKey, showTooltip, click, null);
+    }
+
+    final IconTileCell.Hooks tooltipTile(Object tooltipKey, Consumer<PositionAPI> showTooltip, Runnable click, Consumer<Boolean> rightClick) {
+        Runnable onRightClick = rightClick == null ? null : () -> {
+            boolean skipConfirm = ctrlHeld();
+            queue(() -> rightClick.accept(skipConfirm));
+        };
+        return new IconTileCell.Hooks(() -> queue(click), onRightClick, tilePosition -> queueHoverTooltip(() -> showTooltip.accept(tilePosition)),
                 () -> queueHoverLeave(tooltipKey));
     }
 
@@ -416,14 +384,9 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
             return startVanillaHeader(titleKey);
         }
         TooltipMakerAPI element = panelRoot.createUIElement(panelWidth - PAD * 2f, HEADER_HEIGHT, false);
-        activeTabButton = null;
-        if (tabListener == null) {
-            if (titleKey != null) {
-                element.setParaFont(Fonts.ORBITRON_20AABOLD);
-                VanillaText.plainPara(element, Translation.text(titleKey), 0f, Misc.getBasePlayerColor());
-            }
-        } else {
-            addTabs(element);
+        if (titleKey != null) {
+            element.setParaFont(Fonts.ORBITRON_20AABOLD);
+            VanillaText.plainPara(element, Translation.text(titleKey), 0f, Misc.getBasePlayerColor());
         }
         if (closeKey != null && closeButtonShown) {
             element.addButton(Translation.text(closeKey), closeId, CLOSE_BUTTON_WIDTH, HEADER_BUTTON_HEIGHT, 0f).getPosition().inTR(0f, 0f);
@@ -438,7 +401,6 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
 
     private TooltipMakerAPI startVanillaHeader(String titleKey) {
         TooltipMakerAPI element = panelRoot.createUIElement(panelWidth, VANILLA_TAB_HEIGHT, false);
-        activeTabButton = null;
         if (titleKey != null) {
             String title = Translation.text(titleKey);
             float tabWidth = Math.max(VANILLA_TAB_WIDTH, Global.getSettings().computeStringWidth(title, Fonts.ORBITRON_12) + TAB_TEXT_PADDING * 2f);
@@ -459,86 +421,6 @@ abstract class HoloPanel extends BaseCustomUIPanelPlugin {
         backdrop.setClickable(false);
         addCraftingBenchFeedstockCounts(element, VANILLA_COUNTS_PAD - GAP, CountStyle.COMPACT);
         return countsWidth;
-    }
-
-    record TabRowFit(List<String> labels, int fontIndex) {
-    }
-
-    private void addTabs(TooltipMakerAPI element) {
-        List<SocketPanelTab> rowTabs = new ArrayList<>();
-        List<String> fullLabels = new ArrayList<>();
-        List<String> shortLabels = new ArrayList<>();
-        for (SocketPanelTab panelTab : SocketPanelTab.values()) {
-            if (shownTabs.contains(panelTab) || panelTab == tab()) {
-                rowTabs.add(panelTab);
-                fullLabels.add(panelTab.label());
-                shortLabels.add(panelTab.shortLabel());
-            }
-        }
-        float tabRoom = panelWidth - PAD * 2f - closeButtonRoom() - headerToolsWidth();
-        TabRowFit rowFit = fittingTabRow(fullLabels, shortLabels, tabRoom, (label, font) -> Global.getSettings().computeStringWidth(label, font));
-        List<String> labels = rowFit.labels();
-        int fontIndex = rowFit.fontIndex();
-        String tabFont = TAB_FONTS.get(fontIndex);
-        if (fontIndex > 0) {
-            element.setAreaCheckboxFont(tabFont);
-        }
-        float tabLeft = 0f;
-        for (int index = 0; index < rowTabs.size(); index++) {
-            SocketPanelTab panelTab = rowTabs.get(index);
-            String label = labels.get(index);
-            float tabWidth = Global.getSettings().computeStringWidth(label, tabFont) + tabTextPadding(fontIndex);
-            ButtonAPI tabButton = element.addAreaCheckbox(label, new TabButton(panelTab), Misc.getBasePlayerColor(), Misc.getDarkPlayerColor(),
-                    Misc.getBrightPlayerColor(), tabWidth, HEADER_BUTTON_HEIGHT, 0f);
-            tabButton.setChecked(panelTab == tab());
-            tabButton.getPosition().inTL(tabLeft, 0f);
-            if (panelTab == tab()) {
-                activeTabButton = tabButton;
-            }
-            tabLeft += tabWidth + GAP;
-        }
-        if (fontIndex > 0) {
-            element.setAreaCheckboxFontDefault();
-        }
-    }
-
-    static TabRowFit fittingTabRow(List<String> fullLabels, List<String> shortLabels, float tabRoom, BiFunction<String, String, Float> measure) {
-        for (List<String> labels : List.of(fullLabels, shortLabels)) {
-            for (int fontIndex = 0; fontIndex < TAB_FONTS.size(); fontIndex++) {
-                if (tabRowWidth(labels, fontIndex, measure) <= tabRoom) {
-                    return new TabRowFit(labels, fontIndex);
-                }
-            }
-        }
-        return new TabRowFit(shortLabels, TAB_FONTS.size() - 1);
-    }
-
-    private static float tabRowWidth(List<String> labels, int fontIndex, BiFunction<String, String, Float> measure) {
-        float rowWidth = Math.max(0, labels.size() - 1) * GAP;
-        for (String label : labels) {
-            rowWidth += measure.apply(label, TAB_FONTS.get(fontIndex)) + tabTextPadding(fontIndex);
-        }
-        return rowWidth;
-    }
-
-    private static float tabTextPadding(int fontIndex) {
-        return fontIndex == 0 ? TAB_TEXT_PADDING : NARROW_TAB_TEXT_PADDING;
-    }
-
-    final boolean tabPressed(Object id) {
-        if (!(id instanceof TabButton tabButton)) {
-            return false;
-        }
-        queue(() -> {
-            if (tabButton.tab() == tab() || tabListener == null) {
-                if (activeTabButton != null) {
-                    activeTabButton.setChecked(true);
-                }
-                return;
-            }
-            tabListener.accept(tabButton.tab());
-        });
-        return true;
     }
 
     final TooltipMakerAPI replaceElement(UIComponentAPI previous, TooltipMakerAPI replacement, float left, float top) {

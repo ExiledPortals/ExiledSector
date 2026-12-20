@@ -40,15 +40,13 @@ import exiledsector.items.custody.HeldItemTransfer;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.subroutine.SubroutineKind;
+import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.items.subroutine.SubroutineSocketLimits;
 import exiledsector.items.subroutine.NodeGrantLinks;
-import exiledsector.items.subroutine.doctrine.DoctrineLayer;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.DoctrineLayer;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorLinks;
-import exiledsector.items.anchor.WormholeAnchorSocketLimits;
 import exiledsector.items.UseVerdict;
 import exiledsector.effects.FluxReservationPreview;
 import exiledsector.ui.SkillTreeSounds;
@@ -122,7 +120,7 @@ public final class TreeAllocationSession {
     static SkillTreeSounds.NodeSize allocationSound(SkillTier tier) {
         return switch (tier) {
             case KEYSTONE, ROOT -> SkillTreeSounds.NodeSize.LARGE;
-            case NOTABLE, WORMHOLE, WORMHOLE_EXIT -> SkillTreeSounds.NodeSize.MEDIUM;
+            case NOTABLE, WORMHOLE, WORMHOLE_EXIT, STABLE_LOCATION -> SkillTreeSounds.NodeSize.MEDIUM;
             case SMALL, SOCKET -> SkillTreeSounds.NodeSize.SMALL;
         };
     }
@@ -342,7 +340,7 @@ public final class TreeAllocationSession {
     }
 
     public boolean isAllocatedSocket(SkillNode node) {
-        return node != null && node.getType().getTier() == SkillTier.SOCKET && isAllocated(node);
+        return node != null && node.getType().getTier().holdsItem() && isAllocated(node);
     }
 
     public ShipOpBudget budget() {
@@ -412,9 +410,26 @@ public final class TreeAllocationSession {
             }
         } else if (allocation.gate().offersOptions(node)) {
             chooseOption(node, ctrlDown);
-        } else if (allocator.allocate(node, null, allocation)) {
-            afterAllocationChange(allocatedBefore, node);
+        } else {
+            Item ghost = allocation.ghostItem(node);
+            if (allocator.allocate(node, null, allocation)) {
+                afterAllocationChange(allocatedBefore, node);
+                reinstallGhost(node, ghost);
+            }
         }
+    }
+
+    private void reinstallGhost(SkillNode socket, Item ghost) {
+        if (ghost != null && ItemStore.lookup(ghost.id()) != null) {
+            installInSocket(socket, ghost);
+        }
+    }
+
+    public boolean clearGhost(SkillNode socket) {
+        if (isBusy() || socket == null || planner.isActive() || snapshot().ghostItem(socket) == null) {
+            return false;
+        }
+        return apply(socket, () -> allocator.clearGhost(socket));
     }
 
     public boolean clickStationSubsystem(SkillNode subsystem) {
@@ -627,7 +642,7 @@ public final class TreeAllocationSession {
         List<AnchorRoute.Anchor> anchors = new ArrayList<>();
         for (WormholeAnchor anchor : WormholeAnchor.unusedInStorage()) {
             String exitNodeId = anchor.linkedExitNodeId();
-            if (exitNodeId != null && anchor.socketRefusal().allowed() && anchor.canOpen(Global.getSector())) {
+            if (exitNodeId != null && anchor.volumeOffRefusal().allowed() && anchor.canOpen(Global.getSector())) {
                 anchors.add(new AnchorRoute.Anchor(anchor.id(), exitNodeId));
             }
         }
@@ -636,7 +651,7 @@ public final class TreeAllocationSession {
 
     private boolean acceptsAnchor(SkillNode socket, AnchorRoute.Anchor anchor) {
         Item item = ItemStore.lookup(anchor.itemId());
-        return socketAccepts(allocator.data(), socket, item);
+        return socketAccepts(allocator, socket, item);
     }
 
     private void planPath(SkillNode target, List<AllocationPath.Step> path) {
@@ -873,7 +888,7 @@ public final class TreeAllocationSession {
         if (node == null || item == null) {
             return null;
         }
-        UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
+        UseVerdict refusal = blockingSocketRefusal(allocator, node, item);
         if (!refusal.allowed()) {
             return refusal.text(item.name());
         }
@@ -881,29 +896,23 @@ public final class TreeAllocationSession {
         return reservationRefusal != null ? reservationRefusal : releaseConfirmation.warningForAction(INSTALL_ACTION + node.getId());
     }
 
-    static UseVerdict blockingSocketRefusal(ShipSkillData skillData, SkillNode node, Item item) {
-        if (item instanceof WormholeAnchor anchor) {
-            UseVerdict anchorRefusal = anchor.socketRefusal();
-            if (anchorRefusal.allowed()) {
-                anchorRefusal = WormholeAnchorSocketLimits.refusal(anchor, node.getId(), skillData.getSocketedItems());
-            }
-            if (!anchorRefusal.allowed()) {
-                return anchorRefusal;
-            }
+    static UseVerdict blockingSocketRefusal(NodeAllocator shipAllocator, SkillNode node, Item item) {
+        if (!(item instanceof NodeSocketable socketable)) {
+            return UseVerdict.ALLOW;
         }
-        return SubroutineSocketLimits.refusal(item, node.getId(), skillData.getSocketedItems());
+        return socketable.socketRefusal(node.getId(), shipAllocator.data().getSocketedItems(), shipAllocator::currentFit);
     }
 
-    static boolean socketAccepts(ShipSkillData skillData, SkillNode node, Item item) {
-        return NodeSocketable.fits(item, node) && blockingSocketRefusal(skillData, node, item).allowed();
+    static boolean socketAccepts(NodeAllocator shipAllocator, SkillNode node, Item item) {
+        return NodeSocketable.fits(item, node) && blockingSocketRefusal(shipAllocator, node, item).allowed();
     }
 
     public boolean fitsSocket(SkillNode node, Item item) {
-        return node != null && item != null && socketAccepts(allocator.data(), node, item);
+        return node != null && item != null && socketAccepts(allocator, node, item);
     }
 
     public boolean installInSocket(SkillNode node, Item item) {
-        if (isBusy() || node == null || item == null || !socketAccepts(allocator.data(), node, item)
+        if (isBusy() || node == null || item == null || !socketAccepts(allocator, node, item)
                 || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())
                 || refusedForReservation(allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM))
                 || !confirmRelease(INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
@@ -973,7 +982,7 @@ public final class TreeAllocationSession {
         if (!isAllocatedSocket(node) || !NodeSocketable.fits(item, node)) {
             return Translation.msg("ui.socketStorage.transfer.noFit").arg("name", item.name()).text();
         }
-        UseVerdict refusal = blockingSocketRefusal(allocator.data(), node, item);
+        UseVerdict refusal = blockingSocketRefusal(allocator, node, item);
         if (!refusal.allowed()) {
             return refusal.text(item.name());
         }
@@ -1183,7 +1192,7 @@ public final class TreeAllocationSession {
 
     private static boolean holdsRadiusSubroutine(ShipSkillData skillData, SkillNode node) {
         Item socketed = ItemStore.lookup(skillData.getSocketedItem(node.getId()));
-        return SubroutineKind.DOCTRINE.matches(socketed) || SubroutineRadius.hasRadius(socketed);
+        return socketed instanceof DoctrineArchive || SubroutineRadius.hasRadius(socketed);
     }
 
     private boolean apply(SkillNode node, BooleanSupplier change) {

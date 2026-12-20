@@ -6,7 +6,7 @@ import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.modifier.ItemRarity;
-import exiledsector.items.schematic.RefitSchematic;
+import exiledsector.items.schematic.MasterSchematic;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -40,10 +40,8 @@ class LootAlertTest {
     }
 
     @Test
-    void everyRefitSchematicTierHasItsOwnAlert() {
-        for (RefitSchematic schematic : RefitSchematic.values()) {
-            assertEquals(LootAlert.REFIT_SCHEMATIC, LootAlert.of(schematic.toSpecialItem()));
-        }
+    void masterSchematicsKeepTheirOwnAlert() {
+        assertEquals(LootAlert.MASTER_SCHEMATIC, LootAlert.of(MasterSchematic.INSTANCE.toSpecialItem()));
     }
 
     @Test

@@ -28,10 +28,22 @@ public final class ModuleParents {
         FleetDataAPI fleetData = moduleMember.getFleetData();
         if (fleetData != null) {
             List<FleetMemberAPI> fleetMembers = fleetData.getMembersListCopy();
-            return fleetMembers.contains(moduleMember) ? null : refitParent(fleetMembers, parentMemberId);
+            return fleetMembers.contains(moduleMember) ? null : parentFrom(fleetMembers, parentMemberId);
         }
         CombatEngineAPI engine = LiveCombat.engineOrNull();
-        return engine == null ? null : combatRegistry(engine).get(parentMemberId);
+        return engine == null
+                ? parentFrom(PlayerFleet.members(), parentMemberId)
+                : combatRegistry(engine).computeIfAbsent(parentMemberId, unregisteredId -> parentFrom(PlayerFleet.members(), unregisteredId));
+    }
+
+    public static FleetMemberAPI parentOfOwnTree(ShipVariantAPI moduleVariant) {
+        FleetMemberAPI playerParent = playerParentOfOwnTree(moduleVariant);
+        if (playerParent == null) {
+            return null;
+        }
+        CombatEngineAPI engine = LiveCombat.engineOrNull();
+        ModuleParent combatParent = engine == null ? null : combatRegistry(engine).get(playerParent.getId());
+        return combatParent != null ? combatParent.context().member() : playerParent;
     }
 
     public static FleetMemberAPI playerParentOfOwnTree(ShipVariantAPI moduleVariant) {
@@ -73,7 +85,7 @@ public final class ModuleParents {
         }
     }
 
-    private static ModuleParent refitParent(List<FleetMemberAPI> fleetMembers, String parentMemberId) {
+    private static ModuleParent parentFrom(List<FleetMemberAPI> fleetMembers, String parentMemberId) {
         for (FleetMemberAPI member : fleetMembers) {
             if (parentMemberId.equals(member.getId())) {
                 ShipVariantAPI variant = member.getVariant();

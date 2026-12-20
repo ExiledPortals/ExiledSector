@@ -14,6 +14,7 @@ import exiledsector.compat.NightcrossCompat;
 import exiledsector.compat.NightcrossUnlocks;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
@@ -21,10 +22,10 @@ import exiledsector.items.ItemType;
 import exiledsector.items.anchor.AnchorJanusGate;
 import exiledsector.items.anchor.FactionlessAnchors;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
+import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.drop.ItemQuantity;
-import exiledsector.items.subroutine.SubroutineKind;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineArchives;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.DropOrigin;
@@ -90,7 +91,7 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
         engagement.deploymentPointsLostByFleetFaction().forEach((factionId, deploymentPoints) ->
                 defeatedDeploymentPointsByFleetFaction.merge(factionId, deploymentPoints, Float::sum));
         Map<String, Float> subroutineQuantityWeightedByFaction = subroutineQuantityWeightedDeploymentPointsByFaction(battle);
-        engagement.deploymentPointsLostByFaction(SkillTreeLootSource::subroutineQuantity).forEach((factionId, deploymentPoints) ->
+        engagement.itemQuantityWeightedDeploymentPointsLostByFaction(SkillTreeLootSource::subroutineQuantity).forEach((factionId, deploymentPoints) ->
                 subroutineQuantityWeightedByFaction.merge(factionId, deploymentPoints, Float::sum));
         GateRewardAnchors.recordEngagement(battle, engagement);
         DeserterBountyAnchors.recordEngagement(battle, engagement, Global.getSector());
@@ -169,12 +170,12 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
     public void addShowcaseLoot(CargoAPI loot, SectorEntityToken salvageEntity, Random random) {
         List<ItemData> shown = new ArrayList<>();
         List<ItemDefinition> doctrines = new ArrayList<>();
-        for (ItemDefinition definition : ItemDefinitions.ofType(ItemType.SUBROUTINE)) {
-            if (SubroutineKind.DOCTRINE.matches(definition)) {
+        for (ItemDefinition definition : ItemDefinitions.ofType(ItemType.HULL_ITEM)) {
+            if (DoctrineArchive.isDoctrineArchive(definition)) {
                 if (!DoctrineArchives.infested(definition.id())) {
                     doctrines.add(definition);
                 }
-            } else if (!definition.unique()) {
+            } else if (definition.hullItemType() == HullItemType.SUBROUTINE && !definition.unique()) {
                 shown.add(ItemData.rolled(definition, random.nextLong()));
             }
         }

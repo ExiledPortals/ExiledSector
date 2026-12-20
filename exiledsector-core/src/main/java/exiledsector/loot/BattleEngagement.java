@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.ToDoubleBiFunction;
 import java.util.function.ToDoubleFunction;
 
 public record BattleEngagement(Function<FleetMemberAPI, CampaignFleetAPI> sourceFleets, float difficultyMultiplier, float defeatedDeploymentPoints,
@@ -42,16 +43,22 @@ public record BattleEngagement(Function<FleetMemberAPI, CampaignFleetAPI> source
     }
 
     public Map<String, Float> deploymentPointsLostByFaction() {
-        return deploymentPointsLostByFaction(sourceFleet -> 1f);
+        return deploymentPointsLostByFaction(sourceFleet -> 1f, (sourceFleet, member) -> 1f);
     }
 
-    public Map<String, Float> deploymentPointsLostByFaction(ToDoubleFunction<CampaignFleetAPI> sourceFleetWeight) {
+    public Map<String, Float> itemQuantityWeightedDeploymentPointsLostByFaction(ToDoubleFunction<CampaignFleetAPI> sourceFleetQuantity) {
+        return deploymentPointsLostByFaction(sourceFleetQuantity, LootSources::itemQuantityMult);
+    }
+
+    private Map<String, Float> deploymentPointsLostByFaction(ToDoubleFunction<CampaignFleetAPI> sourceFleetWeight,
+                                                             ToDoubleBiFunction<CampaignFleetAPI, FleetMemberAPI> memberWeight) {
         Map<String, Float> byFaction = new LinkedHashMap<>();
         lostEnemiesBySourceFleet().forEach((sourceFleet, members) -> {
-            float weight = (float) sourceFleetWeight.applyAsDouble(sourceFleet);
+            float fleetWeight = (float) sourceFleetWeight.applyAsDouble(sourceFleet);
             for (FleetMemberAPI member : members) {
                 String factionId = FleetFactions.factionIdOf(member, sourceFleet);
                 if (factionId != null) {
+                    float weight = fleetWeight * (float) memberWeight.applyAsDouble(sourceFleet, member);
                     byFaction.merge(factionId, member.getDeploymentPointsCost() * weight, Float::sum);
                 }
             }

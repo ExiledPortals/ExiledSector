@@ -8,7 +8,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.crafting.material.CraftingInhibitor;
@@ -183,7 +183,7 @@ class ItemCraftingTest {
 
         assertNotNull(replacement);
         assertEquals("relic_b", replacement.definitionId());
-        assertEquals(ItemKind.CREW_QUARTERS, replacement.kind());
+        assertEquals(HullItemType.CREW_QUARTERS, replacement.hullItemType());
         assertEquals(unique.id(), replacement.id());
         assertEquals(List.of(first, replacement), store.owned());
         assertSame(replacement, store.find(unique.id()));
@@ -343,9 +343,9 @@ class ItemCraftingTest {
         Set<ModifierSlot> bothInhibited = EnumSet.allOf(ModifierSlot.class);
 
         assertFalse(ItemCrafting.canUse(Nanoswarm.ANNULMENT, unique, definition -> true));
-        assertFalse(Nanoswarm.ANNULMENT.appliesTo(ItemType.SUBROUTINE));
+        assertFalse(Nanoswarm.ANNULMENT.worksWithoutRolledModifiers());
         assertTrue(Nanoswarm.ANNULMENT.appliesTo(ItemType.HULL_ITEM));
-        assertTrue(Nanoswarm.TUNING.appliesTo(ItemType.SUBROUTINE));
+        assertTrue(Nanoswarm.TUNING.worksWithoutRolledModifiers());
         assertFalse(ItemCrafting.canAnnul(item, bothInhibited));
         assertNull(ItemCrafting.annul(item, new Random(1L), bothInhibited));
         assertEquals(2, item.explicits().size());

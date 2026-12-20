@@ -22,13 +22,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 
 final class RelayBossReward {
 
     static final String REWARD_SEED_PREFIX = "relayReward|";
     static final String ECHO_SEED_PREFIX = "relayEcho|";
-    static final Set<ItemType> ECHO_UNIQUE_TYPES = Set.of(ItemType.HULL_ITEM, ItemType.SUBROUTINE);
 
     private RelayBossReward() {
     }
@@ -77,8 +75,8 @@ final class RelayBossReward {
             return Loot.NONE;
         }
         ItemDefinition unique = UniqueDropRoll.roll(random, chance, runContext.itemChances(),
-                picker -> DroppableDefinitions.pickUniqueFromAnySource(picker, definition -> ECHO_UNIQUE_TYPES.contains(definition.type())
-                        && ItemUnlock.available(definition.type(), sector) && ItemUnlock.canDrop(definition, sector)));
+                picker -> DroppableDefinitions.pickUniqueFromAnySource(picker, definition -> definition.type() == ItemType.HULL_ITEM
+                        && ItemUnlock.available(definition, sector) && ItemUnlock.canDrop(definition, sector)));
         if (unique == null) {
             return Loot.NONE;
         }

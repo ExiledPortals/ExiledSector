@@ -1,7 +1,7 @@
 package exiledsector.items.drop;
 
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.loot.DropType;
 import org.junit.jupiter.api.Test;
@@ -15,10 +15,10 @@ class UniqueDropRollTest {
 
     private static final int TRIALS = 40000;
     private static final float BASE_CHANCE = 0.2f;
-    private static final ItemDefinition UNIQUE_BRIDGE = unique("unique_bridge", ItemKind.BRIDGE);
-    private static final ItemDefinition UNIQUE_SUBROUTINE = unique("unique_subroutine", ItemKind.SUBROUTINE);
+    private static final ItemDefinition UNIQUE_BRIDGE = unique("unique_bridge", HullItemType.BRIDGE);
+    private static final ItemDefinition UNIQUE_SUBROUTINE = unique("unique_subroutine", HullItemType.SUBROUTINE);
 
-    private static ItemDefinition unique(String id, ItemKind kind) {
+    private static ItemDefinition unique(String id, HullItemType kind) {
         return TestItemDefinition.definition(id, kind).rarity(10f).unique().build();
     }
 
@@ -61,7 +61,8 @@ class UniqueDropRollTest {
         ItemChances chances = ItemChances.BASE.plusRarityPercent(DropType.HULL_ITEM, 100f).plusPercent(DropType.BRIDGE, 50f);
 
         assertEquals(BASE_CHANCE * 3f, rarityScaledDropShare(UNIQUE_BRIDGE, chances), 0.01f);
-        assertEquals(BASE_CHANCE, rarityScaledDropShare(UNIQUE_SUBROUTINE, chances), 0.01f);
+        assertEquals(BASE_CHANCE * 2f, rarityScaledDropShare(UNIQUE_SUBROUTINE, chances), 0.01f);
+        assertEquals(BASE_CHANCE, rarityScaledDropShare(UNIQUE_SUBROUTINE, ItemChances.BASE.plusRarityPercent(DropType.BRIDGE, 100f)), 0.01f);
         assertEquals(BASE_CHANCE * 1.5f, dropShare(UNIQUE_BRIDGE, chances), 0.01f);
     }
 

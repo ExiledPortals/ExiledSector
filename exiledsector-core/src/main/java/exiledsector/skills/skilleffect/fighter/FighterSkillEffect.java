@@ -162,6 +162,17 @@ public enum FighterSkillEffect implements BackedSkillEffect {
             return EffectText.msg(this).styled();
         }
     },
+    STRIKECRAFT_GAIN_CRITICAL_STRIKE_BONUSES(flag(CriticalHits.STRIKECRAFT_ADD_CARRIER_KEY)) {
+        @Override
+        public void applyToFighterSpawnedByShip(ShipAPI fighter, ShipAPI parentShip, String modId, float magnitude) {
+            CriticalHits.install(fighter);
+        }
+
+        @Override
+        public StyledText description(float magnitude) {
+            return EffectText.msg(this).styled();
+        }
+    },
     FIGHTER_DAMAGE_TAKEN_MULT(RoleStat.DAMAGE_TAKEN),
     FIGHTER_DAMAGE_TAKEN_PERCENT(RoleStat.DAMAGE_TAKEN_PERCENT) {
         @Override

@@ -2,6 +2,7 @@ package exiledsector.ui;
 
 import com.fs.starfarer.api.ui.PositionAPI;
 import exiledsector.i18n.Translation;
+import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.skilleffect.render.Fade;
@@ -169,7 +170,7 @@ final class VolumeCompass {
         Set<String> discovered = new HashSet<>();
         for (SkillNode node : SkillTree.getAllNodes().values()) {
             String volume = node.getVolume();
-            if (volume != null && !discovered.contains(volume) && !treeSession.isHidden(node)) {
+            if (volume != null && !ExoshipNodes.isCarried(node) && !discovered.contains(volume) && !treeSession.isHidden(node)) {
                 discovered.add(volume);
             }
         }

@@ -135,7 +135,7 @@ public enum ForgeOperation {
         if (item == null) {
             return UseVerdict.refused(REFUSAL_PREFIX + "loadFirst");
         }
-        if (!ItemTypes.takesCraftingItem(item.type())) {
+        if (!ItemTypes.takesCraftingItem(item.definition())) {
             return UseVerdict.refused(REFUSAL_PREFIX + "itemType");
         }
         if (item.mirrored()) {

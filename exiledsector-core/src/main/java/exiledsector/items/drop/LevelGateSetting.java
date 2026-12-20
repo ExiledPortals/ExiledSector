@@ -5,23 +5,25 @@ import exiledsector.ui.SettingsPage;
 
 public final class LevelGateSetting {
 
-    public static final int DEFAULT_LEVEL = 15;
     public static final int MIN_LEVEL = 1;
     public static final int MAX_LEVEL = 15;
 
     private final String fieldId;
-    private volatile int level = DEFAULT_LEVEL;
+    private final int defaultLevel;
+    private volatile int level;
 
-    public LevelGateSetting(String fieldId) {
+    public LevelGateSetting(String fieldId, int defaultLevel) {
         this.fieldId = fieldId;
+        this.defaultLevel = clamp(defaultLevel);
+        this.level = this.defaultLevel;
     }
 
     public void addSetting(SettingsPage page, String keyBase) {
-        page.intSetting(fieldId, keyBase, DEFAULT_LEVEL, MIN_LEVEL, MAX_LEVEL);
+        page.intSetting(fieldId, keyBase, defaultLevel, MIN_LEVEL, MAX_LEVEL);
     }
 
     public void reload() {
-        level = clamp(ModSettings.intOr(fieldId, DEFAULT_LEVEL));
+        level = clamp(ModSettings.intOr(fieldId, defaultLevel));
     }
 
     public int level() {

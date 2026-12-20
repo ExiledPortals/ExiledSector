@@ -114,9 +114,6 @@ public class SkillTreeCodexListener implements CodexEventListener {
                 installed.add(item);
             }
         }
-        for (ShipSummaryPart part : ShipSummaryParts.all()) {
-            installed.addAll(part.installedItems(shipTree.skillData(), shipTree.variant()));
-        }
         for (Item item : installed) {
             CodexEntryPlugin itemEntry = CodexDataV2.getEntry(ItemCodex.entryId(item.definitionId()));
             if (itemEntry != null && itemEntry.isVisible()) {

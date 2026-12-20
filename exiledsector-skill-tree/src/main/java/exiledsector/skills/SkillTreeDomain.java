@@ -54,11 +54,22 @@ import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.effects.TemplateDockingRetry;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.SpecLocalisation;
+import exiledsector.items.ItemStore;
 import exiledsector.items.ItemVolumes;
+import exiledsector.items.drop.HullItemDropSetting;
+import exiledsector.items.drop.MarketHullItemRemoval;
+import exiledsector.items.doctrine.DoctrineArchive;
+import exiledsector.items.hull.SectionItem;
+import exiledsector.items.hull.HullItemDataRules;
+import exiledsector.items.hull.SectionItemLootSource;
+import exiledsector.items.hull.RetiredHullUpgrades;
+import exiledsector.items.schematic.MasterSchematicActivation;
+import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.items.custody.CargoRefund;
-import exiledsector.items.subroutine.doctrine.ConvertedAnchorRelease;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
+import exiledsector.items.doctrine.ConvertedAnchorRelease;
+import exiledsector.items.anchor.SocketedAnchorRelease;
+import exiledsector.items.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.anchor.FactionlessAnchors;
 import exiledsector.items.anchor.HeldAnchorFinds;
 import exiledsector.items.blueprint.NodeBlueprintStock;
@@ -78,7 +89,6 @@ import exiledsector.items.subroutine.SubroutineDataRules;
 import exiledsector.items.subroutine.SubroutineImplicits;
 import exiledsector.items.custody.TreeSocketCustody;
 import exiledsector.items.subroutine.UniqueSubroutineRadii;
-import exiledsector.items.subroutine.UniqueSubroutinesSetting;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorDataRules;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
@@ -129,6 +139,7 @@ import exiledsector.ui.inspect.ShipTreeSummaryRenderer;
 import exiledsector.ui.inspect.SkillTreeCodexListener;
 import exiledsector.ui.refit.PhantomHullModRefitHider;
 import exiledsector.ui.refit.RefitButtonColumn;
+import exiledsector.ui.section.SectionIconLooks;
 import exiledsector.ui.socket.ItemCodexLink;
 
 import java.util.ArrayList;
@@ -149,6 +160,10 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         return ID;
     }
 
+    public SkillTreeDomain() {
+        ItemStore.absorbStacksWith(MasterSchematic.STACK_ABSORBER);
+    }
+
     @Override
     public boolean enabled() {
         return SkillTreeSetting.enabled();
@@ -166,7 +181,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<LootSource> lootSources() {
-        return List.of(SkillTreeLootSource.INSTANCE, SkillTreeSchematicLootSource.INSTANCE);
+        return List.of(SkillTreeLootSource.INSTANCE, SkillTreeSchematicLootSource.INSTANCE, SectionItemLootSource.INSTANCE);
     }
 
     @Override
@@ -197,6 +212,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         I18n.forGameText(() -> LOCALISED_HULLMODS.forEach(SpecLocalisation::hullMod));
         SkillTreeRefitButton.addButton();
         MasterSchematic.onChange(PlayerTreePower::invalidate);
+        MasterSchematic.requiredWhen(MasterSchematicSetting::required);
     }
 
     @Override
@@ -207,9 +223,10 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public void reloadSettings() {
         SkillTreeSetting.reloadSettings();
-        UniqueSubroutinesSetting.reloadSettings();
         IntegrationCostSetting.reloadSettings();
         IntegrationHoldSetting.reloadSettings();
+        HullItemDropSetting.reloadSettings();
+        MasterSchematicSetting.reloadSettings();
     }
 
     @Override
@@ -259,6 +276,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public void configureXStream(XStream xstream) {
         xstream.alias(NPC_FLEET_INFLATER_ALIAS, NpcFleetInflater.class);
+        RetiredHullUpgrades.configureXStream(xstream);
     }
 
     @Override
@@ -275,8 +293,12 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcBonusScale.invalidate();
         NpcItems.clearCache();
         NpcFluxBalance.forgetPendingFits();
+        RetiredHullUpgrades.retireOnce(Global.getSector(), ShipSkillDataManager.all());
+        SocketedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         ConvertedAnchorRelease.releaseOnce(Global.getSector(), ShipSkillDataManager.all());
         HeldAnchorFinds.recordOnce(Global.getSector(), ShipSkillDataManager.all(), SocketCustody.ownedShipIds());
+        MarketHullItemRemoval.removeOnce(Global.getSector());
+        MasterSchematicActivation.sync(Global.getSector());
     }
 
     @Override
@@ -345,17 +367,17 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public List<ItemTypeSupport> itemTypes() {
-        return List.of(Subroutine.SUPPORT, WormholeAnchor.SUPPORT);
+        return List.of(Subroutine.SUPPORT, DoctrineArchive.SUPPORT, SectionItem.SUPPORT, WormholeAnchor.SUPPORT);
     }
 
     @Override
     public List<ItemDataRules> itemDataRules() {
-        return List.of(SubroutineDataRules.INSTANCE, WormholeAnchorDataRules.INSTANCE);
+        return List.of(SubroutineDataRules.INSTANCE, WormholeAnchorDataRules.INSTANCE, HullItemDataRules.INSTANCE);
     }
 
     @Override
     public List<ItemIconLooks> itemIconLooks() {
-        return List.of(SkillTreeIconLooks.INSTANCE);
+        return List.of(SkillTreeIconLooks.INSTANCE, SectionIconLooks.INSTANCE);
     }
 
     @Override
@@ -384,7 +406,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         if (!MasterSchematic.treeOpen(shipData)) {
             return List.of();
         }
-        return AllocatedSkillEffects.treeEffects(shipData, AllocatedNode.of(shipData), hullSize);
+        return AllocatedSkillEffects.withoutSectionItems(shipData, hullSize);
     }
 
     @Override

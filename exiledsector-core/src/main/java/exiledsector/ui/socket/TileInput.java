@@ -61,7 +61,13 @@ final class TileInput {
                 hooks.onClick().run();
             }
             return true;
-        }, () -> false), true);
+        }, () -> {
+            if (hooks.onRightClick() == null) {
+                return false;
+            }
+            hooks.onRightClick().run();
+            return true;
+        }), true);
     }
 
     boolean isHovered() {

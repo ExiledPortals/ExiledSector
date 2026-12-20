@@ -6,10 +6,12 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.effects.SkillTreeLootSource;
+import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.skills.AnchorLinks;
@@ -23,6 +25,9 @@ import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.unlock.SkillTypeUnlockStatus;
+import exiledsector.skills.unlock.UnlockCondition;
+import exiledsector.skills.unlock.UnlockConditionType;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,9 +74,9 @@ class AnchorJanusGateTest {
         when(game.sector().getMemoryWithoutUpdate()).thenReturn(sectorMemory);
 
         SkillType exitType = TestTrees.type("wormhole_exit", "Wormhole Exit", SkillTier.WORMHOLE_EXIT).build();
-        SkillType sectionKind = TestTrees.type("socket", "Socket", SkillTier.SOCKET).build();
+        SkillType socketType = TestTrees.type("socket", "Socket", SkillTier.SOCKET).build();
         root = TestTrees.unregistered("root", TestTrees.type("root_type", "Root", SkillTier.ROOT).build());
-        socket = new SkillNode("socket", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
+        socket = new SkillNode("socket", socketType, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
         for (SkillNode node : List.of(root, socket,
                 new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")),
                 new SkillNode("exoship", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of(SkillTags.EXOTECH_VOLUME)))) {
@@ -138,6 +143,38 @@ class AnchorJanusGateTest {
         janusObtained(false);
         game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
         assertTrue(AnchorJanusGate.open(sector));
+    }
+
+    @Test
+    void stableLocationsStaySensorGhostsUntilJanusTheToggleOrOwningAnAnchorThatWorksWithoutJanus() {
+        SectorAPI sector = Global.getSector();
+        List<UnlockCondition> revealed = List.of(UnlockCondition.modGate(UnlockConditionType.STABLE_LOCATIONS_REVEALED));
+        assertFalse(AnchorJanusGate.revealsStableLocations(sector));
+        assertTrue(SkillTypeUnlockStatus.isLocked(revealed, null));
+
+        ItemStore.get().add(ItemDefinitions.get(HEGEMONY_ANCHOR), 1L);
+        assertFalse(AnchorJanusGate.revealsStableLocations(sector));
+
+        ItemStore.get().add(ItemDefinitions.get(BEACON), 2L);
+        assertTrue(AnchorJanusGate.revealsStableLocations(sector));
+        assertFalse(SkillTypeUnlockStatus.isLocked(revealed, null));
+    }
+
+    @Test
+    void stableLocationsStayRevealedOnceAnAnchorThatWorksWithoutJanusWasFound() {
+        when(sectorMemory.getBoolean("$exiledSector_anchorFound_" + SkillTags.OMEGA_VOLUME)).thenReturn(true);
+
+        assertTrue(AnchorJanusGate.revealsStableLocations(Global.getSector()));
+    }
+
+    @Test
+    void theJanusDeviceOrTheToggleRevealsStableLocations() {
+        janusObtained(true);
+        assertTrue(AnchorJanusGate.revealsStableLocations(Global.getSector()));
+
+        janusObtained(false);
+        game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
+        assertTrue(AnchorJanusGate.revealsStableLocations(Global.getSector()));
     }
 
     @Test
@@ -268,9 +305,11 @@ class AnchorJanusGateTest {
 
     @Test
     void theConsoleAndOtherItemTypesAreUnaffected() {
+        game.playerLevel(1);
         ItemDefinition subroutine = mock(ItemDefinition.class);
         when(subroutine.rarity()).thenReturn(10f);
-        when(subroutine.type()).thenReturn(ItemType.SUBROUTINE);
+        when(subroutine.type()).thenReturn(ItemType.HULL_ITEM);
+        when(subroutine.hullItemType()).thenReturn(HullItemType.SUBROUTINE);
         when(subroutine.id()).thenReturn("some_subroutine");
 
         assertTrue(FactionFleetDrops.available(subroutine));

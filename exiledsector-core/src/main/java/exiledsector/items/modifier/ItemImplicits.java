@@ -6,7 +6,7 @@ import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
@@ -32,11 +32,11 @@ public final class ItemImplicits {
     private static final long IMPLICIT_SEED_SALT = 0x5DEECE66DL;
     private static final Logger LOG = Logger.getLogger(ItemImplicits.class);
     private static final String SECTION_COLUMN = "section";
-    private static final CsvTable<Map<ItemKind, List<Modifier>>> BY_TYPE = new CsvTable<>(dataPath(), SECTION_COLUMN, LOG, null,
+    private static final CsvTable<Map<HullItemType, List<Modifier>>> BY_TYPE = new CsvTable<>(dataPath(), SECTION_COLUMN, LOG, null,
             (csv, rows) -> parseTable(rows));
     private static final AtomicReference<SectionImplicits> SECTION_IMPLICITS = new AtomicReference<>();
     private static final CorruptionImplicitPool CORRUPTION_ONLY_IMPLICITS = new CorruptionImplicitPool(corruptionDataPath(),
-            ItemType.HULL_ITEM, LOG);
+            ModifierScope.SECTION_ITEM, LOG);
 
     private ItemImplicits() {
     }
@@ -55,10 +55,10 @@ public final class ItemImplicits {
         PrototypeImplicits.load();
     }
 
-    private static Map<ItemKind, List<Modifier>> parseTable(JSONArray rows) throws JSONException {
-        Map<ItemKind, List<Modifier>> loaded = new EnumMap<>(ItemKind.class);
+    private static Map<HullItemType, List<Modifier>> parseTable(JSONArray rows) throws JSONException {
+        Map<HullItemType, List<Modifier>> loaded = new EnumMap<>(HullItemType.class);
         CsvRows.forEachRow(rows, dataPath(), LOG, (index, row) -> {
-            ItemKind kind = ItemKind.byId(ModCsv.text(row, SECTION_COLUMN));
+            HullItemType kind = HullItemType.byId(ModCsv.text(row, SECTION_COLUMN));
             List<Modifier> implicits = parseImplicits(kind, ModCsv.text(row, "implicits"));
             if (loaded.put(kind, implicits) != null) {
                 throw new IllegalArgumentException(kind.id() + " is listed more than once");
@@ -67,14 +67,14 @@ public final class ItemImplicits {
         return Collections.unmodifiableMap(loaded);
     }
 
-    public static List<Modifier> parseImplicits(ItemKind kind, String implicitsText) {
-        if (kind == null || !kind.fitsSection()) {
+    public static List<Modifier> parseImplicits(HullItemType kind, String implicitsText) {
+        if (kind == null || !kind.isSection()) {
             throw new IllegalArgumentException("implicits only belong to hull items, not subroutines");
         }
         List<Modifier> implicits = new ArrayList<>();
         for (String entryText : CsvRows.entries(implicitsText)) {
             if (ItemModifiers.isReference(entryText)) {
-                addImplicit(implicits, referencedImplicit(entryText, kind.type()));
+                addImplicit(implicits, referencedImplicit(entryText, ModifierScope.SECTION_ITEM));
                 continue;
             }
             ModifierLine.Parsed parsed = ModifierLine.parse(entryText);
@@ -84,7 +84,7 @@ public final class ItemImplicits {
             if (parsed.line().scalesWithHullSize()) {
                 throw new IllegalArgumentException(parsed.line().effectName() + " must roll a min:max range, not per-hull-size values");
             }
-            String effectName = ItemDefinition.currentEffectName(parsed.line().effectName(), ItemEffects.forType(kind.type()));
+            String effectName = ItemDefinition.currentEffectName(parsed.line().effectName(), ItemEffects.forType(ItemType.HULL_ITEM));
             if (effectName == null) {
                 continue;
             }
@@ -93,7 +93,7 @@ public final class ItemImplicits {
         return List.copyOf(implicits);
     }
 
-    public static Modifier referencedImplicit(String entryText, ItemType itemType) {
+    public static Modifier referencedImplicit(String entryText, ModifierScope scope) {
         if (!ItemModifiers.isReference(entryText)) {
             throw new IllegalArgumentException("implicit \"" + entryText + "\" must reference a modifier as @ID");
         }
@@ -101,7 +101,7 @@ public final class ItemImplicits {
         if (!reference.hasShape(false, false)) {
             throw new IllegalArgumentException("implicit \"" + entryText + "\" has a weight, but implicits always roll");
         }
-        return ItemModifiers.referenced(reference.id(), ModifierSlot.IMPLICIT, itemType);
+        return ItemModifiers.referenced(reference.id(), ModifierSlot.IMPLICIT, scope);
     }
 
     private static void addImplicit(List<Modifier> implicits, Modifier implicit) {
@@ -118,7 +118,7 @@ public final class ItemImplicits {
         implicits.add(implicit);
     }
 
-    public static List<RolledModifier> withCurrentIds(ItemKind kind, List<RolledModifier> savedImplicits, long seed) {
+    public static List<RolledModifier> withCurrentIds(HullItemType kind, List<RolledModifier> savedImplicits, long seed) {
         List<Modifier> implicits = forType(kind);
         if (implicits.isEmpty()) {
             return savedImplicits;
@@ -166,8 +166,8 @@ public final class ItemImplicits {
         return BY_TYPE.get() != null;
     }
 
-    public static List<Modifier> forType(ItemKind kind) {
-        Map<ItemKind, List<Modifier>> byType = BY_TYPE.get();
+    public static List<Modifier> forType(HullItemType kind) {
+        Map<HullItemType, List<Modifier>> byType = BY_TYPE.get();
         return byType == null || kind == null ? List.of() : byType.getOrDefault(kind, List.of());
     }
 
@@ -185,7 +185,7 @@ public final class ItemImplicits {
     }
 
     private static List<Modifier> sectionImplicits() {
-        Map<ItemKind, List<Modifier>> byType = BY_TYPE.get();
+        Map<HullItemType, List<Modifier>> byType = BY_TYPE.get();
         if (byType == null) {
             return List.of();
         }
@@ -194,24 +194,22 @@ public final class ItemImplicits {
             return cached.implicits();
         }
         Map<String, Modifier> distinctById = new LinkedHashMap<>();
-        for (ItemKind kind : ItemKind.values()) {
-            if (kind.type() == ItemType.HULL_ITEM) {
-                byType.getOrDefault(kind, List.of()).forEach(implicit -> distinctById.putIfAbsent(implicit.id(), implicit));
-            }
+        for (HullItemType section : HullItemType.sections()) {
+            byType.getOrDefault(section, List.of()).forEach(implicit -> distinctById.putIfAbsent(implicit.id(), implicit));
         }
         List<Modifier> implicits = List.copyOf(distinctById.values());
         SECTION_IMPLICITS.set(new SectionImplicits(byType, implicits));
         return implicits;
     }
 
-    private record SectionImplicits(Map<ItemKind, List<Modifier>> source, List<Modifier> implicits) {
+    private record SectionImplicits(Map<HullItemType, List<Modifier>> source, List<Modifier> implicits) {
     }
 
-    public static ModifierLine line(ItemKind kind, String effectName) {
+    public static ModifierLine line(HullItemType kind, String effectName) {
         return Modifier.lineIn(forType(kind), effectName);
     }
 
-    public static List<RolledModifier> roll(ItemKind kind, long seed) {
+    public static List<RolledModifier> roll(HullItemType kind, long seed) {
         List<Modifier> implicits = kind == null ? List.of() : kind.implicits();
         if (implicits.isEmpty()) {
             return List.of();

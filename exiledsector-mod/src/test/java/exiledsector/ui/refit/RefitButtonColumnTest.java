@@ -10,10 +10,8 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.compat.ExoticaCompat;
-import exiledsector.items.hull.HullUpgradesSetting;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.testkit.TestGame;
-import exiledsector.ui.HullItemsRefitButton;
 import exiledsector.ui.CraftingBenchRefitButton;
 import exiledsector.ui.SkillTreeRefitButton;
 import lunalib.lunaRefit.BaseRefitButton;
@@ -66,16 +64,12 @@ class RefitButtonColumnTest {
     final TestGame game = new TestGame();
 
     private MockedStatic<SkillTreeRefitButton> refitButtonMock;
-    private MockedStatic<HullItemsRefitButton> hullUpgradesButtonMock;
     private ModWidget widget;
     private ButtonAPI buildIn;
     private PositionAPI placement;
     private CustomPanelAPI container;
     private ButtonAPI button;
     private CustomUIPanelPlugin skillTreePlugin;
-    private CustomUIPanelPlugin hullUpgradesPlugin;
-    private CustomPanelAPI hullUpgradesContainer;
-    private ButtonAPI hullUpgradesButton;
     private CustomPanelAPI benchContainer;
     private ButtonAPI benchButton;
     private CustomUIPanelPlugin benchPlugin;
@@ -101,12 +95,6 @@ class RefitButtonColumnTest {
         button = mock(ButtonAPI.class);
         when(element.addButton(any(), any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat())).thenReturn(button);
 
-        hullUpgradesContainer = mock(CustomPanelAPI.class);
-        TooltipMakerAPI hullUpgradesElement = mock(TooltipMakerAPI.class);
-        when(hullUpgradesContainer.createUIElement(anyFloat(), anyFloat(), eq(false))).thenReturn(hullUpgradesElement);
-        hullUpgradesButton = mock(ButtonAPI.class);
-        when(hullUpgradesElement.addButton(any(), any(), any(), any(), any(), any(), anyFloat(), anyFloat(), anyFloat())).thenReturn(hullUpgradesButton);
-
         benchContainer = mock(CustomPanelAPI.class);
         TooltipMakerAPI benchElement = mock(TooltipMakerAPI.class);
         when(benchContainer.createUIElement(anyFloat(), anyFloat(), eq(false))).thenReturn(benchElement);
@@ -120,9 +108,6 @@ class RefitButtonColumnTest {
             if (createdButtons == 1) {
                 skillTreePlugin = created;
                 target = container;
-            } else if (createdButtons == 2) {
-                hullUpgradesPlugin = created;
-                target = hullUpgradesContainer;
             } else {
                 benchPlugin = created;
                 target = benchContainer;
@@ -132,14 +117,12 @@ class RefitButtonColumnTest {
         });
         game.global().when(Global::getSector).thenReturn(mock(SectorAPI.class, Mockito.RETURNS_DEEP_STUBS));
         refitButtonMock = Mockito.mockStatic(SkillTreeRefitButton.class);
-        hullUpgradesButtonMock = Mockito.mockStatic(HullItemsRefitButton.class);
         benchButtonMock = Mockito.mockStatic(CraftingBenchRefitButton.class);
         buttonUnderHullMods(true);
     }
 
     @AfterEach
     void tearDown() {
-        hullUpgradesButtonMock.close();
         benchButtonMock.close();
         refitButtonMock.close();
     }
@@ -173,7 +156,7 @@ class RefitButtonColumnTest {
 
         RefitButtonColumn.attach(widget);
 
-        verify(widget, times(3)).addComponent(any());
+        verify(widget, times(2)).addComponent(any());
     }
 
     @Test
@@ -213,7 +196,7 @@ class RefitButtonColumnTest {
         RefitButtonColumn.attach(widget);
 
         verify(container).setOpacity(1f);
-        verify(widget, times(3)).addComponent(any());
+        verify(widget, times(2)).addComponent(any());
     }
 
     @Test
@@ -228,62 +211,22 @@ class RefitButtonColumnTest {
     @Test
     void theAdditionalOptionsDropdownListsEveryRefitScreenOnlyWhenTheButtonsAreOff() {
         refitButtonMock.close();
-        hullUpgradesButtonMock.close();
         benchButtonMock.close();
         try {
-            List<BaseRefitButton> dropdownButtons = List.of(new SkillTreeRefitButton(), new HullItemsRefitButton(), new CraftingBenchRefitButton());
+            List<BaseRefitButton> dropdownButtons = List.of(new SkillTreeRefitButton(), new CraftingBenchRefitButton());
             dropdownButtons.forEach(dropdownButton -> assertFalse(dropdownButton.shouldShow(null, null, null)));
             buttonUnderHullMods(false);
             dropdownButtons.forEach(dropdownButton -> assertTrue(dropdownButton.shouldShow(null, null, null)));
         } finally {
             refitButtonMock = Mockito.mockStatic(SkillTreeRefitButton.class);
-            hullUpgradesButtonMock = Mockito.mockStatic(HullItemsRefitButton.class);
             benchButtonMock = Mockito.mockStatic(CraftingBenchRefitButton.class);
         }
     }
 
     @Test
-    void theHullUpgradesButtonSitsRightBelowTheSkillTreeButtonWithTheLHotkey() {
-        RefitButtonColumn.attach(widget);
-
-        verify(hullUpgradesContainer).createUIElement(BUILD_IN_WIDTH, BUILD_IN_HEIGHT, false);
-        verify(hullUpgradesButton).setShortcut(Keyboard.KEY_L, true);
-        verify(placement).belowMid(container, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
-    }
-
-    @Test
-    void pressingTheHullUpgradesButtonOpensTheHullUpgradesScreen() {
-        RefitButtonColumn.attach(widget);
-
-        hullUpgradesPlugin.buttonPressed(HullItemsRefitButton.COLUMN_BUTTON.id());
-        hullUpgradesPlugin.buttonPressed(SkillTreeRefitButton.COLUMN_BUTTON.id());
-
-        hullUpgradesButtonMock.verify(() -> HullItemsRefitButton.openPanel(null), times(1));
-        refitButtonMock.verify(() -> SkillTreeRefitButton.openPanel(null), never());
-    }
-
-    @Test
-    void switchingHullUpgradesOffHidesItsButtonWithoutRemovingIt() {
+    void switchingTheSkillTreeOffParksItsButtonOffScreenWithoutRemovingItAndMovesTheBenchUpUnderBuildIn() {
         RefitButtonColumn.attach(widget);
         widget.children.add(container);
-        widget.children.add(hullUpgradesContainer);
-        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
-        HullUpgradesSetting.SWITCH.reload();
-
-        RefitButtonColumn.attach(widget);
-        hullUpgradesPlugin.buttonPressed(HullItemsRefitButton.COLUMN_BUTTON.id());
-
-        verify(widget, never()).removeComponent(any());
-        verify(hullUpgradesContainer).setOpacity(0f);
-        verify(hullUpgradesButton).setEnabled(false);
-        hullUpgradesButtonMock.verify(() -> HullItemsRefitButton.openPanel(null), never());
-    }
-
-    @Test
-    void switchingTheSkillTreeOffParksItsButtonOffScreenAndMovesTheOthersUpUnderBuildIn() {
-        RefitButtonColumn.attach(widget);
-        widget.children.add(container);
-        widget.children.add(hullUpgradesContainer);
         widget.children.add(benchContainer);
         SkillTreeSetting.setEnabledForTests(false);
 
@@ -295,17 +238,17 @@ class RefitButtonColumnTest {
         verify(button).setEnabled(false);
         verify(placement).inTL(RefitButtonColumn.HIDDEN_OFFSET, RefitButtonColumn.HIDDEN_OFFSET);
         verify(placement, times(2)).belowMid(buildIn, RefitButtonColumn.GAP_BELOW_BUILD_IN);
-        verify(placement, times(2)).belowMid(hullUpgradesContainer, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
+        verify(placement).belowMid(container, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
         refitButtonMock.verify(() -> SkillTreeRefitButton.openPanel(null), never());
     }
 
     @Test
-    void theCraftingBenchButtonSitsRightBelowTheHullItemsButtonWithNoHotkeyByDefault() {
+    void theCraftingBenchButtonSitsRightBelowTheSkillTreeButtonWithNoHotkeyByDefault() {
         RefitButtonColumn.attach(widget);
 
         verify(benchContainer).createUIElement(BUILD_IN_WIDTH, BUILD_IN_HEIGHT, false);
         verify(benchButton, never()).setShortcut(anyInt(), anyBoolean());
-        verify(placement).belowMid(hullUpgradesContainer, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
+        verify(placement).belowMid(container, RefitButtonColumn.GAP_BETWEEN_BUTTONS);
     }
 
     @Test
@@ -318,14 +261,12 @@ class RefitButtonColumnTest {
     }
 
     @Test
-    void reboundSkillTreeAndHullItemsKeysBecomeTheirButtonsShortcuts() {
+    void aReboundSkillTreeKeyBecomesItsButtonsShortcut() {
         game.luna().set(RefitButtonConfig.SKILL_TREE_KEYBIND_FIELD_ID, Keyboard.KEY_U);
-        game.luna().set(RefitButtonConfig.HULL_ITEMS_KEYBIND_FIELD_ID, Keyboard.KEY_O);
 
         RefitButtonColumn.attach(widget);
 
         verify(button).setShortcut(Keyboard.KEY_U, true);
-        verify(hullUpgradesButton).setShortcut(Keyboard.KEY_O, true);
     }
 
     @Test
@@ -333,17 +274,16 @@ class RefitButtonColumnTest {
         RefitButtonColumn.attach(widget);
 
         benchPlugin.buttonPressed(RefitButtonColumn.BENCH_BUTTON.id());
-        benchPlugin.buttonPressed(HullItemsRefitButton.COLUMN_BUTTON.id());
+        benchPlugin.buttonPressed(SkillTreeRefitButton.COLUMN_BUTTON.id());
 
         benchButtonMock.verify(() -> CraftingBenchRefitButton.openPanel(null), times(1));
-        hullUpgradesButtonMock.verify(() -> HullItemsRefitButton.openPanel(null), never());
+        refitButtonMock.verify(() -> SkillTreeRefitButton.openPanel(null), never());
     }
 
     @Test
     void turningTheSettingOffHidesTheBenchButtonWithoutRemovingIt() {
         RefitButtonColumn.attach(widget);
         widget.children.add(container);
-        widget.children.add(hullUpgradesContainer);
         widget.children.add(benchContainer);
         buttonUnderHullMods(false);
 
@@ -368,7 +308,6 @@ class RefitButtonColumnTest {
     void magicLibsPaintjobButtonAddedAfterOursMovesBelowThemOnTheNextPass() {
         RefitButtonColumn.attach(widget);
         widget.children.add(container);
-        widget.children.add(hullUpgradesContainer);
         widget.children.add(benchContainer);
         PositionAPI paintjobPosition = addPaintjobButton();
 
@@ -381,7 +320,6 @@ class RefitButtonColumnTest {
     void withEveryButtonHiddenMagicLibsPaintjobButtonTakesTheSlotBelowBuildIn() {
         RefitButtonColumn.attach(widget);
         widget.children.add(container);
-        widget.children.add(hullUpgradesContainer);
         widget.children.add(benchContainer);
         PositionAPI paintjobPosition = addPaintjobButton();
         buttonUnderHullMods(false);

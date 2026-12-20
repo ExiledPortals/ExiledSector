@@ -69,9 +69,11 @@ The zh_CN catalogue was drafted by Claude and still needs review by a native spe
 | Template / auto-allocate | 模板 / 自动分配 | A saved set of nodes a ship can follow |
 | Wormhole | 虫洞 | |
 | Star Chart / Star Chart Boss | 星图 / 星图首领 | 首领 alone where the chart is already clear, as in 首领舰队 |
-| Subroutine Socket | 子程序插槽 | The skill tree node that holds a subroutine or wormhole anchor |
+| Modular Hull Socket | 模块化船体插槽 | The skill tree node that holds a subroutine or a hull item |
+| Stable Location | 稳定点 | The skill tree node that holds a wormhole anchor |
 | Domain (of Man) | 人类领域 | As in the community translation of vanilla |
-| Hull item / Hull Item Storage | 船体物品 / 船体物品仓库 | Subroutines, anchors and other items that go into a ship's sockets |
+| Hull item / section | 船体物品 / 舱段 | Anything a Modular Hull Socket holds: section items (bridge, reactor, ...; a ship holds at most one of each section), subroutines and Doctrine Archives |
+| Hull Items | 船体物品 | Where hull items wait until they are installed; also the name of the item category |
 | Common / Rare / Unique | 普通 / 稀有 / 独特 | Hull item rarities |
 | Nanite Feedstock / disassemble | 纳米原料 / 拆解 | What disassembling a hull item gives |
 | Crafting Bench | 制作台 | The panel for growing materials and modifying hull items and Star Charts |
@@ -82,7 +84,7 @@ The zh_CN catalogue was drafted by Claude and still needs review by a native spe
 | Prefix / Suffix Inhibitor | 前缀 / 后缀抑制程序 | Crafting materials that protect one affix side |
 | Erasure Cipher | 抹除密码 | Removes every modifier from a Star Chart |
 | Overcharged (modifier) | 超载 | A modifier rolled past its top roll; kept apart from 过载 (overloaded) |
-| Warped | 扭曲 | A hull item modifier from another section's pool, found in a Spatial Breach |
+| Warped | 扭曲 | A hull item modifier from a different hull item type's pool, found in a Spatial Breach |
 | Lucky (modifier) | 幸运 | A modifier rolled twice, keeping the best, from Stellar Flares |
 | Grow | 培育 | Making a crafting material from Nanite Feedstock |
 | Escort | 护航 | |

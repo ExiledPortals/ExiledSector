@@ -81,7 +81,6 @@ public final class ItemEffects {
 
     private static Map<ItemType, ModifierEffects> builtInResolvers() {
         Map<ItemType, ModifierEffects> byType = new EnumMap<>(ItemType.class);
-        byType.put(ItemType.SUBROUTINE, SKILL_EFFECTS);
         byType.put(ItemType.HULL_ITEM, SKILL_EFFECTS);
         return byType;
     }

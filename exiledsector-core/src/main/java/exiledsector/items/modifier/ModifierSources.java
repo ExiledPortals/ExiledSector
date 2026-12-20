@@ -1,6 +1,6 @@
 package exiledsector.items.modifier;
 
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public final class ModifierSources {
 
-    public record Source(String ownerId, Set<ItemKind> parts, String headerKey) {
+    public record Source(String ownerId, Set<HullItemType> parts, String headerKey) {
     }
 
     private static final AtomicReference<Map<String, Source>> SOURCES_BY_MODIFIER = new AtomicReference<>(Map.of());
@@ -19,11 +19,11 @@ public final class ModifierSources {
     private ModifierSources() {
     }
 
-    public static void reserve(String modifierId, String ownerId, Collection<ItemKind> parts) {
+    public static void reserve(String modifierId, String ownerId, Collection<HullItemType> parts) {
         reserve(modifierId, ownerId, parts, null);
     }
 
-    public static void reserve(String modifierId, String ownerId, Collection<ItemKind> parts, String headerKey) {
+    public static void reserve(String modifierId, String ownerId, Collection<HullItemType> parts, String headerKey) {
         if (modifierId == null || ownerId == null || parts == null) {
             throw new IllegalArgumentException("a reserved modifier needs a modifier id, an owner and its parts");
         }
@@ -35,7 +35,7 @@ public final class ModifierSources {
             if (earlier != null && !earlier.ownerId().equals(ownerId)) {
                 throw new IllegalArgumentException(modifierId + " is already reserved by " + earlier.ownerId());
             }
-            Set<ItemKind> joinedParts = EnumSet.noneOf(ItemKind.class);
+            Set<HullItemType> joinedParts = EnumSet.noneOf(HullItemType.class);
             if (earlier != null) {
                 joinedParts.addAll(earlier.parts());
             }

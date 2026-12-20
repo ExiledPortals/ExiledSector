@@ -5,7 +5,6 @@ import exiledsector.Seeds;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.modifier.PrototypeImplicits;
 
@@ -24,18 +23,18 @@ public final class VaultPrototypes {
     }
 
     static List<ItemData> offered(SectorAPI sector, long vaultSeed, int count) {
-        return ItemUnlock.available(ItemType.HULL_ITEM, sector) ? roll(count, vaultSeed, definition -> ItemUnlock.canDrop(definition, sector)) : List.of();
+        return ItemUnlock.hullItemsAvailable(sector) ? roll(count, vaultSeed, definition -> ItemUnlock.canDrop(definition, sector)) : List.of();
     }
 
     static List<ItemData> dropped(SectorAPI sector, int count, Random random) {
-        return ItemUnlock.available(ItemType.HULL_ITEM, sector) && count > 0
+        return ItemUnlock.hullItemsAvailable(sector) && count > 0
                 ? roll(count, random.nextLong(), definition -> ItemUnlock.canDrop(definition, sector)) : List.of();
     }
 
     static List<ItemData> roll(int count, long vaultSeed, Predicate<ItemDefinition> canDrop) {
         Random random = Seeds.derived(vaultSeed, PROTOTYPE_SEED_SALT);
         List<ItemDefinition> bases = new ArrayList<>(PrototypeImplicits.bases().stream().map(ItemDefinitions::get).filter(Objects::nonNull)
-                .filter(definition -> definition.isHullItem() && !definition.unique() && canDrop.test(definition)).toList());
+                .filter(definition -> definition.isSectionItem() && !definition.unique() && canDrop.test(definition)).toList());
         List<ItemData> prototypes = new ArrayList<>(count);
         while (prototypes.size() < count && !bases.isEmpty()) {
             ItemData prototype = PrototypeImplicits.create(bases.remove(random.nextInt(bases.size())), random.nextLong(), random);

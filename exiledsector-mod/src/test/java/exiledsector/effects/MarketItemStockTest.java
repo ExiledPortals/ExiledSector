@@ -11,21 +11,19 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.impl.campaign.submarkets.BaseSubmarketPlugin;
-import exiledsector.ExiledSector;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.anchor.JanusDevice;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.items.drop.MarketHullItems;
-import exiledsector.items.hull.HullUpgradesSetting;
+import exiledsector.items.drop.HullItemDropSetting;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
@@ -78,7 +76,7 @@ class MarketItemStockTest {
         clock = game.clock();
         when(clock.getTimestamp()).thenReturn(1000L);
         playerStats = mock(MutableCharacterStatsAPI.class);
-        when(playerStats.getLevel()).thenReturn(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL);
+        when(playerStats.getLevel()).thenReturn(HullItemDropSetting.DEFAULT_UNLOCK_LEVEL);
         when(game.sector().getPlayerStats()).thenReturn(playerStats);
         MemoryAPI sectorMemory = mock(MemoryAPI.class);
         when(sectorMemory.getBoolean(JanusDevice.FLAG)).thenReturn(true);
@@ -92,12 +90,7 @@ class MarketItemStockTest {
                 .put("description", "Opens a wormhole.").put("market_chance", "0.3")));
         TestItemRows.register(new JSONArray()
                 .put(new JSONObject().put("id", "bridge_basic").put("section", "bridge").put("rarity", "10")
-                        .put("prefixes", "HULL_PERCENT:4:6; ARMOR_PERCENT:4:6").put("suffixes", "FLUX_CAPACITY_MULT:4:6"))
-                .put(new JSONObject().put("id", "bridge_relic").put("section", "bridge").put("rarity", "10").put("unique", "true")
-                        .put(ItemDefinition.UNIQUE_LINES_COLUMN, "HULL_PERCENT:4:6")));
-        when(game.settings().getMergedSpreadsheetDataForMod("submarket", MarketHullItems.DATA_PATH, ExiledSector.MOD_ID)).thenReturn(new JSONArray()
-                .put(new JSONObject().put("submarket", Submarkets.SUBMARKET_BLACK).put("min_count", "3").put("max_count", "3")));
-        MarketHullItems.load();
+                        .put("prefixes", "HULL_PERCENT:4:6; ARMOR_PERCENT:4:6").put("suffixes", "FLUX_CAPACITY_MULT:4:6")));
     }
 
     private SubmarketAPI submarket(String specId, String factionId, float sinceStockRefresh, CargoAPI cargo) {
@@ -202,47 +195,28 @@ class MarketItemStockTest {
     }
 
     @Test
-    void aMarketRestocksHullItemsWithOneModifierAndNoUniquesReplacingTheOldOnes() {
-        CargoAPI cargo = mock(CargoAPI.class);
-        CargoStackAPI oldStock = specialStack(ItemData.rolled(ItemDefinitions.get("bridge_basic"), 1L, ItemRoll.withModifierCount(1)).toMarketListing());
-        CargoStackAPI soldHullItem = specialStack(ItemData.rolled(ItemDefinitions.get("bridge_basic"), 3L, ItemRoll.withModifierCount(1)).toSpecialItem());
-        CargoStackAPI oldAnchor = specialStack(ItemData.rolled(ItemDefinitions.get(HEGEMONY_ANCHOR), 2L).toMarketListing());
-        when(cargo.getStacksCopy()).thenReturn(List.of(oldStock, soldHullItem, oldAnchor));
+    void noMarketListsHullItemsAndARestockLeavesTheirOldListingsToTheLoadCleanup() {
+        for (String submarketId : List.of(Submarkets.SUBMARKET_OPEN, Submarkets.GENERIC_MILITARY, Submarkets.SUBMARKET_BLACK)) {
+            CargoAPI cargo = mock(CargoAPI.class);
+            CargoStackAPI oldStock = specialStack(ItemData.rolled(ItemDefinitions.get("bridge_basic"), 1L, ItemRoll.withModifierCount(1)).toMarketListing());
+            when(cargo.getStacksCopy()).thenReturn(List.of(oldStock));
 
-        listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_BLACK, "pirates", 0f, cargo));
+            listener.reportSubmarketCargoAndShipsUpdated(submarket(submarketId, "pirates", 0f, cargo));
 
-        verify(cargo).removeStack(oldStock);
-        verify(cargo, never()).removeStack(soldHullItem);
-        verify(cargo).removeStack(oldAnchor);
-        List<SpecialItemData> stocked = added(cargo, 3);
-        for (SpecialItemData special : stocked) {
-            ItemData item = ItemData.of(special);
-            assertEquals("bridge_basic", item.definitionId());
-            assertEquals(1, item.explicits().size());
-            assertTrue(ItemData.isMarketListing(special));
+            verify(cargo, never()).removeStack(oldStock);
+            verify(cargo, never()).addSpecial(any(), anyFloat());
         }
     }
 
     @Test
     void aSwitchedOffDomainsListingsAreClearedOnRestockAndNotReplaced() {
         CargoAPI cargo = mock(CargoAPI.class);
-        CargoStackAPI oldStock = specialStack(ItemData.rolled(ItemDefinitions.get("bridge_basic"), 1L, ItemRoll.withModifierCount(1)).toMarketListing());
-        when(cargo.getStacksCopy()).thenReturn(List.of(oldStock));
-        game.luna().set(HullUpgradesSetting.ENABLED_FIELD_ID, false);
-        HullUpgradesSetting.SWITCH.reload();
-        listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_BLACK, "pirates", 0f, cargo));
+        CargoStackAPI oldAnchor = specialStack(ItemData.rolled(ItemDefinitions.get(HEGEMONY_ANCHOR), 2L).toMarketListing());
+        when(cargo.getStacksCopy()).thenReturn(List.of(oldAnchor));
+        SkillTreeSetting.setEnabledForTests(false);
+        listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_OPEN, "hegemony", 0f, cargo));
 
-        verify(cargo).removeStack(oldStock);
-        verify(cargo, never()).addSpecial(any(), anyFloat());
-    }
-
-    @Test
-    void marketsSellNoHullItemsBeforePlayerLevelFifteen() {
-        when(playerStats.getLevel()).thenReturn(HullUpgradesSetting.DEFAULT_UNLOCK_LEVEL - 1);
-        CargoAPI cargo = emptyCargo();
-
-        listener.reportSubmarketCargoAndShipsUpdated(submarket(Submarkets.SUBMARKET_BLACK, "pirates", 0f, cargo));
-
+        verify(cargo).removeStack(oldAnchor);
         verify(cargo, never()).addSpecial(any(), anyFloat());
     }
 

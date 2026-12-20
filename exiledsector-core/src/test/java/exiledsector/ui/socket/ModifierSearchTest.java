@@ -179,14 +179,14 @@ class ModifierSearchTest {
     void theFilterCountsTheSearchAsAFilterAndResetClearsIt() {
         ItemStorageFilter filter = new ItemStorageFilter();
         filter.modifierSearch.addGroup(ModifierSearch.GroupKind.AND);
-        assertTrue(filter.isDefault(true, true), "an empty row isn't a filter");
+        assertTrue(filter.isDefault(true), "an empty row isn't a filter");
 
         filter.modifierSearch.groups().get(0).rows.get(0).statName = ARMOR;
-        assertFalse(filter.isDefault(true, true));
-        assertTrue(filter.isDefault(false, true), "panels without the advanced search ignore it");
+        assertFalse(filter.isDefault(true));
+        assertTrue(filter.isDefault(false), "panels without the advanced search ignore it");
 
         filter.reset();
-        assertTrue(filter.isDefault(true, true));
+        assertTrue(filter.isDefault(true));
         assertTrue(filter.modifierSearch.groups().isEmpty());
     }
 

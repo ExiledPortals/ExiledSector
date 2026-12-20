@@ -4,7 +4,7 @@ import exiledsector.data.WeightedPick;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,7 +19,7 @@ public final class WarpedModifiers {
 
     public static ItemData warp(ItemData item, Random random) {
         ItemDefinition definition = item == null ? null : item.definition();
-        if (definition == null || !definition.isHullItem() || definition.unique() || definition.kind() == null) {
+        if (definition == null || !definition.isSectionItem() || definition.unique() || definition.hullItemType() == null) {
             return item;
         }
         Item preview = item.preview();
@@ -33,12 +33,12 @@ public final class WarpedModifiers {
                 .filter(entry -> !ModifierExclusivity.clashesWithRolled(entry.modifier().id(), present))
                 .toList();
         PoolEntry picked = WeightedPick.pick(pool, PoolEntry::weight, random);
-        return picked == null ? item : GrantedModifiers.addWarped(item, picked.modifier().id(), AffixLayout.dropLimits(definition.type()), random);
+        return picked == null ? item : GrantedModifiers.addWarped(item, picked.modifier().id(), AffixLayout.dropLimits(definition), random);
     }
 
     public static List<PoolEntry> poolFor(ItemDefinition definition) {
         Map<String, PoolEntry> warpable = new LinkedHashMap<>();
-        for (ItemKind sourceType : ItemKind.sectionItemTypes()) {
+        for (HullItemType sourceType : HullItemType.sections()) {
             for (PoolEntry entry : CrossTypeModifiers.foreignPool(sourceType, definition)) {
                 if (!warpable.containsKey(entry.modifier().id()) && GrantedModifiers.canGrant(definition, entry.modifier().id())) {
                     warpable.put(entry.modifier().id(), entry);

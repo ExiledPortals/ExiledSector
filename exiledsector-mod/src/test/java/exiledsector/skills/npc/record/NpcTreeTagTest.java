@@ -13,7 +13,6 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
-import exiledsector.items.hull.HullUpgradePoints;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.anchor.WormholeAnchorLinks;
 import exiledsector.items.TestItemRows;
@@ -97,9 +96,18 @@ class NpcTreeTagTest {
         return data;
     }
 
+    private static void registerStableLocation(String id, float x, float y) {
+        SkillType stableLocation = SkillTree.getType("stable_location") != null ? SkillTree.getType("stable_location")
+                : registered(type("stable_location", SkillTier.STABLE_LOCATION));
+        SkillTree.register(new SkillNode(id, stableLocation, List.of("a"), x, y, SkillNodeDecoration.NONE, List.of()));
+    }
+
     private static ShipSkillData withOpenHegemonyVolume() {
-        ShipSkillData data = withSocket();
-        data.socketItem("socket_1", HEGEMONY_ANCHOR);
+        registerStableLocation("stable_1", 0f, 0f);
+        ShipSkillData data = NpcTreeRoots.rootedTree(SkillTree.get("root"), 2);
+        ShipTrees.allocate(data, SkillTree.get("a"), 1);
+        ShipTrees.allocate(data, SkillTree.get("stable_1"), 1);
+        data.socketItem("stable_1", HEGEMONY_ANCHOR);
         ShipTrees.openAnchorWormholes(data, 100);
         ShipTrees.allocate(data, SkillTree.get("pride"), 1);
         return data;
@@ -112,11 +120,37 @@ class NpcTreeTagTest {
         String tag = NpcTreeTag.encode(data, null);
         ShipSkillData restored = NpcTreeTag.decode(tag);
 
-        assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1,hegemony_2,pride|sockets:socket_1=" + HEGEMONY_ANCHOR, tag);
-        assertEquals(Map.of("socket_1", HEGEMONY_ANCHOR), restored.getSocketedItems());
+        assertEquals("exiledSector_npcTree|generated|2|root,a,stable_1,hegemony_2,pride|sockets:stable_1=" + HEGEMONY_ANCHOR, tag);
+        assertEquals(Map.of("stable_1", HEGEMONY_ANCHOR), restored.getSocketedItems());
         assertEquals(List.copyOf(data.getAllocatedNodeIds()), List.copyOf(restored.getAllocatedNodeIds()));
         assertTrue(restored.isFreeNode("hegemony_2"));
-        assertEquals("socket_1", ShipTreeLinks.wormholePartner(restored, SkillTree.get("hegemony_2")));
+        assertEquals("stable_1", ShipTreeLinks.wormholePartner(restored, SkillTree.get("hegemony_2")));
+    }
+
+    @Test
+    void anAnchorSavedInASubroutineSocketMovesToTheNearestEmptyStableLocationTheTreeAllocates() {
+        register("socket_1", type("socket", SkillTier.SOCKET), "a");
+        registerStableLocation("stable_far", 900f, 0f);
+        registerStableLocation("stable_near", 100f, 0f);
+        registerStableLocation("stable_unallocated", 10f, 0f);
+
+        ShipSkillData restored = NpcTreeTag.decode("exiledSector_npcTree|generated|5|root,a,socket_1,stable_far,stable_near,hegemony_2,pride"
+                + "|sockets:socket_1=" + HEGEMONY_ANCHOR);
+
+        assertEquals(Map.of("stable_near", HEGEMONY_ANCHOR), restored.getSocketedItems());
+        assertTrue(restored.isAllocated("hegemony_2") && restored.isAllocated("pride"));
+    }
+
+    @Test
+    void anAnchorSavedInASubroutineSocketOfATreeWithoutAStableLocationIsDroppedWithItsVolume() {
+        register("socket_1", type("socket", SkillTier.SOCKET), "a");
+        SkillTree.register(new SkillNode("hegemony_2", SkillTree.getType("wormhole_exit"), List.of("pride"), 0f, 0f, SkillNodeDecoration.NONE,
+                List.of("hegemony")));
+
+        ShipSkillData restored = NpcTreeTag.decode("exiledSector_npcTree|generated|5|root,a,socket_1,hegemony_2,pride|sockets:socket_1=" + HEGEMONY_ANCHOR);
+
+        assertTrue(restored.getSocketedItems().isEmpty());
+        assertEquals(List.of("root", "a", "socket_1"), List.copyOf(restored.getAllocatedNodeIds()));
     }
 
     @Test
@@ -142,8 +176,7 @@ class NpcTreeTagTest {
                 + "|frameworkSockets:0=npc:x/1");
 
         for (ShipSkillData decoded : List.of(sections, legacy)) {
-            assertEquals(List.of(), decoded.getUnlockedSectionIds());
-            assertEquals(Map.of(), decoded.getSectionItems());
+            assertFalse(decoded.holdsRetiredHullUpgrades());
         }
         assertEquals("exiledSector_npcTree|generated|2|root,a,socket_1", NpcTreeTag.encode(sections, null));
     }
@@ -209,19 +242,13 @@ class NpcTreeTagTest {
     }
 
     @Test
-    void anNpcBuildHasNoHullUpgradesBeforeAndAfterTheTagAndACapturedShipStartsAtThePlayersPoints() {
+    void anNpcBuildHasNoHullUpgradesBeforeOrAfterTheTag() {
         ShipSkillData built = build(5);
         ShipSkillData restored = NpcTreeTag.decode(NpcTreeTag.encode(built, null));
 
         for (ShipSkillData npcShip : List.of(built, restored)) {
-            assertEquals(0, npcShip.getStoredHullUpgradePoints());
-            assertEquals(List.of(), npcShip.getUnlockedSectionIds());
-            assertEquals(Map.of(), npcShip.getSectionItems());
-            assertEquals(0, HullUpgradePoints.of(npcShip));
+            assertFalse(npcShip.holdsRetiredHullUpgrades());
         }
-        restored.clearNpcBuild();
-        assertEquals(HullUpgradePoints.STARTING_POINTS, HullUpgradePoints.of(restored));
-        assertEquals(HullUpgradePoints.STARTING_POINTS, HullUpgradePoints.unspent(restored));
     }
 
     @Test

@@ -18,7 +18,6 @@ import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.breach.EventHorizon;
 import exiledsector.charts.effect.ChartEliteShips;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
-import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.effects.TechMiningItemListener;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.ItemData;
@@ -28,7 +27,6 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropOrigin;
-import exiledsector.loot.DropType;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.loot.FleetLootRules;
 import exiledsector.loot.Loot;
@@ -231,24 +229,12 @@ public final class StarChartLootSource implements LootSource {
             ChartLootContext loot = ChartLootContext.of(run);
             List<LootShaper> battleAnomalies = anomaliesHoldingBattle();
             ChartLootContext fleetLoot = ChartFleetLoot.fleetLootContext(loot, battleAnomalies, ChartFleetLedger.isBoss(fleet, run));
-            LootMultipliers multipliers = withBattleHullItems(BlackHoleHullItems.withBonusWherePlayerIs(fleetLoot.multipliers(1f)),
-                    battleAnomalies, loot.effects());
-            FleetLootRules rules = FleetLootRules.ownLedger(multipliers);
+            FleetLootRules rules = FleetLootRules.ownLedger(fleetLoot.multipliers(1f));
             return ChartFleetLoot.overchargesHullItems(fleet, run) ? rules.overchargingHullItems() : rules;
         } catch (RuntimeException e) {
             LOG.error("[ExiledSector] Reading the loot rules of a defeated fleet failed", e);
             return null;
         }
-    }
-
-    static LootMultipliers withBattleHullItems(LootMultipliers multipliers, List<LootShaper> battleAnomalies, ChartGenContext context) {
-        float percent = 0f;
-        for (LootShaper anomaly : battleAnomalies) {
-            percent += anomaly.battleHullItemPercent(context);
-        }
-        ItemChances chances = multipliers.chances();
-        ItemChances boosted = chances.plusPercent(DropType.HULL_ITEM, percent);
-        return boosted == chances ? multipliers : multipliers.withChances(boosted);
     }
 
     @Override

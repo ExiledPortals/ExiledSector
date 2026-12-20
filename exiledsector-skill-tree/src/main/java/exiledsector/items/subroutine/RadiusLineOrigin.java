@@ -1,17 +1,13 @@
 package exiledsector.items.subroutine;
 
-import exiledsector.skills.SocketedItem;
+import exiledsector.items.HullItemType;
 import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.SocketedItem;
 
 public record RadiusLineOrigin(AllocatedNode node, String sourceSocketNodeId) implements SocketedItem {
 
     @Override
-    public String category() {
-        return SUBROUTINE;
-    }
-
-    @Override
-    public String slotId() {
-        return sourceSocketNodeId;
+    public HullItemType hullItemType() {
+        return HullItemType.DOCTRINE_ARCHIVE;
     }
 }

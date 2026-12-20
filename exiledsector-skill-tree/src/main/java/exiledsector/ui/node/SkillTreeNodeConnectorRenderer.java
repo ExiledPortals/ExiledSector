@@ -194,18 +194,20 @@ final class SkillTreeNodeConnectorRenderer {
         if (ExoshipNodes.isExoship(node)) return exoshipRadius * zoom * EXOSHIP_ENDPOINT_SHARE;
         SkillTier tier = node.getTier();
         if (tier == SkillTier.SOCKET) {
-            return socketEndpointRadius(node.getId(), NodeMetrics.footprintSize(tier, zoom), zoom, towardX, towardY);
+            return SkillTreeSocketRenderer.visibleEdgeDistance(NodeMetrics.footprintSize(tier, zoom), towardX, towardY);
+        }
+        if (tier == SkillTier.STABLE_LOCATION) {
+            return stableLocationEndpointRadius(node.getId(), ConnectorPainter.nodeEndpointRadius(tier, zoom, 0f), zoom);
         }
         return ConnectorPainter.nodeEndpointRadius(tier, zoom, wormholeOpenness.of(node.getId()));
     }
 
-    private float socketEndpointRadius(String socketId, float footprintSize, float zoom, float towardX, float towardY) {
-        float socketEdge = SkillTreeSocketRenderer.visibleEdgeDistance(footprintSize, towardX, towardY);
-        float morph = socketWormholes.morph(socketId);
-        if (morph <= 0f) return socketEdge;
+    private float stableLocationEndpointRadius(String stableLocationId, float stableLocationEdge, float zoom) {
+        float morph = socketWormholes.morph(stableLocationId);
+        if (morph <= 0f) return stableLocationEdge;
         float wormholeFootprint = NodeMetrics.footprintSize(SkillTier.WORMHOLE_EXIT, zoom);
-        float wormholeEdge = connectorEndpointRadius(SkillTier.WORMHOLE_EXIT, wormholeFootprint, zoom) * (1f - socketWormholes.openness(socketId));
-        return Fade.lerp(socketEdge, wormholeEdge, morph);
+        float wormholeEdge = connectorEndpointRadius(SkillTier.WORMHOLE_EXIT, wormholeFootprint, zoom) * (1f - socketWormholes.openness(stableLocationId));
+        return Fade.lerp(stableLocationEdge, wormholeEdge, morph);
     }
 
     private static boolean isOpenWormhole(SkillNode node, ShipSkillData skillData, String satisfiedRootId) {

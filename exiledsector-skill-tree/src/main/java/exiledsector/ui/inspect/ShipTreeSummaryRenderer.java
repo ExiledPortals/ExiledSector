@@ -18,7 +18,6 @@ import exiledsector.i18n.Translation;
 import exiledsector.skills.DescriptionLine;
 import exiledsector.skills.DiminishedStat;
 import exiledsector.skills.DiminishingReturns;
-import exiledsector.skills.EffectContribution;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.SkillTreeBonusSummary;
 import exiledsector.skills.SkillTreeBonusSummary.Summary;
@@ -94,7 +93,7 @@ public final class ShipTreeSummaryRenderer {
     private static void renderSummary(TooltipMakerAPI info, ShipTreeLookup.ShipTree shipTree, HullSize hullSize, int moduleSharePercent,
                                       float pad, int maxBonusLines, ShipStatSheet sheet) {
         Summary bonusSummary = SkillTreeBonusSummary.of(shipTree.skillData(), hullSize, shipTree.bonusScale(),
-                partContributions(shipTree, hullSize),
+                shipTree.variant() == null ? 0 : shipTree.variant().getSMods().size(),
                 shipTree.statBaseline(), DiminishingReturns.current());
 
         List<String> headerParts = new ArrayList<>();
@@ -129,7 +128,6 @@ public final class ShipTreeSummaryRenderer {
         if (!shipTree.skillData().isNpcBuild()) {
             renderSocketedItems(info, shipTree);
         }
-        renderPartLines(info, shipTree);
         renderModuleShare(info, moduleSharePercent);
         renderFluxReserved(info, bonusSummary.fluxReservedPercent(),
                 FluxReservation.reservesFragments(bonusSummary.permanentTotals(), shipTree.variant()));
@@ -183,23 +181,6 @@ public final class ShipTreeSummaryRenderer {
         if (!mountTypes.isEmpty()) {
             VanillaText.addPara(info, Translation.msg("summary.slotConflict").arg("types", Translation.list(mountTypes)).styled(), LINE_PAD,
                     Misc.getTextColor());
-        }
-    }
-
-    private static List<EffectContribution> partContributions(ShipTreeLookup.ShipTree shipTree, HullSize hullSize) {
-        List<EffectContribution> contributions = new ArrayList<>();
-        for (ShipSummaryPart part : ShipSummaryParts.all()) {
-            contributions.addAll(part.contributions(shipTree.skillData(), shipTree.variant(), hullSize));
-        }
-        return contributions;
-    }
-
-    private static void renderPartLines(TooltipMakerAPI info, ShipTreeLookup.ShipTree shipTree) {
-        for (ShipSummaryPart part : ShipSummaryParts.all()) {
-            StyledText line = part.line(shipTree.skillData(), shipTree.variant());
-            if (line != null) {
-                VanillaText.addPara(info, line, LINE_PAD, Misc.getTextColor());
-            }
         }
     }
 }

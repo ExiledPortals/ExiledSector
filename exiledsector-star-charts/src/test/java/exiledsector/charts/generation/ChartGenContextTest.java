@@ -182,7 +182,8 @@ class ChartGenContextTest {
         assertEquals(1.1f, context.dropMult(DropType.FEEDSTOCK), TOLERANCE);
         assertEquals(3, context.extraPois());
         assertEquals(1.6f, context.dropMult(DropType.BRIDGE), TOLERANCE);
-        assertEquals(1.1f, context.dropMult(DropType.SUBROUTINE), TOLERANCE, "the hull item line leaves subroutines out");
+        assertEquals(1.6f, context.dropMult(DropType.SUBROUTINE), TOLERANCE, "the hull item line reaches subroutines");
+        assertEquals(1.6f, context.dropMult(DropType.DOCTRINE_ARCHIVE), TOLERANCE, "the hull item line reaches Doctrine Archives");
         assertEquals(1.1f, context.dropMult(DropType.STAR_CHART), TOLERANCE, "the hull item line leaves Star Charts out");
         assertEquals(BASE.fleetSize(), context.adjust(BASE).fleetSize(), TOLERANCE);
         assertEquals(0.7f, with(ChartModifier.CHART_SENSOR_RANGE_PERCENT, -30f).sensorRangeMult(), TOLERANCE);
@@ -241,7 +242,7 @@ class ChartGenContextTest {
         assertEquals(1.3f, context.dropMult(DropType.BRIDGE), TOLERANCE);
         assertEquals(1.3f, context.dropMult(DropType.HULL_ITEM), TOLERANCE);
         assertEquals(1.1f, context.dropMult(DropType.STAR_CHART), TOLERANCE);
-        assertEquals(1.1f, context.dropMult(DropType.SUBROUTINE), TOLERANCE);
+        assertEquals(1.3f, context.dropMult(DropType.SUBROUTINE), TOLERANCE);
         assertEquals(1.4f, context.dropMult(DropType.CRAFTING_ITEM), TOLERANCE, "the hull item line only reaches hull items");
         assertEquals(1.1f, context.dropMult(DropType.WEAPON), TOLERANCE);
         assertEquals(1.1f, context.dropMult(DropType.COLONY_ITEM), TOLERANCE, "colony items read the item quantity too");

@@ -41,7 +41,7 @@ public final class LuckyRolls {
     }
 
     private static Item hullItemPreview(ItemData item) {
-        return item == null || !item.isHullItem() ? null : item.preview();
+        return item == null || !item.isSectionItem() ? null : item.preview();
     }
 
     private static List<Integer> varyingIndices(Item item, Predicate<RolledModifier> lucky) {

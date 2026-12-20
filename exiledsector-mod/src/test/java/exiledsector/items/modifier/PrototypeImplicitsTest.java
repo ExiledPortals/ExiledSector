@@ -7,7 +7,7 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemType;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.EffectAliases;
@@ -35,7 +35,7 @@ class PrototypeImplicitsTest {
     void loadRealData() throws Exception {
         TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(SectionItem.definitionsPath()));
         TestImplicits.load(csvRows(ItemImplicits.dataPath()), null, csvRows(PrototypeImplicits.dataPath()));
     }
 
@@ -48,7 +48,7 @@ class PrototypeImplicitsTest {
         Item item = prototype(EMITTER, 11L).preview();
         RolledModifier added = PrototypeImplicits.prototypeImplicit(item);
 
-        assertFalse(ItemImplicits.forType(item.kind()).isEmpty());
+        assertFalse(ItemImplicits.forType(item.hullItemType()).isEmpty());
         assertNotNull(added);
         assertEquals(List.of(added), item.implicits());
         assertTrue(PrototypeImplicits.forBase(EMITTER).stream().anyMatch(implicit -> implicit.id().equals(added.modifierId())));
@@ -80,7 +80,7 @@ class PrototypeImplicitsTest {
     void aSavedPrototypeThatStillHasItsBaseImplicitsKeepsOnlyThePrototypeImplicit() throws Exception {
         Item item = prototype(EMITTER, 11L).preview();
         RolledModifier added = PrototypeImplicits.prototypeImplicit(item);
-        List<RolledModifier> oldImplicits = new ArrayList<>(ItemImplicits.roll(item.kind(), item.seed()));
+        List<RolledModifier> oldImplicits = new ArrayList<>(ItemImplicits.roll(item.hullItemType(), item.seed()));
         oldImplicits.add(added);
         item.replaceImplicits(oldImplicits);
 

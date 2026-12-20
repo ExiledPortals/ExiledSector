@@ -3,7 +3,6 @@ package exiledsector.items.modifier;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
-import exiledsector.items.ItemType;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import org.apache.log4j.Logger;
@@ -19,7 +18,7 @@ import java.util.Map;
 public final class CorruptionImplicitPool {
 
     public static final String IMPLICIT_COLUMN = "implicit";
-    private final ItemType itemType;
+    private final ModifierScope scope;
     private final Logger log;
     private final CsvTable<Loaded> implicits;
 
@@ -28,8 +27,8 @@ public final class CorruptionImplicitPool {
         static final Loaded EMPTY = new Loaded(List.of(), Map.of());
     }
 
-    public CorruptionImplicitPool(String dataPath, ItemType itemType, Logger log) {
-        this.itemType = itemType;
+    public CorruptionImplicitPool(String dataPath, ModifierScope scope, Logger log) {
+        this.scope = scope;
         this.log = log;
         this.implicits = new CsvTable<>(dataPath, IMPLICIT_COLUMN, log, Loaded.EMPTY, (csv, rows) -> parseImplicits(rows));
     }
@@ -42,13 +41,13 @@ public final class CorruptionImplicitPool {
         Map<String, Modifier> byId = new LinkedHashMap<>();
         Map<String, CorruptionTier> tiersById = new LinkedHashMap<>();
         CsvRows.forEachRow(rows, implicits.path(), log, (index, row) -> {
-            Modifier base = ItemImplicits.referencedImplicit(ModCsv.text(row, IMPLICIT_COLUMN), itemType);
+            Modifier base = ItemImplicits.referencedImplicit(ModCsv.text(row, IMPLICIT_COLUMN), scope);
             CorruptionTier firstTier = firstTier(row);
             Map<CorruptionTier, Modifier> tiers = new EnumMap<>(CorruptionTier.class);
             tiers.put(firstTier, base);
             for (CorruptionTier tier : firstTier.above()) {
                 String overrideText = ModCsv.text(row, tier.overrideColumn());
-                tiers.put(tier, overrideText.isEmpty() ? tier.scaledFrom(firstTier, base) : ItemImplicits.referencedImplicit(overrideText, itemType));
+                tiers.put(tier, overrideText.isEmpty() ? tier.scaledFrom(firstTier, base) : ItemImplicits.referencedImplicit(overrideText, scope));
             }
             for (Modifier tiered : tiers.values()) {
                 if (byId.containsKey(tiered.id()) || tiers.values().stream().filter(other -> other.id().equals(tiered.id())).count() > 1) {

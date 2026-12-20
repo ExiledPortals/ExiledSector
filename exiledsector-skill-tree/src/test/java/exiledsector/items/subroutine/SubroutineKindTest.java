@@ -16,12 +16,12 @@ class SubroutineKindTest {
 
     @Test
     void aDefinitionMatchesOnlyItsOwnKind() {
-        ItemDefinition doctrine = mock(ItemDefinition.class);
-        doReturn(SubroutineKind.DOCTRINE).when(doctrine).subtype();
+        ItemDefinition bypass = mock(ItemDefinition.class);
+        doReturn(SubroutineKind.BYPASS).when(bypass).subtype();
 
-        assertTrue(SubroutineKind.DOCTRINE.matches(doctrine));
-        assertFalse(SubroutineKind.UNIQUE.matches(doctrine));
-        assertFalse(SubroutineKind.DOCTRINE.matches((ItemDefinition) null));
+        assertTrue(SubroutineKind.BYPASS.matches(bypass));
+        assertFalse(SubroutineKind.UNIQUE.matches(bypass));
+        assertFalse(SubroutineKind.BYPASS.matches((ItemDefinition) null));
     }
 
     @Test
@@ -31,7 +31,7 @@ class SubroutineKindTest {
 
         assertSame(conduit, SubroutineKind.ROOT_CONDUIT.subroutineOf(conduit));
         assertTrue(SubroutineKind.ROOT_CONDUIT.matches(conduit));
-        assertNull(SubroutineKind.DOCTRINE.subroutineOf(conduit));
+        assertNull(SubroutineKind.BYPASS.subroutineOf(conduit));
         assertNull(SubroutineKind.ROOT_CONDUIT.subroutineOf(mock(Item.class)));
         assertFalse(SubroutineKind.ROOT_CONDUIT.matches((Item) null));
     }

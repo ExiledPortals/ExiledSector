@@ -3,7 +3,7 @@ package exiledsector.ui.cargo;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.items.Item;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
@@ -80,7 +80,7 @@ public final class CargoIconLooks {
         return item.isWarped() && !look.ownArt() ? look.withChargedBorder(WARPED_BORDER) : look;
     }
 
-    public static Color kindColor(ItemKind kind) {
+    public static Color kindColor(HullItemType kind) {
         return ITEM_LOOKS.first(itemLooks -> itemLooks.kindColor(kind));
     }
 

@@ -2,7 +2,7 @@ package exiledsector.items.modifier;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.modifiers.Modifier;
 
 import java.util.Collection;
@@ -33,9 +33,9 @@ public final class ModifierParts {
         }
     }
 
-    public record Index(Map<String, Set<ItemKind>> partsByModifier, Map<ItemKind, List<Modifier>> modifiersByPart) {
+    public record Index(Map<String, Set<HullItemType>> partsByModifier, Map<HullItemType, List<Modifier>> modifiersByPart) {
 
-        public List<Modifier> modifiers(ItemKind part) {
+        public List<Modifier> modifiers(HullItemType part) {
             return part == null ? List.of() : modifiersByPart.getOrDefault(part, List.of());
         }
     }
@@ -58,44 +58,44 @@ public final class ModifierParts {
     }
 
     private static Index build(Source source) {
-        Map<ItemKind, Map<String, Modifier>> modifiersByPart = new EnumMap<>(ItemKind.class);
-        for (ItemKind part : ItemKind.sectionItemTypes()) {
+        Map<HullItemType, Map<String, Modifier>> modifiersByPart = new EnumMap<>(HullItemType.class);
+        for (HullItemType part : HullItemType.sections()) {
             modifiersByPart.put(part, new LinkedHashMap<>());
             ItemImplicits.forType(part).forEach(implicit -> add(modifiersByPart, part, implicit));
         }
         for (ItemDefinition definition : source.definitions()) {
-            if (definition.kind() != null && definition.kind().fitsSection()) {
-                definition.pool().forEach(entry -> add(modifiersByPart, definition.kind(), entry.modifier()));
+            if (definition.hullItemType() != null && definition.hullItemType().isSection()) {
+                definition.pool().forEach(entry -> add(modifiersByPart, definition.hullItemType(), entry.modifier()));
             }
         }
         source.prototypePools().forEach((baseId, pool) -> {
             ItemDefinition base = ItemDefinitions.get(baseId);
-            if (base != null && base.kind() != null && base.kind().fitsSection()) {
-                pool.forEach(implicit -> add(modifiersByPart, base.kind(), implicit));
+            if (base != null && base.isSectionItem()) {
+                pool.forEach(implicit -> add(modifiersByPart, base.hullItemType(), implicit));
             }
         });
         for (Modifier implicit : source.corruptionPool()) {
-            ItemKind.sectionItemTypes().forEach(part -> add(modifiersByPart, part, implicit));
+            HullItemType.sections().forEach(part -> add(modifiersByPart, part, implicit));
         }
         source.reservations().forEach((modifierId, reservation) -> {
             Modifier modifier = ItemModifiers.get(modifierId);
             if (modifier != null) {
-                reservation.parts().stream().filter(ItemKind::fitsSection).forEach(part -> add(modifiersByPart, part, modifier));
+                reservation.parts().stream().filter(HullItemType::isSection).forEach(part -> add(modifiersByPart, part, modifier));
             }
         });
-        Map<String, Set<ItemKind>> partsByModifier = new LinkedHashMap<>();
-        Map<ItemKind, List<Modifier>> listedByPart = new EnumMap<>(ItemKind.class);
+        Map<String, Set<HullItemType>> partsByModifier = new LinkedHashMap<>();
+        Map<HullItemType, List<Modifier>> listedByPart = new EnumMap<>(HullItemType.class);
         modifiersByPart.forEach((part, modifiers) -> {
             listedByPart.put(part, List.copyOf(modifiers.values()));
             for (String modifierId : modifiers.keySet()) {
-                partsByModifier.computeIfAbsent(modifierId, id -> EnumSet.noneOf(ItemKind.class)).add(part);
+                partsByModifier.computeIfAbsent(modifierId, id -> EnumSet.noneOf(HullItemType.class)).add(part);
             }
         });
         partsByModifier.replaceAll((modifierId, parts) -> Collections.unmodifiableSet(parts));
         return new Index(Collections.unmodifiableMap(partsByModifier), Collections.unmodifiableMap(listedByPart));
     }
 
-    private static void add(Map<ItemKind, Map<String, Modifier>> modifiersByPart, ItemKind part, Modifier modifier) {
+    private static void add(Map<HullItemType, Map<String, Modifier>> modifiersByPart, HullItemType part, Modifier modifier) {
         modifiersByPart.get(part).putIfAbsent(modifier.id(), modifier);
     }
 }

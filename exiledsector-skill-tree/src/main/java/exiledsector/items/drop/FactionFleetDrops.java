@@ -4,8 +4,9 @@ import com.fs.starfarer.api.Global;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
+import exiledsector.items.ItemUnlock;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.npc.faction.NpcFactionVolumes;
 
@@ -104,7 +105,7 @@ public final class FactionFleetDrops {
         for (Map<String, Source> sources : SOURCES_BY_GROUP.get().values()) {
             for (Map.Entry<String, Source> sourceEntry : sources.entrySet()) {
                 ItemDefinition definition = ItemDefinitions.get(sourceEntry.getKey());
-                Map<String, Float> qualifyingDeploymentPointsByFaction = definition != null && definition.kind() == ItemKind.SUBROUTINE
+                Map<String, Float> qualifyingDeploymentPointsByFaction = definition != null && HullItemType.nonSections().contains(definition.hullItemType())
                         ? subroutineQuantityWeightedDeploymentPointsByFaction : defeatedDeploymentPointsByFaction;
                 float chance = Math.min(1f, chance(sourceEntry.getValue(), qualifyingDeploymentPointsByFaction, defeatedDeploymentPointsByFleetFaction));
                 if (!(chance > 0f) || random.nextFloat() >= chance) {
@@ -125,6 +126,6 @@ public final class FactionFleetDrops {
         if (definition.type() == ItemType.WORMHOLE_ANCHOR) {
             return WormholeAnchorDefinitions.obtainable(definition.id(), Global.getSector());
         }
-        return true;
+        return definition.type() != ItemType.HULL_ITEM || ItemUnlock.available(definition, Global.getSector());
     }
 }

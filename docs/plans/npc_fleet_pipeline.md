@@ -1,5 +1,7 @@
 # NPC fleet pipeline
 
+Superseded in part by `modular_hull_sockets.md`: wormhole anchors now sit only in Stable Locations. NPC trees no longer socket faction anchors at all, since the faction volume placement this plan replaced (`NpcFactionVolume`) is gone in favour of volume grants.
+
 Status: steps 1 to 20 are built (step 19 without the market boost); placeholders stay open to tuning as the `power` column and magnitudes change. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
 
 Levelled NPC fleets should be hard to fight and readable from a distance. A fleet is built top down: its doctrine and theme decide each ship's job, the job decides the weapons, the weapons decide the tree, and the officers amplify what the tree built. For NPCs the tree replaces hull mods. How strictly a fleet follows all this becomes a difficulty dial.

@@ -38,7 +38,7 @@ public record RewardContext(int tier, String factionId, String commandCentreBiom
     }
 
     public static Predicate<ItemDefinition> itemAllowedIn(SectorAPI sector) {
-        return definition -> ExiledSector.domainEnabledFor(definition.type()) && ItemUnlock.available(definition.type(), sector)
+        return definition -> ExiledSector.domainEnabledFor(definition.type()) && ItemUnlock.available(definition, sector)
                 && ItemUnlock.canDrop(definition, sector);
     }
 

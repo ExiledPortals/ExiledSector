@@ -28,11 +28,9 @@ import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.custody.TreeSocketCustody;
 import exiledsector.items.drop.DroppableDefinitions;
-import exiledsector.items.drop.HullItemDrops;
+import exiledsector.items.drop.SectionItemDrops;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.SalvageSiteDrops;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.ShipSection;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
@@ -86,11 +84,13 @@ class WormholeAnchorTest {
 
     private final CargoAPI cargo = mock(CargoAPI.class);
     private SkillNode socket;
+    private SkillNode stableLocation;
 
     @BeforeEach
     void setUp() throws Exception {
         game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
         socket = TestTrees.node("socket", SkillTier.SOCKET);
+        stableLocation = TestTrees.node("stable", SkillTier.STABLE_LOCATION);
         SkillType wormholeType = new SkillType.Builder("wormhole_exit_type", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
         SkillTree.register(new SkillNode("hegemony_2", wormholeType, List.of(), 100f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")));
         SkillTree.register(new SkillNode("exoship", wormholeType, List.of(), 200f, 0f, SkillNodeDecoration.NONE, List.of("exotech")));
@@ -110,7 +110,7 @@ class WormholeAnchorTest {
         ItemDefinition hegemony = ItemDefinitions.get(HEGEMONY_ANCHOR);
 
         assertEquals(ItemType.WORMHOLE_ANCHOR, hegemony.type());
-        assertNull(hegemony.kind());
+        assertNull(hegemony.hullItemType());
         assertFalse(hegemony.unique());
         assertTrue(hegemony.pool().isEmpty());
         assertEquals(3, ItemDefinitions.ofType(ItemType.WORMHOLE_ANCHOR).size());
@@ -166,7 +166,7 @@ class WormholeAnchorTest {
                 .put(AnchorRows.row(ItemFixtures.SUBROUTINE, "luddic", "luddic_2")));
 
         assertEquals(List.of("first_hegemony"), ItemDefinitions.ofType(ItemType.WORMHOLE_ANCHOR).stream().map(ItemDefinition::id).toList());
-        assertEquals(ItemType.SUBROUTINE, ItemDefinitions.get(ItemFixtures.SUBROUTINE).type());
+        assertEquals(ItemType.HULL_ITEM, ItemDefinitions.get(ItemFixtures.SUBROUTINE).type());
     }
 
     @Test
@@ -236,7 +236,7 @@ class WormholeAnchorTest {
         }
         verify(cargo, never()).removeItems(Mockito.any(), Mockito.any(), anyFloat());
         assertTrue(CraftingMaterialFamilies.forType(ItemType.WORMHOLE_ANCHOR).isEmpty());
-        assertFalse(ItemTypes.takesCraftingItem(ItemType.WORMHOLE_ANCHOR));
+        assertFalse(ItemTypes.takesCraftingItem(anchor.definition()));
     }
 
     @Test
@@ -252,16 +252,16 @@ class WormholeAnchorTest {
     }
 
     @Test
-    void anAnchorFitsAStandardTreeSocketOnlyWhileItsExitIsInTheActiveTree() {
+    void anAnchorFitsAStableLocationOnlyWhileItsExitIsInTheActiveTreeAndNeverASubroutineSocket() {
         Item hegemony = anchor(HEGEMONY_ANCHOR);
         Item abyss = anchor(ABYSS_ANCHOR);
         SkillNode exit = SkillTree.get("hegemony_2");
 
-        assertTrue(NodeSocketable.fits(hegemony, socket));
+        assertTrue(NodeSocketable.fits(hegemony, stableLocation));
+        assertFalse(NodeSocketable.fits(hegemony, socket));
         assertFalse(NodeSocketable.fits(hegemony, exit));
         assertFalse(NodeSocketable.fits(hegemony, null));
-        assertFalse(HullItem.fits(hegemony, ShipSection.BRIDGE));
-        assertFalse(NodeSocketable.fits(abyss, socket), "the abyss exit is not in the active tree, as when its volume is off");
+        assertFalse(NodeSocketable.fits(abyss, stableLocation), "the abyss exit is not in the active tree, as when its volume is off");
         assertTrue(TreeSocketCustody.fitsTreeSocket(hegemony));
         assertTrue(TreeSocketCustody.fitsTreeSocket(abyss));
     }
@@ -271,12 +271,12 @@ class WormholeAnchorTest {
         WormholeAnchor hegemony = (WormholeAnchor) anchor(HEGEMONY_ANCHOR);
         WormholeAnchor abyss = (WormholeAnchor) anchor(ABYSS_ANCHOR);
 
-        assertTrue(hegemony.socketRefusal().allowed());
-        assertEquals(ABYSS_ANCHOR + " name can't be installed: it is inert while the Abyss volume is turned off.", abyss.socketRefusal().text(abyss.name()));
+        assertTrue(hegemony.socketRefusal("stable", Map.of(), () -> null).allowed());
+        assertEquals(ABYSS_ANCHOR + " name can't be installed: it is inert while the Abyss volume is turned off.", abyss.socketRefusal("stable", Map.of(), () -> null).text(abyss.name()));
         assertEquals(List.of(), hegemony.statusLines());
         assertEquals(List.of("Leads to the Hegemony volume."), hegemony.effectLines(false).stream().map(StyledText::plain).toList());
         assertEquals(1, abyss.statusLines().size());
-        assertEquals("wormhole anchor", abyss.kindName());
+        assertEquals("wormhole anchor", abyss.typeName());
     }
 
     @Test
@@ -299,10 +299,10 @@ class WormholeAnchorTest {
 
         for (int trial = 0; trial < 200; trial++) {
             assertNotAnchor(DroppableDefinitions.pickUnique(random, definition -> true), anchorIds);
-            assertNotAnchor(DroppableDefinitions.pickHullItemBasic(random), anchorIds);
+            assertNotAnchor(DroppableDefinitions.pickSectionItemBasic(random), anchorIds);
             assertNotAnchor(DroppableDefinitions.pickOfType(random, ItemType.STAR_CHART, definition -> true), anchorIds);
             List<ItemData> dropped = new ArrayList<>(SalvageSiteDrops.rollSite("station", random, LootMultipliers.NONE).items());
-            dropped.addAll(rollHullItemLoot("station", random, ItemChances.BASE).items());
+            dropped.addAll(rollSectionItemLoot("station", random, ItemChances.BASE).items());
             for (ItemData item : dropped) {
                 assertFalse(anchorIds.contains(item.definitionId()), item.definitionId());
             }
@@ -314,7 +314,7 @@ class WormholeAnchorTest {
                 picked == null ? "" : picked.id());
     }
 
-    private static Loot rollHullItemLoot(String siteId, Random random, ItemChances chances) {
-        return HullItemDrops.rollHullItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
+    private static Loot rollSectionItemLoot(String siteId, Random random, ItemChances chances) {
+        return SectionItemDrops.rollSectionItemLoot(siteId, random, chances, definition -> ItemUnlock.canDrop(definition, Global.getSector()));
     }
 }

@@ -39,7 +39,7 @@ public record ItemData(String definitionId, long seed, List<RolledModifier> expl
     }
 
     private static ItemTraits traitsAt(ItemDefinition definition, long seed, ItemRoll resolvedRoll) {
-        return resolvedRoll.hasTier() ? ItemTypes.supportOf(definition.type()).traitsAtTier(definition, seed, resolvedRoll.tier()) : null;
+        return resolvedRoll.hasTier() ? ItemTypes.supportOf(definition).traitsAtTier(definition, seed, resolvedRoll.tier()) : null;
     }
 
     public static ItemData of(Item item) {
@@ -67,9 +67,9 @@ public record ItemData(String definitionId, long seed, List<RolledModifier> expl
         return itemDefinition != null ? itemDefinition.type() == ItemType.STAR_CHART : traits != null;
     }
 
-    public boolean isHullItem() {
+    public boolean isSectionItem() {
         ItemDefinition itemDefinition = definition();
-        return itemDefinition != null && itemDefinition.isHullItem();
+        return itemDefinition != null && itemDefinition.isSectionItem();
     }
 
     public ItemData withExplicits(List<RolledModifier> replacementExplicits, FrozenName replacementName) {

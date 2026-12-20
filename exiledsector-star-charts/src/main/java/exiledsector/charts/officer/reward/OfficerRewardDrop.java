@@ -9,7 +9,7 @@ import exiledsector.data.RandomRounding;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.loot.DropType;
@@ -60,7 +60,7 @@ public final class OfficerRewardDrop {
     }
 
     private static boolean keepsBaseCount(RewardKind kind, ItemDefinition definition) {
-        return kind == RewardKind.UNIQUE && definition.kind() != ItemKind.SUBROUTINE;
+        return kind == RewardKind.UNIQUE && !HullItemType.nonSections().contains(definition.hullItemType());
     }
 
     private static DropType materialDropType(CarriedItem item) {
@@ -72,7 +72,7 @@ public final class OfficerRewardDrop {
     }
 
     private static float itemQuantityMult(RewardKind kind, ItemDefinition definition, ChartLootContext loot) {
-        DropType type = kind == RewardKind.STAR_CHART ? DropType.STAR_CHART : DropType.forItemKind(definition.kind());
+        DropType type = kind == RewardKind.STAR_CHART ? DropType.STAR_CHART : DropType.forHullItemType(definition.hullItemType());
         return type == null ? 1f : loot.quantityMult(type);
     }
 
@@ -80,6 +80,7 @@ public final class OfficerRewardDrop {
         long seed = random.nextLong();
         return switch (item.kind()) {
             case UNIQUE, DOCTRINE_ARCHIVE -> ItemData.rolled(definition, seed);
+            case HULL_ITEM -> definition.isSectionItem() ? loot.rolledWithDropLimits(definition, seed) : ItemData.rolled(definition, seed);
             case BIOME_HULL_ITEM -> BiomeModifiers.grant(loot.rolledWithDropLimits(definition, seed), item.variant(), random);
             case STAR_CHART -> {
                 int chartTier = ChartTiers.clampDropTier(loot.tier());

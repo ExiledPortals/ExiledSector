@@ -204,7 +204,7 @@ function SubroutineForm({ document, model, vocabulary, definition, index, kinds,
         unlock={definition.unlock ?? ''}
         vocabulary={vocabulary}
         uniqueLabel="Unique - shown with the name above in orange"
-        unlockLabel="Drop condition (uniques never drop before player level 15)"
+        unlockLabel="Drop condition (uniques drop from the LunaLib hull item drop level, player level 1 by default)"
         onUnique={(checked) =>
           edit((draft) => {
             draft.unique = checked ? 'true' : '';

@@ -1,5 +1,5 @@
-import { Button, Group, Kbd, SegmentedControl, Switch, Text, TextInput, Tooltip } from '@mantine/core';
-import { IconDeviceFloppy, IconRefresh, IconSearch } from '@tabler/icons-react';
+import { ActionIcon, Button, Group, Kbd, SegmentedControl, Switch, Text, TextInput, Tooltip } from '@mantine/core';
+import { IconArrowBackUp, IconArrowForwardUp, IconDeviceFloppy, IconRefresh, IconSearch } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import type { Vocabulary } from '../../api/vocabulary.ts';
 import { DECORATION_KIND_ORDER, DECORATION_KINDS, type DecorationKind } from './model/decorations.ts';
@@ -33,6 +33,8 @@ export function TreeToolbar({ vocabulary, children }: TreeToolbarProps) {
   const dirty = useTreeState((state) => state.dirty);
   const saving = useTreeState((state) => state.saving);
   const ready = useTreeState((state) => state.load.status === 'ready');
+  const canUndo = useTreeState((state) => state.undoDocuments.length > 0);
+  const canRedo = useTreeState((state) => state.redoDocuments.length > 0);
 
   return (
     <Group px="md" py={6} gap="sm" wrap="wrap">
@@ -84,6 +86,18 @@ export function TreeToolbar({ vocabulary, children }: TreeToolbarProps) {
       <Text size="xs" c={dirty ? 'yellow' : 'dimmed'}>
         {dirty ? 'Unsaved changes' : ready ? 'Saved' : ''}
       </Text>
+      <ActionIcon.Group>
+        <Tooltip label="Undo (Ctrl+Z)">
+          <ActionIcon variant="default" size="md" aria-label="Undo" disabled={!canUndo} onClick={actions.undo}>
+            <IconArrowBackUp size={14} />
+          </ActionIcon>
+        </Tooltip>
+        <Tooltip label="Redo (Ctrl+Y)">
+          <ActionIcon variant="default" size="md" aria-label="Redo" disabled={!canRedo} onClick={actions.redo}>
+            <IconArrowForwardUp size={14} />
+          </ActionIcon>
+        </Tooltip>
+      </ActionIcon.Group>
       <Button size="xs" variant="default" leftSection={<IconRefresh size={14} />} disabled={saving} onClick={() => void persistence.reloadTreeFromDisk()}>
         Reload from disk
       </Button>

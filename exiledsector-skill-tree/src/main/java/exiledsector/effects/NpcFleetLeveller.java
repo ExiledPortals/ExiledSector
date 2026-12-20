@@ -35,6 +35,7 @@ import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
+import exiledsector.skills.npc.record.NpcFixedHullModConflicts;
 import exiledsector.skills.npc.record.NpcIntegratedNodes;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.ship.NpcHullFrame;
@@ -227,16 +228,16 @@ public final class NpcFleetLeveller {
                     }
                     recordsByMemberId.put(member.getId(), memberRecord);
                 }
-                applyTreeAndSettleFlux(member, memberRecord);
+                recordsByMemberId.put(member.getId(), applyTreeAndSettleFlux(member, memberRecord));
             }
             return complete;
         }
 
-        private void applyTreeAndSettleFlux(FleetMemberAPI member, String memberRecord) {
+        private String applyTreeAndSettleFlux(FleetMemberAPI member, String memberRecord) {
             NpcFluxSettling fluxSettling = NpcFluxBalance.settlingFor(npcFleet, member);
             boolean levelled = NpcTreeRecords.isLevelled(memberRecord);
+            String appliedRecord = levelled ? apply(member, memberRecord) : memberRecord;
             if (levelled) {
-                apply(member, memberRecord);
                 NpcOfficers.refresh(npcFleet, member);
                 if (!NpcLevelCaps.hasTag(member.getVariant())) {
                     NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
@@ -245,10 +246,11 @@ public final class NpcFleetLeveller {
                 }
             }
             if (fluxSettling != null) {
-                fluxSettling.afterTree(levelled, levelled ? treeOpOf(member, memberRecord) : 0);
+                fluxSettling.afterTree(levelled, levelled ? treeOpOf(member, appliedRecord) : 0);
             } else if (levelled) {
-                NpcFluxBalance.fitVentsAndCapacitorsAroundTree(npcFleet, member, treeOpOf(member, memberRecord));
+                NpcFluxBalance.fitVentsAndCapacitorsAroundTree(npcFleet, member, treeOpOf(member, appliedRecord));
             }
+            return appliedRecord;
         }
 
         private void dropStaleGrowingTree(List<FleetMemberAPI> members, Map<String, String> recordsByMemberId) {
@@ -614,14 +616,15 @@ public final class NpcFleetLeveller {
         return tree == null || member.getHullSpec() == null ? 0 : ShipTrees.getSpentOp(tree, SkillNodeOpCost.perNode(member.getHullSpec()));
     }
 
-    static void apply(FleetMemberAPI member, String treeTag) {
+    static String apply(FleetMemberAPI member, String treeTag) {
         ShipVariantAPI currentVariant = member.getVariant();
         if (currentVariant.hasHullMod(SkillTreeHullMod.ID) && treeTag.equals(NpcTreeTag.find(currentVariant))) {
-            return;
+            return treeTag;
         }
         ShipVariantAPI ownedVariant = ShipTreeSync.ownedVariant(member);
+        String appliedTag = NpcFixedHullModConflicts.release(treeTag, NpcHullMods.of(ownedVariant).permanent());
         NpcTreeTag.removeAll(ownedVariant);
-        ownedVariant.addTag(treeTag);
+        ownedVariant.addTag(appliedTag);
         stripConflictingHullMods(ownedVariant, SkillDataResolver.resolve(member, ownedVariant));
         stripImpossibleSafetyOverrides(member, ownedVariant);
         if (!ownedVariant.hasHullMod(SkillTreeHullMod.ID)) {
@@ -629,6 +632,7 @@ public final class NpcFleetLeveller {
         }
         ShipTreeSync.syncVariant(member, ownedVariant);
         member.setStatUpdateNeeded(true);
+        return appliedTag;
     }
 
     private static void stripImpossibleSafetyOverrides(FleetMemberAPI member, ShipVariantAPI variant) {

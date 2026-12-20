@@ -1,6 +1,6 @@
 package exiledsector.items.modifier;
 
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,26 +20,26 @@ class ModifierSourcesTest {
 
     @Test
     void aReservationKeepsItsOwnerAndJoinsThePartsItsOwnerAdds() {
-        ModifierSources.reserve(MODIFIER, OWNER, List.of(ItemKind.BRIDGE));
-        ModifierSources.reserve(MODIFIER, OWNER, List.of(ItemKind.REACTOR));
+        ModifierSources.reserve(MODIFIER, OWNER, List.of(HullItemType.BRIDGE));
+        ModifierSources.reserve(MODIFIER, OWNER, List.of(HullItemType.REACTOR));
 
         assertTrue(ModifierSources.isReserved(MODIFIER));
         assertEquals(OWNER, ModifierSources.owner(MODIFIER));
-        assertEquals(Set.of(ItemKind.BRIDGE, ItemKind.REACTOR), ModifierSources.all().get(MODIFIER).parts());
+        assertEquals(Set.of(HullItemType.BRIDGE, HullItemType.REACTOR), ModifierSources.all().get(MODIFIER).parts());
     }
 
     @Test
     void anotherOwnerCannotReserveTheSameModifier() {
-        ModifierSources.reserve(MODIFIER, OWNER, List.of(ItemKind.BRIDGE));
+        ModifierSources.reserve(MODIFIER, OWNER, List.of(HullItemType.BRIDGE));
 
-        assertThrows(IllegalArgumentException.class, () -> ModifierSources.reserve(MODIFIER, "biome:other", List.of(ItemKind.BRIDGE)));
-        assertEquals(Set.of(ItemKind.BRIDGE), ModifierSources.all().get(MODIFIER).parts());
+        assertThrows(IllegalArgumentException.class, () -> ModifierSources.reserve(MODIFIER, "biome:other", List.of(HullItemType.BRIDGE)));
+        assertEquals(Set.of(HullItemType.BRIDGE), ModifierSources.all().get(MODIFIER).parts());
     }
 
     @Test
     void releasingDropsTheOwnersModifiersAndLeavesTheRestAsTheyWere() {
-        ModifierSources.reserve(MODIFIER, OWNER, List.of(ItemKind.BRIDGE));
-        ModifierSources.reserve("OTHER_TEST", "storm_front", ItemKind.sectionItemTypes());
+        ModifierSources.reserve(MODIFIER, OWNER, List.of(HullItemType.BRIDGE));
+        ModifierSources.reserve("OTHER_TEST", "storm_front", HullItemType.sections());
         Map<String, ModifierSources.Source> unchanged = ModifierSources.all();
 
         ModifierSources.release("nobody");
@@ -49,6 +49,6 @@ class ModifierSourcesTest {
         ModifierSources.release(OWNER);
 
         assertFalse(ModifierSources.isReserved(MODIFIER));
-        assertEquals(Set.copyOf(ItemKind.sectionItemTypes()), ModifierSources.all().get("OTHER_TEST").parts());
+        assertEquals(Set.copyOf(HullItemType.sections()), ModifierSources.all().get("OTHER_TEST").parts());
     }
 }

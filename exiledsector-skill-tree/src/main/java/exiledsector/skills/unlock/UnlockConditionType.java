@@ -10,6 +10,7 @@ import exiledsector.compat.NightcrossUnlocks;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.compat.TaniaCompat;
 import exiledsector.compat.TaniaUnlocks;
+import exiledsector.items.anchor.AnchorJanusGate;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.tags.VolumeToggles;
 
@@ -35,7 +36,8 @@ public enum UnlockConditionType {
     REMNANT_FOUGHT(ModGate.of(() -> true, sector -> FactionEncounterGate.REMNANT.isMet(sector))),
     DWELLER_FOUGHT(ModGate.of(() -> true, sector -> FactionEncounterGate.DWELLER.isMet(sector))),
     OMEGA_FOUND(ModGate.of(() -> true, sector -> FactionEncounterGate.OMEGA.isMet(sector))),
-    MOTHERSHIP_DEFEATED(ModGate.of(() -> true, sector -> DefeatedHullGate.MOTHERSHIP.isMet(sector)));
+    MOTHERSHIP_DEFEATED(ModGate.of(() -> true, sector -> DefeatedHullGate.MOTHERSHIP.isMet(sector))),
+    STABLE_LOCATIONS_REVEALED(ModGate.of(() -> true, AnchorJanusGate::revealsStableLocations));
 
     interface Check {
 

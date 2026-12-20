@@ -7,7 +7,7 @@ import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.charts.loot.ChartLootContext;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRoll;
@@ -48,7 +48,7 @@ class OfficerRewardDropTest {
     void setUp() throws Exception {
         ItemModifiers.register(new JSONArray().put(new JSONObject().put("id", CHRONAL).put("affix", "prefix").put("scopes", "hull_item")
                 .put("lines", "TIMEFLOW_PERCENT:3:5").put("name", "Chronal")));
-        ItemDefinitions.register(List.of(TestItemDefinition.definition(BRIDGE, ItemKind.BRIDGE)
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(BRIDGE, HullItemType.BRIDGE)
                 .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f)).build()));
         BiomeModifiers.register(new JSONArray().put(new JSONObject().put("modifier", CHRONAL).put("biome", RIFT).put("item", "bridge")));
     }
@@ -124,23 +124,38 @@ class OfficerRewardDropTest {
     }
 
     @Test
-    void aCarriedUniqueSubroutineScalesWithItemQuantityAndTheSubroutinePercentButNotTheHullItemLineWhileAUniqueHullItemKeepsItsCount() {
-        ItemDefinitions.register(List.of(TestItemDefinition.definition(UNIQUE_SUBROUTINE, ItemKind.SUBROUTINE).unique().build(),
-                TestItemDefinition.definition(UNIQUE_BRIDGE, ItemKind.BRIDGE).unique().build()));
+    void aCarriedUniqueSubroutineScalesWithItemQuantityTheHullItemLineAndTheSubroutinePercentWhileAUniqueHullItemKeepsItsCount() {
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(UNIQUE_SUBROUTINE, HullItemType.SUBROUTINE).unique().build(),
+                TestItemDefinition.definition(UNIQUE_BRIDGE, HullItemType.BRIDGE).unique().build()));
         ChartGenContext context = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_QUANTITY_PERCENT, 100f),
-                new ChartGenContext.AppliedEffect(ChartModifier.CHART_ITEM_PERCENT, 50f), new ChartGenContext.AppliedEffect(ChartModifier.CHART_SUBROUTINE_PERCENT, 100f)));
+                new ChartGenContext.AppliedEffect(ChartModifier.CHART_ITEM_PERCENT, 100f), new ChartGenContext.AppliedEffect(ChartModifier.CHART_SUBROUTINE_PERCENT, 100f)));
 
         Loot drop = OfficerRewardDrop.roll(List.of(CarriedItem.of(RewardKind.UNIQUE, UNIQUE_SUBROUTINE), CarriedItem.of(RewardKind.UNIQUE, UNIQUE_BRIDGE)),
                 new ChartLootContext(context, 5), new Random(1L));
 
-        assertEquals(3, drop.items().stream().filter(item -> UNIQUE_SUBROUTINE.equals(item.definitionId())).count());
+        assertEquals(4, drop.items().stream().filter(item -> UNIQUE_SUBROUTINE.equals(item.definitionId())).count());
         assertEquals(1, drop.items().stream().filter(item -> UNIQUE_BRIDGE.equals(item.definitionId())).count());
+    }
+
+    @Test
+    void aSubroutineOrArchiveCarriedAsAHullItemScalesWithTheHullItemLineAndDropsUnlimited() {
+        String archive = "test_hull_item_archive";
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(archive, HullItemType.DOCTRINE_ARCHIVE).rarity(10f).build()));
+        ChartGenContext context = ChartGenContext.of(List.of(new ChartGenContext.AppliedEffect(ChartModifier.CHART_ITEM_PERCENT, 50f)));
+
+        Loot drop = OfficerRewardDrop.roll(List.of(new CarriedItem(RewardKind.HULL_ITEM, archive, null, 2)), new ChartLootContext(context, 5), new Random(1L));
+
+        assertEquals(1.5f, new ChartLootContext(context, 5).quantityMult(DropType.DOCTRINE_ARCHIVE), EPSILON);
+        assertEquals(List.of(archive, archive, archive), drop.items().stream().map(ItemData::definitionId).toList());
+        Random afterCount = new Random(1L);
+        afterCount.nextFloat();
+        assertEquals(ItemData.rolled(ItemDefinitions.get(archive), afterCount.nextLong()), drop.items().get(0));
     }
 
     @Test
     void aCarriedDoctrineArchiveDropsAsOneRolledArchive() {
         String archive = "test_doctrine_archive";
-        ItemDefinitions.register(List.of(TestItemDefinition.definition(archive, ItemKind.SUBROUTINE).rarity(10f).build()));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition(archive, HullItemType.SUBROUTINE).rarity(10f).build()));
 
         Loot drop = OfficerRewardDrop.roll(List.of(CarriedItem.of(RewardKind.DOCTRINE_ARCHIVE, archive)), new ChartLootContext(ChartGenContext.of(List.of()), 5),
                 new Random(1L));

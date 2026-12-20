@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 class ShipSkillDataCopyTest {
 
-    private static final Set<String> NOT_COPIED_FIELDS = Set.of("revision", "pendingTemplateFreeAllocations", "anchorLinks", "grantLinks", "previewOf");
+    private static final Set<String> NOT_COPIED_FIELDS = Set.of("revision", "pendingTemplateFreeAllocations", "anchorLinks", "grantLinks", "previewOf",
+            "frameworkPoints", "unlockedSections", "hullItemsBySection");
 
     @Test
     void aFullCopyCarriesEveryFieldInItsOwnCollections() throws IllegalAccessException {

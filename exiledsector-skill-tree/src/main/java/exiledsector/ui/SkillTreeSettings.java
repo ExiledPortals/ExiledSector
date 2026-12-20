@@ -7,7 +7,8 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.effects.NpcBonusScale;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.AnchorJanusGate;
-import exiledsector.items.subroutine.UniqueSubroutinesSetting;
+import exiledsector.items.drop.HullItemDropSetting;
+import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.skills.IntegrationCostSetting;
 import exiledsector.skills.IntegrationHoldSetting;
 import exiledsector.skills.SkillTreeSetting;
@@ -42,6 +43,7 @@ public final class SkillTreeSettings {
     public static void register() {
         registerSkillTree();
         registerNpc();
+        registerHullItems();
         ModSettingsListener.onReload(NpcBonusScale.class, NpcBonusScale::reloadSettings);
         ModSettingsListener.onReload(AutoAllocateSetting.class, AutoAllocateSetting::reloadSettings);
         ModSettingsListener.onReload(ModuleTrees.class, ShipTreeSync::treeSwitched);
@@ -55,6 +57,8 @@ public final class SkillTreeSettings {
         SettingsPage treePage = new SettingsPage(treeTab);
         SkillTreeSetting.SWITCH.addSettings("exiledSector_skillTreeHeader", "settings.skillTree.header",
                 "settings.skillTree.enabled.name", "settings.skillTree.enabled.tooltip", treeTab);
+        treePage.booleanSetting(MasterSchematicSetting.REQUIRED_FIELD_ID, "settings.skillTree.masterSchematics",
+                MasterSchematicSetting.DEFAULT_REQUIRED);
 
         treePage.header("exiledSector_treeScreenHeader", "settings.treeScreen.header");
         treePage.keybindSetting(ShipCycle.PREVIOUS_KEYBIND_FIELD_ID, "settings.treeScreen.previousShipKey", ShipCycle.DEFAULT_PREVIOUS_KEY);
@@ -125,7 +129,6 @@ public final class SkillTreeSettings {
                 HiddenNodeDisplayConfig.DEFAULT_SHOW_HIDDEN_NODES);
 
         treePage.header("exiledSector_treeItemsHeader", "settings.treeItems.header");
-        UniqueSubroutinesSetting.UNLOCK_LEVEL.addSetting(treePage, "settings.hullItems.uniqueSubroutinesLevel");
         treePage.booleanSetting(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID,
                 new SettingsPage.Label("settings.unlock.anchorsBeforeJanus", "settings.unlock.anchorsBeforeJanus.tooltip"),
                 AnchorJanusGate.DEFAULT_ALLOW_BEFORE_JANUS);
@@ -135,6 +138,12 @@ public final class SkillTreeSettings {
         for (VolumeToggle toggle : VolumeToggle.values()) {
             treePage.radioSetting(toggle.fieldId(), toggle.settingsKey(), VolumeToggles.AUTO, toggle.options());
         }
+    }
+
+    private static void registerHullItems() {
+        SettingsPage itemsPage = new SettingsPage(ExiledSectorSettings.itemsTab());
+        itemsPage.header("exiledSector_hullUpgradesHeader", "settings.hullUpgrades.header");
+        HullItemDropSetting.UNLOCK_LEVEL.addSetting(itemsPage, "settings.hullItems.dropLevel");
     }
 
     private static void registerNpc() {

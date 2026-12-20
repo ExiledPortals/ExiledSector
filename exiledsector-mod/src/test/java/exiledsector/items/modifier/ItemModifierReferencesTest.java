@@ -9,10 +9,9 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.TestItemRows;
-import exiledsector.items.ItemType;
 import exiledsector.items.UnresolvedItem;
-import exiledsector.items.hull.HullItem;
-import exiledsector.items.hull.ShipSection;
+import exiledsector.items.hull.SectionItem;
+import exiledsector.items.HullItemType;
 import exiledsector.items.name.FrozenName;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierSlot;
@@ -88,7 +87,7 @@ class ItemModifierReferencesTest {
                 .put(HullItemRows.modifierRow("ARMOR_PERCENT", "suffix", "hull_item", "ARMOR_PERCENT:1:2", "Plating")));
 
         assertNull(ItemModifiers.get("HULL_MULT"));
-        assertEquals(java.util.Set.of(ItemType.HULL_ITEM), ItemModifiers.itemTypes("ARMOR_PERCENT"));
+        assertEquals(java.util.Set.of(ModifierScope.SECTION_ITEM), ItemModifiers.scopes("ARMOR_PERCENT"));
     }
 
     @Test
@@ -99,7 +98,7 @@ class ItemModifierReferencesTest {
         Item restored = (Item) TestSaves.withItemAliases().fromXML(xml);
 
         assertTrue(xml.contains("renamed_engine_room_drive"), xml);
-        assertEquals(HullItem.class, restored.getClass());
+        assertEquals(SectionItem.class, restored.getClass());
         assertEquals(DRIVE, restored.definitionId());
         assertEquals(DRIVE, ItemData.parse("renamed_engine_room_drive|5").definitionId());
         assertEquals(DRIVE, ItemDefinitions.get("renamed_engine_room_drive").id());
@@ -107,9 +106,9 @@ class ItemModifierReferencesTest {
 
     @Test
     void itemsAreTheSubclassOfTheirDefinitionsType() {
-        assertEquals(HullItem.class, Item.create("item_1", DRIVE, 1L, List.of()).getClass());
+        assertEquals(SectionItem.class, Item.create("item_1", DRIVE, 1L, List.of()).getClass());
         assertEquals(UnresolvedItem.class, Item.create("item_2", "not_loaded", 1L, List.of()).getClass());
-        assertEquals(ShipSection.ENGINE_ROOM, ((HullItem) Item.create("item_3", DRIVE, 1L, List.of())).section());
+        assertEquals(HullItemType.ENGINE_ROOM, ((SectionItem) Item.create("item_3", DRIVE, 1L, List.of())).section());
     }
 
     @Test
@@ -198,9 +197,9 @@ class ItemModifierReferencesTest {
         Item saved = Item.create("item_1", DRIVE, 9L, List.of());
         List<RolledModifier> stale = List.of(RolledModifier.single(ModifierSlot.IMPLICIT, new RolledLine("ARMOR_PERCENT", 7f)));
 
-        List<RolledModifier> resolved = ItemImplicits.withCurrentIds(saved.kind(), stale, 9L);
+        List<RolledModifier> resolved = ItemImplicits.withCurrentIds(saved.hullItemType(), stale, 9L);
 
-        assertEquals(ItemImplicits.roll(saved.kind(), 9L), resolved);
+        assertEquals(ItemImplicits.roll(saved.hullItemType(), 9L), resolved);
         assertEquals("TOP_SPEED_PERCENT_IMPLICIT", resolved.get(0).modifierId());
     }
 

@@ -8,7 +8,7 @@ import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
@@ -65,7 +65,7 @@ class ModReleasedItemDataTest {
         TestCsv.load("alias", EffectAliases.dataPath(), csvRows(EffectAliases.dataPath()), EffectAliases::load);
         ItemFixtures.loadShippedItemIdAliases();
         ItemModifiers.register(csvRows(ItemModifiers.dataPath()));
-        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(HullItem.definitionsPath()));
+        TestItemRows.register(csvRows(SubroutineDefinitions.dataPath()), csvRows(SectionItem.definitionsPath()));
         StarChartFixtures.registerShipped();
     }
 
@@ -103,14 +103,15 @@ class ModReleasedItemDataTest {
         ledger().forEach(entry -> releasedDefinitions.add(entry.definitionId()));
         List<String> missing = releasedDefinitions.stream().filter(id -> ItemDefinitions.get(id) == null).toList();
 
-        assertEquals(List.of(), missing, "These socketable ids shipped in a release but no longer load from " + SubroutineDefinitions.dataPath() + " or " + HullItem.definitionsPath()
+        assertEquals(List.of(), missing, "These socketable ids shipped in a release but no longer load from " + SubroutineDefinitions.dataPath() + " or " + SectionItem.definitionsPath()
                 + ". Every owned copy shows as Unknown, applies with no pool rules, disassembles as a common and NPC ships carrying"
                 + " them stop dropping them. Restore the row or fix its parse error (see the log).");
     }
 
     @Test
     void everyPoolEffectThatShippedInAReleaseIsStillASkillEffect() throws Exception {
-        List<ReleasedPoolEffect> gone = ledger().stream().filter(entry -> new RolledLine(entry.effectName(), 0f).effect(ItemEffects.SKILL_EFFECTS) == null).toList();
+        List<ReleasedPoolEffect> gone = ledger().stream().filter(entry -> !EffectAliases.isRetired(entry.effectName()))
+                .filter(entry -> new RolledLine(entry.effectName(), 0f).effect(ItemEffects.SKILL_EFFECTS) == null).toList();
 
         assertEquals(List.of(), gone, "These pool effects shipped in a release but are no longer skill effects. Items that rolled them"
                 + " silently lose the bonus. Keep the effect, or add a row to " + EffectAliases.dataPath() + " naming its replacement.");
@@ -125,7 +126,7 @@ class ModReleasedItemDataTest {
                 .toList();
 
         assertEquals(List.of(), dropped, "These pool effects shipped in a release but are no longer in their definition's pool in "
-                + SubroutineDefinitions.dataPath() + " or " + HullItem.definitionsPath() + ". Items that rolled them keep their stored value but lose its roll range, cannot"
+                + SubroutineDefinitions.dataPath() + " or " + SectionItem.definitionsPath() + ". Items that rolled them keep their stored value but lose its roll range, cannot"
                 + " recalibrate it and only guess its prefix or suffix side when augmented. If the effect was renamed, add a row to "
                 + EffectAliases.dataPath() + "; if it left the pool on purpose, set retiredAfter to the last release that had it in "
                 + LEDGER + ".");

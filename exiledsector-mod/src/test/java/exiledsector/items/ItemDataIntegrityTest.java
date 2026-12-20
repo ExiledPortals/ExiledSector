@@ -2,10 +2,11 @@ package exiledsector.items;
 
 import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
+import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.PrototypeImplicits;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineImplicits;
@@ -246,8 +247,8 @@ class ItemDataIntegrityTest {
 
         List<String> errors = errors(validModifiers(), subroutines, validImplicits());
 
-        assertEquals(List.of("expansion has kind \"EXPANSION\"; expected one of MODSPEC_CACHE, DOCTRINE, BYPASS, UNIQUE, ROOT_CONDUIT",
-                "kindless has kind \"\"; expected one of MODSPEC_CACHE, DOCTRINE, BYPASS, UNIQUE, ROOT_CONDUIT",
+        assertEquals(List.of("expansion has kind \"EXPANSION\"; expected one of MODSPEC_CACHE, BYPASS, UNIQUE, ROOT_CONDUIT, DOCTRINE",
+                "kindless has kind \"\"; expected one of MODSPEC_CACHE, BYPASS, UNIQUE, ROOT_CONDUIT, DOCTRINE",
                 "pooled lists prefixes or suffixes, but subroutines do not roll them"), errors);
     }
 
@@ -360,9 +361,9 @@ class ItemDataIntegrityTest {
     @Test
     void hullItemSourcesMustParseAndOnlyApplyToUniques() throws Exception {
         JSONArray hullItems = validHullItems()
-                .put(uniqueItem("fleet_relic", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC").put(HullItem.UNIQUE_SOURCE_COLUMN, "faction:pirates; site:wreck"))
-                .put(uniqueItem("misplaced", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC").put(HullItem.UNIQUE_SOURCE_COLUMN, "colony:jangala"))
-                .put(poolItem("common", "@HULL_MULT", "@ARMOR_PERCENT").put(HullItem.UNIQUE_SOURCE_COLUMN, "faction:pirates"));
+                .put(uniqueItem("fleet_relic", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC").put(SectionItem.UNIQUE_SOURCE_COLUMN, "faction:pirates; site:wreck"))
+                .put(uniqueItem("misplaced", "@HULL_MULT_RELIC; @ARMOR_PERCENT_RELIC").put(SectionItem.UNIQUE_SOURCE_COLUMN, "colony:jangala"))
+                .put(poolItem("common", "@HULL_MULT", "@ARMOR_PERCENT").put(SectionItem.UNIQUE_SOURCE_COLUMN, "faction:pirates"));
 
         List<Violation> violations = check(modifiersWithUniqueHullLines(), validSubroutines(), hullItems, validImplicits());
 
@@ -522,7 +523,7 @@ class ItemDataIntegrityTest {
             throws JSONException {
         ItemDataIntegrity integrity = new ItemDataIntegrity();
         integrity.checkModifiers(modifiers, ItemModifiers.dataPath());
-        integrity.checkDefinitions(hullItems, HullItem.definitionsPath(), ItemType.HULL_ITEM);
+        integrity.checkDefinitions(hullItems, SectionItem.definitionsPath(), ModifierScope.SECTION_ITEM);
         integrity.checkKindImplicits(implicits, ItemImplicits.dataPath());
         integrity.checkPrototypeImplicits(prototypes, PrototypeImplicits.dataPath(), hullItems, implicits);
         return integrity.finish();

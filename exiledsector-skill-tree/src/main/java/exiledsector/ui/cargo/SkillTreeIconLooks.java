@@ -2,10 +2,8 @@ package exiledsector.ui.cargo;
 
 import exiledsector.items.Item;
 import exiledsector.items.anchor.WormholeAnchor;
-import exiledsector.items.subroutine.Subroutine;
-import exiledsector.items.subroutine.SubroutineKind;
-import exiledsector.items.subroutine.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineArchive;
+import exiledsector.items.doctrine.DoctrineArchiveDefinition;
 import exiledsector.ui.node.DoctrineColors;
 
 import java.awt.Color;
@@ -26,11 +24,10 @@ public final class SkillTreeIconLooks implements ItemIconLooks {
     }
 
     static CargoIconLook forDoctrine(Item item) {
-        Subroutine doctrine = SubroutineKind.DOCTRINE.subroutineOf(item);
-        if (doctrine == null || !doctrine.iconPath().startsWith(DoctrineIconFx.STILL_PREFIX)) {
+        if (!(item instanceof DoctrineArchive doctrine) || !doctrine.iconPath().startsWith(DoctrineIconFx.STILL_PREFIX)) {
             return null;
         }
-        DoctrineArchive archive = DoctrineArchives.get(doctrine.definitionId());
+        DoctrineArchiveDefinition archive = doctrine.archive();
         if (archive == null || archive.factionId() == null) {
             return null;
         }

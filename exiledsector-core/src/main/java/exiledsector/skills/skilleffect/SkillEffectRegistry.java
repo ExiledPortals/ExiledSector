@@ -13,7 +13,7 @@ import exiledsector.skills.skilleffect.readiness.ReadinessSkillEffect;
 import exiledsector.skills.skilleffect.scar.ScarSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
-import exiledsector.skills.skilleffect.special.SlotItemEffect;
+import exiledsector.skills.skilleffect.special.HullItemTypeEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
@@ -69,6 +69,9 @@ final class SkillEffectRegistry {
         for (SkillEffect effect : ScopedWeaponEffect.all()) {
             register(registry, effect);
         }
+        for (SkillEffect effect : HullItemTypeEffect.all()) {
+            register(registry, effect);
+        }
         return registry;
     }
 
@@ -80,8 +83,7 @@ final class SkillEffectRegistry {
     }
 
     private static SkillEffect registered(String name) {
-        SkillEffect effect = BY_NAME.get(name);
-        return effect != null ? effect : SlotItemEffect.byName(name);
+        return BY_NAME.get(name);
     }
 
     static boolean contains(String name) {

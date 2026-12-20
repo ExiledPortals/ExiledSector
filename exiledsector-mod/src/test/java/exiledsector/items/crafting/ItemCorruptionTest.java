@@ -9,7 +9,7 @@ import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.Nanoswarm;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ItemImplicits;
@@ -20,7 +20,6 @@ import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.TestImplicits;
 import exiledsector.items.subroutine.Subroutine;
 import exiledsector.items.subroutine.SubroutineImplicits;
-import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
@@ -68,7 +67,7 @@ class ItemCorruptionTest {
                         "ARMOR_PERCENT:10:20; SHIELD_DAMAGE_TAKEN_MULT:-15:-10; BEAM_WEAPON_DAMAGE_PERCENT:10:15"))
                 .put(HullItemRows.uniqueRow(RELIC, "armor_plating", "HULL_MULT:8:8; ARMOR_PERCENT:25:25"))
                 .put(HullItemRows.uniqueRow(OTHER_RELIC, "armor_plating", "HULL_MULT:6:10; FLUX_CAPACITY_MULT:5:5"))
-                .put(ItemFixtures.subroutineRow(DOCTRINE, SubroutineKind.DOCTRINE)));
+                .put(ItemFixtures.doctrineArchiveRow(DOCTRINE)));
         TestImplicits.load(sectionRows(), new JSONArray()
                 .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + HULL_CORRUPTION_IMPLICIT))
                 .put(new JSONObject().put(SubroutineImplicits.IMPLICIT_COLUMN, "@" + RANGED_HULL_CORRUPTION_IMPLICIT)), null);
@@ -92,7 +91,7 @@ class ItemCorruptionTest {
 
     @Test
     void onlyUniqueHullItemsCanRollTheRareOutcome() {
-        assertEquals(CorruptionOutcome.UNIQUE_HULL_ITEM_OUTCOMES, ItemCorruption.corruptionOdds(relic(1L)).sharedOutcomes());
+        assertEquals(CorruptionOutcome.UNIQUE_SECTION_ITEM_OUTCOMES, ItemCorruption.corruptionOdds(relic(1L)).sharedOutcomes());
         assertEquals(CorruptionOutcome.NANOSWARM_OUTCOMES, ItemCorruption.corruptionOdds(plate(1L)).sharedOutcomes());
         assertNull(ItemCorruption.reforgeAsRareBase(store, plate(2L), new Random(2L)));
     }
@@ -207,7 +206,7 @@ class ItemCorruptionTest {
             float magnitude = replaced.lines().get(0).magnitude();
             assertTrue(magnitude >= range.min() && magnitude <= range.max(), replaced.toString());
             rangedSeen |= replaced.modifierId().equals(RANGED_HULL_CORRUPTION_IMPLICIT);
-            Item reloaded = new HullItem(item);
+            Item reloaded = new SectionItem(item);
             assertEquals(replaced, reloaded.implicits().get(0), "a corrupted implicit is never remapped back");
             assertTrue(reloaded.headerLines().stream().anyMatch(line -> line.plain().equals("Corrupted")));
         }
@@ -227,7 +226,7 @@ class ItemCorruptionTest {
         item.replaceImplicits(List.of(new RolledModifier("FLUX_DISSIPATION_PERCENT", ModifierSlot.IMPLICIT, List.of(new RolledLine("FLUX_DISSIPATION_PERCENT", 15f)))));
         item.corrupt(CorruptionOutcome.IMPLICIT_REPLACED);
 
-        Item reloaded = new HullItem(item);
+        Item reloaded = new SectionItem(item);
 
         assertEquals("FLUX_DISSIPATION_PERCENT", reloaded.implicits().get(0).modifierId());
         assertEquals(1, reloaded.implicitLines(false).size());
@@ -250,7 +249,7 @@ class ItemCorruptionTest {
 
         assertEquals(7f, item.implicits().get(0).lines().get(0).magnitude());
         assertTrue(item.skillEffects().stream().anyMatch(effect -> effect.effect().name().equals("CARGO_CAPACITY_PERCENT")));
-        Item reloaded = new HullItem(item);
+        Item reloaded = new SectionItem(item);
         assertEquals(HULL_CORRUPTION_IMPLICIT, reloaded.implicits().get(0).modifierId());
         assertEquals(1, reloaded.implicitLines(false).size());
     }
@@ -417,7 +416,7 @@ class ItemCorruptionTest {
             List<String> ids = item.implicits().stream().map(RolledModifier::modifierId).toList();
             assertEquals(Set.of("CARGO_CAPACITY_PERCENT", "FLUX_CAPACITY_PERCENT"),
                     item.implicits().stream().flatMap(rolled -> rolled.effectNames().stream()).collect(Collectors.toSet()));
-            Item reloaded = new HullItem(item);
+            Item reloaded = new SectionItem(item);
             assertEquals(ids, reloaded.implicits().stream().map(RolledModifier::modifierId).toList(), "the two implicits are never remapped back");
         }
     }
@@ -458,7 +457,7 @@ class ItemCorruptionTest {
 
         assertEquals(CorruptionOutcome.VALUES_RANDOMISED, decoded.corruption());
         assertEquals(CorruptionOutcome.BECAME_RARE, decoded.twiceCorruption());
-        assertTrue(new HullItem(plate).twiceCorrupted());
+        assertTrue(new SectionItem(plate).twiceCorrupted());
     }
 
     @Test
@@ -532,7 +531,7 @@ class ItemCorruptionTest {
         Item corrupted = plate(2L);
         corrupted.replaceImplicits(List.of(new RolledModifier(secondTier, ModifierSlot.IMPLICIT, List.of(new RolledLine("CARGO_CAPACITY_PERCENT", 8f)))));
         corrupted.corrupt(CorruptionOutcome.IMPLICIT_REPLACED);
-        Item reloaded = new HullItem(corrupted);
+        Item reloaded = new SectionItem(corrupted);
         assertEquals(secondTier, reloaded.implicits().get(0).modifierId());
         assertEquals(1, reloaded.implicitLines(false).size(), "a generated tier resolves after a reload");
     }

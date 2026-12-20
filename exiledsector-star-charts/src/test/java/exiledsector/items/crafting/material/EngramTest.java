@@ -7,7 +7,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.TestItemDefinition;
@@ -17,6 +17,7 @@ import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ItemRarity;
+import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
@@ -57,9 +58,9 @@ class EngramTest {
                 .put(HullItemRows.modifierRow(GRANTED_PREFIX, "prefix", "HULL_PERCENT:15:15", "Revenant"))
                 .put(HullItemRows.modifierRow(GRANTED_SUFFIX, "suffix", "BEAM_WEAPON_RANGE_PERCENT:20:30", "Vigil")));
         ItemDefinitions.register(List.of(
-                TestItemDefinition.definition(BASE, ItemKind.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
+                TestItemDefinition.definition(BASE, HullItemType.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
                         .suffixes(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT")).build(),
-                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "ARMOR_PERCENT", 4f, 6f, 1f)).build()));
+                TestItemDefinition.definition(RELIC, HullItemType.BRIDGE).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "ARMOR_PERCENT", 4f, 6f, 1f)).build()));
         Engrams.register(new JSONArray()
                 .put(craftingItemRow(REVENANT, GRANTED_PREFIX, "hull_item", 1))
                 .put(craftingItemRow(VIGIL, GRANTED_SUFFIX, "hull_item", 6)));
@@ -80,7 +81,7 @@ class EngramTest {
 
     @Test
     void theCodexTableListsEveryEngramModifierForEachHullItemPart() {
-        for (ItemKind kind : List.of(ItemKind.BRIDGE, ItemKind.REACTOR)) {
+        for (HullItemType kind : List.of(HullItemType.BRIDGE, HullItemType.REACTOR)) {
             assertEquals(List.of(GRANTED_PREFIX, GRANTED_SUFFIX), Engrams.CODEX_TABLE.rows(kind).stream().map(CodexModifierTable.Row::modifierId).toList());
         }
     }
@@ -319,7 +320,7 @@ class EngramTest {
         assertFalse(craftingItem(REVENANT).growable());
         assertTrue(ModifierSources.isReserved(GRANTED_PREFIX));
         assertEquals(VIGIL, ModifierSources.owner(GRANTED_SUFFIX));
-        assertEquals(Set.copyOf(ItemKind.sectionItemTypes()), ModifierSources.all().get(GRANTED_SUFFIX).parts());
+        assertEquals(Set.copyOf(HullItemType.sections()), ModifierSources.all().get(GRANTED_SUFFIX).parts());
     }
 
     @Test
@@ -354,7 +355,7 @@ class EngramTest {
         integrity.checkModifiers(new JSONArray().put(HullItemRows.modifierRow(GRANTED_PREFIX, "prefix", "HULL_PERCENT:15:15", "Revenant"))
                 .put(HullItemRows.modifierRow("ARMOR_PERCENT", "suffix", "ARMOR_PERCENT:6:9", "Plated")), ItemModifiers.dataPath());
         integrity.checkDefinitions(new JSONArray().put(HullItemRows.row("pooled", "bridge", "@" + GRANTED_PREFIX, "@ARMOR_PERCENT")),
-                "hull_items.csv", ItemType.HULL_ITEM);
+                "hull_items.csv", ModifierScope.SECTION_ITEM);
         Engrams.checkRows(integrity, new JSONArray().put(craftingItemRow(REVENANT, GRANTED_PREFIX, "hull_item", 1))
                 .put(craftingItemRow(VIGIL, "NOT_A_MODIFIER", "hull_item", 1)), Engrams.PATH);
 

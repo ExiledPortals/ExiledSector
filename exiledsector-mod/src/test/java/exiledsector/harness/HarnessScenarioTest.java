@@ -101,9 +101,7 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"click\", \"button\": \"right\"}", "click right"),
                 Arguments.of("{\"step\": \"click\", \"ctrl\": true, \"shift\": true}", "ctrl-shift-click"),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"item:wormhole_anchor_hegemony\"}", "moveMouse to item:wormhole_anchor_hegemony over 0.0 s"),
-                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"hullItemsButton\"}", "moveMouse to hullItemsButton over 0.0 s"),
-                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"section:armor_plating\"}", "moveMouse to section:armor_plating over 0.0 s"),
-                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"schematic:standard\"}", "moveMouse to schematic:standard over 0.0 s"),
+                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"anchorFan:wormhole_anchor_hegemony\"}", "moveMouse to anchorFan:wormhole_anchor_hegemony over 0.0 s"),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"button:Apply\"}", "moveMouse to button:Apply over 0.0 s"),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"panel:IconTileCell#2\"}", "moveMouse to panel:IconTileCell#2 over 0.0 s"),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasSystem:1\"}", "moveMouse to atlasSystem:1 over 0.0 s"),
@@ -136,7 +134,9 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"key\", \"key\": \"f1\"}", "key F1"),
                 Arguments.of("{\"step\": \"grantNodes\", \"nodes\": [\"split_optics_1\", \"lions_gaze_1\"]}", "grantNodes [split_optics_1, lions_gaze_1] to " + ShipSelector.FLAGSHIP),
                 Arguments.of("{\"step\": \"recordHelixBeams\"}", "recordHelixBeams helixBeams on player for 20.0 combat s"),
-                Arguments.of("{\"step\": \"recordHelixBeams\", \"ship\": \"enemy\", \"name\": \"burst\", \"seconds\": 8, \"splitDrones\": 2}", "recordHelixBeams burst on enemy for 8.0 combat s")
+                Arguments.of("{\"step\": \"recordHelixBeams\", \"ship\": \"enemy\", \"name\": \"burst\", \"seconds\": 8, \"splitDrones\": 2}", "recordHelixBeams burst on enemy for 8.0 combat s"),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"harbinger\"}", "recordPhaseReactions phaseReactions of harbinger to split beams for 30.0 combat s"),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"doom\", \"name\": \"control\", \"beams\": \"direct\", \"seconds\": 12}", "recordPhaseReactions control of doom to direct beams for 12.0 combat s")
         );
     }
 
@@ -159,8 +159,6 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": []}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"buildTree\", \"root\": \"r\", \"goals\": [\"g\"], \"nodes\": -1}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"addItem\", \"item\": \" \"}", IllegalArgumentException.class),
-                Arguments.of("{\"step\": \"addSchematic\", \"tier\": \"golden\"}", IllegalArgumentException.class),
-                Arguments.of("{\"step\": \"addSchematic\", \"tier\": \"standard\", \"count\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"readyFleet\", \"suppliesShare\": 2}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"clearFleets\", \"radius\": -1}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"addItem\", \"item\": \"star_chart\", \"modifiers\": -2}", IllegalArgumentException.class),
@@ -187,7 +185,6 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"setMemory\", \"key\": \"$global.flag\", \"value\": [1]}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"somewhere\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"12,ab\"}", IllegalArgumentException.class),
-                Arguments.of("{\"step\": \"moveMouse\", \"to\": \"schematic:golden\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"button:\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"panel:IconTileCell#0\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"moveMouse\", \"to\": \"atlasSystem:0\"}", IllegalArgumentException.class),
@@ -206,6 +203,10 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"grantNodes\", \"nodes\": []}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"grantNodes\"}", JSONException.class),
                 Arguments.of("{\"step\": \"recordHelixBeams\", \"seconds\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"recordPhaseReactions\"}", JSONException.class),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"doom\", \"beams\": \"missile\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"doom\", \"minReactionShare\": 1.5}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"recordPhaseReactions\", \"ship\": \"doom\", \"reactionSeconds\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"foundColony\", \"size\": 2}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"passDays\", \"days\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"passDays\"}", JSONException.class),
@@ -257,12 +258,14 @@ class HarnessScenarioTest {
     @Test
     void addShipLoadoutsParseTheirFittingAndDefaults() throws JSONException {
         AddShipStep.Fitting fitting = new AddShipStep.Fitting(true, Map.of("WS 001", "harpoon"), List.of("dagger_wing"), List.of("eccm"), 44, 0);
-        assertEquals(new AddShipStep.Loadout("ISS Aldebaran Rising", fitting, true, true, null), AddShipStep.Loadout.parse(new JSONObject("""
+        assertEquals(new AddShipStep.Loadout("ISS Aldebaran Rising", fitting, true, true, null, Map.of()), AddShipStep.Loadout.parse(new JSONObject("""
                 {"name": "ISS Aldebaran Rising", "strip": true, "weapons": {"WS 001": "harpoon"}, "wings": ["dagger_wing"], "hullMods": ["eccm"],
                  "vents": 44, "capacitors": 0, "flagship": true, "replaceFleet": true}""")));
         AddShipStep.Fitting stock = new AddShipStep.Fitting(false, Map.of(), List.of(), List.of(), null, null);
-        assertEquals(new AddShipStep.Loadout(null, stock, false, false, null), AddShipStep.Loadout.parse(new JSONObject("{}")));
+        assertEquals(new AddShipStep.Loadout(null, stock, false, false, null, Map.of()), AddShipStep.Loadout.parse(new JSONObject("{}")));
         assertEquals("sotf_sierra", AddShipStep.Loadout.parse(new JSONObject("{\"captain\": \"sotf_sierra\"}")).captainId());
+        assertEquals(Map.of("exiledSector_component_tuning", 2f), AddShipStep.Loadout.parse(
+                new JSONObject("{\"officer\": {\"exiledSector_component_tuning\": 2}}")).officerSkills());
         assertFalse(stock.customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"strip\": true}")).customisesVariant());
         assertTrue(AddShipStep.Fitting.parse(new JSONObject("{\"vents\": 0}")).customisesVariant());

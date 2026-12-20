@@ -12,10 +12,10 @@ public final class HitBlend {
     }
 
     public static Mults of(TypeShares shares, MutableShipStatsAPI targetStats, ToDoubleFunction<DamageType> typeScale) {
-        float shield = shares.weighted(type -> typeScale.applyAsDouble(type) * DamageTypeMults.defaults(type).shield() * shieldDamageTaken(type, targetStats));
-        float armor = shares.weighted(type -> typeScale.applyAsDouble(type) * DamageTypeMults.defaults(type).armor() * damageTaken(type, targetStats)
+        float shield = shares.weighted(type -> typeScale.applyAsDouble(type) * DamageTypeMults.unblended(type).shield() * shieldDamageTaken(type, targetStats));
+        float armor = shares.weighted(type -> typeScale.applyAsDouble(type) * DamageTypeMults.unblended(type).armor() * damageTaken(type, targetStats)
                 * kineticArmorTaken(type, targetStats));
-        float hull = shares.weighted(type -> typeScale.applyAsDouble(type) * DamageTypeMults.defaults(type).hull() * damageTaken(type, targetStats));
+        float hull = shares.weighted(type -> typeScale.applyAsDouble(type) * DamageTypeMults.unblended(type).hull() * damageTaken(type, targetStats));
         return new Mults(shield, armor, hull);
     }
 

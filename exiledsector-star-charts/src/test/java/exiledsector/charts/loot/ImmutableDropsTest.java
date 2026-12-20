@@ -6,7 +6,7 @@ import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.modifier.PoolEntry;
@@ -31,10 +31,10 @@ class ImmutableDropsTest {
 
     @BeforeEach
     void setUp() {
-        ItemDefinitions.register(List.of(definition(BRIDGE, ItemKind.BRIDGE), definition(SUBROUTINE, ItemKind.SUBROUTINE)));
+        ItemDefinitions.register(List.of(definition(BRIDGE, HullItemType.BRIDGE), definition(SUBROUTINE, HullItemType.SUBROUTINE)));
     }
 
-    private static ItemDefinition definition(String id, ItemKind kind) {
+    private static ItemDefinition definition(String id, HullItemType kind) {
         return TestItemDefinition.definition(id, kind)
                 .prefixes(PoolEntry.of(ModifierSlot.PREFIX, "HULL_PERCENT", 4f, 6f, 1f), PoolEntry.of(ModifierSlot.PREFIX, "FLUX_CAPACITY_PERCENT", 4f, 6f, 1f))
                 .suffixes(PoolEntry.of(ModifierSlot.SUFFIX, "ARMOR_PERCENT", 4f, 6f, 1f), PoolEntry.of(ModifierSlot.SUFFIX, "FLUX_DISSIPATION_PERCENT", 4f, 6f, 1f))

@@ -46,7 +46,7 @@ public interface CraftingMaterialFamily extends GrowableMaterial {
     }
 
     default boolean appliesToShipItems() {
-        return appliesTo(ItemType.SUBROUTINE) || appliesTo(ItemType.HULL_ITEM);
+        return appliesTo(ItemType.HULL_ITEM);
     }
 
     default String refusalNoticeKey(Item item) {

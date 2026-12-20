@@ -12,7 +12,7 @@ import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.items.hull.HullItem;
+import exiledsector.items.hull.SectionItem;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.items.subroutine.Subroutine;
@@ -70,11 +70,11 @@ class SaveFixtureTest {
         assertEquals(1, ship.getLevel());
         assertEquals(250f, ship.getXp());
         assertEquals(Set.of("fixture_root", "fixture_small"), ship.getAllocatedNodeIds());
-        assertTrue(ship.isSectionUnlocked("bridge"));
-        assertEquals("socketable_1", ship.getSectionItem("bridge"));
+        assertTrue(ship.holdsRetiredHullUpgrades());
+        assertEquals(List.of("socketable_1"), ship.clearRetiredHullUpgrades());
 
         List<Item> items = ((ItemStore) saved.get("exiledSector_socketables")).owned();
-        assertEquals(List.of(HullItem.class, Subroutine.class, WormholeAnchor.class), items.stream().map(Object::getClass).toList());
+        assertEquals(List.of(SectionItem.class, Subroutine.class, WormholeAnchor.class), items.stream().map(Object::getClass).toList());
         assertEquals(List.of("socketable_1", "socketable_2", "socketable_3"), items.stream().map(Item::id).toList());
         assertEquals("unique_coatl_gunnery_team", items.get(0).definitionId());
 

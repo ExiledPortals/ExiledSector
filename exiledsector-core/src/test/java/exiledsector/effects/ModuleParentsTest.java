@@ -138,9 +138,51 @@ class ModuleParentsTest {
     }
 
     @Test
-    void outsideCombatAModuleWithoutFleetDataHasNoParent() {
-        ShipVariantAPI module = TestVariant.linkedModule("parent");
+    void aModuleWithItsOwnRecordAndNoLinkFindsItsParentMemberInCombatAndInTheRefit() {
+        ShipVariantAPI moduleTree = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + ShipRecords.moduleRecordId("parent", "WS0001")).build();
+        FleetMemberAPI refitParent = member("parent", parentOf(moduleTree), game.playerFleetData());
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(refitParent));
 
-        assertNull(ModuleParents.find(member("codex", module, null), module));
+        assertSame(refitParent, ModuleParents.parentOfOwnTree(moduleTree));
+
+        game.combat();
+        ShipEffectContext combatParent = parentContext("parent");
+        ModuleParents.register(combatParent, mock(ResolvedTree.class));
+
+        assertSame(combatParent.member(), ModuleParents.parentOfOwnTree(moduleTree));
+    }
+
+    @Test
+    void shipsWithoutAModuleLinkOrAnOwnRecordHaveNoParentOfOwnTree() {
+        ShipVariantAPI unrecordedModule = TestVariant.linkedModule("parent");
+        ShipVariantAPI fleetShip = TestVariant.variant().tags(ShipRecords.SHIP_TAG_PREFIX + "own").build();
+
+        assertNull(ModuleParents.parentOfOwnTree(unrecordedModule));
+        assertNull(ModuleParents.parentOfOwnTree(fleetShip));
+        assertNull(ModuleParents.parentOfOwnTree(null));
+    }
+
+    @Test
+    void aModuleWithoutFleetDataFindsAnUnregisteredParentInThePlayerFleetInAndOutOfCombat() {
+        ShipVariantAPI module = TestVariant.linkedModule("parent");
+        ShipVariantAPI parentVariant = parentOf(module);
+        FleetMemberAPI parentMember = member("parent", parentVariant, game.playerFleetData());
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(parentMember));
+        ShipVariantAPI strayModule = TestVariant.linkedModule("someone-else");
+
+        try (MockedStatic<ShipSkillDataManager> records = Mockito.mockStatic(ShipSkillDataManager.class)) {
+            ModuleParent beforeCombat = ModuleParents.find(member("simulator", module, null), module);
+            assertNotNull(beforeCombat);
+            assertSame(parentMember, beforeCombat.context().member());
+            assertSame(parentVariant, beforeCombat.context().variant());
+            assertNull(ModuleParents.find(member("codex", strayModule, null), strayModule));
+
+            game.combat();
+            ModuleParent inCombat = ModuleParents.find(member("simulator", module, null), module);
+            assertNotNull(inCombat);
+            assertSame(parentMember, inCombat.context().member());
+            assertSame(inCombat, ModuleParents.find(member("fighter-launch", module, null), module));
+            assertNull(ModuleParents.find(member("enemy", strayModule, null), strayModule));
+        }
     }
 }

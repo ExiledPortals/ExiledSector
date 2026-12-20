@@ -10,7 +10,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.RolledModifier;
@@ -51,14 +51,14 @@ class BreachLootTest {
         CampaignClockAPI clock = game.clock();
         when(clock.convertToDays(anyFloat())).thenAnswer(invocation -> (float) invocation.getArgument(0) / 10f);
         ItemModifiers.register(new JSONArray().put(modifierRow("T_ARMOR", "ARMOR_PERCENT:4:6")).put(modifierRow("T_VENTS", "VENT_RATE_PERCENT:10:20")));
-        ItemDefinitions.register(List.of(definition(BRIDGE, ItemKind.BRIDGE, "T_ARMOR"), definition("test_reactor", ItemKind.REACTOR, "T_VENTS")));
+        ItemDefinitions.register(List.of(definition(BRIDGE, HullItemType.BRIDGE, "T_ARMOR"), definition("test_reactor", HullItemType.REACTOR, "T_VENTS")));
     }
 
     private static JSONObject modifierRow(String id, String lines) throws Exception {
         return new JSONObject().put("id", id).put("affix", "prefix").put("scopes", "hull_item").put("lines", lines).put("name", id);
     }
 
-    private static ItemDefinition definition(String id, ItemKind kind, String prefixId) {
+    private static ItemDefinition definition(String id, HullItemType kind, String prefixId) {
         return TestItemDefinition.definition(id, kind).prefixes(ItemModifiers.get(prefixId)).build();
     }
 

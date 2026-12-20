@@ -7,7 +7,6 @@ import exiledsector.data.CsvTable;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemType;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import org.apache.log4j.Logger;
@@ -50,7 +49,7 @@ public final class PrototypeImplicits {
             }
             List<Modifier> implicits = new ArrayList<>();
             for (String entry : CsvRows.entries(ModCsv.text(row, IMPLICITS_COLUMN))) {
-                Modifier implicit = ItemImplicits.referencedImplicit(entry.trim(), ItemType.HULL_ITEM);
+                Modifier implicit = ItemImplicits.referencedImplicit(entry.trim(), ModifierScope.SECTION_ITEM);
                 if (byId.containsKey(implicit.id())) {
                     throw new IllegalArgumentException(implicit.id() + " is listed more than once");
                 }

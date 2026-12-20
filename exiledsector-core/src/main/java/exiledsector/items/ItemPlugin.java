@@ -45,8 +45,7 @@ public class ItemPlugin extends AnimatedCargoItemPlugin {
     }
 
     protected List<StyledText> footer(boolean showCodexHint) {
-        return showCodexHint ? List.of(Translation.styled("socketable.tooltip.storage"), Translation.styled("socketable.tooltip.codexHint"))
-                : List.of(Translation.styled("socketable.tooltip.storage"));
+        return showCodexHint ? List.of(Translation.styled("socketable.tooltip.codexHint")) : List.of();
     }
 
     @Override
@@ -59,7 +58,7 @@ public class ItemPlugin extends AnimatedCargoItemPlugin {
     public int getPrice(MarketAPI market, SubmarketAPI submarket) {
         boolean forSale = stack != null && ItemData.isMarketListing(stack.getSpecialDataIfSpecial());
         Item preview = previewItem();
-        Integer price = preview == null ? null : ItemTypes.supportOf(preview.type()).cargoPrice(preview, forSale);
+        Integer price = preview == null ? null : ItemTypes.supportOf(preview).cargoPrice(preview, forSale);
         return price == null ? super.getPrice(market, submarket) : price;
     }
 

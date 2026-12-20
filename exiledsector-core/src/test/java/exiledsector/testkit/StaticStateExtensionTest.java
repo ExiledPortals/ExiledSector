@@ -2,7 +2,7 @@ package exiledsector.testkit;
 
 import exiledsector.TestCsv;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import org.json.JSONArray;
@@ -25,7 +25,7 @@ class StaticStateExtensionTest {
     @Test
     @Order(1)
     void aTestRegistersAnItem() {
-        ItemDefinitions.register(List.of(TestItemDefinition.definition("leaked", ItemKind.BRIDGE).build()));
+        ItemDefinitions.register(List.of(TestItemDefinition.definition("leaked", HullItemType.BRIDGE).build()));
 
         assertNotNull(ItemDefinitions.get("leaked"));
     }

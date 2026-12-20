@@ -27,12 +27,13 @@ class ChartLootContextTest {
     }
 
     @Test
-    void itemQuantityTheHullItemLineAndAnExtraQuantityPercentAllAddUpForHullItems() {
+    void itemQuantityTheHullItemLineAndAnExtraQuantityPercentAllAddUpForEveryHullItemType() {
         ChartLootContext loot = lootWith(line(ChartModifier.CHART_QUANTITY_PERCENT, 20f), line(ChartModifier.CHART_ITEM_PERCENT, 30f));
 
         assertEquals(1.5f, loot.quantityMult(DropType.HULL_ITEM), EPSILON);
         assertEquals(2f, loot.plusQuantityPercent(50f).quantityMult(DropType.REACTOR), EPSILON);
-        assertEquals(1.2f, loot.quantityMult(DropType.SUBROUTINE), EPSILON);
+        assertEquals(1.5f, loot.quantityMult(DropType.SUBROUTINE), EPSILON);
+        assertEquals(1.5f, loot.quantityMult(DropType.DOCTRINE_ARCHIVE), EPSILON);
         assertEquals(1.7f, loot.plusQuantityPercent(50f).quantityMult(DropType.STAR_CHART), EPSILON);
         assertSame(loot, loot.plusQuantityPercent(0f));
     }
@@ -70,8 +71,9 @@ class ChartLootContextTest {
             assertEquals(2.1f, loot.quantityMult(DropType.FEEDSTOCK), EPSILON);
             assertEquals(1.4f, loot.quantityMult(DropType.CRAFTING_ITEM), EPSILON);
             assertEquals(1.7f, loot.quantityMult(DropType.BRIDGE), EPSILON);
+            assertEquals(1.7f, loot.quantityMult(DropType.SUBROUTINE), EPSILON);
+            assertEquals(1.7f, loot.quantityMult(DropType.DOCTRINE_ARCHIVE), EPSILON);
             assertEquals(1.3f, loot.quantityMult(DropType.STAR_CHART), EPSILON);
-            assertEquals(1.3f, loot.quantityMult(DropType.SUBROUTINE), EPSILON);
             assertEquals(1.3f, loot.quantityMult(DropType.COLONY_ITEM), EPSILON);
             assertEquals(1.3f, loot.quantityMult(DropType.WEAPON), EPSILON);
         }

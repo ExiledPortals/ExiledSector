@@ -34,7 +34,6 @@ import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.effects.TechMiningItemListener;
 import exiledsector.harness.Harness;
 import exiledsector.items.drop.CraftingDrops;
-import exiledsector.items.hull.HullUpgradesDomain;
 import exiledsector.items.crafting.InfusedCraftCosts;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.ItemDataIntegrity;
@@ -54,10 +53,11 @@ import exiledsector.items.RetiredItemDefinitions;
 import exiledsector.items.RetiredItems;
 import exiledsector.items.custody.SavedCargo;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.items.custody.SocketFitRepair;
 import exiledsector.items.custody.SocketLossListener;
-import exiledsector.items.hull.SectionFitMigration;
 import exiledsector.items.drop.UniqueSourceCheck;
 import exiledsector.npc.grant.NpcGrantInflationListener;
+import exiledsector.officers.OfficerSkills;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTreeDomain;
@@ -82,7 +82,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     public static final List<ExiledSectorDomain> DOMAINS;
 
     static {
-        ExiledSector.install(List.of(new SkillTreeDomain(), new HullUpgradesDomain(), new StarChartsDomain()));
+        ExiledSector.install(List.of(new SkillTreeDomain(), new StarChartsDomain()));
         DOMAINS = ExiledSector.domains();
     }
 
@@ -99,6 +99,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         CsvIdList.loadAll();
         AuraReservations.load();
         ThemeTags.load();
+        OfficerSkills.load();
         DOMAINS.forEach(ExiledSectorDomain::loadData);
         ItemIdAliases.load();
         RetiredItemDefinitions.load();
@@ -168,7 +169,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         SectorAPI sector = Global.getSector();
         ResolvedTree.clearCache();
         OptionalApi.resetAll();
-        DamageTypeMults.restoreDefaults();
+        DamageTypeMults.releaseCarrier();
         FleetCrewLedger.discardPending();
         List<CargoAPI> savedCargoes = SavedCargo.cargoes(sector);
         DOMAINS.forEach(domain -> domain.onGameLoad(newGame, savedCargoes));
@@ -193,7 +194,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         MarketBench.install(sector);
         RecoveryDModAvoidance.install(sector);
         DOMAINS.forEach(ExiledSectorDomain::afterLootListeners);
-        SectionFitMigration.run();
+        SocketFitRepair.run();
         SocketCustody.reconcile();
         DOMAINS.forEach(ExiledSectorDomain::afterSocketCustody);
         ShownScreens.clear();

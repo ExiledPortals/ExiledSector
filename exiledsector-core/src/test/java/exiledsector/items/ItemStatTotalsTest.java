@@ -35,7 +35,7 @@ class ItemStatTotalsTest {
             List.of(ModifierLine.perHullSize("ARMOR_FLAT", List.of(20f, 30f, 40f, 50f))));
     private static final Modifier BOLTED = new Modifier("bolted", ModifierSlot.SUFFIX, List.of(ModifierLine.range("ARMOR_FLAT", 10f, 10f)));
 
-    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", ItemKind.BRIDGE).name("Frame")
+    private static final ItemDefinition FRAME = TestItemDefinition.definition("frame", HullItemType.BRIDGE).name("Frame")
             .prefixes(PLATED_FRAME, LAMINATED).suffixes(ARMORED, BOLTED).build();
 
     private record RoundedEffect(String name) implements ModifierEffect {

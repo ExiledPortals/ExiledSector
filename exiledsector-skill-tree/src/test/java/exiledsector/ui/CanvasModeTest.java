@@ -21,6 +21,7 @@ import static exiledsector.ui.CanvasModeTest.Flag.FOLLOWS_A_VIEW;
 import static exiledsector.ui.CanvasModeTest.Flag.HIDES_CHROME_THROUGH_TRANSITION;
 import static exiledsector.ui.CanvasModeTest.Flag.HOVERS_TREE;
 import static exiledsector.ui.CanvasModeTest.Flag.SCROLLS_OUT_INTO_HYPERSPACE;
+import static exiledsector.ui.CanvasModeTest.Flag.SHOWS_VOLUME_COMPASS;
 import static exiledsector.ui.CanvasModeTest.Flag.SWITCHES_SHIPS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -34,7 +35,8 @@ class CanvasModeTest {
         SWITCHES_SHIPS(CanvasMode::switchesShips),
         SCROLLS_OUT_INTO_HYPERSPACE(CanvasMode::entersHyperspaceOnScrollOut),
         HIDES_CHROME_THROUGH_TRANSITION(CanvasMode::hidesChromeThroughTransition),
-        FOLLOWS_A_VIEW(CanvasMode::followsAView);
+        FOLLOWS_A_VIEW(CanvasMode::followsAView),
+        SHOWS_VOLUME_COMPASS(CanvasMode::showsVolumeCompass);
 
         private final Predicate<CanvasMode> check;
 
@@ -54,10 +56,12 @@ class CanvasModeTest {
                 Arguments.of(CanvasMode.CRAFTING_BENCH, EnumSet.of(STORAGE_BUTTON), ALL_CHROME, EnumSet.noneOf(Flag.class)),
                 Arguments.of(CanvasMode.HYPERSPACE, EnumSet.of(READOUTS), EnumSet.of(READOUTS),
                         EnumSet.of(CHROME_TOOLTIPS, CLOSES_STORAGE, HIDES_CHROME_THROUGH_TRANSITION)),
-                Arguments.of(CanvasMode.EXOSHIP_VIEW, VIEW_CHROME, VIEW_CHROME, EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, FOLLOWS_A_VIEW)),
+                Arguments.of(CanvasMode.EXOSHIP_VIEW, VIEW_CHROME, VIEW_CHROME,
+                        EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, FOLLOWS_A_VIEW, SHOWS_VOLUME_COMPASS)),
                 Arguments.of(CanvasMode.RESEARCH_STATION_VIEW, VIEW_CHROME, VIEW_CHROME,
                         EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, FOLLOWS_A_VIEW)),
-                Arguments.of(CanvasMode.TREE, ALL_CHROME, ALL_CHROME, EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, SCROLLS_OUT_INTO_HYPERSPACE)));
+                Arguments.of(CanvasMode.TREE, ALL_CHROME, ALL_CHROME,
+                        EnumSet.of(HOVERS_TREE, CHROME_TOOLTIPS, SWITCHES_SHIPS, SCROLLS_OUT_INTO_HYPERSPACE, SHOWS_VOLUME_COMPASS)));
     }
 
     @Test

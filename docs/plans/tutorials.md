@@ -1,5 +1,7 @@
 # Tutorials
 
+Superseded in part by `modular_hull_sockets.md`: the Hull Items screen and its tutorial (`HullItemsTutorial`) are removed, the sockets tutorial gains Stable Location and hull items steps, and the crafting bench no longer opens from the Hull Items screen.
+
 A first-use walkthrough for the skill tree, then the hull items screen, then the atlas. Each one dims the screen, cuts a highlighted window over one element, points at it from a text box, and steps through with Next and Skip Tutorial. Second-in-Command's skill screen tutorial is the model (`ui/tutorial/TutorialOverlayPlugin.kt` and `TutorialStep.kt` in its source); this plan keeps its behaviour and fixes what doesn't fit our screens.
 
 ## Rules

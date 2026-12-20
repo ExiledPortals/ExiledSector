@@ -1,7 +1,7 @@
 package exiledsector.skills;
 
+import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.subroutine.RadiusUniques;
-import exiledsector.items.subroutine.doctrine.DoctrineOverrides;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -115,7 +115,7 @@ public final class ShipTrees {
 
     public static boolean isFleetGrantable(SkillNode node) {
         SkillTier tier = node.getType().getTier();
-        return !tier.isWormhole() && tier != SkillTier.ROOT && tier != SkillTier.SOCKET;
+        return !tier.isWormhole() && tier != SkillTier.ROOT && !tier.holdsItem();
     }
 
     public static List<String> dropFleetGrants(ShipSkillData data) {
@@ -434,6 +434,7 @@ public final class ShipTrees {
         data.revision++;
         ItemCostLedger.discard(data, node.getId());
         data.allocatedNodeIds.add(node.getId());
+        data.clearGhostedItem(node.getId());
         data.charge(node.getId(), opCost);
 
         String pairedId = ShipTreeLinks.wormholePartner(data, node);
@@ -466,10 +467,18 @@ public final class ShipTrees {
         data.revision++;
         ItemCostLedger.ensure(data);
         data.allocatedNodeIds.remove(node.getId());
-        data.release(node.getId());
+        releaseKeepingGhost(data, node);
 
         if (pairedId != null && data.allocatedNodeIds.remove(pairedId)) {
             data.release(pairedId);
+        }
+    }
+
+    private static void releaseKeepingGhost(ShipSkillData data, SkillNode node) {
+        String socketedItemId = node.getType().getTier() == SkillTier.SOCKET ? data.getSocketedItem(node.getId()) : null;
+        data.release(node.getId());
+        if (socketedItemId != null) {
+            data.ghostItem(node.getId(), socketedItemId);
         }
     }
 
@@ -613,7 +622,7 @@ public final class ShipTrees {
                 if (!node.getType().isChoice() && data.choiceSelections != null) {
                     data.choiceSelections.remove(nodeId);
                 }
-                if (node.getType().getTier() != SkillTier.SOCKET) {
+                if (!node.getType().getTier().holdsItem()) {
                     data.unsocketItem(nodeId);
                 }
             }

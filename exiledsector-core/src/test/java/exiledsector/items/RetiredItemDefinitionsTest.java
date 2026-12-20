@@ -23,15 +23,15 @@ class RetiredItemDefinitionsTest {
     private static final String CURRENT = "current_cell";
 
     private static ItemDefinition definition(String id) {
-        return TestItemDefinition.definition(id, ItemKind.BRIDGE).build();
+        return TestItemDefinition.definition(id, HullItemType.BRIDGE).build();
     }
 
-    private static ShipSkillData shipHolding(String socketedItemId, String sectionItemId) {
+    private static ShipSkillData shipHolding(String socketedItemId, String otherSocketedItemId) {
         ShipSkillData shipData = new ShipSkillData();
         shipData.getAllocatedNodeIds().add("socket");
+        shipData.getAllocatedNodeIds().add("other_socket");
         shipData.socketItem("socket", socketedItemId);
-        shipData.unlockSection("bow");
-        shipData.installInSection("bow", sectionItemId);
+        shipData.socketItem("other_socket", otherSocketedItemId);
         return shipData;
     }
 
@@ -51,9 +51,7 @@ class RetiredItemDefinitionsTest {
         assertEquals(List.of(kept), store.owned());
         assertNull(store.find(socketed.id()));
         assertTrue(retiredHolder.getSocketedItems().isEmpty());
-        assertTrue(retiredHolder.getSectionItems().isEmpty());
-        assertEquals(Map.of("socket", kept.id()), currentHolder.getSocketedItems());
-        assertEquals(Map.of("bow", kept.id()), currentHolder.getSectionItems());
+        assertEquals(Map.of("socket", kept.id(), "other_socket", kept.id()), currentHolder.getSocketedItems());
     }
 
     @Test

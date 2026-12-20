@@ -15,7 +15,7 @@ import exiledsector.effects.ShipTreeSync;
 import exiledsector.items.Item;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.subroutine.SubroutineRadius;
-import exiledsector.items.subroutine.doctrine.DoctrineLayer;
+import exiledsector.items.doctrine.DoctrineLayer;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
@@ -189,6 +189,10 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             default -> ScreenRect.NONE;
         };
         return bounds.isEmpty() ? null : new Vector2f(bounds.centreX(), bounds.centreY());
+    }
+
+    public Vector2f anchorFanSlotScreenCentre(String anchorDefinitionId) {
+        return canvasPosition == null ? null : socketPlacement.fanSlotCentre(layers(), anchorDefinitionId);
     }
 
     public Vector2f hyperspaceVolumeScreenCentre(String volume) {
@@ -444,7 +448,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     }
 
     private boolean volumeCompassWanted(CanvasMode mode) {
-        return mode == CanvasMode.TREE && !tutorial.isRunning() && !treeSession.isChoicePickerOpen() && socketPlacement.placingItem() == null
+        return mode.showsVolumeCompass() && !tutorial.isRunning() && !treeSession.isChoicePickerOpen() && socketPlacement.placingItem() == null
                 && !socketPlacement.isFanOpen() && VolumeCompass.altHeld();
     }
 
@@ -836,7 +840,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         } else if (socketPlacement.isFanOpen()) {
             AnchorFan.Slot releasedSlot = socketPlacement.fanSlotAt(layers(), event.getX(), event.getY());
             if (gesture.releasedOn(releasedSlot)) {
-                socketPlacement.commitFanSlot(releasedSlot, canvasPosition, chrome.shipCardFrame(canvasPosition));
+                socketPlacement.commitFanSlot(releasedSlot);
             }
         } else if (treeSession.isChoicePickerOpen()) {
             SkillType releasedOption = nodeDrawer.findChoicePickerOptionAt(layers(), event.getX(), event.getY());

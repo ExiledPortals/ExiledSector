@@ -3,7 +3,7 @@ package exiledsector.items.anchor;
 import exiledsector.ModCsv;
 import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
-import exiledsector.items.ItemType;
+import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.ItemUnlock;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -26,8 +26,8 @@ public final class WormholeAnchorDataRules implements ItemDataRules {
     }
 
     @Override
-    public ItemType type() {
-        return ItemType.WORMHOLE_ANCHOR;
+    public ModifierScope scope() {
+        return ModifierScope.WORMHOLE_ANCHOR;
     }
 
     @Override

@@ -2,10 +2,10 @@ package exiledsector.items.modifier;
 
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemEffects;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
-import exiledsector.items.subroutine.doctrine.DoctrineArchive;
-import exiledsector.items.subroutine.doctrine.DoctrineBehaviour;
+import exiledsector.items.doctrine.DoctrineArchiveDefinition;
+import exiledsector.items.doctrine.DoctrineBehaviour;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
@@ -26,7 +26,7 @@ class ItemRollOddsTest {
     private static final double EXACT = 1e-9;
 
     private static ItemDefinition definition(List<PoolEntry> prefixes, List<PoolEntry> suffixes) {
-        return TestItemDefinition.definition("odds", ItemKind.BRIDGE).name("Odds")
+        return TestItemDefinition.definition("odds", HullItemType.BRIDGE).name("Odds")
                 .prefixes(prefixes.toArray(PoolEntry[]::new)).suffixes(suffixes.toArray(PoolEntry[]::new)).build();
     }
 
@@ -45,8 +45,8 @@ class ItemRollOddsTest {
         assertEquals(0.75, shares.get("S2"), EXACT);
     }
 
-    private static DoctrineArchive augmentingDoctrine(List<PoolEntry> pool, int minLines, int maxLines) {
-        return new DoctrineArchive("odds_doctrine", DoctrineBehaviour.AUGMENT, RadiusSize.LARGE, List.of(), List.of(), List.of(), pool,
+    private static DoctrineArchiveDefinition augmentingDoctrine(List<PoolEntry> pool, int minLines, int maxLines) {
+        return new DoctrineArchiveDefinition("odds_doctrine", DoctrineBehaviour.AUGMENT, RadiusSize.LARGE, List.of(), List.of(), List.of(), pool,
                 minLines, maxLines, null, null, null);
     }
 

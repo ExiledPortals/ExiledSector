@@ -19,6 +19,7 @@ public final class CriticalHits {
     public static final String UNSTABLE_FRAGMENT_KEY = "exiledSector_CRITICAL_HIT_UNSTABLE_FRAGMENT";
     public static final String NO_EXTRA_DAMAGE_KEY = "exiledSector_CRITICAL_HIT_NO_EXTRA_DAMAGE";
     public static final String STRIKECRAFT_USE_CARRIER_KEY = "exiledSector_CRITICAL_HIT_STRIKECRAFT_USE_CARRIER";
+    public static final String STRIKECRAFT_ADD_CARRIER_KEY = "exiledSector_CRITICAL_HIT_STRIKECRAFT_ADD_CARRIER";
 
     private static final WeaponScope[] SCOPES = WeaponScope.values();
 
@@ -63,9 +64,13 @@ public final class CriticalHits {
     }
 
     public static float chancePercent(MutableShipStatsAPI stats, WeaponAPI weapon, CombatEntityAPI target) {
+        return chancePercent(stats, null, weapon, target);
+    }
+
+    public static float chancePercent(MutableShipStatsAPI stats, MutableShipStatsAPI addedStats, WeaponAPI weapon, CombatEntityAPI target) {
         float targetFlat = target instanceof ShipAPI ship && HelplessShipDamageListener.isHelpless(ship)
-                ? pooledPercent(stats, weapon, Stat.CHANCE_AGAINST_HELPLESS) : 0f;
-        return Math.min(100f, Math.max(0f, pooledPercent(stats, weapon, Stat.CHANCE, targetFlat)));
+                ? pooledPercent(stats, addedStats, weapon, Stat.CHANCE_AGAINST_HELPLESS, 0f) : 0f;
+        return Math.min(100f, Math.max(0f, pooledPercent(stats, addedStats, weapon, Stat.CHANCE, targetFlat)));
     }
 
     public static float empSharePercent(MutableShipStatsAPI stats, WeaponAPI weapon) {
@@ -89,19 +94,40 @@ public final class CriticalHits {
     }
 
     public static float damageBonusPercent(MutableShipStatsAPI stats, WeaponAPI weapon) {
-        return Math.max(0f, pooledPercent(stats, weapon, Stat.DAMAGE_BONUS));
+        return damageBonusPercent(stats, null, weapon);
+    }
+
+    public static float damageBonusPercent(MutableShipStatsAPI stats, MutableShipStatsAPI addedStats, WeaponAPI weapon) {
+        return Math.max(0f, pooledPercent(stats, addedStats, weapon, Stat.DAMAGE_BONUS, 0f));
     }
 
     static MutableShipStatsAPI chanceAndMultiplierStats(ShipAPI dealer) {
         ShipAPI carrier = dealer.isFighter() ? CombatQueries.carrierOf(dealer) : null;
-        if (carrier != null && carrier.getMutableStats().getDynamic().getMod(STRIKECRAFT_USE_CARRIER_KEY).getFlatBonus() > 0f) {
+        if (carrier != null && flagged(carrier.getMutableStats(), STRIKECRAFT_USE_CARRIER_KEY)) {
             return carrier.getMutableStats();
         }
         return dealer.getMutableStats();
     }
 
+    static MutableShipStatsAPI addedCarrierStats(ShipAPI dealer) {
+        ShipAPI carrier = dealer.isFighter() ? CombatQueries.carrierOf(dealer) : null;
+        if (carrier == null) {
+            return null;
+        }
+        MutableShipStatsAPI carrierStats = carrier.getMutableStats();
+        return flagged(carrierStats, STRIKECRAFT_ADD_CARRIER_KEY) && !flagged(carrierStats, STRIKECRAFT_USE_CARRIER_KEY) ? carrierStats : null;
+    }
+
     static boolean hasLuckyChance(MutableShipStatsAPI stats) {
-        return stats.getDynamic().getMod(LUCKY_CHANCE_KEY).getFlatBonus() > 0f;
+        return flagged(stats, LUCKY_CHANCE_KEY);
+    }
+
+    static boolean hasLuckyChance(MutableShipStatsAPI stats, MutableShipStatsAPI addedStats) {
+        return hasLuckyChance(stats) || addedStats != null && hasLuckyChance(addedStats);
+    }
+
+    private static boolean flagged(MutableShipStatsAPI stats, String key) {
+        return stats.getDynamic().getMod(key).getFlatBonus() > 0f;
     }
 
     static boolean launchesUnstableFragment(MutableShipStatsAPI stats) {
@@ -122,10 +148,10 @@ public final class CriticalHits {
     }
 
     private static float pooledPercent(MutableShipStatsAPI stats, WeaponAPI weapon, Stat stat) {
-        return pooledPercent(stats, weapon, stat, 0f);
+        return pooledPercent(stats, null, weapon, stat, 0f);
     }
 
-    private static float pooledPercent(MutableShipStatsAPI stats, WeaponAPI weapon, Stat stat, float extraFlat) {
+    private static float pooledPercent(MutableShipStatsAPI stats, MutableShipStatsAPI addedStats, WeaponAPI weapon, Stat stat, float extraFlat) {
         float flat = stat.basePercent + extraFlat;
         float increasedPercent = 0f;
         float more = 1f;
@@ -135,6 +161,12 @@ public final class CriticalHits {
                 flat += bonus.getFlatBonus();
                 increasedPercent += bonus.getPercentMod();
                 more *= bonus.getMult();
+                if (addedStats != null) {
+                    StatBonus added = stat.bonus(addedStats, scope);
+                    flat += added.getFlatBonus();
+                    increasedPercent += added.getPercentMod();
+                    more *= added.getMult();
+                }
             }
         }
         return flat * Math.max(0f, 1f + increasedPercent / 100f) * more;

@@ -5,9 +5,8 @@ import exiledsector.items.BasicItemTypeSupport;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStore;
-import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.modifiers.ModifierSlot;
@@ -35,9 +34,9 @@ class ItemTierAndLimitsTest {
     private static final PoolEntry SHIELDS = PoolEntry.of(ModifierSlot.SUFFIX, "SHIELD_DAMAGE_TAKEN_MULT", -15f, -10f, 1f);
     private static final String GATED_EFFECT = "BEAM_WEAPON_DAMAGE_PERCENT";
 
-    private static final ItemDefinition UNGATED = TestItemDefinition.definition("chip", ItemKind.SUBROUTINE).name("Chip")
+    private static final ItemDefinition UNGATED = TestItemDefinition.definition("chip", HullItemType.SUBROUTINE).name("Chip")
             .prefixes(CAPACITY, DISSIPATION, BEAMS).suffixes(HULL, ARMOR, SHIELDS).build();
-    private static final ItemDefinition GATED = TestItemDefinition.definition("chip", ItemKind.SUBROUTINE).name("Chip")
+    private static final ItemDefinition GATED = TestItemDefinition.definition("chip", HullItemType.SUBROUTINE).name("Chip")
             .prefixes(CAPACITY, DISSIPATION, BEAMS.withTiers(TierRange.atLeast(5))).suffixes(HULL, ARMOR, SHIELDS).build();
 
     private static boolean rollsGatedEffect(List<RolledModifier> modifiers) {
@@ -92,15 +91,15 @@ class ItemTierAndLimitsTest {
 
     @Test
     void typesWithoutTheirOwnLimitsUseTheDefaultLimits() {
-        assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(ItemType.SUBROUTINE));
-        assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(ItemType.HULL_ITEM));
+        assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(UNGATED));
+        assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(TestItemDefinition.definition("plate", HullItemType.ARMOR_PLATING).build()));
         assertSame(AffixLayout.DEFAULT_LIMITS, AffixLayout.limits(null));
     }
 
     @Test
     void aTypeCanCarryMoreModifiersWithItsOwnLimits() {
         AffixLayout.Limits wide = new AffixLayout.Limits(3, 6, 3, List.of(0f, 0f, 0f, 0f, 0f));
-        ItemTypes.register(new BasicItemTypeSupport(ItemType.SUBROUTINE, Item.class, "test.Subroutine", null, null) {
+        ItemTypes.register(new BasicItemTypeSupport(List.of(HullItemType.SUBROUTINE), Item.class, "test.Subroutine", null, null) {
             @Override
             public AffixLayout.Limits affixLimits() {
                 return wide;
@@ -117,7 +116,7 @@ class ItemTierAndLimitsTest {
         }
         assertEquals(Set.of(6), counts);
         assertEquals(2, AffixLayout.openSides(UNGATED, ItemRoller.roll(UNGATED, 1L).subList(0, 2)).size());
-        assertSame(wide, AffixLayout.limits(ItemType.SUBROUTINE));
+        assertSame(wide, AffixLayout.limits(UNGATED));
     }
 
     @Test

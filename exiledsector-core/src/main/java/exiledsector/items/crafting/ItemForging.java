@@ -2,7 +2,7 @@ package exiledsector.items.crafting;
 
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.CrossTypeModifiers;
 import exiledsector.items.modifier.PoolEntry;
@@ -40,11 +40,11 @@ public final class ItemForging {
                         lowerIsBetter(item, line.effectName()));
     }
 
-    public static List<ItemKind> graftTypes(Item item) {
-        return ItemKind.sectionItemTypes().stream().filter(sourceType -> !graftSides(item, sourceType).isEmpty()).toList();
+    public static List<HullItemType> graftTypes(Item item) {
+        return HullItemType.sections().stream().filter(sourceType -> !graftSides(item, sourceType).isEmpty()).toList();
     }
 
-    public static RolledModifier graft(Item item, ItemKind sourceType, Random random) {
+    public static RolledModifier graft(Item item, HullItemType sourceType, Random random) {
         List<List<PoolEntry>> sides = graftSides(item, sourceType);
         if (sides.isEmpty()) {
             return null;
@@ -54,7 +54,7 @@ public final class ItemForging {
         return added;
     }
 
-    private static List<List<PoolEntry>> graftSides(Item item, ItemKind sourceType) {
+    private static List<List<PoolEntry>> graftSides(Item item, HullItemType sourceType) {
         ItemDefinition definition = item.definition();
         if (definition == null) {
             return List.of();

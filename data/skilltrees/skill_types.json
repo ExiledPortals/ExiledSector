@@ -4011,7 +4011,7 @@
 			"effects": [
 				{
 					"effect": "BURN_LEVEL_FLAT",
-					"magnitude": 1
+					"magnitude": 2
 				}
 			],
 			"integrated": {
@@ -5624,9 +5624,9 @@
 			"icon": "",
 			"tier": "WORMHOLE_EXIT",
 			"effectText": [
-				"Opens while a wormhole anchor for this volume is in an allocated Subroutine Socket. Opening allocates it at no cost.",
+				"Opens while a wormhole anchor for this volume is in an allocated Stable Location. Opening allocates it at no cost.",
 				"Closing the wormhole releases every node reached through it.",
-				"Right-click to travel back to the anchor's socket."
+				"Right-click to travel back to the anchor's Stable Location."
 			]
 		},
 		{
@@ -5636,19 +5636,33 @@
 			"tier": "WORMHOLE_EXIT",
 			"flavour": "The last Exoship of Exo-Tech, warping from system to system across the fringes of the Sector.",
 			"effectText": [
-				"Docks while a Hyper-Nav Beacon is in an allocated Subroutine Socket. Docking allocates it at no cost.",
+				"Docks while a Hyper-Nav Beacon is in an allocated Stable Location. Docking allocates it at no cost.",
 				"Undocking releases every node reached through it.",
-				"Right-click to return to the beacon's socket."
+				"Right-click to return to the beacon's Stable Location."
+			]
+		},
+		{
+			"id": "stable_location",
+			"name": "Stable Location",
+			"icon": "graphics/icons/stable_location.png",
+			"tier": "STABLE_LOCATION",
+			"unlockConditions": [
+				{
+					"type": "stableLocationsRevealed"
+				}
+			],
+			"effectText": [
+				"Install a wormhole anchor here to extend your skill tree to the wormhole's volume."
 			]
 		},
 		{
 			"id": "subroutine_socket",
-			"name": "Subroutine Socket",
+			"name": "Modular Hull Socket",
 			"icon": "",
 			"tier": "SOCKET",
-			"flavour": "A stripped-out compartment wired straight into the ship's computer core.",
+			"flavour": "A modular compartment that can be used to install various kinds of custom improvements to the hull.",
 			"effectText": [
-				"Holds one subroutine."
+				"Once allocated, a Hull Item can be installed here."
 			]
 		},
 		{

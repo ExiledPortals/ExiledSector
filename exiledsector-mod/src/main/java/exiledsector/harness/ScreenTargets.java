@@ -14,24 +14,18 @@ import exiledsector.charts.atlas.AtlasReach;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.officer.OfficerSightings;
-import exiledsector.items.hull.ShipSection;
-import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
-import exiledsector.ui.HullItemsRefitButton;
 import exiledsector.ui.ShownScreens;
 import exiledsector.ui.SkillTreeCanvasPlugin;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.atlas.AtlasScreen;
 import exiledsector.ui.atlas.AtlasTreeScreen;
 import exiledsector.ui.refit.UiReflection;
-import exiledsector.ui.socket.IconTileCell;
 import exiledsector.ui.socket.ItemCell;
-import exiledsector.ui.socket.SectionTile;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -46,12 +40,10 @@ final class ScreenTargets {
 
     static final String CENTRE = "centre";
     static final String SKILL_TREE_BUTTON = "skillTreeButton";
-    static final String HULL_ITEMS_BUTTON = "hullItemsButton";
     static final String NODE_PREFIX = "node:";
     static final String ITEM_PREFIX = "item:";
+    static final String ANCHOR_FAN_PREFIX = "anchorFan:";
     static final String BUTTON_PREFIX = "button:";
-    static final String SECTION_PREFIX = "section:";
-    static final String SCHEMATIC_PREFIX = "schematic:";
     static final String PANEL_PREFIX = "panel:";
     static final String ATLAS_SYSTEM_PREFIX = "atlasSystem:";
     static final String ATLAS_NODE_PREFIX = "atlasNode:";
@@ -61,15 +53,15 @@ final class ScreenTargets {
     static final String VOLUME_PREFIX = "volume:";
     static final String TUTORIAL_PREFIX = "tutorial:";
     static final Pattern TUTORIAL_CONTROL = Pattern.compile("next|skip|replay");
-    static final String DESCRIPTION = CENTRE + ", " + SKILL_TREE_BUTTON + ", " + HULL_ITEMS_BUTTON + ", " + NODE_PREFIX + "<node id or type>, "
-            + ITEM_PREFIX + "<item definition id>, " + BUTTON_PREFIX + "<button text or custom data>, " + SECTION_PREFIX + "<section id>, "
-            + SCHEMATIC_PREFIX + "<refit schematic tier>, " + PANEL_PREFIX + "<plugin class>[#n], " + ATLAS_SYSTEM_PREFIX + "<n>, " + ATLAS_TERRITORY_PREFIX + "<n>, " + OFFICER_PREFIX + "<n>, " + BATTLE_MARK_PREFIX + "<n>, " + ATLAS_NODE_PREFIX + "<n>, " + VOLUME_PREFIX + "<volume on the hyperspace map>, " + TUTORIAL_PREFIX + "next|skip|replay, " + CampaignTargets.DESCRIPTION + " or a screen point \"x,y\"";
+    static final String DESCRIPTION = CENTRE + ", " + SKILL_TREE_BUTTON + ", " + NODE_PREFIX + "<node id or type>, "
+            + ITEM_PREFIX + "<item definition id>, " + ANCHOR_FAN_PREFIX + "<wormhole anchor definition id>, " + BUTTON_PREFIX + "<button text or custom data>, "
+            + PANEL_PREFIX + "<plugin class>[#n], " + ATLAS_SYSTEM_PREFIX + "<n>, " + ATLAS_TERRITORY_PREFIX + "<n>, " + OFFICER_PREFIX + "<n>, " + BATTLE_MARK_PREFIX + "<n>, " + ATLAS_NODE_PREFIX + "<n>, " + VOLUME_PREFIX + "<volume on the hyperspace map>, " + TUTORIAL_PREFIX + "next|skip|replay, " + CampaignTargets.DESCRIPTION + " or a screen point \"x,y\"";
     static final float HIDDEN_BEYOND = -5000f;
     static final Pattern PANEL = Pattern.compile("([A-Za-z0-9_$]+)(?:#([1-9]\\d*))?");
     static final Pattern OPTION_NUMBER = Pattern.compile("^\\d+\\.\\s+");
     static final Pattern ORDINAL = Pattern.compile("[1-9]\\d*");
     static final Pattern POINT = Pattern.compile("(\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?)");
-    private static final List<String> PREFIXES = List.of(NODE_PREFIX, ITEM_PREFIX, BUTTON_PREFIX, SECTION_PREFIX, SCHEMATIC_PREFIX, PANEL_PREFIX,
+    private static final List<String> PREFIXES = List.of(NODE_PREFIX, ITEM_PREFIX, ANCHOR_FAN_PREFIX, BUTTON_PREFIX, PANEL_PREFIX,
             ATLAS_SYSTEM_PREFIX, ATLAS_TERRITORY_PREFIX, OFFICER_PREFIX, BATTLE_MARK_PREFIX, ATLAS_NODE_PREFIX, VOLUME_PREFIX);
 
     private ScreenTargets() {
@@ -78,9 +70,6 @@ final class ScreenTargets {
     static boolean isKnown(String target) {
         if (CampaignTargets.isKnown(target)) {
             return true;
-        }
-        if (target.startsWith(SCHEMATIC_PREFIX)) {
-            return schematicTier(target) != null;
         }
         for (String ordinalPrefix : List.of(ATLAS_SYSTEM_PREFIX, ATLAS_TERRITORY_PREFIX, OFFICER_PREFIX, BATTLE_MARK_PREFIX, ATLAS_NODE_PREFIX)) {
             if (target.startsWith(ordinalPrefix)) {
@@ -93,7 +82,7 @@ final class ScreenTargets {
         if (target.startsWith(PANEL_PREFIX)) {
             return PANEL.matcher(target.substring(PANEL_PREFIX.length())).matches();
         }
-        return CENTRE.equals(target) || SKILL_TREE_BUTTON.equals(target) || HULL_ITEMS_BUTTON.equals(target)
+        return CENTRE.equals(target) || SKILL_TREE_BUTTON.equals(target)
                 || PREFIXES.stream().anyMatch(prefix -> target.startsWith(prefix) && target.length() > prefix.length())
                 || POINT.matcher(target).matches();
     }
@@ -104,9 +93,6 @@ final class ScreenTargets {
         }
         if (SKILL_TREE_BUTTON.equals(target)) {
             return refitButtonCentre(SkillTreeRefitButton.COLUMN_BUTTON.id());
-        }
-        if (HULL_ITEMS_BUTTON.equals(target)) {
-            return refitButtonCentre(HullItemsRefitButton.COLUMN_BUTTON.id());
         }
         if (CampaignTargets.isKnown(target)) {
             return PlayerFleet.orNull() == null ? null : CampaignTargets.screenPoint(target);
@@ -119,16 +105,14 @@ final class ScreenTargets {
             String definitionId = target.substring(ITEM_PREFIX.length());
             return panelCentre(ItemCell.class, cell -> definitionId.equals(cell.item().definitionId()), ItemCell::cellPosition);
         }
+        if (target.startsWith(ANCHOR_FAN_PREFIX)) {
+            ShownScreens.Shown shown = ShownScreens.top();
+            Vector2f centre = shown != null && shown.screen() instanceof SkillTreeCanvasPlugin canvas
+                    ? canvas.anchorFanSlotScreenCentre(target.substring(ANCHOR_FAN_PREFIX.length())) : null;
+            return centre != null && onScreen(centre) ? centre : null;
+        }
         if (target.startsWith(BUTTON_PREFIX)) {
             return buttonCentre(target.substring(BUTTON_PREFIX.length()));
-        }
-        if (target.startsWith(SECTION_PREFIX)) {
-            String sectionId = target.substring(SECTION_PREFIX.length());
-            return panelCentre(SectionTile.class, tile -> tile.section() == ShipSection.byIdOrNull(sectionId), SectionTile::tilePosition);
-        }
-        if (target.startsWith(SCHEMATIC_PREFIX)) {
-            String iconPath = schematicTier(target).iconPath();
-            return panelCentre(IconTileCell.class, cell -> iconPath.equals(cell.iconPath()), IconTileCell::cellPosition);
         }
         if (target.startsWith(PANEL_PREFIX)) {
             return pluginPanelCentre(target.substring(PANEL_PREFIX.length()));
@@ -235,11 +219,6 @@ final class ScreenTargets {
                 .sorted(Comparator.comparingDouble((Vector2f centre) -> Math.hypot(centre.x - screenCentreX, centre.y - screenCentreY)))
                 .toList();
         return shownCentres.size() >= wantedIndex ? shownCentres.get(wantedIndex - 1) : null;
-    }
-
-    private static RefitSchematic schematicTier(String target) {
-        String tierName = target.substring(SCHEMATIC_PREFIX.length()).toUpperCase(Locale.ROOT);
-        return Arrays.stream(RefitSchematic.values()).filter(tier -> tier.name().equals(tierName)).findFirst().orElse(null);
     }
 
     static List<Object> roots() throws Throwable {

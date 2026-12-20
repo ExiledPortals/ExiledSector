@@ -54,7 +54,8 @@ class ItemChancesTest {
         assertEquals(60f, chances.increasedPercent(DropType.REACTOR), EPSILON);
         assertEquals(30f, chances.increasedPercent(DropType.BRIDGE), EPSILON);
         assertEquals(50f, chances.increasedPercent(DropType.COLONY_ITEM), EPSILON);
-        assertEquals(10f, chances.increasedPercent(DropType.SUBROUTINE), EPSILON);
+        assertEquals(30f, chances.increasedPercent(DropType.SUBROUTINE), EPSILON);
+        assertEquals(30f, chances.increasedPercent(DropType.DOCTRINE_ARCHIVE), EPSILON);
         assertEquals(1.6f, chances.quantity(DropType.REACTOR), EPSILON);
     }
 
@@ -69,7 +70,8 @@ class ItemChancesTest {
 
             assertEquals(1.8f, chances.quantity(DropType.FEEDSTOCK), EPSILON);
             assertEquals(1.6f, chances.quantity(DropType.FLIGHT_DECK), EPSILON);
-            assertEquals(1.3f, chances.quantity(DropType.SUBROUTINE), EPSILON);
+            assertEquals(1.6f, chances.quantity(DropType.SUBROUTINE), EPSILON);
+            assertEquals(1.6f, chances.quantity(DropType.DOCTRINE_ARCHIVE), EPSILON);
             assertEquals(1.3f, chances.quantity(DropType.STAR_CHART), EPSILON);
             assertEquals(1.3f, chances.quantity(DropType.COLONY_ITEM), EPSILON);
             assertEquals(1.3f, chances.quantity(DropType.WEAPON), EPSILON);

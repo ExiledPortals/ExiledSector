@@ -3,8 +3,8 @@ package exiledsector.console;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.subroutine.SubroutineKind;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineArchive;
+import exiledsector.items.doctrine.DoctrineArchives;
 import org.lazywizard.console.Console;
 
 import java.util.List;
@@ -40,7 +40,7 @@ public class GrantDoctrineArchivesCommand extends RandomPlayerFleetCommand {
     }
 
     static List<ItemDefinition> matchingDoctrines(String requestedFaction) {
-        return SubroutineKind.DOCTRINE.definitions().stream()
+        return DoctrineArchive.definitions().stream()
                 .filter(definition -> requestedFaction.isEmpty() || definition.id().toLowerCase(Locale.ROOT).contains(requestedFaction))
                 .toList();
     }

@@ -90,11 +90,6 @@ public interface SkillEffect extends ModifierEffect {
         return null;
     }
 
-    default boolean targetsSocketedItem() {
-        SocketedItemScaling scaling = socketedItemScaling();
-        return scaling != null && scaling.scope() == SocketedItemScaling.Scope.TARGETED;
-    }
-
     default boolean appliesToNpcShips() {
         return true;
     }

@@ -1,9 +1,9 @@
 import type { Vocabulary } from '../../api/vocabulary.ts';
-import { HULL_ITEM_TYPE, UNLOCK_LABELS } from './model/definitions.ts';
+import { UNLOCK_LABELS } from './model/definitions.ts';
 import type { ItemModifier } from './model/modifiers.ts';
 
 export function hullItemKinds(vocabulary: Vocabulary): string[] {
-  return vocabulary.itemKinds.filter((kind) => vocabulary.itemKindTypes.get(kind) === HULL_ITEM_TYPE);
+  return vocabulary.sectionItemTypes.slice();
 }
 
 export function poolCandidates(catalogue: readonly ItemModifier[], slot: string, itemType: string, entries: readonly { modifierId: string }[]): ItemModifier[] {

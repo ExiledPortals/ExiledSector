@@ -39,19 +39,7 @@ public final class SocketCustody {
     static final String LOST_KEY = "exiledSector_socketShipsLostInCombat";
     private static final DomainContributions<ShipCustody> CUSTODIES = DomainContributions.fromEveryDomain(ExiledSectorDomain::shipCustodies);
 
-    public record Installation(String shipId, String nodeId, String sectionType) {
-
-        public Installation(String shipId, String nodeId) {
-            this(shipId, nodeId, null);
-        }
-
-        public static Installation inSection(String shipId, String sectionType) {
-            return new Installation(shipId, null, sectionType);
-        }
-
-        public boolean isSection() {
-            return sectionType != null;
-        }
+    public record Installation(String shipId, String nodeId) {
     }
 
     private SocketCustody() {
@@ -59,11 +47,8 @@ public final class SocketCustody {
 
     public static Map<String, Installation> installations(Map<String, ShipSkillData> shipDataById) {
         Map<String, Installation> installations = new HashMap<>();
-        shipDataById.forEach((shipId, shipData) -> {
-            shipData.getSocketedItems().forEach((nodeId, itemId) -> installations.put(itemId, new Installation(shipId, nodeId)));
-            shipData.getSectionItems().forEach((sectionKindId, itemId) ->
-                    installations.put(itemId, Installation.inSection(shipId, sectionKindId)));
-        });
+        shipDataById.forEach((shipId, shipData) ->
+                shipData.getSocketedItems().forEach((nodeId, itemId) -> installations.put(itemId, new Installation(shipId, nodeId))));
         return installations;
     }
 
@@ -78,15 +63,15 @@ public final class SocketCustody {
         Set<String> lostForGood = new HashSet<>(lostInCombat);
         lostForGood.retainAll(shipDataById.keySet());
         shipDataById.forEach((shipId, shipData) -> {
-            if (ownedShipIds.contains(shipId) || !holdsSocketItems(shipId, shipData)) {
+            if (ownedShipIds.contains(shipId) || !holdsSocketItems(shipData)) {
                 return;
             }
             boolean destroyed = lostInCombat.contains(shipId);
             for (ShipCustody custody : custodies()) {
-                custody.release(shipId, shipData, destroyed, store).forEach(refund);
+                custody.release(shipData, destroyed, store).forEach(refund);
             }
         });
-        lostInCombat.removeIf(shipId -> !shipDataById.containsKey(shipId) || !holdsSocketItems(shipId, shipDataById.get(shipId)));
+        lostInCombat.removeIf(shipId -> !shipDataById.containsKey(shipId) || !holdsSocketItems(shipDataById.get(shipId)));
         return lostForGood;
     }
 
@@ -98,8 +83,8 @@ public final class SocketCustody {
         }
     }
 
-    static boolean holdsSocketItems(String shipId, ShipSkillData shipData) {
-        return custodies().stream().anyMatch(custody -> custody.holdsItems(shipId, shipData));
+    static boolean holdsSocketItems(ShipSkillData shipData) {
+        return custodies().stream().anyMatch(custody -> custody.holdsItems(shipData));
     }
 
     public static List<ShipCustody> custodies() {

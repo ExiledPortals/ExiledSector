@@ -9,7 +9,6 @@ import exiledsector.items.BasicItemTypeSupport;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.ItemType;
@@ -19,6 +18,8 @@ import exiledsector.items.NodeSocketable;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.items.custody.SocketLimits;
+import exiledsector.items.custody.SocketPeers;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -28,17 +29,23 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.unlock.NodeGates;
+import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 public final class WormholeAnchor extends Item implements NodeSocketable {
 
     public enum Inertness {
         VOLUME_OFF, JANUS, LOCKED, GATED, EXIT_LOCKED
+    }
+
+    private record AnchoredVolume(String volume) {
     }
 
     public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(ItemType.WORMHOLE_ANCHOR, WormholeAnchor.class, "exiledSector.WormholeAnchor",
@@ -69,11 +76,6 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
         }
 
         @Override
-        public ItemKind listedKind(Item item) {
-            return ItemKind.SUBROUTINE;
-        }
-
-        @Override
         public boolean stacksInStorage() {
             return true;
         }
@@ -81,6 +83,7 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
 
     static final String BUY_PRICE_MULT_SETTING = "nonEconItemBuyPriceMult";
     static final String SELL_PRICE_MULT_SETTING = "nonEconItemSellPriceMult";
+    private static final int ANCHORS_PER_VOLUME = 1;
 
     WormholeAnchor(String id, String definitionId, long seed) {
         super(id, definitionId, seed, List.of());
@@ -222,15 +225,28 @@ public final class WormholeAnchor extends Item implements NodeSocketable {
 
     @Override
     public boolean canSocketInto(SkillNode socket) {
-        return socket != null && socket.getType().getTier() == SkillTier.SOCKET && volumeActive();
+        return NodeSocketable.super.canSocketInto(socket) && volumeActive();
     }
 
-    public UseVerdict socketRefusal() {
+    public UseVerdict volumeOffRefusal() {
         String volume = volume();
         if (volume == null || volumeActive()) {
             return UseVerdict.ALLOW;
         }
         return UseVerdict.refused("socketable.anchor.volumeOffRefusal").with("volume", volumeName(volume));
+    }
+
+    @Override
+    public List<SocketPeers.Limit> socketLimits() {
+        String volume = volume();
+        return volume == null ? List.of() : List.of(new SocketPeers.Limit(new AnchoredVolume(volume), ANCHORS_PER_VOLUME,
+                () -> UseVerdict.refused("socketable.anchor.volumeLimit").with("volume", volumeName(volume))));
+    }
+
+    @Override
+    public UseVerdict socketRefusal(String socketNodeId, Map<String, String> socketedItemIds, Supplier<ShipProfile> fit) {
+        UseVerdict volumeOffRefusal = volumeOffRefusal();
+        return volumeOffRefusal.allowed() ? SocketLimits.refusal(this, socketNodeId, socketedItemIds) : volumeOffRefusal;
     }
 
     @Override

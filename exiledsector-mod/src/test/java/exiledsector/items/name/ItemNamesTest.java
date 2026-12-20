@@ -70,7 +70,7 @@ class ItemNamesTest {
     private static ItemName name(String definitionId, long seed, List<RolledLine> effects) {
         ItemDefinition definition = ItemDefinitions.get(definitionId);
         List<RolledModifier> explicits = TestItems.explicits(definition, effects);
-        return ItemNames.render(definition, definition.kind(), explicits, ItemNames.freeze(definition, seed, explicits));
+        return ItemNames.render(definition, explicits, ItemNames.freeze(definition, seed, explicits));
     }
 
     @Test
@@ -103,7 +103,7 @@ class ItemNamesTest {
                 new JSONArray().put(new JSONObject().put("alias", "HULL_MULT_OLD_SECTION").put("id", "HULL_MULT")), ModifierIdAliases::load);
         ItemDefinition definition = ItemDefinitions.get("military_bridge");
 
-        ItemName name = ItemNames.render(definition, definition.kind(), TestItems.explicits(definition, List.of(DISSIPATION, SHIELDING)),
+        ItemName name = ItemNames.render(definition, TestItems.explicits(definition, List.of(DISSIPATION, SHIELDING)),
                 new FrozenName("FLUX_DISSIPATION_MULT", "HULL_MULT_OLD_SECTION", null, null));
 
         assertEquals("Vent-efficient command suite of Fortitude", name.title());
@@ -167,7 +167,7 @@ class ItemNamesTest {
         List<RolledModifier> modifiers = ItemRoller.roll(relic, 3L);
 
         assertEquals(List.of("HULL_MULT", "ARMOR_PERCENT", "FLUX_CAPACITY_MULT"), RolledModifier.lines(modifiers).stream().map(RolledLine::effectName).toList());
-        ItemName name = ItemNames.render(relic, relic.kind(), modifiers, ItemNames.freeze(relic, 3L, modifiers));
+        ItemName name = ItemNames.render(relic, modifiers, ItemNames.freeze(relic, 3L, modifiers));
         assertEquals(new ItemName("Omega Shard", "Reactor", ItemRarity.UNIQUE), name);
     }
 }

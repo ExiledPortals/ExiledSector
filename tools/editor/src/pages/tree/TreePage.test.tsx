@@ -167,6 +167,56 @@ describe('tree page', () => {
     expect(shipTreeStore.getState().selection.nodes).toEqual([]);
   });
 
+  it('undoes and redoes edits, taking a whole drag back in one step', async () => {
+    const { container } = await renderLoadedTree();
+    const loaded = shipTreeStore.getState().document;
+    const pressKey = (key: string, shiftKey = false) => act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: true, shiftKey })));
+    const undoButton = screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement;
+    const redoButton = screen.getByRole('button', { name: 'Redo' }) as HTMLButtonElement;
+    expect([undoButton.disabled, redoButton.disabled]).toEqual([true, true]);
+
+    const target = [...nodeElements(container)].find((element) => {
+      const node = nodeById(loaded, element.dataset.nodeId ?? '');
+      return node && !node.orbitAnchorId;
+    }) as Element;
+    const nodeId = target.getAttribute('data-node-id') ?? '';
+    fireEvent.pointerDown(target, { button: 0, clientX: 0, clientY: 0 });
+    act(() => {
+      window.dispatchEvent(new MouseEvent('pointermove', { clientX: 40, clientY: 25, ctrlKey: true }));
+      window.dispatchEvent(new MouseEvent('pointermove', { clientX: 90, clientY: 60, ctrlKey: true }));
+      window.dispatchEvent(new MouseEvent('pointerup', { clientX: 90, clientY: 60, ctrlKey: true }));
+    });
+    const dragged = shipTreeStore.getState().document;
+    expect(nodeById(dragged, nodeId)?.x).not.toBe(nodeById(loaded, nodeId)?.x);
+    expect(shipTreeStore.getState().undoDocuments.length).toBe(1);
+
+    act(() => setSelection({ nodes: [nodeId] }));
+    pressKey('Delete');
+    expect(nodeById(shipTreeStore.getState().document, nodeId)).toBeUndefined();
+
+    pressKey('z');
+    expect(shipTreeStore.getState().document).toBe(dragged);
+    fireEvent.click(undoButton);
+    expect(shipTreeStore.getState().document).toBe(loaded);
+    expect(undoButton.disabled).toBe(true);
+    expect(shipTreeStore.getState().dirty).toBe(true);
+
+    pressKey('y');
+    expect(shipTreeStore.getState().document).toBe(dragged);
+    act(() => setSelection({ nodes: [nodeId] }));
+    pressKey('z', true);
+    expect(nodeById(shipTreeStore.getState().document, nodeId)).toBeUndefined();
+    expect(shipTreeStore.getState().selection.nodes).toEqual([]);
+    expect(redoButton.disabled).toBe(true);
+
+    pressKey('z');
+    act(() => selectOnly('nodes', nodeId));
+    commitField('X', '1234');
+    expect(shipTreeStore.getState().redoDocuments.length).toBe(0);
+    pressKey('z');
+    expect(shipTreeStore.getState().document).toBe(dragged);
+  });
+
   it('skips anchor and alignment snapping while ctrl is held during a drag', async () => {
     const { container } = await renderLoadedTree();
     act(() => shipTreeStore.setState({ view: { panX: 0, panY: 0, zoom: 1 } }));

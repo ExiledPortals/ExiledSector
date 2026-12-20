@@ -4,16 +4,14 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import exiledsector.DockedStorage;
 import exiledsector.ExiledSector;
-import exiledsector.items.schematic.RefitSchematic;
 import exiledsector.persistence.SaveData;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -210,48 +208,16 @@ public final class ItemStore {
         return removed;
     }
 
-    public int schematicCount(RefitSchematic schematic) {
-        return refitSchematics == null || schematic == null ? 0 : refitSchematics.getOrDefault(schematic.name(), 0);
+    public boolean holdsRetiredRefitSchematics() {
+        return refitSchematics != null;
+    }
+
+    public void clearRetiredRefitSchematics() {
+        refitSchematics = null;
     }
 
     public int shipSchematicRevision() {
         return shipSchematicRevision;
-    }
-
-    public Map<RefitSchematic, Integer> schematicCounts() {
-        Map<RefitSchematic, Integer> counts = new EnumMap<>(RefitSchematic.class);
-        for (RefitSchematic schematic : RefitSchematic.values()) {
-            int count = schematicCount(schematic);
-            if (count > 0) {
-                counts.put(schematic, count);
-            }
-        }
-        return counts;
-    }
-
-    public void addSchematics(RefitSchematic schematic, int count) {
-        if (schematic == null || count <= 0) {
-            return;
-        }
-        if (refitSchematics == null) {
-            refitSchematics = new LinkedHashMap<>();
-        }
-        refitSchematics.merge(schematic.name(), count, Integer::sum);
-        shipSchematicRevision++;
-    }
-
-    public boolean takeSchematic(RefitSchematic schematic) {
-        int count = schematicCount(schematic);
-        if (count <= 0) {
-            return false;
-        }
-        if (count == 1) {
-            refitSchematics.remove(schematic.name());
-        } else {
-            refitSchematics.put(schematic.name(), count - 1);
-        }
-        shipSchematicRevision++;
-        return true;
     }
 
     public int masterSchematicCount() {
@@ -273,6 +239,14 @@ public final class ItemStore {
         masterSchematics--;
         shipSchematicRevision++;
         return true;
+    }
+
+    public int absorbPlayerCargo() {
+        int movedCount = 0;
+        for (CargoAPI cargo : DockedStorage.withPlayerFleetCargo()) {
+            movedCount += absorbFrom(cargo);
+        }
+        return movedCount;
     }
 
     public int absorbFrom(CargoAPI cargo) {

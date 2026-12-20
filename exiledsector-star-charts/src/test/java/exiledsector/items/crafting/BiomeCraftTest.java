@@ -6,7 +6,7 @@ import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemKind;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemStore;
 import exiledsector.items.TestItemDefinition;
 import exiledsector.items.crafting.material.CraftingInhibitor;
@@ -53,9 +53,9 @@ class BiomeCraftTest {
                 .put(HullItemRows.modifierRow(AMBUSHERS, "prefix", "OPENING_WEAPON_DAMAGE_PERCENT:10:15", "Ambusher's"))
                 .put(HullItemRows.modifierRow(PLASMATIC, "suffix", "SHIELD_UPKEEP_MULT:-20:-15", "of Plasma")));
         ItemDefinitions.register(List.of(
-                TestItemDefinition.definition(BASE, ItemKind.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
+                TestItemDefinition.definition(BASE, HullItemType.BRIDGE).prefixes(prefix("HULL_PERCENT"), prefix("FLUX_CAPACITY_MULT"), prefix("FLUX_DISSIPATION_MULT"))
                         .suffixes(suffix("BEAM_WEAPON_RANGE_PERCENT"), suffix("ARMOR_PERCENT"), suffix("HULL_MULT")).build(),
-                TestItemDefinition.definition(RELIC, ItemKind.BRIDGE).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "ARMOR_PERCENT", 4f, 6f, 1f)).build()));
+                TestItemDefinition.definition(RELIC, HullItemType.BRIDGE).unique().uniqueModifiers(PoolEntry.of(ModifierSlot.UNIQUE, "ARMOR_PERCENT", 4f, 6f, 1f)).build()));
         BiomeModifiers.register(new JSONArray()
                 .put(biomeRow(CHRONAL, "abyssal_rift"))
                 .put(biomeRow(AMBUSHERS, "pirate_badlands")));

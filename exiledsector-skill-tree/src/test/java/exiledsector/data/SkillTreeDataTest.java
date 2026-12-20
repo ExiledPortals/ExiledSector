@@ -24,10 +24,12 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
@@ -89,6 +91,24 @@ class SkillTreeDataTest {
             }
         }
         assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void everySubroutineSocketAndStableLocationIsACoreNodeReachableFromTheRootsWithoutAWormhole() {
+        Set<String> reachedIds = new TreeSet<>();
+        ArrayDeque<SkillNode> frontier = new ArrayDeque<>(nodes().stream().filter(node -> node.getType().getTier() == SkillTier.ROOT).toList());
+        while (!frontier.isEmpty()) {
+            SkillNode node = frontier.poll();
+            if (node.getType().getTier().isWormhole() || !reachedIds.add(node.getId())) {
+                continue;
+            }
+            node.getConnectedNodeIds().stream().map(SkillTree::get).filter(Objects::nonNull).forEach(frontier::add);
+        }
+        List<String> stranded = nodes().stream().filter(node -> node.getType().getTier().holdsItem())
+                .filter(node -> !reachedIds.contains(node.getId()) || !node.getTags().contains(SkillTags.CORE_VOLUME)).map(SkillNode::getId).toList();
+
+        assertEquals(List.of(), stranded);
+        assertEquals(6, nodes().stream().filter(node -> node.getType().getTier() == SkillTier.STABLE_LOCATION).count());
     }
 
     @Test

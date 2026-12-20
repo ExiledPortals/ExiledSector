@@ -1,6 +1,8 @@
 package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.items.HullItemOrigin;
+import exiledsector.items.HullItemType;
 import exiledsector.items.HullItemRows;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
@@ -9,13 +11,14 @@ import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemModifiers;
-import exiledsector.items.subroutine.doctrine.DoctrineArchives;
+import exiledsector.items.doctrine.DoctrineArchives;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.SocketedItemScaling;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
+import exiledsector.skills.skilleffect.special.HullItemTypeEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.skills.ShipSkillData;
@@ -50,23 +53,26 @@ class SubroutineScalingTest {
     private SkillNode socket;
     private SkillNode near;
     private SkillNode booster;
+    private SkillNode archiveBooster;
     private SkillNode plating;
 
     @BeforeEach
     void setUp() throws Exception {
         SkillTree.registerType(type("socket_type", SkillTier.SOCKET, DefenseSkillEffect.HULL_PERCENT, 2f));
         SkillTree.registerType(type("mixed", SkillTier.SMALL, ShieldSkillEffect.SHIELD_ABSORPTION_PERCENT, -10f));
-        SkillTree.registerType(type("booster", SkillTier.SMALL, SpecialSkillEffect.SOCKETED_SUBROUTINE_EFFECT_PERCENT, 100f));
+        SkillTree.registerType(type("booster", SkillTier.SMALL, HullItemTypeEffect.of(HullItemType.SUBROUTINE), 100f));
+        SkillTree.registerType(type("archive_booster", SkillTier.SMALL, HullItemTypeEffect.of(HullItemType.DOCTRINE_ARCHIVE), 100f));
         SkillTree.registerType(type("plating", SkillTier.NOTABLE, DefenseSkillEffect.HULL_PERCENT, 5f));
         socket = placed("socket", "socket_type", 0f, 0f);
         near = placed("near", "mixed", 100f, 0f);
         booster = placed("booster", "booster", 9000f, 0f);
+        archiveBooster = placed("archive_booster", "archive_booster", -9000f, 0f);
         plating = placed("plating", "plating", 5000f, 0f);
         ItemModifiers.register(new JSONArray().put(HullItemRows.modifierRow("HULL_PERCENT_TEST_DOCTRINE", "prefix", "doctrine", "HULL_PERCENT:2:2", "")));
         TestItemRows.register(new JSONArray()
                 .put(unique(RELIC, "HULL_PERCENT:10:10"))
                 .put(unique(AXION, "LOW_TECH_AFFINITY_FLAT_PER_EMPTY_SHELL_NODE:1:1"))
-                .put(ItemFixtures.subroutineRow(AUGMENT, SubroutineKind.DOCTRINE)));
+                .put(ItemFixtures.doctrineArchiveRow(AUGMENT)));
         socketTree.loadUniqueRadii(new JSONArray()
                 .put(new JSONObject().put("id", AXION).put(UniqueSubroutineRadii.RADIUS_COLUMN, "large")));
         DoctrineArchives.register(new JSONArray().put(new JSONObject().put("id", AUGMENT).put("behaviour", "AUGMENT").put("radius", "large")
@@ -112,8 +118,9 @@ class SubroutineScalingTest {
     void aSubroutinesLinesGetTheirOwnContributionMarkedAsTheSubroutine() {
         List<EffectContribution> contributions = SkillTreeEffectSource.contributions(shipWith(RELIC, false), HullSize.CRUISER);
 
-        assertTrue(contributions.stream().anyMatch(contribution -> contribution.origin() instanceof SubroutineOrigin origin
-                && origin.slotId().equals(socket.getId()) && contribution.effects().equals(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))));
+        assertTrue(contributions.stream().anyMatch(contribution -> contribution.origin() instanceof HullItemOrigin origin
+                && origin.hullItemType() == HullItemType.SUBROUTINE && origin.socket().node().getId().equals(socket.getId())
+                && contribution.effects().equals(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)))));
     }
 
     @Test
@@ -136,9 +143,10 @@ class SubroutineScalingTest {
     }
 
     @Test
-    void anAugmentingArchivesAddedLinesScaleButTheNodesOwnEffectsDoNot() {
+    void anAugmentingArchivesAddedLinesScaleAsADoctrineArchiveButTheNodesOwnEffectsDoNot() {
         assertEquals(4f, total(shipWith(AUGMENT, false, near), DefenseSkillEffect.HULL_PERCENT, PERMANENT), 1e-4f);
-        assertEquals(-10f, total(shipWith(AUGMENT, true, near), ShieldSkillEffect.SHIELD_ABSORPTION_PERCENT, PERMANENT), 1e-4f);
-        assertEquals(6f, total(shipWith(AUGMENT, true, near), DefenseSkillEffect.HULL_PERCENT, PERMANENT), 1e-4f);
+        assertEquals(4f, total(shipWith(AUGMENT, true, near), DefenseSkillEffect.HULL_PERCENT, PERMANENT), 1e-4f);
+        assertEquals(-10f, total(shipWith(AUGMENT, false, archiveBooster, near), ShieldSkillEffect.SHIELD_ABSORPTION_PERCENT, PERMANENT), 1e-4f);
+        assertEquals(6f, total(shipWith(AUGMENT, false, archiveBooster, near), DefenseSkillEffect.HULL_PERCENT, PERMANENT), 1e-4f);
     }
 }

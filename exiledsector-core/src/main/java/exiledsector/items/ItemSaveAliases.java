@@ -3,7 +3,7 @@ package exiledsector.items;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.name.FrozenName;
-import exiledsector.items.subroutine.doctrine.FrozenDoctrineNodes;
+import exiledsector.items.doctrine.FrozenDoctrineNodes;
 import exiledsector.modifiers.ModifierSlot;
 import com.thoughtworks.xstream.XStream;
 

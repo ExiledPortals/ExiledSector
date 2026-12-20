@@ -1,6 +1,8 @@
 package exiledsector.npc.grant;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -35,10 +37,12 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -165,6 +169,24 @@ class NpcGrantSourceTest {
         List<EffectContribution> contributions = contributionsOf(first);
         assertEquals(1, contributions.size());
         assertEquals(List.of(new SkillTypeEffect(CRITICAL_STRIKE_CHANCE, 3f)), contributions.get(0).effects());
+    }
+
+    @Test
+    void shipStatPassesWhileASaveLoadsSkipTheFleetsGrantsInsteadOfReadingItsHalfReadMemory() {
+        FleetMemberAPI first = member("first");
+        CampaignFleetAPI fleet = TestFleet.of(first);
+        NpcGrants.writer(CHART).fleetEffects(Map.of(CRITICAL_STRIKE_CHANCE, 3f)).writeTo(fleet);
+        MemoryAPI halfReadMemory = mock(MemoryAPI.class);
+        when(halfReadMemory.getString(anyString())).thenThrow(new NullPointerException("this.data is null"));
+        when(fleet.getMemoryWithoutUpdate()).thenReturn(halfReadMemory);
+
+        Global.LOADING_SAVE = true;
+        try {
+            assertTrue(contributionsOf(first).isEmpty());
+            assertFalse(NpcGrantSource.grantsTreeNodes(first));
+        } finally {
+            Global.LOADING_SAVE = false;
+        }
     }
 
     @Test

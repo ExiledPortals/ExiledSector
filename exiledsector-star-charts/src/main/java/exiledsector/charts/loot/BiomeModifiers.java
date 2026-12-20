@@ -14,8 +14,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemKind;
-import exiledsector.items.ItemType;
+import exiledsector.items.HullItemType;
 import exiledsector.items.modifier.AffixLayout;
 import exiledsector.items.modifier.GrantedModifiers;
 import exiledsector.items.modifier.ItemModifiers;
@@ -52,7 +51,7 @@ public final class BiomeModifiers {
 
     private static final CsvTable<Biomes> BIOMES = new CsvTable<>(PATH, ID_COLUMN, LOG, Biomes.EMPTY, BiomeModifiers::parseTable);
 
-    private record Key(String biomeId, ItemKind kind) {
+    private record Key(String biomeId, HullItemType kind) {
     }
 
     private record Biomes(Map<Key, List<String>> modifiersByKey, Map<String, Float> weightsByModifier, Set<String> biomeIds) {
@@ -102,7 +101,7 @@ public final class BiomeModifiers {
 
     private static Key parse(CsvRows csv, JSONObject row, String modifierId) {
         Modifier modifier = ItemModifiers.get(modifierId);
-        if (modifier == null || !modifier.slot().isAffix() || !ItemModifiers.scopes(modifierId).contains(ModifierScope.HULL_ITEM)) {
+        if (modifier == null || !modifier.slot().isAffix() || !ItemModifiers.scopes(modifierId).contains(ModifierScope.SECTION_ITEM)) {
             csv.skipRow(modifierId, "it is not a hull item prefix or suffix in " + ItemModifiers.dataPath());
             return null;
         }
@@ -111,8 +110,8 @@ public final class BiomeModifiers {
             csv.skipRow(modifierId, "it names no biome");
             return null;
         }
-        ItemKind kind = ItemKind.byIdOrNull(ModCsv.text(row, "item"));
-        if (kind == null || kind.type() != ItemType.HULL_ITEM) {
+        HullItemType kind = HullItemType.byIdOrNull(ModCsv.text(row, "item"));
+        if (kind == null || !kind.isSection()) {
             csv.skipRow(modifierId, "\"" + ModCsv.text(row, "item") + "\" is not a hull item part");
             return null;
         }
@@ -128,7 +127,7 @@ public final class BiomeModifiers {
         BIOMES.clear();
     }
 
-    public static List<String> modifiersFor(String biomeId, ItemKind kind) {
+    public static List<String> modifiersFor(String biomeId, HullItemType kind) {
         return biomeId == null || kind == null ? List.of() : BIOMES.get().modifiersByKey().getOrDefault(new Key(biomeId, kind), List.of());
     }
 
@@ -141,7 +140,7 @@ public final class BiomeModifiers {
     }
 
     public static List<String> grantableFor(ItemDefinition definition, String biomeId) {
-        return definition == null ? List.of() : modifiersFor(biomeId, definition.kind()).stream()
+        return definition == null ? List.of() : modifiersFor(biomeId, definition.hullItemType()).stream()
                 .filter(modifierId -> GrantedModifiers.canGrant(definition, modifierId))
                 .toList();
     }
@@ -150,7 +149,7 @@ public final class BiomeModifiers {
         return biomeId != null && BIOMES.get().biomeIds().contains(biomeId);
     }
 
-    public static List<String> modifiersFor(ItemKind kind) {
+    public static List<String> modifiersFor(HullItemType kind) {
         List<String> modifiers = new ArrayList<>();
         BIOMES.get().modifiersByKey().forEach((key, modifierIds) -> {
             if (key.kind() == kind) {
@@ -161,7 +160,7 @@ public final class BiomeModifiers {
         return modifiers;
     }
 
-    static List<CodexModifierTable.Row> codexRows(ItemKind kind) {
+    static List<CodexModifierTable.Row> codexRows(HullItemType kind) {
         return BIOMES.get().modifiersByKey().entrySet().stream().filter(entry -> entry.getKey().kind() == kind)
                 .sorted(Map.Entry.comparingByKey((left, right) -> left.biomeId().compareTo(right.biomeId())))
                 .flatMap(entry -> entry.getValue().stream()
@@ -205,7 +204,7 @@ public final class BiomeModifiers {
 
     public static ItemData grant(ItemData item, String biomeId, Random random) {
         String modifierId = pick(modifiersOn(item, biomeId), random);
-        return modifierId == null ? item : GrantedModifiers.add(item, modifierId, AffixLayout.dropLimits(item.definition().type()), random);
+        return modifierId == null ? item : GrantedModifiers.add(item, modifierId, AffixLayout.dropLimits(item.definition()), random);
     }
 
     private static List<String> modifiersOn(ItemData item, String biomeId) {

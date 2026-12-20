@@ -1,13 +1,16 @@
 package exiledsector.charts.effect;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,6 +23,29 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ChartFleetMembersTest {
+
+    @AfterEach
+    void finishLoading() {
+        Global.LOADING_SAVE = false;
+    }
+
+    @Test
+    void theSourceFleetsMemoryIsLeftUnreadWhileASaveLoadsBecauseItMayStillBeHalfRead() {
+        MemoryAPI fleetMemory = mock(MemoryAPI.class);
+        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
+        FleetDataAPI fleetData = mock(FleetDataAPI.class);
+        when(fleet.getMemoryWithoutUpdate()).thenReturn(fleetMemory);
+        when(fleetData.getFleet()).thenReturn(fleet);
+        FleetMemberAPI member = mock(FleetMemberAPI.class);
+        when(member.getFleetData()).thenReturn(fleetData);
+
+        assertSame(fleetMemory, ChartFleetMembers.sourceFleetMemoryOf(member));
+        assertNull(ChartFleetMembers.sourceFleetMemoryOf(mock(FleetMemberAPI.class)));
+        assertNull(ChartFleetMembers.sourceFleetMemoryOf(null));
+
+        Global.LOADING_SAVE = true;
+        assertNull(ChartFleetMembers.sourceFleetMemoryOf(member));
+    }
 
     @Test
     void theSourceFleetPrefersTheFleetTheMembersStatsComeFrom() {

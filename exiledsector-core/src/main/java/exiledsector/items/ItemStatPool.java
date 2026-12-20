@@ -32,17 +32,17 @@ public final class ItemStatPool {
     private static final Pattern LEADING_NON_LETTERS = Pattern.compile("^[^\\p{L}]+");
     private static final AtomicReference<Pools> CACHED = new AtomicReference<>();
 
-    private record Pools(ModifierParts.Index index, Map<ItemKind, Set<String>> statsByKind, Set<String> allStats,
+    private record Pools(ModifierParts.Index index, Map<HullItemType, Set<String>> statsByKind, Set<String> allStats,
                          Map<String, Float> sampleValues, Map<String, String> labels) {
     }
 
     private ItemStatPool() {
     }
 
-    public static List<String> stats(Collection<ItemKind> chosenKinds) {
+    public static List<String> stats(Collection<HullItemType> chosenKinds) {
         Pools pools = pools();
         Set<String> stats = new LinkedHashSet<>();
-        for (ItemKind kind : chosenKinds) {
+        for (HullItemType kind : chosenKinds) {
             stats.addAll(pools.statsByKind().getOrDefault(kind, Set.of()));
         }
         Collection<String> listed = stats.isEmpty() ? pools.allStats() : stats;
@@ -76,9 +76,9 @@ public final class ItemStatPool {
     private static Pools build(ModifierParts.Index index) {
         ModifierEffects effects = ItemEffects.forType(ItemType.HULL_ITEM);
         Map<String, Float> sampleValues = new LinkedHashMap<>();
-        Map<ItemKind, Set<String>> statsByKind = new EnumMap<>(ItemKind.class);
+        Map<HullItemType, Set<String>> statsByKind = new EnumMap<>(HullItemType.class);
         Set<String> allStats = new LinkedHashSet<>();
-        for (ItemKind kind : ItemKind.sectionItemTypes()) {
+        for (HullItemType kind : HullItemType.sections()) {
             Set<String> kindStats = new LinkedHashSet<>();
             index.modifiers(kind).forEach(modifier -> addLines(kindStats, modifier, effects, sampleValues));
             statsByKind.put(kind, kindStats);

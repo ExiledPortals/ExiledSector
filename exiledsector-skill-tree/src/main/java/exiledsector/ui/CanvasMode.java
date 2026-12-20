@@ -61,6 +61,10 @@ enum CanvasMode {
         return this == EXOSHIP_VIEW || this == RESEARCH_STATION_VIEW;
     }
 
+    boolean showsVolumeCompass() {
+        return this == TREE || this == EXOSHIP_VIEW;
+    }
+
     boolean hoversTree() {
         return this == TREE || this == ROOT_CHOICE || followsAView();
     }

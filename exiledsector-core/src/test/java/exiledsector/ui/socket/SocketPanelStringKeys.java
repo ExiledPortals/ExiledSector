@@ -11,8 +11,6 @@ import java.util.List;
 
 public final class SocketPanelStringKeys {
 
-    private static final String SHORT_SUFFIX = ".short";
-
     private SocketPanelStringKeys() {
     }
 
@@ -35,11 +33,6 @@ public final class SocketPanelStringKeys {
             keys.add(Item.captionSlotKey(slot));
         }
         keys.add("item.tooltip.captionLine");
-        for (SocketPanelTab tab : SocketPanelTab.values()) {
-            String shortLabelKey = tab.shortLabelKey();
-            keys.add(shortLabelKey.substring(0, shortLabelKey.length() - SHORT_SUFFIX.length()));
-            keys.add(shortLabelKey);
-        }
         return keys;
     }
 }

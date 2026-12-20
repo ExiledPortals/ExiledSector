@@ -46,19 +46,19 @@ public final class AffixLayout {
     private AffixLayout() {
     }
 
-    public static Limits limits(ItemType type) {
-        return ItemTypes.supportOf(type).affixLimits();
+    public static Limits limits(ItemDefinition definition) {
+        return ItemTypes.supportOf(definition).affixLimits();
     }
 
-    public static Limits dropLimits(ItemType type) {
-        return ItemTypes.supportOf(type).dropLimits();
+    public static Limits dropLimits(ItemDefinition definition) {
+        return ItemTypes.supportOf(definition).dropLimits();
     }
 
     public static ItemRarity rarityFor(ItemDefinition definition, int modifierCount) {
         if (definition != null && definition.hasUniqueRarity()) {
             return ItemRarity.UNIQUE;
         }
-        int commonMaxModifiers = limits(definition == null ? null : definition.type()).commonMaxModifiers();
+        int commonMaxModifiers = limits(definition).commonMaxModifiers();
         return modifierCount <= commonMaxModifiers ? ItemRarity.COMMON : ItemRarity.RARE;
     }
 
@@ -110,7 +110,7 @@ public final class AffixLayout {
 
     public static List<List<PoolEntry>> openSides(ItemDefinition definition, List<RolledModifier> modifiers, int tier, List<PoolEntry> prefixPool,
                                                   List<PoolEntry> suffixPool) {
-        Limits limits = limits(definition.type());
+        Limits limits = limits(definition);
         if (definition.unique() || modifiers.size() >= limits.maxModifiers()) {
             return List.of();
         }

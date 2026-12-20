@@ -23,6 +23,7 @@ import exiledsector.items.name.FrozenName;
 import exiledsector.items.name.ItemName;
 import exiledsector.items.name.ItemNames;
 import exiledsector.modifiers.ModifierEffect;
+import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.DescribeContext;
 import exiledsector.skills.skilleffect.SkillEffect;
@@ -78,9 +79,7 @@ public abstract class Item {
     }
 
     public static Item create(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
-        ItemDefinition definition = ItemDefinitions.get(definitionId);
-        ItemType type = definition == null ? null : definition.type();
-        return ItemTypes.supportOf(type).create(id, definitionId, seed, explicitModifiers);
+        return ItemTypes.supportOf(ItemDefinitions.get(definitionId)).create(id, definitionId, seed, explicitModifiers);
     }
 
     public static Item create(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers, ItemTraits traits) {
@@ -116,6 +115,16 @@ public abstract class Item {
 
     public abstract ItemType type();
 
+    public final boolean socketable() {
+        ItemType type = type();
+        return type != null && type.socketable();
+    }
+
+    public final boolean heldBy(SkillTier tier) {
+        ItemType type = type();
+        return type != null && type.heldBy(tier);
+    }
+
     public ModifierEffects modifierEffects() {
         return ItemEffects.forType(type());
     }
@@ -130,25 +139,21 @@ public abstract class Item {
 
     protected Object readResolve() {
         definitionId = ItemIdAliases.currentId(definitionId);
-        ItemDefinition definition = definition();
-        ItemType definedType = definition == null ? null : definition.type();
-        if (definedType == type()) {
-            return this;
-        }
-        return ItemTypes.supportOf(definedType).convert(this);
+        ItemTypeSupport definedSupport = ItemTypes.supportOf(definition());
+        return definedSupport.itemClass() == getClass() ? this : definedSupport.convert(this);
     }
 
-    public ItemKind kind() {
+    public HullItemType hullItemType() {
         ItemDefinition definition = definition();
-        return definition == null ? null : definition.kind();
+        return definition == null ? null : definition.hullItemType();
     }
 
-    public String kindName() {
+    public String typeName() {
         ItemDefinition definition = definition();
         if (definition == null) {
             return Translation.text("socketable.unknown");
         }
-        return definition.kind() == null ? definition.noun() : definition.kind().displayName();
+        return definition.hullItemType() == null ? definition.noun() : definition.hullItemType().displayName();
     }
 
     public String id() {
@@ -179,15 +184,15 @@ public abstract class Item {
 
     public List<RolledModifier> implicits() {
         if (implicitModifiers == null) {
-            List<RolledModifier> rolled = ItemImplicits.roll(kind(), seed);
-            if (ItemImplicits.isLoaded() && kind() != null) {
+            List<RolledModifier> rolled = ItemImplicits.roll(hullItemType(), seed);
+            if (ItemImplicits.isLoaded() && hullItemType() != null) {
                 implicitModifiers = new ArrayList<>(rolled);
-                implicitIdsCurrent = !kind().implicits().isEmpty();
+                implicitIdsCurrent = !hullItemType().implicits().isEmpty();
             }
             return rolled;
         }
-        if (!implicitIdsCurrent && !implicitsReplacedByCorruption() && ItemImplicits.isLoaded() && kind() != null && !kind().implicits().isEmpty()) {
-            implicitModifiers = new ArrayList<>(ItemImplicits.withCurrentIds(kind(), implicitModifiers, seed));
+        if (!implicitIdsCurrent && !implicitsReplacedByCorruption() && ItemImplicits.isLoaded() && hullItemType() != null && !hullItemType().implicits().isEmpty()) {
+            implicitModifiers = new ArrayList<>(ItemImplicits.withCurrentIds(hullItemType(), implicitModifiers, seed));
             implicitIdsCurrent = true;
         }
         return Collections.unmodifiableList(implicitModifiers);
@@ -203,7 +208,7 @@ public abstract class Item {
 
     public ItemName displayName() {
         ItemDefinition definition = definition();
-        return ItemNames.render(definition, kind(), explicits(), frozenName(definition));
+        return ItemNames.render(definition, explicits(), frozenName(definition));
     }
 
     public FrozenName frozenName() {
@@ -429,7 +434,7 @@ public abstract class Item {
     }
 
     public Modifier implicitModifier(String modifierId) {
-        ItemKind type = kind();
+        HullItemType type = hullItemType();
         if (type == null) {
             return null;
         }
@@ -442,7 +447,7 @@ public abstract class Item {
     }
 
     public ModifierLine implicitLine(String effectName) {
-        ModifierLine ownLine = ItemImplicits.line(kind(), effectName);
+        ModifierLine ownLine = ItemImplicits.line(hullItemType(), effectName);
         return ownLine != null ? ownLine : PrototypeImplicits.line(definitionId, effectName);
     }
 
@@ -475,10 +480,10 @@ public abstract class Item {
             return entry.modifier();
         }
         if (definition != null && carriesGrafted(modifierId)) {
-            return CrossTypeModifiers.resolve(modifierId, definition.type());
+            return CrossTypeModifiers.resolve(modifierId, definition);
         }
         boolean resolvableForType = definition != null && (ModifierSources.isReserved(modifierId) || carriesWarped(modifierId))
-                && ItemModifiers.itemTypes(modifierId).contains(definition.type());
+                && ItemModifiers.rollsOn(modifierId, definition);
         return resolvableForType ? ItemModifiers.get(modifierId) : null;
     }
 

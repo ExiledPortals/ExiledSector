@@ -1,0 +1,8 @@
+id,effects,elite_effects,note
+exiledSector_weak_point_analysis,CRITICAL_STRIKE_CHANCE_FLAT:5; CRITICAL_STRIKE_CHANCE_PERCENT:30,CRITICAL_STRIKE_MULTIPLIER_FLAT:25,"Sleeper officer skills. Effects are effect:magnitude, ; separated. Elite effects are added at elite level, and an elite effect replaces a base effect of the same name. Magnitudes are placeholders."
+exiledSector_component_tuning,SOCKETED_HULL_ITEM_EFFECT_PERCENT:20,SOCKETED_HULL_ITEM_EFFECT_PERCENT:33,
+exiledSector_emitter_discipline,FLUX_RESERVATION_EFFICIENCY_PERCENT:40; AURA_EFFECT_PERCENT:10,AURA_AREA_OF_EFFECT_PERCENT:25,
+exiledSector_low_tech_expertise,LOW_TECH_AFFINITY_FLAT:50,LOW_TECH_AFFINITY_PERCENT:10,
+exiledSector_midline_expertise,MIDLINE_AFFINITY_FLAT:50,MIDLINE_AFFINITY_PERCENT:10,
+exiledSector_high_tech_expertise,HIGH_TECH_AFFINITY_FLAT:50,HIGH_TECH_AFFINITY_PERCENT:10,
+exiledSector_wing_marksmanship,FIGHTER_CRITICAL_STRIKE_CHANCE_FLAT:8,STRIKECRAFT_GAIN_CRITICAL_STRIKE_BONUSES:1,

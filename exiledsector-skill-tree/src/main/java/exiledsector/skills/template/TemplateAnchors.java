@@ -3,7 +3,7 @@ package exiledsector.skills.template;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.anchor.WormholeAnchor;
-import exiledsector.items.anchor.WormholeAnchorSocketLimits;
+import exiledsector.items.custody.SocketLimits;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
@@ -85,8 +85,8 @@ public final class TemplateAnchors {
             unusedAnchors = new ArrayList<>(unusedAnchorSource.get());
         }
         for (WormholeAnchor anchor : unusedAnchors) {
-            if (anchor.definitionId().equals(anchorDefinitionId) && anchor.canSocketInto(socket) && anchor.socketRefusal().allowed()
-                    && WormholeAnchorSocketLimits.refusal(anchor, socket.getId(), shipData.getSocketedItems()).allowed()) {
+            if (anchor.definitionId().equals(anchorDefinitionId) && anchor.canSocketInto(socket)
+                    && !SocketLimits.limitReached(anchor, socket.getId(), shipData.getSocketedItems())) {
                 return anchor;
             }
         }

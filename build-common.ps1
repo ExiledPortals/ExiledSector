@@ -42,7 +42,12 @@ function Copy-ModFiles {
     foreach ($file in $ModRootFiles) {
         Copy-Item -Path (Join-Path $ProjectRoot $file) -Destination $Destination -Force
     }
-    foreach ($folder in @("jars", "data", "sounds")) {
+    $modInfo = Get-Content (Join-Path $ProjectRoot "mod_info.json") -Raw | ConvertFrom-Json
+    New-Item -ItemType Directory -Force -Path (Join-Path $Destination "jars") | Out-Null
+    foreach ($jar in $modInfo.jars) {
+        Copy-Item -Path (Join-Path $ProjectRoot $jar) -Destination (Join-Path $Destination $jar) -Force
+    }
+    foreach ($folder in @("data", "sounds")) {
         Copy-Item -Path (Join-Path $ProjectRoot $folder) -Destination $Destination -Recurse -Force
     }
     $graphics = New-Item -ItemType Directory -Force -Path (Join-Path $Destination "graphics")

@@ -21,6 +21,7 @@ import static exiledsector.skills.skilleffect.MixedHitCombat.mix;
 import static exiledsector.skills.skilleffect.MixedHitCombat.ship;
 import static exiledsector.skills.skilleffect.MixedHitCombat.trackedDamage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,11 +41,13 @@ class MixedHitBlenderTest {
 
     private MixedHitCombat mixedHits;
     private MixedHitBlender blender;
+    private Mults carrierAtStart;
 
     @BeforeEach
     void setUp() {
         mixedHits = new MixedHitCombat(game.combat());
         blender = mixedHits.blender();
+        carrierAtStart = DamageTypeMults.current(MixedHitBlender.CARRIER);
     }
 
     private HitMix.Hit recordMix(DamageAPI damage, CombatEntityAPI target, TypeShares shares) {
@@ -69,8 +72,9 @@ class MixedHitBlenderTest {
         assertEquals(expected.hull(), carrier.hull(), TOLERANCE);
     }
 
-    private static void assertCarrierAtDefaults() {
-        assertTrue(DamageTypeMults.atDefaults(MixedHitBlender.CARRIER), DamageTypeMults.current(MixedHitBlender.CARRIER).toString());
+    private void assertCarrierUnblended() {
+        assertFalse(DamageTypeMults.carrierBlended());
+        assertEquals(carrierAtStart, DamageTypeMults.current(MixedHitBlender.CARRIER));
     }
 
     @Test
@@ -87,7 +91,7 @@ class MixedHitBlenderTest {
         mixedHits.report(target, MixedHitBlender.CARRIER);
 
         assertEquals(DamageType.KINETIC, damage.getType());
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
     }
 
     @Test
@@ -113,7 +117,7 @@ class MixedHitBlenderTest {
         blender.modifyDamageTaken(null, target, damage, null, false);
 
         assertEquals(DamageType.KINETIC, damage.getType());
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
     }
 
     @Test
@@ -125,7 +129,7 @@ class MixedHitBlenderTest {
         blender.modifyDamageTaken(null, asteroid, damage, null, false);
 
         assertEquals(DamageType.HIGH_EXPLOSIVE, damage.getType());
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
 
         mixedHits.restorer().reportDamageApplied(null, asteroid, null);
 
@@ -153,7 +157,7 @@ class MixedHitBlenderTest {
         mixedHits.report(target, MixedHitBlender.CARRIER);
 
         assertEquals(DamageType.KINETIC, outer.getType());
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
     }
 
     @Test
@@ -178,7 +182,7 @@ class MixedHitBlenderTest {
         assertEquals(MixedHitBlender.CARRIER, outer.getType());
         mixedHits.report(target, MixedHitBlender.CARRIER);
         assertEquals(DamageType.KINETIC, outer.getType());
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
     }
 
     @Test
@@ -197,7 +201,7 @@ class MixedHitBlenderTest {
         mixedHits.report(target, MixedHitBlender.CARRIER);
 
         assertEquals(DamageType.KINETIC, outer.getType());
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
     }
 
     @Test
@@ -211,7 +215,7 @@ class MixedHitBlenderTest {
         mixedHits.report(target, DamageType.ENERGY);
 
         assertEquals(DamageType.KINETIC, damage.getType());
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
     }
 
     @Test
@@ -247,12 +251,12 @@ class MixedHitBlenderTest {
         recordMix(damage, target, mix(DamageType.KINETIC, DamageType.HIGH_EXPLOSIVE, 0.4f));
         blender.modifyDamageTaken(null, target, damage, null, false);
 
-        List<Boolean> atDefaultsDuringSideDamage = HitDamageRestorer.whileDealingSideDamage(() -> {
+        Mults carrierDuringSideDamage = HitDamageRestorer.whileDealingSideDamage(() -> {
             blender.modifyDamageTaken(null, target, sideDamage, null, false);
-            return List.of(DamageTypeMults.atDefaults(MixedHitBlender.CARRIER));
+            return DamageTypeMults.current(MixedHitBlender.CARRIER);
         });
 
-        assertEquals(List.of(true), atDefaultsDuringSideDamage);
+        assertEquals(carrierAtStart, carrierDuringSideDamage);
         assertEquals(TypeShares.single(MixedHitBlender.CARRIER), HitMix.recorded(sideDamage, target));
         assertCarrier(SIXTY_FORTY_KINETIC_HIGH_EXPLOSIVE);
     }
@@ -268,11 +272,11 @@ class MixedHitBlenderTest {
         blender.modifyDamageTaken(null, target, damage(DamageType.ENERGY), null, false);
 
         assertEquals(DamageType.KINETIC, damage.getType());
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
     }
 
     @Test
-    void theFrameResetUndoesOpenHitsAndStrayMultipliers() {
+    void theFrameResetUndoesOpenHitsButLeavesOtherModsMultipliers() {
         ShipAPI target = ship();
         DamageAPI damage = damage(DamageType.KINETIC);
         recordMix(damage, target, mix(DamageType.KINETIC, DamageType.HIGH_EXPLOSIVE, 0.4f));
@@ -282,8 +286,23 @@ class MixedHitBlenderTest {
         new MixedHitBlender.FrameReset().advance(0.016f, List.of());
 
         assertEquals(DamageType.KINETIC, damage.getType());
-        assertCarrierAtDefaults();
-        assertTrue(DamageTypeMults.atDefaults(DamageType.ENERGY));
+        assertCarrierUnblended();
+        assertEquals(3f, DamageType.ENERGY.getHullMult());
+    }
+
+    @Test
+    void aMixedHitHandsTheCarrierBackAsAnotherModLeftIt() {
+        DamageType.OTHER.setArmorMult(2f);
+        Mults carrierSetByAnotherMod = DamageTypeMults.current(MixedHitBlender.CARRIER);
+        ShipAPI target = ship();
+        DamageAPI damage = damage(DamageType.KINETIC);
+        recordMix(damage, target, mix(DamageType.KINETIC, DamageType.HIGH_EXPLOSIVE, 0.4f));
+        blender.modifyDamageTaken(null, target, damage, null, false);
+
+        new MixedHitBlender.FrameReset().advance(0.016f, List.of());
+
+        assertFalse(DamageTypeMults.carrierBlended());
+        assertEquals(carrierSetByAnotherMod, DamageTypeMults.current(MixedHitBlender.CARRIER));
     }
 
     @Test
@@ -447,7 +466,7 @@ class MixedHitBlenderTest {
 
         mixedHits.report(target, MixedHitBlender.CARRIER);
 
-        assertCarrierAtDefaults();
+        assertCarrierUnblended();
     }
 
     @Test

@@ -3,6 +3,9 @@ package exiledsector.skills.template;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.NodeEntry;
 import exiledsector.skills.NodeReplacements;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -97,11 +100,17 @@ public final class TemplateCodec {
         while (socketIds.hasNext()) {
             String socketId = String.valueOf(socketIds.next());
             String anchorDefinitionId = anchorsJson.optString(socketId, "").trim();
-            if (!socketId.isBlank() && !anchorDefinitionId.isEmpty()) {
-                anchorsBySocket.put(NodeReplacements.current(socketId), anchorDefinitionId);
+            String currentSocketId = NodeReplacements.current(socketId);
+            if (!socketId.isBlank() && !anchorDefinitionId.isEmpty() && holdsAnchors(currentSocketId)) {
+                anchorsBySocket.put(currentSocketId, anchorDefinitionId);
             }
         }
         return anchorsBySocket;
+    }
+
+    private static boolean holdsAnchors(String socketId) {
+        SkillNode socket = SkillTree.get(socketId);
+        return socket == null || socket.getType().getTier() == SkillTier.STABLE_LOCATION;
     }
 
     private static HullSize parseHullSize(String hullSizeName) {

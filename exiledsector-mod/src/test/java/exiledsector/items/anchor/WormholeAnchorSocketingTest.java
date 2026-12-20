@@ -7,6 +7,8 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
+import exiledsector.items.custody.SocketLimits;
+import exiledsector.items.custody.TreeSocketCustody;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.skills.AnchorLinks;
 import exiledsector.skills.ShipSkillData;
@@ -69,10 +71,10 @@ class WormholeAnchorSocketingTest {
         NodeGates.register(new JSONObject("{\"" + GATE_TAG + "\": {\"unlockConditions\": [{\"type\": \"memoryFlag\", \"key\": \"" + GATE_FLAG + "\"}]}}"));
 
         SkillType exitType = new SkillType.Builder("wormhole_exit", "Wormhole Exit", "", SkillTier.WORMHOLE_EXIT).build();
-        SkillType sectionKind = new SkillType.Builder("socket", "Socket", "", SkillTier.SOCKET).build();
+        SkillType stableLocationType = new SkillType.Builder("stable_location", "Stable Location", "", SkillTier.STABLE_LOCATION).build();
         root = new SkillNode("root", new SkillType.Builder("root_type", "Root", "", SkillTier.ROOT).build(), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of());
-        socket = new SkillNode("socket", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
-        secondSocket = new SkillNode("socket_b", sectionKind, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
+        socket = new SkillNode("socket", stableLocationType, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
+        secondSocket = new SkillNode("socket_b", stableLocationType, List.of("root"), 0f, 0f, SkillNodeDecoration.NONE, List.of("core"));
         for (SkillNode node : List.of(root, socket, secondSocket,
                 new SkillNode("hegemony_2", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("hegemony")),
                 new SkillNode("rat_abyss_wormhole_1", exitType, List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of("abyss", GATE_TAG)))) {
@@ -162,7 +164,7 @@ class WormholeAnchorSocketingTest {
 
         ShipTrees.openAnchorWormholes(data, 100);
 
-        assertEquals("The wormhole to the Hegemony volume is open. Right-click the socket to travel through it.",
+        assertEquals("The wormhole to the Hegemony volume is open. Right-click the Stable Location to travel through it.",
                 plain(first.socketStatusLines(data, "socket")).get(0));
         assertEquals("Inert: another anchor on this ship already opens the Hegemony volume.",
                 plain(second.socketStatusLines(data, "socket_b")).get(0));
@@ -176,10 +178,10 @@ class WormholeAnchorSocketingTest {
         WormholeAnchor kesteven = stored(KESTEVEN_ANCHOR);
         Map<String, String> socketed = new LinkedHashMap<>(Map.of("socket", hegemony.id(), "socket_b", abyss.id()));
 
-        assertFalse(WormholeAnchorSocketLimits.refusal(secondHegemony, "socket_c", socketed).allowed());
-        assertTrue(WormholeAnchorSocketLimits.refusal(secondHegemony, "socket", socketed).allowed());
-        assertTrue(WormholeAnchorSocketLimits.refusal(hegemony, "socket_c", socketed).allowed());
-        assertTrue(WormholeAnchorSocketLimits.refusal(kesteven, "socket_c", socketed).allowed());
+        assertFalse(SocketLimits.refusal(secondHegemony, "socket_c", socketed).allowed());
+        assertTrue(SocketLimits.refusal(secondHegemony, "socket", socketed).allowed());
+        assertTrue(SocketLimits.refusal(hegemony, "socket_c", socketed).allowed());
+        assertTrue(SocketLimits.refusal(kesteven, "socket_c", socketed).allowed());
     }
 
     private static WormholeAnchor stored(String definitionId) {
@@ -188,7 +190,7 @@ class WormholeAnchorSocketingTest {
 
     @Test
     void anAnchorAloneOnItsShipIsNeverRefused() {
-        assertTrue(WormholeAnchorSocketLimits.refusal(anchor(HEGEMONY_ANCHOR, "socketable_1"), "socket", Map.of()).allowed());
+        assertTrue(SocketLimits.refusal(anchor(HEGEMONY_ANCHOR, "socketable_1"), "socket", Map.of()).allowed());
     }
 
     @Test
@@ -202,10 +204,28 @@ class WormholeAnchorSocketingTest {
         data.socketItem("socket_b", first.id());
         data.socketItem("socket", second.id());
 
-        List<Item> returned = WormholeAnchorSocketLimits.unsocketExtras(Map.of("ship", data), store);
+        List<Item> returned = SocketLimits.unsocketExtras(Map.of("ship", data), store);
 
         assertEquals(List.of(first), returned);
         assertEquals(second.id(), data.getSocketedItem("socket"));
+        assertNull(data.getSocketedItem("socket_b"));
+    }
+
+    @Test
+    void anInPlaceChangeUnsocketsAnAnchorThatRepeatsAVolumeAlreadyAnchoredOnItsShip() {
+        WormholeAnchor first = stored(HEGEMONY_ANCHOR);
+        WormholeAnchor repeated = stored(HEGEMONY_ANCHOR);
+        WormholeAnchor abyss = stored(ABYSS_ANCHOR);
+        ShipSkillData data = shipWithSocket();
+        ShipTrees.allocate(data, secondSocket, 1);
+        data.socketItem("socket", first.id());
+        data.socketItem("socket_b", repeated.id());
+        ShipSkillData otherShip = shipWithSocket();
+        otherShip.socketItem("socket", abyss.id());
+
+        assertFalse(TreeSocketCustody.INSTANCE.unsocketIfMisfit(otherShip, abyss));
+        assertTrue(TreeSocketCustody.INSTANCE.unsocketIfMisfit(data, repeated));
+        assertEquals(first.id(), data.getSocketedItem("socket"));
         assertNull(data.getSocketedItem("socket_b"));
     }
 

@@ -20,7 +20,7 @@ const vocabulary = testVocabulary({
   effects: [{ name: 'ARMOR_PERCENT', statMode: 'PERCENT', lowerIsBetter: false }],
   tags: { volume: ['core'] },
   itemTypes: ['subroutine', 'hull_item', 'star_chart', 'wormhole_anchor'],
-  itemKinds: [{ id: 'bridge', type: 'hull_item' }],
+  hullItemTypes: [{ id: 'bridge', section: true }],
   modifierScopes: ['subroutine', 'unique_subroutine', 'doctrine', 'hull_item', 'star_chart', 'wormhole_anchor'],
   doctrineBehaviours: ['REWRITE', 'AUGMENT'],
   radiusSizes: ['large', 'extra_large'],

@@ -31,8 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SkillTypeDataTest {
 
     private static final String NODE_BLUEPRINT_ICON_CATEGORY = "exiledSector_node_blueprints";
-    private static final Set<String> STRUCTURAL_TYPE_IDS = Set.of("wormhole", "wormhole_exit", "exoship", "subroutine_socket");
+    private static final Set<String> STRUCTURAL_TYPE_IDS = Set.of("wormhole", "wormhole_exit", "exoship", "subroutine_socket", "stable_location");
     private static final List<String> ID_KEEPING_PREFIXES = List.of("nskr_", "rat_", "tania_");
+    private static final Set<String> IDS_KEPT_THROUGH_A_RENAME = Set.of("subroutine_socket");
     private static final List<String> NAMELESS_ID_PREFIXES = List.of("doctrine_", "greater_", "lesser_");
     private static final List<HullSize> HULL_SIZES = List.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
 
@@ -166,7 +167,8 @@ class SkillTypeDataTest {
     }
 
     private static boolean keepsItsId(SkillType type) {
-        return type.getTier() == SkillTier.ROOT || ID_KEEPING_PREFIXES.stream().anyMatch(type.getId()::startsWith);
+        return type.getTier() == SkillTier.ROOT || ID_KEEPING_PREFIXES.stream().anyMatch(type.getId()::startsWith)
+                || IDS_KEPT_THROUGH_A_RENAME.contains(type.getId());
     }
 
     @Test

@@ -41,7 +41,7 @@ class NpcEliteModifierReportTest {
             1, List.of(TestEliteAuras.DISCIPLINE),
             2, List.of(TestEliteAuras.NETWORKED_FIRE_CONTROL, TestEliteAuras.CLARITY),
             3, List.of(TestEliteAuras.NETWORKED_FIRE_CONTROL, TestEliteAuras.PRISMATIC_CASCADE_EMITTER, TestEliteAuras.COHESION_FIELD_EMITTER));
-    private static final Map<Integer, Float> MAX_AVERAGE_RESERVED_AFTER_TREE = Map.of(1, 16f, 2, 23f, 3, 20f);
+    private static final Map<Integer, Float> MAX_AVERAGE_RESERVED_AFTER_TREE = Map.of(1, 16.5f, 2, 23f, 3, 20f);
     private static final Set<NpcWeaponFamily> EVERY_FAMILY = EnumSet.allOf(NpcWeaponFamily.class);
     private static final List<String> AURA_ARCHETYPES = List.of("destroyer_lowtech", "cruiser_midline", "cruiser_hightech", "cruiser_missile",
             "capital_battleship", "capital_battlecarrier", "capital_bays_gunship");

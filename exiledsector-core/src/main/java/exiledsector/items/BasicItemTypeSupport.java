@@ -11,13 +11,25 @@ public class BasicItemTypeSupport implements ItemTypeSupport {
     }
 
     private final ItemType type;
+    private final List<HullItemType> hullItemTypes;
     private final Class<? extends Item> itemClass;
     private final String saveAlias;
     private final Creator creator;
     private final UnaryOperator<Item> converter;
 
     public BasicItemTypeSupport(ItemType type, Class<? extends Item> itemClass, String saveAlias, Creator creator, UnaryOperator<Item> converter) {
+        this(type, List.of(), itemClass, saveAlias, creator, converter);
+    }
+
+    public BasicItemTypeSupport(List<HullItemType> hullItemTypes, Class<? extends Item> itemClass, String saveAlias, Creator creator,
+                                UnaryOperator<Item> converter) {
+        this(ItemType.HULL_ITEM, hullItemTypes, itemClass, saveAlias, creator, converter);
+    }
+
+    private BasicItemTypeSupport(ItemType type, List<HullItemType> hullItemTypes, Class<? extends Item> itemClass, String saveAlias, Creator creator,
+                                 UnaryOperator<Item> converter) {
         this.type = type;
+        this.hullItemTypes = List.copyOf(hullItemTypes);
         this.itemClass = itemClass;
         this.saveAlias = saveAlias;
         this.creator = creator;
@@ -27,6 +39,11 @@ public class BasicItemTypeSupport implements ItemTypeSupport {
     @Override
     public ItemType type() {
         return type;
+    }
+
+    @Override
+    public List<HullItemType> hullItemTypes() {
+        return hullItemTypes;
     }
 
     @Override

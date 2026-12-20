@@ -781,6 +781,7 @@ class SkillEffectTest {
         WeaponAPI weapon = mockLionsGazeWeapon(beam, 2000f);
         ShipAPI primaryTarget = mock(ShipAPI.class);
         when(primaryTarget.getOwner()).thenReturn(1);
+        when(primaryTarget.isAlive()).thenReturn(true);
         DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);
         when(damage.getDamage()).thenReturn(damageAmount);
         when(damage.getType()).thenReturn(hitType);
@@ -895,6 +896,7 @@ class SkillEffectTest {
         when(spec.getWeaponId()).thenReturn("tachyonlance");
         ShipAPI primaryTarget = mock(ShipAPI.class);
         when(primaryTarget.getOwner()).thenReturn(1);
+        when(primaryTarget.isAlive()).thenReturn(true);
         when(primaryTarget.getShieldCenterEvenIfNoShield()).thenReturn(new Vector2f(0f, 0f));
         ShipAPI enemy = mockLionsGazeEnemy(1, new Vector2f(100f, 0f));
         DamageAPI damage = mock(DamageAPI.class, Answers.RETURNS_DEEP_STUBS);

@@ -13,6 +13,7 @@ import exiledsector.skills.skilleffect.readiness.ReadinessSkillEffect;
 import exiledsector.skills.skilleffect.scar.ScarSkillEffect;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
+import exiledsector.skills.skilleffect.special.HullItemTypeEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
@@ -38,6 +39,7 @@ public final class SkillEffectNames {
                 .flatMap(Arrays::stream)
                 .forEach(effect -> names.add(effect.name()));
         ScopedWeaponEffect.all().forEach(effect -> names.add(effect.name()));
+        HullItemTypeEffect.all().forEach(effect -> names.add(effect.name()));
         return Collections.unmodifiableSet(names);
     }
 }

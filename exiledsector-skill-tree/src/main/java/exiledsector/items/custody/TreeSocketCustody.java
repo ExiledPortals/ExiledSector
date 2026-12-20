@@ -2,24 +2,24 @@ package exiledsector.items.custody;
 
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.anchor.WormholeAnchor;
-import exiledsector.items.anchor.WormholeAnchorSocketLimits;
+import exiledsector.items.NodeSocketable;
+import exiledsector.items.anchor.SocketedAnchorRelease;
 import exiledsector.items.subroutine.NodeGrantStatus;
-import exiledsector.items.subroutine.Subroutine;
-import exiledsector.items.subroutine.SubroutineSocketLimits;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillItemCost;
+import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.template.SkillTreeTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public final class TreeSocketCustody extends SlottedItemCustody {
+public final class TreeSocketCustody implements ShipCustody {
 
     public static final TreeSocketCustody INSTANCE = new TreeSocketCustody();
 
@@ -27,13 +27,8 @@ public final class TreeSocketCustody extends SlottedItemCustody {
     }
 
     @Override
-    protected Map<String, String> itemIdsBySlot(ShipSkillData shipData) {
-        return shipData.getSocketedItems();
-    }
-
-    @Override
-    protected void emptySlot(ShipSkillData shipData, String nodeId) {
-        shipData.unsocketItem(nodeId);
+    public boolean holdsItems(ShipSkillData shipData) {
+        return !shipData.getSocketedItems().isEmpty();
     }
 
     @Override
@@ -62,23 +57,43 @@ public final class TreeSocketCustody extends SlottedItemCustody {
 
     @Override
     public boolean unsocketIfMisfit(ShipSkillData shipData, Item item) {
-        return emptyFirstSlotHolding(shipData, item, nodeId -> !fitsTreeSocket(item)
-                || SubroutineSocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()));
+        for (Map.Entry<String, String> socketEntry : List.copyOf(shipData.getSocketedItems().entrySet())) {
+            String nodeId = socketEntry.getKey();
+            if (socketEntry.getValue().equals(item.id())
+                    && (!fitsTreeSocket(item, nodeId) || SocketLimits.limitReached(item, nodeId, shipData.getSocketedItems()))) {
+                shipData.unsocketItem(nodeId);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
     public List<Item> returnMisfits(ShipSkillData shipData, ItemStore store) {
-        return emptyMisfitSlots(shipData, store, (socketedItem, nodeId) -> !fitsTreeSocket(socketedItem));
+        List<Item> returnedItems = new ArrayList<>();
+        for (Map.Entry<String, String> socketEntry : List.copyOf(shipData.getSocketedItems().entrySet())) {
+            Item socketedItem = store.find(socketEntry.getValue());
+            String nodeId = socketEntry.getKey();
+            if (socketedItem != null && SocketedAnchorRelease.returnsAsMisfit(socketedItem) && !fitsTreeSocket(socketedItem, nodeId)) {
+                shipData.unsocketItem(nodeId);
+                returnedItems.add(socketedItem);
+            }
+        }
+        return returnedItems;
     }
 
     @Override
     public void enforceLimits(Map<String, ShipSkillData> shipDataById, ItemStore store) {
-        SubroutineSocketLimits.unsocketExtras(shipDataById, store);
-        WormholeAnchorSocketLimits.unsocketExtras(shipDataById, store);
+        SocketLimits.unsocketExtras(shipDataById, store);
     }
 
     public static boolean fitsTreeSocket(Item item) {
-        return item instanceof Subroutine || item instanceof WormholeAnchor;
+        return item instanceof NodeSocketable;
+    }
+
+    private static boolean fitsTreeSocket(Item item, String nodeId) {
+        SkillNode node = SkillTree.get(nodeId);
+        return fitsTreeSocket(item) && (node == null || item.heldBy(node.getType().getTier()));
     }
 
     @Override
