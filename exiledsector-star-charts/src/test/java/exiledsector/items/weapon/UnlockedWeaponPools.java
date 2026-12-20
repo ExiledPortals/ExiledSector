@@ -1,6 +1,5 @@
 package exiledsector.items.weapon;
 
-import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -56,8 +55,8 @@ final class UnlockedWeaponPools {
         }
 
         @Override
-        public void applyTo(WeaponSpecAPI spec, float magnitude) {
-            applied.add(new AppliedLine(spec.getWeaponId(), name, magnitude));
+        public void applyTo(WeaponSpecEdit edit, float magnitude) {
+            applied.add(new AppliedLine(edit.spec().getWeaponId(), name, magnitude));
         }
     }
 
