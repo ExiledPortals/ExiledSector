@@ -417,7 +417,7 @@ public final class NpcPaperFleets implements AutoCloseable {
             knownHullsByFaction.put(factionId, hulls);
         }
         for (JSONObject faction : GameContent.current().factions()) {
-            JSONObject doctrine = faction.optJSONObject("doctrine");
+            JSONObject doctrine = faction.optJSONObject("factionDoctrine");
             if (doctrine != null && doctrine.has("aggression")) {
                 aggressionByFaction.put(faction.optString("id"), doctrine.optInt("aggression", NpcPersonalities.STEADY_AGGRESSION));
             }
