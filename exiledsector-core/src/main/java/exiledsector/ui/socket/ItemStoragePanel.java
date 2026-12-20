@@ -1238,7 +1238,7 @@ public final class ItemStoragePanel extends HoloPanel {
             return heldLines;
         }
         if (row.installed()) {
-            return List.of(Translation.msg("ui.socketStorage.cell.installed").arg("ship", row.installedShipName()).styled());
+            return List.of(Translation.msg(ItemTypes.supportOf(row.item()).installedLineKey()).arg("ship", row.installedShipName()).styled());
         }
         if (disassembly.active()) {
             return List.of(disassembly.cellLine(row.item()));

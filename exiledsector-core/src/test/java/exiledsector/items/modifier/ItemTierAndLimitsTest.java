@@ -101,7 +101,7 @@ class ItemTierAndLimitsTest {
         AffixLayout.Limits wide = new AffixLayout.Limits(3, 6, 3, List.of(0f, 0f, 0f, 0f, 0f));
         ItemTypes.register(new BasicItemTypeSupport(List.of(HullItemType.SUBROUTINE), Item.class, "test.Subroutine", null, null) {
             @Override
-            public AffixLayout.Limits affixLimits() {
+            public AffixLayout.Limits affixLimits(ItemDefinition definition) {
                 return wide;
             }
         });
