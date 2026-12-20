@@ -58,10 +58,6 @@ public final class AffixLayout {
         if (definition != null && definition.hasUniqueRarity()) {
             return ItemRarity.UNIQUE;
         }
-        ItemRarity fixedRarity = ItemTypes.supportOf(definition).fixedRarity(definition);
-        if (fixedRarity != null) {
-            return fixedRarity;
-        }
         int commonMaxModifiers = limits(definition).commonMaxModifiers();
         return modifierCount <= commonMaxModifiers ? ItemRarity.COMMON : ItemRarity.RARE;
     }

@@ -24,29 +24,26 @@ class UnlockedWeaponDefinitionsTest {
     final TestGame game = TestGame.inCampaign();
 
     @Test
-    void commonAndRareAreTheirOwnDefinitionsAndKeepTheirRarityWhateverTheCount() throws Exception {
+    void theCommonAndRareDefinitionsReadTheirRarityFromTheModifierCount() throws Exception {
         UnlockedWeaponFixtures.install();
         ItemDefinition common = ItemDefinitions.get(UnlockedWeaponDefinitions.COMMON_ID);
         ItemDefinition rare = ItemDefinitions.get(UnlockedWeaponDefinitions.RARE_ID);
 
         assertEquals(ItemType.WEAPON, common.type());
         assertEquals(ItemRarity.COMMON, AffixLayout.rarityFor(common, 2));
-        assertEquals(ItemRarity.RARE, AffixLayout.rarityFor(rare, 0));
-        assertEquals(ItemRarity.RARE, AffixLayout.rarityFor(rare, 1));
+        assertEquals(ItemRarity.RARE, AffixLayout.rarityFor(common, 3));
+        assertEquals(ItemRarity.COMMON, AffixLayout.rarityFor(rare, 2));
+        assertEquals(ItemRarity.RARE, AffixLayout.rarityFor(rare, 4));
     }
 
     @Test
-    void commonWeaponsHoldTwoModifiersAndRareOnesFour() throws Exception {
+    void bothDefinitionsHoldFourModifiersTwoASideAndTurnRareAboveTwo() throws Exception {
         UnlockedWeaponFixtures.install();
-        AffixLayout.Limits commonLimits = AffixLayout.limits(ItemDefinitions.get(UnlockedWeaponDefinitions.COMMON_ID));
-        AffixLayout.Limits rareLimits = AffixLayout.limits(ItemDefinitions.get(UnlockedWeaponDefinitions.RARE_ID));
+        for (String definitionId : List.of(UnlockedWeaponDefinitions.COMMON_ID, UnlockedWeaponDefinitions.RARE_ID)) {
+            AffixLayout.Limits limits = AffixLayout.limits(ItemDefinitions.get(definitionId));
 
-        assertEquals(List.of(2, 1), List.of(commonLimits.maxModifiers(), commonLimits.maxPerSide()));
-        assertEquals(List.of(4, 2), List.of(rareLimits.maxModifiers(), rareLimits.maxPerSide()));
-        assertEquals(1, AffixLayout.rolledModifierCount(commonLimits, 0.2f));
-        assertEquals(2, AffixLayout.rolledModifierCount(commonLimits, 0.8f));
-        assertEquals(3, AffixLayout.rolledModifierCount(rareLimits, 0.2f));
-        assertEquals(4, AffixLayout.rolledModifierCount(rareLimits, 0.8f));
+            assertEquals(List.of(2, 4, 2), List.of(limits.commonMaxModifiers(), limits.maxModifiers(), limits.maxPerSide()), definitionId);
+        }
     }
 
     @Test

@@ -1,6 +1,9 @@
 package exiledsector.items.weapon;
 
+import com.thoughtworks.xstream.XStream;
+import exiledsector.TestSaves;
 import exiledsector.items.unlocked.UnlockedItemIndex;
+import exiledsector.items.unlocked.UnlockedItemsDomain;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStatPool;
@@ -96,7 +99,7 @@ class UnlockedWeaponCraftingTest {
     }
 
     @Test
-    void craftingKeepsEveryRarityAndOnlyCorruptionOrMetamorphChangeTheDefinition() {
+    void onlyCorruptionOrMetamorphChangeTheDefinition() {
         Map<Nanoswarm, Set<ItemRarity>> usableOn = new HashMap<>();
         int weaponCount = 0;
         for (Nanoswarm nanoswarm : Nanoswarm.values()) {
@@ -112,7 +115,6 @@ class UnlockedWeaponCraftingTest {
                 usableOn.computeIfAbsent(nanoswarm, unused -> EnumSet.noneOf(ItemRarity.class)).add(before);
                 if (!MAY_CHANGE_DEFINITION.contains(nanoswarm)) {
                     assertEquals(definitionBefore, result.definitionId(), nanoswarm + " on " + before);
-                    assertEquals(before, result.rarity(), nanoswarm + " on " + before);
                 }
             }
         }
@@ -137,18 +139,59 @@ class UnlockedWeaponCraftingTest {
     }
 
     @Test
-    void augmentationStopsAtEachRaritysCap() {
-        UnlockedWeapon common = common("aaa");
-        assertNotNull(use(Nanoswarm.AUGMENTATION, common, 1L));
-        assertEquals(2, common.explicits().size());
-        assertFalse(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, common, ANY_UNIQUE));
-        assertEquals(ItemRarity.COMMON, common.rarity());
+    void augmentingACommonWeaponPastTwoModifiersMakesItRareUpToTheRareCap() {
+        UnlockedWeapon weapon = common("aaa");
+        assertNotNull(use(Nanoswarm.AUGMENTATION, weapon, 1L));
+        assertEquals(ItemRarity.COMMON, weapon.rarity());
 
-        UnlockedWeapon rare = rare("bbb");
-        assertNotNull(use(Nanoswarm.AUGMENTATION, rare, 1L));
-        assertEquals(4, rare.explicits().size());
-        assertFalse(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, rare, ANY_UNIQUE));
-        assertEquals(ItemRarity.RARE, rare.rarity());
+        assertNotNull(use(Nanoswarm.AUGMENTATION, weapon, 2L));
+
+        assertEquals(3, weapon.explicits().size());
+        assertEquals(ItemRarity.RARE, weapon.rarity());
+        assertEquals(ItemRarity.RARE, weapon.displayName().rarity());
+        assertEquals(ItemRarity.RARE.color(), weapon.frameColor());
+        assertEquals(UnlockedWeaponDefinitions.COMMON_ID, weapon.definitionId());
+        assertNotNull(use(Nanoswarm.AUGMENTATION, weapon, 3L));
+        assertEquals(4, weapon.explicits().size());
+        assertFalse(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, weapon, ANY_UNIQUE));
+    }
+
+    @Test
+    void annullingARareWeaponDownToTwoModifiersMakesItCommon() {
+        UnlockedWeapon weapon = rare("aaa");
+
+        assertNotNull(use(Nanoswarm.ANNULMENT, weapon, 1L));
+
+        assertEquals(2, weapon.explicits().size());
+        assertEquals(ItemRarity.COMMON, weapon.rarity());
+        assertEquals(ItemRarity.COMMON, weapon.displayName().rarity());
+        assertEquals(ItemRarity.COMMON.color(), weapon.frameColor());
+        assertTrue(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, weapon, ANY_UNIQUE));
+    }
+
+    @Test
+    void weaponsSavedUnderEitherOldDefinitionReadTheirRarityFromTheModifierCount() {
+        XStream xstream = TestSaves.withItemAliases();
+        new UnlockedItemsDomain().configureXStream(xstream);
+        UnlockedWeapon savedRare = UnlockedWeaponPools.weapon(store, UnlockedWeaponDefinitions.RARE_ID, "aaa", prefix(0), suffix(0));
+        UnlockedWeapon savedCommon = UnlockedWeaponPools.weapon(store, UnlockedWeaponDefinitions.COMMON_ID, "bbb", prefix(0), prefix(1), suffix(0));
+
+        UnlockedWeapon loadedRare = (UnlockedWeapon) xstream.fromXML(xstream.toXML(savedRare));
+        UnlockedWeapon loadedCommon = (UnlockedWeapon) xstream.fromXML(xstream.toXML(savedCommon));
+
+        assertEquals(UnlockedWeaponDefinitions.RARE_ID, loadedRare.definitionId());
+        assertEquals(ItemRarity.COMMON, loadedRare.rarity());
+        assertEquals(UnlockedWeaponDefinitions.COMMON_ID, loadedCommon.definitionId());
+        assertEquals(ItemRarity.RARE, loadedCommon.rarity());
+    }
+
+    @Test
+    void uniquesStayUniqueAndTakeNoAugmentation() {
+        UnlockedWeapon weapon = unique("aaa");
+
+        assertEquals(ItemRarity.UNIQUE, weapon.rarity());
+        assertFalse(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, weapon, ANY_UNIQUE));
+        assertFalse(ItemCrafting.canUse(Nanoswarm.ANNULMENT, weapon, ANY_UNIQUE));
     }
 
     @Test

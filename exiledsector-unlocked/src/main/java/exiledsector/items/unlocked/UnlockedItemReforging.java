@@ -15,7 +15,6 @@ import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
@@ -24,7 +23,6 @@ import java.util.function.Predicate;
 public final class UnlockedItemReforging {
 
     static final int MODIFIERS_ADDED_BECOMING_RARE = 2;
-    static final int MODIFIERS_KEPT_BECOMING_COMMON = 2;
 
     private UnlockedItemReforging() {
     }
@@ -49,12 +47,8 @@ public final class UnlockedItemReforging {
     }
 
     private static Item rareBecameCommon(ItemStore store, UnlockedItem item, Random random) {
-        List<RolledModifier> prefixes = onSide(item.explicits(), ModifierSlot.PREFIX);
-        List<RolledModifier> suffixes = onSide(item.explicits(), ModifierSlot.SUFFIX);
-        int keptPrefixes = suffixes.isEmpty() ? MODIFIERS_KEPT_BECOMING_COMMON : 1;
-        int keptSuffixes = prefixes.isEmpty() ? MODIFIERS_KEPT_BECOMING_COMMON : 1;
-        List<RolledModifier> kept = new ArrayList<>(pick(prefixes, keptPrefixes, random));
-        kept.addAll(pick(suffixes, keptSuffixes, random));
+        List<RolledModifier> kept = new ArrayList<>(pickOne(onSide(item.explicits(), ModifierSlot.PREFIX), random));
+        kept.addAll(pickOne(onSide(item.explicits(), ModifierSlot.SUFFIX), random));
         Item replacement = Item.create(item.id(), item.catalogue().commonId(), item.seed(), kept);
         return ItemCorruption.replaced(store, item, replacement);
     }
@@ -63,15 +57,8 @@ public final class UnlockedItemReforging {
         return modifiers.stream().filter(rolled -> rolled.slot() == side).toList();
     }
 
-    private static List<RolledModifier> pick(List<RolledModifier> side, int count, Random random) {
-        List<Integer> indices = new ArrayList<>();
-        for (int index = 0; index < side.size(); index++) {
-            indices.add(index);
-        }
-        Collections.shuffle(indices, random);
-        List<Integer> keptIndices = new ArrayList<>(indices.subList(0, Math.min(count, indices.size())));
-        Collections.sort(keptIndices);
-        return keptIndices.stream().map(side::get).toList();
+    private static List<RolledModifier> pickOne(List<RolledModifier> side, Random random) {
+        return side.isEmpty() ? List.of() : List.of(side.get(random.nextInt(side.size())));
     }
 
     private static Item uniqueBecameRare(ItemStore store, UnlockedItem item, Random random) {
