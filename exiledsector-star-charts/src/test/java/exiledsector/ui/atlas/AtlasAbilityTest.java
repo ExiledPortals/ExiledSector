@@ -10,6 +10,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.wormhole.ColonyFreeAtlas;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
+@RecordedKitMocks
 class AtlasAbilityTest {
 
     @RegisterExtension

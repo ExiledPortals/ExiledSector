@@ -18,7 +18,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public final class TestFleet {
@@ -101,11 +100,11 @@ public final class TestFleet {
     }
 
     public CampaignFleetAPI build() {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        FactionAPI faction = mock(FactionAPI.class);
+        CampaignFleetAPI fleet = TestMocks.mock(CampaignFleetAPI.class);
+        FleetDataAPI fleetData = TestMocks.mock(FleetDataAPI.class);
+        FactionAPI faction = TestMocks.mock(FactionAPI.class);
         MemoryAPI memory = new Memory();
-        CargoAPI cargo = mock(CargoAPI.class);
+        CargoAPI cargo = TestMocks.mock(CargoAPI.class);
         when(fleet.getFleetData()).thenReturn(fleetData);
         when(fleetData.getFleet()).thenReturn(fleet);
         when(fleetData.getMembersListCopy()).thenAnswer(call -> new ArrayList<>(members));
@@ -124,7 +123,7 @@ public final class TestFleet {
         when(faction.getId()).thenReturn(factionId);
         when(fleet.getFaction()).thenReturn(faction);
         if (doctrineAggression != null) {
-            FactionDoctrineAPI doctrine = mock(FactionDoctrineAPI.class);
+            FactionDoctrineAPI doctrine = TestMocks.mock(FactionDoctrineAPI.class);
             when(doctrine.getAggression()).thenReturn(doctrineAggression);
             when(faction.getDoctrine()).thenReturn(doctrine);
         }

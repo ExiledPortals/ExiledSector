@@ -11,6 +11,7 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChartFixtures;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class StarChartCargoTest {
 
     @RegisterExtension

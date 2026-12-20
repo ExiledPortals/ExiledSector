@@ -12,6 +12,7 @@ import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.BaseSalvageSpe
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.items.anchor.JanusDevice;
 import exiledsector.items.starchart.WormholeTechItems;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class LimboBlueprintCacheTest {
 
     @RegisterExtension

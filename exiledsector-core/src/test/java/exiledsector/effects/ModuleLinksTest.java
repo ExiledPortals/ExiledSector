@@ -7,6 +7,7 @@ import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ModuleLinksTest {
 
     private static FleetMemberAPI member(String id, ShipVariantAPI ownVariant) {

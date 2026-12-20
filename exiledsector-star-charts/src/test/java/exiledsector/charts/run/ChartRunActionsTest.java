@@ -20,6 +20,7 @@ import exiledsector.charts.generation.ChartSystemFactory;
 import exiledsector.charts.layout.ChartLayoutRequest;
 import exiledsector.charts.layout.FakeChartLayoutEngine;
 import exiledsector.charts.objective.ChartObjectiveIntel;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ChartRunActionsTest {
 
     @RegisterExtension

@@ -17,6 +17,7 @@ import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import exiledsector.testkit.TestGame;
 import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.testkit.RecordedKitMocks;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -41,6 +42,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class PhantomWakeListenerTest {
 
     private static final int PLAYER_SIDE = 0;

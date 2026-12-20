@@ -23,6 +23,7 @@ import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.unlock.NodeGates;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -51,6 +52,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ExiledSectorAnchorSaleOptionTest {
 
     private static final String ANCHOR = "wormhole_anchor_redacted";

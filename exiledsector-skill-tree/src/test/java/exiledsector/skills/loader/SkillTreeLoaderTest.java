@@ -7,6 +7,7 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.decoration.Decorations;
 import exiledsector.skills.decoration.RingBelt;
 import exiledsector.skills.layout.ConnectorCurve;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class SkillTreeLoaderTest {
 
     @RegisterExtension

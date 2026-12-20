@@ -12,6 +12,7 @@ import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.run.ChartRun;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestMember;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ConvoySunstruckTest {
 
     private static final String STAR_ID = "star";

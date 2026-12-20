@@ -13,6 +13,7 @@ import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.loot.ChartLootContext;
 import exiledsector.charts.run.ChartRun;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
@@ -38,6 +39,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ExcavationDeliveriesTest {
 
     @RegisterExtension

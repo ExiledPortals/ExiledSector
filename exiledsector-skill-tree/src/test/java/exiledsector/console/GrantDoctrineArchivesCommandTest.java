@@ -6,6 +6,7 @@ import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
 import exiledsector.items.doctrine.DoctrineArchive;
 import exiledsector.items.doctrine.DoctrineArchives;
+import exiledsector.testkit.RecordedKitMocks;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -20,6 +21,7 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+@RecordedKitMocks
 class GrantDoctrineArchivesCommandTest {
 
     private ConsoleFixture fixture;

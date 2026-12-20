@@ -18,12 +18,11 @@ import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.withSettings;
 
 public final class TestCombat {
 
     private final EngineState state = new EngineState();
-    private final CombatEngineAPI engine = mock(CombatEngineAPI.class, withSettings().defaultAnswer(state));
+    private final CombatEngineAPI engine = mock(CombatEngineAPI.class, TestMocks.settings().defaultAnswer(state));
     private TestListeners listeners;
 
     TestCombat() {
@@ -109,7 +108,7 @@ public final class TestCombat {
     }
 
     private static CollisionGridAPI gridOver(List<?> entities) {
-        CollisionGridAPI grid = mock(CollisionGridAPI.class);
+        CollisionGridAPI grid = TestMocks.mock(CollisionGridAPI.class);
         when(grid.getCheckIterator(any(), anyFloat(), anyFloat())).thenAnswer(call -> new ArrayList<Object>(entities).iterator());
         return grid;
     }

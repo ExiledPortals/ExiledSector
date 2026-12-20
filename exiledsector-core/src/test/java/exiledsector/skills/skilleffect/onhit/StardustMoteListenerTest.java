@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.motes.MoteKind;
 import exiledsector.motes.Motes;
 import exiledsector.skills.skilleffect.weapon.HelixBeams;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class StardustMoteListenerTest {
 
     @RegisterExtension

@@ -8,6 +8,7 @@ import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropD
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.SettlingDustFleets;
 import exiledsector.charts.loot.ChartFleetLedger;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +23,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class PicketsTest {
 
     private static final float EPSILON = 1e-4f;

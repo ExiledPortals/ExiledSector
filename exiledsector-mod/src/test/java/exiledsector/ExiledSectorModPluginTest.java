@@ -36,6 +36,7 @@ import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.skills.unlock.GateBattleListener;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestVariant;
 import exiledsector.ui.SkillTreeRefitButton;
@@ -77,6 +78,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ExiledSectorModPluginTest {
 
     private static final String TYPES = "{ \"skillTypes\": [ { \"id\": \"root_type\", \"name\": \"Root\", \"icon\": \"a.png\", \"tier\": \"ROOT\" },"

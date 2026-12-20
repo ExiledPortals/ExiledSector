@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.defense;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +11,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class NanoforgeMendingListenerTest {
 
     private static final float DELAY = NanoforgeMendingListener.UNDAMAGED_SECONDS;

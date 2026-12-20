@@ -16,6 +16,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.content.ChartPois;
 import exiledsector.charts.content.FakeChartContentEngine;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
@@ -45,6 +46,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class BreachTerrainPluginTest {
 
     private static final BreachRules.Growth GROWTH = new BreachRules.Growth(2000f, 60f, 60f, 0f);

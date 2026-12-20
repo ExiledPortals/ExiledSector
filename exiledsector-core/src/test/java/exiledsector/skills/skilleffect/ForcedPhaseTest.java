@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.ShipSystemSpecAPI;
 import com.fs.starfarer.api.combat.StatBonus;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ForcedPhaseTest {
 
     private static ShipSystemAPI phaseCloak() {

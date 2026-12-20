@@ -28,6 +28,7 @@ import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.testkit.TestGame;
 import exiledsector.skills.skilleffect.DeploymentRecordPruner;
+import exiledsector.testkit.RecordedKitMocks;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -57,6 +58,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class WingScrambleListenerTest {
 
     private static final String GUN_PLATFORM = "nsp_gun_platform";

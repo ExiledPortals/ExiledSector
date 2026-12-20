@@ -22,11 +22,11 @@ public final class TestStats {
     }
 
     public static MutableShipStatsAPI create() {
-        return mock(MutableShipStatsAPI.class, withSettings().defaultAnswer(new RealStatValues(null)));
+        return mock(MutableShipStatsAPI.class, TestMocks.settings().defaultAnswer(new RealStatValues(null)));
     }
 
     public static MutableShipStatsAPI forVariant(ShipVariantAPI variant) {
-        return mock(MutableShipStatsAPI.class, withSettings().defaultAnswer(new RealStatValues(variant)));
+        return mock(MutableShipStatsAPI.class, TestMocks.settings().defaultAnswer(new RealStatValues(variant)));
     }
 
     public static MutableShipStatsAPI unrecorded() {

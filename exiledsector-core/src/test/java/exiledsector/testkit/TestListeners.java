@@ -9,12 +9,11 @@ import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.withSettings;
 
 final class TestListeners {
 
     private final List<Object> listeners = new ArrayList<>();
-    private final CombatListenerManagerAPI manager = mock(CombatListenerManagerAPI.class, withSettings().defaultAnswer(this::answer));
+    private final CombatListenerManagerAPI manager = mock(CombatListenerManagerAPI.class, TestMocks.settings().defaultAnswer(this::answer));
 
     CombatListenerManagerAPI manager() {
         return manager;

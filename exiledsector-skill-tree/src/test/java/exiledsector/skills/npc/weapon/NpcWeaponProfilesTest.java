@@ -9,6 +9,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.TestCsv;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestVariant;
@@ -42,6 +43,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class NpcWeaponProfilesTest {
 
     private static final float TOLERANCE = 1e-5f;

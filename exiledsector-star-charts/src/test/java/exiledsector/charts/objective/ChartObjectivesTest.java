@@ -20,6 +20,7 @@ import exiledsector.charts.loot.TestChartDrops;
 import exiledsector.items.ItemData;
 import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.loot.Loot;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -41,6 +42,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ChartObjectivesTest {
 
     private static final String RUN_ID = "objectiveRun";

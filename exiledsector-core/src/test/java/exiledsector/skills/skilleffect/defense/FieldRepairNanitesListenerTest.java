@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.defense;
 
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class FieldRepairNanitesListenerTest {
 
     private static final float CR_AFTER_ONE_STEP = 0.7f - FieldRepairNanitesListener.CR_LOST_PERCENT / 100f;

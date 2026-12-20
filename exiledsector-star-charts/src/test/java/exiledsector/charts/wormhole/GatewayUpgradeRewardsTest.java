@@ -8,6 +8,7 @@ import com.fs.starfarer.campaign.rules.Memory;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
 import exiledsector.items.starchart.WormholeTechItems;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class GatewayUpgradeRewardsTest {
 
     @RegisterExtension

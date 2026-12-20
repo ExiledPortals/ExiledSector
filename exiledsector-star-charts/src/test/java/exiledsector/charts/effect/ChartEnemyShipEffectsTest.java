@@ -44,6 +44,7 @@ import exiledsector.skills.skilleffect.MixedHitBlender;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestShip;
@@ -77,6 +78,7 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ChartEnemyShipEffectsTest {
 
     @RegisterExtension

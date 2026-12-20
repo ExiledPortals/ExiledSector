@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.charts.ChartTables;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.atlas.TestAtlasData;
+import exiledsector.testkit.RecordedKitMocks;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class GrantAtlasCatalystsCommandTest {
 
     private static final AtlasCatalysts.Catalyst BREACH = new AtlasCatalysts.Catalyst("exiledSector_breach_terminus", "spatial_breach",
