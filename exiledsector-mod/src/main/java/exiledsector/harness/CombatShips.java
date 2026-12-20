@@ -2,6 +2,7 @@ package exiledsector.harness;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import org.json.JSONObject;
 
 final class CombatShips {
 
@@ -51,6 +52,15 @@ final class CombatShips {
 
     static String describe(ShipAPI ship) {
         return ship.getName() + " (" + ship.getHullSpec().getHullId() + ")";
+    }
+
+    static String distinctKey(JSONObject sideShips, ShipAPI ship) {
+        String shipKey = describe(ship);
+        String candidateKey = shipKey;
+        for (int duplicate = 2; sideShips.has(candidateKey); duplicate++) {
+            candidateKey = shipKey + " #" + duplicate;
+        }
+        return candidateKey;
     }
 
     private static boolean isAlly(CombatEngineAPI engine, ShipAPI ship) {

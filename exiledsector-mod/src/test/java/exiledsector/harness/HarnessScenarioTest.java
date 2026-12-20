@@ -355,6 +355,14 @@ class HarnessScenarioTest {
 
         assertEquals(14, battles.steps().stream().filter(PipelineFleetStep.class::isInstance).count());
         assertEquals(14, battles.steps().stream().filter(SpawnFleetStep.class::isInstance).count());
+        assertEquals(7, battles.steps().stream().filter(RecordBattleStep.class::isInstance).count());
+        HarnessScenario wideBattles = parse(Files.readString(examples.resolve("npc-fleet-battles-wide.json")));
+
+        assertEquals(2, wideBattles.steps().stream().filter(RecordBattleStep.class::isInstance).count());
+        HarnessScenario speedCheck = parse(Files.readString(examples.resolve("npc-fleet-speed-check.json")));
+
+        assertEquals(16, speedCheck.steps().stream().filter(RecordBattleStep.class::isInstance).count());
+        assertEquals(16, speedCheck.steps().stream().filter(WatchBattleStep.class::isInstance).count());
     }
 
     private static HarnessStep step(String stepJson) throws JSONException {

@@ -41,11 +41,11 @@ final class DamageTally implements DamageListener {
     private final Map<ShipAPI, Integer> sideByShip = new HashMap<>();
     private final Damage playerSideTook = new Damage();
     private final Damage enemySideTook = new Damage();
-    private final Map<String, Damage> shipsTook = new LinkedHashMap<>();
+    private final Map<ShipAPI, Damage> shipsTook = new LinkedHashMap<>();
 
     void watch(CombatEngineAPI engine) {
         for (ShipAPI ship : engine.getShips()) {
-            if (!sideByShip.containsKey(ship)) {
+            if (!sideByShip.containsKey(ship) && !SpawnFleetStep.isSidelined(ship)) {
                 sideByShip.put(ship, ship.getOwner());
                 ship.addListener(this);
             }
@@ -56,22 +56,25 @@ final class DamageTally implements DamageListener {
         for (ShipAPI ship : sideByShip.keySet()) {
             ship.removeListener(this);
         }
-        sideByShip.clear();
     }
 
     @Override
     public void reportDamageApplied(Object source, CombatEntityAPI target, ApplyDamageResultAPI result) {
-        if (!(target instanceof ShipAPI ship)) {
+        if (!(target instanceof ShipAPI ship) || SpawnFleetStep.isSidelined(ship)) {
             return;
         }
-        record(sideByShip.getOrDefault(ship, ship.getOwner()), ship.isFighter() ? null : CombatShips.describe(ship), result);
+        record(sideByShip.getOrDefault(ship, ship.getOwner()), ship, result);
     }
 
-    void record(int owner, String shipName, ApplyDamageResultAPI result) {
+    void record(int owner, ShipAPI ship, ApplyDamageResultAPI result) {
         (owner == CombatShips.ENEMY_SIDE ? enemySideTook : playerSideTook).add(result);
-        if (shipName != null) {
-            shipsTook.computeIfAbsent(shipName, name -> new Damage()).add(result);
+        if (!ship.isFighter()) {
+            shipsTook.computeIfAbsent(ship, tookShip -> new Damage()).add(result);
         }
+    }
+
+    Damage took(ShipAPI ship) {
+        return shipsTook.get(ship);
     }
 
     float enemySideTotal() {
@@ -82,12 +85,20 @@ final class DamageTally implements DamageListener {
         return playerSideTook.total();
     }
 
+    JSONObject sideJson(int side, float combatSeconds) throws JSONException {
+        return (side == CombatShips.ENEMY_SIDE ? enemySideTook : playerSideTook).toJson(combatSeconds);
+    }
+
     JSONObject toJson(float combatSeconds) throws JSONException {
-        JSONObject ships = new JSONObject();
-        for (Map.Entry<String, Damage> entry : shipsTook.entrySet()) {
-            ships.put(entry.getKey(), entry.getValue().toJson(combatSeconds));
+        JSONObject playerSideShips = new JSONObject();
+        JSONObject enemySideShips = new JSONObject();
+        for (Map.Entry<ShipAPI, Damage> entry : shipsTook.entrySet()) {
+            ShipAPI ship = entry.getKey();
+            JSONObject sideShips = sideByShip.getOrDefault(ship, ship.getOwner()) == CombatShips.ENEMY_SIDE ? enemySideShips : playerSideShips;
+            sideShips.put(CombatShips.distinctKey(sideShips, ship), entry.getValue().toJson(combatSeconds));
         }
         return new JSONObject().put("combatSeconds", combatSeconds).put("enemySideTook", enemySideTook.toJson(combatSeconds))
-                .put("playerSideTook", playerSideTook.toJson(combatSeconds)).put("shipsTook", ships);
+                .put("playerSideTook", playerSideTook.toJson(combatSeconds)).put("enemySideShipsTook", enemySideShips)
+                .put("playerSideShipsTook", playerSideShips);
     }
 }
