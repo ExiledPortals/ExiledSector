@@ -303,6 +303,19 @@ class NpcFleetLevellerAuditTest {
     }
 
     @Test
+    void levellingAsTheSweepWouldKeepsTheSameRepairsAndTreesAsTheSweep() {
+        CampaignFleetAPI swept = firstFleetWithAKeptRepair("fleet-at-once-");
+        CampaignFleetAPI levelledAtOnce = inflatedFleet(swept.getId());
+
+        NpcFleetLeveller.levelAsTheSweepWould(levelledAtOnce);
+
+        MemoryAPI levelledMemory = levelledAtOnce.getMemoryWithoutUpdate();
+        assertTrue(NpcFleetAudits.isAudited(levelledMemory));
+        assertEquals(NpcFleetAudits.repairsOf(swept.getMemoryWithoutUpdate()), NpcFleetAudits.repairsOf(levelledMemory));
+        assertEquals(NpcTreeRecords.peek(swept.getMemoryWithoutUpdate()), NpcTreeRecords.peek(levelledMemory));
+    }
+
+    @Test
     void aBattleFinishesTheAuditWithoutStartingNewRepairs() {
         CampaignFleetAPI fleet = inflatedFleet("fleet-battle");
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();

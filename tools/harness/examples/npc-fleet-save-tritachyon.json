@@ -4,7 +4,7 @@
   "steps": [
     {"step": "wait", "seconds": 3},
     {"step": "ignoreErrorsSoFar"},
-    {"step": "pipelineFleet", "faction": "tritachyon", "quality": "faction", "level": 25, "asPlayerFleet": true},
+    {"step": "pipelineFleet", "faction": "tritachyon", "quality": "faction", "level": 25, "asPlayerFleet": true, "byCampaign": true},
     {"step": "readyFleet"},
     {"step": "saveGame"},
     {"step": "wait", "frames": 30},

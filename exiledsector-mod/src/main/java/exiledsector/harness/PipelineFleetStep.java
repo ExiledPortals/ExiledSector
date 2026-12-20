@@ -45,7 +45,7 @@ final class PipelineFleetStep extends CampaignStep {
     private static final float NO_FREIGHT = 0f;
 
     record Options(String factionId, float fleetPoints, String fleetType, NpcBuildQuality quality, Integer level, long seed, boolean vanilla,
-                   boolean asPlayerFleet, boolean hostile) {
+                   boolean asPlayerFleet, boolean hostile, boolean byCampaign) {
 
         Options {
             if (fleetPoints <= 0f) {
@@ -57,6 +57,9 @@ final class PipelineFleetStep extends CampaignStep {
             if (asPlayerFleet && hostile) {
                 throw new IllegalArgumentException("pipelineFleet as the player fleet can't be hostile");
             }
+            if (vanilla && byCampaign) {
+                throw new IllegalArgumentException("pipelineFleet with vanilla autofit isn't fitted by the campaign, so it can't be byCampaign");
+            }
         }
 
         static Options parse(JSONObject step, long defaultSeed) throws JSONException {
@@ -64,7 +67,7 @@ final class PipelineFleetStep extends CampaignStep {
             return new Options(step.getString("faction"), (float) step.optDouble("fleetPoints", DEFAULT_FLEET_POINTS),
                     step.optString("fleetType", DEFAULT_FLEET_TYPE), qualityName.isEmpty() ? null : quality(qualityName),
                     step.has("level") ? Integer.valueOf(step.getInt("level")) : null, step.optLong("seed", defaultSeed), step.optBoolean("vanilla", false),
-                    step.optBoolean("asPlayerFleet", false), step.optBoolean("hostile", false));
+                    step.optBoolean("asPlayerFleet", false), step.optBoolean("hostile", false), step.optBoolean("byCampaign", false));
         }
 
         static NpcBuildQuality quality(String qualityName) {
@@ -107,7 +110,8 @@ final class PipelineFleetStep extends CampaignStep {
         String build = options.vanilla() ? " with vanilla autofit" : options.quality() == null ? "" : " at " + options.quality().name().toLowerCase(Locale.ROOT) + " quality";
         String placement = options.asPlayerFleet() ? " as the player fleet" : options.hostile() ? " hostile" : "";
         return "pipelineFleet of " + Math.round(options.fleetPoints()) + " FP " + options.factionId() + " " + options.fleetType() + build
-                + (options.level() == null ? "" : " at level " + options.level()) + placement + " with seed " + options.seed();
+                + (options.level() == null ? "" : " at level " + options.level()) + placement + " with seed " + options.seed()
+                + (options.byCampaign() ? " through the campaign" : "");
     }
 
     @Override
@@ -168,6 +172,11 @@ final class PipelineFleetStep extends CampaignStep {
         if (options.vanilla()) {
             npcFleet.inflateIfNeeded();
             levelledBy = "fitted by vanilla autofit";
+            return finishLevelledBuild(context);
+        }
+        if (!options.byCampaign()) {
+            NpcFleetLeveller.levelAsTheSweepWould(npcFleet);
+            levelledBy = "fitted and levelled in place";
             return finishLevelledBuild(context);
         }
         HarnessCampaign.unpause(Global.getSector());
