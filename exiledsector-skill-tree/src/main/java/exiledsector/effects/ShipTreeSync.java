@@ -277,7 +277,7 @@ public final class ShipTreeSync {
         return true;
     }
 
-    static List<String> dropNpcAnchors(ShipSkillData adoptedTree) {
+    public static List<String> dropNpcAnchors(ShipSkillData adoptedTree) {
         NpcItems.unsocketAll(adoptedTree);
         return ShipTrees.releaseUnreachable(adoptedTree, SkillTree.topology(), ShipTrees.resolveStartingRootId(adoptedTree),
                 node -> !SkillTags.CORE_VOLUME.equals(node.getVolume())).nodeIds();

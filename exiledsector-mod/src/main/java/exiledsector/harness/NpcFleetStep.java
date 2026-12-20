@@ -95,7 +95,7 @@ final class NpcFleetStep extends CampaignStep {
                     .put("stationModules", member.getVariant().getStationModules().size()));
         }
         if (!options.withTrees()) {
-            HarnessNpcFleet.remember(npcFleet);
+            HarnessNpcFleet.remember(HarnessNpcFleet.Kind.NPC, npcFleet);
             context.results().addData("npcFleet", new JSONObject().put("variant", options.variantId()).put("members", memberData));
             return StepOutcome.passed("made " + options.count() + " " + options.variantId() + " without trees, outside any location so no NPC tree applies");
         }
@@ -103,7 +103,7 @@ final class NpcFleetStep extends CampaignStep {
         npcFleet.setLocation(playerFleet.getLocation().x + FLEET_DISTANCE, playerFleet.getLocation().y);
         NpcFleetLeveller.ensure(npcFleet);
         playerFleet.getContainingLocation().removeEntity(npcFleet);
-        HarnessNpcFleet.remember(npcFleet);
+        HarnessNpcFleet.remember(HarnessNpcFleet.Kind.NPC, npcFleet);
         context.results().addData("npcFleet", new JSONObject().put("variant", options.variantId()).put("members", memberData));
         List<String> untreed = new ArrayList<>();
         for (FleetMemberAPI member : npcFleet.getFleetData().getMembersListCopy()) {

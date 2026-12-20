@@ -186,7 +186,7 @@ final class AddShipStep extends CampaignStep {
         variant.getWeaponGroups().clear();
     }
 
-    private static void makeFlagship(CampaignFleetAPI playerFleet, FleetMemberAPI member) {
+    static void makeFlagship(CampaignFleetAPI playerFleet, FleetMemberAPI member) {
         FleetMemberAPI previousFlagship = playerFleet.getFlagship();
         if (previousFlagship != null && previousFlagship != member && previousFlagship.getCaptain() == playerFleet.getCommander()) {
             previousFlagship.setCaptain(null);

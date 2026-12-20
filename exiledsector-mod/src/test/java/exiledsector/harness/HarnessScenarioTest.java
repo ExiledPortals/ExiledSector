@@ -1,5 +1,6 @@
 package exiledsector.harness;
 
+import exiledsector.ProjectFiles;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -7,6 +8,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -14,6 +18,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,6 +47,14 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"recordStats\"}", "recordStats player as stats_player"),
                 Arguments.of("{\"step\": \"recordStats\", \"ship\": \"enemy\", \"name\": \"target\"}", "recordStats enemy as target"),
                 Arguments.of("{\"step\": \"recordDamage\", \"seconds\": 10, \"untilNoEnemies\": true}", "recordDamage damage for 10.0 combat s or until no enemies are left"),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\"}", "pipelineFleet of 150 FP hegemony patrolLarge with seed 1"),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"pirates\", \"quality\": \"ELITE\", \"level\": 15, \"asPlayerFleet\": true, \"seed\": 9}", "pipelineFleet of 150 FP pirates patrolLarge at elite quality at level 15 as the player fleet with seed 9"),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"tritachyon\", \"fleetPoints\": 80, \"fleetType\": \"taskForce\", \"vanilla\": true, \"hostile\": true}", "pipelineFleet of 80 FP tritachyon taskForce with vanilla autofit hostile with seed 1"),
+                Arguments.of("{\"step\": \"spawnFleet\"}", "spawnFleet npc for the enemy side"),
+                Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"pipeline\", \"side\": \"ally\", \"sidelinePlayer\": true}", "spawnFleet pipeline for the player side with the player ship sidelined"),
+                Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"Vanilla\"}", "spawnFleet vanilla for the enemy side"),
+                Arguments.of("{\"step\": \"recordDamage\", \"name\": \"battle\", \"seconds\": 300, \"untilOneSideLeft\": true}", "recordDamage battle for 300.0 combat s or until one side has no ships left"),
+                Arguments.of("{\"step\": \"followShip\", \"ship\": \"ally\", \"zoom\": 3}", "followShip ally at zoom 3.0"),
                 Arguments.of("{\"step\": \"endSimulation\"}", "endSimulation"),
                 Arguments.of("{\"step\": \"addShip\", \"variant\": \"astral_Elite\", \"name\": \"ISS Aldebaran Rising\", \"weapons\": {\"WS 001\": \"harpoon\"}, \"wings\": [\"dagger_wing\"], \"hullMods\": [\"eccm\"], \"flagship\": true, \"replaceFleet\": true}", "addShip 1 astral_Elite as ISS Aldebaran Rising (flagship)"),
                 Arguments.of("{\"step\": \"levelShip\", \"ship\": \"0\", \"level\": 15}", "levelShip 0 to 15"),
@@ -196,6 +209,12 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"foundColony\", \"size\": 2}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"passDays\", \"days\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"passDays\"}", JSONException.class),
+                Arguments.of("{\"step\": \"pipelineFleet\"}", JSONException.class),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\", \"quality\": \"golden\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\", \"fleetPoints\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\", \"level\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\", \"asPlayerFleet\": true, \"hostile\": true}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"remnant\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"zoom\"}", JSONException.class),
                 Arguments.of("{\"wait\": 3}", JSONException.class),
                 Arguments.of("{\"step\": \"addShip\", \"variant\": \"x\", \"count\": 0}", IllegalArgumentException.class)
@@ -316,6 +335,21 @@ class HarnessScenarioTest {
 
         assertInstanceOf(ErrorCheckStep.class, scenario.steps().get(1));
         assertTrue(afterIgnoring.passed(), afterIgnoring.detail());
+    }
+
+    @Test
+    void theNpcFleetSavesAndBattleSuiteParse() throws IOException, JSONException {
+        Path examples = ProjectFiles.projectRoot().resolve("tools/harness/examples");
+        for (String factionId : List.of("hegemony", "tritachyon", "luddic_church", "sindrian_diktat", "persean", "independent", "pirates")) {
+            HarnessScenario saveScenario = parse(Files.readString(examples.resolve("npc-fleet-save-" + factionId + ".json")));
+
+            assertTrue(saveScenario.steps().stream().anyMatch(PipelineFleetStep.class::isInstance), factionId);
+            assertNotNull(saveScenario.newGame(), factionId);
+        }
+        HarnessScenario battles = parse(Files.readString(examples.resolve("npc-fleet-battles.json")));
+
+        assertEquals(14, battles.steps().stream().filter(PipelineFleetStep.class::isInstance).count());
+        assertEquals(14, battles.steps().stream().filter(SpawnFleetStep.class::isInstance).count());
     }
 
     private static HarnessStep step(String stepJson) throws JSONException {

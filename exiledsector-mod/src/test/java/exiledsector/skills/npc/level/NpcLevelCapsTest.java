@@ -35,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class NpcLevelCapsTest {
@@ -88,6 +89,21 @@ class NpcLevelCapsTest {
         assertEquals(expected, NpcLevelCaps.categoryFor(factionId, pirateBehavior, aiCommander));
         assertEquals(expected.defaultCap(), NpcLevelCaps.capFor(factionId, pirateBehavior, aiCommander));
         assertEquals(expected.defaultCap(), NpcLevelCaps.limitFor(fleet(factionId, pirateBehavior, aiCommander)).cap());
+    }
+
+    @Test
+    void aFixedFleetLevelOverridesEveryCategoryUpToTheMaxLevel() throws Exception {
+        TestLevelCaps.load(game.settings(), new JSONArray(VANILLA_ROWS));
+        int maxLevelCap = Math.min(ShipLevelConfig.maxLevel(), ShipLevelConfig.maxAllocatedNodesBesidesRoot());
+        CampaignFleetAPI pirates = fleet("pirate", true, false);
+        CampaignFleetAPI remnants = fleet("remnant", false, true);
+        when(pirates.getMemoryWithoutUpdate().get(NpcLevelCaps.FIXED_LEVEL_MEMORY_KEY)).thenReturn(20);
+        when(remnants.getMemoryWithoutUpdate().get(NpcLevelCaps.FIXED_LEVEL_MEMORY_KEY)).thenReturn(maxLevelCap + 50);
+
+        assertEquals(new NpcLevelLimit(20, 20, 0, 20), NpcLevelCaps.limitFor(pirates));
+        assertEquals(new NpcLevelLimit(maxLevelCap, maxLevelCap, 0, maxLevelCap), NpcLevelCaps.limitFor(remnants));
+        NpcLevelCaps.fixLevel(pirates, -3);
+        verify(pirates.getMemoryWithoutUpdate()).set(NpcLevelCaps.FIXED_LEVEL_MEMORY_KEY, 0);
     }
 
     @Test

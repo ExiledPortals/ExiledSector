@@ -65,6 +65,32 @@ class HarnessCombatTest {
     }
 
     @Test
+    void theAllySelectorSkipsThePlayerShipAndASidelinedPlayerEndsNoBattle() {
+        ShipAPI player = ship("ISS Hope", "eagle", PLAYER_SIDE, false);
+        ShipAPI ally = ship("HSS Bulwark", "dominator", PLAYER_SIDE, false);
+        ShipAPI enemy = ship("Hound", "hound", CombatShips.ENEMY_SIDE, false);
+        CombatEngineAPI engine = game.combat().add(player, ally, enemy).playerShip(player).engine();
+        player.setCustomData(SpawnFleetStep.SIDELINED_KEY, true);
+
+        assertSame(ally, CombatShips.find(engine, CombatShips.ALLY));
+        assertNull(RecordDamageStep.EndCondition.ONE_SIDE_LEFT.sideGone(engine));
+        when(ally.isAlive()).thenReturn(false);
+        assertNull(CombatShips.find(engine, CombatShips.ALLY));
+        assertEquals("no player-side ships left", RecordDamageStep.EndCondition.ONE_SIDE_LEFT.sideGone(engine));
+        assertNull(RecordDamageStep.EndCondition.NO_ENEMIES.sideGone(engine));
+        when(enemy.isAlive()).thenReturn(false);
+        assertEquals("no enemies left", RecordDamageStep.EndCondition.NO_ENEMIES.sideGone(engine));
+        assertNull(RecordDamageStep.EndCondition.TIME_ONLY.sideGone(engine));
+    }
+
+    @Test
+    void battleLinesFaceEachOtherAcrossTheMiddleOfTheMap() {
+        assertEquals(new Vector2f(-SpawnStep.SPACING, -1250f), SpawnFleetStep.battleLineLocation(false, 2500f, 0, 3));
+        assertEquals(new Vector2f(SpawnStep.SPACING, -1250f), SpawnFleetStep.battleLineLocation(false, 2500f, 2, 3));
+        assertEquals(new Vector2f(0f, 1250f), SpawnFleetStep.battleLineLocation(true, 2500f, 0, 1));
+    }
+
+    @Test
     void damageIsSummedPerSideAndPerShipWithFightersOnlyInTheSideTotals() throws Exception {
         DamageTally tally = new DamageTally();
 
@@ -133,7 +159,7 @@ class HarnessCombatTest {
         StepContext context = HarnessStepsTest.context(new HarnessLog(), 0, 0f);
 
         for (HarnessStep step : List.of(new SpawnStep("hound_Standard", SpawnStep.side("enemy"), 1000f, 1), new AutopilotStep(true),
-                new SpeedStep(2f), new RecordStatsStep(CombatShips.PLAYER, "stats"), new RecordDamageStep("damage", 5f, false, 0f),
+                new SpeedStep(2f), new RecordStatsStep(CombatShips.PLAYER, "stats"), new RecordDamageStep("damage", 5f, RecordDamageStep.EndCondition.TIME_ONLY, 0f),
                 new EndSimulationStep())) {
             StepOutcome outcome = step.advance(context);
             assertTrue(outcome.finished() && !outcome.passed(), step.name() + ": " + outcome.detail());

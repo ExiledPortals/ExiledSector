@@ -1,0 +1,13 @@
+{
+  "newGame": {"choices": ["nex_NGCDevStart"], "characterName": "Harness"},
+  "writeFixture": "npc_fleet_persean",
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+    {"step": "pipelineFleet", "faction": "persean", "quality": "faction", "level": 25, "asPlayerFleet": true},
+    {"step": "readyFleet"},
+    {"step": "saveGame"},
+    {"step": "wait", "frames": 30},
+    {"step": "expectNoErrors"}
+  ]
+}

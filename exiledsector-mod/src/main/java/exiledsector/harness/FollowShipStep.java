@@ -40,7 +40,7 @@ final class FollowShipStep implements HarnessStep {
         }
         ViewportAPI viewport = engine.getViewport();
         float viewMult = zoom == KEEP_ZOOM ? viewport.getViewMult() : zoom;
-        engine.addPlugin(new CameraLock(engine, ship, viewport.getVisibleWidth() / viewport.getViewMult(),
+        engine.addPlugin(new CameraLock(engine, shipSelector, ship, viewport.getVisibleWidth() / viewport.getViewMult(),
                 viewport.getVisibleHeight() / viewport.getViewMult(), viewMult));
         return StepOutcome.passed("the camera follows " + CombatShips.describe(ship) + " at zoom " + viewMult);
     }
@@ -48,14 +48,16 @@ final class FollowShipStep implements HarnessStep {
     static final class CameraLock extends BaseEveryFrameCombatPlugin {
 
         private final CombatEngineAPI engine;
-        private final ShipAPI ship;
+        private final String shipSelector;
+        private ShipAPI followedShip;
         private final float unzoomedWidth;
         private final float unzoomedHeight;
         private final float viewMult;
 
-        CameraLock(CombatEngineAPI engine, ShipAPI ship, float unzoomedWidth, float unzoomedHeight, float viewMult) {
+        CameraLock(CombatEngineAPI engine, String shipSelector, ShipAPI ship, float unzoomedWidth, float unzoomedHeight, float viewMult) {
             this.engine = engine;
-            this.ship = ship;
+            this.shipSelector = shipSelector;
+            this.followedShip = ship;
             this.unzoomedWidth = unzoomedWidth;
             this.unzoomedHeight = unzoomedHeight;
             this.viewMult = viewMult;
@@ -64,7 +66,10 @@ final class FollowShipStep implements HarnessStep {
         @Override
         public void advance(float amount, List<InputEventAPI> events) {
             ViewportAPI viewport = engine.getViewport();
-            if (!engine.isEntityInPlay(ship) || !ship.isAlive()) {
+            if (!engine.isEntityInPlay(followedShip) || !followedShip.isAlive()) {
+                followedShip = CombatShips.PLAYER.equalsIgnoreCase(shipSelector) ? null : CombatShips.find(engine, shipSelector);
+            }
+            if (followedShip == null) {
                 viewport.setExternalControl(false);
                 engine.removePlugin(this);
                 return;
@@ -73,7 +78,7 @@ final class FollowShipStep implements HarnessStep {
             float visibleHeight = unzoomedHeight * viewMult;
             viewport.setExternalControl(true);
             viewport.setViewMult(viewMult);
-            viewport.set(ship.getLocation().x - visibleWidth / 2f, ship.getLocation().y - visibleHeight / 2f, visibleWidth, visibleHeight);
+            viewport.set(followedShip.getLocation().x - visibleWidth / 2f, followedShip.getLocation().y - visibleHeight / 2f, visibleWidth, visibleHeight);
         }
     }
 }

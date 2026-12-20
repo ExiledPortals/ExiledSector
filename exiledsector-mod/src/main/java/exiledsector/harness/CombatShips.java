@@ -7,6 +7,8 @@ final class CombatShips {
 
     static final String PLAYER = "player";
     static final String ENEMY = "enemy";
+    static final String ALLY = "ally";
+    static final int PLAYER_SIDE = 0;
     static final int ENEMY_SIDE = 1;
 
     private CombatShips() {
@@ -17,11 +19,12 @@ final class CombatShips {
             return engine.getPlayerShip();
         }
         boolean firstEnemy = ENEMY.equalsIgnoreCase(selector);
+        boolean firstAlly = ALLY.equalsIgnoreCase(selector);
         for (ShipAPI ship : engine.getShips()) {
             if (!fighting(ship)) {
                 continue;
             }
-            if (firstEnemy ? ship.getOwner() == ENEMY_SIDE : matches(ship, selector)) {
+            if (firstEnemy ? ship.getOwner() == ENEMY_SIDE : firstAlly ? isAlly(engine, ship) : matches(ship, selector)) {
                 return ship;
             }
         }
@@ -37,8 +40,21 @@ final class CombatShips {
         return false;
     }
 
+    static boolean anyPlayerSideFighting(CombatEngineAPI engine) {
+        for (ShipAPI ship : engine.getShips()) {
+            if (fighting(ship) && ship.getOwner() == PLAYER_SIDE && !SpawnFleetStep.isSidelined(ship)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static String describe(ShipAPI ship) {
         return ship.getName() + " (" + ship.getHullSpec().getHullId() + ")";
+    }
+
+    private static boolean isAlly(CombatEngineAPI engine, ShipAPI ship) {
+        return ship.getOwner() == PLAYER_SIDE && ship != engine.getPlayerShip();
     }
 
     private static boolean fighting(ShipAPI ship) {

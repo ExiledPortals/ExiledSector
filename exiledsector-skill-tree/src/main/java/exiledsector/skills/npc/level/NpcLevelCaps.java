@@ -32,6 +32,7 @@ public final class NpcLevelCaps {
     public static final String TAG_PREFIX = "exiledSector_npcLevelCap|";
     public static final String RECOVERY_TAG_PREFIX = "exiledSector_npcTreeRecovery|";
     public static final String ELITE_TAG_PREFIX = "exiledSector_npcElite|";
+    public static final String FIXED_LEVEL_MEMORY_KEY = "$exiledSector_npcFixedLevel";
     static final String DATA_PATH = "data/config/exiledSector/npc_levels.csv";
     private static final String ID_COLUMN = "id";
     private static final String CATEGORY_COLUMN = "category";
@@ -149,6 +150,11 @@ public final class NpcLevelCaps {
         if (fleet == null) {
             return withMode(null, NpcLevelCategory.FACTION, NpcLevelLimit.of(capFor(null, false, false)), 0f);
         }
+        Integer fixedLevel = fixedLevelOf(fleet.getMemoryWithoutUpdate());
+        if (fixedLevel != null) {
+            int clampedLevel = clampToMaxLevel(fixedLevel);
+            return NpcLevelLimit.of(clampedLevel).fixedFrom(clampedLevel);
+        }
         if (isChartFleet(fleet.getMemoryWithoutUpdate())) {
             return NpcLevelLimit.UNCAPPED;
         }
@@ -158,6 +164,15 @@ public final class NpcLevelCaps {
         int categoryCap = capFor(factionId, category);
         return withMode(factionId, category, bounty == null ? NpcLevelLimit.of(categoryCap) : bountyLimit(categoryCap, bounty.difficulty()),
                 eliteShare(factionId, category, bounty));
+    }
+
+    public static void fixLevel(CampaignFleetAPI fleet, int level) {
+        fleet.getMemoryWithoutUpdate().set(FIXED_LEVEL_MEMORY_KEY, Math.max(0, level));
+    }
+
+    private static Integer fixedLevelOf(MemoryAPI fleetMemory) {
+        Object stored = fleetMemory == null ? null : fleetMemory.get(FIXED_LEVEL_MEMORY_KEY);
+        return stored instanceof Number storedLevel ? Math.max(0, storedLevel.intValue()) : null;
     }
 
     private static String factionIdOf(CampaignFleetAPI fleet) {
