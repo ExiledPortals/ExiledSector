@@ -27,9 +27,11 @@ import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.scoring.NpcGoalTier;
+import exiledsector.skills.npc.scoring.NpcMobility;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcRelevance;
+import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
@@ -254,6 +256,7 @@ public final class NpcVolumeGrants {
         private final List<AllocatedNode> held = new ArrayList<>();
         private final List<SkillNode> volumeGoals = new ArrayList<>();
         private final boolean leadsFleet;
+        private final boolean fastHull;
 
         Selection(String volume, NpcBuildRequest request, Set<String> rejectedNotableIds, Random random) {
             this.volume = volume;
@@ -267,6 +270,7 @@ public final class NpcVolumeGrants {
             this.defenceLayers = defenceLayersOf(request.profile());
             this.excluded = new HashSet<>(rejectedNotableIds);
             this.leadsFleet = request.profile().flagship() || FLEET_LEAD_JOB.equals(request.jobId());
+            this.fastHull = NpcFastHulls.fast(request.hullId());
             for (String grantedNodeId : request.grantedNodeIds()) {
                 if (topology.node(grantedNodeId) != null && !excluded.contains(grantedNodeId)) {
                     take(grantedNodeId);
@@ -336,7 +340,14 @@ public final class NpcVolumeGrants {
                     candidates.put(node.getId(), fit);
                 }
             }
+            if (fastHull && candidates.keySet().stream().anyMatch(nodeId -> !mainlyMobility(nodeId))) {
+                candidates.keySet().removeIf(this::mainlyMobility);
+            }
             return candidates;
+        }
+
+        private boolean mainlyMobility(String nodeId) {
+            return NpcMobility.mainlyServes(topology.node(nodeId).getType());
         }
 
         private Fit notableFit(SkillType type) {
@@ -466,17 +477,26 @@ public final class NpcVolumeGrants {
 
         private List<Grant> pickSmallNodes(List<Grant> notables, int count) {
             List<Grant> picked = new ArrayList<>();
-            for (Grant notable : notables) {
-                Deque<String> wheel = new ArrayDeque<>(wheelOf(notable.nodeId()));
+            Map<String, List<String>> wheelByNotable = new LinkedHashMap<>();
+            notables.forEach(notable -> wheelByNotable.put(notable.nodeId(), wheelOf(notable.nodeId())));
+            if (fastHull) {
+                pickFromWheels(wheelByNotable, count, nodeId -> !mainlyMobility(nodeId), picked);
+            }
+            pickFromWheels(wheelByNotable, count, nodeId -> true, picked);
+            return picked;
+        }
+
+        private void pickFromWheels(Map<String, List<String>> wheelByNotable, int count, Predicate<String> allowed, List<Grant> picked) {
+            wheelByNotable.forEach((notableId, wheelNodeIds) -> {
+                Deque<String> wheel = new ArrayDeque<>(wheelNodeIds);
                 while (picked.size() < count && !wheel.isEmpty()) {
                     String nodeId = wheel.poll();
-                    if (grantable(topology.node(nodeId))) {
+                    if (allowed.test(nodeId) && grantable(topology.node(nodeId))) {
                         take(nodeId);
-                        picked.add(new Grant(nodeId, WHEEL_REASON + notable.nodeId(), notable.nodeId()));
+                        picked.add(new Grant(nodeId, WHEEL_REASON + notableId, notableId));
                     }
                 }
-            }
-            return picked;
+            });
         }
 
         private List<String> wheelOf(String notableId) {

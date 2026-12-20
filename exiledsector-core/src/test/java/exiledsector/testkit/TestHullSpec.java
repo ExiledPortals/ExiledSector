@@ -42,6 +42,7 @@ public final class TestHullSpec {
     private int ordnancePoints;
     private int fleetPoints;
     private boolean dHull;
+    private Float maxSpeed;
     private final List<WeaponSlotAPI> weaponSlots = new ArrayList<>();
 
     private TestHullSpec() {
@@ -165,6 +166,11 @@ public final class TestHullSpec {
         return this;
     }
 
+    public TestHullSpec maxSpeed(float maxSpeed) {
+        this.maxSpeed = maxSpeed;
+        return this;
+    }
+
     public HullSize hullSize() {
         return hullSize;
     }
@@ -202,6 +208,11 @@ public final class TestHullSpec {
                 .filter(slot -> slot.getId().equals(call.getArgument(0))).findFirst().orElse(null));
         when(spec.getSuppliesToRecover()).thenReturn(suppliesToRecover);
         when(spec.getFluxDissipation()).thenReturn(fluxDissipation);
+        if (maxSpeed != null) {
+            ShipHullSpecAPI.EngineSpecAPI engineSpec = mock(ShipHullSpecAPI.EngineSpecAPI.class);
+            when(engineSpec.getMaxSpeed()).thenReturn(maxSpeed);
+            when(spec.getEngineSpec()).thenReturn(engineSpec);
+        }
         return spec;
     }
 }

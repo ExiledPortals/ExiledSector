@@ -88,7 +88,14 @@ class NpcOfficersTest {
     }
 
     private static CampaignFleetAPI fleetOf(FleetMemberAPI member, String jobId) {
-        CampaignFleetAPI fleet = TestFleet.of(member);
+        return withJob(TestFleet.of(member), member, jobId);
+    }
+
+    private static CampaignFleetAPI fleetOf(FleetMemberAPI member, String jobId, int aggression) {
+        return withJob(TestFleet.fleet().members(member).aggression(aggression).build(), member, jobId);
+    }
+
+    private static CampaignFleetAPI withJob(CampaignFleetAPI fleet, FleetMemberAPI member, String jobId) {
         Map<String, String> jobsByMemberId = new HashMap<>();
         jobsByMemberId.put(member.getId(), jobId);
         fleet.getMemoryWithoutUpdate().set(NpcShipJobs.MEMORY_KEY, jobsByMemberId);
@@ -124,17 +131,44 @@ class NpcOfficersTest {
     }
 
     @Test
-    void aSafetyOverridesShipGoesRecklessInAPackThemeAndAggressiveOtherwise() {
-        FleetMemberAPI packMember = cruiser(TestPerson.defaultCaptain());
-        CampaignFleetAPI pack = fleetOf(packMember, NpcShipJobs.LINE);
-        pack.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, "raiders");
-        FleetMemberAPI loneMember = cruiser(TestPerson.defaultCaptain());
+    void aShipWithoutAnOfficerStartsFromItsFactionsDoctrineAggression() {
+        FleetMemberAPI pathArtillery = cruiser(TestPerson.defaultCaptain());
+        FleetMemberAPI churchLine = cruiser(TestPerson.defaultCaptain());
+        FleetMemberAPI cautiousArtillery = cruiser(TestPerson.defaultCaptain());
 
-        NpcOfficers.fit(pack, packMember, treeBuild("brawler", true));
-        NpcOfficers.fit(fleetOf(loneMember, NpcShipJobs.LINE), loneMember, treeBuild("brawler", true));
+        NpcOfficers.fit(fleetOf(pathArtillery, "artillery", 5), pathArtillery, treeBuild("artillery", false));
+        NpcOfficers.fit(fleetOf(churchLine, NpcShipJobs.LINE, 3), churchLine, treeBuild("bastion", false));
+        NpcOfficers.fit(fleetOf(cautiousArtillery, "artillery", 1), cautiousArtillery, treeBuild("artillery", false));
 
-        assertEquals(Personalities.RECKLESS, packMember.getPersonalityOverride());
-        assertEquals(Personalities.AGGRESSIVE, loneMember.getPersonalityOverride());
+        assertEquals(Personalities.RECKLESS, pathArtillery.getPersonalityOverride());
+        assertEquals(Personalities.AGGRESSIVE, churchLine.getPersonalityOverride());
+        assertEquals(Personalities.TIMID, cautiousArtillery.getPersonalityOverride());
+    }
+
+    @Test
+    void aFleetWithoutAFactionOrDoctrineCountsAsSteady() {
+        FleetMemberAPI factionless = cruiser(TestPerson.defaultCaptain());
+        CampaignFleetAPI factionlessFleet = fleetOf(factionless, "artillery");
+        when(factionlessFleet.getFaction()).thenReturn(null);
+        FleetMemberAPI unknownAggression = cruiser(TestPerson.defaultCaptain());
+
+        NpcOfficers.fit(factionlessFleet, factionless, treeBuild("artillery", false));
+        NpcOfficers.fit(fleetOf(unknownAggression, NpcShipJobs.LINE, 0), unknownAggression, treeBuild("bastion", false));
+
+        assertEquals(Personalities.CAUTIOUS, factionless.getPersonalityOverride());
+        assertEquals(Personalities.STEADY, unknownAggression.getPersonalityOverride());
+    }
+
+    @Test
+    void aSafetyOverridesShipIsAggressiveInASteadyFactionAndRecklessInABolderOne() {
+        FleetMemberAPI steadyMember = cruiser(TestPerson.defaultCaptain());
+        FleetMemberAPI boldMember = cruiser(TestPerson.defaultCaptain());
+
+        NpcOfficers.fit(fleetOf(steadyMember, NpcShipJobs.LINE), steadyMember, treeBuild("brawler", true));
+        NpcOfficers.fit(fleetOf(boldMember, NpcShipJobs.LINE, 3), boldMember, treeBuild("brawler", true));
+
+        assertEquals(Personalities.AGGRESSIVE, steadyMember.getPersonalityOverride());
+        assertEquals(Personalities.RECKLESS, boldMember.getPersonalityOverride());
     }
 
     @Test

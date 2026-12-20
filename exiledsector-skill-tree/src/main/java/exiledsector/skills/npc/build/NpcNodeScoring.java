@@ -7,12 +7,14 @@ import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.scoring.NpcFocus;
+import exiledsector.skills.npc.scoring.NpcMobility;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcRelevance;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,6 +34,7 @@ final class NpcNodeScoring {
     private final NpcBuildQuality quality;
     private final NpcRelevance shipRelevance;
     private final Map<ChoiceKey, Float> tagScoreByChoice = new HashMap<>();
+    private final Map<SkillType, Boolean> mobilityByType = new IdentityHashMap<>();
     private NpcRelevance relevance;
     private NpcReach scoredReach;
     private NpcRouteScores routeScores;
@@ -75,7 +78,7 @@ final class NpcNodeScoring {
             return affinityValue.score(effectiveType, this::scaledNodeWorth);
         }
         return onEliteIdentity(effectiveType, tagScore(node, option, effectiveType)) * context.momentum().multiplier(effectiveType)
-                * identityMultiplier(effectiveType) * powerMultiplier(effectiveType);
+                * identityMultiplier(effectiveType) * powerMultiplier(effectiveType) * mobilityMultiplier(effectiveType);
     }
 
     boolean shuns(SkillNode node, SkillType option) {
@@ -133,7 +136,14 @@ final class NpcNodeScoring {
 
     private double scaledNodeWorth(SkillType scaledType) {
         return onEliteIdentity(scaledType, relevance.of(scaledType.getTags(), NpcNodeTags.of(scaledType))) * context.momentum().multiplier(scaledType)
-                * identityMultiplier(scaledType) * powerMultiplier(scaledType);
+                * identityMultiplier(scaledType) * powerMultiplier(scaledType) * mobilityMultiplier(scaledType);
+    }
+
+    float mobilityMultiplier(SkillType effectiveType) {
+        if (!context.fastHull()) {
+            return UNBIASED;
+        }
+        return mobilityByType.computeIfAbsent(effectiveType, NpcMobility::serves) ? NpcMobility.FAST_HULL_FRACTION : UNBIASED;
     }
 
     double value(NpcReach reach, String nodeId) {

@@ -27,6 +27,8 @@ public final class NpcCohesionReport {
     static final List<Float> PAID_OP_SHARES = List.of(0f, 0.3f, 0.6f, 0.9f);
     static final long[] THEME_SEEDS = {1L, 2L};
     private static final int WORST_SHIPS = 12;
+    static final float NOTABLE_SPEED_GAIN = 0.1f;
+    static final float LARGE_SPEED_GAIN = 0.25f;
     static final String SEEDS_PROPERTY = "exiledsector.paperSeeds";
     static final String HEADLINE_ONLY_PROPERTY = "exiledsector.paperHeadlineOnly";
     static final int COMPARED_SEED_COUNT = 5;
@@ -197,6 +199,68 @@ public final class NpcCohesionReport {
         }
     }
 
+    static final class SpeedTally implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+        final ArrayList<Float> baseSpeeds = new ArrayList<>();
+        final ArrayList<Float> fittedSpeeds = new ArrayList<>();
+        final ArrayList<Boolean> fastHulls = new ArrayList<>();
+        final TreeMap<String, Integer> officerlessPersonalities = new TreeMap<>();
+
+        void add(NpcPaperFleets.PipelineFleet fleet) {
+            for (PaperShip ship : fleet.ships()) {
+                NpcPaperFleets.SpeedFacts facts = fleet.speedByShip().get(ship.name());
+                if (ship.fighter() || facts == null || facts.baseSpeed() <= 0f) {
+                    continue;
+                }
+                baseSpeeds.add(facts.baseSpeed());
+                fittedSpeeds.add(ship.mobility().speed());
+                fastHulls.add(facts.fastHull());
+                if (facts.officerlessPersonality() != null) {
+                    officerlessPersonalities.merge(facts.officerlessPersonality(), 1, Integer::sum);
+                }
+            }
+        }
+
+        void add(SpeedTally other) {
+            baseSpeeds.addAll(other.baseSpeeds);
+            fittedSpeeds.addAll(other.fittedSpeeds);
+            fastHulls.addAll(other.fastHulls);
+            other.officerlessPersonalities.forEach((personality, count) -> officerlessPersonalities.merge(personality, count, Integer::sum));
+        }
+
+        String row(boolean fastOnly) {
+            List<Float> bases = new ArrayList<>();
+            List<Float> fitted = new ArrayList<>();
+            List<Float> gains = new ArrayList<>();
+            for (int index = 0; index < baseSpeeds.size(); index++) {
+                if (!fastOnly || fastHulls.get(index)) {
+                    bases.add(baseSpeeds.get(index));
+                    fitted.add(fittedSpeeds.get(index));
+                    gains.add(fittedSpeeds.get(index) / baseSpeeds.get(index) - 1f);
+                }
+            }
+            if (bases.isEmpty()) {
+                return String.format(Locale.ROOT, "%5d %6s %6s %6s %6s %6s", 0, "-", "-", "-", "-", "-");
+            }
+            return String.format(Locale.ROOT, "%5d %6.0f %6.0f %6s %6s %6s", bases.size(), mean(bases), mean(fitted), signedPercent(mean(gains)),
+                    percent(shareOver(gains, NOTABLE_SPEED_GAIN)), percent(shareOver(gains, LARGE_SPEED_GAIN)));
+        }
+
+        String personalityMix() {
+            int officerless = officerlessPersonalities.values().stream().mapToInt(Integer::intValue).sum();
+            if (officerless == 0) {
+                return "-";
+            }
+            return officerlessPersonalities.entrySet().stream().map(entry -> entry.getKey() + " " + percent(entry.getValue() / (float) officerless))
+                    .collect(Collectors.joining(", "));
+        }
+
+        private static float shareOver(List<Float> gains, float threshold) {
+            return gains.stream().filter(gain -> gain > threshold).count() / (float) gains.size();
+        }
+    }
+
     private NpcCohesionReport() {
     }
 
@@ -247,6 +311,7 @@ public final class NpcCohesionReport {
         final TreeMap<String, Integer> unmetRules = new TreeMap<>();
         final TreeMap<String, TreeSet<String>> unmetRuleShips = new TreeMap<>();
         final TreeMap<String, TreeMap<String, Integer>> auditRepairsByFaction = new TreeMap<>();
+        final LinkedHashMap<String, SpeedTally> speedByFaction = new LinkedHashMap<>();
         int ships;
 
         void add(Map<String, ? extends Map<Headline, ? extends List<Float>>> headlines, Map<String, ? extends Map<String, ? extends List<Float>>> steps) {
@@ -267,7 +332,12 @@ public final class NpcCohesionReport {
             other.unmetRuleShips.forEach((rule, shipNames) -> unmetRuleShips.computeIfAbsent(rule, key -> new TreeSet<>()).addAll(shipNames));
             other.auditRepairsByFaction.forEach((factionId, repairs) -> repairs.forEach((kind, count) -> auditRepairsByFaction
                     .computeIfAbsent(factionId, key -> new TreeMap<>()).merge(kind, count, Integer::sum)));
+            other.speedByFaction.forEach((factionId, speed) -> speedByFaction.computeIfAbsent(factionId, key -> new SpeedTally()).add(speed));
             ships += other.ships;
+        }
+
+        void addSpeed(String factionId, NpcPaperFleets.PipelineFleet fleet) {
+            speedByFaction.computeIfAbsent(factionId, key -> new SpeedTally()).add(fleet);
         }
 
         void addAuditRepairs(String factionId, NpcPaperFleets.PipelineFleet fleet) {
@@ -367,6 +437,7 @@ public final class NpcCohesionReport {
                 diversity.addDiversity(factionId, NpcWeaponDiversity.of(fleets, factionId, fleetFor.apply(FACTION_DEFAULT)));
                 diversity.addHardRules(factionId, seed, fleetFor.apply(FACTION_DEFAULT));
                 diversity.addAuditRepairs(factionId, fleetFor.apply(FACTION_DEFAULT));
+                diversity.addSpeed(factionId, fleetFor.apply(FACTION_DEFAULT));
                 for (Step step : headlineOnly ? List.<Step>of() : steps) {
                     float offPower = NpcPaperCombatReport.power(vanilla, fleets.pipeline(factionId, seed, step.off()).ships(), 1f);
                     stepPowers.computeIfAbsent(step.label(), key -> new ArrayList<>()).add(powerOf.apply(step.full()) / offPower);
@@ -415,6 +486,7 @@ public final class NpcCohesionReport {
         StringBuilder text = new StringBuilder();
         text.append(headlineText(headlineByFaction));
         text.append(cohesionText(cohesionByFaction, worstShips));
+        text.append(speedText(diversity));
         text.append(themeText(themesByFaction));
         text.append(stepText(steps, stepsByFaction));
         text.append(sweepText("Tree OP share sweep at FACTION " + STEP_NODE_COUNT + " nodes: power against vanilla autofit (no tree) by the share of the"
@@ -498,6 +570,19 @@ public final class NpcCohesionReport {
             });
         }
         text.append(diversityText(samples));
+        text.append(speedText(samples));
+        return text.toString();
+    }
+
+    static String speedText(NoiseSamples samples) {
+        StringBuilder text = new StringBuilder("\nTop speed of the FACTION default fleets (fighters left out). base: mean hull max speed. fitted: mean max"
+                + " speed with the tree, grants and hull mods. gain: mean per-ship gain over base, then the share of ships gaining over "
+                + percent(NOTABLE_SPEED_GAIN) + " and over " + percent(LARGE_SPEED_GAIN) + ". fast quarter: hulls at or above their size's top-quarter"
+                + " base speed among the loaded combat hulls. personalities: share of each among ships without an officer.\n");
+        text.append(String.format(Locale.ROOT, "%-16s %5s %6s %6s %6s %6s %6s | %-40s | %s%n", "faction", "ships", "base", "fitted", "gain",
+                ">" + percent(NOTABLE_SPEED_GAIN), ">" + percent(LARGE_SPEED_GAIN), "fast quarter: ships, base, fitted, gain, shares", "personalities"));
+        samples.speedByFaction.forEach((factionId, speed) -> text.append(String.format(Locale.ROOT, "%-16s %s | %-40s | %s%n", factionId, speed.row(false),
+                speed.row(true), speed.personalityMix())));
         return text.toString();
     }
 
@@ -665,6 +750,10 @@ public final class NpcCohesionReport {
 
     static String percent(float value) {
         return String.format(Locale.ROOT, "%.0f%%", 100f * value);
+    }
+
+    private static String signedPercent(float value) {
+        return String.format(Locale.ROOT, "%+.0f%%", 100f * value);
     }
 
     private static String ratio(float value) {

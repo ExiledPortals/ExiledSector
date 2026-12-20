@@ -112,7 +112,7 @@ How many ships, and how often a fleet gets either kind, follows build quality (p
 
 ### Personality
 
-Personality is set from the role and range band rather than read as an input: artillery and backline steady or cautious, line steady, strike and distraction aggressive, Safety Overrides packs reckless. Officers with their own personality keep it, and the role choice leans toward roles that personality suits. Automated ships stay fearless or reckless.
+A ship without its own officer starts from its faction's doctrine aggression, picked the way vanilla's personality picker does (1 cautious, 2 steady, 3 aggressive, 4 an even split of aggressive and reckless, 5 reckless; a missing faction or doctrine counts as steady). The role and range band then lean it at most one step along timid, cautious, steady, aggressive, reckless: artillery and backline ships one step more careful unless they hold a front job, line ships not at all, strike, distraction and close-band ships one step bolder. A reckless base stays reckless, a cautious or timid base never becomes reckless, and a Safety Overrides ship is at least aggressive. Fast factions stay as reckless as vanilla makes them, which is what keeps their boosted ships manageable. Officers with their own personality keep it, and the role choice leans toward roles that personality suits. Automated ships stay fearless or reckless. The personality is stored with the officer fit, so fleets an older save already levelled keep theirs.
 
 ## 3. Weapons
 
@@ -298,6 +298,10 @@ A goal's value becomes the score of the goal plus the scores of the new path nod
 ### Fit facts
 
 The focus also reads how the weapons fire, from the same role profiles and spec data, so notables with fit-specific trade-offs go where they work: projectile share and slow projectiles (Particle Accelerator), weapons with spread (Stiff Mounts), low damage per shot (Anti-armor Ammunition), regenerating against limited ammo (Reloader, Missile Prefabricator), guided against unguided missiles (Torpedo Spec), and weapon flux against dissipation (Weapon Inhibitor, Flux Overdrive, Flux Generator). Mount-share thresholds as facts: ballistic and energy at least half, beams at least a third, missiles at least half, limited-ammo missiles, small turrets. They live in `NpcWeaponShare` and become `NpcRoleFact` entries for the `never` and `first` columns. Exploration Refit, which only costs CR in battle, becomes `never=true`.
+
+### Fast hulls
+
+A hull is fast when its base top speed is in the top quarter of its size among the loaded combat hulls (stations, modules, civilian hulls and fighters left out, D-hulls left out of the measure), worked out once per load. On a fast hull mobility nodes, found by the `mobility` theme tag or a raised top speed or maneuverability, score at a fraction (placeholder 0.3) wherever the builder scores nodes; a role's positive mobility focus is cut by the same fraction, roles led by mobility fit by that fraction, and volume grants whose first tag or effect is mobility are only taken once no other notable or wheel node fits. Slower hulls are unchanged. Lives in `ship/NpcFastHulls` and `scoring/NpcMobility`.
 
 ## 5. Flux balance
 

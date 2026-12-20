@@ -6,6 +6,7 @@ import exiledsector.data.WeightedPick;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 
@@ -22,10 +23,11 @@ public final class NpcFitRoles {
     private NpcFitRoles() {
     }
 
-    public static String choose(ShipProfile templateProfile, NpcWeaponShare templateWeapons, Map<String, Float> doctrineRoleBias, Random random) {
+    public static String choose(ShipProfile templateProfile, NpcWeaponShare templateWeapons, boolean fastHull, Map<String, Float> doctrineRoleBias,
+                                Random random) {
         Map<NpcRole, Float> weightByRole = new LinkedHashMap<>();
         for (NpcRole role : NpcRoles.all()) {
-            weightByRole.put(role, role.fitFor(templateProfile, templateWeapons) * doctrineRoleBias.getOrDefault(role.id(), UNBIASED));
+            weightByRole.put(role, role.fitFor(templateProfile, templateWeapons, fastHull) * doctrineRoleBias.getOrDefault(role.id(), UNBIASED));
         }
         NpcRole fitRole = WeightedPick.pick(weightByRole, random);
         return fitRole == null ? null : fitRole.id();
@@ -37,7 +39,8 @@ public final class NpcFitRoles {
         if (storedRoleId != null) {
             return storedRoleId;
         }
-        String fitRoleId = choose(templateProfile, templateWeapons, doctrine.roleBiasFor(member.isFlagship(), random), random);
+        String fitRoleId = choose(templateProfile, templateWeapons, NpcFastHulls.fast(member.getHullSpec()), doctrine.roleBiasFor(member.isFlagship(), random),
+                random);
         if (fitRoleId != null) {
             of(fleetMemory).put(member.getId(), fitRoleId);
         }

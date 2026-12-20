@@ -14,6 +14,7 @@ import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.loot.FleetFactions;
 import exiledsector.skills.npc.build.NpcTreeBuild;
+import exiledsector.skills.npc.faction.NpcPersonalities;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.role.NpcRole;
@@ -30,6 +31,7 @@ public final class NpcOfficers {
 
     static final String OFFICER_SEED = "officer";
     static final String COMMANDER_SEED = "commander";
+    static final String PERSONALITY_SEED = "personality";
     static final List<String> OWN_RULE_FLAGS = List.of(Misc.CAPTAIN_UNREMOVABLE, MemFlags.OFFICER_MAX_LEVEL, MemFlags.OFFICER_MAX_ELITE_SKILLS,
             MemFlags.EXCEPTIONAL_SLEEPER_POD_OFFICER);
 
@@ -42,12 +44,16 @@ public final class NpcOfficers {
         }
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         NpcBuildIdentity identity = treeBuild.identity();
-        NpcFleetTheme theme = NpcFleetThemeRecord.themeOf(fleetMemory);
-        String personality = NpcCaptainPersonality.forBuild(roleOf(treeBuild.roleId()), NpcShipJobs.stored(fleetMemory, member), identity.band(),
-                identity.safetyOverrides(), theme != null && theme.allowsSafetyOverrides());
+        String personality = NpcCaptainPersonality.forBuild(basePersonality(fleet, member), roleOf(treeBuild.roleId()),
+                NpcShipJobs.stored(fleetMemory, member), identity.band(), identity.safetyOverrides());
         NpcOfficerFit fit = NpcOfficerFit.of(identity, treeBuild.roleId(), personality);
         NpcOfficerFits.store(fleetMemory, member, fit);
         apply(fleet, member, fit);
+    }
+
+    static String basePersonality(CampaignFleetAPI fleet, FleetMemberAPI member) {
+        int aggression = NpcFleetLeveller.aggressionOf(fleet, FleetFactions.realFactionIdOf(fleet));
+        return NpcPersonalities.forAggression(aggression, NpcFleetLeveller.shipRandom(fleet, member, PERSONALITY_SEED));
     }
 
     public static void refresh(CampaignFleetAPI fleet, FleetMemberAPI member) {

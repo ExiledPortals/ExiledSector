@@ -16,6 +16,7 @@ import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
+import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
 
@@ -45,6 +46,7 @@ final class NpcBuildContext {
     private NpcIdentityShares identityShares;
     private final NpcAffinityValue affinityValue;
     private final boolean safetyOverridesPossible;
+    private final boolean fastHull;
     private final NpcEliteModifiers eliteModifiers;
     private Boolean safetyOverridesDecision;
 
@@ -58,7 +60,12 @@ final class NpcBuildContext {
         this.affinityValue = new NpcAffinityValue(profile.hullSize());
         this.identity = NpcBuildIdentity.focusOf(weaponShare, request.hullFrame());
         this.eliteModifiers = request.eliteModifiers();
+        this.fastHull = NpcFastHulls.fast(request.hullId());
         this.safetyOverridesPossible = NpcSafetyOverrides.possibleOn(profile, request.hullFrame()) && !eliteModifiers.auraShip();
+    }
+
+    boolean fastHull() {
+        return fastHull;
     }
 
     NpcEliteModifiers eliteModifiers() {

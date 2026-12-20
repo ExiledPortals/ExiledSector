@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.role;
 
+import exiledsector.skills.npc.scoring.NpcMobility;
 import exiledsector.skills.npc.ship.NpcRoleFact;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.tags.ShipProfile;
@@ -36,6 +37,16 @@ public record NpcRole(String id, Map<String, Float> focus, Map<NpcRoleFact, Floa
             fitScore += entry.getValue() * entry.getKey().valueFor(profile, weaponShare);
         }
         return Math.max(0f, fitScore);
+    }
+
+    public float fitFor(ShipProfile profile, NpcWeaponShare weaponShare, boolean fastHull) {
+        float fitScore = fitFor(profile, weaponShare);
+        return fastHull && ledBy(NpcMobility.MOBILITY_TAG) ? fitScore * NpcMobility.FAST_HULL_FRACTION : fitScore;
+    }
+
+    public boolean ledBy(String tag) {
+        Float tagWeight = focus.get(tag);
+        return tagWeight != null && tagWeight > 0f && focus.values().stream().allMatch(weight -> weight <= tagWeight);
     }
 
     public boolean isPayoff(String typeId) {
