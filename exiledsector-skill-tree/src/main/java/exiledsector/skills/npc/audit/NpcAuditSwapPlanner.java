@@ -54,7 +54,7 @@ final class NpcAuditSwapPlanner {
             if (slots.size() != other.slots.size()) {
                 return slots.size() < other.slots.size();
             }
-            return extraCost < other.extraCost - NpcFleetAuditor.EPSILON;
+            return Math.abs(extraCost) < Math.abs(other.extraCost) - NpcFleetAuditor.EPSILON;
         }
     }
 

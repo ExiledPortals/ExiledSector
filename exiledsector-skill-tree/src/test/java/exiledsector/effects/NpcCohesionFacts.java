@@ -3,7 +3,6 @@ package exiledsector.effects;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
@@ -18,9 +17,7 @@ import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
-import exiledsector.skills.npc.weapon.NpcWeaponAxis;
-import exiledsector.skills.npc.weapon.NpcWeaponProfile;
-import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
+import exiledsector.skills.npc.weapon.NpcWeaponTags;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
@@ -45,11 +42,8 @@ record NpcCohesionFacts(String jobId, List<Set<String>> chargedNodeTags, List<St
     private static final String SHIELD_SHUNT = "shield_shunt";
     private static final String MAKESHIFT_SHIELD = "frontshield";
     private static final String REQUIRED_PREFIX = "req_";
-    private static final float STRONG_AXIS = 0.5f;
     private static final Map<String, String> WEAPON_NEEDS = Map.of(BEAM, BEAM, "non_beam_energy", ENERGY, ENERGY, ENERGY, BALLISTIC, BALLISTIC,
             MISSILE, MISSILE);
-    private static final Map<String, NpcWeaponAxis> AXIS_TAGS = Map.of("burst", NpcWeaponAxis.BURST, "sustain", NpcWeaponAxis.SUSTAIN,
-            "shield_pressure", NpcWeaponAxis.SHIELD_PRESSURE, "armour_cracking", NpcWeaponAxis.ARMOUR_CRACKING, "disable", NpcWeaponAxis.DISABLE);
 
     record WeaponTags(float mountWeight, boolean antiShip, Set<String> tags) {
     }
@@ -164,36 +158,6 @@ record NpcCohesionFacts(String jobId, List<Set<String>> chargedNodeTags, List<St
     }
 
     private static WeaponTags weaponTagsOf(WeaponSpecAPI weapon) {
-        Set<String> tags = new TreeSet<>();
-        if (weapon.getType() == WeaponType.BALLISTIC) {
-            tags.add(BALLISTIC);
-        } else if (weapon.getType() == WeaponType.ENERGY) {
-            tags.add(ENERGY);
-        } else if (weapon.getType() == WeaponType.MISSILE) {
-            tags.add(MISSILE);
-        }
-        if (weapon.isBeam()) {
-            tags.add(BEAM);
-        }
-        boolean pointDefense = NpcArmamentRules.isPointDefense(weapon);
-        if (pointDefense) {
-            tags.add("point_defense");
-        }
-        if (weapon.getAIHints().contains(AIHints.STRIKE)) {
-            tags.add("strike");
-        }
-        if (weapon.getAIHints().contains(AIHints.ANTI_FTR)) {
-            tags.add("anti_fighter");
-        }
-        NpcWeaponProfile profile = NpcWeaponProfiles.of(weapon.getWeaponId());
-        if (profile != null) {
-            AXIS_TAGS.forEach((tag, axis) -> {
-                if (profile.score(axis) >= STRONG_AXIS) {
-                    tags.add(tag);
-                }
-            });
-            tags.add(profile.score(NpcWeaponAxis.RANGE) >= STRONG_AXIS ? "long_range" : "short_range");
-        }
-        return new WeaponTags(NpcWeaponShare.mountWeight(weapon.getSize()), NpcArmamentRules.isAntiShip(weapon), tags);
+        return new WeaponTags(NpcWeaponShare.mountWeight(weapon.getSize()), NpcArmamentRules.isAntiShip(weapon), NpcWeaponTags.of(weapon));
     }
 }

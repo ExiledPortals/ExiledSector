@@ -34,7 +34,7 @@ final class NpcShieldLayerFirst {
                 || !budget.canGrow() || context.layerNodes(NpcDefenceLayer.SHIELD) >= wantedShieldNodes()) {
             return false;
         }
-        int allowance = Math.min(budget.remaining(), (int) Math.floor(budget.total() * NpcTargetingCore.MAX_BUDGET_SHARE));
+        int allowance = Math.min(budget.remaining(), wantedShieldNodes());
         if (allowance <= 0) {
             return false;
         }

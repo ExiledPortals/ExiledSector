@@ -246,6 +246,7 @@ public final class NpcCohesionReport {
         final TreeSet<String> skippedContent = new TreeSet<>();
         final TreeMap<String, Integer> unmetRules = new TreeMap<>();
         final TreeMap<String, TreeSet<String>> unmetRuleShips = new TreeMap<>();
+        final TreeMap<String, TreeMap<String, Integer>> auditRepairsByFaction = new TreeMap<>();
         int ships;
 
         void add(Map<String, ? extends Map<Headline, ? extends List<Float>>> headlines, Map<String, ? extends Map<String, ? extends List<Float>>> steps) {
@@ -264,7 +265,14 @@ public final class NpcCohesionReport {
             skippedContent.addAll(other.skippedContent);
             other.unmetRules.forEach((rule, count) -> unmetRules.merge(rule, count, Integer::sum));
             other.unmetRuleShips.forEach((rule, shipNames) -> unmetRuleShips.computeIfAbsent(rule, key -> new TreeSet<>()).addAll(shipNames));
+            other.auditRepairsByFaction.forEach((factionId, repairs) -> repairs.forEach((kind, count) -> auditRepairsByFaction
+                    .computeIfAbsent(factionId, key -> new TreeMap<>()).merge(kind, count, Integer::sum)));
             ships += other.ships;
+        }
+
+        void addAuditRepairs(String factionId, NpcPaperFleets.PipelineFleet fleet) {
+            TreeMap<String, Integer> repairs = auditRepairsByFaction.computeIfAbsent(factionId, key -> new TreeMap<>());
+            fleet.auditRepairKinds().forEach(kind -> repairs.merge(kind, 1, Integer::sum));
         }
 
         void addHardRules(String factionId, long seed, NpcPaperFleets.PipelineFleet fleet) {
@@ -358,6 +366,7 @@ public final class NpcCohesionReport {
                 cohesion.add(factionId, seed, fleetFor.apply(FACTION_DEFAULT), worstShips);
                 diversity.addDiversity(factionId, NpcWeaponDiversity.of(fleets, factionId, fleetFor.apply(FACTION_DEFAULT)));
                 diversity.addHardRules(factionId, seed, fleetFor.apply(FACTION_DEFAULT));
+                diversity.addAuditRepairs(factionId, fleetFor.apply(FACTION_DEFAULT));
                 for (Step step : headlineOnly ? List.<Step>of() : steps) {
                     float offPower = NpcPaperCombatReport.power(vanilla, fleets.pipeline(factionId, seed, step.off()).ships(), 1f);
                     stepPowers.computeIfAbsent(step.label(), key -> new ArrayList<>()).add(powerOf.apply(step.full()) / offPower);
@@ -508,6 +517,9 @@ public final class NpcCohesionReport {
                 percent(mean(measures.getOrDefault(NpcWeaponDiversity.SCRIPTED_MOD_SHARE, new ArrayList<>()))),
                 measures.containsKey(NpcWeaponDiversity.IDENTICAL_SAME_HULL)
                         ? percent(mean(measures.get(NpcWeaponDiversity.IDENTICAL_SAME_HULL))) : "-")));
+        text.append("\nAudit repairs kept in the FACTION default fleets, summed over seeds, by kind (job, role, or weapon swaps for a check)\n");
+        samples.auditRepairsByFaction.forEach((factionId, repairs) -> text.append(String.format(Locale.ROOT, "%-24s %s%n", factionId,
+                repairs.isEmpty() ? "none" : repairs.toString())));
         return text.toString();
     }
 

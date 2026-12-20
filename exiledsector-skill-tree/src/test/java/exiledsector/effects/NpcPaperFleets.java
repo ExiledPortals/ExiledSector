@@ -22,6 +22,7 @@ import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.npc.combat.PaperShip;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.npc.audit.NpcAuditRepair;
 import exiledsector.skills.npc.audit.NpcFleetAuditReport;
 import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.build.NpcCohesionData;
@@ -81,6 +82,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -191,7 +193,7 @@ public final class NpcPaperFleets implements AutoCloseable {
 
     public record PipelineFleet(List<PaperShip> ships, Map<String, String> fitsByShip, Map<String, ShipOrdnance> ordnanceByShip, int auditRepairs,
                                 int splashRolls, int splashedShips, String themeId, String doctrineJobId, Map<String, List<String>> weaponIdsByShip,
-                                Set<String> kindredWeaponIds) {
+                                Set<String> kindredWeaponIds, List<String> auditRepairKinds) {
 
         public int shipsFittedDifferentlyFrom(PipelineFleet other) {
             int differing = 0;
@@ -596,7 +598,9 @@ public final class NpcPaperFleets implements AutoCloseable {
                 splashedShips++;
             }
         }
-        int auditRepairs = NpcFleetAudits.repairsOf(fleet.getMemoryWithoutUpdate()).size();
+        List<NpcAuditRepair> repairs = NpcFleetAudits.repairsOf(fleet.getMemoryWithoutUpdate());
+        int auditRepairs = repairs.size();
+        List<String> auditRepairKinds = repairs.stream().map(NpcPaperFleets::repairKind).toList();
         int splashRolls = splashRolls(fleet, factionId, build.quality(), inflater.getQuality(), members);
         forgetInvocations();
         String themeId = NpcFleetThemeRecord.themeIdOf(fleet.getMemoryWithoutUpdate());
@@ -605,7 +609,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         Map<String, List<String>> weaponIdsByShip = new LinkedHashMap<>();
         composed.forEach(entry -> weaponIdsByShip.put(entry.name(), fittedWeaponIds(entry.member())));
         return new PipelineFleet(ships, fitsByShip, ordnanceByShip, auditRepairs, splashRolls, splashedShips, themeId,
-                doctrineRole == null ? null : doctrineRole.jobId(), weaponIdsByShip, kindredWeaponIds(fleet));
+                doctrineRole == null ? null : doctrineRole.jobId(), weaponIdsByShip, kindredWeaponIds(fleet), auditRepairKinds);
     }
 
     public OldFleet oldBaseline(String factionId, long seed, Integer nodeCount) throws IOException, JSONException {
@@ -764,6 +768,10 @@ public final class NpcPaperFleets implements AutoCloseable {
             }
         }
         return weaponIds;
+    }
+
+    private static String repairKind(NpcAuditRepair repair) {
+        return repair.kind() == NpcAuditRepair.Kind.WEAPONS ? "weapons for " + repair.value() : repair.kind().name().toLowerCase(Locale.ROOT);
     }
 
     private static Set<String> kindredWeaponIds(CampaignFleetAPI fleet) {

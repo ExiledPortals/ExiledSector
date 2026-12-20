@@ -36,6 +36,7 @@ import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
 import exiledsector.skills.npc.weapon.NpcJobs;
+import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.testkit.TestFleet;
@@ -416,6 +417,32 @@ class NpcFleetAuditRefitTest {
 
         assertEquals(Map.of(MEDIUM_SLOTS.get(0), shortCannon.getWeaponId()), withRoom);
         assertEquals(Map.of(), oneShort);
+    }
+
+    @Test
+    void amongSwapsThatRepairEquallyThePlannerTakesTheOneClosestInCostToTheWeaponItReplaces() throws Exception {
+        CampaignFleetAPI fleet;
+        try (MockedConstruction<?> noVariety = Mockito.mockConstruction(Class.forName(SHIP_VARIETY_CLASS))) {
+            fleet = inflatedFleet("fleet-cost", 1L);
+        }
+        WeaponSpecAPI cheapShortCannon = autofitWeapon(TestWeaponSpec.weapon("cheapshortcannon").size(WeaponSize.MEDIUM).range(400f)
+                .damagePerShot(60f).dps(140f).fluxPerDamage(0.9f), "kinetic");
+        game.weapons(cheapShortCannon);
+        NpcWeaponProfiles.clearCache();
+        when(arbalest.getOrdnancePointCost(any(), any())).thenReturn(SHORT_CANNON_OP);
+        when(shortCannon.getOrdnancePointCost(any(), any())).thenReturn(SHORT_CANNON_OP);
+        when(cheapShortCannon.getOrdnancePointCost(any(), any())).thenReturn(1f);
+        FleetMemberAPI line = memberWithId(fleet, "fleet-cost_line");
+        NpcAuditedFleet audited = NpcFleetAudit.snapshot(fleet, (NpcFleetInflater) fleet.getInflater());
+        NpcAuditCheck rangeBand = NpcFleetAuditor.check(NpcRangeBandCheck.ID);
+        List<NpcAuditCheck> keptPassing = NpcFleetAuditor.CHECKS.stream().filter(check -> check != rangeBand && !check.fails(audited)).toList();
+        NpcAuditSwapPlanner.ShipToPlan ship = shipToPlan(fleet, line, 0);
+        NpcAuditSwapPlanner.ShipToPlan withCheapTwin = new NpcAuditSwapPlanner.ShipToPlan(ship.variant(), ship.template(), ship.asymmetric(),
+                ship.focusFamilies(), ship.ordnance(), List.of(cheapShortCannon, shortCannon), 0);
+
+        Map<String, String> planned = NpcAuditSwapPlanner.plan(audited, line.getId(), rangeBand, keptPassing, withCheapTwin);
+
+        assertEquals(Map.of(MEDIUM_SLOTS.get(0), shortCannon.getWeaponId()), planned);
     }
 
     @Test

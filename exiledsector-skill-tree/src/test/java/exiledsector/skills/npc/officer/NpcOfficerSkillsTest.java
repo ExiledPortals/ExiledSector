@@ -26,6 +26,8 @@ class NpcOfficerSkillsTest {
 
     private static final int SEEDS = 50;
     private static final int OFFICER_LEVEL = 6;
+    private static final float FULL_REPICK = 1f;
+    private static final float HALF_REPICK = 0.5f;
 
     private static NpcOfficerBuild build(Set<NpcWeaponFamily> focus, Set<NpcDefenceLayer> layers, NpcRangeBand band, boolean safetyOverrides,
                                          NpcRole role, String jobId) {
@@ -62,7 +64,7 @@ class NpcOfficerSkillsTest {
     @Test
     void aBallisticShieldShipTakesBallisticMasteryAndFieldModulationAndNoOtherWeaponMastery() {
         for (int seed = 0; seed < SEEDS; seed++) {
-            NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(ballisticShieldLine(), held(6), 2, new Random(seed));
+            NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(ballisticShieldLine(), held(6), 2, FULL_REPICK, new Random(seed));
 
             assertEquals(List.of(Skills.BALLISTIC_MASTERY, Skills.FIELD_MODULATION), pick.skillIds().subList(0, 2));
             assertFalse(pick.skillIds().contains(Skills.ENERGY_WEAPON_MASTERY));
@@ -74,7 +76,7 @@ class NpcOfficerSkillsTest {
     @Test
     void aCloseRangeEnergyBuildNeverTakesGunneryImplants() {
         for (int seed = 0; seed < SEEDS; seed++) {
-            NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(closeRangeEnergy(), held(10), 1, new Random(seed));
+            NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(closeRangeEnergy(), held(10), 1, FULL_REPICK, new Random(seed));
 
             assertTrue(pick.skillIds().contains(Skills.ENERGY_WEAPON_MASTERY));
             assertFalse(pick.skillIds().contains(Skills.GUNNERY_IMPLANTS));
@@ -86,7 +88,7 @@ class NpcOfficerSkillsTest {
         NpcOfficerBuild artillery = build(Set.of(NpcWeaponFamily.BEAM), Set.of(NpcDefenceLayer.SHIELD), NpcRangeBand.LONG, false,
                 NpcCaptainPersonalityTest.ARTILLERY, "artillery");
 
-        NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(artillery, held(3), 0, new Random(1L));
+        NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(artillery, held(3), 0, FULL_REPICK, new Random(1L));
 
         assertEquals(List.of(Skills.ENERGY_WEAPON_MASTERY, Skills.FIELD_MODULATION, Skills.GUNNERY_IMPLANTS), pick.skillIds());
     }
@@ -96,7 +98,7 @@ class NpcOfficerSkillsTest {
         NpcOfficerBuild armouredEscort = build(Set.of(NpcWeaponFamily.BALLISTIC), Set.of(NpcDefenceLayer.ARMOUR), NpcRangeBand.LONG, false,
                 NpcCaptainPersonalityTest.BASTION, NpcShipJobs.ESCORT);
 
-        NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(armouredEscort, held(4), 0, new Random(1L));
+        NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(armouredEscort, held(4), 0, FULL_REPICK, new Random(1L));
 
         assertEquals(List.of(Skills.BALLISTIC_MASTERY, Skills.POINT_DEFENSE, Skills.IMPACT_MITIGATION, Skills.POLARIZED_ARMOR), pick.skillIds());
     }
@@ -107,7 +109,7 @@ class NpcOfficerSkillsTest {
                 NpcCaptainPersonalityTest.BASTION, NpcShipJobs.LINE);
 
         for (int seed = 0; seed < SEEDS; seed++) {
-            assertFalse(NpcOfficerSkills.pick(shieldless, held(10), 2, new Random(seed)).skillIds().contains(Skills.FIELD_MODULATION));
+            assertFalse(NpcOfficerSkills.pick(shieldless, held(10), 2, FULL_REPICK, new Random(seed)).skillIds().contains(Skills.FIELD_MODULATION));
         }
     }
 
@@ -123,7 +125,7 @@ class NpcOfficerSkillsTest {
         heldSkillIds.add(Skills.BALLISTIC_MASTERY);
 
         for (int seed = 0; seed < SEEDS; seed++) {
-            NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(shieldlessBrawler, heldSkillIds, 0, new Random(seed));
+            NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(shieldlessBrawler, heldSkillIds, 0, FULL_REPICK, new Random(seed));
 
             assertEquals(new HashSet<>(heldSkillIds), new HashSet<>(pick.skillIds()));
             assertTrue(allowed.containsAll(pick.skillIds().subList(0, allowed.size())));
@@ -135,7 +137,7 @@ class NpcOfficerSkillsTest {
         NpcOfficerBuild carrier = build(Set.of(NpcWeaponFamily.STRIKECRAFT), Set.of(NpcDefenceLayer.SHIELD), NpcRangeBand.NONE, false,
                 NpcCaptainPersonalityTest.CARRIER, NpcShipJobs.PURE_CARRIER);
 
-        NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(carrier, held(4), 1, new Random(1L));
+        NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(carrier, held(4), 1, FULL_REPICK, new Random(1L));
 
         assertEquals(List.of(Skills.FIELD_MODULATION, Skills.HELMSMANSHIP, Skills.DAMAGE_CONTROL, Skills.COMBAT_ENDURANCE), pick.skillIds());
         assertEquals(Set.of(Skills.FIELD_MODULATION), pick.eliteSkillIds());
@@ -149,8 +151,8 @@ class NpcOfficerSkillsTest {
         int plainTakes = 0;
         int themedTakes = 0;
         for (int seed = 0; seed < SEEDS; seed++) {
-            plainTakes += NpcOfficerSkills.pick(plain, held(4), 0, new Random(seed)).skillIds().contains(Skills.TARGET_ANALYSIS) ? 1 : 0;
-            themedTakes += NpcOfficerSkills.pick(themed, held(4), 0, new Random(seed)).skillIds().contains(Skills.TARGET_ANALYSIS) ? 1 : 0;
+            plainTakes += NpcOfficerSkills.pick(plain, held(4), 0, FULL_REPICK, new Random(seed)).skillIds().contains(Skills.TARGET_ANALYSIS) ? 1 : 0;
+            themedTakes += NpcOfficerSkills.pick(themed, held(4), 0, FULL_REPICK, new Random(seed)).skillIds().contains(Skills.TARGET_ANALYSIS) ? 1 : 0;
         }
 
         assertTrue(themedTakes > plainTakes, themedTakes + " against " + plainTakes);
@@ -161,7 +163,7 @@ class NpcOfficerSkillsTest {
     void aRepickKeepsTheOfficersLevelSkillCountAndEliteCountAndLeavesOtherSkillsAlone() {
         PersonAPI officer = vanillaOfficer();
 
-        assertTrue(NpcOfficerSkills.repick(officer.getStats(), ballisticShieldLine(), new Random(7L)));
+        assertTrue(NpcOfficerSkills.repick(officer.getStats(), ballisticShieldLine(), FULL_REPICK, new Random(7L)));
 
         NpcOfficerSkills.Held held = NpcOfficerSkills.heldBy(officer.getStats());
         assertEquals(6, held.skillIds().size());
@@ -180,12 +182,12 @@ class NpcOfficerSkillsTest {
         for (int seed = 0; seed < SEEDS; seed++) {
             PersonAPI first = vanillaOfficer();
             PersonAPI second = vanillaOfficer();
-            NpcOfficerSkills.repick(first.getStats(), ballisticShieldLine(), new Random(seed));
-            NpcOfficerSkills.repick(second.getStats(), ballisticShieldLine(), new Random(seed));
+            NpcOfficerSkills.repick(first.getStats(), ballisticShieldLine(), FULL_REPICK, new Random(seed));
+            NpcOfficerSkills.repick(second.getStats(), ballisticShieldLine(), FULL_REPICK, new Random(seed));
             Map<String, Float> firstLevels = levels(first);
 
             assertEquals(firstLevels, levels(second));
-            NpcOfficerSkills.repick(first.getStats(), ballisticShieldLine(), new Random(seed));
+            NpcOfficerSkills.repick(first.getStats(), ballisticShieldLine(), FULL_REPICK, new Random(seed));
             assertEquals(firstLevels, levels(first));
             picks.add(NpcOfficerSkills.heldBy(first.getStats()).skillIds());
         }
@@ -196,7 +198,7 @@ class NpcOfficerSkillsTest {
     void anOfficerWithoutManagedSkillsIsLeftAlone() {
         PersonAPI officer = TestPerson.officer().nonCombatSkill("crew_training", 1f).build();
 
-        assertFalse(NpcOfficerSkills.repick(officer.getStats(), ballisticShieldLine(), new Random(1L)));
+        assertFalse(NpcOfficerSkills.repick(officer.getStats(), ballisticShieldLine(), FULL_REPICK, new Random(1L)));
         assertEquals(1f, officer.getStats().getSkillLevel("crew_training"));
     }
 
@@ -204,6 +206,32 @@ class NpcOfficerSkillsTest {
     void aCombatSkillFromAnotherModCountsAsTheOfficersOwnRules() {
         assertTrue(NpcOfficerSkills.holdsOtherCombatSkills(TestPerson.officer().skill("modded_gunnery", 1f).build().getStats()));
         assertFalse(NpcOfficerSkills.holdsOtherCombatSkills(vanillaOfficer().getStats()));
+    }
+
+    @Test
+    void aHalfRepickTakesTheFirstHalfOfTheFullPickAndKeepsTheRestOfTheHeldSkills() {
+        List<String> heldSkillIds = NpcOfficerSkills.heldBy(vanillaOfficer().getStats()).skillIds();
+        for (int seed = 0; seed < SEEDS; seed++) {
+            List<String> full = NpcOfficerSkills.pick(ballisticShieldLine(), heldSkillIds, 2, FULL_REPICK, new Random(seed)).skillIds();
+            List<String> half = NpcOfficerSkills.pick(ballisticShieldLine(), heldSkillIds, 2, HALF_REPICK, new Random(seed)).skillIds();
+
+            assertEquals(heldSkillIds.size(), half.size(), "seed " + seed);
+            assertEquals(full.subList(0, 3), half.subList(0, 3), "seed " + seed);
+            assertTrue(heldSkillIds.containsAll(half.subList(3, half.size())), "seed " + seed + ": " + half);
+        }
+    }
+
+    @Test
+    void repickingAgainAtHalfShareChangesNothing() {
+        for (int seed = 0; seed < SEEDS; seed++) {
+            PersonAPI officer = vanillaOfficer();
+            NpcOfficerSkills.repick(officer.getStats(), ballisticShieldLine(), HALF_REPICK, new Random(seed));
+            Map<String, Float> firstLevels = levels(officer);
+
+            NpcOfficerSkills.repick(officer.getStats(), ballisticShieldLine(), HALF_REPICK, new Random(seed));
+
+            assertEquals(firstLevels, levels(officer), "seed " + seed);
+        }
     }
 
     private static Map<String, Float> levels(PersonAPI officer) {

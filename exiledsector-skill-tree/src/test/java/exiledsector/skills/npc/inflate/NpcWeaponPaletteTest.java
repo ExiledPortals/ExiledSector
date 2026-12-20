@@ -35,7 +35,7 @@ class NpcWeaponPaletteTest {
     private final List<AvailableWeapon> palette = List.of(shortGun, middleGun, longGun, pointDefenseGun, strikeGun);
 
     private List<AvailableWeapon> orderedFor(String jobId, ShipVariantAPI template) {
-        return NpcWeaponPalette.ordered(palette, NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(TestMember.create(), template, jobId, NpcBuildQuality.FACTION)));
+        return NpcWeaponPalette.ordered(palette, NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(TestMember.create(), template, jobId, NpcBuildQuality.FACTION, null)));
     }
 
     private List<AvailableWeapon> orderedFor(String jobId) {

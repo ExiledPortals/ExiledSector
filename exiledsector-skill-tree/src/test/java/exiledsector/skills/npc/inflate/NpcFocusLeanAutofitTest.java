@@ -220,9 +220,9 @@ class NpcFocusLeanAutofitTest {
         FleetMemberAPI member = ballisticShip("m1", HullSize.DESTROYER, false, heavyAutocannon);
         ShipVariantAPI template = member.getVariant();
 
-        List<NpcPaletteBias> biases = NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, NpcShipJobs.ESCORT, NpcBuildQuality.LOW));
+        List<NpcPaletteBias> biases = NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, NpcShipJobs.ESCORT, NpcBuildQuality.LOW, null));
         List<NpcPaletteBias> factionBiases = NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, NpcShipJobs.ESCORT,
-                NpcBuildQuality.FACTION));
+                NpcBuildQuality.FACTION, null));
 
         assertTrue(biases.stream().noneMatch(NpcFocusLean.class::isInstance), biases.toString());
         assertTrue(factionBiases.stream().anyMatch(NpcFocusLean.class::isInstance), factionBiases.toString());

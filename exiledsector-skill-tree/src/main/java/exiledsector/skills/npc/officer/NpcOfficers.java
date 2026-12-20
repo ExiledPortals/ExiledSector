@@ -98,7 +98,8 @@ public final class NpcOfficers {
         FactionDoctrineAPI doctrine = doctrineOf(fleet, member);
         NpcOfficerBuild officerBuild = NpcOfficerBuild.of(fit, roleOf(fit.roleId()), NpcShipJobs.stored(fleetMemory, member), ShipProfile.of(member),
                 theme, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()));
-        NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetLeveller.shipRandom(fleet, member, OFFICER_SEED));
+        NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetLeveller.buildQualityOf(fleet).officerRepickShare(),
+                NpcFleetLeveller.shipRandom(fleet, member, OFFICER_SEED));
         if (captain == fleet.getCommander()) {
             NpcCommanderSkills.lean(captain.getStats(), theme, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),
                     NpcFleetLeveller.shipRandom(fleet, member, COMMANDER_SEED));

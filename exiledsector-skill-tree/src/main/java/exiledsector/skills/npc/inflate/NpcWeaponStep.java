@@ -24,6 +24,7 @@ import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.splash.NpcSplashRates;
+import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.tags.ShipProfile;
 
@@ -122,7 +123,8 @@ final class NpcWeaponStep {
         String jobId = NpcShipJobs.jobFor(fleet, member, doctrine);
         boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
         return new ShipFit(member, template, NpcTemplateHullMods.of(template),
-                NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality)), asymmetric);
+                NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcFleetThemeRecord.themeOf(fleet))),
+                asymmetric);
     }
 
     NpcArmamentRules armamentRulesFor(FleetMemberAPI member) {

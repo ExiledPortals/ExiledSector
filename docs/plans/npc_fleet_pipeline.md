@@ -1,6 +1,6 @@
 # NPC fleet pipeline
 
-Status: steps 1 to 19 are built (step 19 without the market boost); placeholders stay open to tuning as the `power` column and magnitudes change. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
+Status: steps 1 to 20 are built (step 19 without the market boost); placeholders stay open to tuning as the `power` column and magnitudes change. Follows `npc_build_cohesion.md`, whose roles, NPC node tags, momentum, weighted paths and fleet doctrine stay.
 
 Levelled NPC fleets should be hard to fight and readable from a distance. A fleet is built top down: its doctrine and theme decide each ship's job, the job decides the weapons, the weapons decide the tree, and the officers amplify what the tree built. For NPCs the tree replaces hull mods. How strictly a fleet follows all this becomes a difficulty dial.
 
@@ -84,7 +84,7 @@ Each fleet already rolls a doctrine role (`NpcFleetDoctrine`). On top of it, a s
 
 - The theme renames the fleet, so the player can read it on the campaign map before contact. Names are keyed by faction and theme, go through the i18n catalogues, and are drafted with the starsector-prose skill for approval.
 - The theme is stored in fleet memory with the fleet's seed, so inflation and later reinflation build the same fleet.
-- A theme leans every later step: role weights, the weapon bias, tree focus and officer skills. A fleet without a theme uses its doctrine role as today.
+- A theme leans every later step: role weights, the weapon bias, tree focus and officer skills. A fleet without a theme uses its doctrine role as today. Built for weapons: the palette favours weapons carrying the theme's strongest weapon bias tags (ties included), one more listing like a job lean (`inflate/NpcThemeLean`, tags from `weapon/NpcWeaponTags`, which the cohesion report's theme fit reads too).
 - Fleets that already carry a special identity (Star Chart bosses, Atlas officers, bounties) keep their own and roll no theme.
 
 A theme is only worth a name when it changes the fleet enough to see: it should move roles, weapons, trees and officers the same way.
@@ -265,7 +265,7 @@ This replaces the `first` row on Unified Targeting Core with a general step; the
 
 ### Shield layer first
 
-Shielded ships whose layer includes shield take shield-layer nodes right after the targeting core and any aura reservation, until the layer's share of the budget is met: Hardened Shields first when it's reachable and legal, then the other shield nodes, by score. Each pick is capped like the targeting core's. Shield Shunt serves the armour layer and is left to its own design. Done: `build/NpcShieldLayerFirst`, the `SHIELD_LAYER` stage in `NpcTreeGeneration`, Hardened Shields serves the shield layer through its existing shield theme tag in `skill_types.json`, so it needs no NPC node tag.
+Shielded ships whose layer includes shield take shield-layer nodes right after the targeting core and any aura reservation, until the layer's share of the budget is met: Hardened Shields first when it's reachable and legal, then the other shield nodes, by score. Each pick, path included, is capped at the layer's share of the budget, so a Hardened Shields farther away gives way to a closer shield node instead of spending the nodes the payoff needs. Shield Shunt serves the armour layer and is left to its own design. Done: `build/NpcShieldLayerFirst`, the `SHIELD_LAYER` stage in `NpcTreeGeneration`, Hardened Shields serves the shield layer through its existing shield theme tag in `skill_types.json`, so it needs no NPC node tag.
 
 ### Building around elite modifiers
 
@@ -325,6 +325,8 @@ Officers keep their level, skill count and elite count; their skills are re-pick
 - Gunnery Implants for long-range ships, never with Energy Weapon Mastery on close-range energy builds.
 - Target Analysis, Helmsmanship, Combat Endurance, Damage Control, Systems Expertise and Ordnance Expertise to fill out.
 
+How many skills are re-picked scales with build quality (placeholders: a quarter at low quality, half for faction fleets, all for elite fleets): the re-picked share takes the first skills of the full pick (focus, screen and layer skills first) and the officer keeps its other skills, so a re-pick repeated on reinflation changes nothing. Built: `NpcBuildQuality.officerRepickShare`, `NpcOfficerSkills.pick`.
+
 Elite slots go to the focus and layer skills first. Fleet commanders keep their fleet skills, leaned by the theme. AI-core officers, Atlas officers and other officers with their own skill rules keep them.
 
 ## 7. Fleet audit
@@ -336,7 +338,7 @@ After every ship is built, the fleet is checked as a whole:
 - every role the theme needs filled,
 - line ships sharing a range band.
 
-A failure swaps one ship's role or weapon bias and rebuilds that ship only, not the fleet. At most one or two repairs per fleet (placeholder 2).
+A failure swaps one ship's role or weapon bias and rebuilds that ship only, not the fleet. At most one or two repairs per fleet (placeholder 2). Among weapon swaps that repair a check equally, the planner takes the one closest in OP cost to the weapon it replaces, so a repair doesn't downgrade a ship to the cheapest weapon that passes (`NpcAuditSwapPlanner`).
 
 ## Build quality
 
@@ -393,6 +395,7 @@ Fixture archetypes gain installed hull mods and real weapon loadouts from vanill
 17. Elite ship modifiers on the grant source: aura and critical strike ship selection stored with the seed, the doctrine-to-aura-item table, and the tree building around them (reservation first, critical strike nodes on identity). Done: `skills/npc/elite/` (`NpcEliteShips`, `NpcEliteAuraTable`, `NpcAuraReservation`, `NpcCriticalStrikeNodes`), table `npc_elite_auras.csv`, `build/NpcReservationFirst`, crit payoff roles in the `critical_strike_payoffs` column of `npc_roles.csv`; flux balance fills capacitors first on ships whose auras reserve flux.
 18. Tuning against the report. Done: the reports in skill-tree tests write to `target/`: `NpcCohesionReportTest` (identity, focus, layer, supplement, conversion, affinity and targeting core shares per archetype, node count and build quality; flux balance per quality in `npc-flux-balance-report.txt`; supplements and their gaps in `npc-supplement-report.txt`; volume grants per volume and quality), `NpcEliteModifierReportTest` (aura and critical strike ships at 15, 25, 40 and 60 nodes) and `VanillaSplashSampleTest` (the splash rate among ships with room against the table, and the share of ships with room, `npc-splash-rate-report.txt`). Tuned: identity pressure (1 per deficit node, cap 6), low-quality sharpening 1, elite power weight 1.5, reservation-first budget share 0.5, loadout-neutral volume grant weight 0.05; the splash table's rate now counts ships with room for a splash, checked before the ship rolls (`inflate/NpcShipSplashes`). The 50% focus minimum is out of reach on the core tree, which holds few nodes per weapon family, and two auras stay above the 15% threshold since the core tree has eight flux reservation nodes.
 19. Weapon diversity: kindred weapons adopted by closeness to the faction's profile, close-score picks by the ship's seed, the repeat penalty within a fleet, splash rates scaled by the loaded foreign weapons, and the diversity measures in the cohesion report on vanilla and on the playthrough mod list (see Weapon diversity under the weapon step). Done except the market boost: `splash/NpcKindredWeapons`, `splash/NpcOutlierWeapons`, `inflate/NpcKindredPalette`, `inflate/NpcShipVariety`, `NpcSplashRates.scaledByLoadedWeapons`; measures in `NpcWeaponDiversity`.
+20. Tuning after step 19, one change at a time, each checked over 15 seeds with the cohesion report (FACTION default target 1.3, ELITE at 60 nodes target 2.0). Done, starting from FACTION default Hegemony 1.54, Tri-Tachyon 1.30, Luddic Church 1.62, Diktat 1.78, Persean League 1.70, independents 1.18, pirates 1.57: the shield layer's picks are capped at its share of the budget (Tri-Tachyon's shield-first step 0.89 to 0.96, Tri-Tachyon 1.40); officer re-picks scale with build quality (Hegemony 1.44, Luddic Church 1.55, Diktat 1.60, pirates 1.53, independents down to 1.00, ELITE unchanged); audit swaps keep the replaced weapon's cost (the independents' audit step 0.95 to 1.00, independents 1.05); themes lean the palette through their weapon bias (power unchanged within noise). Still open: independents under target at FACTION default (1.02), Diktat over at ELITE 60 (2.64), Tri-Tachyon's kindred step under 1 (0.87). The cohesion report lists audit repairs per faction by kind.
 
 Step 2 comes first because every later stage reads the profiles, and step 3 before anything that grants. Steps 4 to 8 change the tree builder and can land before the inflater; step 8 reads weapons as autofit leaves them until step 9 lands. Steps 9 and 10 depend on each other; 11 to 17 build on them independently. Step 17 only needs steps 3, 4 and 12, so it can land before the inflater too. Step 19 comes before any further tuning: it changes which weapons every ship carries, so power measured before it, or on vanilla data alone, doesn't reflect a modded game. The paper combat fixtures load the playthrough mod list's weapons, hulls and factions first, then step 19 lands, then tuning resumes on that data.
 

@@ -1,22 +1,22 @@
 NPC cohesion report. Headline: the DP multiple of the same hulls fitted by vanilla autofit, with no tree, needed to break even against the full pipeline fleet; geometric mean over seeds 1, 2, 3, 4, 5. A target passes within 15% of it; over and under say which way it misses.
 faction            FACTION default (1.30)    ELITE 60 nodes (2.00)              LOW default         FACTION 40 nodes
-hegemony                        1.67 over                2.10 pass                     1.64                     1.74
-tritachyon                      1.20 pass               1.48 under                     1.19                     1.44
-luddic_church                   1.96 over                2.07 pass                     1.27                     1.91
-sindrian_diktat                 2.16 over                2.76 over                     1.80                     2.32
-persean                         1.23 pass                2.04 pass                     1.70                     2.09
-independent                     1.27 pass                2.20 pass                     1.74                     1.60
-pirates                         1.57 over                2.30 over                     1.58                     1.73
+hegemony                        1.49 pass                2.24 pass                     1.72                     1.96
+tritachyon                     0.99 under               1.45 under                     1.07                     1.18
+luddic_church                   1.13 pass                1.97 pass                     1.70                     1.76
+sindrian_diktat                 1.24 pass                2.08 pass                     1.50                     1.72
+persean                         1.97 over                2.30 over                     1.03                     2.09
+independent                    0.90 under                2.35 over                     0.99                     0.94
+pirates                         1.51 over                2.16 pass                     1.63                     2.10
 
 Cohesion of the FACTION default fleets. tree waste: charged nodes (not free, not the root) whose theme or NPC tags ask for a loadout or layer the ship lacks (beam, missile, ballistic or energy weapons, fighter bays, a shield, phase). PD: ships with a point defense weapon per fleet. range spread: the gap between the longest and shortest ship anchor range (mount-weighted focus range) per fleet. aura use: per aura node, the share of its fleet whose loadout the aura's tags ask for. carrier nodes: charged strikecraft nodes on ships with fighter bays. doctrine job: fleets whose doctrine names a job other than line that field at least one ship with it.
 faction          ships charged  waste waste by need                          PD range gap aura use carrier nodes doctrine job
-hegemony            28     407     0% -                                     88%       327        -           0/0          5/5
+hegemony            28     413     0% -                                     88%       220     100%           0/0          5/5
 tritachyon          29     436     0% -                                    100%       773     100%           0/0          1/5
-luddic_church       26     362     0% -                                     87%       189      92%           0/0          3/5
-sindrian_diktat     28     426     0% -                                     92%       405        -           0/0          3/5
-persean             30     388     0% -                                     81%       300      71%           0/0          3/5
-independent         28     397     0% -                                     89%       362      93%           0/0          3/5
-pirates             31     383     0% -                                     82%       253      67%           0/0          4/5
+luddic_church       26     339     0% shield 1                              87%       187      75%           0/0          3/5
+sindrian_diktat     28     405     0% -                                     92%       440        -           0/0          3/5
+persean             30     396     0% -                                     81%       340      71%           0/0          3/5
+independent         28     392     0% -                                     89%       388      93%           0/0          3/5
+pirates             31     379     0% -                                     82%       259      75%           0/0          4/5
 
 Job mix (ships):
 hegemony         anchor 14, escort 10, line 2, support 2
@@ -28,63 +28,85 @@ independent      anchor 12, escort 16
 pirates          anchor 9, escort 22
 
 Worst ships by wasted charged nodes:
+  luddic_church    seed 4  hound_luddic_church_Standard#2       1 of 13 charged wasted: shield
 
 Theme fit, each theme forced on the faction's FACTION default fleets, seeds 1, 2. weapons: mount share on weapons carrying a tag the theme's weapon bias favours, ours against vanilla autofit under the same theme. nodes: share of our charged nodes with a tag the theme's tree focus favours. anchor: mean ship anchor range.
 faction          theme                        ships          weapons  nodes         anchor
-hegemony         hegemony_siege_line             11       86% -> 88%    33%     790 -> 763
-hegemony         hegemony_breacher_gunline       11       99% -> 99%    18%     790 -> 763
-tritachyon       tritachyon_phase_ambush         12      98% -> 100%    13%     694 -> 763
-tritachyon       tritachyon_pulse_skirmish       12      98% -> 100%    23%     694 -> 763
-luddic_church    luddic_knight_lance             13     100% -> 100%     9%     683 -> 692
-luddic_church    luddic_faithful_bulwark         13      100% -> 97%    20%     683 -> 692
-sindrian_diktat  diktat_honor_guard               8       89% -> 85%    29%     827 -> 800
-sindrian_diktat  diktat_gaze_battery              8       82% -> 84%    41%     827 -> 800
-persean          league_coalition_carriers        9       30% -> 41%     4%     933 -> 892
-persean          league_picket_line               9       84% -> 87%     6%     933 -> 925
-pirates          pirate_raider_pack              13       75% -> 70%    15%     708 -> 719
-pirates          pirate_straggler_hunt           13       44% -> 42%    17%     708 -> 717
+hegemony         hegemony_siege_line             11       86% -> 89%    26%     790 -> 763
+hegemony         hegemony_breacher_gunline       11       99% -> 99%    20%     790 -> 745
+tritachyon       tritachyon_phase_ambush         12      98% -> 100%    15%     694 -> 766
+tritachyon       tritachyon_pulse_skirmish       12       98% -> 99%    26%     694 -> 763
+luddic_church    luddic_knight_lance             13     100% -> 100%     6%     683 -> 711
+luddic_church    luddic_faithful_bulwark         13      100% -> 90%    21%     683 -> 701
+sindrian_diktat  diktat_honor_guard               8       89% -> 84%    28%     827 -> 788
+sindrian_diktat  diktat_gaze_battery              8       82% -> 84%    34%     827 -> 788
+persean          league_coalition_carriers        9       30% -> 41%     4%     933 -> 858
+persean          league_picket_line               9       84% -> 87%     8%     933 -> 875
+pirates          pirate_raider_pack              13       75% -> 72%    17%     708 -> 709
+pirates          pirate_straggler_hunt           13       44% -> 42%     9%     708 -> 707
 
 Rebuilt steps at FACTION 25 nodes: each item switched off and everything after it rebuilt (tree, flux, officers); the full fleet's power against vanilla autofit over that fleet's. Above 1.00 the item helps. Both fleets are measured against the same vanilla fleet because two pipeline fleets fought head to head don't break even at 1.00 even when identical: scaling a mixed fleet by repeating its ships changes its make-up. Elite modifiers only exist at ELITE, so that row compares ELITE builds.
 item                           hegemony tritachyon luddic_chu sindrian_d    persean independen    pirates      all
-range spread                       0.98       0.82       1.08       1.07       0.77       1.13       1.10     0.98
-damage mix                         1.00       0.98       1.00       1.08       1.01       0.95       0.97     1.00
-main family                        1.00       1.00       1.00       1.00       1.00       1.09       1.00     1.01
-shield first                       1.01       0.98       1.07       1.42       0.91       0.98       1.00     1.04
+range spread                       1.03       0.94       0.98       1.07       1.02       0.91       1.00     0.99
+damage mix                         1.00       0.99       0.96       1.00       1.80       0.94       1.00     1.07
+main family                        1.00       1.00       1.00       1.00       1.00       1.00       1.00     1.00
+shield first                       0.85       0.96       0.97       0.90       1.19       0.93       1.02     0.97
 phase zero                         1.00       1.00       1.00       1.00       1.00       1.00       1.00     1.00
-split layer                        0.99       1.00       1.00       1.08       0.85       1.00       1.00     0.99
-grants                             1.05       1.03       1.02       1.13       0.73       1.00       1.08     1.00
-elite modifiers (ELITE 25)         1.01       1.06       1.09       1.38       1.10       0.94       0.95     1.07
-officer repick                     1.06       0.99       1.62       1.67       0.81       1.01       1.27     1.17
-flux balance                       1.03       1.03       1.09       1.00       1.09       1.02       1.05     1.04
-audit                              1.02       1.00       1.00       1.00       1.01       0.96       1.00     1.00
-splashes                           1.00       1.00       1.00       1.00       0.97       1.00       1.04     1.00
+split layer                        0.94       1.00       1.00       1.07       1.13       1.04       1.00     1.03
+grants                             0.94       0.86       0.98       0.95       0.97       1.00       0.97     0.95
+elite modifiers (ELITE 25)         1.18       0.99       1.02       0.83       0.99       0.88       0.93     0.97
+kindred                            0.96       0.78       0.99       0.80       1.08       0.99       1.00     0.94
+variety                            1.01       0.93       0.60       1.05       1.12       1.01       1.06     0.95
+officer repick                     0.99       0.94       1.17       0.74       1.12       0.72       1.36     0.98
+flux balance                       0.90       1.02       1.00       1.04       1.07       1.00       1.08     1.01
+audit                              1.00       1.00       1.00       1.03       1.40       0.98       1.00     1.05
+splashes                           1.00       1.00       1.00       1.00       1.03       1.00       1.00     1.00
 
 Tree OP share sweep at FACTION 25 nodes: power against vanilla autofit (no tree) by the share of the spare OP the tree may charge for nodes (60% is the current setting).
 faction                 0%       30%       60%       90%
-hegemony              1.49      1.72      1.67      1.54
-tritachyon            1.43      1.58      1.20      0.92
-luddic_church         1.19      1.08      1.96      1.66
-sindrian_diktat       2.20      2.43      2.16      1.36
-persean               1.64      1.56      1.23      1.73
-independent           1.37      1.31      1.27      1.15
-pirates               1.46      1.52      1.57      1.51
+hegemony              1.51      1.49      1.49      1.45
+tritachyon            1.37      1.18      0.99      0.94
+luddic_church         1.96      1.20      1.13      1.72
+sindrian_diktat       1.21      1.21      1.24      1.01
+persean               1.72      1.97      1.97      1.61
+independent           1.28      0.93      0.90      0.92
+pirates               1.47      1.53      1.51      1.45
 
 Node count sweep at FACTION: power against vanilla autofit (no tree).
 faction           15 nodes  25 nodes  40 nodes  60 nodes
-hegemony              1.71      1.67      1.74      1.96
-tritachyon            1.20      1.20      1.44      1.49
-luddic_church         1.21      1.96      1.91      1.30
-sindrian_diktat       1.69      2.16      2.32      2.40
-persean               1.42      1.23      2.09      2.49
-independent           1.22      1.27      1.60      1.94
-pirates               1.39      1.57      1.73      2.29
+hegemony              1.44      1.49      1.96      2.33
+tritachyon            0.81      0.99      1.18      1.52
+luddic_church         1.14      1.13      1.76      2.19
+sindrian_diktat       1.15      1.24      1.72      1.65
+persean               1.54      1.97      2.09      2.44
+independent           0.99      0.90      0.94      1.16
+pirates               1.40      1.51      2.10      2.57
 
 Synergy dividend at FACTION default: power against vanilla autofit (no tree) of the whole pipeline and of transplants that pair parts grown apart; dividend is the whole minus the best transplant. A transplanted tree keeps its nodes and node-installed hull mods; grants and officers stay with the fleet that supplies the weapons.
 faction           whole our weapons, tree grown on vanilla's            vanilla weapons, our tree  our fit, no tree, vanilla hull mods  dividend
-hegemony           1.67                                 1.68                                 1.52                                 1.17     -0.01
-tritachyon         1.20                                 1.32                                 1.03                                 0.79     -0.12
-luddic_church      1.96                                 1.15                                 1.03                                 0.95     +0.82
-sindrian_diktat    2.16                                 1.77                                 1.54                                 1.02     +0.39
-persean            1.23                                 1.46                                 1.44                                 1.24     -0.23
-independent        1.27                                 1.38                                 1.61                                 1.00     -0.34
-pirates            1.57                                 1.33                                 1.42                                 1.08     +0.14
+hegemony           1.49                                 1.51                                 1.41                                 0.96     -0.02
+tritachyon         0.99                                 1.36                                 1.13                                 0.63     -0.37
+luddic_church      1.13                                 1.18                                 1.04                                 1.49     -0.36
+sindrian_diktat    1.24                                 1.24                                 1.18                                 0.78     +0.00
+persean            1.97                                 1.78                                 1.11                                 1.09     +0.19
+independent        0.90                                 1.46                                 1.30                                 0.90     -0.55
+pirates            1.51                                 1.28                                 1.48                                 1.01     +0.03
+
+Weapon diversity of the FACTION default fleets (built-in weapons left out). distinct per faction: different weapons across all of the faction's fleets. The other columns are means per fleet: different weapons in one fleet, the share of fitted mounts carrying kindred weapons, the share carrying other weapons the faction doesn't know (splashes), the share from mods, the share of mod weapons with an effect script the paper model doesn't run, and the share of same-hull ship pairs in a fleet with identical weapons.
+faction                   per faction  per fleet   kindred  splashes      mods  scripted  identical
+hegemony                           36       16.6       10%        0%        0%        0%         0%
+tritachyon                         30       13.4        6%        0%        0%        0%        33%
+luddic_church                      31       14.4       12%        0%        0%        0%         0%
+sindrian_diktat                    27       14.6       12%        0%        0%        0%         0%
+persean                            32       15.2       14%        0%        0%        0%       100%
+independent                        54       19.4        1%        0%        0%        0%          -
+pirates                            41       19.0        4%        0%        0%        0%          -
+
+Audit repairs kept in the FACTION default fleets, summed over seeds, by kind (job, role, or weapon swaps for a check)
+hegemony                 {weapons for damage_coverage=1}
+independent              {weapons for anti_fighter=1, weapons for point_defense=1, weapons for range_band=3}
+luddic_church            none
+persean                  {weapons for anti_fighter=2, weapons for point_defense=2}
+pirates                  none
+sindrian_diktat          {weapons for anti_fighter=2, weapons for point_defense=2, weapons for range_band=1}
+tritachyon               {weapons for point_defense=1, weapons for range_band=3}

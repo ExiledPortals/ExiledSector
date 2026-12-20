@@ -14,6 +14,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.TestTrees;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.officer.NpcOfficerFit;
 import exiledsector.skills.npc.officer.NpcOfficerFits;
@@ -127,9 +128,10 @@ class NpcFleetLevellerOfficerTest {
     }
 
     @Test
-    void anOfficerAssignedAfterTheTreeIsFittedToTheBuildOnce() {
+    void anEliteFleetsOfficerAssignedAfterTheTreeIsFittedToTheBuildOnce() {
         FleetMemberAPI member = destroyer(TestPerson.defaultCaptain());
         CampaignFleetAPI fleet = fleetOf(member);
+        fleet.getMemoryWithoutUpdate().set(NpcBuildQuality.MEMORY_KEY, NpcBuildQuality.ELITE.name());
         NpcFleetLeveller.ensure(fleet);
         PersonAPI officer = energyOfficer();
 

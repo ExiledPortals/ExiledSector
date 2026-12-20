@@ -19,6 +19,7 @@ import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
@@ -359,6 +360,7 @@ class NpcOfficersTest {
         CampaignFleetAPI fleet = fleetOf(member, NpcShipJobs.LINE);
         when(fleet.getId()).thenReturn(fleetId);
         fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, routeSeed);
+        fleet.getMemoryWithoutUpdate().set(NpcBuildQuality.MEMORY_KEY, NpcBuildQuality.ELITE.name());
 
         NpcOfficers.fit(fleet, member, treeBuild("bastion", false));
 

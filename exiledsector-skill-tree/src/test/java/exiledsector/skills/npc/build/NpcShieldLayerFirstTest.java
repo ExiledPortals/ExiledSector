@@ -15,7 +15,6 @@ import exiledsector.skills.npc.ship.NpcWeaponShare.WingShares;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.skills.tags.WeaponKind;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -25,6 +24,7 @@ import java.util.Set;
 import static exiledsector.skills.TestTrees.registered;
 import static exiledsector.skills.TestTrees.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class NpcShieldLayerFirstTest {
 
@@ -42,13 +42,12 @@ class NpcShieldLayerFirstTest {
     private static final int SEEDS = 10;
     private static final int NODE_COUNT = 12;
 
-    @BeforeEach
-    void setUp() {
+    private static void registerTree(int pathToHardenedShields) {
         SkillTree.register(TestTrees.unregistered(ROOT, registered(type("root_type", SkillTier.ROOT).build())));
         SkillTree.register(TestTrees.unregistered(SHIELD_NOTABLE_NODE, registered(type("shield_notable", SkillTier.NOTABLE)
                 .tags(List.of("shield")).build()), chain("s", 1)));
         SkillTree.register(TestTrees.unregistered(HARDENED_SHIELDS_NODE, registered(type(NpcShieldLayerFirst.HARDENED_SHIELDS, SkillTier.NOTABLE)
-                .tags(List.of("shield")).build()), chain("h", 2)));
+                .tags(List.of("shield")).build()), chain("h", pathToHardenedShields)));
     }
 
     private static String chain(String prefix, int length) {
@@ -69,6 +68,7 @@ class NpcShieldLayerFirstTest {
 
     @Test
     void aShieldLayerShipTakesHardenedShieldsFirstEvenWhenAnotherShieldNotableIsCloser() {
+        registerTree(2);
         for (long seed = 1; seed <= SEEDS; seed++) {
             List<String> picks = shieldLayerPicks(SHIELDED_FRIGATE, seed);
 
@@ -78,8 +78,20 @@ class NpcShieldLayerFirstTest {
 
     @Test
     void aShieldlessShipTakesNoShieldLayerNodes() {
+        registerTree(2);
         for (long seed = 1; seed <= SEEDS; seed++) {
             assertEquals(List.of(), shieldLayerPicks(SHIELDLESS_FRIGATE, seed), "seed " + seed);
+        }
+    }
+
+    @Test
+    void hardenedShieldsFartherThanTheShieldLayersShareOfTheBudgetGivesWayToACloserShieldNode() {
+        registerTree(4);
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            List<String> picks = shieldLayerPicks(SHIELDED_FRIGATE, seed);
+
+            assertEquals(SHIELD_NOTABLE_NODE, picks.isEmpty() ? null : picks.get(0), "seed " + seed + ": " + picks);
+            assertFalse(picks.contains(HARDENED_SHIELDS_NODE), "seed " + seed + ": " + picks);
         }
     }
 }
