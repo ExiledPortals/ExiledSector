@@ -212,6 +212,17 @@ public final class UiReflection {
         return fields;
     }
 
+    public static List<DeclaredField> staticFields(Class<?> type) throws Throwable {
+        List<DeclaredField> fields = new ArrayList<>();
+        for (Object candidate : (Object[]) GET_DECLARED_FIELDS.invoke(type)) {
+            int modifiers = (int) FIELD_MODIFIERS.invoke(candidate);
+            if ((modifiers & STATIC_MODIFIER) != 0) {
+                fields.add(new DeclaredField(type, (String) FIELD_NAME.invoke(candidate), (Class<?>) FIELD_TYPE.invoke(candidate), modifiers));
+            }
+        }
+        return fields;
+    }
+
     static float[] declaredFloats(Object target) throws Throwable {
         if (target == null) return new float[0];
         List<Float> values = new ArrayList<>();

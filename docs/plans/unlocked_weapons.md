@@ -27,7 +27,7 @@ Status: approved 2026-12-20, being built on the `unlocked-weapons` branch.
 
 ## How a wrapped weapon exists in the game
 
-The engine identifies a weapon only by its spec id, in cargo and in variants alike, and has nowhere to hang per-instance data. So each unlocked weapon gets its own weapon spec: a copy of the base weapon's spec registered under a private id (`SettingsAPI.putSpec`, in the API since 0.98a-RC8; `BaseWeaponSpec.clone()` is public). From then on vanilla does all the handling:
+The engine identifies a weapon only by its spec id, in cargo and in variants alike, and has nowhere to hang per-instance data. So each unlocked weapon gets its own weapon spec: a copy of the base weapon's spec registered under a private id in the game's weapon table (`BaseWeaponSpec.clone()` is public; `SettingsAPI.putSpec` turned out not to reach weapons, see Engine findings). From then on vanilla does all the handling:
 
 - A slot holding it is an ordinary variant entry, so combat, the fleet screen, stripping and ship storage work with no code of ours.
 - Wherever it does appear as a cargo stack (while the refit picker shows the unlocked list) it is a stack of one that can never merge, because no other weapon shares its id.
@@ -48,18 +48,31 @@ Considered and rejected: keeping the weapon as a special item in the mod's stora
 
 ### What the spec copy can and cannot carry
 
-- `clone()` is likely shallow. What it shares with the base weapon (the projectile spec and the derived stats are the suspects) is found by decompiling before any modifier is written. Anything shared is copied too, or the modifier that needs it runs as a combat listener instead.
+- `clone()` is shallow (see Engine findings). The tag set, the derived stats and the projectile spec it shares with the base weapon are copied too, so editing any of them on the copy leaves the base weapon alone.
 - The id field is a private obfuscated string; it is set by reflection and verified through `getWeaponId()`. A failure disables the family through `InjectionGuard` and drops nothing.
 - Other mods' scripts that compare weapon ids (a hull mod that buffs one named weapon, MagicLib tables keyed by id) will not recognise the copy. Scripts attached through the spec (every-frame and on-hit classes) are copied and keep working. A mergeable `unlocked_weapon_exclusions.csv` lists weapon ids that must never be wrapped, and weapons with the SYSTEM hint, decorative weapons and `no_drop` weapons are never wrapped.
-- Variants the player saves from the refit screen can name a private id. How the game loads a saved variant file naming an unknown or later-registered id is checked by decompiling the variant loader; if it rejects the file, saving strips private ids from the saved copy.
+- Variants the player saves from the refit screen can name a private id. They need no stripping (see Engine findings).
 
+### Engine findings (step 1)
+
+Decompiled from 0.98.5a-RC10 and checked against 0.98a-RC8, which has the same structure under other obfuscated names.
+
+- `BaseWeaponSpec.clone()` calls `Object.clone()` and then copies only the six fire offset and angle lists (the `Vector2f` entries inside stay shared, and nothing writes to them) and the two hint `EnumSet`s. Shared with the base weapon: the tag set (`addTag` on a plain clone tags the base weapon too), the derived stats object (DPS, flux per damage, burst and the other numbers the tooltip prints, computed once at load and never again; it also points back at its spec) and the cached autofit category. The projectile subclass deep-copies its muzzle flash and smoke specs but shares the projectile or missile spec, whose own public `clone()` copies its damage and explosion specs. The beam subclass copies its collision class set. `WeaponSpecCopier` replaces the tag set, the derived stats (with the back-pointer moved to the copy) and the projectile spec on every copy.
+- The id is a private `String` field set only by the constructor. The copier finds the field holding the very same string object as `getWeaponId()`, writes the new id, keeps it only if `getWeaponId()` then returns it, and otherwise restores the field and tries the next.
+- `SettingsAPI.putSpec` puts into a generic per-class table that weapon lookups never read: `getWeaponSpec`, `getAllWeaponSpecs`, variants and cargo stacks all go through the weapon table class `com.fs.starfarer.loading.Q` (the same class name in RC8 and RC10, other method names). `GameWeaponSpecRegistry` writes the private copy into that class's static id-to-spec map, found as the static map that holds the first weapon spec under its own id. If the class or the map is missing the family disables itself through `InjectionGuard`.
+- An unknown weapon id in a cargo stack throws while the save is read, because `CargoItemStack.readResolve` looks the spec up. A variant naming one loads, then throws at the first spec lookup (OP cost, stats, combat). So the index registering at `onApplicationLoad` is required, not a precaution.
+- Variants saved from the refit screen during a campaign go into the save (`SavedVariantData`), which the index covers. Mission variant files in `saves/missions` are read at application load inside a try block that logs and skips any variant naming an unknown weapon, so no stripping is needed.
+- `getAllWeaponSpecs` skips weapons with the SYSTEM hint or type but would list a private copy, and `getActuallyAllWeaponSpecs` lists everything, so the hiding tags are needed.
+- Tooltip: `CargoTooltipFactory` prints `getCustomPrimary()` after the primary stats grid with a 10 pixel gap, wrapped to the tooltip width, in the default text colour with one highlight colour (`Misc.getHighlightColor()`) for every highlight; the highlights are `getCustomPrimaryHL()` split on `|` and trimmed, and `setCustomPrimaryHL` turns `{x}` into a multiplication sign. The custom ancillary text renders the same way below the "Ancillary data" heading. Both pass through `String.format`, so `%` must be written `%%`. The DPS and flux lines read `getDerivedStats()`, so a spec modifier that changes damage, fire rate or flux cost must update the copy's derived stats too.
+- Guided: the HEATSEEKER hint is on only 2 vanilla weapons. The turning test is a missile whose projectile spec is a `MissileSpecAPI` whose hull's engine spec has `getMaxTurnRate() > 0` and whose `getManeuverabilityDisplayName()` is not "None"; rockets, bombs and mines report "None" even where a turn rate is set (the Hammer family has 30). Every member used is in RC8. The display name is English text, so a translation mod could change it; step 4 decides whether to keep that part.
+- Common files: one `writeTextFileToCommon` call takes at most 1,048,576 characters, and a session at most 524,288,000 in all. The index rolls over at 1,000,000 characters.
 ## Item family
 
 - A new `ItemType.WEAPON` and `ModifierScope.WEAPON`, with the item class, support, definitions, store and effects in `exiledsector.items.weapon` in the Star Charts module. Tests mirror the package.
 - Definitions are registered as an own type (`ItemDefinitions.registerOwnType`): one for common, one for rare, and one per unique from `unique_weapons.csv` (id, name, base weapon id, description, `lines`, sources, drop weight). Rarity is the definition, so `AffixLayout.rarityFor`'s count rule never applies; the support returns the limits for its definition (1 or 2 a side).
 - A unique whose base weapon isn't installed is not registered and never drops. The first uniques are all vanilla weapons, so this only matters later.
-- The icon is the base weapon's own sprite inside the family's rarity border, drawn by the item plugin through `ItemIconLooks` (`ownLook`) wherever items are drawn.
-- The record adds `baseWeaponId` and `weaponUid` to the `Item` fields. Save alias `exiledSector.UnlockedWeapon`.
+- The icon is the base weapon's own turret sprite inside the family's rarity border. The record returns that sprite as its `iconPath()`, so the default rarity look draws it wherever items are drawn, with no `ItemIconLooks` of its own.
+- The record adds `baseWeaponId`, `weaponUid` and `mountedOnShipId` (the ship it was last found on, which tells a sold ship from a lost one) to the `Item` fields. Save alias `exiledSector.UnlockedWeapon`.
 - Modifiers resolve through their own `ModifierEffects` (`ItemEffects.register`), as star charts do with `ChartEffects`.
 - Data rules (`ItemDataRules`), icon looks and the codex modifier table are registered from the Star Charts domain like the star chart family's.
 - Custody follows hull items: a sold or scuttled ship returns its unlocked weapons to storage and its slots are cleared, a lost ship that isn't recovered destroys them, a recovered ship keeps them. A `ShipCustody` from the Star Charts domain does this from the variant's weapon ids.
@@ -288,9 +301,9 @@ Considered and rejected: filtering inside vanilla's filter step with a PatchLib 
 
 ## Steps
 
-1. [ ] Engine groundwork by decompile: what `BaseWeaponSpec.clone()` shares, the id field, how saved variant files and cargo react to an unknown weapon id, how the custom text block renders.
-2. [ ] Private specs: copy, register, reset and rebuild; the common index; the tags that keep them out of the codex and markets; the exclusion list.
-3. [ ] The item family: type, scope, record, store, definitions, data rules, save alias, custody, switch-off behaviour, the bordered weapon icon.
+1. [x] Engine groundwork by decompile: what `BaseWeaponSpec.clone()` shares, the id field, how saved variant files and cargo react to an unknown weapon id, how the custom text block renders. Recorded under Engine findings.
+2. [x] Private specs: copy, register, reset and rebuild; the common index; the tags that keep them out of the codex and markets; the exclusion list. In `exiledsector.items.weapon` (Star Charts module): `WeaponSpecCopier` and `SpecFields` copy, `GameWeaponSpecRegistry` registers, `UnlockedWeaponSpecs` holds the private ids, the hiding tags, `register`, `track` and `rebuild` (spec modifiers are `WeaponSpecEffect`s resolved through `UnlockedWeaponEffects`, which lists none yet), `UnlockedWeaponIndex` the common index, `UnlockedWeaponEligibility` the never-wrapped rules and `data/config/exiledSector/unlocked_weapon_exclusions.csv`.
+3. [x] The item family: type, scope, record, store, definitions, data rules, save alias, custody, switch-off behaviour, the bordered weapon icon. `ItemType.WEAPON` and `ModifierScope.WEAPON` (id `unlocked_weapon`); `UnlockedWeapon`, `UnlockedWeaponSupport` (fixed rarity and limits per definition through the new `ItemTypeSupport.fixedRarity` and per-definition `affixLimits`), `UnlockedWeaponDefinitions` with `data/config/exiledSector/unique_weapons.csv` (header only), `UnlockedWeaponDataRules`, `UnlockedWeaponCustody` (through the new `ShipCustody.reconcileFittings` and `hostShipId`), `UnlockedWeaponTokens` (the cargo absorber), `UnlockedWeapons` (wiring and the `add` entry point for drops), all wired from `StarChartsDomain`.
 4. [ ] The pool and size values: the per-size row format, the `requires` column with its conditions and data rule, the `canRoll` check.
 5. [ ] Spec modifiers with the tooltip text block.
 6. [ ] Combat modifiers and the per-ship effect source.

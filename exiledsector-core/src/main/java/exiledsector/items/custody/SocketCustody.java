@@ -101,7 +101,11 @@ public final class SocketCustody {
         }
         Map<String, ShipPlace> placesById = ownedShipPlaces();
         CargoAPI refundCargo = PlayerFleet.cargoOrNull();
-        Set<String> lostForGood = reconcile(ShipSkillDataManager.all(), placesById.keySet(), lostInCombat(), ItemStore.get(),
+        Set<String> lostShipIds = lostInCombat();
+        for (ShipCustody custody : custodies()) {
+            custody.reconcileFittings(placesById, lostShipIds, ItemStore.get());
+        }
+        Set<String> lostForGood = reconcile(ShipSkillDataManager.all(), placesById.keySet(), lostShipIds, ItemStore.get(),
                 refundedCharge -> refundedCharge.refundTo(refundCargo));
         if (!lostForGood.isEmpty()) {
             forget(lostForGood);
@@ -133,7 +137,17 @@ public final class SocketCustody {
                 return true;
             }
         }
-        return false;
+        return fittedShipId(item) != null;
+    }
+
+    private static String fittedShipId(Item item) {
+        for (ShipCustody custody : custodies()) {
+            String hostShipId = custody.hostShipId(item);
+            if (hostShipId != null) {
+                return hostShipId;
+            }
+        }
+        return null;
     }
 
     public static void markHostsChanged(Item item) {
@@ -210,11 +224,12 @@ public final class SocketCustody {
         Map<String, Installation> installations = installations(ShipSkillDataManager.all());
         return item -> {
             Installation installation = installations.get(item.id());
-            if (installation == null) {
+            String hostShipId = installation == null ? fittedShipId(item) : installation.shipId();
+            if (hostShipId == null) {
                 return null;
             }
-            FleetMemberAPI ownerMember = ownedShipsById.get(installation.shipId());
-            return ownerMember == null ? installation.shipId() : ownerMember.getShipName();
+            FleetMemberAPI ownerMember = ownedShipsById.get(hostShipId);
+            return ownerMember == null ? hostShipId : ownerMember.getShipName();
         };
     }
 

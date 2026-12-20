@@ -1,5 +1,6 @@
 {
     "chart.system.name": "测绘星域",
+    "unlockedWeapon.storage.mounted": "已装配于{ship}。",
     "chart.wormhole.outer.name": "虫洞",
     "chart.wormhole.inner.name": "出口虫洞",
     "chart.wormhole.dialog.outer.description": "虫洞稳稳锁定在星图坐标上，另一端固定在一个没有跳跃点的星系。尽管如此，你的领航员仍紧盯着力场读数。",
@@ -968,6 +969,8 @@
     "chart.atlas.blocked.gateway_tier_limit.perfected": "你的虫洞门户只能容纳最高10级的星图。",
     "socketable.star_chart.name": "星图",
     "socketable.star_chart.description": "这张星图记载着通往外缘某个星系的坐标。在你的殖民地建造虫洞门户即可开启它。",
+    "socketable.unlocked_weapon_common.name": "DRM解锁武器",
+    "socketable.unlocked_weapon_rare.name": "DRM解锁武器",
     "settings.starCharts.header": "星图",
     "settings.tab.starCharts": "星图",
     "settings.starCharts.enabled.name": "启用",

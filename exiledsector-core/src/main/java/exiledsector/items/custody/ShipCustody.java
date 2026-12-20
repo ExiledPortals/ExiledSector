@@ -6,6 +6,7 @@ import exiledsector.skills.ShipSkillData;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public interface ShipCustody {
 
@@ -27,5 +28,12 @@ public interface ShipCustody {
     }
 
     default void enforceLimits(Map<String, ShipSkillData> shipDataById, ItemStore store) {
+    }
+
+    default void reconcileFittings(Map<String, ShipPlace> placesById, Set<String> lostInCombat, ItemStore store) {
+    }
+
+    default String hostShipId(Item item) {
+        return null;
     }
 }

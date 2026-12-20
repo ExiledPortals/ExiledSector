@@ -91,7 +91,7 @@ public final class StarChart extends Item {
         }
 
         @Override
-        public AffixLayout.Limits affixLimits() {
+        public AffixLayout.Limits affixLimits(ItemDefinition definition) {
             return AFFIX_LIMITS;
         }
     };

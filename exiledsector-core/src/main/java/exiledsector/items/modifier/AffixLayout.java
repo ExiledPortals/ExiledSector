@@ -47,16 +47,20 @@ public final class AffixLayout {
     }
 
     public static Limits limits(ItemDefinition definition) {
-        return ItemTypes.supportOf(definition).affixLimits();
+        return ItemTypes.supportOf(definition).affixLimits(definition);
     }
 
     public static Limits dropLimits(ItemDefinition definition) {
-        return ItemTypes.supportOf(definition).dropLimits();
+        return ItemTypes.supportOf(definition).dropLimits(definition);
     }
 
     public static ItemRarity rarityFor(ItemDefinition definition, int modifierCount) {
         if (definition != null && definition.hasUniqueRarity()) {
             return ItemRarity.UNIQUE;
+        }
+        ItemRarity fixedRarity = ItemTypes.supportOf(definition).fixedRarity(definition);
+        if (fixedRarity != null) {
+            return fixedRarity;
         }
         int commonMaxModifiers = limits(definition).commonMaxModifiers();
         return modifierCount <= commonMaxModifiers ? ItemRarity.COMMON : ItemRarity.RARE;
