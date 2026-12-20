@@ -194,8 +194,6 @@
     "settings.crafting.header": "Crafting",
     "settings.hullItems.itemAnimations.name": "Item Animations",
     "settings.hullItems.itemAnimations.tooltip": "How hull items and nanoswarms look in cargo. Full adds glows and sparks, Calm keeps a steady glow and Off shows plain icons.",
-    "settings.arachnophobiaMode.name": "Arachnophobia Mode",
-    "settings.arachnophobiaMode.tooltip": "Shows nanoswarms with their old icons instead of spiders.",
     "settings.showTutorials.name": "Show Tutorials",
     "settings.showTutorials.tooltip": "Shows a short walkthrough the first time you open a screen. Each one shows once across all your saves.",
     "ui.tutorial.next": "Next",

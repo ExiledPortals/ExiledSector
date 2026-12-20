@@ -4,7 +4,5 @@ public enum SwarmMotion {
     NONE,
     SLURRY,
     ORBIT,
-    FERAL,
-    REPLICATING,
     CONTAINED
 }

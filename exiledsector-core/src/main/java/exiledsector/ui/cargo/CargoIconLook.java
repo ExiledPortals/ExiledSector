@@ -51,7 +51,11 @@ public record CargoIconLook(Color color, float glow, boolean framed, boolean rin
     }
 
     public static CargoIconLook withArt(Color color, IconArt art) {
-        return new CargoIconLook(color, 0f, true, false, false, false, false, false, false, null, SwarmMotion.NONE, art);
+        return withArt(color, 0f, art);
+    }
+
+    public static CargoIconLook withArt(Color color, float glow, IconArt art) {
+        return new CargoIconLook(color, glow, true, false, false, false, false, false, false, null, SwarmMotion.NONE, art);
     }
 
     public static CargoIconLook refracting(Color color, float glow) {

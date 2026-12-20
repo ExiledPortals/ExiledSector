@@ -82,14 +82,15 @@ class CargoIconFxTest {
     }
 
     @Test
-    void feedstockAnimatesLikeAugmentationInItsOwnColour() {
+    void feedstockAnimatesLikeACommonMaterialInItsOwnColour() {
         CargoIconLook feedstock = CargoIconLooks.forMaterial(ItemDisassembly.FEEDSTOCK_ITEM_ID);
-        CargoIconLook augmentation = CargoIconLooks.forMaterial(Nanoswarm.AUGMENTATION.itemId());
+        CargoIconLook common = CargoIconLooks.forMaterial(MaterialTier.COMMON, feedstock.color());
 
-        assertEquals(augmentation.glow(), feedstock.glow());
-        assertEquals(augmentation.swarm(), feedstock.swarm());
-        assertEquals(augmentation.rings(), feedstock.rings());
-        assertEquals(augmentation.prismatic(), feedstock.prismatic());
+        assertEquals(common.glow(), feedstock.glow());
+        assertEquals(SwarmMotion.ORBIT, feedstock.swarm());
+        assertEquals(common.rings(), feedstock.rings());
+        assertEquals(common.prismatic(), feedstock.prismatic());
+        assertNull(feedstock.art());
         assertEquals(MaterialItems.color(ItemDisassembly.FEEDSTOCK_ITEM_ID), feedstock.color());
     }
 
@@ -97,9 +98,6 @@ class CargoIconFxTest {
     void eachMaterialGetsItsOwnSwarmMotion() {
         assertEquals(SwarmMotion.ORBIT, CargoIconLooks.swarmFor(ItemDisassembly.FEEDSTOCK_ITEM_ID));
         assertEquals(SwarmMotion.SLURRY, CargoIconLooks.swarmFor("unknown_material"));
-        assertEquals(SwarmMotion.ORBIT, CargoIconLooks.swarmFor(Nanoswarm.AUGMENTATION.itemId()));
-        assertEquals(SwarmMotion.FERAL, CargoIconLooks.swarmFor(Nanoswarm.CORRUPTION.itemId()));
-        assertEquals(SwarmMotion.REPLICATING, CargoIconLooks.swarmFor(Nanoswarm.REPLICATION.itemId()));
         assertEquals(SwarmMotion.CONTAINED, CargoIconLooks.swarmFor(CraftingInhibitor.PREFIX.itemId()));
         assertEquals(SwarmMotion.NONE, CargoIconLook.outlined(Color.WHITE).swarm(), "hull items have no swarm");
     }

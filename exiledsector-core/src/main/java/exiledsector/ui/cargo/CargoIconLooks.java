@@ -7,7 +7,6 @@ import exiledsector.items.HullItemType;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
-import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.crafting.material.MaterialTier;
 import exiledsector.items.crafting.material.Nanoswarm;
@@ -29,21 +28,33 @@ public final class CargoIconLooks {
         if (domainLook != null) {
             return domainLook;
         }
-        return forMaterial(MaterialItems.tier(itemId), MaterialItems.color(itemId)).withSwarm(swarmFor(itemId));
+        CargoIconLook tierLook = forMaterial(MaterialItems.tier(itemId), MaterialItems.color(itemId));
+        Nanoswarm nanoswarm = Nanoswarm.byItemId(itemId);
+        if (nanoswarm != null) {
+            return CargoIconLook.withArt(tierLook.color(), tierLook.glow(), new CanisterLook(nanoswarm.tier(), nanitesFor(nanoswarm)));
+        }
+        return tierLook.withSwarm(swarmFor(itemId));
+    }
+
+    static CanisterNanites nanitesFor(Nanoswarm nanoswarm) {
+        return switch (nanoswarm) {
+            case CORRUPTION -> CanisterNanites.FERAL;
+            case REPLICATION -> CanisterNanites.SPLITTING;
+            case METAMORPH -> CanisterNanites.SHIFTING;
+            case IMMUTABLE -> CanisterNanites.FROZEN;
+            case RESHAPING -> CanisterNanites.SWIRLING;
+            default -> CanisterNanites.RISING;
+        };
     }
 
     static SwarmMotion swarmFor(String itemId) {
         if (CraftingInhibitor.byItemId(itemId) != null) {
             return SwarmMotion.CONTAINED;
         }
-        CraftingMaterialFamily craftingItem = CraftingMaterialFamilies.byItemId(itemId);
-        if (craftingItem == null) {
-            return ItemDisassembly.FEEDSTOCK_ITEM_ID.equals(itemId) ? SwarmMotion.ORBIT : SwarmMotion.SLURRY;
+        if (CraftingMaterialFamilies.byItemId(itemId) != null || ItemDisassembly.FEEDSTOCK_ITEM_ID.equals(itemId)) {
+            return SwarmMotion.ORBIT;
         }
-        if (craftingItem == Nanoswarm.CORRUPTION) {
-            return SwarmMotion.FERAL;
-        }
-        return craftingItem == Nanoswarm.REPLICATION ? SwarmMotion.REPLICATING : SwarmMotion.ORBIT;
+        return SwarmMotion.SLURRY;
     }
 
     public static CargoIconLook forMaterial(MaterialTier tier, Color color) {

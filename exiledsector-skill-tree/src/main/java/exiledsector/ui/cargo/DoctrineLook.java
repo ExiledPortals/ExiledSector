@@ -10,7 +10,7 @@ public record DoctrineLook(DoctrineScreen screen, String factionId, String emble
 
     @Override
     public void render(SpriteCache sprites, String iconPath, CargoIconLook look, float x, float y, float w, float h, float alphaMult,
-                       int phaseSeed) {
+                       int phaseSeed, float burstAge) {
         DoctrineIconFx.render(this, sprites, iconPath, look, x, y, w, h, alphaMult, phaseSeed);
     }
 }

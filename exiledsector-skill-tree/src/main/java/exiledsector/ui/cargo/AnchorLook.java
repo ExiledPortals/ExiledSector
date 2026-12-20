@@ -13,7 +13,7 @@ public record AnchorLook(String crestFactionId) implements IconArt {
 
     @Override
     public void render(SpriteCache sprites, String iconPath, CargoIconLook look, float x, float y, float w, float h, float alphaMult,
-                       int phaseSeed) {
+                       int phaseSeed, float burstAge) {
         AnchorIconFx.render(this, sprites, iconPath, look, x, y, w, h, alphaMult, phaseSeed);
     }
 }

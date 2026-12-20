@@ -129,7 +129,7 @@ public final class MaterialItems {
     public static String iconPath(String itemId) {
         SpecialItemSpecAPI spec = spec(itemId);
         String params = spec == null ? null : spec.getParams();
-        return params == null || params.isBlank() ? null : ArachnophobiaMode.iconPath(itemId, params.trim());
+        return params == null || params.isBlank() ? null : params.trim();
     }
 
     public static String loadedIconPath(String itemId) {

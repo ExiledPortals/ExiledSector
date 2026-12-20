@@ -1,11 +1,6 @@
 package exiledsector.data;
 
 import exiledsector.ProjectFiles;
-import exiledsector.items.crafting.material.ArachnophobiaMode;
-import exiledsector.items.crafting.material.Nanoswarm;
-import exiledsector.testkit.TestGame;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -13,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,7 +28,6 @@ class GraphicsDataTest {
     private static final Pattern SOURCE_ART_IMAGE = Pattern.compile("\\bart/[A-Za-z0-9_\\-./ ]+\\.(?:png|jpg|gif)");
     private static final Set<String> DATA_EXTENSIONS = Set.of(".json", ".csv", ".faction");
     private static final Set<String> SHIPPED_GRAPHICS_FOLDERS = Set.of("exiledSector", "fonts");
-    private static final String SPECIAL_ITEMS = "data/campaign/special_items.csv";
 
     @Test
     void everyImageTheModReferencesUnderItsOwnFoldersExists() throws IOException {
@@ -69,30 +62,6 @@ class GraphicsDataTest {
 
         assertTrue(prefixes > 0, "expected prefix-built image paths such as the refit schematic icons");
         assertEquals(Set.of(), unmatched);
-    }
-
-    @Test
-    void everyNanoswarmHasAnArachnophobiaIcon() throws Exception {
-        Map<String, String> iconsByItemId = new HashMap<>();
-        JSONArray rows = ProjectFiles.csvRows(SPECIAL_ITEMS);
-        for (int index = 0; index < rows.length(); index++) {
-            JSONObject row = rows.getJSONObject(index);
-            iconsByItemId.put(row.optString("id", "").trim(), row.optString("plugin params", "").trim());
-        }
-        List<String> violations = new ArrayList<>();
-        try (TestGame game = TestGame.open()) {
-            game.luna().set(ArachnophobiaMode.FIELD_ID, true);
-            ArachnophobiaMode.reloadSettings();
-            for (Nanoswarm nanoswarm : Nanoswarm.values()) {
-                String spiderIcon = iconsByItemId.get(nanoswarm.itemId());
-                String oldIcon = spiderIcon == null ? null : ArachnophobiaMode.iconPath(nanoswarm.itemId(), spiderIcon);
-                if (oldIcon == null || !Files.isRegularFile(ProjectFiles.gameFile(oldIcon))) {
-                    violations.add(nanoswarm.itemId() + " needs " + oldIcon);
-                }
-            }
-        }
-
-        assertEquals(List.of(), violations);
     }
 
     @Test

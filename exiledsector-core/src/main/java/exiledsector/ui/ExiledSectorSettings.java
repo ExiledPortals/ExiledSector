@@ -13,7 +13,6 @@ import exiledsector.skills.skilleffect.aura.AuraVisuals;
 import exiledsector.skills.skilleffect.onhit.MaxRefractionCountConfig;
 import exiledsector.compat.SalvageSiteCompat;
 import exiledsector.domain.ExiledSectorDomain;
-import exiledsector.items.crafting.material.ArachnophobiaMode;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.ui.cargo.ItemAnimationSetting;
 import exiledsector.ui.combat.AutopilotByDefaultPlugin;
@@ -61,8 +60,6 @@ public final class ExiledSectorSettings {
         ModSettingsListener.onReload(DiminishingReturns.class, DiminishingReturns::reloadSettings);
         ModSettingsListener.onReload(ItemAnimationSetting.class, ItemAnimationSetting::reloadSettings);
         ItemAnimationSetting.reloadSettings();
-        ModSettingsListener.onReload(ArachnophobiaMode.class, ArachnophobiaMode::reloadSettings);
-        ArachnophobiaMode.reloadSettings();
         ModSettingsListener.onReload(ModSounds.class, ModSounds::reloadSettings);
         ModSounds.reloadSettings();
         ModSettingsListener.onReload(TooltipTextSize.class, TooltipTextSize::reloadSettings);
@@ -85,7 +82,6 @@ public final class ExiledSectorSettings {
         mainPage.booleanSetting(TooltipTextSize.LARGE_FIELD_ID, "settings.largeTooltipText", TooltipTextSize.DEFAULT_LARGE);
         mainPage.radioSetting(ItemAnimationSetting.FIELD_ID, "settings.hullItems.itemAnimations", ItemAnimationSetting.FULL,
                 ItemAnimationSetting.OPTIONS);
-        mainPage.booleanSetting(ArachnophobiaMode.FIELD_ID, "settings.arachnophobiaMode", ArachnophobiaMode.DEFAULT_ENABLED);
         mainPage.booleanSetting(TutorialsSeen.SHOW_FIELD_ID, "settings.showTutorials", TutorialsSeen.DEFAULT_SHOW);
     }
 

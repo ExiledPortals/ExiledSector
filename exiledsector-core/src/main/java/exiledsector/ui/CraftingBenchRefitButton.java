@@ -3,8 +3,6 @@ package exiledsector.ui;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import exiledsector.items.crafting.material.ArachnophobiaMode;
-import exiledsector.items.crafting.material.Nanoswarm;
 import lunalib.lunaRefit.LunaRefitManager;
 
 public class CraftingBenchRefitButton extends FullScreenRefitButton {
@@ -27,7 +25,7 @@ public class CraftingBenchRefitButton extends FullScreenRefitButton {
 
     @Override
     protected String iconPath() {
-        return ArachnophobiaMode.iconPath(Nanoswarm.AUGMENTATION.itemId(), ICON_PATH);
+        return ICON_PATH;
     }
 
     @Override

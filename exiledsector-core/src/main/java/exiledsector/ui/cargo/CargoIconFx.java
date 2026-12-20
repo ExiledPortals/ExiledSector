@@ -60,12 +60,7 @@ public final class CargoIconFx {
     private static final float SPECK_SIZE = 1.1f;
     private static final float SPECK_ALPHA = 0.85f;
     private static final float ORBIT_SQUASH = 0.85f;
-    private static final float FERAL_JITTER_SECONDS = 0.07f;
-    private static final float FERAL_LIFE_SECONDS = 0.6f;
-    private static final float FERAL_DEATH_CHANCE = 0.25f;
-    private static final float FERAL_JITTER = 0.08f;
-    private static final float SPLIT_RATE = 0.4f;
-    private static final float SPLIT_DISTANCE = 0.09f;
+    private static final float SPECK_WHITE_MIX = 0.5f;
     private static final int SLURRY_BUBBLES = 8;
     private static final float SLURRY_RISE_SECONDS = 3.5f;
     private static final float SLURRY_SIZE = 1.3f;
@@ -87,7 +82,7 @@ public final class CargoIconFx {
     public static void render(SpriteCache sprites, String iconPath, CargoIconLook look, float x, float y, float w, float h,
                               float alphaMult, float glowMult, int phaseSeed, float burstAge) {
         if (look != null && look.art() != null) {
-            look.art().render(sprites, iconPath, look, x, y, w, h, alphaMult, phaseSeed);
+            look.art().render(sprites, iconPath, look, x, y, w, h, alphaMult, phaseSeed, burstAge);
             return;
         }
         ItemAnimationSetting.Mode mode = ItemAnimationSetting.mode();
@@ -278,10 +273,9 @@ public final class CargoIconFx {
 
     private static void drawSwarm(CargoIconLook look, float cx, float cy, float iconHalf, float t, int phaseSeed, float alphaMult) {
         Color color = look.color();
-        float whiteMix = look.swarm() == SwarmMotion.FERAL ? 0.2f : 0.5f;
-        float red = color.getRed() / 255f * (1f - whiteMix) + whiteMix;
-        float green = color.getGreen() / 255f * (1f - whiteMix) + whiteMix;
-        float blue = color.getBlue() / 255f * (1f - whiteMix) + whiteMix;
+        float red = color.getRed() / 255f * (1f - SPECK_WHITE_MIX) + SPECK_WHITE_MIX;
+        float green = color.getGreen() / 255f * (1f - SPECK_WHITE_MIX) + SPECK_WHITE_MIX;
+        float blue = color.getBlue() / 255f * (1f - SPECK_WHITE_MIX) + SPECK_WHITE_MIX;
         GL11.glBegin(GL11.GL_QUADS);
         switch (look.swarm()) {
             case SLURRY -> drawSlurry(cx, cy, iconHalf, t, phaseSeed, alphaMult);
@@ -293,11 +287,8 @@ public final class CargoIconFx {
 
     private static void drawOrbiting(CargoIconLook look, float cx, float cy, float iconHalf, float t, int phaseSeed, float red, float green,
                                      float blue, float alphaMult) {
-        SwarmMotion motion = look.swarm();
         int count = speckCount(look);
         float speed = swarmSpeed(look);
-        int jitterStep = (int) (t / FERAL_JITTER_SECONDS);
-        int lifeStep = (int) (t / FERAL_LIFE_SECONDS);
         for (int index = 0; index < count; index++) {
             float radius = iconHalf * (0.18f + 0.5f * Seeds.splitMixUnit(phaseSeed, 41, index));
             float direction = Seeds.splitMixUnit(phaseSeed, 47, index) < 0.5f ? -1f : 1f;
@@ -308,23 +299,6 @@ public final class CargoIconFx {
             float speckX = cx + (float) Math.cos(angle) * radius * wobble;
             float speckY = cy + (float) Math.sin(angle) * radius * wobble * ORBIT_SQUASH;
             float alpha = (0.55f + 0.45f * (float) Math.sin(t * 3.1f + phase * 2f)) * SPECK_ALPHA * alphaMult;
-            if (motion == SwarmMotion.FERAL) {
-                if (Seeds.splitMixUnit(phaseSeed, 67 + index, lifeStep) < FERAL_DEATH_CHANCE) {
-                    continue;
-                }
-                speckX += (Seeds.splitMixUnit(phaseSeed, 61 + index, jitterStep) * 2f - 1f) * iconHalf * FERAL_JITTER;
-                speckY += (Seeds.splitMixUnit(phaseSeed, 63 + index, jitterStep) * 2f - 1f) * iconHalf * FERAL_JITTER;
-                alpha = (0.35f + 0.65f * Seeds.splitMixUnit(phaseSeed, 71 + index, jitterStep)) * SPECK_ALPHA * alphaMult;
-            }
-            if (motion == SwarmMotion.REPLICATING) {
-                float splitCycle = (t * SPLIT_RATE + Seeds.splitMixUnit(phaseSeed, 59, index)) % 1f;
-                float separation = (float) Math.sin(splitCycle * Math.PI) * iconHalf * SPLIT_DISTANCE;
-                float offsetX = -(float) Math.sin(angle) * separation;
-                float offsetY = (float) Math.cos(angle) * separation;
-                speck(speckX + offsetX, speckY + offsetY, SPECK_SIZE, red, green, blue, alpha);
-                speck(speckX - offsetX, speckY - offsetY, SPECK_SIZE, red, green, blue, alpha);
-                continue;
-            }
             speck(speckX, speckY, SPECK_SIZE, red, green, blue, alpha);
         }
     }

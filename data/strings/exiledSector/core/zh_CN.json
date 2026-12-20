@@ -700,8 +700,6 @@
     "settings.crafting.header": "制作",
     "settings.hullItems.itemAnimations.name": "物品动画",
     "settings.hullItems.itemAnimations.tooltip": "船体物品和纳米群在货舱中的显示方式。完整加入光晕和火花，平静只保留稳定的光晕，关闭则显示普通图标。",
-    "settings.arachnophobiaMode.name": "蜘蛛恐惧症模式",
-    "settings.arachnophobiaMode.tooltip": "纳米群改用旧图标显示，不再显示为蜘蛛。",
     "settings.showTutorials.name": "显示教程",
     "settings.showTutorials.tooltip": "首次打开某个界面时显示简短的引导。每个教程在你的所有存档中只显示一次。",
     "ui.tutorial.next": "下一步",
