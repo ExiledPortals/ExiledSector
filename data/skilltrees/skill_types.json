@@ -57,10 +57,10 @@
 			"hullSizeEffects": [
 				{
 					"effect": "ARMOR_FLAT",
-					"frigate": 15,
-					"destroyer": 30,
-					"cruiser": 50,
-					"capitalShip": 75
+					"frigate": 10,
+					"destroyer": 20,
+					"cruiser": 35,
+					"capitalShip": 50
 				}
 			],
 			"tags": [
