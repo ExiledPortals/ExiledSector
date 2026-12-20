@@ -159,12 +159,15 @@ class UnlockedWeaponCorruptionTest {
     }
 
     @Test
-    void aRareWithOnlyPrefixesBecomesCommonKeepingTwoPrefixes() {
+    void aRareRecordHoldingTwoModifiersIsCommonAndBecomesRareWithFour() {
         UnlockedWeapon weapon = rare("aaa", prefix(0), prefix(1));
+        assertEquals(ItemRarity.COMMON, weapon.rarity());
 
         UnlockedWeapon became = (UnlockedWeapon) UnlockedItemReforging.becomeRare(store, weapon, new Random(1L));
 
-        assertEquals(List.of(prefix(0), prefix(1)), became.explicits());
+        assertEquals(ItemRarity.RARE, became.rarity());
+        assertEquals(4, became.explicits().size());
+        assertTrue(became.explicits().containsAll(List.of(prefix(0), prefix(1))));
     }
 
     @Test

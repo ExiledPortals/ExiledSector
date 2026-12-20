@@ -7,19 +7,13 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
-import exiledsector.items.modifier.AffixLayout;
-import exiledsector.items.modifier.ItemRarity;
 
-import java.util.List;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 public class UnlockedItemSupport extends BasicItemTypeSupport {
-
-    public static final AffixLayout.Limits COMMON_LIMITS = new AffixLayout.Limits(2, 2, 1, List.of(0.5f));
-    public static final AffixLayout.Limits RARE_LIMITS = new AffixLayout.Limits(4, 4, 2, List.of(0f, 0f, 0.5f));
 
     public record Shape(UnlockedCatalogue catalogue, Class<? extends UnlockedItem> itemClass, String saveAlias, Creator creator,
                         UnaryOperator<Item> converter, BooleanSupplier specsAvailable, String keyPrefix) {
@@ -50,16 +44,6 @@ public class UnlockedItemSupport extends BasicItemTypeSupport {
     @Override
     public boolean takesInfusedCrafting(ItemDefinition definition) {
         return true;
-    }
-
-    @Override
-    public ItemRarity fixedRarity(ItemDefinition definition) {
-        return definition != null && shape.catalogue().rareId().equals(definition.id()) ? ItemRarity.RARE : ItemRarity.COMMON;
-    }
-
-    @Override
-    public AffixLayout.Limits affixLimits(ItemDefinition definition) {
-        return fixedRarity(definition) == ItemRarity.RARE ? RARE_LIMITS : COMMON_LIMITS;
     }
 
     @Override

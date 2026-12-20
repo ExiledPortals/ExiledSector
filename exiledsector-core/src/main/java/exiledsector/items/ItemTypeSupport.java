@@ -6,7 +6,6 @@ import exiledsector.items.crafting.CorruptionOutcome;
 import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.modifier.AffixLayout;
-import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledModifier;
 import org.json.JSONObject;
 
@@ -112,10 +111,6 @@ public interface ItemTypeSupport {
 
     default AffixLayout.Limits dropLimits(ItemDefinition definition) {
         return affixLimits(definition);
-    }
-
-    default ItemRarity fixedRarity(ItemDefinition definition) {
-        return null;
     }
 
     default String installedLineKey() {

@@ -11,7 +11,7 @@ Status: draft 2026-12-20, plan and engine groundwork only, on the `unlocked-lpcs
 - Both families belong to one new feature domain, DRM-unlocked items, with its own LunaLib switch (`DomainSwitch`, `ExiledSectorDomain`), not the Star Charts switch. Its module depends on core only. Star Charts pieces that touch the families (the Derelict Forge programs, chart item quantity and rarity) reach them through core hooks.
 - Name "DRM-unlocked LPC", "unlocked LPC" for short.
 - Rarity, crafting, corruption, disassembly, storage, custody, save-time stripping of private ids, the refit toggle, theme tags and infused crafting work exactly as for the weapons. Engrams leave both families out for now.
-- Common LPCs hold at most 2 modifiers and rare ones at most 4, 1 / 2 a side; a drop rolls 1-2 or 3-4. Uniques are hand-designed on vanilla wings only, each with a fixed base wing, a name and up to 6 fixed lines.
+- Rarity follows the modifier count, as for hull items and weapons: an LPC holds at most 4 modifiers, 2 a side, and is rare above 2, so crafting items can raise a common to rare and lower a rare to common. A common drop rolls 1-2 and a rare drop 3-4. Uniques are hand-designed on vanilla wings only, each with a fixed base wing, a name and up to 6 fixed lines.
 - Every modifier affects only the wing it is on: the wing spec itself or strikecraft launched from that wing. Nothing touches the carrier, its other wings or the fleet.
 - "Increased" lines join the increases already applying to that wing in the same additive stage; "less" lines are their own multiplier. For strikecraft body and weapon lines that comes for free: they are percent modifiers on each launched strikecraft's own stats, where the carrier's skill tree, vanilla skills and hull mods put theirs.
 - Drops: like the weapons, from every defeated fleet the way hull items drop (per 100 DP destroyed, scaled by `OutsideChartShare`, behind an unlock level setting of the domain's own), with chart item quantity and rarity applied to chart fleets. A common or rare drop's base wing is picked from the wings fitted on the destroyed ships, weighted by OP cost. No market stock, no NPC use.
@@ -69,7 +69,7 @@ The weapon family's private-spec code is generalised once, in the new domain mod
 
 ## Item family
 
-- `ItemType.LPC` and `ModifierScope.LPC` (id `unlocked_lpc`), `UnlockedLpc`, `UnlockedLpcSupport` (fixed rarity and limits per definition), `UnlockedLpcDefinitions` with `unique_lpcs.csv` (id, name, base wing id, description, `lines`, sources, drop weight), data rules, `ModifierEffects` through `ItemEffects.register`, an LPCs chip in `ItemStorageFilter` on the crafting and market benches, and "Mounted on {ship}" in item storage.
+- `ItemType.LPC` and `ModifierScope.LPC` (id `unlocked_lpc`), `UnlockedLpc`, `UnlockedLpcSupport` (the hull item limits, rarity by modifier count), `UnlockedLpcDefinitions` with `unique_lpcs.csv` (id, name, base wing id, description, `lines`, sources, drop weight), data rules, `ModifierEffects` through `ItemEffects.register`, an LPCs chip in `ItemStorageFilter` on the crafting and market benches, and "Mounted on {ship}" in item storage.
 - Never wrapped: wings with `no_drop` or `no_sell`, built-in-only wings, wings tagged `swarm_fighter`, and a mergeable `unlocked_lpc_exclusions.csv`. The domain's switch off resets every private wing to a plain copy of its base wing; mounted LPCs stay usable and regain their modifiers when it goes back on.
 
 ## Modifier pool and conditions
@@ -173,7 +173,7 @@ Suffixes
 
 ## Crafting
 
-- Every crafting item, forge program, corruption outcome and implicit rule the weapons have, through the generalised code. Augmentation stops at the rarity's cap. An LPC corruption implicit pool `unlocked_lpc_corruption_implicits.csv` starts empty, as the weapons' does.
+- Every crafting item, forge program, corruption outcome and implicit rule the weapons have, through the generalised code. Augmentation stops at 4 modifiers, so it can take a common to rare. An LPC corruption implicit pool `unlocked_lpc_corruption_implicits.csv` starts empty, as the weapons' does.
 - Infused crafting reads the pool's theme tags. Engrams leave LPCs out for now.
 - Disassembly returns feedstock by rarity and removes the LPC; a mounted LPC is refused.
 - Changing a mounted LPC's lines can raise its OP cost and push its carrier over its ordnance points; vanilla shows the variant over budget in red, as it does after a weapon's OP line is removed.

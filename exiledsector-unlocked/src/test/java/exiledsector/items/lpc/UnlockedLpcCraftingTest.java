@@ -86,6 +86,10 @@ class UnlockedLpcCraftingTest {
         return new RolledModifier(modifierId, ModifierSlot.PREFIX, List.of(new RolledLine(effectName, 5f)));
     }
 
+    private static RolledModifier suffix(String modifierId, String effectName) {
+        return new RolledModifier(modifierId, ModifierSlot.SUFFIX, List.of(new RolledLine(effectName, 5f)));
+    }
+
     private static CraftingMaterials materialsHolding(Nanoswarm nanoswarm) {
         Map<String, Integer> storedCounts = new HashMap<>();
         storedCounts.put(nanoswarm.itemId(), 5);
@@ -106,12 +110,46 @@ class UnlockedLpcCraftingTest {
     }
 
     @Test
-    void augmentationStopsAtTheCommonCap() {
+    void augmentingACommonLpcPastTwoModifiersMakesItRareUpToTheRareCap() {
         UnlockedLpc common = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
-
         assertNotNull(use(Nanoswarm.AUGMENTATION, common, 1L));
-        assertEquals(2, common.explicits().size());
+        assertEquals(ItemRarity.COMMON, common.rarity());
+
+        assertNotNull(use(Nanoswarm.AUGMENTATION, common, 2L));
+
+        assertEquals(3, common.explicits().size());
+        assertEquals(ItemRarity.RARE, common.rarity());
+        assertEquals(ItemRarity.RARE, common.displayName().rarity());
+        assertEquals(ItemRarity.RARE.color(), common.frameColor());
+        assertNotNull(use(Nanoswarm.AUGMENTATION, common, 3L));
+        assertEquals(4, common.explicits().size());
         assertFalse(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, common, ANY_UNIQUE));
+    }
+
+    @Test
+    void annullingARareLpcDownToTwoModifiersMakesItCommon() {
+        UnlockedLpc rare = lpc(UnlockedLpcDefinitions.RARE_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"),
+                prefix("UL_SPEED", "UNLOCKED_LPC_TOP_SPEED_PERCENT"), suffix("UL_REFIT", "UNLOCKED_LPC_REFIT_TIME_MULT"));
+
+        assertNotNull(use(Nanoswarm.ANNULMENT, rare, 1L));
+
+        assertEquals(2, rare.explicits().size());
+        assertEquals(ItemRarity.COMMON, rare.rarity());
+        assertEquals(ItemRarity.COMMON.color(), rare.frameColor());
+    }
+
+    @Test
+    void aRareLpcCorruptedIntoCommonKeepsTwoModifiers() {
+        UnlockedLpc rare = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"),
+                prefix("UL_SPEED", "UNLOCKED_LPC_TOP_SPEED_PERCENT"), suffix("UL_REFIT", "UNLOCKED_LPC_REFIT_TIME_MULT"),
+                suffix("UL_RANGE", "UNLOCKED_LPC_ENGAGEMENT_RANGE_FLAT"));
+        assertEquals(ItemRarity.RARE, rare.rarity());
+
+        UnlockedLpc common = (UnlockedLpc) UnlockedItemReforging.becomeRare(store, rare, new Random(2L));
+
+        assertEquals(ItemRarity.COMMON, common.rarity());
+        assertEquals(2, common.explicits().size());
+        assertEquals("aaa", common.lpcUid());
     }
 
     @Test
