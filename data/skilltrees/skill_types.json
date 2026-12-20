@@ -4011,7 +4011,7 @@
 			"effects": [
 				{
 					"effect": "BURN_LEVEL_FLAT",
-					"magnitude": 1
+					"magnitude": 2
 				}
 			],
 			"integrated": {
