@@ -219,7 +219,7 @@ final class NpcBuildContext {
         boolean bannedSafetyOverrides = NpcSafetyOverrides.isSafetyOverrides(type)
                 && (!safetyOverridesPossible || Boolean.FALSE.equals(safetyOverridesDecision));
         if (bannedSafetyOverrides || Boolean.TRUE.equals(safetyOverridesDecision) && NpcTargetingCore.isTargetingCore(type)
-                || reservationCannotCarry(type)) {
+                || reservationCannotCarry(type) || identity.lacksLayerFor(type)) {
             return true;
         }
         return neverTakenByType.computeIfAbsent(type, candidateType -> NpcNodeTags.neverTakenBy(candidateType, profile, weaponShare));

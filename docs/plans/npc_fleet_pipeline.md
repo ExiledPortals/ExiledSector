@@ -253,6 +253,8 @@ Shielded ships with strong armour and an average or weaker shield split the laye
 
 Phase-layer nodes score nothing on ships that can't phase, rather than the off-layer fraction. Done: `NpcNodeScoring`.
 
+A node can name the defence layers it relies on in the `layers` column of `npc_node_tags.csv`: a build whose layers miss one never takes it, and it serves each layer it names. Unstable Shields names armour, since AI pilots now drop it between volleys and take those hits on armour: shield-only builds never take it, and shielded builds defending with armour favour it, helped by its synergies with the plain armour nodes. Done: `NpcNodeTags.layersOf`, `NpcBuildIdentity.lacksLayerFor`, `NpcBuildContext.neverTaken`.
+
 ### Targeting core first
 
 Like vanilla, where ITU or DTC is on almost every warship, every build that isn't a Safety Overrides build or a pure carrier takes a targeting core first: Integrated Targeting Unit, Dedicated Targeting Core or Unified Targeting Core, whichever is reachable and allowed for the hull size, by score among them. It comes before the payoff, so small budgets still get it.

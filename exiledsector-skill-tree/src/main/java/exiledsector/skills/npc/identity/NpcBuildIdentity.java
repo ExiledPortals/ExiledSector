@@ -284,6 +284,11 @@ public final class NpcBuildIdentity {
         return NpcDefenceLayer.servedBy(keysOf(type)).contains(layer);
     }
 
+    public boolean lacksLayerFor(SkillType type) {
+        Set<NpcDefenceLayer> neededLayers = NpcDefenceLayer.servedBy(NpcNodeTags.layersOf(type));
+        return !layerWeights.isEmpty() && !layerWeights.keySet().containsAll(neededLayers);
+    }
+
     public Fit layerFit(SkillType type) {
         Set<NpcDefenceLayer> layers = NpcDefenceLayer.servedBy(keysOf(type));
         if (layers.isEmpty() || layerWeights.isEmpty()) {

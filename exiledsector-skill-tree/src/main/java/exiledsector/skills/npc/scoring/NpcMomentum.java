@@ -82,6 +82,7 @@ public final class NpcMomentum {
             keys.add(tag);
         }
         keys.addAll(NpcNodeTags.positiveTags(type));
+        keys.addAll(NpcNodeTags.layersOf(type));
         return keys;
     }
 
