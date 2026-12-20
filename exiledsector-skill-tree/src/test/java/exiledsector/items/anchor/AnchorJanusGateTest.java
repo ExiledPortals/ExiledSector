@@ -11,6 +11,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
+import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.drop.FactionFleetDrops;
 import exiledsector.items.drop.NpcItems;
@@ -25,6 +26,9 @@ import exiledsector.skills.TestTrees;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.unlock.SkillTypeUnlockStatus;
+import exiledsector.skills.unlock.UnlockCondition;
+import exiledsector.skills.unlock.UnlockConditionType;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
@@ -141,6 +145,38 @@ class AnchorJanusGateTest {
         janusObtained(false);
         game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
         assertTrue(AnchorJanusGate.open(sector));
+    }
+
+    @Test
+    void stableLocationsStaySensorGhostsUntilJanusTheToggleOrOwningAnAnchorThatWorksWithoutJanus() {
+        SectorAPI sector = Global.getSector();
+        List<UnlockCondition> revealed = List.of(UnlockCondition.modGate(UnlockConditionType.STABLE_LOCATIONS_REVEALED));
+        assertFalse(AnchorJanusGate.revealsStableLocations(sector));
+        assertTrue(SkillTypeUnlockStatus.isLocked(revealed, null));
+
+        ItemStore.get().add(ItemDefinitions.get(HEGEMONY_ANCHOR), 1L);
+        assertFalse(AnchorJanusGate.revealsStableLocations(sector));
+
+        ItemStore.get().add(ItemDefinitions.get(BEACON), 2L);
+        assertTrue(AnchorJanusGate.revealsStableLocations(sector));
+        assertFalse(SkillTypeUnlockStatus.isLocked(revealed, null));
+    }
+
+    @Test
+    void stableLocationsStayRevealedOnceAnAnchorThatWorksWithoutJanusWasFound() {
+        when(sectorMemory.getBoolean("$exiledSector_anchorFound_" + SkillTags.OMEGA_VOLUME)).thenReturn(true);
+
+        assertTrue(AnchorJanusGate.revealsStableLocations(Global.getSector()));
+    }
+
+    @Test
+    void theJanusDeviceOrTheToggleRevealsStableLocations() {
+        janusObtained(true);
+        assertTrue(AnchorJanusGate.revealsStableLocations(Global.getSector()));
+
+        janusObtained(false);
+        game.luna().set(AnchorJanusGate.ALLOW_BEFORE_JANUS_FIELD_ID, true);
+        assertTrue(AnchorJanusGate.revealsStableLocations(Global.getSector()));
     }
 
     @Test

@@ -198,6 +198,7 @@ export const UNLOCK_CONDITION_LABELS: Record<string, string> = {
   dwellerFought: 'Player has fought the Shrouded Dwellers',
   omegaFound: "Player has beaten an Omega fleet or opened the Alpha Site cache",
   mothershipDefeated: "Player has beaten a Domain-era survey mothership",
+  stableLocationsRevealed: 'Player has the Janus Device or an anchor that works without it',
 };
 
 export const PARAMETERISED_UNLOCK_CONDITIONS: ReadonlySet<string> = new Set(['blueprint', 'characterStat', 'minShipLevel', 'memoryFlag', 'anchorFound']);

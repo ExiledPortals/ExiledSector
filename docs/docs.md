@@ -142,8 +142,9 @@ hull items.
 
 ### Wormhole anchors
 
-Anchors only drop once you have the Janus Device, unless the LunaLib setting allows them earlier; the Hyper-Nav Beacon
-and Omega anchors don't wait for it. An anchor to a story-locked volume only drops once that volume is open:
+Anchors only drop once you have the Janus Device, unless the LunaLib setting allows them earlier; the Hyper-Nav Beacon,
+Omega and Melodic anchors don't wait for it. Until then Stable Locations show as sensor ghosts, and getting one of those
+three anchors reveals them early. An anchor to a story-locked volume only drops once that volume is open:
 
 - Nightcross, Kesteven, Tania, IX Battlegroup, Melodic and Dustkeeper each stay hidden until you find one of their anchors.
 - Omega opens on your first win against an Omega fleet, or when you get an Omega anchor, such as the one in the shielded cache at Alpha Site.

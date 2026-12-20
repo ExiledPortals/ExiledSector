@@ -412,7 +412,8 @@ final class SkillTreeNodeTooltipRenderer {
                                      Item socketed, List<NodeGrantStatus> socketGrantStatuses, boolean expanded) {
         boolean allocatedSocket = node.getType().getTier().holdsItem() && skillData.isAllocated(node.getId());
         if (hidden) {
-            return new NodeDescription(List.of(plainLine("ui.node.lockedBody"), plainLine("ui.node.lockedHint")), List.of());
+            String hintKey = node.getType().getTier() == SkillTier.STABLE_LOCATION ? "ui.node.stableLocation.lockedHint" : "ui.node.lockedHint";
+            return new NodeDescription(List.of(plainLine("ui.node.lockedBody"), plainLine(hintKey)), List.of());
         }
         if (socketed != null) {
             List<DescriptionLine> lines = new ArrayList<>();

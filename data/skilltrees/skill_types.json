@@ -5646,6 +5646,11 @@
 			"name": "Stable Location",
 			"icon": "graphics/icons/stable_location.png",
 			"tier": "STABLE_LOCATION",
+			"unlockConditions": [
+				{
+					"type": "stableLocationsRevealed"
+				}
+			],
 			"effectText": [
 				"Holds one wormhole anchor."
 			]
