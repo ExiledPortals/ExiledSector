@@ -1,0 +1,23 @@
+{
+  "quitWhenDone": true,
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+    {"step": "addShip", "variant": "paragon_Elite", "name": "ISS Lance Bearer"},
+    {"step": "addUnlockedWeapon", "weapon": "tachyonlance", "rarity": "rare", "seed": 7, "ship": "paragon", "slot": "WS001",
+      "modifiers": ["UNLOCKED_WEAPON_BEAM_HARD_FLUX_PERCENT", "UNLOCKED_WEAPON_RANGE_PERCENT", "UNLOCKED_WEAPON_BEAM_RIFT_CHANCE_PERCENT", "UNLOCKED_WEAPON_FLUX_COST_MULT"]},
+    {"step": "addUnlockedWeapon", "weapon": "tachyonlance", "rarity": "rare", "seed": 7,
+      "modifiers": ["UNLOCKED_WEAPON_BEAM_HARD_FLUX_PERCENT", "UNLOCKED_WEAPON_RANGE_PERCENT", "UNLOCKED_WEAPON_BEAM_RIFT_CHANCE_PERCENT", "UNLOCKED_WEAPON_FLUX_COST_MULT"]},
+    {"step": "openRefit", "ship": "paragon"},
+    {"step": "wait", "frames": 60},
+    {"step": "screenshot", "name": "refit"},
+    {"step": "dumpUi"},
+    {"step": "key", "key": "Escape"},
+    {"step": "wait", "frames": 30},
+    {"step": "openCraftingBench", "weapon": "tachyonlance"},
+    {"step": "wait", "seconds": 1},
+    {"step": "expectScreen", "name": "craftingBench"},
+    {"step": "screenshot", "name": "crafting_bench"},
+    {"step": "expectNoErrors"}
+  ]
+}
