@@ -24,20 +24,24 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-final class UnlockedTooltipDressing implements Runnable {
+final class UnlockedTooltipDressing {
 
     static final float SECTION_PAD = 10f;
     static final float HEADING_BACKGROUND_SCALE = 0.35f;
+    static final float NOT_DRESSED = -1f;
+    static final String PREVIOUS_COMPONENT_FIELD = "prev";
 
     private static final Map<Class<?>, Optional<UiReflection.DeclaredField>> SUBJECT_FIELDS = new HashMap<>();
+    private static final Map<Class<?>, Optional<UiReflection.DeclaredField>> PREVIOUS_COMPONENT_FIELDS = new HashMap<>();
 
-    private final Object tooltip;
+    private final TooltipMakerAPI tooltip;
     private final UnlockedItem item;
     private final Runnable vanillaBeforeShowing;
     private final VanillaTooltipBorder border;
+    private float dressedHeight = NOT_DRESSED;
     private Object tintedLeftEdge;
 
-    private UnlockedTooltipDressing(Object tooltip, UnlockedItem item, Runnable vanillaBeforeShowing, VanillaTooltipBorder border) {
+    private UnlockedTooltipDressing(TooltipMakerAPI tooltip, UnlockedItem item, Runnable vanillaBeforeShowing, VanillaTooltipBorder border) {
         this.tooltip = tooltip;
         this.item = item;
         this.vanillaBeforeShowing = vanillaBeforeShowing;
@@ -45,65 +49,51 @@ final class UnlockedTooltipDressing implements Runnable {
     }
 
     static UnlockedTooltipDressing attachTo(Object shownTooltip, Class<?> tooltipClass, VanillaTooltipBorder border) throws Throwable {
-        if (!tooltipClass.isInstance(shownTooltip) || !(shownTooltip instanceof TooltipMakerAPI)) return null;
-        Object beforeShowing = UiReflection.call(shownTooltip, "getBeforeShowing");
-        if (beforeShowing instanceof UnlockedTooltipDressing dressing) return dressing;
+        if (!tooltipClass.isInstance(shownTooltip) || !(shownTooltip instanceof TooltipMakerAPI tooltipMaker)) return null;
         UnlockedItem item = subjectItem(shownTooltip);
         if (item == null) return null;
-        UnlockedTooltipDressing dressing = new UnlockedTooltipDressing(shownTooltip, item,
+        Object beforeShowing = UiReflection.call(shownTooltip, "getBeforeShowing");
+        UnlockedTooltipDressing dressing = new UnlockedTooltipDressing(tooltipMaker, item,
                 beforeShowing instanceof Runnable vanilla ? vanilla : null, border);
-        UiReflection.call(shownTooltip, "setBeforeShowing", dressing);
-        dressing.showAgain();
+        dressing.keepDressed();
         return dressing;
     }
 
-    // java:S1181: the tooltip is a vanilla panel reached by reflection; a failure leaves it as vanilla drew it
-    @SuppressWarnings("java:S1181")
-    @Override
-    public void run() {
-        try {
+    void keepDressed() throws Throwable {
+        if (tooltip.getHeightSoFar() != dressedHeight) {
             dress();
-        } catch (Throwable e) {
-            UnlockedTooltipWatcher.GUARD.disable(e);
         }
-        if (vanillaBeforeShowing != null) {
-            vanillaBeforeShowing.run();
-        }
-    }
-
-    void keepBorder() throws Throwable {
         if (border.leftEdge(tooltip) != tintedLeftEdge) {
             tintBorder();
         }
     }
 
-    private void showAgain() throws Throwable {
-        Object widget = UiReflection.call(tooltip, "getWidgetAttachedTo");
-        if (widget != null && UiReflection.hasMethod(widget, "showTooltip", 1)) {
-            UiReflection.call(widget, "showTooltip", (Object) null);
-        } else {
-            dress();
-        }
-    }
-
     private void dress() throws Throwable {
-        addSection((TooltipMakerAPI) tooltip);
+        Optional<UiReflection.DeclaredField> previousField = previousComponentField(tooltip.getClass());
+        Object vanillaPrevious = previousField.isPresent() ? SpecFields.read(tooltip, previousField.get()) : null;
+        addSection();
+        if (previousField.isPresent()) {
+            SpecFields.write(tooltip, previousField.get(), vanillaPrevious);
+        }
+        dressedHeight = tooltip.getHeightSoFar();
         if (UiReflection.call(tooltip, "getContents") instanceof UIComponentAPI contents) {
             PositionAPI contentsPosition = contents.getPosition();
-            contentsPosition.setSize(contentsPosition.getWidth(), ((TooltipMakerAPI) tooltip).getHeightSoFar());
+            contentsPosition.setSize(contentsPosition.getWidth(), dressedHeight);
         }
         UiReflection.call(tooltip, "updateSize");
-        tintBorder();
+        if (vanillaBeforeShowing != null) {
+            vanillaBeforeShowing.run();
+        }
     }
 
-    private void addSection(TooltipMakerAPI tooltipMaker) {
+    private void addSection() {
         Color rarityColor = item.rarity().color();
         I18n.forGameText(() -> {
             String rarityName = Translation.text("ui.socketStorage.rarity." + item.rarity().name().toLowerCase(Locale.ROOT));
             String heading = Translation.msg(item.tooltipHeaderKey()).arg("rarity", rarityName).text();
-            tooltipMaker.addSectionHeading(heading, rarityColor, Misc.scaleColorOnly(rarityColor, HEADING_BACKGROUND_SCALE),
+            tooltip.addSectionHeading(heading, rarityColor, Misc.scaleColorOnly(rarityColor, HEADING_BACKGROUND_SCALE),
                     Alignment.MID, SECTION_PAD);
-            ItemTooltip.addModifierLines(tooltipMaker, item);
+            ItemTooltip.addModifierLines(tooltip, item);
         });
     }
 
@@ -112,11 +102,21 @@ final class UnlockedTooltipDressing implements Runnable {
         tintedLeftEdge = border.leftEdge(tooltip);
     }
 
+    private static Optional<UiReflection.DeclaredField> previousComponentField(Class<?> tooltipType) throws Throwable {
+        Optional<UiReflection.DeclaredField> previousField = PREVIOUS_COMPONENT_FIELDS.get(tooltipType);
+        if (previousField == null) {
+            previousField = UiReflection.instanceFields(tooltipType).stream()
+                    .filter(field -> PREVIOUS_COMPONENT_FIELD.equals(field.name()))
+                    .findFirst();
+            PREVIOUS_COMPONENT_FIELDS.put(tooltipType, previousField);
+        }
+        return previousField;
+    }
+
     private static UnlockedItem subjectItem(Object shownTooltip) throws Throwable {
         Optional<UiReflection.DeclaredField> subjectField = SUBJECT_FIELDS.get(shownTooltip.getClass());
         if (subjectField == null) {
             subjectField = UiReflection.instanceFields(shownTooltip.getClass()).stream()
-                    .filter(field -> field.owner() == shownTooltip.getClass())
                     .filter(field -> WeaponSpecAPI.class.isAssignableFrom(field.type()) || FighterWingSpecAPI.class.isAssignableFrom(field.type()))
                     .findFirst();
             SUBJECT_FIELDS.put(shownTooltip.getClass(), subjectField);

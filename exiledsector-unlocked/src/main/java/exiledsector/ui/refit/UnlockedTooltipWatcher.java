@@ -52,7 +52,7 @@ public final class UnlockedTooltipWatcher implements EveryFrameScript {
                 shownDressing = UnlockedTooltipDressing.attachTo(topChild, tooltipClass, border);
             }
             if (shownDressing != null) {
-                shownDressing.keepBorder();
+                shownDressing.keepDressed();
             }
         } catch (Throwable e) {
             shownDressing = null;
