@@ -4,6 +4,8 @@ import exiledsector.items.unlocked.UnlockedItemLines;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.i18n.I18n;
+import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
@@ -88,6 +90,10 @@ public final class UnlockedWeaponSpecs {
         FAMILY.rebuildAll(items);
     }
 
+    public static String modifiedName(String baseWeaponName) {
+        return I18n.forGameText(() -> Translation.msg("unlockedWeapon.name").arg("weapon", baseWeaponName).text());
+    }
+
     public static int countFitting(List<UnlockedWeapon> storedWeapons, Predicate<WeaponSpecAPI> fitsMount) {
         int fittingCount = 0;
         for (UnlockedWeapon weapon : storedWeapons) {
@@ -103,6 +109,11 @@ public final class UnlockedWeaponSpecs {
         applyModifiers(weapon, spec);
         if (weapon.rarity() == ItemRarity.UNIQUE) {
             spec.setWeaponName(weapon.displayName().title());
+        } else {
+            WeaponSpecAPI baseSpec = baseSpec(weapon.baseWeaponId());
+            if (baseSpec != null) {
+                spec.setWeaponName(modifiedName(baseSpec.getWeaponName()));
+            }
         }
     }
 
@@ -115,7 +126,6 @@ public final class UnlockedWeaponSpecs {
             }
         }
         edit.finish();
-        UnlockedWeaponTooltip.write(spec, weapon, lines);
     }
 
     private static int specOrder(UnlockedItemLines.Line line) {

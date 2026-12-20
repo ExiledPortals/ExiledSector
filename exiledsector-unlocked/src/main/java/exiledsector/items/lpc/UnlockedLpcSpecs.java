@@ -3,6 +3,8 @@ package exiledsector.items.lpc;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.i18n.I18n;
+import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.unlocked.GameSpecTable;
@@ -86,6 +88,10 @@ public final class UnlockedLpcSpecs {
 
     public static void rebuildAll(Collection<Item> items) {
         FAMILY.rebuildAll(items);
+    }
+
+    public static String modifiedName(String baseWingName) {
+        return I18n.forGameText(() -> Translation.msg("unlockedLpc.name").arg("wing", baseWingName).text());
     }
 
     static void applyModifiers(UnlockedLpc lpc, FighterWingSpecAPI spec) {

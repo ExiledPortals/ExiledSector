@@ -73,6 +73,11 @@ public final class UnlockedLpc extends UnlockedItem {
         return UnlockedLpcCatalogue.INSTANCE;
     }
 
+    @Override
+    public String tooltipHeaderKey() {
+        return "unlockedLpc.tooltip.header";
+    }
+
     void bind(String boundBaseWingId, String boundLpcUid) {
         baseWingId = boundBaseWingId;
         lpcUid = boundLpcUid;
@@ -154,7 +159,7 @@ public final class UnlockedLpc extends UnlockedItem {
             return rendered;
         }
         FighterWingSpecAPI baseSpec = UnlockedLpcSpecs.baseSpec(baseWingId);
-        return baseSpec == null ? rendered : new ItemName(baseSpec.getWingName(), null, rendered.rarity());
+        return baseSpec == null ? rendered : new ItemName(UnlockedLpcSpecs.modifiedName(baseSpec.getWingName()), null, rendered.rarity());
     }
 
     @Override

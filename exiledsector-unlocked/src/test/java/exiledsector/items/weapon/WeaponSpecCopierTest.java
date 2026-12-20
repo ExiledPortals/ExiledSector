@@ -1,11 +1,18 @@
 package exiledsector.items.weapon;
 
+import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
+import com.fs.starfarer.api.loading.Description;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.testkit.TestGame;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,10 +20,29 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class WeaponSpecCopierTest {
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
+    private final Map<String, Object> descriptionsByKey = new HashMap<>();
+
+    @BeforeEach
+    void storeDescriptions() {
+        SettingsAPI settings = game.settings();
+        when(settings.getSpec(eq(Description.class), anyString(), eq(true)))
+                .thenAnswer(call -> descriptionsByKey.get(call.<String>getArgument(1)));
+        doAnswer(call -> descriptionsByKey.put(call.getArgument(1), call.getArgument(2)))
+                .when(settings).putSpec(eq(Description.class), anyString(), any());
+    }
 
     public abstract static class ShallowCloningSpec implements ProjectileWeaponSpecAPI, Cloneable {
 
@@ -201,5 +227,15 @@ class WeaponSpecCopierTest {
         assertTrue(copiedProjectile instanceof ClonableProjectile);
         assertNotSame(baseProjectile, copiedProjectile);
         assertSame(baseProjectile, baseSpec.getProjectileSpec());
+    }
+
+    @Test
+    void theCopyShowsTheBaseWeaponsDescription() throws Throwable {
+        Object baseDescription = new Object();
+        descriptionsByKey.put("lightmortar_WEAPON", baseDescription);
+
+        WeaponSpecCopier.copy(spec("lightmortar", null, null), "exiledSector_weapon_abc");
+
+        assertSame(baseDescription, descriptionsByKey.get("exiledSector_weapon_abc_WEAPON"));
     }
 }

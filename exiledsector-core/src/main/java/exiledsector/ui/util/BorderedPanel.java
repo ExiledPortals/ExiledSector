@@ -11,12 +11,16 @@ import java.util.Set;
 
 public final class BorderedPanel {
 
-    private static final String EDGE_W_TOP = "graphics/ui/bgs/ui_border1b_w_top.png";
-    private static final String EDGE_W_MID = "graphics/ui/bgs/ui_border1b_w.png";
-    private static final String EDGE_W_BOT = "graphics/ui/bgs/ui_border1b_w_bot.png";
-    private static final String EDGE_E_TOP = "graphics/ui/bgs/ui_border1b_e_top.png";
-    private static final String EDGE_E_MID = "graphics/ui/bgs/ui_border1b_e.png";
-    private static final String EDGE_E_BOT = "graphics/ui/bgs/ui_border1b_e_bot.png";
+    public record EdgeSet(String westTop, String westMiddle, String westBottom, String eastTop, String eastMiddle, String eastBottom) {
+
+        private static EdgeSet under(String folder, String prefix) {
+            return new EdgeSet(folder + prefix + "w_top.png", folder + prefix + "w.png", folder + prefix + "w_bot.png",
+                    folder + prefix + "e_top.png", folder + prefix + "e.png", folder + prefix + "e_bot.png");
+        }
+    }
+
+    public static final EdgeSet VANILLA_EDGES = EdgeSet.under("graphics/ui/bgs/", "ui_border1b_");
+    public static final EdgeSet TINTABLE_EDGES = EdgeSet.under("graphics/exiledSector/ui/tooltip_border/", "");
     private static final float BORDER_EDGE_WIDTH = 16f;
     private static final float BORDER_SOURCE_PIXELS = 16f;
     private static final float BORDER_CAP_HEIGHT = 8f;
@@ -30,8 +34,34 @@ public final class BorderedPanel {
     private BorderedPanel() {
     }
 
+    public static boolean loadTintableEdges() {
+        EdgeSet edges = TINTABLE_EDGES;
+        return SPRITE_CACHE.ensureLoaded(edges.westTop()) && SPRITE_CACHE.ensureLoaded(edges.westMiddle())
+                && SPRITE_CACHE.ensureLoaded(edges.westBottom()) && SPRITE_CACHE.ensureLoaded(edges.eastTop())
+                && SPRITE_CACHE.ensureLoaded(edges.eastMiddle()) && SPRITE_CACHE.ensureLoaded(edges.eastBottom());
+    }
+
+    public static String tintableEdgeFor(String textureId) {
+        if (textureId == null) return null;
+        String texturePath = textureId.replace('\\', '/');
+        if (texturePath.endsWith(VANILLA_EDGES.westTop())) return TINTABLE_EDGES.westTop();
+        if (texturePath.endsWith(VANILLA_EDGES.westMiddle())) return TINTABLE_EDGES.westMiddle();
+        if (texturePath.endsWith(VANILLA_EDGES.westBottom())) return TINTABLE_EDGES.westBottom();
+        if (texturePath.endsWith(VANILLA_EDGES.eastTop())) return TINTABLE_EDGES.eastTop();
+        if (texturePath.endsWith(VANILLA_EDGES.eastMiddle())) return TINTABLE_EDGES.eastMiddle();
+        if (texturePath.endsWith(VANILLA_EDGES.eastBottom())) return TINTABLE_EDGES.eastBottom();
+        return null;
+    }
+
     public static void draw(PositionAPI area, float alphaMult) {
-        draw(area.getX(), area.getY(), area.getWidth(), area.getHeight(), alphaMult);
+        draw(area, alphaMult, null);
+    }
+
+    public static void draw(PositionAPI area, float alphaMult, Color edgeTint) {
+        float x = area.getX();
+        float y = area.getY();
+        GLDraw.fillQuad(x, y, area.getWidth(), area.getHeight(), BACKGROUND_COLOR, alphaMult);
+        drawEdges(x, y, area.getWidth(), area.getHeight(), alphaMult, edgeTint);
     }
 
     public static void draw(ScreenRect area, float alphaMult) {
@@ -44,20 +74,26 @@ public final class BorderedPanel {
     }
 
     public static void drawEdges(float x, float y, float width, float height, float alphaMult) {
+        drawEdges(x, y, width, height, alphaMult, null);
+    }
+
+    public static void drawEdges(float x, float y, float width, float height, float alphaMult, Color edgeTint) {
+        EdgeSet edges = edgeTint == null ? VANILLA_EDGES : TINTABLE_EDGES;
+        Color tint = edgeTint == null ? BORDER_TINT : edgeTint;
         float edgeWidth = Math.min(BORDER_EDGE_WIDTH, width / 2f);
         float capHeight = Math.min(BORDER_CAP_HEIGHT, height / 2f);
         float midHeight = Math.max(0f, height - capHeight * 2f);
 
-        drawPiece(EDGE_W_TOP, x, y + height - capHeight, edgeWidth, capHeight, alphaMult);
-        drawPiece(EDGE_W_MID, x, y + capHeight, edgeWidth, midHeight, alphaMult);
-        drawPiece(EDGE_W_BOT, x, y, edgeWidth, capHeight, alphaMult);
+        drawPiece(edges.westTop(), x, y + height - capHeight, edgeWidth, capHeight, tint, alphaMult);
+        drawPiece(edges.westMiddle(), x, y + capHeight, edgeWidth, midHeight, tint, alphaMult);
+        drawPiece(edges.westBottom(), x, y, edgeWidth, capHeight, tint, alphaMult);
 
-        drawPiece(EDGE_E_TOP, x + width - edgeWidth, y + height - capHeight, edgeWidth, capHeight, alphaMult);
-        drawPiece(EDGE_E_MID, x + width - edgeWidth, y + capHeight, edgeWidth, midHeight, alphaMult);
-        drawPiece(EDGE_E_BOT, x + width - edgeWidth, y, edgeWidth, capHeight, alphaMult);
+        drawPiece(edges.eastTop(), x + width - edgeWidth, y + height - capHeight, edgeWidth, capHeight, tint, alphaMult);
+        drawPiece(edges.eastMiddle(), x + width - edgeWidth, y + capHeight, edgeWidth, midHeight, tint, alphaMult);
+        drawPiece(edges.eastBottom(), x + width - edgeWidth, y, edgeWidth, capHeight, tint, alphaMult);
     }
 
-    private static void drawPiece(String path, float x, float y, float width, float height, float alphaMult) {
+    private static void drawPiece(String path, float x, float y, float width, float height, Color tint, float alphaMult) {
         if (width <= 0f || height <= 0f) return;
         SpriteAPI sprite = SPRITE_CACHE.sprite(path);
         if (sprite == null) return;
@@ -68,6 +104,6 @@ public final class BorderedPanel {
             sprite.setTexWidth(fullWidth - 2f * halfTexel);
         }
         SpriteDraw.drawAtCenter(SPRITE_CACHE, path, x + width / 2f, y + height / 2f,
-                width, height, BORDER_TINT, alphaMult);
+                width, height, tint, alphaMult);
     }
 }

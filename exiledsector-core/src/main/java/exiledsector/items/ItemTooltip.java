@@ -14,6 +14,7 @@ import exiledsector.ui.TooltipTextSize;
 import exiledsector.ui.VanillaText;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -91,6 +92,13 @@ public final class ItemTooltip {
 
     public static void addSection(TooltipMakerAPI tooltip, String heading, List<StyledText> lines) {
         tooltip.addSectionHeading(heading, Alignment.MID, PAD);
+        addLines(tooltip, lines, Misc.getTextColor());
+    }
+
+    public static void addModifierLines(TooltipMakerAPI tooltip, Item item) {
+        List<StyledText> lines = new ArrayList<>();
+        item.implicitRows(false).forEach(row -> lines.add(row.inlineText()));
+        item.slottedEffectRows(false, null).forEach(row -> lines.add(row.inlineText()));
         addLines(tooltip, lines, Misc.getTextColor());
     }
 

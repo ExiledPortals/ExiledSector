@@ -42,6 +42,7 @@ The zh_CN catalogue was drafted by Claude and still needs review by a native spe
 | Nav rating / command points | 导航评级 / 指挥点 | |
 | Combat objectives | 战场目标 | |
 | Refit screen | 改装界面 | |
+| Modified (DRM-unlocked weapon and LPC names) | 改造 | 改装 is taken by Refit |
 | Codex | 百科 | |
 | su (space units) | su | Left untranslated |
 | Hegemony / Tri-Tachyon / Luddic / Sindrian Diktat / Persean League / pirates | 霸主 / 速子科技 / 卢德 / 辛达强权 / 英仙座联盟 / 海盗 | Faction names; check against the official localisation |

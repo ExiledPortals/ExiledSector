@@ -1,7 +1,10 @@
 package exiledsector.items.weapon;
 
 import exiledsector.items.unlocked.SpecFields;
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
+import com.fs.starfarer.api.loading.Description;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ui.refit.UiReflection;
@@ -21,6 +24,7 @@ final class WeaponSpecCopier {
             throw new IllegalStateException("cloning weapon " + baseSpec.getWeaponId() + " did not return a weapon spec");
         }
         writeId(copiedSpec, baseSpec.getWeaponId(), copyId);
+        shareDescription(baseSpec.getWeaponId(), copyId);
         SpecFields.replaceIdentical(copiedSpec, baseSpec.getTags(), new LinkedHashSet<>(baseSpec.getTags()));
         DerivedWeaponStatsAPI derivedStats = baseSpec.getDerivedStats();
         if (derivedStats != null) {
@@ -35,6 +39,18 @@ final class WeaponSpecCopier {
             SpecFields.replaceIdentical(copiedSpec, projectileSpec, copiedProjectileSpec);
         }
         return copiedSpec;
+    }
+
+    static String descriptionKey(String weaponId) {
+        return weaponId + "_" + Description.Type.WEAPON.name();
+    }
+
+    private static void shareDescription(String baseId, String copyId) {
+        SettingsAPI settings = Global.getSettings();
+        Object baseDescription = settings.getSpec(Description.class, descriptionKey(baseId), true);
+        if (baseDescription != null && settings.getSpec(Description.class, descriptionKey(copyId), true) == null) {
+            settings.putSpec(Description.class, descriptionKey(copyId), baseDescription);
+        }
     }
 
     private static void writeId(WeaponSpecAPI copiedSpec, String baseId, String copyId) throws Throwable {

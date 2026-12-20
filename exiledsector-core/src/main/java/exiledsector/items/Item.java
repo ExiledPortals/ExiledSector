@@ -334,6 +334,10 @@ public abstract class Item {
         return corrupted() ? CORRUPTED_FRAME_COLOR : rarity().color();
     }
 
+    public Color tooltipBorderColor() {
+        return null;
+    }
+
     public ItemRarity rarity() {
         return AffixLayout.rarityFor(definition(), explicits().size());
     }

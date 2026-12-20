@@ -27,6 +27,7 @@ import exiledsector.items.weapon.WeaponModifierCodex;
 import exiledsector.loot.LootSource;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.refit.UnlockedRefitWatcher;
+import exiledsector.ui.refit.UnlockedTooltipWatcher;
 
 import java.util.List;
 
@@ -100,6 +101,7 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
     @Override
     public void afterSaveRepair() {
         UnlockedRefitWatcher.register(Global.getSector());
+        UnlockedTooltipWatcher.register(Global.getSector());
     }
 
     @Override

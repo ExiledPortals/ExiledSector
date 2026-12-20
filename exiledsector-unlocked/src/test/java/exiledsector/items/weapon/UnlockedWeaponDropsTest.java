@@ -231,7 +231,7 @@ class UnlockedWeaponDropsTest {
         assertEquals(ItemData.ITEM_ID, special.getId());
         assertEquals("lightmortar", preview.baseWeaponId());
         assertNull(preview.weaponUid());
-        assertEquals("Light Mortar", preview.displayName().title());
+        assertEquals("Modified Light Mortar", preview.displayName().title());
         assertEquals("lightmortar", ItemData.of(preview).traits().baseSpecId());
     }
 

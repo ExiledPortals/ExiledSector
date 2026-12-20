@@ -14,6 +14,7 @@ import exiledsector.ui.TooltipExpansion;
 import exiledsector.ui.util.FramedPanelPlugin;
 import org.lwjgl.input.Keyboard;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -37,6 +38,7 @@ public final class ItemHoverTooltip {
     private float shownInnerPad;
     private boolean shownExpanded;
     private String shownCodexDefinitionId;
+    private Color shownEdgeTint;
 
     public ItemHoverTooltip(CustomPanelAPI hostPanel) {
         this.hostPanel = hostPanel;
@@ -56,7 +58,7 @@ public final class ItemHoverTooltip {
         String codexDefinitionId = codexLinked ? definitionId : null;
         show(key, ItemTooltip.width(), (element, expanded) -> ItemTooltip.write(element, item, hullSize,
                         () -> footerLines(footer.apply(expanded), codexLinked && expanded), expanded),
-                anchor, Placement.BESIDE, PAD, codexDefinitionId);
+                anchor, Placement.BESIDE, PAD, codexDefinitionId, item == null ? null : item.tooltipBorderColor());
     }
 
     private static List<StyledText> footerLines(List<StyledText> footerLines, boolean showCodexHint) {
@@ -69,19 +71,19 @@ public final class ItemHoverTooltip {
     }
 
     public void show(Object key, float tooltipWidth, BiConsumer<TooltipMakerAPI, Boolean> writer, PositionAPI anchor) {
-        show(key, tooltipWidth, writer, anchor, Placement.BESIDE, PAD, null);
+        show(key, tooltipWidth, writer, anchor, Placement.BESIDE, PAD, null, null);
     }
 
     public void show(Object key, float tooltipWidth, BiConsumer<TooltipMakerAPI, Boolean> writer, PositionAPI anchor, Placement placement,
                      float innerPad) {
-        show(key, tooltipWidth, writer, anchor, placement, innerPad, null);
+        show(key, tooltipWidth, writer, anchor, placement, innerPad, null, null);
     }
 
     private void show(Object key, float tooltipWidth, BiConsumer<TooltipMakerAPI, Boolean> writer, PositionAPI anchor, Placement placement,
-                      float innerPad, String codexDefinitionId) {
+                      float innerPad, String codexDefinitionId, Color edgeTint) {
         hide();
         boolean expanded = TooltipExpansion.isExpandedOrHeld();
-        FramedPanelPlugin panelPlugin = FramedPanelPlugin.forHoverTooltip();
+        FramedPanelPlugin panelPlugin = FramedPanelPlugin.forHoverTooltip().withEdgeTint(edgeTint);
         if (codexDefinitionId != null) {
             panelPlugin.onKeyDown(Keyboard.KEY_F2, () -> ItemCodexLink.open(codexDefinitionId));
         }
@@ -131,11 +133,12 @@ public final class ItemHoverTooltip {
         shownInnerPad = innerPad;
         shownExpanded = expanded;
         shownCodexDefinitionId = codexDefinitionId;
+        shownEdgeTint = edgeTint;
     }
 
     public void refreshIfExpansionChanged() {
         if (shownPanel != null && shownExpanded != TooltipExpansion.isExpandedOrHeld()) {
-            show(shownKey, shownWidth, shownWriter, shownAnchor, shownPlacement, shownInnerPad, shownCodexDefinitionId);
+            show(shownKey, shownWidth, shownWriter, shownAnchor, shownPlacement, shownInnerPad, shownCodexDefinitionId, shownEdgeTint);
         }
     }
 
@@ -155,5 +158,6 @@ public final class ItemHoverTooltip {
         shownAnchor = null;
         shownPlacement = null;
         shownCodexDefinitionId = null;
+        shownEdgeTint = null;
     }
 }

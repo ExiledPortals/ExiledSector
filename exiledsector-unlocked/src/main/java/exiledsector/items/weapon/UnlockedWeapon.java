@@ -72,6 +72,11 @@ public final class UnlockedWeapon extends UnlockedItem {
         return UnlockedWeaponCatalogue.INSTANCE;
     }
 
+    @Override
+    public String tooltipHeaderKey() {
+        return "unlockedWeapon.tooltip.header";
+    }
+
     void bind(String boundBaseWeaponId, String boundWeaponUid) {
         baseWeaponId = boundBaseWeaponId;
         weaponUid = boundWeaponUid;
@@ -154,7 +159,7 @@ public final class UnlockedWeapon extends UnlockedItem {
             return rendered;
         }
         WeaponSpecAPI baseSpec = UnlockedWeaponSpecs.baseSpec(baseWeaponId());
-        return baseSpec == null ? rendered : new ItemName(baseSpec.getWeaponName(), null, rendered.rarity());
+        return baseSpec == null ? rendered : new ItemName(UnlockedWeaponSpecs.modifiedName(baseSpec.getWeaponName()), null, rendered.rarity());
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 
+import java.awt.Color;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -15,6 +16,7 @@ public final class FramedPanelPlugin extends BaseCustomUIPanelPlugin {
     private int hotkeyCode = -1;
     private BooleanSupplier hotkeyAction;
     private boolean hoverTooltip;
+    private Color edgeTint;
 
     public FramedPanelPlugin() {
         this(id -> { });
@@ -32,7 +34,7 @@ public final class FramedPanelPlugin extends BaseCustomUIPanelPlugin {
     @Override
     public void renderBelow(float alphaMult) {
         if (panelPosition != null) {
-            BorderedPanel.draw(panelPosition, alphaMult);
+            BorderedPanel.draw(panelPosition, alphaMult, edgeTint);
         }
     }
 
@@ -40,6 +42,11 @@ public final class FramedPanelPlugin extends BaseCustomUIPanelPlugin {
         FramedPanelPlugin plugin = new FramedPanelPlugin();
         plugin.hoverTooltip = true;
         return plugin;
+    }
+
+    public FramedPanelPlugin withEdgeTint(Color tint) {
+        edgeTint = tint;
+        return this;
     }
 
     public boolean isHoverTooltip() {

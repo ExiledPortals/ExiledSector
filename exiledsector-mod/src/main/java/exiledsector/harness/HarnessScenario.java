@@ -113,6 +113,8 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
                     step.optInt("modifiers", AddItemStep.RANDOM_MODIFIERS));
             case "addUnlockedWeapon" -> new AddUnlockedWeaponStep(step.getString("weapon"), step.optString("rarity", "rare"), strings(step.optJSONArray("modifiers")),
                     step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("ship", null), step.optString("slot", null));
+            case "addUnlockedLpc" -> new AddUnlockedLpcStep(step.getString("wing"), step.optString("rarity", "rare"), strings(step.optJSONArray("modifiers")),
+                    step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("ship", null), step.optInt("bay", AddUnlockedLpcStep.NO_BAY));
             case "openCraftingBench" -> new OpenCraftingBenchStep(step.optString("weapon", null));
             case "installHullItem" -> new InstallHullItemStep(step.optString("ship", ShipSelector.FLAGSHIP), step.getString("item"),
                     step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("module", null));

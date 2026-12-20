@@ -53,11 +53,11 @@ class UnlockedWeaponTest {
     }
 
     @Test
-    void commonAndRareWeaponsAreNamedAfterTheirBaseWeapon() throws Exception {
+    void commonAndRareWeaponsAreNamedAsModifiedBaseWeapons() throws Exception {
         UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").name("Light Mortar").build());
         UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
 
-        assertEquals("Light Mortar", weapon.displayName().title());
+        assertEquals("Modified Light Mortar", weapon.displayName().title());
         assertEquals(ItemRarity.COMMON, weapon.displayName().rarity());
     }
 

@@ -80,6 +80,6 @@ class UnlockedLpcSpecsTest {
         assertEquals("talon_wing", copy.baseWingId());
         assertFalse("aaa".equals(copy.lpcUid()));
         assertNull(copy.mountedOnShipId());
-        assertEquals("talon_wing Wing", lpc.displayName().title());
+        assertEquals("Modified talon_wing Wing", lpc.displayName().title());
     }
 }

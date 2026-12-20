@@ -17,7 +17,7 @@ Status: approved 2026-12-20, being built on the `unlocked-weapons` branch.
 - Every modifier value is written per weapon size, small/medium/large, the way hull item modifiers are written per hull size, and rolls a range at each size unless a row says it is fixed.
 - A weapon's "increased" lines join the ship's increases to the same stat for that weapon (see Modifier effects); flat "+N" lines add to the flat sum. A raise reads "increased", never "more"; a cut reads "less" (recoil, flux cost to fire) and is its own multiplier.
 - An unlocked weapon starts with no implicit modifier. Corruption can add implicits.
-- Common and rare weapons keep the base weapon's name. A unique shows its own name with the base weapon's name beneath it.
+- Common and rare weapons are named "Modified <base weapon name>". A unique shows its own name with the base weapon's name beneath it.
 - Every unlocked weapon's icon has a rarity border like a hull item's, on the loot screen, in item storage and on the benches, so it never reads as an ordinary weapon.
 - An unlocked weapon is one weapon. It mounts in one slot, costs the base weapon's ordnance points unless a modifier changes that, and obeys the base weapon's mount type and size. A ship may mount any number of them.
 - Unmounted unlocked weapons live in Exiled Sector storage, not in vanilla cargo. A dropped one is absorbed from the loot cargo when loot is taken, exactly as hull items are, and a weapon taken off a ship goes back to storage.
@@ -207,7 +207,7 @@ Uniques are designed one by one; these are candidate mechanics, not a pool.
 
 ## Names and uniques
 
-- Common and rare: the spec keeps the base weapon's name.
+- Common and rare: the spec and the item are named "Modified <base weapon name>" (`unlockedWeapon.name`), set on every rebuild, so the name survives the save strip and restore. The copy shares the base weapon's description under its own id.
 - Unique: the spec's name becomes the unique's name. The base weapon's name is the tooltip's subtitle and the second line of its picker row.
 - Each unique is designed by hand: a vanilla base weapon, name, lines and description. Suggestions are shown as a table with one row per unique, its name, base weapon and the effect lines its tooltip would show.
 - Unique names and descriptions are flavour text: drafted with the `starsector-prose` skill, listed in full for approval, translated to zh_CN.
@@ -216,8 +216,9 @@ Uniques are designed one by one; these are candidate mechanics, not a pool.
 ## Tooltip
 
 - Spec modifiers already change the numbers vanilla prints.
-- The modifier list itself goes into the spec's custom text block (`setCustomPrimary` and its highlight list), below whatever the base weapon already had there: "DRM-unlocked" with the rarity, then the implicits, then one line per modifier. That block is part of every vanilla weapon tooltip (cargo, picker, mounted slot, loot), so no tooltip is patched. `%` is escaped, since the text passes through `String.format`.
-- How that block renders (colours, wrapping, highlight limits) is read from `CargoTooltipFactory` before the format is fixed.
+- The modifier list is its own section at the end of the vanilla tooltip: a section heading bar in the rarity colour ("Rare DRM-unlocked weapon"), then the implicits and one line per modifier, styled as our item tooltip's lines. The custom text block was dropped: it renders as one plain paragraph inside the stats.
+- `UnlockedTooltipWatcher` (a transient campaign script) watches the top child of the screen panel, where every vanilla tooltip is added while shown. When it is a `StandardTooltipV2Expandable` whose captured weapon or wing spec is a private id of an owned item, it wraps the tooltip's before-showing runnable: ours appends the section and resizes, then vanilla's runs and positions the tooltip with the new height. The tooltip is shown once more so the first show already has the section.
+- The border is the rarity colour. Vanilla's border pieces are cyan textures, so they can't be tinted; greyscale copies ship in `graphics/exiledSector/ui/tooltip_border/`, and the tooltip's border sprites are swapped for cached tinted sprites of those, again whenever vanilla rebuilds its border. Our own item tooltips use the same pieces.
 
 ## Refit screen
 
@@ -225,7 +226,7 @@ The player clicks a weapon mount, the vanilla weapon picker opens as always, and
 
 ### The toggle
 
-- Two tabs on the outside of the picker's right edge, stacked vertically: Standard (the vanilla list) and Unlocked. The top edge is left to Refit Filters, whose rows sit there and which pins the picker's top, and the left edge to the weapon tooltip vanilla opens there. The tabs are attached to the dialog itself, not its inner panel, so the rebuild that clears the inner panel on every filter change leaves them alone, and they are clamped to the screen.
+- Two tabs styled like the market screen's submarket tabs, stacked vertically beside the picker: Standard (the vanilla list) and Unlocked. They sit left of the picker when that stays inside the ship display, so they never cover the fleet list, and right of it otherwise, clamped to the screen. The top edge is left to Refit Filters, whose rows sit there and which pins the picker's top. The tabs are attached to the dialog itself, not its inner panel, so the rebuild that clears the inner panel on every filter change leaves them alone.
 - The picker opens on the vanilla list. The choice is remembered while the refit screen stays open, so fitting several mounts from storage takes one click on the toggle, not one per mount.
 - The unlocked tab shows how many stored weapons fit the clicked mount, and is disabled at zero.
 
