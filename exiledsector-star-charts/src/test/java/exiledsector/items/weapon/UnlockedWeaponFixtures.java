@@ -11,9 +11,9 @@ import org.json.JSONException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-final class UnlockedWeaponFixtures {
+public final class UnlockedWeaponFixtures {
 
-    static final class MapRegistry implements WeaponSpecRegistry {
+    public static final class MapRegistry implements WeaponSpecRegistry {
 
         final Map<String, WeaponSpecAPI> specsById = new LinkedHashMap<>();
 
@@ -31,7 +31,7 @@ final class UnlockedWeaponFixtures {
     private UnlockedWeaponFixtures() {
     }
 
-    static MapRegistry install(WeaponSpecAPI... baseSpecs) throws JSONException {
+    public static MapRegistry install(WeaponSpecAPI... baseSpecs) throws JSONException {
         MapRegistry registry = new MapRegistry();
         for (WeaponSpecAPI baseSpec : baseSpecs) {
             registry.put(baseSpec.getWeaponId(), baseSpec);

@@ -309,7 +309,7 @@ Considered and rejected: filtering inside vanilla's filter step with a PatchLib 
 6. [ ] Combat modifiers and the per-ship effect source.
 7. [ ] The modifier pool and the corruption implicit pool, after review of the drafts.
 8. [ ] The unique definitions on vanilla weapons, each after approval of its lines, name and description.
-9. [ ] Drops from chart fleets, the drop type, the unique pick and the loot alert.
+9. [x] Drops from chart fleets, the drop type, the unique pick and the loot alert. `DropType.UNLOCKED_WEAPON` (core); the `unlocked_weapon` row in `battle_loot.csv`, rolled by `ChartFleetLoot.unlockedWeapons` for live-run fleets only, from the weapon mounts `StarChartLootSource` counts on each chart fleet's destroyed ships (non-built-in slots and station modules) and passes in `ChartFleetLoot.Battle`. `UnlockedWeaponDrops` (Star Charts `exiledsector.items.weapon`) rolls the rarity, picks the unique or the OP-weighted base weapon, rolls the modifiers and absorbs the dropped stack through `UnlockedWeapons.add`. The drop is an ordinary hull item stack whose `ItemTraits` carry the base weapon id (`ItemCodec` key `w`), so the loot screen icon, tooltip and the hull item loot alerts work unchanged; `StarChartLootSource.shape` passes unlocked weapons through untouched.
 10. [ ] The picker toggle: tabs on the dialog's right edge, lending tokens, rebuild, pruning and dressing the list, taking tokens back; the Refit Filters compat target; the mounted-slot ring.
 11. [ ] Crafting bench support, corruption and twice corruption.
 12. [ ] Docs, README, forum post, glossary.
