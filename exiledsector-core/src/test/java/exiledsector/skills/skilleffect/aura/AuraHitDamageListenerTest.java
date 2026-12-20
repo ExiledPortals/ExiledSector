@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.weapon.HelixBeams;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class AuraHitDamageListenerTest {
 
     private static final float EPSILON = 1e-4f;

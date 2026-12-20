@@ -20,7 +20,6 @@ import java.util.Set;
 
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.withSettings;
 
 public final class TestPerson {
 
@@ -77,8 +76,8 @@ public final class TestPerson {
     }
 
     public PersonAPI build() {
-        state.stats = mock(MutableCharacterStatsAPI.class, withSettings().defaultAnswer(new StatsAnswer(state)));
-        return mock(PersonAPI.class, withSettings().defaultAnswer(state));
+        state.stats = mock(MutableCharacterStatsAPI.class, TestMocks.settings().defaultAnswer(new StatsAnswer(state)));
+        return mock(PersonAPI.class, TestMocks.settings().defaultAnswer(state));
     }
 
     private static final class PersonState implements Answer<Object> {
@@ -125,7 +124,7 @@ public final class TestPerson {
             if (personalityId == null) {
                 return null;
             }
-            return mock(PersonalityAPI.class, call -> "getId".equals(call.getMethod().getName()) ? personalityId : RETURNS_DEFAULTS.answer(call));
+            return TestMocks.mock(PersonalityAPI.class, call -> "getId".equals(call.getMethod().getName()) ? personalityId : RETURNS_DEFAULTS.answer(call));
         }
     }
 
@@ -154,13 +153,13 @@ public final class TestPerson {
         private List<SkillLevelAPI> skillsCopy() {
             List<SkillLevelAPI> skills = new ArrayList<>();
             state.skillLevels.forEach((skillId, skillLevel) -> {
-                SkillSpecAPI skill = mock(SkillSpecAPI.class, call -> switch (call.getMethod().getName()) {
+                SkillSpecAPI skill = TestMocks.mock(SkillSpecAPI.class, call -> switch (call.getMethod().getName()) {
                     case "getId" -> skillId;
                     case "isCombatOfficerSkill" -> state.combatSkillIds.contains(skillId);
                     case "isAdmiralSkill" -> state.admiralSkillIds.contains(skillId);
                     default -> RETURNS_DEFAULTS.answer(call);
                 });
-                skills.add(mock(SkillLevelAPI.class, call -> switch (call.getMethod().getName()) {
+                skills.add(TestMocks.mock(SkillLevelAPI.class, call -> switch (call.getMethod().getName()) {
                     case "getSkill" -> skill;
                     case "getLevel" -> skillLevel;
                     default -> RETURNS_DEFAULTS.answer(call);

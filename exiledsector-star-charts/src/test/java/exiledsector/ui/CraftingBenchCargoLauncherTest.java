@@ -9,6 +9,7 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.perf.TimedPanelPlugin;
 import org.junit.jupiter.api.AfterEach;
@@ -40,6 +41,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
+@RecordedKitMocks
 class CraftingBenchCargoLauncherTest {
 
     private static final float SCREEN_WIDTH = 1920f;

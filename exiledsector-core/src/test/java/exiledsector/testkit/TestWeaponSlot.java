@@ -5,7 +5,6 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import org.lwjgl.util.vector.Vector2f;
 
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public final class TestWeaponSlot {
@@ -65,7 +64,7 @@ public final class TestWeaponSlot {
     }
 
     public WeaponSlotAPI build() {
-        WeaponSlotAPI slot = mock(WeaponSlotAPI.class);
+        WeaponSlotAPI slot = TestMocks.mock(WeaponSlotAPI.class);
         when(slot.getId()).thenReturn(slotId);
         when(slot.getWeaponType()).thenReturn(weaponType);
         when(slot.getSlotSize()).thenReturn(slotSize);

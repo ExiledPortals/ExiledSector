@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.AfterEach;
@@ -22,6 +23,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ChartFleetMembersTest {
 
     @AfterEach

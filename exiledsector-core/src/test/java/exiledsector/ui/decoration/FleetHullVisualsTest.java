@@ -2,6 +2,7 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import org.json.JSONObject;
@@ -16,6 +17,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class FleetHullVisualsTest {
 
     @RegisterExtension

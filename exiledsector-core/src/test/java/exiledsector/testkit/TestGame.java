@@ -36,7 +36,6 @@ import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public final class TestGame implements BeforeEachCallback, AfterEachCallback, AutoCloseable {
@@ -127,7 +126,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public SettingsAPI settings() {
         if (settings == null) {
-            settings = mock(SettingsAPI.class);
+            settings = TestMocks.mock(SettingsAPI.class);
             when(settings.getScriptClassLoader()).thenReturn(TestGame.class.getClassLoader());
             when(settings.getModManager()).thenAnswer(call -> modManager());
             when(settings.getHullModSpec(anyString())).thenAnswer(call -> hullModSpecsById.get(call.<String>getArgument(0)));
@@ -138,7 +137,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public ModManagerAPI modManager() {
         if (modManager == null) {
-            modManager = mock(ModManagerAPI.class);
+            modManager = TestMocks.mock(ModManagerAPI.class);
             when(modManager.isModEnabled(anyString())).thenAnswer(call -> enabledModIds.contains(call.<String>getArgument(0)));
             settings();
         }
@@ -158,7 +157,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
     public HullModSpecAPI hullMod(String hullModId, String displayName) {
         settings();
         HullModSpecAPI spec = hullModSpecsById.computeIfAbsent(hullModId, id -> {
-            HullModSpecAPI created = mock(HullModSpecAPI.class);
+            HullModSpecAPI created = TestMocks.mock(HullModSpecAPI.class);
             when(created.getId()).thenReturn(id);
             return created;
         });
@@ -191,7 +190,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
     public FighterWingSpecAPI fighterWing(String wingId, ShipVariantAPI wingVariant) {
         settings();
         String wingVariantId = wingVariant.getHullVariantId();
-        FighterWingSpecAPI wingSpec = mock(FighterWingSpecAPI.class);
+        FighterWingSpecAPI wingSpec = TestMocks.mock(FighterWingSpecAPI.class);
         when(wingSpec.getId()).thenReturn(wingId);
         when(wingSpec.getVariantId()).thenReturn(wingVariantId);
         when(wingSpec.getVariant()).thenReturn(wingVariant);
@@ -213,7 +212,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public SectorAPI sector() {
         if (sector == null) {
-            sector = mock(SectorAPI.class);
+            sector = TestMocks.mock(SectorAPI.class);
             sectorMemory = new Memory();
             playerMemory = new Memory();
             when(sector.getPersistentData()).thenReturn(persistentData);
@@ -226,7 +225,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
     }
 
     public TestGame playerLevel(int level) {
-        MutableCharacterStatsAPI playerStats = mock(MutableCharacterStatsAPI.class);
+        MutableCharacterStatsAPI playerStats = TestMocks.mock(MutableCharacterStatsAPI.class);
         when(playerStats.getLevel()).thenReturn(level);
         when(sector().getPlayerStats()).thenReturn(playerStats);
         return this;
@@ -249,7 +248,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public CampaignFleetAPI playerFleet() {
         if (playerFleet == null) {
-            playerFleet = mock(CampaignFleetAPI.class);
+            playerFleet = TestMocks.mock(CampaignFleetAPI.class);
             when(playerFleet.isPlayerFleet()).thenReturn(true);
             when(sector().getPlayerFleet()).thenReturn(playerFleet);
         }
@@ -258,7 +257,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public FleetDataAPI playerFleetData() {
         if (playerFleetData == null) {
-            playerFleetData = mock(FleetDataAPI.class);
+            playerFleetData = TestMocks.mock(FleetDataAPI.class);
             when(playerFleet().getFleetData()).thenReturn(playerFleetData);
         }
         return playerFleetData;
@@ -266,7 +265,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public CargoAPI cargo() {
         if (cargo == null) {
-            cargo = mock(CargoAPI.class);
+            cargo = TestMocks.mock(CargoAPI.class);
             when(playerFleet().getCargo()).thenReturn(cargo);
         }
         return cargo;
@@ -274,7 +273,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public CampaignClockAPI clock() {
         if (clock == null) {
-            clock = mock(CampaignClockAPI.class);
+            clock = TestMocks.mock(CampaignClockAPI.class);
             when(sector().getClock()).thenReturn(clock);
         }
         return clock;
@@ -282,7 +281,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public CampaignUIAPI campaignUI() {
         if (campaignUI == null) {
-            campaignUI = mock(CampaignUIAPI.class);
+            campaignUI = TestMocks.mock(CampaignUIAPI.class);
             when(sector().getCampaignUI()).thenReturn(campaignUI);
         }
         return campaignUI;
@@ -290,7 +289,7 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public IntelManagerAPI intelManager() {
         if (intelManager == null) {
-            intelManager = mock(IntelManagerAPI.class);
+            intelManager = TestMocks.mock(IntelManagerAPI.class);
             when(sector().getIntelManager()).thenReturn(intelManager);
         }
         return intelManager;

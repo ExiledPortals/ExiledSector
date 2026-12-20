@@ -1,5 +1,6 @@
 package exiledsector.effects;
 
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
@@ -10,6 +11,7 @@ import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcLayerBalance;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.splash.NpcKindredWeapons;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
@@ -75,6 +77,11 @@ final class NpcPaperSwitches implements AutoCloseable {
         if (off.contains(NpcPaperFleets.Switch.GRANTS)) {
             switches.staticMock(NpcVolumeGrants.class).when(() -> NpcVolumeGrants.pick(any(), any(), anyFloat(), any(), any()))
                     .thenReturn(NpcVolumeGrants.Picks.NONE);
+        }
+        if (off.contains(NpcPaperFleets.Switch.FAST_HULLS)) {
+            MockedStatic<NpcFastHulls> fastHulls = switches.staticMock(NpcFastHulls.class);
+            fastHulls.when(() -> NpcFastHulls.fast(anyString())).thenReturn(false);
+            fastHulls.when(() -> NpcFastHulls.fast(any(ShipHullSpecAPI.class))).thenReturn(false);
         }
         if (off.contains(NpcPaperFleets.Switch.ELITE_MODIFIERS)) {
             switches.staticMock(NpcEliteShips.class).when(() -> NpcEliteShips.pickAtLevelling(any(), any())).thenAnswer(call -> null);

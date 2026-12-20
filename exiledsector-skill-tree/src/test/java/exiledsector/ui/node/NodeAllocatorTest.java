@@ -28,6 +28,7 @@ import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.skills.template.StepVerdict;
 import exiledsector.skills.template.TemplateStep;
 import exiledsector.skills.unlock.UnlockCondition;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import org.apache.log4j.Logger;
@@ -59,6 +60,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class NodeAllocatorTest {
 
     @RegisterExtension

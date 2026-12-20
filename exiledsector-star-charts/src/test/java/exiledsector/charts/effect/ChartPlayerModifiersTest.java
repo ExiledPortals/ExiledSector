@@ -14,6 +14,7 @@ import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestStats;
 import exiledsector.testkit.TestVariant;
@@ -40,6 +41,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ChartPlayerModifiersTest {
 
     private CampaignFleetAPI playerFleet;

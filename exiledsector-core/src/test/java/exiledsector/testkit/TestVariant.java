@@ -28,7 +28,6 @@ import java.util.Set;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
-import static org.mockito.Mockito.withSettings;
 
 public final class TestVariant {
 
@@ -159,7 +158,7 @@ public final class TestVariant {
 
     public ShipVariantAPI build() {
         VariantState state = new VariantState(hullSpec == null ? hullSpecBuilder.build() : hullSpec, source, hullVariantId);
-        ShipVariantAPI variant = mock(ShipVariantAPI.class, withSettings().defaultAnswer(state));
+        ShipVariantAPI variant = mock(ShipVariantAPI.class, TestMocks.settings().defaultAnswer(state));
         state.hullSpec.getBuiltInMods().forEach(state::addMod);
         hullMods.forEach(state::addMod);
         permaMods.forEach(hullModId -> state.addPermaMod(hullModId, false));

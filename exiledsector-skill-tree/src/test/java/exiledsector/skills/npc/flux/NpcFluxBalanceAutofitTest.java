@@ -34,6 +34,7 @@ import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
 import exiledsector.skills.npc.weapon.NpcJobs;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
@@ -67,6 +68,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class NpcFluxBalanceAutofitTest {
 
     private static final float DISSIPATION_PER_VENT = 10f;

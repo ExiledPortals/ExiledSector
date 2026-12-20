@@ -24,7 +24,6 @@ import java.util.function.Function;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.withSettings;
 
 public final class TestShip {
 
@@ -196,7 +195,7 @@ public final class TestShip {
     }
 
     public TestShip flux(float currentFlux, float maxFlux) {
-        fluxTracker = mock(FluxTrackerAPI.class);
+        fluxTracker = TestMocks.mock(FluxTrackerAPI.class);
         when(fluxTracker.getCurrFlux()).thenReturn(currentFlux);
         when(fluxTracker.getMaxFlux()).thenReturn(maxFlux);
         when(fluxTracker.getFluxLevel()).thenReturn(maxFlux <= 0f ? 0f : currentFlux / maxFlux);
@@ -214,11 +213,11 @@ public final class TestShip {
     }
 
     public TestShip shield() {
-        return shield(mock(ShieldAPI.class));
+        return shield(TestMocks.mock(ShieldAPI.class));
     }
 
     public TestShip system() {
-        return system(mock(ShipSystemAPI.class));
+        return system(TestMocks.mock(ShipSystemAPI.class));
     }
 
     public TestShip system(ShipSystemAPI system) {
@@ -276,12 +275,12 @@ public final class TestShip {
     }
 
     public ShipAPI build() {
-        ShipAPI ship = mock(ShipAPI.class, withSettings().defaultAnswer(state));
+        ShipAPI ship = mock(ShipAPI.class, TestMocks.settings().defaultAnswer(state));
         state.stats = stats == null ? TestStats.create() : stats;
         state.variant = variant == null ? variantBuilder.build() : variant;
         state.fleetMember = fleetMember;
-        state.fluxTracker = fluxTracker == null ? mock(FluxTrackerAPI.class) : fluxTracker;
-        state.engineController = mock(ShipEngineControllerAPI.class);
+        state.fluxTracker = fluxTracker == null ? TestMocks.mock(FluxTrackerAPI.class) : fluxTracker;
+        state.engineController = TestMocks.mock(ShipEngineControllerAPI.class);
         when(state.stats.getEntity()).thenReturn(ship);
         when(state.stats.getVariant()).thenReturn(state.variant);
         when(state.stats.getFleetMember()).thenReturn(fleetMember);

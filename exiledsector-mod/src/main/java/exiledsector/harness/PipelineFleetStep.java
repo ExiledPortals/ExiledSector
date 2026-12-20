@@ -36,6 +36,7 @@ final class PipelineFleetStep extends CampaignStep {
     static final float DEFAULT_FLEET_POINTS = 150f;
     static final String DEFAULT_FLEET_TYPE = FleetTypes.PATROL_LARGE;
     static final String FLEET_ID_PREFIX = "harness_pipeline_";
+    static final String VANILLA_NAME_PREFIX = "V-";
     static final int PLAYER_SYNC_FRAMES = 30;
     static final float NEARBY_DISTANCE = 800f;
     static final float LEVELLING_WAIT_SECONDS = 20f;
@@ -197,6 +198,9 @@ final class PipelineFleetStep extends CampaignStep {
         params.withOfficers = true;
         CampaignFleetAPI createdFleet = FleetFactoryV3.createFleet(params);
         createdFleet.setId(options.fleetId());
+        if (options.vanilla()) {
+            markVanillaNames(createdFleet);
+        }
         MemoryAPI fleetMemory = createdFleet.getMemoryWithoutUpdate();
         if (!options.vanilla() && options.quality() != null) {
             fleetMemory.set(NpcBuildQuality.MEMORY_KEY, options.quality().name());
@@ -205,6 +209,12 @@ final class PipelineFleetStep extends CampaignStep {
             NpcLevelCaps.fixLevel(createdFleet, options.level());
         }
         return createdFleet;
+    }
+
+    static void markVanillaNames(CampaignFleetAPI vanillaFleet) {
+        for (FleetMemberAPI member : vanillaFleet.getFleetData().getMembersListCopy()) {
+            member.setShipName(VANILLA_NAME_PREFIX + member.getShipName());
+        }
     }
 
     private static String expectPipelineInflater(CampaignFleetAPI createdFleet) {

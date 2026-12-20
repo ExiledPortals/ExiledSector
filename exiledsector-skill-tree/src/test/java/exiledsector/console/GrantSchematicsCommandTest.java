@@ -3,6 +3,7 @@ package exiledsector.console;
 import exiledsector.items.schematic.DeintegrationSchematic;
 import exiledsector.items.schematic.LogisticsSchematic;
 import exiledsector.items.schematic.ShipSchematic;
+import exiledsector.testkit.RecordedKitMocks;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,6 +18,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 
+@RecordedKitMocks
 class GrantSchematicsCommandTest {
 
     private ConsoleFixture fixture;

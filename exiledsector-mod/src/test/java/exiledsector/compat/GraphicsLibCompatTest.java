@@ -2,6 +2,7 @@ package exiledsector.compat;
 
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.dark.shaders.distortion.WaveDistortion;
@@ -22,6 +23,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class GraphicsLibCompatTest {
 
     @RegisterExtension

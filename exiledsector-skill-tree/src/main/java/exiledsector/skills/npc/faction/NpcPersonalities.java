@@ -10,9 +10,14 @@ public final class NpcPersonalities {
     static final int CAUTIOUS_AGGRESSION = 1;
     static final int AGGRESSIVE_AGGRESSION = 3;
     static final int MIXED_AGGRESSION = 4;
+    static final int RECKLESS_AGGRESSION = 5;
     static final float RECKLESS_SHARE_AT_MIXED_AGGRESSION = 0.5f;
 
     private NpcPersonalities() {
+    }
+
+    public static int knownAggression(int doctrineAggression) {
+        return doctrineAggression >= CAUTIOUS_AGGRESSION && doctrineAggression <= RECKLESS_AGGRESSION ? doctrineAggression : STEADY_AGGRESSION;
     }
 
     public static String forAggression(int doctrineAggression, Random random) {

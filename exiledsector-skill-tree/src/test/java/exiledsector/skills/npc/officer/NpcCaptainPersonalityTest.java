@@ -28,49 +28,89 @@ class NpcCaptainPersonalityTest {
 
     @Test
     void artilleryAndBacklineRolesStayCautiousBehindTheLineAndSteadyOnIt() {
-        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(ARTILLERY, NpcShipJobs.ESCORT, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(ARTILLERY, "artillery", NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(SUPPORT, "support", NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(CARRIER, NpcShipJobs.PURE_CARRIER, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(ARTILLERY, NpcShipJobs.ANCHOR, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(SUPPORT, NpcShipJobs.LINE, NpcRangeBand.LONG, false, false));
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.STEADY, ARTILLERY, NpcShipJobs.ESCORT, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.STEADY, ARTILLERY, "artillery", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.STEADY, SUPPORT, "support", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.STEADY, CARRIER, NpcShipJobs.PURE_CARRIER, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.STEADY, ARTILLERY, NpcShipJobs.ANCHOR, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.STEADY, SUPPORT, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
     }
 
     @Test
     void lineRolesHoldSteady() {
-        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(BASTION, NpcShipJobs.ANCHOR, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(BASTION, NpcShipJobs.LINE, NpcRangeBand.LONG, false, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.STEADY, BASTION, NpcShipJobs.ANCHOR, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.STEADY, BASTION, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
     }
 
     @Test
     void strikeAndDistractionRolesGoAggressive() {
-        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(SKIRMISHER, NpcShipJobs.ESCORT, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(MISSILE, NpcShipJobs.LINE, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(PHASE_STRIKER, "strike", NpcRangeBand.LONG, false, false));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, SKIRMISHER, NpcShipJobs.ESCORT, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, MISSILE, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, PHASE_STRIKER, "strike", NpcRangeBand.LONG, false));
     }
 
     @Test
-    void safetyOverridesPacksGoRecklessAndOtherSafetyOverridesBuildsAggressive() {
-        assertEquals(Personalities.RECKLESS, NpcCaptainPersonality.forBuild(BRAWLER, NpcShipJobs.LINE, NpcRangeBand.LONG, true, true));
-        assertEquals(Personalities.RECKLESS, NpcCaptainPersonality.forBuild(BASTION, NpcShipJobs.ANCHOR, NpcRangeBand.LONG, true, true));
-        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(BRAWLER, NpcShipJobs.LINE, NpcRangeBand.LONG, true, false));
-        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(null, NpcShipJobs.ESCORT, NpcRangeBand.LONG, true, false));
+    void aSteadyFactionLeansOneStepEitherWay() {
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.STEADY, ARTILLERY, "artillery", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.STEADY, BASTION, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, MISSILE, "strike", NpcRangeBand.LONG, false));
+    }
+
+    @Test
+    void anAggressiveFactionKeepsItsLineAggressiveAndItsStrikeShipsGoReckless() {
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.AGGRESSIVE, BASTION, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.RECKLESS, NpcCaptainPersonality.forBuild(Personalities.AGGRESSIVE, MISSILE, "strike", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.AGGRESSIVE, ARTILLERY, "artillery", NpcRangeBand.LONG, false));
+    }
+
+    @Test
+    void aRecklessFactionStaysRecklessEvenOnBacklineJobs() {
+        assertEquals(Personalities.RECKLESS, NpcCaptainPersonality.forBuild(Personalities.RECKLESS, ARTILLERY, "artillery", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.RECKLESS, NpcCaptainPersonality.forBuild(Personalities.RECKLESS, CARRIER, NpcShipJobs.PURE_CARRIER, NpcRangeBand.NONE, false));
+        assertEquals(Personalities.RECKLESS, NpcCaptainPersonality.forBuild(Personalities.RECKLESS, null, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
+    }
+
+    @Test
+    void aCautiousFactionsStrikeShipsGoNoFurtherThanSteady() {
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.CAUTIOUS, MISSILE, "strike", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.CAUTIOUS, BASTION, NpcShipJobs.ANCHOR, NpcRangeBand.CLOSE, false));
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.CAUTIOUS, BASTION, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.TIMID, NpcCaptainPersonality.forBuild(Personalities.CAUTIOUS, ARTILLERY, "artillery", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.TIMID, NpcCaptainPersonality.forBuild(Personalities.TIMID, ARTILLERY, "artillery", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.TIMID, SKIRMISHER, "distraction", NpcRangeBand.LONG, false));
+    }
+
+    @Test
+    void safetyOverridesShipsAreAtLeastAggressiveButOnlyBolderFactionsMakeThemReckless() {
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.TIMID, BRAWLER, NpcShipJobs.LINE, NpcRangeBand.CLOSE, true));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.CAUTIOUS, BRAWLER, NpcShipJobs.LINE, NpcRangeBand.CLOSE, true));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, BRAWLER, NpcShipJobs.LINE, NpcRangeBand.CLOSE, true));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, null, NpcShipJobs.ESCORT, NpcRangeBand.LONG, true));
+        assertEquals(Personalities.RECKLESS, NpcCaptainPersonality.forBuild(Personalities.AGGRESSIVE, BRAWLER, NpcShipJobs.LINE, NpcRangeBand.CLOSE, true));
+        assertEquals(Personalities.RECKLESS, NpcCaptainPersonality.forBuild(Personalities.RECKLESS, BASTION, NpcShipJobs.ANCHOR, NpcRangeBand.CLOSE, true));
+    }
+
+    @Test
+    void aMissingOrUnknownBaseCountsAsSteady() {
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(null, ARTILLERY, "artillery", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(null, BASTION, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild("fearless", MISSILE, "strike", NpcRangeBand.LONG, false));
     }
 
     @Test
     void aShipWithoutATreeRoleTakesItsPersonalityFromItsJob() {
-        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(null, "distraction", NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(null, "strike", NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(null, NpcShipJobs.PURE_CARRIER, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(null, NpcShipJobs.LINE, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(null, null, NpcRangeBand.LONG, false, false));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, null, "distraction", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, null, "strike", NpcRangeBand.LONG, false));
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.STEADY, null, NpcShipJobs.PURE_CARRIER, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.STEADY, null, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.STEADY, null, null, NpcRangeBand.LONG, false));
     }
 
     @Test
     void aCloseRangeBuildGoesAggressiveWhateverItsRole() {
-        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(BASTION, NpcShipJobs.ANCHOR, NpcRangeBand.CLOSE, false, false));
-        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(BRAWLER, NpcShipJobs.LINE, NpcRangeBand.LONG, false, false));
-        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(CARRIER, NpcShipJobs.PURE_CARRIER, NpcRangeBand.NONE, false, false));
+        assertEquals(Personalities.AGGRESSIVE, NpcCaptainPersonality.forBuild(Personalities.STEADY, BASTION, NpcShipJobs.ANCHOR, NpcRangeBand.CLOSE, false));
+        assertEquals(Personalities.STEADY, NpcCaptainPersonality.forBuild(Personalities.STEADY, BRAWLER, NpcShipJobs.LINE, NpcRangeBand.LONG, false));
+        assertEquals(Personalities.CAUTIOUS, NpcCaptainPersonality.forBuild(Personalities.STEADY, CARRIER, NpcShipJobs.PURE_CARRIER, NpcRangeBand.NONE, false));
     }
 
     @Test

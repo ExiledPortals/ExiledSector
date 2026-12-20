@@ -3,6 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
@@ -129,7 +130,7 @@ public final class NpcFleetLeveller {
         MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
         String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
         return storedDoctrine(npcFleet, fleetMemory, FleetSeeds.of(npcFleet), fleetFactionId, FleetDifficulties.npcFocus(fleetMemory),
-                aggressionOf(fleetFactionId));
+                aggressionOf(npcFleet, fleetFactionId));
     }
 
     public static NpcBuildQuality buildQualityOf(CampaignFleetAPI npcFleet) {
@@ -530,7 +531,7 @@ public final class NpcFleetLeveller {
             FleetLevelRange chartRange = FleetDifficulties.levelRange(fleetMemory);
             NpcNodeRange chartLevels = NpcNodeRange.of(chartRange, ShipLevelConfig.maxLevel(), ShipLevelConfig.maxAllocatedNodesBesidesRoot());
             Map<String, Float> chartFocus = FleetDifficulties.npcFocus(fleetMemory);
-            int factionAggression = aggressionOf(fleetFactionId);
+            int factionAggression = aggressionOf(npcFleet, fleetFactionId);
             return new FleetLevelContext(fleetMemory, seeds, chartLevels != null ? List.of() : PlayerTreePower.current(),
                     chartLevels, chartRange == null || !MasterSchematic.required() ? 1f : chartRange.treeShare(), levelLimit, fleetFactionId,
                     NpcVolumeGrants.volumeOf(fleetFactionId), FleetDifficulties.grantedNodeIds(fleetMemory),
@@ -556,9 +557,12 @@ public final class NpcFleetLeveller {
         }
     }
 
-    private static int aggressionOf(String fleetFactionId) {
-        FactionAPI faction = fleetFactionId == null ? null : Global.getSector().getFaction(fleetFactionId);
-        return faction == null || faction.getDoctrine() == null ? NpcPersonalities.STEADY_AGGRESSION : faction.getDoctrine().getAggression();
+    public static int aggressionOf(CampaignFleetAPI npcFleet, String fleetFactionId) {
+        FactionAPI fleetFaction = npcFleet == null ? null : npcFleet.getFaction();
+        FactionAPI faction = fleetFaction != null && fleetFactionId != null && fleetFactionId.equals(fleetFaction.getId()) ? fleetFaction
+                : fleetFactionId == null || Global.getSector() == null ? null : Global.getSector().getFaction(fleetFactionId);
+        FactionDoctrineAPI doctrine = faction == null ? null : faction.getDoctrine();
+        return doctrine == null ? NpcPersonalities.STEADY_AGGRESSION : NpcPersonalities.knownAggression(doctrine.getAggression());
     }
 
     private static NpcFleetDoctrine storedDoctrine(CampaignFleetAPI npcFleet, MemoryAPI fleetMemory, FleetSeeds seeds, String fleetFactionId,

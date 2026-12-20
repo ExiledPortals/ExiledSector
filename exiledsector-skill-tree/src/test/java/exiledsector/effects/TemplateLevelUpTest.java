@@ -19,6 +19,7 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateStep;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -42,6 +43,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class TemplateLevelUpTest {
 
     @RegisterExtension

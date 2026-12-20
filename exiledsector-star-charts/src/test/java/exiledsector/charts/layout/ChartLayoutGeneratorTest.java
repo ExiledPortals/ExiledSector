@@ -23,6 +23,7 @@ import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartSystemFactory;
 import exiledsector.charts.layout.abyss.AbyssPalette;
 import exiledsector.charts.run.cleanup.ChartUsedNames;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,6 +50,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ChartLayoutGeneratorTest {
 
     private static final String RUN_ID = "abc";

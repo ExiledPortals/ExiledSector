@@ -16,6 +16,7 @@ final class NpcBuildRequestFixture {
     private NpcFreedOp freedOp;
     private List<Map<String, Float>> focusSources;
     private List<String> grantedNodeIds;
+    private String hullId;
 
     private NpcBuildRequestFixture(ShipProfile profile, int nodeCount) {
         this.profile = profile;
@@ -51,8 +52,13 @@ final class NpcBuildRequestFixture {
         return this;
     }
 
+    NpcBuildRequestFixture hullId(String hullId) {
+        this.hullId = hullId;
+        return this;
+    }
+
     NpcBuildRequest build() {
-        return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, null, null, focusSources,
+        return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, null, hullId, focusSources,
                 grantedNodeIds);
     }
 }

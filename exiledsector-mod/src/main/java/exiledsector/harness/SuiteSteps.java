@@ -135,7 +135,7 @@ final class SuiteSteps {
         private static void endCombat() throws Throwable {
             CombatEngineAPI simulation = SimulatorAccess.simulation();
             if (simulation != null) {
-                simulation.getTimeMult().unmodify(SpeedStep.TIME_SOURCE);
+                SpeedStep.resetSpeed(simulation);
                 SimulatorAccess.leaveCombat(simulation);
                 return;
             }

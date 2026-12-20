@@ -3,6 +3,7 @@ package exiledsector.console;
 import exiledsector.items.ItemData;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
+import exiledsector.testkit.RecordedKitMocks;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -17,6 +18,7 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+@RecordedKitMocks
 class GrantWormholeAnchorsCommandTest {
 
     private ConsoleFixture fixture;

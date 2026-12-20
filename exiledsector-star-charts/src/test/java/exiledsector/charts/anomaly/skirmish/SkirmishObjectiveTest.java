@@ -19,6 +19,7 @@ import exiledsector.charts.objective.ChartObjectives;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.effects.PlayerEngagement;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
@@ -42,6 +43,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class SkirmishObjectiveTest {
 
     private static final String RUN_ID = "skirmishRun";

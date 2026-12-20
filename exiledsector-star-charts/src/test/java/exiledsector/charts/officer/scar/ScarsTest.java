@@ -8,6 +8,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.charts.officer.OfficerFleets;
 import exiledsector.charts.officer.scar.ScarEvidence.FiredAs;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class ScarsTest {
 
     private final FleetMemberAPI flagship = TestMember.member("flagship-id").build();

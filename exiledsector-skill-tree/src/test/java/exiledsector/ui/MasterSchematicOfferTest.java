@@ -11,6 +11,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.items.schematic.MasterSchematicSetting;
 import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.util.FramedPanelPlugin;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +37,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class MasterSchematicOfferTest {
 
     private static final String SHIP_ID = "locked-ship";

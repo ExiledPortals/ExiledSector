@@ -6,6 +6,7 @@ import exiledsector.items.TestItemRows;
 import exiledsector.items.ItemData;
 import exiledsector.items.HullItemType;
 import exiledsector.items.TestItemDefinition;
+import exiledsector.testkit.RecordedKitMocks;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@RecordedKitMocks
 class GrantHullItemsCommandTest {
 
     private ConsoleFixture fixture;

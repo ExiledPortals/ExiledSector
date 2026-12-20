@@ -3,3 +3,4 @@ exiledsector.i18n.EnglishCatalogueExtension
 exiledsector.domain.DomainsExtension
 exiledsector.skills.tags.ThemeTagsExtension
 exiledsector.testkit.StaticStateExtension
+exiledsector.testkit.KitMockRecordingExtension

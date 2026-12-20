@@ -62,6 +62,8 @@ import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestPerson;
 import exiledsector.testkit.TestStats;
 import exiledsector.testkit.TestVariant;
+import exiledsector.skills.npc.faction.NpcPersonalities;
+import exiledsector.skills.npc.ship.NpcFastHulls;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -124,7 +126,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         GRANTS,
         ELITE_MODIFIERS,
         KINDRED,
-        VARIETY
+        VARIETY,
+        FAST_HULLS
     }
 
     public interface ShipEdit {
@@ -191,9 +194,12 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
     }
 
+    public record SpeedFacts(float baseSpeed, boolean fastHull, String officerlessPersonality) {
+    }
+
     public record PipelineFleet(List<PaperShip> ships, Map<String, String> fitsByShip, Map<String, ShipOrdnance> ordnanceByShip, int auditRepairs,
                                 int splashRolls, int splashedShips, String themeId, String doctrineJobId, Map<String, List<String>> weaponIdsByShip,
-                                Set<String> kindredWeaponIds, List<String> auditRepairKinds) {
+                                Set<String> kindredWeaponIds, List<String> auditRepairKinds, Map<String, SpeedFacts> speedByShip) {
 
         public int shipsFittedDifferentlyFrom(PipelineFleet other) {
             int differing = 0;
@@ -240,6 +246,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private final Map<String, Set<String>> paletteByFaction = new TreeMap<>();
     private final Map<String, Set<String>> knownHullModsByFaction = new TreeMap<>();
     private final Map<String, Set<String>> knownHullsByFaction = new TreeMap<>();
+    private final Map<String, Integer> aggressionByFaction = new TreeMap<>();
     private final List<String> factionIds = new ArrayList<>(FACTIONS);
     private final List<Object> sharedSpecs = new ArrayList<>();
     private final Map<String, ShipHullSpecAPI> hullSpecsById = new HashMap<>();
@@ -408,6 +415,12 @@ public final class NpcPaperFleets implements AutoCloseable {
             palette.retainAll(autofitWeaponIds);
             paletteByFaction.put(factionId, palette);
             knownHullsByFaction.put(factionId, hulls);
+        }
+        for (JSONObject faction : GameContent.current().factions()) {
+            JSONObject doctrine = faction.optJSONObject("factionDoctrine");
+            if (doctrine != null && doctrine.has("aggression")) {
+                aggressionByFaction.put(faction.optString("id"), doctrine.optInt("aggression", NpcPersonalities.STEADY_AGGRESSION));
+            }
         }
         Set<String> vanillaFactionIds = new HashSet<>();
         GameContent.vanilla().factions().forEach(faction -> vanillaFactionIds.add(faction.optString("id")));
@@ -608,8 +621,10 @@ public final class NpcPaperFleets implements AutoCloseable {
         NpcRole doctrineRole = doctrineRoleId == null ? null : NpcRoles.byId(doctrineRoleId);
         Map<String, List<String>> weaponIdsByShip = new LinkedHashMap<>();
         composed.forEach(entry -> weaponIdsByShip.put(entry.name(), fittedWeaponIds(entry.member())));
+        Map<String, SpeedFacts> speedByShip = new LinkedHashMap<>();
+        composed.forEach(entry -> speedByShip.put(entry.name(), speedFactsOf(entry.member())));
         return new PipelineFleet(ships, fitsByShip, ordnanceByShip, auditRepairs, splashRolls, splashedShips, themeId,
-                doctrineRole == null ? null : doctrineRole.jobId(), weaponIdsByShip, kindredWeaponIds(fleet), auditRepairKinds);
+                doctrineRole == null ? null : doctrineRole.jobId(), weaponIdsByShip, kindredWeaponIds(fleet), auditRepairKinds, speedByShip);
     }
 
     public OldFleet oldBaseline(String factionId, long seed, Integer nodeCount) throws IOException, JSONException {
@@ -770,6 +785,13 @@ public final class NpcPaperFleets implements AutoCloseable {
         return weaponIds;
     }
 
+    private static SpeedFacts speedFactsOf(FleetMemberAPI member) {
+        PersonAPI captain = member.getCaptain();
+        boolean officerless = captain == null || captain.isDefault();
+        return new SpeedFacts(NpcFastHulls.baseMaxSpeed(member.getHullSpec()), NpcFastHulls.fast(member.getHullSpec()),
+                officerless ? member.getPersonalityOverride() : null);
+    }
+
     private static String repairKind(NpcAuditRepair repair) {
         return repair.kind() == NpcAuditRepair.Kind.WEAPONS ? "weapons for " + repair.value() : repair.kind().name().toLowerCase(Locale.ROOT);
     }
@@ -911,6 +933,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         when(fleet.getFaction().knowsHullMod(anyString())).thenAnswer(call -> knownHullMods.contains(call.<String>getArgument(0)));
         when(fleet.getFaction().isWeaponKnownAt(anyString(), any())).thenReturn(true);
         FactionDoctrineAPI doctrine = mock(FactionDoctrineAPI.class);
+        when(doctrine.getAggression()).thenReturn(aggressionByFaction.getOrDefault(factionId, NpcPersonalities.STEADY_AGGRESSION));
         when(fleet.getFaction().getDoctrine()).thenReturn(doctrine);
         when(fleet.getFlagship()).thenReturn(members.get(0));
         PersonAPI commander = members.get(0).getCaptain();

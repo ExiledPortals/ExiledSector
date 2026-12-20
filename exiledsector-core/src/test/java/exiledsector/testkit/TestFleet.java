@@ -3,6 +3,7 @@ package exiledsector.testkit;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.FleetInflater;
 import com.fs.starfarer.api.campaign.listeners.FleetInflationListener;
@@ -17,7 +18,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public final class TestFleet {
@@ -27,6 +27,7 @@ public final class TestFleet {
     private String name = "Test Fleet";
     private boolean playerFleet;
     private PersonAPI commander;
+    private Integer doctrineAggression;
 
     private TestFleet() {
     }
@@ -78,6 +79,11 @@ public final class TestFleet {
         return this;
     }
 
+    public TestFleet aggression(int aggression) {
+        this.doctrineAggression = aggression;
+        return this;
+    }
+
     public TestFleet name(String name) {
         this.name = name;
         return this;
@@ -94,11 +100,11 @@ public final class TestFleet {
     }
 
     public CampaignFleetAPI build() {
-        CampaignFleetAPI fleet = mock(CampaignFleetAPI.class);
-        FleetDataAPI fleetData = mock(FleetDataAPI.class);
-        FactionAPI faction = mock(FactionAPI.class);
+        CampaignFleetAPI fleet = TestMocks.mock(CampaignFleetAPI.class);
+        FleetDataAPI fleetData = TestMocks.mock(FleetDataAPI.class);
+        FactionAPI faction = TestMocks.mock(FactionAPI.class);
         MemoryAPI memory = new Memory();
-        CargoAPI cargo = mock(CargoAPI.class);
+        CargoAPI cargo = TestMocks.mock(CargoAPI.class);
         when(fleet.getFleetData()).thenReturn(fleetData);
         when(fleetData.getFleet()).thenReturn(fleet);
         when(fleetData.getMembersListCopy()).thenAnswer(call -> new ArrayList<>(members));
@@ -116,6 +122,11 @@ public final class TestFleet {
         when(fleet.getMembersWithFightersCopy()).thenAnswer(call -> new ArrayList<>(members));
         when(faction.getId()).thenReturn(factionId);
         when(fleet.getFaction()).thenReturn(faction);
+        if (doctrineAggression != null) {
+            FactionDoctrineAPI doctrine = TestMocks.mock(FactionDoctrineAPI.class);
+            when(doctrine.getAggression()).thenReturn(doctrineAggression);
+            when(faction.getDoctrine()).thenReturn(doctrine);
+        }
         when(fleet.getName()).thenReturn(name);
         when(fleet.isPlayerFleet()).thenReturn(playerFleet);
         when(fleet.getMemoryWithoutUpdate()).thenReturn(memory);

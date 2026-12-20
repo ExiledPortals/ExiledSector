@@ -15,7 +15,6 @@ import org.mockito.stubbing.Answer;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.withSettings;
 
 public final class TestMember {
 
@@ -167,14 +166,14 @@ public final class TestMember {
     }
 
     public FleetMemberAPI build() {
-        FleetMemberAPI member = mock(FleetMemberAPI.class, withSettings().defaultAnswer(state));
+        FleetMemberAPI member = mock(FleetMemberAPI.class, TestMocks.settings().defaultAnswer(state));
         ShipHullSpecAPI memberHullSpec = hullSpec != null ? hullSpec : variant != null ? variant.getHullSpec() : hullSpecBuilder.build();
         state.variant = variant != null ? variant : variantBuilder.hullSpec(memberHullSpec).build();
         state.hullSpec = memberHullSpec != null ? memberHullSpec : state.variant.getHullSpec();
         state.stats = stats == null ? TestStats.create() : stats;
         when(state.stats.getFleetMember()).thenReturn(member);
         when(state.stats.getVariant()).thenAnswer(call -> state.variant);
-        state.repairTracker = mock(RepairTrackerAPI.class);
+        state.repairTracker = TestMocks.mock(RepairTrackerAPI.class);
         when(state.repairTracker.getCR()).thenReturn(cr);
         when(state.repairTracker.getBaseCR()).thenReturn(cr);
         return member;

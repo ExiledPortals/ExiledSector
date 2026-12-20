@@ -17,7 +17,6 @@ import java.util.Set;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public final class TestHullSpec {
@@ -42,6 +41,7 @@ public final class TestHullSpec {
     private int ordnancePoints;
     private int fleetPoints;
     private boolean dHull;
+    private Float maxSpeed;
     private final List<WeaponSlotAPI> weaponSlots = new ArrayList<>();
 
     private TestHullSpec() {
@@ -165,12 +165,17 @@ public final class TestHullSpec {
         return this;
     }
 
+    public TestHullSpec maxSpeed(float maxSpeed) {
+        this.maxSpeed = maxSpeed;
+        return this;
+    }
+
     public HullSize hullSize() {
         return hullSize;
     }
 
     public ShipHullSpecAPI build() {
-        ShipHullSpecAPI spec = mock(ShipHullSpecAPI.class);
+        ShipHullSpecAPI spec = TestMocks.mock(ShipHullSpecAPI.class);
         when(spec.getHullId()).thenReturn(hullId);
         when(spec.getBaseHullId()).thenReturn(baseHullIdSet ? baseHullId : hullId);
         when(spec.getHullName()).thenReturn(hullName);
@@ -202,6 +207,11 @@ public final class TestHullSpec {
                 .filter(slot -> slot.getId().equals(call.getArgument(0))).findFirst().orElse(null));
         when(spec.getSuppliesToRecover()).thenReturn(suppliesToRecover);
         when(spec.getFluxDissipation()).thenReturn(fluxDissipation);
+        if (maxSpeed != null) {
+            ShipHullSpecAPI.EngineSpecAPI engineSpec = TestMocks.mock(ShipHullSpecAPI.EngineSpecAPI.class);
+            when(engineSpec.getMaxSpeed()).thenReturn(maxSpeed);
+            when(spec.getEngineSpec()).thenReturn(engineSpec);
+        }
         return spec;
     }
 }

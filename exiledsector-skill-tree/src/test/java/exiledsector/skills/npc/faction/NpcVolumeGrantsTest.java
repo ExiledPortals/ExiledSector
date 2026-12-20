@@ -29,8 +29,10 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.build.RealSkillData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.scoring.NpcMobility;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.scoring.NpcSynergies;
+import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcHullMods;
@@ -156,6 +158,32 @@ class NpcVolumeGrantsTest {
         NpcBuildRequest beamShip = request(NpcBuildQuality.FACTION, "gravitonbeam", "gravitonbeam", "taclaser", "taclaser");
 
         assertEquals("lions_gaze_1", bestNotable(SINDRIAN, beamShip), String.valueOf(pick(SINDRIAN, beamShip, 1L)));
+    }
+
+    private static boolean mainlyMobility(String nodeId) {
+        return NpcMobility.mainlyServes(SkillTree.get(nodeId).getType());
+    }
+
+    @Test
+    void aFastHullTakesMobilityGrantsOnlyOnceNoOtherNotableOrWheelNodeFits() {
+        NpcBuildRequest gunShip = request(NpcBuildQuality.ELITE, "heavyac", "heavyac", "heavymauler", "lightneedler");
+        boolean slowHullGrantedMobilityEarly = false;
+        for (long seed = 0; seed < SEEDS; seed++) {
+            List<Boolean> mobilityOrder = pick(SINDRIAN, gunShip, seed).notables().stream().map(grant -> mainlyMobility(grant.nodeId())).toList();
+            slowHullGrantedMobilityEarly |= !mobilityOrder.stream().sorted().toList().equals(mobilityOrder);
+        }
+        assertTrue(slowHullGrantedMobilityEarly);
+
+        try (MockedStatic<NpcFastHulls> fastHulls = Mockito.mockStatic(NpcFastHulls.class)) {
+            fastHulls.when(() -> NpcFastHulls.fast("test_hull")).thenReturn(true);
+            for (long seed = 0; seed < SEEDS; seed++) {
+                NpcVolumeGrants.Picks picks = pick(SINDRIAN, gunShip, seed);
+                List<Boolean> notableOrder = picks.notables().stream().map(grant -> mainlyMobility(grant.nodeId())).toList();
+                assertEquals(notableOrder.stream().sorted().toList(), notableOrder, String.valueOf(picks));
+                List<Boolean> mobilityOrder = picks.smallNodes().stream().map(grant -> mainlyMobility(grant.nodeId())).toList();
+                assertEquals(mobilityOrder.stream().sorted().toList(), mobilityOrder, String.valueOf(picks));
+            }
+        }
     }
 
     @Test

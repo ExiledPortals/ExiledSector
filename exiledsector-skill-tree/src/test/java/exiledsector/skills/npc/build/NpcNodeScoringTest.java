@@ -17,7 +17,9 @@ import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcSupplements;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.scoring.NpcMobility;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
+import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.ship.NpcWeaponShare.FittedWeapon;
@@ -26,6 +28,8 @@ import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,9 +77,35 @@ class NpcNodeScoringTest {
     }
 
     private static Scorer cannonScorerBeforeRoles(NpcBuildQuality quality) {
-        NpcBuildRequest request = NpcBuildRequestFixture.of(SHIELDED_CRUISER, BUDGET).build().withFittedWeapons(List.of(), quality);
+        return cannonScorerBeforeRoles(quality, null);
+    }
+
+    private static Scorer cannonScorerOn(String hullId) {
+        Scorer scorer = cannonScorerBeforeRoles(NpcBuildQuality.FACTION, hullId);
+        scorer.context().installIdentity(NpcBuildIdentity.focusOf(CANNONS, new NpcHullFrame(false, false, 0, false))
+                .withRole(null, SHIELDED_CRUISER, false, new Random(1L), NpcSupplements.Source.NO_GAPS));
+        return scorer;
+    }
+
+    private static Scorer cannonScorerBeforeRoles(NpcBuildQuality quality, String hullId) {
+        NpcBuildRequest request = NpcBuildRequestFixture.of(SHIELDED_CRUISER, BUDGET).hullId(hullId).build().withFittedWeapons(List.of(), quality);
         NpcBuildContext context = new NpcBuildContext(request, NpcTreeRoots.emptyTree(), new Random(1L));
         return new Scorer(context, new NpcNodeScoring(context, request));
+    }
+
+    @Test
+    void mobilityNodesScoreAtAFractionOnFastHullsAndOtherNodesAreUntouched() {
+        SkillType speedNode = registered(type("damped_speed", SkillTier.SMALL).tags(List.of("mobility")).build());
+        SkillType hullNode = registered(type("undamped_hull", SkillTier.SMALL).tags(List.of("hull")).build());
+        try (MockedStatic<NpcFastHulls> fastHulls = Mockito.mockStatic(NpcFastHulls.class)) {
+            fastHulls.when(() -> NpcFastHulls.fast("fast_hull")).thenReturn(true);
+            Scorer slow = cannonScorerOn("slow_hull");
+            Scorer fast = cannonScorerOn("fast_hull");
+
+            assertTrue(slow.score(speedNode) > 0d);
+            assertEquals(NpcMobility.FAST_HULL_FRACTION * slow.score(speedNode), fast.score(speedNode), 1e-6);
+            assertEquals(slow.score(hullNode), fast.score(hullNode), 1e-9);
+        }
     }
 
     @Test

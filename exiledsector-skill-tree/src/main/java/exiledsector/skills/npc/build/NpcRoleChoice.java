@@ -6,6 +6,7 @@ import exiledsector.skills.npc.identity.NpcRangeBand;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.scoring.NpcMobility;
 import exiledsector.skills.npc.scoring.NpcRelevance;
 import exiledsector.skills.tags.ThemeTags;
 
@@ -81,11 +82,16 @@ final class NpcRoleChoice {
         if (chosenPrimary == null) {
             return;
         }
-        NpcRelevance relevance = scoring.shipRelevance().withRoleFocus(withinBand(chosenPrimary.focus(), band), 1f);
+        NpcRelevance relevance = scoring.shipRelevance().withRoleFocus(scoredFocus(chosenPrimary, band), 1f);
         if (chosenSecondary != null) {
-            relevance = relevance.withRoleFocus(withinBand(chosenSecondary.focus(), band), SECONDARY_ROLE_SHARE);
+            relevance = relevance.withRoleFocus(scoredFocus(chosenSecondary, band), SECONDARY_ROLE_SHARE);
         }
         scoring.focusOnRoles(relevance);
+    }
+
+    private Map<String, Float> scoredFocus(NpcRole role, NpcRangeBand band) {
+        Map<String, Float> focus = withinBand(role.focus(), band);
+        return context.fastHull() ? NpcMobility.dampedFocus(focus) : focus;
     }
 
     private static Map<String, Float> withinBand(Map<String, Float> roleFocus, NpcRangeBand band) {
@@ -99,7 +105,7 @@ final class NpcRoleChoice {
     }
 
     private float roleWeight(NpcRole role) {
-        float fit = role.fitFor(context.profile(), context.weaponShare());
+        float fit = role.fitFor(context.profile(), context.weaponShare(), context.fastHull());
         if (fit <= 0f) {
             return 0f;
         }

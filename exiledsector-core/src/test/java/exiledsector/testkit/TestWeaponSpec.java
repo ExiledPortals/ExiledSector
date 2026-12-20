@@ -23,7 +23,6 @@ import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public final class TestWeaponSpec {
@@ -190,7 +189,7 @@ public final class TestWeaponSpec {
     }
 
     public TestWeaponSpec projectile(float damagePerProjectile) {
-        ProjectileSpecAPI shotSpec = mock(ProjectileSpecAPI.class);
+        ProjectileSpecAPI shotSpec = TestMocks.mock(ProjectileSpecAPI.class);
         DamageAPI damage = damageOf(damagePerProjectile);
         when(shotSpec.getDamage()).thenReturn(damage);
         projectileSpec = shotSpec;
@@ -211,7 +210,7 @@ public final class TestWeaponSpec {
     }
 
     private TestWeaponSpec missile(float damagePerMissile, JSONObject behavior) {
-        MissileSpecAPI missileSpec = mock(MissileSpecAPI.class);
+        MissileSpecAPI missileSpec = TestMocks.mock(MissileSpecAPI.class);
         DamageAPI damage = damageOf(damagePerMissile);
         when(missileSpec.getDamage()).thenReturn(damage);
         when(missileSpec.getBehaviorJSON()).thenReturn(behavior);
@@ -220,13 +219,13 @@ public final class TestWeaponSpec {
     }
 
     private static DamageAPI damageOf(float damagePerHit) {
-        DamageAPI damage = mock(DamageAPI.class);
+        DamageAPI damage = TestMocks.mock(DamageAPI.class);
         when(damage.getDamage()).thenReturn(damagePerHit);
         return damage;
     }
 
     public WeaponSpecAPI build() {
-        DerivedWeaponStatsAPI derived = mock(DerivedWeaponStatsAPI.class);
+        DerivedWeaponStatsAPI derived = TestMocks.mock(DerivedWeaponStatsAPI.class);
         float sustained = sustainedDps == null ? dps : sustainedDps;
         when(derived.getDps()).thenReturn(dps);
         when(derived.getSustainedDps()).thenReturn(sustained);
@@ -240,7 +239,7 @@ public final class TestWeaponSpec {
         when(derived.getSustainedFluxPerSecond()).thenReturn(sustained * fluxPerDamage);
         when(derived.getRoF()).thenReturn(rateOfFire);
 
-        WeaponSpecAPI spec = mock(WeaponSpecAPI.class);
+        WeaponSpecAPI spec = TestMocks.mock(WeaponSpecAPI.class);
         when(spec.getWeaponId()).thenReturn(weaponId);
         when(spec.getWeaponName()).thenReturn(weaponName == null ? weaponId : weaponName);
         when(spec.getSize()).thenReturn(size);

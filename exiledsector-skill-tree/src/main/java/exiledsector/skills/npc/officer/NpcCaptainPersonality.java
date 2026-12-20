@@ -5,6 +5,7 @@ import exiledsector.skills.npc.identity.NpcRangeBand;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.role.NpcRole;
 
+import java.util.List;
 import java.util.Set;
 
 public final class NpcCaptainPersonality {
@@ -17,15 +18,34 @@ public final class NpcCaptainPersonality {
     static final Set<String> BACKLINE_JOBS = Set.of(ARTILLERY_JOB, SUPPORT_JOB, NpcShipJobs.PURE_CARRIER);
     static final Set<String> FRONT_JOBS = Set.of(NpcShipJobs.ANCHOR, NpcShipJobs.LINE);
     static final Set<String> TOO_TIMID_FOR_SAFETY_OVERRIDES = Set.of(Personalities.TIMID, Personalities.CAUTIOUS);
+    static final List<String> BOLDNESS_ORDER = List.of(Personalities.TIMID, Personalities.CAUTIOUS, Personalities.STEADY, Personalities.AGGRESSIVE,
+            Personalities.RECKLESS);
+    static final int MAX_LEAN_STEPS = 1;
+    private static final int CAUTIOUS_STEP = BOLDNESS_ORDER.indexOf(Personalities.CAUTIOUS);
+    private static final int STEADY_STEP = BOLDNESS_ORDER.indexOf(Personalities.STEADY);
+    private static final int AGGRESSIVE_STEP = BOLDNESS_ORDER.indexOf(Personalities.AGGRESSIVE);
+    private static final int RECKLESS_STEP = BOLDNESS_ORDER.indexOf(Personalities.RECKLESS);
 
     private NpcCaptainPersonality() {
     }
 
-    public static String forBuild(NpcRole role, String jobId, NpcRangeBand band, boolean safetyOverrides, boolean safetyOverridesPack) {
-        if (safetyOverrides) {
-            return safetyOverridesPack ? Personalities.RECKLESS : Personalities.AGGRESSIVE;
+    public static String forBuild(String basePersonalityId, NpcRole role, String jobId, NpcRangeBand band, boolean safetyOverrides) {
+        int baseStep = stepOf(basePersonalityId);
+        int leanSteps = Math.max(-MAX_LEAN_STEPS, Math.min(MAX_LEAN_STEPS, stepOf(leanFor(role, jobId, band, safetyOverrides)) - STEADY_STEP));
+        int step = baseStep + leanSteps;
+        if (baseStep == RECKLESS_STEP) {
+            step = RECKLESS_STEP;
+        } else if (baseStep <= CAUTIOUS_STEP) {
+            step = Math.min(step, AGGRESSIVE_STEP);
         }
-        if (band == NpcRangeBand.CLOSE) {
+        if (safetyOverrides) {
+            step = Math.max(step, AGGRESSIVE_STEP);
+        }
+        return BOLDNESS_ORDER.get(Math.max(0, step));
+    }
+
+    static String leanFor(NpcRole role, String jobId, NpcRangeBand band, boolean safetyOverrides) {
+        if (safetyOverrides || band == NpcRangeBand.CLOSE) {
             return Personalities.AGGRESSIVE;
         }
         if (role == null) {
@@ -45,6 +65,11 @@ public final class NpcCaptainPersonality {
             return Personalities.AGGRESSIVE;
         }
         return isIn(BACKLINE_JOBS, jobId) ? Personalities.CAUTIOUS : Personalities.STEADY;
+    }
+
+    private static int stepOf(String personalityId) {
+        int step = personalityId == null ? -1 : BOLDNESS_ORDER.indexOf(personalityId);
+        return step < 0 ? STEADY_STEP : step;
     }
 
     static boolean isIn(Set<String> ids, String id) {

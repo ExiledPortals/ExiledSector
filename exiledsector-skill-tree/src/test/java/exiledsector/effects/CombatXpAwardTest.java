@@ -18,6 +18,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.progression.ShipLevelConfig;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestMember;
@@ -45,6 +46,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class CombatXpAwardTest {
 
     private static final float XP_PER_DEPLOYMENT_POINT = 2f;

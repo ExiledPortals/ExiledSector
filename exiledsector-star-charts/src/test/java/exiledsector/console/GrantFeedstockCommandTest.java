@@ -2,6 +2,7 @@ package exiledsector.console;
 
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.InfusedFeedstock;
+import exiledsector.testkit.RecordedKitMocks;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@RecordedKitMocks
 class GrantFeedstockCommandTest {
 
     private ConsoleFixture fixture;
