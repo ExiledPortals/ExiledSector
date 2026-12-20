@@ -10,7 +10,9 @@ import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
+import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
+import exiledsector.items.weapon.UnlockedWeaponCustody;
 import exiledsector.items.weapon.UnlockedWeaponLoan;
 import exiledsector.items.weapon.UnlockedWeaponSpecs;
 
@@ -94,6 +96,7 @@ public final class UnlockedWeaponRefitWatcher implements EveryFrameScript {
         slotRings = null;
         UnlockedWeaponPickerMode.forget();
         takeBackTokens();
+        UnlockedWeaponCustody.noteFleetMounts(PlayerFleet.members(), ItemStore.get());
     }
 
     private void attachSlotRings() {

@@ -98,6 +98,32 @@ class UnlockedWeaponCustodyTest {
     }
 
     @Test
+    void aWeaponMountedInTheRefitScreenAndLostBeforeTheNextReconcileIsDestroyed() {
+        UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(store, "lightmortar", UID);
+        weapon.mountOn("previous");
+        FleetMemberAPI previous = TestMember.member("previous").variant(variantMounting()).build();
+        FleetMemberAPI lost = TestMember.member("lost").variant(variantMounting(SPEC_ID)).build();
+
+        UnlockedWeaponCustody.noteFleetMounts(List.of(previous, lost), store);
+        reconcile(Set.of("lost"), previous);
+
+        assertFalse(store.owned().contains(weapon));
+    }
+
+    @Test
+    void aWeaponTakenOffInTheRefitScreenIsNotedAsStoredButOneOnAShipOutsideTheFleetKeepsItsHost() {
+        UnlockedWeapon takenOff = UnlockedWeaponFixtures.weapon(store, "lightmortar", UID);
+        takenOff.mountOn("ship");
+        UnlockedWeapon inStorage = UnlockedWeaponFixtures.weapon(store, "lightmortar", "bbb");
+        inStorage.mountOn("mothballed");
+
+        UnlockedWeaponCustody.noteFleetMounts(List.of(TestMember.member("ship").variant(variantMounting()).build()), store);
+
+        assertNull(takenOff.mountedOnShipId());
+        assertEquals("mothballed", inStorage.mountedOnShipId());
+    }
+
+    @Test
     void aWeaponOnAShipNoLongerOwnedReturnsToStorage() {
         UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(store, "lightmortar", UID);
         weapon.mountOn("sold");

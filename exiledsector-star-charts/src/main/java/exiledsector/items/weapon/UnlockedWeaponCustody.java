@@ -99,6 +99,20 @@ public final class UnlockedWeaponCustody implements ShipCustody {
         });
     }
 
+    public static void noteFleetMounts(Collection<FleetMemberAPI> fleetMembers, ItemStore store) {
+        Map<String, List<WeaponMount>> mountsBySpecId = WeaponMount.unlockedMountsBySpecId(fleetMembers);
+        Set<String> fleetShipIds = new HashSet<>();
+        fleetMembers.forEach(member -> fleetShipIds.add(member.getId()));
+        for (UnlockedWeapon weapon : weapons(store.owned())) {
+            List<WeaponMount> mounts = weapon.specId() == null ? null : mountsBySpecId.get(weapon.specId());
+            if (mounts != null && !mounts.isEmpty()) {
+                weapon.mountOn(preferredMount(mounts, weapon.mountedOnShipId()).shipId());
+            } else if (weapon.mountedOnShipId() != null && fleetShipIds.contains(weapon.mountedOnShipId())) {
+                weapon.mountOn(null);
+            }
+        }
+    }
+
     private static WeaponMount preferredMount(List<WeaponMount> mounts, String previousShipId) {
         for (WeaponMount mount : mounts) {
             if (mount.shipId().equals(previousShipId)) {
