@@ -7,6 +7,7 @@ import exiledsector.skills.npc.splash.NpcAutofitTags.CategoryTag;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.ToDoubleFunction;
 
 public final class NpcSplashes {
 
@@ -26,6 +27,7 @@ public final class NpcSplashes {
         NpcSplashStops.load();
         NpcOutlierWeapons.load();
         NpcSplashPool.clearCache();
+        NpcWingSplashPool.clearCache();
     }
 
     public static List<Weighted> candidatesFor(SlotToSplash target, List<NpcSplashPool.Candidate> candidates, int maxTier) {
@@ -54,20 +56,25 @@ public final class NpcSplashes {
     }
 
     public static NpcSplashPool.Candidate pick(List<Weighted> weighted, Random random) {
+        Weighted picked = pickWeighted(weighted, Weighted::weight, random);
+        return picked == null ? null : picked.candidate();
+    }
+
+    static <T> T pickWeighted(List<T> entries, ToDoubleFunction<T> weightOf, Random random) {
         float totalWeight = 0f;
-        for (Weighted entry : weighted) {
-            totalWeight += entry.weight();
+        for (T entry : entries) {
+            totalWeight += (float) weightOf.applyAsDouble(entry);
         }
         if (totalWeight <= 0f) {
             return null;
         }
         float roll = random.nextFloat() * totalWeight;
-        for (Weighted entry : weighted) {
-            roll -= entry.weight();
+        for (T entry : entries) {
+            roll -= (float) weightOf.applyAsDouble(entry);
             if (roll < 0f) {
-                return entry.candidate();
+                return entry;
             }
         }
-        return weighted.get(weighted.size() - 1).candidate();
+        return entries.get(entries.size() - 1);
     }
 }

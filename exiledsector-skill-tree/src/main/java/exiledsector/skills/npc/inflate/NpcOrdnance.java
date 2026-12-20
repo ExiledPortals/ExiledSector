@@ -1,12 +1,17 @@
 package exiledsector.skills.npc.inflate;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.impl.CoreAutofitPlugin;
 
 public interface NpcOrdnance {
 
     float weaponCost(WeaponSpecAPI weapon, ShipVariantAPI variant);
+
+    default float wingCost(FighterWingSpecAPI wing, ShipVariantAPI variant) {
+        return wing.getOpCost(variant.getStatsForOpCosts());
+    }
 
     float spareOrdnance(ShipVariantAPI variant);
 

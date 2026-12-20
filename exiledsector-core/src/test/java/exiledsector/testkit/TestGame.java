@@ -194,11 +194,19 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
         when(wingSpec.getId()).thenReturn(wingId);
         when(wingSpec.getVariantId()).thenReturn(wingVariantId);
         when(wingSpec.getVariant()).thenReturn(wingVariant);
-        fighterWingSpecsById.put(wingId, wingSpec);
-        when(settings.getAllFighterWingSpecs()).thenAnswer(call -> new ArrayList<>(fighterWingSpecsById.values()));
-        when(settings.getFighterWingSpec(wingId)).thenReturn(wingSpec);
+        fighterWings(wingSpec);
         variants(wingVariant);
         return wingSpec;
+    }
+
+    public TestGame fighterWings(FighterWingSpecAPI... wingSpecs) {
+        settings();
+        when(settings.getAllFighterWingSpecs()).thenAnswer(call -> new ArrayList<>(fighterWingSpecsById.values()));
+        for (FighterWingSpecAPI wingSpec : wingSpecs) {
+            fighterWingSpecsById.put(wingSpec.getId(), wingSpec);
+            when(settings.getFighterWingSpec(wingSpec.getId())).thenReturn(wingSpec);
+        }
+        return this;
     }
 
     public TestGame dMods(String... hullModIds) {

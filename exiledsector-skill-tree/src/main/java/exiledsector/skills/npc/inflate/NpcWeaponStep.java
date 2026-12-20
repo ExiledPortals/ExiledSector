@@ -81,8 +81,10 @@ final class NpcWeaponStep {
 
     void splash(Collection<FleetMemberAPI> fittedMembers, FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
         List<ShipFit> fittedShips = fitsByMember.values().stream().filter(shipFit -> fittedMembers.contains(shipFit.member())).toList();
-        NpcShipSplashes splashes = new NpcShipSplashes(fleet, buildQuality, new NpcCommanderOrdnance(fleet.getCommander()), this::armamentRulesFor);
-        splashes.place(fittedShips, paletteFaction, fleetQuality, params);
+        NpcOrdnance ordnance = new NpcCommanderOrdnance(fleet.getCommander());
+        new NpcShipSplashes(fleet, buildQuality, ordnance, this::armamentRulesFor).place(fittedShips, paletteFaction, fleetQuality, params);
+        new NpcShipWingSplashes(fleet, buildQuality, ordnance).place(fittedShips.stream().map(ShipFit::member).toList(), paletteFaction, fleetQuality,
+                params);
     }
 
     void varyBetweenShips(Collection<FleetMemberAPI> fittedMembers) {

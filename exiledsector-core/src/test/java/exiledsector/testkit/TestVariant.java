@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -298,6 +299,9 @@ public final class TestVariant {
                     int wingIndex = (Integer) arguments[0];
                     List<String> wingIds = allWings();
                     return wingIndex < wingIds.size() ? wingIds.get(wingIndex) : null;
+                case "setWingId":
+                    setWingId((Integer) arguments[0], (String) arguments[1]);
+                    return null;
                 case "clearWings":
                     fittedWings.clear();
                     return null;
@@ -358,6 +362,17 @@ public final class TestVariant {
             List<String> wingIds = new ArrayList<>(hullSpec.getBuiltInWings() == null ? List.of() : hullSpec.getBuiltInWings());
             wingIds.addAll(fittedWings);
             return wingIds;
+        }
+
+        private void setWingId(int bayIndex, String wingId) {
+            int fittedIndex = bayIndex - (hullSpec.getBuiltInWings() == null ? 0 : hullSpec.getBuiltInWings().size());
+            if (fittedIndex < 0) {
+                return;
+            }
+            while (fittedWings.size() <= fittedIndex) {
+                fittedWings.add(null);
+            }
+            fittedWings.set(fittedIndex, wingId);
         }
 
         private MutableShipStatsAPI statsForOpCosts(ShipVariantAPI variant) {
@@ -437,6 +452,12 @@ public final class TestVariant {
                 HullModSpecAPI hullModSpec = Global.getSettings() == null ? null : Global.getSettings().getHullModSpec(hullModId);
                 if (hullModSpec != null && !hullSpec.isBuiltInMod(hullModId) && !permaMods.contains(hullModId)) {
                     opCost += hullModSpec.getCostFor(hullSpec.getHullSize());
+                }
+            }
+            for (String wingId : fittedWings) {
+                FighterWingSpecAPI wingSpec = wingId == null || Global.getSettings() == null ? null : Global.getSettings().getFighterWingSpec(wingId);
+                if (wingSpec != null) {
+                    opCost += wingSpec.getOpCost(statsForOpCosts);
                 }
             }
             return Math.round(opCost);
