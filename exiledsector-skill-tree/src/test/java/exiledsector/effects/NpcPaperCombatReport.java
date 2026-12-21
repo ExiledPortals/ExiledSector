@@ -71,6 +71,39 @@ public final class NpcPaperCombatReport {
         }
     }
 
+    private static final class MixTally {
+
+        private int armedShips;
+        private int unarmedShips;
+        private int fluxPressureNeeded;
+        private int fluxPressureNeededAndCarried;
+        private int fluxPressureCarried;
+        private int armourCrackingNeeded;
+        private int armourCrackingNeededAndCarried;
+        private int armourCrackingCarriedWhenExempt;
+        private final Map<NpcMixFacts.ArmourExemption, Integer> exemptShips = new EnumMap<>(NpcMixFacts.ArmourExemption.class);
+
+        void add(NpcMixFacts mix) {
+            if (mix == null) {
+                return;
+            }
+            if (!mix.antiShipGuns()) {
+                unarmedShips++;
+                return;
+            }
+            armedShips++;
+            fluxPressureNeeded += mix.fluxPressureNeeded() ? 1 : 0;
+            fluxPressureNeededAndCarried += mix.fluxPressureNeeded() && mix.fluxPressureCarried() ? 1 : 0;
+            fluxPressureCarried += mix.fluxPressureCarried() ? 1 : 0;
+            armourCrackingNeeded += mix.armourCrackingNeeded() ? 1 : 0;
+            armourCrackingNeededAndCarried += mix.armourCrackingNeeded() && mix.armourCrackingCarried() ? 1 : 0;
+            if (mix.armourExemption() != NpcMixFacts.ArmourExemption.NONE) {
+                exemptShips.merge(mix.armourExemption(), 1, Integer::sum);
+                armourCrackingCarriedWhenExempt += mix.armourCrackingCarried() ? 1 : 0;
+            }
+        }
+    }
+
     private record FactionSense(NpcRefitSense.Tally oldFits, NpcRefitSense.Tally newFits, NpcRefitSense.Tally vanillaTwins) {
 
         FactionSense() {
@@ -159,6 +192,7 @@ public final class NpcPaperCombatReport {
         Map<String, Comparison> oldVsNewByFaction = new LinkedHashMap<>();
         Map<String, Comparison> refitOnlyByFaction = new LinkedHashMap<>();
         Map<String, FactionSense> senseByFaction = new LinkedHashMap<>();
+        Map<String, MixTally> mixByFaction = new LinkedHashMap<>();
         Matching matching = new Matching(0, 0, 0, 0, 0);
         StringBuilder fleetLines = new StringBuilder();
         StringBuilder battleLines = new StringBuilder();
@@ -173,6 +207,7 @@ public final class NpcPaperCombatReport {
             Map<NpcBuildQuality, List<Float>> refitOnlyQuality = new EnumMap<>(NpcBuildQuality.class);
             Map<Integer, List<Float>> refitOnlyNodes = new LinkedHashMap<>();
             FactionSense sense = new FactionSense();
+            MixTally mixTally = new MixTally();
             int ships = 0;
             int auditRepairs = 0;
             int splashRolls = 0;
@@ -207,6 +242,7 @@ public final class NpcPaperCombatReport {
                     }
                 }
                 ships += factionFleet.fitsByShip().size();
+                factionFleet.ordnanceByShip().values().forEach(ordnance -> mixTally.add(ordnance.hardRules().mix()));
                 auditRepairs += factionFleet.auditRepairs();
                 splashRolls += factionFleet.splashRolls();
                 splashedShips += factionFleet.splashedShips();
@@ -236,8 +272,10 @@ public final class NpcPaperCombatReport {
             oldVsNewByFaction.put(factionId, new Comparison(meansByQuality(oldVsNewQuality), meansByNodeCount(oldVsNewNodes)));
             refitOnlyByFaction.put(factionId, new Comparison(meansByQuality(refitOnlyQuality), meansByNodeCount(refitOnlyNodes)));
             senseByFaction.put(factionId, sense);
+            mixByFaction.put(factionId, mixTally);
         }
         String text = text(powersByFaction, activityByFaction, fleetLines, battleLines, fleets)
+                + mixText(mixByFaction)
                 + oldBaselineText(oldVsNewByFaction, refitOnlyByFaction, matching)
                 + senseText(senseByFaction, senseLines)
                 + coverage(PaperEffectCoverage.probe());
@@ -488,6 +526,22 @@ public final class NpcPaperCombatReport {
         text.append("\nPipeline FACTION fleet against its vanilla twin at equal DP:\n").append(battleLines);
         text.append("\nEffects that failed to apply and are left out (pipeline and old baseline fleets): ").append(fleets.failedEffects().isEmpty() ? "none" : "").append('\n');
         fleets.failedEffects().forEach(failed -> text.append("    ").append(failed).append('\n'));
+        return text.toString();
+    }
+
+    private static String mixText(Map<String, MixTally> mixByFaction) {
+        StringBuilder text = new StringBuilder("\nDamage mix in the FACTION fleets, summed over seeds. armed: ships with an anti-ship gun (unarmed ships "
+                + "in brackets). flux pressure and armour cracking: ships the rules ask for it, how many of those carry it, and every armed ship "
+                + "carrying flux pressure. Armed ships not asked for armour cracking, by reason: job, own bomber wings, frigate with two or fewer "
+                + "anti-ship guns, pure carrier; cracks anyway: how many of those still carry an armour cracker.\n");
+        text.append(String.format(Locale.ROOT, "%-14s %10s %15s %11s %17s %5s %8s %14s %13s %14s%n", "faction", "armed", "flux need/carry",
+                "flux on all", "armour need/carry", "job", "bombers", "small frigate", "pure carrier", "cracks anyway"));
+        mixByFaction.forEach((factionId, tally) -> text.append(String.format(Locale.ROOT, "%-14s %5d (%2d) %6d/%-8d %5d/%-5d %8d/%-8d %5d %8d %14d %13d %14d%n",
+                factionId, tally.armedShips, tally.unarmedShips, tally.fluxPressureNeeded, tally.fluxPressureNeededAndCarried,
+                tally.fluxPressureCarried, tally.armedShips, tally.armourCrackingNeeded, tally.armourCrackingNeededAndCarried,
+                tally.exemptShips.getOrDefault(NpcMixFacts.ArmourExemption.JOB, 0), tally.exemptShips.getOrDefault(NpcMixFacts.ArmourExemption.BOMBERS, 0),
+                tally.exemptShips.getOrDefault(NpcMixFacts.ArmourExemption.FEW_GUN_FRIGATE, 0),
+                tally.exemptShips.getOrDefault(NpcMixFacts.ArmourExemption.PURE_CARRIER, 0), tally.armourCrackingCarriedWhenExempt)));
         return text.toString();
     }
 
