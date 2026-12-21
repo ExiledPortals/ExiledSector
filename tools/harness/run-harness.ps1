@@ -135,6 +135,14 @@ if ($deployedJar) { Write-Host "Deployed mod jars last written $($deployedJar.La
 Write-Host "Run folder $runDir"
 if ($newGame) { Write-Host "Starting a new game" } else { Write-Host "Loading $saveName" }
 
+if (-not ("ExiledSectorHarness.Power" -as [type])) {
+    Add-Type -Namespace ExiledSectorHarness -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);'
+}
+$keepStateUntilReset = [uint32]2147483648
+$systemRequired = [uint32]1
+$displayRequired = [uint32]2
+[void][ExiledSectorHarness.Power]::SetThreadExecutionState([uint32]($keepStateUntilReset -bor $systemRequired -bor $displayRequired))
+
 $gameProcess = Start-Process -FilePath $javaExe -ArgumentList $arguments -WorkingDirectory $coreDir -PassThru `
     -RedirectStandardOutput (Join-Path $runDir "console.log") -RedirectStandardError (Join-Path $runDir "console-errors.log")
 $recording = $null
@@ -149,6 +157,7 @@ if ($timedOut) {
     $gameProcess.WaitForExit()
 }
 if ($recording) { Stop-HarnessRecording $recording | Out-Null }
+[void][ExiledSectorHarness.Power]::SetThreadExecutionState($keepStateUntilReset)
 
 $shotParts = Get-ChildItem -LiteralPath $runCommon -Filter "exiledsector_harness_shot_*.data" | ForEach-Object {
     if ($_.BaseName -match '^exiledsector_harness_shot_(.+)_(\d+)$') {

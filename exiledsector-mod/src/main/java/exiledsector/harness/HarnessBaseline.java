@@ -27,17 +27,20 @@ final class HarnessBaseline {
     private final float fleetX;
     private final float fleetY;
     private final boolean transponderOn;
+    private final boolean campaignPaused;
     private final CargoAPI cargo;
     private final List<MemberState> members;
     private final List<PersistentSnapshot> persistentState;
     private final Map<String, ShipSkillData> shipRecords;
     private final ChartCensus census;
+    private final SectorRoster roster;
 
-    private HarnessBaseline(CampaignFleetAPI playerFleet, List<PersistentSnapshot> persistentState, ChartCensus census) {
+    private HarnessBaseline(CampaignFleetAPI playerFleet, boolean campaignPaused, List<PersistentSnapshot> persistentState, ChartCensus census, SectorRoster roster) {
         this.fleetLocation = playerFleet.getContainingLocation();
         this.fleetX = playerFleet.getLocation().x;
         this.fleetY = playerFleet.getLocation().y;
         this.transponderOn = playerFleet.isTransponderOn();
+        this.campaignPaused = campaignPaused;
         this.cargo = playerFleet.getCargo().createCopy();
         this.members = new ArrayList<>();
         for (FleetMemberAPI member : playerFleet.getFleetData().getMembersListCopy()) {
@@ -46,6 +49,7 @@ final class HarnessBaseline {
         this.persistentState = persistentState;
         this.shipRecords = copiesOf(ShipSkillDataManager.all());
         this.census = census;
+        this.roster = roster;
     }
 
     private static Map<String, ShipSkillData> copiesOf(Map<String, ShipSkillData> records) {
@@ -63,16 +67,17 @@ final class HarnessBaseline {
         for (String key : persistentKeys()) {
             persistentState.add(PersistentSnapshot.of(sector.getPersistentData(), key));
         }
-        return new HarnessBaseline(sector.getPlayerFleet(), persistentState, ChartCensus.take(sector));
+        return new HarnessBaseline(sector.getPlayerFleet(), sector.isPaused(), persistentState, ChartCensus.take(sector), SectorRoster.take(sector));
     }
 
     String describe() {
         return members.size() + " ships at " + fleetLocation.getName() + " (" + Math.round(fleetX) + ", " + Math.round(fleetY) + "), "
-                + cargo.getStacksCopy().size() + " cargo stacks, persistent state " + persistentKeys();
+                + cargo.getStacksCopy().size() + " cargo stacks, the campaign " + (campaignPaused ? "paused" : "running") + ", persistent state " + persistentKeys();
     }
 
     void restore(SectorAPI sector) throws Throwable {
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
+        sector.setPaused(campaignPaused);
         HarnessCampaign.movePlayerFleetTo(sector, fleetLocation, fleetX, fleetY);
         playerFleet.setVelocity(0f, 0f);
         playerFleet.setTransponderOn(transponderOn);
@@ -119,5 +124,9 @@ final class HarnessBaseline {
 
     List<String> leaks(SectorAPI sector) {
         return ChartCensus.take(sector).changesSince(census);
+    }
+
+    List<String> arrivals(SectorAPI sector) {
+        return SectorRoster.take(sector).arrivalsSince(roster);
     }
 }

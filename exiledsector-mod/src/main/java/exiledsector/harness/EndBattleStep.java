@@ -33,7 +33,7 @@ final class EndBattleStep implements HarnessStep {
         HarnessBattle stillOpen = HarnessBattle.open();
         InteractionDialogAPI dialog = CurrentDialog.orNull(Global.getSector());
         if (stillOpen == null && dialog == null) {
-            return StepOutcome.passed(endedDetail());
+            return StepOutcome.passed(endedDetail() + restoredPause());
         }
         campaignFrames++;
         if (campaignFrames < DIALOG_GRACE_FRAMES) {
@@ -52,6 +52,15 @@ final class EndBattleStep implements HarnessStep {
             return "no campaign battle was left to end";
         }
         return endingBattle != null && endingBattle.finishedByDialog() ? "the battle dialog finished the battle and closed" : "the combat ended with no campaign battle open";
+    }
+
+    private String restoredPause() {
+        if (endingBattle == null) {
+            return "";
+        }
+        boolean campaignPaused = endingBattle.campaignPausedBefore();
+        Global.getSector().setPaused(campaignPaused);
+        return campaignPaused ? ", with the campaign paused as before the battle" : ", with the campaign running as before the battle";
     }
 
     private StepOutcome endCombat(CombatEngineAPI engine) {

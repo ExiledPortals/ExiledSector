@@ -92,6 +92,7 @@ public final class Harness {
     }
 
     static void renderInCombat() {
+        FrameTally.frameRendered(System.nanoTime());
         HarnessRun activeRun = activeRun();
         if (activeRun != null) {
             activeRun.renderInCombat();

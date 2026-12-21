@@ -20,6 +20,7 @@ final class RecordBattleStep implements HarnessStep {
     private DamageTally damageTally;
     private BattleTally battleTally;
     private ObjectiveTally objectiveTally;
+    private FrameTally frameTally;
     private JSONObject campaignBattle;
     private float startElapsed;
     private float elapsed;
@@ -48,8 +49,10 @@ final class RecordBattleStep implements HarnessStep {
             }
             return finish(context, winner(battleTally), true);
         }
+        long stepStartNanos = System.nanoTime();
         HarnessBattle harnessBattle = HarnessBattle.open();
         if (damageTally == null) {
+            frameTally = FrameTally.start(stepStartNanos);
             damageTally = new DamageTally();
             battleTally = new BattleTally();
             objectiveTally = new ObjectiveTally();
@@ -67,7 +70,9 @@ final class RecordBattleStep implements HarnessStep {
         if (firstContactSeconds == null && damageTally.playerSideTotal() + damageTally.enemySideTotal() > 0f) {
             firstContactSeconds = elapsed;
         }
+        frameTally.sampleIfDue(engine, elapsed, stepStartNanos);
         String winner = context.firstFrame() ? null : winner(battleTally);
+        frameTally.engineStepped(System.nanoTime() - stepStartNanos);
         if (elapsed < combatSeconds && winner == null) {
             return StepOutcome.RUNNING;
         }
@@ -76,6 +81,7 @@ final class RecordBattleStep implements HarnessStep {
 
     private StepOutcome finish(StepContext context, String winner, boolean endedByGame) throws JSONException {
         damageTally.stop();
+        frameTally.stop();
         battleTally.settleRetreats();
         JSONObject battle = toJson(winner == null ? NO_WINNER : winner, winner == null && !endedByGame, endedByGame);
         context.results().addData(dataName, battle);
@@ -107,6 +113,7 @@ final class RecordBattleStep implements HarnessStep {
                 .put("timeLimitReached", timeLimitReached).put("endedByGame", endedByGame).put("realBattle", battleTally.realBattle())
                 .put("firstContactSeconds", firstContactSeconds == null ? JSONObject.NULL : firstContactSeconds)
                 .put("battleSize", Global.getSettings().getBattleSize()).put("objectives", objectiveTally.toJson(elapsed))
+                .put("frames", frameTally.toJson(elapsed, System.nanoTime()))
                 .put("playerSide", battleTally.sideJson(CombatShips.PLAYER_SIDE, elapsed, damageTally))
                 .put("enemySide", battleTally.sideJson(CombatShips.ENEMY_SIDE, elapsed, damageTally));
         return campaignBattle == null ? battle : battle.put("campaignBattle", campaignBattle);

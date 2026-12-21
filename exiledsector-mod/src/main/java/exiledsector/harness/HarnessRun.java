@@ -2,6 +2,7 @@ package exiledsector.harness;
 
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.SectorAPI;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ final class HarnessRun implements EveryFrameScript {
     private String trackedCase;
     private int caseFirstLogLine;
     private boolean done;
+    private SectorRoster lastRoster;
 
     HarnessRun(HarnessScenario scenario, HarnessLog log, HarnessResults results, Runnable quit) {
         this.steps = scenario.steps();
@@ -80,6 +82,7 @@ final class HarnessRun implements EveryFrameScript {
             long millis = (System.nanoTime() - stepStartNanos) / NANOS_PER_MILLI;
             caseId = caseId != null ? caseId : results.currentCase();
             results.add(new HarnessResults.StepResult(stepIndex, step.name(), outcome.passed(), outcome.detail(), millis, caseId));
+            logSectorArrivals(step);
             if (!outcome.passed() && caseId != null && step instanceof SuiteSteps.TeardownStep) {
                 abortAfter(caseId);
                 return;
@@ -87,6 +90,23 @@ final class HarnessRun implements EveryFrameScript {
             stepIndex = !outcome.passed() && caseId != null ? teardownIndexFrom(stepIndex + 1) : stepIndex + 1;
             startStep();
         }
+    }
+
+    private void logSectorArrivals(HarnessStep step) {
+        SectorAPI sector = Global.getSector();
+        if (sector == null || sector.getPlayerFleet() == null) {
+            return;
+        }
+        SectorRoster roster = SectorRoster.take(sector);
+        if (lastRoster != null) {
+            List<String> arrivals = roster.arrivalsSince(lastRoster);
+            float days = roster.daysSince(lastRoster, sector);
+            if (!arrivals.isEmpty() || days > 0f) {
+                LOG.info(Harness.LOG_TAG + "step " + stepIndex + " " + step.name() + ": campaign ran " + days + " days" + (sector.isPaused() ? ", now paused" : ", now unpaused")
+                        + (arrivals.isEmpty() ? "" : ", new " + arrivals));
+            }
+        }
+        lastRoster = roster;
     }
 
     private int teardownIndexFrom(int fromIndex) {

@@ -27,15 +27,17 @@ final class HarnessBattle {
     private final PlayerFleetBench bench;
     private final List<CommandPointPin> commandPointPins = new ArrayList<>();
     private final HarnessBattleDialog dialog;
+    private final boolean campaignPausedBefore;
     private BattleAPI battle;
     private BattleCreationContext context;
     private int commandPoints;
     private boolean playerShipSidelined;
     private boolean finishedByDialog;
 
-    private HarnessBattle(CampaignBattleStep.Options options, PlayerFleetBench bench) {
+    private HarnessBattle(CampaignBattleStep.Options options, PlayerFleetBench bench, boolean campaignPausedBefore) {
         this.options = options;
         this.bench = bench;
+        this.campaignPausedBefore = campaignPausedBefore;
         this.dialog = new HarnessBattleDialog(this);
     }
 
@@ -51,7 +53,7 @@ final class HarnessBattle {
 
     static HarnessBattle begin(CampaignFleetAPI playerFleet, CampaignFleetAPI allyFleet, CampaignFleetAPI enemyFleet, CampaignBattleStep.Options options) {
         finishOpen();
-        HarnessBattle harnessBattle = new HarnessBattle(options, PlayerFleetBench.keepOneSmallShip(playerFleet));
+        HarnessBattle harnessBattle = new HarnessBattle(options, PlayerFleetBench.keepOneSmallShip(playerFleet), Global.getSector().isPaused());
         open = harnessBattle;
         try {
             harnessBattle.join(playerFleet, allyFleet, enemyFleet);
@@ -109,6 +111,10 @@ final class HarnessBattle {
         }
         commandPointPins.clear();
         bench.restore();
+    }
+
+    boolean campaignPausedBefore() {
+        return campaignPausedBefore;
     }
 
     boolean sidelineDeployedPlayerShip(CombatEngineAPI engine) {

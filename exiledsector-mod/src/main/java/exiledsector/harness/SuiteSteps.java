@@ -126,8 +126,9 @@ final class SuiteSteps {
             if (context.seconds() - restoredAtSeconds < LEAK_SETTLE_SECONDS) {
                 return StepOutcome.running("waiting for the run to close");
             }
+            List<String> arrivals = leaks.isEmpty() ? List.of() : captured.arrivals(sector);
             return finish(context, StepOutcome.failed((stillOpen == null ? "" : "run " + stillOpen.runId() + " is still open; ")
-                    + (leaks.isEmpty() ? "" : "left behind " + leaks)));
+                    + (leaks.isEmpty() ? "" : "left behind " + leaks) + (arrivals.isEmpty() ? "" : "; new since the baseline " + arrivals)));
         }
 
         static boolean finishBattleAndCloseDialog(SectorAPI sector) {

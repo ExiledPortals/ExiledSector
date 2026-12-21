@@ -30,6 +30,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
@@ -271,8 +273,19 @@ class CampaignBattleTest {
         assertEquals(6.5f, commandPoints.getModifiedValue(), 1e-4);
     }
 
+    private AtomicBoolean trackedCampaignPause(boolean paused) {
+        AtomicBoolean campaignPaused = new AtomicBoolean(paused);
+        when(game.sector().isPaused()).thenAnswer(call -> campaignPaused.get());
+        doAnswer(call -> {
+            campaignPaused.set(call.getArgument(0));
+            return null;
+        }).when(game.sector()).setPaused(anyBoolean());
+        return campaignPaused;
+    }
+
     @Test
-    void endBattleEndsTheCombatAndPassesOnceTheDialogHasFinishedTheBattle() throws Throwable {
+    void endBattleEndsTheCombatAndPassesOnceTheDialogHasFinishedTheBattleWithTheCampaignPausedAgain() throws Throwable {
+        AtomicBoolean campaignPaused = trackedCampaignPause(true);
         HarnessBattle harnessBattle = begin(CampaignBattleStep.PipelineSide.ALLY);
         CombatEngineAPI engine = game.engine();
         when(engine.getTimeMult()).thenReturn(new MutableStat(1f));
@@ -286,11 +299,13 @@ class CampaignBattleTest {
         assertFalse(step.advance(HarnessStepsTest.context(new HarnessLog(), 0, 0f)).finished());
         assertEquals(FleetSide.PLAYER, endedFor.get());
         harnessBattle.finishFromDialog();
+        campaignPaused.set(false);
         game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
         StepOutcome ended = step.advance(HarnessStepsTest.context(new HarnessLog(), 1, 0f));
 
         assertTrue(ended.passed(), ended.detail());
-        assertEquals("the battle dialog finished the battle and closed", ended.detail());
+        assertEquals("the battle dialog finished the battle and closed, with the campaign paused as before the battle", ended.detail());
+        assertTrue(campaignPaused.get());
     }
 
     @Test
