@@ -1,6 +1,6 @@
 # NPC build plans
 
-Status: draft for review. Nothing is built. Follows `npc_fleet_pipeline.md` and changes how its steps 1 to 3 choose a ship's direction.
+Status: steps 2 and 4 to 8 are built and step 3 partly; steps 1 and 9 are open. Follows `npc_fleet_pipeline.md` and changes how its steps 1 to 3 choose a ship's direction.
 
 A levelled NPC fleet should read as one game plan, and every ship in it should follow one build plan of its own. Meeting a Lion's Guard gaze battery should mean meeting beam ships: capital anchors with long beams, short-range High Intensity Laser ships on Safety Overrides, graviton escorts with missile spike. A Persean coalition carrier fleet should be carriers swarming with Pilums, bombers and strikecraft, held up by strong-shield line holders with point defense. A Luddic bulwark should be ballistic monstrosities like the Invictus behind armoured ballistic escorts. Within a ship, its plan decides the weapon groups it mounts, the range it fights at, the tree nodes it takes and its officer's skills, so they all amplify the same weapons.
 
@@ -15,6 +15,8 @@ The cohesion report (`cohesion_report.txt`, build plans and showcase sections) m
 | diktat_gaze_battery | 0% | 12% |
 | league_coalition_carriers | 0% | 0% |
 | luddic_faithful_bulwark | 38% with line holders | 45% |
+
+With steps 4 to 7 built, the cohesion report's forced themes read: diktat_gaze_battery 22% (twin 12%), league_coalition_carriers 34% (34%), luddic_faithful_bulwark 90% with line holders (64%).
 
 Per ship, dedication to one weapon group is 65 to 79%, about the same as vanilla autofit's, and our tree amplifies vanilla's weapons as much as our own. The causes:
 
@@ -179,9 +181,9 @@ Left for later: a slot takes every hull another slot needs; the weapons a slot's
 
 ### Sample fleet
 
-A fleet built by the real pipeline for a chosen faction, fleet type (the theme's fleet types, or vanilla's for a default plan), fleet points, quality, level and seed, with a reroll button, beside its vanilla autofit twin from the same roster. A themed plan forces its theme; a default plan builds with no theme. Per fleet: theme realisation, concentration and the DP split by weapon group. The ships are grouped by the slot `NpcPlanSlotAssignment` gives them, each group under a bar showing its share of the fleet's DP against the plan's, and how many of its ships fight with the slot's main group. Per ship: hull and DP, role and job, weapons with ranges, point defence, wings, the notables and keystones it took with its small nodes counted by tag (the full list one click away), officer skills, and dedication, amplification, spill, range fit and officer fit.
+A fleet built by the real pipeline for a chosen faction, fleet type (the theme's fleet types, or vanilla's for a default plan), fleet points, quality, level and seed, with a reroll button, beside its vanilla autofit twin from the same roster. A themed plan forces its theme; a default plan builds with no theme. Per fleet: theme realisation, concentration and the DP split by weapon group. The ships are grouped by the slot the pipeline stored on them (the twin's by the slot of the matching ship of ours), each group under a bar showing its share of the fleet's DP against the plan's, and how many of its ships fight with the slot's main group. Per ship: hull and DP, role and job, weapons with ranges, point defence, wings, the notables and keystones it took with its small nodes counted by tag (the full list one click away), officer skills, and dedication, amplification, spill, range fit and officer fit.
 
-Each slot card can also build up to three example ships from different hulls fitting that slot, chosen by the same seed, with its own reroll. They get the slot's role and job, roll Safety Overrides at the slot's chance, and build under the plan's theme, faction, fleet type, quality and level. Until steps 5-7 the pipeline still picks their weapons from the stock variant's focus and ignores the slot's main group, complement, range, damage jobs, tree focus, officer skills and Converted Hangar chance, so the examples show how far the current pipeline is from the slot.
+Each slot card can also build up to three example ships from different hulls fitting that slot, chosen by the same seed, with its own reroll. They are built as ships stored in that slot under the plan's theme, faction, fleet type, quality and level, so the pipeline picks their role, job, weapons, tree, officer skills, Safety Overrides and Converted Hangar from the slot as it does in the campaign.
 
 The requests run in the editor's describe helper (`server/describe.ts`, `exiledsector.tools.EditorDescribeServer`) on `NpcPaperFleets` with the test kit's vanilla data, through `EditorSampleFleets` and `NpcSampleFleets`. The first one loads the vanilla data in a few seconds; later ones take one to three. Render tests run in jsdom, like the other pages.
 
@@ -199,20 +201,22 @@ The paper combat power columns stay as a sanity check against the power targets 
 ## Order of work
 
 1. The fixture fix that gives paper carriers their wings, so carrier plans can be measured.
-2. Done. `npc_build_plans.csv` holds a first-guess plan for every theme and a `<faction>_default` for every vanilla faction. `NpcBuildPlans` (`exiledsector-skill-tree`, `skills/npc/plan`) loads and checks it at startup but nothing reads it yet; `NpcBuildPlansTest` and `NpcBuildPlanDataTest` cover the loader and the shipped rows, `ModEditorDataTest` pins the loader to the editor and the editor saves the file byte for byte. The theme columns that move into slots stay in `npc_fleet_themes.csv` until step 4 uses the plans.
+2. Done. `npc_build_plans.csv` holds a first-guess plan for every theme and a `<faction>_default` for every vanilla faction. `NpcBuildPlans` (`exiledsector-skill-tree`, `skills/npc/plan`) loads and checks it at startup; `NpcBuildPlansTest` and `NpcBuildPlanDataTest` cover the loader and the shipped rows, `ModEditorDataTest` pins the loader to the editor and the editor saves the file byte for byte.
 3. Partly done. The NPC plans page is a read-only evaluation page: overview cards with one bar per slot and a faction filter, and the plan detail with the slot cards, fitting hulls and known weapons and wings from the describe helper (`EditorBuildPlanFacts`). Its checks cover every warning listed above except "a slot takes every hull another slot needs", plus unknown ids and bad values. Left for later: the weapons in palette lean order rather than all known ones (needs step 5), and tree focus shown as the notables and keystones it reaches first.
-4. Partly done. The plan step: slot scoring and assignment, stored on the member. `NpcPlanSlotAssignment` (`exiledsector-skill-tree`, `skills/npc/plan`) scores hulls against slots and fills them as steps 2 and 3 of "How a fleet gets its plan" describe, deterministic from the fleet seed and tested in `NpcPlanSlotAssignmentTest`; the editor's sample fleet uses it. Left: wiring it into the pipeline and storing the slot on the member.
-5. Weapons follow the slot: focus family, palette lean order, gap fillers, range band.
-6. Damage needs per slot replace the blanket damage mix rules.
-7. Role, tree focus and officer skills follow the slot.
+4. Done. The plan step: `NpcFleetPlan` (`skills/npc/plan`) picks the rolled theme's plan, else `<faction>_default`, else none, when the weapon step starts, and assigns every combat member a slot with `NpcPlanSlotAssignment` seeded from the fleet. The weapon step stores plan and slot on each fitted variant as an `exiledSector_npcPlanSlot:<plan>:<slot>` tag (`NpcShipSlot`), which the armament rules, flux baseline, audit, tree and officers read. A ship without the tag (old saves, fleets without a plan) keeps the old behaviour.
+5. Done. Weapons follow the slot: the slot's main group is the focus family (`NpcPlanSlot.focusFamilies`; a carrier slot keeps a gunship's own focus), `NpcSlotLean` leads the palette biases, job gap fillers come only from the complement, and the range anchor stays inside the slot's range band. Swaps, splashes and variety picks may not add guns outside the slot's groups, and the armament repair swaps such guns for in-slot ones where a mount allows; point defence is exempt.
+6. Done. `NpcArmamentRules.forSlot` reads the slot's pressure and finisher groups instead of the blanket damage mix (`NpcSlotArmament`): a beam slot counts beam fire as pressure, a carrier's wings count as its pressure and bombers as its finisher, and a slot without a finisher needs no armour cracking. The burst lean counts only the slot's spike groups.
+7. Done. Role and job come from the slot and the audit's role, point defence and range band repairs leave slotted ships alone. The slot's `tree_focus` replaces the theme's beside the faction focus, its `officer_skills` replace the theme's in the officer repick, and its Safety Overrides and Converted Hangar chances replace the fleet-wide rolls (never both on one ship; the tree takes Safety Overrides only when the slot put it on). The theme's `roles`, `weapon_bias`, `tree_focus` and `officer_skills` columns stay in `npc_fleet_themes.csv`: the doctrine roll, the commander's skills, the theme lean of unslotted ships and the cohesion report's theme ask still read them.
 8. Done. The editor page's sample fleet and per-slot example ships.
 9. Retune plan shares and tags against the cohesion measures, then check power.
 
-## Open decisions
+## Decisions taken for steps 4 to 7
 
-- How strict a slot is: every mount from its main and complement groups, or a share (such as 80%) with the rest left to the job's gaps?
-- Whether unthemed fleets get default plans as above, or keep today's behaviour.
-- Whether a plan's slot shares are fixed or rolled within their ranges per fleet.
-- Whether Safety Overrides and Converted Hangar move fully into slots, or keep their fleet-wide rolls for unthemed fleets.
-- How a slot treats built-in weapons that fall outside its groups.
-- Whether modded factions get generic plans, or keep today's behaviour until someone writes plans for them.
+Each is the simplest choice and sits in one place, so it can change later:
+
+- Slot strictness: every non-point-defence mount comes from the main and complement groups where the faction knows a weapon that fits it; a mount nothing in the slot's groups fits keeps what autofit and the job's gaps give it (`NpcArmamentRules.keepsSlotGroups`, `NpcArmamentRepair.repairSlotGroups`).
+- Unthemed vanilla fleets take their faction's default plan (`NpcFleetPlan.planFor`).
+- Slot shares are fixed min-max bounds, not rolled per fleet (`NpcPlanSlotAssignment`).
+- With a plan, Safety Overrides and Converted Hangar come only from the slot's chances; unplanned fleets keep the fleet-wide rolls (`NpcWeaponStep.planFit`).
+- Built-in weapons outside a slot's groups count in every measure but are never fought (mounts the fit can't change are skipped).
+- Modded factions get no plan and keep today's behaviour until someone writes `<faction>_default` rows for them.
