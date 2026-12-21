@@ -26,6 +26,9 @@ final class ClearFleetsStep extends CampaignStep {
 
     @Override
     protected StepOutcome advanceInCampaign(StepContext context) {
+        if (HarnessBattle.open() != null) {
+            return StepOutcome.failed("a campaign battle is still open; run endBattle before clearFleets");
+        }
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
         List<String> removed = new ArrayList<>();
         for (CampaignFleetAPI fleet : new ArrayList<>(playerFleet.getContainingLocation().getFleets())) {

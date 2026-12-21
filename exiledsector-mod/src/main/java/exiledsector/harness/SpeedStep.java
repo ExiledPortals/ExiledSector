@@ -88,7 +88,7 @@ final class SpeedStep implements HarnessStep {
         Global.getSettings().setFloat(STEPS_PER_FRAME_SETTING, (float) stepsPerFrame);
     }
 
-    private static void restoreStepsPerFrame() {
+    static void restoreStepsPerFrame() {
         if (originalStepsPerFrame != null) {
             Global.getSettings().setFloat(STEPS_PER_FRAME_SETTING, originalStepsPerFrame);
             originalStepsPerFrame = null;

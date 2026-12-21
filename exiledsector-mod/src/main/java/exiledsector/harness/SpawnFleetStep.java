@@ -93,7 +93,7 @@ final class SpawnFleetStep implements HarnessStep {
         return playerShip != null && playerShip.getCustomData().containsKey(SIDELINED_KEY);
     }
 
-    private static void sideline(CombatEngineAPI engine, ShipAPI playerShip) {
+    static void sideline(CombatEngineAPI engine, ShipAPI playerShip) {
         if (playerShip == null || isSidelined(playerShip)) {
             return;
         }

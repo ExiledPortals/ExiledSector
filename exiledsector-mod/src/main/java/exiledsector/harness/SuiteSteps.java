@@ -108,9 +108,7 @@ final class SuiteSteps {
                 return StepOutcome.running("ending combat");
             }
             SectorAPI sector = Global.getSector();
-            InteractionDialogAPI dialog = CurrentDialog.orNull(sector);
-            if (dialog != null) {
-                dialog.dismiss();
+            if (finishBattleAndCloseDialog(sector)) {
                 return StepOutcome.running("closing the interaction dialog");
             }
             if (restoredAtSeconds < 0f) {
@@ -132,6 +130,17 @@ final class SuiteSteps {
                     + (leaks.isEmpty() ? "" : "left behind " + leaks)));
         }
 
+        static boolean finishBattleAndCloseDialog(SectorAPI sector) {
+            SpeedStep.restoreStepsPerFrame();
+            HarnessBattle.finishOpen();
+            InteractionDialogAPI dialog = CurrentDialog.orNull(sector);
+            if (dialog == null) {
+                return false;
+            }
+            dialog.dismiss();
+            return true;
+        }
+
         private static void endCombat() throws Throwable {
             CombatEngineAPI simulation = SimulatorAccess.simulation();
             if (simulation != null) {
@@ -141,6 +150,7 @@ final class SuiteSteps {
             }
             CombatEngineAPI engine = Global.getCombatEngine();
             if (engine != null && !engine.isCombatOver()) {
+                SpeedStep.resetSpeed(engine);
                 engine.endCombat(0f, FleetSide.PLAYER);
             }
         }

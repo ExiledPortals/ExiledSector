@@ -250,7 +250,7 @@ final class PipelineFleetStep extends CampaignStep {
         return NpcFleetAudit.isDue(npcFleet) ? "the fleet audit never finished" : null;
     }
 
-    private static String keepVanillaAutofit(CampaignFleetAPI createdFleet) {
+    static String keepVanillaAutofit(CampaignFleetAPI createdFleet) {
         FleetInflater picked = createdFleet.getInflater();
         Object pickedParams = picked instanceof DefaultFleetInflater defaultInflater ? defaultInflater.getParams() : null;
         if (!(pickedParams instanceof DefaultFleetInflaterParams inflaterParams)) {
