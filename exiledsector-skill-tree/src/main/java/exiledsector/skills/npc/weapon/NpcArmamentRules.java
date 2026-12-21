@@ -28,6 +28,7 @@ public final class NpcArmamentRules {
     public static final float MAIN_FAMILY_MOUNT_SHARE = 0.6f;
     public static final List<NpcWeaponAxis> DAMAGE_MIX_AXES_BY_PRIORITY = List.of(NpcWeaponAxis.SHIELD_PRESSURE, NpcWeaponAxis.ARMOUR_CRACKING);
     public static final Set<NpcWeaponAxis> MISSILE_MIX_AXES = Set.of(NpcWeaponAxis.ARMOUR_CRACKING);
+    public static final Set<NpcWeaponAxis> BEAM_MIX_AXES = Set.of(NpcWeaponAxis.ARMOUR_CRACKING);
     public static final Set<String> NO_FLUX_PRESSURE_JOBS = Set.of("pure_carrier");
     public static final Set<String> ARMOUR_CRACKING_JOBS = Set.of("line", "anchor", "strike");
     public static final int FEW_GUN_FRIGATE_MOUNTS = 2;
@@ -103,8 +104,15 @@ public final class NpcArmamentRules {
             return axes;
         }
         axes.addAll(NpcJobGap.strongAxesOf(profile));
-        axes.retainAll(profile.missileLike() ? MISSILE_MIX_AXES : DAMAGE_MIX_AXES_BY_PRIORITY);
+        axes.retainAll(mixAxesFor(weapon, profile));
         return axes;
+    }
+
+    private static Collection<NpcWeaponAxis> mixAxesFor(WeaponSpecAPI weapon, NpcWeaponProfile profile) {
+        if (profile.missileLike()) {
+            return MISSILE_MIX_AXES;
+        }
+        return weapon.isBeam() ? BEAM_MIX_AXES : DAMAGE_MIX_AXES_BY_PRIORITY;
     }
 
     public static List<WeaponSpecAPI> fittedWeapons(ShipVariantAPI variant) {

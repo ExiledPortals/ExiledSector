@@ -167,6 +167,16 @@ class NpcArmamentRulesTest {
     }
 
     @Test
+    void beamsDealOnlySoftFluxSoTheyNeverMeetFluxPressure() {
+        WeaponSpecAPI graviton = NpcSampleWeapons.gravitonBeam();
+        game.weapons(autocannon, mauler, laser, graviton, NpcSampleWeapons.ionBeam());
+        NpcArmamentRules escort = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BEAM), "escort", NpcWeaponRange.UNMODIFIED);
+
+        assertTrue(NpcWeaponProfiles.of(graviton.getWeaponId()).score(NpcWeaponAxis.SHIELD_PRESSURE) >= NpcJobGap.FILL_SCORE);
+        assertEquals(Set.of(NpcWeaponAxis.SHIELD_PRESSURE), escort.mixMissing(List.of(graviton, graviton)));
+    }
+
+    @Test
     void aFrigateWithTwoOrFewerAntiShipGunsOnlyNeedsFluxPressure() {
         ballisticLine();
         NpcArmamentRules frigate = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "line", NpcWeaponRange.UNMODIFIED,
