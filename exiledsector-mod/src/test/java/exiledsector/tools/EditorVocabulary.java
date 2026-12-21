@@ -23,6 +23,14 @@ import exiledsector.items.drop.UniqueSource;
 import exiledsector.modifiers.TierGroup;
 import exiledsector.modifiers.TierRange;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
+import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcPlanHullFact;
+import exiledsector.skills.npc.plan.NpcPlanHulls;
+import exiledsector.skills.npc.plan.NpcPlanRange;
+import exiledsector.skills.npc.plan.NpcPlanShare;
+import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.VolumeToggles;
@@ -113,6 +121,15 @@ public final class EditorVocabulary {
         json.append("  \"chartEffects\": ").append(list(Arrays.stream(ChartModifier.values()).map(Enum::name).toList())).append(",\n");
         json.append("  \"atlasEffects\": ").append(list(Arrays.stream(AtlasModifier.values()).map(Enum::name).toList())).append(",\n");
         json.append("  \"chartAnomalies\": ").append(list(ChartAnomalies.all().stream().map(ChartAnomaly::id).toList())).append(",\n");
+        json.append("  \"npcPlans\": {\"groups\": ").append(list(Arrays.stream(NpcWeaponFamily.values()).map(NpcWeaponFamily::tag).toList()))
+                .append(", \"ranges\": ").append(list(Arrays.stream(NpcPlanRange.values()).map(NpcPlanRange::id).toList()))
+                .append(", \"hullSizes\": ").append(list(List.copyOf(NpcPlanHulls.HULL_SIZES_BY_ID.keySet())))
+                .append(", \"hullFacts\": ").append(list(Arrays.stream(NpcPlanHullFact.values()).map(NpcPlanHullFact::id).toList()))
+                .append(", \"notFactPrefix\": ").append(quote(NpcPlanHullFact.NOT_PREFIX))
+                .append(", \"restShare\": ").append(quote(NpcPlanShare.REST))
+                .append(", \"defaultPlanSuffix\": ").append(quote(NpcBuildPlans.DEFAULT_PLAN_SUFFIX))
+                .append(", \"npcTags\": ").append(list(NpcNodeTags.VOCABULARY))
+                .append(", \"officerSkills\": ").append(list(NpcOfficerSkills.MANAGED_SKILL_IDS)).append("},\n");
         json.append("  \"chartSystemTypes\": ").append(list(StarChartDefinitions.SYSTEM_TYPES)).append("\n");
         return json.append("}\n").toString();
     }
