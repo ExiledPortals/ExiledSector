@@ -195,7 +195,8 @@ public final class NpcPaperFleets implements AutoCloseable {
     }
 
     public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds, int ventsAndCapacitors,
-                               NpcHardRuleCheck hardRules, NpcCohesionFacts cohesion, NpcPlanFacts plan) {
+                               NpcHardRuleCheck hardRules, NpcCohesionFacts cohesion, NpcPlanFacts plan,
+                               Map<String, String> weaponIdsBySlot) {
 
         public float unspent() {
             return total - spent;
@@ -677,7 +678,8 @@ public final class NpcPaperFleets implements AutoCloseable {
                     NpcHardRuleCheck.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData),
                     NpcCohesionFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData),
                     NpcPlanFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData, sheet, shipsByName.get(entry.name()),
-                            optionsByShip.get(entry.name()))));
+                            optionsByShip.get(entry.name())),
+                    weaponIdsBySlot(variant)));
             if (hasSplash(factionId, entry.member())) {
                 splashedShips++;
             }
@@ -841,6 +843,17 @@ public final class NpcPaperFleets implements AutoCloseable {
         fit.append(" | ").append(String.join(" ", variant.getFittedWings()));
         fit.append(" | ").append(variant.getNumFluxVents()).append('v').append(variant.getNumFluxCapacitors()).append('c');
         return fit.toString();
+    }
+
+    private static Map<String, String> weaponIdsBySlot(ShipVariantAPI variant) {
+        Map<String, String> weaponIdsBySlot = new TreeMap<>();
+        for (String slotId : variant.getFittedWeaponSlots()) {
+            String weaponId = variant.getWeaponId(slotId);
+            if (weaponId != null) {
+                weaponIdsBySlot.put(slotId, weaponId);
+            }
+        }
+        return weaponIdsBySlot;
     }
 
     private List<String> fittedWeaponIds(FleetMemberAPI member) {
