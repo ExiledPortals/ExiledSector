@@ -43,10 +43,24 @@ final class NpcArmamentRepair {
     }
 
     Set<NpcArmamentRules.Rule> repair() {
+        repairSlotGroups();
         repairSpread();
         repairMix();
         repairFocus();
         return rules.broken(NpcArmamentRules.fittedWeapons(variant));
+    }
+
+    private void repairSlotGroups() {
+        for (NpcFluxUnit unit : units) {
+            List<WeaponSpecAPI> weapons = unit.weapons(variant);
+            if (isProtected(unit) || weapons.isEmpty() || weapons.stream().noneMatch(rules::isOffSlot)) {
+                continue;
+            }
+            float anchor = rules.anchor(NpcArmamentRules.fittedWeapons(variant));
+            List<WeaponSpecAPI> inSlot = new ArrayList<>(offeredFor(unit, weapon -> !NpcArmamentRules.isPointDefense(weapon) && !rules.isOffSlot(weapon)));
+            inSlot.sort(Comparator.comparing((WeaponSpecAPI weapon) -> !rules.inWindow(weapon, anchor)));
+            replaceWithFirst(unit, inSlot, rules::keepsMix);
+        }
     }
 
     private void repairSpread() {
@@ -86,7 +100,7 @@ final class NpcArmamentRepair {
 
     private boolean fillMixAxis(NpcWeaponAxis missingAxis, FitCheck keepsOtherAxes) {
         float anchor = rules.anchor(NpcArmamentRules.fittedWeapons(variant));
-        List<WeaponSpecAPI> offered = new ArrayList<>(offeredFor(null, weapon -> NpcArmamentRules.mixAxesOf(weapon).contains(missingAxis)));
+        List<WeaponSpecAPI> offered = new ArrayList<>(offeredFor(null, weapon -> rules.coveredAxesOf(weapon).contains(missingAxis)));
         offered.sort(Comparator.comparing((WeaponSpecAPI weapon) -> !rules.inWindow(weapon, anchor)));
         List<NpcFluxUnit> pointDefenseLast = unitsByLeastValue(unit -> !carriesPointDefense(unit));
         pointDefenseLast.addAll(unitsByLeastValue(this::carriesPointDefense));
@@ -189,7 +203,7 @@ final class NpcArmamentRepair {
         List<WeaponSpecAPI> expected = new ArrayList<>(before);
         previous.forEach(expected::remove);
         unit.slotIds().forEach(slotId -> expected.add(offered));
-        if (!check.holds(before, expected)) {
+        if (!check.holds(before, expected) || !rules.keepsSlotGroups(before, expected)) {
             return false;
         }
         List<String> previousIds = unit.slotIds().stream().map(variant::getWeaponId).toList();

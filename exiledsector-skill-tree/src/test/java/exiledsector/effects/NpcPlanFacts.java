@@ -17,6 +17,8 @@ import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.officer.NpcOfficerFit;
 import exiledsector.skills.npc.officer.NpcOfficerFits;
+import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 
 import java.util.ArrayList;
@@ -30,10 +32,10 @@ import java.util.Set;
 record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShipPlan plan, float statAmplification, float statSpill,
                     int takenNodes, int weaponNodes, int servingNodes, float rangeCoherence, Map<String, Float> officerSkills, float officerFit,
                     Set<NpcWeaponFamily> auraFamilies, Set<NpcWeaponFamily> doctrineFamilies, List<PaperWeapon> weapons, List<String> wingIds,
-                    List<NodeLine> nodes) {
+                    List<NodeLine> nodes, NpcPlanSlot slot) {
 
     static final NpcPlanFacts NONE = new NpcPlanFacts(null, null, 0f, NpcShipPlan.NONE, Float.NaN, Float.NaN, 0, 0, 0, Float.NaN, Map.of(),
-            Float.NaN, Set.of(), Set.of(), List.of(), List.of(), List.of());
+            Float.NaN, Set.of(), Set.of(), List.of(), List.of(), List.of(), null);
     static final Map<NpcShipPlan.BonusChannel, String> REFERENCE_WEAPON_IDS = Map.of(NpcShipPlan.BonusChannel.BALLISTIC, "heavymauler",
             NpcShipPlan.BonusChannel.ENERGY, "heavyblaster", NpcShipPlan.BonusChannel.BEAM, "gravitonbeam",
             NpcShipPlan.BonusChannel.MISSILE, "harpoon");
@@ -121,7 +123,7 @@ record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShip
         return new NpcPlanFacts(NpcShipJobs.stored(fleetMemory, member), officerFit == null ? null : officerFit.roleId(), fullShip.deploymentPoints(),
                 plan, NpcShipPlan.amplification(gainItems), spill, takenNodes, weaponNodes, servingNodes,
                 NpcRefitSense.of(fullShip, Map.of()).bandShare(), officerSkills, plan.officerFit(officerSkills.keySet()), auraFamilies,
-                doctrineFamilies, fullShip.weapons(), wingIds, nodes);
+                doctrineFamilies, fullShip.weapons(), wingIds, nodes, NpcShipSlot.of(member));
     }
 
     private static Map<NpcShipPlan.BonusChannel, Float> channelGains(PaperStatSheet sheet, MutableShipStatsAPI bareStats, MutableShipStatsAPI fullStats) {

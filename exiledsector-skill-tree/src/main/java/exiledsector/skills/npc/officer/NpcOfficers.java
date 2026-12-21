@@ -17,6 +17,8 @@ import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.faction.NpcPersonalities;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.theme.NpcFleetIdentity;
@@ -25,6 +27,7 @@ import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public final class NpcOfficers {
@@ -103,8 +106,10 @@ public final class NpcOfficers {
         }
         NpcFleetTheme theme = NpcFleetThemeRecord.themeOf(fleetMemory);
         FactionDoctrineAPI doctrine = doctrineOf(fleet, member);
+        NpcPlanSlot slot = NpcShipSlot.of(member);
+        Map<String, Float> fleetSkillWeights = slot != null ? slot.officerSkills() : theme == null ? Map.of() : theme.officerSkills();
         NpcOfficerBuild officerBuild = NpcOfficerBuild.of(fit, roleOf(fit.roleId()), NpcShipJobs.stored(fleetMemory, member), ShipProfile.of(member),
-                theme, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()));
+                fleetSkillWeights, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()));
         NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetLeveller.shipRandom(fleet, member, OFFICER_SEED));
         if (captain == fleet.getCommander()) {
             NpcCommanderSkills.lean(captain.getStats(), theme, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),

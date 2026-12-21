@@ -39,8 +39,8 @@ final class NpcTargetingCore {
         this.pathfinder = pathfinder;
         this.allocator = allocator;
         this.variantCarriesSafetyOverrides = request.hullMods().installed().stream().anyMatch(NpcSafetyOverrides::isSafetyOverridesHullMod);
-        this.stockVariantsCarrySafetyOverrides = request.hullFrame().stockSafetyOverrides();
-        this.personality = request.personality();
+        this.stockVariantsCarrySafetyOverrides = !request.slotDecidesSafetyOverrides() && request.hullFrame().stockSafetyOverrides();
+        this.personality = request.slotDecidesSafetyOverrides() ? null : request.personality();
     }
 
     static boolean isTargetingCore(SkillType type) {

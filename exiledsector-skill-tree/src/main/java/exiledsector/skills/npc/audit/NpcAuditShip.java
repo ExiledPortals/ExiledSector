@@ -7,7 +7,7 @@ import exiledsector.skills.npc.inflate.NpcShipJobs;
 import java.util.Map;
 
 public record NpcAuditShip(String memberId, HullSize hullSize, boolean flagship, String jobId, String roleId, NpcBuildIdentity.Frame frame,
-                           NpcAuditArmament armament, boolean safetyOverrides, boolean repairable, Map<String, Float> fitByRoleId) {
+                           NpcAuditArmament armament, boolean safetyOverrides, boolean repairable, boolean slotted, Map<String, Float> fitByRoleId) {
 
     public NpcAuditShip {
         armament = armament == null ? NpcAuditArmament.NONE : armament;
@@ -16,7 +16,7 @@ public record NpcAuditShip(String memberId, HullSize hullSize, boolean flagship,
     }
 
     public NpcAuditShip withArmament(NpcAuditArmament changed) {
-        return new NpcAuditShip(memberId, hullSize, flagship, jobId, roleId, frame, changed, safetyOverrides, repairable, fitByRoleId);
+        return new NpcAuditShip(memberId, hullSize, flagship, jobId, roleId, frame, changed, safetyOverrides, repairable, slotted, fitByRoleId);
     }
 
     public boolean isLineShip() {

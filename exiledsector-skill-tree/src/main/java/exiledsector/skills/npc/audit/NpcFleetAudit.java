@@ -7,7 +7,7 @@ import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.loot.FleetFactions;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
-import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
@@ -15,17 +15,16 @@ import exiledsector.skills.npc.inflate.NpcTemplateHullMods;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.officer.NpcOfficers;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
-import exiledsector.skills.npc.ship.NpcHullFrame;
-import exiledsector.skills.npc.ship.NpcWeaponShare;
-import exiledsector.skills.tags.ShipProfile;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public final class NpcFleetAudit {
 
@@ -148,11 +147,11 @@ public final class NpcFleetAudit {
     private static Map<String, String> plan(CampaignFleetAPI fleet, NpcFleetInflater inflater, NpcAuditedFleet audited, FleetMemberAPI member,
                                             NpcAuditCheck goal) {
         List<NpcAuditCheck> keptPassing = NpcFleetAuditor.CHECKS.stream().filter(check -> check != goal && !check.fails(audited)).toList();
-        NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(member.getVariant()), NpcHullFrame.of(member, ShipProfile.of(member)));
+        Set<NpcWeaponFamily> focusFamilies = NpcShipSlot.focusFamiliesOf(member, member.getVariant());
         NpcAuditSwapPlanner.ShipToPlan ship = new NpcAuditSwapPlanner.ShipToPlan(member.getVariant(), NpcTemplateHullMods.templateOf(member),
-                NpcFleetInflater.fitsAsymmetric(fleet, member), focus.focusFamilies(), NpcFleetInflater.ordnanceOf(fleet), inflater.knownWeapons(fleet),
+                NpcFleetInflater.fitsAsymmetric(fleet, member), focusFamilies, NpcFleetInflater.ordnanceOf(fleet), inflater.knownWeapons(fleet),
                 treeOpOf(fleet.getMemoryWithoutUpdate(), member),
-                NpcFluxBalance.armamentRulesOf(member, focus.focusFamilies(), NpcShipJobs.stored(fleet.getMemoryWithoutUpdate(), member)));
+                NpcFluxBalance.armamentRulesOf(member, focusFamilies, NpcShipJobs.stored(fleet.getMemoryWithoutUpdate(), member)));
         return NpcAuditSwapPlanner.plan(audited, member.getId(), goal, keptPassing, ship);
     }
 

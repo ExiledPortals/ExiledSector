@@ -13,6 +13,7 @@ import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcLayerBalance;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
@@ -36,7 +37,7 @@ record NpcHardRuleCheck(Set<String> unmet, boolean splitLayer, boolean mixJob, f
         ShipVariantAPI variant = member.getVariant();
         NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(variant), NpcHullFrame.of(member, ShipProfile.of(member)));
         String jobId = NpcShipJobs.stored(fleetMemory, member);
-        NpcArmamentRules rules = NpcFluxBalance.armamentRulesOf(member, focus.focusFamilies(), jobId);
+        NpcArmamentRules rules = NpcFluxBalance.armamentRulesOf(member, NpcShipSlot.focusFamiliesOf(member, variant), jobId);
         Set<String> unmet = new TreeSet<>();
         rules.broken(NpcArmamentRules.fittedWeapons(variant)).forEach(rule -> unmet.add(rule.name().toLowerCase().replace('_', ' ')));
         boolean splitLayer = NpcLayerBalance.balanced(variant.getHullSpec());

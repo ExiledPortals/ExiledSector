@@ -13,6 +13,8 @@ import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.splash.NpcKindredWeapons;
+import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponRange;
 import org.mockito.MockedStatic;
@@ -105,13 +107,17 @@ final class NpcPaperSwitches implements AutoCloseable {
         staticMock(NpcFluxBalance.class).when(() -> NpcFluxBalance.armamentRulesOf(any(), any(), any())).thenAnswer(call -> {
             FleetMemberAPI member = call.getArgument(0);
             Set<NpcWeaponFamily> focusFamilies = call.getArgument(1);
-            String jobId = off.contains(NpcPaperFleets.Switch.DAMAGE_MIX) ? null : call.getArgument(2);
+            boolean damageMixOff = off.contains(NpcPaperFleets.Switch.DAMAGE_MIX);
+            String jobId = damageMixOff ? null : call.getArgument(2);
             NpcWeaponRange range = NpcWeaponRange.UNMODIFIED;
             if (member.getStats() != null && member.getVariant() != null) {
                 member.updateStats();
                 range = NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant());
             }
-            NpcArmamentRules rules = NpcArmamentRules.of(focusFamilies, jobId, range, NpcArmamentRules.ShipFacts.of(member));
+            NpcPlanSlot slot = NpcShipSlot.of(member);
+            NpcArmamentRules.ShipFacts ship = NpcArmamentRules.ShipFacts.of(member);
+            NpcArmamentRules rules = slot == null ? NpcArmamentRules.of(focusFamilies, jobId, range, ship)
+                    : NpcArmamentRules.forSlot(focusFamilies, damageMixOff ? slot.armament().withoutDamageNeeds() : slot.armament(), range, ship);
             if (!off.contains(NpcPaperFleets.Switch.RANGE_SPREAD) && !off.contains(NpcPaperFleets.Switch.MAIN_FAMILY)) {
                 return rules;
             }
@@ -122,6 +128,8 @@ final class NpcPaperSwitches implements AutoCloseable {
             }
             if (off.contains(NpcPaperFleets.Switch.MAIN_FAMILY)) {
                 doReturn(1f).when(relaxed).focusShare(any());
+                doReturn(0f).when(relaxed).offSlotWeight(any());
+                doReturn(false).when(relaxed).isOffSlot(any());
             }
             return relaxed;
         });

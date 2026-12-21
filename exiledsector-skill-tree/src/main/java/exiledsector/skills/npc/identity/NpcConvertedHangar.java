@@ -91,7 +91,10 @@ public final class NpcConvertedHangar {
     }
 
     public static boolean rolls(FleetMemberAPI member, ShipVariantAPI template, float strikecraftLean, Random random) {
-        float chance = chance(member.getHullSpec() == null ? null : member.getHullSpec().getHullSize(), strikecraftLean);
+        return rollsAt(chance(member.getHullSpec() == null ? null : member.getHullSpec().getHullSize(), strikecraftLean), member, template, random);
+    }
+
+    public static boolean rollsAt(float chance, FleetMemberAPI member, ShipVariantAPI template, Random random) {
         return chance > 0f && possibleOn(member, template) && random.nextFloat() < chance;
     }
 

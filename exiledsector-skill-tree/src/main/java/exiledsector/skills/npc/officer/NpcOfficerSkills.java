@@ -191,7 +191,7 @@ public final class NpcOfficerSkills {
 
     static float leanedWeight(String skillId, NpcOfficerBuild build) {
         float baseWeight = FILLER_SKILL_IDS.contains(skillId) ? FILLER_WEIGHT : OTHER_WEIGHT;
-        float lean = Math.max(0f, build.themeSkillWeights().getOrDefault(skillId, 0f));
+        float lean = Math.max(0f, build.fleetSkillWeights().getOrDefault(skillId, 0f));
         if (build.factionSkillIds().contains(skillId)) {
             lean += FACTION_LEAN;
         }
