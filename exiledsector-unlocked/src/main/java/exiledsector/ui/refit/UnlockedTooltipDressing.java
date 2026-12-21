@@ -30,6 +30,7 @@ final class UnlockedTooltipDressing {
     static final float HEADING_BACKGROUND_SCALE = 0.35f;
     static final float NOT_DRESSED = -1f;
     static final String PREVIOUS_COMPONENT_FIELD = "prev";
+    static final float SCROLL_STEP = 60f;
 
     private static final Map<Class<?>, Optional<UiReflection.DeclaredField>> SUBJECT_FIELDS = new HashMap<>();
     private static final Map<Class<?>, Optional<UiReflection.DeclaredField>> PREVIOUS_COMPONENT_FIELDS = new HashMap<>();
@@ -38,14 +39,20 @@ final class UnlockedTooltipDressing {
     private final UnlockedItem item;
     private final Runnable vanillaBeforeShowing;
     private final VanillaTooltipBorder border;
+    private final float footerHeight;
     private float dressedHeight = NOT_DRESSED;
     private Object tintedLeftEdge;
+    private float vanillaBottom;
+    private float placedBottom = Float.NaN;
+    private float scrollOffset;
 
-    private UnlockedTooltipDressing(TooltipMakerAPI tooltip, UnlockedItem item, Runnable vanillaBeforeShowing, VanillaTooltipBorder border) {
+    private UnlockedTooltipDressing(TooltipMakerAPI tooltip, UnlockedItem item, Runnable vanillaBeforeShowing, VanillaTooltipBorder border,
+                                    float footerHeight) {
         this.tooltip = tooltip;
         this.item = item;
         this.vanillaBeforeShowing = vanillaBeforeShowing;
         this.border = border;
+        this.footerHeight = footerHeight;
     }
 
     static UnlockedTooltipDressing attachTo(Object shownTooltip, Class<?> tooltipClass, VanillaTooltipBorder border) throws Throwable {
@@ -54,9 +61,14 @@ final class UnlockedTooltipDressing {
         if (item == null) return null;
         Object beforeShowing = UiReflection.call(shownTooltip, "getBeforeShowing");
         UnlockedTooltipDressing dressing = new UnlockedTooltipDressing(tooltipMaker, item,
-                beforeShowing instanceof Runnable vanilla ? vanilla : null, border);
+                beforeShowing instanceof Runnable vanilla ? vanilla : null, border,
+                Boolean.TRUE.equals(UiReflection.call(shownTooltip, "isExpandable")) ? TooltipFit.EXPANDABLE_FOOTER_HEIGHT : 0f);
         dressing.keepDressed();
         return dressing;
+    }
+
+    Object tooltip() {
+        return tooltip;
     }
 
     void keepDressed() throws Throwable {
@@ -66,6 +78,29 @@ final class UnlockedTooltipDressing {
         if (border.leftEdge(tooltip) != tintedLeftEdge) {
             tintBorder();
         }
+    }
+
+    void keepOnScreen(float screenHeight, float parentLeft, float parentBottom) {
+        PositionAPI tooltipPosition = tooltip.getPosition();
+        float shownBottom = tooltipPosition.getY();
+        if (shownBottom != placedBottom) {
+            vanillaBottom = shownBottom;
+        }
+        float boxHeight = tooltipPosition.getHeight();
+        scrollOffset = TooltipFit.clampScroll(scrollOffset, boxHeight, footerHeight, screenHeight);
+        float fittedBottom = TooltipFit.bottom(vanillaBottom, boxHeight, footerHeight, screenHeight, scrollOffset);
+        if (fittedBottom != shownBottom) {
+            tooltipPosition.inBL(tooltipPosition.getX() - parentLeft, fittedBottom - parentBottom);
+        }
+        placedBottom = fittedBottom;
+    }
+
+    boolean scrollsOn(float screenHeight) {
+        return TooltipFit.scrollRange(tooltip.getPosition().getHeight(), footerHeight, screenHeight) > 0f;
+    }
+
+    void scrollBy(float wheelNotches) {
+        scrollOffset = Math.max(0f, scrollOffset - wheelNotches * SCROLL_STEP);
     }
 
     private void dress() throws Throwable {

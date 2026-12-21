@@ -3,6 +3,7 @@ package exiledsector.ui.refit;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.LabelAPI;
+import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import exiledsector.items.ItemStore;
 import exiledsector.items.weapon.UnlockedWeapon;
@@ -16,8 +17,10 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.awt.Color;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 
@@ -32,6 +35,17 @@ class UnlockedTooltipDressingTest {
         private Runnable beforeShowing;
         private float heightSoFar;
         private Object prev;
+        private boolean expandable;
+        private TooltipBox box;
+
+        public boolean isExpandable() {
+            return expandable;
+        }
+
+        @Override
+        public PositionAPI getPosition() {
+            return box;
+        }
 
         public Runnable getBeforeShowing() {
             return beforeShowing;
@@ -53,6 +67,28 @@ class UnlockedTooltipDressingTest {
         }
     }
 
+    public abstract static class TooltipBox implements PositionAPI {
+
+        private float bottom;
+        private float height;
+
+        @Override
+        public float getY() {
+            return bottom;
+        }
+
+        @Override
+        public float getHeight() {
+            return height;
+        }
+
+        @Override
+        public PositionAPI inBL(float xPad, float yPad) {
+            bottom = yPad;
+            return this;
+        }
+    }
+
     private final VanillaTooltipBorder border = mock(VanillaTooltipBorder.class);
     private int vanillaPlacements;
     private Runnable vanillaPlacement;
@@ -68,6 +104,7 @@ class UnlockedTooltipDressingTest {
         tooltip.heightSoFar = 300f;
         vanillaPlacement = () -> vanillaPlacements++;
         tooltip.beforeShowing = vanillaPlacement;
+        tooltip.box = mock(TooltipBox.class, CALLS_REAL_METHODS);
     }
 
     @Test
@@ -98,5 +135,63 @@ class UnlockedTooltipDressingTest {
         dressing.keepDressed();
 
         assertEquals(2, vanillaPlacements);
+    }
+
+    @Test
+    void aTooltipThatGrewPastTheScreenTopMovesDownUntilItsNameIsOnScreen() throws Throwable {
+        UnlockedTooltipDressing dressing = UnlockedTooltipDressing.attachTo(tooltip, ShownWeaponTooltip.class, border);
+        tooltip.box.bottom = 376f;
+        tooltip.box.height = 725f;
+
+        dressing.keepOnScreen(1080f, 0f, 0f);
+
+        assertEquals(355f, tooltip.box.bottom);
+        assertFalse(dressing.scrollsOn(1080f));
+    }
+
+    @Test
+    void aTooltipThatFitsStaysWhereVanillaPutIt() throws Throwable {
+        UnlockedTooltipDressing dressing = UnlockedTooltipDressing.attachTo(tooltip, ShownWeaponTooltip.class, border);
+        tooltip.box.bottom = 200f;
+        tooltip.box.height = 400f;
+
+        dressing.keepOnScreen(1080f, 0f, 0f);
+
+        assertEquals(200f, tooltip.box.bottom);
+    }
+
+    @Test
+    void aTooltipTallerThanTheScreenOpensAtItsNameAndScrollsDownToItsFooter() throws Throwable {
+        tooltip.expandable = true;
+        UnlockedTooltipDressing dressing = UnlockedTooltipDressing.attachTo(tooltip, ShownWeaponTooltip.class, border);
+        tooltip.box.bottom = 100f;
+        tooltip.box.height = 760f;
+
+        dressing.keepOnScreen(720f, 0f, 0f);
+        float openedBottom = tooltip.box.bottom;
+        dressing.scrollBy(-1f);
+        dressing.keepOnScreen(720f, 0f, 0f);
+        float scrolledBottom = tooltip.box.bottom;
+        dressing.scrollBy(-10f);
+        dressing.keepOnScreen(720f, 0f, 0f);
+
+        assertTrue(dressing.scrollsOn(720f));
+        assertEquals(720f - 760f, openedBottom);
+        assertEquals(720f - 760f + UnlockedTooltipDressing.SCROLL_STEP, scrolledBottom);
+        assertEquals(TooltipFit.EXPANDABLE_FOOTER_HEIGHT, tooltip.box.bottom);
+    }
+
+    @Test
+    void scrollingBackUpStopsWithTheNameAtTheScreenTop() throws Throwable {
+        UnlockedTooltipDressing dressing = UnlockedTooltipDressing.attachTo(tooltip, ShownWeaponTooltip.class, border);
+        tooltip.box.bottom = 100f;
+        tooltip.box.height = 760f;
+
+        dressing.scrollBy(-10f);
+        dressing.keepOnScreen(720f, 0f, 0f);
+        dressing.scrollBy(10f);
+        dressing.keepOnScreen(720f, 0f, 0f);
+
+        assertEquals(720f - 760f, tooltip.box.bottom);
     }
 }
