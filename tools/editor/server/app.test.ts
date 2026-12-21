@@ -15,6 +15,7 @@ import {
   describeRequestWithStrings,
   latestSnapshot,
   removeOtherSnapshots,
+  requestTimeoutMs,
 } from './describe.ts';
 import type { ProjectPaths } from './paths.ts';
 import { EDITOR_HEADERS, TEST_PORT, writeTestFile } from './testSupport.ts';
@@ -494,5 +495,13 @@ describe('describe', () => {
     });
     const ownStrings = { typeId: 'a', strings: { 'stat.armor': 'plating' } };
     expect(JSON.parse(describeRequestWithStrings(paths, ownStrings))).toEqual(ownStrings);
+  });
+
+  it('gives fleet and slot example requests longer than a tooltip to answer', () => {
+    const tooltipTimeout = requestTimeoutMs('{"typeId":"a"}');
+
+    expect(requestTimeoutMs('{"sampleFleet":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
+    expect(requestTimeoutMs('{"slotExamples":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
+    expect(requestTimeoutMs('not json')).toBe(tooltipTimeout);
   });
 });

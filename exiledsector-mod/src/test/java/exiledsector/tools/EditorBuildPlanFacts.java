@@ -12,10 +12,10 @@ import exiledsector.skills.npc.combat.VanillaCombatData;
 import exiledsector.skills.npc.combat.VanillaCombatData.HullRow;
 import exiledsector.skills.npc.combat.VanillaCombatData.WeaponRow;
 import exiledsector.skills.npc.combat.VanillaCombatData.WingRow;
+import exiledsector.skills.npc.combat.VanillaNames;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.modpool.GameContent;
-import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanHulls;
 import exiledsector.skills.npc.ship.NpcHullFrame;
@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -43,7 +42,6 @@ import java.util.TreeSet;
 final class EditorBuildPlanFacts {
 
     static final String REQUEST_KEY = "buildPlanFacts";
-    private static final String SKILL_DATA_PATH = "characters/skills/skill_data.csv";
     private static final Set<String> NOT_FLEET_SHIP_HINTS = Set.of("CIVILIAN", "STATION");
     private static final Set<String> POINT_DEFENSE_HINTS = Set.of("PD", "PD_ONLY");
     private static final Set<HullSize> SHIP_SIZES = EnumSet.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
@@ -54,9 +52,8 @@ final class EditorBuildPlanFacts {
     private record HullFacts(String name, HullRow hullRow, ShipHullSpecAPI hullSpec, NpcPlanHull planHull) {
     }
 
-    private record GameFacts(VanillaCombatData combatData, Map<String, HullFacts> hullsById, Map<String, String> weaponNames,
-                             Map<String, String> hullNames, Map<String, Set<String>> knownHullIds, Map<String, Set<String>> knownWeaponIds,
-                             Map<String, Set<String>> knownWingIds, Map<String, String> factionNames, Map<String, String> officerSkillNames) {
+    private record GameFacts(VanillaCombatData combatData, VanillaNames names, Map<String, HullFacts> hullsById,
+                             Map<String, Set<String>> knownHullIds, Map<String, Set<String>> knownWeaponIds, Map<String, Set<String>> knownWingIds) {
 
         Set<String> knownTo(Map<String, Set<String>> knownIdsByFaction, Collection<String> factionIds) {
             Set<String> known = new TreeSet<>();
@@ -103,7 +100,8 @@ final class EditorBuildPlanFacts {
         }
         return new JSONObject().put("factions", new JSONArray(gameFacts.knownHullIds().keySet())).put("hulls", hulls)
                 .put("weapons", weaponsJson(gameFacts, listedIds.weaponIds())).put("wings", wingsJson(gameFacts, listedIds.wingIds())).put("plans", plans)
-                .put("factionNames", new JSONObject(gameFacts.factionNames())).put("skillNames", new JSONObject(gameFacts.officerSkillNames()));
+                .put("factionNames", new JSONObject(gameFacts.names().factionNames()))
+                .put("skillNames", new JSONObject(gameFacts.names().officerSkillNames()));
     }
 
     private static JSONObject planJson(GameFacts gameFacts, JSONObject plan, ListedIds listedIds) throws JSONException {
@@ -139,7 +137,7 @@ final class EditorBuildPlanFacts {
         for (String weaponId : weaponIds) {
             WeaponRow weapon = gameFacts.combatData().weapon(weaponId);
             if (weapon != null) {
-                weapons.put(weaponId, weaponJson(weapon, gameFacts.weaponNames().getOrDefault(weaponId, weaponId), gameFacts.groupOf(weaponId)));
+                weapons.put(weaponId, weaponJson(weapon, gameFacts.names().weaponName(weaponId), gameFacts.groupOf(weaponId)));
             }
         }
         return weapons;
@@ -150,8 +148,7 @@ final class EditorBuildPlanFacts {
         for (String wingId : wingIds) {
             WingRow wing = gameFacts.combatData().wing(wingId);
             if (wing != null) {
-                String fighterHullId = gameFacts.combatData().variantHull(wing.variantId());
-                wings.put(wingId, new JSONObject().put("name", gameFacts.hullNames().getOrDefault(fighterHullId, wingId)).put("role", wing.role())
+                wings.put(wingId, new JSONObject().put("name", gameFacts.names().wingName(wingId)).put("role", wing.role())
                         .put("range", Math.round(wing.range())));
             }
         }
@@ -228,54 +225,35 @@ final class EditorBuildPlanFacts {
     private static GameFacts loadGameFacts() throws IOException, JSONException {
         VanillaCombatData combatData = VanillaCombatData.load();
         VanillaShipData shipData = VanillaShipData.load();
-        GameContent content = GameContent.current();
-        Map<String, String> hullNames = new HashMap<>();
-        Set<String> notFleetShipIds = new TreeSet<>();
-        for (Map<String, String> row : content.csvRows(VanillaShipData.SHIP_DATA_PATH)) {
-            String hullId = row.getOrDefault("id", "").trim();
-            hullNames.put(hullId, row.getOrDefault("name", hullId).trim());
-            if (VanillaWeaponData.listEntries(row.getOrDefault("hints", "")).stream().anyMatch(NOT_FLEET_SHIP_HINTS::contains)) {
-                notFleetShipIds.add(hullId);
-            }
-        }
-        for (Path skinFile : content.files(VanillaShipData.SKINS_PATH, ".skin", true)) {
-            JSONObject skin = content.json(skinFile);
-            if (skin != null) {
-                String baseHullId = skin.optString("baseHullId");
-                String skinHullId = skin.optString("skinHullId");
-                hullNames.putIfAbsent(skinHullId, skin.optString("hullName", hullNames.getOrDefault(baseHullId, skinHullId)));
-                if (notFleetShipIds.contains(baseHullId)) {
-                    notFleetShipIds.add(skinHullId);
-                }
-            }
-        }
+        VanillaNames names = VanillaNames.load(combatData);
+        Set<String> notFleetShipIds = notFleetShipIds(GameContent.current());
         Map<String, HullFacts> hullsById = new LinkedHashMap<>();
         shipData.hullsById().forEach((hullId, hull) -> {
             HullRow hullRow = combatData.hull(hullId);
             HullSize hullSize = hullRow == null ? null : EnumKeys.parse(HullSize.class, hullRow.size());
             if (hullSize != null && SHIP_SIZES.contains(hullSize) && !notFleetShipIds.contains(hullId)) {
                 NpcHullFrame hullFrame = new NpcHullFrame(false, false, hullRow.fighterBays(), false, NpcHullFrame.slotWeightsOf(hull.spec()));
-                hullsById.put(hullId, new HullFacts(hullNames.getOrDefault(hullId, hullId), hullRow, hull.spec(),
+                hullsById.put(hullId, new HullFacts(names.hullName(hullId), hullRow, hull.spec(),
                         new NpcPlanHull(hullSize, hullRow.shielded(), hullRow.phase(), hullFrame)));
             }
         });
-        Map<String, String> weaponNames = new HashMap<>();
-        for (Map<String, String> row : content.csvRows(VanillaWeaponData.WEAPON_DATA_PATH)) {
-            weaponNames.put(row.getOrDefault("id", "").trim(), row.getOrDefault("name", "").trim());
-        }
-        Map<String, String> factionNames = new TreeMap<>();
-        for (JSONObject faction : content.factions()) {
-            String factionId = faction.optString("id");
-            factionNames.put(factionId, faction.optString("displayName", factionId));
-        }
-        Map<String, String> officerSkillNames = new TreeMap<>();
-        for (Map<String, String> row : content.csvRows(SKILL_DATA_PATH)) {
-            String skillId = row.getOrDefault("id", "").trim();
-            if (NpcOfficerSkills.MANAGED_SKILL_IDS.contains(skillId)) {
-                officerSkillNames.put(skillId, row.getOrDefault("name", skillId).trim());
+        return new GameFacts(combatData, names, hullsById, shipData.knownHullIdsByFaction(), combatData.knownWeaponIdsByFaction(),
+                combatData.knownWingIdsByFaction());
+    }
+
+    private static Set<String> notFleetShipIds(GameContent content) throws IOException, JSONException {
+        Set<String> notFleetShipIds = new TreeSet<>();
+        for (Map<String, String> row : content.csvRows(VanillaShipData.SHIP_DATA_PATH)) {
+            if (VanillaWeaponData.listEntries(row.getOrDefault("hints", "")).stream().anyMatch(NOT_FLEET_SHIP_HINTS::contains)) {
+                notFleetShipIds.add(row.getOrDefault("id", "").trim());
             }
         }
-        return new GameFacts(combatData, hullsById, weaponNames, hullNames, shipData.knownHullIdsByFaction(), combatData.knownWeaponIdsByFaction(),
-                combatData.knownWingIdsByFaction(), factionNames, officerSkillNames);
+        for (Path skinFile : content.files(VanillaShipData.SKINS_PATH, ".skin", true)) {
+            JSONObject skin = content.json(skinFile);
+            if (skin != null && notFleetShipIds.contains(skin.optString("baseHullId"))) {
+                notFleetShipIds.add(skin.optString("skinHullId"));
+            }
+        }
+        return notFleetShipIds;
     }
 }
