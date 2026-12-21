@@ -1,49 +1,49 @@
 NPC cohesion report. Headline: the DP multiple of the same hulls fitted by vanilla autofit, with no tree, needed to break even against the full pipeline fleet; geometric mean over seeds 1, 2, 3, 4, 5. A target passes within 15% of it; over and under say which way it misses.
 faction            FACTION default (1.30)    ELITE 60 nodes (2.00)              LOW default         FACTION 40 nodes
-hegemony                        1.70 over                2.55 over                     1.60                     1.85
-tritachyon                      1.60 over                2.25 pass                     1.35                     2.04
-luddic_church                   1.87 over                2.25 pass                     1.78                     1.93
-sindrian_diktat                 1.87 over                2.49 over                     1.76                     1.98
-persean                         2.01 over                2.95 over                     1.53                     2.90
-independent                     1.41 pass                2.23 pass                     1.43                     1.43
-pirates                         1.33 pass                2.73 over                     1.37                     2.47
+hegemony                        1.52 over                2.01 pass                     1.47                     1.80
+tritachyon                      1.42 pass               1.62 under                     1.26                     1.45
+luddic_church                   1.38 pass               1.55 under                     1.43                     1.40
+sindrian_diktat                 1.72 over                2.08 pass                     1.41                     1.92
+persean                         1.71 over                2.02 pass                     1.16                     2.14
+independent                     1.31 pass               1.58 under                     1.35                     1.35
+pirates                         1.76 over                2.74 over                     1.58                     1.81
 
 Build plans. offence weight: a weapon's nominal DPS, except limited-ammo weapons count their magazine's damage spread over 30 seconds plus any reload rate, capped at their nominal DPS (fighters spread it over their refit time); point defense weapons are left out, and a wing counts its fighters times their weapons. Groups: beam, non-beam energy, ballistic, missile, strikecraft. dedic: the share of a ship's offence weight in its largest group. +compl: that plus its complement (beam: missile and non-beam energy; non-beam energy: missile and beam; ballistic: missile; strikecraft: missile; missile: none). amp stat: the offence-weighted mean gain of the ship's weapons and wings from its tree, grants and officer against the same ship bare, a weapon's gain being its offence weight x range x damage per flux over bare, a wing's its fighters x fighter DPS / refit time over bare. amp tags: the share of taken nodes (grants included, the root and affinity nodes left out) whose tags name a group holding at least 10% of the ship's offence. spill stat: the gains of a reference weapon per group (Heavy Mauler, Heavy Blaster, Graviton Beam beyond the energy gain, Harpoon, Broadsword wing) are split into what all weapons share, what both gun types share beyond that, and each group's own part; spill is the share of that gain in parts reaching only groups under 10% of the ship's offence. spill tags: the share of taken nodes naming a weapon group that name only such groups. range: the share of anti-ship gun DPS within 20% of the ship's DPS-median range, tree range bonuses applied. officer: of the officer's weapon skills (the masteries, Gunnery Implants, Target Analysis; on strikecraft ships also Helmsmanship, Damage Control and Combat Endurance), the share boosting a group the ship uses. concentr: the largest share of fleet DP whose ships share one largest group. boost: the share of fleet offence in groups boosted by an aura node anywhere in the fleet or a doctrine node on the same ship. realised: the share of fleet DP on ships whose largest group is one the theme names (weapon bias, tree focus, or a role led by that group); +hold also counts ships whose own role is a support or bastion role the theme names. Per-ship columns are means over ships, fleet columns means over fleets; each cell is ours/twin, the twin being the same hulls fitted by vanilla autofit with our tree and officers grown on them.
 
 Build plans of the FACTION default fleets (no theme), seeds 1, 2, 3, 4, 5.
 faction          ships     dedic    +compl  amp stat  amp tags  spill st  spill tg     range   officer  concentr     boost
-hegemony            28     72/71     85/89     70/70     24/24       2/0       1/4     60/63    97/100     70/82       0/0
-tritachyon          29     77/72     91/89     74/62     25/22       7/9       4/5     86/86     97/92     56/56       0/0
-luddic_church       26     69/66     81/84     60/61     23/22      10/4     14/10     74/73     92/94     76/82       0/0
-sindrian_diktat     28     65/69     89/89     96/91     28/26       4/6       5/8     67/67   100/100     90/88       0/0
-persean             30     76/73     86/82     56/54     24/23       4/7     16/22     68/69    100/98     77/73       0/0
-independent         28     79/72     87/80     65/66     21/23       2/3       7/4     81/79     93/93     54/54      0/14
-pirates             31     74/75     87/86     77/80     26/25      14/7       2/5     74/74   100/100     71/73      9/16
+hegemony            28     73/73     88/90     62/61     22/23       5/0       5/1     63/60    97/100     60/69       0/0
+tritachyon          29     76/71     90/91     74/59     25/18      7/11      3/11     91/86     97/89     56/50       0/0
+luddic_church       26     70/66     83/83     50/49     26/23      10/2       1/1     68/73     89/94     65/66       0/0
+sindrian_diktat     28     65/69     90/88    87/101     27/26       3/3       6/6     66/66   100/100     80/88       0/0
+persean             30     76/75     85/85     46/50     28/25     14/16     10/14     66/69     97/96     65/54       0/0
+independent         28     80/72     86/82     49/52     19/24     16/15       9/5     82/80     87/89     47/46       0/6
+pirates             31     77/77     86/85     80/76     25/25     14/14       5/5     74/73    100/96     69/71     11/25
 
 Plan mix of the FACTION default fleets: share of DP by each ship's largest group, ours/twin.
 faction             ballistic       energy         beam      missile  strikecraft
-hegemony                67/80          0/0          3/3        30/17          0/0
-tritachyon              17/23        42/40         16/2        25/35          0/0
-luddic_church           45/55          0/0          0/0        52/43          2/2
-sindrian_diktat         90/89          7/4          0/7          3/0          0/0
-persean                 74/69          0/0        13/16        13/16          0/0
-independent             28/38        18/11          6/0        47/52          0/0
-pirates                 61/60          3/3          0/0        36/38          0/0
+hegemony                54/66          0/0          7/3         14/6        25/25
+tritachyon              17/29        42/29        16/13        25/29          0/0
+luddic_church           40/41          0/0          0/0        31/30        29/29
+sindrian_diktat         80/89         11/4          6/7          3/0          0/0
+persean                 57/55          0/0        10/19          2/0        31/26
+independent             18/28        14/11          6/6        47/40        15/15
+pirates                 56/55          3/3          0/0        38/39          4/4
 
 Build plans of each theme forced on the faction's FACTION default fleets, seeds 1, 2.
 faction          theme                      ships     dedic    +compl  amp stat  amp tags  spill st  spill tg     range   officer  concentr     boost  realised     +hold
-hegemony         hegemony_siege_line           11     74/72     84/85     59/65     24/23       2/5       1/2     70/62    93/100     57/71       0/0     37/52     67/84
-hegemony         hegemony_breacher_gunline     11     74/73     83/86     74/77     26/26       1/2       2/2     62/65    95/100     57/71       0/0     48/63     48/63
-tritachyon       tritachyon_phase_ambush       12     81/75     89/90     65/52     21/17     17/17       2/4     92/87   100/100     61/52       0/0     52/52     52/52
-tritachyon       tritachyon_pulse_skirmish     12     79/75     90/90     75/56     21/17     17/17       2/8     90/85   100/100     45/52       0/0     68/52     68/52
-luddic_church    luddic_knight_lance           13     73/65     79/75     51/57     18/19      15/0      13/4     72/76     77/88     78/84       0/0      15/9      15/9
-luddic_church    luddic_faithful_bulwark       13     75/64     85/75     50/55     21/20      16/0      12/1     74/76     83/88     59/84       0/0       0/0     52/45
-sindrian_diktat  diktat_honor_guard             8     64/68     90/91    105/96     27/26       3/0       6/1     73/67   100/100     88/88       0/0     88/88     88/88
-sindrian_diktat  diktat_gaze_battery            8     66/68     91/91     79/94     31/26       3/0       4/1     67/67   100/100     88/88       0/0      0/12      0/12
-persean          league_coalition_carriers      9     82/72     90/81     63/49     20/23       7/2     18/19     64/66   100/100     86/67       0/0       0/0      0/14
-persean          league_picket_line             9     81/72     88/81     42/48     22/22       1/2     19/19     76/66   100/100     86/67       0/0      0/39      0/54
-pirates          pirate_raider_pack            13     70/70     81/85     89/92     22/19       1/2       2/9     77/71     96/96     67/64      0/20       0/0       0/0
-pirates          pirate_straggler_hunt         13     71/70     82/85    95/101     20/18       1/1       2/9     76/71     96/96     67/64      0/20     44/41     44/41
+hegemony         hegemony_siege_line           11     73/72     86/88     60/63     29/23       0/0       1/2     68/66    95/100     49/64       0/0     48/63     78/92
+hegemony         hegemony_breacher_gunline     11     72/73     86/88     81/71     30/21       1/0       1/2     75/66   100/100     49/64       0/0     45/63     45/63
+tritachyon       tritachyon_phase_ambush       12     80/74     88/91     66/60     22/19     17/19       2/7     89/88    100/93     61/50       0/0     52/52     52/52
+tritachyon       tritachyon_pulse_skirmish     12     79/73     88/90     68/65     22/21     17/17       2/0     89/90   100/100     61/50       0/0     52/52     52/52
+luddic_church    luddic_knight_lance           13     70/67     80/90     53/64     19/25      17/2      16/1     74/79     83/88     62/45       0/0     15/45     15/45
+luddic_church    luddic_faithful_bulwark       13     75/67     84/86     62/61     21/26      17/3      16/1     80/79     77/88     62/43       0/0       0/0     46/64
+sindrian_diktat  diktat_honor_guard             8     62/67     90/86    124/92     28/28       3/0       5/0     76/73   100/100     72/88       0/0     66/88     66/88
+sindrian_diktat  diktat_gaze_battery            8     64/69     86/87     88/73     32/29       3/0       4/0     70/73   100/100     77/88       0/0      0/12      0/12
+persean          league_coalition_carriers      9     82/81     85/85     59/55     31/26     13/28      6/18     70/63    100/92     59/51       0/0     34/34     34/41
+persean          league_picket_line             9     75/81     78/85     47/55     32/26     13/28      6/18     71/63    100/92     59/51       0/0      0/14      0/36
+pirates          pirate_raider_pack            13     72/72     84/81     92/96     20/19       9/9       2/9     76/70    96/100     57/59     21/21       0/0       0/0
+pirates          pirate_straggler_hunt         13     73/72     82/81     95/96     19/20       9/9       2/9     76/70    96/100     59/59     23/21     44/44     44/44
 Theme asks:
   hegemony_siege_line        theme groups: ballistic; line-holder roles: bastion
   hegemony_breacher_gunline  theme groups: ballistic; line-holder roles: none
@@ -63,21 +63,21 @@ Showcase fleets: each theme forced on one faction's FACTION default fleet. Weapo
 diktat_gaze_battery forced on sindrian_diktat, seed 1 (theme groups: beam; line-holder roles: none)
   fleet: realised 0%, +hold 0%, concentration 76% (ballistic), boost 0%
   ship                                 dp job          role          plan (dedic, +compl)                 amp   spill st/tg  range officer
-  eagle_Balanced#0                     20 anchor       artillery     ballistic 54%, 65%                  +28%         0%/0%    98%    100%
-      weapons: arbalest 1068, 2x heavyac 1220, 3x phasebeam 1031, 2x harpoon 2500, lrpdlaser 1598 pd, 4x pdlaser 889 pd
+  eagle_Balanced#0                     20 anchor       artillery     ballistic 52%, 66%                  +26%         0%/0%   100%    100%
+      weapons: arbalest 1068, 2x heavyac 1220, 3x phasebeam 1031, 2x gorgon 1500, 5x pdlaser 889 pd
       wings:   -
-      fit:     hull mods: exiledSector_core; wings: -; vents/caps: 10v21c
-      offence: ballistic 54%, beam 35%, missile 11% of 1195
-      nodes:   14 charged, 25 free; keystones: shield_conversion_omni (free); notables: integrated_targeting_unit (free), hardened_shields (free), advanced_optics [beam] (free), voltage_regulation_system [beam] (free), hardlight_focus [beam], flux_overdrive [ballistic/energy/beam], split_optics [beam]; most taken small: midline_affinity (free) x10, beam_weapon_damage [beam] (free) x5, midline_affinity x3, weapon_fire_rate x3, ballistic_and_energy_weapon_range (free) x2, beam_weapon_damage [beam] x2
+      fit:     hull mods: exiledSector_core; wings: -; vents/caps: 7v22c
+      offence: ballistic 52%, beam 34%, missile 15% of 1249
+      nodes:   15 charged, 25 free; keystones: shield_conversion_omni (free); notables: integrated_targeting_unit (free), hardened_shields (free), advanced_optics [beam] (free), hardlight_focus [beam] (free), voltage_regulation_system [beam], heavy_armor, split_optics [beam], extended_shields; most taken small: midline_affinity (free) x9, beam_weapon_damage [beam] (free) x6, midline_affinity x3, weapon_fire_rate x3, armor x2, ballistic_and_energy_weapon_range (free) x2
       officer: gunnery_implants, polarized_armor, energy_weapon_mastery (elite), field_modulation, impact_mitigation
-  brawler_Assault#1                     5 escort       bastion       ballistic 53%, 100%                 +71%         0%/0%   100%    100%
-      weapons: 2x arbalest 903, 2x annihilator 1500
+  brawler_Assault#1                     5 escort       bastion       ballistic 53%, 100%                 +73%         0%/0%   100%    100%
+      weapons: 2x arbalest 882, 2x annihilator 1500
       wings:   -
       fit:     hull mods: exiledSector_core; wings: -; vents/caps: 3v8c
-      offence: ballistic 53%, missile 47% of 840
-      nodes:   15 charged, 25 free; keystones: ballistic_rangefinder [ballistic], shield_conversion_omni; notables: reinforced_bulkheads (free), resistant_flux_conduits (free), integrated_targeting_unit (free), hardened_shields, extended_shields; most taken small: midline_affinity (free) x15, midline_affinity x4, ballistic_and_energy_weapon_range (free) x2, more_hull (free) x2, shield_arc x2, shield_flux_damage_reduction x2
+      offence: ballistic 53%, missile 47% of 850
+      nodes:   15 charged, 25 free; keystones: ballistic_rangefinder [ballistic], shield_conversion_omni; notables: reinforced_bulkheads (free), resistant_flux_conduits (free), integrated_targeting_unit (free), hardened_shields, extended_shields; most taken small: midline_affinity (free) x15, midline_affinity x4, ballistic_and_energy_weapon_range (free) x2, ballistic_weapon_damage [ballistic] x2, more_hull (free) x2, shield_arc x2
       officer: impact_mitigation, ballistic_mastery (elite), point_defense, field_modulation, polarized_armor
-  hammerhead_DEM#2                     10 escort       support       ballistic 55%, 100%                 +47%         0%/0%    66%       -
+  hammerhead_DEM#2                     10 escort       artillery     ballistic 55%, 100%                 +47%         0%/0%    66%       -
       weapons: 2x heavyac 1024, 2x gorgon 1500, 4x lightdualmg 384 pd
       wings:   -
       fit:     hull mods: exiledSector_core; wings: -; vents/caps: 8v11c
@@ -93,53 +93,53 @@ diktat_gaze_battery forced on sindrian_diktat, seed 1 (theme groups: beam; line-
       officer: field_modulation, energy_weapon_mastery (elite), point_defense, gunnery_implants, damage_control
 
 league_coalition_carriers forced on persean, seed 1 (theme groups: strikecraft; line-holder roles: support)
-  fleet: realised 0%, +hold 0%, concentration 100% (ballistic), boost 0%
+  fleet: realised 39%, +hold 39%, concentration 61% (ballistic), boost 0%
   ship                                 dp job          role          plan (dedic, +compl)                 amp   spill st/tg  range officer
-  heron_Attack2#0                      20 anchor       carrier       ballistic 51%, 51%                  +84%        0%/75%    59%    100%
-      weapons: hveldriver 1600, 2x taclaser 1500, pdburst 750 pd, 3x pdlaser 750 pd
-      wings:   -
-      fit:     hull mods: exiledSector_core missleracks; wings: -; vents/caps: 0v20c
-      offence: ballistic 51%, beam 49% of 313
-      nodes:   8 charged, 25 free; keystones: -; notables: expanded_deck_crew [strikecraft] (free), unified_targeting_core [ballistic/energy/beam/strikecraft] (free), hardened_shields (free), stabilized_shields (free), extended_shields, modular_fleet_override [strikecraft]; most taken small: midline_affinity (free) x13, ballistic_and_energy_weapon_range (free) x2, shield_arc x2, shield_flux_damage_reduction (free) x2, shield_upkeep_reduction (free) x2, strikecraft_replacement [strikecraft] (free) x2
+  heron_Attack2#0                      20 anchor       carrier       strikecraft 83%, 83%                +14%       100%/0%    51%     50%
+      weapons: hveldriver 1625, 2x taclaser 1525, 4x pdlaser 763 pd
+      wings:   gladius_wing, 2x thunder_wing
+      fit:     hull mods: exiledSector_core missleracks; wings: gladius_wing thunder_wing thunder_wing; vents/caps: 3v6c
+      offence: strikecraft 83%, ballistic 9%, beam 8% of 1766
+      nodes:   4 charged, 25 free; keystones: -; notables: expanded_deck_crew [strikecraft] (free), unified_targeting_core [ballistic/energy/beam/strikecraft] (free), hardened_shields (free), extended_shields (free), modular_fleet_override [strikecraft]; most taken small: midline_affinity (free) x12, ballistic_and_energy_weapon_range (free) x2, shield_arc (free) x2, shield_flux_damage_reduction (free) x2, strikecraft_replacement [strikecraft] (free) x2, ballistic_and_energy_weapon_range
       officer: gunnery_implants, ballistic_mastery (elite), damage_control, field_modulation, helmsmanship
-  eagle_Support#1                      20 anchor       bastion       ballistic 86%, 91%                 +132%        0%/14%    56%    100%
-      weapons: heavymauler 1625, 2x hveldriver 1625, ionbeam 1585, 2x gazer 1200, 2x heavyburst 975 pd, 2x lrpdlaser 1585 pd, 3x pdlaser 823 pd
+  eagle_Support#1                      20 anchor       bastion       ballistic 86%, 91%                 +132%        0%/13%    64%    100%
+      weapons: heavymauler 1625, 2x hveldriver 1625, ionbeam 1585, 2x gazer 1200, 2x heavyburst 975 pd, 5x pdlaser 823 pd
       wings:   -
-      fit:     hull mods: exiledSector_core; wings: -; vents/caps: 26v0c
+      fit:     hull mods: exiledSector_core; wings: -; vents/caps: 28v0c
       offence: ballistic 86%, beam 9%, missile 5% of 566
-      nodes:   12 charged, 25 free; keystones: missile_autoloader [missile] (free), shield_conversion_omni, ballistic_rangefinder [ballistic]; notables: expanded_magazines [ballistic/energy/beam] (free), integrated_targeting_unit (free), hardened_shields (free), integrated_armor; most taken small: midline_affinity (free) x15, midline_affinity x5, armor x2, ballistic_and_energy_weapon_range (free) x2, ballistic_weapon_damage [ballistic] (free) x2, shield_flux_damage_reduction (free) x2
+      nodes:   12 charged, 25 free; keystones: missile_autoloader [missile] (free), shield_conversion_omni, ballistic_rangefinder [ballistic]; notables: expanded_magazines [ballistic/energy/beam] (free), integrated_targeting_unit (free), hardened_shields (free), heavy_armor; most taken small: midline_affinity (free) x15, midline_affinity x4, armor x2, ballistic_and_energy_weapon_range (free) x2, ballistic_weapon_damage [ballistic] (free) x2, shield_flux_damage_reduction (free) x2
       officer: impact_mitigation, field_modulation, polarized_armor, gunnery_implants, ballistic_mastery (elite)
-  monitor_Escort#2                      6 escort       skirmisher    ballistic 100%, 100%                +12%        47%/0%    67%       -
+  monitor_Escort#2                      6 escort       skirmisher    ballistic 100%, 100%                +30%         0%/0%    67%       -
       weapons: 2x lightac 812, 2x flak 580 pd
       wings:   -
       fit:     hull mods: exiledSector_core fluxshunt; wings: -; vents/caps: 6v3c
-      offence: ballistic 100% of 162
-      nodes:   13 charged, 25 free; keystones: -; notables: hardened_shields (free), extended_shields (free), integrated_targeting_unit (free), stabilized_shields (free), reactor_signal_tuning, weapon_inhibitor [ballistic], flux_overdrive [ballistic/energy/beam]; most taken small: midline_affinity (free) x13, midline_affinity x3, ballistic_and_energy_weapon_range (free) x2, flux_capacity x2, shield_arc (free) x2, shield_flux_damage_reduction (free) x2
+      offence: ballistic 100% of 212
+      nodes:   13 charged, 25 free; keystones: ballistic_rangefinder [ballistic]; notables: hardened_shields (free), extended_shields (free), integrated_targeting_unit (free), stabilized_shields (free), flux_overdrive [ballistic/energy/beam], nav_relay; most taken small: midline_affinity (free) x13, midline_affinity x3, ballistic_and_energy_weapon_range (free) x2, ballistic_weapon_damage [ballistic] x2, flux_capacity x2, shield_arc (free) x2
       officer: none
   brawler_Elite#3                       5 escort       artillery     ballistic 100%, 100%               +162%         0%/0%    41%    100%
       weapons: heavyac 1008, heavymauler 1260, 2x pdburst 580 pd
       wings:   -
       fit:     hull mods: exiledSector_core; wings: -; vents/caps: 4v3c
       offence: ballistic 100% of 503
-      nodes:   9 charged, 25 free; keystones: -; notables: integrated_targeting_unit (free), resistant_flux_conduits (free), hardened_shields (free), accelerated_shields (free), split_chamber [ballistic/energy/beam], flux_overdrive [ballistic/energy/beam]; most taken small: midline_affinity (free) x12, weapon_fire_rate x3, ballistic_and_energy_weapon_range (free) x2, flux_capacity x2, midline_affinity x2, shield_flux_damage_reduction (free) x2
+      nodes:   9 charged, 25 free; keystones: shield_conversion_omni; notables: integrated_targeting_unit (free), resistant_flux_conduits (free), hardened_shields (free), extended_shields (free), split_chamber [ballistic/energy/beam], flux_overdrive [ballistic/energy/beam]; most taken small: midline_affinity (free) x12, weapon_fire_rate x3, ballistic_and_energy_weapon_range (free) x2, flux_capacity x2, shield_arc (free) x2, shield_flux_damage_reduction (free) x2
       officer: point_defense, ballistic_mastery (elite), field_modulation, impact_mitigation, polarized_armor
 
 luddic_faithful_bulwark forced on luddic_church, seed 1 (theme groups: none; line-holder roles: bastion)
-  fleet: realised 0%, +hold 38%, concentration 45% (ballistic), boost 0%
+  fleet: realised 0%, +hold 38%, concentration 83% (missile), boost 0%
   ship                                 dp job          role          plan (dedic, +compl)                 amp   spill st/tg  range officer
-  eradicator_Assault#0                 22 anchor       bastion       ballistic 51%, 100%                +115%         0%/0%    54%    100%
-      weapons: 2x heavyac 1300, heavymortar 1138, lightmortar 975, railgun 1138, 2x gorgon 1500, 3x sabot 1200, 5x lightdualmg 488 pd
+  eradicator_Assault#0                 22 anchor       bastion       missile 50%, 50%                   +137%         0%/0%    51%    100%
+      weapons: 2x heavyac 1300, heavymortar 1138, 2x railgun 1138, gorgon 1500, 4x sabot 1200, 5x lightdualmg 488 pd
       wings:   -
-      fit:     hull mods: exiledSector_core; wings: -; vents/caps: 30v3c
-      offence: ballistic 51%, missile 49% of 2047
-      nodes:   12 charged, 25 free; keystones: -; notables: armored_weapon_mounts (free), dedicated_targeting_core (free), expanded_missile_racks [missile] (free), shield_conversion_front (free), extended_shields, hardened_shields; most taken small: low_tech_affinity (free) x13, low_tech_affinity x5, ballistic_and_energy_weapon_range (free) x2, missile_weapon_damage [missile] (free) x2, shield_arc x2, shield_arc (free) x2
-      officer: ballistic_mastery (elite), field_modulation, gunnery_implants, combat_endurance, systems_expertise
+      fit:     hull mods: exiledSector_core; wings: -; vents/caps: 28v0c
+      offence: missile 50%, ballistic 50% of 2038
+      nodes:   12 charged, 25 free; keystones: ballistic_rangefinder [ballistic] (free); notables: armored_weapon_mounts (free), dedicated_targeting_core (free), expanded_missile_racks [missile] (free), weapon_inhibitor [ballistic] (free), flux_overdrive [ballistic/energy/beam], anti_armor_ammunition; most taken small: low_tech_affinity (free) x10, low_tech_affinity x5, ballistic_weapon_damage [ballistic] x3, ballistic_and_energy_weapon_range (free) x2, flux_capacity x2, missile_weapon_damage [missile] (free) x2
+      officer: ballistic_mastery (elite), impact_mitigation, polarized_armor, gunnery_implants, combat_endurance
   shepherd_Frontier#1                   3 escort       support       strikecraft 65%, 100%               +11%         0%/0%   100%     67%
       weapons: swarmer 1000, lightmg 393 pd
       wings:   borer_wing
       fit:     hull mods: civgrade exiledSector_core repair_gantry surveying_equipment; wings: -; vents/caps: 0v5c
       offence: strikecraft 65%, missile 35% of 278
-      nodes:   7 charged, 25 free; keystones: missile_autoloader [missile]; notables: integrated_targeting_unit (free), hardened_shields (free), accelerated_shields (free), extended_shields (free), torpedo_spec [missile]; most taken small: low_tech_affinity (free) x12, low_tech_affinity x3, ballistic_and_energy_weapon_range (free) x2, missile_top_speed [missile] x2, shield_arc (free) x2, shield_flux_damage_reduction (free) x2
+      nodes:   7 charged, 25 free; keystones: missile_autoloader [missile]; notables: integrated_targeting_unit (free), hardened_shields (free), stabilized_shields (free), extended_shields (free); most taken small: low_tech_affinity (free) x12, low_tech_affinity x4, ballistic_and_energy_weapon_range (free) x2, missile_top_speed [missile] x2, shield_arc (free) x2, shield_flux_damage_reduction (free) x2
       officer: gunnery_implants, field_modulation, missile_specialization (elite), point_defense, helmsmanship
   vanguard_Outdated#2                   4 escort       phase_striker missile 68%, 68%                    +52%         3%/0%    54%       -
       weapons: 2x lightdualac 600, lightmortar 600, 3x hammer 1200, 2x lightdualmg 300 pd
@@ -148,37 +148,37 @@ luddic_faithful_bulwark forced on luddic_church, seed 1 (theme groups: none; lin
       offence: missile 68%, ballistic 32% of 937
       nodes:   19 charged, 25 free; keystones: ballistic_rangefinder [ballistic]; notables: armored_weapon_mounts (free), expanded_missile_racks [missile] (free), insulated_engine_assembly (free), resistant_flux_conduits (free), heavy_armor, flux_overdrive [ballistic/energy/beam], weapon_inhibitor [ballistic]; most taken small: low_tech_affinity (free) x13, low_tech_affinity x7, armor x2, engine_durability_and_sensor_profile (free) x2, flux_capacity x2, missile_weapon_damage [missile] (free) x2
       officer: none
-  cerberus_Starting#3                   4 escort       skirmisher    ballistic 100%, 100%                +96%         0%/0%    52%    100%
+  cerberus_Starting#3                   4 escort       skirmisher    ballistic 100%, 100%               +106%         0%/0%    52%    100%
       weapons: lightac 987, lightag 987, flak 705 pd, vulcan 353 pd
       wings:   -
       fit:     hull mods: exiledSector_core rugged shielded_holds; wings: -; vents/caps: 2v10c
-      offence: ballistic 100% of 307
-      nodes:   17 charged, 25 free; keystones: ballistic_rangefinder [ballistic] (free); notables: reinforced_bulkheads (free), blast_doors (free), integrated_targeting_unit (free), integrated_armor, heavy_armor, armored_weapon_mounts; most taken small: low_tech_affinity (free) x12, low_tech_affinity x8, armor x4, more_hull (free) x3, ballistic_and_energy_weapon_range (free) x2, weapon_durability x2
+      offence: ballistic 100% of 315
+      nodes:   17 charged, 25 free; keystones: ballistic_rangefinder [ballistic]; notables: reinforced_bulkheads (free), blast_doors (free), integrated_targeting_unit (free), flux_overdrive [ballistic/energy/beam] (free), integrated_armor, armored_weapon_mounts; most taken small: low_tech_affinity (free) x12, low_tech_affinity x6, more_hull (free) x3, armor x2, ballistic_and_energy_weapon_range (free) x2, ballistic_weapon_damage [ballistic] x2
       officer: gunnery_implants, impact_mitigation, ballistic_mastery (elite), point_defense, polarized_armor
-  eradicator_Fighter_Support#4         22 anchor       support       missile 60%, 60%                    +74%        0%/13%    12%       -
-      weapons: arbalest 963, heavymortar 963, 3x lightac 963, 5x hammer 1200, flak 688 pd, 2x lightdualmg 413 pd, 2x lightmg 413 pd
+  eradicator_Fighter_Support#4         22 anchor       support       missile 65%, 65%                    +71%        4%/13%    60%       -
+      weapons: arbalest 963, heavymortar 963, 3x lightac 963, 5x hammer 1200, flak 688 pd, 2x lightmg 413 pd, 2x vulcan 344 pd
       wings:   -
-      fit:     hull mods: exiledSector_core; wings: -; vents/caps: 24v14c
-      offence: missile 60%, ballistic 40% of 1767
-      nodes:   17 charged, 25 free; keystones: converted_hangar [strikecraft] (free), ballistic_rangefinder [ballistic] (free); notables: expanded_missile_racks [missile] (free), integrated_targeting_unit (free), flux_overdrive [ballistic/energy/beam], heavy_armor, armored_weapon_mounts, unstable_shields; most taken small: low_tech_affinity (free) x15, low_tech_affinity x4, armor x2, ballistic_and_energy_weapon_range (free) x2, flux_capacity x2, missile_weapon_damage [missile] (free) x2
+      fit:     hull mods: exiledSector_core; wings: -; vents/caps: 21v16c
+      offence: missile 65%, ballistic 35% of 1633
+      nodes:   18 charged, 25 free; keystones: converted_hangar [strikecraft] (free), ballistic_rangefinder [ballistic]; notables: expanded_missile_racks [missile] (free), integrated_targeting_unit (free), weapon_inhibitor [ballistic], armored_weapon_mounts, heavy_armor, integrated_armor; most taken small: low_tech_affinity (free) x16, low_tech_affinity x5, armor x4, ballistic_and_energy_weapon_range (free) x2, missile_weapon_damage [missile] (free) x2, weapon_durability x2
       officer: none
-  shepherd_Starting#5                   3 escort       missile       strikecraft 97%, 100%                +1%        100%/-   100%     67%
-      weapons: heatseeker 2000, vulcan 290 pd
+  shepherd_Starting#5                   3 escort       missile       strikecraft 97%, 100%                +1%     100%/100%   100%     67%
+      weapons: heatseeker 2000, lightdualmg 348 pd
       wings:   borer_wing
-      fit:     hull mods: civgrade exiledSector_core repair_gantry surveying_equipment; wings: -; vents/caps: 0v5c
+      fit:     hull mods: civgrade exiledSector_core repair_gantry surveying_equipment; wings: -; vents/caps: 0v4c
       offence: strikecraft 97%, missile 3% of 186
-      nodes:   6 charged, 25 free; keystones: -; notables: reinforced_bulkheads (free), integrated_targeting_unit (free), hardened_shields (free), accelerated_shields (free), extended_shields, flux_distributor; most taken small: low_tech_affinity (free) x11, ballistic_and_energy_weapon_range (free) x2, flux_dissipation x2, more_hull (free) x2, shield_flux_damage_reduction (free) x2, shield_raise_and_turn_rate (free) x2
+      nodes:   6 charged, 25 free; keystones: -; notables: reinforced_bulkheads (free), integrated_targeting_unit (free), hardened_shields (free), extended_shields (free), stabilized_shields; most taken small: low_tech_affinity (free) x12, ballistic_and_energy_weapon_range (free) x2, missile_top_speed [missile] x2, more_hull (free) x2, shield_arc (free) x2, shield_flux_damage_reduction (free) x2
       officer: field_modulation, missile_specialization (elite), point_defense, helmsmanship, damage_control
 
 Cohesion of the FACTION default fleets. tree waste: charged nodes (not free, not the root) whose theme or NPC tags ask for a loadout or layer the ship lacks (beam, missile, ballistic or energy weapons, fighter bays, a shield, phase). PD: ships with a point defense weapon per fleet. range spread: the gap between the longest and shortest ship anchor range (mount-weighted focus range) per fleet. aura use: per aura node, the share of its fleet whose loadout the aura's tags ask for. carrier nodes: charged strikecraft nodes on ships with fighter bays. doctrine job: fleets whose doctrine names a job other than line that field at least one ship with it.
 faction          ships charged  waste waste by need                          PD range gap aura use carrier nodes doctrine job
-hegemony            28     411     0% -                                     88%       249     100%           0/0          4/5
-tritachyon          29     423     0% -                                    100%       667     100%           0/0          1/5
-luddic_church       26     335     0% -                                     84%       186        -           6/6          3/5
-sindrian_diktat     28     401     0% -                                     92%       440     100%           0/0          3/5
-persean             30     405     0% -                                     77%       287        -         25/25          3/5
-independent         28     384     0% -                                     89%       388        -         10/10          2/5
-pirates             31     377     0% -                                     82%       257      90%           0/0          2/5
+hegemony            28     395     0% -                                     88%       249        -           0/0          4/5
+tritachyon          29     422     0% -                                     97%       663     100%           0/0          1/5
+luddic_church       26     303     0% -                                     92%       196        -           3/3          3/5
+sindrian_diktat     28     395     0% -                                     92%       440     100%           0/0          3/5
+persean             30     375     0% -                                     77%       247        -         15/15          3/5
+independent         28     347     0% -                                     84%       388        -           4/4          2/5
+pirates             31     377     0% -                                     82%       250      71%           0/0          2/5
 
 Job mix (ships):
 hegemony         anchor 13, escort 10, line 3, support 2
@@ -193,13 +193,13 @@ Worst ships by wasted charged nodes:
 
 Top speed of the FACTION default fleets (fighters left out). base: mean hull max speed. fitted: mean max speed with the tree, grants and hull mods. gain: mean per-ship gain over base, then the share of ships gaining over 10% and over 25%. fast quarter: hulls at or above their size's top-quarter base speed among the loaded combat hulls. personalities: share of each among ships without an officer.
 faction          ships   base fitted   gain   >10%   >25% | fast quarter: ships, base, fitted, gain, shares | personalities
-hegemony            28     59     64    +8%    21%    11% |     1     80     74    -8%     0%     0% | aggressive 40%, cautious 20%, steady 40%
-tritachyon          29    101    107    +5%    28%     0% |    15    104    112    +8%    47%     0% | aggressive 36%, cautious 9%, steady 55%
-luddic_church       26     80     89   +12%    42%     8% |     1    180    187    +4%     0%     0% | aggressive 56%, reckless 33%, steady 11%
-sindrian_diktat     28     86     91    +4%    21%     4% |    19     88     93    +5%    26%     5% | aggressive 30%, reckless 60%, steady 10%
-persean             30     79     83    +5%    27%     3% |    14     79     86    +9%    50%     7% | aggressive 33%, cautious 17%, steady 50%
-independent         28     84     92    +9%    36%    11% |     8     85     97   +14%    75%    13% | aggressive 40%, cautious 10%, steady 50%
-pirates             31     88    102   +14%    48%    23% |     4    135    182   +35%   100%   100% | aggressive 8%, reckless 92%
+hegemony            28     59     64    +7%    18%    11% |     1     80     74    -8%     0%     0% | aggressive 30%, cautious 20%, steady 50%
+tritachyon          29    101    106    +5%    31%     0% |    15    104    112    +8%    47%     0% | aggressive 27%, cautious 18%, steady 55%
+luddic_church       26     80     90   +13%    46%    12% |     1    180    189    +5%     0%     0% | aggressive 56%, reckless 33%, steady 11%
+sindrian_diktat     28     86     90    +4%    18%     4% |    19     88     93    +5%    26%     5% | aggressive 40%, reckless 60%
+persean             30     79     84    +5%    33%     3% |    14     79     86    +9%    50%     7% | aggressive 42%, cautious 8%, steady 50%
+independent         28     84     92    +9%    36%    11% |     8     85     97   +14%    75%    13% | aggressive 30%, cautious 20%, steady 50%
+pirates             31     88    101   +14%    42%    26% |     4    135    180   +35%   100%   100% | reckless 100%
 Fast quarter by hull size (base max speed):
   frigate       from 155, 13 of 52 hulls; fastest: shuttlepod 400, hound 180, hound_d 180, hound_d_pirates 180, hound_hegemony 180, hound_luddic_church 180
   destroyer     from 90, 10 of 30 hulls; fastest: harbinger 100, medusa 100, shrike 100, shrike_pirates 100, hammerhead 90, hammerhead_LG 90
@@ -208,82 +208,82 @@ Fast quarter by hull size (base max speed):
 
 Theme fit, each theme forced on the faction's FACTION default fleets, seeds 1, 2. weapons: mount share on weapons carrying a tag the theme's weapon bias favours, ours against vanilla autofit under the same theme. nodes: share of our charged nodes with a tag the theme's tree focus favours. anchor: mean ship anchor range.
 faction          theme                        ships          weapons  nodes         anchor
-hegemony         hegemony_siege_line             11       86% -> 89%    30%     790 -> 745
-hegemony         hegemony_breacher_gunline       11      99% -> 100%    19%     790 -> 732
-tritachyon       tritachyon_phase_ambush         12       98% -> 99%    18%     694 -> 766
-tritachyon       tritachyon_pulse_skirmish       12       98% -> 99%    31%     694 -> 758
-luddic_church    luddic_knight_lance             13     100% -> 100%     7%     683 -> 706
-luddic_church    luddic_faithful_bulwark         13      100% -> 90%    25%     683 -> 698
-sindrian_diktat  diktat_honor_guard               8       89% -> 81%    26%     827 -> 788
-sindrian_diktat  diktat_gaze_battery              8       82% -> 84%    45%     827 -> 788
-persean          league_coalition_carriers        9       30% -> 40%     7%     933 -> 804
-persean          league_picket_line               9       84% -> 90%     6%     933 -> 838
-pirates          pirate_raider_pack              13       75% -> 72%    24%     708 -> 707
-pirates          pirate_straggler_hunt           13       44% -> 42%    17%     708 -> 707
+hegemony         hegemony_siege_line             11       88% -> 88%    34%     790 -> 745
+hegemony         hegemony_breacher_gunline       11      95% -> 100%    24%     790 -> 732
+tritachyon       tritachyon_phase_ambush         12       98% -> 99%    13%     750 -> 777
+tritachyon       tritachyon_pulse_skirmish       12       98% -> 98%    24%     750 -> 764
+luddic_church    luddic_knight_lance             13     100% -> 100%     6%     681 -> 694
+luddic_church    luddic_faithful_bulwark         13       97% -> 90%    15%     681 -> 691
+sindrian_diktat  diktat_honor_guard               8       85% -> 88%    18%     813 -> 783
+sindrian_diktat  diktat_gaze_battery              8       84% -> 84%    38%     813 -> 771
+persean          league_coalition_carriers        9       30% -> 41%    10%     933 -> 773
+persean          league_picket_line               9       84% -> 90%     7%     933 -> 806
+pirates          pirate_raider_pack              13       72% -> 73%    19%     722 -> 703
+pirates          pirate_straggler_hunt           13       44% -> 43%    16%     722 -> 703
 
 Rebuilt steps at FACTION 25 nodes: each item switched off and everything after it rebuilt (tree, flux, officers); the full fleet's power against vanilla autofit over that fleet's. Above 1.00 the item helps. Both fleets are measured against the same vanilla fleet because two pipeline fleets fought head to head don't break even at 1.00 even when identical: scaling a mixed fleet by repeating its ships changes its make-up. Elite modifiers only exist at ELITE, so that row compares ELITE builds.
 item                           hegemony tritachyon luddic_chu sindrian_d    persean independen    pirates      all
-range spread                       1.07       1.04       1.04       1.21       1.01       1.11       1.00     1.07
-damage mix                         0.93       1.44       0.96       1.02       1.50       0.98       0.81     1.06
-main family                        1.00       0.98       1.00       1.00       1.00       0.99       1.00     1.00
-shield first                       1.11       0.92       1.10       1.10       0.98       1.05       0.99     1.03
+range spread                       1.04       0.96       0.99       1.25       1.15       1.02       1.01     1.05
+damage mix                         1.06       1.60       0.94       0.94       1.61       1.00       1.00     1.13
+main family                        1.00       1.04       1.00       1.00       1.00       0.97       1.00     1.00
+shield first                       0.91       1.02       1.01       1.71       1.06       1.03       1.05     1.09
 phase zero                         1.00       1.00       1.00       1.00       1.00       1.00       1.00     1.00
-split layer                        1.11       1.00       1.00       1.09       0.95       1.04       1.00     1.03
-grants                             1.09       1.05       0.96       1.06       0.97       1.00       1.04     1.03
-elite modifiers (ELITE 25)         0.92       0.81       1.02       1.06       1.01       0.89       0.95     0.95
-kindred                            1.17       0.90       1.51       1.31       1.32       0.95       1.01     1.15
-variety                            1.12       1.00       0.98       1.15       1.11       1.17       0.89     1.05
-fast hulls                         1.00       1.01       1.00       1.00       1.00       1.02       0.96     1.00
-officer repick                     1.01       1.13       1.90       1.16       1.13       0.89       1.17     1.17
-flux balance                       1.07       0.96       0.97       1.19       1.02       0.95       1.01     1.02
-audit                              1.00       1.07       1.00       1.21       1.58       1.00       1.00     1.11
-splashes                           1.00       1.05       1.00       1.00       0.97       1.00       1.00     1.00
+split layer                        1.05       1.00       1.00       0.99       1.03       0.97       1.00     1.01
+grants                             1.08       1.17       1.00       1.00       0.99       1.00       1.03     1.04
+elite modifiers (ELITE 25)         0.93       0.99       1.00       0.97       0.99       1.04       0.85     0.97
+kindred                            1.22       1.00       1.00       0.84       1.31       1.01       1.07     1.06
+variety                            1.14       1.06       1.15       1.17       0.98       1.07       1.12     1.10
+fast hulls                         1.00       1.00       1.00       1.00       1.08       1.00       1.02     1.01
+officer repick                     1.08       1.16       1.17       1.01       1.17       0.97       1.43     1.13
+flux balance                       0.96       1.00       1.11       0.97       1.05       1.03       1.14     1.04
+audit                              1.00       0.99       1.00       1.02       1.55       0.98       1.00     1.06
+splashes                           1.00       1.00       1.00       1.00       1.00       1.00       0.98     1.00
 
 Tree OP share sweep at FACTION 25 nodes: power against vanilla autofit (no tree) by the share of the spare OP the tree may charge for nodes (60% is the current setting).
 faction                 0%       30%       60%       90%
-hegemony              1.72      1.60      1.70      1.51
-tritachyon            1.52      1.59      1.60      1.65
-luddic_church         2.02      2.06      1.87      1.84
-sindrian_diktat       1.91      1.93      1.87      1.59
-persean               2.02      2.04      2.01      1.85
-independent           1.35      1.64      1.41      1.13
-pirates               1.84      1.90      1.33      1.39
+hegemony              1.49      1.57      1.52      1.49
+tritachyon            1.30      1.34      1.42      1.30
+luddic_church         1.58      1.63      1.38      1.27
+sindrian_diktat       1.79      1.92      1.72      1.69
+persean               1.85      1.72      1.71      1.59
+independent           1.33      1.31      1.31      1.26
+pirates               1.71      1.70      1.76      1.38
 
 Node count sweep at FACTION: power against vanilla autofit (no tree).
 faction           15 nodes  25 nodes  40 nodes  60 nodes
-hegemony              1.45      1.70      1.85      2.35
-tritachyon            1.13      1.60      2.04      2.31
-luddic_church         1.69      1.87      1.93      2.09
-sindrian_diktat       1.66      1.87      1.98      2.23
-persean               2.05      2.01      2.90      3.39
-independent           1.13      1.41      1.43      1.86
-pirates               1.41      1.33      2.47      3.00
+hegemony              1.46      1.52      1.80      2.16
+tritachyon            1.21      1.42      1.45      1.59
+luddic_church         1.45      1.38      1.40      1.65
+sindrian_diktat       1.60      1.72      1.92      2.05
+persean               1.58      1.71      2.14      2.36
+independent           1.27      1.31      1.35      1.70
+pirates               1.34      1.76      1.81      2.90
 
 Synergy dividend at FACTION default: power against vanilla autofit (no tree) of the whole pipeline and of transplants that pair parts grown apart; dividend is the whole minus the best transplant. A transplanted tree keeps its nodes and node-installed hull mods; grants and officers stay with the fleet that supplies the weapons.
 faction           whole our weapons, tree grown on vanilla's            vanilla weapons, our tree  our fit, no tree, vanilla hull mods  dividend
-hegemony           1.70                                 1.59                                 1.61                                 1.11     +0.09
-tritachyon         1.60                                 1.64                                 1.05                                 0.90     -0.04
-luddic_church      1.87                                 1.80                                 1.13                                 1.64     +0.07
-sindrian_diktat    1.87                                 1.65                                 1.59                                 1.01     +0.23
-persean            2.01                                 2.10                                 1.28                                 1.38     -0.08
-independent        1.41                                 1.37                                 1.52                                 0.98     -0.11
-pirates            1.33                                 1.29                                 1.47                                 1.10     -0.13
+hegemony           1.52                                 1.48                                 1.26                                 1.14     +0.04
+tritachyon         1.42                                 1.04                                 1.13                                 0.97     +0.29
+luddic_church      1.38                                 1.41                                 1.18                                 1.35     -0.03
+sindrian_diktat    1.72                                 1.62                                 1.42                                 1.11     +0.10
+persean            1.71                                 1.62                                 1.14                                 1.23     +0.08
+independent        1.31                                 1.31                                 1.26                                 1.10     +0.00
+pirates            1.76                                 1.71                                 1.53                                 1.09     +0.05
 
 Weapon diversity of the FACTION default fleets (built-in weapons left out). distinct per faction: different weapons across all of the faction's fleets. The other columns are means per fleet: different weapons in one fleet, the share of fitted mounts carrying kindred weapons, the share carrying other weapons the faction doesn't know (splashes), the share from mods, the share of mod weapons with an effect script the paper model doesn't run, and the share of same-hull ship pairs in a fleet with identical weapons.
 faction                   per faction  per fleet   kindred  splashes      mods  scripted  identical
-hegemony                           37       17.4       11%        0%        0%        0%         0%
-tritachyon                         32       14.4        6%        0%        0%        0%        33%
-luddic_church                      32       14.8       12%        0%        0%        0%         0%
-sindrian_diktat                    27       14.0       13%        0%        0%        0%         0%
-persean                            34       15.0       15%        0%        0%        0%       100%
-independent                        52       18.6        1%        0%        0%        0%          -
-pirates                            41       19.0        4%        0%        0%        0%          -
+hegemony                           39       17.4       10%        0%        0%        0%         0%
+tritachyon                         30       14.6        5%        0%        0%        0%        33%
+luddic_church                      32       14.2        9%        0%        0%        0%        25%
+sindrian_diktat                    30       14.2       15%        0%        0%        0%         0%
+persean                            33       15.4       15%        0%        0%        0%       100%
+independent                        51       18.6        3%        0%        0%        0%          -
+pirates                            41       18.2        4%        0%        0%        0%          -
 
 Audit repairs kept in the FACTION default fleets, summed over seeds, by kind (job, role, or weapon swaps for a check)
 hegemony                 none
-independent              {weapons for point_defense=1, weapons for range_band=1}
+independent              {weapons for anti_fighter=1, weapons for range_band=1}
 luddic_church            none
 persean                  {weapons for anti_fighter=2, weapons for point_defense=2}
 pirates                  none
-sindrian_diktat          {weapons for anti_fighter=2, weapons for damage_coverage=1, weapons for point_defense=2, weapons for range_band=1}
-tritachyon               {weapons for point_defense=1, weapons for range_band=3}
+sindrian_diktat          {weapons for anti_fighter=1, weapons for damage_coverage=1, weapons for point_defense=2, weapons for range_band=1}
+tritachyon               {weapons for anti_fighter=1, weapons for range_band=3}
