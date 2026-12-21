@@ -47,7 +47,7 @@ public final class NpcCohesionReport {
     private static final NpcPaperFleets.Build ELITE_STEP_BASE = NpcPaperFleets.Build.of(NpcBuildQuality.ELITE).withNodes(STEP_NODE_COUNT);
 
     enum Section {
-        HEADLINE, COHESION, SPEED, THEMES, STEPS, OP_SHARE, NODE_COUNT, DIVIDEND, DIVERSITY;
+        HEADLINE, PLAN, SHOWCASE, COHESION, SPEED, THEMES, STEPS, OP_SHARE, NODE_COUNT, DIVIDEND, DIVERSITY;
 
         String id() {
             return name().toLowerCase(Locale.ROOT).replace('_', '-');
@@ -458,6 +458,9 @@ public final class NpcCohesionReport {
         Map<String, Map<Integer, List<Float>>> nodeCountsByFaction = new LinkedHashMap<>();
         Map<String, Map<Transplant, List<Float>>> transplantsByFaction = new LinkedHashMap<>();
         Map<String, Map<String, ThemeTally>> themesByFaction = new LinkedHashMap<>();
+        Map<String, NpcPlanReport.Pair> planByFaction = new LinkedHashMap<>();
+        Map<String, Map<String, NpcPlanReport.Pair>> planByFactionAndTheme = new LinkedHashMap<>();
+        Map<String, NpcPlanReport.ThemeAsk> themeAsks = new LinkedHashMap<>();
         List<WorstShip> worstShips = new ArrayList<>();
         long[] seeds = seeds();
         boolean noiseOnly = samples != null;
@@ -508,6 +511,10 @@ public final class NpcCohesionReport {
                 if (noiseOnly) {
                     continue;
                 }
+                if (sections.contains(Section.PLAN)) {
+                    planByFaction.computeIfAbsent(factionId, key -> new NpcPlanReport.Pair()).add(fleetFor.apply(FACTION_DEFAULT),
+                            fleetFor.apply(FACTION_DEFAULT.refitOnly()), null);
+                }
                 for (float share : sections.contains(Section.OP_SHARE) ? PAID_OP_SHARES : List.<Float>of()) {
                     NpcPaperFleets.Build build = share == NpcFreedOp.PAID_NODE_OP_SHARE ? STEP_BASE : STEP_BASE.withPaidOpShare(share);
                     opSharePowers.computeIfAbsent(share, key -> new ArrayList<>()).add(powerOf.apply(build));
@@ -528,14 +535,23 @@ public final class NpcCohesionReport {
                         .add(NpcPaperCombatReport.power(vanilla, ships, 1f)));
             }
             Map<String, ThemeTally> themes = new LinkedHashMap<>();
-            for (NpcFleetTheme theme : noiseOnly || !sections.contains(Section.THEMES) ? List.<NpcFleetTheme>of() : fleets.themesFor(factionId)) {
+            boolean themesNeeded = !noiseOnly && (sections.contains(Section.THEMES) || sections.contains(Section.PLAN));
+            for (NpcFleetTheme theme : themesNeeded ? fleets.themesFor(factionId) : List.<NpcFleetTheme>of()) {
                 ThemeTally tally = new ThemeTally();
+                NpcPlanReport.ThemeAsk ask = themeAsks.computeIfAbsent(theme.id(), key -> NpcPlanReport.ThemeAsk.of(theme));
+                NpcPlanReport.Pair planPair = new NpcPlanReport.Pair();
                 for (long seed : THEME_SEEDS) {
                     NpcPaperFleets.PipelineFleet ours = fleets.pipeline(factionId, seed, FACTION_DEFAULT.withTheme(theme.id()));
                     NpcPaperFleets.PipelineFleet vanillaWeapons = fleets.pipeline(factionId, seed, FACTION_DEFAULT.refitOnly().withTheme(theme.id()));
                     tally.add(theme, ours, vanillaWeapons);
+                    planPair.add(ours, vanillaWeapons, ask);
                 }
-                themes.put(theme.id(), tally);
+                if (sections.contains(Section.THEMES)) {
+                    themes.put(theme.id(), tally);
+                }
+                if (sections.contains(Section.PLAN)) {
+                    planByFactionAndTheme.computeIfAbsent(factionId, key -> new LinkedHashMap<>()).put(theme.id(), planPair);
+                }
             }
             headlineByFaction.put(factionId, headline);
             cohesionByFaction.put(factionId, cohesion);
@@ -551,6 +567,9 @@ public final class NpcCohesionReport {
         }
         StringBuilder text = new StringBuilder();
         appendIf(sections.contains(Section.HEADLINE), text, () -> headlineText(headlineByFaction));
+        appendIf(sections.contains(Section.PLAN), text, () -> "\n" + NpcPlanReport.legend() + NpcPlanReport.factionText(planByFaction, seedList(seeds))
+                + NpcPlanReport.themeText(planByFactionAndTheme, themeAsks, seedList(THEME_SEEDS)));
+        appendIf(sections.contains(Section.SHOWCASE), text, () -> showcaseText(fleets));
         appendIf(sections.contains(Section.COHESION), text, () -> cohesionText(cohesionByFaction, worstShips));
         appendIf(sections.contains(Section.SPEED), text, () -> speedText(diversity));
         appendIf(sections.contains(Section.THEMES), text, () -> themeText(themesByFaction));
@@ -562,6 +581,23 @@ public final class NpcCohesionReport {
                 nodeCountsByFaction, nodes -> nodes + " nodes"));
         appendIf(sections.contains(Section.DIVIDEND), text, () -> dividendText(headlineByFaction, transplantsByFaction));
         appendIf(sections.contains(Section.DIVERSITY), text, () -> diversityText(diversity));
+        return text.toString();
+    }
+
+    private static String showcaseText(NpcPaperFleets fleets) {
+        StringBuilder text = new StringBuilder("\nShowcase fleets: each theme forced on one faction's FACTION default fleet. Weapons show their range with"
+                + " the tree applied, pd marks point defense (left out of offence). Every charged node costs the same OP on a hull, so nodes are listed"
+                + " by tier, small ones by how often they were taken; [groups] are the weapon groups a node's tags name.\n");
+        for (NpcPlanReport.Showcase showcase : NpcPlanReport.SHOWCASES) {
+            NpcFleetTheme theme = fleets.factionIds().contains(showcase.factionId()) ? fleets.themesFor(showcase.factionId()).stream()
+                    .filter(candidate -> candidate.id().equals(showcase.themeId())).findFirst().orElse(null) : null;
+            if (theme == null) {
+                text.append("\n").append(showcase.themeId()).append(": not available for ").append(showcase.factionId()).append('\n');
+                continue;
+            }
+            NpcPaperFleets.PipelineFleet fleet = fleets.pipeline(showcase.factionId(), NpcPlanReport.SHOWCASE_SEED, FACTION_DEFAULT.withTheme(theme.id()));
+            text.append(NpcPlanReport.showcaseText(showcase, fleet, NpcPlanReport.ThemeAsk.of(theme)));
+        }
         return text.toString();
     }
 
