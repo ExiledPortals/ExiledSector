@@ -17,7 +17,6 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
@@ -39,9 +38,7 @@ import exiledsector.skills.npc.elite.TestEliteAuras;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
-import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
-import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcLevelCategory;
@@ -49,6 +46,8 @@ import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
@@ -226,10 +225,10 @@ public final class NpcPaperFleets implements AutoCloseable {
     public record StockShip(String variantId, String hullId, ShipHullSpecAPI hullSpec, int fleetPoints) {
     }
 
-    public record RosterShip(String variantId, boolean officered, String roleId, String jobId, boolean safetyOverrides) {
+    public record RosterShip(String variantId, boolean officered, String planId, String slotId) {
 
         public static RosterShip of(String variantId, boolean officered) {
-            return new RosterShip(variantId, officered, null, null, false);
+            return new RosterShip(variantId, officered, null, null);
         }
     }
 
@@ -336,6 +335,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         TestCsv.serve(game.settings(), NpcConvertedHangar.HULL_SIZE_COLUMN, NpcConvertedHangar.DATA_PATH,
                 NpcCohesionData.rows(NpcConvertedHangar.DATA_PATH));
         NpcConvertedHangar.load();
+        NpcBuildPlans.register(ProjectFiles.csvRows(NpcBuildPlans.DATA_PATH));
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
         for (String settingId : SERVED_GAME_SETTINGS) {
             float value = VanillaCombatData.setting(settingId);
@@ -954,15 +954,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
         for (int index = 0; index < members.size(); index++) {
             RosterShip rosterShip = roster.ships().get(index);
-            FleetMemberAPI member = members.get(index);
-            if (rosterShip.roleId() != null) {
-                NpcFitRoles.store(fleetMemory, member, rosterShip.roleId());
-            }
-            if (rosterShip.jobId() != null) {
-                NpcShipJobs.store(fleetMemory, member, rosterShip.jobId());
-            }
-            if (rosterShip.safetyOverrides()) {
-                member.getVariant().addMod(HullMods.SAFETYOVERRIDES);
+            if (rosterShip.slotId() != null) {
+                NpcShipSlot.store(members.get(index).getVariant(), rosterShip.planId(), rosterShip.slotId());
             }
         }
     }

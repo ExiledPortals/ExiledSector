@@ -1,6 +1,5 @@
 package exiledsector.effects;
 
-import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.ProjectFiles;
@@ -29,7 +28,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -72,7 +70,7 @@ public final class NpcSampleFleets implements AutoCloseable {
     }
 
     public JSONObject fleet(Request request) throws Exception {
-        NpcBuildPlan plan = plan(request.planId());
+        plan(request.planId());
         NpcFleetTheme theme = fleets.theme(request.planId());
         NpcPaperFleets.Build build = buildFor(request, theme);
         NpcPaperFleets.Roster roster = fleets.rosterOf(request.factionId(), request.seed(), request.fleetPoints(), request.fleetType());
@@ -83,8 +81,9 @@ public final class NpcSampleFleets implements AutoCloseable {
         NpcPaperFleets.PipelineFleet twin = fleets.pipeline(request.factionId(), request.seed(), build.refitOnly(),
                 withMemberIds(roster, request.memberIdPrefix("twin")));
         NpcPlanReport.ThemeAsk ask = theme == null ? null : NpcPlanReport.ThemeAsk.of(theme);
+        List<NpcPlanSlot> slotsOfOurs = ours.ships().stream().map(ship -> ours.ordnanceByShip().get(ship.name()).plan().slot()).toList();
         return new JSONObject().put("themeId", ours.themeId() == null ? JSONObject.NULL : ours.themeId())
-                .put("ours", fleetJson(ours, plan, ask, request.seed())).put("twin", fleetJson(twin, plan, ask, request.seed()));
+                .put("ours", fleetJson(ours, ask, slotsOfOurs)).put("twin", fleetJson(twin, ask, slotsOfOurs));
     }
 
     private static NpcPaperFleets.Roster withMemberIds(NpcPaperFleets.Roster roster, String memberIdPrefix) {
@@ -114,15 +113,14 @@ public final class NpcSampleFleets implements AutoCloseable {
         for (String hullId : hullIds.subList(0, Math.min(count, hullIds.size()))) {
             List<NpcPaperFleets.StockShip> variants = fittingVariantsByHull.get(hullId);
             NpcPaperFleets.StockShip picked = variants.get(random.nextInt(variants.size()));
-            boolean safetyOverrides = random.nextFloat() < slot.safetyOverridesChance() && canRunSafetyOverrides(picked.hullSpec());
-            rosterShips.add(new NpcPaperFleets.RosterShip(picked.variantId(), true, slot.roleId(), slot.jobId(), safetyOverrides));
+            rosterShips.add(new NpcPaperFleets.RosterShip(picked.variantId(), true, plan.id(), slot.id()));
         }
         NpcPaperFleets.PipelineFleet built = fleets.pipeline(request.factionId(), request.seed(), buildFor(request, fleets.theme(request.planId())),
                 new NpcPaperFleets.Roster(rosterShips, request.fleetType(), request.memberIdPrefix(slotId)));
         JSONArray ships = new JSONArray();
         for (PaperShip ship : built.ships()) {
-            NpcPlanHull hull = NpcPlanHull.of(fleets.hullSpec(ship.hullId()));
-            ships.put(shipJson(ship, built.ordnanceByShip().get(ship.name()), slot, NpcPlanSlotAssignment.score(slot, hull)));
+            NpcPaperFleets.ShipOrdnance ordnance = built.ordnanceByShip().get(ship.name());
+            ships.put(shipJson(ship, ordnance, ordnance.plan().slot()));
         }
         return examples.put("ships", ships);
     }
@@ -144,23 +142,18 @@ public final class NpcSampleFleets implements AutoCloseable {
         return theme == null ? build : build.withTheme(theme.id());
     }
 
-    private static boolean canRunSafetyOverrides(ShipHullSpecAPI hullSpec) {
-        return hullSpec.getHullSize() != HullSize.CAPITAL_SHIP && hullSpec.getFighterBays() <= 0;
-    }
-
-    private JSONObject fleetJson(NpcPaperFleets.PipelineFleet fleet, NpcBuildPlan plan, NpcPlanReport.ThemeAsk ask, long seed) throws JSONException {
+    private JSONObject fleetJson(NpcPaperFleets.PipelineFleet fleet, NpcPlanReport.ThemeAsk ask, List<NpcPlanSlot> slotsOfOurs) throws JSONException {
         NpcPlanReport.FleetCohesion cohesion = NpcPlanReport.FleetCohesion.of(fleet, ask);
-        Map<String, NpcPlanSlotAssignment.Placement> placements = placementsOf(fleet, plan, seed);
         Map<NpcWeaponFamily, Float> dpByGroup = new EnumMap<>(NpcWeaponFamily.class);
         JSONArray ships = new JSONArray();
-        for (PaperShip ship : fleet.ships()) {
+        for (int index = 0; index < fleet.ships().size(); index++) {
+            PaperShip ship = fleet.ships().get(index);
             NpcPaperFleets.ShipOrdnance ordnance = fleet.ordnanceByShip().get(ship.name());
             NpcWeaponFamily dominant = ordnance.plan().plan().dominant();
             if (dominant != null) {
                 dpByGroup.merge(dominant, ordnance.plan().deploymentPoints(), Float::sum);
             }
-            NpcPlanSlotAssignment.Placement placement = placements.get(ship.name());
-            ships.put(shipJson(ship, ordnance, plan.slot(placement.slotId()), placement.score()));
+            ships.put(shipJson(ship, ordnance, index < slotsOfOurs.size() ? slotsOfOurs.get(index) : null));
         }
         JSONObject dpByGroupJson = new JSONObject();
         for (Map.Entry<NpcWeaponFamily, Float> groupDp : dpByGroup.entrySet()) {
@@ -171,24 +164,15 @@ public final class NpcSampleFleets implements AutoCloseable {
                 .put("dpByGroup", dpByGroupJson).put("ships", ships);
     }
 
-    private Map<String, NpcPlanSlotAssignment.Placement> placementsOf(NpcPaperFleets.PipelineFleet fleet, NpcBuildPlan plan, long seed) {
-        List<NpcPlanSlotAssignment.Ship> ships = new ArrayList<>();
-        for (PaperShip ship : fleet.ships()) {
-            ships.add(new NpcPlanSlotAssignment.Ship(ship.name(), NpcPlanHull.of(fleets.hullSpec(ship.hullId())), ship.deploymentPoints()));
-        }
-        Map<String, NpcPlanSlotAssignment.Placement> placements = new HashMap<>();
-        NpcPlanSlotAssignment.assign(plan, ships, seed).forEach(placement -> placements.put(placement.shipId(), placement));
-        return placements;
-    }
-
-    private JSONObject shipJson(PaperShip ship, NpcPaperFleets.ShipOrdnance ordnance, NpcPlanSlot slot, float slotScore) throws JSONException {
+    private JSONObject shipJson(PaperShip ship, NpcPaperFleets.ShipOrdnance ordnance, NpcPlanSlot slot) throws JSONException {
+        ShipHullSpecAPI hullSpec = fleets.hullSpec(ship.hullId());
         NpcPlanFacts facts = ordnance.plan();
         NpcWeaponFamily dominant = facts.plan().dominant();
         return new JSONObject()
                 .put("name", ship.name())
                 .put("hullId", ship.hullId())
                 .put("hullName", names.hullName(ship.hullId()))
-                .put("hullSize", fleets.hullSpec(ship.hullId()).getHullSize().name())
+                .put("hullSize", hullSpec.getHullSize().name())
                 .put("dp", rounded(facts.deploymentPoints()))
                 .put("role", orNull(facts.roleId()))
                 .put("job", orNull(facts.jobId()))
@@ -207,9 +191,9 @@ public final class NpcSampleFleets implements AutoCloseable {
                 .put("tagSpill", finite(facts.tagSpill()))
                 .put("rangeCoherence", finite(facts.rangeCoherence()))
                 .put("officerFit", finite(facts.officerFit()))
-                .put("slot", slot.id())
-                .put("slotScore", rounded(slotScore))
-                .put("matchesSlot", dominant == slot.mainGroup());
+                .put("slot", slot == null ? JSONObject.NULL : slot.id())
+                .put("slotScore", slot == null ? 0d : rounded(NpcPlanSlotAssignment.score(slot, NpcPlanHull.of(hullSpec))))
+                .put("matchesSlot", slot != null && dominant == slot.mainGroup());
     }
 
     private static boolean runsSafetyOverrides(NpcPaperFleets.ShipOrdnance ordnance) {

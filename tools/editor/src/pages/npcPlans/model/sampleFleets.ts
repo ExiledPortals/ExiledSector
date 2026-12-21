@@ -57,7 +57,7 @@ export interface SampleShip {
   tagSpill: number | null;
   rangeCoherence: number | null;
   officerFit: number | null;
-  slot: string;
+  slot: string | null;
   slotScore: number;
   matchesSlot: boolean;
 }
