@@ -8,7 +8,7 @@ import exiledsector.ui.refit.UiReflection;
 
 final class SimulatorAccess {
 
-    private static final String OPPONENT_PICKER_FIELD = "fdd";
+    private static final String DEPLOY_DIALOG_FIELD = "fdd";
     private static final int DISMISS_WITH_FIRST_OPTION = 0;
 
     private SimulatorAccess() {
@@ -37,12 +37,12 @@ final class SimulatorAccess {
         return true;
     }
 
-    static boolean closeOpponentPicker() throws Throwable {
-        Object opponentPicker = UiReflection.fieldNamed(GameStates.current(), OPPONENT_PICKER_FIELD, Object.class);
-        if (opponentPicker == null) {
+    static boolean closeDeployDialog() throws Throwable {
+        Object deployDialog = UiReflection.fieldNamed(GameStates.current(), DEPLOY_DIALOG_FIELD, Object.class);
+        if (deployDialog == null) {
             return false;
         }
-        UiReflection.call(opponentPicker, "dismiss", DISMISS_WITH_FIRST_OPTION);
+        UiReflection.call(deployDialog, "dismiss", DISMISS_WITH_FIRST_OPTION);
         return true;
     }
 

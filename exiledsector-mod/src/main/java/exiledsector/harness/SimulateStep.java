@@ -47,7 +47,7 @@ final class SimulateStep implements HarnessStep {
         }
         simulationFrames++;
         if (!opponentPickerHandled) {
-            opponentPickerClosed = SimulatorAccess.closeOpponentPicker();
+            opponentPickerClosed = SimulatorAccess.closeDeployDialog();
             opponentPickerHandled = opponentPickerClosed || simulationFrames > OPPONENT_PICKER_WAIT_FRAMES;
             return StepOutcome.RUNNING;
         }

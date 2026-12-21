@@ -1,6 +1,7 @@
 package exiledsector.harness;
 
 import exiledsector.ProjectFiles;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,10 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"spawnFleet\"}", "spawnFleet npc for the enemy side"),
                 Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"pipeline\", \"side\": \"ally\", \"sidelinePlayer\": true}", "spawnFleet pipeline for the player side with the player ship sidelined"),
                 Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"Vanilla\"}", "spawnFleet vanilla for the enemy side"),
+                Arguments.of("{\"step\": \"campaignBattle\"}", "campaignBattle with the pipeline fleet as the ally against its vanilla twin on map seed 1"),
+                Arguments.of("{\"step\": \"campaignBattle\", \"pipeline\": \"Enemy\", \"mapSeed\": 42, \"forceObjectives\": true, \"aiRetreat\": false}",
+                        "campaignBattle with the pipeline fleet as the enemy against its vanilla twin on map seed 42 with objectives forced without AI retreats"),
+                Arguments.of("{\"step\": \"endBattle\"}", "endBattle"),
                 Arguments.of("{\"step\": \"recordDamage\", \"name\": \"battle\", \"seconds\": 300, \"untilOneSideLeft\": true}", "recordDamage battle for 300.0 combat s or until one side has no ships left"),
                 Arguments.of("{\"step\": \"followShip\", \"ship\": \"ally\", \"zoom\": 3}", "followShip ally at zoom 3.0"),
                 Arguments.of("{\"step\": \"watchBattle\"}", "watchBattle"),
@@ -167,6 +172,9 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"addItem\", \"item\": \" \"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"readyFleet\", \"suppliesShare\": 2}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"clearFleets\", \"radius\": -1}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"campaignBattle\", \"pipeline\": \"neutral\"}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"campaignBattle\", \"mapSeed\": 0}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"campaignBattle\", \"seconds\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"addItem\", \"item\": \"star_chart\", \"modifiers\": -2}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"addItem\", \"item\": \"star_chart\", \"count\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"addSpecial\", \"item\": \" \"}", IllegalArgumentException.class),
@@ -363,7 +371,7 @@ class HarnessScenarioTest {
             assertTrue(pipelineFleetSteps(saveScenario).allMatch(HarnessScenarioTest::goesThroughTheCampaign), factionId);
             assertNotNull(saveScenario.newGame(), factionId);
         }
-        for (String suiteName : List.of("npc-fleet-battles.json", "npc-fleet-battles-wide.json", "npc-fleet-speed-check.json")) {
+        for (String suiteName : List.of("npc-fleet-battles.json", "npc-fleet-battles-wide.json", "npc-fleet-speed-check.json", "npc-fleet-real-battles.json")) {
             HarnessScenario suite = parse(Files.readString(examples.resolve(suiteName)));
 
             assertTrue(pipelineFleetSteps(suite).findAny().isPresent(), suiteName);
@@ -383,6 +391,35 @@ class HarnessScenarioTest {
         assertEquals(20, speedCheck.steps().stream().filter(WatchBattleStep.class::isInstance).count());
         assertEquals(4, speedCheck.steps().stream().filter(step -> step.name().endsWith("in engine steps per frame")).count());
         assertTrue(battles.steps().stream().filter(SpeedStep.class::isInstance).allMatch(step -> step.name().endsWith("in engine steps per frame")));
+    }
+
+    @Test
+    void theRealBattleSuiteFightsEachSimulatorCaseOnThreeMapsFromBothSides() throws IOException, JSONException {
+        String suiteText = Files.readString(ProjectFiles.projectRoot().resolve("tools/harness/examples/npc-fleet-real-battles.json"));
+        JSONArray groups = new JSONObject(suiteText).getJSONArray("groups");
+        HarnessScenario suite = parse(suiteText);
+
+        assertEquals(2, groups.length());
+        for (int groupIndex = 0; groupIndex < groups.length(); groupIndex++) {
+            JSONArray cases = groups.getJSONObject(groupIndex).getJSONArray("cases");
+            assertEquals(21, cases.length());
+            for (int caseIndex = 0; caseIndex < cases.length(); caseIndex++) {
+                JSONObject suiteCase = cases.getJSONObject(caseIndex);
+                String factionId = suiteCase.getJSONArray("tags").getString(0);
+                assertEquals(SuiteCase.defaultSeed(SuiteCase.fullId("npc_fleet_battles", factionId)), suiteCase.getLong("seed"), suiteCase.getString("id"));
+            }
+        }
+        List<HarnessStep> steps = suite.steps();
+        assertEquals(84, steps.stream().filter(PipelineFleetStep.class::isInstance).count());
+        assertEquals(42, steps.stream().filter(RecordBattleStep.class::isInstance).count());
+        assertEquals(0, steps.stream().filter(step -> step instanceof SimulateStep || step instanceof SpawnFleetStep).count());
+        assertEquals(21, steps.stream().filter(step -> step.name().startsWith("campaignBattle with the pipeline fleet as the ally ")).count());
+        assertEquals(21, steps.stream().filter(step -> step.name().startsWith("campaignBattle with the pipeline fleet as the enemy ")).count());
+        for (int index = 0; index < steps.size(); index++) {
+            if (steps.get(index) instanceof RecordBattleStep) {
+                assertInstanceOf(EndBattleStep.class, steps.get(index + 1));
+            }
+        }
     }
 
     private static Stream<HarnessStep> pipelineFleetSteps(HarnessScenario scenario) {

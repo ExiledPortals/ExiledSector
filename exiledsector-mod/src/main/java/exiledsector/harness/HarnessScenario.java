@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSetup newGame, List<String> skippedCases) {
 
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
-            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, pipelineFleet, spawnFleet, autopilot, followShip, watchBattle, expectPhased, speed, recordStats, recordDamage, recordBattle, recordModules, recordHelixBeams, recordPhaseReactions, endSimulation, "
+            + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, pipelineFleet, spawnFleet, campaignBattle, autopilot, followShip, watchBattle, expectPhased, speed, recordStats, recordDamage, recordBattle, recordModules, recordHelixBeams, recordPhaseReactions, endSimulation, endBattle, "
             + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, grantNodes, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
             + "expectPhasedPlanet";
     static final int DEFAULT_COLONY_SIZE = 4;
@@ -73,6 +73,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "spawnFleet" -> new SpawnFleetStep(SpawnStep.side(step.optString("side", CombatShips.ENEMY)),
                     (float) step.optDouble("distance", SpawnStep.DEFAULT_DISTANCE), HarnessNpcFleet.Kind.named(step.optString("fleet", HarnessNpcFleet.Kind.NPC.scenarioName())),
                     step.optBoolean("sidelinePlayer", false));
+            case "campaignBattle" -> new CampaignBattleStep(CampaignBattleStep.Options.parse(step, defaultSeed));
             case "expectPhased" -> new ExpectPhasedStep(step.optString("ship", CombatShips.PLAYER), step.optBoolean("phased", true),
                     (float) step.optDouble("seconds", ExpectPhasedStep.DEFAULT_SECONDS));
             case "autopilot" -> new AutopilotStep(step.optBoolean("on", true));
@@ -101,6 +102,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
                     RecordPhaseReactionsStep.BeamSource.parse(step.optString("beams", "split")), step.optInt("minHits", 1),
                     (float) step.optDouble("minReactionShare", 0d), (float) step.optDouble("reactionSeconds", RecordPhaseReactionsStep.DEFAULT_REACTION_SECONDS)));
             case "endSimulation" -> new EndSimulationStep();
+            case "endBattle" -> new EndBattleStep();
             case "addShip" -> new AddShipStep(step.getString("variant"), step.optInt("count", 1), AddShipStep.Loadout.parse(step));
             case "levelShip" -> new LevelShipStep(step.optString("ship", ShipSelector.FLAGSHIP), step.getInt("level"));
             case "buildTree" -> new BuildTreeStep(step.getString("root"), strings(step.getJSONArray("goals")), step.optInt("nodes", 0),
