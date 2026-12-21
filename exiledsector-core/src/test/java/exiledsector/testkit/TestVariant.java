@@ -301,6 +301,9 @@ public final class TestVariant {
                     List<String> wingIds = allWings();
                     String wingId = wingIndex >= 0 && wingIndex < wingIds.size() ? wingIds.get(wingIndex) : null;
                     return wingId == null || wingId.isEmpty() ? null : wingId;
+                case "getWing":
+                    String bayWingId = ((ShipVariantAPI) invocation.getMock()).getWingId((Integer) arguments[0]);
+                    return bayWingId == null || Global.getSettings() == null ? null : Global.getSettings().getFighterWingSpec(bayWingId);
                 case "setWingId":
                     setWingId((Integer) arguments[0], (String) arguments[1]);
                     return null;

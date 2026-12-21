@@ -7,13 +7,16 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.data.EnumKeys;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestVariant;
 import exiledsector.testkit.TestWeaponSpec;
+import exiledsector.testkit.TestWingSpec;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -44,6 +47,7 @@ public final class VanillaWeaponData {
     public static final String WING_DATA_PATH = "hulls/wing_data.csv";
     public static final String FACTIONS_PATH = "world/factions";
     public static final String VARIANTS_PATH = "variants";
+    private static final String SHIP_DATA_PATH = "hulls/ship_data.csv";
     private static final String TURRET_MOUNT = "TURRET";
     private static final String BUILT_IN_SLOT_TYPE = "BUILT_IN";
     private static final float BEAM_CHARGE_DAMAGE_SHARE = 0.333f;
@@ -54,12 +58,19 @@ public final class VanillaWeaponData {
     private final Map<String, WeaponSpecAPI> specsById;
     private final Map<String, Map<String, String>> weaponIdsBySlotByVariant;
     private final Map<String, String> variantIdByWing;
+    private final Map<String, Map<String, String>> wingRowsById;
+    private final Map<String, String> hullIdByVariant;
+    private final Map<String, Float> minCrewByHull;
 
     private VanillaWeaponData(Map<String, WeaponSpecAPI> specsById, Map<String, Map<String, String>> weaponIdsBySlotByVariant,
-                              Map<String, String> variantIdByWing) {
+                              Map<String, String> variantIdByWing, Map<String, Map<String, String>> wingRowsById, Map<String, String> hullIdByVariant,
+                              Map<String, Float> minCrewByHull) {
         this.specsById = specsById;
         this.weaponIdsBySlotByVariant = weaponIdsBySlotByVariant;
         this.variantIdByWing = variantIdByWing;
+        this.wingRowsById = wingRowsById;
+        this.hullIdByVariant = hullIdByVariant;
+        this.minCrewByHull = minCrewByHull;
     }
 
     public static boolean available() {
@@ -85,12 +96,21 @@ public final class VanillaWeaponData {
             }
         }
         Map<String, String> variantIdByWing = new LinkedHashMap<>();
+        Map<String, Map<String, String>> wingRowsById = new LinkedHashMap<>();
         for (Map<String, String> row : content.csvRows(WING_DATA_PATH)) {
             if (!text(row, "id").isEmpty() && !text(row, "variant").isEmpty()) {
                 variantIdByWing.put(text(row, "id"), text(row, "variant"));
+                wingRowsById.put(text(row, "id"), row);
             }
         }
-        return new VanillaWeaponData(specsById, weaponsOfEveryVariant(), variantIdByWing);
+        Map<String, Float> minCrewByHull = new HashMap<>();
+        for (Map<String, String> row : content.csvRows(SHIP_DATA_PATH)) {
+            if (!text(row, "id").isEmpty()) {
+                minCrewByHull.putIfAbsent(text(row, "id"), number(row, "min crew"));
+            }
+        }
+        Map<String, String> hullIdByVariant = new HashMap<>();
+        return new VanillaWeaponData(specsById, weaponsOfEveryVariant(hullIdByVariant), variantIdByWing, wingRowsById, hullIdByVariant, minCrewByHull);
     }
 
     public static String weaponFilePath(String weaponId) {
@@ -118,6 +138,26 @@ public final class VanillaWeaponData {
         return knownWeaponIdsByFaction;
     }
 
+    public Map<String, Set<String>> knownWingIdsByFaction() throws IOException, JSONException {
+        Map<String, Set<String>> knownWingIdsByFaction = new TreeMap<>();
+        for (JSONObject faction : GameContent.current().factions()) {
+            JSONObject knownFighters = faction.optJSONObject("knownFighters");
+            if (knownFighters == null) {
+                continue;
+            }
+            Set<String> blueprintTags = new HashSet<>(strings(knownFighters.optJSONArray("tags")));
+            Set<String> known = new TreeSet<>(strings(knownFighters.optJSONArray("fighters")));
+            wingRowsById.forEach((wingId, row) -> {
+                if (!Collections.disjoint(listEntries(text(row, "tags")), blueprintTags)) {
+                    known.add(wingId);
+                }
+            });
+            known.retainAll(wingRowsById.keySet());
+            knownWingIdsByFaction.computeIfAbsent(faction.optString("id"), factionId -> new TreeSet<>()).addAll(known);
+        }
+        return knownWingIdsByFaction;
+    }
+
     public static List<String> strings(JSONArray array) throws JSONException {
         List<String> strings = new ArrayList<>();
         for (int index = 0; array != null && index < array.length(); index++) {
@@ -130,10 +170,12 @@ public final class VanillaWeaponData {
         game.weapons(specsById.values().toArray(WeaponSpecAPI[]::new));
         Map<String, ShipVariantAPI> variantsById = new HashMap<>();
         ShipHullSpecAPI shipHull = TestHullSpec.of(HullSize.CRUISER);
-        ShipHullSpecAPI fighterHull = TestHullSpec.of(HullSize.FIGHTER);
+        Map<String, ShipHullSpecAPI> fighterHullsById = new HashMap<>();
         weaponIdsBySlotByVariant.forEach((variantId, weaponIdsBySlot) -> {
             boolean wingVariant = variantIdByWing.containsValue(variantId);
-            TestVariant variant = TestVariant.variant().hullVariantId(variantId).hullSpec(wingVariant ? fighterHull : shipHull);
+            ShipHullSpecAPI hullSpec = wingVariant ? fighterHullsById.computeIfAbsent(hullIdByVariant.getOrDefault(variantId, variantId), this::fighterHull)
+                    : shipHull;
+            TestVariant variant = TestVariant.variant().hullVariantId(variantId).hullSpec(hullSpec);
             weaponIdsBySlot.forEach((slotId, weaponId) -> {
                 WeaponSpecAPI spec = specsById.get(weaponId);
                 if (spec != null) {
@@ -145,11 +187,31 @@ public final class VanillaWeaponData {
         variantIdByWing.forEach((wingId, variantId) -> {
             ShipVariantAPI wingVariant = variantsById.get(variantId);
             if (wingVariant != null) {
-                game.fighterWing(wingId, wingVariant);
+                game.fighterWings(wingSpec(wingRowsById.get(wingId), wingVariant));
+                game.variants(wingVariant);
             }
         });
         variantsById.keySet().removeAll(variantIdByWing.values());
         game.variants(variantsById.values().toArray(ShipVariantAPI[]::new));
+    }
+
+    private ShipHullSpecAPI fighterHull(String hullId) {
+        return TestHullSpec.hullSpec(hullId).hullSize(HullSize.FIGHTER).minCrew(minCrewByHull.getOrDefault(hullId, 0f)).build();
+    }
+
+    private static FighterWingSpecAPI wingSpec(Map<String, String> row, ShipVariantAPI wingVariant) {
+        return TestWingSpec.wing(text(row, "id"))
+                .role(EnumKeys.parse(WingRole.class, text(row, "role")))
+                .opCost(number(row, "op cost"))
+                .tier(Math.round(number(row, "tier")))
+                .rarity(text(row, "rarity").isEmpty() ? 1f : number(row, "rarity"))
+                .tags(listEntries(text(row, "tags")).toArray(String[]::new))
+                .fighters(Math.max(1, Math.round(number(row, "num"))))
+                .refitTime(number(row, "refit"))
+                .range(number(row, "range"))
+                .fleetPoints(Math.round(number(row, "fleet pts")))
+                .fighterVariant(wingVariant)
+                .build();
     }
 
     public static Map<String, List<NpcFitFactSurvey.FittedWeapon>> mountedWeaponsByVariant(Set<String> variantIds) throws IOException, JSONException {
@@ -207,13 +269,14 @@ public final class VanillaWeaponData {
         return weaponIdsBySlot;
     }
 
-    private static Map<String, Map<String, String>> weaponsOfEveryVariant() throws IOException, JSONException {
+    private static Map<String, Map<String, String>> weaponsOfEveryVariant(Map<String, String> hullIdByVariant) throws IOException, JSONException {
         Map<String, Map<String, String>> weaponIdsBySlotByVariant = new LinkedHashMap<>();
         for (Path variantFile : variantFiles()) {
             JSONObject variant = GameContent.current().json(variantFile);
             if (variant == null) {
                 continue;
             }
+            hullIdByVariant.putIfAbsent(variant.optString("variantId"), variant.optString("hullId"));
             try {
                 weaponIdsBySlotByVariant.putIfAbsent(variant.optString("variantId"), weaponIdsBySlot(variant));
             } catch (JSONException e) {

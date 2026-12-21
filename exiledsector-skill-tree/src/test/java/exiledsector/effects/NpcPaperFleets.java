@@ -2,6 +2,7 @@ package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
+import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
@@ -34,6 +35,7 @@ import exiledsector.skills.npc.elite.NpcEliteAuraTable;
 import exiledsector.skills.npc.elite.TestEliteAuras;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
+import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
@@ -46,6 +48,7 @@ import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcFocus;
+import exiledsector.skills.npc.splash.NpcAutomatedWings;
 import exiledsector.skills.npc.splash.NpcOutlierWeapons;
 import exiledsector.skills.npc.splash.NpcSplashPool;
 import exiledsector.skills.npc.splash.NpcSplashRates;
@@ -246,6 +249,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     private final Map<String, Set<String>> paletteByFaction = new TreeMap<>();
     private final Map<String, Set<String>> knownHullModsByFaction = new TreeMap<>();
     private final Map<String, Set<String>> knownHullsByFaction = new TreeMap<>();
+    private final Map<String, Set<String>> knownWingsByFaction = new TreeMap<>();
     private final Map<String, Integer> aggressionByFaction = new TreeMap<>();
     private final List<String> factionIds = new ArrayList<>(FACTIONS);
     private final List<Object> sharedSpecs = new ArrayList<>();
@@ -259,15 +263,19 @@ public final class NpcPaperFleets implements AutoCloseable {
     private final JSONArray splashRates;
     private final JSONArray splashStops;
     private final JSONArray outlierAllowList;
+    private final JSONArray wingSplashStops;
+    private final JSONArray automatedWingAllowList;
 
     private NpcPaperFleets(TestGame game, VanillaCombatData data, PaperStatSheet sheet, JSONArray splashRates, JSONArray splashStops,
-                           JSONArray outlierAllowList) {
+                           JSONArray outlierAllowList) throws IOException, JSONException {
         this.game = game;
         this.data = data;
         this.sheet = sheet;
         this.splashRates = splashRates;
         this.splashStops = splashStops;
         this.outlierAllowList = outlierAllowList;
+        this.wingSplashStops = NpcCohesionData.rows(NpcSplashStops.WING_DATA_PATH);
+        this.automatedWingAllowList = NpcCohesionData.rows(NpcAutomatedWings.DATA_PATH);
     }
 
     public static boolean available() {
@@ -302,6 +310,9 @@ public final class NpcPaperFleets implements AutoCloseable {
         TestCsv.serve(game.settings(), NpcEliteAuraTable.SOURCE_COLUMN, NpcEliteAuraTable.DATA_PATH, NpcCohesionData.rows(NpcEliteAuraTable.DATA_PATH));
         NpcEliteAuraTable.load();
         TestEliteAuras.register();
+        TestCsv.serve(game.settings(), NpcConvertedHangar.HULL_SIZE_COLUMN, NpcConvertedHangar.DATA_PATH,
+                NpcCohesionData.rows(NpcConvertedHangar.DATA_PATH));
+        NpcConvertedHangar.load();
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
         for (String settingId : SERVED_GAME_SETTINGS) {
             float value = VanillaCombatData.setting(settingId);
@@ -325,6 +336,8 @@ public final class NpcPaperFleets implements AutoCloseable {
                 NpcCohesionData.rows(NpcOutlierWeapons.DATA_PATH));
         fleets.findCandidates(weapons, autofitWeaponIds);
         fleets.knownHullModsByFaction.putAll(data.knownHullModIdsByFaction());
+        fleets.knownWingsByFaction.putAll(weapons.knownWingIdsByFaction());
+        serveFactionSpecs(game, fleets.knownWingsByFaction);
         fleets.sharedSpecs.addAll(weapons.specs());
         fleets.sharedSpecs.addAll(game.settings().getAllFighterWingSpecs());
         for (String variantId : game.settings().getAllVariantIds()) {
@@ -347,6 +360,17 @@ public final class NpcPaperFleets implements AutoCloseable {
         fleets.defaultMaxLevel = ShipLevelConfig.maxLevel();
         fleets.defaultMaxAllocatedNodes = ShipLevelConfig.maxAllocatedNodes();
         return fleets;
+    }
+
+    private static void serveFactionSpecs(TestGame game, Map<String, Set<String>> knownWingsByFaction) {
+        List<FactionSpecAPI> factionSpecs = new ArrayList<>();
+        knownWingsByFaction.forEach((factionId, knownWingIds) -> {
+            FactionSpecAPI factionSpec = mock(FactionSpecAPI.class, withSettings().stubOnly());
+            when(factionSpec.getId()).thenReturn(factionId);
+            when(factionSpec.getKnownFighters()).thenReturn(knownWingIds);
+            factionSpecs.add(factionSpec);
+        });
+        when(game.settings().getAllFactionSpecs()).thenReturn(factionSpecs);
     }
 
     private static void installHullMods(TestGame game, VanillaCombatData data, VanillaHullModEffects hullModEffects) {
@@ -846,6 +870,8 @@ public final class NpcPaperFleets implements AutoCloseable {
     private void serveSplashes(boolean on) {
         TestCsv.serve(game.settings(), NpcSplashRates.SOURCE_COLUMN, NpcSplashRates.DATA_PATH, on ? splashRates : new JSONArray());
         TestCsv.serve(game.settings(), "weapon", NpcSplashStops.DATA_PATH, on ? splashStops : new JSONArray());
+        TestCsv.serve(game.settings(), NpcSplashStops.WING_COLUMN, NpcSplashStops.WING_DATA_PATH, on ? wingSplashStops : new JSONArray());
+        TestCsv.serve(game.settings(), NpcAutomatedWings.WING_COLUMN, NpcAutomatedWings.DATA_PATH, automatedWingAllowList);
         TestCsv.serve(game.settings(), NpcOutlierWeapons.WEAPON_COLUMN, NpcOutlierWeapons.DATA_PATH, outlierAllowList);
         NpcSplashes.load();
     }
@@ -940,6 +966,9 @@ public final class NpcPaperFleets implements AutoCloseable {
         when(fleet.getFaction().getKnownHullMods()).thenAnswer(call -> new LinkedHashSet<>(knownHullMods));
         when(fleet.getFaction().knowsHullMod(anyString())).thenAnswer(call -> knownHullMods.contains(call.<String>getArgument(0)));
         when(fleet.getFaction().isWeaponKnownAt(anyString(), any())).thenReturn(true);
+        Set<String> knownWings = knownWingsByFaction.getOrDefault(factionId, Set.of());
+        when(fleet.getFaction().getKnownFighters()).thenAnswer(call -> new LinkedHashSet<>(knownWings));
+        when(fleet.getFaction().isFighterKnownAt(anyString(), any())).thenAnswer(call -> knownWings.contains(call.<String>getArgument(0)));
         FactionDoctrineAPI doctrine = mock(FactionDoctrineAPI.class);
         when(doctrine.getAggression()).thenReturn(aggressionByFaction.getOrDefault(factionId, NpcPersonalities.STEADY_AGGRESSION));
         when(fleet.getFaction().getDoctrine()).thenReturn(doctrine);

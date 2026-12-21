@@ -130,9 +130,14 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
             when(settings.getScriptClassLoader()).thenReturn(TestGame.class.getClassLoader());
             when(settings.getModManager()).thenAnswer(call -> modManager());
             when(settings.getHullModSpec(anyString())).thenAnswer(call -> hullModSpecsById.get(call.<String>getArgument(0)));
+            when(settings.computeNumFighterBays(any())).thenAnswer(call -> hullFighterBays(call.getArgument(0)));
             global.when(Global::getSettings).thenReturn(settings);
         }
         return settings;
+    }
+
+    private static int hullFighterBays(ShipVariantAPI variant) {
+        return variant == null || variant.getHullSpec() == null ? 0 : variant.getHullSpec().getFighterBays();
     }
 
     public ModManagerAPI modManager() {
