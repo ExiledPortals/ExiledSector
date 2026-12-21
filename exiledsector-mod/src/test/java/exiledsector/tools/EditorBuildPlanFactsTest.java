@@ -70,6 +70,18 @@ class EditorBuildPlanFactsTest {
         assertEquals("INTERCEPTOR", facts.getJSONObject("wings").getJSONObject("talon_wing").getString("role"));
     }
 
+    @Test
+    void theAnswerNamesTheFactionsAndOfficerSkillsAsTheGameShowsThem() throws Exception {
+        assumeTrue(VanillaWeaponData.available());
+
+        JSONObject facts = new JSONObject(new EditorDescriber().respond(HEGEMONY_PLAN_REQUEST));
+
+        assertEquals("Tri-Tachyon", facts.getJSONObject("factionNames").getString("tritachyon"));
+        assertEquals("Lion's Guard", facts.getJSONObject("factionNames").getString("lions_guard"));
+        assertEquals("Ordnance Expertise", facts.getJSONObject("skillNames").getString("ordnance_expert"));
+        assertEquals("Gunnery Implants", facts.getJSONObject("skillNames").getString("gunnery_implants"));
+    }
+
     private static List<String> strings(JSONArray array) throws Exception {
         List<String> strings = new ArrayList<>();
         for (int index = 0; index < array.length(); index++) {

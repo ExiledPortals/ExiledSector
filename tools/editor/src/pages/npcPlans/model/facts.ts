@@ -51,6 +51,8 @@ export interface BuildPlanFacts {
   weapons: Record<string, WeaponFacts>;
   wings: Record<string, WingFacts>;
   plans: Record<string, PlanFacts>;
+  factionNames: Record<string, string>;
+  skillNames: Record<string, string>;
 }
 
 export type BuildPlanFactsResult = { facts: BuildPlanFacts } | { note: string; pending: boolean };
@@ -83,7 +85,15 @@ export async function fetchBuildPlanFacts(plans: readonly PlanFactsRequest[]): P
     const body = (await response.json()) as Partial<BuildPlanFacts> & { pending?: boolean; message?: string; error?: string };
     if (body.hulls && body.plans) {
       return {
-        facts: { factions: body.factions ?? [], hulls: body.hulls, weapons: body.weapons ?? {}, wings: body.wings ?? {}, plans: body.plans },
+        facts: {
+          factions: body.factions ?? [],
+          hulls: body.hulls,
+          weapons: body.weapons ?? {},
+          wings: body.wings ?? {},
+          plans: body.plans,
+          factionNames: body.factionNames ?? {},
+          skillNames: body.skillNames ?? {},
+        },
       };
     }
     return { note: body.message || body.error || 'Preparing the hull and weapon checks...', pending: Boolean(body.pending) };

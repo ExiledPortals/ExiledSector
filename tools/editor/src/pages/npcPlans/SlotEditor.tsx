@@ -1,18 +1,14 @@
-import { Alert, MultiSelect, Select, SimpleGrid, Stack } from '@mantine/core';
+import { Alert, Fieldset, SimpleGrid, Stack } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
-import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
-import { withCurrentOption, withCurrentOptions } from '../../shared/arrays.ts';
+import type { ReactNode } from 'react';
 import { CommitTextarea, CommitTextInput } from '../../shared/CommitInputs.tsx';
 import { splitList } from '../../shared/csv.ts';
+import { FIELD_INFO } from './fieldInfo.ts';
+import { FieldLabel } from './FieldLabel.tsx';
 import { joinList, type PlanSlot } from './model/plans.ts';
+import type { NamedOption, SlotOptions } from './model/slotOptions.ts';
+import { NamedMultiSelect, NamedSelect } from './NamedPickers.tsx';
 import { WeightedListInput } from './WeightedListInput.tsx';
-
-export interface SlotOptions {
-  npcPlans: NpcPlanVocabulary;
-  roleIds: readonly string[];
-  jobIds: readonly string[];
-  treeFocusTags: readonly string[];
-}
 
 interface SlotEditorProps {
   slot: PlanSlot;
@@ -22,36 +18,40 @@ interface SlotEditorProps {
 }
 
 type ListField = 'hulls' | 'complement' | 'pressure' | 'spike' | 'finisher';
-type TextField = ListField | 'slot' | 'share' | 'safetyOverrides' | 'convertedHangar' | 'note' | 'main' | 'range' | 'role' | 'job' | 'treeFocus' | 'officerSkills';
+type PickField = 'main' | 'range' | 'role' | 'job';
+type TextField = ListField | PickField | 'slot' | 'share' | 'safetyOverrides' | 'convertedHangar' | 'note' | 'treeFocus' | 'officerSkills';
 
-function hullOptions(npcPlans: NpcPlanVocabulary): string[] {
-  return [...npcPlans.hullSizes, ...npcPlans.hullFacts, ...npcPlans.hullFacts.map((fact) => `${npcPlans.notFactPrefix}${fact}`)];
+function EditorSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Fieldset legend={title} p="sm" variant="filled">
+      <Stack gap="xs">{children}</Stack>
+    </Fieldset>
+  );
 }
 
 export function SlotEditor({ slot, issues, options, onEdit }: SlotEditorProps) {
-  const { npcPlans } = options;
   const setText = (field: TextField, text: string) =>
     onEdit((draft) => {
       draft[field] = text.trim();
     });
-  const listInput = (field: ListField, label: string, choices: readonly string[]) => (
-    <MultiSelect
-      size="xs"
-      label={label}
-      searchable
-      data={[...withCurrentOptions(choices, splitList(slot[field]))]}
-      value={splitList(slot[field])}
+  const listInput = (field: ListField, label: string, info: string, choices: readonly NamedOption[]) => (
+    <NamedMultiSelect
+      label={<FieldLabel text={label} info={info} />}
+      options={choices}
+      values={splitList(slot[field])}
       onChange={(picked) => setText(field, joinList(picked))}
     />
   );
-  const pickInput = (field: 'main' | 'range' | 'role' | 'job', label: string, choices: readonly string[]) => (
-    <Select
+  const pickInput = (field: PickField, label: string, info: string, choices: readonly NamedOption[]) => (
+    <NamedSelect label={<FieldLabel text={label} info={info} />} options={choices} value={slot[field]} onChange={(picked) => setText(field, picked)} />
+  );
+  const textInput = (field: 'slot' | 'share' | 'safetyOverrides' | 'convertedHangar', label: string, info: string, placeholder?: string) => (
+    <CommitTextInput
       size="xs"
-      label={label}
-      searchable
-      data={[...withCurrentOption(choices, slot[field])]}
-      value={slot[field] === '' ? null : slot[field]}
-      onChange={(picked) => setText(field, picked ?? '')}
+      label={<FieldLabel text={label} info={info} />}
+      placeholder={placeholder}
+      value={slot[field]}
+      onCommit={(text) => setText(field, text)}
     />
   );
   return (
@@ -63,33 +63,54 @@ export function SlotEditor({ slot, issues, options, onEdit }: SlotEditorProps) {
           ))}
         </Alert>
       ) : null}
-      <SimpleGrid cols={3} spacing="sm" verticalSpacing="xs">
-        <CommitTextInput size="xs" label="Slot id" value={slot.slot} onCommit={(text) => setText('slot', text)} />
-        <CommitTextInput
-          size="xs"
-          label="Share"
-          placeholder={`0.2-0.4, 0.3 or ${npcPlans.restShare}`}
-          value={slot.share}
-          onCommit={(text) => setText('share', text)}
-        />
-        {pickInput('range', 'Range', npcPlans.ranges)}
-        {listInput('hulls', 'Hulls', hullOptions(npcPlans))}
-        {pickInput('main', 'Main group', npcPlans.groups)}
-        {listInput('complement', 'Complement groups', npcPlans.groups)}
-        {pickInput('role', 'Role', options.roleIds)}
-        {pickInput('job', 'Job', options.jobIds)}
-        <div />
-        {listInput('pressure', 'Pressure groups', npcPlans.groups)}
-        {listInput('spike', 'Spike groups', npcPlans.groups)}
-        {listInput('finisher', 'Finisher groups', npcPlans.groups)}
-        <CommitTextInput size="xs" label="Safety overrides chance" value={slot.safetyOverrides} onCommit={(text) => setText('safetyOverrides', text)} />
-        <CommitTextInput size="xs" label="Converted hangar chance" value={slot.convertedHangar} onCommit={(text) => setText('convertedHangar', text)} />
-      </SimpleGrid>
-      <SimpleGrid cols={2} spacing="sm">
-        <WeightedListInput label="Tree focus" value={slot.treeFocus} options={options.treeFocusTags} onChange={(text) => setText('treeFocus', text)} />
-        <WeightedListInput label="Officer skills" value={slot.officerSkills} options={npcPlans.officerSkills} onChange={(text) => setText('officerSkills', text)} />
-      </SimpleGrid>
-      <CommitTextarea size="xs" label="Note" value={slot.note} onCommit={(text) => setText('note', text)} />
+      <EditorSection title="Which ships">
+        <SimpleGrid cols={2} spacing="sm" verticalSpacing="xs">
+          {textInput('slot', 'Slot id', FIELD_INFO.slotId)}
+          {textInput('share', 'Share', FIELD_INFO.share, `0.2-0.4, 0.3 or ${options.npcPlans.restShare}`)}
+        </SimpleGrid>
+        {listInput('hulls', 'Hulls', FIELD_INFO.hulls, options.hulls)}
+      </EditorSection>
+      <EditorSection title="How it fights">
+        <SimpleGrid cols={3} spacing="sm" verticalSpacing="xs">
+          {pickInput('main', 'Main group', FIELD_INFO.main, options.groups)}
+          {listInput('complement', 'Complement groups', FIELD_INFO.complement, options.groups)}
+          {pickInput('range', 'Range', FIELD_INFO.range, options.ranges)}
+        </SimpleGrid>
+      </EditorSection>
+      <EditorSection title="Damage jobs">
+        <SimpleGrid cols={3} spacing="sm" verticalSpacing="xs">
+          {listInput('pressure', 'Pressure', FIELD_INFO.pressure, options.groups)}
+          {listInput('spike', 'Spike', FIELD_INFO.spike, options.groups)}
+          {listInput('finisher', 'Armour cracking', FIELD_INFO.finisher, options.groups)}
+        </SimpleGrid>
+      </EditorSection>
+      <EditorSection title="Build">
+        <SimpleGrid cols={2} spacing="sm" verticalSpacing="xs">
+          {pickInput('role', 'Role', FIELD_INFO.role, options.roles)}
+          {pickInput('job', 'Job', FIELD_INFO.job, options.jobs)}
+          <WeightedListInput
+            label="Tree focus"
+            info={FIELD_INFO.treeFocus}
+            value={slot.treeFocus}
+            options={options.treeFocusTags}
+            onChange={(text) => setText('treeFocus', text)}
+          />
+          <WeightedListInput
+            label="Officer skills"
+            info={FIELD_INFO.officerSkills}
+            value={slot.officerSkills}
+            options={options.officerSkills}
+            onChange={(text) => setText('officerSkills', text)}
+          />
+        </SimpleGrid>
+      </EditorSection>
+      <EditorSection title="Extras">
+        <SimpleGrid cols={2} spacing="sm" verticalSpacing="xs">
+          {textInput('safetyOverrides', 'Safety Overrides chance', FIELD_INFO.safetyOverrides)}
+          {textInput('convertedHangar', 'Converted Hangar chance', FIELD_INFO.convertedHangar)}
+        </SimpleGrid>
+        <CommitTextarea size="xs" label={<FieldLabel text="Note" info={FIELD_INFO.note} />} value={slot.note} onCommit={(text) => setText('note', text)} />
+      </EditorSection>
     </Stack>
   );
 }

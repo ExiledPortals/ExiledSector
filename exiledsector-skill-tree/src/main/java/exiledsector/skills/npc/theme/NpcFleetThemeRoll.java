@@ -20,7 +20,7 @@ public final class NpcFleetThemeRoll {
 
     public static final String THEMED_SECTOR_MEMORY_KEY = "$exiledSector_npcFleetThemesFromStart";
     static final float THEME_CHANCE = 0.25f;
-    static final String NAME_KEY_PREFIX = "npcTheme.name.";
+    public static final String NAME_KEY_PREFIX = "npcTheme.name.";
     private static final String FLEET_SEED_SALT = "|npcFleet";
     private static final String ROUTE_SEED_PREFIX = "route|";
 

@@ -9,7 +9,9 @@ import { DocumentState } from '../../shared/DocumentState.tsx';
 import { useDataDocument, type DataDocument } from '../../shared/useDataDocument.ts';
 import { fetchBuildPlanFacts, planFactsRequests, type BuildPlanFacts, type BuildPlanFactsResult } from './model/facts.ts';
 import { allPlanWarnings, planIssues, type PlanCheckContext } from './model/planChecks.ts';
+import { factionName } from './model/planNames.ts';
 import { addPlan, addSlot, copyPlan, copySlot, movePlan, moveSlot, removePlan, removeSlot, type PlanSlot } from './model/plans.ts';
+import { slotOptions as buildSlotOptions, type SlotOptions } from './model/slotOptions.ts';
 import {
   factionsOfPlan,
   NPC_PLANS_RESOURCES,
@@ -22,8 +24,7 @@ import {
   type NpcPlansModel,
 } from './model/workspace.ts';
 import { PlanDetail, type PlanEdits } from './PlanDetail.tsx';
-import { PlanGrid, type PlanRowView } from './PlanGrid.tsx';
-import type { SlotOptions } from './SlotEditor.tsx';
+import { PlanCards, type PlanCardView } from './PlanCards.tsx';
 
 const FACTS_RETRY_MS = 1500;
 const NEW_PLAN_ID = 'new_plan';
@@ -97,7 +98,7 @@ function NpcPlansEditor({ document, model, vocabulary, factsRef }: NpcPlansEdito
   const factsNote = factsResult && 'note' in factsResult ? factsResult.note : null;
   factsRef.current = facts;
   const plans = model.plansFile.plans;
-  const rows: PlanRowView[] = useMemo(
+  const cards: PlanCardView[] = useMemo(
     () =>
       plans
         .map((plan, planIndex) => ({ plan, planIndex, factions: factionsOfPlan(context, plan.id), issues: planIssues(plan, plans, context, facts) }))
@@ -105,20 +106,15 @@ function NpcPlansEditor({ document, model, vocabulary, factsRef }: NpcPlansEdito
     [plans, context, facts, factionFilter],
   );
   const slotOptions: SlotOptions = useMemo(
-    () => ({
-      npcPlans: vocabulary.npcPlans,
-      roleIds: model.roleIds,
-      jobIds: model.jobIds,
-      treeFocusTags: [...shipThemeTagIds(vocabulary), ...vocabulary.npcPlans.npcTags],
-    }),
-    [vocabulary, model.roleIds, model.jobIds],
+    () => buildSlotOptions({ npcPlans: vocabulary.npcPlans, roles: model.roles, jobs: model.jobs, shipThemeTags: shipThemeTagIds(vocabulary), facts }),
+    [vocabulary, model.roles, model.jobs, facts],
   );
   const editPlans = (recipe: (draftPlans: NpcPlansModel['plansFile']['plans']) => void) =>
     document.update((draft) => {
       recipe(draft.plansFile.plans);
     });
   const selectedPlan = selection ? plans[selection.planIndex] : undefined;
-  const warningCount = rows.reduce((sum, row) => sum + row.issues.length, 0);
+  const warningCount = cards.reduce((sum, card) => sum + card.issues.length, 0);
 
   return (
     <>
@@ -133,7 +129,7 @@ function NpcPlansEditor({ document, model, vocabulary, factsRef }: NpcPlansEdito
             placeholder="All factions"
             aria-label="Faction filter"
             clearable
-            data={planFactionOptions(model, context)}
+            data={planFactionOptions(model, context).map((factionId) => ({ value: factionId, label: factionName(facts, factionId) }))}
             value={factionFilter}
             onChange={setFactionFilter}
           />
@@ -166,10 +162,10 @@ function NpcPlansEditor({ document, model, vocabulary, factsRef }: NpcPlansEdito
             onBack={() => setSelection(null)}
           />
         ) : (
-          <PlanGrid
-            rows={rows}
+          <PlanCards
+            cards={cards}
             planCount={plans.length}
-            restShare={vocabulary.npcPlans.restShare}
+            npcPlans={vocabulary.npcPlans}
             facts={facts}
             onOpen={(planIndex, slotIndex) => setSelection({ planIndex, slotIndex })}
             onMovePlan={(from, to) => editPlans((draftPlans) => movePlan(draftPlans, from, to))}
