@@ -3,6 +3,8 @@ package exiledsector.harness;
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
+import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
+import com.fs.starfarer.api.combat.CombatTaskManagerAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
@@ -19,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -175,6 +178,133 @@ class HarnessCombatTest {
         assertEquals(0.6, playerSide.getDouble("hullFractionRemaining"), 1e-4);
     }
 
+    private static CombatFleetManagerAPI fleetManager(List<FleetMemberAPI> reserves, boolean playerSide, CombatTaskManagerAPI taskManager) {
+        CombatFleetManagerAPI fleetManager = mock(CombatFleetManagerAPI.class);
+        when(fleetManager.getReservesCopy()).thenAnswer(call -> new ArrayList<>(reserves));
+        when(fleetManager.getTaskManager(playerSide)).thenReturn(taskManager);
+        when(fleetManager.getMaxStrength()).thenReturn(120);
+        return fleetManager;
+    }
+
+    @Test
+    void inARealBattleASideIsOutOnlyOnceItsReservesAreSpent() throws Exception {
+        FleetMemberAPI reserveMember = TestMember.member().hullId("lasher").deploymentPoints(5f).build();
+        FleetMemberAPI playerMember = TestMember.member().hullId("wolf").deploymentPoints(5f).build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(playerMember));
+        ShipAPI ally = ship("HSS Bulwark", "dominator", PLAYER_SIDE, false);
+        ShipAPI enemy = ship("V-Hound", "hound", CombatShips.ENEMY_SIDE, false);
+        CombatEngineAPI engine = game.combat().add(ally, enemy).engine();
+        List<FleetMemberAPI> enemyReserves = new ArrayList<>(List.of(reserveMember));
+        CombatFleetManagerAPI playerSide = fleetManager(List.of(playerMember), true, mock(CombatTaskManagerAPI.class));
+        CombatFleetManagerAPI enemySide = fleetManager(enemyReserves, false, mock(CombatTaskManagerAPI.class));
+        when(engine.getFleetManager(PLAYER_SIDE)).thenReturn(playerSide);
+        when(engine.getFleetManager(CombatShips.ENEMY_SIDE)).thenReturn(enemySide);
+        BattleTally battleTally = new BattleTally();
+        battleTally.watch(engine);
+
+        when(enemy.isHulk()).thenReturn(true);
+        battleTally.watch(engine);
+
+        assertNull(RecordBattleStep.winner(battleTally));
+        JSONObject enemySideJson = battleTally.sideJson(CombatShips.ENEMY_SIDE, 10f, null);
+        assertEquals(1, enemySideJson.getInt("shipsInReserve"));
+        assertEquals(5.0, enemySideJson.getDouble("deploymentPointsInReserve"), 1e-4);
+        assertEquals(120, enemySideJson.getInt("maxDeploymentPoints"));
+        assertEquals(0, battleTally.sideJson(PLAYER_SIDE, 10f, null).getInt("shipsInReserve"));
+        enemyReserves.clear();
+        battleTally.watch(engine);
+        assertEquals(RecordBattleStep.PLAYER_SIDE_WON, RecordBattleStep.winner(battleTally));
+    }
+
+    @Test
+    void inARealBattleASideInFullRetreatIsOutWhileTheSimulatorIgnoresReserves() {
+        ShipAPI ally = ship("HSS Bulwark", "dominator", PLAYER_SIDE, false);
+        ShipAPI enemy = ship("V-Hound", "hound", CombatShips.ENEMY_SIDE, false);
+        CombatEngineAPI engine = game.combat().add(ally, enemy).engine();
+        CombatTaskManagerAPI enemyOrders = mock(CombatTaskManagerAPI.class);
+        when(enemyOrders.isInFullRetreat()).thenReturn(true);
+        CombatFleetManagerAPI retreatingSide = fleetManager(List.of(), false, enemyOrders);
+        when(engine.getFleetManager(CombatShips.ENEMY_SIDE)).thenReturn(retreatingSide);
+        BattleTally battleTally = new BattleTally();
+
+        battleTally.watch(engine);
+
+        assertTrue(battleTally.realBattle());
+        assertEquals(RecordBattleStep.PLAYER_SIDE_WON, RecordBattleStep.winner(battleTally));
+        FleetMemberAPI reserveMember = TestMember.member().deploymentPoints(5f).build();
+        CombatEngineAPI simulation = game.combat().simulation().engine();
+        CombatFleetManagerAPI simulatorEnemySide = fleetManager(List.of(reserveMember), false, null);
+        when(simulation.getFleetManager(CombatShips.ENEMY_SIDE)).thenReturn(simulatorEnemySide);
+        BattleTally simulatorTally = new BattleTally();
+        simulatorTally.watch(simulation);
+        when(enemy.isHulk()).thenReturn(true);
+        simulatorTally.watch(simulation);
+        assertEquals(RecordBattleStep.PLAYER_SIDE_WON, RecordBattleStep.winner(simulatorTally));
+    }
+
+    @Test
+    void noSideIsOutBeforeItHasDeployedAShip() {
+        ShipAPI ally = ship("HSS Bulwark", "dominator", PLAYER_SIDE, false);
+        CombatEngineAPI engine = game.combat().add(ally).engine();
+        BattleTally battleTally = new BattleTally();
+
+        battleTally.watch(engine);
+
+        assertFalse(battleTally.deployed(CombatShips.ENEMY_SIDE));
+        assertNull(RecordBattleStep.winner(battleTally));
+    }
+
+    @Test
+    void shipsStillRetreatingWhenTheRecordEndsCountAsRetreated() throws Exception {
+        FleetMemberAPI fleeingMember = TestMember.member().hullId("hound").deploymentPoints(8f).build();
+        ShipAPI fleeing = TestShip.ship().name("V-Hound").owner(CombatShips.ENEMY_SIDE).member(fleeingMember).retreating().build();
+        ShipAPI shuttle = ship("Command Shuttle", "shuttlepod", PLAYER_SIDE, false);
+        when(shuttle.isShuttlePod()).thenReturn(true);
+        CombatEngineAPI engine = game.combat().add(fleeing, shuttle).engine();
+        BattleTally battleTally = new BattleTally();
+        battleTally.watch(engine);
+
+        battleTally.settleRetreats();
+
+        JSONObject enemySide = battleTally.sideJson(CombatShips.ENEMY_SIDE, 10f, null);
+        assertEquals(1, enemySide.getInt("shipsRetreated"));
+        assertEquals(8.0, enemySide.getDouble("deploymentPointsRetreated"), 1e-4);
+        assertEquals(0, battleTally.sideJson(PLAYER_SIDE, 10f, null).getInt("shipsDeployed"));
+    }
+
+    @Test
+    void aBattleTheGameEndsIsRecordedWithWhatWasSeenAndATimedOutOneSaysSo() throws Throwable {
+        TestCombat combat = game.combat().add(ship("HSS Bulwark", "dominator", PLAYER_SIDE, false), ship("V-Hound", "hound", CombatShips.ENEMY_SIDE, false));
+        when(combat.engine().getTimeMult()).thenReturn(new MutableStat(1f));
+        HarnessLog log = new HarnessLog();
+        HarnessResults results = new HarnessResults("save", log);
+        RecordBattleStep endedByGame = new RecordBattleStep("ended", 900f);
+        RecordBattleStep timedOut = new RecordBattleStep("timed_out", 20f);
+
+        assertFalse(endedByGame.advance(new StepContext(0, 0f, log, 0, 0, null, results)).finished());
+        assertFalse(timedOut.advance(new StepContext(0, 0f, log, 0, 0, null, results)).finished());
+        combat.advance(30f);
+        assertFalse(endedByGame.advance(new StepContext(1, 0f, log, 0, 0, null, results)).finished());
+        assertTrue(timedOut.advance(new StepContext(1, 0f, log, 0, 0, null, results)).passed());
+        game.global().when(Global::getCurrentState).thenReturn(GameState.CAMPAIGN);
+        StepOutcome ended = endedByGame.advance(new StepContext(2, 0f, log, 0, 0, null, results));
+
+        assertTrue(ended.passed(), ended.detail());
+        JSONObject endedBattle = results.data("ended");
+        assertTrue(endedBattle.getBoolean("endedByGame"));
+        assertFalse(endedBattle.getBoolean("timeLimitReached"));
+        assertTrue(endedBattle.getBoolean("realBattle"));
+        assertEquals(RecordBattleStep.NO_WINNER, endedBattle.getString("winner"));
+        assertTrue(endedBattle.isNull("firstContactSeconds"));
+        assertEquals(0, endedBattle.getJSONObject("objectives").getInt("count"));
+        assertFalse(endedBattle.has("campaignBattle"));
+        assertEquals(30.0, endedBattle.getDouble("combatSeconds"), 1e-4);
+        JSONObject timedOutBattle = results.data("timed_out");
+        assertTrue(timedOutBattle.getBoolean("timeLimitReached"));
+        assertFalse(timedOutBattle.getBoolean("endedByGame"));
+        assertTrue(timedOutBattle.isNull("secondsToFinish"));
+    }
+
     @Test
     void theVanillaTwinsShipsGetADistinctNamePrefix() {
         FleetMemberAPI twin = TestMember.member().shipName("HSS Bulwark").build();
@@ -280,7 +410,8 @@ class HarnessCombatTest {
 
         for (HarnessStep step : List.of(new AddShipStep("eagle_Assault", 1, AddShipStep.Loadout.parse(new JSONObject())), new SaveGameStep(),
                 new AddCargoStep("fuel", 10), new FoundColonyStep(4, List.of(), Map.of(), true), new OpenChartStep(OpenChartStep.Options.parse(new JSONObject(), 1L)), new LockPhasePlanetStep(null), new DefeatChartBossStep(),
-                new LeaveChartStep(), new PassDaysStep(10f, 50), new ExpectPhasePullStep("pull"), new ExpectPhasedPlanetStep())) {
+                new LeaveChartStep(), new PassDaysStep(10f, 50), new ExpectPhasePullStep("pull"), new ExpectPhasedPlanetStep(),
+                new CampaignBattleStep(CampaignBattleStep.Options.parse(new JSONObject(), 1L)))) {
             StepOutcome outcome = step.advance(context);
             assertTrue(outcome.finished() && !outcome.passed(), step.name() + ": " + outcome.detail());
         }

@@ -1,15 +1,20 @@
 package exiledsector.harness;
 
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
+import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
+import com.fs.starfarer.api.combat.CombatTaskManagerAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.PlayerFleet;
 import exiledsector.skills.skilleffect.CombatQueries;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -68,6 +73,15 @@ final class BattleTally {
         }
     }
 
+    static final class SideState {
+
+        private boolean deployed;
+        private int reserveShips;
+        private float reserveDeploymentPoints;
+        private int maxDeploymentPoints;
+        private boolean fullRetreat;
+    }
+
     static final class WeaponShots {
 
         private int mounts;
@@ -78,16 +92,25 @@ final class BattleTally {
     private final Map<ShipAPI, Integer> armedShipSides = new IdentityHashMap<>();
     private final Map<String, WeaponShots> playerSideShots = new TreeMap<>();
     private final Map<String, WeaponShots> enemySideShots = new TreeMap<>();
+    private final SideState playerSideState = new SideState();
+    private final SideState enemySideState = new SideState();
+    private Set<FleetMemberAPI> playerFleetMembers;
+    private boolean realBattle;
     private Set<DamagingProjectileAPI> projectilesSeenLastFrame = Collections.newSetFromMap(new IdentityHashMap<>());
     private Set<DamagingProjectileAPI> projectilesSeenThisFrame = Collections.newSetFromMap(new IdentityHashMap<>());
 
     static boolean counted(ShipAPI ship) {
         int owner = ship.getOwner();
-        return (owner == CombatShips.PLAYER_SIDE || owner == CombatShips.ENEMY_SIDE) && !ship.isFighter() && !SpawnFleetStep.isSidelined(ship)
+        return (owner == CombatShips.PLAYER_SIDE || owner == CombatShips.ENEMY_SIDE) && !ship.isFighter() && !ship.isShuttlePod() && !SpawnFleetStep.isSidelined(ship)
                 && !CombatQueries.isAfterimage(ship) && CombatQueries.isAliveNotHulk(ship);
     }
 
     void watch(CombatEngineAPI engine) {
+        realBattle = !engine.isSimulation();
+        if (playerFleetMembers == null) {
+            CampaignFleetAPI playerFleet = PlayerFleet.orNull();
+            playerFleetMembers = playerFleet == null ? Set.of() : new HashSet<>(playerFleet.getFleetData().getMembersListCopy());
+        }
         List<ShipAPI> ships = engine.getShips();
         for (int shipIndex = 0; shipIndex < ships.size(); shipIndex++) {
             ShipAPI ship = ships.get(shipIndex);
@@ -99,11 +122,32 @@ final class BattleTally {
             shipRecord.update(engine);
         }
         countShots(engine.getProjectiles());
+        sampleSide(engine.getFleetManager(CombatShips.PLAYER_SIDE), CombatShips.PLAYER_SIDE);
+        sampleSide(engine.getFleetManager(CombatShips.ENEMY_SIDE), CombatShips.ENEMY_SIDE);
+    }
+
+    private void sampleSide(CombatFleetManagerAPI fleetManager, int side) {
+        if (fleetManager == null) {
+            return;
+        }
+        SideState sideState = stateOf(side);
+        sideState.reserveShips = 0;
+        sideState.reserveDeploymentPoints = 0f;
+        for (FleetMemberAPI member : fleetManager.getReservesCopy()) {
+            if (!playerFleetMembers.contains(member)) {
+                sideState.reserveShips++;
+                sideState.reserveDeploymentPoints += member.getDeploymentPointsCost();
+            }
+        }
+        sideState.maxDeploymentPoints = fleetManager.getMaxStrength();
+        CombatTaskManagerAPI taskManager = fleetManager.getTaskManager(side == CombatShips.PLAYER_SIDE);
+        sideState.fullRetreat = taskManager != null && taskManager.isInFullRetreat();
     }
 
     void arm(ShipAPI ship) {
         int side = ship.getOwner();
         armedShipSides.put(ship, side);
+        stateOf(side).deployed = true;
         if (ship.getParentStation() == null) {
             shipRecords.put(ship, new ShipRecord(ship, side));
         }
@@ -151,6 +195,33 @@ final class BattleTally {
         return fighting;
     }
 
+    boolean deployed(int side) {
+        return stateOf(side).deployed;
+    }
+
+    boolean sideOut(int side) {
+        SideState sideState = stateOf(side);
+        if (!sideState.deployed) {
+            return false;
+        }
+        if (realBattle && sideState.fullRetreat) {
+            return true;
+        }
+        return fightingShips(side) == 0 && (!realBattle || sideState.reserveShips == 0);
+    }
+
+    boolean realBattle() {
+        return realBattle;
+    }
+
+    void settleRetreats() {
+        for (ShipRecord shipRecord : shipRecords.values()) {
+            if (shipRecord.outcome == Outcome.FIGHTING && shipRecord.ship.isRetreating()) {
+                shipRecord.outcome = Outcome.RETREATED;
+            }
+        }
+    }
+
     JSONObject sideJson(int side, float combatSeconds, DamageTally damageTally) throws JSONException {
         int destroyed = 0;
         int retreated = 0;
@@ -186,7 +257,11 @@ final class BattleTally {
         }
         JSONObject sideJson = new JSONObject().put("shipsDeployed", deployed).put("shipsDestroyed", destroyed).put("shipsRetreated", retreated)
                 .put("deploymentPointsDeployed", deploymentPointsDeployed).put("deploymentPointsLost", deploymentPointsLost)
-                .put("deploymentPointsRetreated", deploymentPointsRetreated).put("hullFractionRemaining", maxHitpoints <= 0f ? 0f : hitpointsLeft / maxHitpoints);
+                .put("deploymentPointsRetreated", deploymentPointsRetreated).put("hullFractionRemaining", maxHitpoints <= 0f ? 0f : hitpointsLeft / maxHitpoints)
+                .put("shipsInReserve", stateOf(side).reserveShips).put("deploymentPointsInReserve", stateOf(side).reserveDeploymentPoints);
+        if (realBattle) {
+            sideJson.put("maxDeploymentPoints", stateOf(side).maxDeploymentPoints).put("fullRetreat", stateOf(side).fullRetreat);
+        }
         if (damageTally != null) {
             sideJson.put("took", damageTally.sideJson(side, combatSeconds));
         }
@@ -205,6 +280,10 @@ final class BattleTally {
             weapons.put(entry.getKey(), weaponJson);
         }
         return weapons;
+    }
+
+    private SideState stateOf(int side) {
+        return side == CombatShips.ENEMY_SIDE ? enemySideState : playerSideState;
     }
 
     private Map<String, WeaponShots> shotsOf(int side) {
