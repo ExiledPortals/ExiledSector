@@ -2,7 +2,9 @@ package exiledsector.harness;
 
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.mission.FleetSide;
@@ -18,6 +20,9 @@ final class SuiteSteps {
 
     static final float TEARDOWN_TIMEOUT_SECONDS = 60f;
     static final float LEAK_SETTLE_SECONDS = 5f;
+    static final String LUNALIB_MOD_ID = "lunalib";
+    static final String LUNA_RENDERER_ENTITY_TYPE = "luna_campaign_renderer";
+    static final float LUNA_RENDERER_WAIT_SECONDS = 10f;
 
     static final class Baseline {
         private HarnessBaseline captured;
@@ -52,8 +57,27 @@ final class SuiteSteps {
             if (notInCampaign != null) {
                 return notInCampaign;
             }
-            baseline.captured = HarnessBaseline.capture(Global.getSector());
-            return StepOutcome.passed("baseline " + baseline.captured.describe());
+            SectorAPI sector = Global.getSector();
+            boolean lunaRendererMissing = lunaRendererMissingFromHyperspace(sector);
+            if (lunaRendererMissing && context.seconds() < LUNA_RENDERER_WAIT_SECONDS) {
+                return StepOutcome.running("waiting for LunaLib to add its campaign renderer to hyperspace");
+            }
+            baseline.captured = HarnessBaseline.capture(sector);
+            return StepOutcome.passed("baseline " + baseline.captured.describe()
+                    + (lunaRendererMissing ? ", without the LunaLib campaign renderer in hyperspace after " + Math.round(LUNA_RENDERER_WAIT_SECONDS) + " s" : ""));
+        }
+
+        static boolean lunaRendererMissingFromHyperspace(SectorAPI sector) {
+            LocationAPI hyperspace = sector.getHyperspace();
+            if (hyperspace == null || !Global.getSettings().getModManager().isModEnabled(LUNALIB_MOD_ID)) {
+                return false;
+            }
+            for (CustomCampaignEntityAPI entity : hyperspace.getCustomEntities()) {
+                if (LUNA_RENDERER_ENTITY_TYPE.equals(entity.getCustomEntityType())) {
+                    return false;
+                }
+            }
+            return true;
         }
     }
 

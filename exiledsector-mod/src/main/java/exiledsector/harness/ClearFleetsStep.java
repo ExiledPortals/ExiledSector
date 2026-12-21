@@ -3,6 +3,7 @@ package exiledsector.harness;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignEventListener;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.util.Misc;
 
 import java.util.ArrayList;
@@ -30,15 +31,17 @@ final class ClearFleetsStep extends CampaignStep {
             return StepOutcome.failed("a campaign battle is still open; run endBattle before clearFleets");
         }
         CampaignFleetAPI playerFleet = Global.getSector().getPlayerFleet();
+        LocationAPI location = playerFleet.getContainingLocation();
         List<String> removed = new ArrayList<>();
-        for (CampaignFleetAPI fleet : new ArrayList<>(playerFleet.getContainingLocation().getFleets())) {
+        for (CampaignFleetAPI fleet : new ArrayList<>(location.getFleets())) {
             if (fleet == playerFleet || fleet.isStationMode() || (radius > 0f && Misc.getDistance(fleet, playerFleet) > radius)) {
                 continue;
             }
             removed.add(fleet.getName());
             fleet.despawn(CampaignEventListener.FleetDespawnReason.OTHER, null);
+            location.removeEntity(fleet);
         }
-        return StepOutcome.passed("removed " + removed.size() + " fleets from " + playerFleet.getContainingLocation().getName()
+        return StepOutcome.passed("removed " + removed.size() + " fleets from " + location.getName()
                 + (removed.isEmpty() ? "" : ": " + String.join(", ", removed)));
     }
 }
