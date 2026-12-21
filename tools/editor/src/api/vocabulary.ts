@@ -30,6 +30,7 @@ export interface NpcPlanVocabulary {
   defaultPlanSuffix: string;
   npcTags: string[];
   officerSkills: string[];
+  themeNames: Record<string, string>;
 }
 
 const DEFAULT_NPC_PLAN_VOCABULARY: NpcPlanVocabulary = {
@@ -42,6 +43,7 @@ const DEFAULT_NPC_PLAN_VOCABULARY: NpcPlanVocabulary = {
   defaultPlanSuffix: '_default',
   npcTags: [],
   officerSkills: [],
+  themeNames: {},
 };
 
 export type ThemeTagScope = 'ship' | 'star_chart';
@@ -135,6 +137,7 @@ function npcPlanVocabularyOf(npcPlans: NpcPlanVocabulary): NpcPlanVocabulary {
     hullFacts: npcPlans.hullFacts.slice(),
     npcTags: npcPlans.npcTags.slice(),
     officerSkills: npcPlans.officerSkills.slice(),
+    themeNames: { ...npcPlans.themeNames },
   };
 }
 

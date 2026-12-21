@@ -6,7 +6,6 @@ import {
   BUILD_PLANS_FILE_NAME,
   BUILD_PLANS_RESOURCE,
   FLEET_THEMES_RESOURCE,
-  idColumn,
   JOBS_RESOURCE,
   parseBuildPlansCsv,
   planFactionIds,
@@ -15,21 +14,22 @@ import {
   themeFactionIds,
   type BuildPlansModel,
 } from './plans.ts';
+import { parseJobs, parseRoles, type BuildChoice } from './rolesAndJobs.ts';
 
 export const NPC_PLANS_RESOURCES = [BUILD_PLANS_RESOURCE, ROLES_RESOURCE, JOBS_RESOURCE, FLEET_THEMES_RESOURCE];
 
 export interface NpcPlansModel {
   plansFile: BuildPlansModel;
-  roleIds: string[];
-  jobIds: string[];
+  roles: BuildChoice[];
+  jobs: BuildChoice[];
   factionsByTheme: Record<string, string[]>;
 }
 
 export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
   return {
     plansFile: parseBuildPlansCsv(files[BUILD_PLANS_RESOURCE].content),
-    roleIds: idColumn(files[ROLES_RESOURCE].content, 'role'),
-    jobIds: idColumn(files[JOBS_RESOURCE].content, 'job'),
+    roles: parseRoles(files[ROLES_RESOURCE].content),
+    jobs: parseJobs(files[JOBS_RESOURCE].content),
     factionsByTheme: Object.fromEntries(themeFactionIds(files[FLEET_THEMES_RESOURCE].content)),
   };
 }
@@ -50,8 +50,8 @@ export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary): 
   return {
     npcPlans: vocabulary.npcPlans,
     shipThemeTags: new Set(shipThemeTagIds(vocabulary)),
-    roleIds: new Set(model.roleIds),
-    jobIds: new Set(model.jobIds),
+    roleIds: new Set(model.roles.map((role) => role.id)),
+    jobIds: new Set(model.jobs.map((job) => job.id)),
     factionsByTheme: new Map(Object.entries(model.factionsByTheme)),
   };
 }

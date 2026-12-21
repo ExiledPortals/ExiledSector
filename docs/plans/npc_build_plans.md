@@ -159,11 +159,13 @@ Unthemed fleets get a broader plan with more slots and wider shares, so variety 
 
 A new editor page, NPC plans, edits `npc_build_plans.csv` and shows what each plan produces, so a plan can be judged by its fleets rather than its numbers.
 
-### Overview grid
+### Overview
 
-One row per plan, one column per slot. Each cell shows the slot's share range, main group, complement and range band, coloured by main group, with a warning badge when a check fails. The whole set of plans fits on one screen.
+One card per plan, named as the game names the fleet (the theme's fleet name, or "Hegemony default"), with its factions and warning count. A bar splits the fleet's DP across the slots, coloured by main group, solid up to each slot's minimum share and lighter up to its maximum, with the rest slot taking what is left. Below it, one line per slot reads as the kind of ship it is ("Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles. Fits Champion, Conquest, Odyssey +2"), with its warnings inline.
 
 ### Plan detail
+
+On the left, one card per slot that describes it in plain sentences generated from its columns, then its fitting hulls and its factions' known weapons and wings by name. On the right, the selected slot's editor in sections (which ships, how it fights, damage jobs, build, extras), each field label with a tooltip that says what it means. Every id shows by its display name, with the id beside it in pickers.
 
 For each slot of the selected plan:
 
@@ -201,7 +203,7 @@ The paper combat power columns stay as a sanity check against the power targets 
 
 1. The fixture fix that gives paper carriers their wings, so carrier plans can be measured.
 2. Done. `npc_build_plans.csv` holds a first-guess plan for every theme and a `<faction>_default` for every vanilla faction. `NpcBuildPlans` (`exiledsector-skill-tree`, `skills/npc/plan`) loads and checks it at startup but nothing reads it yet; `NpcBuildPlansTest` and `NpcBuildPlanDataTest` cover the loader and the shipped rows, `ModEditorDataTest` pins the loader to the editor and the editor saves the file byte for byte. The theme columns that move into slots stay in `npc_fleet_themes.csv` until step 4 uses the plans.
-3. Partly done. The NPC plans page has the overview grid (faction filter, add, copy, move and remove plans and slots) and the plan detail with every column editable, the slot's qualifying hulls with their facts, and its factions' known weapons and wings in its main and complement groups, all from the describe helper (`EditorBuildPlanFacts`). Its checks cover every warning listed above except "a slot takes every hull another slot needs", plus unknown ids and bad values. Left for later: which qualifying hulls the assignment would put in each slot (needs step 4), the weapons in palette lean order rather than all known ones (needs step 5), and tree focus shown as the notables and keystones it reaches first.
+3. Partly done. The NPC plans page has the overview cards (faction filter, add, copy, move and remove plans and slots) and the plan detail with every column editable, the slot's qualifying hulls with their facts, and its factions' known weapons and wings in its main and complement groups, all from the describe helper (`EditorBuildPlanFacts`). Its checks cover every warning listed above except "a slot takes every hull another slot needs", plus unknown ids and bad values. Left for later: which qualifying hulls the assignment would put in each slot (needs step 4), the weapons in palette lean order rather than all known ones (needs step 5), and tree focus shown as the notables and keystones it reaches first.
 4. The plan step: slot scoring and assignment, stored on the member.
 5. Weapons follow the slot: focus family, palette lean order, gap fillers, range band.
 6. Damage needs per slot replace the blanket damage mix rules.

@@ -124,11 +124,6 @@ export function themeFactionIds(themesText: string): Map<string, string[]> {
   return factionsByTheme;
 }
 
-export function idColumn(text: string, column: string): string[] {
-  const table = parseCsvTable(text);
-  return table.rows.map((cells) => csvCell(table, cells, column).trim()).filter((id) => id !== '');
-}
-
 export function planFactionIds(planId: string, factionsByTheme: ReadonlyMap<string, readonly string[]>, defaultSuffix: string): string[] {
   const themeFactions = factionsByTheme.get(planId);
   if (themeFactions) {

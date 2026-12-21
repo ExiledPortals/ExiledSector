@@ -10,7 +10,7 @@ export interface EditableRowControls<Row> {
 }
 
 interface EditableRowsProps<Row> {
-  label: string;
+  label: ReactNode;
   rows: readonly Row[];
   emptyText: string;
   addLabel: string;

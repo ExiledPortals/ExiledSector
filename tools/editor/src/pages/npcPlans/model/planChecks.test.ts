@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import type { BuildPlanFacts } from './facts.ts';
-import { parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
+import { allPlanWarnings, parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
 import { newSlot, type BuildPlan, type PlanSlot } from './plans.ts';
 
 const vocabulary = repositoryVocabulary();
@@ -64,31 +64,31 @@ describe('build plan checks', () => {
       ],
     };
     expect(messages(plan)).toEqual([
-      'The minimum shares add up to 110%, over 100%',
-      '0: Hulls names wings, which is not a hull size or a hull fact',
-      '0: Hulls names no_shields, which is not a hull size or a hull fact',
-      '0: Main group "railgun" is not one of ballistic, non_beam_energy, beam, missile, strikecraft, so the game skips the slot',
-      '0: Complement names lasers, which is not one of ballistic, non_beam_energy, beam, missile, strikecraft',
-      "0: Pressure names beam, which is not the slot's main or complement group",
-      "0: Tree focus weights energy, which is not the slot's main or complement group",
-      '0: Range "far" is not one of close, mid, long',
-      '0: Role sniper is not in npc_roles.csv',
-      '0: The slot has no job',
-      '0: Tree focus names sparkle, which is not a ship theme tag or NPC tag',
-      '0: Tree focus entry "armour:x" needs id:weight with a weight of 0 or more',
-      '0: Officer skills names gunnery, which is not a managed officer skill',
-      '0: Safety overrides is 1.5, which is not a chance from 0 to 1',
-      '1: An earlier slot of the plan is also called gun, so the game skips this one',
+      'The smallest shares already add up to 110%',
+      '0: Hulls "wings" is not a hull size or hull fact',
+      '0: Hulls "no_shields" is not a hull size or hull fact',
+      '0: Main group "railgun" is not a weapon group, so the game skips the slot',
+      '0: Complement "lasers" is not a weapon group',
+      "0: Pressure uses beams, which the slot doesn't mount",
+      "0: Tree focus leans to energy, which the slot doesn't mount",
+      '0: Range "far" is not close, mid or long',
+      '0: Role "sniper" is not in npc_roles.csv',
+      '0: No job',
+      '0: Tree focus "sparkle" is not a theme or NPC tag',
+      '0: Tree focus entry "armour:x" needs a weight of 0 or more',
+      '0: Officer skill "gunnery" is not one the NPC builder manages',
+      '0: Safety Overrides chance 1.5 is not from 0 to 1',
+      '1: A slot above is also gun, so the game skips this one',
     ]);
   });
 
   it('flags shares that cannot fill the fleet, a second rest slot and plan ids that match no theme or faction', () => {
     expect(messages({ id: 'mystery_fleet', slots: [slot({ slot: 'a', share: '0.2-0.4' }), slot({ slot: 'b', share: '0.1-0.3' })] })).toEqual([
-      'mystery_fleet is neither a theme in npc_fleet_themes.csv nor <faction>_default',
-      'The maximum shares add up to only 70%, under 100%, and no slot takes the rest',
+      'mystery_fleet is not a fleet theme or <faction>_default, so no fleet uses it',
+      'The largest shares add up to only 70% and no slot takes the rest',
     ]);
     expect(messages({ id: 'pirates_default', slots: [slot({ slot: 'a' }), slot({ slot: 'b' })] })).toEqual([
-      '2 slots take the rest share; the game keeps only the first',
+      '2 slots take the rest; the game keeps only the first',
     ]);
   });
 
@@ -102,6 +102,8 @@ describe('build plan checks', () => {
       hulls: {},
       weapons: {},
       wings: {},
+      factionNames: { hegemony: 'Hegemony' },
+      skillNames: {},
       plans: {
         hegemony_siege_line: {
           knownHulls: ['condor'],
@@ -113,11 +115,18 @@ describe('build plan checks', () => {
       },
     };
     expect(messages(plan, facts)).toEqual([
-      '2 slots take the rest share; the game keeps only the first',
-      '0: No hull hegemony knows fits this slot',
-      '0: hegemony knows no beam weapon for its main group',
-      '1: hegemony knows no fighter wing for its main group',
+      '2 slots take the rest; the game keeps only the first',
+      '0: No Hegemony hull fits',
+      '0: Hegemony knows no beams',
+      '1: Hegemony knows no fighter wings',
     ]);
-    expect(messages({ id: 'tritachyon_default', slots: [slot({})] }, facts)).toEqual(['tritachyon is not a vanilla faction']);
+    expect(messages({ id: 'tritachyon_default', slots: [slot({})] }, facts)).toEqual(['No vanilla faction has the id tritachyon']);
+  });
+
+  it('names the plan and slot of every warning the save dialog lists', () => {
+    const plan: BuildPlan = { id: 'diktat_gaze_battery', slots: [slot({ slot: 'beam_anchor', range: 'far' })] };
+    const gazeContext = { ...context, factionsByTheme: new Map([['diktat_gaze_battery', ['sindrian_diktat']]]) };
+
+    expect(allPlanWarnings([plan], gazeContext, null)).toEqual(['Gaze Battery, Beam anchor: Range "far" is not close, mid or long']);
   });
 });
