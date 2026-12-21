@@ -151,7 +151,7 @@ class NpcFleetAuditorTest {
             NpcGunRange guns = gunRange > 0f ? new NpcGunRange(gunRange, damageWeight) : NpcGunRange.NONE;
             NpcAuditArmament armament = new NpcAuditArmament(loadout, guns, pointDefense, flak, interceptorWings);
             return new NpcAuditShip(memberId, hullSize, flagship, jobId, roleId, frame, armament, safetyOverrides, repairable && !flagship,
-                    fitByRoleId);
+                    false, fitByRoleId);
         }
     }
 

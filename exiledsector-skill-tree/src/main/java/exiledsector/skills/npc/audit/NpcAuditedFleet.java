@@ -11,6 +11,7 @@ import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.inflate.NpcTemplateHullMods;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
@@ -89,6 +90,7 @@ public record NpcAuditedFleet(List<NpcAuditShip> ships, List<String> neededRoleI
         String roleId = treeRoleId != null ? treeRoleId : NpcFitRoles.stored(fleetMemory, member);
         boolean safetyOverrides = template != null && template.hasHullMod(HullMods.SAFETYOVERRIDES);
         return new NpcAuditShip(member.getId(), member.getHullSpec().getHullSize(), member.isFlagship(), NpcShipJobs.stored(fleetMemory, member), roleId,
-                NpcShipJobs.frameOf(member), NpcAuditArmament.of(member.getVariant()), safetyOverrides, refittable && !member.isFlagship(), fitByRoleId);
+                NpcShipJobs.frameOf(member), NpcAuditArmament.of(member.getVariant()), safetyOverrides, refittable && !member.isFlagship(),
+                NpcShipSlot.of(member) != null, fitByRoleId);
     }
 }

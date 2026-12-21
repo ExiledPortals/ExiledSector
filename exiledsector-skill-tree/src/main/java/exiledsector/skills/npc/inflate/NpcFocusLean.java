@@ -5,6 +5,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
+import exiledsector.skills.npc.plan.NpcPlanSlot;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcJobGap;
@@ -13,6 +14,7 @@ import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.Set;
+import java.util.function.Predicate;
 
 final class NpcFocusLean implements NpcPaletteBias {
 
@@ -21,10 +23,12 @@ final class NpcFocusLean implements NpcPaletteBias {
 
     private final Set<NpcWeaponFamily> focusFamilies;
     private final NpcJobGap jobGap;
+    private final Predicate<NpcWeaponFamily> mayFillGaps;
 
-    private NpcFocusLean(Set<NpcWeaponFamily> focusFamilies, NpcJobGap jobGap) {
+    private NpcFocusLean(Set<NpcWeaponFamily> focusFamilies, NpcJobGap jobGap, Predicate<NpcWeaponFamily> mayFillGaps) {
         this.focusFamilies = focusFamilies;
         this.jobGap = jobGap;
+        this.mayFillGaps = mayFillGaps;
     }
 
     static NpcFocusLean forShip(NpcPaletteBiases.ShipToFit shipToFit) {
@@ -34,12 +38,14 @@ final class NpcFocusLean implements NpcPaletteBias {
         }
         FleetMemberAPI member = shipToFit.member();
         NpcHullFrame hullFrame = NpcHullFrame.of(member, ShipProfile.of(member));
-        Set<NpcWeaponFamily> focusFamilies = NpcBuildIdentity.focusOf(NpcWeaponShare.of(template), hullFrame).focusFamilies();
+        NpcBuildIdentity stockFocus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(template), hullFrame);
+        NpcPlanSlot slot = shipToFit.slot();
+        Set<NpcWeaponFamily> focusFamilies = slot == null ? stockFocus.focusFamilies() : slot.focusFamilies(stockFocus);
         if (focusFamilies.isEmpty()) {
             return null;
         }
         NpcJobGap jobGap = NpcJobGap.of(shipToFit.jobId(), NpcWeaponProfiles.fittedWeaponIds(template), focusFamilies);
-        return new NpcFocusLean(focusFamilies, jobGap);
+        return new NpcFocusLean(focusFamilies, jobGap, slot == null ? family -> true : slot.complementGroups()::contains);
     }
 
     @Override
@@ -51,6 +57,6 @@ final class NpcFocusLean implements NpcPaletteBias {
         if (focusFamilies.contains(profile.family())) {
             return FOCUS_FAMILY;
         }
-        return jobGap.filledBy(profile).isEmpty() ? NEUTRAL : GAP_FILLER;
+        return !mayFillGaps.test(profile.family()) || jobGap.filledBy(profile).isEmpty() ? NEUTRAL : GAP_FILLER;
     }
 }

@@ -12,6 +12,7 @@ import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
@@ -56,7 +57,7 @@ record NpcFluxBaseline(MutableStat dissipation, MutableStat capacity, NpcFluxCos
         NpcFluxBand band = NpcFluxBand.of(focus.frame(), NpcPhaseCloak.of(bare.getHullSpec(), bareStats), bare.hasHullMod(HullMods.SAFETYOVERRIDES),
                 jobId, NpcFitRoles.stored(fleetMemory, member));
         return new NpcFluxBaseline(bareStats.getFluxDissipation().createCopy(), bareStats.getFluxCapacity().createCopy(), NpcFluxCosts.of(bareStats),
-                band, jobId, focus.focusFamilies(), NpcWeaponProfiles.fittedWeaponIds(bare), phase,
+                band, jobId, NpcShipSlot.focusFamiliesOf(member, bare), NpcWeaponProfiles.fittedWeaponIds(bare), phase,
                 NpcGrantedAuraReservation.reservesCapacity(fleetMemory, member));
     }
 

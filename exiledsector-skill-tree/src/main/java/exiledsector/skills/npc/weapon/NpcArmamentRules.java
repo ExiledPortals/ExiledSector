@@ -32,49 +32,62 @@ public final class NpcArmamentRules {
     public static final Set<String> NO_FLUX_PRESSURE_JOBS = Set.of("pure_carrier");
     public static final Set<String> ARMOUR_CRACKING_JOBS = Set.of("line", "anchor", "strike");
     public static final int FEW_GUN_FRIGATE_MOUNTS = 2;
-    public static final NpcArmamentRules NONE = new NpcArmamentRules(Set.of(), null, NpcWeaponRange.UNMODIFIED, ShipFacts.GUNSHIP);
+    public static final NpcArmamentRules NONE = new NpcArmamentRules(Set.of(), null, NpcWeaponRange.UNMODIFIED, ShipFacts.GUNSHIP, null);
     private static final float TOLERANCE = 0.001f;
 
     public enum Rule { RANGE_SPREAD, DAMAGE_MIX, MAIN_FAMILY }
 
-    public record ShipFacts(boolean frigate, boolean bombersCrackArmour) {
+    public record ShipFacts(boolean frigate, boolean carriesWings, boolean bombersCrackArmour) {
 
-        public static final ShipFacts GUNSHIP = new ShipFacts(false, false);
+        public static final ShipFacts GUNSHIP = new ShipFacts(false, false, false);
 
         public static ShipFacts of(FleetMemberAPI member) {
             ShipHullSpecAPI hullSpec = member.getHullSpec();
-            return new ShipFacts(hullSpec != null && hullSpec.getHullSize() == HullSize.FRIGATE, carriesBombers(member.getVariant()));
+            List<FighterWingSpecAPI> wings = wingsOf(member.getVariant());
+            return new ShipFacts(hullSpec != null && hullSpec.getHullSize() == HullSize.FRIGATE, !wings.isEmpty(),
+                    wings.stream().anyMatch(wing -> wing.getRole() == WingRole.BOMBER));
         }
 
-        private static boolean carriesBombers(ShipVariantAPI variant) {
+        private static List<FighterWingSpecAPI> wingsOf(ShipVariantAPI variant) {
             List<String> wingIds = variant == null ? null : variant.getWings();
+            List<FighterWingSpecAPI> wings = new ArrayList<>();
             if (wingIds == null || Global.getSettings() == null) {
-                return false;
+                return wings;
             }
             for (String wingId : wingIds) {
                 FighterWingSpecAPI wing = wingId == null ? null : Global.getSettings().getFighterWingSpec(wingId);
-                if (wing != null && wing.getRole() == WingRole.BOMBER) {
-                    return true;
+                if (wing != null) {
+                    wings.add(wing);
                 }
             }
-            return false;
+            return wings;
         }
     }
 
     private final Set<NpcWeaponFamily> focusFamilies;
+    private final NpcSlotArmament slotArmament;
     private final boolean fluxPressureNeeded;
     private final boolean armourCrackingNeeded;
     private final boolean frigate;
     private final NpcWeaponRange range;
     private final Map<WeaponSpecAPI, WeaponFacts> factsByWeapon = new IdentityHashMap<>();
 
-    private record WeaponFacts(boolean antiShip, boolean focus, Set<NpcWeaponAxis> mixAxes, float mountWeight, float range) {
+    private record WeaponFacts(boolean antiShip, boolean focus, boolean offSlot, Set<NpcWeaponAxis> mixAxes, float mountWeight, float range) {
     }
 
-    private NpcArmamentRules(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range, ShipFacts ship) {
+    private NpcArmamentRules(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range, ShipFacts ship, NpcSlotArmament slotArmament) {
         this.focusFamilies = focusFamilies.isEmpty() ? EnumSet.noneOf(NpcWeaponFamily.class) : EnumSet.copyOf(focusFamilies);
-        this.fluxPressureNeeded = jobId != null && !NO_FLUX_PRESSURE_JOBS.contains(jobId);
-        this.armourCrackingNeeded = jobId != null && ARMOUR_CRACKING_JOBS.contains(jobId) && !ship.bombersCrackArmour();
+        this.slotArmament = slotArmament;
+        if (slotArmament == null) {
+            this.fluxPressureNeeded = jobId != null && !NO_FLUX_PRESSURE_JOBS.contains(jobId);
+            this.armourCrackingNeeded = jobId != null && ARMOUR_CRACKING_JOBS.contains(jobId) && !ship.bombersCrackArmour();
+        } else {
+            Set<NpcWeaponFamily> pressureGroups = slotArmament.pressureGroups();
+            Set<NpcWeaponFamily> finisherGroups = slotArmament.finisherGroups();
+            this.fluxPressureNeeded = !pressureGroups.isEmpty() && !(pressureGroups.contains(NpcWeaponFamily.STRIKECRAFT) && ship.carriesWings());
+            this.armourCrackingNeeded = !finisherGroups.isEmpty()
+                    && !(finisherGroups.contains(NpcWeaponFamily.STRIKECRAFT) && ship.bombersCrackArmour());
+        }
         this.frigate = ship.frigate();
         this.range = range == null ? NpcWeaponRange.UNMODIFIED : range;
     }
@@ -84,7 +97,11 @@ public final class NpcArmamentRules {
     }
 
     public static NpcArmamentRules of(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range, ShipFacts ship) {
-        return new NpcArmamentRules(focusFamilies, jobId, range, ship);
+        return new NpcArmamentRules(focusFamilies, jobId, range, ship, null);
+    }
+
+    public static NpcArmamentRules forSlot(Set<NpcWeaponFamily> focusFamilies, NpcSlotArmament slotArmament, NpcWeaponRange range, ShipFacts ship) {
+        return new NpcArmamentRules(focusFamilies, null, range, ship, slotArmament);
     }
 
     public static boolean isAntiShip(WeaponSpecAPI weapon) {
@@ -132,11 +149,32 @@ public final class NpcArmamentRules {
         return fitted;
     }
 
+    public Set<NpcWeaponAxis> coveredAxesOf(WeaponSpecAPI weapon) {
+        if (slotArmament == null) {
+            return mixAxesOf(weapon);
+        }
+        Set<NpcWeaponAxis> axes = EnumSet.noneOf(NpcWeaponAxis.class);
+        NpcWeaponProfile profile = weapon == null ? null : NpcWeaponProfiles.of(weapon.getWeaponId());
+        if (profile == null || profile.family() == null || isPointDefense(weapon)) {
+            return axes;
+        }
+        Set<NpcWeaponAxis> strongAxes = NpcJobGap.strongAxesOf(profile);
+        if (slotArmament.pressureGroups().contains(profile.family()) && (weapon.isBeam() || strongAxes.contains(NpcWeaponAxis.SHIELD_PRESSURE))) {
+            axes.add(NpcWeaponAxis.SHIELD_PRESSURE);
+        }
+        if (slotArmament.finisherGroups().contains(profile.family()) && strongAxes.contains(NpcWeaponAxis.ARMOUR_CRACKING)) {
+            axes.add(NpcWeaponAxis.ARMOUR_CRACKING);
+        }
+        return axes;
+    }
+
     private WeaponFacts factsOf(WeaponSpecAPI weapon) {
         WeaponFacts facts = factsByWeapon.get(weapon);
         if (facts == null) {
-            facts = new WeaponFacts(isAntiShip(weapon), weapon != null && focusFamilies.contains(NpcWeaponProfiles.familyOf(weapon.getWeaponId())),
-                    mixAxesOf(weapon), weapon == null ? 0f : NpcWeaponShare.mountWeight(weapon.getSize()), weapon == null ? 0f : range.of(weapon));
+            NpcWeaponFamily family = weapon == null ? null : NpcWeaponProfiles.familyOf(weapon.getWeaponId());
+            boolean offSlot = slotArmament != null && weapon != null && !isPointDefense(weapon) && !slotArmament.admits(family);
+            facts = new WeaponFacts(isAntiShip(weapon), weapon != null && focusFamilies.contains(family), offSlot, coveredAxesOf(weapon),
+                    weapon == null ? 0f : NpcWeaponShare.mountWeight(weapon.getSize()), weapon == null ? 0f : range.of(weapon));
             if (this != NONE) {
                 factsByWeapon.put(weapon, facts);
             }
@@ -183,7 +221,25 @@ public final class NpcArmamentRules {
 
     public float anchor(Collection<WeaponSpecAPI> fitted) {
         float focusAnchor = weightedRange(fitted, true);
-        return focusAnchor > 0f ? focusAnchor : weightedRange(fitted, false);
+        float anchor = focusAnchor > 0f ? focusAnchor : weightedRange(fitted, false);
+        return anchor <= 0f || slotArmament == null ? anchor : slotArmament.anchorWithinBand(anchor);
+    }
+
+    public boolean isOffSlot(WeaponSpecAPI weapon) {
+        return factsOf(weapon).offSlot();
+    }
+
+    public float offSlotWeight(Collection<WeaponSpecAPI> fitted) {
+        float offSlotWeight = 0f;
+        for (WeaponSpecAPI weapon : fitted) {
+            WeaponFacts facts = factsOf(weapon);
+            offSlotWeight += facts.offSlot() ? facts.mountWeight() : 0f;
+        }
+        return offSlotWeight;
+    }
+
+    public boolean keepsSlotGroups(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
+        return slotArmament == null || offSlotWeight(after) <= offSlotWeight(before) + TOLERANCE;
     }
 
     private float weightedRange(Collection<WeaponSpecAPI> fitted, boolean focusOnly) {
@@ -309,7 +365,7 @@ public final class NpcArmamentRules {
     }
 
     private boolean keepsSpreadAndFocus(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
-        if (spreadExcess(after) > spreadExcess(before) + TOLERANCE) {
+        if (spreadExcess(after) > spreadExcess(before) + TOLERANCE || !keepsSlotGroups(before, after)) {
             return false;
         }
         return focusShare(after) >= Math.min(MAIN_FAMILY_MOUNT_SHARE, focusShare(before)) - TOLERANCE;

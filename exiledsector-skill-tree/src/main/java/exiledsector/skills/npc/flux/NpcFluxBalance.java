@@ -9,6 +9,8 @@ import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
+import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.ship.NpcOpCostStats;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
@@ -123,11 +125,13 @@ public final class NpcFluxBalance {
 
     public static NpcArmamentRules armamentRulesOf(FleetMemberAPI member, Set<NpcWeaponFamily> focusFamilies, String jobId) {
         NpcArmamentRules.ShipFacts ship = NpcArmamentRules.ShipFacts.of(member);
-        if (member.getStats() == null || member.getVariant() == null) {
-            return NpcArmamentRules.of(focusFamilies, jobId, NpcWeaponRange.UNMODIFIED, ship);
+        NpcWeaponRange range = NpcWeaponRange.UNMODIFIED;
+        if (member.getStats() != null && member.getVariant() != null) {
+            member.updateStats();
+            range = NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant());
         }
-        member.updateStats();
-        return NpcArmamentRules.of(focusFamilies, jobId, NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant()), ship);
+        NpcPlanSlot slot = NpcShipSlot.of(member);
+        return slot == null ? NpcArmamentRules.of(focusFamilies, jobId, range, ship) : NpcArmamentRules.forSlot(focusFamilies, slot.armament(), range, ship);
     }
 
     static int balance(FleetMemberAPI member, NpcFluxBaseline baseline, NpcFluxImprint imprint, NpcFluxFit fit, int reservedOp) {

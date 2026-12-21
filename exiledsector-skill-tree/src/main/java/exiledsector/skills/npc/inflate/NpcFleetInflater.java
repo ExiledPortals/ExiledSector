@@ -180,6 +180,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             phaseMember = currMember;
             fittingMainHull = true;
             if (fitsThroughWeaponStep()) {
+                weaponStep.fitSafetyOverrides(currMember, variant);
                 weaponStep.fitConvertedHangar(currMember, variant, getAvailableFighters(), faction);
             }
         }
@@ -248,6 +249,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             }
         }
         if (weaponStep != null) {
+            weaponStep.recordSlots(fitting);
             weaponStep.varyBetweenShips(fitting);
             weaponStep.splash(fitting, faction, getQuality(), p);
             weaponStep.finishFits(fitting);

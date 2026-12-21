@@ -31,6 +31,8 @@ import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.officer.NpcOfficers;
+import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
 import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
@@ -476,11 +478,12 @@ public final class NpcFleetLeveller {
         if (!fleetContext.chartFocus().isEmpty()) {
             focusSources.add(fleetContext.chartFocus());
         }
-        Map<String, Float> themeFocus = NpcFleetThemeRecord.treeFocusOf(fleetContext.fleetMemory());
-        if (!themeFocus.isEmpty()) {
-            focusSources.add(themeFocus);
+        NpcPlanSlot slot = NpcShipSlot.of(member);
+        Map<String, Float> fleetFocus = slot != null ? slot.treeFocus() : NpcFleetThemeRecord.treeFocusOf(fleetContext.fleetMemory());
+        if (!fleetFocus.isEmpty()) {
+            focusSources.add(fleetFocus);
         }
-        return new NpcBuildRequest(shipProfile, designType, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
+        NpcBuildRequest request = new NpcBuildRequest(shipProfile, designType, hullMods, NpcFreedOp.of(member, hullMods, maxNodes), nodeCount,
                 SkillTypeUnlockStatus.lockedFor(null), member.getHullSpec().getHullId(), focusSources, fleetContext.grantedNodeIds())
                 .withFleetBuild(NpcFitFactSurvey.shareOf(member.getVariant()), fleetContext.doctrine().roleBiasFor(member.isFlagship(), random))
                 .withShipFit(NpcFitRoles.stored(fleetContext.fleetMemory(), member), jobId)
@@ -488,6 +491,7 @@ public final class NpcFleetLeveller {
                 .withHullFrame(NpcHullFrame.of(member, shipProfile))
                 .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), fleetContext.buildQuality())
                 .withEliteModifiers(NpcEliteShips.of(fleetContext.fleetMemory(), member.getId()));
+        return slot == null ? request : request.withSlotDecidingSafetyOverrides();
     }
 
     record FleetSeeds(MemoryAPI fleetMemory, String chartSeed, String prefix, boolean storedFleetSeed) {

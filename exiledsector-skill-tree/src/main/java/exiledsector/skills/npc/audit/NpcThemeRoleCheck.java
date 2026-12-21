@@ -30,7 +30,7 @@ final class NpcThemeRoleCheck implements NpcAuditCheck {
         for (String missingRoleId : missingRoleIds(fleet)) {
             Map<NpcAuditShip, Float> fitByCandidate = new LinkedHashMap<>();
             for (NpcAuditShip ship : fleet.ships()) {
-                if (ship.repairable() && ship.fitFor(missingRoleId) > 0f && !holdsANeededRoleAlone(fleet, ship)) {
+                if (ship.repairable() && !ship.slotted() && ship.fitFor(missingRoleId) > 0f && !holdsANeededRoleAlone(fleet, ship)) {
                     fitByCandidate.put(ship, ship.fitFor(missingRoleId));
                 }
             }

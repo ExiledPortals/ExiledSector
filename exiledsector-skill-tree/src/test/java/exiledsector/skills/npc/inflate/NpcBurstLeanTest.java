@@ -6,6 +6,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -100,5 +102,16 @@ class NpcBurstLeanTest {
 
         assertTrue(lowWantWeight > 1f, "a low want still favours burst");
         assertTrue(highWantWeight > lowWantWeight, highWantWeight + " over " + lowWantWeight);
+    }
+
+    @Test
+    void aSlotsSpikeGroupsAloneCarryTheBurstWantAndASlotWithoutSpikesWantsNoBurst() {
+        NpcBurstLean ballisticSpikes = new NpcBurstLean(NpcJobs.PHASE_BURST_WANT, Set.of(NpcWeaponFamily.BALLISTIC));
+        FleetMemberAPI phaseShip = member(TestHullSpec.hullSpec().phase().build());
+
+        assertEquals(1f, ballisticSpikes.weightFor(antimatterBlaster), 0.0001f);
+        assertTrue(ballisticSpikes.weightFor(railgun) >= 1f);
+        assertSame(NpcBurstLean.NONE, NpcBurstLean.forShip(phaseShip, "line", Set.of()));
+        assertEquals(Set.of(NpcWeaponFamily.BALLISTIC), NpcBurstLean.forShip(phaseShip, "line", Set.of(NpcWeaponFamily.BALLISTIC)).spikeGroups());
     }
 }

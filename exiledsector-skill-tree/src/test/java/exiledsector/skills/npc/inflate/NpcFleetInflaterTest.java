@@ -12,7 +12,10 @@ import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.TestCsv;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcRoles;
+import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
@@ -69,6 +72,7 @@ class NpcFleetInflaterTest {
         private boolean moduleMayAddModuleMod;
         private boolean mainHullMayAddModuleMod;
         private List<AvailableWeapon> palette;
+        private boolean safetyOverrides;
     }
 
     private final class AutofittingInflater extends NpcFleetInflater {
@@ -92,6 +96,7 @@ class NpcFleetInflaterTest {
                 fittedShip.playerCampaignRefit = isPlayerCampaignRefit();
                 fittedShip.moduleMayAddModuleMod = canAddRemoveHullmodInPlayerCampaignRefit(MODULE_MOD);
                 syncUIWithVariant(currVariant);
+                fittedShip.safetyOverrides = currVariant.hasHullMod(HullMods.SAFETYOVERRIDES);
                 fittedShip.mainHullMayAddModuleMod = canAddRemoveHullmodInPlayerCampaignRefit(MODULE_MOD);
                 fittedShip.mayAddOfferedMod = canAddRemoveHullmodInPlayerCampaignRefit(HullMods.HEAVYARMOR);
                 fittedShip.mayAddFluxCoil = canAddRemoveHullmodInPlayerCampaignRefit(FLUX_COIL_ADJUNCT);
@@ -300,5 +305,35 @@ class NpcFleetInflaterTest {
         assertFalse(inflater.isPlayerCampaignRefit());
         assertTrue(inflater.canAddRemoveHullmodInPlayerCampaignRefit(FLUX_COIL_ADJUNCT));
         assertNull(inflater.getAvailableHullmods());
+    }
+
+    @Test
+    void aPlannedFleetsShipTakesItsSlotsRoleJobAndSafetyOverridesAndKeepsTheSlotOnItsFit() throws Exception {
+        TestCsv.serve(game.settings(), NpcJobs.JOB_COLUMN, NpcJobs.DATA_PATH, new JSONArray("[{\"job\": \"line\", \"burst\": \"0.25\"}]"));
+        NpcJobs.load();
+        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"planned_default\", \"slot\": \"brawlers\", \"share\": \"rest\","
+                + " \"main\": \"ballistic\", \"range\": \"close\", \"role\": \"brawler\", \"job\": \"line\", \"safety_overrides\": \"1\"}]"));
+        ShipHullSpecAPI hull = mirroredHull();
+        FleetMemberAPI member = member("m1", template(hull));
+        CampaignFleetAPI fleet = TestFleet.fleet().faction("planned").members(member).build();
+        AutofittingInflater inflater = new AutofittingInflater(fitted -> unevenFit(hull));
+
+        inflater.inflate(fleet);
+
+        assertEquals("brawler", NpcFitRoles.stored(fleet.getMemoryWithoutUpdate(), member));
+        assertEquals(NpcShipJobs.LINE, NpcShipJobs.stored(fleet.getMemoryWithoutUpdate(), member));
+        assertTrue(inflater.fitOf("m1").safetyOverrides);
+        assertEquals("brawlers", NpcShipSlot.of(member).id());
+        assertEquals("planned_default", NpcShipSlot.planIdOf(member.getVariant()));
+    }
+
+    @Test
+    void aFleetWithoutAPlanLeavesItsShipsUnslotted() {
+        ShipHullSpecAPI hull = mirroredHull();
+        FleetMemberAPI member = member("m1", template(hull));
+
+        new AutofittingInflater(fitted -> unevenFit(hull)).inflate(TestFleet.of(member));
+
+        assertNull(NpcShipSlot.of(member));
     }
 }

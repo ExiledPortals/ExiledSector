@@ -34,7 +34,7 @@ final class NpcPointDefenseCheck implements NpcAuditCheck {
     public List<NpcAuditRepair> repairsFor(NpcAuditedFleet fleet, Random random) {
         List<NpcAuditRepair> repairs = new ArrayList<>();
         fleet.ships().stream()
-                .filter(ship -> ship.repairable() && mayBecomeEscort(ship))
+                .filter(ship -> ship.repairable() && !ship.slotted() && mayBecomeEscort(ship))
                 .sorted(Comparator.comparingInt(NpcAuditShip::sizeRank).thenComparingDouble(ship -> ship.armament().pointDefense()))
                 .forEach(ship -> repairs.add(NpcAuditRepair.job(ship.memberId(), NpcShipJobs.ESCORT)));
         repairs.addAll(weaponRepairs(fleet, ID));

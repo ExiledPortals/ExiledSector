@@ -19,7 +19,7 @@ public record NpcBuildRequest(ShipProfile profile, String designType, NpcHullMod
                               List<Map<String, Float>> focusSources, List<String> grantedNodeIds, NpcWeaponShare weaponShare,
                               Map<String, Float> roleBias, String personality, NpcHullFrame hullFrame,
                               List<String> fittedWeaponIds, NpcBuildQuality buildQuality, String fitRoleId, String jobId,
-                              NpcEliteModifiers eliteModifiers) {
+                              NpcEliteModifiers eliteModifiers, boolean slotDecidesSafetyOverrides) {
 
     private static final Predicate<SkillType> NOTHING_LOCKED = type -> false;
 
@@ -41,27 +41,27 @@ public record NpcBuildRequest(ShipProfile profile, String designType, NpcHullMod
                            int nodeCount, Predicate<SkillType> lockedTypes, String hullId,
                            List<Map<String, Float>> focusSources, List<String> grantedNodeIds) {
         this(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId, focusSources,
-                grantedNodeIds, null, null, null, null, null, null, null, null, null);
+                grantedNodeIds, null, null, null, null, null, null, null, null, null, false);
     }
 
     public NpcBuildRequest withFleetBuild(NpcWeaponShare fittedWeaponShare, Map<String, Float> fleetRoleBias) {
         return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId,
-                focusSources, grantedNodeIds, fittedWeaponShare, fleetRoleBias, personality, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers);
+                focusSources, grantedNodeIds, fittedWeaponShare, fleetRoleBias, personality, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers, slotDecidesSafetyOverrides);
     }
 
     public NpcBuildRequest withPersonality(String personalityId) {
         return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personalityId, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personalityId, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers, slotDecidesSafetyOverrides);
     }
 
     public NpcBuildRequest withFittedWeapons(List<String> weaponIds, NpcBuildQuality fleetQuality) {
         return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, weaponIds, fleetQuality, fitRoleId, jobId, eliteModifiers);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, weaponIds, fleetQuality, fitRoleId, jobId, eliteModifiers, slotDecidesSafetyOverrides);
     }
 
     public NpcBuildRequest withShipFit(String shipFitRoleId, String shipJobId) {
         return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, fittedWeaponIds, buildQuality, shipFitRoleId, shipJobId, eliteModifiers);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, fittedWeaponIds, buildQuality, shipFitRoleId, shipJobId, eliteModifiers, slotDecidesSafetyOverrides);
     }
 
     public NpcBuildRequest withMoreGrants(List<String> moreGrantedNodeIds) {
@@ -71,17 +71,22 @@ public record NpcBuildRequest(ShipProfile profile, String designType, NpcHullMod
         List<String> allGranted = new ArrayList<>(grantedNodeIds);
         allGranted.addAll(moreGrantedNodeIds);
         return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId,
-                focusSources, allGranted, weaponShare, roleBias, personality, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers);
+                focusSources, allGranted, weaponShare, roleBias, personality, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers, slotDecidesSafetyOverrides);
     }
 
     public NpcBuildRequest withEliteModifiers(NpcEliteModifiers shipEliteModifiers) {
         return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId,
                 focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId,
-                shipEliteModifiers);
+                shipEliteModifiers, slotDecidesSafetyOverrides);
+    }
+
+    public NpcBuildRequest withSlotDecidingSafetyOverrides() {
+        return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId,
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, hullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers, true);
     }
 
     public NpcBuildRequest withHullFrame(NpcHullFrame fittedHullFrame) {
         return new NpcBuildRequest(profile, designType, hullMods, freedOp, nodeCount, lockedTypes, hullId,
-                focusSources, grantedNodeIds, weaponShare, roleBias, personality, fittedHullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers);
+                focusSources, grantedNodeIds, weaponShare, roleBias, personality, fittedHullFrame, fittedWeaponIds, buildQuality, fitRoleId, jobId, eliteModifiers, slotDecidesSafetyOverrides);
     }
 }

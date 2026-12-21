@@ -180,7 +180,7 @@ class NpcArmamentRulesTest {
     void aFrigateWithTwoOrFewerAntiShipGunsOnlyNeedsFluxPressure() {
         ballisticLine();
         NpcArmamentRules frigate = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "line", NpcWeaponRange.UNMODIFIED,
-                new NpcArmamentRules.ShipFacts(true, false));
+                new NpcArmamentRules.ShipFacts(true, false, false));
 
         assertEquals(Set.of(), frigate.mixMissing(List.of(autocannon, autocannon, pointDefense, missile)));
         assertEquals(Set.of(NpcWeaponAxis.ARMOUR_CRACKING), frigate.mixMissing(List.of(autocannon, autocannon, autocannon)));
@@ -190,7 +190,7 @@ class NpcArmamentRulesTest {
     void aShipWhoseBombersCrackArmourOnlyNeedsFluxPressure() {
         ballisticLine();
         NpcArmamentRules bomberCarrier = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "line", NpcWeaponRange.UNMODIFIED,
-                new NpcArmamentRules.ShipFacts(false, true));
+                new NpcArmamentRules.ShipFacts(false, true, true));
 
         assertEquals(Set.of(), bomberCarrier.mixMissing(List.of(autocannon, autocannon, autocannon)));
         assertEquals(Set.of(NpcWeaponAxis.SHIELD_PRESSURE), bomberCarrier.mixMissing(List.of(mauler, mauler)));
@@ -262,5 +262,74 @@ class NpcArmamentRulesTest {
 
         assertTrue(NpcArmamentRules.NONE.keeps(List.of(needler, mortar), List.of(shortKinetic, laser)));
         assertEquals(Set.of(), NpcArmamentRules.NONE.broken(List.of(shortKinetic, needler, laser)));
+    }
+
+    @Test
+    void aBeamSlotCountsSustainedBeamFireAsFluxPressureAndNeedsNoArmourCrackingWithoutAFinisher() {
+        WeaponSpecAPI graviton = NpcSampleWeapons.gravitonBeam();
+        game.weapons(autocannon, mauler, laser, graviton);
+        NpcSlotArmament beamAnchor = new NpcSlotArmament(Set.of(NpcWeaponFamily.BEAM, NpcWeaponFamily.MISSILE), Set.of(NpcWeaponFamily.BEAM),
+                Set.of(), 0f, Float.MAX_VALUE);
+        NpcArmamentRules rules = NpcArmamentRules.forSlot(Set.of(NpcWeaponFamily.BEAM), beamAnchor, NpcWeaponRange.UNMODIFIED,
+                NpcArmamentRules.ShipFacts.GUNSHIP);
+
+        assertTrue(rules.needsDamageMix());
+        assertEquals(Set.of(), rules.mixMissing(List.of(graviton, graviton)));
+        assertEquals(Set.of(NpcWeaponAxis.SHIELD_PRESSURE), rules.mixMissing(List.of(mauler, mauler)));
+    }
+
+    @Test
+    void aSlotNeedsArmourCrackingOnlyFromItsFinisherGroups() {
+        ballisticLine();
+        NpcSlotArmament ballisticFinisher = new NpcSlotArmament(Set.of(NpcWeaponFamily.BALLISTIC), Set.of(NpcWeaponFamily.BALLISTIC),
+                Set.of(NpcWeaponFamily.BALLISTIC), 0f, Float.MAX_VALUE);
+        NpcArmamentRules rules = NpcArmamentRules.forSlot(Set.of(NpcWeaponFamily.BALLISTIC), ballisticFinisher, NpcWeaponRange.UNMODIFIED,
+                NpcArmamentRules.ShipFacts.GUNSHIP);
+
+        assertEquals(Set.of(NpcWeaponAxis.ARMOUR_CRACKING), rules.mixMissing(List.of(autocannon, autocannon, autocannon)));
+        assertEquals(Set.of(), rules.mixMissing(List.of(autocannon, mauler)));
+    }
+
+    @Test
+    void aCarrierSlotWhoseWingsAreItsPressureNeedsNoGunPressure() {
+        ballisticLine();
+        NpcSlotArmament carrier = new NpcSlotArmament(Set.of(NpcWeaponFamily.STRIKECRAFT, NpcWeaponFamily.BALLISTIC),
+                Set.of(NpcWeaponFamily.STRIKECRAFT), Set.of(), 0f, Float.MAX_VALUE);
+
+        NpcArmamentRules withWings = NpcArmamentRules.forSlot(Set.of(NpcWeaponFamily.STRIKECRAFT), carrier, NpcWeaponRange.UNMODIFIED,
+                new NpcArmamentRules.ShipFacts(false, true, false));
+        NpcArmamentRules withoutWings = NpcArmamentRules.forSlot(Set.of(NpcWeaponFamily.STRIKECRAFT), carrier, NpcWeaponRange.UNMODIFIED,
+                NpcArmamentRules.ShipFacts.GUNSHIP);
+
+        assertFalse(withWings.needsDamageMix());
+        assertTrue(withoutWings.needsDamageMix());
+    }
+
+    @Test
+    void gunsOutsideTheSlotsGroupsAreOffSlotAndASwapMayNotAddMoreOfThem() {
+        ballisticLine();
+        NpcSlotArmament ballisticOnly = new NpcSlotArmament(Set.of(NpcWeaponFamily.BALLISTIC), Set.of(), Set.of(), 0f, Float.MAX_VALUE);
+        NpcArmamentRules rules = NpcArmamentRules.forSlot(Set.of(NpcWeaponFamily.BALLISTIC), ballisticOnly, NpcWeaponRange.UNMODIFIED,
+                NpcArmamentRules.ShipFacts.GUNSHIP);
+
+        assertTrue(rules.isOffSlot(laser));
+        assertFalse(rules.isOffSlot(autocannon));
+        assertFalse(rules.isOffSlot(pointDefense));
+        assertEquals(NpcWeaponShare.mountWeight(laser.getSize()), rules.offSlotWeight(List.of(autocannon, laser, pointDefense)));
+        assertFalse(rules.keeps(List.of(autocannon, autocannon), List.of(autocannon, laser)));
+        assertTrue(rules.keeps(List.of(autocannon, laser), List.of(autocannon, autocannon)));
+        assertTrue(NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), null, NpcWeaponRange.UNMODIFIED).keepsSlotGroups(List.of(autocannon),
+                List.of(laser)));
+    }
+
+    @Test
+    void theRangeAnchorStaysInsideTheSlotsRangeBand() {
+        ballisticLine();
+        NpcSlotArmament longRange = new NpcSlotArmament(Set.of(NpcWeaponFamily.BALLISTIC), Set.of(), Set.of(), 900f, Float.MAX_VALUE);
+        NpcArmamentRules rules = NpcArmamentRules.forSlot(Set.of(NpcWeaponFamily.BALLISTIC), longRange, NpcWeaponRange.UNMODIFIED,
+                NpcArmamentRules.ShipFacts.GUNSHIP);
+
+        assertEquals(900f, rules.anchor(List.of(autocannon, autocannon)), 0.01f);
+        assertEquals(0f, rules.anchor(List.of()));
     }
 }

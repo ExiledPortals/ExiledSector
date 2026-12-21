@@ -11,14 +11,12 @@ import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
-import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
-import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponTags;
-import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -53,8 +51,7 @@ record NpcCohesionFacts(String jobId, List<Set<String>> chargedNodeTags, List<St
         List<WeaponSpecAPI> fitted = NpcArmamentRules.fittedWeapons(variant);
         Set<String> loadout = loadoutOf(variant, fitted);
         String jobId = NpcShipJobs.stored(fleetMemory, member);
-        NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(variant), NpcHullFrame.of(member, ShipProfile.of(member)));
-        NpcArmamentRules rules = NpcFluxBalance.armamentRulesOf(member, focus.focusFamilies(), jobId);
+        NpcArmamentRules rules = NpcFluxBalance.armamentRulesOf(member, NpcShipSlot.focusFamiliesOf(member, variant), jobId);
         List<Set<String>> chargedNodeTags = new ArrayList<>();
         List<String> wasteReasons = new ArrayList<>();
         List<Set<String>> auraNeeds = new ArrayList<>();
