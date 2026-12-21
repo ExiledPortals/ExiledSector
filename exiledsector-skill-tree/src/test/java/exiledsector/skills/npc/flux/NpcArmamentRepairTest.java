@@ -108,30 +108,29 @@ class NpcArmamentRepairTest {
     }
 
     @Test
-    void anAnchorWhoseOnlyArmourCrackersAreMissilesTakesAHullFinishingGun() {
+    void anAnchorWhoseArmourCrackersAreMissilesKeepsItsFit() {
         ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, weapons.autocannon, BALLISTIC_SECOND, weapons.autocannon,
                 HYBRID_FIRST, heavyMissile, HYBRID_SECOND, heavyMissile));
 
         Set<NpcArmamentRules.Rule> broken = repair(variant, "anchor", weapons.autocannon, weapons.heavyMauler);
 
         assertEquals(Set.of(), broken);
-        assertTrue(NpcArmamentRules.fittedWeapons(variant).contains(weapons.heavyMauler), NpcArmamentRules.fittedWeapons(variant).toString());
+        assertEquals(List.of(weapons.autocannon, weapons.autocannon, heavyMissile, heavyMissile), NpcArmamentRules.fittedWeapons(variant));
     }
 
     @Test
-    void anEscortWithOnlyShieldPressureTakesAHullFinisher() {
+    void anEscortWithShieldPressureNeedsNoArmourCracker() {
         ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, weapons.autocannon, BALLISTIC_SECOND, weapons.autocannon,
                 HYBRID_FIRST, weapons.pointDefenseLaser));
 
         Set<NpcArmamentRules.Rule> broken = repair(variant, "escort", weapons.autocannon, weapons.heavyMauler);
 
         assertEquals(Set.of(), broken);
-        assertTrue(NpcArmamentRules.fittedWeapons(variant).contains(weapons.heavyMauler), NpcArmamentRules.fittedWeapons(variant).toString());
-        assertTrue(NpcArmamentRules.fittedWeapons(variant).contains(weapons.pointDefenseLaser), NpcArmamentRules.fittedWeapons(variant).toString());
+        assertEquals(List.of(weapons.autocannon, weapons.autocannon, weapons.pointDefenseLaser), NpcArmamentRules.fittedWeapons(variant));
     }
 
     @Test
-    void aHullFinisherOutsideTheRangeWindowIsFittedEvenThoughItWidensTheRangeSpread() {
+    void anArmourCrackerOutsideTheRangeWindowIsFittedEvenThoughItWidensTheRangeSpread() {
         ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, weapons.autocannon, BALLISTIC_SECOND, weapons.autocannon));
 
         Set<NpcArmamentRules.Rule> broken = repair(variant, "anchor", weapons.autocannon, shortMortar);
@@ -153,13 +152,23 @@ class NpcArmamentRepairTest {
 
     @Test
     void offFocusGunsGiveWayToFocusGunsUntilTheMainFamilyHoldsItsShare() {
-        ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, weapons.heavyMauler, HYBRID_FIRST, weapons.tacticalBeam,
+        ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, weapons.autocannon, HYBRID_FIRST, weapons.tacticalBeam,
                 HYBRID_SECOND, weapons.tacticalBeam));
 
-        Set<NpcArmamentRules.Rule> broken = repair(variant, "escort", weapons.heavyMauler, weapons.tacticalBeam);
+        Set<NpcArmamentRules.Rule> broken = repair(variant, "escort", weapons.autocannon, weapons.tacticalBeam);
 
         assertEquals(Set.of(), broken);
-        assertTrue(NpcArmamentRules.fittedWeapons(variant).stream().filter(weapon -> weapon == weapons.heavyMauler).count() >= 2,
+        assertTrue(NpcArmamentRules.fittedWeapons(variant).stream().filter(weapon -> weapon == weapons.autocannon).count() >= 2,
                 NpcArmamentRules.fittedWeapons(variant).toString());
+    }
+
+    @Test
+    void aLineShipThatCannotCarryBothKeepsFluxPressureOverArmourCracking() {
+        ShipVariantAPI variant = ship(Map.of(BALLISTIC_FIRST, shortMortar));
+
+        Set<NpcArmamentRules.Rule> broken = repair(variant, "line", weapons.autocannon, shortMortar);
+
+        assertEquals(Set.of(NpcArmamentRules.Rule.DAMAGE_MIX), broken);
+        assertEquals(List.of(weapons.autocannon), NpcArmamentRules.fittedWeapons(variant));
     }
 }

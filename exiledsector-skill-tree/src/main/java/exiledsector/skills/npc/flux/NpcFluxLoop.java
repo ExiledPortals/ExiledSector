@@ -51,6 +51,10 @@ final class NpcFluxLoop {
         }
     }
 
+    private interface RuleCheck {
+        boolean keeps(List<WeaponSpecAPI> before, List<WeaponSpecAPI> after);
+    }
+
     record Setup(NpcFluxJudge judge, NpcFluxMeter meter, NpcFluxBand band, NpcOrdnance ordnance, List<WeaponSpecAPI> palette,
                  boolean capacitorsFirst, int reservedOp, Set<String> protectedSlotIds, NpcArmamentRules armamentRules) {
 
@@ -183,6 +187,11 @@ final class NpcFluxLoop {
     }
 
     private boolean lightenOne(List<Reading> candidates) {
+        return lightenOne(candidates, armamentRules::keeps)
+                || armamentRules.needsDamageMix() && lightenOne(candidates, armamentRules::keepsAllButArmourCracking);
+    }
+
+    private boolean lightenOne(List<Reading> candidates, RuleCheck ruleCheck) {
         List<Reading> removalOrder = new ArrayList<>(candidates);
         removalOrder.sort(REMOVAL_ORDER);
         List<WeaponSpecAPI> fitted = fittedForRules();
@@ -191,8 +200,9 @@ final class NpcFluxLoop {
                 continue;
             }
             boolean clearOnly = judge.clearsStrays() && candidate.standing() == NpcFluxStanding.STRAY;
-            WeaponSpecAPI replacement = clearOnly ? null : replacementFor(candidate, fitted);
-            if (keepsFocus(candidate, replacement) && keepsMountWeight(candidate, replacement) && keepsRules(fitted, candidate, replacement)) {
+            WeaponSpecAPI replacement = clearOnly ? null : replacementFor(candidate, fitted, ruleCheck);
+            if (keepsFocus(candidate, replacement) && keepsMountWeight(candidate, replacement)
+                    && keepsRules(fitted, candidate, replacement, ruleCheck)) {
                 refit(candidate, replacement);
                 return true;
             }
@@ -209,10 +219,10 @@ final class NpcFluxLoop {
     }
 
     WeaponSpecAPI replacementFor(Reading candidate) {
-        return replacementFor(candidate, fittedForRules());
+        return replacementFor(candidate, fittedForRules(), armamentRules::keeps);
     }
 
-    private WeaponSpecAPI replacementFor(Reading candidate, List<WeaponSpecAPI> fitted) {
+    private WeaponSpecAPI replacementFor(Reading candidate, List<WeaponSpecAPI> fitted, RuleCheck ruleCheck) {
         NpcWeaponFamily family = sharedFamily(candidate.weapons());
         if (family == null) {
             return null;
@@ -231,7 +241,7 @@ final class NpcFluxLoop {
             float flux = meter.fluxPerSecond(offered);
             float cost = ordnance.weaponCost(offered, variant);
             if (!Float.isFinite(flux) || cost * mounts >= candidate.cost() || flux * mounts >= candidate.flux() || !fitsEverySlot(candidate.unit(), offered)
-                    || !keepsRules(fitted, candidate, offered)) {
+                    || !keepsRules(fitted, candidate, offered, ruleCheck)) {
                 continue;
             }
             float valuePerFlux = flux > 0f ? judge.valueOf(offered) / flux : Float.MAX_VALUE;
@@ -280,11 +290,11 @@ final class NpcFluxLoop {
         return armamentRules == NpcArmamentRules.NONE ? List.of() : NpcArmamentRules.fittedWeapons(variant);
     }
 
-    private boolean keepsRules(Reading candidate, WeaponSpecAPI replacement) {
-        return keepsRules(fittedForRules(), candidate, replacement);
+    private boolean keepsRulesWithout(Reading candidate, RuleCheck ruleCheck) {
+        return keepsRules(fittedForRules(), candidate, null, ruleCheck);
     }
 
-    private boolean keepsRules(List<WeaponSpecAPI> before, Reading candidate, WeaponSpecAPI replacement) {
+    private boolean keepsRules(List<WeaponSpecAPI> before, Reading candidate, WeaponSpecAPI replacement, RuleCheck ruleCheck) {
         if (armamentRules == NpcArmamentRules.NONE) {
             return true;
         }
@@ -293,7 +303,7 @@ final class NpcFluxLoop {
         if (replacement != null) {
             candidate.weapons().forEach(weapon -> after.add(replacement));
         }
-        return armamentRules.keeps(before, after);
+        return ruleCheck.keeps(before, after);
     }
 
     private boolean keepsMountWeight(Reading candidate, WeaponSpecAPI replacement) {
@@ -447,7 +457,9 @@ final class NpcFluxLoop {
 
     private void trimToOrdnance() {
         spendSpareOrdnance();
-        removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsArmed(reading) && keepsRules(reading, null));
+        removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsArmed(reading) && keepsRulesWithout(reading, armamentRules::keeps));
+        removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsArmed(reading)
+                && keepsRulesWithout(reading, armamentRules::keepsAllButArmourCracking));
         removeWhile(() -> spareOp() < 0, reading -> !isProtected(reading) && keepsArmed(reading));
         removeWhile(this::overHullOrdnance, reading -> !inProtectedSlot(reading) && keepsArmed(reading));
         removeWhile(this::overHullOrdnance, this::keepsArmed);

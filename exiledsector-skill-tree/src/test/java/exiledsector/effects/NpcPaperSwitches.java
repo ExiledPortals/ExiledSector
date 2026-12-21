@@ -111,7 +111,7 @@ final class NpcPaperSwitches implements AutoCloseable {
                 member.updateStats();
                 range = NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant());
             }
-            NpcArmamentRules rules = NpcArmamentRules.of(focusFamilies, jobId, range);
+            NpcArmamentRules rules = NpcArmamentRules.of(focusFamilies, jobId, range, NpcArmamentRules.ShipFacts.of(member));
             if (!off.contains(NpcPaperFleets.Switch.RANGE_SPREAD) && !off.contains(NpcPaperFleets.Switch.MAIN_FAMILY)) {
                 return rules;
             }

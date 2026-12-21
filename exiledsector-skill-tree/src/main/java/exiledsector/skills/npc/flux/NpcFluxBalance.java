@@ -8,14 +8,11 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
-import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
-import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcOpCostStats;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.npc.weapon.NpcWeaponRange;
-import exiledsector.skills.tags.ShipProfile;
 
 import java.util.Map;
 import java.util.Set;
@@ -125,16 +122,12 @@ public final class NpcFluxBalance {
     }
 
     public static NpcArmamentRules armamentRulesOf(FleetMemberAPI member, Set<NpcWeaponFamily> focusFamilies, String jobId) {
-        String armamentJobId = carriesFighters(member) ? NpcShipJobs.PURE_CARRIER : jobId;
+        NpcArmamentRules.ShipFacts ship = NpcArmamentRules.ShipFacts.of(member);
         if (member.getStats() == null || member.getVariant() == null) {
-            return NpcArmamentRules.of(focusFamilies, armamentJobId, NpcWeaponRange.UNMODIFIED);
+            return NpcArmamentRules.of(focusFamilies, jobId, NpcWeaponRange.UNMODIFIED, ship);
         }
         member.updateStats();
-        return NpcArmamentRules.of(focusFamilies, armamentJobId, NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant()));
-    }
-
-    private static boolean carriesFighters(FleetMemberAPI member) {
-        return member.getHullSpec() != null && NpcHullFrame.of(member, ShipProfile.of(member)).carrierBays() > 0;
+        return NpcArmamentRules.of(focusFamilies, jobId, NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant()), ship);
     }
 
     static int balance(FleetMemberAPI member, NpcFluxBaseline baseline, NpcFluxImprint imprint, NpcFluxFit fit, int reservedOp) {

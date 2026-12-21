@@ -73,22 +73,30 @@ final class NpcArmamentRepair {
     }
 
     private void repairMix() {
-        for (NpcWeaponAxis missingAxis : rules.mixMissing(NpcArmamentRules.fittedWeapons(variant))) {
-            if (!rules.mixMissing(NpcArmamentRules.fittedWeapons(variant)).contains(missingAxis)) {
+        for (NpcWeaponAxis axis : NpcArmamentRules.DAMAGE_MIX_AXES_BY_PRIORITY) {
+            if (!rules.mixMissing(NpcArmamentRules.fittedWeapons(variant)).contains(axis)) {
                 continue;
             }
-            float anchor = rules.anchor(NpcArmamentRules.fittedWeapons(variant));
-            List<WeaponSpecAPI> offered = new ArrayList<>(offeredFor(null, weapon -> NpcArmamentRules.mixAxesOf(weapon).contains(missingAxis)));
-            offered.sort(Comparator.comparing((WeaponSpecAPI weapon) -> !rules.inWindow(weapon, anchor)));
-            List<NpcFluxUnit> pointDefenseLast = unitsByLeastValue(unit -> !carriesPointDefense(unit));
-            pointDefenseLast.addAll(unitsByLeastValue(this::carriesPointDefense));
-            for (NpcFluxUnit unit : pointDefenseLast) {
-                List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> fitsEverySlot(unit, weapon)).toList();
-                if (replaceWithFirst(unit, fitting, (before, after) -> rules.keepsMix(before, after) && !rules.mixMissing(after).contains(missingAxis))) {
-                    break;
-                }
+            boolean filled = fillMixAxis(axis, rules::keepsMix);
+            if (!filled && axis == NpcWeaponAxis.SHIELD_PRESSURE) {
+                fillMixAxis(axis, rules::keepsFluxPressure);
             }
         }
+    }
+
+    private boolean fillMixAxis(NpcWeaponAxis missingAxis, FitCheck keepsOtherAxes) {
+        float anchor = rules.anchor(NpcArmamentRules.fittedWeapons(variant));
+        List<WeaponSpecAPI> offered = new ArrayList<>(offeredFor(null, weapon -> NpcArmamentRules.mixAxesOf(weapon).contains(missingAxis)));
+        offered.sort(Comparator.comparing((WeaponSpecAPI weapon) -> !rules.inWindow(weapon, anchor)));
+        List<NpcFluxUnit> pointDefenseLast = unitsByLeastValue(unit -> !carriesPointDefense(unit));
+        pointDefenseLast.addAll(unitsByLeastValue(this::carriesPointDefense));
+        for (NpcFluxUnit unit : pointDefenseLast) {
+            List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> fitsEverySlot(unit, weapon)).toList();
+            if (replaceWithFirst(unit, fitting, (before, after) -> keepsOtherAxes.holds(before, after) && !rules.mixMissing(after).contains(missingAxis))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void repairFocus() {
