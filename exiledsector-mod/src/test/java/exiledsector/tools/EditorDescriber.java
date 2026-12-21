@@ -49,6 +49,10 @@ import java.util.Map;
 
 public final class EditorDescriber {
 
+    static final String UNKNOWN_REQUEST = "Unknown request: press Refresh tooltip code";
+    private static final String MODIFIER_LINES_KEY = "modifierLines";
+    private static final String ATLAS_TYPES_KEY = "atlasTypes";
+    private static final String TYPES_KEY = "types";
     private String registeredTypesText;
     private final Map<String, String> registeredTableTexts = new HashMap<>();
     private final EditorBuildPlanFacts buildPlanFacts = new EditorBuildPlanFacts();
@@ -89,16 +93,19 @@ public final class EditorDescriber {
         if (slotExamplesRequest != null) {
             return afterSkillDataReload(sampleFleets.slotExamples(slotExamplesRequest));
         }
+        JSONArray modifierLines = request.optJSONArray(MODIFIER_LINES_KEY);
+        JSONObject atlasTypes = request.optJSONObject(ATLAS_TYPES_KEY);
+        if (modifierLines == null && atlasTypes == null && !request.has(TYPES_KEY)) {
+            return new JSONObject().put("error", UNKNOWN_REQUEST);
+        }
         registerTables();
-        JSONArray modifierLines = request.optJSONArray("modifierLines");
         if (modifierLines != null) {
             return describeModifierLines(modifierLines);
         }
-        JSONObject atlasTypes = request.optJSONObject("atlasTypes");
         if (atlasTypes != null) {
             return describeEveryAtlasType(atlasTypes);
         }
-        registerTypes(request.getJSONObject("types"));
+        registerTypes(request.getJSONObject(TYPES_KEY));
         JSONArray hullSizes = request.optJSONArray("hullSizes");
         if (hullSizes != null) {
             return describeEveryType(hullSizes);

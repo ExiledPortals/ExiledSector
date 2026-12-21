@@ -219,4 +219,11 @@ class EditorDescriberTest {
         assertTrue(new JSONObject(describer.respond(request(savedTypes, "no_such_type", null).toString())).has("error"));
         assertTrue(new JSONObject(describer.respond("not json")).has("error"));
     }
+
+    @Test
+    void aRequestTheHelperDoesNotKnowAsksForARefreshInsteadOfFailingOnTypes() throws Exception {
+        JSONObject response = new JSONObject(new EditorDescriber().respond(new JSONObject().put("someNewRequest", new JSONObject()).toString()));
+
+        assertEquals(EditorDescriber.UNKNOWN_REQUEST, response.getString("error"));
+    }
 }
