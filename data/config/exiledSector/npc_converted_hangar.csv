@@ -1,0 +1,4 @@
+hull_size,wing_op_cap,chance_per_lean,note
+DESTROYER,6,0.1,"An NPC ship with no fighter bays of its own may convert its hangar into one fighter bay before the autofit fits it, when its fleet leans toward strikecraft: the strikecraft weight of the fleet faction in npc_faction_focus.csv or of the fleet theme tree_focus in npc_fleet_themes.csv, whichever is higher. The chance is chance_per_lean times how far that weight is above 1, so a fleet with no strikecraft lean never converts. The converted bay takes a wing costing at most wing_op_cap ordnance points, so the guns keep most of the ship; a wing over the cap is swapped for the dearest cheaper wing of the same role the faction knows, else any cheaper known wing, else the ship keeps its hangar. Hull sizes not listed never convert. Values are placeholders"
+CRUISER,10,0.15,
+CAPITAL_SHIP,15,0.15,

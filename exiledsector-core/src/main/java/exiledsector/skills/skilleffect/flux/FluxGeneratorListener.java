@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.flux;
 
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 
@@ -22,6 +23,9 @@ final class FluxGeneratorListener extends ShipCombatListener implements Advancea
         FluxTrackerAPI flux = ownerShip.getFluxTracker();
         float fluxCap = flux.getMaxFlux() * Math.min(1f, magnitude(FLUX_LEVEL_PERCENT_KEY) / 100f);
         float currentFlux = flux.getCurrFlux();
+        if (currentFlux <= fluxCap && ownerShip.getShipAI() != null) {
+            ownerShip.blockCommandForOneFrame(ShipCommand.VENT_FLUX);
+        }
         if (flux.isVenting() || currentFlux >= fluxCap) {
             return;
         }

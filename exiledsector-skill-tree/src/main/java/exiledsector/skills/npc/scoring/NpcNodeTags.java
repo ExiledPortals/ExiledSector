@@ -31,6 +31,7 @@ public final class NpcNodeTags {
     public static final List<String> VOCABULARY = List.of(
             "close_range", "long_range", "burst", "sustained_fire", "flux_pressure", "anti_fighter", "tank");
     public static final List<Float> POWER_SCALE = List.of(0.6f, 1f, 1.6f);
+    public static final List<String> LAYER_VOCABULARY = List.of("shield", "armour", "phase");
     public static final float NORMAL_POWER = 1f;
     static final float MAX_WEIGHT = 1f;
     private static final String TYPE_COLUMN = "type";
@@ -39,6 +40,7 @@ public final class NpcNodeTags {
     private static final String FIRST_COLUMN = "first";
     private static final String REQUIRES_COLUMN = "requires";
     private static final String POWER_COLUMN = "power";
+    private static final String LAYERS_COLUMN = "layers";
     private static final String ALWAYS_NEVER = "true";
     private static final String ALL_OF_SEPARATOR = "\\+";
     private static final float DEFAULT_WEIGHT = 1f;
@@ -47,8 +49,8 @@ public final class NpcNodeTags {
 
     private record Loaded(Map<String, Map<String, Float>> tagsByType, Set<String> neverTakenTypeIds,
                           Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType, Map<String, List<Set<NpcRoleFact>>> firstFactsByType,
-                          Map<String, Set<String>> requiredAxisIdsByType, Map<String, Float> powerByType) {
-        static final Loaded EMPTY = new Loaded(Map.of(), Set.of(), Map.of(), Map.of(), Map.of(), Map.of());
+                          Map<String, Set<String>> requiredAxisIdsByType, Map<String, Float> powerByType, Map<String, Set<String>> layersByType) {
+        static final Loaded EMPTY = new Loaded(Map.of(), Set.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     private NpcNodeTags() {
@@ -65,6 +67,7 @@ public final class NpcNodeTags {
         Map<String, List<Set<NpcRoleFact>>> firstFactsByType = new HashMap<>();
         Map<String, Set<String>> requiredAxisIdsByType = new HashMap<>();
         Map<String, Float> powerByType = new HashMap<>();
+        Map<String, Set<String>> layersByType = new HashMap<>();
         CsvRows.forEachIdRow(rows, TYPE_COLUMN, (typeId, row) -> {
             Map<String, Float> tags = parseTags(typeId, ModCsv.text(row, TAGS_COLUMN));
             if (!tags.isEmpty()) {
@@ -92,9 +95,27 @@ public final class NpcNodeTags {
             if (power != null) {
                 powerByType.put(typeId, power);
             }
+            Set<String> layers = parseLayers(typeId, ModCsv.text(row, LAYERS_COLUMN));
+            if (!layers.isEmpty()) {
+                layersByType.put(typeId, layers);
+            }
         });
         return new Loaded(Map.copyOf(tagsByType), Set.copyOf(neverTakenTypeIds), Map.copyOf(neverTakenFactsByType),
-                Map.copyOf(firstFactsByType), Map.copyOf(requiredAxisIdsByType), Map.copyOf(powerByType));
+                Map.copyOf(firstFactsByType), Map.copyOf(requiredAxisIdsByType), Map.copyOf(powerByType), Map.copyOf(layersByType));
+    }
+
+    static Set<String> parseLayers(String typeId, String layersText) {
+        Set<String> layers = new TreeSet<>();
+        for (String layer : layersText.isEmpty() ? new String[0] : layersText.split(ALL_OF_SEPARATOR)) {
+            String trimmed = layer.trim();
+            if (LAYER_VOCABULARY.contains(trimmed)) {
+                layers.add(trimmed);
+            } else {
+                LOG.warn("Ignoring layer '" + trimmed + "' for " + typeId + " in " + DATA_PATH + ": expected layers from " + LAYER_VOCABULARY
+                        + " joined by +");
+            }
+        }
+        return Collections.unmodifiableSet(layers);
     }
 
     public static Float parsePower(String typeId, String powerText) {
@@ -141,6 +162,10 @@ public final class NpcNodeTags {
 
     public static boolean takenFirstBy(SkillType type, ShipProfile profile, NpcWeaponShare weaponShare) {
         return type != null && anyHolds(LOADED.get().firstFactsByType().getOrDefault(type.getId(), List.of()), profile, weaponShare);
+    }
+
+    public static Set<String> layersOf(SkillType type) {
+        return type == null ? Set.of() : LOADED.get().layersByType().getOrDefault(type.getId(), Set.of());
     }
 
     public static Set<String> requiredAxisIds(SkillType type) {

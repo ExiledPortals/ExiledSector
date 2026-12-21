@@ -23,13 +23,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-record NpcHardRuleCheck(Set<String> unmet, boolean splitLayer, boolean mixJob, float mountFocusShare) {
+record NpcHardRuleCheck(Set<String> unmet, boolean splitLayer, boolean mixJob, float mountFocusShare, NpcMixFacts mix) {
 
     static final String TREE_FOCUS = "tree focus";
     static final String SHIELD_LAYER = "shield layer";
     static final String HARDENED_SHIELDS = "hardened shields";
     static final Set<String> TREE_FLOORS = Set.of(TREE_FOCUS, SHIELD_LAYER, HARDENED_SHIELDS);
-    static final NpcHardRuleCheck NONE = new NpcHardRuleCheck(Set.of(), false, false, 1f);
+    static final NpcHardRuleCheck NONE = new NpcHardRuleCheck(Set.of(), false, false, 1f, null);
     private static final String HARDENED_SHIELDS_TYPE_ID = "hardened_shields";
 
     static NpcHardRuleCheck of(FleetMemberAPI member, MemoryAPI fleetMemory, ShipSkillData treeData) {
@@ -44,7 +44,8 @@ record NpcHardRuleCheck(Set<String> unmet, boolean splitLayer, boolean mixJob, f
             unmet.addAll(treeFloorsUnmet(AllocatedNode.of(treeData).stream().map(AllocatedNode::effectiveType).toList(), focus,
                     shielded(variant), splitLayer));
         }
-        return new NpcHardRuleCheck(unmet, splitLayer, rules.needsDamageMix(), rules.focusShare(NpcArmamentRules.fittedWeapons(variant)));
+        return new NpcHardRuleCheck(unmet, splitLayer, rules.needsDamageMix(), rules.focusShare(NpcArmamentRules.fittedWeapons(variant)),
+                NpcMixFacts.of(member, jobId, rules));
     }
 
     private static boolean shielded(ShipVariantAPI variant) {

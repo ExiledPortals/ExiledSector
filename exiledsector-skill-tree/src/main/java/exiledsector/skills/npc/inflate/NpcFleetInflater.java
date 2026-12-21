@@ -179,6 +179,9 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         if (variant != null && variant == currVariant) {
             phaseMember = currMember;
             fittingMainHull = true;
+            if (fitsThroughWeaponStep()) {
+                weaponStep.fitConvertedHangar(currMember, variant, getAvailableFighters(), faction);
+            }
         }
     }
 

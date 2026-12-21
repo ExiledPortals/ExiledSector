@@ -10,7 +10,6 @@ import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcDefenceLayer;
 import exiledsector.skills.npc.identity.NpcLayerBalance;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
-import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.splash.NpcKindredWeapons;
@@ -96,7 +95,7 @@ final class NpcPaperSwitches implements AutoCloseable {
     }
 
     private void limitFluxBands(float limit) {
-        staticMock(NpcFluxBand.class).when(() -> NpcFluxBand.of(any(), anyBoolean(), anyBoolean(), any(), any())).thenAnswer(call -> {
+        staticMock(NpcFluxBand.class).when(() -> NpcFluxBand.of(any(), any(), anyBoolean(), any(), any())).thenAnswer(call -> {
             NpcFluxBand band = (NpcFluxBand) call.callRealMethod();
             return band.balances() ? new NpcFluxBand(limit) : band;
         });
@@ -106,13 +105,13 @@ final class NpcPaperSwitches implements AutoCloseable {
         staticMock(NpcFluxBalance.class).when(() -> NpcFluxBalance.armamentRulesOf(any(), any(), any())).thenAnswer(call -> {
             FleetMemberAPI member = call.getArgument(0);
             Set<NpcWeaponFamily> focusFamilies = call.getArgument(1);
-            String jobId = off.contains(NpcPaperFleets.Switch.DAMAGE_MIX) ? NpcShipJobs.ESCORT : call.getArgument(2);
+            String jobId = off.contains(NpcPaperFleets.Switch.DAMAGE_MIX) ? null : call.getArgument(2);
             NpcWeaponRange range = NpcWeaponRange.UNMODIFIED;
             if (member.getStats() != null && member.getVariant() != null) {
                 member.updateStats();
                 range = NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant());
             }
-            NpcArmamentRules rules = NpcArmamentRules.of(focusFamilies, jobId, range);
+            NpcArmamentRules rules = NpcArmamentRules.of(focusFamilies, jobId, range, NpcArmamentRules.ShipFacts.of(member));
             if (!off.contains(NpcPaperFleets.Switch.RANGE_SPREAD) && !off.contains(NpcPaperFleets.Switch.MAIN_FAMILY)) {
                 return rules;
             }

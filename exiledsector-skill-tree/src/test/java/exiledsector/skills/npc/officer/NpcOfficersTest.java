@@ -15,6 +15,10 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import exiledsector.TestCsv;
+import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.SkillNode;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcSupplements;
@@ -45,6 +49,7 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -103,12 +108,22 @@ class NpcOfficersTest {
     }
 
     private static NpcTreeBuild treeBuild(String roleId, boolean safetyOverrides) {
+        return treeBuild(roleId, safetyOverrides, null);
+    }
+
+    private static NpcTreeBuild treeBuild(String roleId, boolean safetyOverrides, ShipSkillData shipData) {
         NpcWeaponShare ballistics = NpcWeaponShare.of(List.of(new FittedWeapon(WeaponType.BALLISTIC, WeaponSize.MEDIUM, false, false,
                 DamageType.KINETIC), new FittedWeapon(WeaponType.BALLISTIC, WeaponSize.MEDIUM, false, false, DamageType.KINETIC)),
                 NpcWeaponShare.WingShares.NONE);
         NpcBuildIdentity identity = NpcBuildIdentity.focusOf(ballistics, new NpcHullFrame(false, false, 0, false))
                 .withRole(NpcRoles.byId(roleId), SHIELDED_CRUISER, safetyOverrides, new Random(1L), NpcSupplements.Source.NO_GAPS);
-        return new NpcTreeBuild(null, List.of(), roleId, List.of(), identity);
+        return new NpcTreeBuild(shipData, List.of(), roleId, List.of(), identity);
+    }
+
+    private static ShipSkillData withFluxGenerator() {
+        SkillNode root = TestTrees.root("root", "Root");
+        SkillNode generator = TestTrees.node("generator", TestTrees.type(NpcCaptainPersonality.FLUX_GENERATOR_TYPE_ID, SkillTier.NOTABLE).build(), "root");
+        return TestTrees.allocated(root, generator);
     }
 
     private static PersonAPI officer(String personalityId) {
@@ -169,6 +184,19 @@ class NpcOfficersTest {
 
         assertEquals(Personalities.AGGRESSIVE, steadyMember.getPersonalityOverride());
         assertEquals(Personalities.RECKLESS, boldMember.getPersonalityOverride());
+    }
+
+    @Test
+    void aFluxGeneratorBuildIsAtLeastAggressiveAndLiftsATimidOfficer() {
+        FleetMemberAPI artilleryShip = cruiser(TestPerson.defaultCaptain());
+        PersonAPI cautious = officer(Personalities.CAUTIOUS);
+        FleetMemberAPI officeredShip = cruiser(cautious);
+
+        NpcOfficers.fit(fleetOf(artilleryShip, "artillery"), artilleryShip, treeBuild("artillery", false, withFluxGenerator()));
+        NpcOfficers.fit(fleetOf(officeredShip, NpcShipJobs.LINE), officeredShip, treeBuild("bastion", false, withFluxGenerator()));
+
+        assertEquals(Personalities.AGGRESSIVE, artilleryShip.getPersonalityOverride());
+        assertEquals(Personalities.AGGRESSIVE, cautious.getPersonalityAPI().getId());
     }
 
     @Test
@@ -336,6 +364,15 @@ class NpcOfficersTest {
         assertEquals(stored, NpcOfficerFit.decode(stored.encode()));
         assertEquals(stored.forOfficer("officer-7"), NpcOfficerFit.decode(stored.forOfficer("officer-7").encode()));
         assertNull(NpcOfficerFit.decode("broken"));
+    }
+
+    @Test
+    void aFitStoredBeforeBoldnessWasRecordedTakesItsBoldnessFromSafetyOverrides() {
+        NpcOfficerFit safetyOverrides = NpcOfficerFit.decode("aggressive|brawler|CLOSE|true|||");
+        NpcOfficerFit plain = NpcOfficerFit.decode("cautious|artillery|LONG|false|||");
+
+        assertTrue(safetyOverrides.needsBoldness());
+        assertFalse(plain.needsBoldness());
     }
 
     @Test

@@ -11,25 +11,27 @@ import java.util.Set;
 import java.util.StringJoiner;
 import java.util.function.Function;
 
-public record NpcOfficerFit(String personalityId, String roleId, NpcRangeBand band, boolean safetyOverrides, Set<NpcWeaponFamily> focusFamilies,
-                            Set<NpcDefenceLayer> layers, String officerId) {
+public record NpcOfficerFit(String personalityId, String roleId, NpcRangeBand band, boolean safetyOverrides, boolean needsBoldness,
+                            Set<NpcWeaponFamily> focusFamilies, Set<NpcDefenceLayer> layers, String officerId) {
 
     static final String FIELD_SEPARATOR = "|";
     static final String LIST_SEPARATOR = ",";
     static final String OFFICER_WITHOUT_ID = "?";
-    private static final int FIELD_COUNT = 7;
+    private static final int FIELD_COUNT = 8;
+    private static final int FIELD_COUNT_BEFORE_BOLDNESS = 7;
 
     public NpcOfficerFit {
         focusFamilies = focusFamilies.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(focusFamilies));
         layers = layers.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(layers));
     }
 
-    public static NpcOfficerFit of(NpcBuildIdentity identity, String roleId, String personalityId) {
-        return new NpcOfficerFit(personalityId, roleId, identity.band(), identity.safetyOverrides(), identity.focusFamilies(), identity.layers(), null);
+    public static NpcOfficerFit of(NpcBuildIdentity identity, String roleId, String personalityId, boolean needsBoldness) {
+        return new NpcOfficerFit(personalityId, roleId, identity.band(), identity.safetyOverrides(), needsBoldness, identity.focusFamilies(),
+                identity.layers(), null);
     }
 
     NpcOfficerFit forOfficer(String captainId) {
-        return new NpcOfficerFit(personalityId, roleId, band, safetyOverrides, focusFamilies, layers, keyOf(captainId));
+        return new NpcOfficerFit(personalityId, roleId, band, safetyOverrides, needsBoldness, focusFamilies, layers, keyOf(captainId));
     }
 
     boolean fittedFor(String captainId) {
@@ -42,7 +44,7 @@ public record NpcOfficerFit(String personalityId, String roleId, NpcRangeBand ba
 
     String encode() {
         return String.join(FIELD_SEPARATOR, text(personalityId), text(roleId), band.name(), Boolean.toString(safetyOverrides),
-                joined(focusFamilies), joined(layers), text(officerId));
+                joined(focusFamilies), joined(layers), text(officerId), Boolean.toString(needsBoldness));
     }
 
     static NpcOfficerFit decode(String encoded) {
@@ -50,11 +52,13 @@ public record NpcOfficerFit(String personalityId, String roleId, NpcRangeBand ba
             return null;
         }
         String[] fields = encoded.split("\\" + FIELD_SEPARATOR, -1);
-        if (fields.length != FIELD_COUNT) {
+        if (fields.length != FIELD_COUNT && fields.length != FIELD_COUNT_BEFORE_BOLDNESS) {
             return null;
         }
         try {
-            return new NpcOfficerFit(orNull(fields[0]), orNull(fields[1]), NpcRangeBand.valueOf(fields[2]), Boolean.parseBoolean(fields[3]),
+            boolean safetyOverrides = Boolean.parseBoolean(fields[3]);
+            boolean needsBoldness = fields.length == FIELD_COUNT ? Boolean.parseBoolean(fields[7]) : safetyOverrides;
+            return new NpcOfficerFit(orNull(fields[0]), orNull(fields[1]), NpcRangeBand.valueOf(fields[2]), safetyOverrides, needsBoldness,
                     parsed(fields[4], NpcWeaponFamily.class, NpcWeaponFamily::valueOf), parsed(fields[5], NpcDefenceLayer.class, NpcDefenceLayer::valueOf),
                     orNull(fields[6]));
         } catch (IllegalArgumentException e) {

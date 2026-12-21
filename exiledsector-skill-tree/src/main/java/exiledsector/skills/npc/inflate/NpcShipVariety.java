@@ -66,11 +66,28 @@ final class NpcShipVariety {
                 continue;
             }
             Random random = NpcFleetLeveller.shipRandom(fleet, firstOfHull, VARIETY_SEED + "|" + group.key());
-            WeaponSpecAPI pick = close.get(Math.floorMod(random.nextInt(close.size()) + hullIndex, close.size()));
+            WeaponSpecAPI pick = weightedPick(close, shipFit.burstLean(), random.nextFloat(), hullIndex);
             if (!pick.getWeaponId().equals(group.fitted().getWeaponId())) {
                 NpcSlotSwap.swap(ordnance, variant, pick, group.slots());
             }
         }
+    }
+
+    static WeaponSpecAPI weightedPick(List<WeaponSpecAPI> close, NpcBurstLean burstLean, float roll, int hullIndex) {
+        float[] weights = new float[close.size()];
+        float totalWeight = 0f;
+        for (int index = 0; index < close.size(); index++) {
+            weights[index] = burstLean.weightFor(close.get(index));
+            totalWeight += weights[index];
+        }
+        float wheelPosition = (roll + (float) hullIndex / close.size()) % 1f * totalWeight;
+        for (int index = 0; index < close.size(); index++) {
+            wheelPosition -= weights[index];
+            if (wheelPosition < 0f) {
+                return close.get(index);
+            }
+        }
+        return close.get(close.size() - 1);
     }
 
     private List<WeaponSpecAPI> closeCandidates(ShipVariantAPI variant, NpcArmamentRules rules, MountGroup group, List<WeaponSpecAPI> palette,

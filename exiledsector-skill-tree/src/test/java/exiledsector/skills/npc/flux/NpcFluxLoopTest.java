@@ -9,9 +9,11 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
+import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.weapon.NpcJobs;
+import exiledsector.skills.npc.weapon.NpcWeaponAxis;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
@@ -37,6 +39,8 @@ class NpcFluxLoopTest {
     private static final String LINE_JOB = "line";
     private static final float DISSIPATION_PER_VENT = 10f;
     private static final float STEADY_BAND = 1.2f;
+    private static final float FLUX_PER_CAPACITOR = 200f;
+    private static final NpcPhaseCloak CLOAK = new NpcPhaseCloak(1000f, 100f);
     private static final String MEDIUM_LEFT = "MED_L";
     private static final String MEDIUM_RIGHT = "MED_R";
     private static final String BOW_LEFT = "BOW_L";
@@ -100,43 +104,53 @@ class NpcFluxLoopTest {
     }
 
     private record Loop(ShipVariantAPI variant, float hullDissipation, NpcBuildQuality quality, List<WeaponSpecAPI> palette, boolean asymmetric,
-                        boolean capacitorsFirst, int reservedOp, Set<NpcWeaponFamily> focusFamilies) {
+                        boolean capacitorsFirst, int reservedOp, Set<NpcWeaponFamily> focusFamilies, float hullCapacity, NpcPhaseCloak phaseCloak) {
 
         Loop(ShipVariantAPI variant, float hullDissipation) {
-            this(variant, hullDissipation, NpcBuildQuality.FACTION, List.of(), false, false, 0, Set.of(NpcWeaponFamily.BALLISTIC));
+            this(variant, hullDissipation, NpcBuildQuality.FACTION, List.of(), false, false, 0, Set.of(NpcWeaponFamily.BALLISTIC), 0f, null);
         }
 
         Loop palette(WeaponSpecAPI... offered) {
-            return new Loop(variant, hullDissipation, quality, List.of(offered), asymmetric, capacitorsFirst, reservedOp, focusFamilies);
+            return new Loop(variant, hullDissipation, quality, List.of(offered), asymmetric, capacitorsFirst, reservedOp, focusFamilies, hullCapacity,
+                    phaseCloak);
         }
 
         Loop quality(NpcBuildQuality fleetQuality) {
-            return new Loop(variant, hullDissipation, fleetQuality, palette, asymmetric, capacitorsFirst, reservedOp, focusFamilies);
+            return new Loop(variant, hullDissipation, fleetQuality, palette, asymmetric, capacitorsFirst, reservedOp, focusFamilies, hullCapacity,
+                    phaseCloak);
         }
 
         Loop mirrorless() {
-            return new Loop(variant, hullDissipation, quality, palette, true, capacitorsFirst, reservedOp, focusFamilies);
+            return new Loop(variant, hullDissipation, quality, palette, true, capacitorsFirst, reservedOp, focusFamilies, hullCapacity, phaseCloak);
         }
 
         Loop phase() {
-            return new Loop(variant, hullDissipation, quality, palette, asymmetric, true, reservedOp, focusFamilies);
+            return new Loop(variant, hullDissipation, quality, palette, asymmetric, true, reservedOp, focusFamilies, hullCapacity, phaseCloak);
+        }
+
+        Loop cloaking(float capacity, NpcPhaseCloak cloak) {
+            return new Loop(variant, hullDissipation, quality, palette, asymmetric, true, reservedOp, focusFamilies, capacity, cloak);
         }
 
         Loop reserving(int op) {
-            return new Loop(variant, hullDissipation, quality, palette, asymmetric, capacitorsFirst, op, focusFamilies);
+            return new Loop(variant, hullDissipation, quality, palette, asymmetric, capacitorsFirst, op, focusFamilies, hullCapacity, phaseCloak);
         }
 
         Loop focus(NpcWeaponFamily... families) {
-            return new Loop(variant, hullDissipation, quality, palette, asymmetric, capacitorsFirst, reservedOp, Set.of(families));
+            return new Loop(variant, hullDissipation, quality, palette, asymmetric, capacitorsFirst, reservedOp, Set.of(families), hullCapacity,
+                    phaseCloak);
         }
 
         NpcFluxLoop build() {
             MutableShipStatsAPI stats = TestStats.create();
             stats.getFluxDissipation().setBaseValue(hullDissipation);
-            NpcFluxMeter meter = new NpcFluxMeter(stats.getFluxDissipation(), DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED);
-            NpcFluxJudge judge = NpcFluxJudge.of(LINE_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), focusFamilies, quality);
-            NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, new NpcFluxBand(STEADY_BAND), new NpcFluxWeapons.HullOrdnance(), palette,
-                    capacitorsFirst, reservedOp);
+            stats.getFluxCapacity().setBaseValue(hullCapacity);
+            NpcFluxMeter meter = new NpcFluxMeter(stats.getFluxDissipation(), DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED, stats.getFluxCapacity(),
+                    FLUX_PER_CAPACITOR);
+            boolean cloaks = phaseCloak != null;
+            NpcFluxJudge judge = NpcFluxJudge.of(LINE_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), focusFamilies, quality, cloaks);
+            NpcFluxBand band = cloaks ? NpcFluxBand.of(NpcBuildIdentity.Frame.GUNSHIP, phaseCloak, false, LINE_JOB, null) : new NpcFluxBand(STEADY_BAND);
+            NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, band, new NpcFluxWeapons.HullOrdnance(), palette, capacitorsFirst, reservedOp);
             return new NpcFluxLoop(variant, NpcFluxUnit.of(variant, asymmetric), NpcFluxUnit.builtInWeapons(variant), setup);
         }
     }
@@ -153,7 +167,7 @@ class NpcFluxLoopTest {
     @Test
     void theWeaponsSortIntoFocusSupplementAndStrayForALineShip() {
         NpcFluxJudge judge = NpcFluxJudge.of(LINE_JOB, NpcWeaponProfiles.fittedWeaponIds(mixedLineShip(0)), Set.of(NpcWeaponFamily.BALLISTIC),
-                NpcBuildQuality.FACTION);
+                NpcBuildQuality.FACTION, false);
 
         assertEquals(NpcFluxStanding.FOCUS, judge.standingOf(weapons.autocannon));
         assertEquals(NpcFluxStanding.SUPPLEMENT, judge.standingOf(weapons.blaster));
@@ -164,7 +178,7 @@ class NpcFluxLoopTest {
     @Test
     void lowQualityFleetsCountEveryOffFocusWeaponAsASupplement() {
         NpcFluxJudge judge = NpcFluxJudge.of(LINE_JOB, NpcWeaponProfiles.fittedWeaponIds(mixedLineShip(0)), Set.of(NpcWeaponFamily.BALLISTIC),
-                NpcBuildQuality.LOW);
+                NpcBuildQuality.LOW, false);
 
         assertEquals(NpcFluxStanding.SUPPLEMENT, judge.standingOf(weapons.tacticalBeam));
     }
@@ -510,7 +524,7 @@ class NpcFluxLoopTest {
         stats.getFluxDissipation().setBaseValue(1000f);
         NpcFluxMeter meter = new NpcFluxMeter(stats.getFluxDissipation(), DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED);
         NpcFluxJudge judge = NpcFluxJudge.of(LINE_JOB, NpcWeaponProfiles.fittedWeaponIds(variant), Set.of(NpcWeaponFamily.BALLISTIC),
-                NpcBuildQuality.FACTION);
+                NpcBuildQuality.FACTION, false);
         NpcFluxLoop.Setup setup = new NpcFluxLoop.Setup(judge, meter, new NpcFluxBand(STEADY_BAND), new NpcFluxWeapons.HullOrdnance(), List.of(),
                 false, reservedOp, Set.of(swappedSlotId));
         return new NpcFluxLoop(variant, NpcFluxUnit.of(variant, false), NpcFluxUnit.builtInWeapons(variant), setup);
@@ -547,6 +561,68 @@ class NpcFluxLoopTest {
 
         assertEquals(10, variant.getNumFluxCapacitors());
         assertEquals(0, variant.getNumFluxVents());
+    }
+
+    @Test
+    void aPhaseShipKeepsTheGunsItsFluxBarCarriesThroughAFiringWindow() {
+        ShipVariantAPI variant = mixedLineShip(0);
+
+        new Loop(variant, 100f).cloaking(capacityCarrying(70f), CLOAK).build().run();
+
+        assertEquals(5, variant.getFittedWeaponSlots().size());
+    }
+
+    @Test
+    void aPhaseShipLosesTheGunsItsFluxBarCannotCarryAndSpendsTheirOrdnanceOnCapacitors() {
+        ShipVariantAPI variant = mixedLineShip(0);
+
+        new Loop(variant, 100f).cloaking(capacityCarrying(20f), CLOAK).build().run();
+
+        float carriedByCapacitors = variant.getNumFluxCapacitors() * FLUX_PER_CAPACITOR / NpcFluxBand.PHASE_FIRING_WINDOW_SECONDS;
+        assertEquals(4, variant.getFittedWeaponSlots().size());
+        assertEquals(Math.round(weapons.tacticalBeam.getOrdnancePointCost(null, null)), variant.getNumFluxCapacitors());
+        assertTrue(weaponFlux(variant) <= 120f + carriedByCapacitors, () -> String.valueOf(weaponFlux(variant)));
+    }
+
+    @Test
+    void aPhaseShipOverItsBudgetKeepsCapacitorsThatCarryMoreFluxThanVents() {
+        ShipVariantAPI fitted = mixedLineShip(10);
+        fitted.setNumFluxCapacitors(10);
+        float carriedByCapacitors = 10 * FLUX_PER_CAPACITOR / NpcFluxBand.PHASE_FIRING_WINDOW_SECONDS;
+
+        new Loop(fitted, 40f).cloaking(capacityCarrying(100f - carriedByCapacitors), CLOAK).build().run();
+
+        assertEquals(0, fitted.getNumFluxVents());
+        assertEquals(10 + Math.round(weapons.tacticalBeam.getOrdnancePointCost(null, null)), fitted.getNumFluxCapacitors());
+        assertEquals(4, fitted.getFittedWeaponSlots().size());
+    }
+
+    @Test
+    void aPhaseShipOverItsBudgetTradesVentsForCapacitorsThatCarryMoreFlux() {
+        ShipVariantAPI fitted = mixedLineShip(0);
+        fitted.setNumFluxVents(10);
+
+        new Loop(fitted, 10f).cloaking(capacityCarrying(0f), CLOAK).build().run();
+
+        float carriedByCapacitors = fitted.getNumFluxCapacitors() * FLUX_PER_CAPACITOR / NpcFluxBand.PHASE_FIRING_WINDOW_SECONDS;
+        assertEquals(0, fitted.getNumFluxVents());
+        assertTrue(fitted.getNumFluxCapacitors() >= 10, () -> String.valueOf(fitted.getNumFluxCapacitors()));
+        assertTrue(weaponFlux(fitted) <= 10f + carriedByCapacitors, () -> String.valueOf(weaponFlux(fitted)));
+    }
+
+    private static float capacityCarrying(float fluxAboveDissipation) {
+        return CLOAK.activationCost() + CLOAK.upkeepPerSecond() * NpcFluxBand.CLOAK_UPKEEP_RESERVE_SECONDS
+                + fluxAboveDissipation * NpcFluxBand.PHASE_FIRING_WINDOW_SECONDS;
+    }
+
+    @Test
+    void phaseShipsValueBurstAtLeastAsMuchAsStrikeShips() {
+        NpcFluxJudge lineJudge = NpcFluxJudge.of(LINE_JOB, List.of(), Set.of(), NpcBuildQuality.FACTION, false);
+        NpcFluxJudge phaseJudge = NpcFluxJudge.of(LINE_JOB, List.of(), Set.of(), NpcBuildQuality.FACTION, true);
+
+        assertTrue(lineJudge.wanted().score(NpcWeaponAxis.BURST) < NpcJobs.PHASE_BURST_WANT);
+        assertEquals(NpcJobs.PHASE_BURST_WANT, phaseJudge.wanted().score(NpcWeaponAxis.BURST), 0.0001f);
+        assertEquals(lineJudge.wanted().score(NpcWeaponAxis.SHIELD_PRESSURE), phaseJudge.wanted().score(NpcWeaponAxis.SHIELD_PRESSURE), 0.0001f);
     }
 
     @Test

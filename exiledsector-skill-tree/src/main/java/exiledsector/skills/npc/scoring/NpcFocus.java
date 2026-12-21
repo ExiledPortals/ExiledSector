@@ -18,7 +18,7 @@ import java.util.Map;
 
 public final class NpcFocus {
 
-    static final String FACTION_PATH = "data/config/exiledSector/npc_faction_focus.csv";
+    public static final String FACTION_PATH = "data/config/exiledSector/npc_faction_focus.csv";
     static final String SHIP_SYSTEM_PATH = "data/config/exiledSector/npc_ship_system_focus.csv";
     public static final String PERSONALITY_PATH = "data/config/exiledSector/npc_personality_focus.csv";
     private static final String FACTION_COLUMN = "faction";
@@ -41,6 +41,10 @@ public final class NpcFocus {
         BY_FACTION.load();
         BY_SHIP_SYSTEM.load();
         BY_PERSONALITY.load();
+    }
+
+    public static Map<String, Float> ofFaction(String factionId) {
+        return lookup(BY_FACTION.get(), factionId);
     }
 
     public static Map<String, Float> ofPersonality(String personalityId) {

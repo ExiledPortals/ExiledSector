@@ -9,7 +9,9 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableFighter;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effects.NpcFleetLeveller;
@@ -18,9 +20,11 @@ import exiledsector.skills.npc.audit.NpcFleetAudits;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.flux.NpcFluxFit;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
+import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.splash.NpcSplashRates;
@@ -35,31 +39,42 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 
 final class NpcWeaponStep {
 
     static final String FIT_ROLE_SEED = "fit role";
     static final String SYMMETRY_SEED = "symmetry";
+    static final String CONVERTED_HANGAR_SEED = "converted hangar";
+    static final String CONVERTED_HANGAR_WING_SEED = "converted hangar wing";
     static final int AVAILABLE_COUNT = 1000;
 
     private final CampaignFleetAPI fleet;
     private final NpcFleetDoctrine doctrine;
     private final boolean fleetAllowsAsymmetry;
     private final NpcBuildQuality buildQuality;
+    private final float strikecraftLean;
     private final Map<FleetMemberAPI, ShipFit> fitsByMember = new LinkedHashMap<>();
     private final Map<FleetMemberAPI, List<AvailableWeapon>> palettesByMember = new HashMap<>();
     private final Map<FleetMemberAPI, NpcArmamentRules> armamentRulesByMember = new HashMap<>();
 
     record ShipFit(FleetMemberAPI member, ShipVariantAPI template, NpcTemplateHullMods offeredHullMods, List<NpcPaletteBias> paletteBiases,
-                   boolean asymmetric) {
+                   NpcBurstLean burstLean, boolean asymmetric, boolean convertedHangar) {
+
+        ShipFit {
+            burstLean = burstLean == null ? NpcBurstLean.NONE : burstLean;
+        }
     }
 
-    private NpcWeaponStep(CampaignFleetAPI fleet, NpcFleetDoctrine doctrine, boolean fleetAllowsAsymmetry, NpcBuildQuality buildQuality) {
+    private NpcWeaponStep(CampaignFleetAPI fleet, NpcFleetDoctrine doctrine, boolean fleetAllowsAsymmetry, NpcBuildQuality buildQuality,
+                          float strikecraftLean) {
         this.fleet = fleet;
         this.doctrine = doctrine;
         this.fleetAllowsAsymmetry = fleetAllowsAsymmetry;
         this.buildQuality = buildQuality;
+        this.strikecraftLean = strikecraftLean;
     }
 
     static boolean appliesTo(CampaignFleetAPI fleet, String inflaterFactionId) {
@@ -72,7 +87,9 @@ final class NpcWeaponStep {
         String fleetType = fleetMemory == null ? null : fleetMemory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE);
         NpcFleetDoctrine doctrine = NpcFleetLeveller.doctrineOf(fleet);
         NpcBuildQuality buildQuality = NpcFleetLeveller.buildQualityOf(fleet);
-        return new NpcWeaponStep(fleet, doctrine, NpcSymmetry.fleetAllowsAsymmetry(FleetFactions.realFactionIdOf(fleet), fleetType), buildQuality);
+        String factionId = FleetFactions.realFactionIdOf(fleet);
+        float strikecraftLean = NpcConvertedHangar.strikecraftLean(NpcFocus.ofFaction(factionId), NpcFleetThemeRecord.treeFocusOf(fleetMemory));
+        return new NpcWeaponStep(fleet, doctrine, NpcSymmetry.fleetAllowsAsymmetry(factionId, fleetType), buildQuality, strikecraftLean);
     }
 
     ShipFit fitFor(FleetMemberAPI member) {
@@ -81,8 +98,10 @@ final class NpcWeaponStep {
 
     void splash(Collection<FleetMemberAPI> fittedMembers, FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
         List<ShipFit> fittedShips = fitsByMember.values().stream().filter(shipFit -> fittedMembers.contains(shipFit.member())).toList();
-        NpcShipSplashes splashes = new NpcShipSplashes(fleet, buildQuality, new NpcCommanderOrdnance(fleet.getCommander()), this::armamentRulesFor);
-        splashes.place(fittedShips, paletteFaction, fleetQuality, params);
+        NpcOrdnance ordnance = new NpcCommanderOrdnance(fleet.getCommander());
+        new NpcShipSplashes(fleet, buildQuality, ordnance, this::armamentRulesFor).place(fittedShips, paletteFaction, fleetQuality, params);
+        new NpcShipWingSplashes(fleet, buildQuality, ordnance).place(fittedShips.stream().map(ShipFit::member).toList(), paletteFaction, fleetQuality,
+                params);
     }
 
     void varyBetweenShips(Collection<FleetMemberAPI> fittedMembers) {
@@ -93,6 +112,24 @@ final class NpcWeaponStep {
     NpcKindredPalette kindredPalette(FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
         boolean splashesForbidden = NpcSplashRates.forbids(NpcShipSplashes.fleetToSplash(fleet, buildQuality, fleetQuality, params));
         return NpcKindredPalette.of(fleet, paletteFaction, params, splashesForbidden);
+    }
+
+    void fitConvertedHangar(FleetMemberAPI member, ShipVariantAPI variant, List<AvailableFighter> fleetFighters, FactionAPI paletteFaction) {
+        if (!fitFor(member).convertedHangar()) {
+            return;
+        }
+        List<FighterWingSpecAPI> fleetWings = fleetFighters == null ? List.of()
+                : fleetFighters.stream().map(AvailableFighter::getWingSpec).filter(Objects::nonNull).toList();
+        NpcConvertedHangarFit.install(variant, fleetWings, knownWings(paletteFaction),
+                NpcFleetLeveller.shipRandom(fleet, member, CONVERTED_HANGAR_WING_SEED));
+    }
+
+    private static List<FighterWingSpecAPI> knownWings(FactionAPI paletteFaction) {
+        Set<String> knownWingIds = paletteFaction == null ? null : paletteFaction.getKnownFighters();
+        if (knownWingIds == null) {
+            return List.of();
+        }
+        return new TreeSet<>(knownWingIds).stream().map(NpcSlotSwap::wingSpec).filter(Objects::nonNull).toList();
     }
 
     void offerPalette(FleetMemberAPI member, List<AvailableWeapon> palette) {
@@ -107,6 +144,7 @@ final class NpcWeaponStep {
                 continue;
             }
             ShipVariantAPI fitted = shipFit.member().getVariant();
+            NpcConvertedHangarFit.settle(fitted);
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
             Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
@@ -122,9 +160,11 @@ final class NpcWeaponStep {
                 NpcFleetLeveller.shipRandom(fleet, member, FIT_ROLE_SEED));
         String jobId = NpcShipJobs.jobFor(fleet, member, doctrine);
         boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
+        boolean convertedHangar = NpcConvertedHangar.rolls(member, template, strikecraftLean,
+                NpcFleetLeveller.shipRandom(fleet, member, CONVERTED_HANGAR_SEED));
         return new ShipFit(member, template, NpcTemplateHullMods.of(template),
                 NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcFleetThemeRecord.themeOf(fleet))),
-                asymmetric);
+                NpcBurstLean.forShip(member, jobId), asymmetric, convertedHangar);
     }
 
     NpcArmamentRules armamentRulesFor(FleetMemberAPI member) {

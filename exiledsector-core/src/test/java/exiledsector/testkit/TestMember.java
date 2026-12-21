@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.BuffManagerAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -170,13 +171,19 @@ public final class TestMember {
         ShipHullSpecAPI memberHullSpec = hullSpec != null ? hullSpec : variant != null ? variant.getHullSpec() : hullSpecBuilder.build();
         state.variant = variant != null ? variant : variantBuilder.hullSpec(memberHullSpec).build();
         state.hullSpec = memberHullSpec != null ? memberHullSpec : state.variant.getHullSpec();
-        state.stats = stats == null ? TestStats.create() : stats;
+        state.stats = stats == null ? statsWithHullBays(state.hullSpec) : stats;
         when(state.stats.getFleetMember()).thenReturn(member);
         when(state.stats.getVariant()).thenAnswer(call -> state.variant);
         state.repairTracker = TestMocks.mock(RepairTrackerAPI.class);
         when(state.repairTracker.getCR()).thenReturn(cr);
         when(state.repairTracker.getBaseCR()).thenReturn(cr);
         return member;
+    }
+
+    private static MutableShipStatsAPI statsWithHullBays(ShipHullSpecAPI hullSpec) {
+        MutableShipStatsAPI hullStats = TestStats.create();
+        hullStats.getNumFighterBays().setBaseValue(hullSpec == null ? 0f : hullSpec.getFighterBays());
+        return hullStats;
     }
 
     private static final class MemberState implements Answer<Object> {
@@ -200,6 +207,11 @@ public final class TestMember {
         private BuffManagerAPI buffManager;
         private int fleetPoints;
         private String personalityOverride;
+
+        private int flightDecks() {
+            MutableStat bays = stats.getNumFighterBays();
+            return bays == null ? hullSpec.getFighterBays() : (int) bays.getModifiedValue();
+        }
 
         @Override
         public Object answer(InvocationOnMock invocation) throws Throwable {
@@ -235,6 +247,8 @@ public final class TestMember {
                     return hullSpec.getHullSize() == HullSize.CAPITAL_SHIP;
                 case "getStats":
                     return stats;
+                case "getNumFlightDecks":
+                    return flightDecks();
                 case "getRepairTracker":
                     return repairTracker;
                 case "getCaptain":

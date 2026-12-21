@@ -128,7 +128,11 @@ class NpcFluxBalanceAutofitTest {
     }
 
     private static ShipHullSpecAPI destroyerHull(int ordnancePoints) {
-        return TestHullSpec.hullSpec().hullSize(HullSize.DESTROYER).ordnancePoints(ordnancePoints).weaponSlots(
+        return destroyerHull(TestHullSpec.hullSpec(), ordnancePoints);
+    }
+
+    private static ShipHullSpecAPI destroyerHull(TestHullSpec hullSpec, int ordnancePoints) {
+        return hullSpec.hullSize(HullSize.DESTROYER).ordnancePoints(ordnancePoints).weaponSlots(
                 slot(MEDIUM_LEFT, WeaponType.BALLISTIC, WeaponSize.MEDIUM, 20f, 15f),
                 slot(MEDIUM_RIGHT, WeaponType.BALLISTIC, WeaponSize.MEDIUM, 20f, -15f),
                 slot(SMALL_LEFT, WeaponType.ENERGY, WeaponSize.SMALL, -10f, 10f),
@@ -136,7 +140,10 @@ class NpcFluxBalanceAutofitTest {
     }
 
     private FleetMemberAPI lineDestroyer(float hullDissipation) {
-        ShipHullSpecAPI hullSpec = destroyerHull(TEMPLATE_WEAPON_OP + SPARE_ORDNANCE);
+        return lineDestroyer(destroyerHull(TEMPLATE_WEAPON_OP + SPARE_ORDNANCE), hullDissipation);
+    }
+
+    private FleetMemberAPI lineDestroyer(ShipHullSpecAPI hullSpec, float hullDissipation) {
         ShipVariantAPI template = TestVariant.variant().hullSpec(hullSpec).weapon(MEDIUM_LEFT, weapons.autocannon).weapon(MEDIUM_RIGHT, weapons.autocannon)
                 .weapon(SMALL_LEFT, weapons.tacticalBeam).weapon(SMALL_RIGHT, weapons.tacticalBeam).build();
         FleetMemberAPI member = TestMember.member(MEMBER_ID).shipName("ISS Steady").hullSize(HullSize.DESTROYER).hullSpec(hullSpec)
@@ -253,6 +260,20 @@ class NpcFluxBalanceAutofitTest {
 
         assertEquals(postTreeFit, fitOf(reinflated.getVariant()));
         assertNotEquals(postTreeFit, fitOf(unlevelled.getVariant()));
+    }
+
+    @Test
+    void aPhaseShipSettlesWithTheVentsItWasGivenMovedIntoCapacitors() {
+        FleetMemberAPI member = lineDestroyer(destroyerHull(TestHullSpec.hullSpec().phase(), TEMPLATE_WEAPON_OP + SPARE_ORDNANCE), 1000f);
+        CampaignFleetAPI fleet = inflated(member, "fleet-phase");
+        member.getVariant().setNumFluxCapacitors(0);
+        member.getVariant().setNumFluxVents(SPARE_ORDNANCE);
+
+        NpcFluxBalance.settlingFor(fleet, member).afterTree(false, 0);
+
+        ShipVariantAPI fitted = member.getVariant();
+        assertEquals(0, fitted.getNumFluxVents(), fitOf(fitted).toString());
+        assertTrue(fitted.getNumFluxCapacitors() >= SPARE_ORDNANCE, fitOf(fitted).toString());
     }
 
     @Test

@@ -51,6 +51,7 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\"}", "pipelineFleet of 150 FP hegemony patrolLarge with seed 1"),
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"pirates\", \"quality\": \"ELITE\", \"level\": 15, \"asPlayerFleet\": true, \"seed\": 9}", "pipelineFleet of 150 FP pirates patrolLarge at elite quality at level 15 as the player fleet with seed 9"),
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"tritachyon\", \"fleetPoints\": 80, \"fleetType\": \"taskForce\", \"vanilla\": true, \"hostile\": true}", "pipelineFleet of 80 FP tritachyon taskForce with vanilla autofit hostile with seed 1"),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"persean\", \"byCampaign\": true}", "pipelineFleet of 150 FP persean patrolLarge with seed 1 through the campaign"),
                 Arguments.of("{\"step\": \"spawnFleet\"}", "spawnFleet npc for the enemy side"),
                 Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"pipeline\", \"side\": \"ally\", \"sidelinePlayer\": true}", "spawnFleet pipeline for the player side with the player ship sidelined"),
                 Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"Vanilla\"}", "spawnFleet vanilla for the enemy side"),
@@ -220,6 +221,7 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\", \"fleetPoints\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\", \"level\": 0}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\", \"asPlayerFleet\": true, \"hostile\": true}", IllegalArgumentException.class),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\", \"vanilla\": true, \"byCampaign\": true}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"spawnFleet\", \"fleet\": \"remnant\"}", IllegalArgumentException.class),
                 Arguments.of("{\"step\": \"zoom\"}", JSONException.class),
                 Arguments.of("{\"wait\": 3}", JSONException.class),
@@ -346,13 +348,26 @@ class HarnessScenarioTest {
     }
 
     @Test
+    void aPipelineFleetIsBuiltInPlaceUnlessToldToGoThroughTheCampaign() throws JSONException {
+        assertFalse(PipelineFleetStep.Options.parse(new JSONObject("{\"faction\": \"hegemony\"}"), 1L).byCampaign());
+        assertTrue(PipelineFleetStep.Options.parse(new JSONObject("{\"faction\": \"hegemony\", \"byCampaign\": true}"), 1L).byCampaign());
+    }
+
+    @Test
     void theNpcFleetSavesAndBattleSuiteParse() throws IOException, JSONException {
         Path examples = ProjectFiles.projectRoot().resolve("tools/harness/examples");
         for (String factionId : List.of("hegemony", "tritachyon", "luddic_church", "sindrian_diktat", "persean", "independent", "pirates")) {
             HarnessScenario saveScenario = parse(Files.readString(examples.resolve("npc-fleet-save-" + factionId + ".json")));
 
             assertTrue(saveScenario.steps().stream().anyMatch(PipelineFleetStep.class::isInstance), factionId);
+            assertTrue(pipelineFleetSteps(saveScenario).allMatch(HarnessScenarioTest::goesThroughTheCampaign), factionId);
             assertNotNull(saveScenario.newGame(), factionId);
+        }
+        for (String suiteName : List.of("npc-fleet-battles.json", "npc-fleet-battles-wide.json", "npc-fleet-speed-check.json")) {
+            HarnessScenario suite = parse(Files.readString(examples.resolve(suiteName)));
+
+            assertTrue(pipelineFleetSteps(suite).findAny().isPresent(), suiteName);
+            assertTrue(pipelineFleetSteps(suite).noneMatch(HarnessScenarioTest::goesThroughTheCampaign), suiteName);
         }
         HarnessScenario battles = parse(Files.readString(examples.resolve("npc-fleet-battles.json")));
 
@@ -368,6 +383,14 @@ class HarnessScenarioTest {
         assertEquals(20, speedCheck.steps().stream().filter(WatchBattleStep.class::isInstance).count());
         assertEquals(4, speedCheck.steps().stream().filter(step -> step.name().endsWith("in engine steps per frame")).count());
         assertTrue(battles.steps().stream().filter(SpeedStep.class::isInstance).allMatch(step -> step.name().endsWith("in engine steps per frame")));
+    }
+
+    private static Stream<HarnessStep> pipelineFleetSteps(HarnessScenario scenario) {
+        return scenario.steps().stream().filter(PipelineFleetStep.class::isInstance);
+    }
+
+    private static boolean goesThroughTheCampaign(HarnessStep pipelineStep) {
+        return pipelineStep.name().endsWith(" through the campaign");
     }
 
     private static HarnessStep step(String stepJson) throws JSONException {

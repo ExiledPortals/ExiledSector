@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
 public final class NpcPaperCombatReport {
@@ -67,6 +68,46 @@ public final class NpcPaperCombatReport {
         public float meanPower(NpcBuildQuality quality) {
             List<Float> powers = powersByFaction.values().stream().map(factionPowers -> factionPowers.byQuality().get(quality)).toList();
             return geometricMean(powers);
+        }
+    }
+
+    private static final class MixTally {
+
+        private int armedShips;
+        private int unarmedShips;
+        private int fluxPressureNeeded;
+        private int fluxPressureNeededAndCarried;
+        private int fluxPressureCarried;
+        private int armourCrackingNeeded;
+        private int armourCrackingNeededAndCarried;
+        private int armourCrackingCarriedWhenExempt;
+        private final Map<NpcMixFacts.ArmourExemption, Integer> exemptShips = new EnumMap<>(NpcMixFacts.ArmourExemption.class);
+
+        void add(NpcMixFacts mix) {
+            if (mix == null) {
+                return;
+            }
+            if (!mix.antiShipGuns()) {
+                unarmedShips++;
+                return;
+            }
+            armedShips++;
+            fluxPressureNeeded += mix.fluxPressureNeeded() ? 1 : 0;
+            fluxPressureNeededAndCarried += mix.fluxPressureNeeded() && mix.fluxPressureCarried() ? 1 : 0;
+            fluxPressureCarried += mix.fluxPressureCarried() ? 1 : 0;
+            armourCrackingNeeded += mix.armourCrackingNeeded() ? 1 : 0;
+            armourCrackingNeededAndCarried += mix.armourCrackingNeeded() && mix.armourCrackingCarried() ? 1 : 0;
+            if (mix.armourExemption() != NpcMixFacts.ArmourExemption.NONE) {
+                exemptShips.merge(mix.armourExemption(), 1, Integer::sum);
+                armourCrackingCarriedWhenExempt += mix.armourCrackingCarried() ? 1 : 0;
+            }
+        }
+    }
+
+    private record FactionSense(NpcRefitSense.Tally oldFits, NpcRefitSense.Tally newFits, NpcRefitSense.Tally vanillaTwins) {
+
+        FactionSense() {
+            this(new NpcRefitSense.Tally(), new NpcRefitSense.Tally(), new NpcRefitSense.Tally());
         }
     }
 
@@ -150,8 +191,8 @@ public final class NpcPaperCombatReport {
         Map<String, PartActivity> activityByFaction = new LinkedHashMap<>();
         Map<String, Comparison> oldVsNewByFaction = new LinkedHashMap<>();
         Map<String, Comparison> refitOnlyByFaction = new LinkedHashMap<>();
-        Map<String, NpcRefitSense.Tally> oldSenseByFaction = new LinkedHashMap<>();
-        Map<String, NpcRefitSense.Tally> newSenseByFaction = new LinkedHashMap<>();
+        Map<String, FactionSense> senseByFaction = new LinkedHashMap<>();
+        Map<String, MixTally> mixByFaction = new LinkedHashMap<>();
         Matching matching = new Matching(0, 0, 0, 0, 0);
         StringBuilder fleetLines = new StringBuilder();
         StringBuilder battleLines = new StringBuilder();
@@ -165,8 +206,8 @@ public final class NpcPaperCombatReport {
             Map<Integer, List<Float>> oldVsNewNodes = new LinkedHashMap<>();
             Map<NpcBuildQuality, List<Float>> refitOnlyQuality = new EnumMap<>(NpcBuildQuality.class);
             Map<Integer, List<Float>> refitOnlyNodes = new LinkedHashMap<>();
-            NpcRefitSense.Tally oldSense = new NpcRefitSense.Tally();
-            NpcRefitSense.Tally newSense = new NpcRefitSense.Tally();
+            FactionSense sense = new FactionSense();
+            MixTally mixTally = new MixTally();
             int ships = 0;
             int auditRepairs = 0;
             int splashRolls = 0;
@@ -193,14 +234,15 @@ public final class NpcPaperCombatReport {
                         factionFleet = pipeline;
                         largePowers.add(power(vanilla, pipeline.ships(), LARGE_FLEET_MULT));
                         battleLines.append(breakdown(factionId, seed, vanilla, pipeline.ships()));
-                        senseLines.append(shipSense(factionId, seed, oldFleet.ships(), pipeline.ships(), oldSense, newSense, fleets));
+                        senseLines.append(shipSense(factionId, seed, oldFleet.ships(), pipeline.ships(), vanilla, sense, fleets));
                         PaperBattleResult duel = PaperBattle.fight(pipeline.ships(),
                                 PaperFleets.scaledTo(oldFleet.ships(), PaperFleets.deploymentPoints(pipeline.ships())));
-                        newSense.addBattle(duel.first());
-                        oldSense.addBattle(duel.second());
+                        sense.newFits().addBattle(duel.first());
+                        sense.oldFits().addBattle(duel.second());
                     }
                 }
                 ships += factionFleet.fitsByShip().size();
+                factionFleet.ordnanceByShip().values().forEach(ordnance -> mixTally.add(ordnance.hardRules().mix()));
                 auditRepairs += factionFleet.auditRepairs();
                 splashRolls += factionFleet.splashRolls();
                 splashedShips += factionFleet.splashedShips();
@@ -229,12 +271,13 @@ public final class NpcPaperCombatReport {
             activityByFaction.put(factionId, new PartActivity(ships, auditRepairs, splashRolls, splashedShips, shipsChangedWithout));
             oldVsNewByFaction.put(factionId, new Comparison(meansByQuality(oldVsNewQuality), meansByNodeCount(oldVsNewNodes)));
             refitOnlyByFaction.put(factionId, new Comparison(meansByQuality(refitOnlyQuality), meansByNodeCount(refitOnlyNodes)));
-            oldSenseByFaction.put(factionId, oldSense);
-            newSenseByFaction.put(factionId, newSense);
+            senseByFaction.put(factionId, sense);
+            mixByFaction.put(factionId, mixTally);
         }
         String text = text(powersByFaction, activityByFaction, fleetLines, battleLines, fleets)
+                + mixText(mixByFaction)
                 + oldBaselineText(oldVsNewByFaction, refitOnlyByFaction, matching)
-                + senseText(oldSenseByFaction, newSenseByFaction, senseLines)
+                + senseText(senseByFaction, senseLines)
                 + coverage(PaperEffectCoverage.probe());
         return new Result(text, powersByFaction, activityByFaction, oldVsNewByFaction, refitOnlyByFaction, matching);
     }
@@ -256,32 +299,56 @@ public final class NpcPaperCombatReport {
         return PaperPowerSearch.breakEven(scaledSide, fixed, PaperTactics.DEFAULT).pointRatio();
     }
 
-    private static String shipSense(String factionId, long seed, List<PaperShip> oldShips, List<PaperShip> newShips, NpcRefitSense.Tally oldSense,
-                                    NpcRefitSense.Tally newSense, NpcPaperFleets fleets) {
+    private static String shipSense(String factionId, long seed, List<PaperShip> oldShips, List<PaperShip> newShips, List<PaperShip> vanillaShips,
+                                    FactionSense sense, NpcPaperFleets fleets) {
         StringBuilder lines = new StringBuilder();
         for (int index = 0; index < Math.max(oldShips.size(), newShips.size()); index++) {
             PaperShip oldShip = index < oldShips.size() ? oldShips.get(index) : null;
             PaperShip newShip = index < newShips.size() ? newShips.get(index) : null;
-            NpcRefitSense.ShipSense oldShipSense = oldShip == null ? null : NpcRefitSense.of(oldShip, fleets.weaponFocus(factionId, oldShip.hullId()));
-            NpcRefitSense.ShipSense newShipSense = newShip == null ? null : NpcRefitSense.of(newShip, fleets.weaponFocus(factionId, newShip.hullId()));
-            if (oldShipSense != null) {
-                oldSense.add(oldShipSense);
-            }
-            if (newShipSense != null) {
-                newSense.add(newShipSense);
-            }
+            PaperShip vanillaShip = index < vanillaShips.size() ? vanillaShips.get(index) : null;
+            NpcRefitSense.ShipSense oldShipSense = senseOf(oldShip, factionId, fleets, sense.oldFits());
+            NpcRefitSense.ShipSense newShipSense = senseOf(newShip, factionId, fleets, sense.newFits());
+            NpcRefitSense.ShipSense vanillaShipSense = senseOf(vanillaShip, factionId, fleets, sense.vanillaTwins());
             String name = newShip == null ? oldShip.name() : oldShip == null || oldShip.name().equals(newShip.name()) ? newShip.name()
                     : oldShip.name() + " / " + newShip.name();
-            lines.append(String.format(Locale.ROOT, "%-14s %d  %-34s %13s %11s %11s %11s %11s%n", factionId, seed, name,
-                    percentPair(oldShipSense == null ? Float.NaN : oldShipSense.sustainedShare(), newShipSense == null ? Float.NaN : newShipSense.sustainedShare()),
-                    ratioPair(oldShipSense == null ? Float.NaN : oldShipSense.fluxPerDissipation(),
-                            newShipSense == null ? Float.NaN : newShipSense.fluxPerDissipation()),
-                    percentPair(oldShipSense == null ? Float.NaN : oldShipSense.focusShare(), newShipSense == null ? Float.NaN : newShipSense.focusShare()),
-                    percentPair(oldShipSense == null ? Float.NaN : oldShipSense.bandShare(), newShipSense == null ? Float.NaN : newShipSense.bandShare()),
-                    percentPair(oldShipSense == null ? Float.NaN : oldShipSense.pointDefenseShare(),
-                            newShipSense == null ? Float.NaN : newShipSense.pointDefenseShare())));
+            lines.append(String.format(Locale.ROOT, "%-14s %d  %-34s %13s %11s %11s %11s %11s %21s %18s%n", factionId, seed, name,
+                    percentPair(valueOf(oldShipSense, NpcRefitSense.ShipSense::sustainedShare), valueOf(newShipSense, NpcRefitSense.ShipSense::sustainedShare)),
+                    ratioPair(valueOf(oldShipSense, NpcRefitSense.ShipSense::fluxPerDissipation),
+                            valueOf(newShipSense, NpcRefitSense.ShipSense::fluxPerDissipation)),
+                    percentPair(valueOf(oldShipSense, NpcRefitSense.ShipSense::focusShare), valueOf(newShipSense, NpcRefitSense.ShipSense::focusShare)),
+                    percentPair(valueOf(oldShipSense, NpcRefitSense.ShipSense::bandShare), valueOf(newShipSense, NpcRefitSense.ShipSense::bandShare)),
+                    percentPair(valueOf(oldShipSense, NpcRefitSense.ShipSense::pointDefenseShare),
+                            valueOf(newShipSense, NpcRefitSense.ShipSense::pointDefenseShare)),
+                    wholeTriple(valueOf(oldShipSense, NpcRefitSense.ShipSense::volleyDamage), valueOf(newShipSense, NpcRefitSense.ShipSense::volleyDamage),
+                            valueOf(vanillaShipSense, NpcRefitSense.ShipSense::volleyDamage)),
+                    wholeTriple(valueOf(oldShipSense, NpcRefitSense.ShipSense::firingSeconds), valueOf(newShipSense, NpcRefitSense.ShipSense::firingSeconds),
+                            valueOf(vanillaShipSense, NpcRefitSense.ShipSense::firingSeconds))));
         }
         return lines.toString();
+    }
+
+    private static NpcRefitSense.ShipSense senseOf(PaperShip ship, String factionId, NpcPaperFleets fleets, NpcRefitSense.Tally tally) {
+        if (ship == null) {
+            return null;
+        }
+        NpcRefitSense.ShipSense shipSense = NpcRefitSense.of(ship, fleets.weaponFocus(factionId, ship.hullId()));
+        tally.add(shipSense);
+        return shipSense;
+    }
+
+    private static float valueOf(NpcRefitSense.ShipSense shipSense, ToDoubleFunction<NpcRefitSense.ShipSense> measure) {
+        return shipSense == null ? Float.NaN : (float) measure.applyAsDouble(shipSense);
+    }
+
+    private static String wholeTriple(float oldValue, float newValue, float vanillaValue) {
+        return whole(oldValue) + "->" + whole(newValue) + " (" + whole(vanillaValue) + ")";
+    }
+
+    private static String whole(float value) {
+        if (Float.isNaN(value)) {
+            return "-";
+        }
+        return Float.isInfinite(value) ? "inf" : String.format(Locale.ROOT, "%.0f", value);
     }
 
     private static String percentPair(float oldValue, float newValue) {
@@ -333,8 +400,7 @@ public final class NpcPaperCombatReport {
         return text.toString();
     }
 
-    private static String senseText(Map<String, NpcRefitSense.Tally> oldSenseByFaction, Map<String, NpcRefitSense.Tally> newSenseByFaction,
-                                    StringBuilder senseLines) {
+    private static String senseText(Map<String, FactionSense> senseByFaction, StringBuilder senseLines) {
         StringBuilder text = new StringBuilder();
         text.append("\nRefit sense, old fit -> new FACTION fit, mean per ship. sustained: share of gun DPS the ship keeps firing on its dissipation. "
                 + "flux/diss: gun flux per second over dissipation. focus: share of anti-ship DPS from weapons its faction and ship system focus "
@@ -342,13 +408,23 @@ public final class NpcPaperCombatReport {
                 .append("% of its DPS-weighted median range. PD ships: ships with any point defense weapon.\n");
         text.append(String.format(Locale.ROOT, "%-14s %13s %11s %18s %11s %11s%n", "faction", "sustained", "flux/diss", "focus (ships)", "band",
                 "PD ships"));
-        oldSenseByFaction.forEach((factionId, oldSense) -> {
-            NpcRefitSense.Tally newSense = newSenseByFaction.get(factionId);
+        senseByFaction.forEach((factionId, sense) -> {
+            NpcRefitSense.Tally oldSense = sense.oldFits();
+            NpcRefitSense.Tally newSense = sense.newFits();
             text.append(String.format(Locale.ROOT, "%-14s %13s %11s %18s %11s %11s%n", factionId,
                     percentPair(oldSense.sustainedShare(), newSense.sustainedShare()), ratioPair(oldSense.fluxPerDissipation(), newSense.fluxPerDissipation()),
                     percentPair(oldSense.focusShare(), newSense.focusShare()) + " (" + newSense.focusedShips() + ")",
                     percentPair(oldSense.bandShare(), newSense.bandShare()), percentPair(oldSense.pointDefenseShipShare(), newSense.pointDefenseShipShare())));
         });
+        text.append("\nBurst, old fit -> new FACTION fit (vanilla twin). volley: mean anti-ship damage of one volley from every gun and one salvo from "
+                + "every missile mount, beams counting ").append(Math.round(NpcRefitSense.BEAM_VOLLEY_SECONDS))
+                .append(" second. outrun: ships whose guns make more flux than they dissipate. firing: median seconds those ships can fire every "
+                        + "gun at once from an empty flux bar until it fills; per ship, inf when dissipation covers the guns.\n");
+        text.append(String.format(Locale.ROOT, "%-14s %21s %18s %18s%n", "faction", "volley", "outrun", "firing"));
+        senseByFaction.forEach((factionId, sense) -> text.append(String.format(Locale.ROOT, "%-14s %21s %18s %18s%n", factionId,
+                wholeTriple(sense.oldFits().volleyDamage(), sense.newFits().volleyDamage(), sense.vanillaTwins().volleyDamage()),
+                wholeTriple(sense.oldFits().outrunShips(), sense.newFits().outrunShips(), sense.vanillaTwins().outrunShips()),
+                wholeTriple(sense.oldFits().medianFiringSeconds(), sense.newFits().medianFiringSeconds(), sense.vanillaTwins().medianFiringSeconds()))));
         text.append("\nDamage, old -> new: anti-ship DPS by damage type, and where each side's damage landed when the new FACTION fleet fought the "
                 + "old fleet at equal DP.\n");
         text.append(String.format(Locale.ROOT, "%-14s", "faction"));
@@ -359,8 +435,9 @@ public final class NpcPaperCombatReport {
             text.append(String.format(Locale.ROOT, " %11s", layer.name().toLowerCase(Locale.ROOT)));
         }
         text.append('\n');
-        oldSenseByFaction.forEach((factionId, oldSense) -> {
-            NpcRefitSense.Tally newSense = newSenseByFaction.get(factionId);
+        senseByFaction.forEach((factionId, sense) -> {
+            NpcRefitSense.Tally oldSense = sense.oldFits();
+            NpcRefitSense.Tally newSense = sense.newFits();
             text.append(String.format(Locale.ROOT, "%-14s", factionId));
             for (PaperDamageType type : PaperDamageType.values()) {
                 text.append(String.format(Locale.ROOT, " %11s", percentPair(oldSense.dpsShare(type), newSense.dpsShare(type))));
@@ -370,9 +447,9 @@ public final class NpcPaperCombatReport {
             }
             text.append('\n');
         });
-        text.append("\nRefit sense per ship, old fit -> new FACTION fit:\n");
-        text.append(String.format(Locale.ROOT, "%-14s %s  %-34s %13s %11s %11s %11s %11s%n", "faction", "s", "ship", "sustained", "flux/diss", "focus",
-                "band", "PD dps"));
+        text.append("\nRefit sense per ship, old fit -> new FACTION fit (burst columns add the vanilla twin):\n");
+        text.append(String.format(Locale.ROOT, "%-14s %s  %-34s %13s %11s %11s %11s %11s %21s %18s%n", "faction", "s", "ship", "sustained", "flux/diss",
+                "focus", "band", "PD dps", "volley", "firing"));
         return text.append(senseLines).toString();
     }
 
@@ -449,6 +526,22 @@ public final class NpcPaperCombatReport {
         text.append("\nPipeline FACTION fleet against its vanilla twin at equal DP:\n").append(battleLines);
         text.append("\nEffects that failed to apply and are left out (pipeline and old baseline fleets): ").append(fleets.failedEffects().isEmpty() ? "none" : "").append('\n');
         fleets.failedEffects().forEach(failed -> text.append("    ").append(failed).append('\n'));
+        return text.toString();
+    }
+
+    private static String mixText(Map<String, MixTally> mixByFaction) {
+        StringBuilder text = new StringBuilder("\nDamage mix in the FACTION fleets, summed over seeds. armed: ships with an anti-ship gun (unarmed ships "
+                + "in brackets). flux pressure and armour cracking: ships the rules ask for it, how many of those carry it, and every armed ship "
+                + "carrying flux pressure. Armed ships not asked for armour cracking, by reason: job, own bomber wings, frigate with two or fewer "
+                + "anti-ship guns, pure carrier; cracks anyway: how many of those still carry an armour cracker.\n");
+        text.append(String.format(Locale.ROOT, "%-14s %10s %15s %11s %17s %5s %8s %14s %13s %14s%n", "faction", "armed", "flux need/carry",
+                "flux on all", "armour need/carry", "job", "bombers", "small frigate", "pure carrier", "cracks anyway"));
+        mixByFaction.forEach((factionId, tally) -> text.append(String.format(Locale.ROOT, "%-14s %5d (%2d) %6d/%-8d %5d/%-5d %8d/%-8d %5d %8d %14d %13d %14d%n",
+                factionId, tally.armedShips, tally.unarmedShips, tally.fluxPressureNeeded, tally.fluxPressureNeededAndCarried,
+                tally.fluxPressureCarried, tally.armedShips, tally.armourCrackingNeeded, tally.armourCrackingNeededAndCarried,
+                tally.exemptShips.getOrDefault(NpcMixFacts.ArmourExemption.JOB, 0), tally.exemptShips.getOrDefault(NpcMixFacts.ArmourExemption.BOMBERS, 0),
+                tally.exemptShips.getOrDefault(NpcMixFacts.ArmourExemption.FEW_GUN_FRIGATE, 0),
+                tally.exemptShips.getOrDefault(NpcMixFacts.ArmourExemption.PURE_CARRIER, 0), tally.armourCrackingCarriedWhenExempt)));
         return text.toString();
     }
 

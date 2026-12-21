@@ -87,6 +87,8 @@ class NpcFleetLevellerAuditTest {
             .damagePerShot(60f).dps(140f).fluxPerDamage(0.9f), "kinetic");
     private final WeaponSpecAPI midCannon = autofitWeapon(TestWeaponSpec.weapon("midcannon").size(WeaponSize.MEDIUM).range(550f)
             .damagePerShot(60f).dps(140f).fluxPerDamage(0.9f), "midkinetic");
+    private final WeaponSpecAPI shortMortar = autofitWeapon(TestWeaponSpec.weapon("shortmortar").size(WeaponSize.MEDIUM).range(400f)
+            .damageType(DamageType.HIGH_EXPLOSIVE).damagePerShot(150f).dps(120f).fluxPerDamage(0.9f), "shorthe");
     private final WeaponSpecAPI pointDefenseGun = autofitWeapon(TestWeaponSpec.weapon("pdgun").size(WeaponSize.SMALL).range(400f)
             .damageType(DamageType.FRAGMENTATION).hints(AIHints.PD).damagePerShot(20f).dps(80f).fluxPerDamage(0.5f), "pd");
     private ShipVariantAPI lineStock;
@@ -112,7 +114,7 @@ class NpcFleetLevellerAuditTest {
         NpcRoles.load();
         NpcJobs.load();
         NpcAxisTags.load();
-        game.weapons(arbalest, mortar, shortCannon, midCannon, pointDefenseGun);
+        game.weapons(arbalest, mortar, shortCannon, midCannon, shortMortar, pointDefenseGun);
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
         when(game.settings().getFloat("dissipationPerVent")).thenReturn(10f);
         when(game.settings().createEmptyVariant(anyString(), any()))
@@ -192,7 +194,7 @@ class NpcFleetLevellerAuditTest {
         fleet.getMemoryWithoutUpdate().set(NpcShipJobs.MEMORY_KEY, new HashMap<>(Map.of(fleetId + "_flag", NpcShipJobs.ANCHOR,
                 fleetId + "_line", NpcShipJobs.LINE, fleetId + "_brawler", NpcShipJobs.LINE, fleetId + "_escort", NpcShipJobs.ESCORT)));
         when(fleet.getFaction().getKnownHullMods()).thenReturn(new LinkedHashSet<>(List.of(HullMods.HEAVYARMOR)));
-        Set<String> knownWeapons = new LinkedHashSet<>(List.of("arbalest", "mortar", "shortcannon", "midcannon", "pdgun"));
+        Set<String> knownWeapons = new LinkedHashSet<>(List.of("arbalest", "mortar", "shortcannon", "midcannon", "shortmortar", "pdgun"));
         when(fleet.getFaction().getKnownWeapons()).thenReturn(knownWeapons);
         when(fleet.getFaction().isWeaponKnownAt(anyString(), any())).thenReturn(true);
         FactionDoctrineAPI doctrine = mock(FactionDoctrineAPI.class);
@@ -221,7 +223,7 @@ class NpcFleetLevellerAuditTest {
 
     private static int levelToTheEnd(NpcFleetLeveller.FleetLevelling levelling, CampaignFleetAPI fleet) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
-        int previousAttempts = 0;
+        int previousAttempts = attemptsOf(fleetMemory, 0);
         for (int call = 1; call <= MAX_CALLS; call++) {
             boolean done = levelling.levelMembers(() -> true);
             int attempts = attemptsOf(fleetMemory, previousAttempts);
@@ -300,6 +302,19 @@ class NpcFleetLevellerAuditTest {
             return;
         }
         throw new AssertionError("no sample fleet started an audit trial");
+    }
+
+    @Test
+    void levellingAsTheSweepWouldKeepsTheSameRepairsAndTreesAsTheSweep() {
+        CampaignFleetAPI swept = firstFleetWithAKeptRepair("fleet-at-once-");
+        CampaignFleetAPI levelledAtOnce = inflatedFleet(swept.getId());
+
+        NpcFleetLeveller.levelAsTheSweepWould(levelledAtOnce);
+
+        MemoryAPI levelledMemory = levelledAtOnce.getMemoryWithoutUpdate();
+        assertTrue(NpcFleetAudits.isAudited(levelledMemory));
+        assertEquals(NpcFleetAudits.repairsOf(swept.getMemoryWithoutUpdate()), NpcFleetAudits.repairsOf(levelledMemory));
+        assertEquals(NpcTreeRecords.peek(swept.getMemoryWithoutUpdate()), NpcTreeRecords.peek(levelledMemory));
     }
 
     @Test

@@ -90,12 +90,124 @@ class NpcArmamentRulesTest {
     }
 
     @Test
-    void anEscortIsExemptFromTheDamageMix() {
-        game.weapons(needler, pointDefense);
+    void anEscortNeedsFluxPressureButNoArmourCracking() {
+        ballisticLine();
         NpcArmamentRules escort = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "escort", NpcWeaponRange.UNMODIFIED);
 
-        assertFalse(escort.needsDamageMix());
-        assertEquals(Set.of(), escort.broken(List.of(needler, needler, pointDefense)));
+        assertEquals(Set.of(), escort.mixMissing(List.of(autocannon, autocannon, pointDefense)));
+        assertEquals(Set.of(NpcWeaponAxis.SHIELD_PRESSURE), escort.mixMissing(List.of(mauler, pointDefense)));
+    }
+
+    @Test
+    void everyJobWithAntiShipGunsNeedsFluxPressure() {
+        ballisticLine();
+        for (String jobId : List.of("line", "anchor", "strike", "escort", "support", "artillery", "distraction")) {
+            NpcArmamentRules rules = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), jobId, NpcWeaponRange.UNMODIFIED);
+
+            assertTrue(rules.mixMissing(List.of(mauler, mauler)).contains(NpcWeaponAxis.SHIELD_PRESSURE), jobId);
+        }
+    }
+
+    @Test
+    void onlyLineAnchorAndStrikeShipsNeedArmourCracking() {
+        ballisticLine();
+        for (String jobId : List.of("line", "anchor", "strike")) {
+            NpcArmamentRules rules = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), jobId, NpcWeaponRange.UNMODIFIED);
+            assertTrue(rules.mixMissing(List.of(autocannon, autocannon)).contains(NpcWeaponAxis.ARMOUR_CRACKING), jobId);
+        }
+        for (String jobId : List.of("escort", "support", "artillery", "distraction")) {
+            NpcArmamentRules rules = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), jobId, NpcWeaponRange.UNMODIFIED);
+            assertEquals(Set.of(), rules.mixMissing(List.of(autocannon, autocannon)), jobId);
+        }
+    }
+
+    @Test
+    void fluxPressureIsTheFirstDamageMixAxisToRepairAndTheLastToGiveUp() {
+        NpcArmamentRules rules = ballisticLine();
+
+        assertEquals(NpcWeaponAxis.SHIELD_PRESSURE, NpcArmamentRules.DAMAGE_MIX_AXES_BY_PRIORITY.get(0));
+        assertTrue(rules.keepsAllButArmourCracking(List.of(mauler), List.of(autocannon)));
+        assertFalse(rules.keepsAllButArmourCracking(List.of(autocannon), List.of(mauler)));
+    }
+
+    @Test
+    void aShipWithoutAntiShipGunsNeedsNoDamageMix() {
+        game.weapons(pointDefense, missile);
+        NpcArmamentRules line = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "line", NpcWeaponRange.UNMODIFIED);
+
+        assertEquals(Set.of(), line.broken(List.of(pointDefense, pointDefense, missile)));
+    }
+
+    @Test
+    void aPureCarrierNeedsNoDamageMix() {
+        game.weapons(needler, pointDefense);
+        NpcArmamentRules carrier = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "pure_carrier", NpcWeaponRange.UNMODIFIED);
+
+        assertFalse(carrier.needsDamageMix());
+        assertEquals(Set.of(), carrier.broken(List.of(needler, needler, pointDefense)));
+    }
+
+    @Test
+    void aHighExplosiveMissileCracksArmourButNeverPressuresShields() {
+        NpcArmamentRules rules = ballisticLine();
+
+        assertEquals(Set.of(), rules.mixMissing(List.of(autocannon, missile, missile)));
+        assertEquals(Set.of(NpcWeaponAxis.ARMOUR_CRACKING), NpcArmamentRules.mixAxesOf(missile));
+        assertTrue(rules.mixMissing(List.of(mauler, missile)).contains(NpcWeaponAxis.SHIELD_PRESSURE));
+    }
+
+    @Test
+    void aHighHitStrengthEnergyGunCracksArmour() {
+        WeaponSpecAPI antimatterBlaster = NpcSampleWeapons.antimatterBlaster();
+        game.weapons(needler, mortar, pointDefense, shortKinetic, antimatterBlaster, NpcSampleWeapons.infraredPulseLaser());
+        NpcArmamentRules rules = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "line", NpcWeaponRange.UNMODIFIED);
+
+        assertTrue(NpcArmamentRules.mixAxesOf(antimatterBlaster).contains(NpcWeaponAxis.ARMOUR_CRACKING));
+        assertEquals(Set.of(), rules.mixMissing(List.of(needler, antimatterBlaster)));
+    }
+
+    @Test
+    void beamsDealOnlySoftFluxSoTheyNeverMeetFluxPressure() {
+        WeaponSpecAPI graviton = NpcSampleWeapons.gravitonBeam();
+        game.weapons(autocannon, mauler, laser, graviton, NpcSampleWeapons.ionBeam());
+        NpcArmamentRules escort = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BEAM), "escort", NpcWeaponRange.UNMODIFIED);
+
+        assertTrue(NpcWeaponProfiles.of(graviton.getWeaponId()).score(NpcWeaponAxis.SHIELD_PRESSURE) >= NpcJobGap.FILL_SCORE);
+        assertEquals(Set.of(NpcWeaponAxis.SHIELD_PRESSURE), escort.mixMissing(List.of(graviton, graviton)));
+    }
+
+    @Test
+    void aFrigateWithTwoOrFewerAntiShipGunsOnlyNeedsFluxPressure() {
+        ballisticLine();
+        NpcArmamentRules frigate = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "line", NpcWeaponRange.UNMODIFIED,
+                new NpcArmamentRules.ShipFacts(true, false));
+
+        assertEquals(Set.of(), frigate.mixMissing(List.of(autocannon, autocannon, pointDefense, missile)));
+        assertEquals(Set.of(NpcWeaponAxis.ARMOUR_CRACKING), frigate.mixMissing(List.of(autocannon, autocannon, autocannon)));
+    }
+
+    @Test
+    void aShipWhoseBombersCrackArmourOnlyNeedsFluxPressure() {
+        ballisticLine();
+        NpcArmamentRules bomberCarrier = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "line", NpcWeaponRange.UNMODIFIED,
+                new NpcArmamentRules.ShipFacts(false, true));
+
+        assertEquals(Set.of(), bomberCarrier.mixMissing(List.of(autocannon, autocannon, autocannon)));
+        assertEquals(Set.of(NpcWeaponAxis.SHIELD_PRESSURE), bomberCarrier.mixMissing(List.of(mauler, mauler)));
+    }
+
+    @Test
+    void onlyAnOffFocusGunCoveringAMissingAxisFillsTheMixGap() {
+        WeaponSpecAPI heBlaster = TestWeaponSpec.weapon("heblaster").type(WeaponType.ENERGY)
+                .damageType(DamageType.HIGH_EXPLOSIVE).range(650f).damagePerShot(300f).dps(200f)
+                .fluxPerDamage(1f).build();
+        WeaponSpecAPI kineticBlaster = TestWeaponSpec.weapon("kineticblaster").type(WeaponType.ENERGY)
+                .range(700f).damagePerShot(50f).dps(150f).fluxPerDamage(1f).build();
+        game.weapons(needler, mortar, laser, autocannon, mauler, heBlaster, kineticBlaster);
+        NpcArmamentRules line = NpcArmamentRules.of(Set.of(NpcWeaponFamily.BALLISTIC), "line", NpcWeaponRange.UNMODIFIED);
+
+        assertTrue(line.fillsMixGap(heBlaster, List.of(autocannon, heBlaster)));
+        assertFalse(line.fillsMixGap(kineticBlaster, List.of(autocannon, kineticBlaster)));
     }
 
     @Test

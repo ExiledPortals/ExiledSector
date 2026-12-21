@@ -13,6 +13,7 @@ import exiledsector.npc.grant.NpcGrants;
 import exiledsector.npc.grant.NpcShipGrants;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.record.NpcTreeTag;
@@ -60,6 +61,7 @@ final class PipelineFleetReport {
             memberJson.put(key, fit.get(key));
         }
         memberJson.put("treeHullMods", new JSONArray(treeHullModIds(variant)));
+        memberJson.put("convertedHangar", NpcConvertedHangar.carries(variant));
         memberJson.put("tree", tree(NpcTreeTag.find(variant)));
         memberJson.put("grants", grants(NpcGrants.active(fleetMemory), member.getId()));
         PersonAPI captain = member.getCaptain();

@@ -1,0 +1,2 @@
+wing,note
+aspect_attack_wing,"Wings NPC fleets never get as a wing splash, for what the automatic checks let through. Wings tagged restricted, no_drop, omega, threat or dweller, with zero rarity or known by no faction are already never splashed, and automated wings only splash onto automated ships unless npc_wing_splash_automated_allowed.csv lists them. no_sell doesn't stop a splash. The Aspect Attack wing is listed as an example: its no_drop tag already keeps it out"

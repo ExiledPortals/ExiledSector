@@ -20,8 +20,8 @@ import exiledsector.skills.tags.ShipProfile;
 import java.util.List;
 import java.util.Set;
 
-record NpcFluxBaseline(MutableStat dissipation, NpcFluxCosts costs, NpcFluxBand band, String jobId, Set<NpcWeaponFamily> focusFamilies,
-                       List<String> fittedWeaponIds, boolean phase, boolean reservesCapacity) {
+record NpcFluxBaseline(MutableStat dissipation, MutableStat capacity, NpcFluxCosts costs, NpcFluxBand band, String jobId,
+                       Set<NpcWeaponFamily> focusFamilies, List<String> fittedWeaponIds, boolean phase, boolean reservesCapacity) {
 
     NpcFluxBaseline {
         focusFamilies = Set.copyOf(focusFamilies);
@@ -53,10 +53,11 @@ record NpcFluxBaseline(MutableStat dissipation, NpcFluxCosts costs, NpcFluxBand 
         String jobId = NpcShipJobs.stored(fleetMemory, member);
         NpcBuildIdentity focus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(bare), NpcHullFrame.of(member, ShipProfile.of(member)));
         boolean phase = bare.getHullSpec().isPhase();
-        NpcFluxBand band = NpcFluxBand.of(focus.frame(), phase, bare.hasHullMod(HullMods.SAFETYOVERRIDES), jobId,
-                NpcFitRoles.stored(fleetMemory, member));
-        return new NpcFluxBaseline(bareStats.getFluxDissipation().createCopy(), NpcFluxCosts.of(bareStats), band, jobId, focus.focusFamilies(),
-                NpcWeaponProfiles.fittedWeaponIds(bare), phase, NpcGrantedAuraReservation.reservesCapacity(fleetMemory, member));
+        NpcFluxBand band = NpcFluxBand.of(focus.frame(), NpcPhaseCloak.of(bare.getHullSpec(), bareStats), bare.hasHullMod(HullMods.SAFETYOVERRIDES),
+                jobId, NpcFitRoles.stored(fleetMemory, member));
+        return new NpcFluxBaseline(bareStats.getFluxDissipation().createCopy(), bareStats.getFluxCapacity().createCopy(), NpcFluxCosts.of(bareStats),
+                band, jobId, focus.focusFamilies(), NpcWeaponProfiles.fittedWeaponIds(bare), phase,
+                NpcGrantedAuraReservation.reservesCapacity(fleetMemory, member));
     }
 
     private static ShipVariantAPI withoutTreeOrGrants(ShipVariantAPI fitted) {

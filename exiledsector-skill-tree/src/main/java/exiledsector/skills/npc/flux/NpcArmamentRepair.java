@@ -62,32 +62,41 @@ final class NpcArmamentRepair {
             float currentDistance = rules.distanceFromWindow(weapons.get(0), anchor);
             List<WeaponSpecAPI> offered = offeredFor(unit, NpcArmamentRules::isAntiShip);
             List<WeaponSpecAPI> inWindow = offered.stream().filter(weapon -> rules.inWindow(weapon, anchor)).toList();
-            if (replaceWithFirst(unit, inWindow, this::keepsMix)) {
+            if (replaceWithFirst(unit, inWindow, rules::keepsMix)) {
                 continue;
             }
             List<WeaponSpecAPI> closer = new ArrayList<>(offered.stream()
                     .filter(weapon -> rules.distanceFromWindow(weapon, anchor) < currentDistance).toList());
             closer.sort(Comparator.comparingDouble(weapon -> rules.distanceFromWindow(weapon, anchor)));
-            replaceWithFirst(unit, closer, this::keepsMix);
+            replaceWithFirst(unit, closer, rules::keepsMix);
         }
     }
 
     private void repairMix() {
-        for (NpcWeaponAxis missingAxis : rules.mixMissing(NpcArmamentRules.fittedWeapons(variant))) {
-            if (!rules.mixMissing(NpcArmamentRules.fittedWeapons(variant)).contains(missingAxis)) {
+        for (NpcWeaponAxis axis : NpcArmamentRules.DAMAGE_MIX_AXES_BY_PRIORITY) {
+            if (!rules.mixMissing(NpcArmamentRules.fittedWeapons(variant)).contains(axis)) {
                 continue;
             }
-            float anchor = rules.anchor(NpcArmamentRules.fittedWeapons(variant));
-            List<WeaponSpecAPI> offered = new ArrayList<>(offeredFor(null, weapon -> NpcArmamentRules.mixAxesOf(weapon).contains(missingAxis)));
-            offered.sort(Comparator.comparing((WeaponSpecAPI weapon) -> !rules.inWindow(weapon, anchor)));
-            for (NpcFluxUnit unit : unitsByLeastValue(unit -> true)) {
-                List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> fitsEverySlot(unit, weapon)).toList();
-                if (replaceWithFirst(unit, fitting, (before, after) -> keepsMix(before, after) && !rules.mixMissing(after).contains(missingAxis)
-                        && rules.spreadExcess(after) <= rules.spreadExcess(before) + OP_ROUNDING)) {
-                    break;
-                }
+            boolean filled = fillMixAxis(axis, rules::keepsMix);
+            if (!filled && axis == NpcWeaponAxis.SHIELD_PRESSURE) {
+                fillMixAxis(axis, rules::keepsFluxPressure);
             }
         }
+    }
+
+    private boolean fillMixAxis(NpcWeaponAxis missingAxis, FitCheck keepsOtherAxes) {
+        float anchor = rules.anchor(NpcArmamentRules.fittedWeapons(variant));
+        List<WeaponSpecAPI> offered = new ArrayList<>(offeredFor(null, weapon -> NpcArmamentRules.mixAxesOf(weapon).contains(missingAxis)));
+        offered.sort(Comparator.comparing((WeaponSpecAPI weapon) -> !rules.inWindow(weapon, anchor)));
+        List<NpcFluxUnit> pointDefenseLast = unitsByLeastValue(unit -> !carriesPointDefense(unit));
+        pointDefenseLast.addAll(unitsByLeastValue(this::carriesPointDefense));
+        for (NpcFluxUnit unit : pointDefenseLast) {
+            List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> fitsEverySlot(unit, weapon)).toList();
+            if (replaceWithFirst(unit, fitting, (before, after) -> keepsOtherAxes.holds(before, after) && !rules.mixMissing(after).contains(missingAxis))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void repairFocus() {
@@ -111,6 +120,10 @@ final class NpcArmamentRepair {
                 return;
             }
         }
+    }
+
+    private boolean carriesPointDefense(NpcFluxUnit unit) {
+        return unit.weapons(variant).stream().anyMatch(NpcArmamentRules::isPointDefense);
     }
 
     private boolean countsAgainstFocus(NpcFluxUnit unit, List<WeaponSpecAPI> fitted) {
@@ -156,10 +169,6 @@ final class NpcArmamentRepair {
 
     private interface FitCheck {
         boolean holds(List<WeaponSpecAPI> before, List<WeaponSpecAPI> after);
-    }
-
-    private boolean keepsMix(List<WeaponSpecAPI> before, List<WeaponSpecAPI> after) {
-        return !rules.needsDamageMix() || rules.mixCovered(after).containsAll(rules.mixCovered(before));
     }
 
     private boolean replaceWithFirst(NpcFluxUnit unit, List<WeaponSpecAPI> offered, FitCheck check) {

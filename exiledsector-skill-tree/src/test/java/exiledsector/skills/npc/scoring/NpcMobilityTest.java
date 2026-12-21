@@ -4,6 +4,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.skills.skilleffect.flux.FluxSkillEffect;
 import exiledsector.skills.skilleffect.movement.MovementSkillEffect;
 import org.junit.jupiter.api.Test;
 
@@ -30,6 +31,15 @@ class NpcMobilityTest {
         assertFalse(NpcMobility.serves(typeWith("heavy", List.of("armour"), new SkillTypeEffect(DefenseSkillEffect.ARMOR_PERCENT, 10f),
                 new SkillTypeEffect(MovementSkillEffect.MANEUVERABILITY_MULT, -10f))));
         assertFalse(NpcMobility.serves(null));
+    }
+
+    @Test
+    void theZeroFluxBoostAtAnyFluxLevelCountsAsMobilityThoughItCarriesNoMagnitude() {
+        assertTrue(NpcMobility.serves(typeWith("generator", List.of("flux"), new SkillTypeEffect(FluxSkillEffect.FLUX_GENERATOR_FLUX_LEVEL_PERCENT, 50f),
+                new SkillTypeEffect(FluxSkillEffect.ZERO_FLUX_AT_ANY_LEVEL, 0f))));
+        assertTrue(NpcMobility.mainlyServes(typeWith("untagged_boost", List.of(), new SkillTypeEffect(FluxSkillEffect.ZERO_FLUX_AT_ANY_LEVEL, 0f))));
+        assertFalse(NpcMobility.serves(typeWith("generator_only", List.of("flux"),
+                new SkillTypeEffect(FluxSkillEffect.FLUX_GENERATOR_FLUX_LEVEL_PERCENT, 50f))));
     }
 
     @Test

@@ -187,7 +187,7 @@ public final class NpcPaperFleets implements AutoCloseable {
     }
 
     public record ShipOrdnance(Set<String> hullMods, float spent, float total, int treeOp, Set<String> treeNodeIds, int ventsAndCapacitors,
-                               NpcHardRuleCheck hardRules, NpcCohesionFacts cohesion) {
+                               NpcHardRuleCheck hardRules, NpcCohesionFacts cohesion, NpcPlanFacts plan) {
 
         public float unspent() {
             return total - spent;
@@ -452,7 +452,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         when(spec.getEngineSpec()).thenReturn(engine);
         ShieldType shieldType = row.shieldType().isEmpty() ? ShieldType.NONE : ShieldType.valueOf(row.shieldType());
         when(spec.getShieldType()).thenReturn(shieldType);
-        when(spec.isPhase()).thenReturn(shieldType == ShieldType.PHASE);
+        when(spec.isPhase()).thenReturn(row.phase());
         ShipHullSpecAPI.ShieldSpecAPI shield = mock(ShipHullSpecAPI.ShieldSpecAPI.class, withSettings().stubOnly());
         when(shield.getType()).thenReturn(shieldType);
         when(shield.getArc()).thenReturn(row.shieldArc());
@@ -590,9 +590,15 @@ public final class NpcPaperFleets implements AutoCloseable {
         List<PaperShip> ships = new ArrayList<>();
         boolean tree = !build.partsOff().contains(Part.TREE_AND_GRANTS);
         boolean keepStartingSkills = build.partsOff().contains(Part.OFFICER_REPICK);
+        Map<String, PaperStatSheet.Options> optionsByShip = new HashMap<>();
+        Map<String, PaperShip> shipsByName = new HashMap<>();
         for (ComposedMember entry : composed) {
             Map<String, Float> skills = keepStartingSkills ? startingSkills.get(entry.member().getId()) : null;
-            ships.add(sheet.snapshot(entry.member(), entry.name(), edit.edit(entry.name(), entry.member(), new PaperStatSheet.Options(tree, skills))));
+            PaperStatSheet.Options options = edit.edit(entry.name(), entry.member(), new PaperStatSheet.Options(tree, skills));
+            PaperShip ship = sheet.snapshot(entry.member(), entry.name(), options);
+            ships.add(ship);
+            optionsByShip.put(entry.name(), options);
+            shipsByName.put(entry.name(), ship);
         }
         Map<String, String> fitsByShip = new LinkedHashMap<>();
         Map<String, ShipOrdnance> ordnanceByShip = new LinkedHashMap<>();
@@ -606,7 +612,9 @@ public final class NpcPaperFleets implements AutoCloseable {
                     variant.getHullSpec().getOrdnancePoints(null), treeTag == null ? 0 : NpcFleetLeveller.treeOpOf(entry.member(), treeTag),
                     treeData == null ? Set.of() : new TreeSet<>(treeData.getAllocatedNodeIds()), variant.getNumFluxVents() + variant.getNumFluxCapacitors(),
                     NpcHardRuleCheck.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData),
-                    NpcCohesionFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData)));
+                    NpcCohesionFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData),
+                    NpcPlanFacts.of(entry.member(), fleet.getMemoryWithoutUpdate(), treeData, sheet, shipsByName.get(entry.name()),
+                            optionsByShip.get(entry.name()))));
             if (hasSplash(factionId, entry.member())) {
                 splashedShips++;
             }

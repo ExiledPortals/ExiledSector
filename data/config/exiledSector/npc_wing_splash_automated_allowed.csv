@@ -1,0 +1,6 @@
+wing,note
+mining_drone_wing,"Automated wings crewed NPC ships may still get as a wing splash. A wing is automated when it is tagged auto_fighter or every fighter in it needs no crew, and such a wing only splashes onto automated ships unless listed here. Ids from mods that aren't installed are ignored. The stop tags, zero rarity and npc_wing_splash_exclusions.csv still apply to listed wings. The Mining Drone wing is a basic blueprint sold everywhere and flown by crewed factions"
+wasp_wing,"High-tech and mercenary staple flown by Tri-Tachyon and independents"
+eis_mining_drone_wing,"Iron Shell's Hegemony auxiliary mining drone"
+eis_thunder_mk2_wing,"Iron Shell Celeste Family package wing meant for crewed carriers"
+eis_amity_wing,"Iron Shell Celeste Family package wing meant for crewed carriers"

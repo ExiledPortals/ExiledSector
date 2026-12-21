@@ -1,10 +1,15 @@
 package exiledsector.skills.npc.weapon;
 
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 
@@ -21,29 +26,65 @@ public final class NpcArmamentRules {
 
     public static final float RANGE_SPREAD = 200f;
     public static final float MAIN_FAMILY_MOUNT_SHARE = 0.6f;
-    public static final Set<String> DAMAGE_MIX_JOBS = Set.of("line", "anchor", "strike");
-    public static final Set<NpcWeaponAxis> DAMAGE_MIX_AXES = Set.of(NpcWeaponAxis.SHIELD_PRESSURE, NpcWeaponAxis.ARMOUR_CRACKING);
-    public static final NpcArmamentRules NONE = new NpcArmamentRules(Set.of(), false, NpcWeaponRange.UNMODIFIED);
+    public static final List<NpcWeaponAxis> DAMAGE_MIX_AXES_BY_PRIORITY = List.of(NpcWeaponAxis.SHIELD_PRESSURE, NpcWeaponAxis.ARMOUR_CRACKING);
+    public static final Set<NpcWeaponAxis> MISSILE_MIX_AXES = Set.of(NpcWeaponAxis.ARMOUR_CRACKING);
+    public static final Set<NpcWeaponAxis> BEAM_MIX_AXES = Set.of(NpcWeaponAxis.ARMOUR_CRACKING);
+    public static final Set<String> NO_FLUX_PRESSURE_JOBS = Set.of("pure_carrier");
+    public static final Set<String> ARMOUR_CRACKING_JOBS = Set.of("line", "anchor", "strike");
+    public static final int FEW_GUN_FRIGATE_MOUNTS = 2;
+    public static final NpcArmamentRules NONE = new NpcArmamentRules(Set.of(), null, NpcWeaponRange.UNMODIFIED, ShipFacts.GUNSHIP);
     private static final float TOLERANCE = 0.001f;
 
     public enum Rule { RANGE_SPREAD, DAMAGE_MIX, MAIN_FAMILY }
 
+    public record ShipFacts(boolean frigate, boolean bombersCrackArmour) {
+
+        public static final ShipFacts GUNSHIP = new ShipFacts(false, false);
+
+        public static ShipFacts of(FleetMemberAPI member) {
+            ShipHullSpecAPI hullSpec = member.getHullSpec();
+            return new ShipFacts(hullSpec != null && hullSpec.getHullSize() == HullSize.FRIGATE, carriesBombers(member.getVariant()));
+        }
+
+        private static boolean carriesBombers(ShipVariantAPI variant) {
+            List<String> wingIds = variant == null ? null : variant.getWings();
+            if (wingIds == null || Global.getSettings() == null) {
+                return false;
+            }
+            for (String wingId : wingIds) {
+                FighterWingSpecAPI wing = wingId == null ? null : Global.getSettings().getFighterWingSpec(wingId);
+                if (wing != null && wing.getRole() == WingRole.BOMBER) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
     private final Set<NpcWeaponFamily> focusFamilies;
-    private final boolean needsDamageMix;
+    private final boolean fluxPressureNeeded;
+    private final boolean armourCrackingNeeded;
+    private final boolean frigate;
     private final NpcWeaponRange range;
     private final Map<WeaponSpecAPI, WeaponFacts> factsByWeapon = new IdentityHashMap<>();
 
     private record WeaponFacts(boolean antiShip, boolean focus, Set<NpcWeaponAxis> mixAxes, float mountWeight, float range) {
     }
 
-    private NpcArmamentRules(Set<NpcWeaponFamily> focusFamilies, boolean needsDamageMix, NpcWeaponRange range) {
+    private NpcArmamentRules(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range, ShipFacts ship) {
         this.focusFamilies = focusFamilies.isEmpty() ? Set.of() : EnumSet.copyOf(focusFamilies);
-        this.needsDamageMix = needsDamageMix;
+        this.fluxPressureNeeded = jobId != null && !NO_FLUX_PRESSURE_JOBS.contains(jobId);
+        this.armourCrackingNeeded = jobId != null && ARMOUR_CRACKING_JOBS.contains(jobId) && !ship.bombersCrackArmour();
+        this.frigate = ship.frigate();
         this.range = range == null ? NpcWeaponRange.UNMODIFIED : range;
     }
 
     public static NpcArmamentRules of(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range) {
-        return new NpcArmamentRules(focusFamilies, jobId != null && DAMAGE_MIX_JOBS.contains(jobId), range);
+        return of(focusFamilies, jobId, range, ShipFacts.GUNSHIP);
+    }
+
+    public static NpcArmamentRules of(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range, ShipFacts ship) {
+        return new NpcArmamentRules(focusFamilies, jobId, range, ship);
     }
 
     public static boolean isAntiShip(WeaponSpecAPI weapon) {
@@ -58,12 +99,20 @@ public final class NpcArmamentRules {
 
     public static Set<NpcWeaponAxis> mixAxesOf(WeaponSpecAPI weapon) {
         Set<NpcWeaponAxis> axes = EnumSet.noneOf(NpcWeaponAxis.class);
-        if (weapon == null || isPointDefense(weapon)) {
+        NpcWeaponProfile profile = weapon == null ? null : NpcWeaponProfiles.of(weapon.getWeaponId());
+        if (profile == null || isPointDefense(weapon)) {
             return axes;
         }
-        axes.addAll(NpcJobGap.strongAxesOf(NpcWeaponProfiles.of(weapon.getWeaponId())));
-        axes.retainAll(DAMAGE_MIX_AXES);
+        axes.addAll(NpcJobGap.strongAxesOf(profile));
+        axes.retainAll(mixAxesFor(weapon, profile));
         return axes;
+    }
+
+    private static Collection<NpcWeaponAxis> mixAxesFor(WeaponSpecAPI weapon, NpcWeaponProfile profile) {
+        if (profile.missileLike()) {
+            return MISSILE_MIX_AXES;
+        }
+        return weapon.isBeam() ? BEAM_MIX_AXES : DAMAGE_MIX_AXES_BY_PRIORITY;
     }
 
     public static List<WeaponSpecAPI> fittedWeapons(ShipVariantAPI variant) {
@@ -96,7 +145,32 @@ public final class NpcArmamentRules {
     }
 
     public boolean needsDamageMix() {
-        return needsDamageMix;
+        return fluxPressureNeeded || armourCrackingNeeded;
+    }
+
+    public Set<NpcWeaponAxis> neededMixAxes(Collection<WeaponSpecAPI> fitted) {
+        Set<NpcWeaponAxis> needed = EnumSet.noneOf(NpcWeaponAxis.class);
+        int antiShipGuns = antiShipGunCount(fitted);
+        if (antiShipGuns == 0) {
+            return needed;
+        }
+        if (fluxPressureNeeded) {
+            needed.add(NpcWeaponAxis.SHIELD_PRESSURE);
+        }
+        if (armourCrackingNeeded && !(frigate && antiShipGuns <= FEW_GUN_FRIGATE_MOUNTS)) {
+            needed.add(NpcWeaponAxis.ARMOUR_CRACKING);
+        }
+        return needed;
+    }
+
+    private int antiShipGunCount(Collection<WeaponSpecAPI> fitted) {
+        int antiShipGuns = 0;
+        for (WeaponSpecAPI weapon : fitted) {
+            if (factsOf(weapon).antiShip()) {
+                antiShipGuns++;
+            }
+        }
+        return antiShipGuns;
     }
 
     public float rangeOf(WeaponSpecAPI weapon) {
@@ -155,22 +229,36 @@ public final class NpcArmamentRules {
     }
 
     public Set<NpcWeaponAxis> mixMissing(Collection<WeaponSpecAPI> fitted) {
-        Set<NpcWeaponAxis> missing = EnumSet.noneOf(NpcWeaponAxis.class);
-        if (needsDamageMix) {
-            missing.addAll(DAMAGE_MIX_AXES);
-            missing.removeAll(mixCovered(fitted));
-        }
+        Set<NpcWeaponAxis> missing = neededMixAxes(fitted);
+        missing.removeAll(mixCovered(fitted));
         return missing;
     }
 
+    public boolean keepsMix(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
+        return mixCovered(after).containsAll(keptMixAxes(before));
+    }
+
+    public boolean keepsFluxPressure(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
+        Set<NpcWeaponAxis> keptAxes = keptMixAxes(before);
+        keptAxes.remove(NpcWeaponAxis.ARMOUR_CRACKING);
+        return mixCovered(after).containsAll(keptAxes);
+    }
+
+    private Set<NpcWeaponAxis> keptMixAxes(Collection<WeaponSpecAPI> before) {
+        Set<NpcWeaponAxis> keptAxes = neededMixAxes(before);
+        keptAxes.retainAll(mixCovered(before));
+        return keptAxes;
+    }
+
     public boolean fillsMixGap(WeaponSpecAPI weapon, Collection<WeaponSpecAPI> fitted) {
-        if (!needsDamageMix || isFocus(weapon)) {
+        if (!needsDamageMix() || isFocus(weapon)) {
             return false;
         }
         Set<NpcWeaponAxis> focusAxes = EnumSet.noneOf(NpcWeaponAxis.class);
         fitted.stream().filter(this::isFocus).forEach(focusWeapon -> focusAxes.addAll(factsOf(focusWeapon).mixAxes()));
         Set<NpcWeaponAxis> filled = EnumSet.noneOf(NpcWeaponAxis.class);
         filled.addAll(factsOf(weapon).mixAxes());
+        filled.retainAll(neededMixAxes(fitted));
         filled.removeAll(focusAxes);
         return !filled.isEmpty();
     }
@@ -213,14 +301,15 @@ public final class NpcArmamentRules {
     }
 
     public boolean keeps(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
-        if (this == NONE) {
-            return true;
-        }
-        float excessBefore = spreadExcess(before);
-        if (spreadExcess(after) > excessBefore + TOLERANCE) {
-            return false;
-        }
-        if (needsDamageMix && !mixCovered(after).containsAll(mixCovered(before))) {
+        return this == NONE || keepsSpreadAndFocus(before, after) && keepsMix(before, after);
+    }
+
+    public boolean keepsAllButArmourCracking(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
+        return this == NONE || keepsSpreadAndFocus(before, after) && keepsFluxPressure(before, after);
+    }
+
+    private boolean keepsSpreadAndFocus(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
+        if (spreadExcess(after) > spreadExcess(before) + TOLERANCE) {
             return false;
         }
         return focusShare(after) >= Math.min(MAIN_FAMILY_MOUNT_SHARE, focusShare(before)) - TOLERANCE;

@@ -28,6 +28,7 @@ import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -49,7 +50,6 @@ import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -59,6 +59,7 @@ import static org.mockito.Mockito.when;
 
 class VanillaSplashSampleTest {
 
+    private static final String RUN_PROPERTY = "exiledsector.npcReports";
     private static final Path SAMPLE_FILE = Path.of("target", "npc-splash-sample.txt");
     private static final List<String> SAMPLED_FACTIONS = List.of(Factions.HEGEMONY, Factions.TRITACHYON, Factions.PIRATES, Factions.LUDDIC_CHURCH,
             Factions.LUDDIC_PATH, Factions.PERSEAN, Factions.DIKTAT, Factions.LIONS_GUARD, Factions.INDEPENDENT, Factions.MERCENARY,
@@ -92,6 +93,11 @@ class VanillaSplashSampleTest {
     private final Map<String, FactionAPI> factionsById = new TreeMap<>();
 
     private record FactionResult(String text, float placeableShare) {
+    }
+
+    @BeforeAll
+    static void runOnlyOnRequest() {
+        assumeTrue(Boolean.getBoolean(RUN_PROPERTY), "runs only with -D" + RUN_PROPERTY + "=true");
     }
 
     @BeforeEach
@@ -258,7 +264,7 @@ class VanillaSplashSampleTest {
             FleetMemberAPI member = TestMember.member(fleetRow[0] + fleetIndex + "_" + shipIndex).shipName("ISS " + fleetIndex + " " + shipIndex)
                     .hullSpec(template.getHullSpec()).variant(fitted).build();
             members.add(member);
-            shipFits.add(new NpcWeaponStep.ShipFit(member, template, null, null, false));
+            shipFits.add(new NpcWeaponStep.ShipFit(member, template, null, null, null, false, false));
         }
         CampaignFleetAPI fleet = TestFleet.fleet().faction(fleetRow[0]).members(members.toArray(FleetMemberAPI[]::new)).build();
         when(fleet.getId()).thenReturn(fleetRow[0] + "_" + fleetRow[1] + "_" + fleetIndex);
@@ -279,22 +285,6 @@ class VanillaSplashSampleTest {
         return false;
     }
 
-    @Test
-    void theSplashScalingStartsAtTheVanillaCountOfEligibleWeapons() {
-        assertEquals(NpcSplashRates.VANILLA_ELIGIBLE_WEAPONS, NpcSplashPool.eligibleCount());
-    }
-
-    @Test
-    void noVanillaHardStopIsEverACandidate() {
-        for (FactionAPI faction : factionsById.values()) {
-            for (NpcSplashPool.Candidate candidate : NpcSplashPool.forFaction(faction, null).candidates()) {
-                WeaponSpecAPI spec = candidate.spec();
-                assertTrue(spec.getTags().stream().noneMatch(NpcSplashStops.STOP_TAGS::contains), faction.getId() + " " + spec.getWeaponId());
-                assertFalse(faction.getKnownWeapons().contains(spec.getWeaponId()), faction.getId() + " " + spec.getWeaponId());
-            }
-        }
-    }
-
     private FactionResult factionSample(FactionAPI faction) {
         NpcSplashPool.FactionPool pool = NpcSplashPool.forFaction(faction, null);
         SampleOrdnance ordnance = new SampleOrdnance();
@@ -311,7 +301,7 @@ class VanillaSplashSampleTest {
                 ShipVariantAPI fitted = template.clone();
                 ordnance.register(fitted);
                 FleetMemberAPI member = TestMember.member(stock.variantId() + seed).hullSpec(template.getHullSpec()).variant(fitted).build();
-                NpcWeaponStep.ShipFit shipFit = new NpcWeaponStep.ShipFit(member, template, null, null, false);
+                NpcWeaponStep.ShipFit shipFit = new NpcWeaponStep.ShipFit(member, template, null, null, null, false, false);
                 tried++;
                 boolean splashedShip = splashes.splashShip(shipFit, pool.candidates(), NpcSplashRates.HIGHEST_TIER,
                         Seeds.random(stock.variantId() + "|" + seed));

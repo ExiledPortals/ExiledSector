@@ -13,6 +13,7 @@ import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
 
 record NpcFluxJudge(Set<NpcWeaponFamily> focusFamilies, NpcJobGap jobGap, NpcRoleProfile wanted, NpcBuildQuality quality) {
@@ -24,8 +25,17 @@ record NpcFluxJudge(Set<NpcWeaponFamily> focusFamilies, NpcJobGap jobGap, NpcRol
         quality = quality == null ? NpcBuildQuality.FACTION : quality;
     }
 
-    static NpcFluxJudge of(String jobId, Collection<String> fittedWeaponIds, Set<NpcWeaponFamily> focusFamilies, NpcBuildQuality quality) {
-        return new NpcFluxJudge(focusFamilies, NpcJobGap.of(jobId, fittedWeaponIds, focusFamilies), NpcJobs.wantedBy(jobId), quality);
+    static NpcFluxJudge of(String jobId, Collection<String> fittedWeaponIds, Set<NpcWeaponFamily> focusFamilies, NpcBuildQuality quality,
+                           boolean phase) {
+        NpcRoleProfile wanted = withBurstWant(NpcJobs.wantedBy(jobId), NpcJobs.burstWant(jobId, phase));
+        return new NpcFluxJudge(focusFamilies, NpcJobGap.of(jobId, fittedWeaponIds, focusFamilies), wanted, quality);
+    }
+
+    private static NpcRoleProfile withBurstWant(NpcRoleProfile wanted, float burstWant) {
+        if (wanted.isEmpty()) {
+            return wanted;
+        }
+        return wanted.plus(new NpcRoleProfile(Map.of(NpcWeaponAxis.BURST, burstWant - wanted.score(NpcWeaponAxis.BURST))));
     }
 
     NpcFluxStanding standingOf(WeaponSpecAPI weapon) {

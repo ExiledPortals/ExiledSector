@@ -372,6 +372,15 @@ public final class PaperStatSheet {
                 dealt, flux, shield, phase, mobility, weapons, wings);
     }
 
+    public PaperWeapon probeWeapon(String weaponId, MutableShipStatsAPI stats) {
+        VanillaCombatData.WeaponRow row = data.weapon(weaponId);
+        return row == null ? null : weapon(row, stats, AfterCreation.NONE);
+    }
+
+    public PaperWing probeWing(String wingId, MutableShipStatsAPI carrierStats) {
+        return wing(wingId, carrierStats);
+    }
+
     private PaperWing wing(String wingId, MutableShipStatsAPI carrierStats) {
         VanillaCombatData.WingRow row = data.wing(wingId);
         String hullId = row == null ? null : data.variantHull(row.variantId());

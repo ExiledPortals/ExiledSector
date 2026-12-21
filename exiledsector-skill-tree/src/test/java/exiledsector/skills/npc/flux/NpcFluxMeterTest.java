@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class NpcFluxMeterTest {
 
     private static final float DISSIPATION_PER_VENT = 10f;
+    private static final float FLUX_PER_CAPACITOR = 200f;
     private static final float TOLERANCE = 0.0001f;
     private static final String TREE_MOD = "tree";
     private static final String GAME_VENTS_MOD_ID = "flux_vents";
@@ -35,6 +36,19 @@ class NpcFluxMeterTest {
         assertEquals(100f, meter.dissipationWith(0), TOLERANCE);
         assertEquals(130f, meter.dissipationWith(3), TOLERANCE);
         assertEquals(150f, stats.getFluxDissipation().getModifiedValue(), TOLERANCE);
+    }
+
+    @Test
+    void capacitorsReplaceTheCapacitorModTheStatsAlreadyCarry() {
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getFluxCapacity().setBaseValue(2000f);
+        stats.getFluxCapacity().modifyFlat(NpcFluxMeter.CAPACITORS_MOD_ID, 5 * FLUX_PER_CAPACITOR);
+        NpcFluxMeter meter = new NpcFluxMeter(stats.getFluxDissipation(), DISSIPATION_PER_VENT, 1f, NpcFluxCosts.UNCHANGED, stats.getFluxCapacity(),
+                FLUX_PER_CAPACITOR);
+
+        assertEquals(2000f, meter.capacityWith(0), TOLERANCE);
+        assertEquals(2600f, meter.capacityWith(3), TOLERANCE);
+        assertEquals(3000f, stats.getFluxCapacity().getModifiedValue(), TOLERANCE);
     }
 
     @Test
@@ -77,8 +91,8 @@ class NpcFluxMeterTest {
     void anImprintIsTheTreesChangeOverTheTreelessStatsAndSurvivesStorage() {
         MutableShipStatsAPI before = TestStats.create();
         before.getFluxDissipation().setBaseValue(200f);
-        NpcFluxBaseline baseline = new NpcFluxBaseline(before.getFluxDissipation().createCopy(), NpcFluxCosts.of(before), new NpcFluxBand(1.2f),
-                "line", Set.of(), List.of(), false, false);
+        NpcFluxBaseline baseline = new NpcFluxBaseline(before.getFluxDissipation().createCopy(), before.getFluxCapacity().createCopy(),
+                NpcFluxCosts.of(before), new NpcFluxBand(1.2f), "line", Set.of(), List.of(), false, false);
         MutableShipStatsAPI after = TestStats.create();
         after.getFluxDissipation().setBaseValue(200f);
         after.getFluxDissipation().modifyMult(TREE_MOD, 1.25f);

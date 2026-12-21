@@ -99,6 +99,17 @@ public final class NpcFleetLeveller {
         }
     }
 
+    public static void levelAsTheSweepWould(CampaignFleetAPI npcFleet) {
+        if (appliesTo(npcFleet)) {
+            NpcInflaterAdoption.adopt(npcFleet);
+            FleetLevelling levelling = new FleetLevelling(npcFleet);
+            boolean levelled = false;
+            while (!levelled) {
+                levelled = levelling.levelMembers(() -> true);
+            }
+        }
+    }
+
     public static void applyGrownTrees(CampaignFleetAPI npcFleet) {
         if (appliesTo(npcFleet)) {
             new FleetLevelling(npcFleet).levelFittedMembers(() -> false, false);

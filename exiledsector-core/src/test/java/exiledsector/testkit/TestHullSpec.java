@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
@@ -40,6 +41,7 @@ public final class TestHullSpec {
     private String manufacturer = "";
     private int ordnancePoints;
     private int fleetPoints;
+    private int fighterBays;
     private boolean dHull;
     private Float maxSpeed;
     private final List<WeaponSlotAPI> weaponSlots = new ArrayList<>();
@@ -130,6 +132,11 @@ public final class TestHullSpec {
         return this;
     }
 
+    public TestHullSpec fighterBays(int fighterBays) {
+        this.fighterBays = fighterBays;
+        return this;
+    }
+
     public TestHullSpec fleetPoints(int fleetPoints) {
         this.fleetPoints = fleetPoints;
         return this;
@@ -189,6 +196,7 @@ public final class TestHullSpec {
         when(spec.isBuiltInMod(anyString())).thenAnswer(call -> builtInMods.contains(call.<String>getArgument(0)));
         doAnswer(call -> builtInMods.add(call.getArgument(0))).when(spec).addBuiltInMod(anyString());
         when(spec.getBuiltInWings()).thenReturn(builtInWings);
+        when(spec.isBuiltInWing(anyInt())).thenAnswer(call -> call.<Integer>getArgument(0) < builtInWings.size());
         when(spec.getBuiltInWeapons()).thenReturn(builtInWeaponIdsBySlot);
         when(spec.getTags()).thenReturn(tags);
         when(spec.hasTag(anyString())).thenAnswer(call -> tags.contains(call.<String>getArgument(0)));
@@ -198,6 +206,7 @@ public final class TestHullSpec {
         when(spec.hasDesignation()).thenReturn(designation != null && !designation.isEmpty());
         when(spec.getManufacturer()).thenReturn(manufacturer);
         when(spec.getOrdnancePoints(any())).thenReturn(ordnancePoints);
+        when(spec.getFighterBays()).thenReturn(fighterBays);
         when(spec.getFleetPoints()).thenReturn(fleetPoints);
         when(spec.isDHull()).thenReturn(dHull);
         when(spec.getShipSystemId()).thenReturn(shipSystemId);
