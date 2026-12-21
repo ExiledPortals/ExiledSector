@@ -1,4 +1,5 @@
 import { SERVER_HINT } from '../../../api/client.ts';
+import type { ShipPicture } from './shipPicture.ts';
 
 export const QUALITIES = ['LOW', 'FACTION', 'ELITE'] as const;
 export type Quality = (typeof QUALITIES)[number];
@@ -60,6 +61,7 @@ export interface SampleShip {
   slot: string;
   slotScore: number;
   matchesSlot: boolean;
+  picture?: ShipPicture | null;
 }
 
 export interface SampleFleet {
