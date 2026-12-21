@@ -22,10 +22,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -34,6 +37,7 @@ class NpcShipVarietyTest {
     private static final String SLOT_ID = "WS 001";
     private static final float WEAPON_COST = 10f;
     private static final float SPARE_ORDNANCE = 50f;
+    private static final int ROLLS = 300;
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -71,7 +75,8 @@ class NpcShipVarietyTest {
         return spec;
     }
 
-    private String variedWeaponId(WeaponSpecAPI stock, WeaponSpecAPI autofitPick, List<WeaponSpecAPI> palette, List<NpcPaletteBias> biases) {
+    private String variedWeaponId(WeaponSpecAPI stock, WeaponSpecAPI autofitPick, List<WeaponSpecAPI> palette, List<NpcPaletteBias> biases,
+                                  NpcBurstLean burstLean) {
         WeaponSlotAPI slot = TestWeaponSlot.slot(SLOT_ID).type(WeaponType.ENERGY).size(WeaponSize.MEDIUM).at(10f, 0f).build();
         when(slot.weaponFits(any())).thenReturn(true);
         ShipHullSpecAPI hullSpec = TestHullSpec.hullSpec("variety_hull").ordnancePoints(100).weaponSlots(slot).build();
@@ -80,7 +85,7 @@ class NpcShipVarietyTest {
         FleetMemberAPI member = TestMember.member("variety_ship").hullSpec(hullSpec).variant(fitted).build();
         CampaignFleetAPI fleet = TestFleet.of(member);
         List<AvailableWeapon> offered = palette.stream().<AvailableWeapon>map(weapon -> new AvailableWeaponImpl(weapon, 1000)).toList();
-        NpcWeaponStep.ShipFit shipFit = new NpcWeaponStep.ShipFit(member, template, null, biases, false, false);
+        NpcWeaponStep.ShipFit shipFit = new NpcWeaponStep.ShipFit(member, template, null, biases, burstLean, false, false);
 
         new NpcShipVariety(fleet, ordnance, ship -> NpcArmamentRules.NONE).vary(List.of(shipFit), Map.of(member, offered));
 
@@ -88,9 +93,68 @@ class NpcShipVarietyTest {
     }
 
     @Test
-    void aShipOnTheOnlyWeaponItsLeansRankHighestKeepsIt() {
-        List<NpcPaletteBias> burstLean = List.of(new NpcBurstLean(0.8f));
+    void aShipOnTheOnlyWeaponItsLeansRankHighestKeepsItHoweverMuchItWantsBurst() {
+        List<NpcPaletteBias> pulseLean = List.of(weapon -> weapon == pulseLaser ? 1 : NpcPaletteBias.NEUTRAL);
 
-        assertEquals(heavyBlaster.getWeaponId(), variedWeaponId(heavyBlaster, heavyBlaster, List.of(ionPulser, pulseLaser, heavyBlaster), burstLean));
+        assertEquals(pulseLaser.getWeaponId(), variedWeaponId(pulseLaser, pulseLaser, List.of(ionPulser, pulseLaser, heavyBlaster), pulseLean,
+                new NpcBurstLean(1f)));
+    }
+
+    @Test
+    void theBurstWeightOnlyChoosesAmongWeaponsTheLeansRankEqually() {
+        List<NpcPaletteBias> energyLean = List.of(weapon -> weapon == pulseLaser || weapon == ionPulser ? 1 : NpcPaletteBias.NEUTRAL);
+
+        String pick = variedWeaponId(pulseLaser, pulseLaser, List.of(ionPulser, pulseLaser, heavyBlaster), energyLean, new NpcBurstLean(1f));
+
+        assertTrue(List.of(pulseLaser.getWeaponId(), ionPulser.getWeaponId()).contains(pick), pick);
+    }
+
+    @Test
+    void withoutABurstWantEveryCloseWeaponGetsAnEqualShareOfTheRolls() {
+        List<WeaponSpecAPI> close = List.of(ionPulser, pulseLaser, heavyBlaster);
+
+        Map<WeaponSpecAPI, Integer> picks = picksOverRolls(close, NpcBurstLean.NONE);
+
+        close.forEach(weapon -> assertEquals(ROLLS / close.size(), picks.get(weapon), 1, weapon.getWeaponId()));
+    }
+
+    @Test
+    void aShipWantingBurstPicksTheBurstWeaponMoreOftenButNotAlways() {
+        List<WeaponSpecAPI> close = List.of(ionPulser, pulseLaser, heavyBlaster);
+
+        Map<WeaponSpecAPI, Integer> picks = picksOverRolls(close, new NpcBurstLean(0.8f));
+
+        assertTrue(picks.get(heavyBlaster) > ROLLS / close.size(), picks.toString());
+        assertTrue(picks.get(ionPulser) > 0 && picks.get(pulseLaser) > 0, picks.toString());
+    }
+
+    @Test
+    void aStrongerBurstWantPicksTheBurstWeaponMoreOften() {
+        List<WeaponSpecAPI> close = List.of(ionPulser, pulseLaser, heavyBlaster);
+
+        int baseWantPicks = picksOverRolls(close, new NpcBurstLean(0.25f)).get(heavyBlaster);
+        int strikeWantPicks = picksOverRolls(close, new NpcBurstLean(0.8f)).get(heavyBlaster);
+
+        assertTrue(strikeWantPicks > baseWantPicks, strikeWantPicks + " over " + baseWantPicks);
+    }
+
+    @Test
+    void laterShipsOfTheSameHullTurnTheWheelOnFromTheSameRoll() {
+        List<WeaponSpecAPI> close = List.of(ionPulser, pulseLaser, heavyBlaster);
+
+        WeaponSpecAPI firstShipPick = NpcShipVariety.weightedPick(close, NpcBurstLean.NONE, 0.1f, 0);
+        WeaponSpecAPI secondShipPick = NpcShipVariety.weightedPick(close, NpcBurstLean.NONE, 0.1f, 1);
+        WeaponSpecAPI thirdShipPick = NpcShipVariety.weightedPick(close, NpcBurstLean.NONE, 0.1f, 2);
+
+        assertEquals(3, Set.of(firstShipPick, secondShipPick, thirdShipPick).size());
+    }
+
+    private static Map<WeaponSpecAPI, Integer> picksOverRolls(List<WeaponSpecAPI> close, NpcBurstLean burstLean) {
+        Map<WeaponSpecAPI, Integer> picks = new HashMap<>();
+        close.forEach(weapon -> picks.put(weapon, 0));
+        for (int roll = 0; roll < ROLLS; roll++) {
+            picks.merge(NpcShipVariety.weightedPick(close, burstLean, (roll + 0.5f) / ROLLS, 0), 1, Integer::sum);
+        }
+        return picks;
     }
 }

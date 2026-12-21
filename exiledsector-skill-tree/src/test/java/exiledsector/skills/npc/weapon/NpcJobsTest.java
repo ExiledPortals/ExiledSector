@@ -40,7 +40,10 @@ class NpcJobsTest {
         }
         NpcRoleProfile escort = NpcJobs.wantedBy("escort");
         assertTrue(escort.score(NpcWeaponAxis.SUSTAIN) > 0f && escort.score(NpcWeaponAxis.POINT_DEFENSE) > 0f, "escort: " + escort);
-        assertEquals(0f, escort.score(NpcWeaponAxis.BURST));
+        for (String jobId : PLAN_JOBS) {
+            assertTrue(NpcJobs.wantedBy(jobId).score(NpcWeaponAxis.BURST) > 0f, jobId + " wants some burst");
+        }
+        assertTrue(NpcJobs.wantedBy("strike").score(NpcWeaponAxis.BURST) > escort.score(NpcWeaponAxis.BURST), "strike: " + NpcJobs.wantedBy("strike"));
         NpcRoleProfile support = NpcJobs.wantedBy("support");
         assertTrue(support.score(NpcWeaponAxis.SUSTAIN) > 0f && support.score(NpcWeaponAxis.POINT_DEFENSE) > 0f
                 && support.score(NpcWeaponAxis.RANGE) > 0f, "support: " + support);
@@ -72,7 +75,8 @@ class NpcJobsTest {
     void phaseHullsWantAtLeastThePhaseBurstWhateverJobTheyRoll() throws Exception {
         load(ProjectFiles.csvRows(NpcJobs.DATA_PATH));
 
-        assertEquals(0f, NpcJobs.burstWant("escort", false));
+        assertEquals(NpcJobs.wantedBy("escort").score(NpcWeaponAxis.BURST), NpcJobs.burstWant("escort", false), TOLERANCE);
+        assertTrue(NpcJobs.burstWant("escort", false) < NpcJobs.PHASE_BURST_WANT);
         assertEquals(NpcJobs.PHASE_BURST_WANT, NpcJobs.burstWant("escort", true), TOLERANCE);
         assertEquals(NpcJobs.PHASE_BURST_WANT, NpcJobs.burstWant(null, true), TOLERANCE);
         assertEquals(NpcJobs.wantedBy("line").score(NpcWeaponAxis.BURST), NpcJobs.burstWant("line", false), TOLERANCE);

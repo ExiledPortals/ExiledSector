@@ -7,21 +7,20 @@ import exiledsector.skills.npc.weapon.NpcWeaponAxis;
 import exiledsector.skills.npc.weapon.NpcWeaponProfile;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 
-record NpcBurstLean(float burstWant) implements NpcPaletteBias {
+record NpcBurstLean(float burstWant) {
 
-    static final float MIN_BURST_WANT = 0.5f;
-    static final int FAVOURED = 1;
+    static final float BURST_WEIGHT = 3f;
+    static final NpcBurstLean NONE = new NpcBurstLean(0f);
 
-    static NpcBurstLean forShip(NpcPaletteBiases.ShipToFit shipToFit) {
-        FleetMemberAPI member = shipToFit.member();
+    static NpcBurstLean forShip(FleetMemberAPI member, String jobId) {
         boolean phase = member != null && member.getHullSpec() != null && member.getHullSpec().isPhase();
-        float burstWant = NpcJobs.burstWant(shipToFit.jobId(), phase);
-        return burstWant >= MIN_BURST_WANT ? new NpcBurstLean(burstWant) : null;
+        float burstWant = NpcJobs.burstWant(jobId, phase);
+        return burstWant > 0f ? new NpcBurstLean(burstWant) : NONE;
     }
 
-    @Override
-    public int preferenceFor(WeaponSpecAPI weapon) {
+    float weightFor(WeaponSpecAPI weapon) {
         NpcWeaponProfile profile = weapon == null ? null : NpcWeaponProfiles.of(weapon.getWeaponId());
-        return profile != null && profile.score(NpcWeaponAxis.BURST) >= burstWant ? FAVOURED : NEUTRAL;
+        float burstScore = profile == null ? 0f : profile.score(NpcWeaponAxis.BURST);
+        return 1f + BURST_WEIGHT * burstWant * burstScore;
     }
 }

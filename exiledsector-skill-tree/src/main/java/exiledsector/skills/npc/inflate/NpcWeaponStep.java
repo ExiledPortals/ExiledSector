@@ -61,7 +61,11 @@ final class NpcWeaponStep {
     private final Map<FleetMemberAPI, NpcArmamentRules> armamentRulesByMember = new HashMap<>();
 
     record ShipFit(FleetMemberAPI member, ShipVariantAPI template, NpcTemplateHullMods offeredHullMods, List<NpcPaletteBias> paletteBiases,
-                   boolean asymmetric, boolean convertedHangar) {
+                   NpcBurstLean burstLean, boolean asymmetric, boolean convertedHangar) {
+
+        ShipFit {
+            burstLean = burstLean == null ? NpcBurstLean.NONE : burstLean;
+        }
     }
 
     private NpcWeaponStep(CampaignFleetAPI fleet, NpcFleetDoctrine doctrine, boolean fleetAllowsAsymmetry, NpcBuildQuality buildQuality,
@@ -160,7 +164,7 @@ final class NpcWeaponStep {
                 NpcFleetLeveller.shipRandom(fleet, member, CONVERTED_HANGAR_SEED));
         return new ShipFit(member, template, NpcTemplateHullMods.of(template),
                 NpcPaletteBiases.forShip(new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcFleetThemeRecord.themeOf(fleet))),
-                asymmetric, convertedHangar);
+                NpcBurstLean.forShip(member, jobId), asymmetric, convertedHangar);
     }
 
     NpcArmamentRules armamentRulesFor(FleetMemberAPI member) {

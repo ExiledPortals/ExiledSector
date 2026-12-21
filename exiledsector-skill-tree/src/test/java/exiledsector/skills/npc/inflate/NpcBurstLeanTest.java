@@ -3,17 +3,13 @@ package exiledsector.skills.npc.inflate;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater.AvailableWeaponImpl;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
-import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestMember;
-import exiledsector.testkit.TestVariant;
 import exiledsector.testkit.TestWeaponSpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,11 +18,12 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcBurstLeanTest {
+
+    private static final float BASE_BURST_WANT = 0.25f;
 
     @RegisterExtension
     final TestGame game = new TestGame();
@@ -47,60 +44,61 @@ class NpcBurstLeanTest {
         game.weapons(antimatterBlaster, heavyBlaster, pulseLaser, tacticalLaser, ionCannon, railgun);
     }
 
-    private static NpcPaletteBiases.ShipToFit shipToFit(ShipHullSpecAPI hullSpec, String jobId) {
-        FleetMemberAPI member = TestMember.member().hullSpec(hullSpec).build();
-        return new NpcPaletteBiases.ShipToFit(member, TestVariant.create(), jobId, NpcBuildQuality.FACTION, null);
+    private static FleetMemberAPI member(ShipHullSpecAPI hullSpec) {
+        return TestMember.member().hullSpec(hullSpec).build();
     }
 
     @Test
-    void aPhaseHullLeansOnBurstWhateverJobItRolls() {
+    void aPhaseHullWantsBurstStronglyWhateverJobItRolls() {
         for (String jobId : List.of("escort", "support", "line", "anchor")) {
-            NpcBurstLean lean = NpcBurstLean.forShip(shipToFit(TestHullSpec.hullSpec().phase().build(), jobId));
-
-            assertNotNull(lean, jobId);
-            assertEquals(NpcJobs.PHASE_BURST_WANT, lean.burstWant(), 0.0001f);
+            assertEquals(NpcJobs.PHASE_BURST_WANT, NpcBurstLean.forShip(member(TestHullSpec.hullSpec().phase().build()), jobId).burstWant(), 0.0001f,
+                    jobId);
         }
     }
 
     @Test
-    void strikeAndDistractionJobsLeanOnBurstOnAnyHull() {
+    void strikeAndDistractionJobsWantBurstStronglyOnAnyHull() {
         for (String jobId : List.of("strike", "distraction")) {
-            assertNotNull(NpcBurstLean.forShip(shipToFit(TestHullSpec.hullSpec().build(), jobId)), jobId);
+            assertEquals(NpcJobs.PHASE_BURST_WANT, NpcBurstLean.forShip(member(TestHullSpec.hullSpec().build()), jobId).burstWant(), 0.0001f, jobId);
         }
     }
 
     @Test
-    void jobsThatWantLittleOrNoBurstDoNotLeanOnIt() {
+    void everyOtherJobWantsSomeBurst() {
         for (String jobId : List.of("line", "anchor", "escort", "support", "artillery", "pure_carrier")) {
-            assertNull(NpcBurstLean.forShip(shipToFit(TestHullSpec.hullSpec().build(), jobId)), jobId);
+            assertEquals(BASE_BURST_WANT, NpcBurstLean.forShip(member(TestHullSpec.hullSpec().build()), jobId).burstWant(), 0.0001f, jobId);
         }
-        assertNull(NpcBurstLean.forShip(shipToFit(TestHullSpec.hullSpec().build(), null)));
     }
 
     @Test
-    void onlyWeaponsWhoseVolleyReachesTheWantedBurstAreFavoured() {
+    void aShipWithoutAJobHasNoBurstLean() {
+        assertSame(NpcBurstLean.NONE, NpcBurstLean.forShip(member(TestHullSpec.hullSpec().build()), null));
+    }
+
+    @Test
+    void withoutABurstWantEveryWeaponWeighsTheSame() {
+        for (WeaponSpecAPI weapon : List.of(antimatterBlaster, heavyBlaster, pulseLaser, tacticalLaser, ionCannon, railgun)) {
+            assertEquals(1f, NpcBurstLean.NONE.weightFor(weapon), 0.0001f, weapon.getWeaponId());
+        }
+    }
+
+    @Test
+    void burstWeaponsWeighMoreThanSteadyOnes() {
         NpcBurstLean lean = new NpcBurstLean(NpcJobs.PHASE_BURST_WANT);
 
         for (WeaponSpecAPI burstWeapon : List.of(antimatterBlaster, heavyBlaster)) {
-            assertEquals(NpcBurstLean.FAVOURED, lean.preferenceFor(burstWeapon), burstWeapon.getWeaponId());
-        }
-        for (WeaponSpecAPI steadyWeapon : List.of(pulseLaser, tacticalLaser, ionCannon, railgun)) {
-            assertEquals(NpcPaletteBias.NEUTRAL, lean.preferenceFor(steadyWeapon), steadyWeapon.getWeaponId());
+            for (WeaponSpecAPI steadyWeapon : List.of(pulseLaser, tacticalLaser, ionCannon)) {
+                assertTrue(lean.weightFor(burstWeapon) > lean.weightFor(steadyWeapon), burstWeapon.getWeaponId() + " over " + steadyWeapon.getWeaponId());
+            }
         }
     }
 
     @Test
-    void aPhaseEscortListsItsBurstWeaponFirstAmongWeaponsItsJobLeavesEven() {
-        List<AvailableWeapon> palette = List.of(available(pulseLaser), available(tacticalLaser), available(antimatterBlaster));
+    void theBurstWeightGrowsWithTheWant() {
+        float lowWantWeight = new NpcBurstLean(BASE_BURST_WANT).weightFor(antimatterBlaster);
+        float highWantWeight = new NpcBurstLean(NpcJobs.PHASE_BURST_WANT).weightFor(antimatterBlaster);
 
-        List<AvailableWeapon> ordered = NpcWeaponPalette.ordered(palette,
-                NpcPaletteBiases.forShip(shipToFit(TestHullSpec.hullSpec().phase().build(), "escort")));
-
-        assertSame(antimatterBlaster, ordered.get(0).getSpec());
-        assertEquals(1 + NpcBurstLean.FAVOURED, ordered.stream().filter(weapon -> weapon.getSpec() == antimatterBlaster).count());
-    }
-
-    private static AvailableWeapon available(WeaponSpecAPI weapon) {
-        return new AvailableWeaponImpl(weapon, 1000);
+        assertTrue(lowWantWeight > 1f, "a low want still favours burst");
+        assertTrue(highWantWeight > lowWantWeight, highWantWeight + " over " + lowWantWeight);
     }
 }
