@@ -68,7 +68,7 @@ public final class VanillaCombatData {
         }
     }
 
-    public record WingRow(String wingId, String variantId, int fighters, float refitSeconds, float range) {
+    public record WingRow(String wingId, String variantId, int fighters, float refitSeconds, float range, String role, Set<String> tags) {
     }
 
     public record VariantExtras(List<String> hullMods, List<String> permaMods, List<String> wings) {
@@ -181,16 +181,39 @@ public final class VanillaCombatData {
     }
 
     public Map<String, Set<String>> knownHullModIdsByFaction() throws IOException, JSONException {
+        Map<String, Set<String>> tagsByHullMod = new HashMap<>();
+        hullModsById.values().forEach(row -> tagsByHullMod.put(row.id(), row.tags()));
+        return knownIdsByFaction("knownHullMods", "hullMods", tagsByHullMod);
+    }
+
+    public Map<String, Set<String>> knownWeaponIdsByFaction() throws IOException, JSONException {
+        Map<String, Set<String>> tagsByWeapon = new HashMap<>();
+        weaponsById.values().forEach(row -> tagsByWeapon.put(row.id(), row.tags()));
+        return knownIdsByFaction("knownWeapons", "weapons", tagsByWeapon);
+    }
+
+    public Map<String, Set<String>> knownWingIdsByFaction() throws IOException, JSONException {
+        Map<String, Set<String>> tagsByWing = new HashMap<>();
+        wingsById.values().forEach(row -> tagsByWing.put(row.wingId(), row.tags()));
+        return knownIdsByFaction("knownFighters", "fighters", tagsByWing);
+    }
+
+    private static Map<String, Set<String>> knownIdsByFaction(String knownKey, String listKey, Map<String, Set<String>> tagsById)
+            throws IOException, JSONException {
         Map<String, Set<String>> knownByFaction = new TreeMap<>();
         for (JSONObject faction : GameContent.current().factions()) {
-            JSONObject knownHullMods = faction.optJSONObject("knownHullMods");
-            if (knownHullMods == null) {
+            JSONObject knownBlueprints = faction.optJSONObject(knownKey);
+            if (knownBlueprints == null) {
                 continue;
             }
-            Set<String> blueprintTags = new HashSet<>(VanillaWeaponData.strings(knownHullMods.optJSONArray("tags")));
-            Set<String> known = new TreeSet<>(VanillaWeaponData.strings(knownHullMods.optJSONArray("hullMods")));
-            hullModsById.values().stream().filter(row -> !Collections.disjoint(row.tags(), blueprintTags)).forEach(row -> known.add(row.id()));
-            known.retainAll(hullModsById.keySet());
+            Set<String> blueprintTags = new HashSet<>(VanillaWeaponData.strings(knownBlueprints.optJSONArray("tags")));
+            Set<String> known = new TreeSet<>(VanillaWeaponData.strings(knownBlueprints.optJSONArray(listKey)));
+            tagsById.forEach((id, tags) -> {
+                if (!Collections.disjoint(tags, blueprintTags)) {
+                    known.add(id);
+                }
+            });
+            known.retainAll(tagsById.keySet());
             knownByFaction.computeIfAbsent(faction.optString("id"), factionId -> new TreeSet<>()).addAll(known);
         }
         return knownByFaction;
@@ -321,7 +344,8 @@ public final class VanillaCombatData {
             if (!wingId.isEmpty() && !text(row, "variant").isEmpty()) {
                 float range = number(row, "range");
                 wingsById.putIfAbsent(wingId, new WingRow(wingId, text(row, "variant"), Math.max(1, Math.round(number(row, "num"))),
-                        number(row, "refit"), range <= 0f ? DEFAULT_WING_RANGE : range));
+                        number(row, "refit"), range <= 0f ? DEFAULT_WING_RANGE : range, text(row, "role"),
+                        Set.copyOf(VanillaWeaponData.listEntries(text(row, "tags")))));
             }
         }
         return wingsById;

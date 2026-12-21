@@ -51,6 +51,7 @@ public final class EditorDescriber {
 
     private String registeredTypesText;
     private final Map<String, String> registeredTableTexts = new HashMap<>();
+    private final EditorBuildPlanFacts buildPlanFacts = new EditorBuildPlanFacts();
 
     public String respond(String requestLine) {
         try {
@@ -75,6 +76,10 @@ public final class EditorDescriber {
     }
 
     private JSONObject describe(JSONObject request) throws JSONException {
+        JSONObject buildPlanRequest = request.optJSONObject(EditorBuildPlanFacts.REQUEST_KEY);
+        if (buildPlanRequest != null) {
+            return buildPlanFacts.respond(buildPlanRequest);
+        }
         registerTables();
         JSONArray modifierLines = request.optJSONArray("modifierLines");
         if (modifierLines != null) {
