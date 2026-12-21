@@ -9,6 +9,16 @@ const PERCENT = 100;
 const NUMBER = /^[0-9]*\.?[0-9]+$/;
 const DEFAULT_WEIGHT = 1;
 const LISTED_HULLS = 3;
+const DAMAGE_JOBS = [
+  { field: 'pressure', word: 'pressure' },
+  { field: 'spike', word: 'spike' },
+  { field: 'finisher', word: 'armour cracking' },
+] as const;
+
+export interface SlotDetail {
+  label: string;
+  text: string;
+}
 
 function wholePercent(fraction: number): number {
   return Math.round(fraction * PERCENT);
@@ -26,22 +36,18 @@ export function shareText(shareText: string, restShare: string): string {
   return share.rest ? 'the rest' : shareRangeText(share.min, share.max);
 }
 
-function weaponsPhrase(slot: PlanSlot, joiner: string): string {
+function weaponsPhrase(slot: PlanSlot): string {
   const complement = splitList(slot.complement).map(groupNoun);
   const main = slot.main === '' ? 'no main group' : groupNoun(slot.main);
-  return complement.length === 0 ? main : `${main}${joiner}${joinWords(complement)}`;
-}
-
-function rangeKnown(slot: PlanSlot, npcPlans: NpcPlanVocabulary): boolean {
-  return npcPlans.ranges.includes(slot.range);
+  return complement.length === 0 ? main : `${main} with ${joinWords(complement)}`;
 }
 
 export function slotOverview(slot: PlanSlot, npcPlans: NpcPlanVocabulary): string {
   const parts = [hullsPhrase(hullNeeds(splitList(slot.hulls), npcPlans), 'many')];
-  if (rangeKnown(slot, npcPlans)) {
+  if (npcPlans.ranges.includes(slot.range)) {
     parts.push(rangeName(slot.range));
   }
-  parts.push(weaponsPhrase(slot, ' with '));
+  parts.push(weaponsPhrase(slot));
   return `${parts.join(', ')}.`;
 }
 
@@ -76,53 +82,43 @@ function byWeight(text: string): string[] {
     .map((entry) => entry.id);
 }
 
-function groupList(text: string): string {
-  return joinWords(splitList(text).map(groupNoun));
+function damageText(slot: PlanSlot): string {
+  const jobsByGroups = new Map<string, string[]>();
+  for (const { field, word } of DAMAGE_JOBS) {
+    const groups = joinWords(splitList(slot[field]).map(groupNoun));
+    if (groups !== '') {
+      jobsByGroups.set(groups, [...(jobsByGroups.get(groups) ?? []), word]);
+    }
+  }
+  const clauses = [...jobsByGroups].map(([groups, jobs]) => `${groups} for ${joinWords(jobs)}`);
+  if (slot.finisher === '') {
+    clauses.push('no armour cracking');
+  }
+  return `${capitalise(clauses.join('; '))}.`;
 }
 
-function damageSentence(slot: PlanSlot): string {
-  const clauses: string[] = [];
-  if (slot.pressure !== '') {
-    clauses.push(`${groupList(slot.pressure)} build flux pressure`);
-  }
-  if (slot.spike !== '') {
-    clauses.push(`${groupList(slot.spike)} give it spike`);
-  }
-  clauses.push(slot.finisher === '' ? 'nothing cracks armour' : `${groupList(slot.finisher)} crack armour`);
-  const joined = clauses.length === 1 ? clauses[0] : `${clauses.slice(0, -1).join(', ')}, and ${clauses[clauses.length - 1]}`;
-  return clauses.length === 1 && slot.finisher === '' ? `${capitalise(joined)}.` : `Its ${joined}.`;
-}
-
-function treeSentence(slot: PlanSlot): string {
+function treeText(slot: PlanSlot): string {
   const tags = byWeight(slot.treeFocus).map(tagNoun);
-  const role = slot.role === '' ? '' : `takes the ${humanise(slot.role).toLowerCase()} role`;
+  const role = slot.role === '' ? '' : `${humanise(slot.role)} role`;
   const leans = tags.length === 0 ? '' : `leans to ${joinWords(tags)}`;
-  const clauses = [role, leans].filter((clause) => clause !== '');
-  return clauses.length === 0 ? '' : `Its tree ${clauses.join(' and ')}.`;
+  return capitalise([role, leans].filter((part) => part !== '').join(', '));
 }
 
-function officerSentence(slot: PlanSlot, facts: BuildPlanFacts | null): string {
-  const skills = byWeight(slot.officerSkills).map((skillId) => skillName(facts, skillId));
-  return skills.length === 0 ? '' : `Its officer takes ${joinWords(skills)}.`;
-}
-
-function chanceSentence(chanceText: string, action: string): string {
+function chanceText(chanceText: string, name: string): string {
   if (!NUMBER.test(chanceText) || Number(chanceText) <= 0) {
     return '';
   }
-  return Number(chanceText) >= 1 ? `It always ${action}.` : `It ${action} ${wholePercent(Number(chanceText))}% of the time.`;
+  return Number(chanceText) >= 1 ? `always ${name}` : `${name} ${wholePercent(Number(chanceText))}%`;
 }
 
-export function slotSummary(slot: PlanSlot, npcPlans: NpcPlanVocabulary, facts: BuildPlanFacts | null): string {
-  const ship = capitalise(hullsPhrase(hullNeeds(splitList(slot.hulls), npcPlans), 'one'));
-  const range = rangeKnown(slot, npcPlans) ? ` at ${rangeName(slot.range)}` : '';
-  const sentences = [
-    `${ship} that fights${range} with ${weaponsPhrase(slot, ', plus ')}.`,
-    damageSentence(slot),
-    treeSentence(slot),
-    officerSentence(slot, facts),
-    chanceSentence(slot.safetyOverrides, 'runs Safety Overrides'),
-    chanceSentence(slot.convertedHangar, 'takes a Converted Hangar'),
+export function slotDetails(slot: PlanSlot, facts: BuildPlanFacts | null): SlotDetail[] {
+  const skills = byWeight(slot.officerSkills).map((skillId) => skillName(facts, skillId));
+  const extras = [chanceText(slot.safetyOverrides, 'Safety Overrides'), chanceText(slot.convertedHangar, 'Converted Hangar')].filter((text) => text !== '');
+  const details: SlotDetail[] = [
+    { label: 'Damage', text: damageText(slot) },
+    { label: 'Tree', text: treeText(slot) },
+    { label: 'Officer', text: skills.join(', ') },
+    { label: 'Extras', text: capitalise(extras.join(', ')) },
   ];
-  return sentences.filter((sentence) => sentence !== '').join(' ');
+  return details.filter((detail) => detail.text !== '');
 }

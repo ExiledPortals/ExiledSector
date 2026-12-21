@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import type { BuildPlanFacts } from './facts.ts';
-import { allPlanWarnings, parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
-import { newSlot, type BuildPlan, type PlanSlot } from './plans.ts';
+import { parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
+import type { BuildPlan, PlanSlot } from './plans.ts';
+import { blankSlot } from './testSlots.ts';
 
 const vocabulary = repositoryVocabulary();
 const context: PlanCheckContext = {
@@ -14,7 +15,7 @@ const context: PlanCheckContext = {
 };
 
 function slot(fields: Partial<PlanSlot>): PlanSlot {
-  return { ...newSlot('line'), role: 'brawler', job: 'line', share: 'rest', ...fields };
+  return blankSlot({ slot: 'line', role: 'brawler', job: 'line', share: 'rest', ...fields });
 }
 
 function messages(plan: BuildPlan, facts: BuildPlanFacts | null = null): string[] {
@@ -120,13 +121,12 @@ describe('build plan checks', () => {
       '0: Hegemony knows no beams',
       '1: Hegemony knows no fighter wings',
     ]);
+    expect(planIssues(plan, [plan], context, facts).map((issue) => issue.short)).toEqual([
+      'two rest slots',
+      'no hull fits',
+      'no known beams',
+      'no known fighter wings',
+    ]);
     expect(messages({ id: 'tritachyon_default', slots: [slot({})] }, facts)).toEqual(['No vanilla faction has the id tritachyon']);
-  });
-
-  it('names the plan and slot of every warning the save dialog lists', () => {
-    const plan: BuildPlan = { id: 'diktat_gaze_battery', slots: [slot({ slot: 'beam_anchor', range: 'far' })] };
-    const gazeContext = { ...context, factionsByTheme: new Map([['diktat_gaze_battery', ['sindrian_diktat']]]) };
-
-    expect(allPlanWarnings([plan], gazeContext, null)).toEqual(['Gaze Battery, Beam anchor: Range "far" is not close, mid or long']);
   });
 });

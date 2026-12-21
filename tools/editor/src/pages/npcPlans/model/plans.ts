@@ -1,14 +1,10 @@
 import { csvCell, parseCsvTable, serializeCsvRecords, splitList, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
-import { moveItem } from '../../../shared/arrays.ts';
 
 export const BUILD_PLANS_RESOURCE = 'npc-build-plans';
 export const ROLES_RESOURCE = 'npc-roles';
 export const JOBS_RESOURCE = 'npc-jobs';
 export const FLEET_THEMES_RESOURCE = 'npc-fleet-themes';
-export const BUILD_PLANS_FILE_NAME = 'npc_build_plans.csv';
 const WEIGHT_SEPARATOR = ':';
-const LIST_JOINER = '; ';
-const COPY_SUFFIX = '_copy';
 
 export interface PlanSlot {
   cells: string[];
@@ -98,30 +94,27 @@ export function parseWeights(text: string): WeightedEntry[] {
   });
 }
 
-export function formatWeights(entries: readonly WeightedEntry[]): string {
-  return entries
-    .filter((entry) => entry.id.trim() !== '')
-    .map((entry) => (entry.weight.trim() === '' ? entry.id.trim() : `${entry.id.trim()}${WEIGHT_SEPARATOR}${entry.weight.trim()}`))
-    .join(LIST_JOINER);
-}
-
-export function joinList(entries: readonly string[]): string {
-  return entries.filter((entry) => entry.trim() !== '').join(LIST_JOINER);
-}
-
-export function themeFactionIds(themesText: string): Map<string, string[]> {
+function themeColumnIds(themesText: string, column: string): Map<string, string[]> {
   const table = parseCsvTable(themesText);
-  const factionsByTheme = new Map<string, string[]>();
+  const idsByTheme = new Map<string, string[]>();
   for (const cells of table.rows) {
     const themeId = csvCell(table, cells, 'theme').trim();
     if (themeId !== '') {
-      factionsByTheme.set(
+      idsByTheme.set(
         themeId,
-        parseWeights(csvCell(table, cells, 'factions')).map((entry) => entry.id),
+        parseWeights(csvCell(table, cells, column)).map((entry) => entry.id),
       );
     }
   }
-  return factionsByTheme;
+  return idsByTheme;
+}
+
+export function themeFactionIds(themesText: string): Map<string, string[]> {
+  return themeColumnIds(themesText, 'factions');
+}
+
+export function themeFleetTypeIds(themesText: string): Map<string, string[]> {
+  return themeColumnIds(themesText, 'fleet_types');
 }
 
 export function planFactionIds(planId: string, factionsByTheme: ReadonlyMap<string, readonly string[]>, defaultSuffix: string): string[] {
@@ -130,81 +123,4 @@ export function planFactionIds(planId: string, factionsByTheme: ReadonlyMap<stri
     return themeFactions.slice();
   }
   return planId.endsWith(defaultSuffix) && planId.length > defaultSuffix.length ? [planId.slice(0, -defaultSuffix.length)] : [];
-}
-
-export function newSlot(slotId: string): PlanSlot {
-  return {
-    cells: [],
-    slot: slotId,
-    hulls: '',
-    share: '',
-    main: 'ballistic',
-    complement: '',
-    range: 'mid',
-    role: '',
-    job: '',
-    pressure: '',
-    spike: '',
-    finisher: '',
-    treeFocus: '',
-    officerSkills: '',
-    safetyOverrides: '',
-    convertedHangar: '',
-    note: '',
-  };
-}
-
-export function unusedId(baseId: string, takenIds: readonly string[]): string {
-  if (!takenIds.includes(baseId)) {
-    return baseId;
-  }
-  let counter = 2;
-  while (takenIds.includes(`${baseId}_${counter}`)) {
-    counter++;
-  }
-  return `${baseId}_${counter}`;
-}
-
-function copiedSlot(slot: PlanSlot, slotId: string): PlanSlot {
-  return { ...slot, cells: slot.cells.slice(), slot: slotId, note: '' };
-}
-
-export function addPlan(plans: BuildPlan[], planId: string): number {
-  plans.push({ id: unusedId(planId, plans.map((plan) => plan.id)), slots: [newSlot('main')] });
-  return plans.length - 1;
-}
-
-export function copyPlan(plans: BuildPlan[], planIndex: number): number {
-  const source = plans[planIndex];
-  const copyId = unusedId(`${source.id}${COPY_SUFFIX}`, plans.map((plan) => plan.id));
-  plans.splice(planIndex + 1, 0, { id: copyId, slots: source.slots.map((slot) => copiedSlot(slot, slot.slot)) });
-  return planIndex + 1;
-}
-
-export function removePlan(plans: BuildPlan[], planIndex: number): void {
-  plans.splice(planIndex, 1);
-}
-
-export function movePlan(plans: BuildPlan[], from: number, to: number): void {
-  moveItem(plans, from, to);
-}
-
-export function addSlot(plan: BuildPlan): number {
-  plan.slots.push(newSlot(unusedId('slot', plan.slots.map((slot) => slot.slot))));
-  return plan.slots.length - 1;
-}
-
-export function copySlot(plan: BuildPlan, slotIndex: number): number {
-  const source = plan.slots[slotIndex];
-  const slotId = unusedId(`${source.slot}${COPY_SUFFIX}`, plan.slots.map((slot) => slot.slot));
-  plan.slots.splice(slotIndex + 1, 0, copiedSlot(source, slotId));
-  return slotIndex + 1;
-}
-
-export function removeSlot(plan: BuildPlan, slotIndex: number): void {
-  plan.slots.splice(slotIndex, 1);
-}
-
-export function moveSlot(plan: BuildPlan, from: number, to: number): void {
-  moveItem(plan.slots, from, to);
 }

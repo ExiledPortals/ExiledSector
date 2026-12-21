@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import type { BuildPlanFacts } from './facts.ts';
 import { factionName, groupName, hullNeeds, hullsPhrase, hullTokenName, humanise, planName, skillName, slotName } from './planNames.ts';
-import { newSlot } from './plans.ts';
+import { blankSlot } from './testSlots.ts';
 
 const { npcPlans } = repositoryVocabulary();
 const facts: BuildPlanFacts = {
@@ -25,8 +25,8 @@ describe('plan names', () => {
   });
 
   it('names slots, groups, hull needs, factions and skills for people', () => {
-    expect(slotName({ ...newSlot('hil_brawler') }, 0)).toBe('HIL brawler');
-    expect(slotName({ ...newSlot('') }, 2)).toBe('Slot 3');
+    expect(slotName(blankSlot({ slot: 'hil_brawler' }), 0)).toBe('HIL brawler');
+    expect(slotName(blankSlot({ slot: '' }), 2)).toBe('Slot 3');
     expect(humanise('dmod_tank')).toBe('D-mod tank');
     expect(npcPlans.groups.map(groupName)).toEqual(['Ballistic', 'Energy (non-beam)', 'Beam', 'Missile', 'Strikecraft']);
     expect(['capital', 'bays', 'no_energy_slots', 'no_shield', 'phase'].map((token) => hullTokenName(token, npcPlans))).toEqual([
