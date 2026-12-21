@@ -72,7 +72,7 @@ public final class NpcArmamentRules {
     }
 
     private NpcArmamentRules(Set<NpcWeaponFamily> focusFamilies, String jobId, NpcWeaponRange range, ShipFacts ship) {
-        this.focusFamilies = focusFamilies.isEmpty() ? Set.of() : EnumSet.copyOf(focusFamilies);
+        this.focusFamilies = focusFamilies.isEmpty() ? EnumSet.noneOf(NpcWeaponFamily.class) : EnumSet.copyOf(focusFamilies);
         this.fluxPressureNeeded = jobId != null && !NO_FLUX_PRESSURE_JOBS.contains(jobId);
         this.armourCrackingNeeded = jobId != null && ARMOUR_CRACKING_JOBS.contains(jobId) && !ship.bombersCrackArmour();
         this.frigate = ship.frigate();

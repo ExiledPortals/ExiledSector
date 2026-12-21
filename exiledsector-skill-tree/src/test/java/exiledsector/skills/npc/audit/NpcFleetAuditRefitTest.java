@@ -24,6 +24,7 @@ import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
+import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
@@ -446,6 +447,30 @@ class NpcFleetAuditRefitTest {
         Map<String, String> planned = NpcAuditSwapPlanner.plan(audited, line.getId(), rangeBand, keptPassing, withCheapTwin);
 
         assertEquals(Map.of(MEDIUM_SLOTS.get(0), shortCannon.getWeaponId()), planned);
+    }
+
+    @Test
+    void aFittedWeaponWithoutAProfileNeverCountsAsTheShipsLastFocusWeapon() throws Exception {
+        CampaignFleetAPI fleet;
+        try (MockedConstruction<?> noVariety = Mockito.mockConstruction(Class.forName(SHIP_VARIETY_CLASS))) {
+            fleet = inflatedFleet("fleet-unprofiled", 1L);
+        }
+        WeaponSpecAPI unprofiledGun = TestWeaponSpec.weapon("unprofiledgun").size(WeaponSize.SMALL).range(400f).damagePerShot(20f).dps(80f)
+                .fluxPerDamage(0.5f).build();
+        when(game.settings().getWeaponSpec(unprofiledGun.getWeaponId())).thenReturn(unprofiledGun);
+        FleetMemberAPI line = memberWithId(fleet, "fleet-unprofiled_line");
+        line.getVariant().addWeapon(SMALL_SLOTS.get(0), unprofiledGun.getWeaponId());
+        NpcAuditedFleet audited = NpcFleetAudit.snapshot(fleet, (NpcFleetInflater) fleet.getInflater());
+        NpcAuditCheck rangeBand = NpcFleetAuditor.check(NpcRangeBandCheck.ID);
+        List<NpcAuditCheck> keptPassing = NpcFleetAuditor.CHECKS.stream().filter(check -> check != rangeBand && !check.fails(audited)).toList();
+        NpcAuditSwapPlanner.ShipToPlan ship = shipToPlan(fleet, line, 0);
+        NpcAuditSwapPlanner.ShipToPlan missileFocused = new NpcAuditSwapPlanner.ShipToPlan(ship.variant(), ship.template(), ship.asymmetric(),
+                Set.of(NpcWeaponFamily.MISSILE), ship.ordnance(), ship.knownWeapons(), 0);
+        assertNull(NpcWeaponProfiles.of(unprofiledGun.getWeaponId()));
+
+        Map<String, String> planned = NpcAuditSwapPlanner.plan(audited, line.getId(), rangeBand, keptPassing, missileFocused);
+
+        assertEquals(Map.of(MEDIUM_SLOTS.get(0), shortCannon.getWeaponId(), MEDIUM_SLOTS.get(1), shortCannon.getWeaponId()), planned);
     }
 
     @Test

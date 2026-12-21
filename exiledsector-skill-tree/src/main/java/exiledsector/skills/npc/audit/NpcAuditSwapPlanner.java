@@ -115,7 +115,7 @@ final class NpcAuditSwapPlanner {
                 if (candidateShortfall >= shortfall - NpcFleetAuditor.EPSILON || keptPassing.stream().anyMatch(check -> check.fails(changed))) {
                     continue;
                 }
-                Option option = new Option(slots, candidate, candidateShortfall, ship.focusFamilies().contains(familyOf(candidate)),
+                Option option = new Option(slots, candidate, candidateShortfall, isFocus(candidate, ship),
                         extraCost(ship.ordnance(), working, candidate, slots));
                 if (option.beats(best)) {
                     best = option;
@@ -152,15 +152,15 @@ final class NpcAuditSwapPlanner {
 
     private static boolean stripsLastFocus(Map<String, WeaponSpecAPI> weaponsBySlot, List<WeaponSpecAPI> moduleWeapons, List<WeaponSlotAPI> slots,
                                            WeaponSpecAPI candidate, ShipToPlan ship) {
-        if (ship.focusFamilies().isEmpty() || ship.focusFamilies().contains(familyOf(candidate))) {
+        if (ship.focusFamilies().isEmpty() || isFocus(candidate, ship)) {
             return false;
         }
         Set<String> swappedSlotIds = new HashSet<>();
         slots.forEach(slot -> swappedSlotIds.add(slot.getId()));
         boolean hadFocus = false;
-        boolean keepsFocus = moduleWeapons.stream().anyMatch(weapon -> ship.focusFamilies().contains(familyOf(weapon)));
+        boolean keepsFocus = moduleWeapons.stream().anyMatch(weapon -> isFocus(weapon, ship));
         for (Map.Entry<String, WeaponSpecAPI> slotWeapon : weaponsBySlot.entrySet()) {
-            boolean focusWeapon = ship.focusFamilies().contains(familyOf(slotWeapon.getValue()));
+            boolean focusWeapon = isFocus(slotWeapon.getValue(), ship);
             hadFocus |= focusWeapon;
             keepsFocus |= focusWeapon && !swappedSlotIds.contains(slotWeapon.getKey());
         }
@@ -196,7 +196,8 @@ final class NpcAuditSwapPlanner {
         return extraCost;
     }
 
-    private static NpcWeaponFamily familyOf(WeaponSpecAPI weapon) {
-        return NpcWeaponProfiles.familyOf(weapon.getWeaponId());
+    private static boolean isFocus(WeaponSpecAPI weapon, ShipToPlan ship) {
+        NpcWeaponFamily family = NpcWeaponProfiles.familyOf(weapon.getWeaponId());
+        return family != null && ship.focusFamilies().contains(family);
     }
 }

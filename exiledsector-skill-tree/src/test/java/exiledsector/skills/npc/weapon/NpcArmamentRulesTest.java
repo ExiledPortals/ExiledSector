@@ -246,6 +246,17 @@ class NpcArmamentRulesTest {
     }
 
     @Test
+    void aGunWithoutAProfileIsNeverAFocusWeapon() {
+        NpcArmamentRules rules = ballisticLine();
+        WeaponSpecAPI unprofiled = TestWeaponSpec.weapon("unprofiled").range(600f).damagePerShot(100f).dps(120f).fluxPerDamage(1f).build();
+        NpcArmamentRules noFocus = NpcArmamentRules.of(Set.of(), "line", NpcWeaponRange.UNMODIFIED);
+
+        assertFalse(rules.isFocus(unprofiled));
+        assertFalse(noFocus.isFocus(unprofiled));
+        assertFalse(NpcArmamentRules.NONE.isFocus(unprofiled));
+    }
+
+    @Test
     void theEmptyRuleSetKeepsEverySwap() {
         ballisticLine();
 
