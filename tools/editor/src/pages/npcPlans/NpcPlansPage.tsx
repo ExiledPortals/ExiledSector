@@ -1,37 +1,28 @@
-import { Alert, Box, Button, Center, Divider, Loader, Select, Stack, Text } from '@mantine/core';
-import { IconAlertTriangle, IconPlus } from '@tabler/icons-react';
+import { Alert, Box, Button, Center, Divider, Group, Loader, Select, Stack, Text } from '@mantine/core';
+import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { fetchDataFiles } from '../../api/client.ts';
 import { codeRevision } from '../../api/tooltipCode.ts';
 import { useVocabulary, type Vocabulary } from '../../api/vocabulary.ts';
-import { DataToolbar } from '../../shared/DataToolbar.tsx';
-import { DocumentState } from '../../shared/DocumentState.tsx';
-import { useDataDocument, type DataDocument } from '../../shared/useDataDocument.ts';
-import { fetchBuildPlanFacts, planFactsRequests, type BuildPlanFacts, type BuildPlanFactsResult } from './model/facts.ts';
-import { allPlanWarnings, planIssues, type PlanCheckContext } from './model/planChecks.ts';
+import { DocumentLoadError, DocumentLoading } from '../../shared/DocumentState.tsx';
+import { fetchBuildPlanFacts, planFactsRequests, type BuildPlanFactsResult } from './model/facts.ts';
+import { planIssues, type PlanCheckContext } from './model/planChecks.ts';
 import { factionName } from './model/planNames.ts';
-import { addPlan, addSlot, copyPlan, copySlot, movePlan, moveSlot, removePlan, removeSlot, type PlanSlot } from './model/plans.ts';
-import { slotOptions as buildSlotOptions, type SlotOptions } from './model/slotOptions.ts';
-import {
-  factionsOfPlan,
-  NPC_PLANS_RESOURCES,
-  npcPlansFiles,
-  parseNpcPlansModel,
-  planCheckContext,
-  planFactionOptions,
-  savedNpcPlansMessage,
-  shipThemeTagIds,
-  type NpcPlansModel,
-} from './model/workspace.ts';
-import { PlanDetail, type PlanEdits } from './PlanDetail.tsx';
+import { factionsOfPlan, fleetTypesOfPlan, NPC_PLANS_RESOURCES, parseNpcPlansModel, planCheckContext, planFactionOptions, type NpcPlansModel } from './model/workspace.ts';
 import { PlanCards, type PlanCardView } from './PlanCards.tsx';
+import { PlanDetail } from './PlanDetail.tsx';
 
 const FACTS_RETRY_MS = 1500;
-const NEW_PLAN_ID = 'new_plan';
 const FILL = { flex: 1, minHeight: 0 };
 
 export function NpcPlansPage() {
   const vocabulary = useVocabulary();
+  const plansFiles = useQuery({
+    queryKey: ['npcPlansFiles'],
+    queryFn: async () => parseNpcPlansModel(await fetchDataFiles(NPC_PLANS_RESOURCES)),
+    staleTime: Infinity,
+  });
   if (vocabulary.isError) {
     return (
       <Alert m="md" color="red" icon={<IconAlertTriangle />} title="Could not load editor_vocabulary.json">
@@ -39,42 +30,26 @@ export function NpcPlansPage() {
       </Alert>
     );
   }
-  if (!vocabulary.data) {
-    return (
+  if (plansFiles.isError) {
+    return <DocumentLoadError message={plansFiles.error.message} onRetry={() => void plansFiles.refetch()} />;
+  }
+  if (!vocabulary.data || !plansFiles.data) {
+    return vocabulary.data ? (
+      <DocumentLoading />
+    ) : (
       <Center h="100%">
         <Loader />
       </Center>
     );
   }
-  return <NpcPlansWorkspace vocabulary={vocabulary.data} />;
-}
-
-function NpcPlansWorkspace({ vocabulary }: { vocabulary: Vocabulary }) {
-  const factsRef = useRef<BuildPlanFacts | null>(null);
-  const document = useDataDocument<NpcPlansModel>({
-    key: 'npc-plans',
-    noun: 'NPC plan',
-    fileNames: NPC_PLANS_RESOURCES,
-    parse: parseNpcPlansModel,
-    serialize: npcPlansFiles,
-    validate: () => [],
-    warnings: (model) => allPlanWarnings(model.plansFile.plans, planCheckContext(model, vocabulary), factsRef.current),
-    savedMessage: savedNpcPlansMessage,
-  });
   return (
-    <Stack h="100%" gap={0}>
-      <DocumentState state={document.state} onRetry={() => void document.reload()}>
-        {(model) => <NpcPlansEditor document={document} model={model} vocabulary={vocabulary} factsRef={factsRef} />}
-      </DocumentState>
-    </Stack>
+    <NpcPlansView
+      model={plansFiles.data}
+      vocabulary={vocabulary.data}
+      reloading={plansFiles.isFetching}
+      onReload={() => void plansFiles.refetch()}
+    />
   );
-}
-
-interface NpcPlansEditorProps {
-  document: DataDocument<NpcPlansModel>;
-  model: NpcPlansModel;
-  vocabulary: Vocabulary;
-  factsRef: { current: BuildPlanFacts | null };
 }
 
 function useBuildPlanFacts(model: NpcPlansModel, context: PlanCheckContext) {
@@ -88,15 +63,21 @@ function useBuildPlanFacts(model: NpcPlansModel, context: PlanCheckContext) {
   });
 }
 
-function NpcPlansEditor({ document, model, vocabulary, factsRef }: NpcPlansEditorProps) {
+interface NpcPlansViewProps {
+  model: NpcPlansModel;
+  vocabulary: Vocabulary;
+  reloading: boolean;
+  onReload: () => void;
+}
+
+function NpcPlansView({ model, vocabulary, reloading, onReload }: NpcPlansViewProps) {
   const [factionFilter, setFactionFilter] = useState<string | null>(null);
-  const [selection, setSelection] = useState<{ planIndex: number; slotIndex: number } | null>(null);
+  const [openPlanIndex, setOpenPlanIndex] = useState<number | null>(null);
   const context = useMemo(() => planCheckContext(model, vocabulary), [model, vocabulary]);
   const factsQuery = useBuildPlanFacts(model, context);
   const factsResult = factsQuery.data;
   const facts = factsResult && 'facts' in factsResult ? factsResult.facts : null;
   const factsNote = factsResult && 'note' in factsResult ? factsResult.note : null;
-  factsRef.current = facts;
   const plans = model.plansFile.plans;
   const cards: PlanCardView[] = useMemo(
     () =>
@@ -105,106 +86,48 @@ function NpcPlansEditor({ document, model, vocabulary, factsRef }: NpcPlansEdito
         .filter((row) => factionFilter === null || row.factions.includes(factionFilter)),
     [plans, context, facts, factionFilter],
   );
-  const slotOptions: SlotOptions = useMemo(
-    () => buildSlotOptions({ npcPlans: vocabulary.npcPlans, roles: model.roles, jobs: model.jobs, shipThemeTags: shipThemeTagIds(vocabulary), facts }),
-    [vocabulary, model.roles, model.jobs, facts],
-  );
-  const editPlans = (recipe: (draftPlans: NpcPlansModel['plansFile']['plans']) => void) =>
-    document.update((draft) => {
-      recipe(draft.plansFile.plans);
-    });
-  const selectedPlan = selection ? plans[selection.planIndex] : undefined;
+  const openPlan = openPlanIndex === null ? undefined : plans[openPlanIndex];
   const warningCount = cards.reduce((sum, card) => sum + card.issues.length, 0);
 
   return (
-    <>
-      <Box px="md" py="xs">
-        <DataToolbar document={document}>
-          <Text size="xs" c={factsNote ? 'dimmed' : undefined}>
-            {factsNote ?? (facts ? `${warningCount} warnings` : 'Checking hulls and weapons...')}
-          </Text>
-          <Select
-            size="xs"
-            w={200}
-            placeholder="All factions"
-            aria-label="Faction filter"
-            clearable
-            data={planFactionOptions(model, context).map((factionId) => ({ value: factionId, label: factionName(facts, factionId) }))}
-            value={factionFilter}
-            onChange={setFactionFilter}
-          />
-          <Button
-            size="xs"
-            variant="default"
-            leftSection={<IconPlus size={14} />}
-            onClick={() => {
-              editPlans((draftPlans) => void addPlan(draftPlans, NEW_PLAN_ID));
-              setSelection({ planIndex: plans.length, slotIndex: 0 });
-            }}
-          >
-            Add plan
-          </Button>
-        </DataToolbar>
-      </Box>
+    <Stack h="100%" gap={0}>
+      <Group px="md" py="xs" gap="sm">
+        <Text size="xs" c={factsNote ? 'dimmed' : undefined}>
+          {factsNote ?? (facts ? `${warningCount} warnings` : 'Checking hulls and weapons...')}
+        </Text>
+        <Select
+          size="xs"
+          w={200}
+          placeholder="All factions"
+          aria-label="Faction filter"
+          clearable
+          data={planFactionOptions(model, context).map((factionId) => ({ value: factionId, label: factionName(facts, factionId) }))}
+          value={factionFilter}
+          onChange={setFactionFilter}
+        />
+        <Button size="xs" variant="default" leftSection={<IconRefresh size={14} />} loading={reloading} onClick={onReload}>
+          Reload files
+        </Button>
+      </Group>
       <Divider />
       <Box style={FILL}>
-        {selectedPlan && selection ? (
+        {openPlan && openPlanIndex !== null ? (
           <PlanDetail
-            plan={selectedPlan}
-            factions={factionsOfPlan(context, selectedPlan.id)}
-            issues={planIssues(selectedPlan, plans, context, facts)}
-            selectedSlotIndex={selection.slotIndex}
-            options={slotOptions}
-            facts={facts}
-            factsNote={factsNote}
-            edits={planEdits(editPlans, selection.planIndex, selectedPlan.slots.length, (slotIndex) => setSelection({ planIndex: selection.planIndex, slotIndex }))}
-            onSelectSlot={(slotIndex) => setSelection({ planIndex: selection.planIndex, slotIndex })}
-            onBack={() => setSelection(null)}
-          />
-        ) : (
-          <PlanCards
-            cards={cards}
-            planCount={plans.length}
+            key={openPlanIndex}
+            plan={openPlan}
+            planIndex={openPlanIndex}
+            factions={factionsOfPlan(context, openPlan.id)}
+            fleetTypes={fleetTypesOfPlan(model, openPlan.id)}
+            issues={planIssues(openPlan, plans, context, facts)}
             npcPlans={vocabulary.npcPlans}
             facts={facts}
-            onOpen={(planIndex, slotIndex) => setSelection({ planIndex, slotIndex })}
-            onMovePlan={(from, to) => editPlans((draftPlans) => movePlan(draftPlans, from, to))}
-            onCopyPlan={(planIndex) => editPlans((draftPlans) => void copyPlan(draftPlans, planIndex))}
-            onRemovePlan={(planIndex) => editPlans((draftPlans) => removePlan(draftPlans, planIndex))}
+            factsNote={factsNote}
+            onBack={() => setOpenPlanIndex(null)}
           />
+        ) : (
+          <PlanCards cards={cards} npcPlans={vocabulary.npcPlans} facts={facts} onOpen={setOpenPlanIndex} />
         )}
       </Box>
-    </>
+    </Stack>
   );
-}
-
-function planEdits(
-  editPlans: (recipe: (draftPlans: NpcPlansModel['plansFile']['plans']) => void) => void,
-  planIndex: number,
-  slotCount: number,
-  selectSlot: (slotIndex: number) => void,
-): PlanEdits {
-  return {
-    renamePlan: (planId) =>
-      editPlans((draftPlans) => {
-        draftPlans[planIndex].id = planId;
-      }),
-    editSlot: (slotIndex, recipe: (slot: PlanSlot) => void) => editPlans((draftPlans) => recipe(draftPlans[planIndex].slots[slotIndex])),
-    addSlot: () => {
-      editPlans((draftPlans) => void addSlot(draftPlans[planIndex]));
-      selectSlot(slotCount);
-    },
-    copySlot: (slotIndex) => {
-      editPlans((draftPlans) => void copySlot(draftPlans[planIndex], slotIndex));
-      selectSlot(slotIndex + 1);
-    },
-    removeSlot: (slotIndex) => {
-      editPlans((draftPlans) => removeSlot(draftPlans[planIndex], slotIndex));
-      selectSlot(Math.max(0, slotIndex - 1));
-    },
-    moveSlot: (from, to) => {
-      editPlans((draftPlans) => moveSlot(draftPlans[planIndex], from, to));
-      selectSlot(to);
-    },
-  };
 }

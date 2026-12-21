@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionDoctrineAPI;
 import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
@@ -16,6 +17,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflater;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import com.fs.starfarer.api.impl.campaign.ids.HullMods;
+import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ExiledSector;
@@ -36,7 +39,9 @@ import exiledsector.skills.npc.elite.TestEliteAuras;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.flux.NpcFluxBalance;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
+import exiledsector.skills.npc.inflate.NpcFitRoles;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
+import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.NpcLevelCategory;
@@ -218,6 +223,23 @@ public final class NpcPaperFleets implements AutoCloseable {
     public record OldFleet(List<PaperShip> ships, int keyMismatches, int fitMismatches, int skillMismatches) {
     }
 
+    public record StockShip(String variantId, String hullId, ShipHullSpecAPI hullSpec, int fleetPoints) {
+    }
+
+    public record RosterShip(String variantId, boolean officered, String roleId, String jobId, boolean safetyOverrides) {
+
+        public static RosterShip of(String variantId, boolean officered) {
+            return new RosterShip(variantId, officered, null, null, false);
+        }
+    }
+
+    public record Roster(List<RosterShip> ships, String fleetType, String memberIdPrefix) {
+
+        public Roster {
+            ships = List.copyOf(ships);
+        }
+    }
+
     private record Candidate(String variantId, VanillaShipData.Hull hull, VanillaShipData.StockVariant stock) {
     }
 
@@ -226,6 +248,7 @@ public final class NpcPaperFleets implements AutoCloseable {
 
     static final int MAX_MOD_FACTIONS = 4;
     private static final int MIN_OTHER_SHIPS = 3;
+    private static final int MAX_ROSTER_SHIPS = 30;
     private static final int MAX_OTHER_SHIPS = 6;
     private static final int MIN_MOUNTED_WEAPONS = 2;
     private static final int OFFICER_LEVEL = 5;
@@ -429,9 +452,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         Map<String, Set<String>> knownHulls = ships.knownHullIdsByFaction();
         Map<String, Set<String>> knownWeapons = weapons.knownWeaponIdsByFaction();
         List<String> candidateFactionIds = new ArrayList<>(FACTIONS);
-        if (GameContent.current().modded()) {
-            knownHulls.keySet().stream().filter(factionId -> !FACTIONS.contains(factionId)).forEach(candidateFactionIds::add);
-        }
+        knownHulls.keySet().stream().filter(factionId -> !FACTIONS.contains(factionId)).forEach(candidateFactionIds::add);
         for (String factionId : candidateFactionIds) {
             Set<String> hulls = knownHulls.getOrDefault(factionId, Set.of());
             candidatesByFaction.put(factionId, candidates.stream().filter(candidate -> hulls.contains(candidate.hull().hullId())).toList());
@@ -554,13 +575,21 @@ public final class NpcPaperFleets implements AutoCloseable {
         return pipeline(factionId, seed, build, ShipEdit.NONE);
     }
 
+    public PipelineFleet pipeline(String factionId, long seed, Build build, Roster roster) {
+        return pipeline(factionId, seed, build, ShipEdit.NONE, roster);
+    }
+
     private PipelineFleet pipeline(String factionId, long seed, Build build, ShipEdit edit) {
+        return pipeline(factionId, seed, build, edit, null);
+    }
+
+    private PipelineFleet pipeline(String factionId, long seed, Build build, ShipEdit edit, Roster roster) {
         boolean themed = build.themeId() != null;
         if (themed) {
             serveThemes(true);
         }
         try (NpcPaperSwitches switches = NpcPaperSwitches.open(build)) {
-            return buildPipeline(factionId, seed, build, edit);
+            return buildPipeline(factionId, seed, build, edit, roster);
         } finally {
             if (themed) {
                 serveThemes(false);
@@ -575,6 +604,13 @@ public final class NpcPaperFleets implements AutoCloseable {
         return themes;
     }
 
+    public NpcFleetTheme theme(String themeId) {
+        serveThemes(true);
+        NpcFleetTheme theme = NpcFleetThemes.byId(themeId);
+        serveThemes(false);
+        return theme;
+    }
+
     private void serveThemes(boolean on) {
         try {
             TestCsv.serve(game.settings(), NpcFleetThemes.THEME_COLUMN, NpcFleetThemes.DATA_PATH,
@@ -585,12 +621,15 @@ public final class NpcPaperFleets implements AutoCloseable {
         NpcFleetThemes.load();
     }
 
-    private PipelineFleet buildPipeline(String factionId, long seed, Build build, ShipEdit edit) {
+    private PipelineFleet buildPipeline(String factionId, long seed, Build build, ShipEdit edit, Roster roster) {
         serveSplashes(!build.partsOff().contains(Part.SPLASHES));
         serveNodeCount(build.nodeCount());
-        List<ComposedMember> composed = compose(factionId, seed);
+        List<ComposedMember> composed = roster == null ? compose(factionId, seed) : compose(factionId, seed, roster);
         List<FleetMemberAPI> members = composed.stream().map(ComposedMember::member).toList();
         CampaignFleetAPI fleet = fleet(factionId, seed, members);
+        if (roster != null) {
+            followRoster(fleet.getMemoryWithoutUpdate(), roster, members);
+        }
         fleet.getMemoryWithoutUpdate().set(NpcBuildQuality.MEMORY_KEY, build.quality().name());
         if (build.themeId() != null) {
             fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, build.themeId());
@@ -885,15 +924,117 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
         Random random = new Random(seed * 31L + factionId.hashCode());
         List<ComposedMember> composed = new ArrayList<>();
-        composed.add(member(factionId, seed, 0, flagships.get(random.nextInt(flagships.size())), true, random));
+        composed.add(member(memberIdPrefix(factionId, seed), 0, flagships.get(random.nextInt(flagships.size())), true, random));
         int otherShips = MIN_OTHER_SHIPS + random.nextInt(MAX_OTHER_SHIPS - MIN_OTHER_SHIPS + 1);
         for (int index = 1; index <= otherShips; index++) {
-            composed.add(member(factionId, seed, index, others.get(random.nextInt(others.size())), false, random));
+            composed.add(member(memberIdPrefix(factionId, seed), index, others.get(random.nextInt(others.size())), false, random));
         }
         return composed;
     }
 
-    private ComposedMember member(String factionId, long seed, int index, Candidate candidate, boolean flagship, Random random) {
+    private List<ComposedMember> compose(String factionId, long seed, Roster roster) {
+        Map<String, Candidate> candidatesByVariant = new HashMap<>();
+        candidatesByFaction.getOrDefault(factionId, List.of()).forEach(candidate -> candidatesByVariant.put(candidate.variantId(), candidate));
+        Random random = new Random(seed * 31L + factionId.hashCode());
+        List<ComposedMember> composed = new ArrayList<>();
+        for (RosterShip rosterShip : roster.ships()) {
+            Candidate candidate = candidatesByVariant.get(rosterShip.variantId());
+            if (candidate == null) {
+                throw new IllegalArgumentException(factionId + " has no stock variant " + rosterShip.variantId());
+            }
+            int index = composed.size();
+            composed.add(member(roster.memberIdPrefix(), index, candidate, index == 0, rosterShip.officered(), random));
+        }
+        return composed;
+    }
+
+    private static void followRoster(MemoryAPI fleetMemory, Roster roster, List<FleetMemberAPI> members) {
+        if (roster.fleetType() != null) {
+            fleetMemory.set(MemFlags.MEMORY_KEY_FLEET_TYPE, roster.fleetType());
+        }
+        for (int index = 0; index < members.size(); index++) {
+            RosterShip rosterShip = roster.ships().get(index);
+            FleetMemberAPI member = members.get(index);
+            if (rosterShip.roleId() != null) {
+                NpcFitRoles.store(fleetMemory, member, rosterShip.roleId());
+            }
+            if (rosterShip.jobId() != null) {
+                NpcShipJobs.store(fleetMemory, member, rosterShip.jobId());
+            }
+            if (rosterShip.safetyOverrides()) {
+                member.getVariant().addMod(HullMods.SAFETYOVERRIDES);
+            }
+        }
+    }
+
+    public List<StockShip> stockShips(String factionId) {
+        return candidatesByFaction.getOrDefault(factionId, List.of()).stream()
+                .map(candidate -> new StockShip(candidate.variantId(), candidate.hull().hullId(), candidate.hull().spec(),
+                        data.hull(candidate.hull().hullId()).fleetPoints()))
+                .toList();
+    }
+
+    public ShipHullSpecAPI hullSpec(String hullId) {
+        return hullSpecsById.get(hullId);
+    }
+
+    public Roster rosterOf(String factionId, long seed, int fleetPoints, String fleetType) {
+        List<StockShip> stockShips = stockShips(factionId);
+        List<StockShip> flagships = stockShips.stream().filter(stockShip -> FLAGSHIP_SIZES.contains(stockShip.hullSpec().getHullSize())).toList();
+        Random random = new Random(seed * 31L + factionId.hashCode());
+        List<RosterShip> rosterShips = new ArrayList<>();
+        int remainingPoints = fleetPoints;
+        List<StockShip> flagshipPool = flagships.isEmpty() ? stockShips : flagships;
+        List<StockShip> affordableFlagships = flagshipPool.stream().filter(stockShip -> stockShip.fleetPoints() <= fleetPoints).toList();
+        if (!flagshipPool.isEmpty()) {
+            List<StockShip> picks = affordableFlagships.isEmpty() ? flagshipPool : affordableFlagships;
+            StockShip flagship = picks.get(random.nextInt(picks.size()));
+            rosterShips.add(RosterShip.of(flagship.variantId(), true));
+            remainingPoints -= flagship.fleetPoints();
+        }
+        while (rosterShips.size() < MAX_ROSTER_SHIPS) {
+            int budget = remainingPoints;
+            List<StockShip> affordable = stockShips.stream().filter(stockShip -> stockShip.fleetPoints() > 0 && stockShip.fleetPoints() <= budget).toList();
+            if (affordable.isEmpty()) {
+                break;
+            }
+            StockShip picked = affordable.get(random.nextInt(affordable.size()));
+            rosterShips.add(RosterShip.of(picked.variantId(), rosterShips.size() % 2 == 1));
+            remainingPoints -= picked.fleetPoints();
+        }
+        return new Roster(rosterShips, fleetType, memberIdPrefix(factionId, seed));
+    }
+
+    private static String memberIdPrefix(String factionId, long seed) {
+        return factionId + "_" + seed;
+    }
+
+    private ComposedMember member(String memberIdPrefix, int index, Candidate candidate, boolean flagship, Random random) {
+        return member(memberIdPrefix, index, candidate, flagship, flagship || index % 2 == 1, random);
+    }
+
+    private ComposedMember member(String memberIdPrefix, int index, Candidate candidate, boolean flagship, boolean officered, Random random) {
+        ShipVariantAPI variant = stockVariantOf(candidate);
+        registerStockVariant(candidate, variant);
+        String memberId = memberIdPrefix + "_" + index;
+        PersonAPI captain = officered ? officer(memberId, random) : null;
+        return new ComposedMember(fleetMember(memberId, candidate.hull().spec(), variant, captain, flagship), candidate.variantId() + "#" + index);
+    }
+
+    public void registerAllStockVariants() {
+        candidatesByFaction.values().forEach(candidates -> candidates.forEach(candidate -> registerStockVariant(candidate, stockVariantOf(candidate))));
+    }
+
+    private void registerStockVariant(Candidate candidate, ShipVariantAPI variant) {
+        if (registeredStockVariantIds.add(candidate.variantId())) {
+            ShipVariantAPI stockVariant = variant.clone();
+            when(stockVariant.isStockVariant()).thenReturn(true);
+            game.variants(stockVariant);
+            sharedSpecs.add(stockVariant);
+        }
+    }
+
+    private ShipVariantAPI stockVariantOf(Candidate candidate) {
         VanillaCombatData.VariantExtras extras = data.extras(candidate.variantId());
         TestVariant variantBuilder = TestVariant.variant().hullVariantId(candidate.variantId()).hullSpec(candidate.hull().spec())
                 .flux(candidate.stock().vents(), candidate.stock().capacitors()).mods(extras.hullMods().toArray(String[]::new))
@@ -906,15 +1047,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         });
         ShipVariantAPI variant = variantBuilder.build();
         when(variant.isStockVariant()).thenReturn(true);
-        if (registeredStockVariantIds.add(candidate.variantId())) {
-            ShipVariantAPI stockVariant = variant.clone();
-            when(stockVariant.isStockVariant()).thenReturn(true);
-            game.variants(stockVariant);
-            sharedSpecs.add(stockVariant);
-        }
-        String memberId = factionId + "_" + seed + "_" + index;
-        PersonAPI captain = flagship || index % 2 == 1 ? officer(memberId, random) : null;
-        return new ComposedMember(fleetMember(memberId, candidate.hull().spec(), variant, captain, flagship), candidate.variantId() + "#" + index);
+        return variant;
     }
 
     private FleetMemberAPI fleetMember(String memberId, ShipHullSpecAPI hullSpec, ShipVariantAPI variant, PersonAPI captain, boolean flagship) {

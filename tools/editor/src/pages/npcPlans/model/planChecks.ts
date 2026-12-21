@@ -1,7 +1,7 @@
 import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import { splitList } from '../../../shared/csv.ts';
 import type { BuildPlanFacts } from './facts.ts';
-import { defaultPlanFaction, factionNames, groupNoun, joinWords, planName, slotName, tagName } from './planNames.ts';
+import { defaultPlanFaction, factionNames, groupNoun, joinWords, tagName } from './planNames.ts';
 import { parseWeights, planFactionIds, type BuildPlan, type PlanSlot } from './plans.ts';
 
 const NUMBER = /^[0-9]*\.?[0-9]+$/;
@@ -20,15 +20,23 @@ export interface PlanCheckContext {
   factionsByTheme: ReadonlyMap<string, readonly string[]>;
 }
 
-export interface PlanIssue {
-  slotIndex: number | null;
+export interface Problem {
+  short: string;
   message: string;
+}
+
+export interface PlanIssue extends Problem {
+  slotIndex: number | null;
 }
 
 export interface SlotShare {
   min: number;
   max: number;
   rest: boolean;
+}
+
+function problem(short: string, message: string): Problem {
+  return { short, message };
 }
 
 export function parseShare(shareText: string, restShare: string): SlotShare | null {
@@ -62,41 +70,41 @@ function groupsOfFocusTag(tag: string, groups: readonly string[]): string[] {
   return groups.includes(tag) ? [tag] : [];
 }
 
-function unknownGroups(label: string, ids: readonly string[], groups: readonly string[]): string[] {
-  return ids.filter((id) => !groups.includes(id)).map((id) => `${label} "${id}" is not a weapon group`);
+function unknownGroups(label: string, ids: readonly string[], groups: readonly string[]): Problem[] {
+  return ids.filter((id) => !groups.includes(id)).map((id) => problem(`bad ${label.toLowerCase()}`, `${label} "${id}" is not a weapon group`));
 }
 
-function weightProblems(label: string, text: string, isKnown: (id: string) => boolean, unknownWhat: string): string[] {
-  const problems: string[] = [];
+function weightProblems(label: string, text: string, isKnown: (id: string) => boolean, unknownWhat: string): Problem[] {
+  const problems: Problem[] = [];
   for (const entry of parseWeights(text)) {
     if (entry.id === '' || (entry.weight !== '' && !NUMBER.test(entry.weight))) {
-      problems.push(`${label} entry "${entry.id}:${entry.weight}" needs a weight of 0 or more`);
+      problems.push(problem(`bad ${label.toLowerCase()}`, `${label} entry "${entry.id}:${entry.weight}" needs a weight of 0 or more`));
     } else if (!isKnown(entry.id)) {
-      problems.push(`${label} "${entry.id}" is not ${unknownWhat}`);
+      problems.push(problem(`unknown ${label.toLowerCase()}`, `${label} "${entry.id}" is not ${unknownWhat}`));
     }
   }
   return problems;
 }
 
-function chanceProblem(label: string, text: string): string[] {
+function chanceProblem(label: string, short: string, text: string): Problem[] {
   if (text === '' || (NUMBER.test(text) && Number(text) <= 1)) {
     return [];
   }
-  return [`${label} chance ${text} is not from 0 to 1`];
+  return [problem(`bad ${short} chance`, `${label} chance ${text} is not from 0 to 1`)];
 }
 
-function hullTokenProblems(slot: PlanSlot, npcPlans: NpcPlanVocabulary): string[] {
+function hullTokenProblems(slot: PlanSlot, npcPlans: NpcPlanVocabulary): Problem[] {
   return splitList(slot.hulls)
     .filter((token) => {
       const fact = token.startsWith(npcPlans.notFactPrefix) ? token.slice(npcPlans.notFactPrefix.length) : token;
       return !npcPlans.hullSizes.includes(token) && !npcPlans.hullFacts.includes(fact);
     })
-    .map((token) => `Hulls "${token}" is not a hull size or hull fact`);
+    .map((token) => problem('bad hull need', `Hulls "${token}" is not a hull size or hull fact`));
 }
 
-function unmountedGroupProblems(slot: PlanSlot, groups: readonly string[]): string[] {
+function unmountedGroupProblems(slot: PlanSlot, groups: readonly string[]): Problem[] {
   const mounted = mountedGroups(slot);
-  const problems: string[] = [];
+  const problems: Problem[] = [];
   for (const [label, text] of [
     ['Pressure', slot.pressure],
     ['Spike', slot.spike],
@@ -104,143 +112,146 @@ function unmountedGroupProblems(slot: PlanSlot, groups: readonly string[]): stri
   ] as const) {
     for (const group of splitList(text)) {
       if (groups.includes(group) && !mounted.includes(group)) {
-        problems.push(`${label} uses ${groupNoun(group)}, which the slot doesn't mount`);
+        problems.push(problem(`${label.toLowerCase()} not mounted`, `${label} uses ${groupNoun(group)}, which the slot doesn't mount`));
       }
     }
   }
   for (const entry of parseWeights(slot.treeFocus)) {
     const focusGroups = groupsOfFocusTag(entry.id, groups);
     if (focusGroups.length > 0 && !focusGroups.some((group) => mounted.includes(group))) {
-      problems.push(`Tree focus leans to ${tagName(entry.id).toLowerCase()}, which the slot doesn't mount`);
+      problems.push(problem('tree focus not mounted', `Tree focus leans to ${tagName(entry.id).toLowerCase()}, which the slot doesn't mount`));
     }
   }
   return problems;
 }
 
-function factProblems(plan: BuildPlan, slot: PlanSlot, facts: BuildPlanFacts | null, factionIds: readonly string[]): string[] {
+function factProblems(plan: BuildPlan, slot: PlanSlot, facts: BuildPlanFacts | null, factionIds: readonly string[]): Problem[] {
   const slotFacts = facts?.plans[plan.id]?.slots[slot.slot];
   if (!facts || !slotFacts || factionIds.length === 0) {
     return [];
   }
-  const problems: string[] = [];
+  const problems: Problem[] = [];
   const names = factionNames(facts, factionIds);
   const knowVerb = factionIds.length === 1 ? 'knows' : 'know';
   if (slotFacts.hulls.length === 0) {
-    problems.push(`No ${joinWords(names, 'or')} hull fits`);
+    problems.push(problem('no hull fits', `No ${joinWords(names, 'or')} hull fits`));
   }
   const mainIds = slotFacts.groups[slot.main];
   if (mainIds && mainIds.length === 0) {
-    problems.push(`${joinWords(names)} ${knowVerb} no ${slot.main === STRIKECRAFT_GROUP ? 'fighter wings' : groupNoun(slot.main)}`);
+    const gear = slot.main === STRIKECRAFT_GROUP ? 'fighter wings' : groupNoun(slot.main);
+    problems.push(problem(`no known ${gear}`, `${joinWords(names)} ${knowVerb} no ${gear}`));
   }
   return problems;
 }
 
-function idProblems(plan: BuildPlan, slotIndex: number): string[] {
+function idProblems(plan: BuildPlan, slotIndex: number): Problem[] {
   const slot = plan.slots[slotIndex];
   if (slot.slot === '') {
-    return ['No slot id, so the game skips the slot'];
+    return [problem('no slot id', 'No slot id, so the game skips the slot')];
   }
-  return plan.slots.slice(0, slotIndex).some((earlier) => earlier.slot === slot.slot) ? [`A slot above is also ${slot.slot}, so the game skips this one`] : [];
+  return plan.slots.slice(0, slotIndex).some((earlier) => earlier.slot === slot.slot)
+    ? [problem('duplicate slot', `A slot above is also ${slot.slot}, so the game skips this one`)]
+    : [];
 }
 
-function pickProblems(label: string, picked: string, known: boolean, sourceFile: string): string[] {
+function pickProblems(label: string, picked: string, known: boolean, sourceFile: string): Problem[] {
   if (picked === '') {
-    return [`No ${label.toLowerCase()}`];
+    return [problem(`no ${label.toLowerCase()}`, `No ${label.toLowerCase()}`)];
   }
-  return known ? [] : [`${label} "${picked}" is not in ${sourceFile}`];
+  return known ? [] : [problem(`unknown ${label.toLowerCase()}`, `${label} "${picked}" is not in ${sourceFile}`)];
 }
 
-export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanCheckContext, facts: BuildPlanFacts | null): string[] {
+function mainGroupProblems(slot: PlanSlot, npcPlans: NpcPlanVocabulary): Problem[] {
+  if (npcPlans.groups.includes(slot.main)) {
+    return [];
+  }
+  return slot.main === ''
+    ? [problem('no main group', 'No main group, so the game skips the slot')]
+    : [problem('bad main group', `Main group "${slot.main}" is not a weapon group, so the game skips the slot`)];
+}
+
+function rangeProblems(slot: PlanSlot, npcPlans: NpcPlanVocabulary): Problem[] {
+  if (npcPlans.ranges.includes(slot.range)) {
+    return [];
+  }
+  return slot.range === '' ? [problem('no range', 'No range')] : [problem('bad range', `Range "${slot.range}" is not ${joinWords(npcPlans.ranges, 'or')}`)];
+}
+
+export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanCheckContext, facts: BuildPlanFacts | null): Problem[] {
   const slot = plan.slots[slotIndex];
   const { npcPlans } = context;
-  const problems: string[] = [...idProblems(plan, slotIndex)];
-  problems.push(...hullTokenProblems(slot, npcPlans));
-  if (!parseShare(slot.share, npcPlans.restShare)) {
-    problems.push(`Share "${slot.share}" is not min-max, one number or ${npcPlans.restShare}`);
-  }
-  if (!npcPlans.groups.includes(slot.main)) {
-    problems.push(slot.main === '' ? 'No main group, so the game skips the slot' : `Main group "${slot.main}" is not a weapon group, so the game skips the slot`);
-  }
-  problems.push(...unknownGroups('Complement', splitList(slot.complement), npcPlans.groups));
-  problems.push(...unknownGroups('Pressure', splitList(slot.pressure), npcPlans.groups));
-  problems.push(...unknownGroups('Spike', splitList(slot.spike), npcPlans.groups));
-  problems.push(...unknownGroups('Armour cracking', splitList(slot.finisher), npcPlans.groups));
-  problems.push(...unmountedGroupProblems(slot, npcPlans.groups));
-  if (!npcPlans.ranges.includes(slot.range)) {
-    problems.push(slot.range === '' ? 'No range' : `Range "${slot.range}" is not ${joinWords(npcPlans.ranges, 'or')}`);
-  }
-  problems.push(...pickProblems('Role', slot.role, context.roleIds.has(slot.role), 'npc_roles.csv'));
-  problems.push(...pickProblems('Job', slot.job, context.jobIds.has(slot.job), 'npc_jobs.csv'));
-  problems.push(
+  return [
+    ...idProblems(plan, slotIndex),
+    ...hullTokenProblems(slot, npcPlans),
+    ...(parseShare(slot.share, npcPlans.restShare) ? [] : [problem('bad share', `Share "${slot.share}" is not min-max, one number or ${npcPlans.restShare}`)]),
+    ...mainGroupProblems(slot, npcPlans),
+    ...unknownGroups('Complement', splitList(slot.complement), npcPlans.groups),
+    ...unknownGroups('Pressure', splitList(slot.pressure), npcPlans.groups),
+    ...unknownGroups('Spike', splitList(slot.spike), npcPlans.groups),
+    ...unknownGroups('Armour cracking', splitList(slot.finisher), npcPlans.groups),
+    ...unmountedGroupProblems(slot, npcPlans.groups),
+    ...rangeProblems(slot, npcPlans),
+    ...pickProblems('Role', slot.role, context.roleIds.has(slot.role), 'npc_roles.csv'),
+    ...pickProblems('Job', slot.job, context.jobIds.has(slot.job), 'npc_jobs.csv'),
     ...weightProblems('Tree focus', slot.treeFocus, (tag) => context.shipThemeTags.has(tag) || npcPlans.npcTags.includes(tag), 'a theme or NPC tag'),
-  );
-  problems.push(...weightProblems('Officer skill', slot.officerSkills, (skillId) => npcPlans.officerSkills.includes(skillId), 'one the NPC builder manages'));
-  problems.push(...chanceProblem('Safety Overrides', slot.safetyOverrides));
-  problems.push(...chanceProblem('Converted Hangar', slot.convertedHangar));
-  problems.push(...factProblems(plan, slot, facts, planFactionIds(plan.id, context.factionsByTheme, npcPlans.defaultPlanSuffix)));
-  return problems;
+    ...weightProblems('Officer skill', slot.officerSkills, (skillId) => npcPlans.officerSkills.includes(skillId), 'one the NPC builder manages'),
+    ...chanceProblem('Safety Overrides', 'SO', slot.safetyOverrides),
+    ...chanceProblem('Converted Hangar', 'hangar', slot.convertedHangar),
+    ...factProblems(plan, slot, facts, planFactionIds(plan.id, context.factionsByTheme, npcPlans.defaultPlanSuffix)),
+  ];
 }
 
-function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: PlanCheckContext, facts: BuildPlanFacts | null): string[] {
+function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: PlanCheckContext, facts: BuildPlanFacts | null): Problem[] {
   const { npcPlans } = context;
-  const problems: string[] = [];
+  const problems: Problem[] = [];
   const isTheme = context.factionsByTheme.has(plan.id);
   const defaultFaction = defaultPlanFaction(plan.id, npcPlans);
   if (plan.id === '') {
-    problems.push('The plan has no id');
+    problems.push(problem('no plan id', 'The plan has no id'));
   } else if (!isTheme && defaultFaction === null) {
-    problems.push(`${plan.id} is not a fleet theme or <faction>${npcPlans.defaultPlanSuffix}, so no fleet uses it`);
+    problems.push(problem('unused plan', `${plan.id} is not a fleet theme or <faction>${npcPlans.defaultPlanSuffix}, so no fleet uses it`));
   } else if (!isTheme && defaultFaction !== null && facts && facts.factions.length > 0 && !facts.factions.includes(defaultFaction)) {
-    problems.push(`No vanilla faction has the id ${defaultFaction}`);
+    problems.push(problem('unknown faction', `No vanilla faction has the id ${defaultFaction}`));
   }
   if (plans.filter((other) => other.id === plan.id).length > 1) {
-    problems.push(`Another plan is also ${plan.id}; the game merges their slots`);
+    problems.push(problem('duplicate plan', `Another plan is also ${plan.id}; the game merges their slots`));
   }
   return problems;
 }
 
-function shareProblems(plan: BuildPlan, npcPlans: NpcPlanVocabulary): string[] {
+function shareProblems(plan: BuildPlan, npcPlans: NpcPlanVocabulary): Problem[] {
   const shares = plan.slots.map((slot) => parseShare(slot.share, npcPlans.restShare)).filter((share): share is SlotShare => share !== null);
-  const problems: string[] = [];
+  const problems: Problem[] = [];
   const restSlots = shares.filter((share) => share.rest).length;
   if (restSlots > 1) {
-    problems.push(`${restSlots} slots take the ${npcPlans.restShare}; the game keeps only the first`);
+    problems.push(problem('two rest slots', `${restSlots} slots take the ${npcPlans.restShare}; the game keeps only the first`));
   }
   const minSum = shares.reduce((sum, share) => sum + share.min, 0);
   const maxSum = shares.reduce((sum, share) => sum + share.max, 0);
   if (minSum > 1 + SHARE_TOLERANCE) {
-    problems.push(`The smallest shares already add up to ${percent(minSum)}`);
+    problems.push(problem('minimums over 100%', `The smallest shares already add up to ${percent(minSum)}`));
   }
   if (maxSum < 1 - SHARE_TOLERANCE) {
-    problems.push(`The largest shares add up to only ${percent(maxSum)} and no slot takes the ${npcPlans.restShare}`);
+    problems.push(problem('maximums under 100%', `The largest shares add up to only ${percent(maxSum)} and no slot takes the ${npcPlans.restShare}`));
   }
   return problems;
 }
 
-function planLevelIssues(plan: BuildPlan, plans: readonly BuildPlan[], context: PlanCheckContext, facts: BuildPlanFacts | null): string[] {
+function planLevelIssues(plan: BuildPlan, plans: readonly BuildPlan[], context: PlanCheckContext, facts: BuildPlanFacts | null): Problem[] {
   const problems = planIdProblems(plan, plans, context, facts);
   if (plan.slots.length === 0) {
-    return [...problems, 'The plan has no slots'];
+    return [...problems, problem('no slots', 'The plan has no slots')];
   }
   return [...problems, ...shareProblems(plan, context.npcPlans)];
 }
 
 export function planIssues(plan: BuildPlan, plans: readonly BuildPlan[], context: PlanCheckContext, facts: BuildPlanFacts | null): PlanIssue[] {
   return [
-    ...planLevelIssues(plan, plans, context, facts).map((message) => ({ slotIndex: null, message })),
-    ...plan.slots.flatMap((_, slotIndex) => slotIssues(plan, slotIndex, context, facts).map((message) => ({ slotIndex, message }))),
+    ...planLevelIssues(plan, plans, context, facts).map((found) => ({ ...found, slotIndex: null })),
+    ...plan.slots.flatMap((_, slotIndex) => slotIssues(plan, slotIndex, context, facts).map((found) => ({ ...found, slotIndex }))),
   ];
 }
 
-export function issueMessages(issues: readonly PlanIssue[], slotIndex: number | null): string[] {
-  return issues.filter((issue) => issue.slotIndex === slotIndex).map((issue) => issue.message);
-}
-
-export function allPlanWarnings(plans: readonly BuildPlan[], context: PlanCheckContext, facts: BuildPlanFacts | null): string[] {
-  return plans.flatMap((plan) => {
-    const name = planName(plan.id, context.npcPlans, facts);
-    return planIssues(plan, plans, context, facts).map((issue) =>
-      issue.slotIndex === null ? `${name}: ${issue.message}` : `${name}, ${slotName(plan.slots[issue.slotIndex], issue.slotIndex)}: ${issue.message}`,
-    );
-  });
+export function issuesOf(issues: readonly PlanIssue[], slotIndex: number | null): PlanIssue[] {
+  return issues.filter((issue) => issue.slotIndex === slotIndex);
 }

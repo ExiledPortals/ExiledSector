@@ -52,6 +52,7 @@ public final class EditorDescriber {
     private String registeredTypesText;
     private final Map<String, String> registeredTableTexts = new HashMap<>();
     private final EditorBuildPlanFacts buildPlanFacts = new EditorBuildPlanFacts();
+    private final EditorSampleFleets sampleFleets = new EditorSampleFleets();
 
     public String respond(String requestLine) {
         try {
@@ -80,6 +81,14 @@ public final class EditorDescriber {
         if (buildPlanRequest != null) {
             return buildPlanFacts.respond(buildPlanRequest);
         }
+        JSONObject sampleFleetRequest = request.optJSONObject(EditorSampleFleets.FLEET_REQUEST_KEY);
+        if (sampleFleetRequest != null) {
+            return afterSkillDataReload(sampleFleets.fleet(sampleFleetRequest));
+        }
+        JSONObject slotExamplesRequest = request.optJSONObject(EditorSampleFleets.SLOT_EXAMPLES_REQUEST_KEY);
+        if (slotExamplesRequest != null) {
+            return afterSkillDataReload(sampleFleets.slotExamples(slotExamplesRequest));
+        }
         registerTables();
         JSONArray modifierLines = request.optJSONArray("modifierLines");
         if (modifierLines != null) {
@@ -100,6 +109,12 @@ public final class EditorDescriber {
         }
         HullSize hullSize = request.isNull("hullSize") ? null : HullSize.valueOf(request.getString("hullSize"));
         return describeType(type, hullSize);
+    }
+
+    private JSONObject afterSkillDataReload(JSONObject response) {
+        registeredTypesText = null;
+        registeredTableTexts.clear();
+        return response;
     }
 
     private static JSONObject describeEveryType(JSONArray hullSizeNames) throws JSONException {

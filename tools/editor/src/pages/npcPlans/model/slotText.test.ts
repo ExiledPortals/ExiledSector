@@ -3,8 +3,9 @@ import { readRepositoryFile } from '../../../test/testServer.ts';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import type { BuildPlanFacts } from './facts.ts';
 import { slotName } from './planNames.ts';
-import { newSlot, parseBuildPlansCsv, type BuildPlan, type PlanSlot } from './plans.ts';
-import { fitsText, shareText, slotOverview, slotSummary } from './slotText.ts';
+import { parseBuildPlansCsv, type BuildPlan, type PlanSlot } from './plans.ts';
+import { fitsText, shareText, slotDetails, slotOverview } from './slotText.ts';
+import { blankSlot } from './testSlots.ts';
 
 const { npcPlans } = repositoryVocabulary();
 const plans = parseBuildPlansCsv(readRepositoryFile('data/config/exiledSector/npc_build_plans.csv')).plans;
@@ -31,7 +32,7 @@ function overviewLines(plan: BuildPlan): string[] {
 }
 
 function slotWith(fields: Partial<PlanSlot>): PlanSlot {
-  return { ...newSlot('test'), ...fields };
+  return blankSlot(fields);
 }
 
 describe('slot text', () => {
@@ -44,26 +45,25 @@ describe('slot text', () => {
     ]);
   });
 
-  it('describes a slot in plain sentences from its fields', () => {
+  it('describes what the bar leaves out in one short line per topic', () => {
     const [beamAnchor, hilBrawler, , lineHolder] = planNamed('diktat_gaze_battery').slots;
 
-    expect(slotSummary(beamAnchor, npcPlans, facts)).toBe(
-      'A cruiser or capital that fights at long range with beams, plus missiles. Its beams build flux pressure, missiles give it spike, and missiles crack armour. ' +
-        'Its tree takes the artillery role and leans to beams, long range and shield. Its officer takes Gunnery Implants and Energy Weapon Mastery.',
-    );
-    expect(slotSummary(hilBrawler, npcPlans, facts)).toContain('It runs Safety Overrides 70% of the time.');
-    expect(slotSummary(lineHolder, npcPlans, null)).toBe(
-      'Any hull with no energy slots that fights at mid range with ballistics. Its ballistics build flux pressure, ballistics give it spike, and ballistics crack armour. ' +
-        'Its tree takes the bastion role and leans to shield, point defense and armour. Its officer takes Field Modulation.',
-    );
+    expect(slotDetails(beamAnchor, facts)).toEqual([
+      { label: 'Damage', text: 'Beams for pressure; missiles for spike and armour cracking.' },
+      { label: 'Tree', text: 'Artillery role, leans to beams, long range and shield' },
+      { label: 'Officer', text: 'Gunnery Implants, Energy Weapon Mastery' },
+    ]);
+    expect(slotDetails(hilBrawler, facts)).toContainEqual({ label: 'Extras', text: 'Safety Overrides 70%' });
+    expect(slotDetails(lineHolder, null).map((detail) => detail.text)).toEqual([
+      'Ballistics for pressure, spike and armour cracking.',
+      'Bastion role, leans to shield, point defense and armour',
+      'Field Modulation',
+    ]);
   });
 
-  it('orders weighted lists by weight and names what the slot leaves out', () => {
+  it('orders weighted lists by weight and names a slot that cracks no armour', () => {
     const slot = slotWith({
-      hulls: 'bays; missile_slots; no_shield',
       main: 'strikecraft',
-      complement: 'missile; non_beam_energy',
-      range: '',
       role: '',
       pressure: '',
       spike: 'strikecraft',
@@ -73,12 +73,12 @@ describe('slot text', () => {
       convertedHangar: '1',
     });
 
-    expect(slotSummary(slot, npcPlans, facts)).toBe(
-      'Any hull with fighter bays, missile slots and no shield that fights with strikecraft, plus missiles and non-beam energy weapons. ' +
-        'Its strikecraft give it spike, and nothing cracks armour. Its tree leans to strikecraft, missiles and ammo. Its officer takes Ordnance Expertise. ' +
-        'It always takes a Converted Hangar.',
-    );
-    expect(slotSummary(slotWith({ pressure: '', spike: '', finisher: '' }), npcPlans, null)).toContain('Nothing cracks armour.');
+    expect(slotDetails(slot, facts)).toEqual([
+      { label: 'Damage', text: 'Strikecraft for spike; no armour cracking.' },
+      { label: 'Tree', text: 'Leans to strikecraft, missiles and ammo' },
+      { label: 'Officer', text: 'Ordnance Expertise' },
+      { label: 'Extras', text: 'Always Converted Hangar' },
+    ]);
   });
 
   it('lists the first fitting hulls by name and counts the rest', () => {

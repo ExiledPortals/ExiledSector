@@ -20,6 +20,8 @@ export interface TooltipCodeStatus {
 const READY_LINE = '{"ready":true}';
 const READY_TIMEOUT_MS = 30000;
 const REQUEST_TIMEOUT_MS = 30000;
+const SAMPLE_REQUEST_TIMEOUT_MS = 180000;
+const SAMPLE_REQUEST_KEYS = ['sampleFleet', 'slotExamples'];
 const HELPER_CLASS = 'exiledsector.tools.EditorDescribeServer';
 const HELPER_MODULE = 'exiledsector-mod';
 const CLASSPATH_FILE = path.join('target', 'editor-describe.classpath');
@@ -208,6 +210,16 @@ export function builtClasspath(projectRoot: string): string[] | null {
   return entries.every((entry) => fs.existsSync(entry)) ? entries : null;
 }
 
+export function requestTimeoutMs(requestBody: string): number {
+  try {
+    const request: unknown = JSON.parse(requestBody);
+    const isSample = typeof request === 'object' && request !== null && SAMPLE_REQUEST_KEYS.some((key) => key in request);
+    return isSample ? SAMPLE_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+  } catch {
+    return REQUEST_TIMEOUT_MS;
+  }
+}
+
 export class DescribeService {
   private build: TooltipCodeBuild = 'idle';
   private message = '';
@@ -392,7 +404,7 @@ export class DescribeService {
       return this.unavailable();
     }
     this.helper.stdin.write(requestBody.replace(/[\r\n]+/g, ' ') + '\n');
-    const line = await this.nextLine(REQUEST_TIMEOUT_MS);
+    const line = await this.nextLine(requestTimeoutMs(requestBody));
     if (line === null) {
       return { body: { error: 'The tooltip code stopped responding; it restarts on the next hover.' } };
     }

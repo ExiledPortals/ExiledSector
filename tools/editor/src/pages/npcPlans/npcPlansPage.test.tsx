@@ -1,17 +1,16 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { commitInput, findLabelled, getLabelled } from '../../test/labelledQueries.ts';
+import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { startTestServer, type TestServer } from '../../test/testServer.ts';
-import { FIELD_INFO } from './fieldInfo.ts';
 import type { BuildPlanFacts, HullFacts, PlanFactsRequest } from './model/facts.ts';
+import type { SampleFleet, SampleFleetResult, SampleShip, SlotExamplesResult } from './model/sampleFleets.ts';
 import { NpcPlansPage } from './NpcPlansPage.tsx';
 
 const LOAD_TIMEOUT = { timeout: 30000 };
-const PLANS_FILE = 'data/config/exiledSector/npc_build_plans.csv';
 const PROJECT_FILES = [
   'tools/editor_vocabulary.json',
-  PLANS_FILE,
+  'data/config/exiledSector/npc_build_plans.csv',
   'data/config/exiledSector/npc_roles.csv',
   'data/config/exiledSector/npc_jobs.csv',
   'data/config/exiledSector/npc_fleet_themes.csv',
@@ -19,8 +18,6 @@ const PROJECT_FILES = [
 const UNFIT_SLOT = 'phase_support';
 const GAZE_BATTERY = 'diktat_gaze_battery';
 const GAZE_BATTERY_HULLS = ['onslaught', 'champion', 'conquest', 'odyssey', 'paragon'];
-const EDITED_ROW =
-  'hegemony_default,ballistic_line,destroyer; cruiser,0.25-0.5,ballistic,missile,mid,bastion,line,ballistic,missile,ballistic,ballistic:1.5; armour:1.5; hull:1,ballistic_mastery:1.5; impact_mitigation:1.5; damage_control:1,,,';
 
 let server: TestServer | undefined;
 
@@ -79,15 +76,96 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
   };
 }
 
+function sampleShip(name: string, hullName: string, slot: string, mainGroup: string, matchesSlot: boolean): SampleShip {
+  return {
+    name,
+    hullId: hullName.toLowerCase(),
+    hullName,
+    hullSize: 'CRUISER',
+    dp: 20,
+    role: 'artillery',
+    job: 'anchor',
+    safetyOverrides: false,
+    convertedHangar: false,
+    weapons: [
+      { id: 'gravitonbeam', name: 'Graviton Beam', range: 1600, group: 'beam', pointDefense: false },
+      { id: 'gravitonbeam', name: 'Graviton Beam', range: 1600, group: 'beam', pointDefense: false },
+      { id: 'pdlaser', name: 'PD Laser', range: 900, group: 'non_beam_energy', pointDefense: true },
+    ],
+    wings: [],
+    nodes: [
+      { id: 'advanced_optics', name: 'Advanced Optics', tier: 'NOTABLE', charged: false, tag: 'beam' },
+      { id: 'shield_conversion_omni', name: 'Shield Conversion - Omni', tier: 'KEYSTONE', charged: false, tag: 'shield' },
+      { id: 'beam_small', name: 'Beam Range', tier: 'SMALL', charged: false, tag: 'beam' },
+      { id: 'midline_small', name: 'Midline Affinity', tier: 'SMALL', charged: true, tag: 'midline' },
+      { id: 'beam_small_2', name: 'Beam Damage', tier: 'SMALL', charged: false, tag: 'beam' },
+    ],
+    officerSkills: [{ id: 'energy_weapon_mastery', name: 'Energy Weapon Mastery', elite: true }],
+    mainGroup,
+    dedication: 0.52,
+    withComplement: 0.6,
+    statAmplification: 2.17,
+    tagAmplification: 0.39,
+    statSpill: 0,
+    tagSpill: 0,
+    rangeCoherence: 0.94,
+    officerFit: 1,
+    slot,
+    slotScore: 0.8,
+    matchesSlot,
+  };
+}
+
+function sampleFleet(ships: SampleShip[]): SampleFleet {
+  return { realised: 0.24, concentration: 0.48, concentratedGroup: 'ballistic', dpByGroup: { ballistic: 40, beam: 20 }, ships };
+}
+
+const FLEET_RESULT: SampleFleetResult = {
+  themeId: GAZE_BATTERY,
+  ours: sampleFleet([
+    sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'beam', true),
+    sampleShip('executor#1', 'Executor', 'beam_anchor', 'non_beam_energy', false),
+    sampleShip('brawler#2', 'Brawler', 'line_holder', 'ballistic', true),
+  ]),
+  twin: sampleFleet([sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'ballistic', false)]),
+  millis: 2400,
+};
+
+const EXAMPLES_RESULT: SlotExamplesResult = {
+  fittingHulls: 3,
+  ships: [sampleShip('executor#0', 'Executor', 'beam_anchor', 'beam', true), sampleShip('falcon#1', 'Falcon', 'beam_anchor', 'ballistic', false)],
+  millis: 700,
+};
+
+interface SampleRequest {
+  sampleFleet?: Record<string, unknown>;
+  slotExamples?: Record<string, unknown>;
+}
+
+const sampleRequests: SampleRequest[] = [];
+let releaseSamples: () => void = () => undefined;
+
+function jsonResponse(body: unknown): Response {
+  return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+}
+
 beforeEach(() => {
   server = startTestServer(PROJECT_FILES);
+  sampleRequests.length = 0;
   const serverFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input) === '/api/describe') {
-      const { buildPlanFacts } = JSON.parse(String(init?.body)) as { buildPlanFacts: { plans: PlanFactsRequest[] } };
-      return new Response(JSON.stringify(stubFacts(buildPlanFacts.plans)), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (String(input) !== '/api/describe') {
+      return serverFetch(input, init);
     }
-    return serverFetch(input, init);
+    const request = JSON.parse(String(init?.body)) as SampleRequest & { buildPlanFacts?: { plans: PlanFactsRequest[] } };
+    if (request.buildPlanFacts) {
+      return jsonResponse(stubFacts(request.buildPlanFacts.plans));
+    }
+    sampleRequests.push(request);
+    await new Promise<void>((resolve) => {
+      releaseSamples = resolve;
+    });
+    return jsonResponse(request.sampleFleet ? FLEET_RESULT : EXAMPLES_RESULT);
   });
 });
 
@@ -97,13 +175,6 @@ afterEach(async () => {
   server = undefined;
 });
 
-function readPlans(): string {
-  if (!server) {
-    throw new Error('The project is only open while a test runs');
-  }
-  return server.readProjectFile(PLANS_FILE);
-}
-
 async function openPage(): Promise<HTMLElement> {
   renderWithProviders(<NpcPlansPage />);
   const cards = await findLabelled('Build plans', document);
@@ -111,151 +182,152 @@ async function openPage(): Promise<HTMLElement> {
   return cards;
 }
 
+async function openPlan(planId: string): Promise<HTMLElement> {
+  await openPage();
+  fireEvent.click(getLabelled(`Open ${planId}`));
+  return findLabelled(`Plan detail ${planId}`);
+}
+
 function planIds(cards: HTMLElement): string[] {
   return [...cards.querySelectorAll('[aria-label^="Plan "]')].map((card) => (card.getAttribute('aria-label') ?? '').slice('Plan '.length));
 }
 
-async function saveAllowingWarnings() {
-  fireEvent.click(screen.getByText('Save to project').closest('button') as HTMLButtonElement);
-  await waitFor(() => {
-    const saveAnyway = screen.queryByRole('button', { name: 'Save anyway' });
-    if (saveAnyway) {
-      fireEvent.click(saveAnyway);
-    }
-    screen.getByText('Saved npc_build_plans.csv');
-  }, LOAD_TIMEOUT);
+function width(label: string, container: ParentNode = document): string {
+  return getLabelled(label, container).style.width;
 }
 
-function escaped(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-async function pick(label: string, optionLabel: string, search: string = optionLabel) {
-  const picker = await findLabelled(label);
-  fireEvent.click(picker);
-  fireEvent.change(picker, { target: { value: search } });
-  fireEvent.click(await screen.findByRole('option', { name: new RegExp(`^${escaped(optionLabel)}`) }, LOAD_TIMEOUT));
-}
-
-function inputValue(label: string): string {
-  return (getLabelled(label) as HTMLInputElement).value;
+async function pick(label: string, optionLabel: string) {
+  fireEvent.click(await findLabelled(label));
+  fireEvent.click(await screen.findByRole('option', { name: optionLabel }, LOAD_TIMEOUT));
 }
 
 describe('NPC plans page', () => {
-  it('shows a card per plan with its fleet makeup and a readable line per slot, and narrows the cards to one faction', async () => {
+  it('shows each plan as coloured slot bars whose length is the share and whose text describes the slot, and narrows the cards to one faction', async () => {
     const cards = await openPage();
 
     expect(planIds(cards)).toHaveLength(29);
     const gazeBattery = getLabelled(`Plan ${GAZE_BATTERY}`);
     expect(within(gazeBattery).getByText('Gaze Battery')).toBeTruthy();
     expect(within(gazeBattery).getByText("Sindrian Diktat, Lion's Guard")).toBeTruthy();
-    expect(getLabelled(`Open ${GAZE_BATTERY} beam_anchor`).textContent).toBe(
+    expect(getLabelled(`${GAZE_BATTERY} beam_anchor bar text`).textContent).toBe(
       'Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles. Fits Champion, Conquest, Odyssey +2',
     );
-    expect(getLabelled(`Open ${GAZE_BATTERY} line_holder`).textContent).toBe(
+    expect(getLabelled(`${GAZE_BATTERY} line_holder bar text`).textContent).toBe(
       'Line holder, the rest: any hull with no energy slots, mid range, ballistics. Fits Champion, Conquest, Odyssey +2',
     );
-    const makeup = getLabelled('Fleet makeup', gazeBattery);
-    const beamAnchorShare = getLabelled('Beam anchor: 30-50% of the fleet, beam', makeup);
-    expect(parseFloat(beamAnchorShare.style.width)).toBeCloseTo(33.33, 1);
-    expect(getLabelled('Line holder: the rest, 0-35% of the fleet, ballistic', makeup).textContent).toBe('Line holder');
+    expect(width(`${GAZE_BATTERY} beam_anchor smallest share`)).toBe('30%');
+    expect(width(`${GAZE_BATTERY} beam_anchor largest share`)).toBe('50%');
+    expect(width(`${GAZE_BATTERY} line_holder smallest share`)).toBe('0%');
+    expect(width(`${GAZE_BATTERY} line_holder largest share`)).toBe('35%');
     expect(within(getLabelled('Plan tritachyon_default')).getByText('Tri-Tachyon default')).toBeTruthy();
+    expect(screen.queryByText('Save to project')).toBeNull();
+    expect(screen.queryByText('Add plan')).toBeNull();
+    expect(queryLabelled(`Copy ${GAZE_BATTERY}`)).toBeNull();
 
     await pick('Faction filter', 'Tri-Tachyon');
     await waitFor(() => expect(planIds(cards)).toEqual(['tritachyon_phase_ambush', 'tritachyon_pulse_skirmish', 'tritachyon_default']));
   }, 90000);
 
-  it('names a slot no known hull fits in the overview line and in the plan detail', async () => {
+  it('puts a slot warning on its bar in short words with the full sentence on hover', async () => {
     await openPage();
 
     expect(getLabelled('tritachyon_phase_ambush warnings').textContent).toBe('1 warning');
-    expect(getLabelled(`tritachyon_phase_ambush ${UNFIT_SLOT} warnings`).textContent).toBe('No Tri-Tachyon hull fits');
-    fireEvent.click(getLabelled(`Open tritachyon_phase_ambush ${UNFIT_SLOT}`));
-
-    expect((await findLabelled('Slot warnings')).textContent).toContain('No Tri-Tachyon hull fits');
-    expect(getLabelled(`${UNFIT_SLOT} slot warnings`).textContent).toBe('No Tri-Tachyon hull fits');
-    expect(getLabelled(`${UNFIT_SLOT} fitting hulls`).textContent).toBe('Fitting hullsNone');
-    expect(getLabelled('phase_striker fitting hulls').textContent).toContain('Onslaught · capital · 0% non-beam energy weapons');
-    expect(getLabelled('Select slot phase_striker').textContent).toContain('Missile: Harpoon MRM');
+    const barWarnings = getLabelled(`tritachyon_phase_ambush ${UNFIT_SLOT} warnings`);
+    expect(barWarnings.textContent).toBe('no hull fits');
+    fireEvent.mouseEnter(barWarnings);
+    expect(await screen.findByText('No Tri-Tachyon hull fits')).toBeTruthy();
   }, 90000);
 
-  it('reads each slot as plain sentences beside an editor in titled sections whose labels explain themselves', async () => {
-    await openPage();
-    fireEvent.click(getLabelled(`Open ${GAZE_BATTERY} beam_anchor`));
+  it('opens a read-only plan detail with the bars, one card per slot and no note for the file', async () => {
+    const detail = await openPlan('hegemony_siege_line');
 
-    expect((await findLabelled('beam_anchor summary')).textContent).toBe(
-      'A cruiser or capital that fights at long range with beams, plus missiles. Its beams build flux pressure, missiles give it spike, and missiles crack armour. ' +
-        'Its tree takes the artillery role and leans to beams, long range and shield. Its officer takes Gunnery Implants and Energy Weapon Mastery.',
-    );
-    expect(getLabelled('hil_brawler summary').textContent).toContain('It runs Safety Overrides 70% of the time.');
-    expect(getLabelled('beam_anchor fitting hulls').textContent).toContain('Paragon · capital · 90% beams');
-    const editor = getLabelled('Slot editor');
-    expect(within(editor).getByText('Edit Beam anchor')).toBeTruthy();
-    expect(within(editor).getAllByRole('group').map((section) => section.querySelector('legend')?.textContent)).toEqual([
-      'Which ships',
-      'How it fights',
-      'Damage jobs',
-      'Build',
-      'Extras',
-    ]);
-    expect(inputValue('Main group')).toBe('Beam');
-    expect(inputValue('Range')).toBe('Long range');
-    expect(inputValue('Role')).toBe('Artillery');
-    expect(inputValue('Officer skills 1')).toBe('Gunnery Implants');
-    expect(within(within(editor).getByRole('group', { name: 'How it fights' })).getByText('Missile', { selector: '.mantine-Pill-label' })).toBeTruthy();
+    expect(getLabelled('hegemony_siege_line artillery_anchor bar text', detail).textContent).toContain('Artillery anchor');
+    expect(getLabelled('Slot artillery_anchor', detail)).toBeTruthy();
+    expect(queryLabelled('Slot note', detail)).toBeNull();
+    expect(detail.querySelectorAll('textarea')).toHaveLength(0);
+    expect(queryLabelled('Main group')).toBeNull();
+    expect(screen.queryByText('Save to project')).toBeNull();
 
-    fireEvent.mouseEnter(getLabelled('About Pressure'));
-    expect(await screen.findByText(FIELD_INFO.pressure)).toBeTruthy();
-    fireEvent.click(getLabelled('Role'));
-    fireEvent.change(getLabelled('Role'), { target: { value: 'brawl' } });
-    expect(await screen.findByRole('option', { name: /^Brawler\s*brawler\s*Tree leans to close range, sustained fire, tank and mobility\. Usual job: line\.$/ })).toBeTruthy();
-
-    fireEvent.click(getLabelled('Select slot graviton_escort'));
-    await waitFor(() => expect(within(getLabelled('Slot editor')).getByText('Edit Graviton escort')).toBeTruthy());
-  }, 90000);
-
-  it('edits a slot from the plan detail, rewrites its summary and saves only its row', async () => {
-    const before = readPlans();
-    expect(before).toContain(EDITED_ROW);
-    await openPage();
-
-    fireEvent.click(getLabelled('Open hegemony_default ballistic_line'));
-    commitInput(await findLabelled('Share'), '0.3-0.45');
-    await pick('Range', 'Long range', 'long');
-    commitInput(getLabelled('Tree focus 1 weight'), '3');
-    commitInput(getLabelled('Safety Overrides chance'), '0.25');
-    await waitFor(() => expect(getLabelled('ballistic_line summary').textContent).toContain('It runs Safety Overrides 25% of the time.'));
-    expect(getLabelled('ballistic_line summary').textContent).toContain('that fights at long range with ballistics');
-    await saveAllowingWarnings();
-
-    expect(readPlans()).toBe(
-      before.replace(
-        EDITED_ROW,
-        'hegemony_default,ballistic_line,destroyer; cruiser,0.3-0.45,ballistic,missile,long,bastion,line,ballistic,missile,ballistic,ballistic:3; armour:1.5; hull:1,ballistic_mastery:1.5; impact_mitigation:1.5; damage_control:1,0.25,,',
-      ),
-    );
-  }, 90000);
-
-  it('adds, copies and removes plans and slots and saves them', async () => {
-    const cards = await openPage();
-
-    fireEvent.click(getLabelled('Copy hegemony_default'));
-    await waitFor(() => expect(planIds(cards)).toContain('hegemony_default_copy'));
-    fireEvent.click(screen.getByText('Add plan'));
-    const planWarnings = await findLabelled('Plan warnings');
-    expect(planWarnings.textContent).toContain('new_plan is not a fleet theme or <faction>_default, so no fleet uses it');
-    fireEvent.click(screen.getByLabelText('Copy slot'));
-    await findLabelled('Select slot main_copy');
-    commitInput(getLabelled('Plan id'), 'pirates_default_copy');
     fireEvent.click(screen.getByText('All plans'));
-    const reopenedCards = await findLabelled('Build plans');
-    fireEvent.click(getLabelled('Remove hegemony_default_copy'));
-    await waitFor(() => expect(planIds(reopenedCards)).not.toContain('hegemony_default_copy'));
-    expect(planIds(reopenedCards).slice(-1)).toEqual(['pirates_default_copy']);
-    await saveAllowingWarnings();
+    expect(await findLabelled('Build plans')).toBeTruthy();
+  }, 90000);
 
-    const savedLines = readPlans().split(/\r?\n/);
-    expect(savedLines.filter((line) => line.startsWith('pirates_default_copy,')).map((line) => line.split(',')[1])).toEqual(['main', 'main_copy']);
-    expect(savedLines.some((line) => line.startsWith('hegemony_default_copy,'))).toBe(false);
+  it('describes each gaze battery slot in short lines with its hulls and known weapons', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+
+    expect(getLabelled('beam_anchor summary', detail).textContent).toBe(
+      'Damage: Beams for pressure; missiles for spike and armour cracking.Tree: Artillery role, leans to beams, long range and shieldOfficer: Gunnery Implants, Energy Weapon Mastery',
+    );
+    expect(getLabelled('hil_brawler summary', detail).textContent).toContain('Extras: Safety Overrides 70%');
+    expect(getLabelled('beam_anchor fitting hulls', detail).textContent).toContain('Paragon · capital · 90% beams');
+    expect(getLabelled('beam_anchor known gear', detail).textContent).toContain('Missile: Harpoon MRM');
+  }, 90000);
+
+  it('generates a fleet for the plan, shows it loading, then groups its ships by slot beside its vanilla twin', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+    const panel = getLabelled('Generate fleet', detail);
+
+    expect(within(panel).getByLabelText('Faction')).toBeTruthy();
+    expect((within(panel).getByLabelText('Fleet type') as HTMLInputElement).value).toBe('patrol medium');
+    expect((within(panel).getByLabelText('Fleet points') as HTMLInputElement).value).toBe('150');
+    expect((within(panel).getByLabelText('Seed') as HTMLInputElement).value).toBe('1');
+    fireEvent.click(within(panel).getByText('Generate'));
+
+    expect(await within(panel).findByText('Building the fleet and its vanilla twin...')).toBeTruthy();
+    expect(sampleRequests).toEqual([
+      { sampleFleet: { plan: GAZE_BATTERY, faction: 'sindrian_diktat', fleetType: 'patrolMedium', quality: 'FACTION', level: null, seed: 1, fleetPoints: 150 } },
+    ]);
+    releaseSamples();
+
+    expect((await findLabelled('Fleet beam_anchor bar text', panel)).textContent).toBe('Beam anchor, 67% of DP, plan 30-50%: 2 ships, 1 fight with beams');
+    expect(width('Fleet beam_anchor smallest share', panel)).toBe('66.7%');
+    expect(getLabelled('Fleet hil_brawler bar text', panel).textContent).toBe('HIL brawler, 0% of DP, plan 15-30%: 0 ships');
+    expect(getLabelled('Fleet summary', panel).textContent).toBe(
+      '3 ships, 60 DP, theme realised 24%, concentration 48% in ballistics.Weapon groups by DP: ballistics 40 DP and beams 20 DP.',
+    );
+    const executor = getLabelled('Ship executor#1', panel);
+    expect(within(executor).getByText('fights with non-beam energy weapons, slot wants beams')).toBeTruthy();
+    expect(executor.textContent).toContain('Weapons: 2× Graviton Beam 1600');
+    expect(executor.textContent).toContain('PD: PD Laser 900');
+    expect(executor.textContent).toContain('Tree: Shield Conversion - Omni, Advanced Optics; small nodes 2 beams, 1 midline');
+    expect(executor.textContent).toContain('Officer: Energy Weapon Mastery (elite)');
+    expect(executor.textContent).toContain('dedication 52% · amplification 217% (tags 39%) · spill 0% (tags 0%) · range fit 94% · officer fit 100%');
+
+    fireEvent.click(within(panel).getByText('Vanilla autofit twin'));
+    await waitFor(() => expect(getLabelled('Fleet beam_anchor bar text', panel).textContent).toBe('Beam anchor, 100% of DP, plan 30-50%: 1 ship, 0 fight with beams'));
+  }, 90000);
+
+  it('rerolls the fleet with a new seed that the slot examples share', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+    const panel = getLabelled('Generate fleet', detail);
+
+    fireEvent.click(within(panel).getByText('Reroll'));
+    await waitFor(() => expect(sampleRequests).toHaveLength(1));
+    releaseSamples();
+
+    const rerolledSeed = sampleRequests[0].sampleFleet?.seed;
+    expect(rerolledSeed).not.toBe(1);
+    expect((within(panel).getByLabelText('Seed') as HTMLInputElement).value).toBe(String(rerolledSeed));
+    fireEvent.click(getLabelled('Build hil_brawler examples', detail));
+    await waitFor(() => expect(sampleRequests).toHaveLength(2));
+    expect(sampleRequests[1].slotExamples).toMatchObject({ plan: GAZE_BATTERY, slot: 'hil_brawler', seed: rerolledSeed, count: 3 });
+  }, 90000);
+
+  it('builds example ships for one slot with their trees one click away', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+
+    fireEvent.click(getLabelled('Build beam_anchor examples', detail));
+    const examples = getLabelled('beam_anchor examples', detail);
+    expect(await within(examples).findByText('Building example ships...')).toBeTruthy();
+    releaseSamples();
+
+    const falcon = await findLabelled('Ship falcon#1', examples);
+    expect(within(examples).getByText('3 hulls fit, seed 1')).toBeTruthy();
+    expect(within(falcon).getByText('fights with ballistics, slot wants beams')).toBeTruthy();
+    expect(queryLabelled('falcon#1 nodes', falcon)).toBeNull();
+    fireEvent.click(getLabelled('All nodes of falcon#1', falcon));
+    expect(getLabelled('falcon#1 nodes', falcon).textContent).toBe(
+      'Advanced Optics, Shield Conversion - Omni, Beam Range, Midline Affinity (charged), Beam Damage',
+    );
   }, 90000);
 });
