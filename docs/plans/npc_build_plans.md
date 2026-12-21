@@ -1,0 +1,219 @@
+# NPC build plans
+
+Status: draft for review. Nothing is built. Follows `npc_fleet_pipeline.md` and changes how its steps 1 to 3 choose a ship's direction.
+
+A levelled NPC fleet should read as one game plan, and every ship in it should follow one build plan of its own. Meeting a Lion's Guard gaze battery should mean meeting beam ships: capital anchors with long beams, short-range High Intensity Laser ships on Safety Overrides, graviton escorts with missile spike. A Persean coalition carrier fleet should be carriers swarming with Pilums, bombers and strikecraft, held up by strong-shield line holders with point defense. A Luddic bulwark should be ballistic monstrosities like the Invictus behind armoured ballistic escorts. Within a ship, its plan decides the weapon groups it mounts, the range it fights at, the tree nodes it takes and its officer's skills, so they all amplify the same weapons.
+
+Weapon, wing and node variety stays, inside each ship's plan.
+
+## Where the pipeline is today
+
+The cohesion report (`cohesion_report.txt`, build plans and showcase sections) measures this directly. With every theme forced, none of the three fleets above reads as described:
+
+| Theme | Fleet DP on ships whose plan matches the theme | Vanilla twin |
+|---|---|---|
+| diktat_gaze_battery | 0% | 12% |
+| league_coalition_carriers | 0% | 0% |
+| luddic_faithful_bulwark | 38% with line holders | 45% |
+
+Per ship, dedication to one weapon group is 65 to 79%, about the same as vanilla autofit's, and our tree amplifies vanilla's weapons as much as our own. The causes:
+
+- A ship's weapon family comes from its stock variant's weapon share (`NpcWeaponStep.focusFamiliesOf` through `NpcBuildIdentity.focusOf`), then from the faction family and the job's gaps.
+- The theme's weapon bias is the last palette lean (`NpcPaletteBiases.forShip`: job, focus, then `NpcThemeLean`), so it only breaks ties, and any of its top tags satisfies it.
+- Roles are chosen apart from weapons and hulls, so the tree's role focus pulls nodes away from the fitted weapons (an Eagle with ballistics and beam notables, a phase striker on a Vanguard, a carrier role with empty bays).
+- Some themes name no weapon group, and missile racks make many small hulls missile-led.
+- The damage mix rules added in December (flux pressure on every armed ship, armour cracking on line, anchor and strike jobs, beams never counting for flux pressure) cover every ship the same way, which pushes ships toward generalist mixes.
+
+## Fleet plans and plan slots
+
+A fleet plan is a short list of plan slots. Each slot is a kind of ship the fleet wants:
+
+- which hulls may take it (hull sizes and the hull facts it needs: weapon slot capacity for its main group, fighter bays, a shield, phase);
+- its share of the fleet's DP, as a range;
+- its main weapon group and its complement groups;
+- its range band;
+- its role and job;
+- its damage needs: what counts as its pressure, its spike and its finisher;
+- its tree focus tags and officer skills;
+- its Safety Overrides and Converted Hangar chances, where they apply.
+
+The weapon groups are the cohesion report's: beam, non-beam energy, ballistic, missile, strikecraft. A slot's complement is what it may mount beside its main group, such as missiles for spike on a beam ship.
+
+A themed fleet uses its theme's plan. An unthemed fleet uses its faction's default plan, built from the faction focus and doctrine. A faction with no plan (a modded faction) gets a generic plan from its focus, so every fleet has one.
+
+### Data
+
+New file `data/config/exiledSector/npc_build_plans.csv`, one row per slot:
+
+| Column | Holds |
+|---|---|
+| plan | theme id, or `<faction>_default` |
+| slot | slot id, unique within the plan |
+| hulls | hull sizes, and needs such as `bays`, `shield`, `phase`, `energy_slots` or `ballistic_slots` |
+| share | DP share range, such as `0.3-0.5` |
+| main | main weapon group |
+| complement | complement groups |
+| range | close, mid or long |
+| role | an `npc_roles.csv` role |
+| job | an `npc_jobs.csv` job |
+| pressure | the groups that count as its flux pressure |
+| spike | the groups that count as its spike |
+| finisher | the groups that count as armour cracking, or none |
+| tree_focus | theme tags and NPC tags with weights |
+| officer_skills | skills with weights |
+| safety_overrides | chance, for slots built around it |
+| converted_hangar | chance, for carrier slots built around it |
+| note | free text |
+
+`npc_fleet_themes.csv` keeps its faction, volume and fleet type weights. Its `roles`, `weapon_bias`, `tree_focus` and `officer_skills` columns move into the plan's slots, where they apply per ship rather than to the whole fleet. The editor round-trips the new file, and `EditorRoundTripTest` pins its loader.
+
+## How a fleet gets its plan
+
+A new step after doctrine and theme, replacing today's role choice:
+
+1. Pick the fleet plan: the rolled theme's, otherwise the faction default.
+2. Score every hull in the fleet against every slot from fixed hull facts the pipeline already reads (`NpcHullFrame`, `NpcWeaponFamily.slotWeightIn`, `ShipProfile`, bays, shield and phase facts). A hull that can't mount enough of a slot's main group scores zero there.
+3. Fill each slot up to its minimum share, best-scoring hulls first by DP. Then hand out the rest by score, within each slot's maximum share. A hull that fits no slot takes the plan's line holder slot.
+4. Store the slot on the member as a variant tag, as the Converted Hangar decision is stored, so the inflater, tree, officers and audit read the same plan.
+
+The assignment uses the fleet's seed and is deterministic.
+
+## What the slot drives
+
+- Weapons: the slot's main group is the ship's focus family, replacing the stock variant's (`NpcWeaponStep.focusFamiliesOf`). A slot palette lean goes first in `NpcPaletteBiases`, ahead of the faction focus lean. Job gap fillers are limited to the slot's complement. The slot's range band feeds the range spread rule.
+- Damage needs: the armament rules read the slot's pressure, spike and finisher groups instead of the blanket rules. A beam slot counts sustained beam fire as its pressure. A ballistic brawler slot needs kinetic for pressure and HE for its finisher. A carrier slot counts its bombers. The phase flux budget and capacitors first on phase hulls stay.
+- Burst: the slot's spike groups carry the burst want, so a beam slot with missile spike values missile and Antimatter Blaster volleys.
+- Role and job: taken from the slot, so the tree's role focus and payoffs agree with the weapons.
+- Tree: the slot's `tree_focus` joins the faction focus. Nodes for groups the slot doesn't mount stay out, which the spill measure tracks.
+- Officers: masteries and skills from the slot's `officer_skills`.
+- Safety Overrides and Converted Hangar: rolled per slot where the slot names them, instead of per fleet.
+- Splashes: a splash keeps to the slot's main and complement groups.
+
+## Plans for the three reference themes
+
+Shares and tags are first guesses for review in the editor.
+
+### diktat_gaze_battery
+
+| Slot | Hulls | Share | Weapons | Range | Role / job | Tree and officers |
+|---|---|---|---|---|---|---|
+| beam_anchor | cruiser, capital with energy slots | 0.3-0.5 | beam; missile spike | long | artillery / anchor | beam, long_range, shield; gunnery_implants, energy_weapon_mastery |
+| hil_brawler | destroyer, cruiser with energy slots | 0.15-0.3 | beam and non-beam energy | close | brawler / strike, Safety Overrides | beam, flux, close_range; energy_weapon_mastery, field_modulation |
+| graviton_escort | frigate, destroyer | 0.2-0.35 | beam for pressure; missile spike | mid | support / escort | beam, missile, shield; missile_specialization, gunnery_implants |
+| line_holder | any hull without energy slots | rest | ballistic; point defense | mid | bastion / line | shield, point_defense, armour; field_modulation |
+
+The Diktat's hull pool carries few energy slots, so the editor's hull check will show how much of a gaze battery can be beam ships at all.
+
+### league_coalition_carriers
+
+| Slot | Hulls | Share | Weapons | Range | Role / job | Tree and officers |
+|---|---|---|---|---|---|---|
+| carrier | bays | 0.35-0.55 | strikecraft (bombers and fighters); point defense | long | carrier / pure_carrier | strikecraft, fleet_support; helmsmanship, combat_endurance |
+| strike_carrier | bays and missile slots | 0.1-0.25 | strikecraft; Pilum and other missile spike | long | missile / support | strikecraft, missile; missile_specialization |
+| line_holder | shield, cruiser or destroyer (Monitor, Eagle, Champion) | 0.2-0.35 | ballistic; point defense | mid | bastion / line | shield, point_defense; field_modulation, point_defense |
+| picket | frigate | rest | ballistic or energy; missile | mid | skirmisher / escort | mobility, point_defense; helmsmanship |
+
+### luddic_faithful_bulwark
+
+| Slot | Hulls | Share | Weapons | Range | Role / job | Tree and officers |
+|---|---|---|---|---|---|---|
+| ballistic_anchor | capital, cruiser (Invictus, Dominator, Eradicator) | 0.35-0.55 | ballistic; missile spike | mid | bastion / anchor | armour, hull, ballistic; impact_mitigation, ballistic_mastery |
+| armoured_escort | destroyer, frigate | 0.25-0.45 | ballistic | mid | bastion / line | armour, hull, combat_readiness; damage_control, polarized_armor |
+| missile_support | any with missile slots | 0-0.2 | missile; ballistic | mid | missile / support | missile, ammo; missile_specialization |
+| carrier | bays (Shepherd, Mora) | rest | strikecraft; point defense | long | carrier / pure_carrier | strikecraft, hull; combat_endurance |
+
+## Plans for the other themes
+
+One line per theme: its slots, main group first. Full rows go into the CSV and get reviewed in the editor.
+
+- hegemony_siege_line: ballistic artillery anchors (long), HE breaker cruisers (mid, ballistic with missile spike), armoured line destroyers, carrier support.
+- hegemony_breacher_gunline: kinetic and HE brawlers on Safety Overrides (close, ballistic), burst skirmisher frigates (close, ballistic with missile spike), armoured anchors.
+- tritachyon_phase_ambush: phase strikers (energy burst, Antimatter Blasters, close), phase support (beam and missile), shield line holders.
+- tritachyon_pulse_skirmish: non-beam energy skirmishers on Safety Overrides (close), beam escorts (mid), energy anchors (mid).
+- luddic_knight_lance: ballistic lancers (close, mobility, burst), armoured anchors, missile support.
+- path_martyr_host: Safety Overrides ballistic brawlers (close, HE), missile fireships, d-mod tanks.
+- diktat_honor_guard: ballistic and missile support line (long), shield anchors, missile escorts.
+- pirate_raider_pack: ballistic brawlers (close, burst), missile raiders (spike), carrier support.
+- pirate_straggler_hunt: missile hunters (strike), fast ballistic skirmishers, a mobile anchor.
+- league_picket_line: long-range ballistic and energy artillery, shield line holders, sensor escorts.
+- remnant_line_ordo: energy and beam artillery (long), shield anchors, point defense escorts.
+- remnant_hunter_fragment: EMP and energy skirmishers (close), beam support.
+- omega_rift_incursion: phase and energy strikers, energy brawlers.
+- derelict_mothership_swarm: drone carriers, point defense line holders.
+
+## Faction default plans
+
+Unthemed fleets get a broader plan with more slots and wider shares, so variety between unthemed fleets stays high:
+
+- hegemony_default: ballistic line (mid), ballistic artillery (long), armoured anchors, carrier support.
+- tritachyon_default: energy anchors (mid), beam artillery (long), phase strikers, energy skirmishers.
+- luddic_church_default: ballistic anchors, armoured escorts, missile support, carriers.
+- luddic_path_default: Safety Overrides brawlers, missile fireships.
+- sindrian_diktat_default and lions_guard_default: ballistic and missile line, shield anchors, missile escorts.
+- persean_default: ballistic line, carriers, missile support.
+- pirates_default: brawlers, missile raiders, skirmishers.
+- independent_default: a ballistic line, a missile line, carriers and energy ships, each a whole-ship plan, so a mixed fleet still has dedicated ships.
+- remnant_default, omega_default, derelict_default: from their themes.
+
+## Editor page
+
+A new editor page, NPC plans, edits `npc_build_plans.csv` and shows what each plan produces, so a plan can be judged by its fleets rather than its numbers.
+
+### Overview grid
+
+One row per plan, one column per slot. Each cell shows the slot's share range, main group, complement and range band, coloured by main group, with a warning badge when a check fails. The whole set of plans fits on one screen.
+
+### Plan detail
+
+For each slot of the selected plan:
+
+- the plan's factions' hulls that qualify, and which of them the assignment would put there (from hull facts alone, no fleet roll);
+- the weapons its palette lean favours from the faction's known weapons, by group;
+- its tree focus as the notables and keystones it reaches first;
+- its officer skills.
+
+Checks shown as warnings:
+
+- no known hull qualifies for a slot;
+- a slot's main group has no known weapon in the faction;
+- the minimum shares add up to more than 1, or the maximum shares to less;
+- a slot's tree focus names a group it doesn't mount;
+- a slot takes every hull another slot needs.
+
+### Sample fleet
+
+A fleet rolled by the real pipeline for a chosen faction, fleet type, quality, level and seed, with a reroll button. Per ship: its slot, hull, weapons with ranges, wings, top nodes, officer skills, dedication and spill. Per fleet: theme realisation, concentration and the plan mix. This is the cohesion report's showcase, live.
+
+The editor's server already keeps a Java process for tooltip descriptions (`server/describe.ts`, `exiledsector.tools.EditorDescribeServer`). The hull checks, weapon previews and sample fleets become new requests to it, built on the paper report's fleet builder (`NpcPaperFleets`) with the test kit's vanilla data. Render tests run in jsdom, like the other pages.
+
+## Measures
+
+The cohesion report's build plans section becomes this plan's scoreboard:
+
+- theme realisation: the share of fleet DP on ships whose plan matches their slot, against the vanilla twin;
+- fleet concentration;
+- per ship dedication with complement, amplification and spill;
+- officer fit and range coherence.
+
+The paper combat power columns stay as a sanity check against the power targets in `npc_fleet_pipeline.md`.
+
+## Order of work
+
+1. The fixture fix that gives paper carriers their wings, so carrier plans can be measured.
+2. Done. `npc_build_plans.csv` holds a first-guess plan for every theme and a `<faction>_default` for every vanilla faction. `NpcBuildPlans` (`exiledsector-skill-tree`, `skills/npc/plan`) loads and checks it at startup but nothing reads it yet; `NpcBuildPlansTest` and `NpcBuildPlanDataTest` cover the loader and the shipped rows, `ModEditorDataTest` pins the loader to the editor and the editor saves the file byte for byte. The theme columns that move into slots stay in `npc_fleet_themes.csv` until step 4 uses the plans.
+3. Partly done. The NPC plans page has the overview grid (faction filter, add, copy, move and remove plans and slots) and the plan detail with every column editable, the slot's qualifying hulls with their facts, and its factions' known weapons and wings in its main and complement groups, all from the describe helper (`EditorBuildPlanFacts`). Its checks cover every warning listed above except "a slot takes every hull another slot needs", plus unknown ids and bad values. Left for later: which qualifying hulls the assignment would put in each slot (needs step 4), the weapons in palette lean order rather than all known ones (needs step 5), and tree focus shown as the notables and keystones it reaches first.
+4. The plan step: slot scoring and assignment, stored on the member.
+5. Weapons follow the slot: focus family, palette lean order, gap fillers, range band.
+6. Damage needs per slot replace the blanket damage mix rules.
+7. Role, tree focus and officer skills follow the slot.
+8. The editor page's sample fleet.
+9. Retune plan shares and tags against the cohesion measures, then check power.
+
+## Open decisions
+
+- How strict a slot is: every mount from its main and complement groups, or a share (such as 80%) with the rest left to the job's gaps?
+- Whether unthemed fleets get default plans as above, or keep today's behaviour.
+- Whether a plan's slot shares are fixed or rolled within their ranges per fleet.
+- Whether Safety Overrides and Converted Hangar move fully into slots, or keep their fleet-wide rolls for unthemed fleets.
+- How a slot treats built-in weapons that fall outside its groups.
+- Whether modded factions get generic plans, or keep today's behaviour until someone writes plans for them.

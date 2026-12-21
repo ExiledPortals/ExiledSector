@@ -20,6 +20,30 @@ const DEFAULT_CHART_TIER_GROUPS: ChartTierGroup[] = [
   { id: 'high', minTier: 11, maxTier: 16 },
 ];
 
+export interface NpcPlanVocabulary {
+  groups: string[];
+  ranges: string[];
+  hullSizes: string[];
+  hullFacts: string[];
+  notFactPrefix: string;
+  restShare: string;
+  defaultPlanSuffix: string;
+  npcTags: string[];
+  officerSkills: string[];
+}
+
+const DEFAULT_NPC_PLAN_VOCABULARY: NpcPlanVocabulary = {
+  groups: [],
+  ranges: [],
+  hullSizes: [],
+  hullFacts: [],
+  notFactPrefix: 'no_',
+  restShare: 'rest',
+  defaultPlanSuffix: '_default',
+  npcTags: [],
+  officerSkills: [],
+};
+
 export type ThemeTagScope = 'ship' | 'star_chart';
 
 export interface ThemeTagInfo {
@@ -55,6 +79,7 @@ export interface VocabularyFile {
   atlasEffects?: string[];
   chartAnomalies?: string[];
   chartSystemTypes?: string[];
+  npcPlans?: NpcPlanVocabulary;
 }
 
 export interface Vocabulary {
@@ -93,11 +118,24 @@ export interface Vocabulary {
   atlasEffectNames: string[];
   chartAnomalyIds: string[];
   chartSystemTypes: string[];
+  npcPlans: NpcPlanVocabulary;
 }
 
 function themeTagInfoOf(file: VocabularyFile): ThemeTagInfo[] {
   const shipOnly = file.tags.theme.map((id): ThemeTagInfo => ({ id, parent: null, scopes: ['ship'] }));
   return (file.themeTags ?? shipOnly).map((tag) => ({ ...tag, scopes: tag.scopes.slice() }));
+}
+
+function npcPlanVocabularyOf(npcPlans: NpcPlanVocabulary): NpcPlanVocabulary {
+  return {
+    ...npcPlans,
+    groups: npcPlans.groups.slice(),
+    ranges: npcPlans.ranges.slice(),
+    hullSizes: npcPlans.hullSizes.slice(),
+    hullFacts: npcPlans.hullFacts.slice(),
+    npcTags: npcPlans.npcTags.slice(),
+    officerSkills: npcPlans.officerSkills.slice(),
+  };
 }
 
 export function buildVocabulary(file: VocabularyFile): Vocabulary {
@@ -137,6 +175,7 @@ export function buildVocabulary(file: VocabularyFile): Vocabulary {
     atlasEffectNames: (file.atlasEffects ?? []).slice(),
     chartAnomalyIds: (file.chartAnomalies ?? []).slice(),
     chartSystemTypes: (file.chartSystemTypes ?? []).slice(),
+    npcPlans: npcPlanVocabularyOf(file.npcPlans ?? DEFAULT_NPC_PLAN_VOCABULARY),
   };
 }
 

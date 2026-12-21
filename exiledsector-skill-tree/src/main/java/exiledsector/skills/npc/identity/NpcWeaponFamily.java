@@ -45,7 +45,16 @@ public enum NpcWeaponFamily {
         return weaponKind == null ? 0f : weaponShare.of(weaponKind);
     }
 
-    float slotWeightIn(NpcHullFrame hullFrame) {
+    public static NpcWeaponFamily byTag(String familyTag) {
+        for (NpcWeaponFamily family : values()) {
+            if (family.tag.equals(familyTag)) {
+                return family;
+            }
+        }
+        return null;
+    }
+
+    public float slotWeightIn(NpcHullFrame hullFrame) {
         if (ownSlot == null) {
             return 0f;
         }

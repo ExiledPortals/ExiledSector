@@ -66,8 +66,7 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
         boolean carrierHint = hints != null && hints.contains(ShipTypeHints.CARRIER);
         boolean combatHint = hints != null && hints.contains(ShipTypeHints.COMBAT);
         int fighterBays = profile.station() ? profile.fighterBays() : profile.fighterBays() + moduleFighterBays(member.getVariant());
-        Map<WeaponType, Float> slotWeightByType = new EnumMap<>(WeaponType.class);
-        addSlotWeights(slotWeightByType, hullSpec);
+        Map<WeaponType, Float> slotWeightByType = slotWeightsOf(hullSpec);
         if (!profile.station()) {
             addModuleSlotWeights(slotWeightByType, member.getVariant());
         }
@@ -87,6 +86,12 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
                 addSlotWeights(slotWeightByType, moduleVariant.getHullSpec());
             }
         }
+    }
+
+    public static Map<WeaponType, Float> slotWeightsOf(ShipHullSpecAPI hullSpec) {
+        Map<WeaponType, Float> slotWeightByType = new EnumMap<>(WeaponType.class);
+        addSlotWeights(slotWeightByType, hullSpec);
+        return slotWeightByType;
     }
 
     private static void addSlotWeights(Map<WeaponType, Float> slotWeightByType, ShipHullSpecAPI hullSpec) {
