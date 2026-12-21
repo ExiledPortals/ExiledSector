@@ -15,7 +15,6 @@ public final class PrivateField<O> {
     private final String unreachableWarning;
     private Class<?> fieldType;
     private Class<?> ownerType;
-    private MethodHandles.Lookup ownerLookup;
     private MethodHandle getter;
     private MethodHandle setter;
     private boolean unreachable;
@@ -46,7 +45,7 @@ public final class PrivateField<O> {
     }
 
     public boolean reachable() {
-        return lookup() != null && getter() != null;
+        return getter() != null;
     }
 
     // java:S1181: MethodHandle.invoke declares Throwable, and a changed engine may only cost what the caller reads, never the caller
@@ -81,37 +80,41 @@ public final class PrivateField<O> {
     }
 
     private MethodHandle getter() {
-        if (getter == null && lookup() != null) {
-            getter = resolve(() -> ownerLookup.findGetter(ownerType, fieldName, fieldType));
+        if (getter == null) {
+            MethodHandles.Lookup ownerLookup = ownerLookup();
+            if (ownerLookup != null) {
+                getter = resolve(() -> ownerLookup.findGetter(ownerType, fieldName, fieldType));
+            }
         }
         return getter;
     }
 
     private MethodHandle setter() {
-        if (setter == null && lookup() != null) {
-            setter = resolve(() -> ownerLookup.findSetter(ownerType, fieldName, fieldType));
+        if (setter == null) {
+            MethodHandles.Lookup ownerLookup = ownerLookup();
+            if (ownerLookup != null) {
+                setter = resolve(() -> ownerLookup.findSetter(ownerType, fieldName, fieldType));
+            }
         }
         return setter;
     }
 
-    private MethodHandles.Lookup lookup() {
+    private MethodHandles.Lookup ownerLookup() {
         if (unreachable) {
             return null;
         }
-        if (ownerLookup == null) {
-            try {
-                if (ownerType == null) {
-                    ownerType = Class.forName(ownerClassName, false, PrivateField.class.getClassLoader());
-                }
-                if (fieldType == null) {
-                    fieldType = Class.forName(fieldTypeName, false, PrivateField.class.getClassLoader());
-                }
-                ownerLookup = MethodHandles.privateLookupIn(ownerType, MethodHandles.lookup());
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                markUnreachable(e);
+        try {
+            if (ownerType == null) {
+                ownerType = Class.forName(ownerClassName, false, PrivateField.class.getClassLoader());
             }
+            if (fieldType == null) {
+                fieldType = Class.forName(fieldTypeName, false, PrivateField.class.getClassLoader());
+            }
+            return MethodHandles.privateLookupIn(ownerType, MethodHandles.lookup());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            markUnreachable(e);
+            return null;
         }
-        return ownerLookup;
     }
 
     private MethodHandle resolve(HandleLookup handleLookup) {
