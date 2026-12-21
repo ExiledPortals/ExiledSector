@@ -9,13 +9,14 @@ import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 
 record NpcBurstLean(float burstWant) implements NpcPaletteBias {
 
+    static final float MIN_BURST_WANT = 0.5f;
     static final int FAVOURED = 1;
 
     static NpcBurstLean forShip(NpcPaletteBiases.ShipToFit shipToFit) {
         FleetMemberAPI member = shipToFit.member();
         boolean phase = member != null && member.getHullSpec() != null && member.getHullSpec().isPhase();
         float burstWant = NpcJobs.burstWant(shipToFit.jobId(), phase);
-        return burstWant > 0f ? new NpcBurstLean(burstWant) : null;
+        return burstWant >= MIN_BURST_WANT ? new NpcBurstLean(burstWant) : null;
     }
 
     @Override

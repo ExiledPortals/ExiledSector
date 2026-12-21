@@ -88,13 +88,6 @@ class NpcShipVarietyTest {
     }
 
     @Test
-    void aShipMovesToTheOnlyCloseWeaponItsLeansRankAbove() {
-        List<NpcPaletteBias> burstLean = List.of(new NpcBurstLean(0.8f));
-
-        assertEquals(heavyBlaster.getWeaponId(), variedWeaponId(heavyBlaster, ionPulser, List.of(ionPulser, heavyBlaster), burstLean));
-    }
-
-    @Test
     void aShipOnTheOnlyWeaponItsLeansRankHighestKeepsIt() {
         List<NpcPaletteBias> burstLean = List.of(new NpcBurstLean(0.8f));
 

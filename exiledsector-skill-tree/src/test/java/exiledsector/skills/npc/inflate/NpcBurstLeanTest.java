@@ -10,7 +10,6 @@ import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.weapon.NpcJobs;
-import exiledsector.skills.npc.weapon.NpcWeaponAxis;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestMember;
@@ -71,19 +70,8 @@ class NpcBurstLeanTest {
     }
 
     @Test
-    void lineAndAnchorJobsLeanLightlyOnTheBurstTheirJobWants() {
-        for (String jobId : List.of("line", "anchor")) {
-            NpcBurstLean lean = NpcBurstLean.forShip(shipToFit(TestHullSpec.hullSpec().build(), jobId));
-
-            assertNotNull(lean, jobId);
-            assertEquals(NpcJobs.wantedBy(jobId).score(NpcWeaponAxis.BURST), lean.burstWant(), 0.0001f);
-            assertEquals(NpcBurstLean.FAVOURED, lean.preferenceFor(railgun), jobId);
-        }
-    }
-
-    @Test
-    void jobsThatWantNoBurstDoNotLeanOnIt() {
-        for (String jobId : List.of("escort", "support", "artillery", "pure_carrier")) {
+    void jobsThatWantLittleOrNoBurstDoNotLeanOnIt() {
+        for (String jobId : List.of("line", "anchor", "escort", "support", "artillery", "pure_carrier")) {
             assertNull(NpcBurstLean.forShip(shipToFit(TestHullSpec.hullSpec().build(), jobId)), jobId);
         }
         assertNull(NpcBurstLean.forShip(shipToFit(TestHullSpec.hullSpec().build(), null)));
