@@ -14,6 +14,7 @@ import exiledsector.compat.ExoticaCompat;
 import exiledsector.domain.DomainContributions;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.CraftingBenchRefitButton;
+import exiledsector.ui.socket.HullCraftingBench;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +29,8 @@ public final class RefitButtonColumn {
     }
 
     static final ButtonSpec BENCH_BUTTON = new ButtonSpec("exiledSector_craftingBenchButton", CraftingBenchRefitButton.BUTTON_KEY,
-            RefitButtonConfig::benchKey, RefitButtonConfig::buttonUnderHullMods, () -> CraftingBenchRefitButton.openPanel(null));
+            RefitButtonConfig::benchKey, () -> RefitButtonConfig.buttonUnderHullMods() && HullCraftingBench.offered(),
+            () -> CraftingBenchRefitButton.openPanel(null));
     static final float GAP_BELOW_BUILD_IN = 3f;
     static final float GAP_BETWEEN_BUTTONS = 3f;
     static final float X_ALIGN_OFFSET = -5f;

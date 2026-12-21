@@ -72,6 +72,12 @@ public final class CraftingMaterials {
         }
     }
 
+    public void storeCarried() {
+        if (storing) {
+            settle();
+        }
+    }
+
     public int settle() {
         if (cargo == null) {
             return 0;

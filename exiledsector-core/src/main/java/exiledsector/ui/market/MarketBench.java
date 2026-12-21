@@ -12,6 +12,7 @@ import com.fs.starfarer.api.campaign.listeners.CargoScreenListener;
 import exiledsector.ModSettings;
 import exiledsector.SectorMarkets;
 import exiledsector.ui.refit.InjectionGuard;
+import exiledsector.ui.socket.HullCraftingBench;
 
 public final class MarketBench implements CargoScreenListener {
 
@@ -58,7 +59,7 @@ public final class MarketBench implements CargoScreenListener {
     public void reportCargoScreenOpened() {
         SectorAPI sector = Global.getSector();
         MarketAPI market = dockedMarket(sector);
-        if (GUARD.failed() || market == null || !trades(market)) {
+        if (GUARD.failed() || market == null || !trades(market) || !HullCraftingBench.offered()) {
             return;
         }
         if (openSession != null) {

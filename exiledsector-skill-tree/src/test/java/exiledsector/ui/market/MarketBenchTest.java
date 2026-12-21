@@ -10,6 +10,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
+import exiledsector.skills.SkillTreeSetting;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,18 @@ class MarketBenchTest {
 
         assertTrue(market.hasSubmarket(MarketBench.SUBMARKET_ID));
         assertEquals(1, transientScripts.size());
+    }
+
+    @Test
+    void withTheSkillTreeOffNoMarketGetsABenchSinceNoHullItemsCanBeLoaded() {
+        MarketAPI market = marketWith("open_market");
+        dockAt(market);
+        SkillTreeSetting.setEnabledForTests(false);
+
+        new MarketBench().reportCargoScreenOpened();
+
+        assertFalse(market.hasSubmarket(MarketBench.SUBMARKET_ID));
+        assertTrue(transientScripts.isEmpty());
     }
 
     @Test

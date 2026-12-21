@@ -3,6 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.ui.socket.HullCraftingBench;
 import lunalib.lunaRefit.LunaRefitManager;
 
 public class CraftingBenchRefitButton extends FullScreenRefitButton {
@@ -16,6 +17,11 @@ public class CraftingBenchRefitButton extends FullScreenRefitButton {
 
     public static boolean openPanel(InputEventAPI event) {
         return openScreen(CraftingBenchRefitButton.class, event);
+    }
+
+    @Override
+    protected boolean enabled() {
+        return HullCraftingBench.offered();
     }
 
     @Override

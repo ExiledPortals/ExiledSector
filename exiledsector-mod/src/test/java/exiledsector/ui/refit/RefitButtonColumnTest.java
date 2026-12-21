@@ -10,6 +10,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.compat.ExoticaCompat;
+import exiledsector.items.unlocked.UnlockedItemsSettings;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.CraftingBenchRefitButton;
@@ -292,6 +293,22 @@ class RefitButtonColumnTest {
         verify(widget, never()).removeComponent(any());
         verify(benchContainer).setOpacity(0f);
         verify(benchButton).setEnabled(false);
+    }
+
+    @Test
+    void withOnlyStarChartsOnTheBenchButtonHidesSinceNoHullItemsCanBeLoaded() {
+        RefitButtonColumn.attach(widget);
+        widget.children.add(container);
+        widget.children.add(benchContainer);
+        SkillTreeSetting.setEnabledForTests(false);
+        UnlockedItemsSettings.SWITCH.setForTests(false);
+
+        RefitButtonColumn.attach(widget);
+
+        verify(benchContainer).setOpacity(0f);
+        verify(benchButton).setEnabled(false);
+        buttonUnderHullMods(false);
+        assertFalse(new CraftingBenchRefitButton().shouldShow(null, null, null));
     }
 
     @Test

@@ -9,6 +9,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
+import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.UseVerdict;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.material.CraftingInhibitor;
@@ -31,8 +32,18 @@ public final class HullCraftingBench implements BenchModeSupport {
     private static final UseVerdict LOAD_FIRST = UseVerdict.refused("ui.craftingBench.notice.loadFirst");
     private static final UseVerdict CANNOT_USE = UseVerdict.refused("ui.craftingBench.notice.cannotUse");
     private static final DomainContributions<BenchTray> DOMAIN_TRAYS = new DomainContributions<>(ExiledSectorDomain::hullCraftingBenchTrays);
+    private static final DomainContributions<ItemTypeSupport> ENABLED_ITEM_TYPES = new DomainContributions<>(ExiledSectorDomain::itemTypes);
 
     private HullCraftingBench() {
+    }
+
+    public static boolean offered() {
+        for (ItemTypeSupport support : ENABLED_ITEM_TYPES.all()) {
+            if (support.takesCraftingItem() && BenchModes.modeFor(support.type()) == BenchMode.HULL_ITEMS) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

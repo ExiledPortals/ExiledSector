@@ -101,6 +101,23 @@ class CraftingMaterialsTest {
     }
 
     @Test
+    void storingCarriedMaterialsOnlyMovesThemWhileStoringIsOn() {
+        CargoAPI cargo = cargoHolding(FEEDSTOCK, 4f);
+        Map<String, Integer> stored = new HashMap<>(Map.of(FEEDSTOCK, 6));
+
+        new CraftingMaterials(cargo, null, stored, false).storeCarried();
+
+        assertEquals(Map.of(FEEDSTOCK, 6), stored);
+        verify(cargo, never()).addSpecial(Mockito.any(), anyFloat());
+        verify(cargo, never()).removeItems(Mockito.any(), Mockito.any(), anyFloat());
+
+        new CraftingMaterials(cargo, null, stored, true).storeCarried();
+
+        assertEquals(Map.of(FEEDSTOCK, 10), stored);
+        verify(cargo).removeItems(CargoAPI.CargoItemType.SPECIAL, MaterialItems.data(FEEDSTOCK), 4f);
+    }
+
+    @Test
     void cargoOnlyMaterialsNeverTouchTheStore() {
         CargoAPI cargo = cargoHolding(FEEDSTOCK, 3f);
         CraftingMaterials materials = TestCraftingMaterials.cargoOnly(cargo);

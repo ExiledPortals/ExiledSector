@@ -12,7 +12,7 @@ import java.util.List;
 public final class LootTaken {
 
     private static final Logger LOG = Logger.getLogger(LootTaken.class);
-    private static final List<LootTakenListener> CORE_LISTENERS = List.of(new ItemStorageTransfer());
+    private static final List<LootTakenListener> CORE_LISTENERS = List.of(new ItemStorageTransfer(), new MaterialStorageTransfer());
     private static final DomainContributions<LootTakenListener> DOMAIN_LISTENERS = new DomainContributions<>(ExiledSectorDomain::lootTakenListeners);
 
     private LootTaken() {
