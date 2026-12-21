@@ -15,6 +15,7 @@ import exiledsector.skills.npc.combat.VanillaCombatData.WingRow;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.modpool.GameContent;
+import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanHulls;
 import exiledsector.skills.npc.ship.NpcHullFrame;
@@ -42,6 +43,7 @@ import java.util.TreeSet;
 final class EditorBuildPlanFacts {
 
     static final String REQUEST_KEY = "buildPlanFacts";
+    private static final String SKILL_DATA_PATH = "characters/skills/skill_data.csv";
     private static final Set<String> NOT_FLEET_SHIP_HINTS = Set.of("CIVILIAN", "STATION");
     private static final Set<String> POINT_DEFENSE_HINTS = Set.of("PD", "PD_ONLY");
     private static final Set<HullSize> SHIP_SIZES = EnumSet.of(HullSize.FRIGATE, HullSize.DESTROYER, HullSize.CRUISER, HullSize.CAPITAL_SHIP);
@@ -54,7 +56,7 @@ final class EditorBuildPlanFacts {
 
     private record GameFacts(VanillaCombatData combatData, Map<String, HullFacts> hullsById, Map<String, String> weaponNames,
                              Map<String, String> hullNames, Map<String, Set<String>> knownHullIds, Map<String, Set<String>> knownWeaponIds,
-                             Map<String, Set<String>> knownWingIds) {
+                             Map<String, Set<String>> knownWingIds, Map<String, String> factionNames, Map<String, String> officerSkillNames) {
 
         Set<String> knownTo(Map<String, Set<String>> knownIdsByFaction, Collection<String> factionIds) {
             Set<String> known = new TreeSet<>();
@@ -100,7 +102,8 @@ final class EditorBuildPlanFacts {
             hulls.put(hullId, hullJson(hull));
         }
         return new JSONObject().put("factions", new JSONArray(gameFacts.knownHullIds().keySet())).put("hulls", hulls)
-                .put("weapons", weaponsJson(gameFacts, listedIds.weaponIds())).put("wings", wingsJson(gameFacts, listedIds.wingIds())).put("plans", plans);
+                .put("weapons", weaponsJson(gameFacts, listedIds.weaponIds())).put("wings", wingsJson(gameFacts, listedIds.wingIds())).put("plans", plans)
+                .put("factionNames", new JSONObject(gameFacts.factionNames())).put("skillNames", new JSONObject(gameFacts.officerSkillNames()));
     }
 
     private static JSONObject planJson(GameFacts gameFacts, JSONObject plan, ListedIds listedIds) throws JSONException {
@@ -260,7 +263,19 @@ final class EditorBuildPlanFacts {
         for (Map<String, String> row : content.csvRows(VanillaWeaponData.WEAPON_DATA_PATH)) {
             weaponNames.put(row.getOrDefault("id", "").trim(), row.getOrDefault("name", "").trim());
         }
+        Map<String, String> factionNames = new TreeMap<>();
+        for (JSONObject faction : content.factions()) {
+            String factionId = faction.optString("id");
+            factionNames.put(factionId, faction.optString("displayName", factionId));
+        }
+        Map<String, String> officerSkillNames = new TreeMap<>();
+        for (Map<String, String> row : content.csvRows(SKILL_DATA_PATH)) {
+            String skillId = row.getOrDefault("id", "").trim();
+            if (NpcOfficerSkills.MANAGED_SKILL_IDS.contains(skillId)) {
+                officerSkillNames.put(skillId, row.getOrDefault("name", skillId).trim());
+            }
+        }
         return new GameFacts(combatData, hullsById, weaponNames, hullNames, shipData.knownHullIdsByFaction(), combatData.knownWeaponIdsByFaction(),
-                combatData.knownWingIdsByFaction());
+                combatData.knownWingIdsByFaction(), factionNames, officerSkillNames);
     }
 }

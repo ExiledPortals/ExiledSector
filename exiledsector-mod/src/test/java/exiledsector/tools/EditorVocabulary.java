@@ -1,5 +1,8 @@
 package exiledsector.tools;
 
+import exiledsector.ExiledSector;
+import exiledsector.ProjectFiles;
+import exiledsector.i18n.LocaleChain;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.SkillEffectNames;
 import exiledsector.skills.skilleffect.StatMode;
@@ -31,6 +34,7 @@ import exiledsector.skills.npc.plan.NpcPlanHulls;
 import exiledsector.skills.npc.plan.NpcPlanRange;
 import exiledsector.skills.npc.plan.NpcPlanShare;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
+import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.VolumeToggles;
@@ -39,13 +43,18 @@ import exiledsector.skills.tags.ThemeTagScope;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.skills.unlock.BlueprintCategory;
 import exiledsector.skills.unlock.UnlockConditionType;
+import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -129,7 +138,8 @@ public final class EditorVocabulary {
                 .append(", \"restShare\": ").append(quote(NpcPlanShare.REST))
                 .append(", \"defaultPlanSuffix\": ").append(quote(NpcBuildPlans.DEFAULT_PLAN_SUFFIX))
                 .append(", \"npcTags\": ").append(list(NpcNodeTags.VOCABULARY))
-                .append(", \"officerSkills\": ").append(list(NpcOfficerSkills.MANAGED_SKILL_IDS)).append("},\n");
+                .append(", \"officerSkills\": ").append(list(NpcOfficerSkills.MANAGED_SKILL_IDS))
+                .append(", \"themeNames\": ").append(object(fleetThemeNames())).append("},\n");
         json.append("  \"chartSystemTypes\": ").append(list(StarChartDefinitions.SYSTEM_TYPES)).append("\n");
         return json.append("}\n").toString();
     }
@@ -157,6 +167,34 @@ public final class EditorVocabulary {
     private static String tierGroup(TierGroup group) {
         List<Integer> tiers = IntStream.rangeClosed(TierRange.LOWEST_TIER, ChartTiers.HIGHEST_TIER).filter(group::contains).boxed().toList();
         return "{\"id\": " + quote(group.id()) + ", \"minTier\": " + tiers.get(0) + ", \"maxTier\": " + tiers.get(tiers.size() - 1) + "}";
+    }
+
+    private static Map<String, String> fleetThemeNames() {
+        Map<String, String> namesByTheme = new TreeMap<>();
+        for (String catalogueFile : ExiledSector.stringsPaths(LocaleChain.ENGLISH + ".json")) {
+            JSONObject catalogue = englishCatalogue(catalogueFile);
+            for (String key : JSONObject.getNames(catalogue)) {
+                String themeId = key.startsWith(NpcFleetThemeRoll.NAME_KEY_PREFIX) ? key.substring(NpcFleetThemeRoll.NAME_KEY_PREFIX.length()) : "";
+                if (!themeId.isEmpty() && !themeId.contains(".")) {
+                    namesByTheme.put(themeId, catalogue.optString(key));
+                }
+            }
+        }
+        return namesByTheme;
+    }
+
+    private static JSONObject englishCatalogue(String catalogueFile) {
+        try {
+            return ProjectFiles.readJson(ProjectFiles.gameFile(catalogueFile));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (JSONException e) {
+            throw new IllegalStateException("Could not read " + catalogueFile + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static String object(Map<String, String> values) {
+        return values.entrySet().stream().map(entry -> quote(entry.getKey()) + ": " + quote(entry.getValue())).collect(Collectors.joining(", ", "{", "}"));
     }
 
     private static String list(List<String> values) {

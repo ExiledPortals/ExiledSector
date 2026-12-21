@@ -1,5 +1,6 @@
 package exiledsector.tools;
 
+import exiledsector.ProjectFiles;
 import exiledsector.skills.tags.ThemeTagScope;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.skills.unlock.BlueprintCategory;
@@ -9,6 +10,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -62,6 +64,22 @@ class EditorVocabularyTest {
                 assertTrue(ThemeTags.allows(tag, ThemeTagScope.byId(scopes.getString(j))), tag);
             }
         }
+    }
+
+    @Test
+    void theManifestNamesEveryFleetThemeAsTheGameRenamesItsFleets() throws IOException, JSONException {
+        JSONObject themeNames = new JSONObject(EditorVocabulary.generate()).getJSONObject("npcPlans").getJSONObject("themeNames");
+        JSONArray themes = ProjectFiles.csvRows("data/config/exiledSector/npc_fleet_themes.csv");
+
+        List<String> unnamed = new ArrayList<>();
+        for (int i = 0; i < themes.length(); i++) {
+            String themeId = themes.getJSONObject(i).optString("theme").trim();
+            if (!themeId.isEmpty() && themeNames.optString(themeId).isBlank()) {
+                unnamed.add(themeId);
+            }
+        }
+        assertEquals(List.of(), unnamed);
+        assertEquals("Gaze Battery", themeNames.getString("diktat_gaze_battery"));
     }
 
     @Test
