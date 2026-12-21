@@ -50,10 +50,12 @@ public final class NpcSampleFleets implements AutoCloseable {
 
     private final NpcPaperFleets fleets;
     private final VanillaNames names;
+    private final NpcShipPictures pictures;
 
-    private NpcSampleFleets(NpcPaperFleets fleets, VanillaNames names) {
+    private NpcSampleFleets(NpcPaperFleets fleets, VanillaCombatData combatData) throws Exception {
         this.fleets = fleets;
-        this.names = names;
+        this.names = VanillaNames.load(combatData);
+        this.pictures = new NpcShipPictures(combatData);
     }
 
     public static boolean available() {
@@ -64,7 +66,7 @@ public final class NpcSampleFleets implements AutoCloseable {
         NpcPaperFleets fleets = NpcPaperFleets.open();
         try {
             fleets.registerAllStockVariants();
-            return new NpcSampleFleets(fleets, VanillaNames.load(VanillaCombatData.load()));
+            return new NpcSampleFleets(fleets, VanillaCombatData.load());
         } catch (Exception | Error e) {
             fleets.close();
             throw e;
@@ -196,6 +198,7 @@ public final class NpcSampleFleets implements AutoCloseable {
                 .put("convertedHangar", ordnance.hullMods().contains(HullMods.CONVERTED_HANGAR))
                 .put("weapons", weaponsJson(facts.weapons()))
                 .put("wings", wingsJson(facts.wingIds()))
+                .put("picture", orNull(pictures.pictureOf(ship.hullId(), ordnance.weaponIdsBySlot(), facts.wingIds())))
                 .put("nodes", nodesJson(facts.nodes()))
                 .put("officerSkills", officerSkillsJson(facts.officerSkills()))
                 .put("mainGroup", dominant == null ? JSONObject.NULL : dominant.tag())
@@ -265,7 +268,7 @@ public final class NpcSampleFleets implements AutoCloseable {
         return Math.round(value * ROUNDING) / ROUNDING;
     }
 
-    private static Object orNull(String value) {
+    private static Object orNull(Object value) {
         return value == null ? JSONObject.NULL : value;
     }
 

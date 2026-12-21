@@ -237,6 +237,37 @@ describe('images', () => {
     expect((await app.inject({ method: 'GET', url: '/files/..%2F..%2Fsecret.png' })).statusCode).toBe(404);
   });
 
+  it('serves game graphics from the vanilla install and the mod with cache headers and nothing outside graphics', async () => {
+    writeVanillaPng('graphics/ships/eagle/eagle_base.png', [1, 2, 3, 255]);
+    writeVanillaPng('graphics/weapons/override.png', [1, 1, 1, 255]);
+    writePng('graphics/weapons/override.png', 2, 2, [9, 9, 9, 255]);
+    fs.mkdirSync(path.join(paths.vanillaCoreDir, 'graphics/backgrounds'), { recursive: true });
+    fs.writeFileSync(path.join(paths.vanillaCoreDir, 'graphics/backgrounds/background1.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
+    writeVanillaPng('data/secret.png', [0, 0, 0, 255]);
+    writePng('art/unused/u.png', 2, 2, [1, 2, 3, 255]);
+
+    const hull = await app.inject({ method: 'GET', url: '/api/game-graphics/graphics/ships/eagle/eagle_base.png' });
+    expect(hull.statusCode).toBe(200);
+    expect(hull.headers['content-type']).toBe('image/png');
+    expect(hull.headers['cache-control']).toContain('max-age=');
+    expect(PNG.sync.read(hull.rawPayload).data[0]).toBe(1);
+    const background = await app.inject({ method: 'GET', url: '/api/game-graphics/graphics/backgrounds/background1.jpg' });
+    expect(background.headers['content-type']).toBe('image/jpeg');
+    expect(PNG.sync.read((await app.inject({ method: 'GET', url: '/api/game-graphics/graphics/weapons/override.png' })).rawPayload).data[0]).toBe(9);
+
+    for (const refused of [
+      'data/secret.png',
+      'art/unused/u.png',
+      'graphics/..%2Fdata%2Fsecret.png',
+      'graphics/../data/secret.png',
+      encodeURIComponent(path.join(paths.vanillaCoreDir, 'graphics/ships/eagle/eagle_base.png')),
+      'graphics/ships/missing.png',
+      'graphics/ships/eagle/eagle_base.txt',
+    ]) {
+      expect((await app.inject({ method: 'GET', url: `/api/game-graphics/${refused}` })).statusCode, refused).toBe(404);
+    }
+  });
+
   it('reports where each image is used, counts prefix-built Java paths and marks Atlas Tree uses', async () => {
     writePng('graphics/exiledSector/tree/base/armor.png', 1, 1, [0, 0, 0, 255]);
     writePng('graphics/exiledSector/items/charts/star_chart.png', 1, 1, [0, 0, 0, 255]);

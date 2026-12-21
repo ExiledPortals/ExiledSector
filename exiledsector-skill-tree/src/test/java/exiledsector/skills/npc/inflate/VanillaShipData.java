@@ -138,11 +138,18 @@ public final class VanillaShipData {
     }
 
     private static HullSource skinned(HullSource base, JSONObject skin) throws JSONException {
+        JSONArray skinTags = skin.optJSONArray("tags");
+        Set<String> tags = skinTags == null ? base.tags() : new HashSet<>(VanillaWeaponData.strings(skinTags));
+        return new HullSource(skinnedSlots(base.slots(), skin), skinnedBuiltInWeapons(base.builtInWeapons(), skin),
+                skin.optInt("ordnancePoints", base.ordnancePoints()), tags, base.hullSize());
+    }
+
+    public static JSONArray skinnedSlots(JSONArray baseSlots, JSONObject skin) throws JSONException {
         Set<String> removedSlots = new HashSet<>(VanillaWeaponData.strings(skin.optJSONArray("removeWeaponSlots")));
         JSONObject slotChanges = skin.optJSONObject("weaponSlotChanges");
         JSONArray slots = new JSONArray();
-        for (int index = 0; base.slots() != null && index < base.slots().length(); index++) {
-            JSONObject slot = new JSONObject(base.slots().getJSONObject(index).toString());
+        for (int index = 0; baseSlots != null && index < baseSlots.length(); index++) {
+            JSONObject slot = new JSONObject(baseSlots.getJSONObject(index).toString());
             if (removedSlots.contains(slot.optString("id"))) {
                 continue;
             }
@@ -154,12 +161,14 @@ public final class VanillaShipData {
             }
             slots.put(slot);
         }
-        Map<String, String> builtInWeapons = new LinkedHashMap<>(base.builtInWeapons());
+        return slots;
+    }
+
+    public static Map<String, String> skinnedBuiltInWeapons(Map<String, String> baseBuiltInWeapons, JSONObject skin) throws JSONException {
+        Map<String, String> builtInWeapons = new LinkedHashMap<>(baseBuiltInWeapons);
         VanillaWeaponData.strings(skin.optJSONArray("removeBuiltInWeapons")).forEach(builtInWeapons::remove);
         builtInWeapons.putAll(stringMap(skin.optJSONObject("builtInWeapons")));
-        JSONArray skinTags = skin.optJSONArray("tags");
-        Set<String> tags = skinTags == null ? base.tags() : new HashSet<>(VanillaWeaponData.strings(skinTags));
-        return new HullSource(slots, builtInWeapons, skin.optInt("ordnancePoints", base.ordnancePoints()), tags, base.hullSize());
+        return builtInWeapons;
     }
 
     private static ShipHullSpecAPI hullSpec(String hullId, HullSource source) {
@@ -231,7 +240,7 @@ public final class VanillaShipData {
         return variants;
     }
 
-    private static Map<String, String> stringMap(JSONObject json) throws JSONException {
+    public static Map<String, String> stringMap(JSONObject json) throws JSONException {
         Map<String, String> strings = new LinkedHashMap<>();
         Iterator<?> keys = json == null ? List.of().iterator() : json.keys();
         while (keys.hasNext()) {

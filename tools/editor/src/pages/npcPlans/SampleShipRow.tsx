@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { gameHullSizeName, groupNoun, humanise, tagNoun } from './model/planNames.ts';
 import { bigNodes, gearText, measureText, shipWeapons, shipWings, smallNodeCounts, type SampleShip } from './model/sampleFleets.ts';
 import { groupColour } from './slotDisplay.ts';
+import { ShipPicture } from './ShipPicture.tsx';
 
 const KEYSTONE = 'KEYSTONE';
 
@@ -63,8 +64,9 @@ export function SampleShipRow({ ship, slotMain }: { ship: SampleShip; slotMain: 
   const weapons = shipWeapons(ship);
   const roleJob = [ship.role ? `${humanise(ship.role).toLowerCase()} role` : '', ship.job ? `${humanise(ship.job).toLowerCase()} job` : ''].filter((part) => part !== '');
   return (
-    <Paper withBorder p={6} aria-label={`Ship ${ship.name}`}>
-      <Stack gap={2}>
+    <Paper withBorder p={6} aria-label={`Ship ${ship.name}`} display="flex" style={{ gap: 'var(--mantine-spacing-xs)', alignItems: 'flex-start' }}>
+      {ship.picture ? <ShipPicture picture={ship.picture} shipName={ship.name} hullName={ship.hullName} wingNames={Object.fromEntries(ship.wings.map((wing) => [wing.id, wing.name]))} /> : null}
+      <Stack gap={2} flex={1} miw={0}>
         <Group gap={6}>
           <Text size="sm" fw={700}>
             {ship.hullName}
