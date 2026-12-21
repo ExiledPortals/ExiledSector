@@ -7,6 +7,7 @@ import { DescribeService, describeRequestWithStrings } from './describe.ts';
 import { CHECKOUT_HEADER, registerCheckoutRoutes, requestedCheckout } from './routes/checkouts.ts';
 import { registerDataRoutes } from './routes/data.ts';
 import { registerFileRoutes } from './routes/files.ts';
+import { registerGameGraphicsRoutes } from './routes/gameGraphics.ts';
 import { registerImageRoutes } from './routes/images.ts';
 import { registerSceneryRoutes } from './routes/scenery.ts';
 import { isEditorRequest } from './security.ts';
@@ -50,6 +51,7 @@ export function createEditorServer(options: EditorServerOptions): FastifyInstanc
   registerImageRoutes(app, options.paths);
   registerSceneryRoutes(app, options.paths);
   registerFileRoutes(app, options.paths);
+  registerGameGraphicsRoutes(app, options.paths);
 
   app.post('/api/describe', async (request, reply) => {
     const result = await describe.describe(describeRequestWithStrings(options.paths, request.body));

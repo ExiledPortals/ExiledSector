@@ -7,11 +7,18 @@ export interface ProjectPaths {
   mainCheckoutRoot?: string;
 }
 
+const COMPILE_GAME_CORE_DIR = 'E:/Dev/Starsector Installs/Starsector-0.98.5a-RC10/starsector-core';
+
+function defaultVanillaCoreDir(projectRoot: string): string {
+  const candidates = [path.join(path.dirname(projectRoot), 'Starsector', 'starsector-core'), path.normalize(COMPILE_GAME_CORE_DIR)];
+  return candidates.find((candidate) => fs.existsSync(path.join(candidate, 'data'))) ?? candidates[0];
+}
+
 export function defaultProjectPaths(): ProjectPaths {
   const projectRoot = path.resolve(import.meta.dirname, '..', '..', '..');
   return {
     projectRoot,
-    vanillaCoreDir: path.join(path.dirname(projectRoot), 'Starsector', 'starsector-core'),
+    vanillaCoreDir: defaultVanillaCoreDir(projectRoot),
   };
 }
 
