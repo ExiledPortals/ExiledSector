@@ -9,6 +9,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.TestCsv;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effects.SkillTreeHullMod;
@@ -311,11 +312,12 @@ class NpcFleetInflaterTest {
     void aPlannedFleetsShipTakesItsSlotsRoleJobAndSafetyOverridesAndKeepsTheSlotOnItsFit() throws Exception {
         TestCsv.serve(game.settings(), NpcJobs.JOB_COLUMN, NpcJobs.DATA_PATH, new JSONArray("[{\"job\": \"line\", \"burst\": \"0.25\"}]"));
         NpcJobs.load();
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"planned_default\", \"slot\": \"brawlers\", \"share\": \"rest\","
+        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"planned_line\", \"slot\": \"brawlers\", \"share\": \"rest\","
                 + " \"main\": \"ballistic\", \"range\": \"close\", \"role\": \"brawler\", \"job\": \"line\", \"safety_overrides\": \"1\"}]"));
         ShipHullSpecAPI hull = mirroredHull();
         FleetMemberAPI member = member("m1", template(hull));
         CampaignFleetAPI fleet = TestFleet.fleet().faction("planned").members(member).build();
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, "planned_line");
         AutofittingInflater inflater = new AutofittingInflater(fitted -> unevenFit(hull));
 
         inflater.inflate(fleet);
@@ -324,7 +326,7 @@ class NpcFleetInflaterTest {
         assertEquals(NpcShipJobs.LINE, NpcShipJobs.stored(fleet.getMemoryWithoutUpdate(), member));
         assertTrue(inflater.fitOf("m1").safetyOverrides);
         assertEquals("brawlers", NpcShipSlot.of(member).id());
-        assertEquals("planned_default", NpcShipSlot.planIdOf(member.getVariant()));
+        assertEquals("planned_line", NpcShipSlot.planIdOf(member.getVariant()));
     }
 
     @Test

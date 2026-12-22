@@ -19,7 +19,7 @@ import exiledsector.skills.npc.splash.NpcSplashPool;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.npc.splash.NpcSplashes;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.weapon.NpcWeaponOverrides;
 import exiledsector.skills.npc.weapon.NpcWeaponProfile;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
@@ -270,7 +270,7 @@ class VanillaSplashSampleTest {
         when(fleet.getId()).thenReturn(fleetRow[0] + "_" + fleetRow[1] + "_" + fleetIndex);
         fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_FLEET_TYPE, fleetRow[1]);
         if (fleetRow[2] != null) {
-            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, fleetRow[2]);
+            fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, fleetRow[2]);
         }
         return new SampledFleet(faction, shipFits, new NpcShipSplashes(fleet, NpcBuildQuality.FACTION, ordnance));
     }

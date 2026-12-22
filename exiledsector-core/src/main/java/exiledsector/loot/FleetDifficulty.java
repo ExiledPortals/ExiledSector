@@ -25,6 +25,10 @@ public interface FleetDifficulty {
         return null;
     }
 
+    default boolean bossFleet(MemoryAPI fleetMemory) {
+        return false;
+    }
+
     default String levelSeed(MemoryAPI fleetMemory) {
         return null;
     }

@@ -33,7 +33,7 @@ class NpcBuildPlansTest {
             + " \"officer_skills\": \"gunnery_implants:2\", \"safety_overrides\": \"\", \"converted_hangar\": \"0.25\"},"
             + "{\"plan\": \"gaze\", \"slot\": \"line_holder\", \"hulls\": \"\", \"share\": \"rest\", \"main\": \"ballistic\", \"range\": \"mid\","
             + " \"role\": \"bastion\", \"job\": \"line\", \"safety_overrides\": \"0.5\"},"
-            + "{\"plan\": \"hegemony_default\", \"slot\": \"line\", \"share\": \"0.4\", \"main\": \"ballistic\", \"range\": \"mid\","
+            + "{\"plan\": \"siege_line\", \"slot\": \"line\", \"share\": \"0.4\", \"main\": \"ballistic\", \"range\": \"mid\","
             + " \"role\": \"bastion\", \"job\": \"line\"}]";
 
     @BeforeEach
@@ -54,7 +54,7 @@ class NpcBuildPlansTest {
         NpcBuildPlan gaze = NpcBuildPlans.byId("gaze");
         NpcPlanSlot beamAnchor = gaze.slot("beam_anchor");
 
-        assertEquals(List.of("gaze", "hegemony_default"), NpcBuildPlans.all().stream().map(NpcBuildPlan::id).toList());
+        assertEquals(List.of("gaze", "siege_line"), NpcBuildPlans.all().stream().map(NpcBuildPlan::id).toList());
         assertEquals(List.of("beam_anchor", "line_holder"), gaze.slots().stream().map(NpcPlanSlot::id).toList());
         assertEquals(Set.of(HullSize.CRUISER, HullSize.CAPITAL_SHIP), beamAnchor.hulls().hullSizes());
         assertEquals(Set.of(NpcPlanHullFact.SHIELD), beamAnchor.hulls().requiredFacts());
@@ -74,7 +74,7 @@ class NpcBuildPlansTest {
         assertEquals(0.25f, beamAnchor.convertedHangarChance());
         assertEquals(new NpcPlanShare(0f, 1f, true), gaze.slot("line_holder").share());
         assertEquals(0.5f, gaze.slot("line_holder").safetyOverridesChance());
-        assertEquals(new NpcPlanShare(0.4f, 0.4f, false), NpcBuildPlans.byId("hegemony_default").slot("line").share());
+        assertEquals(new NpcPlanShare(0.4f, 0.4f, false), NpcBuildPlans.byId("siege_line").slot("line").share());
         assertNull(NpcBuildPlans.byId("unknown"));
     }
 

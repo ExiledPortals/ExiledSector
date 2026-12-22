@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
 
-final class NpcThemeRoleCheck implements NpcAuditCheck {
+final class NpcElitePlanRoleCheck implements NpcAuditCheck {
 
-    static final String ID = "theme_roles";
+    static final String ID = "elite_plan_roles";
     static final float NEEDED_ROLE_WEIGHT = 2f;
 
     @Override

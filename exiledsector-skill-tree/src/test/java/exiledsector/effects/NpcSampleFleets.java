@@ -21,7 +21,7 @@ import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanSlot;
 import exiledsector.skills.npc.plan.NpcPlanSlotAssignment;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -40,10 +40,10 @@ import java.util.TreeMap;
 
 public final class NpcSampleFleets implements AutoCloseable {
 
-    public record Request(String planId, String factionId, String fleetType, int fleetPoints, NpcBuildQuality quality, Integer level, long seed) {
+    public record Request(String planId, String factionId, String fleetType, int fleetPoints, Integer level, long seed) {
 
         String memberIdPrefix(String part) {
-            return String.join("_", planId, factionId, String.valueOf(fleetType), String.valueOf(fleetPoints), quality.name(), String.valueOf(level),
+            return String.join("_", planId, factionId, String.valueOf(fleetType), String.valueOf(fleetPoints), String.valueOf(level),
                     String.valueOf(seed), part);
         }
     }
@@ -112,19 +112,19 @@ public final class NpcSampleFleets implements AutoCloseable {
 
     public JSONObject fleet(Request request) throws Exception {
         plan(request.planId());
-        NpcFleetTheme theme = fleets.theme(request.planId());
-        NpcPaperFleets.Build build = buildFor(request, theme);
+        NpcElitePlan elitePlan = fleets.elitePlan(request.planId());
         NpcPaperFleets.Roster roster = fleets.rosterOf(request.factionId(), request.seed(), request.fleetPoints(), request.fleetType());
         if (roster.ships().isEmpty()) {
             throw new IllegalArgumentException("The paper fleets know no " + request.factionId() + " stock variants");
         }
-        NpcPaperFleets.PipelineFleet ours = fleets.pipeline(request.factionId(), request.seed(), build, withMemberIds(roster, request.memberIdPrefix("ours")));
-        NpcPaperFleets.PipelineFleet twin = fleets.pipeline(request.factionId(), request.seed(), build.refitOnly(),
-                withMemberIds(roster, request.memberIdPrefix("twin")));
-        NpcPlanReport.ThemeAsk ask = theme == null ? null : NpcPlanReport.ThemeAsk.of(theme);
-        List<NpcPlanSlot> slotsOfOurs = ours.ships().stream().map(ship -> ours.ordnanceByShip().get(ship.name()).plan().slot()).toList();
-        return new JSONObject().put("themeId", ours.themeId() == null ? JSONObject.NULL : ours.themeId())
-                .put("ours", fleetJson(ours, ask, slotsOfOurs)).put("twin", fleetJson(twin, ask, slotsOfOurs));
+        NpcPaperFleets.PipelineFleet elite = fleets.pipeline(request.factionId(), request.seed(), eliteBuildFor(request, elitePlan),
+                withMemberIds(roster, request.memberIdPrefix("elite")));
+        NpcPaperFleets.PipelineFleet plain = fleets.pipeline(request.factionId(), request.seed(), withLevel(request, NpcPaperFleets.Build.rolledLikeTheGame()),
+                withMemberIds(roster, request.memberIdPrefix("plain")));
+        NpcPlanReport.ThemeAsk ask = elitePlan == null ? null : NpcPlanReport.ThemeAsk.of(elitePlan);
+        List<NpcPlanSlot> slotsOfElite = elite.ships().stream().map(ship -> elite.ordnanceByShip().get(ship.name()).plan().slot()).toList();
+        return new JSONObject().put("elitePlanId", elite.elitePlanId() == null ? JSONObject.NULL : elite.elitePlanId())
+                .put("elite", fleetJson(elite, ask, slotsOfElite)).put("plain", fleetJson(plain, ask, slotsOfElite));
     }
 
     private static NpcPaperFleets.Roster withMemberIds(NpcPaperFleets.Roster roster, String memberIdPrefix) {
@@ -156,7 +156,7 @@ public final class NpcSampleFleets implements AutoCloseable {
             NpcPaperFleets.StockShip picked = variants.get(random.nextInt(variants.size()));
             rosterShips.add(new NpcPaperFleets.RosterShip(picked.variantId(), true, plan.id(), slot.id()));
         }
-        NpcPaperFleets.PipelineFleet built = fleets.pipeline(request.factionId(), request.seed(), buildFor(request, fleets.theme(request.planId())),
+        NpcPaperFleets.PipelineFleet built = fleets.pipeline(request.factionId(), request.seed(), eliteBuildFor(request, fleets.elitePlan(request.planId())),
                 new NpcPaperFleets.Roster(rosterShips, request.fleetType(), request.memberIdPrefix(slotId)));
         JSONArray ships = new JSONArray();
         for (PaperShip ship : built.ships()) {
@@ -175,13 +175,15 @@ public final class NpcSampleFleets implements AutoCloseable {
         return plan;
     }
 
-    private static NpcPaperFleets.Build buildFor(Request request, NpcFleetTheme theme) {
-        NpcPaperFleets.Build build = NpcPaperFleets.Build.of(request.quality());
-        if (request.level() != null) {
-            build = build.withNodes(request.level());
-        }
-        return theme == null ? build : build.withTheme(theme.id());
+    private static NpcPaperFleets.Build eliteBuildFor(Request request, NpcElitePlan elitePlan) {
+        NpcPaperFleets.Build build = withLevel(request, NpcPaperFleets.Build.of(NpcBuildQuality.UNCAPPED));
+        return elitePlan == null ? build : build.withElitePlan(elitePlan.id());
     }
+
+    private static NpcPaperFleets.Build withLevel(Request request, NpcPaperFleets.Build build) {
+        return request.level() == null ? build : build.withNodes(request.level());
+    }
+
 
     private JSONObject fleetJson(NpcPaperFleets.PipelineFleet fleet, NpcPlanReport.ThemeAsk ask, List<NpcPlanSlot> slotsOfOurs) throws JSONException {
         NpcPlanReport.FleetCohesion cohesion = NpcPlanReport.FleetCohesion.of(fleet, ask);

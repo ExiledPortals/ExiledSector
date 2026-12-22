@@ -1,7 +1,6 @@
 package exiledsector.tools;
 
 import exiledsector.effects.NpcSampleFleets;
-import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.modpool.EnabledModList;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.modpool.ModPool;
@@ -75,8 +74,7 @@ final class EditorSampleFleets implements AutoCloseable {
     static NpcSampleFleets.Request sampleRequestOf(JSONObject request) throws JSONException {
         String fleetType = request.optString("fleetType", "");
         return new NpcSampleFleets.Request(request.getString("plan"), request.getString("faction"), fleetType.isEmpty() ? null : fleetType,
-                request.optInt("fleetPoints", DEFAULT_FLEET_POINTS), NpcBuildQuality.valueOf(request.optString("quality", NpcBuildQuality.FACTION.name())),
-                request.has("level") && !request.isNull("level") ? Integer.valueOf(request.getInt("level")) : null,
+                request.optInt("fleetPoints", DEFAULT_FLEET_POINTS), request.has("level") && !request.isNull("level") ? Integer.valueOf(request.getInt("level")) : null,
                 request.optLong("seed", DEFAULT_SEED));
     }
 

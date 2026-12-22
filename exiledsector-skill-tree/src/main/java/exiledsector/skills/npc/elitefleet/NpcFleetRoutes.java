@@ -1,4 +1,4 @@
-package exiledsector.skills.npc.theme;
+package exiledsector.skills.npc.elitefleet;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;

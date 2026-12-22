@@ -10,7 +10,6 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
@@ -21,10 +20,10 @@ import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.role.NpcRoles;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
-import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
-import exiledsector.skills.npc.theme.NpcFleetThemes;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
+import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
 import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.skills.npc.weapon.NpcWeaponOverrides;
@@ -73,7 +72,6 @@ public final class NpcFleetAuditReport {
     private static final Set<String> SKIPPED_HINTS = Set.of("CIVILIAN", "STATION", "MODULE", "SHIP_WITH_MODULES", "HIDE_IN_CODEX", "UNBOARDABLE");
     private static final Path SHIP_DATA_FILE = VanillaWeaponData.GAME_DATA_FOLDER.resolve("hulls/ship_data.csv");
     private static final Pattern CATEGORY_TAG = Pattern.compile("([a-z_]+?)(\\d+)");
-    private static final String THEMED_FLEET_TYPE = FleetTypes.PATROL_MEDIUM;
     private static final List<String> FLUX_HULL_MODS = List.of(HullMods.FLUX_COIL, HullMods.FLUX_DISTRIBUTOR);
     private static final int FLUX_HULL_MOD_COST = 10;
 
@@ -146,7 +144,7 @@ public final class NpcFleetAuditReport {
             return switch (repair.kind()) {
                 case WEAPONS -> repair.value();
                 case JOB -> NpcPointDefenseCheck.ID;
-                case ROLE -> NpcThemeRoleCheck.ID;
+                case ROLE -> NpcElitePlanRoleCheck.ID;
             };
         }
 
@@ -266,12 +264,12 @@ public final class NpcFleetAuditReport {
         TestCsv.serve(game.settings(), NpcAxisTags.AXIS_COLUMN, NpcAxisTags.DATA_PATH, ProjectFiles.csvRows(NpcAxisTags.DATA_PATH));
         TestCsv.serve(game.settings(), NpcWeaponOverrides.WEAPON_COLUMN, NpcWeaponOverrides.DATA_PATH,
                 ProjectFiles.csvRows(NpcWeaponOverrides.DATA_PATH));
-        TestCsv.serve(game.settings(), NpcFleetThemes.THEME_COLUMN, NpcFleetThemes.DATA_PATH, ProjectFiles.csvRows(NpcFleetThemes.DATA_PATH));
+        TestCsv.serve(game.settings(), NpcElitePlans.PLAN_COLUMN, NpcElitePlans.DATA_PATH, ProjectFiles.csvRows(NpcElitePlans.DATA_PATH));
         NpcRoles.load();
         NpcJobs.load();
         NpcAxisTags.load();
         NpcWeaponOverrides.load();
-        NpcFleetThemes.load();
+        NpcElitePlans.load();
     }
 
     public static Set<String> giveAutofitCategories(List<WeaponSpecAPI> specs) {
@@ -332,7 +330,7 @@ public final class NpcFleetAuditReport {
         return candidatesByVariant;
     }
 
-    private static CampaignFleetAPI composedFleet(String factionId, long seed, List<Candidate> candidates, Set<String> palette, boolean themed) {
+    private static CampaignFleetAPI composedFleet(String factionId, long seed, List<Candidate> candidates, Set<String> palette, boolean elite) {
         Random random = new Random(seed);
         List<Candidate> flagships = candidates.stream().filter(candidate -> FLAGSHIP_SIZES.contains(candidate.hullSize())).toList();
         List<Candidate> others = candidates.stream().filter(candidate -> OTHER_SIZES.contains(candidate.hullSize())).toList();
@@ -355,10 +353,10 @@ public final class NpcFleetAuditReport {
         when(fleet.getFaction().isWeaponKnownAt(anyString(), any())).thenReturn(true);
         FactionDoctrineAPI doctrine = mock(FactionDoctrineAPI.class);
         when(fleet.getFaction().getDoctrine()).thenReturn(doctrine);
-        if (themed) {
-            NpcFleetTheme theme = NpcFleetThemeRoll.pick(factionId, THEMED_FLEET_TYPE, random);
-            if (theme != null) {
-                fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, theme.id());
+        if (elite) {
+            NpcElitePlan elitePlan = NpcEliteFleets.pick(factionId, fleet.getFaction(), random);
+            if (elitePlan != null) {
+                fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, elitePlan.id());
             }
         }
         NpcFleetInflater inflater = new NpcFleetInflater(params(seed));
@@ -396,7 +394,7 @@ public final class NpcFleetAuditReport {
         StringBuilder text = new StringBuilder("NPC fleet audit: ").append(FLEETS_PER_FACTION)
                 .append(" fleets per faction from vanilla stock hulls the faction knows, a cruiser or capital flagship and ")
                 .append(MIN_OTHER_SHIPS).append("-").append(MAX_OTHER_SHIPS)
-                .append(" other ships, fitted by our inflater from the faction's autofit palette, half of them themed. Weapons only: no trees, ")
+                .append(" other ships, fitted by our inflater from the faction's autofit palette, half of them with an elite plan. Weapons only: no trees, ")
                 .append("hull mods or flux settling. Star Chart fleets and all-automated fleets are never audited, so none are sampled. ")
                 .append("Fleets failing each check before and after repair (at most ").append(NpcFleetAudit.MAX_REPAIRS)
                 .append(" kept repairs and ").append(NpcFleetAudit.MAX_ATTEMPTS).append(" attempts a fleet; a repair that does not improve its ")

@@ -164,7 +164,7 @@ public final class NpcFleetAudit {
         return switch (repair.kind()) {
             case WEAPONS -> repair.value();
             case JOB -> NpcPointDefenseCheck.ID;
-            case ROLE -> NpcThemeRoleCheck.ID;
+            case ROLE -> NpcElitePlanRoleCheck.ID;
         };
     }
 

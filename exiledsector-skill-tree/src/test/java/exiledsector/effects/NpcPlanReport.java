@@ -5,7 +5,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,12 +30,12 @@ final class NpcPlanReport {
     private static final int SMALL_NODES_LISTED = 6;
     private static final String NONE = "-";
 
-    record Showcase(String themeId, String factionId) {
+    record Showcase(String elitePlanId, String factionId) {
     }
 
     record ThemeAsk(Set<NpcWeaponFamily> families, Set<String> holderRoleIds) {
 
-        static ThemeAsk of(NpcFleetTheme theme) {
+        static ThemeAsk of(NpcElitePlan theme) {
             Set<String> keys = new TreeSet<>();
             theme.weaponBias().forEach((key, weight) -> {
                 if (weight > 0f) {
@@ -230,10 +230,10 @@ final class NpcPlanReport {
     static String themeText(Map<String, Map<String, Pair>> byFactionAndTheme, Map<String, ThemeAsk> asks, String seeds) {
         StringBuilder text = new StringBuilder("\nBuild plans of each theme forced on the faction's FACTION default fleets, seeds " + seeds + ".\n");
         text.append(header(String.format(Locale.ROOT, "%-16s %-26s %5s", "faction", "theme", "ships"), true));
-        byFactionAndTheme.forEach((factionId, themes) -> themes.forEach((themeId, pair) -> text.append(String.format(Locale.ROOT, "%-16s %-26s %5d",
-                factionId, themeId, pair.ours.ships)).append(cells(pair, true)).append('\n')));
+        byFactionAndTheme.forEach((factionId, themes) -> themes.forEach((elitePlanId, pair) -> text.append(String.format(Locale.ROOT, "%-16s %-26s %5d",
+                factionId, elitePlanId, pair.ours.ships)).append(cells(pair, true)).append('\n')));
         text.append("Theme asks:\n");
-        asks.forEach((themeId, ask) -> text.append(String.format(Locale.ROOT, "  %-26s %s%n", themeId, ask.describe())));
+        asks.forEach((elitePlanId, ask) -> text.append(String.format(Locale.ROOT, "  %-26s %s%n", elitePlanId, ask.describe())));
         return text.toString();
     }
 
@@ -284,7 +284,7 @@ final class NpcPlanReport {
 
     static String showcaseText(Showcase showcase, NpcPaperFleets.PipelineFleet fleet, ThemeAsk ask) {
         FleetCohesion cohesion = FleetCohesion.of(fleet, ask);
-        StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "%n%s forced on %s, seed %d (%s)%n", showcase.themeId(), showcase.factionId(),
+        StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "%n%s forced on %s, seed %d (%s)%n", showcase.elitePlanId(), showcase.factionId(),
                 SHOWCASE_SEED, ask.describe()));
         text.append(String.format(Locale.ROOT, "  fleet: realised %s, +hold %s, concentration %s (%s), boost %s%n", percentOrNone(cohesion.realised()),
                 percentOrNone(cohesion.realisedWithHolders()), percentOrNone(cohesion.concentration()),

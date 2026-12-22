@@ -7,7 +7,7 @@ import com.fs.starfarer.api.characters.MutableCharacterStatsAPI.SkillLevelAPI;
 import com.fs.starfarer.api.characters.SkillSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import exiledsector.data.WeightedPick;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -37,15 +37,15 @@ public final class NpcCommanderSkills {
     private NpcCommanderSkills() {
     }
 
-    public static boolean lean(MutableCharacterStatsAPI stats, NpcFleetTheme theme, List<String> factionCommanderSkillIds, Random random) {
-        if (theme == null) {
+    public static boolean lean(MutableCharacterStatsAPI stats, NpcElitePlan elitePlan, List<String> factionCommanderSkillIds, Random random) {
+        if (elitePlan == null) {
             return false;
         }
         List<String> heldSkillIds = heldBy(stats);
         if (heldSkillIds.isEmpty()) {
             return false;
         }
-        List<String> pickedSkillIds = pick(theme, factionCommanderSkillIds, heldSkillIds, random);
+        List<String> pickedSkillIds = pick(elitePlan, factionCommanderSkillIds, heldSkillIds, random);
         for (String heldSkillId : heldSkillIds) {
             stats.setSkillLevel(heldSkillId, 0f);
         }
@@ -67,7 +67,7 @@ public final class NpcCommanderSkills {
         return heldSkillIds;
     }
 
-    static List<String> pick(NpcFleetTheme theme, List<String> factionCommanderSkillIds, List<String> heldSkillIds, Random random) {
+    static List<String> pick(NpcElitePlan elitePlan, List<String> factionCommanderSkillIds, List<String> heldSkillIds, Random random) {
         Set<String> candidateIds = new LinkedHashSet<>(LEANED_ADMIRAL_SKILL_IDS);
         candidateIds.addAll(factionCommanderSkillIds);
         List<String> candidates = new ArrayList<>();
@@ -78,7 +78,7 @@ public final class NpcCommanderSkills {
         }
         Set<String> picked = new LinkedHashSet<>();
         while (picked.size() < heldSkillIds.size() && !candidates.isEmpty()) {
-            String drawn = WeightedPick.pick(candidates, skillId -> weightOf(skillId, theme, factionCommanderSkillIds), random);
+            String drawn = WeightedPick.pick(candidates, skillId -> weightOf(skillId, elitePlan, factionCommanderSkillIds), random);
             candidates.remove(drawn);
             picked.add(drawn);
         }
@@ -91,9 +91,9 @@ public final class NpcCommanderSkills {
         return new ArrayList<>(picked);
     }
 
-    static float weightOf(String skillId, NpcFleetTheme theme, List<String> factionCommanderSkillIds) {
+    static float weightOf(String skillId, NpcElitePlan elitePlan, List<String> factionCommanderSkillIds) {
         float weight = BASE_WEIGHT + (factionCommanderSkillIds.contains(skillId) ? FACTION_LEAN : 0f);
-        for (Map.Entry<String, Float> roleWeight : theme.roleWeights().entrySet()) {
+        for (Map.Entry<String, Float> roleWeight : elitePlan.roleWeights().entrySet()) {
             Map<String, Float> leans = ADMIRAL_SKILL_LEANS_BY_ROLE.get(roleWeight.getKey());
             if (leans != null) {
                 weight += Math.max(0f, roleWeight.getValue()) * leans.getOrDefault(skillId, 0f);

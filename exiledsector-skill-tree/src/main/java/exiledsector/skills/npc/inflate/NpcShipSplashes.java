@@ -17,7 +17,7 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.splash.NpcSplashPool;
 import exiledsector.skills.npc.splash.NpcSplashRates;
 import exiledsector.skills.npc.splash.NpcSplashes;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 
 import java.util.ArrayList;
@@ -188,7 +188,7 @@ final class NpcShipSplashes {
                                                       DefaultFleetInflaterParams params) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         String fleetType = fleetMemory == null ? null : fleetMemory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE);
-        return new NpcSplashRates.FleetToSplash(FleetFactions.realFactionIdOf(fleet), fleetType, NpcFleetThemeRecord.themeIdOf(fleetMemory),
+        return new NpcSplashRates.FleetToSplash(FleetFactions.realFactionIdOf(fleet), fleetType, NpcElitePlanRecord.planIdOf(fleetMemory),
                 NpcFleetInflater.everyShipAutomated(fleet), buildQuality, fleetQuality, NpcInflaterMaxTier.of(params));
     }
 }

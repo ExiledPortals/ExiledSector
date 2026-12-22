@@ -7,7 +7,7 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcFreedOp;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -192,7 +192,7 @@ public final class NpcCohesionReport {
         private final List<Float> vanillaAnchor = new ArrayList<>();
         private int ships;
 
-        void add(NpcFleetTheme theme, NpcPaperFleets.PipelineFleet ours, NpcPaperFleets.PipelineFleet vanillaWeapons) {
+        void add(NpcElitePlan theme, NpcPaperFleets.PipelineFleet ours, NpcPaperFleets.PipelineFleet vanillaWeapons) {
             Set<String> weaponLean = positiveKeys(theme.weaponBias());
             Set<String> treeLean = positiveKeys(theme.treeFocus());
             for (NpcPaperFleets.ShipOrdnance ordnance : ours.ordnanceByShip().values()) {
@@ -536,13 +536,13 @@ public final class NpcCohesionReport {
             }
             Map<String, ThemeTally> themes = new LinkedHashMap<>();
             boolean themesNeeded = !noiseOnly && (sections.contains(Section.THEMES) || sections.contains(Section.PLAN));
-            for (NpcFleetTheme theme : themesNeeded ? fleets.themesFor(factionId) : List.<NpcFleetTheme>of()) {
+            for (NpcElitePlan theme : themesNeeded ? fleets.elitePlansFor(factionId) : List.<NpcElitePlan>of()) {
                 ThemeTally tally = new ThemeTally();
                 NpcPlanReport.ThemeAsk ask = themeAsks.computeIfAbsent(theme.id(), key -> NpcPlanReport.ThemeAsk.of(theme));
                 NpcPlanReport.Pair planPair = new NpcPlanReport.Pair();
                 for (long seed : THEME_SEEDS) {
-                    NpcPaperFleets.PipelineFleet ours = fleets.pipeline(factionId, seed, FACTION_DEFAULT.withTheme(theme.id()));
-                    NpcPaperFleets.PipelineFleet vanillaWeapons = fleets.pipeline(factionId, seed, FACTION_DEFAULT.refitOnly().withTheme(theme.id()));
+                    NpcPaperFleets.PipelineFleet ours = fleets.pipeline(factionId, seed, FACTION_DEFAULT.withElitePlan(theme.id()));
+                    NpcPaperFleets.PipelineFleet vanillaWeapons = fleets.pipeline(factionId, seed, FACTION_DEFAULT.refitOnly().withElitePlan(theme.id()));
                     tally.add(theme, ours, vanillaWeapons);
                     planPair.add(ours, vanillaWeapons, ask);
                 }
@@ -589,13 +589,13 @@ public final class NpcCohesionReport {
                 + " the tree applied, pd marks point defense (left out of offence). Every charged node costs the same OP on a hull, so nodes are listed"
                 + " by tier, small ones by how often they were taken; [groups] are the weapon groups a node's tags name.\n");
         for (NpcPlanReport.Showcase showcase : NpcPlanReport.SHOWCASES) {
-            NpcFleetTheme theme = fleets.factionIds().contains(showcase.factionId()) ? fleets.themesFor(showcase.factionId()).stream()
-                    .filter(candidate -> candidate.id().equals(showcase.themeId())).findFirst().orElse(null) : null;
+            NpcElitePlan theme = fleets.factionIds().contains(showcase.factionId()) ? fleets.elitePlansFor(showcase.factionId()).stream()
+                    .filter(candidate -> candidate.id().equals(showcase.elitePlanId())).findFirst().orElse(null) : null;
             if (theme == null) {
-                text.append("\n").append(showcase.themeId()).append(": not available for ").append(showcase.factionId()).append('\n');
+                text.append("\n").append(showcase.elitePlanId()).append(": not available for ").append(showcase.factionId()).append('\n');
                 continue;
             }
-            NpcPaperFleets.PipelineFleet fleet = fleets.pipeline(showcase.factionId(), NpcPlanReport.SHOWCASE_SEED, FACTION_DEFAULT.withTheme(theme.id()));
+            NpcPaperFleets.PipelineFleet fleet = fleets.pipeline(showcase.factionId(), NpcPlanReport.SHOWCASE_SEED, FACTION_DEFAULT.withElitePlan(theme.id()));
             text.append(NpcPlanReport.showcaseText(showcase, fleet, NpcPlanReport.ThemeAsk.of(theme)));
         }
         return text.toString();
@@ -793,8 +793,8 @@ public final class NpcCohesionReport {
                 + ". weapons: mount share on weapons carrying a tag the theme's weapon bias favours, ours against vanilla autofit under the same theme."
                 + " nodes: share of our charged nodes with a tag the theme's tree focus favours. anchor: mean ship anchor range.\n");
         text.append(String.format(Locale.ROOT, "%-16s %-28s %5s %16s %6s %14s%n", "faction", "theme", "ships", "weapons", "nodes", "anchor"));
-        themesByFaction.forEach((factionId, themes) -> themes.forEach((themeId, tally) -> text.append(String.format(Locale.ROOT,
-                "%-16s %-28s %5d %16s %6s %14s%n", factionId, themeId, tally.ships, percent(mean(tally.vanillaWeaponLean)) + " -> "
+        themesByFaction.forEach((factionId, themes) -> themes.forEach((elitePlanId, tally) -> text.append(String.format(Locale.ROOT,
+                "%-16s %-28s %5d %16s %6s %14s%n", factionId, elitePlanId, tally.ships, percent(mean(tally.vanillaWeaponLean)) + " -> "
                         + percent(mean(tally.ourWeaponLean)), percent(mean(tally.ourNodeLean)),
                 String.format(Locale.ROOT, "%.0f -> %.0f", mean(tally.vanillaAnchor), mean(tally.ourAnchor))))));
         return text.toString();

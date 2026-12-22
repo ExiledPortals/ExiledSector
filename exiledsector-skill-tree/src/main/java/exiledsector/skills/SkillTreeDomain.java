@@ -38,7 +38,7 @@ import exiledsector.effects.NpcBonusScale;
 import exiledsector.effects.NpcFleetDialogListener;
 import exiledsector.effects.NpcFleetInflationListener;
 import exiledsector.effects.NpcFleetSweepScript;
-import exiledsector.effects.NpcFleetThemeListener;
+import exiledsector.effects.NpcEliteFleetListener;
 import exiledsector.effects.PhantomConflictWatch;
 import exiledsector.effects.PhantomHullMods;
 import exiledsector.effects.PlayerEngagementPipeline;
@@ -116,8 +116,8 @@ import exiledsector.skills.npc.scoring.NpcNodeTags;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.splash.NpcSplashes;
 import exiledsector.skills.npc.scoring.NpcSynergies;
-import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
-import exiledsector.skills.npc.theme.NpcFleetThemes;
+import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
 import exiledsector.skills.npc.weapon.NpcAxisTags;
 import exiledsector.skills.npc.weapon.NpcJobs;
 import exiledsector.skills.npc.weapon.NpcWeaponOverrides;
@@ -245,7 +245,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcNodeTags.load();
         NpcSynergies.load();
         NpcRoles.load();
-        NpcFleetThemes.load();
+        NpcElitePlans.load();
         NpcConvertedHangar.load();
         NpcEliteAuraTable.load();
         NpcLevelCaps.load();
@@ -307,7 +307,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public void onNewGame() {
-        NpcFleetThemeRoll.markThemedFromStart(Global.getSector());
+        NpcEliteFleets.markDecidedFromStart(Global.getSector());
         NpcFleetAudits.markAuditedFromStart(Global.getSector());
         NpcInflaterPlugin.register(Global.getSector());
     }
@@ -324,9 +324,9 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         NpcFleetSweepScript npcFleetSweep = new NpcFleetSweepScript();
         sector.addTransientScript(npcFleetSweep);
         sector.addTransientListener(new NpcFleetDialogListener(npcFleetSweep));
-        NpcFleetThemeRoll.markOlderFleetsUnthemed(sector);
+        NpcEliteFleets.markOlderFleetsDecided(sector);
         NpcFleetAudits.markOlderFleetsAudited(sector);
-        NpcFleetThemeListener.register(sector);
+        NpcEliteFleetListener.register(sector);
         NpcInflaterPlugin.register(sector);
         NpcInflaterAdoption.adoptAll(sector);
         sector.getListenerManager().addListener(new NpcFleetInflationListener(), true);

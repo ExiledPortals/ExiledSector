@@ -34,7 +34,7 @@ import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.splash.NpcSplashRates;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.tags.ShipProfile;
 
@@ -103,7 +103,7 @@ final class NpcWeaponStep {
         NpcFleetDoctrine doctrine = NpcFleetLeveller.doctrineOf(fleet);
         NpcBuildQuality buildQuality = NpcFleetLeveller.buildQualityOf(fleet);
         String factionId = FleetFactions.realFactionIdOf(fleet);
-        float strikecraftLean = NpcConvertedHangar.strikecraftLean(NpcFocus.ofFaction(factionId), NpcFleetThemeRecord.treeFocusOf(fleetMemory));
+        float strikecraftLean = NpcConvertedHangar.strikecraftLean(NpcFocus.ofFaction(factionId), NpcElitePlanRecord.treeFocusOf(fleetMemory));
         return new NpcWeaponStep(fleet, doctrine, NpcSymmetry.fleetAllowsAsymmetry(factionId, fleetType), buildQuality, strikecraftLean);
     }
 
@@ -125,8 +125,15 @@ final class NpcWeaponStep {
     }
 
     NpcKindredPalette kindredPalette(FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
-        boolean splashesForbidden = NpcSplashRates.forbids(NpcShipSplashes.fleetToSplash(fleet, buildQuality, fleetQuality, params));
-        return NpcKindredPalette.of(fleet, paletteFaction, params, splashesForbidden);
+        return NpcKindredPalette.of(fleet, paletteFaction, params, splashesForbidden(fleetQuality, params));
+    }
+
+    NpcPlanWeapons planWeapons(FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
+        return NpcPlanWeapons.of(NpcElitePlanRecord.planOf(fleet), paletteFaction, params, splashesForbidden(fleetQuality, params));
+    }
+
+    private boolean splashesForbidden(float fleetQuality, DefaultFleetInflaterParams params) {
+        return NpcSplashRates.forbids(NpcShipSplashes.fleetToSplash(fleet, buildQuality, fleetQuality, params));
     }
 
     void fitConvertedHangar(FleetMemberAPI member, ShipVariantAPI variant, List<AvailableFighter> fleetFighters, FactionAPI paletteFaction) {
@@ -184,7 +191,7 @@ final class NpcWeaponStep {
         Random convertedHangarRandom = NpcFleetLeveller.shipRandom(fleet, member, CONVERTED_HANGAR_SEED);
         boolean convertedHangar = slot == null ? NpcConvertedHangar.rolls(member, template, strikecraftLean, convertedHangarRandom)
                 : !slotSafetyOverrides && NpcConvertedHangar.rollsAt(slot.convertedHangarChance(), member, template, convertedHangarRandom);
-        NpcPaletteBiases.ShipToFit shipToFit = new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcFleetThemeRecord.themeOf(fleet),
+        NpcPaletteBiases.ShipToFit shipToFit = new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcElitePlanRecord.planOf(fleet),
                 slot, slotSafetyOverrides);
         return new ShipFit(member, template, NpcTemplateHullMods.of(template), NpcPaletteBiases.forShip(shipToFit),
                 NpcBurstLean.forShip(member, jobId, slot == null ? null : slot.spikeGroups()), asymmetric, convertedHangar,

@@ -12,7 +12,7 @@ import java.util.Set;
 final class NpcFleetAuditor {
 
     static final float EPSILON = 0.001f;
-    static final List<NpcAuditCheck> CHECKS = List.of(new NpcThemeRoleCheck(), new NpcDamageCoverageCheck(), new NpcPointDefenseCheck(),
+    static final List<NpcAuditCheck> CHECKS = List.of(new NpcElitePlanRoleCheck(), new NpcDamageCoverageCheck(), new NpcPointDefenseCheck(),
             new NpcAntiFighterCheck(), new NpcRangeBandCheck());
 
     private NpcFleetAuditor() {

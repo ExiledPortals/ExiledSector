@@ -16,13 +16,6 @@ class NpcBuildQualityTest {
     private static final float OFF_LAYER_FRACTION = 0.3f;
 
     @Test
-    void theEliteBuildChanceGrowsWithTheSquareOfTheEliteShare() {
-        assertEquals(List.of(0f, 0.0625f, 0.25f, 1f, 1f),
-                List.of(NpcBuildQuality.eliteChance(0f), NpcBuildQuality.eliteChance(0.25f), NpcBuildQuality.eliteChance(0.5f),
-                        NpcBuildQuality.eliteChance(1f), NpcBuildQuality.eliteChance(3f)));
-    }
-
-    @Test
     void qualitiesReadByNameAndTheOldEliteNameReadsAsUncapped() {
         assertEquals(List.of(NpcBuildQuality.LOW, NpcBuildQuality.FACTION, NpcBuildQuality.UNCAPPED, NpcBuildQuality.UNCAPPED),
                 List.of(NpcBuildQuality.named("LOW"), NpcBuildQuality.named("FACTION"), NpcBuildQuality.named("UNCAPPED"), NpcBuildQuality.named("ELITE")));

@@ -12,7 +12,7 @@ import java.util.List;
 final class NpcTestPlans {
 
     static final String GAZE = "gaze";
-    static final String HEGEMONY_DEFAULT = "hegemony_default";
+    static final String LINE = "line";
     private static final String ROLE_ROWS = "[{\"role\": \"artillery\", \"focus\": \"long_range:2\"}, {\"role\": \"bastion\", \"focus\": \"tank:2\"},"
             + " {\"role\": \"brawler\", \"focus\": \"close_range:2\"}]";
     private static final String JOB_ROWS = "[{\"job\": \"anchor\", \"burst\": \"0.25\"}, {\"job\": \"line\", \"burst\": \"0.25\"}]";
@@ -23,7 +23,7 @@ final class NpcTestPlans {
             + "{\"plan\": \"gaze\", \"slot\": \"line_holder\", \"hulls\": \"\", \"share\": \"rest\", \"main\": \"ballistic\", \"range\": \"mid\","
             + " \"role\": \"brawler\", \"job\": \"line\", \"pressure\": \"ballistic\", \"spike\": \"\", \"finisher\": \"ballistic\","
             + " \"safety_overrides\": \"1\"},"
-            + "{\"plan\": \"hegemony_default\", \"slot\": \"line\", \"share\": \"rest\", \"main\": \"ballistic\", \"range\": \"mid\","
+            + "{\"plan\": \"line\", \"slot\": \"line\", \"share\": \"rest\", \"main\": \"ballistic\", \"range\": \"mid\","
             + " \"role\": \"bastion\", \"job\": \"line\", \"pressure\": \"ballistic\", \"finisher\": \"ballistic\"}]";
 
     private NpcTestPlans() {

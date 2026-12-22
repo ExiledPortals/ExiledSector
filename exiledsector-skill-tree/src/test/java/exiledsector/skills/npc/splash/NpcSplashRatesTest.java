@@ -29,8 +29,8 @@ class NpcSplashRatesTest {
         NpcSplashRates.load();
     }
 
-    private static NpcSplashRates.Rate rate(String factionId, String fleetType, String themeId, NpcBuildQuality quality, float fleetQuality) {
-        return NpcSplashRates.of(new NpcSplashRates.FleetToSplash(factionId, fleetType, themeId, false, quality, fleetQuality, null));
+    private static NpcSplashRates.Rate rate(String factionId, String fleetType, String elitePlanId, NpcBuildQuality quality, float fleetQuality) {
+        return NpcSplashRates.of(new NpcSplashRates.FleetToSplash(factionId, fleetType, elitePlanId, false, quality, fleetQuality, null));
     }
 
     @Test

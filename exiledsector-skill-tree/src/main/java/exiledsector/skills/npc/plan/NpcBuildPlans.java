@@ -27,7 +27,6 @@ public final class NpcBuildPlans {
 
     public static final String DATA_PATH = "data/config/exiledSector/npc_build_plans.csv";
     public static final String PLAN_COLUMN = "plan";
-    public static final String DEFAULT_PLAN_SUFFIX = "_default";
     static final String SLOT_COLUMN = "slot";
     static final String HULLS_COLUMN = "hulls";
     static final String SHARE_COLUMN = "share";

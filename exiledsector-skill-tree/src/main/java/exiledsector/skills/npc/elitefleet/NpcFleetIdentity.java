@@ -1,11 +1,13 @@
-package exiledsector.skills.npc.theme;
+package exiledsector.skills.npc.elitefleet;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.FleetInflater;
 import com.fs.starfarer.api.campaign.listeners.FleetEventListener;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.econ.impl.LionsGuardHQ;
+import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import com.fs.starfarer.api.impl.campaign.fleets.PersonalFleetScript;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
@@ -18,6 +20,7 @@ import com.fs.starfarer.api.impl.campaign.intel.group.SindrianDiktatPunitiveExpe
 import com.fs.starfarer.api.impl.campaign.intel.group.TTMercenaryAttack;
 import com.fs.starfarer.api.impl.campaign.missions.hub.MissionFleetAutoDespawn;
 import exiledsector.loot.FleetDifficulties;
+import exiledsector.loot.FleetFactions;
 import exiledsector.skills.npc.level.NpcBounties;
 
 import java.util.List;
@@ -45,8 +48,15 @@ public final class NpcFleetIdentity {
         return List.of(SindrianDiktatHostileActivityFactor.RAIDER_FLEET, TriTachyonHostileActivityFactor.COMMERCE_RAIDER_FLEET);
     }
 
-    public static String themeFactionIdOf(CampaignFleetAPI fleet) {
-        return isLionsGuard(fleet) ? Factions.LIONS_GUARD : fleet.getFaction().getId();
+    public static String planFactionIdOf(CampaignFleetAPI fleet) {
+        if (isLionsGuard(fleet)) {
+            return Factions.LIONS_GUARD;
+        }
+        FleetInflater inflater = fleet.getInflater();
+        if (inflater != null && inflater.getParams() instanceof DefaultFleetInflaterParams params && params.factionId != null) {
+            return params.factionId;
+        }
+        return FleetFactions.realFactionIdOf(fleet);
     }
 
     static boolean isLionsGuard(CampaignFleetAPI fleet) {

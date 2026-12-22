@@ -17,7 +17,7 @@ import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -47,7 +47,7 @@ final class PipelineFleetReport {
         return new JSONObject().put("faction", options.factionId()).put("fleetType", options.fleetType()).put("fleetPoints", options.fleetPoints())
                 .put("seed", options.seed()).put("vanilla", options.vanilla()).put("asPlayerFleet", options.asPlayerFleet())
                 .put("level", options.level() == null ? "game rule" : String.valueOf(options.level())).put("fleetName", npcFleet.getName())
-                .put("quality", qualityOf(fleetMemory)).put("theme", themeOf(fleetMemory)).put("members", memberData);
+                .put("quality", qualityOf(fleetMemory)).put("elitePlan", elitePlanOf(fleetMemory)).put("members", memberData);
     }
 
     static JSONObject member(CampaignFleetAPI npcFleet, FleetMemberAPI member, int index) throws JSONException {
@@ -55,7 +55,7 @@ final class PipelineFleetReport {
         ShipVariantAPI variant = member.getVariant();
         JSONObject memberJson = new JSONObject().put("index", index).put("name", member.getShipName()).put("hull", member.getHullId())
                 .put("variant", variant.getHullVariantId()).put("flagship", member == npcFleet.getFlagship())
-                .put("job", textOrNone(NpcShipJobs.stored(fleetMemory, member))).put("quality", qualityOf(fleetMemory)).put("theme", themeOf(fleetMemory));
+                .put("job", textOrNone(NpcShipJobs.stored(fleetMemory, member))).put("quality", qualityOf(fleetMemory)).put("elitePlan", elitePlanOf(fleetMemory));
         JSONObject fit = ShipFitSnapshot.of(variant).toJson();
         for (String key : JSONObject.getNames(fit)) {
             memberJson.put(key, fit.get(key));
@@ -160,8 +160,8 @@ final class PipelineFleetReport {
         return textOrNone(fleetMemory.getString(NpcBuildQuality.MEMORY_KEY));
     }
 
-    private static String themeOf(MemoryAPI fleetMemory) {
-        return textOrNone(NpcFleetThemeRecord.themeIdOf(fleetMemory));
+    private static String elitePlanOf(MemoryAPI fleetMemory) {
+        return textOrNone(NpcElitePlanRecord.planIdOf(fleetMemory));
     }
 
     private static String textOrNone(String text) {

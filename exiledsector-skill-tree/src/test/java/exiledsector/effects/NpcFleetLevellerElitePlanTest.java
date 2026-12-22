@@ -6,8 +6,8 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.Seeds;
 import exiledsector.skills.npc.level.NpcLevelLimit;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
-import exiledsector.skills.npc.theme.TestFleetThemes;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
+import exiledsector.skills.npc.elitefleet.TestElitePlans;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
@@ -25,26 +25,26 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-class NpcFleetLevellerThemeTest {
+class NpcFleetLevellerElitePlanTest {
 
     private static final int FLEETS = 20;
-    private static final String SCREEN_THEME = "screen";
+    private static final String SCREEN_PLAN = "screen";
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
 
     @BeforeEach
     void setUp() throws Exception {
-        TestFleetThemes.load(game.settings(), new JSONArray("[{\"theme\": \"screen\", \"factions\": \"hegemony:1\", \"fleet_types\": \"patrolLarge:1\","
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"screen\", \"factions\": \"hegemony:1\","
                 + " \"roles\": \"support:10000\"}]"));
     }
 
     @Test
-    void theFleetThemeLeansTheDoctrineTheLevellerRolls() {
+    void theElitePlanLeansTheDoctrineTheLevellerRolls() {
         for (int index = 0; index < FLEETS; index++) {
-            CampaignFleetAPI fleet = TestFleetThemes.spawnedFleet(game, "hegemony", TestFleetThemes.PATROL_LARGE, "fleet_" + index);
-            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, Long.toString(index, Character.MAX_RADIX));
-            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, SCREEN_THEME);
+            CampaignFleetAPI fleet = TestElitePlans.spawnedFleet(game, "hegemony", TestElitePlans.PATROL_LARGE, "fleet_" + index);
+            fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, Long.toString(index, Character.MAX_RADIX));
+            fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, SCREEN_PLAN);
 
             NpcFleetLeveller.FleetLevelContext context = NpcFleetLeveller.FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED);
 
@@ -53,17 +53,17 @@ class NpcFleetLevellerThemeTest {
     }
 
     @Test
-    void aFleetLevelledBeforeTheSpawnListenerReachesItRollsItsThemeFirst() {
-        CampaignFleetAPI fleet = TestFleetThemes.spawnedFleet(game, "hegemony", TestFleetThemes.PATROL_LARGE, "fleet_from_an_old_save");
+    void aFleetLevelledBeforeTheSpawnListenerReachesItDecidesItsPlanFirst() {
+        CampaignFleetAPI fleet = TestElitePlans.spawnedFleet(game, "hegemony", TestElitePlans.PATROL_LARGE, "fleet_from_an_old_save");
 
         NpcFleetLeveller.FleetLevelContext.of(fleet, NpcLevelLimit.UNCAPPED);
 
-        assertTrue(NpcFleetThemeRecord.isRolled(fleet.getMemoryWithoutUpdate()));
+        assertTrue(NpcElitePlanRecord.isRolled(fleet.getMemoryWithoutUpdate()));
     }
 
     @Test
     void fleetsSharingARouteSeedRollTheSameDoctrineWhateverTheirIds() throws Exception {
-        TestFleetThemes.load(game.settings(), new JSONArray("[{\"theme\": \"plain\", \"factions\": \"hegemony:1\", \"fleet_types\": \"patrolLarge:1\","
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"plain\", \"factions\": \"hegemony:1\","
                 + " \"roles\": \"brawler:1\"}]"));
         Set<String> rolledDoctrines = new HashSet<>();
         for (int index = 0; index < FLEETS; index++) {
@@ -118,16 +118,16 @@ class NpcFleetLevellerThemeTest {
                 TestMember.member(memberIdPrefix + "_4").shipName("HSS Lantern").hullId("wolf").hullSize(HullSize.FRIGATE).build()).build();
         when(fleet.getId()).thenReturn(fleetId);
         if (routeSeed != null) {
-            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, routeSeed);
-            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, SCREEN_THEME);
+            fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, routeSeed);
+            fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, SCREEN_PLAN);
         }
         return fleet;
     }
 
     private CampaignFleetAPI routeFleet(String fleetId, String routeSeed) {
-        CampaignFleetAPI fleet = TestFleetThemes.spawnedFleet(game, "hegemony", TestFleetThemes.PATROL_LARGE, fleetId);
-        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, routeSeed);
-        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, "plain");
+        CampaignFleetAPI fleet = TestElitePlans.spawnedFleet(game, "hegemony", TestElitePlans.PATROL_LARGE, fleetId);
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, routeSeed);
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, "plain");
         return fleet;
     }
 

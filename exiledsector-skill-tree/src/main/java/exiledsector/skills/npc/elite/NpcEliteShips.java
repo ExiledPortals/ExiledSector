@@ -25,7 +25,7 @@ import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
 
@@ -117,7 +117,7 @@ public final class NpcEliteShips {
             }
         }
         Map<String, Float> auraWeights = availableAuras(NpcEliteAuraTable.weightsFor(doctrine.doctrineRoleId(),
-                NpcFleetThemeRecord.themeIdOf(fleetMemory)));
+                NpcElitePlanRecord.planIdOf(fleetMemory)));
         FleetMemberAPI flagship = fleet.getFlagship();
         boolean capitalLed = flagship != null && flagship.getHullSpec() != null && flagship.getHullSpec().getHullSize() == HullSize.CAPITAL_SHIP;
         Picks picks = pick(candidates, capitalLed ? CAPITAL_LED_AURA_SHIPS : AURA_SHIPS, auraWeights, AURA_ITEM_RESERVATION,

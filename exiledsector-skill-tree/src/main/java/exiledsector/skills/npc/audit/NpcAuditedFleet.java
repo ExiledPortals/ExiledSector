@@ -15,8 +15,8 @@ import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
@@ -41,15 +41,15 @@ public record NpcAuditedFleet(List<NpcAuditShip> ships, List<String> neededRoleI
                 ships.add(shipOf(fleetMemory, member, recordsByMemberId.get(member.getId()), refittable.test(member)));
             }
         }
-        NpcFleetTheme theme = NpcFleetThemeRecord.themeOf(fleetMemory);
-        return new NpcAuditedFleet(ships, neededRoleIds(theme == null ? Map.of() : theme.roleWeights(), ships));
+        NpcElitePlan elitePlan = NpcElitePlanRecord.planOf(fleetMemory);
+        return new NpcAuditedFleet(ships, neededRoleIds(elitePlan == null ? Map.of() : elitePlan.roleWeights(), ships));
     }
 
-    static List<String> neededRoleIds(Map<String, Float> themeRoleWeights, List<NpcAuditShip> ships) {
+    static List<String> neededRoleIds(Map<String, Float> planRoleWeights, List<NpcAuditShip> ships) {
         List<Map.Entry<String, Float>> neededRoles = new ArrayList<>();
-        for (Map.Entry<String, Float> roleWeight : themeRoleWeights.entrySet()) {
+        for (Map.Entry<String, Float> roleWeight : planRoleWeights.entrySet()) {
             String roleId = roleWeight.getKey();
-            if (roleWeight.getValue() >= NpcThemeRoleCheck.NEEDED_ROLE_WEIGHT && ships.stream().anyMatch(ship -> ship.fitFor(roleId) > 0f)) {
+            if (roleWeight.getValue() >= NpcElitePlanRoleCheck.NEEDED_ROLE_WEIGHT && ships.stream().anyMatch(ship -> ship.fitFor(roleId) > 0f)) {
                 neededRoles.add(roleWeight);
             }
         }

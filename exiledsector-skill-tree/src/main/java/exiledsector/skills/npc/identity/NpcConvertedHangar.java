@@ -82,8 +82,8 @@ public final class NpcConvertedHangar {
         return hullSize == null ? HullSizeRule.NONE : RULES_BY_HULL_SIZE.get().getOrDefault(hullSize, HullSizeRule.NONE);
     }
 
-    public static float strikecraftLean(Map<String, Float> factionFocus, Map<String, Float> themeFocus) {
-        return Math.max(factionFocus.getOrDefault(STRIKECRAFT_TAG, NO_LEAN), themeFocus.getOrDefault(STRIKECRAFT_TAG, NO_LEAN));
+    public static float strikecraftLean(Map<String, Float> factionFocus, Map<String, Float> elitePlanFocus) {
+        return Math.max(factionFocus.getOrDefault(STRIKECRAFT_TAG, NO_LEAN), elitePlanFocus.getOrDefault(STRIKECRAFT_TAG, NO_LEAN));
     }
 
     public static float chance(HullSize hullSize, float strikecraftLean) {

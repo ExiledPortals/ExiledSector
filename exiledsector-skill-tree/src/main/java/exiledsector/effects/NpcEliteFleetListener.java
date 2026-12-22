@@ -6,21 +6,21 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.level.NpcTreeConfig;
-import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
+import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class NpcFleetThemeListener extends BaseCampaignEventListener implements EveryFrameScript {
+public class NpcEliteFleetListener extends BaseCampaignEventListener implements EveryFrameScript {
 
     private final List<CampaignFleetAPI> spawnedFleets = new ArrayList<>();
 
-    public NpcFleetThemeListener() {
+    public NpcEliteFleetListener() {
         super(false);
     }
 
     public static void register(SectorAPI sector) {
-        NpcFleetThemeListener listener = new NpcFleetThemeListener();
+        NpcEliteFleetListener listener = new NpcEliteFleetListener();
         sector.addTransientListener(listener);
         sector.addTransientScript(listener);
     }
@@ -44,7 +44,7 @@ public class NpcFleetThemeListener extends BaseCampaignEventListener implements 
         }
         for (CampaignFleetAPI fleet : settled) {
             if (fleet.isAlive() && fleet.getContainingLocation() != null) {
-                NpcFleetThemeRoll.rollAndName(fleet);
+                NpcEliteFleets.decide(fleet);
                 NpcEliteShips.pickAtSpawn(fleet);
             }
         }

@@ -8,7 +8,7 @@ import exiledsector.TestCsv;
 import exiledsector.skills.npc.identity.NpcBuildIdentity.Frame;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.role.NpcRoles;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
@@ -116,7 +116,7 @@ class NpcShipJobsTest {
         }
         CampaignFleetAPI fleet = TestFleet.fleet().faction("hegemony").members(members.toArray(FleetMemberAPI[]::new)).build();
         when(fleet.getId()).thenReturn("fleet_" + memberIdPrefix);
-        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, "route7");
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, "route7");
         return fleet;
     }
 

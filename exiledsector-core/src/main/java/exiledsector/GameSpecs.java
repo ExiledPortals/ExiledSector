@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 
 public final class GameSpecs {
 
@@ -18,6 +19,18 @@ public final class GameSpecs {
         try {
             return settings.getHullSpec(hullId);
         } catch (RuntimeException missingHull) {
+            return null;
+        }
+    }
+
+    public static WeaponSpecAPI weaponOrNull(String weaponId) {
+        SettingsAPI settings = Global.getSettings();
+        if (weaponId == null || settings == null) {
+            return null;
+        }
+        try {
+            return settings.getWeaponSpec(weaponId);
+        } catch (RuntimeException missingWeapon) {
             return null;
         }
     }

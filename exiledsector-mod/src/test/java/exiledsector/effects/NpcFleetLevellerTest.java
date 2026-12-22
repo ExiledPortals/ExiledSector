@@ -53,7 +53,7 @@ import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.testkit.TestFleet;
@@ -728,7 +728,7 @@ class NpcFleetLevellerTest {
                 .variant(statefulVariant(new LinkedHashSet<>(), new ArrayList<>())).build();
         CampaignFleetAPI fleet = fleet(fleetId, List.of(officered), location, new Vector2f(100f, 0f));
         when(fleet.getFaction().getId()).thenReturn("hegemony");
-        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, routeSeed);
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, routeSeed);
         return fleet;
     }
 
@@ -924,7 +924,7 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void chartFleetsRollTheirTiersFixedLevelsWhateverThePlayerFleetIs() {
+    void chartFleetsRollTheirTiersFixedLevelsWhateverThePlayerFleetIsAndBossesGrowThemTowardAnEliteTree() {
         String previous = "armor_1";
         for (int i = 0; i < 60; i++) {
             String id = "chain_" + i;
@@ -940,10 +940,11 @@ class NpcFleetLevellerTest {
         ChartTier firstTier = ChartTiers.forTier(1);
         assertTrue(tierOne >= firstTier.levelMin() && tierOne <= firstTier.levelMax(), "tier 1 rolled level " + tierOne);
         assertTrue(tierFifteen >= ChartTiers.forTier(15).levelMin() && tierFifteen <= ShipLevelConfig.DEFAULT_MAX_LEVEL, "tier 15 rolled level " + tierFifteen);
-        assertEquals(tierFifteen + 1, tierFifteenBoss);
+        assertTrue(tierFifteenBoss > tierFifteen + 1, "tier 15 boss rolled level " + tierFifteenBoss + " against " + tierFifteen);
         game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
+        int cappedBoss = levelForChartTier(15, true);
         assertEquals(20, levelForChartTier(15, false));
-        assertEquals(21, levelForChartTier(15, true));
+        assertTrue(cappedBoss >= 21 && cappedBoss <= NpcElite.nodeCap(ShipLevelConfig.maxAllocatedNodesBesidesRoot(), 1f), "capped boss level " + cappedBoss);
     }
 
     private void registerLongChain() {

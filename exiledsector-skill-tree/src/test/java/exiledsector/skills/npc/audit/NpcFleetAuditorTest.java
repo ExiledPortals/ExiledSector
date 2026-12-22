@@ -245,21 +245,21 @@ class NpcFleetAuditorTest {
     }
 
     @Test
-    void aMissingThemeRoleGoesToAShipThatFitsItButNeverTakesTheOnlyHolderOfAnotherNeededRole() {
+    void aMissingPlanRoleGoesToAShipThatFitsItButNeverTakesTheOnlyHolderOfAnotherNeededRole() {
         Map<String, Float> fitsBoth = Map.of(BRAWLER, 1f, ARTILLERY, 1f);
         NpcAuditedFleet noArtillery = fleet(List.of(ARTILLERY, BRAWLER),
                 ship("flag").flagship().role("line_holder").fits(fitsBoth),
                 ship("lone_brawler").fits(fitsBoth),
                 ship("brawler_two").role("striker").fits(Map.of(ARTILLERY, 0.5f)));
 
-        assertEquals(List.of(ARTILLERY), NpcThemeRoleCheck.missingRoleIds(noArtillery));
+        assertEquals(List.of(ARTILLERY), NpcElitePlanRoleCheck.missingRoleIds(noArtillery));
         for (long seed = 1L; seed <= 20L; seed++) {
-            assertEquals(List.of(NpcAuditRepair.role("brawler_two", ARTILLERY)), new NpcThemeRoleCheck().repairsFor(noArtillery, new Random(seed)));
+            assertEquals(List.of(NpcAuditRepair.role("brawler_two", ARTILLERY)), new NpcElitePlanRoleCheck().repairsFor(noArtillery, new Random(seed)));
         }
     }
 
     @Test
-    void neededRolesAreThemeRolesWeightedAtLeastTwiceThatSomeShipCanFill() {
+    void neededRolesArePlanRolesWeightedAtLeastTwiceThatSomeShipCanFill() {
         List<NpcAuditShip> ships = List.of(ship("a").fits(Map.of(ARTILLERY, 1f)).build());
 
         assertEquals(List.of(ARTILLERY), NpcAuditedFleet.neededRoleIds(Map.of(ARTILLERY, 2.5f, BRAWLER, 3f, "striker", 1.5f), ships));

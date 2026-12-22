@@ -5,7 +5,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.plan.NpcPlanSlot;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,15 +15,15 @@ public final class NpcPaletteBiases {
     private NpcPaletteBiases() {
     }
 
-    public record ShipToFit(FleetMemberAPI member, ShipVariantAPI template, String jobId, NpcBuildQuality quality, NpcFleetTheme theme,
+    public record ShipToFit(FleetMemberAPI member, ShipVariantAPI template, String jobId, NpcBuildQuality quality, NpcElitePlan elitePlan,
                             NpcPlanSlot slot, boolean slotSafetyOverrides) {
 
         public ShipToFit {
             quality = quality == null ? NpcBuildQuality.FACTION : quality;
         }
 
-        public ShipToFit(FleetMemberAPI member, ShipVariantAPI template, String jobId, NpcBuildQuality quality, NpcFleetTheme theme) {
-            this(member, template, jobId, quality, theme, null, false);
+        public ShipToFit(FleetMemberAPI member, ShipVariantAPI template, String jobId, NpcBuildQuality quality, NpcElitePlan elitePlan) {
+            this(member, template, jobId, quality, elitePlan, null, false);
         }
 
         public boolean safetyOverridesBuild() {
@@ -45,9 +45,13 @@ public final class NpcPaletteBiases {
         if (focusLean != null) {
             biases.add(focusLean);
         }
-        NpcThemeLean themeLean = NpcThemeLean.of(shipToFit.theme());
-        if (themeLean != null) {
-            biases.add(themeLean);
+        NpcElitePlanLean planLean = NpcElitePlanLean.of(shipToFit.elitePlan());
+        if (planLean != null) {
+            biases.add(planLean);
+        }
+        NpcPlanWeaponLean weaponLean = NpcPlanWeaponLean.of(shipToFit.elitePlan());
+        if (weaponLean != null) {
+            biases.add(weaponLean);
         }
         return biases;
     }

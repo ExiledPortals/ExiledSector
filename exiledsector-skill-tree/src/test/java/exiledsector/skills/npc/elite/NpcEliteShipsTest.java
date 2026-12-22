@@ -13,8 +13,8 @@ import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeRecords;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
-import exiledsector.skills.npc.theme.TestFleetThemes;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
+import exiledsector.skills.npc.elitefleet.TestElitePlans;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
@@ -63,7 +63,7 @@ class NpcEliteShipsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        TestFleetThemes.load(game.settings(), new JSONArray());
+        TestElitePlans.load(game.settings(), new JSONArray());
         TestLevelCaps.load(game.settings(), ProjectFiles.csvRows(ExiledSector.configPath("npc_levels.csv")));
         TestCsv.serve(game.settings(), NpcEliteAuraTable.SOURCE_COLUMN, NpcEliteAuraTable.DATA_PATH, new JSONArray(
                 "[{\"source\": \"default\", \"auras\": \"unique_discipline:1; unique_clarity:1; unique_haste:1; unique_missing:5\"}]"));
@@ -239,7 +239,7 @@ class NpcEliteShipsTest {
         CampaignFleetAPI fleet = TestFleet.fleet().faction(factionId).members(members.toArray(FleetMemberAPI[]::new)).build();
         when(fleet.getId()).thenReturn(fleetId);
         when(fleet.getFlagship()).thenReturn(members.get(0));
-        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, "route7");
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, "route7");
         return fleet;
     }
 

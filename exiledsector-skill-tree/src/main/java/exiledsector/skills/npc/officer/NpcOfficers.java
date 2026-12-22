@@ -21,9 +21,9 @@ import exiledsector.skills.npc.plan.NpcPlanSlot;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
-import exiledsector.skills.npc.theme.NpcFleetIdentity;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcFleetIdentity;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.List;
@@ -104,15 +104,15 @@ public final class NpcOfficers {
         if (!Objects.equals(personality, ownPersonality)) {
             captain.setPersonality(personality);
         }
-        NpcFleetTheme theme = NpcFleetThemeRecord.themeOf(fleetMemory);
+        NpcElitePlan elitePlan = NpcElitePlanRecord.planOf(fleetMemory);
         FactionDoctrineAPI doctrine = doctrineOf(fleet, member);
         NpcPlanSlot slot = NpcShipSlot.of(member);
-        Map<String, Float> fleetSkillWeights = slot != null ? slot.officerSkills() : theme == null ? Map.of() : theme.officerSkills();
+        Map<String, Float> fleetSkillWeights = slot != null ? slot.officerSkills() : elitePlan == null ? Map.of() : elitePlan.officerSkills();
         NpcOfficerBuild officerBuild = NpcOfficerBuild.of(fit, roleOf(fit.roleId()), NpcShipJobs.stored(fleetMemory, member), ShipProfile.of(member),
                 fleetSkillWeights, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()));
         NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetLeveller.shipRandom(fleet, member, OFFICER_SEED));
         if (captain == fleet.getCommander()) {
-            NpcCommanderSkills.lean(captain.getStats(), theme, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),
+            NpcCommanderSkills.lean(captain.getStats(), elitePlan, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),
                     NpcFleetLeveller.shipRandom(fleet, member, COMMANDER_SEED));
         }
     }
