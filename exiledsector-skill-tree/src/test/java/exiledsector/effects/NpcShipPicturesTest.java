@@ -1,13 +1,19 @@
 package exiledsector.effects;
 
 import exiledsector.skills.npc.combat.VanillaCombatData;
+import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.weapon.VanillaWeaponData;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -19,16 +25,22 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class NpcShipPicturesTest {
 
+    private static VanillaCombatData combatData;
     private static NpcShipPictures pictures;
+
+    @TempDir
+    Path modFolder;
 
     @BeforeAll
     static void loadVanillaData() throws Exception {
         assumeTrue(VanillaWeaponData.available(), "no vanilla game data");
-        pictures = new NpcShipPictures(VanillaCombatData.load());
+        combatData = VanillaCombatData.load();
+        pictures = new NpcShipPictures(combatData);
     }
 
     @AfterAll
     static void releaseVanillaData() {
+        combatData = null;
         pictures = null;
     }
 
@@ -88,6 +100,40 @@ class NpcShipPicturesTest {
         assertEquals("COMPOSITE", slot(skin, "WS 021").getString("type"));
         assertEquals("tpc", slot(skin, "WS 017").getJSONObject("weapon").getString("id"));
         assertNull(pictures.pictureOf("no_such_hull", Map.of(), List.of()));
+    }
+
+    @Test
+    void aModdedHullAndAModdedSkinOfAVanillaHullDrawFromTheModsShipSkinWeaponAndProjectileFiles() throws Exception {
+        write(modFolder.resolve("hulls/mod_frigate.ship"), "{\"hullId\": \"mod_frigate\", \"spriteName\": \"graphics/mod/ships/mod_frigate.png\", \"width\": 40,"
+                + " \"height\": 50, \"center\": [20, 25], \"weaponSlots\": [{\"id\": \"WS 001\", \"locations\": [10, 0], \"angle\": 0, \"arc\": 10,"
+                + " \"type\": \"MISSILE\", \"size\": \"SMALL\", \"mount\": \"TURRET\"}]}");
+        write(modFolder.resolve("hulls/skins/eagle_mod.skin"), "{\"baseHullId\": \"eagle\", \"skinHullId\": \"eagle_mod\","
+                + " \"spriteName\": \"graphics/mod/ships/eagle_mod.png\"}");
+        write(modFolder.resolve("weapons/mod_rack.wpn"), "{\"id\": \"mod_rack\", \"specClass\": \"missile\", \"type\": \"MISSILE\", \"size\": \"SMALL\","
+                + " \"turretSprite\": \"graphics/mod/weapons/mod_rack.png\", \"renderHints\": [\"RENDER_LOADED_MISSILES\"], \"projectileSpecId\": \"mod_shell\"}");
+        write(modFolder.resolve("weapons/proj/mod_shell.proj"), "{\"sprite\": \"graphics/mod/missiles/mod_shell.png\", \"size\": [4, 8], \"center\": [2, 4]}");
+        GameContent contentBefore = GameContent.current();
+        GameContent.use(GameContent.withMods(List.of(new GameContent.Source("mod", modFolder))));
+        try {
+            NpcShipPictures moddedPictures = new NpcShipPictures(combatData);
+
+            JSONObject frigate = moddedPictures.pictureOf("mod_frigate", Map.of("WS 001", "mod_rack"), List.of());
+            JSONObject skin = moddedPictures.pictureOf("eagle_mod", Map.of(), List.of());
+
+            assertEquals("graphics/mod/ships/mod_frigate.png", frigate.getJSONObject("hull").getString("sprite"));
+            JSONObject rack = slot(frigate, "WS 001").getJSONObject("weapon");
+            assertEquals("graphics/mod/weapons/mod_rack.png", rack.getString("turretSprite"));
+            assertEquals("graphics/mod/missiles/mod_shell.png", rack.getJSONObject("loadedMissile").getString("sprite"));
+            assertEquals("graphics/mod/ships/eagle_mod.png", skin.getJSONObject("hull").getString("sprite"));
+            assertEquals(34, slot(skin, "WS 009").getDouble("x"), 0.001);
+        } finally {
+            GameContent.use(contentBefore);
+        }
+    }
+
+    private static void write(Path file, String text) throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text, StandardCharsets.UTF_8);
     }
 
     private static JSONObject slot(JSONObject picture, String slotId) throws Exception {

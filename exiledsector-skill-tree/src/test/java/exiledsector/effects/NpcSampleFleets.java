@@ -13,7 +13,9 @@ import exiledsector.skills.npc.combat.VanillaCombatData;
 import exiledsector.skills.npc.combat.VanillaNames;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
+import exiledsector.skills.npc.inflate.VanillaShipData;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcPlanHull;
@@ -28,9 +30,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.TreeMap;
 
 public final class NpcSampleFleets implements AutoCloseable {
@@ -49,11 +54,15 @@ public final class NpcSampleFleets implements AutoCloseable {
     private final NpcPaperFleets fleets;
     private final VanillaNames names;
     private final NpcShipPictures pictures;
+    private final Map<String, String> modNamesById;
+    private final Map<String, String> modIdsByHull;
 
-    private NpcSampleFleets(NpcPaperFleets fleets, VanillaCombatData combatData) throws Exception {
+    private NpcSampleFleets(NpcPaperFleets fleets, VanillaCombatData combatData, Map<String, String> modNamesById) throws Exception {
         this.fleets = fleets;
         this.names = VanillaNames.load(combatData);
         this.pictures = new NpcShipPictures(combatData);
+        this.modNamesById = Map.copyOf(modNamesById);
+        this.modIdsByHull = modIdsByHull(GameContent.current());
     }
 
     public static boolean available() {
@@ -61,14 +70,44 @@ public final class NpcSampleFleets implements AutoCloseable {
     }
 
     public static NpcSampleFleets open() throws Exception {
+        return open(Map.of());
+    }
+
+    public static NpcSampleFleets open(Map<String, String> modNamesById) throws Exception {
         NpcPaperFleets fleets = NpcPaperFleets.open();
         try {
             fleets.registerAllStockVariants();
-            return new NpcSampleFleets(fleets, VanillaCombatData.load());
+            return new NpcSampleFleets(fleets, VanillaCombatData.load(), modNamesById);
         } catch (Exception | Error e) {
             fleets.close();
             throw e;
         }
+    }
+
+    private static Map<String, String> modIdsByHull(GameContent content) {
+        Map<String, String> modIdsByHull = new HashMap<>();
+        for (Map<String, String> row : content.csvRows(VanillaShipData.SHIP_DATA_PATH)) {
+            if (!GameContent.VANILLA_SOURCE_ID.equals(GameContent.sourceOf(row))) {
+                modIdsByHull.put(row.getOrDefault("id", "").trim(), GameContent.sourceOf(row));
+            }
+        }
+        return modIdsByHull;
+    }
+
+    public JSONArray moddedFactions() throws JSONException {
+        Set<String> vanillaFactionIds = new HashSet<>();
+        GameContent.vanilla().factions().forEach(faction -> vanillaFactionIds.add(faction.optString("id")));
+        List<String> moddedFactionIds = fleets.candidateCounts().entrySet().stream()
+                .filter(factionCount -> factionCount.getValue() > 0 && !vanillaFactionIds.contains(factionCount.getKey())).map(Map.Entry::getKey).toList();
+        JSONArray factions = new JSONArray();
+        for (String factionId : moddedFactionIds.stream().sorted(Comparator.comparing(this::factionName, String.CASE_INSENSITIVE_ORDER)).toList()) {
+            factions.put(new JSONObject().put("id", factionId).put("name", factionName(factionId)));
+        }
+        return factions;
+    }
+
+    private String factionName(String factionId) {
+        return names.factionNames().getOrDefault(factionId, factionId);
     }
 
     public JSONObject fleet(Request request) throws Exception {
@@ -170,7 +209,7 @@ public final class NpcSampleFleets implements AutoCloseable {
         ShipHullSpecAPI hullSpec = fleets.hullSpec(ship.hullId());
         NpcPlanFacts facts = ordnance.plan();
         NpcWeaponFamily dominant = facts.plan().dominant();
-        return new JSONObject()
+        JSONObject shipJson = new JSONObject()
                 .put("name", ship.name())
                 .put("hullId", ship.hullId())
                 .put("hullName", names.hullName(ship.hullId()))
@@ -197,6 +236,21 @@ public final class NpcSampleFleets implements AutoCloseable {
                 .put("slot", slot == null ? JSONObject.NULL : slot.id())
                 .put("slotScore", slot == null ? 0d : rounded(NpcPlanSlotAssignment.score(slot, NpcPlanHull.of(hullSpec))))
                 .put("matchesSlot", slot != null && dominant == slot.mainGroup());
+        putModName(shipJson, modIdsByHull.get(ship.hullId()));
+        if (facts.weapons().stream().anyMatch(weapon -> scriptedModWeapon(weapon.id()))) {
+            shipJson.put("scriptedWeapons", true);
+        }
+        return shipJson;
+    }
+
+    private void putModName(JSONObject json, String modId) throws JSONException {
+        if (modId != null) {
+            json.put("mod", modNamesById.getOrDefault(modId, modId));
+        }
+    }
+
+    private boolean scriptedModWeapon(String weaponId) {
+        return fleets.fromMod(weaponId) && fleets.scripted(weaponId);
     }
 
     private static boolean runsSafetyOverrides(NpcPaperFleets.ShipOrdnance ordnance) {
@@ -209,8 +263,13 @@ public final class NpcSampleFleets implements AutoCloseable {
         List<PaperWeapon> ordered = weapons.stream().sorted(Comparator.comparing((PaperWeapon weapon) -> NpcOffence.counts(weapon) ? 0 : 1)
                 .thenComparing(weapon -> NpcOffence.familyOf(weapon).ordinal()).thenComparing(PaperWeapon::id)).toList();
         for (PaperWeapon weapon : ordered) {
-            weaponsJson.put(new JSONObject().put("id", weapon.id()).put("name", names.weaponName(weapon.id())).put("range", Math.round(weapon.range()))
-                    .put("group", NpcOffence.familyOf(weapon).tag()).put("pointDefense", !NpcOffence.counts(weapon)));
+            JSONObject weaponJson = new JSONObject().put("id", weapon.id()).put("name", names.weaponName(weapon.id())).put("range", Math.round(weapon.range()))
+                    .put("group", NpcOffence.familyOf(weapon).tag()).put("pointDefense", !NpcOffence.counts(weapon));
+            putModName(weaponJson, fleets.sourceModOf(weapon.id()));
+            if (scriptedModWeapon(weapon.id())) {
+                weaponJson.put("scripted", true);
+            }
+            weaponsJson.put(weaponJson);
         }
         return weaponsJson;
     }
