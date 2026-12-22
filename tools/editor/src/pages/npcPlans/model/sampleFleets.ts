@@ -1,8 +1,6 @@
 import { SERVER_HINT } from '../../../api/client.ts';
 import type { ShipPicture } from './shipPicture.ts';
 
-export const QUALITIES = ['LOW', 'FACTION', 'ELITE'] as const;
-export type Quality = (typeof QUALITIES)[number];
 export const SAMPLE_CONTENTS = ['vanilla', 'modded'] as const;
 export type SampleContent = (typeof SAMPLE_CONTENTS)[number];
 export const DEFAULT_FLEET_POINTS = 150;
@@ -79,9 +77,9 @@ export interface SampleFleet {
 }
 
 export interface SampleFleetResult {
-  themeId: string | null;
-  ours: SampleFleet;
-  twin: SampleFleet;
+  elitePlanId: string | null;
+  elite: SampleFleet;
+  plain: SampleFleet;
   millis: number;
   content: SampleContent;
 }
@@ -110,7 +108,6 @@ export interface SampleSettings {
   content: SampleContent;
   faction: string;
   fleetType: string;
-  quality: Quality;
   level: number | null;
   seed: number;
 }
@@ -135,7 +132,6 @@ function requestOf(planId: string, settings: SampleSettings) {
     plan: planId,
     faction: settings.faction,
     fleetType: settings.fleetType,
-    quality: settings.quality,
     level: settings.level,
     seed: settings.seed,
   };
@@ -165,7 +161,7 @@ function withContent<TResult>(answer: SampleAnswer<TResult>, content: SampleCont
 export async function fetchSampleFleet(planId: string, settings: SampleSettings, fleetPoints: number): Promise<SampleAnswer<SampleFleetResult>> {
   const answer = await describeRequest<Omit<SampleFleetResult, 'content'>>(
     { sampleFleet: { ...requestOf(planId, settings), fleetPoints } },
-    (response) => 'ours' in response && 'twin' in response,
+    (response) => 'elite' in response && 'plain' in response,
   );
   return withContent(answer, settings.content);
 }

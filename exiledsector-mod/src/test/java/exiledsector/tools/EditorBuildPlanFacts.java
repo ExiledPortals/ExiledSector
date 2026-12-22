@@ -110,7 +110,9 @@ final class EditorBuildPlanFacts {
         knownHullIds.retainAll(gameFacts.hullsById().keySet());
         Set<String> knownWeaponIds = gameFacts.knownTo(gameFacts.knownWeaponIds(), factionIds);
         Set<String> knownWingIds = gameFacts.knownTo(gameFacts.knownWingIds(), factionIds);
+        List<String> weightedWeaponIds = VanillaWeaponData.strings(plan.optJSONArray("weapons"));
         listedIds.hullIds().addAll(knownHullIds);
+        listedIds.weaponIds().addAll(weightedWeaponIds);
         JSONObject slots = new JSONObject();
         JSONArray requestedSlots = plan.optJSONArray("slots");
         for (int slotIndex = 0; requestedSlots != null && slotIndex < requestedSlots.length(); slotIndex++) {
@@ -129,7 +131,8 @@ final class EditorBuildPlanFacts {
             }
             slots.put(slot.optString("id"), new JSONObject().put("hulls", new JSONArray(qualifyingHullIds)).put("groups", idsByGroup));
         }
-        return new JSONObject().put("knownHulls", new JSONArray(knownHullIds)).put("slots", slots);
+        List<String> unknownWeaponIds = weightedWeaponIds.stream().filter(weaponId -> !knownWeaponIds.contains(weaponId)).toList();
+        return new JSONObject().put("knownHulls", new JSONArray(knownHullIds)).put("unknownWeapons", new JSONArray(unknownWeaponIds)).put("slots", slots);
     }
 
     private static JSONObject weaponsJson(GameFacts gameFacts, Set<String> weaponIds) throws JSONException {

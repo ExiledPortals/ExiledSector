@@ -2,7 +2,7 @@ import { Anchor, Group, Paper, ScrollArea, SimpleGrid, Stack, Text } from '@mant
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
 import type { BuildPlanFacts } from './model/facts.ts';
 import { issuesOf, type PlanIssue } from './model/planChecks.ts';
-import { factionNames, planName } from './model/planNames.ts';
+import { planFactionsText, planName } from './model/planNames.ts';
 import type { BuildPlan } from './model/plans.ts';
 import { SlotBars } from './SlotBars.tsx';
 import { InlineWarnings, WarningCount } from './Warnings.tsx';
@@ -11,6 +11,7 @@ export interface PlanCardView {
   plan: BuildPlan;
   planIndex: number;
   factions: string[];
+  anyFaction: boolean;
   issues: PlanIssue[];
 }
 
@@ -22,16 +23,16 @@ interface PlanCardProps {
 }
 
 function PlanCard({ card, npcPlans, facts, onOpen }: PlanCardProps) {
-  const { plan, planIndex, factions, issues } = card;
+  const { plan, planIndex, factions, anyFaction, issues } = card;
   return (
     <Paper withBorder p="sm" aria-label={`Plan ${plan.id}`}>
       <Stack gap="xs">
         <Group gap="xs" align="baseline">
           <Anchor component="button" fw={700} title={plan.id} aria-label={`Open ${plan.id}`} onClick={() => onOpen(planIndex)}>
-            {planName(plan.id, npcPlans, facts)}
+            {planName(plan.id, npcPlans)}
           </Anchor>
           <Text size="sm" c="dimmed">
-            {factions.length > 0 ? factionNames(facts, factions).join(', ') : 'No faction'}
+            {planFactionsText(facts, factions, anyFaction)}
           </Text>
           <WarningCount problems={issues} label={plan.id} />
         </Group>

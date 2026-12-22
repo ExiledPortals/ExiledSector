@@ -2,11 +2,12 @@ import { Button, Group, ScrollArea, SimpleGrid, Stack, Text, Title } from '@mant
 import { IconArrowLeft } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
+import { ElitePlanWeapons } from './ElitePlanWeapons.tsx';
 import { FleetPanel, type FactionOption } from './FleetPanel.tsx';
 import { slotFacts, type BuildPlanFacts } from './model/facts.ts';
 import { issuesOf, type PlanIssue } from './model/planChecks.ts';
-import { factionName, factionNames, planName } from './model/planNames.ts';
-import type { BuildPlan } from './model/plans.ts';
+import { factionName, planFactionsText, planName } from './model/planNames.ts';
+import { rollsForAnyFaction, type BuildPlan, type ElitePlan } from './model/plans.ts';
 import { DEFAULT_SEED, type ModdedContent, type SampleContent, type SampleSettings } from './model/sampleFleets.ts';
 import { SampleContentSwitch } from './SampleContentSwitch.tsx';
 import { useModdedContent } from './useModdedContent.ts';
@@ -15,12 +16,11 @@ import { SlotCard } from './SlotCard.tsx';
 import { isFileNote } from './model/workspace.ts';
 import { InlineWarnings, WarningCount } from './Warnings.tsx';
 
-const DEFAULT_QUALITY = 'FACTION';
-
 interface PlanDetailProps {
   plan: BuildPlan;
   planIndex: number;
   factions: readonly string[];
+  elitePlan: ElitePlan | null;
   fleetTypes: readonly string[];
   issues: readonly PlanIssue[];
   npcPlans: NpcPlanVocabulary;
@@ -45,12 +45,11 @@ function factionOptions(factions: readonly string[], facts: BuildPlanFacts | nul
   return options.map((option) => ((labelCounts.get(option.label) ?? 0) > 1 ? { ...option, label: `${option.label} (${option.value})` } : option));
 }
 
-export function PlanDetail({ plan, planIndex, factions, fleetTypes, issues, npcPlans, facts, factsNote, onBack }: PlanDetailProps) {
+export function PlanDetail({ plan, planIndex, factions, elitePlan, fleetTypes, issues, npcPlans, facts, factsNote, onBack }: PlanDetailProps) {
   const [settings, setSettings] = useState<SampleSettings>({
     content: 'vanilla',
     faction: factions[0] ?? '',
     fleetType: fleetTypes[0] ?? '',
-    quality: DEFAULT_QUALITY,
     level: null,
     seed: DEFAULT_SEED,
   });
@@ -68,16 +67,21 @@ export function PlanDetail({ plan, planIndex, factions, fleetTypes, issues, npcP
             All plans
           </Button>
           <Title order={4} title={plan.id}>
-            {planName(plan.id, npcPlans, facts)}
+            {planName(plan.id, npcPlans)}
           </Title>
           <Text size="sm" c="dimmed">
-            {factions.length > 0 ? factionNames(facts, factions).join(', ') : 'No faction'}
+            {planFactionsText(facts, factions, elitePlan !== null && rollsForAnyFaction(elitePlan))}
           </Text>
           <WarningCount problems={issues} label={plan.id} />
           <SampleContentSwitch content={settings.content} modded={modded} loading={loading} note={settings.content === 'modded' ? note : null} onContent={switchContent} />
         </Group>
         <InlineWarnings problems={issuesOf(issues, null)} label="Plan" />
-        <SlotBars plan={plan} issues={issues} npcPlans={npcPlans} facts={facts} />
+        <Group gap="md" align="flex-start" wrap="nowrap">
+          <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+            <SlotBars plan={plan} issues={issues} npcPlans={npcPlans} facts={facts} />
+          </Stack>
+          <ElitePlanWeapons elitePlan={elitePlan} unknownWeapons={facts?.plans[plan.id]?.unknownWeapons ?? []} facts={facts} />
+        </Group>
         <FleetPanel plan={plan} factions={pickedFactions} fleetTypes={fleetTypes} npcPlans={npcPlans} settings={settings} onSettings={setSettings} />
         <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="sm">
           {plan.slots.map((slot, slotIndex) => (

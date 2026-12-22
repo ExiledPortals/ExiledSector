@@ -5,25 +5,25 @@ import { csvCell, parseCsvTable } from '../../../shared/csv.ts';
 import type { PlanCheckContext } from './planChecks.ts';
 import {
   BUILD_PLANS_RESOURCE,
-  FLEET_THEMES_RESOURCE,
+  ELITE_PLANS_RESOURCE,
   JOBS_RESOURCE,
+  namedFactionIds,
   parseBuildPlansCsv,
-  planFactionIds,
+  parseElitePlansCsv,
   ROLES_RESOURCE,
-  themeFactionIds,
-  themeFleetTypeIds,
+  rollsForAnyFaction,
   type BuildPlansModel,
+  type ElitePlan,
 } from './plans.ts';
 
-export const NPC_PLANS_RESOURCES = [BUILD_PLANS_RESOURCE, ROLES_RESOURCE, JOBS_RESOURCE, FLEET_THEMES_RESOURCE];
+export const NPC_PLANS_RESOURCES = [BUILD_PLANS_RESOURCE, ROLES_RESOURCE, JOBS_RESOURCE, ELITE_PLANS_RESOURCE];
 export const VANILLA_FLEET_TYPES = ['patrolSmall', 'patrolMedium', 'patrolLarge', 'taskForce', 'raider', 'inspectionFleet'];
 
 export interface NpcPlansModel {
   plansFile: BuildPlansModel;
   roleIds: string[];
   jobIds: string[];
-  factionsByTheme: Record<string, string[]>;
-  fleetTypesByTheme: Record<string, string[]>;
+  elitePlans: ElitePlan[];
 }
 
 function idColumn(text: string, column: string): string[] {
@@ -32,13 +32,11 @@ function idColumn(text: string, column: string): string[] {
 }
 
 export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
-  const themesText = files[FLEET_THEMES_RESOURCE].content;
   return {
     plansFile: parseBuildPlansCsv(files[BUILD_PLANS_RESOURCE].content),
     roleIds: idColumn(files[ROLES_RESOURCE].content, 'role'),
     jobIds: idColumn(files[JOBS_RESOURCE].content, 'job'),
-    factionsByTheme: Object.fromEntries(themeFactionIds(themesText)),
-    fleetTypesByTheme: Object.fromEntries(themeFleetTypeIds(themesText)),
+    elitePlans: parseElitePlansCsv(files[ELITE_PLANS_RESOURCE].content),
   };
 }
 
@@ -52,17 +50,22 @@ export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary): 
     shipThemeTags: new Set(shipThemeTagIds(vocabulary)),
     roleIds: new Set(model.roleIds),
     jobIds: new Set(model.jobIds),
-    factionsByTheme: new Map(Object.entries(model.factionsByTheme)),
+    elitePlans: new Map(model.elitePlans.map((plan) => [plan.id, plan])),
   };
 }
 
 export function factionsOfPlan(context: PlanCheckContext, planId: string): string[] {
-  return planFactionIds(planId, context.factionsByTheme, context.npcPlans.defaultPlanSuffix);
+  const elitePlan = context.elitePlans.get(planId);
+  return elitePlan ? namedFactionIds(elitePlan) : [];
 }
 
-export function fleetTypesOfPlan(model: NpcPlansModel, planId: string): string[] {
-  const themeFleetTypes = model.fleetTypesByTheme[planId];
-  return themeFleetTypes && themeFleetTypes.length > 0 ? themeFleetTypes : VANILLA_FLEET_TYPES;
+export function rollsForAnyFactionOf(context: PlanCheckContext, planId: string): boolean {
+  const elitePlan = context.elitePlans.get(planId);
+  return elitePlan ? rollsForAnyFaction(elitePlan) : false;
+}
+
+export function weightedWeaponsOfPlan(context: PlanCheckContext, planId: string): string[] {
+  return (context.elitePlans.get(planId)?.weaponWeights ?? []).map((entry) => entry.id);
 }
 
 export function planFactionOptions(model: NpcPlansModel, context: PlanCheckContext): string[] {

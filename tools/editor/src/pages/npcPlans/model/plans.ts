@@ -3,7 +3,8 @@ import { csvCell, parseCsvTable, serializeCsvRecords, splitList, type CsvColumn,
 export const BUILD_PLANS_RESOURCE = 'npc-build-plans';
 export const ROLES_RESOURCE = 'npc-roles';
 export const JOBS_RESOURCE = 'npc-jobs';
-export const FLEET_THEMES_RESOURCE = 'npc-fleet-themes';
+export const ELITE_PLANS_RESOURCE = 'npc-elite-plans';
+export const ANY_FACTION = 'any';
 const WEIGHT_SEPARATOR = ':';
 
 export interface PlanSlot {
@@ -44,6 +45,20 @@ export interface WeightedEntry {
   id: string;
   weight: string;
 }
+
+export interface ElitePlan {
+  id: string;
+  factions: WeightedEntry[];
+  volumes: WeightedEntry[];
+  weaponWeights: WeightedEntry[];
+  roles: WeightedEntry[];
+  weaponBias: WeightedEntry[];
+  treeFocus: WeightedEntry[];
+  officerSkills: WeightedEntry[];
+  safetyOverrides: string;
+}
+
+type ElitePlanRow = Record<keyof Omit<ElitePlan, 'safetyOverrides'>, string> & { safetyOverrides: string; note: string };
 
 export const PLAN_COLUMNS: readonly CsvColumn<PlanRow>[] = [
   { column: 'plan', field: 'id' },
@@ -94,33 +109,45 @@ export function parseWeights(text: string): WeightedEntry[] {
   });
 }
 
-function themeColumnIds(themesText: string, column: string): Map<string, string[]> {
-  const table = parseCsvTable(themesText);
-  const idsByTheme = new Map<string, string[]>();
+export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRow>[] = [
+  { column: 'plan', field: 'id' },
+  { column: 'factions', field: 'factions' },
+  { column: 'volumes', field: 'volumes' },
+  { column: 'weapon_weights', field: 'weaponWeights' },
+  { column: 'roles', field: 'roles' },
+  { column: 'weapon_bias', field: 'weaponBias' },
+  { column: 'tree_focus', field: 'treeFocus' },
+  { column: 'officer_skills', field: 'officerSkills' },
+  { column: 'safety_overrides', field: 'safetyOverrides' },
+  { column: 'note', field: 'note' },
+];
+
+export function parseElitePlansCsv(text: string): ElitePlan[] {
+  const table = parseCsvTable(text);
+  const plans: ElitePlan[] = [];
   for (const cells of table.rows) {
-    const themeId = csvCell(table, cells, 'theme').trim();
-    if (themeId !== '') {
-      idsByTheme.set(
-        themeId,
-        parseWeights(csvCell(table, cells, column)).map((entry) => entry.id),
-      );
+    const row = Object.fromEntries(ELITE_PLAN_COLUMNS.map((column) => [column.field, csvCell(table, cells, column.column).trim()])) as unknown as ElitePlanRow;
+    if (row.id !== '') {
+      plans.push({
+        id: row.id,
+        factions: parseWeights(row.factions),
+        volumes: parseWeights(row.volumes),
+        weaponWeights: parseWeights(row.weaponWeights),
+        roles: parseWeights(row.roles),
+        weaponBias: parseWeights(row.weaponBias),
+        treeFocus: parseWeights(row.treeFocus),
+        officerSkills: parseWeights(row.officerSkills),
+        safetyOverrides: row.safetyOverrides,
+      });
     }
   }
-  return idsByTheme;
+  return plans;
 }
 
-export function themeFactionIds(themesText: string): Map<string, string[]> {
-  return themeColumnIds(themesText, 'factions');
+export function namedFactionIds(plan: ElitePlan): string[] {
+  return plan.factions.map((entry) => entry.id).filter((factionId) => factionId !== ANY_FACTION);
 }
 
-export function themeFleetTypeIds(themesText: string): Map<string, string[]> {
-  return themeColumnIds(themesText, 'fleet_types');
-}
-
-export function planFactionIds(planId: string, factionsByTheme: ReadonlyMap<string, readonly string[]>, defaultSuffix: string): string[] {
-  const themeFactions = factionsByTheme.get(planId);
-  if (themeFactions) {
-    return themeFactions.slice();
-  }
-  return planId.endsWith(defaultSuffix) && planId.length > defaultSuffix.length ? [planId.slice(0, -defaultSuffix.length)] : [];
+export function rollsForAnyFaction(plan: ElitePlan): boolean {
+  return plan.factions.some((entry) => entry.id === ANY_FACTION);
 }

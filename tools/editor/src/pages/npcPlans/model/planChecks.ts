@@ -1,10 +1,11 @@
 import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import { splitList } from '../../../shared/csv.ts';
 import type { BuildPlanFacts } from './facts.ts';
-import { defaultPlanFaction, factionNames, groupNoun, joinWords, tagName } from './planNames.ts';
-import { parseWeights, planFactionIds, type BuildPlan, type PlanSlot } from './plans.ts';
+import { factionNames, groupNoun, joinWords, tagName } from './planNames.ts';
+import { namedFactionIds, parseWeights, type BuildPlan, type ElitePlan, type PlanSlot } from './plans.ts';
 
 const NUMBER = /^[0-9]*\.?[0-9]+$/;
+const WHOLE_NUMBER = /^[0-9]+(\.0+)?$/;
 const SHARE_SEPARATOR = '-';
 const ENERGY_FOCUS_TAG = 'energy';
 const ENERGY_GROUPS = ['non_beam_energy', 'beam'];
@@ -17,7 +18,7 @@ export interface PlanCheckContext {
   shipThemeTags: ReadonlySet<string>;
   roleIds: ReadonlySet<string>;
   jobIds: ReadonlySet<string>;
-  factionsByTheme: ReadonlyMap<string, readonly string[]>;
+  elitePlans: ReadonlyMap<string, ElitePlan>;
 }
 
 export interface Problem {
@@ -197,21 +198,36 @@ export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanChec
     ...weightProblems('Officer skill', slot.officerSkills, (skillId) => npcPlans.officerSkills.includes(skillId), 'one the NPC builder manages'),
     ...chanceProblem('Safety Overrides', 'SO', slot.safetyOverrides),
     ...chanceProblem('Converted Hangar', 'hangar', slot.convertedHangar),
-    ...factProblems(plan, slot, facts, planFactionIds(plan.id, context.factionsByTheme, npcPlans.defaultPlanSuffix)),
+    ...factProblems(plan, slot, facts, planFactionsOf(plan, context)),
   ];
 }
 
-function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: PlanCheckContext, facts: BuildPlanFacts | null): Problem[] {
-  const { npcPlans } = context;
+function planFactionsOf(plan: BuildPlan, context: PlanCheckContext): string[] {
+  const elitePlan = context.elitePlans.get(plan.id);
+  return elitePlan ? namedFactionIds(elitePlan) : [];
+}
+
+function weaponWeightProblems(elitePlan: ElitePlan, facts: BuildPlanFacts | null): Problem[] {
   const problems: Problem[] = [];
-  const isTheme = context.factionsByTheme.has(plan.id);
-  const defaultFaction = defaultPlanFaction(plan.id, npcPlans);
+  for (const entry of elitePlan.weaponWeights) {
+    if (!WHOLE_NUMBER.test(entry.weight)) {
+      problems.push(problem('bad weapon weight', `Weapon weight "${entry.id}:${entry.weight}" is not a whole number, so the game skips it`));
+    } else if (facts && Object.keys(facts.weapons).length > 0 && !facts.weapons[entry.id]) {
+      problems.push(problem('unknown weapon', `Weapon weight names ${entry.id}, which is not a vanilla weapon`));
+    }
+  }
+  return problems;
+}
+
+function planIdProblems(plan: BuildPlan, plans: readonly BuildPlan[], context: PlanCheckContext, facts: BuildPlanFacts | null): Problem[] {
+  const problems: Problem[] = [];
+  const elitePlan = context.elitePlans.get(plan.id);
   if (plan.id === '') {
     problems.push(problem('no plan id', 'The plan has no id'));
-  } else if (!isTheme && defaultFaction === null) {
-    problems.push(problem('unused plan', `${plan.id} is not a fleet theme or <faction>${npcPlans.defaultPlanSuffix}, so no fleet uses it`));
-  } else if (!isTheme && defaultFaction !== null && facts && facts.factions.length > 0 && !facts.factions.includes(defaultFaction)) {
-    problems.push(problem('unknown faction', `No vanilla faction has the id ${defaultFaction}`));
+  } else if (!elitePlan) {
+    problems.push(problem('unused plan', `${plan.id} is not an elite plan in npc_elite_plans.csv, so no fleet uses it`));
+  } else {
+    problems.push(...weaponWeightProblems(elitePlan, facts));
   }
   if (plans.filter((other) => other.id === plan.id).length > 1) {
     problems.push(problem('duplicate plan', `Another plan is also ${plan.id}; the game merges their slots`));

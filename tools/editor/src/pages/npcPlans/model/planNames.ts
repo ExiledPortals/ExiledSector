@@ -44,6 +44,7 @@ const HULL_FACT_PHRASES: Record<string, string> = {
 };
 const RANGE_NAMES: Record<string, string> = { close: 'close range', mid: 'mid range', long: 'long range' };
 const ANY_HULL = 'any hull';
+const ANY_FACTION_NAME = 'any faction';
 
 export function capitalise(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -155,25 +156,27 @@ export function factionNames(facts: BuildPlanFacts | null, factionIds: readonly 
   return factionIds.map((factionId) => factionName(facts, factionId));
 }
 
+export function planFactionsText(facts: BuildPlanFacts | null, factionIds: readonly string[], anyFaction: boolean): string {
+  const names = factionNames(facts, factionIds);
+  if (anyFaction) {
+    names.push(ANY_FACTION_NAME);
+  }
+  return names.length > 0 ? names.join(', ') : 'No faction';
+}
+
 export function skillName(facts: BuildPlanFacts | null, skillId: string): string {
   return facts?.skillNames[skillId] ?? titleCase(skillId);
 }
 
-export function defaultPlanFaction(planId: string, npcPlans: NpcPlanVocabulary): string | null {
-  const suffix = npcPlans.defaultPlanSuffix;
-  return planId.endsWith(suffix) && planId.length > suffix.length ? planId.slice(0, -suffix.length) : null;
-}
-
-export function planName(planId: string, npcPlans: NpcPlanVocabulary, facts: BuildPlanFacts | null): string {
+export function planName(planId: string, npcPlans: NpcPlanVocabulary): string {
   if (planId === '') {
     return 'Unnamed plan';
   }
-  const themeName = npcPlans.themeNames[planId];
-  if (themeName) {
-    return themeName;
-  }
-  const factionId = defaultPlanFaction(planId, npcPlans);
-  return factionId === null ? humanise(planId) : `${factionName(facts, factionId)} default`;
+  return npcPlans.elitePlanNames[planId] ?? humanise(planId);
+}
+
+export function weaponName(facts: BuildPlanFacts | null, weaponId: string): string {
+  return facts?.weapons[weaponId]?.name ?? weaponId;
 }
 
 export function slotName(slot: PlanSlot, slotIndex: number): string {

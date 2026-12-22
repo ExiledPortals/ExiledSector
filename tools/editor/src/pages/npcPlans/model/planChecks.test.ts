@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import type { BuildPlanFacts } from './facts.ts';
 import { parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
-import type { BuildPlan, PlanSlot } from './plans.ts';
+import type { BuildPlan, ElitePlan, PlanSlot, WeightedEntry } from './plans.ts';
 import { blankSlot } from './testSlots.ts';
 
 const vocabulary = repositoryVocabulary();
@@ -11,8 +11,32 @@ const context: PlanCheckContext = {
   shipThemeTags: new Set(['ballistic', 'energy', 'beam', 'missile', 'armour', 'strikecraft']),
   roleIds: new Set(['artillery', 'brawler', 'carrier']),
   jobIds: new Set(['anchor', 'line', 'pure_carrier']),
-  factionsByTheme: new Map([['hegemony_siege_line', ['hegemony']]]),
+  elitePlans: new Map([
+    ['hegemony_siege_line', elitePlan('hegemony_siege_line', [{ id: 'hellbore', weight: '2' }])],
+    [
+      'odd_weights',
+      elitePlan('odd_weights', [
+        { id: 'gauss', weight: '1.5' },
+        { id: 'not_a_gun', weight: '2' },
+        { id: 'hellbore', weight: '0' },
+      ]),
+    ],
+  ]),
 };
+
+function elitePlan(id: string, weaponWeights: WeightedEntry[]): ElitePlan {
+  return {
+    id,
+    factions: [{ id: 'hegemony', weight: '1' }],
+    volumes: [],
+    weaponWeights,
+    roles: [],
+    weaponBias: [],
+    treeFocus: [],
+    officerSkills: [],
+    safetyOverrides: '',
+  };
+}
 
 function slot(fields: Partial<PlanSlot>): PlanSlot {
   return blankSlot({ slot: 'line', role: 'brawler', job: 'line', share: 'rest', ...fields });
@@ -83,12 +107,12 @@ describe('build plan checks', () => {
     ]);
   });
 
-  it('flags shares that cannot fill the fleet, a second rest slot and plan ids that match no theme or faction', () => {
+  it('flags shares that cannot fill the fleet, a second rest slot and plan ids that match no elite plan', () => {
     expect(messages({ id: 'mystery_fleet', slots: [slot({ slot: 'a', share: '0.2-0.4' }), slot({ slot: 'b', share: '0.1-0.3' })] })).toEqual([
-      'mystery_fleet is not a fleet theme or <faction>_default, so no fleet uses it',
+      'mystery_fleet is not an elite plan in npc_elite_plans.csv, so no fleet uses it',
       'The largest shares add up to only 70% and no slot takes the rest',
     ]);
-    expect(messages({ id: 'pirates_default', slots: [slot({ slot: 'a' }), slot({ slot: 'b' })] })).toEqual([
+    expect(messages({ id: 'hegemony_siege_line', slots: [slot({ slot: 'a' }), slot({ slot: 'b' })] })).toEqual([
       '2 slots take the rest; the game keeps only the first',
     ]);
   });
@@ -127,6 +151,13 @@ describe('build plan checks', () => {
       'no known beams',
       'no known fighter wings',
     ]);
-    expect(messages({ id: 'tritachyon_default', slots: [slot({})] }, facts)).toEqual(['No vanilla faction has the id tritachyon']);
+    const weaponFacts: BuildPlanFacts = {
+      ...facts,
+      weapons: { hellbore: { name: 'Hellbore Cannon', group: 'ballistic', type: 'BALLISTIC', size: 'LARGE', range: 900, damageType: 'HIGH_EXPLOSIVE', pointDefense: false } },
+    };
+    expect(messages({ id: 'odd_weights', slots: [slot({})] }, weaponFacts)).toEqual([
+      'Weapon weight "gauss:1.5" is not a whole number, so the game skips it',
+      'Weapon weight names not_a_gun, which is not a vanilla weapon',
+    ]);
   });
 });

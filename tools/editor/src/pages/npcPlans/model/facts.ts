@@ -42,6 +42,7 @@ export interface SlotFacts {
 
 export interface PlanFacts {
   knownHulls: string[];
+  unknownWeapons?: string[];
   slots: Record<string, SlotFacts>;
 }
 
@@ -60,13 +61,19 @@ export type BuildPlanFactsResult = { facts: BuildPlanFacts } | { note: string; p
 export interface PlanFactsRequest {
   id: string;
   factions: string[];
+  weapons: string[];
   slots: { id: string; hulls: string; main: string; complement: string }[];
 }
 
-export function planFactsRequests(plans: readonly BuildPlan[], factionsOf: (planId: string) => string[]): PlanFactsRequest[] {
+export function planFactsRequests(
+  plans: readonly BuildPlan[],
+  factionsOf: (planId: string) => string[],
+  weightedWeaponsOf: (planId: string) => string[],
+): PlanFactsRequest[] {
   return plans.map((plan) => ({
     id: plan.id,
     factions: factionsOf(plan.id),
+    weapons: weightedWeaponsOf(plan.id),
     slots: plan.slots.map((slot) => ({ id: slot.slot, hulls: slot.hulls, main: slot.main, complement: slot.complement })),
   }));
 }

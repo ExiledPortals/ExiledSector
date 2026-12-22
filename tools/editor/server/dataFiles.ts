@@ -112,7 +112,7 @@ const CSV_RESOURCES: ReadonlyMap<string, CsvResource> = new Map([
   ['npc-build-plans', csvResource('npc_build_plans.csv', 'plan')],
   ['npc-roles', csvResource('npc_roles.csv', 'role')],
   ['npc-jobs', csvResource('npc_jobs.csv', 'job')],
-  ['npc-fleet-themes', csvResource('npc_fleet_themes.csv', 'theme')],
+  ['npc-elite-plans', csvResource('npc_elite_plans.csv', 'plan')],
 ]);
 
 function checkCsvHeader(text: string, resource: CsvResource): string | null {

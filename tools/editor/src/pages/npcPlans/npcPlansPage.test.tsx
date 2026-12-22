@@ -13,11 +13,13 @@ const PROJECT_FILES = [
   'data/config/exiledSector/npc_build_plans.csv',
   'data/config/exiledSector/npc_roles.csv',
   'data/config/exiledSector/npc_jobs.csv',
-  'data/config/exiledSector/npc_fleet_themes.csv',
+  'data/config/exiledSector/npc_elite_plans.csv',
 ];
 const UNFIT_SLOT = 'phase_support';
 const GAZE_BATTERY = 'diktat_gaze_battery';
 const GAZE_BATTERY_HULLS = ['onslaught', 'champion', 'conquest', 'odyssey', 'paragon'];
+const SIEGE_LINE = 'hegemony_siege_line';
+const KNOWN_WEAPON = 'hellbore';
 
 let server: TestServer | undefined;
 
@@ -35,8 +37,13 @@ function hull(name: string, size: string, groupShares: Record<string, number>): 
   };
 }
 
+function weightedWeapon(weaponId: string) {
+  return { name: `${weaponId} gun`, group: 'ballistic', type: 'BALLISTIC', size: 'MEDIUM', range: 700, damageType: 'KINETIC', pointDefense: false };
+}
+
 function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
-  const groupIds = (group: string) => (group === 'strikecraft' ? ['talon_wing'] : group === 'missile' ? ['harpoon'] : ['hellbore']);
+  const groupIds = (group: string) => (group === 'strikecraft' ? ['talon_wing'] : group === 'missile' ? ['harpoon'] : [KNOWN_WEAPON]);
+  const weightedWeapons = Object.fromEntries(plans.flatMap((plan) => plan.weapons).map((weaponId) => [weaponId, weightedWeapon(weaponId)]));
   return {
     factions: ['hegemony', 'tritachyon', 'luddic_church', 'luddic_path', 'sindrian_diktat', 'lions_guard', 'persean', 'pirates', 'independent', 'remnant', 'omega', 'derelict'],
     hulls: {
@@ -47,6 +54,7 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
       paragon: hull('Paragon', 'CAPITAL_SHIP', { beam: 0.9 }),
     },
     weapons: {
+      ...weightedWeapons,
       hellbore: { name: 'Hellbore Cannon', group: 'ballistic', type: 'BALLISTIC', size: 'LARGE', range: 900, damageType: 'HIGH_EXPLOSIVE', pointDefense: false },
       harpoon: { name: 'Harpoon MRM', group: 'missile', type: 'MISSILE', size: 'SMALL', range: 2500, damageType: 'HIGH_EXPLOSIVE', pointDefense: false },
       tpc: { name: 'Thermal Pulse Cannon', group: 'non_beam_energy', type: 'ENERGY', size: 'LARGE', range: 600, damageType: 'ENERGY', pointDefense: false },
@@ -59,6 +67,7 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
         plan.id,
         {
           knownHulls: plan.id === GAZE_BATTERY ? GAZE_BATTERY_HULLS : ['onslaught'],
+          unknownWeapons: plan.weapons.filter((weaponId) => weaponId !== KNOWN_WEAPON),
           slots: Object.fromEntries(
             plan.slots.map((slot) => [
               slot.id,
@@ -121,13 +130,13 @@ function sampleFleet(ships: SampleShip[]): SampleFleet {
 }
 
 const FLEET_RESULT: Omit<SampleFleetResult, 'content'> = {
-  themeId: GAZE_BATTERY,
-  ours: sampleFleet([
+  elitePlanId: GAZE_BATTERY,
+  elite: sampleFleet([
     sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'beam', true),
     sampleShip('executor#1', 'Executor', 'beam_anchor', 'non_beam_energy', false),
     sampleShip('brawler#2', 'Brawler', 'line_holder', 'ballistic', true),
   ]),
-  twin: sampleFleet([sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'ballistic', false)]),
+  plain: sampleFleet([sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'ballistic', false)]),
   millis: 2400,
 };
 
@@ -144,7 +153,7 @@ const MODDED_SHIP: SampleShip = {
   weapons: [{ id: 'tahlan_lance', name: 'Lance', range: 900, group: 'beam', pointDefense: false, mod: 'Tahlan Shipworks', scripted: true }],
 };
 
-const MODDED_FLEET_RESULT: Omit<SampleFleetResult, 'content'> = { ...FLEET_RESULT, ours: sampleFleet([MODDED_SHIP]) };
+const MODDED_FLEET_RESULT: Omit<SampleFleetResult, 'content'> = { ...FLEET_RESULT, elite: sampleFleet([MODDED_SHIP]) };
 
 const MODDED_CONTENT: ModdedContent = {
   mods: [{ id: 'tahlan', name: 'Tahlan Shipworks' }],
@@ -219,6 +228,13 @@ async function openPlan(planId: string): Promise<HTMLElement> {
   return findLabelled(`Plan detail ${planId}`);
 }
 
+async function openPlanFromCards(planId: string): Promise<HTMLElement> {
+  fireEvent.click(screen.getByText('All plans'));
+  await findLabelled('Build plans');
+  fireEvent.click(getLabelled(`Open ${planId}`));
+  return findLabelled(`Plan detail ${planId}`);
+}
+
 function planIds(cards: HTMLElement): string[] {
   return [...cards.querySelectorAll('[aria-label^="Plan "]')].map((card) => (card.getAttribute('aria-label') ?? '').slice('Plan '.length));
 }
@@ -236,7 +252,7 @@ describe('NPC plans page', () => {
   it('shows each plan as coloured slot bars whose length is the share and whose text describes the slot, and narrows the cards to one faction', async () => {
     const cards = await openPage();
 
-    expect(planIds(cards)).toHaveLength(29);
+    expect(planIds(cards)).toHaveLength(17);
     const gazeBattery = getLabelled(`Plan ${GAZE_BATTERY}`);
     expect(within(gazeBattery).getByText('Gaze Battery')).toBeTruthy();
     expect(within(gazeBattery).getByText("Sindrian Diktat, Lion's Guard")).toBeTruthy();
@@ -250,13 +266,13 @@ describe('NPC plans page', () => {
     expect(width(`${GAZE_BATTERY} beam_anchor largest share`)).toBe('50%');
     expect(width(`${GAZE_BATTERY} line_holder smallest share`)).toBe('0%');
     expect(width(`${GAZE_BATTERY} line_holder largest share`)).toBe('35%');
-    expect(within(getLabelled('Plan tritachyon_default')).getByText('Tri-Tachyon default')).toBeTruthy();
+    expect(within(getLabelled(`Plan ${SIEGE_LINE}`)).getByText('Hegemony, any faction')).toBeTruthy();
     expect(screen.queryByText('Save to project')).toBeNull();
     expect(screen.queryByText('Add plan')).toBeNull();
     expect(queryLabelled(`Copy ${GAZE_BATTERY}`)).toBeNull();
 
     await pick('Faction filter', 'Tri-Tachyon');
-    await waitFor(() => expect(planIds(cards)).toEqual(['tritachyon_phase_ambush', 'tritachyon_pulse_skirmish', 'tritachyon_default']));
+    await waitFor(() => expect(planIds(cards)).toEqual(['tritachyon_phase_ambush', 'tritachyon_pulse_skirmish']));
   }, 90000);
 
   it('puts a slot warning on its bar in short words with the full sentence on hover', async () => {
@@ -283,6 +299,23 @@ describe('NPC plans page', () => {
     expect(await findLabelled('Build plans')).toBeTruthy();
   }, 90000);
 
+  it('shows the elite plan weapon weights beside the slots, telling known weapons from added ones on hover', async () => {
+    const detail = await openPlan(SIEGE_LINE);
+    const weights = getLabelled('Weapon weights', detail);
+
+    expect([...weights.querySelectorAll('[aria-label^="Weapon weight "]')].map((badge) => badge.textContent)).toEqual([
+      'Hellbore Cannon2',
+      'mark9 gun2',
+      'gauss gun1',
+      'heavymauler gun1',
+    ]);
+    fireEvent.mouseEnter(getLabelled('Weapon weight hellbore', weights));
+    expect(await screen.findByText("Weight 2. The plan's factions know it, and elite fleets favour it.")).toBeTruthy();
+    fireEvent.mouseEnter(getLabelled('Weapon weight gauss', weights));
+    expect(await screen.findByText("Weight 1. The plan's factions do not know it, so elite fleets add it to what they can fit.")).toBeTruthy();
+    expect(queryLabelled('Weapon weights', await openPlanFromCards('remnant_line_ordo'))).toBeNull();
+  }, 90000);
+
   it('describes each gaze battery slot in short lines with its hulls and known weapons', async () => {
     const detail = await openPlan(GAZE_BATTERY);
 
@@ -294,25 +327,25 @@ describe('NPC plans page', () => {
     expect(getLabelled('beam_anchor known gear', detail).textContent).toContain('Missile: Harpoon MRM');
   }, 90000);
 
-  it('generates a fleet for the plan, shows it loading, then groups its ships by slot beside its vanilla twin', async () => {
+  it('generates the elite fleet for the plan, shows it loading, then groups its ships by slot beside the plain fleet', async () => {
     const detail = await openPlan(GAZE_BATTERY);
     const panel = getLabelled('Generate fleet', detail);
 
     expect(within(panel).getByLabelText('Faction')).toBeTruthy();
-    expect((within(panel).getByLabelText('Fleet type') as HTMLInputElement).value).toBe('patrol medium');
+    expect((within(panel).getByLabelText('Fleet type') as HTMLInputElement).value).toBe('patrol small');
     expect((within(panel).getByLabelText('Fleet points') as HTMLInputElement).value).toBe('150');
     expect((within(panel).getByLabelText('Seed') as HTMLInputElement).value).toBe('1');
     fireEvent.click(within(panel).getByText('Generate'));
 
-    expect(await within(panel).findByText('Building the fleet and its vanilla twin...')).toBeTruthy();
+    expect(within(panel).queryByLabelText('Quality')).toBeNull();
+    expect(await within(panel).findByText('Building the elite fleet and the plain fleet...')).toBeTruthy();
     expect(sampleRequests).toEqual([
       {
         sampleFleet: {
           content: 'vanilla',
           plan: GAZE_BATTERY,
           faction: 'sindrian_diktat',
-          fleetType: 'patrolMedium',
-          quality: 'FACTION',
+          fleetType: 'patrolSmall',
           level: null,
           seed: 1,
           fleetPoints: 150,
@@ -325,7 +358,7 @@ describe('NPC plans page', () => {
     expect(width('Fleet beam_anchor smallest share', panel)).toBe('66.7%');
     expect(getLabelled('Fleet hil_brawler bar text', panel).textContent).toBe('HIL brawler, 0% of DP, plan 15-30%: 0 ships');
     expect(getLabelled('Fleet summary', panel).textContent).toBe(
-      '3 ships, 60 DP, theme realised 24%, concentration 48% in ballistics.Weapon groups by DP: ballistics 40 DP and beams 20 DP.',
+      '3 ships, 60 DP, plan realised 24%, concentration 48% in ballistics.Weapon groups by DP: ballistics 40 DP and beams 20 DP.',
     );
     const executor = getLabelled('Ship executor#1', panel);
     expect(within(executor).getByText('fights with non-beam energy weapons, slot wants beams')).toBeTruthy();
@@ -335,7 +368,7 @@ describe('NPC plans page', () => {
     expect(executor.textContent).toContain('Officer: Energy Weapon Mastery (elite)');
     expect(executor.textContent).toContain('dedication 52% · amplification 217% (tags 39%) · spill 0% (tags 0%) · range fit 94% · officer fit 100%');
 
-    fireEvent.click(within(panel).getByText('Vanilla autofit twin'));
+    fireEvent.click(within(panel).getByText('Plain fleet'));
     await waitFor(() => expect(getLabelled('Fleet beam_anchor bar text', panel).textContent).toBe('Beam anchor, 100% of DP, plan 30-50%: 1 ship, 0 fight with beams'));
   }, 90000);
 
@@ -400,6 +433,23 @@ describe('NPC plans page', () => {
     fireEvent.click(within(panel).getByText('Generate'));
     await waitFor(() => expect(sampleRequests).toHaveLength(4));
     expect(sampleRequests[3].sampleFleet).toMatchObject({ content: 'vanilla', faction: 'sindrian_diktat' });
+    releaseSamples();
+  }, 90000);
+
+  it('generates a plan that rolls for any faction for a modded faction under Modded', async () => {
+    const detail = await openPlan(SIEGE_LINE);
+    const panel = getLabelled('Generate fleet', detail);
+
+    fireEvent.click(within(getLabelled('Sample content', detail)).getByText('Modded'));
+    await waitFor(() => expect(sampleRequests).toEqual([{ sampleContent: { content: 'modded' } }]));
+    releaseSamples();
+    await waitFor(() => expect(queryLabelled('Loading the modded content', detail)).toBeNull());
+    fireEvent.click(getLabelled('Faction', panel));
+    fireEvent.click(await screen.findByRole('option', { name: 'Legio Infernalis' }, LOAD_TIMEOUT));
+    fireEvent.click(within(panel).getByText('Generate'));
+
+    await waitFor(() => expect(sampleRequests).toHaveLength(2));
+    expect(sampleRequests[1].sampleFleet).toMatchObject({ content: 'modded', faction: 'tahlan_legioinfernalis', plan: SIEGE_LINE });
     releaseSamples();
   }, 90000);
 
