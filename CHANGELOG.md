@@ -1,5 +1,69 @@
 # Exiled Sector Changelog
 
+Version 0.15.7 (2026-12-21)
+
+Save compatible.
+
+- Fixed AFAP's startup snapshot failing on every launch when Exiled Sector is enabled.
+
+Version 0.15.6 (2026-12-18)
+
+Save compatible.
+
+- Fixed saves sometimes failing to load when they contain Star Chart enemy fleets.
+
+Version 0.15.5 (2026-12-13)
+
+Save compatible.
+
+- Unique items now have their own Unique modifier slot, and everything a unique does is shown as Unique lines. Inhibitors and Immutable Nanoswarm no longer affect uniques, as they always shouldn't have.
+- The remaining armor and hull damage reductions are now less multipliers that compound with other sources. This removes the possibility of achieving no damage taken by stacking the effect.
+- Repeated copies of the same reduction now compound instead of adding past 100%. This includes the damage taken, overload duration, ship system cooldown, ECM penalty and weapon malfunction scars.
+- EMP damage reduction from Exo-Tech Grid Splice, Salvaged Abyssal Grid, Fortress Lattice and the Grounded prefix now compounds as less EMP damage taken. This gives more room for EMP builds to flourish.
+- Planning a skill tree template on a new ship no longer loses the plan and the auto-allocate setting on the next load.
+- Fighter bays granted by the skill tree, such as Converted Hangar's, no longer lose their wings when a save loads.
+- Loading a save over a running game now behaves like loading after a restart, instead of rebuilding ships from the running game's skill trees and hull items.
+- Ctrl+Shift+Click a hull item in the refit Items tab to open the crafting bench with that item selected.
+- The hull items screen now lets you select a ship's modules like the vanilla refit screen (only matters when you've switched on the mode that allows modules to have their own hull items).
+- New LunaLib setting to make the market Crafting Bench tab open the full-screen bench.
+- The market crafting bench now allows opening with the transponder off.
+- Cruisers and capitals no longer appear on the deployment screen in shaft fights. This is an invasive change, please let me know if anything breaks.
+- Grand Entrance and Kindred Shunt now phase a ship's modules along with it. Looked pretty dumb without.
+- Ships given Concord Shift by the Half-Remembered Song now leave Sierra's phase afterimages.
+- Fixed some blueprint icons.
+- Cargo with many items no longer slows down when market updates re-sort it.
+
+Version 0.15.4 (2026-12-11)
+
+Save compatible.
+
+- New unique armor hull item.
+- Atlas Skill Points are now limited by Star Chart tier: tiers 1-5 allow up to 33, tiers 6-10 up to 66, and tiers 11-15 all 100.
+- Damage taken reductions are capped at 80% per stat.
+- Situational damage taken reductions and all weapon flux cost reductions now apply as their own multipliers instead of adding together.
+- Ship system cooldown reductions now have diminishing returns and stop at 75%.
+- Multipliers from triggered effects now stack per node like stat multipliers, and reductions stop at 100%. This covers Sacrifice, Rise from the Ashes, Unstable Shields, Heartless armor, EMP and fragmentation damage, flux level weapon damage and flux cost, Hardlight Focus, Plasma Aggregator and Superconducting Conduits.
+- Phase-Folded Magazine no longer reloads missiles and refunds each weapon at most once per refire. Oops.
+- Phase Anchor now matches vanilla's 1.5x phased boost.
+- Increased Vent Rate halved to 10%, bringing the Resistant Flux Conduits wheel to vanilla's 25%.
+- Have We Done This Before? now gives 0.5% less damage taken per hit (0.75% integrated), up to 20%.
+- Hypatia-Pattern Warpfield now gives 5% energy weapon damage and 15% energy weapon rate of fire (10% and 20% integrated).
+- Star Chart elite notables now boost only stat effects, and the boost is halved to 50%.
+- The Empty Shell Axion now grants +3 to one affinity per small node in its radius instead of every affinity. The affinity is picked when it drops and a Tuning Nanoswarm can change it.
+- Synergy weapon reload speed now multiplies on top of the ship's ammo regeneration.
+- Emergency Venting now cuts overloads after the ship's other overload time changes, and never makes an overload longer.
+- Star Chart battles and interdictions no longer change reputation.
+- Star Chart stations stay hostile whatever your standing with their faction.
+- Every Star Chart fleet now joins nearby fights as readily as other fleets, not just bosses.
+- NPC ships now pick Defensive Targeting Array based on how far their fighter wings roam.
+- The skill tree can now use schematics and node item costs from a docked colony's storage, taking from fleet cargo first.
+- Disassembling marked items in the storage view no longer asks for confirmation. The disassembly button lights up while active and marked items get a red frame.
+- The market crafting bench's nanoswarm ring now matches the large bench's order.
+- The crafting bench storage picker now shows the item actually selected, and stays open when the bench refuses an item.
+- The Wormhole Tech Blueprint can no longer be used while Star Charts are switched off.
+- Inhibitor tooltips now say they protect against the next modification of any kind. This is a tooltip change only, they already behaved this way.
+- Less stutter when NPC fleets spawn, plus smaller performance improvements to tooltips, anomaly records and visuals.
+
 Version 0.15.3 (2026-12-10)
 
 Save compatible.
