@@ -10,7 +10,6 @@ import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.CsvIdList;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
-import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -78,8 +77,7 @@ final class RefractionListener extends HitSideEffectListener implements DroneSpa
 
     private float falloffPercent(WeaponAPI weapon) {
         float shipFalloff = magnitude(FALLOFF_KEY);
-        boolean weaponRefracts = WeaponLocalMagnitudes.of(ownerShip, weapon, CHANCE_KEY) > 0f
-                || WeaponLocalMagnitudes.of(ownerShip, weapon, HULL_CHANCE_KEY) > 0f;
+        boolean weaponRefracts = localMagnitude(CHANCE_KEY, weapon) > 0f || localMagnitude(HULL_CHANCE_KEY, weapon) > 0f;
         return weaponRefracts ? Math.max(shipFalloff, WEAPON_LINE_FALLOFF_PERCENT) : shipFalloff;
     }
 

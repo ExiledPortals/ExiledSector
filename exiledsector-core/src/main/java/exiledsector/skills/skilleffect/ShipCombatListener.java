@@ -28,7 +28,11 @@ public abstract class ShipCombatListener {
     }
 
     protected final float magnitude(String key, WeaponAPI weapon) {
-        return magnitude(key) + WeaponLocalMagnitudes.of(magnitudeHolder, weapon, key);
+        return magnitude(key) + localMagnitude(key, weapon);
+    }
+
+    protected final float localMagnitude(String key, WeaponAPI weapon) {
+        return WeaponLocalMagnitudes.of(magnitudeHolder, weapon, key);
     }
 
     protected final boolean anyMagnitude(String key) {
