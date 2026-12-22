@@ -2,6 +2,7 @@ package exiledsector.skills.npc.combat;
 
 import com.fs.starfarer.api.combat.HullModEffect;
 import exiledsector.ProjectFiles;
+import exiledsector.skills.npc.modpool.GameContent;
 
 import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
@@ -27,7 +28,7 @@ import java.util.stream.Stream;
 
 public final class VanillaHullModEffects {
 
-    private static final Path SCRIPT_FOLDER = VanillaCombatData.DATA_FOLDER.resolve("hullmods");
+    private static final String SCRIPTS_PATH = "hullmods";
     private static final Path OUTPUT_FOLDER = Path.of("target", "paper-combat-hullmods");
     private static final int MAX_COMPILE_ROUNDS = 5;
 
@@ -78,12 +79,13 @@ public final class VanillaHullModEffects {
     private static ClassLoader compiledScripts() throws IOException {
         ClassLoader testLoader = VanillaHullModEffects.class.getClassLoader();
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-        if (compiler == null || !Files.isDirectory(SCRIPT_FOLDER)) {
+        Path scriptFolder = GameContent.vanillaDataFolder().resolve(SCRIPTS_PATH);
+        if (compiler == null || !Files.isDirectory(scriptFolder)) {
             return testLoader;
         }
         Files.createDirectories(OUTPUT_FOLDER);
         List<Path> sources;
-        try (Stream<Path> files = Files.list(SCRIPT_FOLDER)) {
+        try (Stream<Path> files = Files.list(scriptFolder)) {
             sources = new ArrayList<>(files.filter(path -> path.toString().endsWith(".java")).sorted().toList());
         }
         String classpath = classpath();

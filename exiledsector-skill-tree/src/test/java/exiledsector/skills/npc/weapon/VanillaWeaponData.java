@@ -40,9 +40,6 @@ import java.util.TreeSet;
 public final class VanillaWeaponData {
 
     public static final Path GAME_DATA_FOLDER = Path.of("E:/Dev/Starsector Installs/Starsector-0.98.5a-RC10/starsector-core/data");
-    private static final Path WEAPON_DATA_FILE = GAME_DATA_FOLDER.resolve("weapons/weapon_data.csv");
-    private static final Path WING_DATA_FILE = GAME_DATA_FOLDER.resolve("hulls/wing_data.csv");
-    private static final Path VARIANTS_FOLDER = GAME_DATA_FOLDER.resolve("variants");
     public static final String WEAPON_DATA_PATH = "weapons/weapon_data.csv";
     public static final String WING_DATA_PATH = "hulls/wing_data.csv";
     public static final String FACTIONS_PATH = "world/factions";
@@ -74,7 +71,9 @@ public final class VanillaWeaponData {
     }
 
     public static boolean available() {
-        return Files.isRegularFile(WEAPON_DATA_FILE) && Files.isRegularFile(WING_DATA_FILE) && Files.isDirectory(VARIANTS_FOLDER);
+        Path dataFolder = GameContent.vanillaDataFolder();
+        return Files.isRegularFile(dataFolder.resolve(WEAPON_DATA_PATH)) && Files.isRegularFile(dataFolder.resolve(WING_DATA_PATH))
+                && Files.isDirectory(dataFolder.resolve(VARIANTS_PATH));
     }
 
     public static VanillaWeaponData load() throws IOException, JSONException {
@@ -227,7 +226,7 @@ public final class VanillaWeaponData {
     }
 
     private static List<NpcFitFactSurvey.FittedWeapon> mountedWeapons(JSONObject variant) throws IOException, JSONException {
-        JSONObject hull = readLenientJson(GAME_DATA_FOLDER.resolve("hulls").resolve(variant.getString("hullId") + ".ship"));
+        JSONObject hull = readLenientJson(GameContent.vanillaDataFolder().resolve("hulls").resolve(variant.getString("hullId") + ".ship"));
         Map<String, JSONObject> slotsById = new HashMap<>();
         JSONArray weaponSlots = hull.optJSONArray("weaponSlots");
         for (int slotIndex = 0; weaponSlots != null && slotIndex < weaponSlots.length(); slotIndex++) {

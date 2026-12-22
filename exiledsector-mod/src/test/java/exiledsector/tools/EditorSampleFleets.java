@@ -35,21 +35,21 @@ final class EditorSampleFleets implements AutoCloseable {
         return workerThread;
     });
     private final SampleContent servedContent;
-    private final Path modListFolder;
-    private EnabledModList modList;
+    private final Path modsFolder;
+    private EnabledModList enabledMods;
     private NpcSampleFleets sampleFleets;
 
     EditorSampleFleets() {
         this(SampleContent.VANILLA, null);
     }
 
-    private EditorSampleFleets(SampleContent servedContent, Path modListFolder) {
+    private EditorSampleFleets(SampleContent servedContent, Path modsFolder) {
         this.servedContent = servedContent;
-        this.modListFolder = modListFolder;
+        this.modsFolder = modsFolder;
     }
 
-    static EditorSampleFleets forModList(Path modListFolder) {
-        return new EditorSampleFleets(SampleContent.MODLIST, modListFolder);
+    static EditorSampleFleets modded(Path modsFolder) {
+        return new EditorSampleFleets(SampleContent.MODDED, modsFolder);
     }
 
     SampleContent servedContent() {
@@ -106,15 +106,15 @@ final class EditorSampleFleets implements AutoCloseable {
         JSONArray skipped = new JSONArray();
         List<String> addedDependencyIds = List.of();
         List<String> missingIds = List.of();
-        if (modList != null) {
-            for (ModPool.PoolMod mod : modList.mods()) {
+        if (enabledMods != null) {
+            for (ModPool.PoolMod mod : enabledMods.mods()) {
                 mods.put(new JSONObject().put("id", mod.id()).put("name", mod.name()).put("folder", mod.folder().toString()));
             }
-            for (EnabledModList.Skip skip : modList.skips()) {
+            for (EnabledModList.Skip skip : enabledMods.skips()) {
                 skipped.put(new JSONObject().put("id", skip.modId()).put("reason", skip.reason()));
             }
-            addedDependencyIds = modList.addedDependencyIds();
-            missingIds = modList.missingIds();
+            addedDependencyIds = enabledMods.addedDependencyIds();
+            missingIds = enabledMods.missingIds();
         }
         return new JSONObject().put("content", servedContent.id()).put("mods", mods).put("addedDependencies", new JSONArray(addedDependencyIds))
                 .put("missing", new JSONArray(missingIds)).put("skipped", skipped).put("factions", factions);
@@ -122,16 +122,16 @@ final class EditorSampleFleets implements AutoCloseable {
 
     private NpcSampleFleets sampleFleets() throws Exception {
         if (sampleFleets == null) {
-            sampleFleets = servedContent == SampleContent.MODLIST ? openModList() : NpcSampleFleets.open();
+            sampleFleets = servedContent == SampleContent.MODDED ? openModded() : NpcSampleFleets.open();
         }
         return sampleFleets;
     }
 
-    private NpcSampleFleets openModList() throws Exception {
-        modList = EnabledModList.read(modListFolder);
-        GameContent.use(modList.content());
+    private NpcSampleFleets openModded() throws Exception {
+        enabledMods = EnabledModList.read(modsFolder);
+        GameContent.use(enabledMods.content());
         Map<String, String> modNamesById = new HashMap<>();
-        modList.mods().forEach(mod -> modNamesById.put(mod.id(), mod.name()));
+        enabledMods.mods().forEach(mod -> modNamesById.put(mod.id(), mod.name()));
         return NpcSampleFleets.open(modNamesById);
     }
 

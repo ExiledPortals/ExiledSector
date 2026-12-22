@@ -81,7 +81,7 @@ final class EditorBuildPlanFacts {
 
     JSONObject respond(JSONObject request) throws JSONException {
         if (!VanillaWeaponData.available()) {
-            return new JSONObject().put("error", "The hull and weapon checks need the vanilla game data in " + VanillaWeaponData.GAME_DATA_FOLDER);
+            return new JSONObject().put("error", "The hull and weapon checks need the vanilla game data in " + GameContent.vanillaDataFolder());
         }
         GameFacts gameFacts = gameFacts();
         ListedIds listedIds = new ListedIds(new TreeSet<>(), new TreeSet<>(), new TreeSet<>());

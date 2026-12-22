@@ -50,7 +50,7 @@ import java.util.Map;
 public final class EditorDescriber {
 
     static final String UNKNOWN_REQUEST = "Unknown request: press Refresh tooltip code";
-    static final String SAMPLES_ONLY = "The C: modlist helper only builds sample fleets";
+    static final String SAMPLES_ONLY = "The modded helper only builds sample fleets";
     private static final String MODIFIER_LINES_KEY = "modifierLines";
     private static final String ATLAS_TYPES_KEY = "atlasTypes";
     private static final String TYPES_KEY = "types";

@@ -9,6 +9,7 @@ import exiledsector.charts.StarChartsDomain;
 import exiledsector.items.unlocked.UnlockedItemsDomain;
 import exiledsector.skills.SkillTreeDomain;
 import exiledsector.skills.npc.build.RealSkillData;
+import exiledsector.skills.npc.modpool.GameContent;
 
 import java.io.BufferedReader;
 import java.io.FileDescriptor;
@@ -22,7 +23,8 @@ import java.util.List;
 
 public final class EditorDescribeServer {
 
-    static final String MODLIST_OPTION = "--modlist";
+    static final String GAME_DATA_OPTION = "--game-data";
+    static final String MODS_OPTION = "--mods";
 
     private EditorDescribeServer() {
     }
@@ -34,18 +36,25 @@ public final class EditorDescribeServer {
         try (HeadlessGameText ignored = HeadlessGameText.install(() -> true)) {
             I18n.install(RealCatalogue.english(), RealCatalogue.english());
             RealSkillData.load();
-            if (args.length > 0 && Files.isRegularFile(Path.of(args[0], "data/hullmods/hull_mods.csv"))) {
-                VanillaHullModCsv.read(Path.of(args[0])).stubSpecs(Global.getSettings());
+            Path gameDataFolder = optionPath(args, GAME_DATA_OPTION);
+            if (gameDataFolder != null) {
+                GameContent.useVanillaDataFolder(gameDataFolder);
             }
-            int modListOption = List.of(args).indexOf(MODLIST_OPTION);
-            EditorDescriber describer = modListOption >= 0 && modListOption + 1 < args.length
-                    ? new EditorDescriber(EditorSampleFleets.forModList(Path.of(args[modListOption + 1])))
-                    : new EditorDescriber();
+            if (Files.isRegularFile(VanillaHullModCsv.csvFile(GameContent.vanillaDataFolder()))) {
+                VanillaHullModCsv.read(GameContent.vanillaDataFolder()).stubSpecs(Global.getSettings());
+            }
+            Path modsFolder = optionPath(args, MODS_OPTION);
+            EditorDescriber describer = modsFolder == null ? new EditorDescriber() : new EditorDescriber(EditorSampleFleets.modded(modsFolder));
             BufferedReader requests = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
             protocolOut.println("{\"ready\":true}");
             for (String requestLine = requests.readLine(); requestLine != null; requestLine = requests.readLine()) {
                 protocolOut.println(describer.respond(requestLine));
             }
         }
+    }
+
+    static Path optionPath(String[] args, String option) {
+        int optionIndex = List.of(args).indexOf(option);
+        return optionIndex >= 0 && optionIndex + 1 < args.length ? Path.of(args[optionIndex + 1]) : null;
     }
 }
