@@ -131,11 +131,11 @@ public record ModifierLine(String effectName, float min, float max, ValueScaling
     }
 
     public ModifierLine rangeFor(ScaleContext context) {
-        if (!scaling.rangesPerPoint()) {
+        if (!(scaling instanceof ValueScaling.PointRanges ranges)) {
             return this;
         }
-        int point = scaling.pointFor(context);
-        return point == ValueScaling.NO_POINT ? this : range(effectName, scaling.lowAt(point), scaling.highAt(point));
+        int point = ranges.pointFor(context);
+        return point == ValueScaling.NO_POINT ? this : range(effectName, ranges.lowAt(point), ranges.highAt(point));
     }
 
     public ModifierLine named(String currentEffectName) {

@@ -6,7 +6,7 @@ import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.List;
 
-public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling.PerHullSize, ValueScaling.PerTierGroup, ValueScaling.PerWeaponSize {
+public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling.PerHullSize, ValueScaling.PointRanges {
 
     ValueScaling NONE = new Unscaled();
     int NO_POINT = -1;
@@ -40,18 +40,6 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
         return false;
     }
 
-    default boolean rangesPerPoint() {
-        return false;
-    }
-
-    default float lowAt(int point) {
-        return values().get(point);
-    }
-
-    default float highAt(int point) {
-        return values().get(point);
-    }
-
     private static float rangeValueAt(float low, float high, float rollFraction) {
         if (low == high) {
             return low;
@@ -83,6 +71,29 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
         return stretched + 0f;
     }
 
+    sealed interface PointRanges extends ValueScaling permits PerTierGroup, PerWeaponSize {
+
+        List<Float> highValues();
+
+        @Override
+        default float valueAt(int point, float rollFraction) {
+            return rangeValueAt(lowAt(point), highAt(point), rollFraction);
+        }
+
+        @Override
+        default boolean variesWithinAPoint() {
+            return !values().equals(highValues());
+        }
+
+        default float lowAt(int point) {
+            return Math.min(values().get(point), highValues().get(point));
+        }
+
+        default float highAt(int point) {
+            return Math.max(values().get(point), highValues().get(point));
+        }
+    }
+
     record Unscaled() implements ValueScaling {
 
         @Override
@@ -108,7 +119,7 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
         }
     }
 
-    record PerTierGroup(List<TierGroup> groups, List<Float> values, List<Float> highValues) implements ValueScaling {
+    record PerTierGroup(List<TierGroup> groups, List<Float> values, List<Float> highValues) implements PointRanges {
 
         public PerTierGroup {
             groups = List.copyOf(groups);
@@ -128,31 +139,6 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
         }
 
         @Override
-        public float valueAt(int point, float rollFraction) {
-            return rangeValueAt(lowAt(point), highAt(point), rollFraction);
-        }
-
-        @Override
-        public boolean variesWithinAPoint() {
-            return !values.equals(highValues);
-        }
-
-        @Override
-        public boolean rangesPerPoint() {
-            return true;
-        }
-
-        @Override
-        public float lowAt(int point) {
-            return Math.min(values.get(point), highValues.get(point));
-        }
-
-        @Override
-        public float highAt(int point) {
-            return Math.max(values.get(point), highValues.get(point));
-        }
-
-        @Override
         public int pointFor(ScaleContext context) {
             if (context == null || context.tier() == TierRange.NO_TIER) {
                 return NO_POINT;
@@ -166,7 +152,7 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
         }
     }
 
-    record PerWeaponSize(List<Float> values, List<Float> highValues) implements ValueScaling {
+    record PerWeaponSize(List<Float> values, List<Float> highValues) implements PointRanges {
 
         public static final List<WeaponSize> ORDER = List.of(WeaponSize.SMALL, WeaponSize.MEDIUM, WeaponSize.LARGE);
 
@@ -176,31 +162,6 @@ public sealed interface ValueScaling permits ValueScaling.Unscaled, ValueScaling
             if (values.size() != ORDER.size() || highValues.size() != ORDER.size()) {
                 throw new IllegalArgumentException("weapon size values need exactly three entries, small/medium/large");
             }
-        }
-
-        @Override
-        public float valueAt(int point, float rollFraction) {
-            return rangeValueAt(lowAt(point), highAt(point), rollFraction);
-        }
-
-        @Override
-        public boolean variesWithinAPoint() {
-            return !values.equals(highValues);
-        }
-
-        @Override
-        public boolean rangesPerPoint() {
-            return true;
-        }
-
-        @Override
-        public float lowAt(int point) {
-            return Math.min(values.get(point), highValues.get(point));
-        }
-
-        @Override
-        public float highAt(int point) {
-            return Math.max(values.get(point), highValues.get(point));
         }
 
         @Override
