@@ -7,9 +7,9 @@ import { slotFacts, type BuildPlanFacts } from './model/facts.ts';
 import { issuesOf, type PlanIssue } from './model/planChecks.ts';
 import { factionName, factionNames, planName } from './model/planNames.ts';
 import type { BuildPlan } from './model/plans.ts';
-import { DEFAULT_SEED, type ModListContent, type SampleContent, type SampleSettings } from './model/sampleFleets.ts';
+import { DEFAULT_SEED, type ModdedContent, type SampleContent, type SampleSettings } from './model/sampleFleets.ts';
 import { SampleContentSwitch } from './SampleContentSwitch.tsx';
-import { useModListContent } from './useModListContent.ts';
+import { useModdedContent } from './useModdedContent.ts';
 import { SlotBars } from './SlotBars.tsx';
 import { SlotCard } from './SlotCard.tsx';
 import { isFileNote } from './model/workspace.ts';
@@ -36,9 +36,9 @@ function factsStatus(factions: readonly string[], facts: BuildPlanFacts | null, 
   return facts ? 'No hull facts for this slot yet.' : (factsNote ?? 'Checking hulls and weapons...');
 }
 
-function factionOptions(factions: readonly string[], facts: BuildPlanFacts | null, modList: ModListContent | null): FactionOption[] {
+function factionOptions(factions: readonly string[], facts: BuildPlanFacts | null, modded: ModdedContent | null): FactionOption[] {
   const options = factions.map((factionId) => ({ value: factionId, label: factionName(facts, factionId) }));
-  const moddedFactions = (modList?.factions ?? []).filter((faction) => !factions.includes(faction.id));
+  const moddedFactions = (modded?.factions ?? []).filter((faction) => !factions.includes(faction.id));
   options.push(...moddedFactions.map((faction) => ({ value: faction.id, label: faction.name })));
   const labelCounts = new Map<string, number>();
   options.forEach((option) => labelCounts.set(option.label, (labelCounts.get(option.label) ?? 0) + 1));
@@ -54,8 +54,8 @@ export function PlanDetail({ plan, planIndex, factions, fleetTypes, issues, npcP
     level: null,
     seed: DEFAULT_SEED,
   });
-  const { modList, note, loading } = useModListContent(settings.content);
-  const pickedFactions = factionOptions(factions, facts, settings.content === 'modlist' ? modList : null);
+  const { modded, note, loading } = useModdedContent(settings.content);
+  const pickedFactions = factionOptions(factions, facts, settings.content === 'modded' ? modded : null);
   const switchContent = (content: SampleContent) => {
     const faction = content === 'vanilla' && !factions.includes(settings.faction) ? (factions[0] ?? '') : settings.faction;
     setSettings({ ...settings, content, faction });
@@ -74,7 +74,7 @@ export function PlanDetail({ plan, planIndex, factions, fleetTypes, issues, npcP
             {factions.length > 0 ? factionNames(facts, factions).join(', ') : 'No faction'}
           </Text>
           <WarningCount problems={issues} label={plan.id} />
-          <SampleContentSwitch content={settings.content} modList={modList} loading={loading} note={settings.content === 'modlist' ? note : null} onContent={switchContent} />
+          <SampleContentSwitch content={settings.content} modded={modded} loading={loading} note={settings.content === 'modded' ? note : null} onContent={switchContent} />
         </Group>
         <InlineWarnings problems={issuesOf(issues, null)} label="Plan" />
         <SlotBars plan={plan} issues={issues} npcPlans={npcPlans} facts={facts} />

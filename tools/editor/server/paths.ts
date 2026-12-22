@@ -1,31 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fallbackGameInstall } from './gameInstall.ts';
 
 export interface ProjectPaths {
   projectRoot: string;
   vanillaCoreDir: string;
+  modsDir: string;
   mainCheckoutRoot?: string;
-  modListModsDir?: string;
-}
-
-const COMPILE_GAME_CORE_DIR = 'E:/Dev/Starsector Installs/Starsector-0.98.5a-RC10/starsector-core';
-const PLAYED_INSTALL_MODS_DIR = 'C:/Games/Starsector-0.98.5a-RC9/mods';
-
-export function modListModsDir(paths: ProjectPaths): string {
-  return path.normalize(paths.modListModsDir ?? PLAYED_INSTALL_MODS_DIR);
-}
-
-function defaultVanillaCoreDir(projectRoot: string): string {
-  const candidates = [path.join(path.dirname(projectRoot), 'Starsector', 'starsector-core'), path.normalize(COMPILE_GAME_CORE_DIR)];
-  return candidates.find((candidate) => fs.existsSync(path.join(candidate, 'data'))) ?? candidates[0];
 }
 
 export function defaultProjectPaths(): ProjectPaths {
   const projectRoot = path.resolve(import.meta.dirname, '..', '..', '..');
-  return {
-    projectRoot,
-    vanillaCoreDir: defaultVanillaCoreDir(projectRoot),
-  };
+  const install = fallbackGameInstall(projectRoot);
+  return { projectRoot, vanillaCoreDir: install.coreDir, modsDir: install.modsDir };
 }
 
 function resolveInside(rootDir: string, relativePath: string | undefined | null): string | null {

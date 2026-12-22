@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { readDataFile, resolveDataResource } from './dataFiles.ts';
-import { modListModsDir, type ProjectPaths } from './paths.ts';
+import type { ProjectPaths } from './paths.ts';
 import { STRING_CATALOGUE_RESOURCES } from './stringCatalogues.ts';
 
 export type TooltipCodeBuild = 'idle' | 'waiting' | 'building' | 'failed';
@@ -21,11 +21,12 @@ const READY_LINE = '{"ready":true}';
 const READY_TIMEOUT_MS = 30000;
 const REQUEST_TIMEOUT_MS = 30000;
 const SAMPLE_REQUEST_TIMEOUT_MS = 180000;
-const MODLIST_REQUEST_TIMEOUT_MS = 600000;
+const MODDED_REQUEST_TIMEOUT_MS = 600000;
 const SAMPLE_CONTENT_KEY = 'sampleContent';
 const SAMPLE_REQUEST_KEYS = ['sampleFleet', 'slotExamples', SAMPLE_CONTENT_KEY];
-const MODLIST_CONTENT_REQUEST = JSON.stringify({ [SAMPLE_CONTENT_KEY]: { content: 'modlist' } });
-const MODLIST_OPTION = '--modlist';
+const MODDED_CONTENT_REQUEST = JSON.stringify({ [SAMPLE_CONTENT_KEY]: { content: 'modded' } });
+const GAME_DATA_OPTION = '--game-data';
+const MODS_OPTION = '--mods';
 const HELPER_CLASS = 'exiledsector.tools.EditorDescribeServer';
 const HELPER_MODULE = 'exiledsector-mod';
 const CLASSPATH_FILE = path.join('target', 'editor-describe.classpath');
@@ -214,7 +215,7 @@ export function builtClasspath(projectRoot: string): string[] | null {
   return entries.every((entry) => fs.existsSync(entry)) ? entries : null;
 }
 
-export type SampleContent = 'vanilla' | 'modlist';
+export type SampleContent = 'vanilla' | 'modded';
 
 function sampleRequestOf(requestBody: string): Record<string, unknown> | null {
   try {
@@ -231,14 +232,14 @@ function sampleRequestOf(requestBody: string): Record<string, unknown> | null {
 }
 
 export function requestContent(requestBody: string): SampleContent {
-  return sampleRequestOf(requestBody)?.content === 'modlist' ? 'modlist' : 'vanilla';
+  return sampleRequestOf(requestBody)?.content === 'modded' ? 'modded' : 'vanilla';
 }
 
 export function requestTimeoutMs(requestBody: string): number {
   if (!sampleRequestOf(requestBody)) {
     return REQUEST_TIMEOUT_MS;
   }
-  return requestContent(requestBody) === 'modlist' ? MODLIST_REQUEST_TIMEOUT_MS : SAMPLE_REQUEST_TIMEOUT_MS;
+  return requestContent(requestBody) === 'modded' ? MODDED_REQUEST_TIMEOUT_MS : SAMPLE_REQUEST_TIMEOUT_MS;
 }
 
 function isContentRequest(requestBody: string): boolean {
@@ -248,6 +249,11 @@ function isContentRequest(requestBody: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function helperArguments(paths: ProjectPaths, content: SampleContent, classpath: string[]): string[] {
+  const contentArgs = [GAME_DATA_OPTION, path.join(paths.vanillaCoreDir, 'data'), ...(content === 'modded' ? [MODS_OPTION, paths.modsDir] : [])];
+  return [`-D${PROJECT_ROOT_PROPERTY}=${paths.projectRoot}`, '-cp', classpath.join(path.delimiter), HELPER_CLASS, ...contentArgs];
 }
 
 export function modFoldersOf(contentAnswer: string, modsDir: string): string[] {
@@ -337,12 +343,13 @@ export class DescribeService {
   private message = '';
   private snapshot: TooltipCodeSnapshot | null = null;
   private codeRevision = 0;
-  private readonly helpers: Record<SampleContent, HelperProcess> = { vanilla: new HelperProcess(), modlist: new HelperProcess() };
-  private readonly queues: Record<SampleContent, Promise<unknown>> = { vanilla: Promise.resolve(), modlist: Promise.resolve() };
-  private modListFolders: string[] = [];
+  private readonly helpers: Record<SampleContent, HelperProcess> = { vanilla: new HelperProcess(), modded: new HelperProcess() };
+  private readonly queues: Record<SampleContent, Promise<unknown>> = { vanilla: Promise.resolve(), modded: Promise.resolve() };
+  private moddedFolders: string[] = [];
   private lockPoll: NodeJS.Timeout | null = null;
   private readonly buildLogFile = path.join(os.tmpdir(), 'exiledsector-editor-describe-build.log');
   private generation = 0;
+  private installGeneration = 0;
 
   constructor(
     private readonly paths: ProjectPaths,
@@ -380,6 +387,13 @@ export class DescribeService {
     this.message = '';
     this.codeRevision++;
     this.start();
+  }
+
+  restartForInstall(): void {
+    this.installGeneration++;
+    this.stopHelper();
+    this.moddedFolders = [];
+    this.codeRevision++;
   }
 
   refresh(): TooltipCodeStatus {
@@ -450,14 +464,14 @@ export class DescribeService {
       this.fail(`Copying the compiled tooltip code failed (${(error as Error).message}); the previous copy stays in use.`);
       return;
     }
-    const swap = Promise.all([this.queues.vanilla, this.queues.modlist]).then(() => {
+    const swap = Promise.all([this.queues.vanilla, this.queues.modded]).then(() => {
       this.stopHelper();
       this.snapshot = snapshot;
       this.codeRevision++;
       removeOtherSnapshots(this.checkoutDir, snapshot.directory);
     });
     this.queues.vanilla = swap;
-    this.queues.modlist = swap;
+    this.queues.modded = swap;
     this.build = 'idle';
     this.message = '';
   }
@@ -502,8 +516,8 @@ export class DescribeService {
     return result;
   }
 
-  modListGraphicsFolders(): readonly string[] {
-    return this.modListFolders;
+  moddedGraphicsFolders(): readonly string[] {
+    return this.moddedFolders;
   }
 
   private unavailable(): DescribeResult {
@@ -522,23 +536,24 @@ export class DescribeService {
     if (!helper.running) {
       return this.unavailable();
     }
-    if (content === 'modlist' && this.modListFolders.length === 0 && !isContentRequest(requestBody)) {
-      this.rememberModFolders(await helper.ask(MODLIST_CONTENT_REQUEST, MODLIST_REQUEST_TIMEOUT_MS));
+    const installGeneration = this.installGeneration;
+    if (content === 'modded' && this.moddedFolders.length === 0 && !isContentRequest(requestBody)) {
+      this.rememberModFolders(await helper.ask(MODDED_CONTENT_REQUEST, MODDED_REQUEST_TIMEOUT_MS), installGeneration);
     }
     const line = await helper.ask(requestBody, requestTimeoutMs(requestBody));
     if (line === null) {
       return { body: { error: 'The tooltip code stopped responding; it restarts on the next hover.' } };
     }
-    if (content === 'modlist' && isContentRequest(requestBody)) {
-      this.rememberModFolders(line);
+    if (content === 'modded' && isContentRequest(requestBody)) {
+      this.rememberModFolders(line, installGeneration);
     }
     return { raw: line };
   }
 
-  private rememberModFolders(contentAnswer: string | null): void {
-    const folders = contentAnswer === null ? [] : modFoldersOf(contentAnswer, modListModsDir(this.paths));
-    if (folders.length > 0) {
-      this.modListFolders = folders;
+  private rememberModFolders(contentAnswer: string | null, installGeneration: number): void {
+    const folders = contentAnswer === null ? [] : modFoldersOf(contentAnswer, this.paths.modsDir);
+    if (folders.length > 0 && installGeneration === this.installGeneration) {
+      this.moddedFolders = folders;
     }
   }
 
@@ -552,13 +567,11 @@ export class DescribeService {
       this.start();
       return;
     }
-    const helperArgs = [`-D${PROJECT_ROOT_PROPERTY}=${this.paths.projectRoot}`, '-cp', snapshot.classpath.join(path.delimiter), HELPER_CLASS, this.paths.vanillaCoreDir];
-    if (content === 'modlist') {
-      helperArgs.push(MODLIST_OPTION, modListModsDir(this.paths));
-    }
     const generation = this.generation;
+    const installGeneration = this.installGeneration;
+    const helperArgs = helperArguments(this.paths, content, snapshot.classpath);
     const readyLine = await this.helpers[content].start(path.join(javaHome, 'bin', 'java.exe'), helperArgs, this.paths.projectRoot);
-    if (generation !== this.generation) {
+    if (generation !== this.generation || installGeneration !== this.installGeneration) {
       return;
     }
     if (readyLine !== READY_LINE) {
@@ -569,7 +582,7 @@ export class DescribeService {
 
   stopHelper(): void {
     this.helpers.vanilla.stop();
-    this.helpers.modlist.stop();
+    this.helpers.modded.stop();
   }
 
   close(): void {

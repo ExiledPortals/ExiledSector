@@ -5,6 +5,7 @@ import { NavLink as RouterNavLink, Outlet, useBlocker } from 'react-router';
 import { confirmAction } from '../shared/dialogs.tsx';
 import { hasUnsavedChanges, shouldWarnBeforeUnload } from '../shared/unsavedChanges.ts';
 import { CheckoutPicker } from './CheckoutPicker.tsx';
+import { GameInstallPicker } from './GameInstallPicker.tsx';
 import { TooltipCodeButton } from './TooltipCodeButton.tsx';
 
 interface EditorPageLink {
@@ -76,6 +77,7 @@ export function EditorLayout() {
             <ColorSchemeToggle />
           </Group>
           <CheckoutPicker />
+          <GameInstallPicker />
           <TooltipCodeButton />
           {PAGE_LINKS.map((link) => (
             <NavLink

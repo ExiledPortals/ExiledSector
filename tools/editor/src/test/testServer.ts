@@ -12,23 +12,25 @@ const REPOSITORY_ROOT = path.resolve(import.meta.dirname, '..', '..', '..', '..'
 export interface TestServer {
   projectRoot: string;
   app: FastifyInstance;
+  describe: DescribeService;
   readProjectFile: (relativePath: string) => string;
   close: () => Promise<void>;
 }
 
-export function startTestServer(copiedFiles: string[], options: Pick<EditorServerOptions, 'listCheckouts' | 'editorDir'> = {}): TestServer {
+export function startTestServer(copiedFiles: string[], options: Pick<EditorServerOptions, 'listCheckouts' | 'editorDir' | 'settingsFile'> = {}): TestServer {
   const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'editor-dom-'));
   for (const relativePath of copiedFiles) {
     const target = path.join(projectRoot, relativePath);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(path.join(REPOSITORY_ROOT, relativePath), target);
   }
-  const paths = { projectRoot, vanillaCoreDir: path.join(projectRoot, 'vanilla-core') };
-  const app = createEditorServer({ ...options, paths, port: PORT, describe: new DescribeService(paths, { javaHome: null, maven: null }, Date.now, path.join(projectRoot, 'tooltip-code')) });
+  const paths = { projectRoot, vanillaCoreDir: path.join(projectRoot, 'vanilla-core'), modsDir: path.join(projectRoot, 'mods') };
+  const describe = new DescribeService(paths, { javaHome: null, maven: null }, Date.now, path.join(projectRoot, 'tooltip-code'));
+  const app = createEditorServer({ ...options, paths, port: PORT, describe });
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname + input.search : input.url;
     const response = await app.inject({
-      method: (init?.method ?? 'GET') as 'GET' | 'POST',
+      method: (init?.method ?? 'GET') as 'GET' | 'POST' | 'PUT',
       url,
       payload: typeof init?.body === 'string' ? init.body : undefined,
       headers: { ...(init?.headers as Record<string, string> | undefined), host: `localhost:${PORT}` },
@@ -41,6 +43,7 @@ export function startTestServer(copiedFiles: string[], options: Pick<EditorServe
   return {
     projectRoot,
     app,
+    describe,
     readProjectFile: (relativePath) => fs.readFileSync(path.join(projectRoot, relativePath), 'utf8'),
     close: async () => {
       vi.unstubAllGlobals();

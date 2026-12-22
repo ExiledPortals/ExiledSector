@@ -29,7 +29,7 @@ beforeEach(() => {
   mainRoot = makeCheckout('ExiledSector', '{"nodes":[{"id":"main"}]}');
   branchRoot = makeCheckout('ExiledSector-parallel-work', '{"nodes":[{"id":"branch"}]}');
   writeTestFile(branchRoot, 'tools/editor/src/App.tsx', 'export const app = 2;\n');
-  paths = { projectRoot: mainRoot, vanillaCoreDir: path.join(tempDir, 'vanilla-core') };
+  paths = { projectRoot: mainRoot, vanillaCoreDir: path.join(tempDir, 'vanilla-core'), modsDir: path.join(tempDir, 'mods') };
   checkouts = [
     { root: mainRoot, branch: 'main', main: true },
     { root: branchRoot, branch: 'parallel-work', main: false },

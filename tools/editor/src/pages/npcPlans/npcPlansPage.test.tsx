@@ -4,7 +4,7 @@ import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQue
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { startTestServer, type TestServer } from '../../test/testServer.ts';
 import type { BuildPlanFacts, HullFacts, PlanFactsRequest } from './model/facts.ts';
-import type { ModListContent, SampleFleet, SampleFleetResult, SampleShip, SlotExamplesResult } from './model/sampleFleets.ts';
+import type { ModdedContent, SampleFleet, SampleFleetResult, SampleShip, SlotExamplesResult } from './model/sampleFleets.ts';
 import { NpcPlansPage } from './NpcPlansPage.tsx';
 
 const LOAD_TIMEOUT = { timeout: 30000 };
@@ -144,9 +144,9 @@ const MODDED_SHIP: SampleShip = {
   weapons: [{ id: 'tahlan_lance', name: 'Lance', range: 900, group: 'beam', pointDefense: false, mod: 'Tahlan Shipworks', scripted: true }],
 };
 
-const MODLIST_FLEET_RESULT: Omit<SampleFleetResult, 'content'> = { ...FLEET_RESULT, ours: sampleFleet([MODDED_SHIP]) };
+const MODDED_FLEET_RESULT: Omit<SampleFleetResult, 'content'> = { ...FLEET_RESULT, ours: sampleFleet([MODDED_SHIP]) };
 
-const MODLIST_CONTENT: ModListContent = {
+const MODDED_CONTENT: ModdedContent = {
   mods: [{ id: 'tahlan', name: 'Tahlan Shipworks' }],
   addedDependencies: [],
   missing: ['lost_sector'],
@@ -191,10 +191,10 @@ beforeEach(() => {
       releaseSamples = resolve;
     });
     if (request.sampleContent) {
-      return jsonResponse(MODLIST_CONTENT);
+      return jsonResponse(MODDED_CONTENT);
     }
     if (request.sampleFleet) {
-      return jsonResponse(request.sampleFleet.content === 'modlist' ? MODLIST_FLEET_RESULT : FLEET_RESULT);
+      return jsonResponse(request.sampleFleet.content === 'modded' ? MODDED_FLEET_RESULT : FLEET_RESULT);
     }
     return jsonResponse(EXAMPLES_RESULT);
   });
@@ -355,19 +355,22 @@ describe('NPC plans page', () => {
     expect(sampleRequests[1].slotExamples).toMatchObject({ plan: GAZE_BATTERY, slot: 'hil_brawler', seed: rerolledSeed, count: 3 });
   }, 90000);
 
-  it('switches both the fleet and the slot examples to the C: modlist, offering its factions and naming the mods behind modded gear', async () => {
+  it('switches both the fleet and the slot examples to Modded, offering its factions and naming the mods behind modded gear', async () => {
     const detail = await openPlan(GAZE_BATTERY);
     const panel = getLabelled('Generate fleet', detail);
 
-    fireEvent.click(within(getLabelled('Sample content', detail)).getByText('C: modlist'));
-    expect(await findLabelled('Loading the C: modlist', detail)).toBeTruthy();
-    await waitFor(() => expect(sampleRequests).toEqual([{ sampleContent: { content: 'modlist' } }]));
+    expect(getLabelled('Sample content', detail).textContent).toBe('VanillaModded');
+    fireEvent.click(within(getLabelled('Sample content', detail)).getByText('Modded'));
+    expect(await findLabelled('Loading the modded content', detail)).toBeTruthy();
+    await waitFor(() => expect(sampleRequests).toEqual([{ sampleContent: { content: 'modded' } }]));
     releaseSamples();
-    await waitFor(() => expect(queryLabelled('Loading the C: modlist', detail)).toBeNull());
+    await waitFor(() => expect(queryLabelled('Loading the modded content', detail)).toBeNull());
 
     fireEvent.mouseEnter(getLabelled('Sample content', detail));
     const note = await findLabelled('Sample content note');
-    expect(note.textContent).toContain('1 mods with ships, weapons or factions loaded from the C: install.');
+    expect(note.textContent).toContain('plus the mods enabled in the Starsector install chosen in the sidebar.');
+    expect(note.textContent).toContain('1 mods with ships, weapons or factions loaded from the Starsector install.');
+    expect(note.textContent).not.toContain('C:');
     expect(note.textContent).toContain('1 enabled mods add none, so they are left out.');
     expect(note.textContent).toContain('Left out superweapons: never loaded (Superweapons Arsenal).');
     expect(note.textContent).toContain('Enabled but not found: lost_sector.');
@@ -378,7 +381,7 @@ describe('NPC plans page', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Legio Infernalis' }));
     fireEvent.click(within(panel).getByText('Generate'));
     await waitFor(() => expect(sampleRequests).toHaveLength(2));
-    expect(sampleRequests[1].sampleFleet).toMatchObject({ content: 'modlist', faction: 'tahlan_legioinfernalis', plan: GAZE_BATTERY });
+    expect(sampleRequests[1].sampleFleet).toMatchObject({ content: 'modded', faction: 'tahlan_legioinfernalis', plan: GAZE_BATTERY });
     releaseSamples();
 
     const nelson = await findLabelled('Ship nelson#0', panel);
@@ -390,7 +393,7 @@ describe('NPC plans page', () => {
 
     fireEvent.click(getLabelled('Build beam_anchor examples', detail));
     await waitFor(() => expect(sampleRequests).toHaveLength(3));
-    expect(sampleRequests[2].slotExamples).toMatchObject({ content: 'modlist', faction: 'tahlan_legioinfernalis', slot: 'beam_anchor' });
+    expect(sampleRequests[2].slotExamples).toMatchObject({ content: 'modded', faction: 'tahlan_legioinfernalis', slot: 'beam_anchor' });
     releaseSamples();
 
     fireEvent.click(within(getLabelled('Sample content', detail)).getByText('Vanilla'));

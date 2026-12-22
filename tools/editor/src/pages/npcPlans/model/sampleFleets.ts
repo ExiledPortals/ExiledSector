@@ -3,7 +3,7 @@ import type { ShipPicture } from './shipPicture.ts';
 
 export const QUALITIES = ['LOW', 'FACTION', 'ELITE'] as const;
 export type Quality = (typeof QUALITIES)[number];
-export const SAMPLE_CONTENTS = ['vanilla', 'modlist'] as const;
+export const SAMPLE_CONTENTS = ['vanilla', 'modded'] as const;
 export type SampleContent = (typeof SAMPLE_CONTENTS)[number];
 export const DEFAULT_FLEET_POINTS = 150;
 export const DEFAULT_SEED = 1;
@@ -93,17 +93,17 @@ export interface SlotExamplesResult {
   content: SampleContent;
 }
 
-export interface ModListFaction {
+export interface ModdedFaction {
   id: string;
   name: string;
 }
 
-export interface ModListContent {
+export interface ModdedContent {
   mods: { id: string; name: string }[];
   addedDependencies: string[];
   missing: string[];
   skipped: { id: string; reason: string }[];
-  factions: ModListFaction[];
+  factions: ModdedFaction[];
 }
 
 export interface SampleSettings {
@@ -178,20 +178,20 @@ export async function fetchSlotExamples(planId: string, slotId: string, settings
   return withContent(answer, settings.content);
 }
 
-export function fetchModListContent(): Promise<SampleAnswer<ModListContent>> {
-  return describeRequest({ sampleContent: { content: 'modlist' } }, (answer) => 'factions' in answer);
+export function fetchModdedContent(): Promise<SampleAnswer<ModdedContent>> {
+  return describeRequest({ sampleContent: { content: 'modded' } }, (answer) => 'factions' in answer);
 }
 
 const NO_CONTENT_REASON = 'no weapons, hulls, hull mods or factions';
 
-export function modListSummary(modList: ModListContent): string[] {
-  const libraries = modList.skipped.filter((skip) => skip.reason === NO_CONTENT_REASON).length;
-  const otherSkips = modList.skipped.filter((skip) => skip.reason !== NO_CONTENT_REASON);
+export function moddedSummary(modded: ModdedContent): string[] {
+  const libraries = modded.skipped.filter((skip) => skip.reason === NO_CONTENT_REASON).length;
+  const otherSkips = modded.skipped.filter((skip) => skip.reason !== NO_CONTENT_REASON);
   return [
-    `${modList.mods.length} mods with ships, weapons or factions loaded from the C: install${modList.addedDependencies.length > 0 ? `, ${modList.addedDependencies.length} of them as dependencies` : ''}.`,
+    `${modded.mods.length} mods with ships, weapons or factions loaded from the Starsector install${modded.addedDependencies.length > 0 ? `, ${modded.addedDependencies.length} of them as dependencies` : ''}.`,
     libraries > 0 ? `${libraries} enabled mods add none, so they are left out.` : '',
     ...otherSkips.map((skip) => `Left out ${skip.id}: ${skip.reason}.`),
-    modList.missing.length > 0 ? `Enabled but not found: ${modList.missing.join(', ')}.` : '',
+    modded.missing.length > 0 ? `Enabled but not found: ${modded.missing.join(', ')}.` : '',
   ].filter((line) => line !== '');
 }
 

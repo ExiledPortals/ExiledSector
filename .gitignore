@@ -46,3 +46,4 @@ replay_pid*.log
 .claude/
 /art/unused/demo videos/
 .sonar/
+/tools/editor/editor-settings.local.json

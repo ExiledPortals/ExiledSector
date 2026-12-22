@@ -30,7 +30,7 @@ let paths: ProjectPaths;
 
 beforeEach(() => {
   projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'editor-scenery-'));
-  paths = { projectRoot, vanillaCoreDir: path.join(projectRoot, 'vanilla-core') };
+  paths = { projectRoot, vanillaCoreDir: path.join(projectRoot, 'vanilla-core'), modsDir: path.join(projectRoot, 'mods') };
 });
 
 afterEach(() => {

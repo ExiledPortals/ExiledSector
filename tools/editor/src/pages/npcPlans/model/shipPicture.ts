@@ -144,7 +144,7 @@ interface WeaponSprites {
 
 export function graphicsUrl(gamePath: string, content: SampleContent = 'vanilla'): string {
   const url = GAME_GRAPHICS_URL + gamePath.split('/').map(encodeURIComponent).join('/');
-  return content === 'modlist' ? `${url}?content=modlist` : url;
+  return content === 'modded' ? `${url}?content=modded` : url;
 }
 
 function textHash(text: string): number {
