@@ -176,7 +176,7 @@ class RiftStrikeListenerTest {
     }
 
     @Test
-    void eachBeamWeaponRollsTheBeamChanceAtMostOnceASecond() {
+    void eachBeamRollsTheBeamChanceAtMostOnceASecond() {
         ShipAPI ship = ship("rifter", 0, 0f);
         ship.getMutableStats().getDynamic().getMod(RiftStrike.BEAM_CHANCE_PERCENT_KEY).modifyFlat("test", 30f);
         ShipAPI enemy = ship("enemy", 1, 0f);
@@ -197,6 +197,31 @@ class RiftStrikeListenerTest {
         when(engine.getTotalElapsedTime(false)).thenReturn(11f);
         listener.modifyDamageDealt(firstBeam, enemy, mock(DamageAPI.class), new Vector2f(), false);
         verify(engine, times(3)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
+    }
+
+    @Test
+    void twoBeamsOfOneWeaponRollOnTheirOwnAndEndedBeamsAreForgotten() {
+        ShipAPI ship = ship("helix", 0, 0f);
+        ship.getMutableStats().getDynamic().getMod(RiftStrike.BEAM_CHANCE_PERCENT_KEY).modifyFlat("test", 30f);
+        ShipAPI enemy = ship("enemy", 1, 0f);
+        CombatEngineAPI engine = engineSpawning(rift());
+        BeamAPI firstStrand = beam(ship, 400f);
+        BeamAPI secondStrand = mock(BeamAPI.class);
+        WeaponAPI helixWeapon = firstStrand.getWeapon();
+        when(secondStrand.getWeapon()).thenReturn(helixWeapon);
+        RiftStrikeListener listener = listener(ship, rolling(0.29f));
+
+        when(engine.getTotalElapsedTime(false)).thenReturn(10f);
+        listener.modifyDamageDealt(firstStrand, enemy, mock(DamageAPI.class), new Vector2f(), false);
+        listener.modifyDamageDealt(secondStrand, enemy, mock(DamageAPI.class), new Vector2f(), false);
+        verify(engine, times(2)).spawnProjectile(any(), any(), anyString(), any(), anyFloat(), any());
+        assertEquals(2, listener.trackedBeams());
+
+        for (int burst = 0; burst < 20; burst++) {
+            when(engine.getTotalElapsedTime(false)).thenReturn(12f + burst * 2f);
+            listener.modifyDamageDealt(beam(ship, 400f), enemy, mock(DamageAPI.class), new Vector2f(), false);
+        }
+        assertEquals(1, listener.trackedBeams());
     }
 
     @Test

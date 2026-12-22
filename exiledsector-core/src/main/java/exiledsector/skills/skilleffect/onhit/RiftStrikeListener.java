@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect.onhit;
 
+import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
@@ -20,7 +21,7 @@ public final class RiftStrikeListener extends HitSideEffectListener {
     private final String chancePercentKey;
     private final String beamChancePercentKey;
     private final Random random;
-    private final Map<WeaponAPI, Float> nextBeamRollSeconds = new IdentityHashMap<>();
+    private final Map<BeamAPI, Float> nextBeamRollSeconds = new IdentityHashMap<>();
 
     RiftStrikeListener(ShipAPI ownerShip, ShipAPI magnitudeHolder, String chancePercentKey, String beamChancePercentKey, Random random) {
         super(ownerShip, magnitudeHolder, null);
@@ -47,7 +48,7 @@ public final class RiftStrikeListener extends HitSideEffectListener {
             rollRift(magnitude(chancePercentKey, weapon), weapon, point);
         } else if (beamChancePercentKey != null && RiftStrike.beamFiresRifts(weapon)) {
             float beamChancePercent = magnitude(beamChancePercentKey, weapon);
-            if (beamChancePercent > 0f && beamRollIsDue(weapon)) {
+            if (beamChancePercent > 0f && param instanceof BeamAPI beam && beamRollIsDue(beam)) {
                 rollRift(beamChancePercent, weapon, point);
             }
         }
@@ -59,13 +60,18 @@ public final class RiftStrikeListener extends HitSideEffectListener {
         }
     }
 
-    private boolean beamRollIsDue(WeaponAPI beamWeapon) {
+    private boolean beamRollIsDue(BeamAPI beam) {
         float nowSeconds = LiveCombat.elapsedSeconds();
-        Float nextRollSeconds = nextBeamRollSeconds.get(beamWeapon);
+        Float nextRollSeconds = nextBeamRollSeconds.get(beam);
         if (nextRollSeconds != null && nowSeconds < nextRollSeconds) {
             return false;
         }
-        nextBeamRollSeconds.put(beamWeapon, nowSeconds + RiftStrike.BEAM_ROLL_INTERVAL_SECONDS);
+        nextBeamRollSeconds.values().removeIf(dueSeconds -> dueSeconds <= nowSeconds);
+        nextBeamRollSeconds.put(beam, nowSeconds + RiftStrike.BEAM_ROLL_INTERVAL_SECONDS);
         return true;
+    }
+
+    int trackedBeams() {
+        return nextBeamRollSeconds.size();
     }
 }
