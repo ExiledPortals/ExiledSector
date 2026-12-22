@@ -194,6 +194,10 @@ public final class UiReflection {
 
     public record DeclaredField(Class<?> owner, String name, Class<?> type, int modifiers) {
 
+        public boolean isStatic() {
+            return (modifiers & STATIC_MODIFIER) != 0;
+        }
+
         public boolean isFinal() {
             return (modifiers & FINAL_MODIFIER) != 0;
         }
@@ -225,6 +229,18 @@ public final class UiReflection {
             }
         }
         return fields;
+    }
+
+    public static MethodHandle getter(DeclaredField field) throws IllegalAccessException, NoSuchFieldException {
+        MethodHandles.Lookup ownerLookup = MethodHandles.privateLookupIn(field.owner(), MethodHandles.lookup());
+        return field.isStatic() ? ownerLookup.findStaticGetter(field.owner(), field.name(), field.type())
+                : ownerLookup.findGetter(field.owner(), field.name(), field.type());
+    }
+
+    public static MethodHandle setter(DeclaredField field) throws IllegalAccessException, NoSuchFieldException {
+        MethodHandles.Lookup ownerLookup = MethodHandles.privateLookupIn(field.owner(), MethodHandles.lookup());
+        return field.isStatic() ? ownerLookup.findStaticSetter(field.owner(), field.name(), field.type())
+                : ownerLookup.findSetter(field.owner(), field.name(), field.type());
     }
 
     public static String genericTypeName(DeclaredField field) throws Throwable {

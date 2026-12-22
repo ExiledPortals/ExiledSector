@@ -32,9 +32,8 @@ final class PersistentSnapshot {
         List<FieldValue> fieldValues = new ArrayList<>();
         if (stored != null) {
             for (UiReflection.DeclaredField field : UiReflection.instanceFields(stored.getClass())) {
-                MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(field.owner(), MethodHandles.lookup());
-                MethodHandle getter = lookup.findGetter(field.owner(), field.name(), field.type());
-                MethodHandle setter = field.isFinal() ? null : lookup.findSetter(field.owner(), field.name(), field.type());
+                MethodHandle getter = UiReflection.getter(field);
+                MethodHandle setter = field.isFinal() ? null : UiReflection.setter(field);
                 fieldValues.add(new FieldValue(field, getter, setter, field.isTransient() ? null : deepCopy(getter.invoke(stored))));
             }
         }

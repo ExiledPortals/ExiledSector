@@ -2,40 +2,65 @@ package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
+import exiledsector.PlayerFleet;
+import exiledsector.items.ItemStore;
+import exiledsector.items.unlocked.PrivateFitting;
 import exiledsector.items.unlocked.UnlockedItem;
+import exiledsector.items.unlocked.UnlockedItemLoan;
 
 import java.util.List;
 import java.util.Map;
 
-interface PickerKind {
+abstract class PickerKind<R extends UnlockedItem> {
 
-    List<PickerKind> ALL = List.of(WeaponPickerKind.INSTANCE, FighterPickerKind.INSTANCE);
+    private final PrivateFitting<R> fitting;
+    private final String pickerClassName;
+    private Class<?> pickerClass;
 
-    Class<?> pickerClass() throws ClassNotFoundException;
+    PickerKind(PrivateFitting<R> fitting, String pickerClassName) {
+        this.fitting = fitting;
+        this.pickerClassName = pickerClassName;
+    }
 
-    InjectionGuard guard();
+    public abstract InjectionGuard guard();
 
-    String standardTabId();
+    public abstract String standardTabText();
 
-    String unlockedTabId();
+    public abstract String unlockedTabText(int fittingCount);
 
-    String standardTabText();
+    public abstract boolean tabsOnLeft();
 
-    String unlockedTabText(int fittingCount);
+    public abstract int fittingCount(UIPanelAPI dialog) throws Throwable;
 
-    boolean tabsOnLeft();
+    public abstract String specIdOf(Object row) throws Throwable;
 
-    boolean familyOn();
+    public abstract void dress(Object row, String specId, UnlockedItem item) throws Throwable;
 
-    int fittingCount(UIPanelAPI dialog) throws Throwable;
+    Class<?> pickerClass() throws ClassNotFoundException {
+        if (pickerClass == null) {
+            pickerClass = Class.forName(pickerClassName, false, PickerKind.class.getClassLoader());
+        }
+        return pickerClass;
+    }
 
-    int lend(CargoAPI cargo);
+    boolean familyOn() {
+        return fitting.family().available() && ExiledSector.domainEnabledFor(fitting.family().itemType());
+    }
 
-    String specIdOf(Object row) throws Throwable;
+    int lend(CargoAPI cargo) {
+        return UnlockedItemLoan.lend(cargo, fitting, storedItems());
+    }
 
-    boolean isUnlockedId(String specId);
+    List<R> storedItems() {
+        return UnlockedItemLoan.stored(ItemStore.get(), PlayerFleet.members(), fitting);
+    }
 
-    Map<String, ? extends UnlockedItem> ownedBySpecId();
+    boolean isUnlockedId(String specId) {
+        return fitting.family().isPrivateId(specId);
+    }
 
-    void dress(Object row, String specId, UnlockedItem item) throws Throwable;
+    Map<String, R> ownedBySpecId() {
+        return UnlockedItemLoan.bySpecId(ItemStore.get().owned(), fitting.itemClass());
+    }
 }

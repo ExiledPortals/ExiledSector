@@ -58,6 +58,11 @@ public final class RefitShipDisplay {
         return UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab");
     }
 
+    public static Object currentShipDisplay() throws Throwable {
+        Object refitTab = currentRefitTab();
+        return refitTab == null ? null : UiReflection.call(refitPanelOf(refitTab), GET_SHIP_DISPLAY);
+    }
+
     public static Object refitPanelOf(Object refitTab) throws Throwable {
         Object refitPanel = UiReflection.call(refitTab, "getRefitPanel");
         return refitPanel != null ? refitPanel : UiReflection.childWithMethod(refitTab, GET_SHIP_DISPLAY, 0);

@@ -3,23 +3,21 @@ package exiledsector.items.unlocked;
 import exiledsector.ui.refit.UiReflection;
 import exiledsector.ui.refit.UiReflection.DeclaredField;
 
-import java.lang.invoke.MethodHandles;
-
 public final class SpecFields {
 
     private SpecFields() {
     }
 
     public static Object read(Object owner, DeclaredField field) throws Throwable {
-        return lookup(field.owner()).findGetter(field.owner(), field.name(), field.type()).invoke(owner);
+        return UiReflection.getter(field).invoke(owner);
     }
 
     public static void write(Object owner, DeclaredField field, Object value) throws Throwable {
-        lookup(field.owner()).findSetter(field.owner(), field.name(), field.type()).invoke(owner, value);
+        UiReflection.setter(field).invoke(owner, value);
     }
 
     public static Object readStatic(DeclaredField field) throws Throwable {
-        return lookup(field.owner()).findStaticGetter(field.owner(), field.name(), field.type()).invoke();
+        return UiReflection.getter(field).invoke();
     }
 
     public static int replaceIdentical(Object owner, Object current, Object replacement) throws Throwable {
@@ -31,9 +29,5 @@ public final class SpecFields {
             }
         }
         return replacedCount;
-    }
-
-    private static MethodHandles.Lookup lookup(Class<?> owner) throws IllegalAccessException {
-        return MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
     }
 }

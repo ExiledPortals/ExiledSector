@@ -13,17 +13,20 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.unlocked.UnlockedItemCustody;
 import exiledsector.items.unlocked.UnlockedItemLoan;
 
+import java.util.List;
+
 public final class UnlockedRefitWatcher implements EveryFrameScript {
 
     static final InjectionGuard GUARD = new InjectionGuard(UnlockedRefitWatcher.class,
             "[ExiledSector] The refit pickers' DRM-unlocked lists are off until the game restarts; mounted unlocked weapons and LPCs keep working");
     static final float SHIP_DISPLAY_CHECK_SECONDS = 1f;
+    private static final List<PickerKind<?>> PICKER_KINDS = List.of(WeaponPickerKind.INSTANCE, FighterPickerKind.INSTANCE);
 
     private final IntervalUtil shipDisplayCheck = new IntervalUtil(SHIP_DISPLAY_CHECK_SECONDS, SHIP_DISPLAY_CHECK_SECONDS);
     private boolean inRefit;
     private Object dialogParent;
     private Object trackedPicker;
-    private PickerKind trackedKind;
+    private PickerKind<?> trackedKind;
     private UnlockedPickerTabs trackedTabs;
     private UnlockedWeaponSlotRings slotRings;
 
@@ -63,11 +66,11 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         watchPicker();
     }
 
-    static boolean featureOn(PickerKind kind) {
+    static boolean featureOn(PickerKind<?> kind) {
         return pickerWorking(kind) && kind.familyOn();
     }
 
-    static boolean pickerWorking(PickerKind kind) {
+    static boolean pickerWorking(PickerKind<?> kind) {
         return !GUARD.failed() && !kind.guard().failed();
     }
 
@@ -89,12 +92,9 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     private void leaveRefit() {
         inRefit = false;
         dialogParent = null;
-        trackedPicker = null;
-        trackedKind = null;
-        trackedTabs = null;
+        pickerClosed();
         slotRings = null;
         UnlockedPickerMode.forget();
-        takeBackTokens();
         UnlockedItemCustody.noteFleetMounts(PlayerFleet.members(), ItemStore.get());
     }
 
@@ -127,7 +127,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
 
     private OpenPicker findPicker() throws Throwable {
         for (Object child : UiReflection.children(dialogParent)) {
-            for (PickerKind kind : PickerKind.ALL) {
+            for (PickerKind<?> kind : PICKER_KINDS) {
                 if (isPickerOf(kind, child)) {
                     return new OpenPicker(child, kind);
                 }
@@ -136,7 +136,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         return null;
     }
 
-    private static boolean isPickerOf(PickerKind kind, Object child) {
+    private static boolean isPickerOf(PickerKind<?> kind, Object child) {
         if (kind.guard().failed()) return false;
         try {
             return kind.pickerClass().isInstance(child);
@@ -158,7 +158,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
 
     private void pickerOpened(OpenPicker openPicker) throws Throwable {
         trackedPicker = openPicker.panel();
-        PickerKind kind = openPicker.kind();
+        PickerKind<?> kind = openPicker.kind();
         trackedKind = kind;
         if (!(openPicker.panel() instanceof UIPanelAPI dialog)) {
             throw new IllegalStateException("The refit picker is not a panel");
@@ -171,7 +171,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         }
     }
 
-    private record OpenPicker(Object panel, PickerKind kind) {
+    private record OpenPicker(Object panel, PickerKind<?> kind) {
     }
 
     private static int takeBackTokens() {

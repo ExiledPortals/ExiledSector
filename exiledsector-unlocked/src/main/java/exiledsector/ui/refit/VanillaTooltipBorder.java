@@ -5,7 +5,6 @@ import exiledsector.ui.util.BorderedPanel;
 
 import java.awt.Color;
 import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -38,8 +37,8 @@ final class VanillaTooltipBorder {
         if (!BorderedPanel.loadTintableEdges()) {
             throw new IllegalStateException("the tintable tooltip edge textures did not load");
         }
-        return new VanillaTooltipBorder(getter(tooltipClass, LEFT_EDGE_FIELD), getter(tooltipClass, RIGHT_EDGE_FIELD),
-                getter(Sprite.class, TEXTURE_ID_FIELD));
+        return new VanillaTooltipBorder(namedFieldGetter(tooltipClass, LEFT_EDGE_FIELD), namedFieldGetter(tooltipClass, RIGHT_EDGE_FIELD),
+                namedFieldGetter(Sprite.class, TEXTURE_ID_FIELD));
     }
 
     Object leftEdge(Object tooltip) throws Throwable {
@@ -76,11 +75,9 @@ final class VanillaTooltipBorder {
         List<SpriteSlot> slots = spriteSlotsByEdgeClass.get(edgeClass);
         if (slots != null) return slots;
         slots = new ArrayList<>();
-        MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(edgeClass, MethodHandles.lookup());
         for (UiReflection.DeclaredField field : UiReflection.instanceFields(edgeClass)) {
             if (field.type() == Sprite.class && field.owner() == edgeClass) {
-                slots.add(new SpriteSlot(lookup.findGetter(edgeClass, field.name(), Sprite.class),
-                        lookup.findSetter(edgeClass, field.name(), Sprite.class)));
+                slots.add(new SpriteSlot(UiReflection.getter(field), UiReflection.setter(field)));
             }
         }
         if (slots.isEmpty()) {
@@ -90,10 +87,10 @@ final class VanillaTooltipBorder {
         return slots;
     }
 
-    private static MethodHandle getter(Class<?> owner, String fieldName) throws Throwable {
+    private static MethodHandle namedFieldGetter(Class<?> owner, String fieldName) throws Throwable {
         for (UiReflection.DeclaredField field : UiReflection.instanceFields(owner)) {
             if (field.name().equals(fieldName)) {
-                return MethodHandles.privateLookupIn(field.owner(), MethodHandles.lookup()).findGetter(field.owner(), field.name(), field.type());
+                return UiReflection.getter(field);
             }
         }
         throw new NoSuchFieldException(owner.getName() + "." + fieldName);
