@@ -1,41 +1,92 @@
 package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
+import exiledsector.PlayerFleet;
+import exiledsector.items.ItemStore;
+import exiledsector.items.unlocked.PrivateFitting;
 import exiledsector.items.unlocked.UnlockedItem;
+import exiledsector.items.unlocked.UnlockedItemLoan;
 
+import java.awt.Color;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
-interface PickerKind {
+import static exiledsector.ui.refit.UiReflection.call;
 
-    List<PickerKind> ALL = List.of(WeaponPickerKind.INSTANCE, FighterPickerKind.INSTANCE);
+abstract class PickerKind<R extends UnlockedItem> {
 
-    Class<?> pickerClass() throws ClassNotFoundException;
+    static final String ROW_CONTENT_MARKER = "getInfo";
 
-    InjectionGuard guard();
+    private final PrivateFitting<R> fitting;
+    private final String pickerClassName;
+    private Class<?> pickerClass;
 
-    String standardTabId();
+    PickerKind(PrivateFitting<R> fitting, String pickerClassName) {
+        this.fitting = fitting;
+        this.pickerClassName = pickerClassName;
+    }
 
-    String unlockedTabId();
+    public abstract InjectionGuard guard();
 
-    String standardTabText();
+    public abstract String standardTabText();
 
-    String unlockedTabText(int fittingCount);
+    public abstract String unlockedTabText(int fittingCount);
 
-    boolean tabsOnLeft();
+    public abstract boolean tabsOnLeft();
 
-    boolean familyOn();
+    public abstract int fittingCount(UIPanelAPI dialog) throws Throwable;
 
-    int fittingCount(UIPanelAPI dialog) throws Throwable;
+    public abstract String specIdOf(Object row) throws Throwable;
 
-    int lend(CargoAPI cargo);
+    public abstract void dress(Object row, String specId, UnlockedItem item) throws Throwable;
 
-    String specIdOf(Object row) throws Throwable;
+    Class<?> pickerClass() throws ClassNotFoundException {
+        if (pickerClass == null) {
+            pickerClass = Class.forName(pickerClassName, false, PickerKind.class.getClassLoader());
+        }
+        return pickerClass;
+    }
 
-    boolean isUnlockedId(String specId);
+    boolean familyOn() {
+        return fitting.specs().available() && ExiledSector.domainEnabledFor(fitting.specs().itemType());
+    }
 
-    Map<String, ? extends UnlockedItem> ownedBySpecId();
+    int lend(CargoAPI cargo) {
+        return UnlockedItemLoan.lend(cargo, fitting, storedItems());
+    }
 
-    void dress(Object row, String specId, UnlockedItem item) throws Throwable;
+    List<R> storedItems() {
+        return UnlockedItemLoan.stored(ItemStore.get(), PlayerFleet.members(), fitting);
+    }
+
+    boolean isUnlockedId(String specId) {
+        return fitting.specs().isPrivateId(specId);
+    }
+
+    Map<String, R> ownedBySpecId() {
+        return UnlockedItemLoan.bySpecId(ItemStore.get().owned(), fitting.itemClass());
+    }
+
+    static UIPanelAPI rowContent(Object row) throws Throwable {
+        for (Object value : UiReflection.fieldValuesWithMethod(call(row, "getRenderer"), ROW_CONTENT_MARKER, 0)) {
+            if (value instanceof UIPanelAPI content) {
+                return content;
+            }
+        }
+        return null;
+    }
+
+    static void tintNameLabel(UIPanelAPI content, Predicate<String> isNameText, Color rarityColor) throws Throwable {
+        for (Object child : UiReflection.children(content)) {
+            if (child instanceof LabelAPI nameLabel && nameLabel.getText() != null && isNameText.test(nameLabel.getText())) {
+                int alpha = nameLabel.getColor() == null ? 255 : nameLabel.getColor().getAlpha();
+                nameLabel.setColor(new Color(rarityColor.getRed(), rarityColor.getGreen(), rarityColor.getBlue(), alpha));
+                return;
+            }
+        }
+    }
 }

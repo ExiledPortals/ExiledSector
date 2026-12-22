@@ -3,6 +3,7 @@ package exiledsector.ui.refit;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.compat.RefitFiltersCompat;
 
 import java.util.List;
 
@@ -10,20 +11,17 @@ import static exiledsector.ui.refit.UiReflection.call;
 
 final class UnlockedPicker {
 
-    static final String REBUILD = "notifyFilterChanged";
-    static final String PLACE_VERTICALLY = "updateYPosition";
-    static final String INNER_PANEL = "getInnerPanel";
     private static final String LIST_MARKER = "collapseEmptySlots";
 
-    private final PickerKind kind;
+    private final PickerKind<?> kind;
     private final UIPanelAPI dialog;
 
-    UnlockedPicker(PickerKind kind, UIPanelAPI dialog) {
+    UnlockedPicker(PickerKind<?> kind, UIPanelAPI dialog) {
         this.kind = kind;
         this.dialog = dialog;
     }
 
-    PickerKind kind() {
+    PickerKind<?> kind() {
         return kind;
     }
 
@@ -32,11 +30,11 @@ final class UnlockedPicker {
     }
 
     void rebuild() throws Throwable {
-        call(dialog, REBUILD);
+        call(dialog, RefitFiltersCompat.REBUILD_PICKER);
     }
 
     Object list() throws Throwable {
-        return UiReflection.childWithMethod(call(dialog, INNER_PANEL), LIST_MARKER, 0);
+        return UiReflection.childWithMethod(call(dialog, RefitFiltersCompat.PICKER_INNER_PANEL), LIST_MARKER, 0);
     }
 
     static List<?> rows(Object list) throws Throwable {
@@ -76,7 +74,7 @@ final class UnlockedPicker {
             throw new IllegalStateException("The picker's height field was not found");
         }
         call(dialog, "setSize", dialogPosition.getWidth(), dialogHeight - shrink);
-        call(dialog, PLACE_VERTICALLY);
+        call(dialog, RefitFiltersCompat.PLACE_PICKER_VERTICALLY);
     }
 
     // java:S1181: UiReflection calls declare Throwable; a row that can't be read stops the pruning, which turns the toggle off

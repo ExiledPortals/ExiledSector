@@ -1,4 +1,4 @@
-package exiledsector.items.weapon;
+package exiledsector.items.unlocked;
 
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
@@ -10,18 +10,18 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public final class UnlockedWeaponEffects implements ModifierEffects {
+public final class UnlockedModifierEffects implements ModifierEffects {
 
-    public static final UnlockedWeaponEffects RESOLVER = new UnlockedWeaponEffects(List.of(UnlockedWeaponModifier.values()));
-
+    private final ItemType itemType;
     private final Map<String, ModifierEffect> effectsByName;
 
-    private UnlockedWeaponEffects(List<ModifierEffect> effects) {
-        effectsByName = effects.stream().collect(Collectors.toUnmodifiableMap(ModifierEffect::name, Function.identity()));
+    public UnlockedModifierEffects(ItemType itemType, List<ModifierEffect> effects) {
+        this.itemType = itemType;
+        this.effectsByName = effects.stream().collect(Collectors.toUnmodifiableMap(ModifierEffect::name, Function.identity()));
     }
 
-    public static void register() {
-        ItemEffects.register(ItemType.WEAPON, RESOLVER);
+    public void register() {
+        ItemEffects.register(itemType, this);
     }
 
     @Override

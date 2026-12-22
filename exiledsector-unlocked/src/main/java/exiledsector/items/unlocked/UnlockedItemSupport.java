@@ -5,30 +5,29 @@ import exiledsector.items.BasicItemTypeSupport;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
+import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 
 import java.util.Random;
-import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
-public class UnlockedItemSupport extends BasicItemTypeSupport {
+public final class UnlockedItemSupport extends BasicItemTypeSupport {
 
-    public record Shape(UnlockedCatalogue catalogue, Class<? extends UnlockedItem> itemClass, String saveAlias, Creator creator,
-                        UnaryOperator<Item> converter, BooleanSupplier specsAvailable, String keyPrefix) {
+    public record Shape(ItemType itemType, PrivateFitting<?> fitting, String saveAlias, Creator creator, UnaryOperator<Item> converter,
+                        String installedLineKey, String storageChipKey) {
     }
 
     private final Shape shape;
 
     public UnlockedItemSupport(Shape shape) {
-        super(shape.catalogue().itemType(), shape.itemClass(), shape.saveAlias(), shape.creator(), shape.converter());
+        super(shape.itemType(), shape.fitting().itemClass(), shape.saveAlias(), shape.creator(), shape.converter());
         this.shape = shape;
     }
 
     @Override
     public boolean available(SectorAPI sector) {
-        return UnlockedItemsSettings.enabled() && shape.specsAvailable().getAsBoolean();
+        return UnlockedItemsSettings.enabled() && shape.fitting().specs().available();
     }
 
     @Override
@@ -42,18 +41,23 @@ public class UnlockedItemSupport extends BasicItemTypeSupport {
     }
 
     @Override
+    public boolean shapedByChartRuns() {
+        return false;
+    }
+
+    @Override
     public boolean takesInfusedCrafting(ItemDefinition definition) {
         return true;
     }
 
     @Override
     public String installedLineKey() {
-        return shape.keyPrefix() + ".storage.mounted";
+        return shape.installedLineKey();
     }
 
     @Override
     public String storageChipKey() {
-        return shape.keyPrefix() + ".storage.chip";
+        return shape.storageChipKey();
     }
 
     @Override
@@ -63,16 +67,11 @@ public class UnlockedItemSupport extends BasicItemTypeSupport {
 
     @Override
     public Item becomeRare(ItemStore store, Item item, Random random) {
-        return shape.itemClass().isInstance(item) ? UnlockedItemReforging.becomeRare(store, (UnlockedItem) item, random) : null;
-    }
-
-    @Override
-    public Item becomeUnique(ItemStore store, Item item, Random random, Predicate<ItemDefinition> allowedUniques) {
-        return shape.itemClass().isInstance(item) ? UnlockedItemReforging.becomeUnique(store, (UnlockedItem) item, random, allowedUniques) : null;
+        return shape.fitting().itemClass().isInstance(item) ? UnlockedItemReforging.becomeRare(store, (UnlockedItem) item, random) : null;
     }
 
     @Override
     public boolean metamorphsInto(Item item, ItemDefinition unique) {
-        return shape.itemClass().isInstance(item) && UnlockedItemReforging.sharesBase((UnlockedItem) item, unique);
+        return shape.fitting().itemClass().isInstance(item) && UnlockedItemReforging.sharesBase((UnlockedItem) item, unique);
     }
 }

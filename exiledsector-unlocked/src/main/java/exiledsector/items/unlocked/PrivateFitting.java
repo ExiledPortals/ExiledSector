@@ -3,13 +3,12 @@ package exiledsector.items.unlocked;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.items.UnresolvedItem;
 
 import java.util.Map;
 
 public interface PrivateFitting<R extends UnlockedItem> {
 
-    PrivateSpecFamily<?, R> family();
+    PrivateSpecs<?, R> specs();
 
     Class<R> itemClass();
 
@@ -25,23 +24,15 @@ public interface PrivateFitting<R extends UnlockedItem> {
 
     void lend(CargoAPI cargo, String specId);
 
-    String unresolvedUid(UnresolvedItem unresolved);
-
-    String unresolvedBaseId(UnresolvedItem unresolved);
-
-    String unresolvedMountedOnShipId(UnresolvedItem unresolved);
-
-    void keepUnresolved(UnresolvedItem unresolved, String mountedOnShipId);
-
     default boolean track(UnlockedItem item) {
-        return itemClass().isInstance(item) && family().track(itemClass().cast(item));
+        return itemClass().isInstance(item) && specs().track(itemClass().cast(item));
     }
 
     default boolean registerSpec(String uid, String baseId) {
-        return family().registerIfMissing(uid, baseId);
+        return specs().registerIfMissing(uid, baseId);
     }
 
     default boolean isToken(CargoStackAPI stack) {
-        return family().isPrivateId(tokenId(stack));
+        return specs().isPrivateId(tokenId(stack));
     }
 }

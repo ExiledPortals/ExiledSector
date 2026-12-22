@@ -1,8 +1,8 @@
 package exiledsector.items.custody;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
@@ -28,7 +28,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -153,15 +152,9 @@ public final class SocketCustody {
         if (item == null || Global.getSector() == null) {
             return false;
         }
-        List<FleetMemberAPI> ownedMembers = null;
         for (ShipCustody custody : custodies()) {
-            if (custody.checksLiveMounts(item)) {
-                if (ownedMembers == null) {
-                    ownedMembers = ownedShipPlaces().values().stream().map(ShipPlace::member).filter(Objects::nonNull).distinct().toList();
-                }
-                if (custody.isMountedOn(item, ownedMembers)) {
-                    return true;
-                }
+            if (custody.isMountedNow(item)) {
+                return true;
             }
         }
         return false;

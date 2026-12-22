@@ -6,9 +6,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.UnresolvedItem;
 import exiledsector.items.custody.SavedCargo;
 import exiledsector.items.custody.ShipPlace;
 import exiledsector.items.custody.SocketCustody;
@@ -74,39 +72,20 @@ public final class UnlockedItemSaves {
     }
 
     public static void registerSpecs(ItemStore store) {
-        for (Item item : store.owned()) {
-            if (item instanceof UnlockedItem unlocked) {
-                unlocked.fitting().registerSpec(unlocked.uid(), unlocked.baseId());
-            } else if (item instanceof UnresolvedItem unresolved) {
-                for (PrivateFitting<?> fitting : UnlockedFamilies.fittings()) {
-                    fitting.registerSpec(fitting.unresolvedUid(unresolved), fitting.unresolvedBaseId(unresolved));
-                }
-            }
+        for (UnlockedItem unlocked : UnlockedFamilies.items(store.owned())) {
+            unlocked.fitting().registerSpec(unlocked.uid(), unlocked.baseId());
         }
-    }
-
-    private record UnresolvedRecord(PrivateFitting<?> fitting, UnresolvedItem unresolved) {
-
-        String baseId() {
-            return fitting.unresolvedBaseId(unresolved);
-        }
+        UnresolvedRecord.bySpecId(store.owned()).values().forEach(UnresolvedRecord::registerSpec);
     }
 
     static void strip(ItemStore store, Scope scope) {
         SavedCargo.removeStacks(scope.cargoes(), UnlockedItemTokens::isToken);
         Map<String, UnlockedItem> itemsBySpecId = new HashMap<>();
-        Map<String, UnresolvedRecord> unresolvedBySpecId = new HashMap<>();
-        for (Item item : store.owned()) {
-            if (item instanceof UnlockedItem unlocked && unlocked.specId() != null) {
+        Map<String, UnresolvedRecord> unresolvedBySpecId = UnresolvedRecord.bySpecId(store.owned());
+        for (UnlockedItem unlocked : UnlockedFamilies.items(store.owned())) {
+            if (unlocked.specId() != null) {
                 unlocked.takeStrippedMounts();
                 itemsBySpecId.put(unlocked.specId(), unlocked);
-            } else if (item instanceof UnresolvedItem unresolved) {
-                for (PrivateFitting<?> fitting : UnlockedFamilies.fittings()) {
-                    String uid = fitting.unresolvedUid(unresolved);
-                    if (uid != null) {
-                        unresolvedBySpecId.put(fitting.family().specId(uid), new UnresolvedRecord(fitting, unresolved));
-                    }
-                }
             }
         }
         Map<String, List<PrivateMount>> ownedMountsBySpecId = PrivateMount.bySpecId(scope.ownedMembers());
@@ -135,21 +114,21 @@ public final class UnlockedItemSaves {
 
     private static void stripOwnedMounts(List<PrivateMount> mounts, UnlockedItem unlocked, UnresolvedRecord unresolved) {
         String previousHostId = unlocked != null ? unlocked.mountedOnShipId()
-                : unresolved != null ? unresolved.fitting().unresolvedMountedOnShipId(unresolved.unresolved()) : null;
+                : unresolved != null ? unresolved.mountedOnShipId() : null;
         PrivateMount keptMount = PrivateMount.preferred(mounts, previousHostId);
         mounts.stream().filter(mount -> mount != keptMount).forEach(PrivateMount::clear);
         if (unlocked != null && swapToBase(keptMount, unlocked.baseId())) {
             unlocked.mountOn(keptMount.hostId());
             unlocked.recordStripped(StrippedMount.onShip(keptMount));
         } else if (unresolved != null && swapToBase(keptMount, unresolved.baseId())) {
-            unresolved.fitting().keepUnresolved(unresolved.unresolved(), null);
+            unresolved.unmount();
         } else {
             keptMount.clear();
         }
     }
 
     private static boolean swapToBase(PrivateMount mount, String baseId) {
-        if (mount.fitting().family().baseSpec(baseId) == null) {
+        if (mount.fitting().specs().baseSpec(baseId) == null) {
             return false;
         }
         mount.swapTo(baseId);
@@ -197,27 +176,23 @@ public final class UnlockedItemSaves {
     }
 
     static Scope scope(SectorAPI sector) {
-        Set<FleetMemberAPI> ownedMembers = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (ShipPlace place : SocketCustody.ownedShipPlaces().values()) {
-            if (place.member() != null) {
-                ownedMembers.add(place.member());
-            }
-        }
+        List<FleetMemberAPI> ownedMembers = ShipPlace.membersOf(SocketCustody.ownedShipPlaces().values());
         List<CargoAPI> cargoes = SavedCargo.withFleets(sector, SavedCargo.cargoes(sector));
         Set<FleetMemberAPI> otherMembers = Collections.newSetFromMap(new IdentityHashMap<>());
         for (LocationAPI location : sector.getAllLocations()) {
             for (CampaignFleetAPI fleet : location.getFleets()) {
                 if (fleet.getFleetData() != null) {
-                    fleet.getFleetData().getMembersListCopy().stream().filter(member -> !ownedMembers.contains(member)).forEach(otherMembers::add);
+                    otherMembers.addAll(fleet.getFleetData().getMembersListCopy());
                 }
             }
         }
         for (CargoAPI cargo : cargoes) {
             if (cargo.getMothballedShips() != null) {
-                cargo.getMothballedShips().getMembersListCopy().stream().filter(member -> !ownedMembers.contains(member)).forEach(otherMembers::add);
+                otherMembers.addAll(cargo.getMothballedShips().getMembersListCopy());
             }
         }
-        return new Scope(new ArrayList<>(ownedMembers), new ArrayList<>(otherMembers), savedDesigns.byVariantId(sector), cargoes);
+        ownedMembers.forEach(otherMembers::remove);
+        return new Scope(ownedMembers, new ArrayList<>(otherMembers), savedDesigns.byVariantId(sector), cargoes);
     }
 
     // java:S1181: the saved designs are read from the game's campaign engine by reflection; any failure leaves them untouched

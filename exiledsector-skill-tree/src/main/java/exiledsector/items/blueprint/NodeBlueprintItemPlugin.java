@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.impl.items.BaseSpecialItemPlugin;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ModSounds;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -161,7 +162,7 @@ public class NodeBlueprintItemPlugin extends BaseSpecialItemPlugin {
             return;
         }
         NodeBlueprints.learn(blueprintId);
-        Global.getSoundPlayer().playUISound(LEARN_SOUND, 1f, 1f);
+        ModSounds.playUi(LEARN_SOUND);
         CampaignMessages.plain(I18n.forGameText(() -> Translation.msg("nodeBlueprint.learned").arg("node", nodeName).text()),
                 Misc.getPositiveHighlightColor());
     }

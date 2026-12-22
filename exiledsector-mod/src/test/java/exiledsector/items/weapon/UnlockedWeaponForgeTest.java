@@ -46,7 +46,7 @@ class UnlockedWeaponForgeTest {
     }
 
     private static UnlockedWeapon storedWeapon(String weaponUid) {
-        UnlockedWeapon weapon = (UnlockedWeapon) ItemStore.get().add(new ItemData(UnlockedWeaponDefinitions.COMMON_ID, 1L));
+        UnlockedWeapon weapon = (UnlockedWeapon) ItemStore.get().add(new ItemData(UnlockedWeapons.COMMON_ID, 1L));
         weapon.bind(BASE_WEAPON, weaponUid);
         weapon.replaceExplicits(List.of(UnlockedWeaponPools.prefix(0)));
         return weapon;

@@ -49,13 +49,13 @@ class UnlockedWeaponInfusedCraftTest {
     @BeforeEach
     void register() throws Exception {
         UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").type(WeaponType.BALLISTIC).build());
-        UnlockedWeaponEffects.register();
-        WeaponModifierPool.register(new JSONArray()
+        UnlockedWeapons.EFFECTS.register();
+        UnlockedWeapons.POOL.register(new JSONArray()
                 .put(row("UW_DAMAGE", "prefix", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10", "damage", ""))
                 .put(row("UW_RANGE", "prefix", "UNLOCKED_WEAPON_RANGE_PERCENT:5:10", "range", ""))
                 .put(row("UW_MISSILE_SPEED", "suffix", "UNLOCKED_WEAPON_MISSILE_SPEED_PERCENT:8:12", "missile", "missile"))
                 .put(row("UW_FLUX", "suffix", "UNLOCKED_WEAPON_FLUX_COST_MULT:5:10", "flux", "")));
-        UnlockedWeaponDefinitions.register(new JSONArray());
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray());
         TestCsv.serve(game.settings(), "tag", InfusedCraftCosts.dataPath(), CDL.toJSONArray(COSTS));
         InfusedCraftCosts.load();
     }

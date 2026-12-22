@@ -6,16 +6,14 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.SectorMarkets;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
-import exiledsector.items.UnresolvedItem;
 import exiledsector.items.custody.CargoRefund;
 import exiledsector.items.custody.ShipCustody;
 import exiledsector.items.custody.ShipPlace;
+import exiledsector.items.custody.SocketCustody;
 import exiledsector.skills.ShipSkillData;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -49,14 +47,9 @@ public final class UnlockedItemCustody implements ShipCustody {
     }
 
     @Override
-    public boolean checksLiveMounts(Item item) {
-        return item instanceof UnlockedItem unlocked && unlocked.specId() != null;
-    }
-
-    @Override
-    public boolean isMountedOn(Item item, Collection<FleetMemberAPI> ownedMembers) {
+    public boolean isMountedNow(Item item) {
         return item instanceof UnlockedItem unlocked && unlocked.specId() != null
-                && PrivateMount.bySpecId(ownedMembers).containsKey(unlocked.specId());
+                && PrivateMount.bySpecId(ShipPlace.membersOf(SocketCustody.ownedShipPlaces().values())).containsKey(unlocked.specId());
     }
 
     @Override
@@ -65,7 +58,6 @@ public final class UnlockedItemCustody implements ShipCustody {
             unlocked.fitting().track(unlocked);
         }
     }
-
 
     @Override
     public void moveShip(String fromShipId, String toShipId) {
@@ -78,7 +70,7 @@ public final class UnlockedItemCustody implements ShipCustody {
 
     @Override
     public void reconcileFittings(Map<String, ShipPlace> placesById, Set<String> lostInCombat, ItemStore store) {
-        reconcile(ownedMembers(placesById.values()), lostInCombat, store, UnlockedItemCustody::clearFromSoldShip);
+        reconcile(ShipPlace.membersOf(placesById.values()), lostInCombat, store, UnlockedItemCustody::clearFromSoldShip);
     }
 
     static void reconcile(Collection<FleetMemberAPI> ownedMembers, Set<String> lostShipIds, ItemStore store, Consumer<UnlockedItem> leftOnUnownedShip) {
@@ -129,26 +121,10 @@ public final class UnlockedItemCustody implements ShipCustody {
         for (Item item : items) {
             if (item instanceof UnlockedItem unlocked && unlocked.specId() != null) {
                 specIds.add(unlocked.specId());
-            } else if (item instanceof UnresolvedItem unresolved) {
-                for (PrivateFitting<?> fitting : UnlockedFamilies.fittings()) {
-                    String uid = fitting.unresolvedUid(unresolved);
-                    if (uid != null) {
-                        specIds.add(fitting.family().specId(uid));
-                    }
-                }
             }
         }
+        specIds.addAll(UnresolvedRecord.bySpecId(items).keySet());
         return specIds;
-    }
-
-    private static Collection<FleetMemberAPI> ownedMembers(Collection<ShipPlace> places) {
-        Set<FleetMemberAPI> members = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (ShipPlace place : places) {
-            if (place.member() != null) {
-                members.add(place.member());
-            }
-        }
-        return members;
     }
 
     private static void clearFromSoldShip(UnlockedItem unlocked) {

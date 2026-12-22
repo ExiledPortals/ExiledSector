@@ -35,6 +35,7 @@ final class WingSpecCopier {
         if (!copyId.equals(copiedSpec.getId())) {
             throw new IllegalStateException("wing " + baseSpec.getId() + " did not take its private id");
         }
+        copiedSpec.setVariantId(PrivateFighters.variantIdFor(baseSpec, copyId));
         return copiedSpec;
     }
 }

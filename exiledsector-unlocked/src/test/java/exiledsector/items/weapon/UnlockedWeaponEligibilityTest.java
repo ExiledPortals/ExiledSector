@@ -20,29 +20,30 @@ class UnlockedWeaponEligibilityTest {
 
     @Test
     void ordinaryBallisticEnergyAndMissileWeaponsCanBeWrapped() {
-        assertTrue(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("lightmortar").type(WeaponType.BALLISTIC).build()));
-        assertTrue(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("pulselaser").type(WeaponType.ENERGY).build()));
-        assertTrue(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("harpoon").type(WeaponType.MISSILE).build()));
+        assertTrue(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("lightmortar").type(WeaponType.BALLISTIC).build()));
+        assertTrue(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("pulselaser").type(WeaponType.ENERGY).build()));
+        assertTrue(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("harpoon").type(WeaponType.MISSILE).build()));
     }
 
     @Test
     void systemDecorativeAndNoDropWeaponsAreNeverWrapped() {
-        assertFalse(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("flare").type(WeaponType.SYSTEM).build()));
-        assertFalse(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("lights").type(WeaponType.DECORATIVE).build()));
-        assertFalse(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("hinted").hints(AIHints.SYSTEM).build()));
-        assertFalse(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("secret").tags(Tags.NO_DROP).build()));
+        assertFalse(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("flare").type(WeaponType.SYSTEM).build()));
+        assertFalse(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("lights").type(WeaponType.DECORATIVE).build()));
+        assertFalse(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("hinted").hints(AIHints.SYSTEM).build()));
+        assertFalse(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("secret").tags(Tags.NO_DROP).build()));
     }
 
     @Test
     void anUnlockedWeaponIsNeverWrappedAgain() {
-        assertFalse(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon(UnlockedWeaponSpecs.specId("aaa")).build()));
+        assertFalse(UnlockedWeapons.canWrap(TestWeaponSpec.weapon(UnlockedWeaponSpecs.specId("aaa")).build()));
     }
 
     @Test
     void weaponsOnTheExclusionListAreNeverWrapped() throws Exception {
-        UnlockedWeaponEligibility.register(new JSONArray().put(new JSONObject().put("weapon", "scripted_gun").put("mod", "Other").put("reason", "")));
+        UnlockedWeapons.EXCLUSIONS.register(new JSONArray().put(new JSONObject()
+                .put("weapon", "scripted_gun").put("mod", "Other").put("reason", "")));
 
-        assertFalse(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("scripted_gun").build()));
-        assertTrue(UnlockedWeaponEligibility.canWrap(TestWeaponSpec.weapon("lightmortar").build()));
+        assertFalse(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("scripted_gun").build()));
+        assertTrue(UnlockedWeapons.canWrap(TestWeaponSpec.weapon("lightmortar").build()));
     }
 }

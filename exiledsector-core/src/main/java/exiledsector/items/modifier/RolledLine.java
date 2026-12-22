@@ -110,13 +110,13 @@ public final class RolledLine {
     }
 
     public StyledText scaledValuesDescription(ModifierEffects effects, ModifierLine scaledLine, DescribeContext describeContext) {
-        if (scaledLine.scaling().rangesPerPoint() && scaledLine.scaling().variesWithinAPoint()) {
-            return pointRangesDescription(effects, scaledLine.scaling(), describeContext);
+        if (scaledLine.scaling() instanceof ValueScaling.PointRanges ranges && ranges.variesWithinAPoint()) {
+            return pointRangesDescription(effects, ranges, describeContext);
         }
         return scaledValuesDescription(effects, scaledLine.scaledValues(), describeContext);
     }
 
-    private StyledText pointRangesDescription(ModifierEffects effects, ValueScaling pointScaling, DescribeContext describeContext) {
+    private StyledText pointRangesDescription(ModifierEffects effects, ValueScaling.PointRanges pointScaling, DescribeContext describeContext) {
         ModifierEffect effect = effect(effects);
         if (effect == null) {
             return null;

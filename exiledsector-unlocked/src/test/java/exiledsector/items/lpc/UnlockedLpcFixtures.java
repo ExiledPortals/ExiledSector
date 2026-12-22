@@ -1,5 +1,7 @@
 package exiledsector.items.lpc;
 
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -8,56 +10,48 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.TestItemDefinition;
-import exiledsector.items.unlocked.SpecRegistry;
+import exiledsector.items.unlocked.UnlockedFixtures;
 import exiledsector.items.unlocked.UnlockedItemIndex;
 import exiledsector.items.unlocked.UnlockedItemIndexTest;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
+import exiledsector.testkit.TestHullSpec;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class UnlockedLpcFixtures {
 
-    public static final class MapRegistry implements SpecRegistry<FighterWingSpecAPI> {
-
-        final Map<String, FighterWingSpecAPI> specsById = new LinkedHashMap<>();
-
-        @Override
-        public FighterWingSpecAPI find(String wingId) {
-            return specsById.get(wingId);
-        }
-
-        @Override
-        public void put(String wingId, FighterWingSpecAPI spec) {
-            specsById.put(wingId, spec);
-        }
+    public record InstalledTables(UnlockedFixtures.MapRegistry<FighterWingSpecAPI> wings, UnlockedFixtures.MapRegistry<ShipVariantAPI> fighters) {
     }
 
     private UnlockedLpcFixtures() {
     }
 
-    public static MapRegistry install(FighterWingSpecAPI... baseSpecs) throws JSONException {
-        MapRegistry registry = new MapRegistry();
+    public static InstalledTables install(FighterWingSpecAPI... baseSpecs) throws JSONException {
+        InstalledTables tables = new InstalledTables(new UnlockedFixtures.MapRegistry<>(), new UnlockedFixtures.MapRegistry<>());
         for (FighterWingSpecAPI baseSpec : baseSpecs) {
-            registry.put(baseSpec.getId(), baseSpec);
+            tables.wings().put(baseSpec.getId(), baseSpec);
+            if (baseSpec instanceof FakeWingSpec fakeSpec) {
+                fakeSpec.resolveFightersIn(tables.fighters().specsById());
+            }
         }
-        UnlockedLpcSpecs.useRegistry(registry);
+        UnlockedLpcSpecs.useRegistry(tables.wings());
         UnlockedLpcSpecs.useCopier(WingSpecCopier::copy);
+        PrivateFighters.useFighterTable(tables.fighters());
+        PrivateFighters.useHullCopier(UnlockedLpcFixtures::copyHull);
         UnlockedItemIndex.useStorage(new UnlockedItemIndexTest.MemoryStorage());
-        ItemTypes.register(UnlockedLpcSupport.INSTANCE);
-        UnlockedLpcDefinitions.register(new JSONArray());
-        return registry;
+        ItemTypes.register(UnlockedLpcs.SUPPORT);
+        UnlockedLpcs.DEFINITIONS.register(new JSONArray());
+        return tables;
     }
 
-    public static MapRegistry installDroppable(FighterWingSpecAPI... baseSpecs) throws JSONException {
-        MapRegistry registry = install(baseSpecs);
-        ItemDefinitions.registerOwnType(ItemType.LPC, List.of(droppable(UnlockedLpcDefinitions.COMMON_ID), droppable(UnlockedLpcDefinitions.RARE_ID)));
-        return registry;
+    public static InstalledTables installDroppable(FighterWingSpecAPI... baseSpecs) throws JSONException {
+        InstalledTables tables = install(baseSpecs);
+        ItemDefinitions.registerOwnType(ItemType.LPC, List.of(droppable(UnlockedLpcs.COMMON_ID), droppable(UnlockedLpcs.RARE_ID)));
+        return tables;
     }
 
     private static ItemDefinition droppable(String definitionId) {
@@ -67,8 +61,15 @@ public final class UnlockedLpcFixtures {
                 .build();
     }
 
+    private static ShipHullSpecAPI copyHull(ShipHullSpecAPI baseHull) {
+        ShipHullSpecAPI hullCopy = TestHullSpec.hullSpec(baseHull.getHullId()).baseHullId(baseHull.getBaseHullId()).hullName(baseHull.getHullName())
+                .hullSize(baseHull.getHullSize()).shieldType(baseHull.getShieldType()).tags(baseHull.getTags().toArray(String[]::new)).build();
+        hullCopy.getHints().addAll(baseHull.getHints());
+        return hullCopy;
+    }
+
     public static UnlockedLpc lpc(ItemStore store, String baseWingId, String lpcUid) {
-        UnlockedLpc lpc = (UnlockedLpc) store.add(new ItemData(UnlockedLpcDefinitions.COMMON_ID, 1L));
+        UnlockedLpc lpc = (UnlockedLpc) store.add(new ItemData(UnlockedLpcs.COMMON_ID, 1L));
         lpc.bind(baseWingId, lpcUid);
         return lpc;
     }

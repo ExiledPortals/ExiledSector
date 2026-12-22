@@ -153,6 +153,11 @@ public final class UnlockedModifierPool<S> {
         return loaded.get().suffixes();
     }
 
+    public List<Modifier> rollableImplicits(List<Modifier> implicits, String baseId) {
+        S baseSpec = shape.baseSpecOf().apply(baseId);
+        return implicits.stream().filter(implicit -> canRollImplicit(implicit, baseSpec)).toList();
+    }
+
     public List<PoolEntry> rollableOn(List<PoolEntry> pool, S baseSpec) {
         return pool.stream().filter(entry -> canRoll(entry.modifier(), baseSpec)).toList();
     }

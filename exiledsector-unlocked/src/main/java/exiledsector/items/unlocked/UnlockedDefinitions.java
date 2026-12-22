@@ -38,6 +38,14 @@ public final class UnlockedDefinitions {
         this.shape = shape;
     }
 
+    public ItemType itemType() {
+        return shape.itemType();
+    }
+
+    public boolean baseInstalled(String baseId) {
+        return shape.baseInstalled().test(baseId);
+    }
+
     public String uniquesPath() {
         return shape.uniquesPath();
     }

@@ -5,7 +5,6 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.IntervalUtil;
 import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -29,11 +28,11 @@ final class ReserveRacksListener extends ShipCombatListener implements Advanceab
     }
 
     private boolean tracks(WeaponAPI weapon) {
-        return holdsReserve(weapon) || weapon.usesAmmo() && weapon.getMaxAmmo() > 0 && WeaponLocalMagnitudes.of(ownerShip, weapon, RELOAD_PERCENT_KEY) > 0f;
+        return holdsReserve(weapon) || weapon.usesAmmo() && weapon.getMaxAmmo() > 0 && localMagnitude(RELOAD_PERCENT_KEY, weapon) > 0f;
     }
 
     private float reloadPercentFor(WeaponAPI weapon) {
-        return (holdsReserve(weapon) ? magnitude(RELOAD_PERCENT_KEY) : 0f) + WeaponLocalMagnitudes.of(ownerShip, weapon, RELOAD_PERCENT_KEY);
+        return (holdsReserve(weapon) ? magnitude(RELOAD_PERCENT_KEY) : 0f) + localMagnitude(RELOAD_PERCENT_KEY, weapon);
     }
 
     static int reloadedAmmo(int maxAmmo, float reloadPercent) {

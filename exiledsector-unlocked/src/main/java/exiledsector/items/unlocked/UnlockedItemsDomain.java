@@ -11,19 +11,9 @@ import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.custody.ShipCustody;
-import exiledsector.items.lpc.LpcModifierCodex;
 import exiledsector.items.lpc.UnlockedLpcCombat;
-import exiledsector.items.lpc.UnlockedLpcDrops;
-import exiledsector.items.lpc.UnlockedLpcDataRules;
-import exiledsector.items.lpc.UnlockedLpcSupport;
-import exiledsector.items.lpc.UnlockedLpcs;
 import exiledsector.items.weapon.UnlockedWeaponAffinity;
 import exiledsector.items.weapon.UnlockedWeaponCombat;
-import exiledsector.items.weapon.UnlockedWeaponDataRules;
-import exiledsector.items.weapon.UnlockedWeaponDrops;
-import exiledsector.items.weapon.UnlockedWeaponSupport;
-import exiledsector.items.weapon.UnlockedWeapons;
-import exiledsector.items.weapon.WeaponModifierCodex;
 import exiledsector.loot.LootSource;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.refit.UnlockedRefitWatcher;
@@ -38,8 +28,7 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
 
     public UnlockedItemsDomain() {
         ItemStore.absorbStacksWith(UnlockedItemTokens.ABSORBER);
-        ItemStore.absorbStacksWith(UnlockedWeaponDrops.ABSORBER);
-        ItemStore.absorbStacksWith(UnlockedLpcDrops.ABSORBER);
+        ItemStore.absorbStacksWith(UnlockedItemDrops.ABSORBER);
     }
 
     @Override
@@ -54,7 +43,7 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
 
     @Override
     public List<ItemTypeSupport> itemTypes() {
-        return List.of(UnlockedWeaponSupport.INSTANCE, UnlockedLpcSupport.INSTANCE);
+        return UnlockedFamilies.all().stream().<ItemTypeSupport>map(UnlockedFamily::support).toList();
     }
 
     @Override
@@ -84,13 +73,12 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
 
     @Override
     public void loadItems() {
-        UnlockedWeapons.loadItems();
-        UnlockedLpcs.loadItems();
+        UnlockedFamilies.all().forEach(family -> family.itemLoader().run());
     }
 
     @Override
     public List<CodexModifierPage> codexModifierPages() {
-        return List.of(WeaponModifierCodex.PAGE, LpcModifierCodex.PAGE);
+        return UnlockedFamilies.all().stream().map(UnlockedFamily::codexPage).toList();
     }
 
     @Override
@@ -131,7 +119,7 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
 
     @Override
     public List<ItemDataRules> itemDataRules() {
-        return List.of(UnlockedWeaponDataRules.INSTANCE, UnlockedLpcDataRules.INSTANCE);
+        return UnlockedFamilies.all().stream().<ItemDataRules>map(UnlockedFamily::dataRules).toList();
     }
 
     @Override

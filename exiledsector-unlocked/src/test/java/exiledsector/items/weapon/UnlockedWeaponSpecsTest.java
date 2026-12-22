@@ -1,7 +1,5 @@
 package exiledsector.items.weapon;
 
-import exiledsector.items.unlocked.UnlockedItemIndex;
-import exiledsector.items.unlocked.UnlockedItemsSettings;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.StyledText;
@@ -10,6 +8,9 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
+import exiledsector.items.unlocked.UnlockedFixtures;
+import exiledsector.items.unlocked.UnlockedItemIndex;
+import exiledsector.items.unlocked.UnlockedItemsSettings;
 import exiledsector.modifiers.ModifierEffect;
 import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ModifierSlot;
@@ -48,7 +49,7 @@ class UnlockedWeaponSpecsTest {
 
     @Test
     void registeringPutsATaggedCopyUnderThePrivateId() throws Exception {
-        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
 
         WeaponSpecAPI copiedSpec = UnlockedWeaponSpecs.register("aaa", "lightmortar");
 
@@ -61,10 +62,10 @@ class UnlockedWeaponSpecsTest {
 
     @Test
     void aMissingBaseWeaponRegistersNothing() throws Exception {
-        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install();
+        UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install();
 
         assertNull(UnlockedWeaponSpecs.register("aaa", "removed_mod_weapon"));
-        assertTrue(registry.specsById.isEmpty());
+        assertTrue(registry.specsById().isEmpty());
     }
 
     @Test
@@ -77,7 +78,7 @@ class UnlockedWeaponSpecsTest {
 
     @Test
     void theIndexRegistersEveryEntryWhoseBaseWeaponIsInstalled() throws Exception {
-        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
         UnlockedItemIndex.shared().append(UnlockedItemIndex.UNTAGGED_FAMILY, "aaa", "lightmortar");
         UnlockedItemIndex.shared().append(UnlockedItemIndex.UNTAGGED_FAMILY, "bbb", "removed_mod_weapon");
 
@@ -89,7 +90,7 @@ class UnlockedWeaponSpecsTest {
 
     @Test
     void trackingAddsTheWeaponToTheIndexAndRegistersItsSpec() throws Exception {
-        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
         UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
 
         assertTrue(UnlockedWeaponSpecs.track(weapon));
@@ -100,7 +101,7 @@ class UnlockedWeaponSpecsTest {
 
     @Test
     void rebuildingReplacesTheSpecWithAFreshCopy() throws Exception {
-        UnlockedWeaponFixtures.MapRegistry registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
+        UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
         UnlockedWeapon weapon = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
         UnlockedWeaponSpecs.track(weapon);
         WeaponSpecAPI firstSpec = registry.find(weapon.specId());

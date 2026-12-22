@@ -1,6 +1,5 @@
 package exiledsector.items.weapon;
 
-import exiledsector.items.unlocked.UnlockedItemReforging;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -10,6 +9,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.PoolEntry;
+import exiledsector.items.unlocked.UnlockedItemReforging;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.modifiers.ModifierSlot;
@@ -41,18 +41,18 @@ class WeaponModifierPoolTest {
     void register() throws Exception {
         UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("tachyonlance").type(WeaponType.ENERGY).beam().build(),
                 TestWeaponSpec.weapon("lightmortar").build());
-        UnlockedWeaponEffects.register();
-        WeaponModifierPool.register(new JSONArray()
+        UnlockedWeapons.EFFECTS.register();
+        UnlockedWeapons.POOL.register(new JSONArray()
                 .put(row("UW_DAMAGE", "prefix", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10", "500", ""))
                 .put(row("UW_BEAM_HARD_FLUX", "prefix", "UNLOCKED_WEAPON_BEAM_HARD_FLUX_PERCENT:5:10", "250", "beam"))
                 .put(row("UW_RANGE_FLAT", "suffix", "UNLOCKED_WEAPON_RANGE_FLAT:40-60/80-120/120-180", "750", "not beam"))
                 .put(row("UW_BROKEN", "suffix", "UNLOCKED_WEAPON_HULL_DAMAGE_PERCENT:5:10", "250", "laser")));
-        UnlockedWeaponDefinitions.register(new JSONArray());
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray());
     }
 
     @Test
     void theRegisteredDefinitionsHoldOnlyLinesWithoutConditions() {
-        ItemDefinition common = ItemDefinitions.get(UnlockedWeaponDefinitions.COMMON_ID);
+        ItemDefinition common = ItemDefinitions.get(UnlockedWeapons.COMMON_ID);
 
         assertEquals(List.of("UW_DAMAGE"), ids(common.prefixes()));
         assertEquals(List.of(), ids(common.suffixes()));
@@ -61,23 +61,23 @@ class WeaponModifierPoolTest {
 
     @Test
     void aBaseWeaponAddsTheLinesWhoseConditionsItMeets() {
-        ItemDefinition common = ItemDefinitions.get(UnlockedWeaponDefinitions.COMMON_ID);
-        ItemDefinition onLance = WeaponModifierPool.forBaseWeapon(common, "tachyonlance");
-        ItemDefinition onMortar = WeaponModifierPool.forBaseWeapon(common, "lightmortar");
+        ItemDefinition common = ItemDefinitions.get(UnlockedWeapons.COMMON_ID);
+        ItemDefinition onLance = UnlockedWeapons.POOL.forBase(common, "tachyonlance");
+        ItemDefinition onMortar = UnlockedWeapons.POOL.forBase(common, "lightmortar");
 
         assertEquals(List.of("UW_DAMAGE", "UW_BEAM_HARD_FLUX"), ids(onLance.prefixes()));
         assertEquals(List.of(), ids(onLance.suffixes()));
         assertEquals(List.of("UW_DAMAGE"), ids(onMortar.prefixes()));
         assertEquals(List.of("UW_RANGE_FLAT"), ids(onMortar.suffixes()));
-        assertEquals(List.of("UW_DAMAGE"), ids(WeaponModifierPool.forBaseWeapon(common, null).prefixes()));
+        assertEquals(List.of("UW_DAMAGE"), ids(UnlockedWeapons.POOL.forBase(common, null).prefixes()));
     }
 
     @Test
     void canRollChecksTheModifiersConditionsAgainstTheBaseWeapon() {
-        assertTrue(WeaponModifierPool.canRoll(ItemModifiers.get("UW_BEAM_HARD_FLUX"), UnlockedWeaponSpecs.baseSpec("tachyonlance")));
-        assertFalse(WeaponModifierPool.canRoll(ItemModifiers.get("UW_BEAM_HARD_FLUX"), UnlockedWeaponSpecs.baseSpec("lightmortar")));
-        assertFalse(WeaponModifierPool.canRoll(ItemModifiers.get("UW_BEAM_HARD_FLUX"), null));
-        assertTrue(WeaponModifierPool.canRoll(ItemModifiers.get("UW_DAMAGE"), null));
+        assertTrue(UnlockedWeapons.POOL.canRoll(ItemModifiers.get("UW_BEAM_HARD_FLUX"), UnlockedWeaponSpecs.baseSpec("tachyonlance")));
+        assertFalse(UnlockedWeapons.POOL.canRoll(ItemModifiers.get("UW_BEAM_HARD_FLUX"), UnlockedWeaponSpecs.baseSpec("lightmortar")));
+        assertFalse(UnlockedWeapons.POOL.canRoll(ItemModifiers.get("UW_BEAM_HARD_FLUX"), null));
+        assertTrue(UnlockedWeapons.POOL.canRoll(ItemModifiers.get("UW_DAMAGE"), null));
     }
 
     @Test
@@ -87,24 +87,24 @@ class WeaponModifierPoolTest {
         Modifier anyWeapon = new Modifier("UW_DAMAGE_IMPLICIT", ModifierSlot.IMPLICIT,
                 List.of(ModifierLine.range("UNLOCKED_WEAPON_DAMAGE_PERCENT", 5f, 10f)));
 
-        assertTrue(WeaponModifierPool.canRollImplicit(tieredHardFlux, UnlockedWeaponSpecs.baseSpec("tachyonlance")));
-        assertFalse(WeaponModifierPool.canRollImplicit(tieredHardFlux, UnlockedWeaponSpecs.baseSpec("lightmortar")));
-        assertTrue(WeaponModifierPool.canRollImplicit(anyWeapon, UnlockedWeaponSpecs.baseSpec("lightmortar")));
+        assertTrue(UnlockedWeapons.POOL.canRollImplicit(tieredHardFlux, UnlockedWeaponSpecs.baseSpec("tachyonlance")));
+        assertFalse(UnlockedWeapons.POOL.canRollImplicit(tieredHardFlux, UnlockedWeaponSpecs.baseSpec("lightmortar")));
+        assertTrue(UnlockedWeapons.POOL.canRollImplicit(anyWeapon, UnlockedWeaponSpecs.baseSpec("lightmortar")));
     }
 
     @Test
     void aRowNamingAnUnknownConditionStaysOutOfThePool() {
-        assertEquals(List.of("UW_RANGE_FLAT"), ids(WeaponModifierPool.suffixes()));
+        assertEquals(List.of("UW_RANGE_FLAT"), ids(UnlockedWeapons.POOL.suffixes()));
     }
 
     @Test
     void aUniqueBecomingRareRollsFromItsBaseWeaponsPool() throws Exception {
-        WeaponModifierPool.register(new JSONArray()
+        UnlockedWeapons.POOL.register(new JSONArray()
                 .put(row("UW_DAMAGE", "prefix", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10", "500", ""))
                 .put(row("UW_RATE", "prefix", "UNLOCKED_WEAPON_RATE_OF_FIRE_PERCENT:4:6", "500", ""))
                 .put(row("UW_FLUX", "suffix", "UNLOCKED_WEAPON_FLUX_COST_MULT:5:10", "500", ""))
                 .put(row("UW_SPLIT", "suffix", "UNLOCKED_WEAPON_SPLIT_TARGETS_FLAT:1:1", "100000", "beam")));
-        UnlockedWeaponDefinitions.register(new JSONArray().put(new JSONObject().put("id", "unique_lance").put("name", "Test Unique")
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray().put(new JSONObject().put("id", "unique_lance").put("name", "Test Unique")
                 .put("base_weapon", "tachyonlance").put("icon", "").put("description", "").put("lines", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10")
                 .put("source", "").put("rarity", "1")));
         ItemStore store = new ItemStore();

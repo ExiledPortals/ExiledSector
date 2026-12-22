@@ -11,7 +11,6 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.skills.skilleffect.weapon.MissileReloader;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -67,7 +66,7 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
     private List<Reloading> reloadingWeapons() {
         List<Reloading> found = new ArrayList<>();
         for (WeaponAPI weapon : ownerShip.getAllWeapons()) {
-            float percent = WeaponLocalMagnitudes.of(ownerShip, weapon, RELOAD_PER_MINUTE_KEY);
+            float percent = localMagnitude(RELOAD_PER_MINUTE_KEY, weapon);
             if (percent > 0f && weapon.usesAmmo()) {
                 found.add(new Reloading(candidate -> candidate == weapon, RELOAD_MOD_ID_PREFIX + found.size() + "_" + ownerShip.getId(), percent));
             }
@@ -90,21 +89,21 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
     }
 
     float damagePercent(WeaponAPI weapon, CombatEntityAPI target, Vector2f point, boolean shieldHit) {
-        float percent = local(weapon, DAMAGE_KEY);
+        float percent = localMagnitude(DAMAGE_KEY, weapon);
         if (shieldHit) {
-            percent += local(weapon, SHIELD_KEY);
+            percent += localMagnitude(SHIELD_KEY, weapon);
         } else if (target instanceof ShipAPI hitShip && !hitShip.isFighter()) {
-            percent += local(weapon, hitsArmor(hitShip, point) ? ARMOR_KEY : HULL_KEY);
+            percent += localMagnitude(hitsArmor(hitShip, point) ? ARMOR_KEY : HULL_KEY, weapon);
         }
         if (target instanceof MissileAPI || target instanceof ShipAPI hitShip && hitShip.isFighter()) {
-            percent += local(weapon, MISSILE_AND_FIGHTER_KEY);
+            percent += localMagnitude(MISSILE_AND_FIGHTER_KEY, weapon);
         }
-        percent += local(weapon, FLUX_LEVEL_KEY) * ownerShip.getFluxLevel();
-        percent += local(weapon, SPEED_KEY) * ownerShip.getVelocity().length();
+        percent += localMagnitude(FLUX_LEVEL_KEY, weapon) * ownerShip.getFluxLevel();
+        percent += localMagnitude(SPEED_KEY, weapon) * ownerShip.getVelocity().length();
         if (ownerShip.getFullTimeDeployed() < EARLY_BATTLE_SECONDS) {
-            percent += local(weapon, EARLY_BATTLE_KEY);
+            percent += localMagnitude(EARLY_BATTLE_KEY, weapon);
         }
-        percent += local(weapon, PHASE_EXIT_KEY) * phaseExitShare();
+        percent += localMagnitude(PHASE_EXIT_KEY, weapon) * phaseExitShare();
         return percent;
     }
 
@@ -114,10 +113,6 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
         }
         float sinceExit = LiveCombat.elapsedSeconds() - phaseExitAt;
         return sinceExit < 0f ? 0f : Math.max(0f, 1f - sinceExit / PHASE_EXIT_TAPER_SECONDS);
-    }
-
-    private float local(WeaponAPI weapon, String key) {
-        return WeaponLocalMagnitudes.of(ownerShip, weapon, key);
     }
 
     static boolean hitsArmor(ShipAPI hitShip, Vector2f point) {

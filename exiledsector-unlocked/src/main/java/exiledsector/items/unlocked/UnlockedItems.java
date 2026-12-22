@@ -10,7 +10,7 @@ public final class UnlockedItems {
     }
 
     public static void onApplicationLoad() {
-        UnlockedFamilies.fittings().forEach(fitting -> fitting.family().registerIndexed());
+        UnlockedFamilies.fittings().forEach(fitting -> fitting.specs().registerIndexed());
     }
 
     public static void rebuildOwned() {

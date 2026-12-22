@@ -4,9 +4,8 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
-import exiledsector.items.UnresolvedItem;
 import exiledsector.items.unlocked.PrivateFitting;
-import exiledsector.items.unlocked.PrivateSpecFamily;
+import exiledsector.items.unlocked.PrivateSpecs;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,8 +19,8 @@ public final class UnlockedLpcFitting implements PrivateFitting<UnlockedLpc> {
     }
 
     @Override
-    public PrivateSpecFamily<FighterWingSpecAPI, UnlockedLpc> family() {
-        return UnlockedLpcSpecs.FAMILY;
+    public PrivateSpecs<FighterWingSpecAPI, UnlockedLpc> specs() {
+        return UnlockedLpcSpecs.SPECS;
     }
 
     @Override
@@ -72,26 +71,6 @@ public final class UnlockedLpcFitting implements PrivateFitting<UnlockedLpc> {
     @Override
     public void lend(CargoAPI cargo, String specId) {
         cargo.addFighters(specId, 1);
-    }
-
-    @Override
-    public String unresolvedUid(UnresolvedItem unresolved) {
-        return unresolved.lpcUid();
-    }
-
-    @Override
-    public String unresolvedBaseId(UnresolvedItem unresolved) {
-        return unresolved.baseWingId();
-    }
-
-    @Override
-    public String unresolvedMountedOnShipId(UnresolvedItem unresolved) {
-        return unresolved.mountedOnShipId();
-    }
-
-    @Override
-    public void keepUnresolved(UnresolvedItem unresolved, String mountedOnShipId) {
-        unresolved.keepLpc(unresolved.baseWingId(), unresolved.lpcUid(), mountedOnShipId);
     }
 
     static String slotKey(int wingIndex) {

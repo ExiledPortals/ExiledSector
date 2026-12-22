@@ -5,7 +5,7 @@ import exiledsector.effects.ShipEffectSources;
 import exiledsector.items.ItemType;
 import exiledsector.items.weapon.UnlockedWeaponAffinity;
 import exiledsector.items.weapon.UnlockedWeaponCombat;
-import exiledsector.items.weapon.UnlockedWeaponSupport;
+import exiledsector.items.weapon.UnlockedWeapons;
 import exiledsector.loot.LootSources;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ class UnlockedItemsDomainTest {
         switchDomain(false);
 
         assertFalse(ExiledSector.domainEnabledFor(ItemType.WEAPON));
-        assertFalse(UnlockedWeaponSupport.INSTANCE.available(game.sector()));
+        assertFalse(UnlockedWeapons.SUPPORT.available(game.sector()));
         assertFalse(LootSources.all().contains(UnlockedItemLootSource.INSTANCE));
         assertFalse(ShipEffectSources.all().contains(UnlockedWeaponCombat.INSTANCE));
         assertFalse(ShipEffectSources.all().contains(UnlockedWeaponAffinity.INSTANCE));

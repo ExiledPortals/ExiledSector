@@ -20,7 +20,7 @@ class WeaponModifierTagsTest {
 
     @Test
     void everyWeaponPoolLineCarriesShipThemeTagsSoInfusedCraftingCanTargetIt() throws Exception {
-        JSONArray rows = ProjectFiles.csvRows(WeaponModifierPool.PATH);
+        JSONArray rows = ProjectFiles.csvRows(UnlockedWeapons.MODIFIERS_PATH);
         assertFalse(rows.length() == 0);
         for (int index = 0; index < rows.length(); index++) {
             JSONObject row = rows.getJSONObject(index);

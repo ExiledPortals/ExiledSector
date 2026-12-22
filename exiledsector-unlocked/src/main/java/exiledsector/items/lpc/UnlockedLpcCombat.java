@@ -1,6 +1,5 @@
 package exiledsector.items.lpc;
 
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
@@ -10,10 +9,9 @@ import exiledsector.LiveCombat;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
-import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.unlocked.UnlockedItemLines;
+import exiledsector.items.unlocked.UnlockedItemLoan;
 import exiledsector.skills.skilleffect.TickTimer;
 
 import java.util.HashMap;
@@ -43,12 +41,12 @@ public final class UnlockedLpcCombat implements ShipEffectSource {
 
     @Override
     public void applyToFighter(ShipAPI fighter, ShipAPI ship) {
-        applyLines(fighter, ship, UnlockedLpcCombat::ownedLpcOrNull);
+        applyLines(fighter, ship, lpcUid -> UnlockedItemLoan.ownedByUid(UnlockedLpc.class, lpcUid));
     }
 
     @Override
     public void applyToModuleFighter(ShipEffectContext parentContext, ShipAPI fighter, ShipAPI module) {
-        applyLines(fighter, module, UnlockedLpcCombat::ownedLpcOrNull);
+        applyLines(fighter, module, lpcUid -> UnlockedItemLoan.ownedByUid(UnlockedLpc.class, lpcUid));
     }
 
     static void rescaleRanges(ShipAPI carrier) {
@@ -103,18 +101,6 @@ public final class UnlockedLpcCombat implements ShipEffectSource {
             UnlockedLpc lpc = lpcsByUid.apply(uid);
             return lpc == null ? List.of() : UnlockedItemLines.of(lpc);
         });
-    }
-
-    static UnlockedLpc ownedLpcOrNull(String lpcUid) {
-        if (Global.getSector() == null) {
-            return null;
-        }
-        for (Item item : ItemStore.get().owned()) {
-            if (item instanceof UnlockedLpc lpc && lpcUid.equals(lpc.lpcUid())) {
-                return lpc;
-            }
-        }
-        return null;
     }
 
     static final class RangeRefresh implements AdvanceableListener {

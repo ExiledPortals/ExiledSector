@@ -1,11 +1,12 @@
 package exiledsector.items.weapon;
 
-import exiledsector.items.unlocked.UnlockedItemLines;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import exiledsector.ExiledSector;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.items.ItemType;
+import exiledsector.items.unlocked.UnlockedItemLines;
+import exiledsector.items.unlocked.UnlockedItemLoan;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
@@ -38,12 +39,13 @@ public final class UnlockedWeaponAffinity implements ShipEffectSource {
         if (!ExiledSector.domainEnabledFor(ItemType.WEAPON)) {
             return List.of();
         }
-        return contributions(context.variant(), UnlockedWeaponCombat::ownedWeaponOrNull);
+        return contributions(context.variant(), weaponUid -> UnlockedItemLoan.ownedByUid(UnlockedWeapon.class, weaponUid));
     }
 
     @Override
     public String originName(Object origin, ShipSkillData shipData) {
-        UnlockedWeapon record = origin instanceof Origin weaponOrigin ? UnlockedWeaponCombat.ownedWeaponOrNull(weaponOrigin.weaponUid()) : null;
+        UnlockedWeapon record = origin instanceof Origin weaponOrigin
+                ? UnlockedItemLoan.ownedByUid(UnlockedWeapon.class, weaponOrigin.weaponUid()) : null;
         return record == null ? null : record.name();
     }
 

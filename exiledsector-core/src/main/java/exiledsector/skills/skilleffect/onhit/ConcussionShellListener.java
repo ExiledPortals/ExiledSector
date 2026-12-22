@@ -9,7 +9,6 @@ import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
-import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -46,7 +45,7 @@ final class ConcussionShellListener extends HitSideEffectListener {
         if (weapon == null || weapon.isBeam() || !WeaponScope.BALLISTIC.matches(weapon)) {
             return 0f;
         }
-        float chancePercentPerSecond = WeaponLocalMagnitudes.of(ownerShip, weapon, CHANCE_PERCENT_KEY) + switch (weapon.getSize()) {
+        float chancePercentPerSecond = localMagnitude(CHANCE_PERCENT_KEY, weapon) + switch (weapon.getSize()) {
             case LARGE -> magnitude(CHANCE_PERCENT_KEY);
             case MEDIUM -> magnitude(MEDIUM_CHANCE_PERCENT_KEY);
             default -> 0f;

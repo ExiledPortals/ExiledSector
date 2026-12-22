@@ -11,10 +11,8 @@ public final class UnresolvedItem extends Item {
     private Integer chartQuantity;
     private List<String> rolledNodeIds;
     private FrozenDoctrineNodes frozenDoctrineNodes;
-    private String baseWeaponId;
-    private String weaponUid;
-    private String baseWingId;
-    private String lpcUid;
+    private String baseSpecId;
+    private String privateSpecId;
     private String mountedOnShipId;
 
     public UnresolvedItem(String id, String definitionId, long seed, List<RolledModifier> explicitModifiers) {
@@ -31,38 +29,21 @@ public final class UnresolvedItem extends Item {
         unresolved.keepChart(chartTier, chartQuantity);
         unresolved.keepRolledNodeIds(rolledNodeIds);
         unresolved.keepFrozenDoctrineNodes(frozenDoctrineNodes);
-        unresolved.keepWeapon(baseWeaponId, weaponUid, mountedOnShipId);
-        unresolved.keepLpc(baseWingId, lpcUid, mountedOnShipId);
+        unresolved.keepFitting(baseSpecId, privateSpecId, mountedOnShipId);
     }
 
-    public void keepWeapon(String keptBaseWeaponId, String keptWeaponUid, String keptMountedOnShipId) {
-        baseWeaponId = keptBaseWeaponId;
-        weaponUid = keptWeaponUid;
+    public void keepFitting(String keptBaseSpecId, String keptPrivateSpecId, String keptMountedOnShipId) {
+        baseSpecId = keptBaseSpecId;
+        privateSpecId = keptPrivateSpecId;
         mountedOnShipId = keptMountedOnShipId;
     }
 
-    public void keepLpc(String keptBaseWingId, String keptLpcUid, String keptMountedOnShipId) {
-        baseWingId = keptBaseWingId;
-        lpcUid = keptLpcUid;
-        if (keptLpcUid != null || mountedOnShipId == null) {
-            mountedOnShipId = keptMountedOnShipId;
-        }
+    public String baseSpecId() {
+        return baseSpecId;
     }
 
-    public String baseWingId() {
-        return baseWingId;
-    }
-
-    public String lpcUid() {
-        return lpcUid;
-    }
-
-    public String baseWeaponId() {
-        return baseWeaponId;
-    }
-
-    public String weaponUid() {
-        return weaponUid;
+    public String privateSpecId() {
+        return privateSpecId;
     }
 
     public String mountedOnShipId() {

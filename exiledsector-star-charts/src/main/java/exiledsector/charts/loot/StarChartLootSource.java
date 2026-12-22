@@ -18,14 +18,14 @@ import exiledsector.charts.anomaly.LootShaper;
 import exiledsector.charts.anomaly.breach.EventHorizon;
 import exiledsector.charts.effect.ChartEliteShips;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
+import exiledsector.charts.run.ChartRun;
 import exiledsector.effects.TechMiningItemListener;
-import exiledsector.items.drop.ItemChances;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemType;
+import exiledsector.items.ItemTypes;
+import exiledsector.items.drop.ItemChances;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.loot.BattleEngagement;
-import exiledsector.charts.run.ChartRun;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropOrigin;
@@ -314,7 +314,7 @@ public final class StarChartLootSource implements LootSource {
 
     private static boolean shapeable(ItemData item) {
         ItemDefinition definition = item.definition();
-        return definition == null || definition.type() != ItemType.WEAPON && definition.type() != ItemType.LPC;
+        return definition == null || ItemTypes.supportOf(definition).shapedByChartRuns();
     }
 
     private static ItemData shapedWhereFound(ItemData item, LocationAPI location) {

@@ -1,16 +1,14 @@
 package exiledsector.items.weapon;
 
-import exiledsector.items.unlocked.UnlockedItemLines;
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.ExiledSector;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
-import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
+import exiledsector.items.unlocked.UnlockedItemLines;
+import exiledsector.items.unlocked.UnlockedItemLoan;
 
 import java.util.HashMap;
 import java.util.List;
@@ -27,12 +25,12 @@ public final class UnlockedWeaponCombat implements ShipEffectSource {
 
     @Override
     public void afterShipCreation(ShipAPI ship, ResolvedTree resolvedTree) {
-        install(ship, UnlockedWeaponCombat::ownedWeaponOrNull);
+        install(ship, weaponUid -> UnlockedItemLoan.ownedByUid(UnlockedWeapon.class, weaponUid));
     }
 
     @Override
     public void afterModuleCreation(ShipEffectContext parentContext, ShipAPI module) {
-        install(module, UnlockedWeaponCombat::ownedWeaponOrNull);
+        install(module, weaponUid -> UnlockedItemLoan.ownedByUid(UnlockedWeapon.class, weaponUid));
     }
 
     static void install(ShipAPI ship, Function<String, UnlockedWeapon> weaponsByUid) {
@@ -62,17 +60,5 @@ public final class UnlockedWeaponCombat implements ShipEffectSource {
                 modifier.combatLine().install(ship, weapon, line.value());
             }
         }
-    }
-
-    static UnlockedWeapon ownedWeaponOrNull(String weaponUid) {
-        if (Global.getSector() == null) {
-            return null;
-        }
-        for (Item item : ItemStore.get().owned()) {
-            if (item instanceof UnlockedWeapon weapon && weaponUid.equals(weapon.weaponUid())) {
-                return weapon;
-            }
-        }
-        return null;
     }
 }

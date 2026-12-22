@@ -6,7 +6,6 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.HitMixListener;
-import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -46,27 +45,23 @@ final class UnlockedWeaponHitMixListener extends HitMixListener {
             return;
         }
         boolean hitsShip = hit.target() instanceof ShipAPI;
-        float empPercent = local(weapon, EMP_CONVERSION_KEY);
+        float empPercent = localMagnitude(EMP_CONVERSION_KEY, weapon);
         if (empPercent > 0f && hitsShip) {
             hit.convertToEmp(null, Math.min(1f, empPercent / 100f));
         }
         for (DamageType type : DAMAGE_TYPES) {
-            float conversionPercent = local(weapon, CONVERSION_KEYS.get(type));
+            float conversionPercent = localMagnitude(CONVERSION_KEYS.get(type), weapon);
             if (conversionPercent > 0f) {
                 hit.convert(null, type, Math.min(1f, conversionPercent / 100f));
             }
-            float addedPercent = local(weapon, ADDED_KEYS.get(type));
+            float addedPercent = localMagnitude(ADDED_KEYS.get(type), weapon);
             if (addedPercent > 0f) {
                 hit.gainDamage(type, addedPercent / 100f);
             }
         }
-        float addedEmpPercent = local(weapon, ADDED_EMP_KEY);
+        float addedEmpPercent = localMagnitude(ADDED_EMP_KEY, weapon);
         if (addedEmpPercent > 0f && hitsShip) {
             hit.gainEmp(addedEmpPercent / 100f);
         }
-    }
-
-    private float local(WeaponAPI weapon, String key) {
-        return WeaponLocalMagnitudes.of(ownerShip, weapon, key);
     }
 }

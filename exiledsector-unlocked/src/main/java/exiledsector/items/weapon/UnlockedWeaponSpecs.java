@@ -10,7 +10,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.unlocked.GameSpecTable;
-import exiledsector.items.unlocked.PrivateSpecFamily;
+import exiledsector.items.unlocked.PrivateSpecs;
 import exiledsector.items.unlocked.SpecRegistry;
 
 import java.util.Collection;
@@ -25,8 +25,8 @@ public final class UnlockedWeaponSpecs {
     static final List<String> HIDING_TAGS = List.of(Tags.NO_DROP, Tags.NO_BP_DROP, Tags.WEAPON_NO_SELL, Tags.HIDE_IN_CODEX,
             Tags.INVISIBLE_IN_CODEX, MARKER_TAG);
 
-    static final PrivateSpecFamily<WeaponSpecAPI, UnlockedWeapon> FAMILY = new PrivateSpecFamily<>(
-            new PrivateSpecFamily.Shape<>("w", ID_PREFIX, HIDING_TAGS, ItemType.WEAPON, UnlockedWeapon.class, WeaponSpecAPI::getWeaponId,
+    static final PrivateSpecs<WeaponSpecAPI, UnlockedWeapon> SPECS = new PrivateSpecs<>(
+            new PrivateSpecs.Shape<>("w", ID_PREFIX, HIDING_TAGS, ItemType.WEAPON, UnlockedWeapon.class, WeaponSpecAPI::getWeaponId,
                     WeaponSpecAPI::addTag, UnlockedWeaponSpecs::applyRecord, "weapons"),
             new GameSpecTable<>(WeaponSpecAPI.class, () -> Global.getSettings().getAllWeaponSpecs(), WeaponSpecAPI::getWeaponId),
             WeaponSpecCopier::copy);
@@ -35,59 +35,51 @@ public final class UnlockedWeaponSpecs {
     }
 
     static void useRegistry(SpecRegistry<WeaponSpecAPI> replacement) {
-        FAMILY.useRegistry(replacement);
+        SPECS.useRegistry(replacement);
     }
 
-    static void useCopier(PrivateSpecFamily.SpecCopier<WeaponSpecAPI> replacement) {
-        FAMILY.useCopier(replacement);
-    }
-
-    public static boolean available() {
-        return FAMILY.available();
-    }
-
-    public static String newUid() {
-        return PrivateSpecFamily.newUid();
+    static void useCopier(PrivateSpecs.SpecCopier<WeaponSpecAPI> replacement) {
+        SPECS.useCopier(replacement);
     }
 
     public static String specId(String weaponUid) {
-        return FAMILY.specId(weaponUid);
+        return SPECS.specId(weaponUid);
     }
 
     public static boolean isUnlockedWeaponId(String weaponId) {
-        return FAMILY.isPrivateId(weaponId);
+        return SPECS.isPrivateId(weaponId);
     }
 
     public static String uidOf(String weaponId) {
-        return FAMILY.uidOf(weaponId);
+        return SPECS.uidOf(weaponId);
     }
 
     public static WeaponSpecAPI baseSpec(String baseWeaponId) {
-        return FAMILY.baseSpec(baseWeaponId);
+        return SPECS.baseSpec(baseWeaponId);
     }
 
     public static WeaponSpecAPI spec(String weaponUid) {
-        return FAMILY.spec(weaponUid);
+        return SPECS.spec(weaponUid);
     }
 
     public static void registerIndexed() {
-        FAMILY.registerIndexed();
+        SPECS.registerIndexed();
     }
 
     public static WeaponSpecAPI register(String weaponUid, String baseWeaponId) {
-        return FAMILY.register(weaponUid, baseWeaponId);
+        return SPECS.register(weaponUid, baseWeaponId);
     }
 
     public static boolean track(UnlockedWeapon weapon) {
-        return FAMILY.track(weapon);
+        return SPECS.track(weapon);
     }
 
     public static boolean rebuild(UnlockedWeapon weapon) {
-        return FAMILY.rebuild(weapon);
+        return SPECS.rebuild(weapon);
     }
 
     public static void rebuildAll(Collection<Item> items) {
-        FAMILY.rebuildAll(items);
+        SPECS.rebuildAll(items);
     }
 
     public static String modifiedName(String baseWeaponName) {

@@ -6,9 +6,9 @@ import exiledsector.data.RandomRounding;
 import exiledsector.data.WeightedPick;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
+import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.drop.ItemChances;
 import exiledsector.items.drop.UniqueDropRoll;
@@ -25,7 +25,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
@@ -40,21 +39,20 @@ public final class UnlockedItemDrops {
         }
     }
 
+    public static final ItemStore.StackAbsorber ABSORBER = UnlockedItemDrops::absorb;
     static final float BASE_RARE_SHARE = 0.25f;
     static final float BASE_UNIQUE_SHARE = 0.05f;
     static final int COMMON_MIN_MODIFIERS = 1;
     static final int COMMON_MAX_MODIFIERS = 2;
-    static final int RARE_MIN_MODIFIERS = 3;
-    static final int RARE_MAX_MODIFIERS = 4;
     private static final Logger LOG = Logger.getLogger(UnlockedItemDrops.class);
 
     private UnlockedItemDrops() {
     }
 
-    public static List<ItemData> rollBattle(UnlockedCatalogue catalogue, String rateId, List<FleetFittings> defeatedFleets,
-                                            Function<FleetFittings, Map<String, Integer>> fittedBaseIds, ToDoubleFunction<String> baseWeight,
-                                            float levelScaledShare, Predicate<ItemDefinition> uniqueAllowed, Random random) {
-        BattleLootRates.Rate rate = BattleLootRates.rate(rateId);
+    public static List<ItemData> rollBattle(UnlockedCatalogue catalogue, List<FleetFittings> defeatedFleets, float levelScaledShare,
+                                            Predicate<ItemDefinition> uniqueAllowed, Random random) {
+        UnlockedCatalogue.DropRules dropRules = catalogue.dropRules();
+        BattleLootRates.Rate rate = BattleLootRates.rate(dropRules.rateId());
         if (rate == null) {
             return List.of();
         }
@@ -63,22 +61,22 @@ public final class UnlockedItemDrops {
         for (FleetFittings fleet : defeatedFleets) {
             FleetLoss loss = fleet.loss();
             ItemChances chances = loss.rules().multipliers().chances();
-            float expectedDrops = rate.expectedFrom(loss, battleDeploymentPoints, levelScaledShare) * chances.quantity(catalogue.dropType())
+            float expectedDrops = rate.expectedFrom(loss, battleDeploymentPoints, levelScaledShare) * chances.quantity(dropRules.dropType())
                     * loss.itemQuantityMult();
             int dropCount = RandomRounding.round(expectedDrops, random);
             if (dropCount > 0) {
-                drops.addAll(roll(catalogue, dropCount, new Source(fittedBaseIds.apply(fleet), fleet.factionId()), baseWeight, chances, uniqueAllowed,
-                        random));
+                Source source = new Source(dropRules.fittedBaseIds().apply(fleet), fleet.factionId());
+                drops.addAll(roll(catalogue, dropCount, source, chances, uniqueAllowed, random));
             }
         }
         return drops;
     }
 
-    public static List<ItemData> roll(UnlockedCatalogue catalogue, int dropCount, Source source, ToDoubleFunction<String> baseWeight,
-                                      ItemChances chances, Predicate<ItemDefinition> uniqueAllowed, Random random) {
+    public static List<ItemData> roll(UnlockedCatalogue catalogue, int dropCount, Source source, ItemChances chances,
+                                      Predicate<ItemDefinition> uniqueAllowed, Random random) {
         List<ItemData> drops = new ArrayList<>();
         for (int i = 0; i < dropCount; i++) {
-            ItemData drop = rollOne(catalogue, source, baseWeight, chances, uniqueAllowed, random);
+            ItemData drop = rollOne(catalogue, source, chances, uniqueAllowed, random);
             if (drop != null) {
                 drops.add(drop);
             }
@@ -86,8 +84,8 @@ public final class UnlockedItemDrops {
         return drops;
     }
 
-    private static ItemData rollOne(UnlockedCatalogue catalogue, Source source, ToDoubleFunction<String> baseWeight, ItemChances chances,
-                                    Predicate<ItemDefinition> uniqueAllowed, Random random) {
+    private static ItemData rollOne(UnlockedCatalogue catalogue, Source source, ItemChances chances, Predicate<ItemDefinition> uniqueAllowed,
+                                    Random random) {
         ItemRarity rarity = rollRarity(catalogue, chances, random);
         if (rarity == ItemRarity.UNIQUE) {
             ItemDefinition unique = pickUnique(catalogue, source.factionId(), uniqueAllowed, random);
@@ -96,14 +94,22 @@ public final class UnlockedItemDrops {
             }
             rarity = ItemRarity.RARE;
         }
-        String baseId = pickBase(source.fittedBaseIds(), baseWeight, random);
-        ItemDefinition definition = baseId == null ? null
-                : catalogue.forBase(ItemDefinitions.get(rarity == ItemRarity.RARE ? catalogue.rareId() : catalogue.commonId()), baseId);
-        if (definition == null) {
+        String baseId = pickBase(source.fittedBaseIds(), catalogue.dropRules().baseWeight(), random);
+        if (baseId == null) {
             return null;
         }
-        int modifierCount = rarity == ItemRarity.RARE ? between(RARE_MIN_MODIFIERS, RARE_MAX_MODIFIERS, random)
-                : between(COMMON_MIN_MODIFIERS, COMMON_MAX_MODIFIERS, random);
+        if (rarity == ItemRarity.RARE) {
+            ItemDefinition rare = catalogue.forRarity(ItemRarity.RARE, baseId);
+            List<Integer> modifierCounts = rare == null ? List.of() : ItemCorruption.rareBaseModifierCounts(rare);
+            if (!modifierCounts.isEmpty()) {
+                return rolled(rare, modifierCounts.get(random.nextInt(modifierCounts.size())), baseId, random);
+            }
+        }
+        ItemDefinition common = catalogue.forRarity(ItemRarity.COMMON, baseId);
+        return common == null ? null : rolled(common, between(COMMON_MIN_MODIFIERS, COMMON_MAX_MODIFIERS, random), baseId, random);
+    }
+
+    private static ItemData rolled(ItemDefinition definition, int modifierCount, String baseId, Random random) {
         return ItemData.rolled(definition, random.nextLong(), ItemRoll.withModifierCount(modifierCount)).withTraits(ItemTraits.ofBaseSpec(baseId));
     }
 
@@ -121,22 +127,19 @@ public final class UnlockedItemDrops {
     }
 
     public static float uniqueShare(UnlockedCatalogue catalogue, ItemChances chances) {
-        return UniqueDropRoll.conversionChance(BASE_UNIQUE_SHARE, chances, catalogue.dropType());
+        return UniqueDropRoll.conversionChance(BASE_UNIQUE_SHARE, chances, catalogue.dropRules().dropType());
     }
 
     public static float rareShare(UnlockedCatalogue catalogue, ItemChances chances) {
-        return Math.min(1f - uniqueShare(catalogue, chances), UniqueDropRoll.conversionChance(BASE_RARE_SHARE, chances, catalogue.dropType()));
+        return Math.min(1f - uniqueShare(catalogue, chances),
+                UniqueDropRoll.conversionChance(BASE_RARE_SHARE, chances, catalogue.dropRules().dropType()));
     }
 
     public static ItemDefinition pickUnique(UnlockedCatalogue catalogue, String factionId, Predicate<ItemDefinition> uniqueAllowed, Random random) {
-        List<ItemDefinition> candidates = new ArrayList<>();
-        for (ItemDefinition definition : ItemDefinitions.ofType(catalogue.itemType())) {
-            if (definition.unique() && definition.rarity() > 0f && UniqueSource.allowsSite(definition.uniqueSources(), null)
-                    && catalogue.uniqueBaseId(definition.id()) != null && uniqueAllowed.test(definition)) {
-                candidates.add(definition);
-            }
-        }
-        return WeightedPick.pick(candidates, definition -> DroppableDefinitions.factionWeight(definition, factionId), random);
+        return DroppableDefinitions.pickOfType(random, catalogue.itemType(),
+                definition -> definition.unique() && UniqueSource.allowsSite(definition.uniqueSources(), null)
+                        && catalogue.uniqueBaseId(definition.id()) != null && uniqueAllowed.test(definition),
+                definition -> DroppableDefinitions.factionWeight(definition, factionId));
     }
 
     public static String pickBase(Map<String, Integer> fittedBaseIds, ToDoubleFunction<String> baseWeight, Random random) {
@@ -150,10 +153,11 @@ public final class UnlockedItemDrops {
         return WeightedPick.pick(weights, random);
     }
 
-    public static Integer absorb(UnlockedCatalogue catalogue, ItemStore store, CargoAPI cargo, CargoStackAPI stack) {
+    static Integer absorb(ItemStore store, CargoAPI cargo, CargoStackAPI stack) {
         ItemData dropped = ItemData.of(stack.getSpecialDataIfSpecial());
         ItemDefinition definition = dropped == null ? null : dropped.definition();
-        if (definition == null || definition.type() != catalogue.itemType()) {
+        UnlockedCatalogue catalogue = definition == null ? null : UnlockedFamilies.catalogueOf(definition.type());
+        if (catalogue == null) {
             return null;
         }
         int stackCount = Math.round(stack.getSize());
