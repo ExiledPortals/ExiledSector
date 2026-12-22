@@ -1,0 +1,31 @@
+{
+  "quitWhenDone": true,
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+    {"step": "openRefit", "ship": "heron"},
+    {"step": "wait", "frames": 60},
+    {"step": "moveMouse", "to": "584,710"},
+    {"step": "wait", "frames": 30},
+    {"step": "screenshot", "name": "reloaded_wing_tooltip"},
+    {"step": "click"},
+    {"step": "wait", "frames": 30},
+    {"step": "moveMouse", "to": "1011,661"},
+    {"step": "click"},
+    {"step": "wait", "frames": 20},
+    {"step": "moveMouse", "to": "centre"},
+    {"step": "wait", "frames": 10},
+    {"step": "screenshot", "name": "reloaded_fighter_picker_unlocked"},
+    {"step": "key", "key": "Escape"},
+    {"step": "wait", "frames": 20},
+    {"step": "key", "key": "Escape"},
+    {"step": "wait", "frames": 30},
+    {"step": "simulate", "ship": "heron"},
+    {"step": "spawn", "variant": "lasher_CS", "side": "enemy", "distance": 3000},
+    {"step": "wait", "seconds": 4},
+    {"step": "recordFighters", "name": "reloaded_fighters"},
+    {"step": "endSimulation"},
+    {"step": "wait", "seconds": 1},
+    {"step": "expectNoErrors"}
+  ]
+}
