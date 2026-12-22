@@ -182,7 +182,7 @@ Suffixes
 
 ## Crafting
 
-- Every crafting item, forge program, corruption outcome and implicit rule the weapons have, through the generalised code. Augmentation stops at 4 modifiers, so it can take a common to rare. An LPC corruption implicit pool `unlocked_lpc_corruption_implicits.csv` starts empty, as the weapons' does.
+- Every crafting item, forge program, corruption outcome and implicit rule the weapons have, through the generalised code. Augmentation stops at 4 modifiers, so it can take a common to rare. The LPC corruption implicit pool `unlocked_lpc_corruption_implicits.csv` lists 15 approved implicits, `implicit` rows scoped `unlocked_lpc` in `item_modifiers.csv`.
 - Infused crafting reads the pool's theme tags. Engrams leave LPCs out for now.
 - Disassembly returns feedstock by rarity and removes the LPC; a mounted LPC is refused.
 - Changing a mounted LPC's lines can raise its OP cost and push its carrier over its ordnance points; vanilla shows the variant over budget in red, as it does after a weapon's OP line is removed.
