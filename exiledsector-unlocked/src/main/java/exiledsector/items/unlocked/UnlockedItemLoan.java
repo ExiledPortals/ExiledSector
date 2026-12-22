@@ -1,8 +1,10 @@
 package exiledsector.items.unlocked;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 
 import java.util.ArrayList;
@@ -27,7 +29,7 @@ public final class UnlockedItemLoan {
             String specId = unlocked.specId();
             boolean onShipOutsideFleet = unlocked.mountedOnShipId() != null && !fleetShipIds.contains(unlocked.mountedOnShipId());
             if (fitting.itemClass().isInstance(unlocked) && specId != null && !mountedSpecIds.contains(specId) && !onShipOutsideFleet
-                    && fitting.family().spec(unlocked.uid()) != null) {
+                    && fitting.specs().spec(unlocked.uid()) != null) {
                 storedItems.add(fitting.itemClass().cast(unlocked));
             }
         }
@@ -60,6 +62,18 @@ public final class UnlockedItemLoan {
             }
         }
         return takenCount;
+    }
+
+    public static <R extends UnlockedItem> R ownedByUid(Class<R> itemClass, String uid) {
+        if (Global.getSector() == null) {
+            return null;
+        }
+        for (Item item : ItemStore.get().owned()) {
+            if (itemClass.isInstance(item) && uid.equals(itemClass.cast(item).uid())) {
+                return itemClass.cast(item);
+            }
+        }
+        return null;
     }
 
     public static <R extends UnlockedItem> Map<String, R> bySpecId(List<?> items, Class<R> itemClass) {

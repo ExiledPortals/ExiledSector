@@ -26,8 +26,8 @@ class UnlockedWeaponDefinitionsTest {
     @Test
     void theCommonAndRareDefinitionsReadTheirRarityFromTheModifierCount() throws Exception {
         UnlockedWeaponFixtures.install();
-        ItemDefinition common = ItemDefinitions.get(UnlockedWeaponDefinitions.COMMON_ID);
-        ItemDefinition rare = ItemDefinitions.get(UnlockedWeaponDefinitions.RARE_ID);
+        ItemDefinition common = ItemDefinitions.get(UnlockedWeapons.COMMON_ID);
+        ItemDefinition rare = ItemDefinitions.get(UnlockedWeapons.RARE_ID);
 
         assertEquals(ItemType.WEAPON, common.type());
         assertEquals(ItemRarity.COMMON, AffixLayout.rarityFor(common, 2));
@@ -39,7 +39,7 @@ class UnlockedWeaponDefinitionsTest {
     @Test
     void bothDefinitionsHoldFourModifiersTwoASideAndTurnRareAboveTwo() throws Exception {
         UnlockedWeaponFixtures.install();
-        for (String definitionId : List.of(UnlockedWeaponDefinitions.COMMON_ID, UnlockedWeaponDefinitions.RARE_ID)) {
+        for (String definitionId : List.of(UnlockedWeapons.COMMON_ID, UnlockedWeapons.RARE_ID)) {
             AffixLayout.Limits limits = AffixLayout.limits(ItemDefinitions.get(definitionId));
 
             assertEquals(List.of(2, 4, 2), List.of(limits.commonMaxModifiers(), limits.maxModifiers(), limits.maxPerSide()), definitionId);
@@ -50,14 +50,15 @@ class UnlockedWeaponDefinitionsTest {
     void aUniqueIsRegisteredOnlyWhenItsBaseWeaponIsInstalled() throws Exception {
         UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("hellbore").build());
 
-        UnlockedWeaponDefinitions.register(new JSONArray().put(uniqueRow("unique_hellbore", "hellbore")).put(uniqueRow("unique_gone", "removed_gun")));
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray().put(uniqueRow("unique_hellbore", "hellbore"))
+                .put(uniqueRow("unique_gone", "removed_gun")));
 
         ItemDefinition unique = ItemDefinitions.get("unique_hellbore");
         assertNotNull(unique);
         assertEquals(ItemRarity.UNIQUE, AffixLayout.rarityFor(unique, 0));
-        assertEquals("hellbore", UnlockedWeaponDefinitions.uniqueBaseWeaponId("unique_hellbore"));
+        assertEquals("hellbore", UnlockedWeapons.DEFINITIONS.uniqueBaseId("unique_hellbore"));
         assertNull(ItemDefinitions.get("unique_gone"));
-        assertEquals(List.of("unique_hellbore"), UnlockedWeaponDefinitions.uniqueIds());
+        assertEquals(List.of("unique_hellbore"), UnlockedWeapons.DEFINITIONS.uniqueIds());
     }
 
     private static JSONObject uniqueRow(String definitionId, String baseWeaponId) throws Exception {

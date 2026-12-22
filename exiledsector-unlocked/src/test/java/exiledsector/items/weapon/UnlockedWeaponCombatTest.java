@@ -51,12 +51,12 @@ class UnlockedWeaponCombatTest {
     @BeforeEach
     void setUp() throws Exception {
         UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
-        UnlockedWeaponEffects.register();
-        WeaponModifierPool.register(new JSONArray()
+        UnlockedWeapons.EFFECTS.register();
+        UnlockedWeapons.POOL.register(new JSONArray()
                 .put(row("UW_SHIELD_DAMAGE", "prefix", "UNLOCKED_WEAPON_SHIELD_DAMAGE_PERCENT:7:12"))
                 .put(row("UW_MISSILE_AND_FIGHTER_DAMAGE", "prefix", "UNLOCKED_WEAPON_MISSILE_AND_FIGHTER_DAMAGE_PERCENT:7:12"))
                 .put(row("UW_ARMOR_BURN", "suffix", "UNLOCKED_WEAPON_ARMOR_BURN_PERCENT:3:5")));
-        UnlockedWeaponDefinitions.register(new JSONArray());
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray());
         ownerShip = TestShip.ship().build();
         unlockedGun = weapon(UnlockedWeaponSpecs.specId("aaa"));
         plainGun = weapon("lightmortar");

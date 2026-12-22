@@ -12,11 +12,10 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.function.Predicate;
 
-public class UnlockedDataRules implements ItemDataRules {
+public final class UnlockedDataRules implements ItemDataRules {
 
     public record Shape(ModifierScope scope, UnlockedModifierPool<?> pool, UnlockedDefinitions definitions, String implicitsPath,
-                        String corruptionPoolNoun, Predicate<String> isPrivateId, Predicate<String> excluded, String exclusionsPath,
-                        String privateNoun) {
+                        String corruptionPoolNoun, Predicate<String> isPrivateId, UnlockedExclusions exclusions, String privateNoun) {
     }
 
     private final Shape shape;
@@ -63,8 +62,8 @@ public class UnlockedDataRules implements ItemDataRules {
             integrity.error(file, line, definitionId + " has no " + baseColumn);
         } else if (shape.isPrivateId().test(baseId)) {
             integrity.error(file, line, definitionId + " is built on " + baseId + ", which is itself a " + shape.privateNoun());
-        } else if (shape.excluded().test(baseId)) {
-            integrity.error(file, line, definitionId + " is built on " + baseId + ", which " + shape.exclusionsPath() + " excludes");
+        } else if (shape.exclusions().excluded(baseId)) {
+            integrity.error(file, line, definitionId + " is built on " + baseId + ", which " + shape.exclusions().path() + " excludes");
         }
         integrity.checkUniqueSources(file, line, definitionId, ModCsv.text(row, UnlockedDefinitions.SOURCE_COLUMN));
     }

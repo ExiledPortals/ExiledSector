@@ -42,34 +42,34 @@ class LpcModifierPoolTest {
                 .weapon("WS0", TestWeaponSpec.weapon("ioncannon").type(WeaponType.ENERGY).build()).build());
         FakeWingSpec assault = FakeWingSpec.wing("warthog_wing", WingRole.ASSAULT);
         UnlockedLpcFixtures.install(bomber, interceptor, assault);
-        UnlockedLpcEffects.register();
-        LpcModifierPool.register(new JSONArray()
+        UnlockedLpcs.EFFECTS.register();
+        UnlockedLpcs.POOL.register(new JSONArray()
                 .put(row("UL_DAMAGE", "prefix", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT:5:10", ""))
                 .put(row("UL_PD", "prefix", "UNLOCKED_LPC_MISSILE_AND_FIGHTER_DAMAGE_PERCENT:7:12", "not bomber"))
                 .put(row("UL_RIFT", "prefix", "UNLOCKED_LPC_RIFT_STRIKE_CHANCE_PERCENT:10:10", "energy"))
                 .put(row("UL_SNARE", "suffix", "UNLOCKED_LPC_SNARE_TOP_SPEED_MULT:5:10", "bomber"))
                 .put(row("UL_SHIELD", "suffix", "UNLOCKED_LPC_SHIELD_DAMAGE_TAKEN_MULT:5:10", "shields"))
                 .put(row("UL_FIGHTER", "suffix", "UNLOCKED_LPC_ARMOR_FLAT:40:80", "fighter")));
-        UnlockedLpcDefinitions.register(new JSONArray());
+        UnlockedLpcs.DEFINITIONS.register(new JSONArray());
     }
 
     @Test
     void eachWingGetsTheLinesWhoseConditionsItsRoleShieldsAndWeaponsMeet() {
-        ItemDefinition common = ItemDefinitions.get(UnlockedLpcDefinitions.COMMON_ID);
+        ItemDefinition common = ItemDefinitions.get(UnlockedLpcs.COMMON_ID);
 
         assertEquals(List.of("UL_DAMAGE"), ids(common.prefixes()));
-        assertEquals(List.of("UL_DAMAGE"), ids(LpcModifierPool.forBaseWing(common, "piranha_wing").prefixes()));
-        assertEquals(List.of("UL_SNARE"), ids(LpcModifierPool.forBaseWing(common, "piranha_wing").suffixes()));
-        assertEquals(List.of("UL_DAMAGE", "UL_PD", "UL_RIFT"), ids(LpcModifierPool.forBaseWing(common, "spark_wing").prefixes()));
-        assertEquals(List.of("UL_SHIELD"), ids(LpcModifierPool.forBaseWing(common, "spark_wing").suffixes()));
-        assertEquals(List.of("UL_FIGHTER"), ids(LpcModifierPool.forBaseWing(common, "warthog_wing").suffixes()));
+        assertEquals(List.of("UL_DAMAGE"), ids(UnlockedLpcs.POOL.forBase(common, "piranha_wing").prefixes()));
+        assertEquals(List.of("UL_SNARE"), ids(UnlockedLpcs.POOL.forBase(common, "piranha_wing").suffixes()));
+        assertEquals(List.of("UL_DAMAGE", "UL_PD", "UL_RIFT"), ids(UnlockedLpcs.POOL.forBase(common, "spark_wing").prefixes()));
+        assertEquals(List.of("UL_SHIELD"), ids(UnlockedLpcs.POOL.forBase(common, "spark_wing").suffixes()));
+        assertEquals(List.of("UL_FIGHTER"), ids(UnlockedLpcs.POOL.forBase(common, "warthog_wing").suffixes()));
     }
 
     @Test
     void canRollChecksTheBaseWing() {
-        assertTrue(LpcModifierPool.canRoll(ItemModifiers.get("UL_SNARE"), UnlockedLpcSpecs.baseSpec("piranha_wing")));
-        assertFalse(LpcModifierPool.canRoll(ItemModifiers.get("UL_SNARE"), UnlockedLpcSpecs.baseSpec("spark_wing")));
-        assertTrue(LpcModifierPool.canRoll(ItemModifiers.get("UL_DAMAGE"), null));
+        assertTrue(UnlockedLpcs.POOL.canRoll(ItemModifiers.get("UL_SNARE"), UnlockedLpcSpecs.baseSpec("piranha_wing")));
+        assertFalse(UnlockedLpcs.POOL.canRoll(ItemModifiers.get("UL_SNARE"), UnlockedLpcSpecs.baseSpec("spark_wing")));
+        assertTrue(UnlockedLpcs.POOL.canRoll(ItemModifiers.get("UL_DAMAGE"), null));
     }
 
     @Test

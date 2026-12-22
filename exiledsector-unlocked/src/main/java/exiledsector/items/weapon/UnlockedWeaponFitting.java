@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponGroupSpec;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.items.UnresolvedItem;
 import exiledsector.items.unlocked.PrivateFitting;
 import exiledsector.items.unlocked.PrivateSpecFamily;
 
@@ -20,7 +19,7 @@ public final class UnlockedWeaponFitting implements PrivateFitting<UnlockedWeapo
     }
 
     @Override
-    public PrivateSpecFamily<WeaponSpecAPI, UnlockedWeapon> family() {
+    public PrivateSpecFamily<WeaponSpecAPI, UnlockedWeapon> specs() {
         return UnlockedWeaponSpecs.FAMILY;
     }
 
@@ -67,25 +66,5 @@ public final class UnlockedWeaponFitting implements PrivateFitting<UnlockedWeapo
     @Override
     public void lend(CargoAPI cargo, String specId) {
         cargo.addWeapons(specId, 1);
-    }
-
-    @Override
-    public String unresolvedUid(UnresolvedItem unresolved) {
-        return unresolved.weaponUid();
-    }
-
-    @Override
-    public String unresolvedBaseId(UnresolvedItem unresolved) {
-        return unresolved.baseWeaponId();
-    }
-
-    @Override
-    public String unresolvedMountedOnShipId(UnresolvedItem unresolved) {
-        return unresolved.mountedOnShipId();
-    }
-
-    @Override
-    public void keepUnresolved(UnresolvedItem unresolved, String mountedOnShipId) {
-        unresolved.keepWeapon(unresolved.baseWeaponId(), unresolved.weaponUid(), mountedOnShipId);
     }
 }

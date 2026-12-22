@@ -7,6 +7,7 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.modifier.ItemRarity;
+import exiledsector.items.unlocked.UnlockedFixtures;
 import exiledsector.items.unlocked.UnlockedItemIndex;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
@@ -28,12 +29,13 @@ class UnlockedLpcSpecsTest {
 
     @Test
     void anAddedLpcRegistersAHiddenPrivateWingAndIndexesItUnderItsOwnTag() throws Exception {
-        UnlockedLpcFixtures.MapRegistry registry = UnlockedLpcFixtures.installDroppable(FakeWingSpec.wing("talon_wing", WingRole.INTERCEPTOR));
+        UnlockedFixtures.MapRegistry<FighterWingSpecAPI> registry =
+                UnlockedLpcFixtures.installDroppable(FakeWingSpec.wing("talon_wing", WingRole.INTERCEPTOR));
         ItemStore store = new ItemStore();
-        ItemData drop = ItemData.rolled(UnlockedLpcDefinitions.forRarity(ItemRarity.COMMON), 1L)
+        ItemData drop = ItemData.rolled(UnlockedLpcs.DEFINITIONS.forRarity(ItemRarity.COMMON), 1L)
                 .withTraits(ItemTraits.ofBaseSpec("talon_wing"));
 
-        UnlockedLpc lpc = UnlockedLpcs.add(store, drop, "talon_wing");
+        UnlockedLpc lpc = (UnlockedLpc) UnlockedLpcs.CATALOGUE.add(store, drop, "talon_wing");
 
         assertNotNull(lpc);
         FighterWingSpecAPI spec = registry.find(UnlockedLpcSpecs.specId(lpc.lpcUid()));
@@ -49,15 +51,15 @@ class UnlockedLpcSpecsTest {
     @Test
     void wingsThatNeverDropOrSellSwarmWingsPrivateWingsAndExcludedWingsAreNeverWrapped() throws Exception {
         UnlockedLpcFixtures.install();
-        UnlockedLpcEligibility.register(new JSONArray().put(new JSONObject().put(UnlockedLpcEligibility.WING_COLUMN, "excluded_wing")));
+        UnlockedLpcs.EXCLUSIONS.register(new JSONArray().put(new JSONObject().put(UnlockedLpcs.EXCLUSIONS_COLUMN, "excluded_wing")));
 
-        assertTrue(UnlockedLpcEligibility.canWrap(FakeWingSpec.wing("talon_wing", WingRole.INTERCEPTOR)));
-        assertFalse(UnlockedLpcEligibility.canWrap(FakeWingSpec.wing("drone_wing", WingRole.SUPPORT).tagged(Tags.WING_NO_DROP)));
-        assertFalse(UnlockedLpcEligibility.canWrap(FakeWingSpec.wing("shop_wing", WingRole.SUPPORT).tagged(Tags.WING_NO_SELL)));
-        assertFalse(UnlockedLpcEligibility.canWrap(FakeWingSpec.wing("swarm_wing", WingRole.FIGHTER).tagged(Tags.SWARM_FIGHTER)));
-        assertFalse(UnlockedLpcEligibility.canWrap(FakeWingSpec.wing(UnlockedLpcSpecs.specId("aaa"), WingRole.FIGHTER)));
-        assertFalse(UnlockedLpcEligibility.canWrap(FakeWingSpec.wing("excluded_wing", WingRole.FIGHTER)));
-        assertFalse(UnlockedLpcEligibility.canWrap(null));
+        assertTrue(UnlockedLpcs.canWrap(FakeWingSpec.wing("talon_wing", WingRole.INTERCEPTOR)));
+        assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing("drone_wing", WingRole.SUPPORT).tagged(Tags.WING_NO_DROP)));
+        assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing("shop_wing", WingRole.SUPPORT).tagged(Tags.WING_NO_SELL)));
+        assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing("swarm_wing", WingRole.FIGHTER).tagged(Tags.SWARM_FIGHTER)));
+        assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing(UnlockedLpcSpecs.specId("aaa"), WingRole.FIGHTER)));
+        assertFalse(UnlockedLpcs.canWrap(FakeWingSpec.wing("excluded_wing", WingRole.FIGHTER)));
+        assertFalse(UnlockedLpcs.canWrap(null));
     }
 
     @Test
@@ -65,7 +67,7 @@ class UnlockedLpcSpecsTest {
         UnlockedLpcFixtures.installDroppable(FakeWingSpec.wing("drone_wing", WingRole.SUPPORT).tagged(Tags.WING_NO_DROP));
         ItemStore store = new ItemStore();
 
-        assertNull(UnlockedLpcs.add(store, new ItemData(UnlockedLpcDefinitions.COMMON_ID, 1L), "drone_wing"));
+        assertNull((UnlockedLpc) UnlockedLpcs.CATALOGUE.add(store, new ItemData(UnlockedLpcs.COMMON_ID, 1L), "drone_wing"));
         assertTrue(store.owned().isEmpty());
     }
 

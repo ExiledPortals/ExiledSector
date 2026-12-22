@@ -25,8 +25,8 @@ class WeaponModifierCodexTest {
     @BeforeEach
     void register() throws Exception {
         UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
-        UnlockedWeaponEffects.register();
-        WeaponModifierPool.register(new JSONArray()
+        UnlockedWeapons.EFFECTS.register();
+        UnlockedWeapons.POOL.register(new JSONArray()
                 .put(row("UW_DAMAGE", "prefix", "UNLOCKED_WEAPON_DAMAGE_PERCENT:5:10", ""))
                 .put(row("UW_BEAM_HARD_FLUX", "prefix", "UNLOCKED_WEAPON_BEAM_HARD_FLUX_PERCENT:5:10", "beam"))
                 .put(row("UW_RANGE_FLAT", "suffix", "UNLOCKED_WEAPON_RANGE_FLAT:40-60/80-120/120-180", "not beam; small")));
@@ -34,7 +34,7 @@ class WeaponModifierCodexTest {
 
     @Test
     void thePageListsEveryPoolLineWithItsRequirements() {
-        List<CodexModifierTable.Row> rows = WeaponModifierCodex.rows();
+        List<CodexModifierTable.Row> rows = UnlockedWeapons.CODEX_PAGE.rows().get();
 
         assertEquals(List.of("UW_DAMAGE", "UW_BEAM_HARD_FLUX", "UW_RANGE_FLAT"), rows.stream().map(CodexModifierTable.Row::modifierId).toList());
         assertEquals("Any weapon", rows.get(0).source().plain());

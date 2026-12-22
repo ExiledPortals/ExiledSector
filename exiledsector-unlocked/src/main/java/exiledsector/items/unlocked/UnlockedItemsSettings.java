@@ -1,7 +1,6 @@
 package exiledsector.items.unlocked;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.domain.DomainSwitch;
 import exiledsector.items.drop.LevelGateSetting;
 import exiledsector.ui.ExiledSectorSettings;
@@ -36,8 +35,7 @@ public final class UnlockedItemsSettings {
     }
 
     public static boolean dropsOpen(SectorAPI sector) {
-        MutableCharacterStatsAPI playerStats = sector == null ? null : sector.getPlayerStats();
-        return playerStats != null && dropsOpen(playerStats.getLevel());
+        return enabled() && DROP_LEVEL.reachedBy(sector);
     }
 
     public static boolean dropsOpen(int playerLevel) {

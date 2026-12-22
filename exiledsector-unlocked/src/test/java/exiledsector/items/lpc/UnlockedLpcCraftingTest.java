@@ -62,16 +62,16 @@ class UnlockedLpcCraftingTest {
     @BeforeEach
     void install() throws Exception {
         UnlockedLpcFixtures.install(FakeWingSpec.wing(BASE_WING, WingRole.INTERCEPTOR));
-        UnlockedLpcEffects.register();
-        LpcModifierPool.register(new JSONArray()
+        UnlockedLpcs.EFFECTS.register();
+        UnlockedLpcs.POOL.register(new JSONArray()
                 .put(row("UL_DAMAGE", "prefix", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT:5:10"))
                 .put(row("UL_SPEED", "prefix", "UNLOCKED_LPC_TOP_SPEED_PERCENT:5:10"))
                 .put(row("UL_ARMOR", "prefix", "UNLOCKED_LPC_ARMOR_PERCENT:10:20"))
                 .put(row("UL_REFIT", "suffix", "UNLOCKED_LPC_REFIT_TIME_MULT:5:10"))
                 .put(row("UL_RANGE", "suffix", "UNLOCKED_LPC_ENGAGEMENT_RANGE_FLAT:200:400"))
                 .put(row("UL_COST", "suffix", "UNLOCKED_LPC_ORDNANCE_POINT_COST_FLAT:1:3")));
-        UnlockedLpcDefinitions.register(new JSONArray());
-        UnlockedLpcs.extendNanoswarms();
+        UnlockedLpcs.DEFINITIONS.register(new JSONArray());
+        UnlockedLpcs.CATALOGUE.extendNanoswarms();
     }
 
     private UnlockedLpc lpc(String definitionId, String lpcUid, RolledModifier... modifiers) {
@@ -105,13 +105,13 @@ class UnlockedLpcCraftingTest {
         for (Nanoswarm nanoswarm : Nanoswarm.values()) {
             assertTrue(CraftingMaterialFamilies.appliesTo(nanoswarm, ItemType.LPC), nanoswarm.name());
         }
-        assertTrue(UnlockedLpcSupport.INSTANCE.takesForgePrograms());
-        assertTrue(UnlockedLpcSupport.INSTANCE.takesInfusedCrafting(null));
+        assertTrue(UnlockedLpcs.SUPPORT.takesForgePrograms());
+        assertTrue(UnlockedLpcs.SUPPORT.takesInfusedCrafting(null));
     }
 
     @Test
     void augmentingACommonLpcPastTwoModifiersMakesItRareUpToTheRareCap() {
-        UnlockedLpc common = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
+        UnlockedLpc common = lpc(UnlockedLpcs.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
         assertNotNull(use(Nanoswarm.AUGMENTATION, common, 1L));
         assertEquals(ItemRarity.COMMON, common.rarity());
 
@@ -128,7 +128,7 @@ class UnlockedLpcCraftingTest {
 
     @Test
     void annullingARareLpcDownToTwoModifiersMakesItCommon() {
-        UnlockedLpc rare = lpc(UnlockedLpcDefinitions.RARE_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"),
+        UnlockedLpc rare = lpc(UnlockedLpcs.RARE_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"),
                 prefix("UL_SPEED", "UNLOCKED_LPC_TOP_SPEED_PERCENT"), suffix("UL_REFIT", "UNLOCKED_LPC_REFIT_TIME_MULT"));
 
         assertNotNull(use(Nanoswarm.ANNULMENT, rare, 1L));
@@ -140,7 +140,7 @@ class UnlockedLpcCraftingTest {
 
     @Test
     void aRareLpcCorruptedIntoCommonKeepsTwoModifiers() {
-        UnlockedLpc rare = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"),
+        UnlockedLpc rare = lpc(UnlockedLpcs.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"),
                 prefix("UL_SPEED", "UNLOCKED_LPC_TOP_SPEED_PERCENT"), suffix("UL_REFIT", "UNLOCKED_LPC_REFIT_TIME_MULT"),
                 suffix("UL_RANGE", "UNLOCKED_LPC_ENGAGEMENT_RANGE_FLAT"));
         assertEquals(ItemRarity.RARE, rare.rarity());
@@ -154,7 +154,7 @@ class UnlockedLpcCraftingTest {
 
     @Test
     void aCommonLpcCorruptedIntoRareGainsTwoModifiersAndKeepsItsWingAndUid() {
-        UnlockedLpc common = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
+        UnlockedLpc common = lpc(UnlockedLpcs.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
 
         UnlockedLpc rare = (UnlockedLpc) UnlockedItemReforging.becomeRare(store, common, new Random(2L));
 
@@ -166,7 +166,7 @@ class UnlockedLpcCraftingTest {
 
     @Test
     void specLinesReachThePrivateWing() {
-        UnlockedLpc lpc = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa",
+        UnlockedLpc lpc = lpc(UnlockedLpcs.COMMON_ID, "aaa",
                 new RolledModifier("UL_COST", ModifierSlot.SUFFIX, List.of(new RolledLine("UNLOCKED_LPC_ORDNANCE_POINT_COST_FLAT", 3f))));
 
         assertEquals(7f, UnlockedLpcSpecs.spec(lpc.lpcUid()).getOpCost(null));
@@ -175,7 +175,7 @@ class UnlockedLpcCraftingTest {
 
     @Test
     void anLpcFittedInAnOwnedCarriersBayIsNeitherDisassembledNorCorrupted() {
-        UnlockedLpc lpc = lpc(UnlockedLpcDefinitions.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
+        UnlockedLpc lpc = lpc(UnlockedLpcs.COMMON_ID, "aaa", prefix("UL_DAMAGE", "UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT"));
         ShipVariantAPI carrier = TestVariant.variant().wings(lpc.specId()).build();
         FleetMemberAPI ship = TestMember.member("carrier").variant(carrier).build();
         when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(ship));

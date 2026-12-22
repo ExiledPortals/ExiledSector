@@ -7,15 +7,16 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.items.drop.ItemChances;
-import exiledsector.items.weapon.UnlockedWeaponDrops;
+import exiledsector.items.unlocked.UnlockedItemDrops;
 import exiledsector.items.weapon.UnlockedWeaponFixtures;
+import exiledsector.items.weapon.UnlockedWeapons;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.BattleLootRates;
 import exiledsector.loot.DropType;
 import exiledsector.loot.FleetFittings;
-import exiledsector.loot.FleetLoss;
 import exiledsector.loot.FleetLootRules;
+import exiledsector.loot.FleetLoss;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
 import exiledsector.testkit.TestGame;
@@ -67,7 +68,7 @@ class UnlockedItemLootSourceTest {
         Random random = new Random(1L);
         int dropped = 0;
         for (int roll = 0; roll < ROLLS; roll++) {
-            dropped += UnlockedWeaponDrops.rollBattle(List.of(fleet), levelScaledShare, definition -> true, random).size();
+            dropped += UnlockedItemDrops.rollBattle(UnlockedWeapons.CATALOGUE, List.of(fleet), levelScaledShare, definition -> true, random).size();
         }
         return dropped / (double) ROLLS;
     }
@@ -84,7 +85,7 @@ class UnlockedItemLootSourceTest {
 
     @Test
     void theShippedRateIsFiveInAThousandPerHundredDeploymentPointsForAChartFleetAndAtTheTopLevelShare() {
-        BattleLootRates.Rate rate = BattleLootRates.rate(UnlockedWeaponDrops.RATE_ID);
+        BattleLootRates.Rate rate = BattleLootRates.rate(UnlockedWeapons.RATE_ID);
 
         assertEquals(0.005f, rate.per100DeploymentPoints(), 1e-6f);
         assertEquals(0.005, meanDrops(fleet(CHART_FLEET, LOST_MORTARS), 0.5f), 0.001);

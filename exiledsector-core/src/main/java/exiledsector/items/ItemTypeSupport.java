@@ -11,7 +11,6 @@ import org.json.JSONObject;
 
 import java.util.List;
 import java.util.Random;
-import java.util.function.Predicate;
 
 public interface ItemTypeSupport {
 
@@ -89,6 +88,10 @@ public interface ItemTypeSupport {
         return false;
     }
 
+    default boolean shapedByChartRuns() {
+        return true;
+    }
+
     default boolean acceptsCraftingItem(CraftingMaterialFamily craftingItem) {
         return true;
     }
@@ -143,10 +146,6 @@ public interface ItemTypeSupport {
 
     default Item becomeRare(ItemStore store, Item item, Random random) {
         return ItemCorruption.reforgeAsRareBase(store, item, random);
-    }
-
-    default Item becomeUnique(ItemStore store, Item item, Random random, Predicate<ItemDefinition> allowedUniques) {
-        return ItemCorruption.reforgeAsUnique(store, item, random, allowedUniques);
     }
 
     default boolean metamorphsInto(Item item, ItemDefinition unique) {

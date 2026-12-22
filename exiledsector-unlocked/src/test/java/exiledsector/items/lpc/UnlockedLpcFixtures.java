@@ -8,7 +8,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.TestItemDefinition;
-import exiledsector.items.unlocked.SpecRegistry;
+import exiledsector.items.unlocked.UnlockedFixtures;
 import exiledsector.items.unlocked.UnlockedItemIndex;
 import exiledsector.items.unlocked.UnlockedItemIndexTest;
 import exiledsector.modifiers.Modifier;
@@ -17,46 +17,29 @@ import exiledsector.modifiers.ModifierSlot;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class UnlockedLpcFixtures {
-
-    public static final class MapRegistry implements SpecRegistry<FighterWingSpecAPI> {
-
-        final Map<String, FighterWingSpecAPI> specsById = new LinkedHashMap<>();
-
-        @Override
-        public FighterWingSpecAPI find(String wingId) {
-            return specsById.get(wingId);
-        }
-
-        @Override
-        public void put(String wingId, FighterWingSpecAPI spec) {
-            specsById.put(wingId, spec);
-        }
-    }
 
     private UnlockedLpcFixtures() {
     }
 
-    public static MapRegistry install(FighterWingSpecAPI... baseSpecs) throws JSONException {
-        MapRegistry registry = new MapRegistry();
+    public static UnlockedFixtures.MapRegistry<FighterWingSpecAPI> install(FighterWingSpecAPI... baseSpecs) throws JSONException {
+        UnlockedFixtures.MapRegistry<FighterWingSpecAPI> registry = new UnlockedFixtures.MapRegistry<>();
         for (FighterWingSpecAPI baseSpec : baseSpecs) {
             registry.put(baseSpec.getId(), baseSpec);
         }
         UnlockedLpcSpecs.useRegistry(registry);
         UnlockedLpcSpecs.useCopier(WingSpecCopier::copy);
         UnlockedItemIndex.useStorage(new UnlockedItemIndexTest.MemoryStorage());
-        ItemTypes.register(UnlockedLpcSupport.INSTANCE);
-        UnlockedLpcDefinitions.register(new JSONArray());
+        ItemTypes.register(UnlockedLpcs.SUPPORT);
+        UnlockedLpcs.DEFINITIONS.register(new JSONArray());
         return registry;
     }
 
-    public static MapRegistry installDroppable(FighterWingSpecAPI... baseSpecs) throws JSONException {
-        MapRegistry registry = install(baseSpecs);
-        ItemDefinitions.registerOwnType(ItemType.LPC, List.of(droppable(UnlockedLpcDefinitions.COMMON_ID), droppable(UnlockedLpcDefinitions.RARE_ID)));
+    public static UnlockedFixtures.MapRegistry<FighterWingSpecAPI> installDroppable(FighterWingSpecAPI... baseSpecs) throws JSONException {
+        UnlockedFixtures.MapRegistry<FighterWingSpecAPI> registry = install(baseSpecs);
+        ItemDefinitions.registerOwnType(ItemType.LPC, List.of(droppable(UnlockedLpcs.COMMON_ID), droppable(UnlockedLpcs.RARE_ID)));
         return registry;
     }
 
@@ -68,7 +51,7 @@ public final class UnlockedLpcFixtures {
     }
 
     public static UnlockedLpc lpc(ItemStore store, String baseWingId, String lpcUid) {
-        UnlockedLpc lpc = (UnlockedLpc) store.add(new ItemData(UnlockedLpcDefinitions.COMMON_ID, 1L));
+        UnlockedLpc lpc = (UnlockedLpc) store.add(new ItemData(UnlockedLpcs.COMMON_ID, 1L));
         lpc.bind(baseWingId, lpcUid);
         return lpc;
     }

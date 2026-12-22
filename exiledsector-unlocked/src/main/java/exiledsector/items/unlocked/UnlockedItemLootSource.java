@@ -4,14 +4,11 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.items.ItemData;
-import exiledsector.items.ItemType;
-import exiledsector.items.ItemUnlock;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.lpc.UnlockedLpcDrops;
-import exiledsector.items.weapon.UnlockedWeaponDrops;
-import exiledsector.loot.FleetFittings;
+import exiledsector.items.ItemUnlock;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.DropOrigin;
+import exiledsector.loot.FleetFittings;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootDelivery;
 import exiledsector.loot.LootSource;
@@ -51,11 +48,12 @@ public final class UnlockedItemLootSource implements LootSource {
             List<FleetFittings> defeatedFleets = battle.losses().fleetFittings(LootSources::fleetLootRules);
             Predicate<ItemDefinition> uniqueAllowed = definition -> ItemUnlock.canDrop(definition, sector);
             List<ItemData> drops = new ArrayList<>();
-            if (ItemUnlock.available(ItemType.WEAPON, sector)) {
-                drops.addAll(UnlockedWeaponDrops.rollBattle(defeatedFleets, OutsideChartShare.current(), uniqueAllowed, battle.independentRandom()));
-            }
-            if (ItemUnlock.available(ItemType.LPC, sector)) {
-                drops.addAll(UnlockedLpcDrops.rollBattle(defeatedFleets, OutsideChartShare.current(), uniqueAllowed, battle.independentRandom()));
+            for (UnlockedFamily family : UnlockedFamilies.all()) {
+                UnlockedCatalogue catalogue = family.catalogue();
+                if (ItemUnlock.available(catalogue.itemType(), sector)) {
+                    drops.addAll(UnlockedItemDrops.rollBattle(catalogue, defeatedFleets, OutsideChartShare.current(), uniqueAllowed,
+                            battle.independentRandom()));
+                }
             }
             return drops.isEmpty() ? Loot.NONE : new Loot(drops, List.of(), Map.of());
         } catch (RuntimeException e) {

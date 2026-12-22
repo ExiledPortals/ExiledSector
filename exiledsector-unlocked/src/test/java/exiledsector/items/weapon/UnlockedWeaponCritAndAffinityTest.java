@@ -2,8 +2,8 @@ package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.RolledLine;
@@ -64,13 +64,13 @@ class UnlockedWeaponCritAndAffinityTest {
     @BeforeEach
     void setUp() throws Exception {
         UnlockedWeaponFixtures.install(TestWeaponSpec.weapon("lightmortar").build());
-        UnlockedWeaponEffects.register();
-        WeaponModifierPool.register(new JSONArray()
+        UnlockedWeapons.EFFECTS.register();
+        UnlockedWeapons.POOL.register(new JSONArray()
                 .put(row("UW_CRIT_CHANCE", "prefix", "UNLOCKED_WEAPON_CRITICAL_STRIKE_CHANCE_FLAT:2:4"))
                 .put(row("UW_HIGH_TECH", "prefix", "UNLOCKED_WEAPON_HIGH_TECH_AFFINITY_FLAT:5:10"))
                 .put(row("UW_EACH", "prefix", "UNLOCKED_WEAPON_EACH_AFFINITY_FLAT:4:6"))
                 .put(row("UW_CRIT_MULTIPLIER", "suffix", "UNLOCKED_WEAPON_CRITICAL_STRIKE_MULTIPLIER_FLAT:5:10")));
-        UnlockedWeaponDefinitions.register(new JSONArray());
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray());
         record = UnlockedWeaponFixtures.weapon(new ItemStore(), "lightmortar", "aaa");
         record.replaceExplicits(List.of(
                 rolled("UW_HIGH_TECH", ModifierSlot.PREFIX, "UNLOCKED_WEAPON_HIGH_TECH_AFFINITY_FLAT", 7f),

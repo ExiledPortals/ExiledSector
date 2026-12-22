@@ -6,8 +6,7 @@ import exiledsector.items.ItemData;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
-import exiledsector.items.weapon.UnlockedWeaponDefinitions;
-import exiledsector.items.weapon.UnlockedWeaponSupport;
+import exiledsector.items.weapon.UnlockedWeapons;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,9 +24,9 @@ class ItemStorageWeaponsTest {
 
     @BeforeEach
     void storeItems() throws Exception {
-        ItemTypes.register(UnlockedWeaponSupport.INSTANCE);
-        UnlockedWeaponDefinitions.register(new JSONArray());
-        weapon = store.add(new ItemData(UnlockedWeaponDefinitions.COMMON_ID, 1L));
+        ItemTypes.register(UnlockedWeapons.SUPPORT);
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray());
+        weapon = store.add(new ItemData(UnlockedWeapons.COMMON_ID, 1L));
     }
 
     @Test
