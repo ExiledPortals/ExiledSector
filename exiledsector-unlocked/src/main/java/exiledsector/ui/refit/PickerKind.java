@@ -80,7 +80,7 @@ abstract class PickerKind<R extends UnlockedItem> {
         return null;
     }
 
-    static void tintNameLabel(UIPanelAPI content, Predicate<String> isNameText, Color rarityColor) {
+    static void tintNameLabel(UIPanelAPI content, Predicate<String> isNameText, Color rarityColor) throws Throwable {
         for (Object child : UiReflection.children(content)) {
             if (child instanceof LabelAPI nameLabel && nameLabel.getText() != null && isNameText.test(nameLabel.getText())) {
                 int alpha = nameLabel.getColor() == null ? 255 : nameLabel.getColor().getAlpha();
