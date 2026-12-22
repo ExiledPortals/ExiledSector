@@ -25,7 +25,7 @@ describe('slot card', () => {
         slotFacts={null}
         facts={null}
         factsStatus="Checking hulls and weapons..."
-        settings={{ faction: 'sindrian_diktat', fleetType: 'patrolMedium', quality: 'FACTION', level: null, seed: 1 }}
+        settings={{ content: 'vanilla', faction: 'sindrian_diktat', fleetType: 'patrolMedium', quality: 'FACTION', level: null, seed: 1 }}
         onSettings={() => undefined}
       />,
     );

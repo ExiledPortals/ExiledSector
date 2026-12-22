@@ -4,7 +4,7 @@ import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQue
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { startTestServer, type TestServer } from '../../test/testServer.ts';
 import type { BuildPlanFacts, HullFacts, PlanFactsRequest } from './model/facts.ts';
-import type { SampleFleet, SampleFleetResult, SampleShip, SlotExamplesResult } from './model/sampleFleets.ts';
+import type { ModListContent, SampleFleet, SampleFleetResult, SampleShip, SlotExamplesResult } from './model/sampleFleets.ts';
 import { NpcPlansPage } from './NpcPlansPage.tsx';
 
 const LOAD_TIMEOUT = { timeout: 30000 };
@@ -120,7 +120,7 @@ function sampleFleet(ships: SampleShip[]): SampleFleet {
   return { realised: 0.24, concentration: 0.48, concentratedGroup: 'ballistic', dpByGroup: { ballistic: 40, beam: 20 }, ships };
 }
 
-const FLEET_RESULT: SampleFleetResult = {
+const FLEET_RESULT: Omit<SampleFleetResult, 'content'> = {
   themeId: GAZE_BATTERY,
   ours: sampleFleet([
     sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'beam', true),
@@ -131,15 +131,40 @@ const FLEET_RESULT: SampleFleetResult = {
   millis: 2400,
 };
 
-const EXAMPLES_RESULT: SlotExamplesResult = {
+const EXAMPLES_RESULT: Omit<SlotExamplesResult, 'content'> = {
   fittingHulls: 3,
   ships: [sampleShip('executor#0', 'Executor', 'beam_anchor', 'beam', true), sampleShip('falcon#1', 'Falcon', 'beam_anchor', 'ballistic', false)],
   millis: 700,
 };
 
+const MODDED_SHIP: SampleShip = {
+  ...sampleShip('nelson#0', 'Nelson', 'beam_anchor', 'beam', true),
+  mod: 'Tahlan Shipworks',
+  scriptedWeapons: true,
+  weapons: [{ id: 'tahlan_lance', name: 'Lance', range: 900, group: 'beam', pointDefense: false, mod: 'Tahlan Shipworks', scripted: true }],
+};
+
+const MODLIST_FLEET_RESULT: Omit<SampleFleetResult, 'content'> = { ...FLEET_RESULT, ours: sampleFleet([MODDED_SHIP]) };
+
+const MODLIST_CONTENT: ModListContent = {
+  mods: [{ id: 'tahlan', name: 'Tahlan Shipworks' }],
+  addedDependencies: [],
+  missing: ['lost_sector'],
+  skipped: [
+    { id: 'lunalib', reason: 'no weapons, hulls, hull mods or factions' },
+    { id: 'superweapons', reason: 'never loaded (Superweapons Arsenal)' },
+  ],
+  factions: [
+    { id: 'tahlan_legioinfernalis', name: 'Legio Infernalis' },
+    { id: 'rat_abyssals_sim', name: 'Abyssal' },
+    { id: 'rat_abyssals_solitude', name: 'Abyssal' },
+  ],
+};
+
 interface SampleRequest {
   sampleFleet?: Record<string, unknown>;
   slotExamples?: Record<string, unknown>;
+  sampleContent?: Record<string, unknown>;
 }
 
 const sampleRequests: SampleRequest[] = [];
@@ -165,7 +190,13 @@ beforeEach(() => {
     await new Promise<void>((resolve) => {
       releaseSamples = resolve;
     });
-    return jsonResponse(request.sampleFleet ? FLEET_RESULT : EXAMPLES_RESULT);
+    if (request.sampleContent) {
+      return jsonResponse(MODLIST_CONTENT);
+    }
+    if (request.sampleFleet) {
+      return jsonResponse(request.sampleFleet.content === 'modlist' ? MODLIST_FLEET_RESULT : FLEET_RESULT);
+    }
+    return jsonResponse(EXAMPLES_RESULT);
   });
 });
 
@@ -275,7 +306,18 @@ describe('NPC plans page', () => {
 
     expect(await within(panel).findByText('Building the fleet and its vanilla twin...')).toBeTruthy();
     expect(sampleRequests).toEqual([
-      { sampleFleet: { plan: GAZE_BATTERY, faction: 'sindrian_diktat', fleetType: 'patrolMedium', quality: 'FACTION', level: null, seed: 1, fleetPoints: 150 } },
+      {
+        sampleFleet: {
+          content: 'vanilla',
+          plan: GAZE_BATTERY,
+          faction: 'sindrian_diktat',
+          fleetType: 'patrolMedium',
+          quality: 'FACTION',
+          level: null,
+          seed: 1,
+          fleetPoints: 150,
+        },
+      },
     ]);
     releaseSamples();
 
@@ -311,6 +353,51 @@ describe('NPC plans page', () => {
     fireEvent.click(getLabelled('Build hil_brawler examples', detail));
     await waitFor(() => expect(sampleRequests).toHaveLength(2));
     expect(sampleRequests[1].slotExamples).toMatchObject({ plan: GAZE_BATTERY, slot: 'hil_brawler', seed: rerolledSeed, count: 3 });
+  }, 90000);
+
+  it('switches both the fleet and the slot examples to the C: modlist, offering its factions and naming the mods behind modded gear', async () => {
+    const detail = await openPlan(GAZE_BATTERY);
+    const panel = getLabelled('Generate fleet', detail);
+
+    fireEvent.click(within(getLabelled('Sample content', detail)).getByText('C: modlist'));
+    expect(await findLabelled('Loading the C: modlist', detail)).toBeTruthy();
+    await waitFor(() => expect(sampleRequests).toEqual([{ sampleContent: { content: 'modlist' } }]));
+    releaseSamples();
+    await waitFor(() => expect(queryLabelled('Loading the C: modlist', detail)).toBeNull());
+
+    fireEvent.mouseEnter(getLabelled('Sample content', detail));
+    const note = await findLabelled('Sample content note');
+    expect(note.textContent).toContain('1 mods with ships, weapons or factions loaded from the C: install.');
+    expect(note.textContent).toContain('1 enabled mods add none, so they are left out.');
+    expect(note.textContent).toContain('Left out superweapons: never loaded (Superweapons Arsenal).');
+    expect(note.textContent).toContain('Enabled but not found: lost_sector.');
+    fireEvent.mouseLeave(getLabelled('Sample content', detail));
+    fireEvent.click(getLabelled('Faction', panel));
+    expect(await screen.findByRole('option', { name: 'Abyssal (rat_abyssals_sim)' }, LOAD_TIMEOUT)).toBeTruthy();
+    expect(screen.getByRole('option', { name: "Lion's Guard" })).toBeTruthy();
+    fireEvent.click(screen.getByRole('option', { name: 'Legio Infernalis' }));
+    fireEvent.click(within(panel).getByText('Generate'));
+    await waitFor(() => expect(sampleRequests).toHaveLength(2));
+    expect(sampleRequests[1].sampleFleet).toMatchObject({ content: 'modlist', faction: 'tahlan_legioinfernalis', plan: GAZE_BATTERY });
+    releaseSamples();
+
+    const nelson = await findLabelled('Ship nelson#0', panel);
+    fireEvent.mouseEnter(within(getLabelled('nelson#0 hull', nelson)).getByText('Nelson'));
+    expect(await screen.findByText('From Tahlan Shipworks')).toBeTruthy();
+    expect(getLabelled('Weapons line', nelson).textContent).toBe('Weapons: Lance 900');
+    fireEvent.mouseEnter(within(nelson).getByText('scripted weapons').closest('.mantine-Badge-root') as HTMLElement);
+    expect(await screen.findByText(/count only the weapons' data/)).toBeTruthy();
+
+    fireEvent.click(getLabelled('Build beam_anchor examples', detail));
+    await waitFor(() => expect(sampleRequests).toHaveLength(3));
+    expect(sampleRequests[2].slotExamples).toMatchObject({ content: 'modlist', faction: 'tahlan_legioinfernalis', slot: 'beam_anchor' });
+    releaseSamples();
+
+    fireEvent.click(within(getLabelled('Sample content', detail)).getByText('Vanilla'));
+    fireEvent.click(within(panel).getByText('Generate'));
+    await waitFor(() => expect(sampleRequests).toHaveLength(4));
+    expect(sampleRequests[3].sampleFleet).toMatchObject({ content: 'vanilla', faction: 'sindrian_diktat' });
+    releaseSamples();
   }, 90000);
 
   it('builds example ships for one slot with their trees one click away', async () => {

@@ -51,7 +51,7 @@ export function createEditorServer(options: EditorServerOptions): FastifyInstanc
   registerImageRoutes(app, options.paths);
   registerSceneryRoutes(app, options.paths);
   registerFileRoutes(app, options.paths);
-  registerGameGraphicsRoutes(app, options.paths);
+  registerGameGraphicsRoutes(app, options.paths, () => describe.modListGraphicsFolders());
 
   app.post('/api/describe', async (request, reply) => {
     const result = await describe.describe(describeRequestWithStrings(options.paths, request.body));

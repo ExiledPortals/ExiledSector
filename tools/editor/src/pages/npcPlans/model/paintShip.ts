@@ -1,3 +1,4 @@
+import type { SampleContent } from './sampleFleets.ts';
 import { graphicsUrl, type BackgroundInstruction, type DrawInstruction, type EmptyMountInstruction, type SpriteInstruction } from './shipPicture.ts';
 
 const EMPTY_SPACE_COLOUR = '#000000';
@@ -8,22 +9,23 @@ export type LoadedImages = ReadonlyMap<string, HTMLImageElement | null>;
 
 const imageRequests = new Map<string, Promise<HTMLImageElement | null>>();
 
-export function loadGameImage(gamePath: string): Promise<HTMLImageElement | null> {
-  let request = imageRequests.get(gamePath);
+export function loadGameImage(gamePath: string, content: SampleContent): Promise<HTMLImageElement | null> {
+  const url = graphicsUrl(gamePath, content);
+  let request = imageRequests.get(url);
   if (!request) {
     request = new Promise((resolve) => {
       const image = new Image();
       image.onload = () => resolve(image);
       image.onerror = () => resolve(null);
-      image.src = graphicsUrl(gamePath);
+      image.src = url;
     });
-    imageRequests.set(gamePath, request);
+    imageRequests.set(url, request);
   }
   return request;
 }
 
-export async function loadGameImages(gamePaths: readonly string[]): Promise<LoadedImages> {
-  const loaded = await Promise.all(gamePaths.map(async (gamePath) => [gamePath, await loadGameImage(gamePath)] as const));
+export async function loadGameImages(gamePaths: readonly string[], content: SampleContent): Promise<LoadedImages> {
+  const loaded = await Promise.all(gamePaths.map(async (gamePath) => [gamePath, await loadGameImage(gamePath, content)] as const));
   return new Map(loaded);
 }
 

@@ -3,6 +3,8 @@ import type { ShipPicture } from './shipPicture.ts';
 
 export const QUALITIES = ['LOW', 'FACTION', 'ELITE'] as const;
 export type Quality = (typeof QUALITIES)[number];
+export const SAMPLE_CONTENTS = ['vanilla', 'modlist'] as const;
+export type SampleContent = (typeof SAMPLE_CONTENTS)[number];
 export const DEFAULT_FLEET_POINTS = 150;
 export const DEFAULT_SEED = 1;
 export const EXAMPLE_COUNT = 3;
@@ -14,6 +16,8 @@ export interface SampleWeapon {
   range: number;
   group: string;
   pointDefense: boolean;
+  mod?: string;
+  scripted?: boolean;
 }
 
 export interface SampleWing {
@@ -62,6 +66,8 @@ export interface SampleShip {
   slotScore: number;
   matchesSlot: boolean;
   picture?: ShipPicture | null;
+  mod?: string;
+  scriptedWeapons?: boolean;
 }
 
 export interface SampleFleet {
@@ -77,15 +83,31 @@ export interface SampleFleetResult {
   ours: SampleFleet;
   twin: SampleFleet;
   millis: number;
+  content: SampleContent;
 }
 
 export interface SlotExamplesResult {
   fittingHulls: number;
   ships: SampleShip[];
   millis: number;
+  content: SampleContent;
+}
+
+export interface ModListFaction {
+  id: string;
+  name: string;
+}
+
+export interface ModListContent {
+  mods: { id: string; name: string }[];
+  addedDependencies: string[];
+  missing: string[];
+  skipped: { id: string; reason: string }[];
+  factions: ModListFaction[];
 }
 
 export interface SampleSettings {
+  content: SampleContent;
   faction: string;
   fleetType: string;
   quality: Quality;
@@ -109,6 +131,7 @@ export function rerolledSeed(currentSeed: number, random: () => number = Math.ra
 
 function requestOf(planId: string, settings: SampleSettings) {
   return {
+    content: settings.content,
     plan: planId,
     faction: settings.faction,
     fleetType: settings.fleetType,
@@ -135,12 +158,41 @@ async function describeRequest<TResult>(body: unknown, isResult: (answer: Record
   }
 }
 
-export function fetchSampleFleet(planId: string, settings: SampleSettings, fleetPoints: number): Promise<SampleAnswer<SampleFleetResult>> {
-  return describeRequest({ sampleFleet: { ...requestOf(planId, settings), fleetPoints } }, (answer) => 'ours' in answer && 'twin' in answer);
+function withContent<TResult>(answer: SampleAnswer<TResult>, content: SampleContent): SampleAnswer<TResult & { content: SampleContent }> {
+  return 'result' in answer ? { result: { ...answer.result, content } } : answer;
 }
 
-export function fetchSlotExamples(planId: string, slotId: string, settings: SampleSettings): Promise<SampleAnswer<SlotExamplesResult>> {
-  return describeRequest({ slotExamples: { ...requestOf(planId, settings), slot: slotId, count: EXAMPLE_COUNT } }, (answer) => 'ships' in answer);
+export async function fetchSampleFleet(planId: string, settings: SampleSettings, fleetPoints: number): Promise<SampleAnswer<SampleFleetResult>> {
+  const answer = await describeRequest<Omit<SampleFleetResult, 'content'>>(
+    { sampleFleet: { ...requestOf(planId, settings), fleetPoints } },
+    (response) => 'ours' in response && 'twin' in response,
+  );
+  return withContent(answer, settings.content);
+}
+
+export async function fetchSlotExamples(planId: string, slotId: string, settings: SampleSettings): Promise<SampleAnswer<SlotExamplesResult>> {
+  const answer = await describeRequest<Omit<SlotExamplesResult, 'content'>>(
+    { slotExamples: { ...requestOf(planId, settings), slot: slotId, count: EXAMPLE_COUNT } },
+    (response) => 'ships' in response,
+  );
+  return withContent(answer, settings.content);
+}
+
+export function fetchModListContent(): Promise<SampleAnswer<ModListContent>> {
+  return describeRequest({ sampleContent: { content: 'modlist' } }, (answer) => 'factions' in answer);
+}
+
+const NO_CONTENT_REASON = 'no weapons, hulls, hull mods or factions';
+
+export function modListSummary(modList: ModListContent): string[] {
+  const libraries = modList.skipped.filter((skip) => skip.reason === NO_CONTENT_REASON).length;
+  const otherSkips = modList.skipped.filter((skip) => skip.reason !== NO_CONTENT_REASON);
+  return [
+    `${modList.mods.length} mods with ships, weapons or factions loaded from the C: install${modList.addedDependencies.length > 0 ? `, ${modList.addedDependencies.length} of them as dependencies` : ''}.`,
+    libraries > 0 ? `${libraries} enabled mods add none, so they are left out.` : '',
+    ...otherSkips.map((skip) => `Left out ${skip.id}: ${skip.reason}.`),
+    modList.missing.length > 0 ? `Enabled but not found: ${modList.missing.join(', ')}.` : '',
+  ].filter((line) => line !== '');
 }
 
 const BIG_TIERS = ['KEYSTONE', 'NOTABLE'];
@@ -151,24 +203,25 @@ export interface GearLine {
   name: string;
   count: number;
   range: number | null;
+  mod: string | null;
 }
 
-function countedGear(entries: readonly { name: string; range: number | null }[]): GearLine[] {
+function countedGear(entries: readonly { name: string; range: number | null; mod?: string }[]): GearLine[] {
   const lines = new Map<string, GearLine>();
   for (const entry of entries) {
-    const key = `${entry.name}|${entry.range ?? ''}`;
+    const key = `${entry.name}|${entry.range ?? ''}|${entry.mod ?? ''}`;
     const line = lines.get(key);
     if (line) {
       line.count += 1;
     } else {
-      lines.set(key, { name: entry.name, count: 1, range: entry.range });
+      lines.set(key, { name: entry.name, count: 1, range: entry.range, mod: entry.mod ?? null });
     }
   }
   return [...lines.values()];
 }
 
-export function gearText(lines: readonly GearLine[]): string {
-  return lines.map((line) => `${line.count > 1 ? `${line.count}× ` : ''}${line.name}${line.range === null ? '' : ` ${line.range}`}`).join(', ');
+export function gearEntryText(line: GearLine): string {
+  return `${line.count > 1 ? `${line.count}× ` : ''}${line.name}${line.range === null ? '' : ` ${line.range}`}`;
 }
 
 export function shipWeapons(ship: SampleShip): { main: GearLine[]; pointDefense: GearLine[] } {

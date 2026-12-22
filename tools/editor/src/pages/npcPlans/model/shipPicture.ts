@@ -1,3 +1,5 @@
+import type { SampleContent } from './sampleFleets.ts';
+
 export const MARK_EMPTY_MOUNTS = true;
 
 export const GAME_GRAPHICS_URL = '/api/game-graphics/';
@@ -140,8 +142,9 @@ interface WeaponSprites {
   angleOffsets: number[];
 }
 
-export function graphicsUrl(gamePath: string): string {
-  return GAME_GRAPHICS_URL + gamePath.split('/').map(encodeURIComponent).join('/');
+export function graphicsUrl(gamePath: string, content: SampleContent = 'vanilla'): string {
+  const url = GAME_GRAPHICS_URL + gamePath.split('/').map(encodeURIComponent).join('/');
+  return content === 'modlist' ? `${url}?content=modlist` : url;
 }
 
 function textHash(text: string): number {
