@@ -50,13 +50,22 @@ import java.util.Map;
 public final class EditorDescriber {
 
     static final String UNKNOWN_REQUEST = "Unknown request: press Refresh tooltip code";
+    static final String SAMPLES_ONLY = "The C: modlist helper only builds sample fleets";
     private static final String MODIFIER_LINES_KEY = "modifierLines";
     private static final String ATLAS_TYPES_KEY = "atlasTypes";
     private static final String TYPES_KEY = "types";
     private String registeredTypesText;
     private final Map<String, String> registeredTableTexts = new HashMap<>();
     private final EditorBuildPlanFacts buildPlanFacts = new EditorBuildPlanFacts();
-    private final EditorSampleFleets sampleFleets = new EditorSampleFleets();
+    private final EditorSampleFleets sampleFleets;
+
+    public EditorDescriber() {
+        this(new EditorSampleFleets());
+    }
+
+    EditorDescriber(EditorSampleFleets sampleFleets) {
+        this.sampleFleets = sampleFleets;
+    }
 
     public String respond(String requestLine) {
         try {
@@ -81,10 +90,6 @@ public final class EditorDescriber {
     }
 
     private JSONObject describe(JSONObject request) throws JSONException {
-        JSONObject buildPlanRequest = request.optJSONObject(EditorBuildPlanFacts.REQUEST_KEY);
-        if (buildPlanRequest != null) {
-            return buildPlanFacts.respond(buildPlanRequest);
-        }
         JSONObject sampleFleetRequest = request.optJSONObject(EditorSampleFleets.FLEET_REQUEST_KEY);
         if (sampleFleetRequest != null) {
             return afterSkillDataReload(sampleFleets.fleet(sampleFleetRequest));
@@ -92,6 +97,17 @@ public final class EditorDescriber {
         JSONObject slotExamplesRequest = request.optJSONObject(EditorSampleFleets.SLOT_EXAMPLES_REQUEST_KEY);
         if (slotExamplesRequest != null) {
             return afterSkillDataReload(sampleFleets.slotExamples(slotExamplesRequest));
+        }
+        JSONObject sampleContentRequest = request.optJSONObject(EditorSampleFleets.CONTENT_REQUEST_KEY);
+        if (sampleContentRequest != null) {
+            return afterSkillDataReload(sampleFleets.content(sampleContentRequest));
+        }
+        if (sampleFleets.servedContent() != SampleContent.VANILLA) {
+            return new JSONObject().put("error", SAMPLES_ONLY);
+        }
+        JSONObject buildPlanRequest = request.optJSONObject(EditorBuildPlanFacts.REQUEST_KEY);
+        if (buildPlanRequest != null) {
+            return buildPlanFacts.respond(buildPlanRequest);
         }
         JSONArray modifierLines = request.optJSONArray(MODIFIER_LINES_KEY);
         JSONObject atlasTypes = request.optJSONObject(ATLAS_TYPES_KEY);

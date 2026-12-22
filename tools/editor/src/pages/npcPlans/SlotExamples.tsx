@@ -64,7 +64,7 @@ export function SlotExamples({ planId, slot, settings, onSettings }: SlotExample
         </Text>
       ) : null}
       {examples.status === 'done'
-        ? examples.result.ships.map((ship) => <SampleShipRow key={ship.name} ship={ship} slotMain={slot.main} />)
+        ? examples.result.ships.map((ship) => <SampleShipRow key={ship.name} ship={ship} slotMain={slot.main} content={examples.result.content} />)
         : null}
     </Stack>
   );

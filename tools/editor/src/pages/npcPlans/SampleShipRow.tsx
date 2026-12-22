@@ -1,11 +1,23 @@
-import { Anchor, Badge, Group, Paper, Stack, Text } from '@mantine/core';
-import { useState } from 'react';
+import { Anchor, Badge, Group, Paper, Stack, Text, Tooltip } from '@mantine/core';
+import { Fragment, useState } from 'react';
 import { gameHullSizeName, groupNoun, humanise, tagNoun } from './model/planNames.ts';
-import { bigNodes, gearText, measureText, shipWeapons, shipWings, smallNodeCounts, type SampleShip } from './model/sampleFleets.ts';
+import {
+  bigNodes,
+  gearEntryText,
+  measureText,
+  shipWeapons,
+  shipWings,
+  smallNodeCounts,
+  type GearLine,
+  type SampleContent,
+  type SampleShip,
+} from './model/sampleFleets.ts';
 import { groupColour } from './slotDisplay.ts';
 import { ShipPicture } from './ShipPicture.tsx';
 
 const KEYSTONE = 'KEYSTONE';
+const NOTE_WIDTH = 280;
+const SCRIPTED_WEAPONS_NOTE = "Carries weapons that run their own scripts. These numbers count only the weapons' data, not what the scripts do.";
 
 function Line({ label, children }: { label: string; children: string }) {
   if (children === '') {
@@ -17,6 +29,37 @@ function Line({ label, children }: { label: string; children: string }) {
         {label}:
       </Text>{' '}
       {children}
+    </Text>
+  );
+}
+
+function FromMod({ mod, children }: { mod: string | null | undefined; children: string }) {
+  return mod ? (
+    <Tooltip label={`From ${mod}`} withArrow>
+      <Text span inherit td="underline dotted">
+        {children}
+      </Text>
+    </Tooltip>
+  ) : (
+    children
+  );
+}
+
+function GearList({ label, lines }: { label: string; lines: readonly GearLine[] }) {
+  if (lines.length === 0) {
+    return null;
+  }
+  return (
+    <Text size="xs" lh={1.4} aria-label={`${label} line`}>
+      <Text span inherit c="dimmed">
+        {label}:
+      </Text>{' '}
+      {lines.map((line, index) => (
+        <Fragment key={`${line.name}|${line.range ?? ''}|${line.mod ?? ''}`}>
+          {index > 0 ? ', ' : ''}
+          <FromMod mod={line.mod}>{gearEntryText(line)}</FromMod>
+        </Fragment>
+      ))}
     </Text>
   );
 }
@@ -60,16 +103,22 @@ function TreeLine({ ship }: { ship: SampleShip }) {
   );
 }
 
-export function SampleShipRow({ ship, slotMain }: { ship: SampleShip; slotMain: string | null }) {
+interface SampleShipRowProps {
+  ship: SampleShip;
+  slotMain: string | null;
+  content: SampleContent;
+}
+
+export function SampleShipRow({ ship, slotMain, content }: SampleShipRowProps) {
   const weapons = shipWeapons(ship);
   const roleJob = [ship.role ? `${humanise(ship.role).toLowerCase()} role` : '', ship.job ? `${humanise(ship.job).toLowerCase()} job` : ''].filter((part) => part !== '');
   return (
     <Paper withBorder p={6} aria-label={`Ship ${ship.name}`} display="flex" style={{ gap: 'var(--mantine-spacing-xs)', alignItems: 'flex-start' }}>
-      {ship.picture ? <ShipPicture picture={ship.picture} shipName={ship.name} hullName={ship.hullName} wingNames={Object.fromEntries(ship.wings.map((wing) => [wing.id, wing.name]))} /> : null}
+      {ship.picture ? <ShipPicture picture={ship.picture} content={content} shipName={ship.name} hullName={ship.hullName} wingNames={Object.fromEntries(ship.wings.map((wing) => [wing.id, wing.name]))} /> : null}
       <Stack gap={2} flex={1} miw={0}>
         <Group gap={6}>
-          <Text size="sm" fw={700}>
-            {ship.hullName}
+          <Text size="sm" fw={700} aria-label={`${ship.name} hull`}>
+            <FromMod mod={ship.mod}>{ship.hullName}</FromMod>
           </Text>
           <Text size="xs" c="dimmed">
             {gameHullSizeName(ship.hullSize)}, {ship.dp} DP{roleJob.length > 0 ? `, ${roleJob.join(', ')}` : ''}
@@ -85,10 +134,17 @@ export function SampleShipRow({ ship, slotMain }: { ship: SampleShip; slotMain: 
               Converted Hangar
             </Badge>
           ) : null}
+          {ship.scriptedWeapons ? (
+            <Tooltip label={SCRIPTED_WEAPONS_NOTE} multiline maw={NOTE_WIDTH} withArrow>
+              <Badge size="sm" variant="outline" color="gray" tt="none">
+                scripted weapons
+              </Badge>
+            </Tooltip>
+          ) : null}
         </Group>
-        <Line label="Weapons">{gearText(weapons.main)}</Line>
-        <Line label="PD">{gearText(weapons.pointDefense)}</Line>
-        <Line label="Wings">{gearText(shipWings(ship))}</Line>
+        <GearList label="Weapons" lines={weapons.main} />
+        <GearList label="PD" lines={weapons.pointDefense} />
+        <GearList label="Wings" lines={shipWings(ship)} />
         <TreeLine ship={ship} />
         <Line label="Officer">{ship.officerSkills.map((skill) => `${skill.name}${skill.elite ? ' (elite)' : ''}`).join(', ')}</Line>
         <Line label="Measures">

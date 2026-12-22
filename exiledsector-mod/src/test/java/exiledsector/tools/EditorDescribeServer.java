@@ -22,6 +22,8 @@ import java.util.List;
 
 public final class EditorDescribeServer {
 
+    static final String MODLIST_OPTION = "--modlist";
+
     private EditorDescribeServer() {
     }
 
@@ -35,7 +37,10 @@ public final class EditorDescribeServer {
             if (args.length > 0 && Files.isRegularFile(Path.of(args[0], "data/hullmods/hull_mods.csv"))) {
                 VanillaHullModCsv.read(Path.of(args[0])).stubSpecs(Global.getSettings());
             }
-            EditorDescriber describer = new EditorDescriber();
+            int modListOption = List.of(args).indexOf(MODLIST_OPTION);
+            EditorDescriber describer = modListOption >= 0 && modListOption + 1 < args.length
+                    ? new EditorDescriber(EditorSampleFleets.forModList(Path.of(args[modListOption + 1])))
+                    : new EditorDescriber();
             BufferedReader requests = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
             protocolOut.println("{\"ready\":true}");
             for (String requestLine = requests.readLine(); requestLine != null; requestLine = requests.readLine()) {

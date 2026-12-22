@@ -29,6 +29,9 @@ public final class ModPool {
     static final Set<String> NEVER_LOADED_MOD_IDS = Set.of("superweapons", "superweaponsarsenal", "superweapons_arsenal");
     static final String NEVER_LOADED_NAME_MARKER = "superweapon";
     static final Set<String> MOD_UNDER_TEST_IDS = Set.of("exiledsector");
+    static final String NEVER_LOADED_REASON = "never loaded (Superweapons Arsenal)";
+    static final String MOD_UNDER_TEST_REASON = "the mod under test";
+    static final String NO_CONTENT_REASON = "no weapons, hulls, hull mods or factions";
     private static final String MOD_INFO_FILE = "mod_info.json";
     private static final String DATA_FOLDER = "data";
     private static final List<String> CONTENT_FILES = List.of(VanillaWeaponData.WEAPON_DATA_PATH, "hulls/ship_data.csv", "hullmods/hull_mods.csv");
@@ -49,10 +52,12 @@ public final class ModPool {
 
     private final Map<String, PoolMod> modsById;
     private final List<String> skipped;
+    private final Map<String, String> exclusionsById;
 
-    private ModPool(Map<String, PoolMod> modsById, List<String> skipped) {
+    private ModPool(Map<String, PoolMod> modsById, List<String> skipped, Map<String, String> exclusionsById) {
         this.modsById = modsById;
         this.skipped = skipped;
+        this.exclusionsById = exclusionsById;
     }
 
     public static boolean available() {
@@ -66,18 +71,17 @@ public final class ModPool {
     public static ModPool scan(List<Path> modFolders) {
         Map<String, PoolMod> modsById = new LinkedHashMap<>();
         List<String> skipped = new ArrayList<>();
+        Map<String, String> exclusionsById = new LinkedHashMap<>();
         for (Path modFolder : modFolders) {
             for (Path folder : subfolders(modFolder, skipped)) {
                 PoolMod mod = read(folder, skipped);
                 if (mod == null) {
                     continue;
                 }
-                if (neverLoaded(mod.id(), mod.name())) {
-                    skipped.add(folder + ": never loaded (Superweapons Arsenal)");
-                } else if (MOD_UNDER_TEST_IDS.contains(mod.id().toLowerCase(Locale.ROOT))) {
-                    skipped.add(folder + ": the mod under test");
-                } else if (!hasContent(mod)) {
-                    skipped.add(folder + ": no weapons, hulls, hull mods or factions");
+                String exclusion = exclusionOf(mod);
+                if (exclusion != null) {
+                    skipped.add(folder + ": " + exclusion);
+                    exclusionsById.putIfAbsent(mod.id(), exclusion);
                 } else if (modsById.containsKey(mod.id())) {
                     PoolMod kept = modsById.get(mod.id());
                     PoolMod newer = compareVersions(mod.version(), kept.version()) > 0 ? mod : kept;
@@ -90,7 +94,17 @@ public final class ModPool {
                 }
             }
         }
-        return new ModPool(modsById, skipped);
+        return new ModPool(modsById, skipped, exclusionsById);
+    }
+
+    private static String exclusionOf(PoolMod mod) {
+        if (neverLoaded(mod.id(), mod.name())) {
+            return NEVER_LOADED_REASON;
+        }
+        if (MOD_UNDER_TEST_IDS.contains(mod.id().toLowerCase(Locale.ROOT))) {
+            return MOD_UNDER_TEST_REASON;
+        }
+        return hasContent(mod) ? null : NO_CONTENT_REASON;
     }
 
     public static boolean neverLoaded(String modId, String modName) {
@@ -109,6 +123,10 @@ public final class ModPool {
 
     public PoolMod mod(String modId) {
         return modsById.get(modId);
+    }
+
+    public String exclusionOf(String modId) {
+        return exclusionsById.get(modId);
     }
 
     public List<String> skipped() {
@@ -136,7 +154,8 @@ public final class ModPool {
     }
 
     public boolean dependsOnNeverLoaded(PoolMod mod) {
-        return mod.dependencyIds().stream().anyMatch(dependencyId -> neverLoaded(dependencyId, null));
+        return mod.dependencyIds().stream()
+                .anyMatch(dependencyId -> neverLoaded(dependencyId, null) || NEVER_LOADED_REASON.equals(exclusionsById.get(dependencyId)));
     }
 
     public GameContent content(List<String> modIds) {

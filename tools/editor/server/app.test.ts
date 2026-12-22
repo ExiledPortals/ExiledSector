@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { PNG } from 'pngjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import { createEditorServer } from './app.ts';
 import { hashBytes, writeTextFilesAtomic } from './dataFiles.ts';
 import {
@@ -14,9 +14,12 @@ import {
   DescribeService,
   describeRequestWithStrings,
   latestSnapshot,
+  modFoldersOf,
   removeOtherSnapshots,
+  requestContent,
   requestTimeoutMs,
 } from './describe.ts';
+import { registerGameGraphicsRoutes } from './routes/gameGraphics.ts';
 import type { ProjectPaths } from './paths.ts';
 import { EDITOR_HEADERS, TEST_PORT, writeTestFile } from './testSupport.ts';
 
@@ -266,6 +269,48 @@ describe('images', () => {
     ]) {
       expect((await app.inject({ method: 'GET', url: `/api/game-graphics/${refused}` })).statusCode, refused).toBe(404);
     }
+  });
+
+  it("serves the C: modlist mods' graphics only to modlist requests, later mods first, and nothing outside each mod's graphics", async () => {
+    const modsDir = path.join(projectRoot, 'c-mods');
+    const firstMod = path.join(modsDir, 'First Mod');
+    const secondMod = path.join(modsDir, 'Second Mod');
+    const writeModPng = (modFolder: string, relativePath: string, red: number) => {
+      fs.mkdirSync(path.dirname(path.join(modFolder, relativePath)), { recursive: true });
+      const image = new PNG({ width: 1, height: 1 });
+      image.data.set([red, 0, 0, 255], 0);
+      fs.writeFileSync(path.join(modFolder, relativePath), PNG.sync.write(image));
+    };
+    writeModPng(firstMod, 'graphics/first/ships/hull.png', 1);
+    writeModPng(firstMod, 'graphics/shared/override.png', 2);
+    writeModPng(secondMod, 'graphics/shared/override.png', 3);
+    writeModPng(firstMod, 'data/secret.png', 4);
+    writeModPng(path.join(modsDir, 'Disabled Mod'), 'graphics/disabled/ship.png', 5);
+    writeVanillaPng('graphics/ships/eagle/eagle_base.png', [6, 0, 0, 255]);
+    writeModPng(secondMod, 'graphics/ships/eagle/eagle_base.png', 7);
+    const graphicsApp = Fastify();
+    registerGameGraphicsRoutes(graphicsApp, paths, () => [firstMod, secondMod]);
+    const red = async (url: string) => {
+      const response = await graphicsApp.inject({ method: 'GET', url });
+      return response.statusCode === 200 ? PNG.sync.read(response.rawPayload).data[0] : response.statusCode;
+    };
+
+    expect(await red('/api/game-graphics/graphics/first/ships/hull.png?content=modlist')).toBe(1);
+    expect(await red('/api/game-graphics/graphics/first/ships/hull.png')).toBe(404);
+    expect(await red('/api/game-graphics/graphics/shared/override.png?content=modlist')).toBe(3);
+    expect(await red('/api/game-graphics/graphics/ships/eagle/eagle_base.png')).toBe(6);
+    expect(await red('/api/game-graphics/graphics/ships/eagle/eagle_base.png?content=modlist')).toBe(7);
+    for (const refused of [
+      'graphics/disabled/ship.png',
+      'data/secret.png',
+      'graphics/..%2Fdata%2Fsecret.png',
+      'graphics/../data/secret.png',
+      encodeURIComponent(path.join(firstMod, 'graphics/first/ships/hull.png')),
+      'graphics/first/ships/hull.txt',
+    ]) {
+      expect(await red(`/api/game-graphics/${refused}?content=modlist`), refused).toBe(404);
+    }
+    await graphicsApp.close();
   });
 
   it('reports where each image is used, counts prefix-built Java paths and marks Atlas Tree uses', async () => {
@@ -534,5 +579,35 @@ describe('describe', () => {
     expect(requestTimeoutMs('{"sampleFleet":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
     expect(requestTimeoutMs('{"slotExamples":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
     expect(requestTimeoutMs('not json')).toBe(tooltipTimeout);
+  });
+
+  it('sends modlist sample requests to their own helper with a longer wait for the first load, and everything else to the vanilla one', () => {
+    const vanillaFleet = '{"sampleFleet":{"plan":"a","content":"vanilla"}}';
+    const modListFleet = '{"sampleFleet":{"plan":"a","content":"modlist"}}';
+
+    expect(requestContent(modListFleet)).toBe('modlist');
+    expect(requestContent('{"slotExamples":{"plan":"a","content":"modlist"}}')).toBe('modlist');
+    expect(requestContent('{"sampleContent":{"content":"modlist"}}')).toBe('modlist');
+    expect(requestContent(vanillaFleet)).toBe('vanilla');
+    expect(requestContent('{"sampleFleet":{"plan":"a"}}')).toBe('vanilla');
+    expect(requestContent('{"typeId":"a","content":"modlist"}')).toBe('vanilla');
+    expect(requestContent('not json')).toBe('vanilla');
+    expect(requestTimeoutMs(modListFleet)).toBeGreaterThan(requestTimeoutMs(vanillaFleet));
+  });
+
+  it("takes the modlist graphics folders from the helper's answer, only inside the C: mods folder", () => {
+    const modsDir = path.join(projectRoot, 'c-mods');
+    const answer = JSON.stringify({
+      mods: [
+        { id: 'a', folder: path.join(modsDir, 'A Mod') },
+        { id: 'b', folder: path.join(projectRoot, 'elsewhere', 'B Mod') },
+        { id: 'c', folder: modsDir },
+        { id: 'd' },
+      ],
+    });
+
+    expect(modFoldersOf(answer, modsDir)).toEqual([path.join(modsDir, 'A Mod')]);
+    expect(modFoldersOf('{"error":"no enabled_mods.json"}', modsDir)).toEqual([]);
+    expect(modFoldersOf('not json', modsDir)).toEqual([]);
   });
 });

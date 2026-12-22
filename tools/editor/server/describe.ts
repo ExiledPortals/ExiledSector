@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { readDataFile, resolveDataResource } from './dataFiles.ts';
-import type { ProjectPaths } from './paths.ts';
+import { modListModsDir, type ProjectPaths } from './paths.ts';
 import { STRING_CATALOGUE_RESOURCES } from './stringCatalogues.ts';
 
 export type TooltipCodeBuild = 'idle' | 'waiting' | 'building' | 'failed';
@@ -21,7 +21,11 @@ const READY_LINE = '{"ready":true}';
 const READY_TIMEOUT_MS = 30000;
 const REQUEST_TIMEOUT_MS = 30000;
 const SAMPLE_REQUEST_TIMEOUT_MS = 180000;
-const SAMPLE_REQUEST_KEYS = ['sampleFleet', 'slotExamples'];
+const MODLIST_REQUEST_TIMEOUT_MS = 600000;
+const SAMPLE_CONTENT_KEY = 'sampleContent';
+const SAMPLE_REQUEST_KEYS = ['sampleFleet', 'slotExamples', SAMPLE_CONTENT_KEY];
+const MODLIST_CONTENT_REQUEST = JSON.stringify({ [SAMPLE_CONTENT_KEY]: { content: 'modlist' } });
+const MODLIST_OPTION = '--modlist';
 const HELPER_CLASS = 'exiledsector.tools.EditorDescribeServer';
 const HELPER_MODULE = 'exiledsector-mod';
 const CLASSPATH_FILE = path.join('target', 'editor-describe.classpath');
@@ -210,13 +214,121 @@ export function builtClasspath(projectRoot: string): string[] | null {
   return entries.every((entry) => fs.existsSync(entry)) ? entries : null;
 }
 
-export function requestTimeoutMs(requestBody: string): number {
+export type SampleContent = 'vanilla' | 'modlist';
+
+function sampleRequestOf(requestBody: string): Record<string, unknown> | null {
   try {
     const request: unknown = JSON.parse(requestBody);
-    const isSample = typeof request === 'object' && request !== null && SAMPLE_REQUEST_KEYS.some((key) => key in request);
-    return isSample ? SAMPLE_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+    if (typeof request !== 'object' || request === null) {
+      return null;
+    }
+    const sampleKey = SAMPLE_REQUEST_KEYS.find((key) => key in request);
+    const sampleRequest: unknown = sampleKey ? (request as Record<string, unknown>)[sampleKey] : null;
+    return typeof sampleRequest === 'object' && sampleRequest !== null ? (sampleRequest as Record<string, unknown>) : null;
   } catch {
+    return null;
+  }
+}
+
+export function requestContent(requestBody: string): SampleContent {
+  return sampleRequestOf(requestBody)?.content === 'modlist' ? 'modlist' : 'vanilla';
+}
+
+export function requestTimeoutMs(requestBody: string): number {
+  if (!sampleRequestOf(requestBody)) {
     return REQUEST_TIMEOUT_MS;
+  }
+  return requestContent(requestBody) === 'modlist' ? MODLIST_REQUEST_TIMEOUT_MS : SAMPLE_REQUEST_TIMEOUT_MS;
+}
+
+function isContentRequest(requestBody: string): boolean {
+  try {
+    const request: unknown = JSON.parse(requestBody);
+    return typeof request === 'object' && request !== null && SAMPLE_CONTENT_KEY in request;
+  } catch {
+    return false;
+  }
+}
+
+export function modFoldersOf(contentAnswer: string, modsDir: string): string[] {
+  try {
+    const answer = JSON.parse(contentAnswer) as { mods?: { folder?: unknown }[] };
+    const modsRoot = path.resolve(modsDir).toLowerCase() + path.sep;
+    return (answer.mods ?? [])
+      .map((mod) => mod.folder)
+      .filter((folder): folder is string => typeof folder === 'string' && path.resolve(folder).toLowerCase().startsWith(modsRoot));
+  } catch {
+    return [];
+  }
+}
+
+class HelperProcess {
+  private child: ChildProcessWithoutNullStreams | null = null;
+  private lines: readline.Interface | null = null;
+  private pendingLine: ((line: string | null) => void) | null = null;
+
+  get running(): boolean {
+    return this.child !== null;
+  }
+
+  start(command: string, args: string[], cwd: string): Promise<string | null> {
+    const child = spawn(command, args, { cwd, windowsHide: true });
+    child.stderr.resume();
+    child.on('exit', () => this.exited(child));
+    child.on('error', () => this.exited(child));
+    this.child = child;
+    this.lines = readline.createInterface({ input: child.stdout, crlfDelay: Infinity });
+    this.lines.on('line', (line) => this.resolveLine(line));
+    return this.nextLine(READY_TIMEOUT_MS);
+  }
+
+  ask(requestBody: string, timeoutMs: number): Promise<string | null> {
+    if (!this.child) {
+      return Promise.resolve(null);
+    }
+    this.child.stdin.write(requestBody.replace(/[\r\n]+/g, ' ') + '\n');
+    return this.nextLine(timeoutMs);
+  }
+
+  private nextLine(timeoutMs: number): Promise<string | null> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.pendingLine = null;
+        this.stop();
+        resolve(null);
+      }, timeoutMs);
+      this.pendingLine = (line) => {
+        clearTimeout(timer);
+        this.pendingLine = null;
+        resolve(line);
+      };
+    });
+  }
+
+  private resolveLine(line: string | null): void {
+    if (this.pendingLine) {
+      this.pendingLine(line);
+    }
+  }
+
+  private exited(child: ChildProcessWithoutNullStreams): void {
+    if (this.child !== child) {
+      return;
+    }
+    this.child = null;
+    this.lines?.close();
+    this.lines = null;
+    this.resolveLine(null);
+  }
+
+  stop(): void {
+    const child = this.child;
+    if (child && child.exitCode === null) {
+      child.kill();
+    }
+    if (child) {
+      this.exited(child);
+    }
   }
 }
 
@@ -225,10 +337,9 @@ export class DescribeService {
   private message = '';
   private snapshot: TooltipCodeSnapshot | null = null;
   private codeRevision = 0;
-  private helper: ChildProcessWithoutNullStreams | null = null;
-  private helperLines: readline.Interface | null = null;
-  private pendingLine: ((line: string | null) => void) | null = null;
-  private queue: Promise<unknown> = Promise.resolve();
+  private readonly helpers: Record<SampleContent, HelperProcess> = { vanilla: new HelperProcess(), modlist: new HelperProcess() };
+  private readonly queues: Record<SampleContent, Promise<unknown>> = { vanilla: Promise.resolve(), modlist: Promise.resolve() };
+  private modListFolders: string[] = [];
   private lockPoll: NodeJS.Timeout | null = null;
   private readonly buildLogFile = path.join(os.tmpdir(), 'exiledsector-editor-describe-build.log');
   private generation = 0;
@@ -339,12 +450,14 @@ export class DescribeService {
       this.fail(`Copying the compiled tooltip code failed (${(error as Error).message}); the previous copy stays in use.`);
       return;
     }
-    this.queue = this.queue.then(() => {
+    const swap = Promise.all([this.queues.vanilla, this.queues.modlist]).then(() => {
       this.stopHelper();
       this.snapshot = snapshot;
       this.codeRevision++;
       removeOtherSnapshots(this.checkoutDir, snapshot.directory);
     });
+    this.queues.vanilla = swap;
+    this.queues.modlist = swap;
     this.build = 'idle';
     this.message = '';
   }
@@ -383,9 +496,14 @@ export class DescribeService {
   }
 
   describe(requestBody: string): Promise<DescribeResult> {
-    const result = this.queue.then(() => this.describeNow(requestBody));
-    this.queue = result.catch(() => undefined);
+    const content = requestContent(requestBody);
+    const result = this.queues[content].then(() => this.describeNow(content, requestBody));
+    this.queues[content] = result.catch(() => undefined);
     return result;
+  }
+
+  modListGraphicsFolders(): readonly string[] {
+    return this.modListFolders;
   }
 
   private unavailable(): DescribeResult {
@@ -393,25 +511,38 @@ export class DescribeService {
     return { body: this.build === 'building' || this.build === 'waiting' ? { pending: true, message } : { error: message } };
   }
 
-  private async describeNow(requestBody: string): Promise<DescribeResult> {
+  private async describeNow(content: SampleContent, requestBody: string): Promise<DescribeResult> {
     if (!this.snapshot) {
       return this.unavailable();
     }
-    if (!this.helper) {
-      await this.startHelper(this.snapshot);
+    const helper = this.helpers[content];
+    if (!helper.running) {
+      await this.startHelper(content, this.snapshot);
     }
-    if (!this.helper) {
+    if (!helper.running) {
       return this.unavailable();
     }
-    this.helper.stdin.write(requestBody.replace(/[\r\n]+/g, ' ') + '\n');
-    const line = await this.nextLine(requestTimeoutMs(requestBody));
+    if (content === 'modlist' && this.modListFolders.length === 0 && !isContentRequest(requestBody)) {
+      this.rememberModFolders(await helper.ask(MODLIST_CONTENT_REQUEST, MODLIST_REQUEST_TIMEOUT_MS));
+    }
+    const line = await helper.ask(requestBody, requestTimeoutMs(requestBody));
     if (line === null) {
       return { body: { error: 'The tooltip code stopped responding; it restarts on the next hover.' } };
+    }
+    if (content === 'modlist' && isContentRequest(requestBody)) {
+      this.rememberModFolders(line);
     }
     return { raw: line };
   }
 
-  private async startHelper(snapshot: TooltipCodeSnapshot): Promise<void> {
+  private rememberModFolders(contentAnswer: string | null): void {
+    const folders = contentAnswer === null ? [] : modFoldersOf(contentAnswer, modListModsDir(this.paths));
+    if (folders.length > 0) {
+      this.modListFolders = folders;
+    }
+  }
+
+  private async startHelper(content: SampleContent, snapshot: TooltipCodeSnapshot): Promise<void> {
     const javaHome = this.toolchain.javaHome;
     if (!javaHome) {
       this.fail('Running the tooltip code needs JDK 17; JAVA_HOME was not found.');
@@ -421,67 +552,24 @@ export class DescribeService {
       this.start();
       return;
     }
-    const helper = spawn(
-      path.join(javaHome, 'bin', 'java.exe'),
-      [`-D${PROJECT_ROOT_PROPERTY}=${this.paths.projectRoot}`, '-cp', snapshot.classpath.join(path.delimiter), HELPER_CLASS, this.paths.vanillaCoreDir],
-      { cwd: this.paths.projectRoot, windowsHide: true },
-    );
-    helper.stderr.resume();
-    helper.on('exit', () => this.helperExited(helper));
-    helper.on('error', () => this.helperExited(helper));
-    this.helper = helper;
-    this.helperLines = readline.createInterface({ input: helper.stdout, crlfDelay: Infinity });
-    this.helperLines.on('line', (line) => this.resolveLine(line));
+    const helperArgs = [`-D${PROJECT_ROOT_PROPERTY}=${this.paths.projectRoot}`, '-cp', snapshot.classpath.join(path.delimiter), HELPER_CLASS, this.paths.vanillaCoreDir];
+    if (content === 'modlist') {
+      helperArgs.push(MODLIST_OPTION, modListModsDir(this.paths));
+    }
     const generation = this.generation;
-    const readyLine = await this.nextLine(READY_TIMEOUT_MS);
+    const readyLine = await this.helpers[content].start(path.join(javaHome, 'bin', 'java.exe'), helperArgs, this.paths.projectRoot);
     if (generation !== this.generation) {
       return;
     }
     if (readyLine !== READY_LINE) {
-      this.stopHelper();
+      this.helpers[content].stop();
       this.fail('The copied tooltip code did not start; press Refresh tooltip code to copy it again.');
     }
   }
 
-  private nextLine(timeoutMs: number): Promise<string | null> {
-    return new Promise((resolve) => {
-      const timer = setTimeout(() => {
-        this.pendingLine = null;
-        this.stopHelper();
-        resolve(null);
-      }, timeoutMs);
-      this.pendingLine = (line) => {
-        clearTimeout(timer);
-        this.pendingLine = null;
-        resolve(line);
-      };
-    });
-  }
-
-  private resolveLine(line: string | null): void {
-    if (this.pendingLine) {
-      this.pendingLine(line);
-    }
-  }
-
-  private helperExited(helper: ChildProcessWithoutNullStreams): void {
-    if (this.helper !== helper) {
-      return;
-    }
-    this.helper = null;
-    this.helperLines?.close();
-    this.helperLines = null;
-    this.resolveLine(null);
-  }
-
   stopHelper(): void {
-    const helper = this.helper;
-    if (helper && helper.exitCode === null) {
-      helper.kill();
-    }
-    if (helper) {
-      this.helperExited(helper);
-    }
+    this.helpers.vanilla.stop();
+    this.helpers.modlist.stop();
   }
 
   close(): void {

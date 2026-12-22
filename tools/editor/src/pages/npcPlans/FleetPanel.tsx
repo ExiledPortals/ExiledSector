@@ -2,9 +2,8 @@ import { Button, Group, Loader, NumberInput, Paper, SegmentedControl, Select, St
 import { IconDice5 } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
-import type { BuildPlanFacts } from './model/facts.ts';
 import { slotBounds } from './model/makeup.ts';
-import { factionName, groupNoun, joinWords, slotName } from './model/planNames.ts';
+import { groupNoun, joinWords, slotName } from './model/planNames.ts';
 import type { BuildPlan } from './model/plans.ts';
 import {
   DEFAULT_FLEET_POINTS,
@@ -16,6 +15,7 @@ import {
   rerolledSeed,
   shipsBySlot,
   type Quality,
+  type SampleContent,
   type SampleFleet,
   type SampleFleetResult,
   type SampleSettings,
@@ -40,17 +40,21 @@ function whole(value: number | string, fallback: number): number {
   return Number.isFinite(number) && value !== '' ? Math.round(number) : fallback;
 }
 
+export interface FactionOption {
+  value: string;
+  label: string;
+}
+
 interface SettingsProps {
-  factions: readonly string[];
+  factions: readonly FactionOption[];
   fleetTypes: readonly string[];
-  facts: BuildPlanFacts | null;
   settings: SampleSettings;
   onSettings: (settings: SampleSettings) => void;
   fleetPoints: number;
   onFleetPoints: (fleetPoints: number) => void;
 }
 
-function FleetSettings({ factions, fleetTypes, facts, settings, onSettings, fleetPoints, onFleetPoints }: SettingsProps) {
+function FleetSettings({ factions, fleetTypes, settings, onSettings, fleetPoints, onFleetPoints }: SettingsProps) {
   return (
     <Group gap="xs" align="flex-end">
       {factions.length > 1 ? (
@@ -59,7 +63,7 @@ function FleetSettings({ factions, fleetTypes, facts, settings, onSettings, flee
           w={WIDE_INPUT_WIDTH}
           label="Faction"
           allowDeselect={false}
-          data={factions.map((factionId) => ({ value: factionId, label: factionName(facts, factionId) }))}
+          data={factions}
           value={settings.faction}
           onChange={(faction) => onSettings({ ...settings, faction: faction ?? settings.faction })}
         />
@@ -120,7 +124,14 @@ function FleetSummary({ fleet, themed }: { fleet: SampleFleet; themed: boolean }
   );
 }
 
-function FleetBySlot({ plan, fleet, npcPlans }: { plan: BuildPlan; fleet: SampleFleet; npcPlans: NpcPlanVocabulary }) {
+interface FleetBySlotProps {
+  plan: BuildPlan;
+  fleet: SampleFleet;
+  content: SampleContent;
+  npcPlans: NpcPlanVocabulary;
+}
+
+function FleetBySlot({ plan, fleet, content, npcPlans }: FleetBySlotProps) {
   const totalDp = fleetDp(fleet);
   const bounds = slotBounds(plan.slots, npcPlans.restShare);
   const groups = shipsBySlot(
@@ -145,7 +156,7 @@ function FleetBySlot({ plan, fleet, npcPlans }: { plan: BuildPlan; fleet: Sample
               </Text>
             </ShareBar>
             {group.ships.map((ship) => (
-              <SampleShipRow key={ship.name} ship={ship} slotMain={slot.main} />
+              <SampleShipRow key={ship.name} ship={ship} slotMain={slot.main} content={content} />
             ))}
           </Stack>
         );
@@ -156,15 +167,14 @@ function FleetBySlot({ plan, fleet, npcPlans }: { plan: BuildPlan; fleet: Sample
 
 interface FleetPanelProps {
   plan: BuildPlan;
-  factions: readonly string[];
+  factions: readonly FactionOption[];
   fleetTypes: readonly string[];
   npcPlans: NpcPlanVocabulary;
-  facts: BuildPlanFacts | null;
   settings: SampleSettings;
   onSettings: (settings: SampleSettings) => void;
 }
 
-export function FleetPanel({ plan, factions, fleetTypes, npcPlans, facts, settings, onSettings }: FleetPanelProps) {
+export function FleetPanel({ plan, factions, fleetTypes, npcPlans, settings, onSettings }: FleetPanelProps) {
   const [fleetPoints, setFleetPoints] = useState(DEFAULT_FLEET_POINTS);
   const [fleetView, setFleetView] = useState(OURS);
   const [fleet, runFleet] = useSampleRequest<SampleFleetResult>();
@@ -188,7 +198,6 @@ export function FleetPanel({ plan, factions, fleetTypes, npcPlans, facts, settin
             <FleetSettings
               factions={factions}
               fleetTypes={fleetTypes}
-              facts={facts}
               settings={settings}
               onSettings={onSettings}
               fleetPoints={fleetPoints}
@@ -221,7 +230,7 @@ export function FleetPanel({ plan, factions, fleetTypes, npcPlans, facts, settin
           <>
             <SegmentedControl size="xs" w="fit-content" aria-label="Fleet shown" data={FLEET_VIEWS} value={fleetView} onChange={setFleetView} />
             <FleetSummary fleet={shownFleet} themed={fleet.result.themeId !== null} />
-            <FleetBySlot plan={plan} fleet={shownFleet} npcPlans={npcPlans} />
+            <FleetBySlot plan={plan} fleet={shownFleet} content={fleet.result.content} npcPlans={npcPlans} />
           </>
         ) : null}
       </Stack>

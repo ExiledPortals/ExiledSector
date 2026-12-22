@@ -891,6 +891,10 @@ public final class NpcPaperFleets implements AutoCloseable {
         return row != null && row.fromMod();
     }
 
+    public String sourceModOf(String weaponId) {
+        return fromMod(weaponId) ? data.weapon(weaponId).sourceModId() : null;
+    }
+
     public boolean scripted(String weaponId) {
         VanillaCombatData.WeaponRow row = data.weapon(weaponId);
         return row != null && row.scripted();

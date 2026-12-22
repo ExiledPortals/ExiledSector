@@ -44,7 +44,7 @@ afterEach(() => {
 
 describe('ship picture', () => {
   it('requests the starscape, hull and weapon images through the game graphics route and shows a placeholder while they load', () => {
-    renderWithProviders(<ShipPicture picture={PICTURE} shipName="eagle#0" hullName="Eagle" wingNames={{ broadsword_wing: 'Broadsword' }} />);
+    renderWithProviders(<ShipPicture picture={PICTURE} content="vanilla" shipName="eagle#0" hullName="Eagle" wingNames={{ broadsword_wing: 'Broadsword' }} />);
 
     expect(requestedSources).toEqual(
       expect.arrayContaining([
@@ -59,12 +59,28 @@ describe('ship picture', () => {
     expect(screen.getByText('×2')).toBeTruthy();
   });
 
+  it('asks the modlist content for the images of a ship built from the C: modlist, so modded sprites resolve', () => {
+    const modded = testPicture([testSlot({ weapon: testWeapon({ turretSprite: 'graphics/tahlan/weapons/lance_turret.png' }) })], {
+      hull: { sprite: 'graphics/tahlan/ships/nelson.png', width: 100, height: 120, centerX: 50, centerY: 60 },
+      wings: [{ id: 'tahlan_wing', sprite: 'graphics/tahlan/ships/fighter.png', width: 20, height: 20 }],
+    });
+    renderWithProviders(<ShipPicture picture={modded} content="modlist" shipName="nelson#0" hullName="Nelson" wingNames={{ tahlan_wing: 'Wing' }} />);
+
+    expect(requestedSources).toEqual(
+      expect.arrayContaining([
+        '/api/game-graphics/graphics/tahlan/ships/nelson.png?content=modlist',
+        '/api/game-graphics/graphics/tahlan/weapons/lance_turret.png?content=modlist',
+      ]),
+    );
+    expect(screen.getByAltText('Wing').getAttribute('src')).toBe('/api/game-graphics/graphics/tahlan/ships/fighter.png?content=modlist');
+  });
+
   it('asks for each image once however many ships show it', () => {
     const shared = testPicture([testSlot({ weapon: testWeapon({ turretSprite: 'graphics/weapons/shared_turret.png' }) })]);
     renderWithProviders(
       <>
-        <ShipPicture picture={shared} shipName="eagle#1" hullName="Eagle" wingNames={{}} />
-        <ShipPicture picture={shared} shipName="eagle#2" hullName="Eagle" wingNames={{}} />
+        <ShipPicture picture={shared} content="vanilla" shipName="eagle#1" hullName="Eagle" wingNames={{}} />
+        <ShipPicture picture={shared} content="vanilla" shipName="eagle#2" hullName="Eagle" wingNames={{}} />
       </>,
     );
     expect(requestedSources.filter((source) => source.endsWith('shared_turret.png'))).toHaveLength(1);
@@ -98,17 +114,17 @@ describe('ship picture', () => {
       slotScore: 1,
       matchesSlot: true,
     };
-    renderWithProviders(<SampleShipRow ship={ship} slotMain={null} />);
+    renderWithProviders(<SampleShipRow ship={ship} slotMain={null} content="vanilla" />);
     expect(queryLabelled('Picture of eagle#4')).toBeNull();
     cleanup();
 
-    renderWithProviders(<SampleShipRow ship={{ ...ship, picture: PICTURE }} slotMain={null} />);
+    renderWithProviders(<SampleShipRow ship={{ ...ship, picture: PICTURE }} slotMain={null} content="vanilla" />);
     expect(within(getLabelled('Ship eagle#4')).getByAltText('Broadsword')).toBeTruthy();
     expect(getLabelled('Picture of eagle#4')).toBeTruthy();
   });
 
   it('opens a larger view of the picture on click', () => {
-    renderWithProviders(<ShipPicture picture={PICTURE} shipName="eagle#3" hullName="Eagle" wingNames={{}} />);
+    renderWithProviders(<ShipPicture picture={PICTURE} content="vanilla" shipName="eagle#3" hullName="Eagle" wingNames={{}} />);
     fireEvent.click(getLabelled('Enlarge picture of eagle#3'));
     expect(getLabelled('Enlarged picture of eagle#3')).toBeTruthy();
   });

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import fs from 'node:fs';
 import path from 'node:path';
-import { existingProjectFile, existingVanillaFile, type ProjectPaths } from '../paths.ts';
+import { existingFileInside, existingProjectFile, existingVanillaFile, type ProjectPaths } from '../paths.ts';
 
 export const GAME_GRAPHICS_ROUTE = '/api/game-graphics/';
 const GRAPHICS_FOLDER = 'graphics/';
@@ -18,10 +18,23 @@ export function gameGraphicsPath(relativePath: string): string | null {
   return isGraphicsPath && GRAPHICS_CONTENT_TYPES[path.extname(relativePath).toLowerCase()] ? segments.join('/') : null;
 }
 
-export function registerGameGraphicsRoutes(app: FastifyInstance, paths: ProjectPaths): void {
-  app.get<{ Params: { '*': string } }>(`${GAME_GRAPHICS_ROUTE}*`, async (request, reply) => {
+function modListFile(modFolders: readonly string[], relativePath: string): string | null {
+  for (const modFolder of [...modFolders].reverse()) {
+    const filePath = existingFileInside(modFolder, relativePath);
+    if (filePath) {
+      return filePath;
+    }
+  }
+  return null;
+}
+
+export function registerGameGraphicsRoutes(app: FastifyInstance, paths: ProjectPaths, modListFolders: () => readonly string[]): void {
+  app.get<{ Params: { '*': string }; Querystring: { content?: string } }>(`${GAME_GRAPHICS_ROUTE}*`, async (request, reply) => {
     const relativePath = gameGraphicsPath(decodeURIComponent(request.params['*'] ?? ''));
-    const filePath = relativePath ? existingProjectFile(paths, relativePath) ?? existingVanillaFile(paths, relativePath) : null;
+    const modFolders = request.query.content === 'modlist' ? modListFolders() : [];
+    const filePath = relativePath
+      ? existingProjectFile(paths, relativePath) ?? modListFile(modFolders, relativePath) ?? existingVanillaFile(paths, relativePath)
+      : null;
     if (!relativePath || !filePath) {
       return reply.code(404).send({ ok: false, message: 'Not found.' });
     }

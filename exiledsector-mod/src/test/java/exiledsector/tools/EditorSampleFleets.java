@@ -2,9 +2,17 @@ package exiledsector.tools;
 
 import exiledsector.effects.NpcSampleFleets;
 import exiledsector.skills.npc.level.NpcBuildQuality;
+import exiledsector.skills.npc.modpool.EnabledModList;
+import exiledsector.skills.npc.modpool.GameContent;
+import exiledsector.skills.npc.modpool.ModPool;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -14,6 +22,7 @@ final class EditorSampleFleets implements AutoCloseable {
 
     static final String FLEET_REQUEST_KEY = "sampleFleet";
     static final String SLOT_EXAMPLES_REQUEST_KEY = "slotExamples";
+    static final String CONTENT_REQUEST_KEY = "sampleContent";
     static final int DEFAULT_FLEET_POINTS = 150;
     static final int DEFAULT_EXAMPLE_COUNT = 3;
     private static final long DEFAULT_SEED = 1L;
@@ -25,18 +34,42 @@ final class EditorSampleFleets implements AutoCloseable {
         workerThread.setDaemon(true);
         return workerThread;
     });
+    private final SampleContent servedContent;
+    private final Path modListFolder;
+    private EnabledModList modList;
     private NpcSampleFleets sampleFleets;
+
+    EditorSampleFleets() {
+        this(SampleContent.VANILLA, null);
+    }
+
+    private EditorSampleFleets(SampleContent servedContent, Path modListFolder) {
+        this.servedContent = servedContent;
+        this.modListFolder = modListFolder;
+    }
+
+    static EditorSampleFleets forModList(Path modListFolder) {
+        return new EditorSampleFleets(SampleContent.MODLIST, modListFolder);
+    }
+
+    SampleContent servedContent() {
+        return servedContent;
+    }
 
     JSONObject fleet(JSONObject request) throws JSONException {
         NpcSampleFleets.Request sampleRequest = sampleRequestOf(request);
-        return onWorker(() -> sampleFleets().fleet(sampleRequest));
+        return onWorker(request, () -> sampleFleets().fleet(sampleRequest));
     }
 
     JSONObject slotExamples(JSONObject request) throws JSONException {
         NpcSampleFleets.Request sampleRequest = sampleRequestOf(request);
         String slotId = request.getString("slot");
         int count = request.optInt("count", DEFAULT_EXAMPLE_COUNT);
-        return onWorker(() -> sampleFleets().slotExamples(sampleRequest, slotId, count));
+        return onWorker(request, () -> sampleFleets().slotExamples(sampleRequest, slotId, count));
+    }
+
+    JSONObject content(JSONObject request) throws JSONException {
+        return onWorker(request, this::contentJson);
     }
 
     static NpcSampleFleets.Request sampleRequestOf(JSONObject request) throws JSONException {
@@ -47,7 +80,11 @@ final class EditorSampleFleets implements AutoCloseable {
                 request.optLong("seed", DEFAULT_SEED));
     }
 
-    private JSONObject onWorker(Callable<JSONObject> work) throws JSONException {
+    private JSONObject onWorker(JSONObject request, Callable<JSONObject> work) throws JSONException {
+        SampleContent requestedContent = SampleContent.of(request);
+        if (requestedContent != servedContent) {
+            return new JSONObject().put("error", "This helper builds " + servedContent.id() + " samples, not " + requestedContent.id());
+        }
         if (!NpcSampleFleets.available()) {
             return new JSONObject().put("error", "Sample fleets need the vanilla game data");
         }
@@ -63,11 +100,39 @@ final class EditorSampleFleets implements AutoCloseable {
         }
     }
 
+    private JSONObject contentJson() throws Exception {
+        JSONArray factions = sampleFleets().moddedFactions();
+        JSONArray mods = new JSONArray();
+        JSONArray skipped = new JSONArray();
+        List<String> addedDependencyIds = List.of();
+        List<String> missingIds = List.of();
+        if (modList != null) {
+            for (ModPool.PoolMod mod : modList.mods()) {
+                mods.put(new JSONObject().put("id", mod.id()).put("name", mod.name()).put("folder", mod.folder().toString()));
+            }
+            for (EnabledModList.Skip skip : modList.skips()) {
+                skipped.put(new JSONObject().put("id", skip.modId()).put("reason", skip.reason()));
+            }
+            addedDependencyIds = modList.addedDependencyIds();
+            missingIds = modList.missingIds();
+        }
+        return new JSONObject().put("content", servedContent.id()).put("mods", mods).put("addedDependencies", new JSONArray(addedDependencyIds))
+                .put("missing", new JSONArray(missingIds)).put("skipped", skipped).put("factions", factions);
+    }
+
     private NpcSampleFleets sampleFleets() throws Exception {
         if (sampleFleets == null) {
-            sampleFleets = NpcSampleFleets.open();
+            sampleFleets = servedContent == SampleContent.MODLIST ? openModList() : NpcSampleFleets.open();
         }
         return sampleFleets;
+    }
+
+    private NpcSampleFleets openModList() throws Exception {
+        modList = EnabledModList.read(modListFolder);
+        GameContent.use(modList.content());
+        Map<String, String> modNamesById = new HashMap<>();
+        modList.mods().forEach(mod -> modNamesById.put(mod.id(), mod.name()));
+        return NpcSampleFleets.open(modNamesById);
     }
 
     @Override
