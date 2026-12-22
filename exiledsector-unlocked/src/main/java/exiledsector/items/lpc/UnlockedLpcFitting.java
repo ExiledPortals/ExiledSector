@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.items.unlocked.PrivateFitting;
-import exiledsector.items.unlocked.PrivateSpecFamily;
+import exiledsector.items.unlocked.PrivateSpecs;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,8 +19,8 @@ public final class UnlockedLpcFitting implements PrivateFitting<UnlockedLpc> {
     }
 
     @Override
-    public PrivateSpecFamily<FighterWingSpecAPI, UnlockedLpc> specs() {
-        return UnlockedLpcSpecs.FAMILY;
+    public PrivateSpecs<FighterWingSpecAPI, UnlockedLpc> specs() {
+        return UnlockedLpcSpecs.SPECS;
     }
 
     @Override

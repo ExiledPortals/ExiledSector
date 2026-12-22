@@ -2,10 +2,10 @@ package exiledsector.items.unlocked;
 
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
-import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.crafting.ItemCrafting;
+import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.modifiers.ModifierSlot;
 import exiledsector.skills.tags.TagWeights;
@@ -58,7 +58,7 @@ public final class UnlockedItemReforging {
 
     private static Item uniqueBecameRare(ItemStore store, UnlockedItem item, Random random) {
         UnlockedCatalogue catalogue = item.catalogue();
-        return ItemCorruption.rerollAsRare(store, item, catalogue.forBase(ItemDefinitions.get(catalogue.rareId()), item.baseId()), random);
+        return ItemCorruption.rerollAsRare(store, item, catalogue.forRarity(ItemRarity.RARE, item.baseId()), random);
     }
 
     public static boolean sharesBase(UnlockedItem item, ItemDefinition unique) {

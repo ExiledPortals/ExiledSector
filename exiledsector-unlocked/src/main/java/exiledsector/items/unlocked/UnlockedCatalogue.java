@@ -106,7 +106,7 @@ public final class UnlockedCatalogue {
         if (!wrapsBase(boundBaseId) || !(store.add(itemData) instanceof UnlockedItem added)) {
             return null;
         }
-        added.bind(boundBaseId, PrivateSpecFamily.newUid());
+        added.bind(boundBaseId, PrivateSpecs.newUid());
         if (!added.fitting().track(added)) {
             store.remove(added);
             return null;

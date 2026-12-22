@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponGroupSpec;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.items.unlocked.PrivateFitting;
-import exiledsector.items.unlocked.PrivateSpecFamily;
+import exiledsector.items.unlocked.PrivateSpecs;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -19,8 +19,8 @@ public final class UnlockedWeaponFitting implements PrivateFitting<UnlockedWeapo
     }
 
     @Override
-    public PrivateSpecFamily<WeaponSpecAPI, UnlockedWeapon> specs() {
-        return UnlockedWeaponSpecs.FAMILY;
+    public PrivateSpecs<WeaponSpecAPI, UnlockedWeapon> specs() {
+        return UnlockedWeaponSpecs.SPECS;
     }
 
     @Override

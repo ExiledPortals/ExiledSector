@@ -11,7 +11,6 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.skills.skilleffect.weapon.MissileReloader;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -67,7 +66,7 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
     private List<Reloading> reloadingWeapons() {
         List<Reloading> found = new ArrayList<>();
         for (WeaponAPI weapon : ownerShip.getAllWeapons()) {
-            float percent = WeaponLocalMagnitudes.of(ownerShip, weapon, RELOAD_PER_MINUTE_KEY);
+            float percent = localMagnitude(RELOAD_PER_MINUTE_KEY, weapon);
             if (percent > 0f && weapon.usesAmmo()) {
                 found.add(new Reloading(candidate -> candidate == weapon, RELOAD_MOD_ID_PREFIX + found.size() + "_" + ownerShip.getId(), percent));
             }

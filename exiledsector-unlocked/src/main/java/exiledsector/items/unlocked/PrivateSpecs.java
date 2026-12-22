@@ -13,9 +13,9 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-public final class PrivateSpecFamily<S, R extends UnlockedItem> {
+public final class PrivateSpecs<S, R extends UnlockedItem> {
 
-    private static final Logger LOG = Logger.getLogger(PrivateSpecFamily.class);
+    private static final Logger LOG = Logger.getLogger(PrivateSpecs.class);
 
     @FunctionalInterface
     public interface SpecCopier<S> {
@@ -31,11 +31,11 @@ public final class PrivateSpecFamily<S, R extends UnlockedItem> {
     private volatile SpecRegistry<S> registry;
     private volatile SpecCopier<S> copier;
 
-    public PrivateSpecFamily(Shape<S, R> shape, SpecRegistry<S> registry, SpecCopier<S> copier) {
+    public PrivateSpecs(Shape<S, R> shape, SpecRegistry<S> registry, SpecCopier<S> copier) {
         this.shape = shape;
         this.registry = registry;
         this.copier = copier;
-        this.guard = new InjectionGuard(PrivateSpecFamily.class,
+        this.guard = new InjectionGuard(PrivateSpecs.class,
                 "[ExiledSector] DRM-unlocked " + shape.noun() + " are disabled: their specs could not be copied");
     }
 
@@ -87,7 +87,7 @@ public final class PrivateSpecFamily<S, R extends UnlockedItem> {
         return uid == null ? null : find(specId(uid));
     }
 
-    // java:S1181: the registry reaches into the game's own spec table; any failure there disables the family instead of the game
+    // java:S1181: the registry reaches into the game's own spec table; any failure there disables these specs instead of the game
     @SuppressWarnings("java:S1181")
     private S find(String specId) {
         if (guard.failed()) {
@@ -112,7 +112,7 @@ public final class PrivateSpecFamily<S, R extends UnlockedItem> {
         return registeredCount;
     }
 
-    // java:S1181: copying a spec reflects into the game's spec classes; any failure disables the family instead of the game
+    // java:S1181: copying a spec reflects into the game's spec classes; any failure disables these specs instead of the game
     @SuppressWarnings("java:S1181")
     public S register(String uid, String baseId) {
         S baseSpec = baseSpec(baseId);

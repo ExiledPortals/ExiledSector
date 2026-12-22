@@ -78,12 +78,22 @@ class WingSpecCopierTest {
     }
 
     @Test
-    void aWingWhoseHullCannotBeCopiedIsNotCopied() throws Throwable {
+    void aWingWhoseHullCannotBeCopiedFliesItsBaseFighterAndLaterCopiesDoNotRetry() throws Throwable {
         FakeWingSpec base = FakeWingSpec.wing("broadsword_wing", WingRole.FIGHTER);
         UnlockedLpcFixtures.InstalledTables tables = UnlockedLpcFixtures.install(base);
-        PrivateFighters.useHullCopier(baseHull -> baseHull);
+        int[] copyAttempts = {0};
+        PrivateFighters.useHullCopier(baseHull -> {
+            copyAttempts[0]++;
+            return baseHull;
+        });
 
-        assertThrows(IllegalStateException.class, () -> WingSpecCopier.copy(base, "exiledSector_wing_aaa"));
+        FighterWingSpecAPI firstCopy = WingSpecCopier.copy(base, "exiledSector_wing_aaa");
+        FighterWingSpecAPI secondCopy = WingSpecCopier.copy(base, "exiledSector_wing_bbb");
+
+        assertEquals(base.getVariantId(), firstCopy.getVariantId());
+        assertEquals(base.getVariantId(), secondCopy.getVariantId());
+        assertEquals("exiledSector_wing_aaa", firstCopy.getId());
         assertNull(tables.fighters().find("exiledSector_fighter_aaa"));
+        assertEquals(1, copyAttempts[0]);
     }
 }

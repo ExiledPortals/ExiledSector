@@ -1,6 +1,5 @@
 package exiledsector.items.lpc;
 
-import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.items.unlocked.SpecFields;
 import exiledsector.ui.refit.UiReflection;
@@ -36,8 +35,7 @@ final class WingSpecCopier {
         if (!copyId.equals(copiedSpec.getId())) {
             throw new IllegalStateException("wing " + baseSpec.getId() + " did not take its private id");
         }
-        ShipVariantAPI fighterCopy = PrivateFighters.register(baseSpec.getVariant(), PrivateFighters.idFor(copyId));
-        copiedSpec.setVariantId(fighterCopy.getHullVariantId());
+        copiedSpec.setVariantId(PrivateFighters.variantIdFor(baseSpec, copyId));
         return copiedSpec;
     }
 }

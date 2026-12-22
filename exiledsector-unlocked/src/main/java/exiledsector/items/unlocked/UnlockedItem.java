@@ -117,7 +117,7 @@ public abstract class UnlockedItem extends Item {
     public Item mirrorAs(String copyId) {
         Item copy = super.mirrorAs(copyId);
         if (copy instanceof UnlockedItem unlockedCopy) {
-            unlockedCopy.bind(unlockedCopy.baseId(), PrivateSpecFamily.newUid());
+            unlockedCopy.bind(unlockedCopy.baseId(), PrivateSpecs.newUid());
             unlockedCopy.mountOn(null);
             unlockedCopy.takeStrippedMounts();
         }

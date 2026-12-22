@@ -8,6 +8,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.items.unlocked.GameSpecTable;
 import exiledsector.items.unlocked.SpecRegistry;
+import exiledsector.ui.refit.InjectionGuard;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -27,6 +28,8 @@ final class PrivateFighters {
     private static volatile SpecRegistry<ShipVariantAPI> fighterTable = new GameSpecTable<>(ShipVariantAPI.class, PrivateFighters::anchorFighter,
             ShipVariantAPI::getHullVariantId);
     private static volatile HullCopier hullCopier = PrivateFighters::cloneHull;
+    private static final InjectionGuard GUARD = new InjectionGuard(PrivateFighters.class,
+            "[ExiledSector] DRM-unlocked LPCs fly their base fighters under the base name until the game restarts");
 
     private PrivateFighters() {
     }
@@ -49,6 +52,18 @@ final class PrivateFighters {
 
     static boolean isPrivate(ShipVariantAPI fighter) {
         return fighter != null && fighter.getHullVariantId() != null && fighter.getHullVariantId().startsWith(ID_PREFIX);
+    }
+
+    // java:S1181: the fighter copy reaches into the game's variant table and hull classes; any failure keeps the base fighter instead of breaking the LPC
+    @SuppressWarnings("java:S1181")
+    static String variantIdFor(FighterWingSpecAPI baseWing, String privateWingId) {
+        if (GUARD.failed()) return baseWing.getVariantId();
+        try {
+            return register(baseWing.getVariant(), idFor(privateWingId)).getHullVariantId();
+        } catch (Throwable e) {
+            GUARD.disable(e);
+            return baseWing.getVariantId();
+        }
     }
 
     static ShipVariantAPI register(ShipVariantAPI baseFighter, String fighterId) throws Throwable {

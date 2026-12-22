@@ -8,7 +8,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.unlocked.GameSpecTable;
-import exiledsector.items.unlocked.PrivateSpecFamily;
+import exiledsector.items.unlocked.PrivateSpecs;
 import exiledsector.items.unlocked.SpecRegistry;
 import exiledsector.items.unlocked.UnlockedItemLines;
 
@@ -24,8 +24,8 @@ public final class UnlockedLpcSpecs {
     static final List<String> HIDING_TAGS = List.of(Tags.WING_NO_DROP, Tags.NO_BP_DROP, Tags.WING_NO_SELL, Tags.HIDE_IN_CODEX,
             Tags.INVISIBLE_IN_CODEX, MARKER_TAG);
 
-    static final PrivateSpecFamily<FighterWingSpecAPI, UnlockedLpc> FAMILY = new PrivateSpecFamily<>(
-            new PrivateSpecFamily.Shape<>("l", ID_PREFIX, HIDING_TAGS, ItemType.LPC, UnlockedLpc.class, FighterWingSpecAPI::getId,
+    static final PrivateSpecs<FighterWingSpecAPI, UnlockedLpc> SPECS = new PrivateSpecs<>(
+            new PrivateSpecs.Shape<>("l", ID_PREFIX, HIDING_TAGS, ItemType.LPC, UnlockedLpc.class, FighterWingSpecAPI::getId,
                     FighterWingSpecAPI::addTag, UnlockedLpcSpecs::applyRecord, "LPCs"),
             new GameSpecTable<>(FighterWingSpecAPI.class, () -> Global.getSettings().getAllFighterWingSpecs(), FighterWingSpecAPI::getId),
             WingSpecCopier::copy);
@@ -35,59 +35,51 @@ public final class UnlockedLpcSpecs {
     }
 
     static void useRegistry(SpecRegistry<FighterWingSpecAPI> replacement) {
-        FAMILY.useRegistry(replacement);
+        SPECS.useRegistry(replacement);
     }
 
-    static void useCopier(PrivateSpecFamily.SpecCopier<FighterWingSpecAPI> replacement) {
-        FAMILY.useCopier(replacement);
-    }
-
-    public static boolean available() {
-        return FAMILY.available();
-    }
-
-    public static String newUid() {
-        return PrivateSpecFamily.newUid();
+    static void useCopier(PrivateSpecs.SpecCopier<FighterWingSpecAPI> replacement) {
+        SPECS.useCopier(replacement);
     }
 
     public static String specId(String lpcUid) {
-        return FAMILY.specId(lpcUid);
+        return SPECS.specId(lpcUid);
     }
 
     public static boolean isUnlockedLpcId(String wingId) {
-        return FAMILY.isPrivateId(wingId);
+        return SPECS.isPrivateId(wingId);
     }
 
     public static String uidOf(String wingId) {
-        return FAMILY.uidOf(wingId);
+        return SPECS.uidOf(wingId);
     }
 
     public static FighterWingSpecAPI baseSpec(String baseWingId) {
-        return FAMILY.baseSpec(baseWingId);
+        return SPECS.baseSpec(baseWingId);
     }
 
     public static FighterWingSpecAPI spec(String lpcUid) {
-        return FAMILY.spec(lpcUid);
+        return SPECS.spec(lpcUid);
     }
 
     public static void registerIndexed() {
-        FAMILY.registerIndexed();
+        SPECS.registerIndexed();
     }
 
     public static FighterWingSpecAPI register(String lpcUid, String baseWingId) {
-        return FAMILY.register(lpcUid, baseWingId);
+        return SPECS.register(lpcUid, baseWingId);
     }
 
     public static boolean track(UnlockedLpc lpc) {
-        return FAMILY.track(lpc);
+        return SPECS.track(lpc);
     }
 
     public static boolean rebuild(UnlockedLpc lpc) {
-        return FAMILY.rebuild(lpc);
+        return SPECS.rebuild(lpc);
     }
 
     public static void rebuildAll(Collection<Item> items) {
-        FAMILY.rebuildAll(items);
+        SPECS.rebuildAll(items);
     }
 
     public static String modifiedName(String baseWingName) {

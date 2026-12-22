@@ -8,7 +8,7 @@ import java.util.Map;
 
 public interface PrivateFitting<R extends UnlockedItem> {
 
-    PrivateSpecFamily<?, R> specs();
+    PrivateSpecs<?, R> specs();
 
     Class<R> itemClass();
 
