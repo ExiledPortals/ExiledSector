@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import exiledsector.skills.npc.level.NpcBuildQuality;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 
 import java.util.ArrayList;
@@ -16,7 +16,7 @@ public final class NpcPaletteBiases {
     }
 
     public record ShipToFit(FleetMemberAPI member, ShipVariantAPI template, String jobId, NpcBuildQuality quality, NpcElitePlan elitePlan,
-                            NpcPlanSlot slot, boolean slotSafetyOverrides) {
+                            NpcSlotBuild slot, boolean slotSafetyOverrides) {
 
         public ShipToFit {
             quality = quality == null ? NpcBuildQuality.FACTION : quality;
@@ -40,6 +40,10 @@ public final class NpcPaletteBiases {
         NpcPaletteLean jobLean = NpcPaletteLean.forJob(shipToFit.jobId(), shipToFit.safetyOverridesBuild());
         if (jobLean != null) {
             biases.add(jobLean);
+        }
+        NpcBuildaroundLean buildaroundLean = NpcBuildaroundLean.of(shipToFit.slot());
+        if (buildaroundLean != null) {
+            biases.add(buildaroundLean);
         }
         NpcFocusLean focusLean = NpcFocusLean.forShip(shipToFit);
         if (focusLean != null) {

@@ -1,7 +1,6 @@
 package exiledsector.skills.npc.plan;
 
 import exiledsector.Seeds;
-import exiledsector.skills.npc.identity.NpcWeaponFamily;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,16 +9,24 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public final class NpcPlanSlotAssignment {
 
-    public static final float COMPLEMENT_WEIGHT = 0.25f;
     private static final float DP_TOLERANCE = 0.0001f;
 
-    public record Ship(String id, NpcPlanHull hull, float deploymentPoints) {
+    public record Ship(String id, NpcPlanHull hull, float deploymentPoints, Predicate<NpcBuildaround> meetsBuildaround) {
+
+        public Ship(String id, NpcPlanHull hull, float deploymentPoints) {
+            this(id, hull, deploymentPoints, buildaround -> true);
+        }
+
+        boolean mayJoin(NpcPlanSlot slot) {
+            return slot.buildaround() == null || meetsBuildaround.test(slot.buildaround());
+        }
     }
 
-    public record Placement(String shipId, String slotId, float score) {
+    public record Placement(String shipId, String slotId, String buildId, float score) {
 
         public boolean fits() {
             return score > 0f;
@@ -46,14 +53,11 @@ public final class NpcPlanSlotAssignment {
     }
 
     public static float score(NpcPlanSlot slot, NpcPlanHull hull) {
-        if (!slot.admits(hull)) {
-            return 0f;
-        }
-        float complementShare = 0f;
-        for (NpcWeaponFamily group : slot.complementGroups()) {
-            complementShare += hull.mountShare(group);
-        }
-        return hull.mountShare(slot.mainGroup()) + COMPLEMENT_WEIGHT * Math.min(1f, complementShare);
+        return slot.score(hull);
+    }
+
+    static float score(NpcPlanSlot slot, Ship ship) {
+        return ship.mayJoin(slot) ? slot.score(ship.hull()) : 0f;
     }
 
     public static Map<String, SlotBounds> boundsOf(NpcBuildPlan plan) {
@@ -115,7 +119,7 @@ public final class NpcPlanSlotAssignment {
                     continue;
                 }
                 for (Candidate candidate : waiting) {
-                    float score = score(slot, candidate.ship().hull());
+                    float score = score(slot, candidate.ship());
                     if (score > bestScore && hasRoom(slot, candidate.ship())) {
                         bestCandidate = candidate;
                         bestSlot = slot;
@@ -135,7 +139,7 @@ public final class NpcPlanSlotAssignment {
         NpcPlanSlot bestSlot = null;
         float bestScore = 0f;
         for (NpcPlanSlot slot : plan.slots()) {
-            float score = score(slot, ship.hull());
+            float score = score(slot, ship);
             if (score > bestScore && hasRoom(slot, ship)) {
                 bestSlot = slot;
                 bestScore = score;
@@ -146,15 +150,15 @@ public final class NpcPlanSlotAssignment {
 
     private NpcPlanSlot overflowSlotFor(Ship ship) {
         for (NpcPlanSlot slot : plan.slots()) {
-            if (slot.share().rest()) {
+            if (slot.share().rest() && ship.mayJoin(slot)) {
                 return slot;
             }
         }
-        NpcPlanSlot bestSlot = plan.slots().get(0);
-        float bestScore = 0f;
+        NpcPlanSlot bestSlot = null;
+        float bestScore = -1f;
         for (NpcPlanSlot slot : plan.slots()) {
-            float score = score(slot, ship.hull());
-            if (score > bestScore) {
+            float score = score(slot, ship);
+            if (ship.mayJoin(slot) && score > bestScore) {
                 bestSlot = slot;
                 bestScore = score;
             }
@@ -167,7 +171,11 @@ public final class NpcPlanSlotAssignment {
     }
 
     private void place(Ship ship, NpcPlanSlot slot) {
+        if (slot == null) {
+            placementsByShip.put(ship.id(), new Placement(ship.id(), null, null, 0f));
+            return;
+        }
         filledDpBySlot.merge(slot.id(), ship.deploymentPoints(), Float::sum);
-        placementsByShip.put(ship.id(), new Placement(ship.id(), slot.id(), score(slot, ship.hull())));
+        placementsByShip.put(ship.id(), new Placement(ship.id(), slot.id(), slot.shipBuildFor(ship.hull()).id(), score(slot, ship)));
     }
 }

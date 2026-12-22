@@ -20,6 +20,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.GameSpecs;
 import exiledsector.ExiledSector;
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
@@ -46,7 +47,10 @@ import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcBuildarounds;
+import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.npc.role.NpcRole;
@@ -93,6 +97,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
@@ -343,6 +348,8 @@ public final class NpcPaperFleets implements AutoCloseable {
         TestCsv.serve(game.settings(), NpcConvertedHangar.HULL_SIZE_COLUMN, NpcConvertedHangar.DATA_PATH,
                 NpcCohesionData.rows(NpcConvertedHangar.DATA_PATH));
         NpcConvertedHangar.load();
+        NpcShipBuilds.register(ProjectFiles.csvRows(NpcShipBuilds.DATA_PATH));
+        NpcBuildarounds.register(ProjectFiles.csvRows(NpcBuildarounds.DATA_PATH));
         NpcBuildPlans.register(ProjectFiles.csvRows(NpcBuildPlans.DATA_PATH));
         when(game.settings().getFloat("qualityPerDMod")).thenReturn(0.25f);
         for (String settingId : SERVED_GAME_SETTINGS) {
@@ -612,6 +619,18 @@ public final class NpcPaperFleets implements AutoCloseable {
         List<NpcElitePlan> plans = NpcElitePlans.all().stream().filter(plan -> plan.factionWeights().containsKey(factionId)).toList();
         serveElitePlans(false);
         return plans;
+    }
+
+    public List<NpcElitePlan> elitePlans() {
+        serveElitePlans(true);
+        List<NpcElitePlan> plans = NpcElitePlans.all();
+        serveElitePlans(false);
+        return plans;
+    }
+
+    public List<ShipHullSpecAPI> knownCombatHulls(String factionId) {
+        return new TreeSet<>(knownHullsByFaction.getOrDefault(factionId, Set.of())).stream().map(hullSpecsById::get).filter(Objects::nonNull)
+                .filter(allCombatHullSpecs::contains).toList();
     }
 
     public NpcElitePlan elitePlan(String elitePlanId) {
@@ -1002,7 +1021,7 @@ public final class NpcPaperFleets implements AutoCloseable {
         for (int index = 0; index < members.size(); index++) {
             RosterShip rosterShip = roster.ships().get(index);
             if (rosterShip.slotId() != null) {
-                NpcShipSlot.store(members.get(index).getVariant(), rosterShip.planId(), rosterShip.slotId());
+                NpcShipSlot.store(members.get(index).getVariant(), rosterShip.planId(), rosterShip.slotId(), null);
             }
         }
     }
@@ -1012,6 +1031,20 @@ public final class NpcPaperFleets implements AutoCloseable {
                 .map(candidate -> new StockShip(candidate.variantId(), candidate.hull().hullId(), candidate.hull().spec(),
                         data.hull(candidate.hull().hullId()).fleetPoints()))
                 .toList();
+    }
+
+    public List<WeaponSpecAPI> palette(String factionId) {
+        return new TreeSet<>(paletteByFaction.getOrDefault(factionId, Set.of())).stream().map(GameSpecs::weaponOrNull).filter(Objects::nonNull).toList();
+    }
+
+    public Set<String> knownWings(String factionId) {
+        return knownWingsByFaction.getOrDefault(factionId, Set.of());
+    }
+
+    public NpcBuildaroundFit.HullCheck buildaroundCheck(String factionId) {
+        List<WeaponSpecAPI> palette = palette(factionId);
+        Set<String> knownWingIds = knownWings(factionId);
+        return (buildaround, hullSpec) -> NpcBuildaroundFit.meets(buildaround, hullSpec, palette, knownWingIds);
     }
 
     public ShipHullSpecAPI hullSpec(String hullId) {

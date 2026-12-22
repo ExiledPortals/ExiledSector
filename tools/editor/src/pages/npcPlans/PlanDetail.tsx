@@ -1,11 +1,10 @@
 import { Button, Group, ScrollArea, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { useState } from 'react';
-import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
 import { ElitePlanWeapons } from './ElitePlanWeapons.tsx';
 import { FleetPanel, type FactionOption } from './FleetPanel.tsx';
-import { slotFacts, type BuildPlanFacts } from './model/facts.ts';
-import { issuesOf, type PlanIssue } from './model/planChecks.ts';
+import { slotBuilds, type BuildPlanFacts } from './model/facts.ts';
+import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
 import { factionName, planFactionsText, planName } from './model/planNames.ts';
 import { rollsForAnyFaction, type BuildPlan, type ElitePlan } from './model/plans.ts';
 import { DEFAULT_SEED, type ModdedContent, type SampleContent, type SampleSettings } from './model/sampleFleets.ts';
@@ -23,7 +22,7 @@ interface PlanDetailProps {
   elitePlan: ElitePlan | null;
   fleetTypes: readonly string[];
   issues: readonly PlanIssue[];
-  npcPlans: NpcPlanVocabulary;
+  context: PlanCheckContext;
   facts: BuildPlanFacts | null;
   factsNote: string | null;
   onBack: () => void;
@@ -33,7 +32,7 @@ function factsStatus(factions: readonly string[], facts: BuildPlanFacts | null, 
   if (factions.length === 0) {
     return 'The plan names no faction, so there are no hulls or weapons to list.';
   }
-  return facts ? 'No hull facts for this slot yet.' : (factsNote ?? 'Checking hulls and weapons...');
+  return facts ? 'No hull facts for this Ship Build yet.' : (factsNote ?? 'Checking hulls and weapons...');
 }
 
 function factionOptions(factions: readonly string[], facts: BuildPlanFacts | null, modded: ModdedContent | null): FactionOption[] {
@@ -45,7 +44,8 @@ function factionOptions(factions: readonly string[], facts: BuildPlanFacts | nul
   return options.map((option) => ((labelCounts.get(option.label) ?? 0) > 1 ? { ...option, label: `${option.label} (${option.value})` } : option));
 }
 
-export function PlanDetail({ plan, planIndex, factions, elitePlan, fleetTypes, issues, npcPlans, facts, factsNote, onBack }: PlanDetailProps) {
+export function PlanDetail({ plan, planIndex, factions, elitePlan, fleetTypes, issues, context, facts, factsNote, onBack }: PlanDetailProps) {
+  const { npcPlans } = context;
   const [settings, setSettings] = useState<SampleSettings>({
     content: 'vanilla',
     faction: factions[0] ?? '',
@@ -78,11 +78,11 @@ export function PlanDetail({ plan, planIndex, factions, elitePlan, fleetTypes, i
         <InlineWarnings problems={issuesOf(issues, null)} label="Plan" />
         <Group gap="md" align="flex-start" wrap="nowrap">
           <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-            <SlotBars plan={plan} issues={issues} npcPlans={npcPlans} facts={facts} />
+            <SlotBars plan={plan} issues={issues} npcPlans={npcPlans} shipBuilds={context.shipBuilds} facts={facts} />
           </Stack>
           <ElitePlanWeapons elitePlan={elitePlan} unknownWeapons={facts?.plans[plan.id]?.unknownWeapons ?? []} facts={facts} />
         </Group>
-        <FleetPanel plan={plan} factions={pickedFactions} fleetTypes={fleetTypes} npcPlans={npcPlans} settings={settings} onSettings={setSettings} />
+        <FleetPanel plan={plan} factions={pickedFactions} fleetTypes={fleetTypes} npcPlans={npcPlans} shipBuilds={context.shipBuilds} settings={settings} onSettings={setSettings} />
         <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="sm">
           {plan.slots.map((slot, slotIndex) => (
             <SlotCard
@@ -93,7 +93,9 @@ export function PlanDetail({ plan, planIndex, factions, elitePlan, fleetTypes, i
               showNote={!isFileNote(planIndex, slotIndex)}
               npcPlans={npcPlans}
               problems={issuesOf(issues, slotIndex)}
-              slotFacts={slotFacts(facts, plan.id, slot.slot)}
+              builds={slotBuilds(slot, context.shipBuilds)}
+              buildaround={context.buildarounds.get(slot.buildaround) ?? null}
+              skillTypeNames={context.skillTypeNames}
               facts={facts}
               factsStatus={factsStatus(factions, facts, factsNote)}
               settings={settings}

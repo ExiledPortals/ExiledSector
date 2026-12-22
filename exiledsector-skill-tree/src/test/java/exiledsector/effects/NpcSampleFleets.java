@@ -1,8 +1,11 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
+import exiledsector.GameSpecs;
 import exiledsector.ProjectFiles;
+import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.Seeds;
 import exiledsector.npc.combat.PaperShip;
 import exiledsector.npc.combat.PaperWeapon;
@@ -20,6 +23,13 @@ import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcShipBuilds;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
+import exiledsector.skills.npc.plan.NpcBuildaround;
+import exiledsector.skills.npc.plan.NpcBuildaroundFit;
+import exiledsector.skills.npc.plan.NpcBuildarounds;
+import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
+import exiledsector.skills.npc.weapon.NpcWeaponRule;
 import exiledsector.skills.npc.plan.NpcPlanSlotAssignment;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import org.json.JSONArray;
@@ -34,6 +44,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
@@ -122,7 +133,7 @@ public final class NpcSampleFleets implements AutoCloseable {
         NpcPaperFleets.PipelineFleet plain = fleets.pipeline(request.factionId(), request.seed(), withLevel(request, NpcPaperFleets.Build.rolledLikeTheGame()),
                 withMemberIds(roster, request.memberIdPrefix("plain")));
         NpcPlanReport.ThemeAsk ask = elitePlan == null ? null : NpcPlanReport.ThemeAsk.of(elitePlan);
-        List<NpcPlanSlot> slotsOfElite = elite.ships().stream().map(ship -> elite.ordnanceByShip().get(ship.name()).plan().slot()).toList();
+        List<NpcSlotBuild> slotsOfElite = elite.ships().stream().map(ship -> elite.ordnanceByShip().get(ship.name()).plan().slot()).toList();
         return new JSONObject().put("elitePlanId", elite.elitePlanId() == null ? JSONObject.NULL : elite.elitePlanId())
                 .put("elite", fleetJson(elite, ask, slotsOfElite)).put("plain", fleetJson(plain, ask, slotsOfElite));
     }
@@ -138,12 +149,16 @@ public final class NpcSampleFleets implements AutoCloseable {
             throw new IllegalArgumentException(request.planId() + " has no slot " + slotId);
         }
         Map<String, List<NpcPaperFleets.StockShip>> fittingVariantsByHull = new TreeMap<>();
+        Set<String> turnedAwayHullIds = new HashSet<>();
+        NpcBuildaroundFit.HullCheck hullCheck = fleets.buildaroundCheck(request.factionId());
         for (NpcPaperFleets.StockShip stockShip : fleets.stockShips(request.factionId())) {
-            if (slot.admits(NpcPlanHull.of(stockShip.hullSpec()))) {
+            if (NpcEliteFleets.slotTakes(slot, stockShip.hullSpec(), hullCheck)) {
                 fittingVariantsByHull.computeIfAbsent(stockShip.hullId(), hullId -> new ArrayList<>()).add(stockShip);
+            } else if (slot.admits(NpcPlanHull.of(stockShip.hullSpec()))) {
+                turnedAwayHullIds.add(stockShip.hullId());
             }
         }
-        JSONObject examples = new JSONObject().put("fittingHulls", fittingVariantsByHull.size());
+        JSONObject examples = new JSONObject().put("fittingHulls", fittingVariantsByHull.size()).put("turnedAwayHulls", turnedAwayHullIds.size());
         if (fittingVariantsByHull.isEmpty()) {
             return examples.put("ships", new JSONArray());
         }
@@ -167,6 +182,9 @@ public final class NpcSampleFleets implements AutoCloseable {
     }
 
     private static NpcBuildPlan plan(String planId) throws Exception {
+        WormholeAnchorDefinitions.register(ProjectFiles.csvRows(WormholeAnchorDefinitions.DATA_PATH));
+        NpcShipBuilds.register(ProjectFiles.csvRows(NpcShipBuilds.DATA_PATH));
+        NpcBuildarounds.register(ProjectFiles.csvRows(NpcBuildarounds.DATA_PATH));
         NpcBuildPlans.register(ProjectFiles.csvRows(NpcBuildPlans.DATA_PATH));
         NpcBuildPlan plan = NpcBuildPlans.byId(planId);
         if (plan == null) {
@@ -185,7 +203,7 @@ public final class NpcSampleFleets implements AutoCloseable {
     }
 
 
-    private JSONObject fleetJson(NpcPaperFleets.PipelineFleet fleet, NpcPlanReport.ThemeAsk ask, List<NpcPlanSlot> slotsOfOurs) throws JSONException {
+    private JSONObject fleetJson(NpcPaperFleets.PipelineFleet fleet, NpcPlanReport.ThemeAsk ask, List<NpcSlotBuild> slotsOfOurs) throws JSONException {
         NpcPlanReport.FleetCohesion cohesion = NpcPlanReport.FleetCohesion.of(fleet, ask);
         Map<NpcWeaponFamily, Float> dpByGroup = new EnumMap<>(NpcWeaponFamily.class);
         JSONArray ships = new JSONArray();
@@ -207,7 +225,7 @@ public final class NpcSampleFleets implements AutoCloseable {
                 .put("dpByGroup", dpByGroupJson).put("ships", ships);
     }
 
-    private JSONObject shipJson(PaperShip ship, NpcPaperFleets.ShipOrdnance ordnance, NpcPlanSlot slot) throws JSONException {
+    private JSONObject shipJson(PaperShip ship, NpcPaperFleets.ShipOrdnance ordnance, NpcSlotBuild slot) throws JSONException {
         ShipHullSpecAPI hullSpec = fleets.hullSpec(ship.hullId());
         NpcPlanFacts facts = ordnance.plan();
         NpcWeaponFamily dominant = facts.plan().dominant();
@@ -235,8 +253,10 @@ public final class NpcSampleFleets implements AutoCloseable {
                 .put("tagSpill", finite(facts.tagSpill()))
                 .put("rangeCoherence", finite(facts.rangeCoherence()))
                 .put("officerFit", finite(facts.officerFit()))
-                .put("slot", slot == null ? JSONObject.NULL : slot.id())
-                .put("slotScore", slot == null ? 0d : rounded(NpcPlanSlotAssignment.score(slot, NpcPlanHull.of(hullSpec))))
+                .put("slot", slot == null ? JSONObject.NULL : slot.slotId())
+                .put("build", slot == null ? JSONObject.NULL : slot.buildId())
+                .put("buildaround", buildaroundJson(slot, hullSpec, facts))
+                .put("slotScore", slot == null ? 0d : rounded(NpcPlanSlotAssignment.score(slot.slot(), NpcPlanHull.of(hullSpec))))
                 .put("matchesSlot", slot != null && dominant == slot.mainGroup());
         putModName(shipJson, modIdsByHull.get(ship.hullId()));
         if (facts.weapons().stream().anyMatch(weapon -> scriptedModWeapon(weapon.id()))) {
@@ -282,6 +302,35 @@ public final class NpcSampleFleets implements AutoCloseable {
             wingsJson.put(new JSONObject().put("id", wingId).put("name", names.wingName(wingId)));
         }
         return wingsJson;
+    }
+
+    private static Object buildaroundJson(NpcSlotBuild slot, ShipHullSpecAPI hullSpec, NpcPlanFacts facts) throws JSONException {
+        NpcBuildaround buildaround = slot == null ? null : slot.buildaround();
+        if (buildaround == null) {
+            return JSONObject.NULL;
+        }
+        Set<String> takenTypeIds = new HashSet<>();
+        facts.nodes().forEach(node -> takenTypeIds.add(node.typeId()));
+        JSONArray missingNodes = new JSONArray();
+        for (String typeId : NpcBuildaroundFit.requiredTypeIds(buildaround, hullSpec)) {
+            if (!takenTypeIds.contains(typeId)) {
+                SkillType type = SkillTree.getType(typeId);
+                missingNodes.put(new JSONObject().put("id", typeId).put("name", type == null ? typeId : type.getDisplayName()));
+            }
+        }
+        JSONArray missingWings = new JSONArray();
+        buildaround.wingIds().stream().filter(wingId -> !facts.wingIds().contains(wingId)).forEach(missingWings::put);
+        List<WeaponSpecAPI> fitted = facts.weapons().stream().map(weapon -> GameSpecs.weaponOrNull(weapon.id())).filter(Objects::nonNull).toList();
+        JSONArray weaponRules = new JSONArray();
+        boolean rulesMet = true;
+        for (NpcWeaponRule rule : buildaround.weaponRules().rules()) {
+            boolean ruleMet = rule.metBy(fitted);
+            rulesMet &= ruleMet;
+            weaponRules.put(new JSONObject().put("rule", rule.text()).put("share", rounded(rule.shareIn(fitted))).put("met", ruleMet));
+        }
+        boolean met = missingNodes.length() == 0 && missingWings.length() == 0 && rulesMet;
+        return new JSONObject().put("id", buildaround.id()).put("met", met).put("missingNodes", missingNodes).put("missingWings", missingWings)
+                .put("weaponRules", weaponRules);
     }
 
     private static JSONArray nodesJson(List<NpcPlanFacts.NodeLine> nodes) throws JSONException {

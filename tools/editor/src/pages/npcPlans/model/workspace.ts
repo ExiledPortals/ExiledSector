@@ -1,29 +1,39 @@
 import type { DataFiles } from '../../../api/client.ts';
 import type { Vocabulary } from '../../../api/vocabulary.ts';
 import { compareText } from '../../../shared/arrays.ts';
-import { csvCell, parseCsvTable } from '../../../shared/csv.ts';
+import { csvCell, parseCsvTable, type CsvRecords } from '../../../shared/csv.ts';
 import type { PlanCheckContext } from './planChecks.ts';
 import {
   BUILD_PLANS_RESOURCE,
+  BUILDAROUNDS_RESOURCE,
   ELITE_PLANS_RESOURCE,
   JOBS_RESOURCE,
   namedFactionIds,
+  parseBuildaroundsCsv,
   parseBuildPlansCsv,
   parseElitePlansCsv,
+  parseShipBuildsCsv,
   ROLES_RESOURCE,
   rollsForAnyFaction,
+  SHIP_BUILDS_RESOURCE,
+  type Buildaround,
   type BuildPlansModel,
   type ElitePlan,
+  type ShipBuild,
 } from './plans.ts';
 
-export const NPC_PLANS_RESOURCES = [BUILD_PLANS_RESOURCE, ROLES_RESOURCE, JOBS_RESOURCE, ELITE_PLANS_RESOURCE];
+export const SKILL_TYPES_RESOURCE = 'types';
+export const NPC_PLANS_RESOURCES = [BUILD_PLANS_RESOURCE, SHIP_BUILDS_RESOURCE, BUILDAROUNDS_RESOURCE, ROLES_RESOURCE, JOBS_RESOURCE, ELITE_PLANS_RESOURCE, SKILL_TYPES_RESOURCE];
 export const VANILLA_FLEET_TYPES = ['patrolSmall', 'patrolMedium', 'patrolLarge', 'taskForce', 'raider', 'inspectionFleet'];
 
 export interface NpcPlansModel {
   plansFile: BuildPlansModel;
+  shipBuildsFile: CsvRecords<ShipBuild>;
+  buildaroundsFile: CsvRecords<Buildaround>;
   roleIds: string[];
   jobIds: string[];
   elitePlans: ElitePlan[];
+  skillTypeNames: Map<string, string>;
 }
 
 function idColumn(text: string, column: string): string[] {
@@ -31,17 +41,35 @@ function idColumn(text: string, column: string): string[] {
   return table.rows.map((cells) => csvCell(table, cells, column).trim()).filter((id) => id !== '');
 }
 
+export function skillTypeNamesOf(typesText: string): Map<string, string> {
+  const types = (JSON.parse(typesText) as { skillTypes?: { id?: unknown; name?: unknown }[] }).skillTypes ?? [];
+  return new Map(types.filter((type) => typeof type.id === 'string').map((type) => [String(type.id), typeof type.name === 'string' ? type.name : String(type.id)]));
+}
+
 export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
   return {
     plansFile: parseBuildPlansCsv(files[BUILD_PLANS_RESOURCE].content),
+    shipBuildsFile: parseShipBuildsCsv(files[SHIP_BUILDS_RESOURCE].content),
+    buildaroundsFile: parseBuildaroundsCsv(files[BUILDAROUNDS_RESOURCE].content),
     roleIds: idColumn(files[ROLES_RESOURCE].content, 'role'),
     jobIds: idColumn(files[JOBS_RESOURCE].content, 'job'),
     elitePlans: parseElitePlansCsv(files[ELITE_PLANS_RESOURCE].content),
+    skillTypeNames: skillTypeNamesOf(files[SKILL_TYPES_RESOURCE].content),
   };
 }
 
 export function shipThemeTagIds(vocabulary: Vocabulary): string[] {
   return [...vocabulary.themeTagInfo.values()].filter((tag) => tag.scopes.includes('ship')).map((tag) => tag.id);
+}
+
+function byFirstId<Row extends { id: string }>(rows: readonly Row[]): Map<string, Row> {
+  const byId = new Map<string, Row>();
+  for (const row of rows) {
+    if (row.id !== '' && !byId.has(row.id)) {
+      byId.set(row.id, row);
+    }
+  }
+  return byId;
 }
 
 export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary): PlanCheckContext {
@@ -51,6 +79,9 @@ export function planCheckContext(model: NpcPlansModel, vocabulary: Vocabulary): 
     roleIds: new Set(model.roleIds),
     jobIds: new Set(model.jobIds),
     elitePlans: new Map(model.elitePlans.map((plan) => [plan.id, plan])),
+    shipBuilds: byFirstId(model.shipBuildsFile.records),
+    buildarounds: byFirstId(model.buildaroundsFile.records),
+    skillTypeNames: model.skillTypeNames,
   };
 }
 

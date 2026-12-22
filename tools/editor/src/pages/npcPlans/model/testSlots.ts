@@ -1,10 +1,20 @@
-import type { PlanSlot } from './plans.ts';
+import type { Buildaround, PlanSlot, ShipBuild } from './plans.ts';
 
 const BLANK_SLOT: PlanSlot = {
   cells: [],
   slot: 'test',
-  hulls: '',
   share: '',
+  builds: '',
+  treeFocus: '',
+  officerSkills: '',
+  buildaround: '',
+  note: '',
+};
+
+const BLANK_SHIP_BUILD: ShipBuild = {
+  cells: [],
+  id: 'test_build',
+  hulls: '',
   main: 'ballistic',
   complement: '',
   range: 'mid',
@@ -15,11 +25,30 @@ const BLANK_SLOT: PlanSlot = {
   finisher: '',
   treeFocus: '',
   officerSkills: '',
-  safetyOverrides: '',
-  convertedHangar: '',
   note: '',
+};
+
+const BLANK_BUILDAROUND: Buildaround = {
+  cells: [],
+  id: 'test_buildaround',
+  nodes: '',
+  wings: '',
+  personality: '',
+  weapons: '',
+  lean: '',
+  treeFocus: '',
+  note: '',
+
 };
 
 export function blankSlot(fields: Partial<PlanSlot>): PlanSlot {
   return { ...BLANK_SLOT, ...fields };
+}
+
+export function blankShipBuild(fields: Partial<ShipBuild>): ShipBuild {
+  return { ...BLANK_SHIP_BUILD, ...fields };
+}
+
+export function blankBuildaround(fields: Partial<Buildaround>): Buildaround {
+  return { ...BLANK_BUILDAROUND, ...fields };
 }

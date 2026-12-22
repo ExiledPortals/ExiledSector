@@ -5,7 +5,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcJobGap;
@@ -39,7 +39,7 @@ final class NpcFocusLean implements NpcPaletteBias {
         FleetMemberAPI member = shipToFit.member();
         NpcHullFrame hullFrame = NpcHullFrame.of(member, ShipProfile.of(member));
         NpcBuildIdentity stockFocus = NpcBuildIdentity.focusOf(NpcWeaponShare.of(template), hullFrame);
-        NpcPlanSlot slot = shipToFit.slot();
+        NpcSlotBuild slot = shipToFit.slot();
         Set<NpcWeaponFamily> focusFamilies = slot == null ? stockFocus.focusFamilies() : slot.focusFamilies(stockFocus);
         if (focusFamilies.isEmpty()) {
             return null;

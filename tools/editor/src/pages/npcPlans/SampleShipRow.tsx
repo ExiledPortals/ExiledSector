@@ -1,14 +1,17 @@
 import { Anchor, Badge, Group, Paper, Stack, Text, Tooltip } from '@mantine/core';
 import { Fragment, useState } from 'react';
+import { buildaroundName } from './model/buildarounds.ts';
 import { gameHullSizeName, groupNoun, humanise, tagNoun } from './model/planNames.ts';
 import {
   bigNodes,
+  buildaroundShortfall,
   gearEntryText,
   measureText,
   shipWeapons,
   shipWings,
   smallNodeCounts,
   type GearLine,
+  type SampleBuildaround,
   type SampleContent,
   type SampleShip,
 } from './model/sampleFleets.ts';
@@ -64,11 +67,19 @@ function GearList({ label, lines }: { label: string; lines: readonly GearLine[] 
   );
 }
 
-function FitBadge({ ship, slotMain }: { ship: SampleShip; slotMain: string }) {
+function FitBadge({ ship, wantedMain }: { ship: SampleShip; wantedMain: string }) {
   const fightsWith = ship.mainGroup === null ? 'no main group' : groupNoun(ship.mainGroup);
   return (
-    <Badge size="sm" variant="light" tt="none" color={ship.matchesSlot ? groupColour(slotMain) : 'orange'}>
-      {ship.matchesSlot ? `fights with ${fightsWith}` : `fights with ${fightsWith}, slot wants ${groupNoun(slotMain)}`}
+    <Badge size="sm" variant="light" tt="none" color={ship.matchesSlot ? groupColour(wantedMain) : 'orange'}>
+      {ship.matchesSlot ? `fights with ${fightsWith}` : `fights with ${fightsWith}, slot wants ${groupNoun(wantedMain)}`}
+    </Badge>
+  );
+}
+
+function BuildaroundBadge({ buildaround }: { buildaround: SampleBuildaround }) {
+  return (
+    <Badge size="sm" variant="outline" tt="none" color={buildaround.met ? 'teal' : 'orange'} title={buildaround.id} aria-label={`Buildaround ${buildaround.id}`}>
+      {buildaroundName(buildaround.id)} {buildaround.met ? 'met' : 'not met'}
     </Badge>
   );
 }
@@ -105,13 +116,17 @@ function TreeLine({ ship }: { ship: SampleShip }) {
 
 interface SampleShipRowProps {
   ship: SampleShip;
-  slotMain: string | null;
+  wantedMain: string | null;
   content: SampleContent;
 }
 
-export function SampleShipRow({ ship, slotMain, content }: SampleShipRowProps) {
+export function SampleShipRow({ ship, wantedMain, content }: SampleShipRowProps) {
   const weapons = shipWeapons(ship);
-  const roleJob = [ship.role ? `${humanise(ship.role).toLowerCase()} role` : '', ship.job ? `${humanise(ship.job).toLowerCase()} job` : ''].filter((part) => part !== '');
+  const roleJob = [
+    ship.build ? `Ship Build ${ship.build}` : '',
+    ship.role ? `${humanise(ship.role).toLowerCase()} role` : '',
+    ship.job ? `${humanise(ship.job).toLowerCase()} job` : '',
+  ].filter((part) => part !== '');
   return (
     <Paper withBorder p={6} aria-label={`Ship ${ship.name}`} display="flex" style={{ gap: 'var(--mantine-spacing-xs)', alignItems: 'flex-start' }}>
       {ship.picture ? <ShipPicture picture={ship.picture} content={content} shipName={ship.name} hullName={ship.hullName} wingNames={Object.fromEntries(ship.wings.map((wing) => [wing.id, wing.name]))} /> : null}
@@ -123,7 +138,8 @@ export function SampleShipRow({ ship, slotMain, content }: SampleShipRowProps) {
           <Text size="xs" c="dimmed">
             {gameHullSizeName(ship.hullSize)}, {ship.dp} DP{roleJob.length > 0 ? `, ${roleJob.join(', ')}` : ''}
           </Text>
-          {slotMain === null ? null : <FitBadge ship={ship} slotMain={slotMain} />}
+          {wantedMain === null ? null : <FitBadge ship={ship} wantedMain={wantedMain} />}
+          {ship.buildaround ? <BuildaroundBadge buildaround={ship.buildaround} /> : null}
           {ship.safetyOverrides ? (
             <Badge size="sm" variant="outline" color="red" tt="none">
               Safety Overrides
@@ -142,6 +158,7 @@ export function SampleShipRow({ ship, slotMain, content }: SampleShipRowProps) {
             </Tooltip>
           ) : null}
         </Group>
+        <Line label="Buildaround">{ship.buildaround && !ship.buildaround.met ? buildaroundShortfall(ship.buildaround) : ''}</Line>
         <GearList label="Weapons" lines={weapons.main} />
         <GearList label="PD" lines={weapons.pointDefense} />
         <GearList label="Wings" lines={shipWings(ship)} />

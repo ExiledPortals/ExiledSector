@@ -24,12 +24,25 @@ class NpcShipSlotTest {
     void aStoredSlotIsReadBackFromTheVariantAndStoringAgainReplacesIt() {
         ShipVariantAPI variant = TestVariant.create();
 
-        NpcShipSlot.store(variant, NpcTestPlans.GAZE, "beam_anchor");
-        NpcShipSlot.store(variant, NpcTestPlans.GAZE, "line_holder");
+        NpcShipSlot.store(variant, NpcTestPlans.GAZE, "beam_anchor", null);
+        NpcShipSlot.store(variant, NpcTestPlans.GAZE, "line_holder", null);
 
-        assertEquals("line_holder", NpcShipSlot.of(variant).id());
+        assertEquals("line_holder", NpcShipSlot.of(variant).slotId());
+        assertEquals("ballistic_brawler", NpcShipSlot.of(variant).buildId());
         assertEquals(NpcTestPlans.GAZE, NpcShipSlot.planIdOf(variant));
         assertEquals(1, variant.getTags().stream().filter(tag -> tag.startsWith(NpcShipSlot.TAG_PREFIX)).count());
+    }
+
+    @Test
+    void theStoredShipBuildIsReadBackAndAnUnknownOneFallsBackToTheSlotsBuildForTheHull() {
+        ShipVariantAPI stored = TestVariant.create();
+        ShipVariantAPI renamedBuild = TestVariant.create();
+        NpcShipSlot.store(stored, NpcTestPlans.GAZE, "beam_anchor", "beam_artillery");
+        NpcShipSlot.store(renamedBuild, NpcTestPlans.GAZE, "beam_anchor", "removed_build");
+
+        assertEquals("beam_artillery", NpcShipSlot.of(stored).buildId());
+        assertEquals("beam_artillery", NpcShipSlot.of(renamedBuild).buildId());
+        assertEquals(NpcTestPlans.GAZE, NpcShipSlot.planIdOf(stored));
     }
 
     @Test
@@ -37,8 +50,8 @@ class NpcShipSlotTest {
         ShipVariantAPI untagged = TestVariant.create();
         ShipVariantAPI goneSlot = TestVariant.create();
         ShipVariantAPI gonePlan = TestVariant.create();
-        NpcShipSlot.store(goneSlot, NpcTestPlans.GAZE, "removed_slot");
-        NpcShipSlot.store(gonePlan, "removed_plan", "beam_anchor");
+        NpcShipSlot.store(goneSlot, NpcTestPlans.GAZE, "removed_slot", null);
+        NpcShipSlot.store(gonePlan, "removed_plan", "beam_anchor", null);
 
         assertNull(NpcShipSlot.of(untagged));
         assertNull(NpcShipSlot.planIdOf(untagged));
@@ -49,7 +62,7 @@ class NpcShipSlotTest {
     @Test
     void clearingTakesTheSlotTagOffAndLeavesOtherTags() {
         ShipVariantAPI variant = TestVariant.variant().tags("other_tag").build();
-        NpcShipSlot.store(variant, NpcTestPlans.GAZE, "beam_anchor");
+        NpcShipSlot.store(variant, NpcTestPlans.GAZE, "beam_anchor", null);
 
         NpcShipSlot.clear(variant);
 

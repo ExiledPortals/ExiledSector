@@ -4,7 +4,8 @@ import { useState } from 'react';
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
 import { slotBounds } from './model/makeup.ts';
 import { groupNoun, joinWords, slotName } from './model/planNames.ts';
-import type { BuildPlan } from './model/plans.ts';
+import { slotBuilds } from './model/facts.ts';
+import type { BuildPlan, ShipBuild } from './model/plans.ts';
 import {
   DEFAULT_FLEET_POINTS,
   fetchSampleFleet,
@@ -13,12 +14,13 @@ import {
   measureText,
   rerolledSeed,
   shipsBySlot,
+  wantedMainGroup,
   type SampleContent,
   type SampleFleet,
   type SampleFleetResult,
   type SampleSettings,
 } from './model/sampleFleets.ts';
-import { shareRangeText } from './model/slotText.ts';
+import { shareRangeText, slotMainGroup } from './model/slotText.ts';
 import { SampleShipRow } from './SampleShipRow.tsx';
 import { ShareBar } from './SlotBars.tsx';
 import { groupColour } from './slotDisplay.ts';
@@ -118,9 +120,14 @@ interface FleetBySlotProps {
   fleet: SampleFleet;
   content: SampleContent;
   npcPlans: NpcPlanVocabulary;
+  shipBuilds: ReadonlyMap<string, ShipBuild>;
 }
 
-function FleetBySlot({ plan, fleet, content, npcPlans }: FleetBySlotProps) {
+function mainGroupsText(builds: readonly ShipBuild[]): string {
+  return joinWords([...new Set(builds.map((build) => groupNoun(build.main)))], 'or');
+}
+
+function FleetBySlot({ plan, fleet, content, npcPlans, shipBuilds }: FleetBySlotProps) {
   const totalDp = fleetDp(fleet);
   const bounds = slotBounds(plan.slots, npcPlans.restShare);
   const groups = shipsBySlot(
@@ -131,21 +138,22 @@ function FleetBySlot({ plan, fleet, content, npcPlans }: FleetBySlotProps) {
     <Stack gap="xs">
       {groups.map((group, slotIndex) => {
         const slot = plan.slots[slotIndex];
+        const builds = slotBuilds(slot, shipBuilds);
         const share = totalDp > 0 ? group.dp / totalDp : 0;
         const planned = bounds[slotIndex];
         return (
           <Stack key={group.slotId} gap={4} aria-label={`Fleet slot ${group.slotId}`}>
-            <ShareBar colour={groupColour(slot.main)} solid={share} light={0} label={`Fleet ${group.slotId}`}>
+            <ShareBar colour={groupColour(slotMainGroup(builds))} solid={share} light={0} label={`Fleet ${group.slotId}`}>
               <Text size="sm" aria-label={`Fleet ${group.slotId} bar text`}>
                 <Text span inherit fw={700}>
                   {slotName(slot, slotIndex)}, {shareRangeText(share, share)}
                 </Text>
                 {planned ? ` of DP, plan ${shareRangeText(planned.min, planned.max)}` : ' of DP'}: {group.ships.length} {group.ships.length === 1 ? 'ship' : 'ships'}
-                {group.ships.length > 0 ? `, ${group.matching} fight with ${groupNoun(slot.main)}` : ''}
+                {group.ships.length > 0 && builds.length > 0 ? `, ${group.matching} fight with ${mainGroupsText(builds)}` : ''}
               </Text>
             </ShareBar>
             {group.ships.map((ship) => (
-              <SampleShipRow key={ship.name} ship={ship} slotMain={slot.main} content={content} />
+              <SampleShipRow key={ship.name} ship={ship} wantedMain={wantedMainGroup(ship, builds)} content={content} />
             ))}
           </Stack>
         );
@@ -159,11 +167,12 @@ interface FleetPanelProps {
   factions: readonly FactionOption[];
   fleetTypes: readonly string[];
   npcPlans: NpcPlanVocabulary;
+  shipBuilds: ReadonlyMap<string, ShipBuild>;
   settings: SampleSettings;
   onSettings: (settings: SampleSettings) => void;
 }
 
-export function FleetPanel({ plan, factions, fleetTypes, npcPlans, settings, onSettings }: FleetPanelProps) {
+export function FleetPanel({ plan, factions, fleetTypes, npcPlans, shipBuilds, settings, onSettings }: FleetPanelProps) {
   const [fleetPoints, setFleetPoints] = useState(DEFAULT_FLEET_POINTS);
   const [fleetView, setFleetView] = useState(ELITE);
   const [fleet, runFleet] = useSampleRequest<SampleFleetResult>();
@@ -221,7 +230,7 @@ export function FleetPanel({ plan, factions, fleetTypes, npcPlans, settings, onS
               <SegmentedControl size="xs" w="fit-content" aria-label="Fleet shown" data={FLEET_VIEWS} value={fleetView} onChange={setFleetView} />
             </Tooltip>
             <FleetSummary fleet={shownFleet} planned={fleet.result.elitePlanId !== null} />
-            <FleetBySlot plan={plan} fleet={shownFleet} content={fleet.result.content} npcPlans={npcPlans} />
+            <FleetBySlot plan={plan} fleet={shownFleet} content={fleet.result.content} npcPlans={npcPlans} shipBuilds={shipBuilds} />
           </>
         ) : null}
       </Stack>

@@ -1,29 +1,35 @@
 import { Button, Group, Loader, Stack, Text } from '@mantine/core';
 import { IconDice5 } from '@tabler/icons-react';
 import { useState } from 'react';
-import { fetchSlotExamples, rerolledSeed, type SampleSettings, type SlotExamplesResult } from './model/sampleFleets.ts';
-import type { PlanSlot } from './model/plans.ts';
+import { fetchSlotExamples, rerolledSeed, wantedMainGroup, type SampleSettings, type SlotExamplesResult } from './model/sampleFleets.ts';
+import type { PlanSlot, ShipBuild } from './model/plans.ts';
 import { SampleShipRow } from './SampleShipRow.tsx';
 import { useSampleRequest } from './useSampleRequest.ts';
 
 interface SlotExamplesProps {
   planId: string;
   slot: PlanSlot;
+  builds: readonly ShipBuild[];
   settings: SampleSettings;
   onSettings: (settings: SampleSettings) => void;
 }
 
-export function SlotExamples({ planId, slot, settings, onSettings }: SlotExamplesProps) {
+function hullCountText(result: SlotExamplesResult, hasBuildaround: boolean): string {
+  const fitting = `${result.fittingHulls} ${result.fittingHulls === 1 ? 'hull fits' : 'hulls fit'}`;
+  return hasBuildaround ? `${fitting}, ${result.turnedAwayHulls} turned away by the buildaround` : fitting;
+}
+
+export function SlotExamples({ planId, slot, builds, settings, onSettings }: SlotExamplesProps) {
   const [examples, runExamples] = useSampleRequest<SlotExamplesResult>();
   const [builtSeed, setBuiltSeed] = useState(settings.seed);
-  const build = (exampleSettings: SampleSettings) => {
+  const buildExamples = (exampleSettings: SampleSettings) => {
     setBuiltSeed(exampleSettings.seed);
     runExamples(() => fetchSlotExamples(planId, slot.slot, exampleSettings));
   };
   const reroll = () => {
     const rerolled = { ...settings, seed: rerolledSeed(settings.seed) };
     onSettings(rerolled);
-    build(rerolled);
+    buildExamples(rerolled);
   };
   return (
     <Stack gap={4} aria-label={`${slot.slot} examples`}>
@@ -31,7 +37,7 @@ export function SlotExamples({ planId, slot, settings, onSettings }: SlotExample
         <Text size="xs" fw={700}>
           Examples
         </Text>
-        <Button size="compact-xs" variant="light" onClick={() => build(settings)} disabled={settings.faction === ''} aria-label={`Build ${slot.slot} examples`}>
+        <Button size="compact-xs" variant="light" onClick={() => buildExamples(settings)} disabled={settings.faction === ''} aria-label={`Build ${slot.slot} examples`}>
           Build
         </Button>
         <Button
@@ -46,7 +52,7 @@ export function SlotExamples({ planId, slot, settings, onSettings }: SlotExample
         </Button>
         {examples.status === 'done' ? (
           <Text size="xs" c="dimmed">
-            {examples.result.fittingHulls} {examples.result.fittingHulls === 1 ? 'hull fits' : 'hulls fit'}, seed {builtSeed}
+            {hullCountText(examples.result, slot.buildaround !== '')}, seed {builtSeed}
           </Text>
         ) : null}
       </Group>
@@ -64,7 +70,9 @@ export function SlotExamples({ planId, slot, settings, onSettings }: SlotExample
         </Text>
       ) : null}
       {examples.status === 'done'
-        ? examples.result.ships.map((ship) => <SampleShipRow key={ship.name} ship={ship} slotMain={slot.main} content={examples.result.content} />)
+        ? examples.result.ships.map((ship) => (
+            <SampleShipRow key={ship.name} ship={ship} wantedMain={wantedMainGroup(ship, builds)} content={examples.result.content} />
+          ))
         : null}
     </Stack>
   );

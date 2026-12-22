@@ -31,7 +31,8 @@ import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.officer.NpcOfficers;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcBuildaroundFit;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
 import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
@@ -407,9 +408,15 @@ public final class NpcFleetLeveller {
             }
             volumeGrantIds = volumeGrantPicks.keptIn(shipData::isFleetGranted);
             NpcVolumeGrants.detach(shipData, volumeGrantPicks.nodeIds());
-            NpcIntegratedNodes.mark(shipData, NpcIntegratedNodes.count(member, fleetContext.rolledAverageSMods(), random),
-                    treeBuild.integrationPriority(), random);
-            NpcStationSubsystem.grant(shipData, member, fleetContext.fleetMemory(), random);
+            int integrations = NpcIntegratedNodes.count(member, fleetContext.rolledAverageSMods(), random);
+            NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+            if (slotBuild != null) {
+                List<String> integratedTypeIds = slotBuild.integratedTypeIds(member.getHullSpec());
+                integrations = Math.max(integrations, NpcIntegratedNodes.ofTypes(shipData, integratedTypeIds));
+            }
+            NpcIntegratedNodes.mark(shipData, integrations, treeBuild.integrationPriority(), random);
+            NpcStationSubsystem.grant(shipData, member, fleetContext.fleetMemory(), random,
+                    slotBuild == null || slotBuild.buildaround() == null ? List.of() : slotBuild.buildaround().nodeTypeIds());
             record = NpcTreeTag.encode(shipData, treeBuild.roleId());
         }
 
@@ -444,11 +451,14 @@ public final class NpcFleetLeveller {
 
     private static NpcBuildRequest requestFor(FleetMemberAPI member, String jobId, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext,
                                               Random random) {
-        if (!NpcShipSelector.isCandidate(member) || !NpcShipSelector.isChosen(member, random, NpcElite.otherShipChance(fleetContext.eliteShare()))) {
+        NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+        boolean buildaroundShip = slotBuild != null && slotBuild.buildaround() != null;
+        if (!NpcShipSelector.isCandidate(member)
+                || !NpcShipSelector.isChosen(member, random, NpcElite.otherShipChance(fleetContext.eliteShare())) && !buildaroundShip) {
             return null;
         }
         float chartTreeShare = fleetContext.chartTreeShare();
-        if (memberChartLevels != null && chartTreeShare < 1f && random.nextFloat() >= chartTreeShare) {
+        if (memberChartLevels != null && chartTreeShare < 1f && random.nextFloat() >= chartTreeShare && !buildaroundShip) {
             return null;
         }
         NpcLevelLimit levelLimit = fleetContext.levelLimit();
@@ -457,6 +467,9 @@ public final class NpcFleetLeveller {
                 : levelLimit.nodeCount(levelLimit.isFixed() ? levelLimit.rollFixed(random)
                         : NpcTreeSize.roll(fleetContext.playerShipPowers(), NpcElite.treeSizeRange(fleetContext.eliteShare()), random),
                         maxNodes, member.isFlagship());
+        if (buildaroundShip) {
+            nodeCount = Math.max(nodeCount, Math.min(maxNodes, NpcBuildaroundFit.nodesNeeded(slotBuild.buildaround(), member.getHullSpec())));
+        }
         if (nodeCount <= 0 && memberChartLevels == null && MasterSchematic.required()) {
             return null;
         }
@@ -473,8 +486,8 @@ public final class NpcFleetLeveller {
         if (!fleetContext.chartFocus().isEmpty()) {
             focusSources.add(fleetContext.chartFocus());
         }
-        NpcPlanSlot slot = NpcShipSlot.of(member);
-        Map<String, Float> fleetFocus = slot != null ? slot.treeFocus() : NpcElitePlanRecord.treeFocusOf(fleetContext.fleetMemory());
+        NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+        Map<String, Float> fleetFocus = slotBuild != null ? slotBuild.treeFocus() : NpcElitePlanRecord.treeFocusOf(fleetContext.fleetMemory());
         if (!fleetFocus.isEmpty()) {
             focusSources.add(fleetFocus);
         }
@@ -486,7 +499,12 @@ public final class NpcFleetLeveller {
                 .withHullFrame(NpcHullFrame.of(member, shipProfile))
                 .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), fleetContext.buildQuality())
                 .withEliteModifiers(NpcEliteShips.of(fleetContext.fleetMemory(), member.getId()));
-        return slot == null ? request : request.withSlotDecidingSafetyOverrides();
+        if (slotBuild == null) {
+            return request;
+        }
+        NpcBuildRequest slotRequest = request.withSlotDecidingSafetyOverrides()
+                .withRequiredNodes(slotBuild.requiredTypeIds(member.getHullSpec()), slotBuild.integratedTypeIds(member.getHullSpec()));
+        return slotBuild.personalityId() == null ? slotRequest : slotRequest.withPersonality(slotBuild.personalityId());
     }
 
     record FleetSeeds(MemoryAPI fleetMemory, String chartSeed, String prefix, boolean storedFleetSeed) {
@@ -613,7 +631,7 @@ public final class NpcFleetLeveller {
         return automated ? Personalities.RECKLESS : NpcPersonalities.forAggression(factionAggression, random);
     }
 
-    static String designType(ShipHullSpecAPI hullSpec) {
+    public static String designType(ShipHullSpecAPI hullSpec) {
         if (hullSpec == null) {
             return null;
         }

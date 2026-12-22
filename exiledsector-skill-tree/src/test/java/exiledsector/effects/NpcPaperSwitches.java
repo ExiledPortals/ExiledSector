@@ -13,7 +13,7 @@ import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.splash.NpcKindredWeapons;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponRange;
@@ -114,7 +114,7 @@ final class NpcPaperSwitches implements AutoCloseable {
                 member.updateStats();
                 range = NpcWeaponRange.fromHullModsOf(member.getStats(), member.getVariant());
             }
-            NpcPlanSlot slot = NpcShipSlot.of(member);
+            NpcSlotBuild slot = NpcShipSlot.of(member);
             NpcArmamentRules.ShipFacts ship = NpcArmamentRules.ShipFacts.of(member);
             NpcArmamentRules rules = slot == null ? NpcArmamentRules.of(focusFamilies, jobId, range, ship)
                     : NpcArmamentRules.forSlot(focusFamilies, damageMixOff ? slot.armament().withoutDamageNeeds() : slot.armament(), range, ship);

@@ -30,7 +30,6 @@ public final class NpcElitePlans {
     static final String WEAPON_BIAS_COLUMN = "weapon_bias";
     static final String TREE_FOCUS_COLUMN = "tree_focus";
     static final String OFFICER_SKILLS_COLUMN = "officer_skills";
-    static final String SAFETY_OVERRIDES_COLUMN = "safety_overrides";
     private static final Logger LOG = Logger.getLogger(NpcElitePlans.class);
     private static final CsvTable<List<NpcElitePlan>> PLANS = new CsvTable<>(DATA_PATH, PLAN_COLUMN, LOG, List.of(), NpcElitePlans::parseTable);
 
@@ -69,7 +68,7 @@ public final class NpcElitePlans {
             plans.add(new NpcElitePlan(planId, factionWeights, volumeWeights, weaponWeights(csv, row, planId),
                     csv.weights(row, ROLES_COLUMN, planId, roleIds),
                     csv.weights(row, WEAPON_BIAS_COLUMN, planId, weaponBiasTags), treeFocus(csv, row, planId),
-                    csv.weights(row, OFFICER_SKILLS_COLUMN, planId, null), csv.flag(row, SAFETY_OVERRIDES_COLUMN, false, planId)));
+                    csv.weights(row, OFFICER_SKILLS_COLUMN, planId, null)));
         });
         return List.copyOf(plans);
     }

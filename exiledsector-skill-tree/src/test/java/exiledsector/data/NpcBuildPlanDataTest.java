@@ -3,6 +3,8 @@ package exiledsector.data;
 import exiledsector.TestCsv;
 import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcBuildarounds;
+import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 import exiledsector.skills.npc.elitefleet.NpcElitePlans;
@@ -37,15 +39,18 @@ class NpcBuildPlanDataTest {
             NpcJobs.load();
             NpcElitePlans.load();
         }
-        loadProblems = NpcBuildPlans.register(csvRows(NpcBuildPlans.DATA_PATH));
+        loadProblems = new ArrayList<>();
+        loadProblems.addAll(NpcShipBuilds.register(csvRows(NpcShipBuilds.DATA_PATH)));
+        loadProblems.addAll(NpcBuildarounds.register(csvRows(NpcBuildarounds.DATA_PATH)));
+        loadProblems.addAll(NpcBuildPlans.register(csvRows(NpcBuildPlans.DATA_PATH)));
     }
 
     @Test
-    void everyPlanRowLoadsWithKnownRolesJobsGroupsTagsAndSkills() throws Exception {
+    void everyShipBuildBuildaroundAndPlanRowLoadsWithKnownRolesJobsGroupsTagsAndSkills() throws Exception {
         JSONArray rows = csvRows(NpcBuildPlans.DATA_PATH);
         int loadedSlots = NpcBuildPlans.all().stream().mapToInt(plan -> plan.slots().size()).sum();
 
-        assertEquals(List.of(), loadProblems, NpcBuildPlans.DATA_PATH + " has rows the loader rejects or values it drops");
+        assertEquals(List.of(), loadProblems, "the Ship Builds, buildarounds or build plans have rows the loaders reject or values they drop");
         assertEquals(rows.length(), loadedSlots);
     }
 

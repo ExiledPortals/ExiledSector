@@ -44,6 +44,9 @@ final class NpcBuildContext {
     private final List<NpcBuildStep> steps = new ArrayList<>();
     private final Set<String> rejectedNodeIds = new HashSet<>();
     private final Map<SkillType, Boolean> neverTakenByType = new IdentityHashMap<>();
+    private final Set<String> requiredTypeIds;
+    private final Set<String> integratedTypeIds;
+    private final Set<String> openedVolumes = new HashSet<>();
     private final Map<SkillType, Boolean> eliteLeanByType = new IdentityHashMap<>();
     private NpcBuildIdentity identity;
     private NpcIdentityShares identityShares;
@@ -58,6 +61,8 @@ final class NpcBuildContext {
         this.profile = request.profile();
         this.weaponShare = request.weaponShare();
         this.lockedTypes = request.lockedTypes();
+        this.requiredTypeIds = Set.copyOf(request.requiredTypeIds());
+        this.integratedTypeIds = Set.copyOf(request.integratedTypeIds());
         this.random = random;
         this.momentum = NpcMomentum.over(topology);
         this.affinityValue = new NpcAffinityValue(profile.hullSize());
@@ -218,7 +223,18 @@ final class NpcBuildContext {
         safetyOverridesDecision = safetyOverrides;
     }
 
+    Set<String> requiredTypeIds() {
+        return requiredTypeIds;
+    }
+
+    boolean mustIntegrate(SkillType effectiveType) {
+        return effectiveType != null && integratedTypeIds.contains(effectiveType.getId());
+    }
+
     boolean neverTaken(SkillType type) {
+        if (requiredTypeIds.contains(type.getId())) {
+            return false;
+        }
         boolean bannedSafetyOverrides = NpcSafetyOverrides.isSafetyOverrides(type)
                 && (!safetyOverridesPossible || Boolean.FALSE.equals(safetyOverridesDecision));
         if (bannedSafetyOverrides || Boolean.TRUE.equals(safetyOverridesDecision) && NpcTargetingCore.isTargetingCore(type)
@@ -239,6 +255,14 @@ final class NpcBuildContext {
             }
         }
         return false;
+    }
+
+    boolean opensVolume(String volume) {
+        return volume != null && openedVolumes.contains(volume);
+    }
+
+    void openVolume(String volume) {
+        openedVolumes.add(volume);
     }
 
     boolean isLockedWormhole(SkillType type) {

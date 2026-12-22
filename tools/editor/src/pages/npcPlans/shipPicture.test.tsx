@@ -95,6 +95,8 @@ describe('ship picture', () => {
       dp: 22,
       role: null,
       job: null,
+      build: null,
+      buildaround: null,
       safetyOverrides: false,
       convertedHangar: false,
       weapons: [],
@@ -114,11 +116,11 @@ describe('ship picture', () => {
       slotScore: 1,
       matchesSlot: true,
     };
-    renderWithProviders(<SampleShipRow ship={ship} slotMain={null} content="vanilla" />);
+    renderWithProviders(<SampleShipRow ship={ship} wantedMain={null} content="vanilla" />);
     expect(queryLabelled('Picture of eagle#4')).toBeNull();
     cleanup();
 
-    renderWithProviders(<SampleShipRow ship={{ ...ship, picture: PICTURE }} slotMain={null} content="vanilla" />);
+    renderWithProviders(<SampleShipRow ship={{ ...ship, picture: PICTURE }} wantedMain={null} content="vanilla" />);
     expect(within(getLabelled('Ship eagle#4')).getByAltText('Broadsword')).toBeTruthy();
     expect(getLabelled('Picture of eagle#4')).toBeTruthy();
   });

@@ -52,7 +52,7 @@ class NpcPlanWeaponsTest {
     }
 
     private static NpcElitePlan planWeighing(Map<String, Float> weaponWeights) {
-        return new NpcElitePlan("plan", Map.of(), Map.of(), weaponWeights, Map.of(), Map.of(), Map.of(), Map.of(), false);
+        return new NpcElitePlan("plan", Map.of(), Map.of(), weaponWeights, Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     private static NpcElitePlan everyTestWeapon() {

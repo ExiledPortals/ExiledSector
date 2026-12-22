@@ -35,7 +35,7 @@ public final class NpcArmamentRules {
     public static final NpcArmamentRules NONE = new NpcArmamentRules(Set.of(), null, NpcWeaponRange.UNMODIFIED, ShipFacts.GUNSHIP, null);
     private static final float TOLERANCE = 0.001f;
 
-    public enum Rule { RANGE_SPREAD, DAMAGE_MIX, MAIN_FAMILY }
+    public enum Rule { RANGE_SPREAD, DAMAGE_MIX, MAIN_FAMILY, BUILDAROUND }
 
     public record ShipFacts(boolean frigate, boolean carriesWings, boolean bombersCrackArmour) {
 
@@ -172,7 +172,8 @@ public final class NpcArmamentRules {
         WeaponFacts facts = factsByWeapon.get(weapon);
         if (facts == null) {
             NpcWeaponFamily family = weapon == null ? null : NpcWeaponProfiles.familyOf(weapon.getWeaponId());
-            boolean offSlot = slotArmament != null && weapon != null && !isPointDefense(weapon) && !slotArmament.admits(family);
+            boolean offSlot = slotArmament != null && weapon != null && !isPointDefense(weapon) && !slotArmament.admits(family)
+                    && !slotArmament.weaponRules().wants(weapon);
             facts = new WeaponFacts(isAntiShip(weapon), weapon != null && focusFamilies.contains(family), offSlot, coveredAxesOf(weapon),
                     weapon == null ? 0f : NpcWeaponShare.mountWeight(weapon.getSize()), weapon == null ? 0f : range.of(weapon));
             if (this != NONE) {
@@ -238,8 +239,12 @@ public final class NpcArmamentRules {
         return offSlotWeight;
     }
 
+    public NpcWeaponRules weaponRules() {
+        return slotArmament == null ? NpcWeaponRules.NONE : slotArmament.weaponRules();
+    }
+
     public boolean keepsSlotGroups(Collection<WeaponSpecAPI> before, Collection<WeaponSpecAPI> after) {
-        return slotArmament == null || offSlotWeight(after) <= offSlotWeight(before) + TOLERANCE;
+        return slotArmament == null || offSlotWeight(after) <= offSlotWeight(before) + TOLERANCE && slotArmament.weaponRules().keeps(before, after);
     }
 
     private float weightedRange(Collection<WeaponSpecAPI> fitted, boolean focusOnly) {
@@ -352,6 +357,9 @@ public final class NpcArmamentRules {
         }
         if (focusShare(fitted) < MAIN_FAMILY_MOUNT_SHARE - TOLERANCE) {
             broken.add(Rule.MAIN_FAMILY);
+        }
+        if (!weaponRules().metBy(fitted)) {
+            broken.add(Rule.BUILDAROUND);
         }
         return broken;
     }

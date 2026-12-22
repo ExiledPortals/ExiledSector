@@ -13,7 +13,12 @@ import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.TestCsv;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.TestTrees;
+import exiledsector.skills.npc.identity.NpcSafetyOverrides;
+import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.weapon.NpcJobs;
@@ -309,11 +314,16 @@ class NpcFleetInflaterTest {
     }
 
     @Test
-    void aPlannedFleetsShipTakesItsSlotsRoleJobAndSafetyOverridesAndKeepsTheSlotOnItsFit() throws Exception {
+    void aPlannedFleetsShipTakesItsShipBuildsRoleAndJobAndItsBuildaroundsSafetyOverridesAndKeepsTheSlotOnItsFit() throws Exception {
         TestCsv.serve(game.settings(), NpcJobs.JOB_COLUMN, NpcJobs.DATA_PATH, new JSONArray("[{\"job\": \"line\", \"burst\": \"0.25\"}]"));
         NpcJobs.load();
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"planned_line\", \"slot\": \"brawlers\", \"share\": \"rest\","
-                + " \"main\": \"ballistic\", \"range\": \"close\", \"role\": \"brawler\", \"job\": \"line\", \"safety_overrides\": \"1\"}]"));
+        TestTrees.root("root_1", "Root");
+        TestTrees.node("safety_overrides_1", TestTrees.registered(TestTrees.type(NpcSafetyOverrides.TYPE_ID, SkillTier.KEYSTONE).build()), "root_1");
+        NpcShipBuilds.register(new JSONArray("[{\"build\": \"brawler\", \"main\": \"ballistic\", \"range\": \"close\", \"role\": \"brawler\","
+                + " \"job\": \"line\"}]"));
+        NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"overrides\", \"nodes\": \"safety_overrides\"}]"));
+        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"planned_line\", \"slot\": \"brawlers\", \"share\": \"rest\", \"builds\": \"brawler\","
+                + " \"buildaround\": \"overrides\"}]"));
         ShipHullSpecAPI hull = mirroredHull();
         FleetMemberAPI member = member("m1", template(hull));
         CampaignFleetAPI fleet = TestFleet.fleet().faction("planned").members(member).build();
@@ -325,7 +335,8 @@ class NpcFleetInflaterTest {
         assertEquals("brawler", NpcFitRoles.stored(fleet.getMemoryWithoutUpdate(), member));
         assertEquals(NpcShipJobs.LINE, NpcShipJobs.stored(fleet.getMemoryWithoutUpdate(), member));
         assertTrue(inflater.fitOf("m1").safetyOverrides);
-        assertEquals("brawlers", NpcShipSlot.of(member).id());
+        assertEquals("brawlers", NpcShipSlot.of(member).slotId());
+        assertEquals("brawler", NpcShipSlot.of(member).buildId());
         assertEquals("planned_line", NpcShipSlot.planIdOf(member.getVariant()));
     }
 

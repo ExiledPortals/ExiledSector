@@ -17,6 +17,7 @@ import exiledsector.skills.npc.faction.NpcFactionVolumes;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanSlot;
 import exiledsector.skills.npc.plan.NpcPlanSlotAssignment;
@@ -91,17 +92,18 @@ public final class NpcEliteFleets {
         String factionVolume = NpcFactionVolumes.volumeFor(factionId);
         boolean automated = NpcLevelCaps.isAutomatedFaction(factionId);
         List<ShipHullSpecAPI> knownHulls = knownCombatHulls(faction);
+        NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(faction);
         Map<NpcElitePlan, Float> weightByPlan = new LinkedHashMap<>();
         for (NpcElitePlan plan : NpcElitePlans.all()) {
             float weight = plan.weightFor(factionId, factionVolume, automated);
-            if (weight > 0f && knowsHullsFor(plan, knownHulls)) {
+            if (weight > 0f && knowsHullsFor(plan, knownHulls, hullCheck)) {
                 weightByPlan.put(plan, weight);
             }
         }
         return WeightedPick.pick(weightByPlan, random);
     }
 
-    public static boolean knowsHullsFor(NpcElitePlan plan, List<ShipHullSpecAPI> knownHulls) {
+    public static boolean knowsHullsFor(NpcElitePlan plan, List<ShipHullSpecAPI> knownHulls, NpcBuildaroundFit.HullCheck hullCheck) {
         NpcBuildPlan buildPlan = NpcBuildPlans.byId(plan.id());
         if (buildPlan == null) {
             return true;
@@ -109,11 +111,15 @@ public final class NpcEliteFleets {
         Map<String, NpcPlanSlotAssignment.SlotBounds> boundsBySlot = NpcPlanSlotAssignment.boundsOf(buildPlan);
         for (NpcPlanSlot slot : buildPlan.slots()) {
             if (boundsBySlot.get(slot.id()).min() > 0f && knownHulls.stream()
-                    .noneMatch(hullSpec -> slot.admits(NpcPlanHull.of(hullSpec)))) {
+                    .noneMatch(hullSpec -> slotTakes(slot, hullSpec, hullCheck))) {
                 return false;
             }
         }
         return true;
+    }
+
+    public static boolean slotTakes(NpcPlanSlot slot, ShipHullSpecAPI hullSpec, NpcBuildaroundFit.HullCheck hullCheck) {
+        return slot.admits(NpcPlanHull.of(hullSpec)) && (slot.buildaround() == null || hullCheck.meets(slot.buildaround(), hullSpec));
     }
 
     static List<ShipHullSpecAPI> knownCombatHulls(FactionAPI faction) {

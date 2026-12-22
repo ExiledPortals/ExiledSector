@@ -1,29 +1,38 @@
-import { csvCell, parseCsvTable, serializeCsvRecords, splitList, type CsvColumn, type CsvTable } from '../../../shared/csv.ts';
+import { csvCell, parseCsvRecords, parseCsvTable, serializeCsvRecords, splitList, type CsvColumn, type CsvRecord, type CsvRecords, type CsvTable } from '../../../shared/csv.ts';
 
 export const BUILD_PLANS_RESOURCE = 'npc-build-plans';
+export const SHIP_BUILDS_RESOURCE = 'npc-ship-builds';
+export const BUILDAROUNDS_RESOURCE = 'npc-buildarounds';
 export const ROLES_RESOURCE = 'npc-roles';
 export const JOBS_RESOURCE = 'npc-jobs';
 export const ELITE_PLANS_RESOURCE = 'npc-elite-plans';
 export const ANY_FACTION = 'any';
+export const WEAPON_BIAS_TAGS = [
+  'long_range',
+  'short_range',
+  'point_defense',
+  'anti_fighter',
+  'strike',
+  'burst',
+  'sustain',
+  'shield_pressure',
+  'armour_cracking',
+  'disable',
+  'ballistic',
+  'energy',
+  'beam',
+  'missile',
+];
 const WEIGHT_SEPARATOR = ':';
 
 export interface PlanSlot {
   cells: string[];
   slot: string;
-  hulls: string;
   share: string;
-  main: string;
-  complement: string;
-  range: string;
-  role: string;
-  job: string;
-  pressure: string;
-  spike: string;
-  finisher: string;
+  builds: string;
   treeFocus: string;
   officerSkills: string;
-  safetyOverrides: string;
-  convertedHangar: string;
+  buildaround: string;
   note: string;
 }
 
@@ -41,6 +50,31 @@ export interface BuildPlansModel {
   plans: BuildPlan[];
 }
 
+export interface ShipBuild extends CsvRecord {
+  hulls: string;
+  main: string;
+  complement: string;
+  range: string;
+  role: string;
+  job: string;
+  pressure: string;
+  spike: string;
+  finisher: string;
+  treeFocus: string;
+  officerSkills: string;
+  note: string;
+}
+
+export interface Buildaround extends CsvRecord {
+  nodes: string;
+  wings: string;
+  personality: string;
+  weapons: string;
+  lean: string;
+  treeFocus: string;
+  note: string;
+}
+
 export interface WeightedEntry {
   id: string;
   weight: string;
@@ -55,16 +89,24 @@ export interface ElitePlan {
   weaponBias: WeightedEntry[];
   treeFocus: WeightedEntry[];
   officerSkills: WeightedEntry[];
-  safetyOverrides: string;
 }
 
-type ElitePlanRow = Record<keyof Omit<ElitePlan, 'safetyOverrides'>, string> & { safetyOverrides: string; note: string };
+type ElitePlanRow = Record<keyof ElitePlan, string> & { note: string };
 
 export const PLAN_COLUMNS: readonly CsvColumn<PlanRow>[] = [
   { column: 'plan', field: 'id' },
   { column: 'slot', field: 'slot' },
-  { column: 'hulls', field: 'hulls' },
   { column: 'share', field: 'share' },
+  { column: 'builds', field: 'builds' },
+  { column: 'tree_focus', field: 'treeFocus' },
+  { column: 'officer_skills', field: 'officerSkills' },
+  { column: 'buildaround', field: 'buildaround' },
+  { column: 'note', field: 'note' },
+];
+
+export const SHIP_BUILD_COLUMNS: readonly CsvColumn<ShipBuild>[] = [
+  { column: 'build', field: 'id' },
+  { column: 'hulls', field: 'hulls' },
   { column: 'main', field: 'main' },
   { column: 'complement', field: 'complement' },
   { column: 'range', field: 'range' },
@@ -75,8 +117,17 @@ export const PLAN_COLUMNS: readonly CsvColumn<PlanRow>[] = [
   { column: 'finisher', field: 'finisher' },
   { column: 'tree_focus', field: 'treeFocus' },
   { column: 'officer_skills', field: 'officerSkills' },
-  { column: 'safety_overrides', field: 'safetyOverrides' },
-  { column: 'converted_hangar', field: 'convertedHangar' },
+  { column: 'note', field: 'note' },
+];
+
+export const BUILDAROUND_COLUMNS: readonly CsvColumn<Buildaround>[] = [
+  { column: 'buildaround', field: 'id' },
+  { column: 'nodes', field: 'nodes' },
+  { column: 'wings', field: 'wings' },
+  { column: 'personality', field: 'personality' },
+  { column: 'weapons', field: 'weapons' },
+  { column: 'lean', field: 'lean' },
+  { column: 'tree_focus', field: 'treeFocus' },
   { column: 'note', field: 'note' },
 ];
 
@@ -102,6 +153,26 @@ export function serializeBuildPlansCsv(model: BuildPlansModel): string {
   return serializeCsvRecords(model.table, rows, PLAN_COLUMNS);
 }
 
+export function parseShipBuildsCsv(text: string): CsvRecords<ShipBuild> {
+  return parseCsvRecords(text, SHIP_BUILD_COLUMNS);
+}
+
+export function serializeShipBuildsCsv(model: CsvRecords<ShipBuild>): string {
+  return serializeCsvRecords(model.table, model.records, SHIP_BUILD_COLUMNS);
+}
+
+export function parseBuildaroundsCsv(text: string): CsvRecords<Buildaround> {
+  return parseCsvRecords(text, BUILDAROUND_COLUMNS);
+}
+
+export function serializeBuildaroundsCsv(model: CsvRecords<Buildaround>): string {
+  return serializeCsvRecords(model.table, model.records, BUILDAROUND_COLUMNS);
+}
+
+export function slotBuildIds(slot: PlanSlot): string[] {
+  return splitList(slot.builds);
+}
+
 export function parseWeights(text: string): WeightedEntry[] {
   return splitList(text).map((entry) => {
     const separator = entry.indexOf(WEIGHT_SEPARATOR);
@@ -118,7 +189,6 @@ export const ELITE_PLAN_COLUMNS: readonly CsvColumn<ElitePlanRow>[] = [
   { column: 'weapon_bias', field: 'weaponBias' },
   { column: 'tree_focus', field: 'treeFocus' },
   { column: 'officer_skills', field: 'officerSkills' },
-  { column: 'safety_overrides', field: 'safetyOverrides' },
   { column: 'note', field: 'note' },
 ];
 
@@ -137,7 +207,6 @@ export function parseElitePlansCsv(text: string): ElitePlan[] {
         weaponBias: parseWeights(row.weaponBias),
         treeFocus: parseWeights(row.treeFocus),
         officerSkills: parseWeights(row.officerSkills),
-        safetyOverrides: row.safetyOverrides,
       });
     }
   }

@@ -1,6 +1,6 @@
 # NPC build plans
 
-Status: steps 1, 2, 4 to 8 and 10 are built and step 3 partly; step 9 is open. Follows `npc_fleet_pipeline.md` and changes how its steps 1 to 3 choose a ship's direction.
+Status: steps 1, 2, 4 to 8, 10 and 11 are built and step 3 partly; step 9 is open. Follows `npc_fleet_pipeline.md` and changes how its steps 1 to 3 choose a ship's direction.
 
 A levelled elite fleet should read as one game plan, and every ship in it should follow one build plan of its own. Meeting a Lion's Guard gaze battery should mean meeting beam ships: capital anchors with long beams, short-range High Intensity Laser ships on Safety Overrides, graviton escorts with missile spike. A Persean coalition carrier fleet should be carriers swarming with Pilums, bombers and strikecraft, held up by strong-shield line holders with point defense. A Luddic bulwark should be ballistic monstrosities like the Invictus behind armoured ballistic escorts. Within a ship, its plan decides the weapon groups it mounts, the range it fights at, the tree nodes it takes and its officer's skills, so they all amplify the same weapons.
 
@@ -31,20 +31,20 @@ Per ship, dedication to one weapon group is 67 to 97% against the twin's 67 to 8
 - Some plans name no weapon group (luddic_faithful_bulwark, pirate_raider_pack), so only their line holder roles count.
 - Missile racks make many small hulls missile-led, which pulls pirate_straggler_hunt's realisation under the twin's.
 
-## Elite plans and plan slots
+## Elite plans, slots, Ship Builds and buildarounds
 
 An elite plan is a short list of plan slots plus the fleet-wide parts of the elite fleet's identity. Each slot is a kind of ship the fleet wants:
 
-- which hulls may take it (hull sizes and the hull facts it needs: weapon slot capacity for its main group, fighter bays, a shield, phase);
 - its share of the fleet's DP, as a range;
-- its main weapon group and its complement groups;
-- its range band;
-- its role and job;
-- its damage needs: what counts as its pressure, its spike and its finisher;
-- its tree focus tags and officer skills;
-- its Safety Overrides and Converted Hangar chances, where they apply.
+- the Ship Builds it draws from, each ship taking the one that suits its hull best;
+- extra tree focus tags and officer skills on top of the Ship Build's;
+- optionally a buildaround every ship in the slot must meet.
 
-The weapon groups are the cohesion report's: beam, non-beam energy, ballistic, missile, strikecraft. A slot's complement is what it may mount beside its main group, such as missiles for spike on a beam ship.
+A Ship Build is a reusable kind of ship, independent of plan and faction: which hulls may take it (hull sizes and the hull facts it needs: weapon slot capacity for its main group, fighter bays, a shield, phase), its main weapon group and complement groups, its range band, its role and job, its damage needs (what counts as its pressure, its spike and its finisher), and its tree focus and officer skills. Several slots and plans share one Ship Build.
+
+A buildaround is a named rule set, shared by any number of slots: the tree nodes every ship takes before anything else, the fighter wings it carries, the captain personality, and the weapon ordnance shares it must reach. Its rules are hard for the whole slot. A hull that can't meet them never joins the slot and goes to another one, and a plan only rolls for a faction with a hull able to meet the buildaround of every slot with a minimum share. Safety Overrides and Converted Hangar come only from a buildaround that requires them.
+
+The weapon groups are the cohesion report's: beam, non-beam energy, ballistic, missile, strikecraft. A Ship Build's complement is what it may mount beside its main group, such as missiles for spike on a beam ship.
 
 An elite plan never changes which hulls a fleet has. The fleet keeps exactly the hulls its faction rolled, and the plan only hands them out to its slots. An elite fleet's identity and power come from its weapons, its trees, its officers, its elite ships and the uncapped build quality.
 
@@ -62,8 +62,9 @@ An elite plan never changes which hulls a fleet has. The fleet keeps exactly the
 | weapon_bias | weapon tags the palette leans to for ships without a slot |
 | tree_focus | the commander's and unslotted ships' tree focus |
 | officer_skills | the commander's skills |
-| safety_overrides | whether brawlers may take Safety Overrides |
 | note | free text |
+
+The old `safety_overrides` column is gone: nothing read it once slots took Safety Overrides from their buildaround.
 
 `data/config/exiledSector/npc_build_plans.csv`, one row per slot:
 
@@ -71,8 +72,19 @@ An elite plan never changes which hulls a fleet has. The fleet keeps exactly the
 |---|---|
 | plan | elite plan id |
 | slot | slot id, unique within the plan |
-| hulls | hull sizes, and needs such as `bays`, `shield`, `phase`, `energy_slots` or `ballistic_slots` |
-| share | DP share range, such as `0.3-0.5` |
+| share | DP share range, such as `0.3-0.5`, or `rest` |
+| builds | the Ship Builds the slot draws from |
+| tree_focus | theme tags and NPC tags with weights, added to the Ship Build's |
+| officer_skills | skills with weights, added to the Ship Build's |
+| buildaround | a buildaround id, blank for none |
+| note | free text |
+
+`data/config/exiledSector/npc_ship_builds.csv`, one row per Ship Build:
+
+| Column | Holds |
+|---|---|
+| build | Ship Build id |
+| hulls | hull sizes, and needs such as `bays`, `shield`, `phase`, `energy_slots` or `ballistic_slots`, each ruled out with `no_` |
 | main | main weapon group |
 | complement | complement groups |
 | range | close, mid or long |
@@ -83,11 +95,24 @@ An elite plan never changes which hulls a fleet has. The fleet keeps exactly the
 | finisher | the groups that count as armour cracking, or none |
 | tree_focus | theme tags and NPC tags with weights |
 | officer_skills | skills with weights |
-| safety_overrides | chance, for slots built around it |
-| converted_hangar | chance, for carrier slots built around it |
 | note | free text |
 
-Weapon weights may add weapons a faction doesn't know, but never Superweapons Arsenal content: an added weapon passes the same stops as a splash (`NpcSplashStops`), stays within the fleet's splash tier cap, and a fleet whose splashes are forbidden adds nothing. The shipped weights name vanilla weapons only. The editor round-trips both files, and `ModEditorDataTest` pins their loaders.
+`data/config/exiledSector/npc_buildarounds.csv`, one row per buildaround:
+
+| Column | Holds |
+|---|---|
+| buildaround | buildaround id |
+| nodes | node types every ship takes first, any number of them. Brackets set conditions: hull sizes (`escort_package (destroyer, cruiser)`), `if eligible` (required only on hulls that can take the node, never turning the others away) and `integrated` (the ship also integrates it) |
+| wings | fighter wings every ship carries, each in at least one bay |
+| personality | the captain personality of every ship, officers included |
+| weapons | ordnance shares as `property>=share` or `property<=share`; properties joined with `+` must all match and `(a\|b)` needs any one |
+| lean | weapon_bias tags with weights the palette leans to, without a share |
+| tree_focus | theme tags and NPC tags with weights, added to the Ship Build's and the slot's |
+| note | free text; the first row documents the syntax |
+
+Weapon rule properties are the weapon groups (ballistic, energy, non_beam_energy, beam, missile and non_beam), the range bands (close, mid, long), the damage types (kinetic, high_explosive, fragmentation, energy_damage; energy alone is the weapon group) and the weapon axes (burst, sustain, shield_pressure, armour_cracking, disable, point_defense, range, strike).
+
+Weapon weights may add weapons a faction doesn't know, but never Superweapons Arsenal content: an added weapon passes the same stops as a splash (`NpcSplashStops`), stays within the fleet's splash tier cap, and a fleet whose splashes are forbidden adds nothing. The shipped weights name vanilla weapons only. The editor round-trips all four files, and `ModEditorDataTest` pins their loaders.
 
 ## Who is elite
 
@@ -107,22 +132,24 @@ A fleet that isn't elite has no plan and no slots. Its hulls, weapons and wings 
 ## How an elite fleet gets its plan
 
 1. At spawn, after the doctrine, pick the elite plan as above and store it with the fleet's seed.
-2. When the fleet inflates, score every hull in the fleet against every slot from fixed hull facts the pipeline already reads (`NpcHullFrame`, `NpcWeaponFamily.slotWeightIn`, `ShipProfile`, bays, shield and phase facts). A hull that can't mount enough of a slot's main group scores zero there.
+2. When the fleet inflates, score every hull in the fleet against every slot's Ship Builds from fixed hull facts the pipeline already reads (`NpcHullFrame`, `NpcWeaponFamily.slotWeightIn`, `ShipProfile`, bays, shield and phase facts). A hull that can't mount enough of a build's main group scores zero there, and a hull that can't meet the slot's buildaround (`NpcBuildaroundFit`) never joins the slot, not even as overflow.
 3. Fill each slot up to its minimum share, best-scoring hulls first by DP. Then hand out the rest by score, within each slot's maximum share. A hull that fits no slot takes the plan's line holder slot.
-4. Store the slot on the member as a variant tag, as the Converted Hangar decision is stored, so the inflater, tree, officers and audit read the same plan.
+4. Store the slot and Ship Build on the member as a variant tag (`exiledSector_npcPlanSlot:<plan>:<slot>:<build>`), as the Converted Hangar decision is stored, so the inflater, tree, officers and audit read the same plan.
 
 The assignment uses the fleet's seed and is deterministic.
 
 ## What the slot drives
 
-- Weapons: the slot's main group is the ship's focus family, replacing the stock variant's (`NpcWeaponStep.focusFamiliesOf`). A slot palette lean goes first in `NpcPaletteBiases`, ahead of the faction focus lean. Job gap fillers are limited to the slot's complement. The slot's range band feeds the range spread rule.
-- Damage needs: the armament rules read the slot's pressure, spike and finisher groups instead of the blanket rules. A beam slot counts sustained beam fire as its pressure. A ballistic brawler slot needs kinetic for pressure and HE for its finisher. A carrier slot counts its bombers. The phase flux budget and capacitors first on phase hulls stay.
-- Burst: the slot's spike groups carry the burst want, so a beam slot with missile spike values missile and Antimatter Blaster volleys.
-- Role and job: taken from the slot, so the tree's role focus and payoffs agree with the weapons.
-- Tree: the slot's `tree_focus` joins the faction focus. Nodes for groups the slot doesn't mount stay out, which the spill measure tracks.
-- Officers: masteries and skills from the slot's `officer_skills`.
-- Safety Overrides and Converted Hangar: rolled per slot where the slot names them, instead of per fleet.
-- Splashes: a splash keeps to the slot's main and complement groups.
+Everything below reads the ship's Ship Build within its slot.
+
+- Weapons: the build's main group is the ship's focus family, replacing the stock variant's (`NpcWeaponStep.focusFamiliesOf`). A slot palette lean goes first in `NpcPaletteBiases`, ahead of the faction focus lean. Job gap fillers are limited to the build's complement. The build's range band feeds the range spread rule.
+- Damage needs: the armament rules read the build's pressure, spike and finisher groups instead of the blanket rules. A beam build counts sustained beam fire as its pressure. A ballistic brawler build needs kinetic for pressure and HE for its finisher. A carrier build counts its bombers. The phase flux budget and capacitors first on phase hulls stay.
+- Burst: the build's spike groups carry the burst want, so a beam build with missile spike values missile and Antimatter Blaster volleys.
+- Role and job: taken from the build, so the tree's role focus and payoffs agree with the weapons.
+- Tree: the build's, slot's and buildaround's `tree_focus` join the faction focus. Nodes for groups the build doesn't mount stay out, which the spill measure tracks.
+- Officers: masteries and skills from the build's and slot's `officer_skills`.
+- Splashes: a splash keeps to the build's main and complement groups.
+- Buildaround: its required nodes come first in the tree (`NpcBuildaroundNodes`) and the ones marked integrated are integrated, its weapon shares join the armament rules and its lean the palette (`NpcBuildaroundLean`), its wings go into free bays (`NpcRequiredWings`), and its personality replaces the captain's. Safety Overrides and Converted Hangar come only from a buildaround that requires them.
 
 ## Plans for the three reference elite plans
 
@@ -176,6 +203,37 @@ One line per plan: its slots, main group first. Full rows go into the CSV and ge
 - omega_rift_incursion: phase and energy strikers, energy brawlers.
 - derelict_mothership_swarm: drone carriers, point defense line holders.
 
+## Buildarounds
+
+Each buildaround and the slots that follow it. Required nodes in order; a volume node comes through its volume's wormhole anchor.
+
+| Buildaround | Nodes | Other rules | Slots |
+|---|---|---|---|
+| lions_gaze_battery | Lion's Gaze, Additional Beam Splits | beam at least 50% | tritachyon_phase_ambush.phase_support, tritachyon_pulse_skirmish.beam_escort, diktat_gaze_battery.beam_anchor and graviton_escort |
+| scatter_overrides | Safety Overrides, High Scatter Amplifier | beam at least 50% | diktat_gaze_battery.hil_brawler |
+| safety_overrides_brawler | Safety Overrides | close at least 50% | hegemony_breacher_gunline.so_brawler and burst_skirmisher, tritachyon_pulse_skirmish.pulse_skirmisher, pirate_raider_pack.ballistic_brawler |
+| flux_overdrive | Flux Generator, Flux Overdrive | missile at most 20% | remnant_line_ordo.shield_anchor |
+| converted_hangar | Converted Hangar | | pirate_raider_pack.hangar_raider |
+| league_picket_line | League Picket Targeting, High Resolution Sensors | energy at least 50%, missile at most 15% | league_picket_line.sensor_escort |
+| shunted_armour_brick | Shield Shunt, Heavy Armor, Armored Weapon Mounts | close at least 50% | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
+| pd_escort_carrier | Defensive Targeting Array, Integrated Point Defense AI, Escort Package if eligible | Xyphos wing; point defense at least 30% | hegemony_siege_line.carrier_support, luddic_faithful_bulwark.carrier |
+| missile_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package | missile at least 40% | luddic_knight_lance.missile_support, luddic_faithful_bulwark.missile_support, pirate_raider_pack.missile_raider |
+| martyr_fireship | Ludd's Light, Safety Overrides, Auxiliary Fuel Tanks | reckless; ballistic at least 60%, close at least 50% | path_martyr_host.martyr_fireship |
+| bolt_coherer_gunline | Modular Bolt Coherer, Particle Accelerator, Refracting Projectiles | non-beam energy at least 60% | tritachyon_phase_ambush.shield_line, tritachyon_pulse_skirmish.energy_anchor |
+| ion_stormer | Ion Cascade | burst at least 20%; leans to disable weapons | tritachyon_pulse_skirmish.ion_skirmisher, remnant_hunter_fragment.emp_skirmisher |
+| living_storm | Ion Cascade, Ion Spill | burst at least 20%; leans to disable weapons | remnant_hunter_fragment.storm_skirmisher |
+| shield_ripper | Split Chamber | non-beam kinetic or energy damage at least 60%, missile HE at least 15% | pirate_straggler_hunt.fast_skirmisher (ballistic or energy skirmisher builds) |
+| navy_heartbeat | Navy Heartbeat, Augmented Drive Field, Fuel Additive, Militarized Subsystems if eligible, Adaptive Drive Field if eligible | ballistic at least 70%; tree focus ballistic and damage | hegemony_siege_line.artillery_anchor, luddic_knight_lance.ballistic_lancer |
+
+Rules shared by all of them:
+
+- Required nodes are the tree's first goals, ahead of every other goal, and they override the NPC tree's dislikes: a logistics node or a campaign-only node (Fuel Additive, Militarized Subsystems) is taken when required. Required logistics nodes stay within the logistics cap of 2, so an if-eligible one past it isn't required.
+- An if-eligible station subsystem (Adaptive Drive Field) is never taken in the tree: when the ship gets a research station subsystem, the required one takes the place of the rolled one.
+- Integrated required nodes are integrated first, and the ship's integration count rises to cover them. A node the fleet already grants can't be integrated.
+- Volume nodes come through the NPC wormhole anchor path, which ignores node gates, so Living Storm and Rift Beamer appear before the player has fought the Remnant or found Omega, as other NPC volume nodes already do.
+- Lion's Gaze split beams are drones and never roll Rift Harmonics, while a ship's own split helix beams each roll on their own.
+- A hull meets a buildaround when its nodes exist and are reachable within the node budget, the hull can take each required node, it has a free bay for each required wing, and its mounts can hold each minimum share from its faction's weapons.
+
 ## Editor page
 
 The editor's NPC plans page shows what each elite plan in `npc_elite_plans.csv` and `npc_build_plans.csv` produces, so a plan can be judged by its fleets rather than its numbers. It is read-only: plans are edited by hand in the CSV and the page reloads them.
@@ -186,7 +244,7 @@ One card per plan, named as the game names the fleet (the elite plan's fleet nam
 
 ### Plan detail
 
-The same bars at the top with the plan's weapon weights beside them, each weapon by name and weight; whether its factions know it, add it or keep it out shows on hover. Then the fleet generator, then one card per slot: short lines for what the bar leaves out (damage jobs, tree role and focus, officer skills, Safety Overrides and Converted Hangar chances), the slot's note cut to one line with the rest on hover (the first row's note documents the file and isn't shown), its fitting hulls as chips with their size, mount share and slots on hover, and its factions' known weapons and wings per group, counted when the list is long. Every id shows by its display name.
+The same bars at the top with the plan's weapon weights beside them, each weapon by name and weight; whether its factions know it, add it or keep it out shows on hover. Then the fleet generator, then one card per slot: short lines for what the bar leaves out (its Ship Builds, damage jobs, tree role and focus, officer skills, and its buildaround's required nodes with their conditions, wings, personality, weapon rules, lean and tree focus), the slot's note cut to one line with the rest on hover (the first row's note documents the file and isn't shown), its fitting hulls as chips with their size, mount share and slots on hover, and its factions' known weapons and wings per group, counted when the list is long. Every id shows by its display name.
 
 Checks shown as warnings:
 
@@ -194,15 +252,15 @@ Checks shown as warnings:
 - a slot's main group has no known weapon in the faction;
 - the minimum shares add up to more than 1, or the maximum shares to less;
 - a slot's damage jobs or tree focus name a group it doesn't mount;
-- unknown ids and bad values, weapon weights that aren't whole numbers or name no vanilla weapon included.
+- unknown ids and bad values, weapon weights that aren't whole numbers or name no vanilla weapon included, and buildaround nodes with bad conditions, unknown personalities, lean tags or weapon rule properties.
 
 Left for later: a slot takes every hull another slot needs; the weapons a slot's palette lean favours (step 5); tree focus as the notables and keystones it reaches first.
 
 ### Sample fleet
 
-An elite fleet built by the real pipeline for a chosen faction, vanilla fleet type, fleet points, level and seed, with a reroll button, beside a plain fleet of the same ships built as the faction builds them when it isn't elite: no plan, the quality the game would roll, no elite boosts. The elite fleet builds at the uncapped quality with the elite boosts, so there is no quality choice. Under Modded, plans that roll for any faction can be built for the modded factions too. Per fleet: plan realisation, concentration and the DP split by weapon group. The ships are grouped by the slot the pipeline stored on them (the plain fleet's by the slot of the matching elite ship), each group under a bar showing its share of the fleet's DP against the plan's, and how many of its ships fight with the slot's main group. Per ship: hull and DP, role and job, weapons with ranges, point defence, wings, the notables and keystones it took with its small nodes counted by tag (the full list one click away), officer skills, and dedication, amplification, spill, range fit and officer fit.
+An elite fleet built by the real pipeline for a chosen faction, vanilla fleet type, fleet points, level and seed, with a reroll button, beside a plain fleet of the same ships built as the faction builds them when it isn't elite: no plan, the quality the game would roll, no elite boosts. The elite fleet builds at the uncapped quality with the elite boosts, so there is no quality choice. Under Modded, plans that roll for any faction can be built for the modded factions too. Per fleet: plan realisation, concentration and the DP split by weapon group. The ships are grouped by the slot the pipeline stored on them (the plain fleet's by the slot of the matching elite ship), each group under a bar showing its share of the fleet's DP against the plan's, and how many of its ships fight with the slot's main group. Per ship: hull and DP, role and job, weapons with ranges, point defence, wings, the notables and keystones it took with its small nodes counted by tag (the full list one click away), officer skills, and dedication, amplification, spill, range fit and officer fit. A ship in a slot with a buildaround shows whether it met it, and what it missed: nodes, wings and weapon rules with the share it reached.
 
-Each slot card can also build up to three example ships from different hulls fitting that slot, chosen by the same seed, with its own reroll. They are built as elite ships stored in that slot under the plan, faction, fleet type and level, so the pipeline picks their role, job, weapons, tree, officer skills, Safety Overrides and Converted Hangar from the slot as it does in the campaign.
+Each slot card can also build up to three example ships from different hulls fitting that slot, chosen by the same seed, with its own reroll, and lists the known hulls its buildaround turns away. They are built as elite ships stored in that slot under the plan, faction, fleet type and level, so the pipeline picks their Ship Build, role, job, weapons, tree, officer skills and buildaround from the slot as it does in the campaign.
 
 The requests run in the editor's describe helper (`server/describe.ts`, `exiledsector.tools.EditorDescribeServer`) on `NpcPaperFleets` with the test kit's vanilla data, through `EditorSampleFleets` and `NpcSampleFleets`. The first one loads the vanilla data in a few seconds; later ones take one to three. Render tests run in jsdom, like the other pages.
 
@@ -229,6 +287,7 @@ The paper combat power columns stay as a sanity check against the power targets 
 8. Done. The editor page's sample fleet and per-slot example ships.
 9. Retune plan shares, tags and weapon weights against the cohesion measures, then check power. The cohesion and plan report sections still force the old themes on FACTION fleets and need rewriting to build elite fleets before they measure this.
 10. Done. Elite fleets replace both the fleet themes and Elite NPC Fleets (`skills/npc/elitefleet`): `npc_fleet_themes.csv` became `npc_elite_plans.csv` with weapon weights and `any`, the 25% theme roll and the faction default plans are gone, an elite fleet (above) rolls its plan at spawn (`NpcEliteFleets`, `effects/NpcEliteFleetListener`) and builds at the uncapped quality, its weapon weights add and keep out weapons (`inflate/NpcPlanWeapons`, `inflate/NpcPlanWeaponLean`), and Star Charts bosses grow their chart trees toward the elite tree size (`NpcElite.chartNodeCount`). Hulls are never changed. The build quality names are LOW, FACTION and UNCAPPED (ELITE in older saves reads as UNCAPPED). The editor shows elite plans with their weapon weights and builds each beside a plain fleet.
+11. Done. Ship Builds and buildarounds: a slot's weapons, role, job, damage needs, tree focus and officer skills moved into reusable Ship Builds (`npc_ship_builds.csv`, `NpcShipBuilds`), and slots may follow a buildaround (`npc_buildarounds.csv`, `NpcBuildarounds`). `NpcBuildaroundFit` decides which hulls can meet one, `NpcPlanSlotAssignment` and `NpcEliteFleets` turn away the rest, `NpcBuildaroundNodes` takes the required nodes first and `NpcGoalPursuit` integrates the marked ones first, `NpcBuildaroundLean` and `NpcRequiredWings` fit its weapons and wings, and `NpcOfficers` gives its personality. The elite plan `safety_overrides` column and the slot Safety Overrides and Converted Hangar chances are gone. `NpcBuildaroundQualificationTest` (opt-in with `-Dexiledsector.buildaroundQualification=true`) writes how many known hulls of each faction meet each buildaround slot and which plans stop rolling.
 
 ## Decisions taken for steps 4 to 7
 
@@ -237,7 +296,7 @@ Each is the simplest choice and sits in one place, so it can change later:
 - Slot strictness: every non-point-defence mount comes from the main and complement groups where the faction knows a weapon that fits it; a mount nothing in the slot's groups fits keeps what autofit and the job's gaps give it (`NpcArmamentRules.keepsSlotGroups`, `NpcArmamentRepair.repairSlotGroups`).
 - Only elite fleets take a plan; every other fleet follows its faction's vanilla data (`NpcFleetPlan.planFor`).
 - Slot shares are fixed min-max bounds, not rolled per fleet (`NpcPlanSlotAssignment`).
-- With a plan, Safety Overrides and Converted Hangar come only from the slot's chances; unplanned fleets keep the fleet-wide rolls (`NpcWeaponStep.planFit`).
+- With a plan, Safety Overrides and Converted Hangar come only from a buildaround that requires them; unplanned fleets keep the fleet-wide rolls (`NpcWeaponStep.planFit`).
 - Built-in weapons outside a slot's groups count in every measure but are never fought (mounts the fit can't change are skipped).
 - Elite fleets of modded factions roll the plans that list `any`, when their known hulls fit those plans' main slots; automated factions roll only plans that name them.
 - An elite plan never brings hulls its faction doesn't know, and weapon weights are the only way it brings weapons the faction doesn't know.

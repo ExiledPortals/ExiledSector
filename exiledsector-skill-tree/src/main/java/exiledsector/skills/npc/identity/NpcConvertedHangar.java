@@ -6,10 +6,12 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
+import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
+import exiledsector.skills.ShipFacts;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.ship.NpcHullFrame;
@@ -103,13 +105,17 @@ public final class NpcConvertedHangar {
         if (hullSpec == null || template == null || member.isStation() || member.isCivilian() || ShipProfile.automated(template)) {
             return false;
         }
+        return possibleOnHull(hullSpec) && !template.hasHullMod(HullMods.CONVERTED_BAY) && template.getStationModules().isEmpty()
+                && !template.hasHullMod(HullMods.CONVERTED_HANGAR) && !safetyOverridesBuild(hullSpec, template) && !conflictsWithFittedHullMods(hullSpec, template);
+    }
+
+    public static boolean possibleOnHull(ShipHullSpecAPI hullSpec) {
         HullSize hullSize = hullSpec.getHullSize();
-        boolean vanillaAllows = (hullSize == HullSize.DESTROYER || hullSize == HullSize.CRUISER || hullSize == HullSize.CAPITAL_SHIP)
+        boolean automated = hullSpec.hasTag(Tags.AUTOMATED) || hullSpec.getBuiltInMods().contains(HullMods.AUTOMATED);
+        return (hullSize == HullSize.DESTROYER || hullSize == HullSize.CRUISER || hullSize == HullSize.CAPITAL_SHIP) && !automated
                 && hullSpec.getFighterBays() <= 0 && !hullSpec.isPhase() && hullSpec.getCRToDeploy() <= VANILLA_MAX_CR_TO_DEPLOY
-                && !template.hasHullMod(HullMods.CONVERTED_BAY);
-        boolean noModules = template.getStationModules().isEmpty() && (hullSpec.getHints() == null || !hullSpec.getHints().contains(ShipTypeHints.STATION));
-        return vanillaAllows && noModules && !template.hasHullMod(HullMods.CONVERTED_HANGAR) && !safetyOverridesBuild(hullSpec, template)
-                && !conflictsWithFittedHullMods(hullSpec, template);
+                && !ShipFacts.hasModuleSlots(hullSpec) && (hullSpec.getHints() == null || !hullSpec.getHints().contains(ShipTypeHints.STATION))
+                && !hullSpec.getBuiltInMods().contains(HullMods.CONVERTED_HANGAR) && !NpcHullFrame.stockVariantsMostlyCarrySafetyOverrides(hullSpec);
     }
 
     private static boolean safetyOverridesBuild(ShipHullSpecAPI hullSpec, ShipVariantAPI template) {

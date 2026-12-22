@@ -81,14 +81,14 @@ public final class NpcStationSubsystem {
     private NpcStationSubsystem() {
     }
 
-    public static void grant(ShipSkillData shipData, FleetMemberAPI member, MemoryAPI fleetMemory, Random random) {
+    public static void grant(ShipSkillData shipData, FleetMemberAPI member, MemoryAPI fleetMemory, Random random, List<String> requiredTypeIds) {
         if (shipData == null || ResearchStationNodes.station() == null) {
             return;
         }
         boolean synthesisFleet = fleetMemory != null && fleetMemory.is(SYNTHESIS_FLEET_FLAG, true);
         String hullModId = hullModId(Loadout.of(member, synthesisFleet, treeHullModIds(shipData)), EtSettings.current(), random,
                 id -> subsystemFor(id) != null);
-        SkillNode subsystem = subsystemFor(hullModId);
+        SkillNode subsystem = subsystemFor(hullModId, requiredTypeIds);
         if (subsystem != null) {
             restore(shipData, subsystem.getId());
         }
@@ -102,6 +102,23 @@ public final class NpcStationSubsystem {
             }
         }
         return hullModIds;
+    }
+
+    static SkillNode subsystemFor(String hullModId, List<String> requiredTypeIds) {
+        if (hullModId == null) {
+            return null;
+        }
+        SkillNode required = requiredSubsystem(requiredTypeIds);
+        return required != null ? required : subsystemFor(hullModId);
+    }
+
+    private static SkillNode requiredSubsystem(List<String> requiredTypeIds) {
+        for (SkillNode subsystem : ResearchStationNodes.subsystems()) {
+            if (requiredTypeIds.contains(subsystem.getType().getId())) {
+                return subsystem;
+            }
+        }
+        return null;
     }
 
     public static void restore(ShipSkillData shipData, String subsystemNodeId) {

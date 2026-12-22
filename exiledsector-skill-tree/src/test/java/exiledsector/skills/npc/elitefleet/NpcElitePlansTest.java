@@ -26,8 +26,6 @@ class NpcElitePlansTest {
         assertEquals(Map.of("long_range", 2f), siege.weaponBias());
         assertEquals(Map.of("long_range", 1.5f), siege.treeFocus());
         assertEquals(Map.of("gunnery_implants", 2f), siege.officerSkills());
-        assertFalse(siege.allowsSafetyOverrides());
-        assertTrue(NpcElitePlans.byId("raiders").allowsSafetyOverrides());
         assertNull(NpcElitePlans.byId("unknown"));
     }
 

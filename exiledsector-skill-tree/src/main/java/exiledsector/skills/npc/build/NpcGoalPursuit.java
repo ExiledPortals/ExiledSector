@@ -121,6 +121,10 @@ final class NpcGoalPursuit {
         return bestNodeId;
     }
 
+    void countFirstGoals(int takenBefore) {
+        firstGoalsTaken += takenBefore;
+    }
+
     boolean pursueNextFirstGoal() {
         if (firstGoalsTaken >= MAX_FIRST_GOALS || !budget.canGrow()) {
             return false;
@@ -225,13 +229,19 @@ final class NpcGoalPursuit {
     List<String> integrationPriority() {
         ShipSkillData shipData = context.shipData();
         List<String> priority = new ArrayList<>();
-        if (payoffNodeId != null && shipData.isAllocated(payoffNodeId)) {
+        for (AllocatedNode allocated : AllocatedNode.of(shipData)) {
+            if (context.mustIntegrate(allocated.effectiveType()) && !shipData.isFleetGranted(allocated.node().getId())) {
+                priority.add(allocated.node().getId());
+            }
+        }
+        if (payoffNodeId != null && shipData.isAllocated(payoffNodeId) && !priority.contains(payoffNodeId)) {
             priority.add(payoffNodeId);
         }
         Map<String, Double> scoreByNodeId = new HashMap<>();
         for (String nodeId : shipData.getAllocatedNodeIds()) {
             SkillNode node = context.node(nodeId);
-            if (node == null || nodeId.equals(payoffNodeId) || shipData.isFleetGranted(nodeId) || !NpcGoalTier.isGoal(node.getType().getTier())) {
+            if (node == null || priority.contains(nodeId) || nodeId.equals(payoffNodeId) || shipData.isFleetGranted(nodeId)
+                    || !NpcGoalTier.isGoal(node.getType().getTier())) {
                 continue;
             }
             String optionId = shipData.getChoiceSelection(nodeId);

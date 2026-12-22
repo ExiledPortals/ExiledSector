@@ -110,6 +110,8 @@ const CSV_RESOURCES: ReadonlyMap<string, CsvResource> = new Map([
   ['biome-modifiers', csvResource('biome_modifiers.csv', 'modifier')],
   ['prototype-implicits', csvResource('prototype_implicits.csv', 'base')],
   ['npc-build-plans', csvResource('npc_build_plans.csv', 'plan')],
+  ['npc-ship-builds', csvResource('npc_ship_builds.csv', 'build')],
+  ['npc-buildarounds', csvResource('npc_buildarounds.csv', 'buildaround')],
   ['npc-roles', csvResource('npc_roles.csv', 'role')],
   ['npc-jobs', csvResource('npc_jobs.csv', 'job')],
   ['npc-elite-plans', csvResource('npc_elite_plans.csv', 'plan')],

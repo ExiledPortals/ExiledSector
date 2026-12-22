@@ -24,9 +24,9 @@ public final class TestElitePlans {
     private static final String SIEGE_AND_RAIDER_ROWS = "["
             + "{\"plan\": \"siege\", \"factions\": \"hegemony:3\", \"volumes\": \"hegemony:1\", \"weapon_weights\": \"hellbore:2; lightmg:0\","
             + " \"roles\": \"artillery:3\", \"weapon_bias\": \"long_range:2\", \"tree_focus\": \"long_range:1.5\","
-            + " \"officer_skills\": \"gunnery_implants:2\", \"safety_overrides\": \"false\"},"
+            + " \"officer_skills\": \"gunnery_implants:2\"},"
             + "{\"plan\": \"raiders\", \"factions\": \"pirates:1; any:0.5\","
-            + " \"roles\": \"brawler:2\", \"weapon_bias\": \"short_range:1\", \"safety_overrides\": \"true\"}]";
+            + " \"roles\": \"brawler:2\", \"weapon_bias\": \"short_range:1\"}]";
 
     private TestElitePlans() {
     }

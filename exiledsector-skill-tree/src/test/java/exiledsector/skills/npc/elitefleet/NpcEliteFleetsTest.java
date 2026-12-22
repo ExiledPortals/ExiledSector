@@ -15,11 +15,16 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.intel.events.SindrianDiktatHostileActivityFactor;
 import com.fs.starfarer.api.impl.campaign.intel.group.PerseanLeagueBlockade;
 import com.fs.starfarer.api.impl.campaign.missions.hub.MissionFleetAutoDespawn;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import exiledsector.testkit.TestWeaponSlot;
 import exiledsector.i18n.Catalogue;
 import exiledsector.i18n.I18n;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.level.TestLevelCaps;
+import exiledsector.skills.npc.plan.NpcBuildaroundFit;
+import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
@@ -52,6 +57,7 @@ import static org.mockito.Mockito.when;
 class NpcEliteFleetsTest {
 
     private static final int ROLLS = 2000;
+    private static final NpcBuildaroundFit.HullCheck EVERY_HULL = (buildaround, hullSpec) -> true;
     private static final String SIEGE_NAME = "Siege Line";
     private static final String PIRATE_RAIDER_NAME = "Raider Pack";
     private static final String LIONS_GUARD_PATROL_NAME = "Lion's Guard Patrol";
@@ -108,16 +114,29 @@ class NpcEliteFleetsTest {
 
     @Test
     void aPlanRollsOnlyForAFactionThatKnowsAHullForEachSlotWithAMinimumShare() throws Exception {
-        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"carriers\", \"hulls\": \"bays\", \"share\": \"0.2-0.4\","
-                + " \"main\": \"strikecraft\", \"range\": \"long\"},"
-                + "{\"plan\": \"siege\", \"slot\": \"escorts\", \"hulls\": \"bays\", \"share\": \"0-0.5\", \"main\": \"strikecraft\", \"range\": \"mid\"}]"));
+        NpcShipBuilds.register(new JSONArray("[{\"build\": \"carrier\", \"hulls\": \"bays\", \"main\": \"strikecraft\", \"range\": \"long\"}]"));
+        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"carriers\", \"share\": \"0.2-0.4\", \"builds\": \"carrier\"},"
+                + "{\"plan\": \"siege\", \"slot\": \"escorts\", \"share\": \"0-0.5\", \"builds\": \"carrier\"}]"));
         NpcElitePlan siege = NpcElitePlans.byId("siege");
         ShipHullSpecAPI carrier = TestHullSpec.hullSpec("heron").fighterBays(2).build();
         ShipHullSpecAPI gunship = TestHullSpec.hullSpec("eagle").build();
 
-        assertTrue(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship, carrier)));
-        assertFalse(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship)));
-        assertTrue(NpcEliteFleets.knowsHullsFor(NpcElitePlans.byId("raiders"), List.of()));
+        assertTrue(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship, carrier), EVERY_HULL));
+        assertFalse(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship), EVERY_HULL));
+        assertTrue(NpcEliteFleets.knowsHullsFor(NpcElitePlans.byId("raiders"), List.of(), EVERY_HULL));
+    }
+
+    @Test
+    void aPlanDoesNotRollWhenNoKnownHullCanMeetTheBuildaroundOfASlotWithAMinimumShare() throws Exception {
+        NpcShipBuilds.register(new JSONArray("[{\"build\": \"gunship\", \"main\": \"ballistic\", \"range\": \"mid\"}]"));
+        NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"overrides\", \"nodes\": \"safety_overrides\"}]"));
+        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"brawlers\", \"share\": \"0.2-0.4\", \"builds\": \"gunship\","
+                + " \"buildaround\": \"overrides\"}]"));
+        NpcElitePlan siege = NpcElitePlans.byId("siege");
+        ShipHullSpecAPI gunship = TestHullSpec.hullSpec("eagle").weaponSlots(TestWeaponSlot.slot("WS1").type(WeaponType.BALLISTIC).build()).build();
+
+        assertTrue(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship), EVERY_HULL));
+        assertFalse(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship), (buildaround, hullSpec) -> false));
     }
 
     @Test

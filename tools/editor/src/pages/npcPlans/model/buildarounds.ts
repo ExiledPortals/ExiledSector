@@ -1,0 +1,137 @@
+import { splitList } from '../../../shared/csv.ts';
+import type { Buildaround } from './plans.ts';
+import { humanise } from './planNames.ts';
+
+const WEAPON_RULE_GROUPS = ['ballistic', 'energy', 'non_beam_energy', 'beam', 'missile', 'non_beam'];
+const WEAPON_RULE_DAMAGE_TYPES = ['kinetic', 'high_explosive', 'fragmentation', 'energy_damage'];
+const WEAPON_RULE_AXES = ['burst', 'sustain', 'shield_pressure', 'armour_cracking', 'disable', 'point_defense', 'range', 'strike'];
+const WEAPON_PROPERTY_NAMES: Record<string, string> = {
+  non_beam: 'non-beam',
+  non_beam_energy: 'non-beam energy',
+  close: 'close range',
+  mid: 'mid range',
+  long: 'long range',
+};
+const WEAPON_RULE = /^([^<>=]*)(>=|<=)(.*)$/;
+const NUMBER = /^[0-9]*\.?[0-9]+$/;
+const ALL_OF = '+';
+const ONE_OF = '|';
+const GROUP_OPEN = '(';
+const GROUP_CLOSE = ')';
+const CONDITION_SEPARATOR = ',';
+const IF_ELIGIBLE = 'if eligible';
+const INTEGRATED = 'integrated';
+const PERCENT = 100;
+export const PERSONALITY_IDS = ['aggressive', 'cautious', 'reckless', 'steady', 'timid'];
+
+export interface WeaponRule {
+  property: string;
+  comparison: '>=' | '<=';
+  shareText: string;
+}
+
+export interface BuildaroundNode {
+  typeId: string;
+  hullSizes: string[];
+  ifEligible: boolean;
+  integrated: boolean;
+}
+
+export function parseWeaponRule(text: string): WeaponRule | null {
+  const match = WEAPON_RULE.exec(text.trim());
+  if (!match) {
+    return null;
+  }
+  return { property: match[1].trim(), comparison: match[2] === '>=' ? '>=' : '<=', shareText: match[3].trim() };
+}
+
+export function weaponRuleShare(rule: WeaponRule): number | null {
+  if (!NUMBER.test(rule.shareText)) {
+    return null;
+  }
+  const share = Number(rule.shareText);
+  return share <= 1 ? share : null;
+}
+
+export function weaponRuleProperties(ranges: readonly string[]): string[] {
+  return [...WEAPON_RULE_GROUPS, ...ranges, ...WEAPON_RULE_DAMAGE_TYPES, ...WEAPON_RULE_AXES];
+}
+
+export function weaponPropertyParts(property: string): string[][] | null {
+  const compact = property.replace(/ /g, '');
+  if (compact === '') {
+    return null;
+  }
+  const parts = compact
+    .split(ALL_OF)
+    .map((part) => (part.length > 1 && part.startsWith(GROUP_OPEN) && part.endsWith(GROUP_CLOSE) ? part.slice(1, -1).split(ONE_OF) : [part]));
+  return parts.some((alternatives) => alternatives.includes('')) ? null : parts;
+}
+
+function weaponPropertyName(propertyId: string): string {
+  return WEAPON_PROPERTY_NAMES[propertyId] ?? humanise(propertyId).toLowerCase();
+}
+
+export function weaponRuleText(ruleText: string): string {
+  const rule = parseWeaponRule(ruleText);
+  const parts = rule && weaponPropertyParts(rule.property);
+  const share = rule && weaponRuleShare(rule);
+  if (!rule || !parts || share === null) {
+    return ruleText;
+  }
+  const expression = parts
+    .map((alternatives) => (alternatives.length > 1 ? `(${alternatives.map(weaponPropertyName).join(' or ')})` : weaponPropertyName(alternatives[0])))
+    .join(' + ');
+  return `${expression} ${rule.comparison === '>=' ? 'at least' : 'at most'} ${Math.round(share * PERCENT)}%`;
+}
+
+export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]): BuildaroundNode | null {
+  const trimmed = entry.trim();
+  const openIndex = trimmed.indexOf(GROUP_OPEN);
+  if (openIndex < 0) {
+    return trimmed === '' ? null : { typeId: trimmed, hullSizes: [], ifEligible: false, integrated: false };
+  }
+  if (!trimmed.endsWith(GROUP_CLOSE)) {
+    return null;
+  }
+  const node: BuildaroundNode = { typeId: trimmed.slice(0, openIndex).trim(), hullSizes: [], ifEligible: false, integrated: false };
+  for (const condition of trimmed.slice(openIndex + 1, trimmed.lastIndexOf(GROUP_CLOSE)).split(CONDITION_SEPARATOR)) {
+    const conditionId = condition.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (conditionId === IF_ELIGIBLE) {
+      node.ifEligible = true;
+    } else if (conditionId === INTEGRATED) {
+      node.integrated = true;
+    } else if (hullSizes.includes(conditionId)) {
+      node.hullSizes = node.hullSizes.includes(conditionId) ? node.hullSizes : [...node.hullSizes, conditionId];
+    } else {
+      return null;
+    }
+  }
+  return node.typeId === '' ? null : node;
+}
+
+export function buildaroundNodeEntries(buildaround: Buildaround): string[] {
+  return splitList(buildaround.nodes);
+}
+
+export function buildaroundWeaponRules(buildaround: Buildaround): string[] {
+  return splitList(buildaround.weapons);
+}
+
+export function buildaroundWingIds(buildaround: Buildaround): string[] {
+  return splitList(buildaround.wings);
+}
+
+export function nodeTypeName(skillTypeNames: ReadonlyMap<string, string>, typeId: string): string {
+  return skillTypeNames.get(typeId) ?? typeId;
+}
+
+export function buildaroundNodeText(skillTypeNames: ReadonlyMap<string, string>, node: BuildaroundNode): string {
+  const conditions = [...node.hullSizes, ...(node.ifEligible ? [IF_ELIGIBLE] : []), ...(node.integrated ? [INTEGRATED] : [])];
+  const name = nodeTypeName(skillTypeNames, node.typeId);
+  return conditions.length === 0 ? name : `${name} (${conditions.join(', ')})`;
+}
+
+export function buildaroundName(buildaroundId: string): string {
+  return humanise(buildaroundId);
+}

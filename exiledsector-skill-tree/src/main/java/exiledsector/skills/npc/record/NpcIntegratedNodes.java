@@ -52,6 +52,19 @@ public final class NpcIntegratedNodes {
         candidateNodeIds.subList(0, Math.min(count, candidateNodeIds.size())).forEach(shipData::integrate);
     }
 
+    public static int ofTypes(ShipSkillData shipData, List<String> typeIds) {
+        if (shipData == null || typeIds.isEmpty()) {
+            return 0;
+        }
+        int nodes = 0;
+        for (AllocatedNode allocated : AllocatedNode.of(shipData)) {
+            if (allocated.effectiveType() != null && typeIds.contains(allocated.effectiveType().getId())) {
+                nodes++;
+            }
+        }
+        return nodes;
+    }
+
     static void restore(ShipSkillData shipData, List<String> savedNodeIds) {
         List<String> integrableNodeIds = integrableNodeIds(shipData);
         for (String nodeId : savedNodeIds) {

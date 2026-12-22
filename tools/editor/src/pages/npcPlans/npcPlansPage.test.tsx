@@ -4,18 +4,22 @@ import { findLabelled, getLabelled, queryLabelled } from '../../test/labelledQue
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { startTestServer, type TestServer } from '../../test/testServer.ts';
 import type { BuildPlanFacts, HullFacts, PlanFactsRequest } from './model/facts.ts';
-import type { ModdedContent, SampleFleet, SampleFleetResult, SampleShip, SlotExamplesResult } from './model/sampleFleets.ts';
+import type { ModdedContent, SampleBuildaround, SampleFleet, SampleFleetResult, SampleShip, SlotExamplesResult } from './model/sampleFleets.ts';
 import { NpcPlansPage } from './NpcPlansPage.tsx';
 
 const LOAD_TIMEOUT = { timeout: 30000 };
 const PROJECT_FILES = [
   'tools/editor_vocabulary.json',
   'data/config/exiledSector/npc_build_plans.csv',
+  'data/config/exiledSector/npc_ship_builds.csv',
+  'data/config/exiledSector/npc_buildarounds.csv',
   'data/config/exiledSector/npc_roles.csv',
   'data/config/exiledSector/npc_jobs.csv',
   'data/config/exiledSector/npc_elite_plans.csv',
+  'data/skilltrees/skill_types.json',
 ];
 const UNFIT_SLOT = 'phase_support';
+const UNFIT_BUILD = 'phase_support';
 const GAZE_BATTERY = 'diktat_gaze_battery';
 const GAZE_BATTERY_HULLS = ['onslaught', 'champion', 'conquest', 'odyssey', 'paragon'];
 const SIEGE_LINE = 'hegemony_siege_line';
@@ -68,13 +72,13 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
         {
           knownHulls: plan.id === GAZE_BATTERY ? GAZE_BATTERY_HULLS : ['onslaught'],
           unknownWeapons: plan.weapons.filter((weaponId) => weaponId !== KNOWN_WEAPON),
-          slots: Object.fromEntries(
-            plan.slots.map((slot) => [
-              slot.id,
+          builds: Object.fromEntries(
+            plan.builds.map((build) => [
+              build.id,
               {
-                hulls: slot.id === UNFIT_SLOT ? [] : plan.id === GAZE_BATTERY ? GAZE_BATTERY_HULLS : ['onslaught'],
+                hulls: build.id === UNFIT_BUILD ? [] : plan.id === GAZE_BATTERY ? GAZE_BATTERY_HULLS : ['onslaught'],
                 groups: Object.fromEntries(
-                  [slot.main, ...slot.complement.split(';').map((group) => group.trim())].filter((group) => group !== '').map((group) => [group, groupIds(group)]),
+                  [build.main, ...build.complement.split(';').map((group) => group.trim())].filter((group) => group !== '').map((group) => [group, groupIds(group)]),
                 ),
               },
             ]),
@@ -85,7 +89,25 @@ function stubFacts(plans: PlanFactsRequest[]): BuildPlanFacts {
   };
 }
 
-function sampleShip(name: string, hullName: string, slot: string, mainGroup: string, matchesSlot: boolean): SampleShip {
+const BUILDAROUND_MET: SampleBuildaround = {
+  id: 'lions_gaze_battery',
+  met: true,
+  missingNodes: [],
+  missingWings: [],
+  weaponRules: [{ rule: 'beam>=0.5', share: 0.62, met: true }],
+};
+const BUILDAROUND_NOT_MET: SampleBuildaround = {
+  id: 'lions_gaze_battery',
+  met: false,
+  missingNodes: [{ id: 'lions_gaze', name: "Lion's Gaze" }],
+  missingWings: ['xyphos_wing'],
+  weaponRules: [
+    { rule: 'beam>=0.5', share: 0.32, met: false },
+    { rule: 'non_beam+(kinetic|energy_damage)<=0.2', share: 0.1, met: true },
+  ],
+};
+
+function sampleShip(name: string, hullName: string, slot: string, mainGroup: string, matchesSlot: boolean, buildaround: SampleBuildaround | null = BUILDAROUND_MET): SampleShip {
   return {
     name,
     hullId: hullName.toLowerCase(),
@@ -94,6 +116,8 @@ function sampleShip(name: string, hullName: string, slot: string, mainGroup: str
     dp: 20,
     role: 'artillery',
     job: 'anchor',
+    build: 'beam_artillery',
+    buildaround,
     safetyOverrides: false,
     convertedHangar: false,
     weapons: [
@@ -133,8 +157,8 @@ const FLEET_RESULT: Omit<SampleFleetResult, 'content'> = {
   elitePlanId: GAZE_BATTERY,
   elite: sampleFleet([
     sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'beam', true),
-    sampleShip('executor#1', 'Executor', 'beam_anchor', 'non_beam_energy', false),
-    sampleShip('brawler#2', 'Brawler', 'line_holder', 'ballistic', true),
+    sampleShip('executor#1', 'Executor', 'beam_anchor', 'non_beam_energy', false, BUILDAROUND_NOT_MET),
+    { ...sampleShip('brawler#2', 'Brawler', 'line_holder', 'ballistic', true, null), build: 'ballistic_line' },
   ]),
   plain: sampleFleet([sampleShip('eagle#0', 'Eagle', 'beam_anchor', 'ballistic', false)]),
   millis: 2400,
@@ -142,6 +166,7 @@ const FLEET_RESULT: Omit<SampleFleetResult, 'content'> = {
 
 const EXAMPLES_RESULT: Omit<SlotExamplesResult, 'content'> = {
   fittingHulls: 3,
+  turnedAwayHulls: 2,
   ships: [sampleShip('executor#0', 'Executor', 'beam_anchor', 'beam', true), sampleShip('falcon#1', 'Falcon', 'beam_anchor', 'ballistic', false)],
   millis: 700,
 };
@@ -177,6 +202,7 @@ interface SampleRequest {
 }
 
 const sampleRequests: SampleRequest[] = [];
+let factsRequest: PlanFactsRequest[] = [];
 let releaseSamples: () => void = () => undefined;
 
 function jsonResponse(body: unknown): Response {
@@ -186,6 +212,7 @@ function jsonResponse(body: unknown): Response {
 beforeEach(() => {
   server = startTestServer(PROJECT_FILES);
   sampleRequests.length = 0;
+  factsRequest = [];
   const serverFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     if (String(input) !== '/api/describe') {
@@ -193,6 +220,7 @@ beforeEach(() => {
     }
     const request = JSON.parse(String(init?.body)) as SampleRequest & { buildPlanFacts?: { plans: PlanFactsRequest[] } };
     if (request.buildPlanFacts) {
+      factsRequest = request.buildPlanFacts.plans;
       return jsonResponse(stubFacts(request.buildPlanFacts.plans));
     }
     sampleRequests.push(request);
@@ -253,14 +281,18 @@ describe('NPC plans page', () => {
     const cards = await openPage();
 
     expect(planIds(cards)).toHaveLength(17);
+    const gazeBatteryFacts = factsRequest.find((plan) => plan.id === GAZE_BATTERY);
+    expect(gazeBatteryFacts?.builds.map((build) => build.id)).toEqual(['beam_artillery', 'beam_brawler', 'beam_escort', 'ballistic_line']);
+    expect(gazeBatteryFacts?.builds[0]).toEqual({ id: 'beam_artillery', hulls: 'cruiser; capital', main: 'beam', complement: 'missile' });
+    expect(factsRequest.find((plan) => plan.id === 'derelict_mothership_swarm')?.builds.map((build) => build.id)).toEqual(['fleet_carrier', 'pd_line']);
     const gazeBattery = getLabelled(`Plan ${GAZE_BATTERY}`);
     expect(within(gazeBattery).getByText('Gaze Battery')).toBeTruthy();
     expect(within(gazeBattery).getByText("Sindrian Diktat, Lion's Guard")).toBeTruthy();
     expect(getLabelled(`${GAZE_BATTERY} beam_anchor bar text`).textContent).toBe(
-      'Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles. Fits Champion, Conquest, Odyssey +2',
+      'Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles. Buildaround Lions gaze battery. Fits Champion, Conquest, Odyssey +2',
     );
     expect(getLabelled(`${GAZE_BATTERY} line_holder bar text`).textContent).toBe(
-      'Line holder, the rest: any hull with no energy slots, mid range, ballistics. Fits Champion, Conquest, Odyssey +2',
+      'Line holder, the rest: any hull, mid range, ballistics. Fits Champion, Conquest, Odyssey +2',
     );
     expect(width(`${GAZE_BATTERY} beam_anchor smallest share`)).toBe('30%');
     expect(width(`${GAZE_BATTERY} beam_anchor largest share`)).toBe('50%');
@@ -316,15 +348,23 @@ describe('NPC plans page', () => {
     expect(queryLabelled('Weapon weights', await openPlanFromCards('remnant_line_ordo'))).toBeNull();
   }, 90000);
 
-  it('describes each gaze battery slot in short lines with its hulls and known weapons', async () => {
+  it('describes each gaze battery slot by its Ship Build in short lines with its hulls, known weapons and buildaround', async () => {
     const detail = await openPlan(GAZE_BATTERY);
 
-    expect(getLabelled('beam_anchor summary', detail).textContent).toBe(
-      'Damage: Beams for pressure; missiles for spike and armour cracking.Tree: Artillery role, leans to beams, long range and shieldOfficer: Gunnery Implants, Energy Weapon Mastery',
+    expect(getLabelled('beam_anchor Ship Build beam_artillery', detail).textContent).toContain(
+      'Ship Build: beam_artillery, cruisers and capitals, long range, beams with missiles',
     );
-    expect(getLabelled('hil_brawler summary', detail).textContent).toContain('Extras: Safety Overrides 70%');
-    expect(getLabelled('beam_anchor fitting hulls', detail).textContent).toContain('Paragon · capital · 90% beams');
-    expect(getLabelled('beam_anchor known gear', detail).textContent).toContain('Missile: Harpoon MRM');
+    expect(getLabelled('beam_anchor beam_artillery summary', detail).textContent).toBe(
+      'Damage: Beams for pressure; missiles for spike and armour cracking.Tree: Artillery role, anchor job, leans to beams, long range and shieldOfficer: Gunnery Implants, Energy Weapon Mastery',
+    );
+    expect(getLabelled('beam_anchor buildaround', detail).textContent).toBe(
+      "Buildaround: Lions gaze batteryRequired nodes: Lion's Gaze, Additional Beam SplitsWeapon rules: beam at least 50%",
+    );
+    expect(getLabelled('hil_brawler buildaround', detail).textContent).toContain('Required nodes: Safety Overrides, High Scatter Amplifier');
+    expect(queryLabelled('line_holder buildaround', detail)).toBeNull();
+    expect(getLabelled('graviton_escort slot additions', detail).textContent).toBe('Slot adds tree focus: MissilesSlot adds officer skills: Missile Specialization');
+    expect(getLabelled('beam_anchor beam_artillery fitting hulls', detail).textContent).toContain('Paragon · capital · 90% beams');
+    expect(getLabelled('beam_anchor beam_artillery known gear', detail).textContent).toContain('Missile: Harpoon MRM');
   }, 90000);
 
   it('generates the elite fleet for the plan, shows it loading, then groups its ships by slot beside the plain fleet', async () => {
@@ -362,6 +402,15 @@ describe('NPC plans page', () => {
     );
     const executor = getLabelled('Ship executor#1', panel);
     expect(within(executor).getByText('fights with non-beam energy weapons, slot wants beams')).toBeTruthy();
+    expect(within(executor).getByText('Lions gaze battery not met')).toBeTruthy();
+    expect(executor.textContent).toContain('Ship Build beam_artillery, artillery role, anchor job');
+    expect(executor.textContent).toContain("Buildaround: missing Lion's Gaze and Xyphos wing; beam at least 50% (has 32%)");
+
+    expect(within(getLabelled('Ship eagle#0', panel)).getByText('Lions gaze battery met')).toBeTruthy();
+    expect(getLabelled('Ship eagle#0', panel).textContent).not.toContain('Buildaround:');
+    const brawler = getLabelled('Ship brawler#2', panel);
+    expect(brawler.textContent).toContain('Ship Build ballistic_line');
+    expect(queryLabelled('Buildaround lions_gaze_battery', brawler)).toBeNull();
     expect(executor.textContent).toContain('Weapons: 2× Graviton Beam 1600');
     expect(executor.textContent).toContain('PD: PD Laser 900');
     expect(executor.textContent).toContain('Tree: Shield Conversion - Omni, Advanced Optics; small nodes 2 beams, 1 midline');
@@ -462,7 +511,9 @@ describe('NPC plans page', () => {
     releaseSamples();
 
     const falcon = await findLabelled('Ship falcon#1', examples);
-    expect(within(examples).getByText('3 hulls fit, seed 1')).toBeTruthy();
+    expect(within(examples).getByText('3 hulls fit, 2 turned away by the buildaround, seed 1')).toBeTruthy();
+    expect(within(falcon).getByText('Lions gaze battery met')).toBeTruthy();
+    expect(falcon.textContent).toContain('Ship Build beam_artillery');
     expect(within(falcon).getByText('fights with ballistics, slot wants beams')).toBeTruthy();
     expect(queryLabelled('falcon#1 nodes', falcon)).toBeNull();
     fireEvent.click(getLabelled('All nodes of falcon#1', falcon));

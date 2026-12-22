@@ -1,11 +1,12 @@
 import { Badge, Group, Paper, Stack, Text, Tooltip } from '@mantine/core';
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
-import type { BuildPlanFacts, HullFacts, SlotFacts } from './model/facts.ts';
+import { buildaroundName } from './model/buildarounds.ts';
+import { buildFacts, type BuildFacts, type BuildPlanFacts, type HullFacts } from './model/facts.ts';
 import type { Problem } from './model/planChecks.ts';
 import { gameHullSizeName, groupName, groupNoun, slotName } from './model/planNames.ts';
-import type { PlanSlot } from './model/plans.ts';
+import type { Buildaround, PlanSlot, ShipBuild } from './model/plans.ts';
 import type { SampleSettings } from './model/sampleFleets.ts';
-import { fittingHulls, shareText, slotDetails } from './model/slotText.ts';
+import { buildaroundDetails, buildOverview, fittingHulls, shareText, shipBuildDetails, slotExtraDetails, slotMainGroup, type SlotDetail } from './model/slotText.ts';
 import { groupColour } from './slotDisplay.ts';
 import { SlotExamples } from './SlotExamples.tsx';
 import { InlineWarnings } from './Warnings.tsx';
@@ -45,10 +46,17 @@ function gearNames(ids: readonly string[], facts: BuildPlanFacts): string[] {
   return [...new Set(ids.map((id) => facts.weapons[id]?.name ?? facts.wings[id]?.name ?? id))].sort((first, second) => first.localeCompare(second));
 }
 
-function FittingHulls({ slot, slotFacts, facts }: { slot: PlanSlot; slotFacts: SlotFacts; facts: BuildPlanFacts }) {
-  const hulls = fittingHulls(slotFacts, facts);
+interface BuildFactsProps {
+  label: string;
+  build: ShipBuild;
+  found: BuildFacts;
+  facts: BuildPlanFacts;
+}
+
+function FittingHulls({ label, build, found, facts }: BuildFactsProps) {
+  const hulls = fittingHulls(found.hulls, facts);
   return (
-    <Group gap={4} aria-label={`${slot.slot} fitting hulls`}>
+    <Group gap={4} aria-label={`${label} fitting hulls`}>
       {hulls.length === 0 ? (
         <Text size="xs" c="orange">
           No hull fits
@@ -60,9 +68,9 @@ function FittingHulls({ slot, slotFacts, facts }: { slot: PlanSlot; slotFacts: S
             return null;
           }
           const fit =
-            slot.main === STRIKECRAFT_GROUP
+            build.main === STRIKECRAFT_GROUP
               ? `${hull.bays} bay${hull.bays === 1 ? '' : 's'}`
-              : `${Math.round((hull.groupShares[slot.main] ?? 0) * PERCENT)}% ${groupNoun(slot.main)}`;
+              : `${Math.round((hull.groupShares[build.main] ?? 0) * PERCENT)}% ${groupNoun(build.main)}`;
           return (
             <Tooltip key={id} label={hullDetail(hull, facts)} multiline maw={DETAIL_WIDTH}>
               <Badge variant="light" color="gray" tt="none" size="md" fw={500}>
@@ -76,10 +84,10 @@ function FittingHulls({ slot, slotFacts, facts }: { slot: PlanSlot; slotFacts: S
   );
 }
 
-function KnownGear({ slot, slotFacts, facts }: { slot: PlanSlot; slotFacts: SlotFacts; facts: BuildPlanFacts }) {
+function KnownGear({ label, found, facts }: BuildFactsProps) {
   return (
-    <Group gap="xs" aria-label={`${slot.slot} known gear`}>
-      {Object.entries(slotFacts.groups).map(([group, ids]) => {
+    <Group gap="xs" aria-label={`${label} known gear`}>
+      {Object.entries(found.groups).map(([group, ids]) => {
         const names = gearNames(ids, facts);
         const noun = group === STRIKECRAFT_GROUP ? 'wings' : 'weapons';
         const listed = names.length <= LISTED_GEAR ? names.join(', ') : `${names.length} ${noun}`;
@@ -104,6 +112,24 @@ function KnownGear({ slot, slotFacts, facts }: { slot: PlanSlot; slotFacts: Slot
   );
 }
 
+function DetailLines({ details, label }: { details: readonly SlotDetail[]; label: string }) {
+  if (details.length === 0) {
+    return null;
+  }
+  return (
+    <Stack gap={0} aria-label={label}>
+      {details.map((detail) => (
+        <Text key={detail.label} size="xs" lh={1.5}>
+          <Text span inherit c="dimmed">
+            {detail.label}:
+          </Text>{' '}
+          {detail.text}
+        </Text>
+      ))}
+    </Stack>
+  );
+}
+
 function SlotNote({ note }: { note: string }) {
   if (note === '') {
     return null;
@@ -117,6 +143,76 @@ function SlotNote({ note }: { note: string }) {
   );
 }
 
+interface BuildaroundRulesProps {
+  slotId: string;
+  buildaroundId: string;
+  buildaround: Buildaround | null;
+  skillTypeNames: ReadonlyMap<string, string>;
+  hullSizes: readonly string[];
+  facts: BuildPlanFacts | null;
+}
+
+function BuildaroundRules({ slotId, buildaroundId, buildaround, skillTypeNames, hullSizes, facts }: BuildaroundRulesProps) {
+  const details = buildaround ? buildaroundDetails(buildaround, skillTypeNames, hullSizes, facts) : [];
+  return (
+    <Stack gap={0} aria-label={`${slotId} buildaround`}>
+      <Text size="xs" lh={1.5}>
+        <Text span inherit c="dimmed">
+          Buildaround:
+        </Text>{' '}
+        <Text span inherit fw={600} title={buildaroundId}>
+          {buildaroundName(buildaroundId)}
+        </Text>
+      </Text>
+      {details.map((detail) => (
+        <Text key={detail.label} size="xs" lh={1.5} pl="sm">
+          <Text span inherit c="dimmed">
+            {detail.label}:
+          </Text>{' '}
+          {detail.text}
+        </Text>
+      ))}
+    </Stack>
+  );
+}
+
+interface ShipBuildSectionProps {
+  slotId: string;
+  build: ShipBuild;
+  found: BuildFacts | null;
+  facts: BuildPlanFacts | null;
+  factsStatus: string;
+  npcPlans: NpcPlanVocabulary;
+}
+
+function ShipBuildSection({ slotId, build, found, facts, factsStatus, npcPlans }: ShipBuildSectionProps) {
+  const label = `${slotId} ${build.id}`;
+  return (
+    <Stack gap={4} aria-label={`${slotId} Ship Build ${build.id}`} pl="xs" style={{ borderLeft: `2px solid var(--mantine-color-${groupColour(build.main)}-light)` }}>
+      <Text size="xs" lh={1.5}>
+        <Text span inherit c="dimmed">
+          Ship Build:
+        </Text>{' '}
+        <Text span inherit fw={600}>
+          {build.id}
+        </Text>
+        , {buildOverview(build, npcPlans)}
+      </Text>
+      <DetailLines details={shipBuildDetails(build, facts)} label={`${label} summary`} />
+      {facts && found ? (
+        <>
+          <FittingHulls label={label} build={build} found={found} facts={facts} />
+          <KnownGear label={label} build={build} found={found} facts={facts} />
+        </>
+      ) : (
+        <Text size="xs" c="dimmed">
+          {factsStatus}
+        </Text>
+      )}
+    </Stack>
+  );
+}
+
 interface SlotCardProps {
   planId: string;
   slot: PlanSlot;
@@ -124,16 +220,24 @@ interface SlotCardProps {
   showNote: boolean;
   npcPlans: NpcPlanVocabulary;
   problems: readonly Problem[];
-  slotFacts: SlotFacts | null;
+  builds: readonly ShipBuild[];
+  buildaround: Buildaround | null;
+  skillTypeNames: ReadonlyMap<string, string>;
   facts: BuildPlanFacts | null;
   factsStatus: string;
   settings: SampleSettings;
   onSettings: (settings: SampleSettings) => void;
 }
 
-export function SlotCard({ planId, slot, slotIndex, showNote, npcPlans, problems, slotFacts, facts, factsStatus, settings, onSettings }: SlotCardProps) {
+export function SlotCard(props: SlotCardProps) {
+  const { planId, slot, slotIndex, showNote, npcPlans, problems, builds, buildaround, skillTypeNames, facts, factsStatus, settings, onSettings } = props;
   return (
-    <Paper withBorder p="sm" aria-label={`Slot ${slot.slot}`} style={{ borderLeft: `${COLOUR_EDGE}px solid var(--mantine-color-${groupColour(slot.main)}-filled)` }}>
+    <Paper
+      withBorder
+      p="sm"
+      aria-label={`Slot ${slot.slot}`}
+      style={{ borderLeft: `${COLOUR_EDGE}px solid var(--mantine-color-${groupColour(slotMainGroup(builds))}-filled)` }}
+    >
       <Stack gap={6}>
         <Group gap="xs" justify="space-between" wrap="nowrap">
           <Group gap="xs" align="baseline">
@@ -146,28 +250,30 @@ export function SlotCard({ planId, slot, slotIndex, showNote, npcPlans, problems
           </Group>
           <InlineWarnings problems={problems} label={`${slot.slot} slot`} />
         </Group>
-        <Stack gap={0} aria-label={`${slot.slot} summary`}>
-          {slotDetails(slot, facts).map((detail) => (
-            <Text key={detail.label} size="xs" lh={1.5}>
-              <Text span inherit c="dimmed">
-                {detail.label}:
-              </Text>{' '}
-              {detail.text}
-            </Text>
-          ))}
-        </Stack>
-        {showNote ? <SlotNote note={slot.note} /> : null}
-        {facts && slotFacts ? (
-          <>
-            <FittingHulls slot={slot} slotFacts={slotFacts} facts={facts} />
-            <KnownGear slot={slot} slotFacts={slotFacts} facts={facts} />
-          </>
-        ) : (
-          <Text size="xs" c="dimmed">
-            {factsStatus}
-          </Text>
+        {slot.buildaround === '' ? null : (
+          <BuildaroundRules
+            slotId={slot.slot}
+            buildaroundId={slot.buildaround}
+            buildaround={buildaround}
+            skillTypeNames={skillTypeNames}
+            hullSizes={npcPlans.hullSizes}
+            facts={facts}
+          />
         )}
-        <SlotExamples planId={planId} slot={slot} settings={settings} onSettings={onSettings} />
+        <DetailLines details={slotExtraDetails(slot, facts)} label={`${slot.slot} slot additions`} />
+        {showNote ? <SlotNote note={slot.note} /> : null}
+        {builds.map((build) => (
+          <ShipBuildSection
+            key={build.id}
+            slotId={slot.slot}
+            build={build}
+            found={buildFacts(facts, planId, build.id)}
+            facts={facts}
+            factsStatus={factsStatus}
+            npcPlans={npcPlans}
+          />
+        ))}
+        <SlotExamples planId={planId} slot={slot} builds={builds} settings={settings} onSettings={onSettings} />
       </Stack>
     </Paper>
   );

@@ -17,7 +17,7 @@ import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.officer.NpcOfficerFit;
 import exiledsector.skills.npc.officer.NpcOfficerFits;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.scoring.NpcMomentum;
 
@@ -32,7 +32,7 @@ import java.util.Set;
 record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShipPlan plan, float statAmplification, float statSpill,
                     int takenNodes, int weaponNodes, int servingNodes, float rangeCoherence, Map<String, Float> officerSkills, float officerFit,
                     Set<NpcWeaponFamily> auraFamilies, Set<NpcWeaponFamily> doctrineFamilies, List<PaperWeapon> weapons, List<String> wingIds,
-                    List<NodeLine> nodes, NpcPlanSlot slot) {
+                    List<NodeLine> nodes, NpcSlotBuild slot) {
 
     static final NpcPlanFacts NONE = new NpcPlanFacts(null, null, 0f, NpcShipPlan.NONE, Float.NaN, Float.NaN, 0, 0, 0, Float.NaN, Map.of(),
             Float.NaN, Set.of(), Set.of(), List.of(), List.of(), List.of(), null);

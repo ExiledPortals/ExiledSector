@@ -1,14 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { readRepositoryFile } from '../../../test/testServer.ts';
-import { namedFactionIds, parseBuildPlansCsv, parseElitePlansCsv, parseWeights, rollsForAnyFaction, serializeBuildPlansCsv } from './plans.ts';
+import {
+  namedFactionIds,
+  parseBuildaroundsCsv,
+  parseBuildPlansCsv,
+  parseElitePlansCsv,
+  parseShipBuildsCsv,
+  parseWeights,
+  rollsForAnyFaction,
+  serializeBuildaroundsCsv,
+  serializeBuildPlansCsv,
+  serializeShipBuildsCsv,
+  slotBuildIds,
+} from './plans.ts';
 
 const PLANS_PATH = 'data/config/exiledSector/npc_build_plans.csv';
+const SHIP_BUILDS_PATH = 'data/config/exiledSector/npc_ship_builds.csv';
+const BUILDAROUNDS_PATH = 'data/config/exiledSector/npc_buildarounds.csv';
 const ELITE_PLANS_PATH = 'data/config/exiledSector/npc_elite_plans.csv';
 const SMALL_PLANS_CSV =
-  'plan,slot,hulls,share,main,complement,range,role,job,pressure,spike,finisher,tree_focus,officer_skills,safety_overrides,converted_hangar,note\n' +
-  'hegemony_siege_line,line,cruiser; capital,0.3-0.5,ballistic,missile,long,artillery,anchor,ballistic,missile,ballistic,long_range:2,ballistic_mastery:2,,,"format, note"\n' +
-  'hegemony_siege_line,escort,frigate,rest,ballistic,,close,brawler,line,ballistic,ballistic,,,,0.5,,\n' +
-  'pirate_raider_pack,raider,,rest,ballistic,,close,brawler,line,,,,,,,,\n';
+  'plan,slot,share,builds,tree_focus,officer_skills,buildaround,note\n' +
+  'hegemony_siege_line,line,0.3-0.5,ballistic_artillery; he_breaker,long_range:2,ballistic_mastery:2,,"format, note"\n' +
+  'hegemony_siege_line,escort,rest,armoured_escort,,,safety_overrides_brawler,\n' +
+  'pirate_raider_pack,raider,rest,ballistic_raider,,,,\n';
+const SMALL_SHIP_BUILDS_CSV =
+  'build,hulls,main,complement,range,role,job,pressure,spike,finisher,tree_focus,officer_skills,note\r\n' +
+  'beam_artillery,cruiser; capital,beam,missile,long,artillery,anchor,beam,missile,missile,beam:2,gunnery_implants:2,"a note, quoted"\r\n' +
+  'pd_line,,ballistic,missile,mid,support,escort,ballistic,missile,ballistic,point_defense:2,,\r\n';
+const SMALL_BUILDAROUNDS_CSV =
+  'buildaround,nodes,wings,personality,weapons,lean,tree_focus,note\n' +
+  'lions_gaze_battery,lions_gaze; additional_beam_splits,,,beam>=0.5; missile<=0.15,,,"Shared by, any slot"\n' +
+  'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,reckless,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,carrier\n' +
+  'converted_hangar,converted_hangar,,,,,,\n';
 
 describe('npc_build_plans.csv', () => {
   it('saves the unchanged file byte for byte', () => {
@@ -22,7 +45,10 @@ describe('npc_build_plans.csv', () => {
       ['hegemony_siege_line', ['line', 'escort']],
       ['pirate_raider_pack', ['raider']],
     ]);
-    expect(model.plans[0].slots[0]).toMatchObject({ hulls: 'cruiser; capital', share: '0.3-0.5', treeFocus: 'long_range:2', note: 'format, note' });
+    expect(model.plans[0].slots[0]).toMatchObject({ share: '0.3-0.5', treeFocus: 'long_range:2', officerSkills: 'ballistic_mastery:2', buildaround: '', note: 'format, note' });
+    expect(slotBuildIds(model.plans[0].slots[0])).toEqual(['ballistic_artillery', 'he_breaker']);
+    expect(model.plans[0].slots[1].buildaround).toBe('safety_overrides_brawler');
+    expect(serializeBuildPlansCsv(model)).toBe(SMALL_PLANS_CSV);
     model.plans[0].id = 'hegemony_breacher_gunline';
     expect(serializeBuildPlansCsv(model).split('\n').slice(1, 3).map((line) => line.split(',')[0])).toEqual(['hegemony_breacher_gunline', 'hegemony_breacher_gunline']);
   });
@@ -45,8 +71,56 @@ describe('npc_build_plans.csv', () => {
     expect(siegeLine && namedFactionIds(siegeLine)).toEqual(['hegemony']);
     expect(siegeLine && rollsForAnyFaction(siegeLine)).toBe(true);
     expect(siegeLine?.weaponWeights[0]).toEqual({ id: 'hellbore', weight: '2' });
+    expect(siegeLine && 'safetyOverrides' in siegeLine).toBe(false);
     expect(parseElitePlansCsv('plan,factions,weapon_weights\n,hegemony:1,\nkeepers,any:1,lightmg:0\n')).toMatchObject([
       { id: 'keepers', weaponWeights: [{ id: 'lightmg', weight: '0' }] },
     ]);
   });
 });
+
+describe('npc_ship_builds.csv', () => {
+  it('saves the unchanged file byte for byte', () => {
+    const text = readRepositoryFile(SHIP_BUILDS_PATH, { stripByteOrderMark: true });
+    expect(serializeShipBuildsCsv(parseShipBuildsCsv(text))).toBe(text);
+  });
+
+  it('reads one Ship Build per row by its build id and writes a changed cell back in place', () => {
+    const model = parseShipBuildsCsv(SMALL_SHIP_BUILDS_CSV);
+    expect(model.records.map((build) => build.id)).toEqual(['beam_artillery', 'pd_line']);
+    expect(model.records[0]).toMatchObject({ hulls: 'cruiser; capital', main: 'beam', complement: 'missile', range: 'long', role: 'artillery', job: 'anchor', finisher: 'missile', note: 'a note, quoted' });
+    expect(serializeShipBuildsCsv(model)).toBe(SMALL_SHIP_BUILDS_CSV);
+    model.records[1].range = 'long';
+    expect(serializeShipBuildsCsv(model).split('\r\n')[2]).toBe('pd_line,,ballistic,missile,long,support,escort,ballistic,missile,ballistic,point_defense:2,,');
+  });
+});
+
+describe('npc_buildarounds.csv', () => {
+  it('saves the unchanged file byte for byte', () => {
+    const text = readRepositoryFile(BUILDAROUNDS_PATH, { stripByteOrderMark: true });
+    expect(serializeBuildaroundsCsv(parseBuildaroundsCsv(text))).toBe(text);
+  });
+
+  it('reads each buildaround with every column as written and writes it back unchanged', () => {
+    const model = parseBuildaroundsCsv(SMALL_BUILDAROUNDS_CSV);
+    expect(model.records).toMatchObject([
+      { id: 'lions_gaze_battery', nodes: 'lions_gaze; additional_beam_splits', wings: '', personality: '', weapons: 'beam>=0.5; missile<=0.15', lean: '', treeFocus: '', note: 'Shared by, any slot' },
+      {
+        id: 'pd_escort_carrier',
+        nodes: 'defensive_targeting_array; escort_package (if eligible)',
+        wings: 'xyphos_wing; talon_wing',
+        personality: 'reckless',
+        weapons: 'non_beam+(kinetic|energy_damage)>=0.6',
+        lean: 'disable:4',
+        treeFocus: 'ballistic:2; damage:1',
+        note: 'carrier',
+      },
+      { id: 'converted_hangar', nodes: 'converted_hangar', wings: '', personality: '', weapons: '', lean: '', treeFocus: '', note: '' },
+    ]);
+    expect(serializeBuildaroundsCsv(model)).toBe(SMALL_BUILDAROUNDS_CSV);
+    model.records[1].personality = 'steady';
+    expect(serializeBuildaroundsCsv(model).split('\n')[2]).toBe(
+      'pd_escort_carrier,defensive_targeting_array; escort_package (if eligible),xyphos_wing; talon_wing,steady,non_beam+(kinetic|energy_damage)>=0.6,disable:4,ballistic:2; damage:1,carrier',
+    );
+  });
+});
+

@@ -2,16 +2,16 @@ package exiledsector.skills.npc.inflate;
 
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 
-record NpcSlotLean(NpcPlanSlot slot) implements NpcPaletteBias {
+record NpcSlotLean(NpcSlotBuild slot) implements NpcPaletteBias {
 
     static final int MAIN_GROUP = 6;
     static final int COMPLEMENT_GROUP = 3;
 
-    static NpcSlotLean of(NpcPlanSlot slot) {
+    static NpcSlotLean of(NpcSlotBuild slot) {
         return slot == null ? null : new NpcSlotLean(slot);
     }
 

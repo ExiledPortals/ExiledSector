@@ -1,4 +1,7 @@
 import { SERVER_HINT } from '../../../api/client.ts';
+import { weaponRuleText } from './buildarounds.ts';
+import { humanise, joinWords } from './planNames.ts';
+import type { ShipBuild } from './plans.ts';
 import type { ShipPicture } from './shipPicture.ts';
 
 export const SAMPLE_CONTENTS = ['vanilla', 'modded'] as const;
@@ -37,6 +40,25 @@ export interface SampleSkill {
   elite: boolean;
 }
 
+export interface SampleBuildaroundNode {
+  id: string;
+  name: string;
+}
+
+export interface SampleWeaponRule {
+  rule: string;
+  share: number;
+  met: boolean;
+}
+
+export interface SampleBuildaround {
+  id: string;
+  met: boolean;
+  missingNodes: SampleBuildaroundNode[];
+  missingWings: string[];
+  weaponRules: SampleWeaponRule[];
+}
+
 export interface SampleShip {
   name: string;
   hullId: string;
@@ -45,6 +67,8 @@ export interface SampleShip {
   dp: number;
   role: string | null;
   job: string | null;
+  build: string | null;
+  buildaround: SampleBuildaround | null;
   safetyOverrides: boolean;
   convertedHangar: boolean;
   weapons: SampleWeapon[];
@@ -86,6 +110,7 @@ export interface SampleFleetResult {
 
 export interface SlotExamplesResult {
   fittingHulls: number;
+  turnedAwayHulls: number;
   ships: SampleShip[];
   millis: number;
   content: SampleContent;
@@ -248,6 +273,16 @@ export function smallNodeCounts(ship: SampleShip): { tag: string; count: number 
 
 export function measureText(value: number | null): string {
   return value === null ? '-' : `${Math.round(value * PERCENT)}%`;
+}
+
+export function wantedMainGroup(ship: SampleShip, slotBuilds: readonly ShipBuild[]): string | null {
+  return (slotBuilds.find((build) => build.id === ship.build) ?? slotBuilds[0])?.main ?? null;
+}
+
+export function buildaroundShortfall(buildaround: SampleBuildaround): string {
+  const missing = [...buildaround.missingNodes.map((node) => node.name), ...buildaround.missingWings.map(humanise)];
+  const broken = buildaround.weaponRules.filter((rule) => !rule.met).map((rule) => `${weaponRuleText(rule.rule)} (has ${measureText(rule.share)})`);
+  return [missing.length > 0 ? `missing ${joinWords(missing)}` : '', ...broken].filter((part) => part !== '').join('; ');
 }
 
 export function fleetDp(fleet: SampleFleet): number {

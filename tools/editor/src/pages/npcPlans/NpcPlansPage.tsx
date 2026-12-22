@@ -67,6 +67,7 @@ function useBuildPlanFacts(model: NpcPlansModel, context: PlanCheckContext) {
     () =>
       planFactsRequests(
         model.plansFile.plans,
+        context.shipBuilds,
         (planId) => factionsOfPlan(context, planId),
         (planId) => weightedWeaponsOfPlan(context, planId),
       ),
@@ -144,13 +145,13 @@ function NpcPlansView({ model, vocabulary, reloading, onReload }: NpcPlansViewPr
             elitePlan={context.elitePlans.get(openPlan.id) ?? null}
             fleetTypes={VANILLA_FLEET_TYPES}
             issues={planIssues(openPlan, plans, context, facts)}
-            npcPlans={vocabulary.npcPlans}
+            context={context}
             facts={facts}
             factsNote={factsNote}
             onBack={() => setOpenPlanIndex(null)}
           />
         ) : (
-          <PlanCards cards={cards} npcPlans={vocabulary.npcPlans} facts={facts} onOpen={setOpenPlanIndex} />
+          <PlanCards cards={cards} context={context} facts={facts} onOpen={setOpenPlanIndex} />
         )}
       </Box>
     </Stack>
