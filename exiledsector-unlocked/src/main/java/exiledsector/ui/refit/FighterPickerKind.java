@@ -1,8 +1,10 @@
 package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin;
+import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
@@ -17,6 +19,7 @@ import exiledsector.items.lpc.UnlockedLpcSpecs;
 import exiledsector.items.unlocked.UnlockedItem;
 import exiledsector.items.unlocked.UnlockedItemLoan;
 
+import java.awt.Color;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +28,7 @@ import static exiledsector.ui.refit.UiReflection.call;
 final class FighterPickerKind implements PickerKind {
 
     static final FighterPickerKind INSTANCE = new FighterPickerKind();
+    private static final String ROW_CONTENT_MARKER = "getInfo";
 
     private static final InjectionGuard GUARD = new InjectionGuard(FighterPickerKind.class,
             "[ExiledSector] The fighter picker's DRM-unlocked list is off until the game restarts; fitted unlocked LPCs keep working");
@@ -93,7 +97,7 @@ final class FighterPickerKind implements PickerKind {
 
     @Override
     public String specIdOf(Object row) throws Throwable {
-        FighterWingSpecAPI spec = call(row, "getCustomData") instanceof AutofitPlugin.AvailableFighter available ? available.getWingSpec() : null;
+        FighterWingSpecAPI spec = specOf(row);
         return spec == null ? null : spec.getId();
     }
 
@@ -108,6 +112,32 @@ final class FighterPickerKind implements PickerKind {
     }
 
     @Override
-    public void dress(Object row, String specId, UnlockedItem item) {
+    public void dress(Object row, String specId, UnlockedItem item) throws Throwable {
+        FighterWingSpecAPI spec = specOf(row);
+        ShipVariantAPI fighter = spec == null ? null : spec.getVariant();
+        UIPanelAPI content = contentOf(row);
+        if (content == null || fighter == null || fighter.getHullSpec() == null) return;
+        String fighterName = fighter.getHullSpec().getHullName();
+        Color rarityColor = item.rarity().color();
+        for (Object child : UiReflection.children(content)) {
+            if (child instanceof LabelAPI nameLabel && nameLabel.getText() != null && nameLabel.getText().startsWith(fighterName)) {
+                int alpha = nameLabel.getColor() == null ? 255 : nameLabel.getColor().getAlpha();
+                nameLabel.setColor(new Color(rarityColor.getRed(), rarityColor.getGreen(), rarityColor.getBlue(), alpha));
+                return;
+            }
+        }
+    }
+
+    private static FighterWingSpecAPI specOf(Object row) throws Throwable {
+        return call(row, "getCustomData") instanceof AutofitPlugin.AvailableFighter available ? available.getWingSpec() : null;
+    }
+
+    private static UIPanelAPI contentOf(Object row) throws Throwable {
+        for (Object value : UiReflection.fieldValuesWithMethod(call(row, "getRenderer"), ROW_CONTENT_MARKER, 0)) {
+            if (value instanceof UIPanelAPI content) {
+                return content;
+            }
+        }
+        return null;
     }
 }

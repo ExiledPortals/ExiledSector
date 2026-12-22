@@ -2,6 +2,7 @@ package exiledsector.skills.npc.splash;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import org.apache.log4j.Logger;
@@ -53,7 +54,7 @@ public final class NpcStockMounts {
     private static void countMounts(ShipVariantAPI variant, Map<String, Map<String, Integer>> mountsByHull) {
         ShipHullSpecAPI hullSpec = variant == null ? null : variant.getHullSpec();
         Collection<String> slotIds = variant == null ? null : variant.getFittedWeaponSlots();
-        if (hullSpec == null || slotIds == null) {
+        if (hullSpec == null || slotIds == null || hullSpec.getHullSize() == HullSize.FIGHTER) {
             return;
         }
         Map<String, String> builtInWeapons = hullSpec.getBuiltInWeapons();

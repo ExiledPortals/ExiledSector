@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -185,9 +186,14 @@ public final class TestHullSpec {
         ShipHullSpecAPI spec = TestMocks.mock(ShipHullSpecAPI.class);
         when(spec.getHullId()).thenReturn(hullId);
         when(spec.getBaseHullId()).thenReturn(baseHullIdSet ? baseHullId : hullId);
-        when(spec.getHullName()).thenReturn(hullName);
-        when(spec.hasHullName()).thenReturn(!hullName.isEmpty());
-        when(spec.getHullNameWithDashClass()).thenReturn(hullName + "-class");
+        AtomicReference<String> currentHullName = new AtomicReference<>(hullName);
+        when(spec.getHullName()).thenAnswer(call -> currentHullName.get());
+        when(spec.hasHullName()).thenAnswer(call -> !currentHullName.get().isEmpty());
+        when(spec.getHullNameWithDashClass()).thenAnswer(call -> currentHullName.get() + "-class");
+        doAnswer(call -> {
+            currentHullName.set(call.getArgument(0));
+            return null;
+        }).when(spec).setHullName(anyString());
         when(spec.getHullSize()).thenReturn(hullSize);
         when(spec.getShieldType()).thenReturn(shieldType);
         when(spec.getDefenseType()).thenReturn(shieldType);

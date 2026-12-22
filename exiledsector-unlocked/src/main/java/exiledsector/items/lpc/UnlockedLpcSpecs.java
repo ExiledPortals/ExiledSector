@@ -26,7 +26,7 @@ public final class UnlockedLpcSpecs {
 
     static final PrivateSpecFamily<FighterWingSpecAPI, UnlockedLpc> FAMILY = new PrivateSpecFamily<>(
             new PrivateSpecFamily.Shape<>("l", ID_PREFIX, HIDING_TAGS, ItemType.LPC, UnlockedLpc.class, FighterWingSpecAPI::getId,
-                    FighterWingSpecAPI::addTag, UnlockedLpcSpecs::applyModifiers, "LPCs"),
+                    FighterWingSpecAPI::addTag, UnlockedLpcSpecs::applyRecord, "LPCs"),
             new GameSpecTable<>(FighterWingSpecAPI.class, () -> Global.getSettings().getAllFighterWingSpecs(), FighterWingSpecAPI::getId),
             WingSpecCopier::copy);
     private static final Map<String, WingSpecEdit.WingRange> WING_RANGES_BY_SPEC_ID = new ConcurrentHashMap<>();
@@ -92,6 +92,11 @@ public final class UnlockedLpcSpecs {
 
     public static String modifiedName(String baseWingName) {
         return I18n.forGameText(() -> Translation.msg("unlockedLpc.name").arg("wing", baseWingName).text());
+    }
+
+    private static void applyRecord(UnlockedLpc lpc, FighterWingSpecAPI spec) {
+        applyModifiers(lpc, spec);
+        PrivateFighters.name(spec, baseSpec(lpc.baseWingId()), lpc.displayName().title());
     }
 
     static void applyModifiers(UnlockedLpc lpc, FighterWingSpecAPI spec) {
