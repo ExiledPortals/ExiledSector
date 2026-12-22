@@ -197,7 +197,7 @@ One line per plan: its slots, main group first. Full rows go into the CSV and ge
 - diktat_honor_guard: ballistic and missile support line (long), shield anchors, missile escorts.
 - pirate_raider_pack: ballistic brawlers (close, burst), missile raiders (spike), carrier support.
 - pirate_straggler_hunt: missile hunters (strike), fast ballistic skirmishers, a mobile anchor.
-- league_picket_line: long-range ballistic and energy artillery, shield line holders, sensor escorts.
+- league_picket_line: sensor gunlines on League Picket Targeting (long, ballistic and energy), long-range ballistic artillery, shield line holders.
 - remnant_line_ordo: energy and beam artillery (long), shield anchors, point defense escorts.
 - remnant_hunter_fragment: EMP and energy skirmishers (close), beam support.
 - omega_rift_incursion: phase and energy strikers, energy brawlers.
@@ -214,11 +214,11 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 | safety_overrides_brawler | Safety Overrides | close at least 50% | hegemony_breacher_gunline.so_brawler and burst_skirmisher, tritachyon_pulse_skirmish.pulse_skirmisher, pirate_raider_pack.ballistic_brawler |
 | flux_overdrive | Flux Generator, Flux Overdrive | missile at most 20% | remnant_line_ordo.shield_anchor |
 | converted_hangar | Converted Hangar | | pirate_raider_pack.hangar_raider |
-| league_picket_line | League Picket Targeting, High Resolution Sensors | energy at least 50%, missile at most 15% | league_picket_line.sensor_escort |
+| league_picket_line | League Picket Targeting, High Resolution Sensors | ballistic or energy at least 60%, missile at most 15% | league_picket_line.sensor_gunline (long-range ballistic and energy gunlines, destroyer to capital) |
 | shunted_armour_brick | Shield Shunt, Heavy Armor, Armored Weapon Mounts | close at least 50% | hegemony_breacher_gunline.armoured_anchor, luddic_knight_lance.armoured_anchor |
 | pd_escort_carrier | Defensive Targeting Array, Integrated Point Defense AI, Escort Package if eligible | Xyphos wing; point defense at least 30% | hegemony_siege_line.carrier_support, luddic_faithful_bulwark.carrier |
 | missile_barrage | Torpedo Spec, Expanded Missile Racks, ECCM Package | missile at least 40% | luddic_knight_lance.missile_support, luddic_faithful_bulwark.missile_support, pirate_raider_pack.missile_raider |
-| martyr_fireship | Ludd's Light, Safety Overrides, Auxiliary Fuel Tanks | reckless; ballistic at least 60%, close at least 50% | path_martyr_host.martyr_fireship |
+| martyr_fireship | Ludd's Light, Safety Overrides if eligible, Auxiliary Fuel Tanks | reckless; ballistic at least 60%, close at least 50% | path_martyr_host.martyr_fireship (ballistic raiders and heavy brawlers, so cruisers and capitals fill it too) |
 | bolt_coherer_gunline | Modular Bolt Coherer, Particle Accelerator, Refracting Projectiles | non-beam energy at least 60% | tritachyon_phase_ambush.shield_line, tritachyon_pulse_skirmish.energy_anchor |
 | ion_stormer | Ion Cascade | burst at least 20%; leans to disable weapons | tritachyon_pulse_skirmish.ion_skirmisher, remnant_hunter_fragment.emp_skirmisher |
 | living_storm | Ion Cascade, Ion Spill | burst at least 20%; leans to disable weapons | remnant_hunter_fragment.storm_skirmisher |
