@@ -67,7 +67,7 @@ record NpcFluxJudge(Set<NpcWeaponFamily> focusFamilies, NpcJobGap jobGap, NpcRol
     }
 
     boolean clearsStrays() {
-        return quality == NpcBuildQuality.ELITE;
+        return quality == NpcBuildQuality.UNCAPPED;
     }
 
     float valueOf(WeaponSpecAPI weapon) {

@@ -384,14 +384,14 @@ public final class NpcPaperCombatReport {
     }
 
     private static String comparisonTable(Map<String, Comparison> comparisonByFaction) {
-        StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "%-14s %6s %8s %6s", "faction", "LOW", "FACTION", "ELITE"));
+        StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "%-14s %6s %8s %6s", "faction", "LOW", "FACTION", "UNCAPPED"));
         for (int nodeCount : NODE_COUNTS) {
             text.append(String.format(Locale.ROOT, " %9s", nodeCount + " nodes"));
         }
         text.append('\n');
         comparisonByFaction.forEach((factionId, comparison) -> {
             text.append(String.format(Locale.ROOT, "%-14s %6.2f %8.2f %6.2f", factionId, comparison.byQuality().get(NpcBuildQuality.LOW),
-                    comparison.byQuality().get(NpcBuildQuality.FACTION), comparison.byQuality().get(NpcBuildQuality.ELITE)));
+                    comparison.byQuality().get(NpcBuildQuality.FACTION), comparison.byQuality().get(NpcBuildQuality.UNCAPPED)));
             for (int nodeCount : NODE_COUNTS) {
                 text.append(String.format(Locale.ROOT, " %9.2f", comparison.byNodeCount().get(nodeCount)));
             }
@@ -487,7 +487,7 @@ public final class NpcPaperCombatReport {
         text.append("NPC paper combat: fleet power is the DP multiple of the same hulls fitted by vanilla autofit needed to break even against the "
                 + "pipeline fleet (1.00 = as strong as vanilla). Geometric mean over seeds ").append(Arrays.toString(SEEDS))
                 .append(". Officer skills, tree, grants, hull mods and flux settling reach the ships through their stats.\n\n");
-        text.append(String.format(Locale.ROOT, "%-14s %6s %8s %6s %7s", "faction", "LOW", "FACTION", "ELITE", "x" + LARGE_FLEET_MULT));
+        text.append(String.format(Locale.ROOT, "%-14s %6s %8s %6s %7s", "faction", "LOW", "FACTION", "UNCAPPED", "x" + LARGE_FLEET_MULT));
         for (NpcPaperFleets.Part part : NpcPaperFleets.Part.SWITCHED_ONE_AT_A_TIME) {
             text.append(String.format(Locale.ROOT, " %16s", "no " + part.name().toLowerCase(Locale.ROOT)));
         }
@@ -497,7 +497,7 @@ public final class NpcPaperCombatReport {
         text.append('\n');
         powersByFaction.forEach((factionId, powers) -> {
             text.append(String.format(Locale.ROOT, "%-14s %6.2f %8.2f %6.2f %7.2f", factionId, powers.byQuality().get(NpcBuildQuality.LOW),
-                    powers.byQuality().get(NpcBuildQuality.FACTION), powers.byQuality().get(NpcBuildQuality.ELITE), powers.largeFleet()));
+                    powers.byQuality().get(NpcBuildQuality.FACTION), powers.byQuality().get(NpcBuildQuality.UNCAPPED), powers.largeFleet()));
             for (NpcPaperFleets.Part part : NpcPaperFleets.Part.SWITCHED_ONE_AT_A_TIME) {
                 text.append(String.format(Locale.ROOT, " %16.2f", powers.withoutPart().get(part)));
             }

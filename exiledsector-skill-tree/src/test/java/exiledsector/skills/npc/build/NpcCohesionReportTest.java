@@ -584,7 +584,7 @@ class NpcCohesionReportTest {
         lines.forEach(System.out::println);
 
         QualityTally low = totalByQuality.get(NpcBuildQuality.LOW);
-        QualityTally elite = totalByQuality.get(NpcBuildQuality.ELITE);
+        QualityTally elite = totalByQuality.get(NpcBuildQuality.UNCAPPED);
         assertEquals(0, elite.offFocusPicks, "off-focus or over-room supplement goals and fillers in elite builds");
         assertTrue(elite.averageGoalPower() >= low.averageGoalPower(), "elite goal power " + elite.averageGoalPower() + ", low " + low.averageGoalPower());
     }

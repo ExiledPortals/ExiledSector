@@ -1,13 +1,14 @@
 param(
     [ValidateSet("hegemony", "tritachyon", "luddic_church", "sindrian_diktat", "persean", "independent", "pirates")]
     [string[]]$Faction = @("hegemony", "tritachyon", "luddic_church", "sindrian_diktat", "persean", "independent", "pirates"),
-    [ValidateSet("low", "faction", "elite")][string]$Quality = "faction",
+    [ValidateSet("low", "faction", "uncapped", "elite")][string]$Quality = "faction",
     [int]$Level = 0,
     [int]$TimeoutSeconds = 600,
     [string]$GameDir = "E:\Dev\Starsector Installs\Starsector"
 )
 
 $ErrorActionPreference = "Stop"
+if ($Quality -eq "elite") { $Quality = "uncapped" }
 $runHarness = Join-Path $PSScriptRoot "run-harness.ps1"
 $scenarioDir = Join-Path ([System.IO.Path]::GetTempPath()) "exiledsector-npc-fleet-saves"
 New-Item -ItemType Directory -Force -Path $scenarioDir | Out-Null

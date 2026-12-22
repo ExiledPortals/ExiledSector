@@ -10,9 +10,10 @@ import java.util.function.Supplier;
 public enum NpcBuildQuality {
     LOW(0.5f, 0f, 1f, true),
     FACTION(1f, 0.5f, 2f, true),
-    ELITE(1f, 1.5f, 2.5f, false);
+    UNCAPPED(1f, 1.5f, 2.5f, false);
 
     public static final String MEMORY_KEY = "$exiledSector_npcBuildQuality";
+    static final String OLD_UNCAPPED_NAME = "ELITE";
 
     private final float identityCutStrength;
     private final float powerWeight;
@@ -31,7 +32,7 @@ public enum NpcBuildQuality {
             return FACTION;
         }
         if (NpcLevelCaps.isChartFleet(fleet)) {
-            return ELITE;
+            return UNCAPPED;
         }
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         NpcBuildQuality stored = fleetMemory == null ? null : named(fleetMemory.getString(MEMORY_KEY));
@@ -50,15 +51,18 @@ public enum NpcBuildQuality {
             return FACTION;
         }
         if (NpcLevelCaps.isChartFleet(fleet)) {
-            return ELITE;
+            return UNCAPPED;
         }
         NpcBuildQuality levelQuality = NpcLevelCaps.isLowLevel(fleet) ? LOW : FACTION;
         float eliteChance = eliteChance(NpcLevelCaps.eliteShare(fleet));
         boolean elite = eliteChance >= 1f || eliteChance > 0f && eliteRoll.get().nextFloat() < eliteChance;
-        return elite ? ELITE : levelQuality;
+        return elite ? UNCAPPED : levelQuality;
     }
 
-    static NpcBuildQuality named(String qualityName) {
+    public static NpcBuildQuality named(String qualityName) {
+        if (OLD_UNCAPPED_NAME.equals(qualityName)) {
+            return UNCAPPED;
+        }
         for (NpcBuildQuality quality : values()) {
             if (quality.name().equals(qualityName)) {
                 return quality;

@@ -103,7 +103,7 @@ class NpcSplashRatesTest {
     @Test
     void theInflatersOwnMaxTierCapsTheSplashTier() {
         NpcSplashRates.Rate capped = NpcSplashRates.of(new NpcSplashRates.FleetToSplash(Factions.HEGEMONY, FleetTypes.PATROL_LARGE, null, false,
-                NpcBuildQuality.ELITE, HIGH_QUALITY, 0));
+                NpcBuildQuality.UNCAPPED, HIGH_QUALITY, 0));
 
         assertEquals(0, capped.maxTier());
     }
@@ -113,6 +113,6 @@ class NpcSplashRatesTest {
         assertEquals(1, NpcSplashRates.qualityTierCap(0f));
         assertEquals(2, NpcSplashRates.qualityTierCap(0.5f));
         assertEquals(3, NpcSplashRates.qualityTierCap(2f));
-        assertEquals(2, rate(Factions.HEGEMONY, FleetTypes.PATROL_LARGE, null, NpcBuildQuality.ELITE, 0.5f).maxTier());
+        assertEquals(2, rate(Factions.HEGEMONY, FleetTypes.PATROL_LARGE, null, NpcBuildQuality.UNCAPPED, 0.5f).maxTier());
     }
 }

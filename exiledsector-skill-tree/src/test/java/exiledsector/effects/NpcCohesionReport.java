@@ -44,7 +44,7 @@ public final class NpcCohesionReport {
     private static final float INTERVAL_TAIL = 0.05f;
     private static final NpcPaperFleets.Build FACTION_DEFAULT = NpcPaperFleets.Build.of(NpcBuildQuality.FACTION);
     private static final NpcPaperFleets.Build STEP_BASE = FACTION_DEFAULT.withNodes(STEP_NODE_COUNT);
-    private static final NpcPaperFleets.Build ELITE_STEP_BASE = NpcPaperFleets.Build.of(NpcBuildQuality.ELITE).withNodes(STEP_NODE_COUNT);
+    private static final NpcPaperFleets.Build ELITE_STEP_BASE = NpcPaperFleets.Build.of(NpcBuildQuality.UNCAPPED).withNodes(STEP_NODE_COUNT);
 
     enum Section {
         HEADLINE, PLAN, SHOWCASE, COHESION, SPEED, THEMES, STEPS, OP_SHARE, NODE_COUNT, DIVIDEND, DIVERSITY;
@@ -73,7 +73,7 @@ public final class NpcCohesionReport {
 
     enum Headline {
         FACTION_DEFAULT_LEVELS("FACTION default", FACTION_DEFAULT, 1.3f),
-        ELITE_60_NODES("ELITE 60 nodes", NpcPaperFleets.Build.of(NpcBuildQuality.ELITE).withNodes(60), 2f),
+        ELITE_60_NODES("UNCAPPED 60 nodes", NpcPaperFleets.Build.of(NpcBuildQuality.UNCAPPED).withNodes(60), 2f),
         LOW_DEFAULT_LEVELS("LOW default", NpcPaperFleets.Build.of(NpcBuildQuality.LOW), null),
         FACTION_40_NODES("FACTION 40 nodes", FACTION_DEFAULT.withNodes(40), null);
 
@@ -437,7 +437,7 @@ public final class NpcCohesionReport {
         List<Step> steps = new ArrayList<>();
         for (NpcPaperFleets.Switch rule : NpcPaperFleets.Switch.values()) {
             if (rule == NpcPaperFleets.Switch.ELITE_MODIFIERS) {
-                steps.add(new Step("elite modifiers (ELITE 25)", ELITE_STEP_BASE, ELITE_STEP_BASE.without(rule)));
+                steps.add(new Step("elite modifiers (UNCAPPED 25)", ELITE_STEP_BASE, ELITE_STEP_BASE.without(rule)));
             } else {
                 steps.add(new Step(rule.name().toLowerCase(Locale.ROOT).replace('_', ' '), STEP_BASE, STEP_BASE.without(rule)));
             }
@@ -804,7 +804,7 @@ public final class NpcCohesionReport {
         StringBuilder text = new StringBuilder("\nRebuilt steps at FACTION " + STEP_NODE_COUNT + " nodes: each item switched off and everything after it"
                 + " rebuilt (tree, flux, officers); the full fleet's power against vanilla autofit over that fleet's. Above 1.00 the item helps."
                 + " Both fleets are measured against the same vanilla fleet because two pipeline fleets fought head to head don't break even at 1.00"
-                + " even when identical: scaling a mixed fleet by repeating its ships changes its make-up. Elite modifiers only exist at ELITE, so that row compares ELITE builds.\n");
+                + " even when identical: scaling a mixed fleet by repeating its ships changes its make-up. Elite modifiers only exist at UNCAPPED, so that row compares UNCAPPED builds.\n");
         text.append(String.format(Locale.ROOT, "%-28s", "item"));
         stepsByFaction.keySet().forEach(factionId -> text.append(String.format(Locale.ROOT, " %10s", shortName(factionId))));
         text.append(String.format(Locale.ROOT, " %8s%n", "all"));

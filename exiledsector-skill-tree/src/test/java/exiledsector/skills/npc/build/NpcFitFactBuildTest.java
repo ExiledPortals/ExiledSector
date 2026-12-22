@@ -194,7 +194,7 @@ class NpcFitFactBuildTest {
         notable(RIVAL, "rival_type", 1);
         NpcWeaponShare slowCannons = CANNONS.withFitFacts(new NpcFitFacts(true, SLOW_CANNONS, 0f, 0f));
         for (long seed = 1; seed <= SEEDS; seed++) {
-            NpcTreeBuild build = generate(FRIGATE, slowCannons, GUNSHIP_FRAME, NpcBuildQuality.ELITE, seed);
+            NpcTreeBuild build = generate(FRIGATE, slowCannons, GUNSHIP_FRAME, NpcBuildQuality.UNCAPPED, seed);
 
             assertFalse(build.shipData().isAllocated(ACCELERATOR), "seed " + seed);
         }

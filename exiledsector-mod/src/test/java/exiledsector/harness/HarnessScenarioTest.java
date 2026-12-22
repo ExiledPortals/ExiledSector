@@ -50,7 +50,7 @@ class HarnessScenarioTest {
                 Arguments.of("{\"step\": \"recordStats\", \"ship\": \"enemy\", \"name\": \"target\"}", "recordStats enemy as target"),
                 Arguments.of("{\"step\": \"recordDamage\", \"seconds\": 10, \"untilNoEnemies\": true}", "recordDamage damage for 10.0 combat s or until no enemies are left"),
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"hegemony\"}", "pipelineFleet of 150 FP hegemony patrolLarge with seed 1"),
-                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"pirates\", \"quality\": \"ELITE\", \"level\": 15, \"asPlayerFleet\": true, \"seed\": 9}", "pipelineFleet of 150 FP pirates patrolLarge at elite quality at level 15 as the player fleet with seed 9"),
+                Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"pirates\", \"quality\": \"ELITE\", \"level\": 15, \"asPlayerFleet\": true, \"seed\": 9}", "pipelineFleet of 150 FP pirates patrolLarge at uncapped quality at level 15 as the player fleet with seed 9"),
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"tritachyon\", \"fleetPoints\": 80, \"fleetType\": \"taskForce\", \"vanilla\": true, \"hostile\": true}", "pipelineFleet of 80 FP tritachyon taskForce with vanilla autofit hostile with seed 1"),
                 Arguments.of("{\"step\": \"pipelineFleet\", \"faction\": \"persean\", \"byCampaign\": true}", "pipelineFleet of 150 FP persean patrolLarge with seed 1 through the campaign"),
                 Arguments.of("{\"step\": \"spawnFleet\"}", "spawnFleet npc for the enemy side"),

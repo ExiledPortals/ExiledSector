@@ -76,7 +76,7 @@ public final class NpcEliteShips {
 
     public static void pickAtSpawn(CampaignFleetAPI fleet) {
         MemoryAPI fleetMemory = undecidedMemoryOf(fleet);
-        if (fleetMemory != null && !settledWithoutPicks(fleet, fleetMemory) && NpcFleetLeveller.buildQualityOf(fleet) == NpcBuildQuality.ELITE) {
+        if (fleetMemory != null && !settledWithoutPicks(fleet, fleetMemory) && NpcFleetLeveller.buildQualityOf(fleet) == NpcBuildQuality.UNCAPPED) {
             pick(fleet, fleetMemory);
         }
     }
@@ -86,7 +86,7 @@ public final class NpcEliteShips {
         if (fleetMemory == null || settledWithoutPicks(fleet, fleetMemory)) {
             return;
         }
-        if (buildQuality == NpcBuildQuality.ELITE) {
+        if (buildQuality == NpcBuildQuality.UNCAPPED) {
             pick(fleet, fleetMemory);
         } else {
             fleetMemory.set(PICKED_MEMORY_KEY, true);

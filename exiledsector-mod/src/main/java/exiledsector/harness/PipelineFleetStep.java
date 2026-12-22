@@ -71,12 +71,11 @@ final class PipelineFleetStep extends CampaignStep {
         }
 
         static NpcBuildQuality quality(String qualityName) {
-            for (NpcBuildQuality quality : NpcBuildQuality.values()) {
-                if (quality.name().equalsIgnoreCase(qualityName)) {
-                    return quality;
-                }
+            NpcBuildQuality quality = NpcBuildQuality.named(qualityName.toUpperCase(Locale.ROOT));
+            if (quality == null) {
+                throw new IllegalArgumentException("pipelineFleet quality must be low, faction or uncapped, not \"" + qualityName + "\"");
             }
-            throw new IllegalArgumentException("pipelineFleet quality must be low, faction or elite, not \"" + qualityName + "\"");
+            return quality;
         }
 
         String fleetId() {

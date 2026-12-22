@@ -77,15 +77,15 @@ class NpcPaperCombatReportTest {
         assertEquals(0, matching.keyMismatches() + matching.fitMismatches() + matching.skillMismatches(), matching.toString());
     }
 
-    // TODO: since step 19 and its tuning the order is reversed, LOW 1.62, FACTION 1.51, ELITE 1.41; re-enable once LOW < FACTION < ELITE again
-    @Disabled("LOW 1.62 > FACTION 1.51 > ELITE 1.41 after step 19 and its tuning")
+    // TODO: since step 19 and its tuning the order is reversed, LOW 1.62, FACTION 1.51, UNCAPPED 1.41; re-enable once LOW < FACTION < UNCAPPED again
+    @Disabled("LOW 1.62 > FACTION 1.51 > UNCAPPED 1.41 after step 19 and its tuning")
     @Test
     void buildQualitiesAreOrderedLowFactionElite() {
         float low = report.meanPower(NpcBuildQuality.LOW);
         float faction = report.meanPower(NpcBuildQuality.FACTION);
-        float elite = report.meanPower(NpcBuildQuality.ELITE);
+        float elite = report.meanPower(NpcBuildQuality.UNCAPPED);
 
-        assertTrue(low < faction && faction < elite, "LOW " + low + ", FACTION " + faction + ", ELITE " + elite);
+        assertTrue(low < faction && faction < elite, "LOW " + low + ", FACTION " + faction + ", UNCAPPED " + elite);
     }
 
     @Test

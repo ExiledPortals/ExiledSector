@@ -187,7 +187,7 @@ class NpcEliteShipsTest {
         List<NpcEliteModifiers> picked = modifiersOf(fleet);
 
         NpcEliteShips.pickAtSpawn(fleet);
-        NpcEliteShips.pickAtLevelling(fleet, NpcBuildQuality.ELITE);
+        NpcEliteShips.pickAtLevelling(fleet, NpcBuildQuality.UNCAPPED);
 
         assertEquals(picked, modifiersOf(fleet));
     }
@@ -199,7 +199,7 @@ class NpcEliteShipsTest {
         NpcEliteShips.pickAtSpawn(fleet);
         assertFalse(fleet.getMemoryWithoutUpdate().contains(NpcEliteShips.PICKED_MEMORY_KEY));
 
-        NpcEliteShips.pickAtLevelling(fleet, NpcBuildQuality.ELITE);
+        NpcEliteShips.pickAtLevelling(fleet, NpcBuildQuality.UNCAPPED);
         assertTrue(modifiersOf(fleet).stream().anyMatch(NpcEliteModifiers::auraShip), modifiersOf(fleet).toString());
     }
 
@@ -208,7 +208,7 @@ class NpcEliteShipsTest {
         CampaignFleetAPI fleet = fleetOf(NON_ELITE_FACTION, "patrol", "a");
 
         NpcEliteShips.pickAtLevelling(fleet, NpcBuildQuality.FACTION);
-        NpcEliteShips.pickAtLevelling(fleet, NpcBuildQuality.ELITE);
+        NpcEliteShips.pickAtLevelling(fleet, NpcBuildQuality.UNCAPPED);
 
         assertTrue(fleet.getMemoryWithoutUpdate().contains(NpcEliteShips.PICKED_MEMORY_KEY));
         assertFalse(fleet.getMemoryWithoutUpdate().contains(NpcGrants.MEMORY_KEY));

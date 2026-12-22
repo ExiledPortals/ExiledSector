@@ -151,7 +151,7 @@ public final class NpcVolumeGrants {
         if (quality == NpcBuildQuality.LOW) {
             return LOW_OFFER;
         }
-        if (quality != NpcBuildQuality.ELITE) {
+        if (quality != NpcBuildQuality.UNCAPPED) {
             return FACTION_OFFER;
         }
         float share = Fade.unit(levelShare);

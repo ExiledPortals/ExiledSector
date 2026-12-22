@@ -413,16 +413,16 @@ class NpcLevelCapsTest {
         CampaignFleetAPI chartFleet = fleet("pirates", true, false);
         when(chartFleet.getMemoryWithoutUpdate().get(ChartIds.TIER_MEMORY_KEY)).thenReturn(3);
 
-        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.rolled(personBountyFleet(9), rollOf(0.8f)));
+        assertEquals(NpcBuildQuality.UNCAPPED, NpcBuildQuality.rolled(personBountyFleet(9), rollOf(0.8f)));
         assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.rolled(personBountyFleet(9), rollOf(0.82f)));
         assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.rolled(personBountyFleet(0), NEVER_ROLLED));
-        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.rolled(personBountyFleet(10), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.UNCAPPED, NpcBuildQuality.rolled(personBountyFleet(10), NEVER_ROLLED));
         assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.rolled(fleet("luddic_path", true, false), NEVER_ROLLED));
         assertEquals(NpcBuildQuality.LOW, NpcBuildQuality.rolled(fleet("pirates", true, false), NEVER_ROLLED));
         assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.rolled(fleet("hegemony", false, false), NEVER_ROLLED));
         assertEquals(NpcBuildQuality.FACTION, NpcBuildQuality.rolled(fleet("remnant", false, true), NEVER_ROLLED));
-        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.rolled(fleet("omega", false, true), NEVER_ROLLED));
-        assertEquals(NpcBuildQuality.ELITE, NpcBuildQuality.rolled(chartFleet, NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.UNCAPPED, NpcBuildQuality.rolled(fleet("omega", false, true), NEVER_ROLLED));
+        assertEquals(NpcBuildQuality.UNCAPPED, NpcBuildQuality.rolled(chartFleet, NEVER_ROLLED));
     }
 
     private static Supplier<Random> rollOf(float rolledValue) {

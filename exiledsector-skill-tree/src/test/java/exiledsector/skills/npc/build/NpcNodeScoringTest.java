@@ -125,8 +125,8 @@ class NpcNodeScoringTest {
         SkillType hullNode = registered(type("unshunned_hull", SkillTier.SMALL).tags(List.of("hull")).build());
         SkillNode missile = TestTrees.unregistered("shunned_missile_node", missileNode);
         SkillNode hull = TestTrees.unregistered("unshunned_hull_node", hullNode);
-        Scorer eliteBeforeRoles = cannonScorerBeforeRoles(NpcBuildQuality.ELITE);
-        Scorer elite = cannonScorer(NpcBuildQuality.ELITE);
+        Scorer eliteBeforeRoles = cannonScorerBeforeRoles(NpcBuildQuality.UNCAPPED);
+        Scorer elite = cannonScorer(NpcBuildQuality.UNCAPPED);
         Scorer faction = cannonScorer(NpcBuildQuality.FACTION);
 
         assertFalse(eliteBeforeRoles.scoring().shuns(missile, null));

@@ -391,7 +391,7 @@ class NpcFluxLoopTest {
         ShipVariantAPI eliteShip = mixedLineShip(0);
 
         assertTrue(new Loop(factionShip, 40f).palette(weapons.cheapBeam).build().lightenOneIfOver());
-        assertTrue(new Loop(eliteShip, 40f).palette(weapons.cheapBeam).quality(NpcBuildQuality.ELITE).build().lightenOneIfOver());
+        assertTrue(new Loop(eliteShip, 40f).palette(weapons.cheapBeam).quality(NpcBuildQuality.UNCAPPED).build().lightenOneIfOver());
 
         assertEquals(weapons.cheapBeam.getWeaponId(), factionShip.getWeaponId(STRAY_SLOT));
         assertNull(eliteShip.getWeaponId(STRAY_SLOT));

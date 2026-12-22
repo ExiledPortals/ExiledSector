@@ -99,7 +99,7 @@ class NpcFleetLevellerQualityTest {
             assertEquals(levellerQuality.name(), fleet.getMemoryWithoutUpdate().getString(NpcBuildQuality.MEMORY_KEY));
             seen.add(levellerQuality);
         }
-        assertEquals(EnumSet.of(NpcBuildQuality.FACTION, NpcBuildQuality.ELITE), seen);
+        assertEquals(EnumSet.of(NpcBuildQuality.FACTION, NpcBuildQuality.UNCAPPED), seen);
     }
 
     @Test
@@ -113,7 +113,7 @@ class NpcFleetLevellerQualityTest {
             assertEquals(first, respawned, routeSeed);
             seen.add(first);
         }
-        assertEquals(EnumSet.of(NpcBuildQuality.FACTION, NpcBuildQuality.ELITE), seen);
+        assertEquals(EnumSet.of(NpcBuildQuality.FACTION, NpcBuildQuality.UNCAPPED), seen);
     }
 
     @Test
@@ -143,7 +143,7 @@ class NpcFleetLevellerQualityTest {
             hegemonyEliteSharePercent(elitePercent);
             int eliteFleets = 0;
             for (int index = 0; index < RATE_FLEETS; index++) {
-                eliteFleets += NpcFleetLeveller.buildQualityOf(fleet("rate_" + elitePercent + "_" + index)) == NpcBuildQuality.ELITE ? 1 : 0;
+                eliteFleets += NpcFleetLeveller.buildQualityOf(fleet("rate_" + elitePercent + "_" + index)) == NpcBuildQuality.UNCAPPED ? 1 : 0;
             }
             float share = elitePercent / 100f;
 
