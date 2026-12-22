@@ -26,6 +26,7 @@ class GameSpecTableLayoutTest {
     private static final String MAP_SIGNATURE_PREFIX = "Ljava/util/Map<Ljava/lang/String;L";
     private static final String WEAPON_API = "com/fs/starfarer/api/loading/WeaponSpecAPI";
     private static final String WING_API = "com/fs/starfarer/api/loading/FighterWingSpecAPI";
+    private static final String VARIANT_API = "com/fs/starfarer/api/combat/ShipVariantAPI";
 
     private record GameJars(Map<String, CompiledClass> classesByName) {
 
@@ -91,18 +92,20 @@ class GameSpecTableLayoutTest {
     }
 
     @Test
-    void theOldestSupportedGameKeepsOneWeaponTableAndOneWingTableWhereTheScanLooks() throws IOException {
+    void theOldestSupportedGameKeepsOneWeaponWingAndVariantTableWhereTheScanLooks() throws IOException {
         GameJars game = GameJars.in(ProjectFiles.projectRoot().resolve("libs").resolve(OldestGameCompatibilityTest.OLDEST_GAME));
 
         assertEquals(List.of("Q"), game.tableOwners(WEAPON_API));
         assertEquals(List.of("K"), game.tableOwners(WING_API));
+        assertEquals(List.of("B"), game.tableOwners(VARIANT_API));
     }
 
     @Test
-    void theCompiledAgainstGameKeepsOneWeaponTableAndOneWingTableWhereTheScanLooks() throws IOException {
+    void theCompiledAgainstGameKeepsOneWeaponWingAndVariantTableWhereTheScanLooks() throws IOException {
         GameJars game = GameJars.in(ProjectFiles.projectRoot().resolve("libs"));
 
         assertEquals(List.of("Q"), game.tableOwners(WEAPON_API));
         assertEquals(1, game.tableOwners(WING_API).size());
+        assertEquals(List.of("B"), game.tableOwners(VARIANT_API));
     }
 }

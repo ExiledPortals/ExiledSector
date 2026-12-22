@@ -2,13 +2,18 @@ package exiledsector.items.lpc;
 
 import com.fs.starfarer.api.ModSpecAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.FormationType;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestVariant;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class FakeWingSpec implements FighterWingSpecAPI {
@@ -32,7 +37,7 @@ public class FakeWingSpec implements FighterWingSpecAPI {
     private String autofitCategory;
     private List<String> autofitPriorityCategories;
     private ModSpecAPI sourceMod;
-    private ShipVariantAPI variant;
+    private Map<String, ShipVariantAPI> fighterTable = new LinkedHashMap<>();
 
     public FakeWingSpec() {
     }
@@ -47,12 +52,19 @@ public class FakeWingSpec implements FighterWingSpecAPI {
         spec.opCost = 10f;
         spec.baseValue = 5000f;
         spec.variantId = wingId + "_variant";
-        return spec;
+        String hullId = wingId.replace("_wing", "");
+        return spec.withVariant(TestVariant.variant().hullVariantId(spec.variantId)
+                .hullSpec(TestHullSpec.hullSpec(hullId).hullName(hullId).hullSize(HullSize.FIGHTER).build()).build());
     }
 
     public FakeWingSpec withVariant(ShipVariantAPI fighterVariant) {
-        variant = fighterVariant;
+        fighterTable.put(variantId, fighterVariant);
         return this;
+    }
+
+    void resolveFightersIn(Map<String, ShipVariantAPI> sharedFighterTable) {
+        sharedFighterTable.putAll(fighterTable);
+        fighterTable = sharedFighterTable;
     }
 
     public FakeWingSpec tagged(String tag) {
@@ -178,7 +190,7 @@ public class FakeWingSpec implements FighterWingSpecAPI {
 
     @Override
     public ShipVariantAPI getVariant() {
-        return variant;
+        return fighterTable.get(variantId);
     }
 
     @Override
@@ -238,7 +250,7 @@ public class FakeWingSpec implements FighterWingSpecAPI {
 
     @Override
     public String getWingName() {
-        return id + " Wing";
+        return getVariant().getHullSpec().getHullName() + " Wing";
     }
 
     @Override

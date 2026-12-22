@@ -1,5 +1,6 @@
 package exiledsector.ui.refit;
 
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin;
 import com.fs.starfarer.api.ui.UIPanelAPI;
@@ -50,11 +51,21 @@ final class FighterPickerKind extends PickerKind<UnlockedLpc> {
 
     @Override
     public String specIdOf(Object row) throws Throwable {
-        FighterWingSpecAPI spec = call(row, "getCustomData") instanceof AutofitPlugin.AvailableFighter available ? available.getWingSpec() : null;
+        FighterWingSpecAPI spec = specOf(row);
         return spec == null ? null : spec.getId();
     }
 
     @Override
-    public void dress(Object row, String specId, UnlockedItem item) {
+    public void dress(Object row, String specId, UnlockedItem item) throws Throwable {
+        FighterWingSpecAPI spec = specOf(row);
+        ShipVariantAPI fighter = spec == null ? null : spec.getVariant();
+        UIPanelAPI content = rowContent(row);
+        if (content == null || fighter == null || fighter.getHullSpec() == null) return;
+        String fighterName = fighter.getHullSpec().getHullName();
+        tintNameLabel(content, labelText -> labelText.startsWith(fighterName), item.rarity().color());
+    }
+
+    private static FighterWingSpecAPI specOf(Object row) throws Throwable {
+        return call(row, "getCustomData") instanceof AutofitPlugin.AvailableFighter available ? available.getWingSpec() : null;
     }
 }

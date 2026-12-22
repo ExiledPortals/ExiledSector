@@ -1,6 +1,7 @@
 package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
@@ -9,10 +10,16 @@ import exiledsector.items.unlocked.PrivateFitting;
 import exiledsector.items.unlocked.UnlockedItem;
 import exiledsector.items.unlocked.UnlockedItemLoan;
 
+import java.awt.Color;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+
+import static exiledsector.ui.refit.UiReflection.call;
 
 abstract class PickerKind<R extends UnlockedItem> {
+
+    static final String ROW_CONTENT_MARKER = "getInfo";
 
     private final PrivateFitting<R> fitting;
     private final String pickerClassName;
@@ -62,5 +69,24 @@ abstract class PickerKind<R extends UnlockedItem> {
 
     Map<String, R> ownedBySpecId() {
         return UnlockedItemLoan.bySpecId(ItemStore.get().owned(), fitting.itemClass());
+    }
+
+    static UIPanelAPI rowContent(Object row) throws Throwable {
+        for (Object value : UiReflection.fieldValuesWithMethod(call(row, "getRenderer"), ROW_CONTENT_MARKER, 0)) {
+            if (value instanceof UIPanelAPI content) {
+                return content;
+            }
+        }
+        return null;
+    }
+
+    static void tintNameLabel(UIPanelAPI content, Predicate<String> isNameText, Color rarityColor) {
+        for (Object child : UiReflection.children(content)) {
+            if (child instanceof LabelAPI nameLabel && nameLabel.getText() != null && isNameText.test(nameLabel.getText())) {
+                int alpha = nameLabel.getColor() == null ? 255 : nameLabel.getColor().getAlpha();
+                nameLabel.setColor(new Color(rarityColor.getRed(), rarityColor.getGreen(), rarityColor.getBlue(), alpha));
+                return;
+            }
+        }
     }
 }
