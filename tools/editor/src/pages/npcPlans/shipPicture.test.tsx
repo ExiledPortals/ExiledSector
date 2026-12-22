@@ -59,20 +59,20 @@ describe('ship picture', () => {
     expect(screen.getByText('×2')).toBeTruthy();
   });
 
-  it('asks the modlist content for the images of a ship built from the C: modlist, so modded sprites resolve', () => {
+  it('asks for the modded content images of a ship built from the enabled mods, so modded sprites resolve', () => {
     const modded = testPicture([testSlot({ weapon: testWeapon({ turretSprite: 'graphics/tahlan/weapons/lance_turret.png' }) })], {
       hull: { sprite: 'graphics/tahlan/ships/nelson.png', width: 100, height: 120, centerX: 50, centerY: 60 },
       wings: [{ id: 'tahlan_wing', sprite: 'graphics/tahlan/ships/fighter.png', width: 20, height: 20 }],
     });
-    renderWithProviders(<ShipPicture picture={modded} content="modlist" shipName="nelson#0" hullName="Nelson" wingNames={{ tahlan_wing: 'Wing' }} />);
+    renderWithProviders(<ShipPicture picture={modded} content="modded" shipName="nelson#0" hullName="Nelson" wingNames={{ tahlan_wing: 'Wing' }} />);
 
     expect(requestedSources).toEqual(
       expect.arrayContaining([
-        '/api/game-graphics/graphics/tahlan/ships/nelson.png?content=modlist',
-        '/api/game-graphics/graphics/tahlan/weapons/lance_turret.png?content=modlist',
+        '/api/game-graphics/graphics/tahlan/ships/nelson.png?content=modded',
+        '/api/game-graphics/graphics/tahlan/weapons/lance_turret.png?content=modded',
       ]),
     );
-    expect(screen.getByAltText('Wing').getAttribute('src')).toBe('/api/game-graphics/graphics/tahlan/ships/fighter.png?content=modlist');
+    expect(screen.getByAltText('Wing').getAttribute('src')).toBe('/api/game-graphics/graphics/tahlan/ships/fighter.png?content=modded');
   });
 
   it('asks for each image once however many ships show it', () => {

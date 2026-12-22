@@ -3,6 +3,7 @@ package exiledsector.tools;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
+import exiledsector.skills.npc.combat.VanillaCombatData;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -34,8 +35,12 @@ final class VanillaHullModCsv {
         }
     }
 
-    static VanillaHullModCsv read(Path vanillaCoreDir) throws IOException {
-        return new VanillaHullModCsv(parse(Files.readString(vanillaCoreDir.resolve("data/hullmods/hull_mods.csv"), StandardCharsets.UTF_8)));
+    static Path csvFile(Path dataFolder) {
+        return dataFolder.resolve(VanillaCombatData.HULL_MODS_PATH);
+    }
+
+    static VanillaHullModCsv read(Path dataFolder) throws IOException {
+        return new VanillaHullModCsv(parse(Files.readString(csvFile(dataFolder), StandardCharsets.UTF_8)));
     }
 
     static List<List<String>> parse(String csv) {

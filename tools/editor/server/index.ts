@@ -2,6 +2,7 @@ import path from 'node:path';
 import { createEditorServer } from './app.ts';
 import { gitCheckoutLister } from './checkouts.ts';
 import { DescribeService } from './describe.ts';
+import { defaultSettingsFile } from './editorSettings.ts';
 import { defaultProjectPaths } from './paths.ts';
 
 const DEFAULT_PORT = 8792;
@@ -17,6 +18,7 @@ const app = createEditorServer({
   clientDir: path.resolve(import.meta.dirname, '..', 'dist'),
   describe,
   listCheckouts,
+  settingsFile: defaultSettingsFile(),
 });
 
 describe.start();

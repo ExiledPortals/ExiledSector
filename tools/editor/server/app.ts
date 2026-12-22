@@ -8,6 +8,7 @@ import { CHECKOUT_HEADER, registerCheckoutRoutes, requestedCheckout } from './ro
 import { registerDataRoutes } from './routes/data.ts';
 import { registerFileRoutes } from './routes/files.ts';
 import { registerGameGraphicsRoutes } from './routes/gameGraphics.ts';
+import { registerGameInstallRoutes } from './routes/gameInstall.ts';
 import { registerImageRoutes } from './routes/images.ts';
 import { registerSceneryRoutes } from './routes/scenery.ts';
 import { isEditorRequest } from './security.ts';
@@ -20,6 +21,7 @@ export interface EditorServerOptions {
   describe?: DescribeService;
   listCheckouts?: CheckoutLister;
   editorDir?: string;
+  settingsFile?: string | null;
 }
 
 export const BODY_LIMIT_BYTES = 32 * 1024 * 1024;
@@ -51,7 +53,8 @@ export function createEditorServer(options: EditorServerOptions): FastifyInstanc
   registerImageRoutes(app, options.paths);
   registerSceneryRoutes(app, options.paths);
   registerFileRoutes(app, options.paths);
-  registerGameGraphicsRoutes(app, options.paths, () => describe.modListGraphicsFolders());
+  registerGameInstallRoutes(app, { paths: options.paths, describe, settingsFile: options.settingsFile ?? null });
+  registerGameGraphicsRoutes(app, options.paths, () => describe.moddedGraphicsFolders());
 
   app.post('/api/describe', async (request, reply) => {
     const result = await describe.describe(describeRequestWithStrings(options.paths, request.body));

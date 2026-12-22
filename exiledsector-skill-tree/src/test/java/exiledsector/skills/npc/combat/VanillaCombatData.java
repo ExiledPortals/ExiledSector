@@ -26,10 +26,9 @@ import java.util.stream.Stream;
 
 public final class VanillaCombatData {
 
-    public static final Path DATA_FOLDER = VanillaWeaponData.GAME_DATA_FOLDER;
-    private static final Path SKILLS_FOLDER = DATA_FOLDER.resolve("characters/skills");
+    private static final String SKILLS_PATH = "characters/skills";
     public static final String HULL_MODS_PATH = "hullmods/hull_mods.csv";
-    private static final Path SETTINGS_FILE = DATA_FOLDER.resolve("config/settings.json");
+    private static final String SETTINGS_PATH = "config/settings.json";
     private static final String MISSILE_SPEC_CLASS = "missile";
     private static final String MIRV_BEHAVIOR = "MIRV";
     private static final String LINKED_BARREL_MODE = "LINKED";
@@ -220,7 +219,7 @@ public final class VanillaCombatData {
     }
 
     public static float setting(String settingId) throws IOException, JSONException {
-        return (float) VanillaWeaponData.readLenientJson(SETTINGS_FILE).getDouble(settingId);
+        return (float) VanillaWeaponData.readLenientJson(GameContent.vanillaDataFolder().resolve(SETTINGS_PATH)).getDouble(settingId);
     }
 
     public List<SkillEffectRow> skillEffects(String skillId) {
@@ -366,7 +365,7 @@ public final class VanillaCombatData {
 
     private static Map<String, List<SkillEffectRow>> skills() throws IOException, JSONException {
         Map<String, List<SkillEffectRow>> effectsBySkill = new HashMap<>();
-        for (Path skillFile : files(SKILLS_FOLDER, ".skill")) {
+        for (Path skillFile : files(GameContent.vanillaDataFolder().resolve(SKILLS_PATH), ".skill")) {
             JSONObject skill = VanillaWeaponData.readLenientJson(skillFile);
             List<SkillEffectRow> effects = new ArrayList<>();
             JSONArray groups = skill.optJSONArray("effectGroups");

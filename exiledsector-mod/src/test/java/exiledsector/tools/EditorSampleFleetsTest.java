@@ -74,26 +74,26 @@ class EditorSampleFleetsTest {
     }
 
     @Test
-    void aHelperBuildsOnlyTheContentItServesAndTheModListHelperAnswersNothingElse() throws Exception {
-        try (EditorSampleFleets vanilla = new EditorSampleFleets(); EditorSampleFleets modList = EditorSampleFleets.forModList(modFolder)) {
-            assertEquals("This helper builds vanilla samples, not modlist", vanilla.fleet(new JSONObject(GAZE_REQUEST).put("content", "modlist")).getString("error"));
-            assertEquals("This helper builds modlist samples, not vanilla", modList.fleet(new JSONObject(GAZE_REQUEST)).getString("error"));
+    void aHelperBuildsOnlyTheContentItServesAndTheModdedHelperAnswersNothingElse() throws Exception {
+        try (EditorSampleFleets vanilla = new EditorSampleFleets(); EditorSampleFleets modded = EditorSampleFleets.modded(modFolder)) {
+            assertEquals("This helper builds vanilla samples, not modded", vanilla.fleet(new JSONObject(GAZE_REQUEST).put("content", "modded")).getString("error"));
+            assertEquals("This helper builds modded samples, not vanilla", modded.fleet(new JSONObject(GAZE_REQUEST)).getString("error"));
             assertThrows(IllegalArgumentException.class, () -> vanilla.fleet(new JSONObject(GAZE_REQUEST).put("content", "steam")));
             assertEquals(EditorDescriber.SAMPLES_ONLY,
-                    new JSONObject(new EditorDescriber(modList).respond("{\"buildPlanFacts\": {\"plans\": []}}")).getString("error"));
+                    new JSONObject(new EditorDescriber(modded).respond("{\"buildPlanFacts\": {\"plans\": []}}")).getString("error"));
         }
     }
 
     @Test
-    void theModListHelperLoadsTheEnabledModsOffersTheirFactionsAndNamesTheModOfModdedHullsAndScriptedWeapons() throws Exception {
+    void theModdedHelperLoadsTheEnabledModsOffersTheirFactionsAndNamesTheModOfModdedHullsAndScriptedWeapons() throws Exception {
         assumeTrue(NpcSampleFleets.available());
         writeTestMod();
         GameContent contentBefore = GameContent.current();
 
-        try (EditorSampleFleets sampleFleets = EditorSampleFleets.forModList(modFolder)) {
-            JSONObject content = sampleFleets.content(new JSONObject().put("content", "modlist"));
+        try (EditorSampleFleets sampleFleets = EditorSampleFleets.modded(modFolder)) {
+            JSONObject content = sampleFleets.content(new JSONObject().put("content", "modded"));
             JSONObject fleet = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_default\", \"faction\": \"test_faction\", \"fleetType\": \"patrolMedium\","
-                    + " \"fleetPoints\": 120, \"quality\": \"FACTION\", \"seed\": 1, \"content\": \"modlist\"}"));
+                    + " \"fleetPoints\": 120, \"quality\": \"FACTION\", \"seed\": 1, \"content\": \"modded\"}"));
 
             assertFalse(content.has("error"), content.optString("error"));
             assertEquals("[{\"name\":\"Test Mod\",\"id\":\"test_mod\"}]", withoutFolders(content.getJSONArray("mods")).toString());

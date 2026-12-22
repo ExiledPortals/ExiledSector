@@ -17,7 +17,15 @@ export function resetPageCheckoutForTests(): void {
   pageCheckout = null;
 }
 
-export async function postJson<TData = Record<string, unknown>>(url: string, payload: unknown): Promise<PostResult<TData>> {
+export function postJson<TData = Record<string, unknown>>(url: string, payload: unknown): Promise<PostResult<TData>> {
+  return sendJson<TData>('POST', url, payload);
+}
+
+export function putJson<TData = Record<string, unknown>>(url: string, payload: unknown): Promise<PostResult<TData>> {
+  return sendJson<TData>('PUT', url, payload);
+}
+
+async function sendJson<TData>(method: 'POST' | 'PUT', url: string, payload: unknown): Promise<PostResult<TData>> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Skill-Tree-Editor': '1' };
   if (pageCheckout) {
     headers['X-Editor-Checkout'] = encodeURIComponent(pageCheckout);
@@ -25,7 +33,7 @@ export async function postJson<TData = Record<string, unknown>>(url: string, pay
   let response: Response;
   try {
     response = await fetch(url, {
-      method: 'POST',
+      method,
       headers,
       body: JSON.stringify(payload),
     });

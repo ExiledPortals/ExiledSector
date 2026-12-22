@@ -22,8 +22,8 @@ class VanillaHullModCsvTest {
     final TestGame game = new TestGame();
 
     @Test
-    void describesAHullModFromItsCsvTextAndItsScriptsParameters(@TempDir Path vanillaCoreDir) throws Exception {
-        Path hullMods = vanillaCoreDir.resolve("data/hullmods/hull_mods.csv");
+    void describesAHullModFromItsCsvTextAndItsScriptsParameters(@TempDir Path dataFolder) throws Exception {
+        Path hullMods = VanillaHullModCsv.csvFile(dataFolder);
         Files.createDirectories(hullMods.getParent());
         Files.writeString(hullMods, "name,id,script,desc\r\n"
                 + "Defensive Targeting Array,defensive_targeting_array,com.fs.starfarer.api.impl.hullmods.DefensiveTargetingArray,"
@@ -32,13 +32,13 @@ class VanillaHullModCsvTest {
 
         game.hullMod("defensive_targeting_array");
         game.hullMod("missing_script");
-        VanillaHullModCsv.read(vanillaCoreDir).stubSpecs(game.settings());
+        VanillaHullModCsv.read(dataFolder).stubSpecs(game.settings());
 
         List<String> lines = VanillaHullModLines.describe("defensive_targeting_array", HullSize.CRUISER).stream()
                 .map(StyledText::toMarkup).toList();
 
         assertEquals(List.of("Links are re-purposed.", "Increases damage by <hl>50%</hl>."), lines);
         assertEquals(List.of(), VanillaHullModLines.describe("missing_script", HullSize.CRUISER));
-        assertNull(VanillaHullModCsv.read(vanillaCoreDir).descriptionFormat("unknown"));
+        assertNull(VanillaHullModCsv.read(dataFolder).descriptionFormat("unknown"));
     }
 }

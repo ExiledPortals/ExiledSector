@@ -24,6 +24,7 @@ public final class GameContent {
     public static final String FACTION_EXTENSION = ".faction";
     private static final String ID_COLUMN = "id";
     private static final String COMMENT_PREFIX = "#";
+    private static Path vanillaDataFolder = VanillaWeaponData.GAME_DATA_FOLDER;
     private static GameContent current = vanilla();
 
     public record Source(String modId, Path dataFolder) {
@@ -37,12 +38,12 @@ public final class GameContent {
     }
 
     public static GameContent vanilla() {
-        return new GameContent(List.of(new Source(VANILLA_SOURCE_ID, VanillaWeaponData.GAME_DATA_FOLDER)));
+        return new GameContent(List.of(new Source(VANILLA_SOURCE_ID, vanillaDataFolder)));
     }
 
     public static GameContent withMods(List<Source> modSources) {
         List<Source> sources = new ArrayList<>();
-        sources.add(new Source(VANILLA_SOURCE_ID, VanillaWeaponData.GAME_DATA_FOLDER));
+        sources.add(new Source(VANILLA_SOURCE_ID, vanillaDataFolder));
         sources.addAll(modSources);
         return new GameContent(sources);
     }
@@ -57,6 +58,15 @@ public final class GameContent {
 
     public static void use(GameContent content) {
         current = content;
+    }
+
+    public static Path vanillaDataFolder() {
+        return vanillaDataFolder;
+    }
+
+    public static void useVanillaDataFolder(Path dataFolder) {
+        vanillaDataFolder = dataFolder;
+        current = vanilla();
     }
 
     public List<Source> sources() {

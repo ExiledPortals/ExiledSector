@@ -6,7 +6,7 @@ import java.util.Locale;
 
 enum SampleContent {
     VANILLA,
-    MODLIST;
+    MODDED;
 
     static final String REQUEST_KEY = "content";
 
