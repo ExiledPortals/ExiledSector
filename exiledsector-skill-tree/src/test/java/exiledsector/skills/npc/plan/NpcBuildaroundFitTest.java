@@ -3,15 +3,23 @@ package exiledsector.skills.npc.plan;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
+import exiledsector.items.anchor.AnchorRows;
+import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.skills.IntegratedEffects;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.unlock.FactionEncounterGate;
+import exiledsector.skills.unlock.NodeGates;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestWingSpec;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -31,6 +39,7 @@ class NpcBuildaroundFitTest {
     private static final String DRIVE_SUBSYSTEM = "drive_subsystem";
     private static final String INTEGRABLE = "integrable";
     private static final String PLAIN = "plain";
+    private static final String TEST_GATE = "gate_test";
 
     @RegisterExtension
     final TestGame game = new TestGame();
@@ -86,14 +95,35 @@ class NpcBuildaroundFitTest {
     }
 
     @Test
-    void aRequiredCampaignOnlyNodeIsTakenAndRequiredLogisticsNodesStayWithinTheLogisticsCap() {
+    void aRequiredCampaignOnlyNodeIsTakenAndRequiredLogisticsNodesAreNotHeldToTheLogisticsCap() {
         ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
         NpcBuildaround burns = buildaround("burn_a", "burn_c", "burn_b (if eligible)");
 
-        assertEquals(List.of("burn_a", "burn_c"), NpcBuildaroundFit.requiredTypeIds(burns, cruiser));
+        assertEquals(List.of("burn_a", "burn_c", "burn_b"), NpcBuildaroundFit.requiredTypeIds(burns, cruiser));
         assertTrue(NpcBuildaroundFit.nodesFit(burns, cruiser));
-        assertEquals(List.of("burn_a", "burn_b"), NpcBuildaroundFit.requiredTypeIds(buildaround("burn_a", "burn_b (if eligible)"), cruiser));
-        assertFalse(NpcBuildaroundFit.nodesFit(buildaround("burn_a", "burn_b", "burn_c"), cruiser));
+        assertTrue(NpcBuildaroundFit.nodesFit(buildaround("burn_a", "burn_b", "burn_c"), cruiser));
+    }
+
+    @Test
+    void aRequiredNodeBehindAnUnmetGateLeavesTheBuildaroundUnusableUntilThePlayerMeetsIt() throws Exception {
+        NodeGates.register(new JSONObject("{\"" + TEST_GATE + "\": {\"unlockConditions\": [{\"type\": \"remnantFought\"}]}}"));
+        SkillTree.register(TestTrees.unregistered("gated_1", TestTrees.registered(TestTrees.type("gated", SkillTier.NOTABLE).build()), List.of(TEST_GATE), "root_1"));
+        SkillType exitType = TestTrees.registered(TestTrees.type("wormhole_exit", SkillTier.WORMHOLE_EXIT).build());
+        SkillTree.register(TestTrees.unregistered("omega_exit_1", exitType, List.of(SkillTags.OMEGA_VOLUME, TEST_GATE)));
+        SkillTree.register(TestTrees.unregistered("rift_1", TestTrees.registered(TestTrees.type("rift", SkillTier.NOTABLE).build()),
+                List.of(SkillTags.OMEGA_VOLUME), "omega_exit_1"));
+        WormholeAnchorDefinitions.register(new JSONArray().put(AnchorRows.row("omega_anchor", SkillTags.OMEGA_VOLUME, "omega_exit_1")));
+        ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
+
+        assertFalse(NpcBuildaroundFit.usable(buildaround(PLAIN, "gated"), Set.of()));
+        assertFalse(NpcBuildaroundFit.usable(buildaround(PLAIN, "rift"), Set.of()));
+        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "gated (if eligible)"), cruiser));
+
+        game.sector().getPlayerMemoryWithoutUpdate().set(FactionEncounterGate.REMNANT.flagKey(), true);
+
+        assertTrue(NpcBuildaroundFit.usable(buildaround(PLAIN, "gated"), Set.of()));
+        assertTrue(NpcBuildaroundFit.usable(buildaround(PLAIN, "rift"), Set.of()));
+        assertEquals(List.of(PLAIN, "gated"), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "gated (if eligible)"), cruiser));
     }
 
     @Test

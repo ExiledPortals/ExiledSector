@@ -25,11 +25,17 @@ import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
+import exiledsector.skills.TestTrees;
+import exiledsector.skills.unlock.FactionEncounterGate;
+import exiledsector.skills.unlock.NodeGates;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -67,6 +73,7 @@ class NpcEliteFleetsTest {
             + " {\"id\": \"modded_navy\", \"elite\": \"100\"}, {\"id\": \"modded_drones\", \"category\": \"ai\", \"elite\": \"100\"},"
             + " {\"id\": \"sindrian_diktat\", \"elite\": \"100\"}]";
     private static final int ROUTES = 30;
+    private static final String REMNANT_GATE = "gate_remnant_fought";
 
     @RegisterExtension
     final TestGame game = new TestGame();
@@ -137,6 +144,27 @@ class NpcEliteFleetsTest {
 
         assertTrue(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship), EVERY_HULL));
         assertFalse(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship), (buildaround, hullSpec) -> false));
+    }
+
+    @Test
+    void aPlanWhoseMinimumShareSlotNeedsANodeBehindAnUnmetGateRollsOnlyOnceThePlayerMeetsTheGate() throws Exception {
+        NodeGates.register(new JSONObject("{\"" + REMNANT_GATE + "\": {\"unlockConditions\": [{\"type\": \"remnantFought\"}]}}"));
+        TestTrees.root("root_1", "Root");
+        SkillTree.register(TestTrees.unregistered("spill_1", TestTrees.registered(TestTrees.type("spill", SkillTier.NOTABLE).build()),
+                List.of(REMNANT_GATE), "root_1"));
+        NpcShipBuilds.register(new JSONArray("[{\"build\": \"gunship\", \"main\": \"ballistic\", \"range\": \"mid\"}]"));
+        NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"storm\", \"nodes\": \"spill\"}]"));
+        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"siege\", \"slot\": \"stormers\", \"share\": \"0.2-0.4\", \"builds\": \"gunship\","
+                + " \"buildaround\": \"storm\"}]"));
+        NpcElitePlan siege = NpcElitePlans.byId("siege");
+        ShipHullSpecAPI gunship = TestHullSpec.hullSpec("eagle").weaponSlots(TestWeaponSlot.slot("WS1").type(WeaponType.BALLISTIC).build()).build();
+        NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(null);
+
+        assertFalse(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship), hullCheck));
+
+        game.sector().getPlayerMemoryWithoutUpdate().set(FactionEncounterGate.REMNANT.flagKey(), true);
+
+        assertTrue(NpcEliteFleets.knowsHullsFor(siege, List.of(gunship), hullCheck));
     }
 
     @Test

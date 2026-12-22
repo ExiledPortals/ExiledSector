@@ -1,6 +1,8 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.LogisticsNodes;
+import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -24,8 +26,10 @@ import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -55,13 +59,14 @@ final class NpcBuildContext {
     private final boolean fastHull;
     private final NpcEliteModifiers eliteModifiers;
     private Boolean safetyOverridesDecision;
+    private int raisedLogisticsSlots;
 
     NpcBuildContext(NpcBuildRequest request, ShipSkillData shipData, Random random) {
         this.shipData = shipData;
         this.profile = request.profile();
         this.weaponShare = request.weaponShare();
         this.lockedTypes = request.lockedTypes();
-        this.requiredTypeIds = Set.copyOf(request.requiredTypeIds());
+        this.requiredTypeIds = Collections.unmodifiableSet(new LinkedHashSet<>(request.requiredTypeIds()));
         this.integratedTypeIds = Set.copyOf(request.integratedTypeIds());
         this.random = random;
         this.momentum = NpcMomentum.over(topology);
@@ -225,6 +230,22 @@ final class NpcBuildContext {
 
     Set<String> requiredTypeIds() {
         return requiredTypeIds;
+    }
+
+    NodeEligibility.LogisticsRule logisticsRule() {
+        return new NodeEligibility.LogisticsRule(LogisticsNodes.cap(shipData) + raisedLogisticsSlots, true);
+    }
+
+    boolean logisticsCapFull() {
+        return LogisticsNodes.allocated(shipData) >= logisticsRule().cap();
+    }
+
+    void raiseLogisticsCap() {
+        raisedLogisticsSlots++;
+    }
+
+    void lowerLogisticsCap() {
+        raisedLogisticsSlots--;
     }
 
     boolean mustIntegrate(SkillType effectiveType) {

@@ -229,9 +229,19 @@ final class NpcGoalPursuit {
     List<String> integrationPriority() {
         ShipSkillData shipData = context.shipData();
         List<String> priority = new ArrayList<>();
-        for (AllocatedNode allocated : AllocatedNode.of(shipData)) {
+        List<AllocatedNode> allocatedNodes = AllocatedNode.of(shipData);
+        for (AllocatedNode allocated : allocatedNodes) {
             if (context.mustIntegrate(allocated.effectiveType()) && !shipData.isFleetGranted(allocated.node().getId())) {
                 priority.add(allocated.node().getId());
+            }
+        }
+        for (String requiredTypeId : context.requiredTypeIds()) {
+            for (AllocatedNode allocated : allocatedNodes) {
+                String nodeId = allocated.node().getId();
+                if (allocated.effectiveType() != null && requiredTypeId.equals(allocated.effectiveType().getId()) && !shipData.isFleetGranted(nodeId)
+                        && !priority.contains(nodeId)) {
+                    priority.add(nodeId);
+                }
             }
         }
         if (payoffNodeId != null && shipData.isAllocated(payoffNodeId) && !priority.contains(payoffNodeId)) {

@@ -3,10 +3,12 @@ package exiledsector.skills.npc.build;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.items.drop.NpcItems;
 import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -50,6 +52,18 @@ final class NpcBuildaroundNodes {
     }
 
     private boolean take(String typeId) {
+        boolean raisesLogisticsCap = LogisticsNodes.isLogistics(SkillTree.getType(typeId)) && context.logisticsCapFull();
+        if (raisesLogisticsCap) {
+            context.raiseLogisticsCap();
+        }
+        boolean taken = reachAndAllocate(typeId);
+        if (raisesLogisticsCap && !taken) {
+            context.lowerLogisticsCap();
+        }
+        return taken;
+    }
+
+    private boolean reachAndAllocate(String typeId) {
         String volume = volumeOf(typeId);
         if (volume != null && !openVolume(volume)) {
             return false;

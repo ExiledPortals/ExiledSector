@@ -228,10 +228,10 @@ Each buildaround and the slots that follow it. Required nodes in order; a volume
 
 Rules shared by all of them:
 
-- Required nodes are the tree's first goals, ahead of every other goal, and they override the NPC tree's dislikes: a logistics node or a campaign-only node (Fuel Additive, Militarized Subsystems) is taken when required. Required logistics nodes stay within the logistics cap of 2, so an if-eligible one past it isn't required.
+- Required nodes are the tree's first goals, ahead of every other goal, and they override the NPC tree's dislikes: a logistics node or a campaign-only node (Fuel Additive, Militarized Subsystems) is taken when required. The ship's logistics cap rises by what its required logistics nodes need, if-eligible ones included, so Navy Heartbeat takes Militarized Subsystems on civilian hulls; its other logistics goals keep the normal cap.
 - An if-eligible station subsystem (Adaptive Drive Field) is never taken in the tree: when the ship gets a research station subsystem, the required one takes the place of the rolled one.
-- Integrated required nodes are integrated first, and the ship's integration count rises to cover them. A node the fleet already grants can't be integrated.
-- Volume nodes come through the NPC wormhole anchor path, which ignores node gates, so Living Storm and Rift Beamer appear before the player has fought the Remnant or found Omega, as other NPC volume nodes already do.
+- Integrated required nodes are integrated first, and the ship's integration count rises to cover them. Its other integrations go to its required nodes next, in their listed order, before its payoff and best goals. Only Rift Harmonics is marked integrated. A node the fleet already grants can't be integrated.
+- Volume nodes come through the NPC wormhole anchor path. A required node behind a node gate the player hasn't met, or in a volume whose gate is unmet, makes the buildaround unusable, read the way the player's tree reads the gate: Living Storm waits for the Remnant gate and Rift Beamer for the Omega gate. Until then their slots stay empty and a plan with such a slot at a minimum share doesn't roll. NPC volume grants check gates on their own, as before.
 - Lion's Gaze split beams are drones and never roll Rift Harmonics, while a ship's own split helix beams each roll on their own.
 - A hull meets a buildaround when its nodes exist and are reachable within the node budget, the hull can take each required node, it has a free bay for each required wing, and its mounts can hold each minimum share from its faction's weapons.
 

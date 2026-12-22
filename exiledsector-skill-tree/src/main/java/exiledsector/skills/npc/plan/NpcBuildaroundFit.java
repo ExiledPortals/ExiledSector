@@ -13,7 +13,6 @@ import exiledsector.GameSpecs;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.effects.NpcFleetLeveller;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
-import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.progression.ShipLevelConfig;
@@ -34,6 +33,7 @@ import exiledsector.skills.npc.weapon.NpcWeaponRules;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.WeaponKind;
+import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 
 import java.util.ArrayList;
@@ -109,26 +109,12 @@ public final class NpcBuildaroundFit {
 
     public static List<NpcRequiredNode> requiredNodes(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
         List<NpcRequiredNode> required = new ArrayList<>();
-        int logisticsNodes = 0;
         for (NpcRequiredNode node : buildaround.nodes()) {
-            if (node.appliesTo(hullSpec.getHullSize()) && !node.ifEligible()) {
+            if (node.appliesTo(hullSpec.getHullSize()) && (!node.ifEligible() || hullTakes(node, hullSpec))) {
                 required.add(node);
-                logisticsNodes += isLogistics(node) ? 1 : 0;
-            }
-        }
-        for (NpcRequiredNode node : buildaround.nodes()) {
-            if (node.appliesTo(hullSpec.getHullSize()) && node.ifEligible() && hullTakes(node, hullSpec)
-                    && (!isLogistics(node) || logisticsNodes < LogisticsNodes.DEFAULT_CAP)) {
-                required.add(node);
-                logisticsNodes += isLogistics(node) ? 1 : 0;
             }
         }
         return required;
-    }
-
-    private static boolean isLogistics(NpcRequiredNode node) {
-        SkillType type = SkillTree.getType(node.typeId());
-        return type != null && LogisticsNodes.isLogistics(type);
     }
 
     public static List<String> requiredTypeIds(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
@@ -140,11 +126,7 @@ public final class NpcBuildaroundFit {
     }
 
     public static boolean nodesFit(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
-        List<NpcRequiredNode> required = requiredNodes(buildaround, hullSpec);
-        if (required.stream().filter(NpcBuildaroundFit::isLogistics).count() > LogisticsNodes.DEFAULT_CAP) {
-            return false;
-        }
-        for (NpcRequiredNode node : required) {
+        for (NpcRequiredNode node : requiredNodes(buildaround, hullSpec)) {
             if (!hullTakes(node, hullSpec)) {
                 return false;
             }
@@ -176,8 +158,12 @@ public final class NpcBuildaroundFit {
         }
         String designType = NpcFleetLeveller.designType(hullSpec);
         List<String> typeIds = requiredTypeIds(buildaround, hullSpec);
-        String key = String.join(",", typeIds) + "|" + (NpcTreeRoots.hasRootFor(designType) ? designType.trim() : "");
+        String key = String.join(",", typeIds) + "|" + (NpcTreeRoots.hasRootFor(designType) ? designType.trim() : "") + "|" + openNodeCounts(typeIds);
         return NODES_NEEDED_BY_HULL.computeIfAbsent(key, unused -> pathNodes(topology, typeIds, rootIdsFor(topology, designType)));
+    }
+
+    private static String openNodeCounts(List<String> typeIds) {
+        return String.join(",", typeIds.stream().map(typeId -> String.valueOf(reachableNodesOf(typeId).size())).toList());
     }
 
     public static boolean weaponsFit(NpcWeaponRules weaponRules, ShipHullSpecAPI hullSpec, Collection<WeaponSpecAPI> palette) {
@@ -271,7 +257,7 @@ public final class NpcBuildaroundFit {
     private static List<SkillNode> reachableNodesOf(String typeId) {
         List<SkillNode> nodes = new ArrayList<>();
         for (SkillNode node : SkillTree.topology().sortedById()) {
-            if (node.getType().getId().equals(typeId) && (inCoreVolume(node) || volumeOpens(node.getVolume()))) {
+            if (node.getType().getId().equals(typeId) && (inCoreVolume(node) || volumeOpens(node.getVolume())) && !gateLocked(node)) {
                 nodes.add(node);
             }
         }
@@ -281,6 +267,17 @@ public final class NpcBuildaroundFit {
     private static boolean volumeOpens(String volume) {
         String definitionId = WormholeAnchorDefinitions.definitionIdFor(volume);
         return definitionId != null && WormholeAnchorDefinitions.volumeActive(definitionId);
+    }
+
+    private static boolean gateLocked(SkillNode node) {
+        if (NodeGates.isLocked(node, null)) {
+            return true;
+        }
+        if (inCoreVolume(node)) {
+            return false;
+        }
+        String exitId = WormholeAnchorDefinitions.exitNodeId(WormholeAnchorDefinitions.definitionIdFor(node.getVolume()));
+        return exitId != null && NodeGates.isLocked(SkillTree.get(exitId), null);
     }
 
     private static List<String> rootIdsFor(SkillTreeTopology topology, String designType) {
