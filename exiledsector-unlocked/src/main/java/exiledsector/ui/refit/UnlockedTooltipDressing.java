@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 final class UnlockedTooltipDressing {
 
@@ -138,24 +139,12 @@ final class UnlockedTooltipDressing {
     }
 
     private static Optional<UiReflection.DeclaredField> previousComponentField(Class<?> tooltipType) throws Throwable {
-        Optional<UiReflection.DeclaredField> previousField = PREVIOUS_COMPONENT_FIELDS.get(tooltipType);
-        if (previousField == null) {
-            previousField = UiReflection.instanceFields(tooltipType).stream()
-                    .filter(field -> PREVIOUS_COMPONENT_FIELD.equals(field.name()))
-                    .findFirst();
-            PREVIOUS_COMPONENT_FIELDS.put(tooltipType, previousField);
-        }
-        return previousField;
+        return firstFieldCached(PREVIOUS_COMPONENT_FIELDS, tooltipType, field -> PREVIOUS_COMPONENT_FIELD.equals(field.name()));
     }
 
     private static UnlockedItem subjectItem(Object shownTooltip) throws Throwable {
-        Optional<UiReflection.DeclaredField> subjectField = SUBJECT_FIELDS.get(shownTooltip.getClass());
-        if (subjectField == null) {
-            subjectField = UiReflection.instanceFields(shownTooltip.getClass()).stream()
-                    .filter(field -> WeaponSpecAPI.class.isAssignableFrom(field.type()) || FighterWingSpecAPI.class.isAssignableFrom(field.type()))
-                    .findFirst();
-            SUBJECT_FIELDS.put(shownTooltip.getClass(), subjectField);
-        }
+        Optional<UiReflection.DeclaredField> subjectField = firstFieldCached(SUBJECT_FIELDS, shownTooltip.getClass(),
+                field -> WeaponSpecAPI.class.isAssignableFrom(field.type()) || FighterWingSpecAPI.class.isAssignableFrom(field.type()));
         if (subjectField.isEmpty()) return null;
         Object subject = SpecFields.read(shownTooltip, subjectField.get());
         String specId = null;
@@ -165,6 +154,16 @@ final class UnlockedTooltipDressing {
             specId = wing.getId();
         }
         return specId == null ? null : ownedItem(specId);
+    }
+
+    private static Optional<UiReflection.DeclaredField> firstFieldCached(Map<Class<?>, Optional<UiReflection.DeclaredField>> cache, Class<?> type,
+                                                                         Predicate<UiReflection.DeclaredField> matches) throws Throwable {
+        Optional<UiReflection.DeclaredField> cachedField = cache.get(type);
+        if (cachedField == null) {
+            cachedField = UiReflection.instanceFields(type).stream().filter(matches).findFirst();
+            cache.put(type, cachedField);
+        }
+        return cachedField;
     }
 
     private static UnlockedItem ownedItem(String specId) {
