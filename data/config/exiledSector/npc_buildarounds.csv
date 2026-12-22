@@ -13,4 +13,5 @@ bolt_coherer_gunline,modular_bolt_coherer; particle_accelerator; refracting_proj
 ion_stormer,ion_cascade,,,burst>=0.2,disable:4,,
 living_storm,ion_cascade; ion_spill,,,burst>=0.2,disable:4,,
 shield_ripper,split_chamber,,,non_beam+(kinetic|energy_damage)>=0.6; missile+high_explosive>=0.15,,,
+rift_beamer,advanced_optics; rift_harmonics (integrated); split_optics,,,beam>=0.6,,,
 navy_heartbeat,navy_heartbeat; augmented_drive_field; fuel_additive; militarized_subsystems (if eligible); adaptive_drive_field (if eligible),,,ballistic>=0.7,,ballistic:2; damage:1,
