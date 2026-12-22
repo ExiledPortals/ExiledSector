@@ -52,7 +52,7 @@ abstract class PickerKind<R extends UnlockedItem> {
     }
 
     boolean familyOn() {
-        return fitting.family().available() && ExiledSector.domainEnabledFor(fitting.family().itemType());
+        return fitting.specs().available() && ExiledSector.domainEnabledFor(fitting.specs().itemType());
     }
 
     int lend(CargoAPI cargo) {
@@ -64,7 +64,7 @@ abstract class PickerKind<R extends UnlockedItem> {
     }
 
     boolean isUnlockedId(String specId) {
-        return fitting.family().isPrivateId(specId);
+        return fitting.specs().isPrivateId(specId);
     }
 
     Map<String, R> ownedBySpecId() {

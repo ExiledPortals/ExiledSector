@@ -34,15 +34,15 @@ class PrivateFightersTest {
     @Test
     void aNewLpcFliesItsOwnFighterNamedLikeTheItem() throws Exception {
         FakeWingSpec talon = wing("talon", "Talon", WingRole.INTERCEPTOR);
-        UnlockedLpcFixtures.MapRegistry registry = UnlockedLpcFixtures.installDroppable(talon);
-        ItemData drop = ItemData.rolled(UnlockedLpcDefinitions.forRarity(ItemRarity.COMMON), 1L).withTraits(ItemTraits.ofBaseSpec("talon_wing"));
+        UnlockedLpcFixtures.InstalledTables tables = UnlockedLpcFixtures.installDroppable(talon);
+        ItemData drop = ItemData.rolled(UnlockedLpcs.DEFINITIONS.forRarity(ItemRarity.COMMON), 1L).withTraits(ItemTraits.ofBaseSpec("talon_wing"));
 
-        UnlockedLpc lpc = UnlockedLpcs.add(new ItemStore(), drop, "talon_wing");
+        UnlockedLpc lpc = (UnlockedLpc) UnlockedLpcs.CATALOGUE.add(new ItemStore(), drop, "talon_wing");
 
         FighterWingSpecAPI spec = UnlockedLpcSpecs.spec(lpc.lpcUid());
         ShipVariantAPI fighter = spec.getVariant();
         assertEquals(PrivateFighters.ID_PREFIX + lpc.lpcUid(), spec.getVariantId());
-        assertSame(fighter, registry.fighters.find(spec.getVariantId()));
+        assertSame(fighter, tables.fighters().find(spec.getVariantId()));
         assertEquals("Modified Talon Wing", lpc.displayName().title());
         assertEquals(lpc.displayName().title(), spec.getWingName());
         assertEquals("Modified Talon", fighter.getHullSpec().getHullName());
@@ -55,7 +55,7 @@ class PrivateFightersTest {
     @Test
     void aUniqueFliesUnderItsOwnTitle() throws Exception {
         UnlockedLpcFixtures.install(wing("talon", "Talon", WingRole.INTERCEPTOR));
-        UnlockedLpcDefinitions.register(new JSONArray().put(uniqueRow("Hornet's Nest")));
+        UnlockedLpcs.DEFINITIONS.register(new JSONArray().put(uniqueRow("Hornet's Nest")));
         UnlockedLpc lpc = (UnlockedLpc) new ItemStore().add(new ItemData(UNIQUE_ID, 1L));
         lpc.bind("talon_wing", "uuu");
 
@@ -79,12 +79,12 @@ class PrivateFightersTest {
 
     @Test
     void loadingRegistersEachIndexedFighterAndTheRebuildNamesIt() throws Exception {
-        UnlockedLpcFixtures.MapRegistry registry = UnlockedLpcFixtures.install(wing("talon", "Talon", WingRole.INTERCEPTOR));
+        UnlockedLpcFixtures.InstalledTables tables = UnlockedLpcFixtures.install(wing("talon", "Talon", WingRole.INTERCEPTOR));
         UnlockedItemIndex.shared().append("l", "aaa", "talon_wing");
 
         UnlockedLpcSpecs.registerIndexed();
 
-        ShipVariantAPI loadedFighter = registry.fighters.find(PrivateFighters.ID_PREFIX + "aaa");
+        ShipVariantAPI loadedFighter = tables.fighters().find(PrivateFighters.ID_PREFIX + "aaa");
         assertNotNull(loadedFighter);
         assertSame(loadedFighter, UnlockedLpcSpecs.spec("aaa").getVariant());
         assertEquals("Talon", loadedFighter.getHullSpec().getHullName());
@@ -96,16 +96,16 @@ class PrivateFightersTest {
 
     @Test
     void rebasingCopiesTheNewBaseFighterUnderTheSameId() throws Exception {
-        UnlockedLpcFixtures.MapRegistry registry = UnlockedLpcFixtures.install(wing("talon", "Talon", WingRole.INTERCEPTOR),
+        UnlockedLpcFixtures.InstalledTables tables = UnlockedLpcFixtures.install(wing("talon", "Talon", WingRole.INTERCEPTOR),
                 wing("broadsword", "Broadsword", WingRole.FIGHTER));
         UnlockedLpc lpc = UnlockedLpcFixtures.lpc(new ItemStore(), "talon_wing", "aaa");
         UnlockedLpcSpecs.track(lpc);
-        ShipVariantAPI talonFighter = registry.fighters.find(PrivateFighters.ID_PREFIX + "aaa");
+        ShipVariantAPI talonFighter = tables.fighters().find(PrivateFighters.ID_PREFIX + "aaa");
 
         lpc.applyTraits(ItemTraits.ofBaseSpec("broadsword_wing"));
         UnlockedLpcSpecs.rebuild(lpc);
 
-        ShipVariantAPI broadswordFighter = registry.fighters.find(PrivateFighters.ID_PREFIX + "aaa");
+        ShipVariantAPI broadswordFighter = tables.fighters().find(PrivateFighters.ID_PREFIX + "aaa");
         assertNotSame(talonFighter, broadswordFighter);
         assertSame(broadswordFighter, UnlockedLpcSpecs.spec("aaa").getVariant());
         assertEquals("broadsword", broadswordFighter.getHullSpec().getHullId());
@@ -129,7 +129,7 @@ class PrivateFightersTest {
     }
 
     private static JSONObject uniqueRow(String name) throws Exception {
-        return new JSONObject().put("id", UNIQUE_ID).put("name", name).put(UnlockedLpcDefinitions.BASE_WING_COLUMN, "talon_wing").put("icon", "")
+        return new JSONObject().put("id", UNIQUE_ID).put("name", name).put("base_wing", "talon_wing").put("icon", "")
                 .put("description", "").put("lines", "").put("source", "").put("rarity", "1");
     }
 }

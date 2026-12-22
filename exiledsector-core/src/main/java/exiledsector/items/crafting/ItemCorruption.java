@@ -5,6 +5,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
+import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.drop.DroppableDefinitions;
 import exiledsector.items.modifier.CorruptionTier;
@@ -123,7 +124,7 @@ public final class ItemCorruption {
             case VALUES_RANDOMISED -> randomiseValues(item, random, attempt.rangeStretch());
             case MODIFIERS_RANDOMISED -> ItemCrafting.randomiseModifiers(attempt.store(), item, random, attempt.allowedUniques());
             case BECAME_RARE -> ItemTypes.supportOf(item).becomeRare(attempt.store(), item, random);
-            case BECAME_UNIQUE -> ItemTypes.supportOf(item).becomeUnique(attempt.store(), item, random, attempt.allowedUniques());
+            case BECAME_UNIQUE -> reforgeAsUnique(attempt.store(), item, random, attempt.allowedUniques());
             case TIER_RAISED, MODIFIERS_EXPANDED, NODE_ADDED -> ItemTypes.corrupt(outcome, item, random);
         };
     }
@@ -187,7 +188,10 @@ public final class ItemCorruption {
         }
         List<ItemDefinition> bases = ItemDefinitions.ofType(item.type()).stream()
                 .filter(definition -> sameKind(definition, uniqueDefinition) && !definition.unique() && definition.rarity() > 0f).toList();
-        ItemDefinition base = WeightedPick.pick(bases, ItemDefinition::rarity, random);
+        return rerollAsRare(store, item, WeightedPick.pick(bases, ItemDefinition::rarity, random), random);
+    }
+
+    public static Item rerollAsRare(ItemStore store, Item item, ItemDefinition base, Random random) {
         List<Integer> modifierCounts = base == null ? List.of() : rareBaseModifierCounts(base);
         if (modifierCounts.isEmpty()) {
             return null;
@@ -213,10 +217,13 @@ public final class ItemCorruption {
         if (currentDefinition == null) {
             return null;
         }
+        ItemTypeSupport support = ItemTypes.supportOf(item);
+        Predicate<ItemDefinition> droppable = ItemDefinitions.isOwnType(item.type())
+                ? DroppableDefinitions::isDroppableOfItsType : DroppableDefinitions::isDroppable;
         List<ItemDefinition> uniques = ItemDefinitions.ofType(item.type()).stream()
                 .filter(definition -> definition.unique() && sameKind(definition, currentDefinition) && !definition.id().equals(currentDefinition.id())
-                        && definition.rarity() > 0f && ItemTypes.rollsAtTier(definition, item.tier()) && DroppableDefinitions.isDroppable(definition)
-                        && allowedUniques.test(definition))
+                        && definition.rarity() > 0f && ItemTypes.rollsAtTier(definition, item.tier()) && droppable.test(definition)
+                        && allowedUniques.test(definition) && support.metamorphsInto(item, definition))
                 .toList();
         ItemDefinition unique = WeightedPick.pick(uniques, ItemDefinition::rarity, random);
         if (unique == null) {

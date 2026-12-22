@@ -1,5 +1,7 @@
 package exiledsector.items.drop;
 
+import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.ModSettings;
 import exiledsector.ui.SettingsPage;
 
@@ -28,6 +30,11 @@ public final class LevelGateSetting {
 
     public int level() {
         return level;
+    }
+
+    public boolean reachedBy(SectorAPI sector) {
+        MutableCharacterStatsAPI playerStats = sector == null ? null : sector.getPlayerStats();
+        return playerStats != null && playerStats.getLevel() >= level;
     }
 
     private static int clamp(int level) {

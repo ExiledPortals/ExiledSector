@@ -43,7 +43,7 @@ public record PrivateMount(PrivateFitting<?> fitting, String hostId, String modu
         }
         for (PrivateFitting<?> fitting : UnlockedFamilies.fittings()) {
             fitting.fittedIdsBySlot(variant).forEach((slotId, specId) -> {
-                if (fitting.family().isPrivateId(specId)) {
+                if (fitting.specs().isPrivateId(specId)) {
                     mountsBySpecId.computeIfAbsent(specId, key -> new ArrayList<>()).add(new PrivateMount(fitting, hostId, moduleSlotId, variant, slotId));
                 }
             });

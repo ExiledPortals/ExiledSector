@@ -7,21 +7,22 @@ import exiledsector.TestCsv;
 import exiledsector.charts.effect.ChartEffects;
 import exiledsector.charts.loot.BiomeModifiers;
 import exiledsector.i18n.StyledText;
-import exiledsector.items.ItemDataIntegrity;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDataIntegrity.Severity;
 import exiledsector.items.ItemDataIntegrity.Violation;
+import exiledsector.items.ItemDataIntegrity;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemFixtures;
-import exiledsector.items.HullItemType;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.TestItems;
 import exiledsector.items.crafting.ItemCraftingCosts;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.hull.SectionItem;
+import exiledsector.items.lpc.UnlockedLpcs;
 import exiledsector.items.modifier.ItemImplicits;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierParts;
@@ -38,8 +39,7 @@ import exiledsector.items.starchart.StarChartFixtures;
 import exiledsector.items.starchart.StarChartItems;
 import exiledsector.items.subroutine.SubroutineDefinitions;
 import exiledsector.items.subroutine.SubroutineKind;
-import exiledsector.items.lpc.UnlockedLpcEffects;
-import exiledsector.items.weapon.UnlockedWeaponEffects;
+import exiledsector.items.weapon.UnlockedWeapons;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
 import exiledsector.skills.npc.build.RealSkillData;
@@ -336,8 +336,8 @@ class ModItemDataTest {
     private static List<Violation> loadTimeViolations() throws Exception {
         RealSkillData.load();
         ChartEffects.register();
-        UnlockedWeaponEffects.register();
-        UnlockedLpcEffects.register();
+        UnlockedWeapons.EFFECTS.register();
+        UnlockedLpcs.EFFECTS.register();
         try (TestGame game = TestGame.open()) {
             when(game.settings().getMergedSpreadsheetDataForMod(anyString(), anyString(), anyString()))
                     .thenAnswer(call -> csvRows(call.getArgument(1, String.class)));

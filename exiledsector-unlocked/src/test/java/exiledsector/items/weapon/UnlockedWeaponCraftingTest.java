@@ -1,9 +1,10 @@
 package exiledsector.items.weapon;
 
+import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.thoughtworks.xstream.XStream;
 import exiledsector.TestSaves;
-import exiledsector.items.unlocked.UnlockedItemIndex;
-import exiledsector.items.unlocked.UnlockedItemsDomain;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStatPool;
@@ -18,8 +19,9 @@ import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.crafting.material.TestCraftingMaterials;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.items.modifier.ItemRarity;
-import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.items.unlocked.UnlockedFixtures;
+import exiledsector.items.unlocked.UnlockedItemIndex;
+import exiledsector.items.unlocked.UnlockedItemsDomain;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
@@ -60,21 +62,21 @@ class UnlockedWeaponCraftingTest {
     final TestGame game = TestGame.inCampaign();
 
     private final ItemStore store = new ItemStore();
-    private UnlockedWeaponFixtures.MapRegistry registry;
+    private UnlockedFixtures.MapRegistry<WeaponSpecAPI> registry;
 
     @BeforeEach
     void installWeapons() throws Exception {
         registry = UnlockedWeaponFixtures.install(TestWeaponSpec.weapon(BASE_WEAPON).build(), TestWeaponSpec.weapon(OTHER_BASE_WEAPON).build());
         UnlockedWeaponPools.install();
-        UnlockedWeapons.extendNanoswarms();
+        UnlockedWeapons.CATALOGUE.extendNanoswarms();
     }
 
     private UnlockedWeapon common(String weaponUid) {
-        return UnlockedWeaponPools.weapon(store, UnlockedWeaponDefinitions.COMMON_ID, weaponUid, prefix(0));
+        return UnlockedWeaponPools.weapon(store, UnlockedWeapons.COMMON_ID, weaponUid, prefix(0));
     }
 
     private UnlockedWeapon rare(String weaponUid) {
-        return UnlockedWeaponPools.weapon(store, UnlockedWeaponDefinitions.RARE_ID, weaponUid, prefix(0), prefix(1), suffix(0));
+        return UnlockedWeaponPools.weapon(store, UnlockedWeapons.RARE_ID, weaponUid, prefix(0), prefix(1), suffix(0));
     }
 
     private UnlockedWeapon unique(String weaponUid) {
@@ -150,7 +152,7 @@ class UnlockedWeaponCraftingTest {
         assertEquals(ItemRarity.RARE, weapon.rarity());
         assertEquals(ItemRarity.RARE, weapon.displayName().rarity());
         assertEquals(ItemRarity.RARE.color(), weapon.frameColor());
-        assertEquals(UnlockedWeaponDefinitions.COMMON_ID, weapon.definitionId());
+        assertEquals(UnlockedWeapons.COMMON_ID, weapon.definitionId());
         assertNotNull(use(Nanoswarm.AUGMENTATION, weapon, 3L));
         assertEquals(4, weapon.explicits().size());
         assertFalse(ItemCrafting.canUse(Nanoswarm.AUGMENTATION, weapon, ANY_UNIQUE));
@@ -173,15 +175,15 @@ class UnlockedWeaponCraftingTest {
     void weaponsSavedUnderEitherOldDefinitionReadTheirRarityFromTheModifierCount() {
         XStream xstream = TestSaves.withItemAliases();
         new UnlockedItemsDomain().configureXStream(xstream);
-        UnlockedWeapon savedRare = UnlockedWeaponPools.weapon(store, UnlockedWeaponDefinitions.RARE_ID, "aaa", prefix(0), suffix(0));
-        UnlockedWeapon savedCommon = UnlockedWeaponPools.weapon(store, UnlockedWeaponDefinitions.COMMON_ID, "bbb", prefix(0), prefix(1), suffix(0));
+        UnlockedWeapon savedRare = UnlockedWeaponPools.weapon(store, UnlockedWeapons.RARE_ID, "aaa", prefix(0), suffix(0));
+        UnlockedWeapon savedCommon = UnlockedWeaponPools.weapon(store, UnlockedWeapons.COMMON_ID, "bbb", prefix(0), prefix(1), suffix(0));
 
         UnlockedWeapon loadedRare = (UnlockedWeapon) xstream.fromXML(xstream.toXML(savedRare));
         UnlockedWeapon loadedCommon = (UnlockedWeapon) xstream.fromXML(xstream.toXML(savedCommon));
 
-        assertEquals(UnlockedWeaponDefinitions.RARE_ID, loadedRare.definitionId());
+        assertEquals(UnlockedWeapons.RARE_ID, loadedRare.definitionId());
         assertEquals(ItemRarity.COMMON, loadedRare.rarity());
-        assertEquals(UnlockedWeaponDefinitions.COMMON_ID, loadedCommon.definitionId());
+        assertEquals(UnlockedWeapons.COMMON_ID, loadedCommon.definitionId());
         assertEquals(ItemRarity.RARE, loadedCommon.rarity());
     }
 

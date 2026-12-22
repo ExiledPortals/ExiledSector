@@ -1,7 +1,6 @@
 package exiledsector.items.drop;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
-import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import exiledsector.skills.SkillTreeSetting;
 
 public final class HullItemDropSetting {
@@ -22,8 +21,7 @@ public final class HullItemDropSetting {
     }
 
     public static boolean hullItemDropsOpen(SectorAPI sector) {
-        MutableCharacterStatsAPI playerStats = sector == null ? null : sector.getPlayerStats();
-        return playerStats != null && hullItemDropsOpen(playerStats.getLevel());
+        return SkillTreeSetting.enabled() && UNLOCK_LEVEL.reachedBy(sector);
     }
 
     public static boolean hullItemDropsOpen(int playerLevel) {

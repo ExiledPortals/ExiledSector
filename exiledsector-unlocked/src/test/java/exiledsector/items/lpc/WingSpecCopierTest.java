@@ -51,13 +51,13 @@ class WingSpecCopierTest {
         ShipHullSpecAPI broadswordHull = TestHullSpec.hullSpec("broadsword").hullName("Broadsword").hullSize(HullSize.FIGHTER).tags("fighter_tag").build();
         FakeWingSpec base = FakeWingSpec.wing("broadsword_wing", WingRole.FIGHTER)
                 .withVariant(TestVariant.variant().hullVariantId("broadsword_Fighter").hullSpec(broadswordHull).tags("variant_tag").build());
-        UnlockedLpcFixtures.MapRegistry registry = UnlockedLpcFixtures.install(base);
+        UnlockedLpcFixtures.InstalledTables tables = UnlockedLpcFixtures.install(base);
 
         FighterWingSpecAPI copy = WingSpecCopier.copy(base, "exiledSector_wing_aaa");
 
         ShipVariantAPI fighter = copy.getVariant();
         assertEquals("exiledSector_fighter_aaa", copy.getVariantId());
-        assertSame(fighter, registry.fighters.find("exiledSector_fighter_aaa"));
+        assertSame(fighter, tables.fighters().find("exiledSector_fighter_aaa"));
         assertEquals("exiledSector_fighter_aaa", fighter.getHullVariantId());
         assertEquals("broadsword_wing_variant", base.getVariantId());
         assertSame(broadswordHull, base.getVariant().getHullSpec());
@@ -80,10 +80,10 @@ class WingSpecCopierTest {
     @Test
     void aWingWhoseHullCannotBeCopiedIsNotCopied() throws Throwable {
         FakeWingSpec base = FakeWingSpec.wing("broadsword_wing", WingRole.FIGHTER);
-        UnlockedLpcFixtures.MapRegistry registry = UnlockedLpcFixtures.install(base);
+        UnlockedLpcFixtures.InstalledTables tables = UnlockedLpcFixtures.install(base);
         PrivateFighters.useHullCopier(baseHull -> baseHull);
 
         assertThrows(IllegalStateException.class, () -> WingSpecCopier.copy(base, "exiledSector_wing_aaa"));
-        assertNull(registry.fighters.find("exiledSector_fighter_aaa"));
+        assertNull(tables.fighters().find("exiledSector_fighter_aaa"));
     }
 }

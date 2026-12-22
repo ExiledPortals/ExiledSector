@@ -66,7 +66,7 @@ final class UnlockedWeaponPools {
     static RecordingEffects install() throws JSONException {
         RecordingEffects effects = new RecordingEffects();
         ItemEffects.register(ItemType.WEAPON, effects);
-        UnlockedWeaponDefinitions.register(new JSONArray().put(uniqueRow(UNIQUE, BASE_WEAPON)).put(uniqueRow(OTHER_UNIQUE, BASE_WEAPON))
+        UnlockedWeapons.DEFINITIONS.register(new JSONArray().put(uniqueRow(UNIQUE, BASE_WEAPON)).put(uniqueRow(OTHER_UNIQUE, BASE_WEAPON))
                 .put(uniqueRow(FOREIGN_UNIQUE, OTHER_BASE_WEAPON)));
         List<ItemDefinition> definitions = ItemDefinitions.ofType(ItemType.WEAPON).stream()
                 .map(definition -> definition.unique() ? definition : withPools(definition)).toList();
@@ -108,7 +108,7 @@ final class UnlockedWeaponPools {
 
     static UnlockedWeapon weapon(ItemStore store, String definitionId, String weaponUid, RolledModifier... modifiers) {
         UnlockedWeapon weapon = (UnlockedWeapon) store.add(new ItemData(definitionId, 1L));
-        String uniqueBase = UnlockedWeaponDefinitions.uniqueBaseWeaponId(definitionId);
+        String uniqueBase = UnlockedWeapons.DEFINITIONS.uniqueBaseId(definitionId);
         weapon.bind(uniqueBase != null ? uniqueBase : BASE_WEAPON, weaponUid);
         if (uniqueBase == null) {
             weapon.replaceExplicits(List.of(modifiers));

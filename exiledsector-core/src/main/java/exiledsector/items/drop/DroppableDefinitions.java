@@ -1,9 +1,9 @@
 package exiledsector.items.drop;
 
 import exiledsector.data.WeightedPick;
+import exiledsector.items.HullItemType;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.HullItemType;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 import exiledsector.items.ItemVolumes;
@@ -106,13 +106,18 @@ public final class DroppableDefinitions {
     }
 
     public static ItemDefinition pickOfType(Random random, ItemType type, Predicate<ItemDefinition> filter) {
+        return pickOfType(random, type, filter, ItemDefinition::rarity);
+    }
+
+    public static ItemDefinition pickOfType(Random random, ItemType type, Predicate<ItemDefinition> filter,
+                                            ToDoubleFunction<ItemDefinition> weightOf) {
         List<ItemDefinition> candidates = new ArrayList<>();
         for (ItemDefinition definition : ItemDefinitions.ofType(type)) {
             if (filter.test(definition) && isDroppableOfItsType(definition)) {
                 candidates.add(definition);
             }
         }
-        return WeightedPick.pick(candidates, ItemDefinition::rarity, random);
+        return WeightedPick.pick(candidates, weightOf, random);
     }
 
     private static ItemDefinition pick(Random random, Predicate<ItemDefinition> filter) {
