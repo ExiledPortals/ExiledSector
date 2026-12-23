@@ -1,1 +1,2 @@
 id,name,base_wing,icon,description,lines,source,rarity
+unique_lpc_overburn,Overburn,trident_wing,,"Equipped with dual Atropos-class torpedoes and a top-notch shield generator, the Trident is perhaps the most feared of all bombers. This particular model has been equipped with a miniature burn drive. While it takes a little more effort to maintain, the extra speed is well worth it.",@UNLOCKED_LPC_BURN_DRIVE_OVERBURN;@UNLOCKED_LPC_EXTRA_ORDNANCE_POINT_COST_FLAT_OVERBURN,,1

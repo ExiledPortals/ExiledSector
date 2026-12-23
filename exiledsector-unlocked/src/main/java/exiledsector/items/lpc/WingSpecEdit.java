@@ -1,6 +1,7 @@
 package exiledsector.items.lpc;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.skills.skilleffect.fighter.WeaponRangeEngagementListener;
 
@@ -46,6 +47,17 @@ public final class WingSpecEdit {
 
     void addFighters(float fighters) {
         spec.setNumFighters(spec.getNumFighters() + Math.round(fighters));
+    }
+
+    void raiseOrdnancePointCost(float points) {
+        spec.setOpCost(spec.getOpCost(null) + points);
+    }
+
+    void giveShipSystem(String shipSystemId) {
+        ShipVariantAPI fighter = spec.getVariant();
+        if (PrivateFighters.isPrivate(fighter)) {
+            fighter.getHullSpec().setShipSystemId(shipSystemId);
+        }
     }
 
     WingRange range() {

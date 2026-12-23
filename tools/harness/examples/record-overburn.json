@@ -1,0 +1,36 @@
+{
+  "quitWhenDone": true,
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+
+    {"step": "addShip", "variant": "heron_Strike", "name": "ISS Overburn", "flagship": true, "replaceFleet": true, "strip": true},
+    {"step": "addUnlockedLpc", "unique": "unique_lpc_overburn", "ship": "heron", "bay": 0},
+    {"step": "readyFleet"},
+    {"step": "openRefit", "ship": "heron"},
+    {"step": "wait", "frames": 60},
+    {"step": "moveMouse", "to": "584,710"},
+    {"step": "wait", "frames": 30},
+    {"step": "screenshot", "name": "overburn_wing_tooltip"},
+    {"step": "moveMouse", "to": "centre"},
+    {"step": "wait", "frames": 10},
+    {"step": "key", "key": "Escape"},
+    {"step": "wait", "frames": 30},
+    {"step": "expectNoErrors"},
+
+    {"step": "simulate", "ship": "heron"},
+    {"step": "showcase"},
+    {"step": "invincible"},
+    {"step": "spawn", "variant": "onslaught_Standard", "count": 1, "distance": 2200},
+    {"step": "autopilot"},
+    {"step": "engageFighters"},
+    {"step": "recordFighters", "name": "tridents", "target": false},
+    {"step": "followShip", "ship": "fighter", "zoom": 1.5},
+    {"step": "startClip", "name": "overburn"},
+    {"step": "recordFighterSystem", "name": "burn_drive", "seconds": 40},
+        {"step": "endClip"},
+    {"step": "endSimulation"},
+    {"step": "wait", "seconds": 1},
+    {"step": "expectNoErrors"}
+  ]
+}

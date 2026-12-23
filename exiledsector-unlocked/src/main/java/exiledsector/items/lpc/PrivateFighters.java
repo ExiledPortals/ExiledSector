@@ -5,8 +5,10 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
+import com.fs.starfarer.api.loading.Description;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.items.unlocked.GameSpecTable;
+import exiledsector.items.unlocked.OwnDescriptions;
 import exiledsector.items.unlocked.SpecRegistry;
 import exiledsector.ui.refit.InjectionGuard;
 
@@ -90,6 +92,15 @@ final class PrivateFighters {
         ShipVariantAPI privateFighter = privateWing.getVariant();
         if (baseWing != null && isPrivate(privateFighter)) {
             privateFighter.getHullSpec().setHullName(hullNameFor(itemTitle, baseWing));
+        }
+    }
+
+    static void describe(FighterWingSpecAPI privateWing, String descriptionText) {
+        ShipVariantAPI privateFighter = privateWing.getVariant();
+        if (isPrivate(privateFighter)) {
+            String descriptionId = privateFighter.getHullVariantId();
+            OwnDescriptions.write(descriptionId, Description.Type.SHIP, descriptionText);
+            privateFighter.getHullSpec().setDescriptionId(descriptionId);
         }
     }
 

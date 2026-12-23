@@ -4,9 +4,11 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.i18n.I18n;
+import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
+import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.unlocked.GameSpecTable;
 import exiledsector.items.unlocked.PrivateSpecs;
 import exiledsector.items.unlocked.SpecRegistry;
@@ -89,6 +91,10 @@ public final class UnlockedLpcSpecs {
     private static void applyRecord(UnlockedLpc lpc, FighterWingSpecAPI spec) {
         applyModifiers(lpc, spec);
         PrivateFighters.name(spec, baseSpec(lpc.baseWingId()), lpc.displayName().title());
+        StyledText uniqueDescription = lpc.rarity() == ItemRarity.UNIQUE ? lpc.definition().descriptionText() : null;
+        if (uniqueDescription != null) {
+            PrivateFighters.describe(spec, uniqueDescription.plain());
+        }
     }
 
     static void applyModifiers(UnlockedLpc lpc, FighterWingSpecAPI spec) {

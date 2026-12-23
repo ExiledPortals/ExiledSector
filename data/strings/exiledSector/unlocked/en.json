@@ -65,6 +65,8 @@
     "unlockedLpc.effect.UNLOCKED_LPC_ENGAGEMENT_RANGE_PERCENT": "<good>{value}%</good> increased engagement range.",
     "unlockedLpc.effect.UNLOCKED_LPC_REFIT_TIME_MULT": "<good>{value}%</good> less refit time.",
     "unlockedLpc.effect.UNLOCKED_LPC_ORDNANCE_POINT_COST_FLAT": "<good>-{value}</good> to ordnance point cost.",
+    "unlockedLpc.effect.UNLOCKED_LPC_EXTRA_ORDNANCE_POINT_COST_FLAT": "<bad>+{value}</bad> to ordnance point cost.",
+    "unlockedLpc.effect.UNLOCKED_LPC_BURN_DRIVE": "Strikecraft have the Burn Drive ship system.",
     "unlockedLpc.effect.UNLOCKED_LPC_DAMAGE_TAKEN_MULT": "<good>{value}%</good> less damage taken by strikecraft.",
     "unlockedLpc.effect.UNLOCKED_LPC_MISSILE_SPEED_PERCENT": "<good>{value}%</good> increased bomb and missile speed.",
     "unlockedLpc.effect.UNLOCKED_LPC_ADDED_EMP_DAMAGE_PERCENT": "Strikecraft weapons deal <good>{value}%</good> of their damage as additional EMP damage.",

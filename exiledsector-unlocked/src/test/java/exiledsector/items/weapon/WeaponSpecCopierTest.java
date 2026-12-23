@@ -4,6 +4,7 @@ import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
 import com.fs.starfarer.api.loading.Description;
+import exiledsector.items.unlocked.OwnDescriptions;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -253,7 +254,7 @@ class WeaponSpecCopierTest {
         descriptionsByKey.put("lightmortar_WEAPON", baseDescription);
         WeaponSpecCopier.copy(spec("lightmortar", null, null), "exiledSector_weapon_abc");
 
-        WeaponSpecCopier.describe("exiledSector_weapon_abc", "Unique text.");
+        OwnDescriptions.write("exiledSector_weapon_abc", Description.Type.WEAPON, "Unique text.");
 
         Description uniqueDescription = (Description) descriptionsByKey.get("exiledSector_weapon_abc_WEAPON");
         assertEquals("Unique text.", uniqueDescription.getText1());

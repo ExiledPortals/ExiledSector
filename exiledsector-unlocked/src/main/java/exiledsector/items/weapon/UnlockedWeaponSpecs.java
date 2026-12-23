@@ -3,6 +3,7 @@ package exiledsector.items.weapon;
 import exiledsector.items.unlocked.UnlockedItemLines;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
+import com.fs.starfarer.api.loading.Description;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
@@ -11,6 +12,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemType;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.unlocked.GameSpecTable;
+import exiledsector.items.unlocked.OwnDescriptions;
 import exiledsector.items.unlocked.PrivateSpecs;
 import exiledsector.items.unlocked.SpecRegistry;
 
@@ -104,7 +106,7 @@ public final class UnlockedWeaponSpecs {
             spec.setWeaponName(weapon.displayName().title());
             StyledText uniqueDescription = weapon.definition().descriptionText();
             if (uniqueDescription != null) {
-                WeaponSpecCopier.describe(spec.getWeaponId(), uniqueDescription.plain());
+                OwnDescriptions.write(spec.getWeaponId(), Description.Type.WEAPON, uniqueDescription.plain());
             }
         } else {
             WeaponSpecAPI baseSpec = baseSpec(weapon.baseWeaponId());

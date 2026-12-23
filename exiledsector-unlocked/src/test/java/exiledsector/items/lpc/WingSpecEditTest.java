@@ -1,15 +1,27 @@
 package exiledsector.items.lpc;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.testkit.RecordedKitMocks;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestStats;
+import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
+@RecordedKitMocks
 class WingSpecEditTest {
+
+    final TestGame game = TestGame.inCampaign();
 
     @Test
     void refitTimeOrdnanceCostAndFightersChangeTheSpecWithoutTakingTheCostBelowOne() {
@@ -33,6 +45,42 @@ class WingSpecEditTest {
         new WingSpecEdit(spec).lowerOrdnancePointCost(2f);
 
         assertEquals(0f, spec.getOpCost(null));
+    }
+
+    @Test
+    void anExtraOrdnancePointCostRaisesTheCostAboveTheBase() {
+        FakeWingSpec spec = FakeWingSpec.wing("trident_wing", WingRole.BOMBER).costing(20f);
+
+        new WingSpecEdit(spec).raiseOrdnancePointCost(2f);
+
+        assertEquals(22f, spec.getOpCost(null));
+    }
+
+    @Test
+    void aShipSystemGoesOnTheLpcsOwnFighterHull() {
+        ShipHullSpecAPI privateHull = TestHullSpec.hullSpec("trident").hullSize(HullSize.FIGHTER).build();
+        FakeWingSpec spec = FakeWingSpec.wing("trident_wing", WingRole.BOMBER);
+        spec.setVariantId(PrivateFighters.ID_PREFIX + "lpc1");
+        spec.withVariant(TestVariant.variant().hullVariantId(PrivateFighters.ID_PREFIX + "lpc1").hullSpec(privateHull).build());
+
+        UnlockedLpcModifier.UNLOCKED_LPC_BURN_DRIVE.applyTo(new WingSpecEdit(spec), 1f);
+
+        verify(privateHull).setShipSystemId(UnlockedLpcModifier.BURN_DRIVE_SYSTEM_ID);
+    }
+
+    @Test
+    void aShipSystemNeverReachesTheGamesSharedFighterHull() {
+        FakeWingSpec spec = FakeWingSpec.wing("trident_wing", WingRole.BOMBER);
+
+        new WingSpecEdit(spec).giveShipSystem(UnlockedLpcModifier.BURN_DRIVE_SYSTEM_ID);
+
+        verify(spec.getVariant().getHullSpec(), never()).setShipSystemId(anyString());
+    }
+
+    @Test
+    void theBurnDriveLinesReadAsDesigned() {
+        assertEquals("Strikecraft have the Burn Drive ship system.", UnlockedLpcModifier.UNLOCKED_LPC_BURN_DRIVE.description(1f).plain());
+        assertEquals("+2 to ordnance point cost.", UnlockedLpcModifier.UNLOCKED_LPC_EXTRA_ORDNANCE_POINT_COST_FLAT.description(2f).plain());
     }
 
     @Test

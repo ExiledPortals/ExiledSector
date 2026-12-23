@@ -69,6 +69,9 @@ final class FollowShipStep implements HarnessStep {
             if (!engine.isEntityInPlay(followedShip) || !followedShip.isAlive()) {
                 followedShip = CombatShips.PLAYER.equalsIgnoreCase(shipSelector) ? null : CombatShips.find(engine, shipSelector);
             }
+            if (followedShip == null && CombatShips.FIGHTER.equalsIgnoreCase(shipSelector) && engine.getPlayerShip() != null) {
+                return;
+            }
             if (followedShip == null) {
                 viewport.setExternalControl(false);
                 engine.removePlugin(this);

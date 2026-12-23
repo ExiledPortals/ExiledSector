@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.items.unlocked.OwnDescriptions;
 import exiledsector.items.unlocked.SpecFields;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
@@ -41,25 +42,10 @@ final class WeaponSpecCopier {
         return copiedSpec;
     }
 
-    static String descriptionKey(String weaponId) {
-        return weaponId + "_" + Description.Type.WEAPON.name();
-    }
-
-    static void describe(String weaponId, String descriptionText) {
-        SettingsAPI settings = Global.getSettings();
-        if (settings.getSpec(Description.class, descriptionKey(weaponId), true) instanceof Description ownDescription) {
-            ownDescription.setText1(descriptionText);
-            return;
-        }
-        Description ownDescription = new Description(weaponId, Description.Type.WEAPON);
-        ownDescription.setText1(descriptionText);
-        settings.putSpec(Description.class, descriptionKey(weaponId), ownDescription);
-    }
-
     private static void copyDescription(String baseId, String copyId) {
         SettingsAPI settings = Global.getSettings();
-        if (settings.getSpec(Description.class, descriptionKey(copyId), true) != null
-                || !(settings.getSpec(Description.class, descriptionKey(baseId), true) instanceof Description baseDescription)) {
+        if (settings.getSpec(Description.class, OwnDescriptions.key(copyId, Description.Type.WEAPON), true) != null
+                || !(settings.getSpec(Description.class, OwnDescriptions.key(baseId, Description.Type.WEAPON), true) instanceof Description baseDescription)) {
             return;
         }
         Description copiedDescription = new Description(copyId, Description.Type.WEAPON);
@@ -69,7 +55,7 @@ final class WeaponSpecCopier {
         copiedDescription.setText4(baseDescription.getText4());
         copiedDescription.setText5(baseDescription.getText5());
         copiedDescription.setSourceMod(baseDescription.getSourceMod());
-        settings.putSpec(Description.class, descriptionKey(copyId), copiedDescription);
+        settings.putSpec(Description.class, OwnDescriptions.key(copyId, Description.Type.WEAPON), copiedDescription);
     }
 
     private static void writeId(WeaponSpecAPI copiedSpec, String baseId, String copyId) throws Throwable {

@@ -57,6 +57,8 @@ public enum UnlockedLpcModifier implements ModifierEffect {
     UNLOCKED_LPC_ENGAGEMENT_RANGE_PERCENT(spec(WingSpecEdit::raiseRange)),
     UNLOCKED_LPC_REFIT_TIME_MULT(spec(WingSpecEdit::shortenRefitTime)),
     UNLOCKED_LPC_ORDNANCE_POINT_COST_FLAT(spec(WingSpecEdit::lowerOrdnancePointCost)),
+    UNLOCKED_LPC_EXTRA_ORDNANCE_POINT_COST_FLAT(spec(WingSpecEdit::raiseOrdnancePointCost)),
+    UNLOCKED_LPC_BURN_DRIVE(spec((edit, value) -> edit.giveShipSystem(UnlockedLpcModifier.BURN_DRIVE_SYSTEM_ID)), WingBurnDrive.line()),
     UNLOCKED_LPC_DAMAGE_TAKEN_MULT(StrikecraftLine.launchedReduction(FighterSkillEffect.FIGHTER_DAMAGE_TAKEN_MULT)),
     UNLOCKED_LPC_MISSILE_SPEED_PERCENT(StrikecraftLine.stat(StatMode.PERCENT, StatTarget.all(StatTarget.bonus(MutableShipStatsAPI::getMissileMaxSpeedBonus),
             StatTarget.bonus(MutableShipStatsAPI::getMissileAccelerationBonus)))),
@@ -104,6 +106,7 @@ public enum UnlockedLpcModifier implements ModifierEffect {
 
     static final String KEY_PREFIX = "unlockedLpc.effect.";
     static final float SWARM_LINK_MAX_DAMAGE_PERCENT = 10f;
+    static final String BURN_DRIVE_SYSTEM_ID = "burndrive";
 
     private final BiConsumer<WingSpecEdit, Float> specChange;
     private final StrikecraftLine strikecraftLine;
@@ -115,6 +118,11 @@ public enum UnlockedLpcModifier implements ModifierEffect {
 
     UnlockedLpcModifier(StrikecraftLine strikecraftLine) {
         this.specChange = null;
+        this.strikecraftLine = strikecraftLine;
+    }
+
+    UnlockedLpcModifier(BiConsumer<WingSpecEdit, Float> specChange, StrikecraftLine strikecraftLine) {
+        this.specChange = specChange;
         this.strikecraftLine = strikecraftLine;
     }
 

@@ -9,6 +9,7 @@ final class CombatShips {
     static final String PLAYER = "player";
     static final String ENEMY = "enemy";
     static final String ALLY = "ally";
+    static final String FIGHTER = "fighter";
     static final int PLAYER_SIDE = 0;
     static final int ENEMY_SIDE = 1;
 
@@ -18,6 +19,9 @@ final class CombatShips {
     static ShipAPI find(CombatEngineAPI engine, String selector) {
         if (PLAYER.equalsIgnoreCase(selector)) {
             return engine.getPlayerShip();
+        }
+        if (FIGHTER.equalsIgnoreCase(selector)) {
+            return firstPlayerSideFighter(engine);
         }
         boolean firstEnemy = ENEMY.equalsIgnoreCase(selector);
         boolean firstAlly = ALLY.equalsIgnoreCase(selector);
@@ -61,6 +65,15 @@ final class CombatShips {
             candidateKey = shipKey + " #" + duplicate;
         }
         return candidateKey;
+    }
+
+    private static ShipAPI firstPlayerSideFighter(CombatEngineAPI engine) {
+        for (ShipAPI ship : engine.getShips()) {
+            if (ship.isFighter() && ship.isAlive() && ship.getOwner() == PLAYER_SIDE) {
+                return ship;
+            }
+        }
+        return null;
     }
 
     private static boolean isAlly(CombatEngineAPI engine, ShipAPI ship) {

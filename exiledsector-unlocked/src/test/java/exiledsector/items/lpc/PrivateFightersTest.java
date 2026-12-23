@@ -1,7 +1,10 @@
 package exiledsector.items.lpc;
 
+import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.loading.Description;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.items.ItemData;
@@ -9,6 +12,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.unlocked.UnlockedItemIndex;
+import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
 import exiledsector.testkit.TestVariant;
@@ -16,6 +20,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 
@@ -23,7 +28,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
+@RecordedKitMocks
 class PrivateFightersTest {
 
     private static final String UNIQUE_ID = "unlocked_lpc_test_unique";
@@ -111,6 +122,33 @@ class PrivateFightersTest {
         assertEquals("broadsword", broadswordFighter.getHullSpec().getHullId());
         assertEquals("Modified Broadsword", broadswordFighter.getHullSpec().getHullName());
         assertEquals("Modified Broadsword Wing", UnlockedLpcSpecs.spec("aaa").getWingName());
+    }
+
+    @Test
+    void aUniqueDescriptionGoesOnTheLpcsOwnFighter() {
+        SettingsAPI settings = game.settings();
+        ShipHullSpecAPI privateHull = TestHullSpec.hullSpec("talon").hullSize(HullSize.FIGHTER).build();
+        FakeWingSpec privateWing = FakeWingSpec.wing("talon_wing", WingRole.INTERCEPTOR);
+        privateWing.setVariantId(PrivateFighters.ID_PREFIX + "uuu");
+        privateWing.withVariant(TestVariant.variant().hullVariantId(PrivateFighters.ID_PREFIX + "uuu").hullSpec(privateHull).build());
+        ArgumentCaptor<Description> writtenDescription = ArgumentCaptor.forClass(Description.class);
+
+        PrivateFighters.describe(privateWing, "Rides the burn.");
+
+        verify(privateHull).setDescriptionId(PrivateFighters.ID_PREFIX + "uuu");
+        verify(settings).putSpec(eq(Description.class), eq(PrivateFighters.ID_PREFIX + "uuu_SHIP"), writtenDescription.capture());
+        assertEquals("Rides the burn.", writtenDescription.getValue().getText1());
+    }
+
+    @Test
+    void describingNeverTouchesAFighterThatIsNotPrivate() {
+        SettingsAPI settings = game.settings();
+        FakeWingSpec talon = wing("talon", "Talon", WingRole.INTERCEPTOR);
+
+        PrivateFighters.describe(talon, "Rides the burn.");
+
+        verify(talon.getVariant().getHullSpec(), never()).setDescriptionId(anyString());
+        verify(settings, never()).putSpec(eq(Description.class), anyString(), any());
     }
 
     @Test
