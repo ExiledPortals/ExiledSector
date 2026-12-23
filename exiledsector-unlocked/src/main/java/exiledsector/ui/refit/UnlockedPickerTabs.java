@@ -49,6 +49,7 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
     private boolean showingUnlocked;
     private Boolean pendingUnlocked;
     private Object prunedList;
+    private int prunedRowCount;
     private float placedForLeft = Float.NaN;
     private float placedForHeight = Float.NaN;
     private boolean failed;
@@ -137,7 +138,7 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
             }
             if (showingUnlocked) {
                 Object list = picker.list();
-                if (list != null && list != prunedList) {
+                if (list != null && (list != prunedList || UnlockedPicker.rows(list).size() != prunedRowCount)) {
                     pruneAndDress(list);
                 }
             }
@@ -173,6 +174,7 @@ final class UnlockedPickerTabs extends BaseCustomUIPanelPlugin {
     private void pruneAndDress(Object list) throws Throwable {
         prunedList = list;
         picker.pruneToUnlocked(list);
+        prunedRowCount = UnlockedPicker.rows(list).size();
         framedRows.clear();
         Map<String, ? extends UnlockedItem> itemsBySpecId = picker.kind().ownedBySpecId();
         for (Object row : UnlockedPicker.rows(list)) {

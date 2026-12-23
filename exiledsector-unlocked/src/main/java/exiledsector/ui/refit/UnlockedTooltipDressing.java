@@ -31,7 +31,6 @@ final class UnlockedTooltipDressing {
 
     static final float SECTION_PAD = 10f;
     static final float HEADING_BACKGROUND_SCALE = 0.35f;
-    static final float NOT_DRESSED = -1f;
     static final String PREVIOUS_COMPONENT_FIELD = "prev";
     static final float SCROLL_STEP = 60f;
 
@@ -43,7 +42,7 @@ final class UnlockedTooltipDressing {
     private final Runnable vanillaBeforeShowing;
     private final VanillaTooltipBorder border;
     private final float footerHeight;
-    private float dressedHeight = NOT_DRESSED;
+    private Object lastAddedComponent;
     private Object tintedLeftEdge;
     private float vanillaBottom;
     private float placedBottom = Float.NaN;
@@ -75,7 +74,7 @@ final class UnlockedTooltipDressing {
     }
 
     void keepDressed() throws Throwable {
-        if (tooltip.getHeightSoFar() != dressedHeight) {
+        if (!sectionShown()) {
             dress();
         }
         if (border.leftEdge(tooltip) != tintedLeftEdge) {
@@ -110,19 +109,27 @@ final class UnlockedTooltipDressing {
         Optional<UiReflection.DeclaredField> previousField = previousComponentField(tooltip.getClass());
         Object vanillaPrevious = previousField.isPresent() ? SpecFields.read(tooltip, previousField.get()) : null;
         addSection();
+        lastAddedComponent = previousField.isPresent() ? SpecFields.read(tooltip, previousField.get()) : tooltip.getPrev();
         styleUniqueTitle();
         if (previousField.isPresent()) {
             SpecFields.write(tooltip, previousField.get(), vanillaPrevious);
         }
-        dressedHeight = tooltip.getHeightSoFar();
         if (UiReflection.call(tooltip, "getContents") instanceof UIComponentAPI contents) {
             PositionAPI contentsPosition = contents.getPosition();
-            contentsPosition.setSize(contentsPosition.getWidth(), dressedHeight);
+            contentsPosition.setSize(contentsPosition.getWidth(), tooltip.getHeightSoFar());
         }
         UiReflection.call(tooltip, "updateSize");
         if (vanillaBeforeShowing != null) {
             vanillaBeforeShowing.run();
         }
+    }
+
+    private boolean sectionShown() throws Throwable {
+        if (lastAddedComponent == null) return false;
+        for (Object child : UiReflection.children(UiReflection.call(tooltip, "getContents"))) {
+            if (child == lastAddedComponent) return true;
+        }
+        return false;
     }
 
     private void addSection() {
@@ -140,7 +147,8 @@ final class UnlockedTooltipDressing {
         if (item.rarity() != ItemRarity.UNIQUE || !(UiReflection.call(tooltip, "getContents") instanceof UIComponentAPI contents)) return;
         String title = item.name();
         for (Object child : UiReflection.children(contents)) {
-            if (child instanceof LabelAPI titleLabel && title.equals(titleLabel.getText())) {
+            if (child instanceof LabelAPI titleLabel && titleLabel.getText() != null && titleLabel.getText().startsWith(title)) {
+                titleLabel.setText(title);
                 titleLabel.setColor(item.rarity().color());
                 titleLabel.setAlignment(Alignment.MID);
                 return;

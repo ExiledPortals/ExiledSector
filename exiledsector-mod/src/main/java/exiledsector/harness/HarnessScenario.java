@@ -17,7 +17,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
     static final String KNOWN_STEPS = "wait, mark, startClip, endClip, showcase, openAtlas, openAtlasTree, openSkillTree, openRefit, closeScreen, zoom, focusAtlasSystem, screenshot, expectScreen, "
             + "expectNoErrors, ignoreErrorsSoFar, expectLog, simulate, spawn, npcFleet, pipelineFleet, spawnFleet, campaignBattle, autopilot, followShip, watchBattle, expectPhased, speed, recordStats, recordDamage, recordBattle, recordModules, recordHelixBeams, recordPhaseReactions, endSimulation, endBattle, "
             + "moveMouse, drag, click, key, scroll, dumpUi, growAtlas, aimAtlas, officerTurns, dressOfficers, addShip, levelShip, buildTree, grantNodes, clearFleets, readyFleet, saveGame, addItem, installHullItem, addSpecial, addCargo, foundColony, visitColony, visitNearest, openRuleDialog, setMemory, moveFleet, transponder, destroyFleet, surveyPlanets, closeDialog, campaignZoom, openCoreTab, console, openChart, lockPhasePlanet, defeatChartBoss, leaveChart, passDays, expectPhasePull, advancePhasePull, "
-            + "expectPhasedPlanet";
+            + "expectPhasedPlanet, recordPicker";
     static final int DEFAULT_COLONY_SIZE = 4;
     static final long DEFAULT_CHART_SEED = 1L;
     static final float DEFAULT_LOG_WAIT_SECONDS = 10f;
@@ -127,6 +127,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "setSetting" -> new SetSettingStep(step.getString("setting"), step.get("value"));
             case "addSpecial" -> new AddSpecialStep(step.getString("item"), step.optString("data", ""), step.optInt("count", 1));
             case "dumpUi" -> new DumpUiStep();
+            case "recordPicker" -> new RecordPickerStep(step.optString("name", "picker"), RecordPickerStep.Expectations.parse(step));
             case "visitColony" -> new VisitColonyStep();
             case "aimAtlas" -> new AimAtlasStep();
             case "openRuleDialog" -> new OpenRuleDialogStep(step.getString("trigger"));

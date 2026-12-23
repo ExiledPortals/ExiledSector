@@ -25,6 +25,7 @@ import exiledsector.npc.grant.NpcGrantMigration;
 import exiledsector.npc.grant.NpcGrantOrigin;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.skilleffect.WeaponMixSource;
 import exiledsector.ui.cargo.ItemIconLooks;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.inspect.CodexModifierTable;
@@ -177,6 +178,10 @@ public interface ExiledSectorDomain {
     }
 
     default List<ShipEffectSource> shipEffectSources() {
+        return List.of();
+    }
+
+    default List<WeaponMixSource> weaponMixSources() {
         return List.of();
     }
 

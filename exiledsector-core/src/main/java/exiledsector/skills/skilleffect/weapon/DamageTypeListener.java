@@ -16,7 +16,7 @@ final class DamageTypeListener extends HitMixListener {
     static final String ENERGY_PERCENT_KEY = "exiledSector_energyDamagePercent";
     static final String FRAGMENTATION_PERCENT_KEY = "exiledSector_fragmentationDamagePercent";
     static final String FRAGMENTATION_MORE_PERCENT_KEY = "exiledSector_fragmentationDamageMorePercent";
-    private static final Map<DamageType, String> PERCENT_KEYS = new EnumMap<>(Map.of(
+    static final Map<DamageType, String> PERCENT_KEYS = new EnumMap<>(Map.of(
             DamageType.KINETIC, KINETIC_PERCENT_KEY,
             DamageType.HIGH_EXPLOSIVE, HIGH_EXPLOSIVE_PERCENT_KEY,
             DamageType.ENERGY, ENERGY_PERCENT_KEY,

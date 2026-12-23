@@ -14,7 +14,9 @@ import exiledsector.items.custody.ShipCustody;
 import exiledsector.items.lpc.UnlockedLpcCombat;
 import exiledsector.items.weapon.UnlockedWeaponAffinity;
 import exiledsector.items.weapon.UnlockedWeaponCombat;
+import exiledsector.items.weapon.UnlockedWeaponMixSource;
 import exiledsector.loot.LootSource;
+import exiledsector.skills.skilleffect.WeaponMixSource;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.refit.UnlockedRefitWatcher;
 import exiledsector.ui.refit.UnlockedTooltipWatcher;
@@ -49,6 +51,11 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
     @Override
     public List<ShipEffectSource> shipEffectSources() {
         return List.of(UnlockedWeaponCombat.INSTANCE, UnlockedWeaponAffinity.INSTANCE, UnlockedLpcCombat.INSTANCE);
+    }
+
+    @Override
+    public List<WeaponMixSource> weaponMixSources() {
+        return List.of(UnlockedWeaponMixSource.INSTANCE);
     }
 
     @Override

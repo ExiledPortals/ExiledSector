@@ -66,6 +66,8 @@ import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ExiledSectorSettings;
 import exiledsector.ui.CraftingBenchRefitButton;
 import exiledsector.ui.market.MarketBench;
+import exiledsector.ui.refit.DamageSplitTooltips;
+import exiledsector.ui.refit.filter.PickerFilters;
 import exiledsector.ui.ShownScreens;
 import exiledsector.ui.cargo.LootAlertListener;
 import exiledsector.ui.decoration.FleetHulls;
@@ -193,6 +195,8 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         sector.getListenerManager().addListener(new MarketItemStock(), true);
         sector.getListenerManager().addListener(new NpcGrantInflationListener(), true);
         MarketBench.install(sector);
+        PickerFilters.register(sector);
+        DamageSplitTooltips.register(sector);
         RecoveryDModAvoidance.install(sector);
         DOMAINS.forEach(ExiledSectorDomain::afterLootListeners);
         SocketFitRepair.run();

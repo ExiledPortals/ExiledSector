@@ -1,12 +1,15 @@
 package exiledsector.harness;
 
 import com.fs.starfarer.api.ui.ButtonAPI;
+import exiledsector.ui.refit.PickerList;
 import exiledsector.ui.refit.UiReflection;
 
 import java.util.ArrayList;
 import java.util.List;
 
 final class UiTree {
+
+    static final String PICKER_SUFFIX = "PickerDialog";
 
     interface Match {
         boolean matches(Object component) throws Throwable;
@@ -16,16 +19,24 @@ final class UiTree {
     }
 
     static Object find(Object root, Match match) throws Throwable {
-        for (Object child : UiReflection.children(root)) {
-            if (match.matches(child)) {
-                return child;
-            }
-            Object found = find(child, match);
+        List<?> children = UiReflection.children(root);
+        for (Object child : children) {
+            Object found = matchOrFind(child, match);
             if (found != null) {
                 return found;
             }
         }
-        return null;
+        Object innerPanel = pickerInnerPanel(root);
+        return innerPanel == null || children.contains(innerPanel) ? null : matchOrFind(innerPanel, match);
+    }
+
+    private static Object matchOrFind(Object component, Match match) throws Throwable {
+        return match.matches(component) ? component : find(component, match);
+    }
+
+    private static Object pickerInnerPanel(Object component) throws Throwable {
+        return component.getClass().getSimpleName().endsWith(PICKER_SUFFIX) && UiReflection.hasMethod(component, PickerList.PICKER_INNER_PANEL, 0)
+                ? UiReflection.call(component, PickerList.PICKER_INNER_PANEL) : null;
     }
 
     static <T> T find(Object root, Class<T> type) throws Throwable {

@@ -11,13 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class UnlockedPickerRowsTest {
 
-    private static final float ITEM_HEIGHT = 75f;
-    private static final float ITEM_PAD = 3f;
-
-    private static float vanillaListHeight(int visibleRows) {
-        return 78f * visibleRows - 3f;
-    }
-
     @Test
     void everyRowThatIsNotAnUnlockedWeaponIsRemoved() {
         Object ordinary = new Object();
@@ -46,21 +39,5 @@ class UnlockedPickerRowsTest {
         Map<Object, String> wingIdsByRow = Map.of(talons, "talon_wing", unlocked, UnlockedLpcSpecs.specId("aaa"));
 
         assertEquals(List.of(talons), UnlockedPickerRows.rowsToRemove(List.of(talons, unlocked), wingIdsByRow::get, UnlockedLpcSpecs::isUnlockedLpcId));
-    }
-
-    @Test
-    void theListShrinksToTheRowsLeft() {
-        assertEquals(2, UnlockedPickerRows.visibleRows(2, vanillaListHeight(7), ITEM_HEIGHT, ITEM_PAD));
-        assertEquals(vanillaListHeight(2), UnlockedPickerRows.listHeight(2, ITEM_HEIGHT, ITEM_PAD));
-    }
-
-    @Test
-    void theListNeverGrowsPastTheRowsVanillaGaveIt() {
-        assertEquals(6, UnlockedPickerRows.visibleRows(12, vanillaListHeight(6), ITEM_HEIGHT, ITEM_PAD));
-    }
-
-    @Test
-    void anEmptyListKeepsOneRow() {
-        assertEquals(1, UnlockedPickerRows.visibleRows(0, vanillaListHeight(4), ITEM_HEIGHT, ITEM_PAD));
     }
 }

@@ -15,11 +15,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-import static exiledsector.ui.refit.UiReflection.call;
-
 abstract class PickerKind<R extends UnlockedItem> {
 
-    static final String ROW_CONTENT_MARKER = "getInfo";
+    static final String ROW_CONTENT_MARKER = PickerList.ROW_CONTENT_MARKER;
 
     private final PrivateFitting<R> fitting;
     private final String pickerClassName;
@@ -72,12 +70,7 @@ abstract class PickerKind<R extends UnlockedItem> {
     }
 
     static UIPanelAPI rowContent(Object row) throws Throwable {
-        for (Object value : UiReflection.fieldValuesWithMethod(call(row, "getRenderer"), ROW_CONTENT_MARKER, 0)) {
-            if (value instanceof UIPanelAPI content) {
-                return content;
-            }
-        }
-        return null;
+        return PickerList.rowContent(row);
     }
 
     static void tintNameLabel(UIPanelAPI content, Predicate<String> isNameText, Color rarityColor) throws Throwable {

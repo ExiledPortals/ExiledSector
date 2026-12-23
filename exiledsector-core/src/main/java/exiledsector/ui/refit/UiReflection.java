@@ -117,13 +117,34 @@ public final class UiReflection {
         return METHOD_INVOKE.invoke(found, (Object) null, args);
     }
 
+    public static Object callAccepting(Object target, String name, Object... args) throws Throwable {
+        for (Object candidate : (Object[]) GET_METHODS.invoke(target.getClass())) {
+            if (name.equals(METHOD_NAME.invoke(candidate)) && accepts((Class<?>[]) METHOD_PARAMETER_TYPES.invoke(candidate), args)) {
+                METHOD_TRY_SET_ACCESSIBLE.invoke(candidate);
+                return METHOD_INVOKE.invoke(candidate, target, args);
+            }
+        }
+        throw new NoSuchMethodException(target.getClass().getName() + "." + name + " accepting these arguments");
+    }
+
     private static boolean accepts(Class<?>[] parameterTypes, Object[] args) {
         if (parameterTypes.length != args.length) return false;
         for (int index = 0; index < args.length; index++) {
-            boolean fits = args[index] == null ? !parameterTypes[index].isPrimitive() : parameterTypes[index].isInstance(args[index]);
+            Class<?> parameterType = parameterTypes[index];
+            boolean fits = args[index] == null ? !parameterType.isPrimitive()
+                    : parameterType.isInstance(args[index]) || parameterType.isPrimitive() && boxed(parameterType).isInstance(args[index]);
             if (!fits) return false;
         }
         return true;
+    }
+
+    private static Class<?> boxed(Class<?> primitiveType) {
+        if (primitiveType == int.class) return Integer.class;
+        if (primitiveType == float.class) return Float.class;
+        if (primitiveType == boolean.class) return Boolean.class;
+        if (primitiveType == double.class) return Double.class;
+        if (primitiveType == long.class) return Long.class;
+        return Void.class;
     }
 
     public static boolean hasMethod(Object target, String name, int parameterCount) throws Throwable {
@@ -176,7 +197,7 @@ public final class UiReflection {
         return null;
     }
 
-    static <T> T fieldOfType(Object target, Class<T> type) throws Throwable {
+    public static <T> T fieldOfType(Object target, Class<T> type) throws Throwable {
         if (target == null) return null;
         Object field = field(target.getClass(), type);
         if (field == NONE) return null;

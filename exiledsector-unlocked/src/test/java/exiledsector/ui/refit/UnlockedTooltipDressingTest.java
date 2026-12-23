@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,6 +39,11 @@ class UnlockedTooltipDressingTest {
         private Object prev;
         private boolean expandable;
         private TooltipBox box;
+        private TooltipContents contents;
+
+        public TooltipContents getContents() {
+            return contents;
+        }
 
         public boolean isExpandable() {
             return expandable;
@@ -63,7 +70,17 @@ class UnlockedTooltipDressingTest {
         @Override
         public LabelAPI addSectionHeading(String str, Color textColor, Color bgColor, Alignment align, float pad) {
             prev = str;
+            contents.children.add(str);
             return null;
+        }
+    }
+
+    public static class TooltipContents {
+
+        private final List<Object> children = new ArrayList<>();
+
+        public List<Object> getChildrenNonCopy() {
+            return children;
         }
     }
 
@@ -102,6 +119,7 @@ class UnlockedTooltipDressingTest {
         tooltip = mock(ShownWeaponTooltip.class, CALLS_REAL_METHODS);
         tooltip.shownWeapon = TestWeaponSpec.weapon(weapon.specId()).build();
         tooltip.heightSoFar = 300f;
+        tooltip.contents = new TooltipContents();
         vanillaPlacement = () -> vanillaPlacements++;
         tooltip.beforeShowing = vanillaPlacement;
         tooltip.box = mock(TooltipBox.class, CALLS_REAL_METHODS);
@@ -130,10 +148,12 @@ class UnlockedTooltipDressingTest {
     void theTooltipIsDressedAgainOnlyWhenVanillaRebuildsIt() throws Throwable {
         UnlockedTooltipDressing dressing = UnlockedTooltipDressing.attachTo(tooltip, ShownWeaponTooltip.class, border);
 
-        dressing.keepDressed();
         tooltip.heightSoFar = 250f;
         dressing.keepDressed();
+        assertEquals(1, vanillaPlacements);
 
+        tooltip.contents.children.clear();
+        dressing.keepDressed();
         assertEquals(2, vanillaPlacements);
     }
 

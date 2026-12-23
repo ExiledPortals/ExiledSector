@@ -18,6 +18,7 @@ import exiledsector.ui.cargo.ItemAnimationSetting;
 import exiledsector.ui.combat.AutopilotByDefaultPlugin;
 import exiledsector.ui.market.MarketBench;
 import exiledsector.ui.refit.RefitButtonConfig;
+import exiledsector.ui.refit.filter.PickerFilterSettings;
 import exiledsector.ui.tutorial.TutorialsSeen;
 import lunalib.lunaSettings.LunaSettings.SettingsCreator;
 
@@ -78,6 +79,9 @@ public final class ExiledSectorSettings {
         mainPage.keybindSetting(RefitButtonConfig.BENCH_KEYBIND_FIELD_ID, "settings.refit.craftingBenchKey", RefitButtonConfig.DEFAULT_BENCH_KEY);
         mainPage.keybindSetting(RefitButtonConfig.SKILL_TREE_KEYBIND_FIELD_ID, "settings.refit.skillTreeKey",
                 RefitButtonConfig.DEFAULT_SKILL_TREE_KEY);
+        mainPage.booleanSetting(PickerFilterSettings.ENABLED_FIELD_ID, "settings.refit.pickerFilters", PickerFilterSettings.DEFAULT_ENABLED);
+        mainPage.radioSetting(PickerFilterSettings.SEARCH_MODE_FIELD_ID, "settings.refit.pickerSearchMode", PickerFilterSettings.SORT_AND_FILTER,
+                PickerFilterSettings.SEARCH_MODES);
         mainPage.booleanSetting(ModSounds.ENABLED_FIELD_ID, "settings.sounds.enabled", ModSounds.DEFAULT_ENABLED);
         mainPage.booleanSetting(TooltipTextSize.LARGE_FIELD_ID, "settings.largeTooltipText", TooltipTextSize.DEFAULT_LARGE);
         mainPage.radioSetting(ItemAnimationSetting.FIELD_ID, "settings.hullItems.itemAnimations", ItemAnimationSetting.FULL,

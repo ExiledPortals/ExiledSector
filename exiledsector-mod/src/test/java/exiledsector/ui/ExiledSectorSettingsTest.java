@@ -20,6 +20,7 @@ import exiledsector.skills.tags.VolumeToggle;
 import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.ui.inspect.NpcInspectConfig;
 import exiledsector.ui.refit.RefitButtonConfig;
+import exiledsector.ui.refit.filter.PickerFilterSettings;
 import lunalib.lunaSettings.LunaSettings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -190,7 +191,8 @@ class ExiledSectorSettingsTest {
                     || VolumeToggles.OPTIONS.contains(text) || ItemAnimationSetting.OPTIONS.contains(text)
                     || text.equals(String.join(",", ItemAnimationSetting.OPTIONS)) || NpcTreeConfig.LEVEL_MODE_OPTIONS.contains(text)
                     || text.equals(String.join(",", NpcTreeConfig.LEVEL_MODE_OPTIONS))
-                    || IntegrationCostSetting.OPTIONS.contains(text) || text.equals(String.join(",", IntegrationCostSetting.OPTIONS));
+                    || IntegrationCostSetting.OPTIONS.contains(text) || text.equals(String.join(",", IntegrationCostSetting.OPTIONS))
+                    || PickerFilterSettings.SEARCH_MODES.contains(text) || text.equals(String.join(",", PickerFilterSettings.SEARCH_MODES));
             assertFalse(!untranslated && PseudoLeaks.hasLeak(text), () -> "Hardcoded settings text: " + text);
         }
     }

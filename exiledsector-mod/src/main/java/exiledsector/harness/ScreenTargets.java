@@ -61,6 +61,7 @@ final class ScreenTargets {
     static final Pattern OPTION_NUMBER = Pattern.compile("^\\d+\\.\\s+");
     static final Pattern ORDINAL = Pattern.compile("[1-9]\\d*");
     static final Pattern POINT = Pattern.compile("(\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?)");
+    static final Pattern OFFSET = Pattern.compile("(.+) ([+-]\\d+(?:\\.\\d+)?),([+-]\\d+(?:\\.\\d+)?)");
     private static final List<String> PREFIXES = List.of(NODE_PREFIX, ITEM_PREFIX, ANCHOR_FAN_PREFIX, BUTTON_PREFIX, PANEL_PREFIX,
             ATLAS_SYSTEM_PREFIX, ATLAS_TERRITORY_PREFIX, OFFICER_PREFIX, BATTLE_MARK_PREFIX, ATLAS_NODE_PREFIX, VOLUME_PREFIX);
 
@@ -68,6 +69,10 @@ final class ScreenTargets {
     }
 
     static boolean isKnown(String target) {
+        Matcher offset = OFFSET.matcher(target);
+        if (offset.matches()) {
+            return isKnown(offset.group(1));
+        }
         if (CampaignTargets.isKnown(target)) {
             return true;
         }
@@ -88,6 +93,11 @@ final class ScreenTargets {
     }
 
     static Vector2f locate(String target) throws Throwable {
+        Matcher offset = OFFSET.matcher(target);
+        if (offset.matches()) {
+            Vector2f base = locate(offset.group(1));
+            return base == null ? null : new Vector2f(base.x + Float.parseFloat(offset.group(2)), base.y + Float.parseFloat(offset.group(3)));
+        }
         if (CENTRE.equals(target)) {
             return new Vector2f(Global.getSettings().getScreenWidth() / 2f, Global.getSettings().getScreenHeight() / 2f);
         }

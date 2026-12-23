@@ -31,14 +31,23 @@ record DamageConversion(String flagKey, WeaponType mountType, WeaponSize mountSi
     }
 
     boolean appliesTo(WeaponAPI weapon, WeaponSlotAPI mount, DamageType sourceType) {
+        return appliesTo(weapon.isBeam(), mount, sourceType);
+    }
+
+    boolean appliesTo(boolean beam, WeaponSlotAPI mount, DamageType sourceType) {
         return mount != null && (mountType == null || mount.getWeaponType() == mountType) && (mountSize == null || mount.getSlotSize() == mountSize)
-                && mounting.matches(mount) && (!beamsOnly || weapon.isBeam()) && (fromType == null || fromType == sourceType) && toType != sourceType;
+                && mounting.matches(mount) && (!beamsOnly || beam) && (fromType == null || fromType == sourceType) && toType != sourceType;
     }
 
     static DamageConversion first(WeaponAPI weapon, WeaponSlotAPI mount, DamageType sourceType, List<DamageConversion> conversions,
                                   ToDoubleFunction<String> flagValue) {
+        return first(weapon.isBeam(), mount, sourceType, conversions, flagValue);
+    }
+
+    static DamageConversion first(boolean beam, WeaponSlotAPI mount, DamageType sourceType, List<DamageConversion> conversions,
+                                  ToDoubleFunction<String> flagValue) {
         for (DamageConversion conversion : conversions) {
-            if (flagValue.applyAsDouble(conversion.flagKey()) > 0 && conversion.appliesTo(weapon, mount, sourceType)) {
+            if (flagValue.applyAsDouble(conversion.flagKey()) > 0 && conversion.appliesTo(beam, mount, sourceType)) {
                 return conversion;
             }
         }

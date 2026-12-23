@@ -17,10 +17,9 @@ public final class UnlockedTooltipWatcher implements EveryFrameScript, CampaignI
     static final String EXPANDABLE_TOOLTIP_CLASS = "com.fs.starfarer.ui.impl.StandardTooltipV2Expandable";
     static final int INPUT_PRIORITY = 0;
 
+    private final ScreenPanelChildren screenChildren = new ScreenPanelChildren();
     private Class<?> tooltipClass;
     private VanillaTooltipBorder border;
-    private Object screenPanel;
-    private List<?> screenChildren;
     private Object topScreenChild;
     private UnlockedTooltipDressing shownDressing;
 
@@ -52,9 +51,7 @@ public final class UnlockedTooltipWatcher implements EveryFrameScript, CampaignI
                 tooltipClass = Class.forName(EXPANDABLE_TOOLTIP_CLASS);
                 border = VanillaTooltipBorder.resolve();
             }
-            followScreenPanel();
-            int childCount = screenChildren.size();
-            Object topChild = childCount == 0 ? null : screenChildren.get(childCount - 1);
+            Object topChild = screenChildren.top();
             if (topChild != topScreenChild) {
                 topScreenChild = topChild;
                 if (shownDressing == null || shownDressing.tooltip() != topChild) {
@@ -64,35 +61,17 @@ public final class UnlockedTooltipWatcher implements EveryFrameScript, CampaignI
                     }
                 }
             }
-            if (shownDressing != null && !onScreen(shownDressing.tooltip())) {
+            if (shownDressing != null && !screenChildren.shows(shownDressing.tooltip())) {
                 shownDressing = null;
             }
             if (shownDressing != null) {
                 shownDressing.keepDressed();
-                PositionAPI screenPosition = ((UIComponentAPI) screenPanel).getPosition();
+                PositionAPI screenPosition = ((UIComponentAPI) screenChildren.screenPanel()).getPosition();
                 shownDressing.keepOnScreen(Global.getSettings().getScreenHeight(), screenPosition.getX(), screenPosition.getY());
             }
         } catch (Throwable e) {
             shownDressing = null;
             GUARD.disable(e);
-        }
-    }
-
-    private boolean onScreen(Object tooltip) {
-        for (int index = screenChildren.size() - 1; index >= 0; index--) {
-            if (screenChildren.get(index) == tooltip) return true;
-        }
-        return false;
-    }
-
-    private void followScreenPanel() throws Throwable {
-        Object currentScreenPanel = UiReflection.call(UiReflection.currentAppState(), "getScreenPanel");
-        if (currentScreenPanel == null) {
-            throw new IllegalStateException("the campaign has no screen panel");
-        }
-        if (currentScreenPanel != screenPanel) {
-            screenPanel = currentScreenPanel;
-            screenChildren = UiReflection.children(currentScreenPanel);
         }
     }
 
