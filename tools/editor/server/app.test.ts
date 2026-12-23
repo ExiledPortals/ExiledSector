@@ -605,11 +605,11 @@ describe('describe', () => {
     expect(JSON.parse(describeRequestWithStrings(paths, ownStrings))).toEqual(ownStrings);
   });
 
-  it('gives fleet and slot example requests longer than a tooltip to answer', () => {
+  it('gives fleet and slot hull requests longer than a tooltip to answer', () => {
     const tooltipTimeout = requestTimeoutMs('{"typeId":"a"}');
 
     expect(requestTimeoutMs('{"sampleFleet":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
-    expect(requestTimeoutMs('{"slotExamples":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
+    expect(requestTimeoutMs('{"slotHulls":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
     expect(requestTimeoutMs('not json')).toBe(tooltipTimeout);
   });
 
@@ -618,7 +618,7 @@ describe('describe', () => {
     const moddedFleet = '{"sampleFleet":{"plan":"a","content":"modded"}}';
 
     expect(requestContent(moddedFleet)).toBe('modded');
-    expect(requestContent('{"slotExamples":{"plan":"a","content":"modded"}}')).toBe('modded');
+    expect(requestContent('{"slotHulls":{"plan":"a","content":"modded"}}')).toBe('modded');
     expect(requestContent('{"sampleContent":{"content":"modded"}}')).toBe('modded');
     expect(requestContent(vanillaFleet)).toBe('vanilla');
     expect(requestContent('{"sampleFleet":{"plan":"a"}}')).toBe('vanilla');

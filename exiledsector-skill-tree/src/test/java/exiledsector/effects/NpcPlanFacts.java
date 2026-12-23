@@ -32,10 +32,10 @@ import java.util.Set;
 record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShipPlan plan, float statAmplification, float statSpill,
                     int takenNodes, int weaponNodes, int servingNodes, float rangeCoherence, Map<String, Float> officerSkills, float officerFit,
                     Set<NpcWeaponFamily> auraFamilies, Set<NpcWeaponFamily> doctrineFamilies, List<PaperWeapon> weapons, List<String> wingIds,
-                    List<NodeLine> nodes, NpcSlotBuild slot) {
+                    List<NodeLine> nodes, NpcSlotBuild slot, int officerLevel, String personalityId) {
 
     static final NpcPlanFacts NONE = new NpcPlanFacts(null, null, 0f, NpcShipPlan.NONE, Float.NaN, Float.NaN, 0, 0, 0, Float.NaN, Map.of(),
-            Float.NaN, Set.of(), Set.of(), List.of(), List.of(), List.of(), null);
+            Float.NaN, Set.of(), Set.of(), List.of(), List.of(), List.of(), null, 0, null);
     static final Map<NpcShipPlan.BonusChannel, String> REFERENCE_WEAPON_IDS = Map.of(NpcShipPlan.BonusChannel.BALLISTIC, "heavymauler",
             NpcShipPlan.BonusChannel.ENERGY, "heavyblaster", NpcShipPlan.BonusChannel.BEAM, "gravitonbeam",
             NpcShipPlan.BonusChannel.MISSILE, "harpoon");
@@ -47,7 +47,7 @@ record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShip
     private static final Set<NpcWeaponFamily> ALL_WEAPON_FAMILIES = EnumSet.of(NpcWeaponFamily.BALLISTIC, NpcWeaponFamily.NON_BEAM_ENERGY,
             NpcWeaponFamily.BEAM, NpcWeaponFamily.MISSILE);
 
-    record NodeLine(String typeId, SkillTier tier, boolean charged, Set<NpcWeaponFamily> families) {
+    record NodeLine(String typeId, SkillTier tier, boolean charged, boolean integrated, Set<NpcWeaponFamily> families) {
 
         boolean affinity() {
             return typeId.endsWith(AFFINITY_SUFFIX);
@@ -123,7 +123,7 @@ record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShip
         return new NpcPlanFacts(NpcShipJobs.stored(fleetMemory, member), officerFit == null ? null : officerFit.roleId(), fullShip.deploymentPoints(),
                 plan, NpcShipPlan.amplification(gainItems), spill, takenNodes, weaponNodes, servingNodes,
                 NpcRefitSense.of(fullShip, Map.of()).bandShare(), officerSkills, plan.officerFit(officerSkills.keySet()), auraFamilies,
-                doctrineFamilies, fullShip.weapons(), wingIds, nodes, NpcShipSlot.of(member));
+                doctrineFamilies, fullShip.weapons(), wingIds, nodes, NpcShipSlot.of(member), officerLevel(member), personalityId(member));
     }
 
     private static Map<NpcShipPlan.BonusChannel, Float> channelGains(PaperStatSheet sheet, MutableShipStatsAPI bareStats, MutableShipStatsAPI fullStats) {
@@ -158,7 +158,7 @@ record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShip
             if (type == null || node.nodeId().equals(startingRoot)) {
                 continue;
             }
-            nodes.add(new NodeLine(type.getId(), type.getTier(), !treeData.isFreeNode(node.nodeId()),
+            nodes.add(new NodeLine(type.getId(), type.getTier(), !treeData.isFreeNode(node.nodeId()), treeData.isIntegrated(node.nodeId()),
                     NpcWeaponFamily.servedBy(NpcMomentum.linkKeys(type))));
         }
         return nodes;
@@ -171,6 +171,19 @@ record NpcPlanFacts(String jobId, String roleId, float deploymentPoints, NpcShip
             families.addAll(ALL_WEAPON_FAMILIES);
         }
         return families;
+    }
+
+    private static int officerLevel(FleetMemberAPI member) {
+        PersonAPI captain = member.getCaptain();
+        return captain == null || captain.isDefault() || captain.getStats() == null ? 0 : captain.getStats().getLevel();
+    }
+
+    private static String personalityId(FleetMemberAPI member) {
+        PersonAPI captain = member.getCaptain();
+        if (captain == null || captain.isDefault()) {
+            return member.getPersonalityOverride();
+        }
+        return captain.getPersonalityAPI() == null ? null : captain.getPersonalityAPI().getId();
     }
 
     private static Map<String, Float> officerSkills(FleetMemberAPI member, PaperStatSheet.Options fullOptions) {

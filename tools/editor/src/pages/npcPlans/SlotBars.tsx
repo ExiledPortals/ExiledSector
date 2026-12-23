@@ -26,7 +26,7 @@ interface ShareBarProps {
   children: ReactNode;
 }
 
-export function ShareBar({ colour, solid, light, label, children }: ShareBarProps) {
+function ShareBar({ colour, solid, light, label, children }: ShareBarProps) {
   return (
     <Box
       pos="relative"

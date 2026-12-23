@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildaroundNodeText, parseBuildaroundNode, parseWeaponRule, weaponPropertyParts, weaponRuleProperties, weaponRuleShare, weaponRuleText } from './buildarounds.ts';
+import { buildaroundNodeConditions, nodeTypeName, parseBuildaroundNode, parseWeaponRule, weaponPropertyParts, weaponRuleProperties, weaponRuleCheckText, weaponRuleShare, weaponRuleText } from './buildarounds.ts';
 
 const HULL_SIZES = ['frigate', 'destroyer', 'cruiser', 'capital'];
 const SKILL_TYPE_NAMES = new Map([
@@ -29,16 +29,18 @@ describe('buildaround nodes', () => {
     expect(parseBuildaroundNode('(integrated)', HULL_SIZES)).toBeNull();
   });
 
-  it('names a node with its conditions in brackets', () => {
-    const named = (entry: string) => {
+  it('lists the conditions of a node with hull sizes first and names it by its skill type', () => {
+    const conditions = (entry: string) => {
       const node = parseBuildaroundNode(entry, HULL_SIZES);
-      return node && buildaroundNodeText(SKILL_TYPE_NAMES, node);
+      return node && buildaroundNodeConditions(node);
     };
-    expect(named('rift_harmonics (integrated)')).toBe('Rift Harmonics (integrated)');
-    expect(named('escort_package (if eligible)')).toBe('Escort Package (if eligible)');
-    expect(named('heavy_armor (destroyer, cruiser)')).toBe('Heavy Armour (destroyer, cruiser)');
-    expect(named('heavy_armor (integrated, capital, if eligible)')).toBe('Heavy Armour (capital, if eligible, integrated)');
-    expect(named('made_up_node')).toBe('made_up_node');
+    expect(conditions('rift_harmonics (integrated)')).toEqual(['integrated']);
+    expect(conditions('escort_package (if eligible)')).toEqual(['if eligible']);
+    expect(conditions('heavy_armor (destroyer, cruiser)')).toEqual(['destroyer', 'cruiser']);
+    expect(conditions('heavy_armor (integrated, capital, if eligible)')).toEqual(['capital', 'if eligible', 'integrated']);
+    expect(conditions('made_up_node')).toEqual([]);
+    expect(nodeTypeName(SKILL_TYPE_NAMES, 'heavy_armor')).toBe('Heavy Armour');
+    expect(nodeTypeName(SKILL_TYPE_NAMES, 'made_up_node')).toBe('made_up_node');
   });
 });
 
@@ -97,5 +99,11 @@ describe('buildaround weapon rules', () => {
     expect(weaponRuleText('close>=0.5')).toBe('close range at least 50%');
     expect(weaponRuleText('beam>0.5')).toBe('beam>0.5');
     expect(weaponRuleText('beam>=lots')).toBe('beam>=lots');
+  });
+
+  it("checks a rule against a ship's share in short words", () => {
+    expect(weaponRuleCheckText('beam>=0.6', 0.64)).toBe('beam 64% ≥ 60%');
+    expect(weaponRuleCheckText('non_beam+(kinetic|energy_damage)<=0.2', 0.1)).toBe('non-beam + (kinetic or energy damage) 10% ≤ 20%');
+    expect(weaponRuleCheckText('beam>lots', 0.5)).toBe('beam>lots (50%)');
   });
 });

@@ -20,10 +20,10 @@ import java.util.concurrent.Executors;
 final class EditorSampleFleets implements AutoCloseable {
 
     static final String FLEET_REQUEST_KEY = "sampleFleet";
-    static final String SLOT_EXAMPLES_REQUEST_KEY = "slotExamples";
+    static final String SLOT_HULLS_REQUEST_KEY = "slotHulls";
     static final String CONTENT_REQUEST_KEY = "sampleContent";
     static final int DEFAULT_FLEET_POINTS = 150;
-    static final int DEFAULT_EXAMPLE_COUNT = 3;
+    static final String GATES_UNMET = "unmet";
     private static final long DEFAULT_SEED = 1L;
     private static final long NANOS_PER_MILLI = 1_000_000L;
     private static final String WORKER_NAME = "editor-sample-fleets";
@@ -60,11 +60,9 @@ final class EditorSampleFleets implements AutoCloseable {
         return onWorker(request, () -> sampleFleets().fleet(sampleRequest));
     }
 
-    JSONObject slotExamples(JSONObject request) throws JSONException {
+    JSONObject slotHulls(JSONObject request) throws JSONException {
         NpcSampleFleets.Request sampleRequest = sampleRequestOf(request);
-        String slotId = request.getString("slot");
-        int count = request.optInt("count", DEFAULT_EXAMPLE_COUNT);
-        return onWorker(request, () -> sampleFleets().slotExamples(sampleRequest, slotId, count));
+        return onWorker(request, () -> sampleFleets().slotHulls(sampleRequest));
     }
 
     JSONObject content(JSONObject request) throws JSONException {
@@ -75,7 +73,7 @@ final class EditorSampleFleets implements AutoCloseable {
         String fleetType = request.optString("fleetType", "");
         return new NpcSampleFleets.Request(request.getString("plan"), request.getString("faction"), fleetType.isEmpty() ? null : fleetType,
                 request.optInt("fleetPoints", DEFAULT_FLEET_POINTS), request.has("level") && !request.isNull("level") ? Integer.valueOf(request.getInt("level")) : null,
-                request.optLong("seed", DEFAULT_SEED));
+                request.optLong("seed", DEFAULT_SEED), !GATES_UNMET.equals(request.optString("gates")));
     }
 
     private JSONObject onWorker(JSONObject request, Callable<JSONObject> work) throws JSONException {

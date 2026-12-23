@@ -7,7 +7,7 @@ const CONTENT_OPTIONS = [
   { value: 'modded', label: 'Modded' },
 ];
 const SWITCH_NOTE =
-  'Builds the sample fleet and slot examples from the base game, or from the base game plus the mods enabled in the Starsector install chosen in the sidebar.';
+  'Builds the sample fleets and checks the hulls of each slot from the base game, or from the base game plus the mods enabled in the Starsector install chosen in the sidebar.';
 const LOADING_NOTE = 'Loading the mods enabled in the Starsector install. The first load takes about two minutes.';
 
 interface SampleContentSwitchProps {

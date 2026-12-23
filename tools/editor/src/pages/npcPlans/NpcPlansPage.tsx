@@ -146,6 +146,7 @@ function NpcPlansView({ model, vocabulary, reloading, onReload }: NpcPlansViewPr
             fleetTypes={VANILLA_FLEET_TYPES}
             issues={planIssues(openPlan, plans, context, facts)}
             context={context}
+            skillTypeIcons={model.skillTypeIcons}
             facts={facts}
             factsNote={factsNote}
             onBack={() => setOpenPlanIndex(null)}

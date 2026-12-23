@@ -72,17 +72,37 @@ function weaponPropertyName(propertyId: string): string {
   return WEAPON_PROPERTY_NAMES[propertyId] ?? humanise(propertyId).toLowerCase();
 }
 
-export function weaponRuleText(ruleText: string): string {
+interface ReadableRule {
+  expression: string;
+  comparison: WeaponRule['comparison'];
+  share: number;
+}
+
+function readableRule(ruleText: string): ReadableRule | null {
   const rule = parseWeaponRule(ruleText);
   const parts = rule && weaponPropertyParts(rule.property);
   const share = rule && weaponRuleShare(rule);
   if (!rule || !parts || share === null) {
-    return ruleText;
+    return null;
   }
   const expression = parts
     .map((alternatives) => (alternatives.length > 1 ? `(${alternatives.map(weaponPropertyName).join(' or ')})` : weaponPropertyName(alternatives[0])))
     .join(' + ');
-  return `${expression} ${rule.comparison === '>=' ? 'at least' : 'at most'} ${Math.round(share * PERCENT)}%`;
+  return { expression, comparison: rule.comparison, share };
+}
+
+function percent(share: number): string {
+  return `${Math.round(share * PERCENT)}%`;
+}
+
+export function weaponRuleText(ruleText: string): string {
+  const rule = readableRule(ruleText);
+  return rule ? `${rule.expression} ${rule.comparison === '>=' ? 'at least' : 'at most'} ${percent(rule.share)}` : ruleText;
+}
+
+export function weaponRuleCheckText(ruleText: string, shipShare: number): string {
+  const rule = readableRule(ruleText);
+  return rule ? `${rule.expression} ${percent(shipShare)} ${rule.comparison === '>=' ? '≥' : '≤'} ${percent(rule.share)}` : `${ruleText} (${percent(shipShare)})`;
 }
 
 export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]): BuildaroundNode | null {
@@ -126,10 +146,8 @@ export function nodeTypeName(skillTypeNames: ReadonlyMap<string, string>, typeId
   return skillTypeNames.get(typeId) ?? typeId;
 }
 
-export function buildaroundNodeText(skillTypeNames: ReadonlyMap<string, string>, node: BuildaroundNode): string {
-  const conditions = [...node.hullSizes, ...(node.ifEligible ? [IF_ELIGIBLE] : []), ...(node.integrated ? [INTEGRATED] : [])];
-  const name = nodeTypeName(skillTypeNames, node.typeId);
-  return conditions.length === 0 ? name : `${name} (${conditions.join(', ')})`;
+export function buildaroundNodeConditions(node: BuildaroundNode): string[] {
+  return [...node.hullSizes, ...(node.ifEligible ? [IF_ELIGIBLE] : []), ...(node.integrated ? [INTEGRATED] : [])];
 }
 
 export function buildaroundName(buildaroundId: string): string {

@@ -34,6 +34,7 @@ export interface NpcPlansModel {
   jobIds: string[];
   elitePlans: ElitePlan[];
   skillTypeNames: Map<string, string>;
+  skillTypeIcons: Map<string, string>;
 }
 
 function idColumn(text: string, column: string): string[] {
@@ -41,9 +42,27 @@ function idColumn(text: string, column: string): string[] {
   return table.rows.map((cells) => csvCell(table, cells, column).trim()).filter((id) => id !== '');
 }
 
+interface SkillTypeEntry {
+  id?: unknown;
+  name?: unknown;
+  icon?: unknown;
+}
+
+function skillTypeEntries(typesText: string): SkillTypeEntry[] {
+  return (JSON.parse(typesText) as { skillTypes?: SkillTypeEntry[] }).skillTypes ?? [];
+}
+
 export function skillTypeNamesOf(typesText: string): Map<string, string> {
-  const types = (JSON.parse(typesText) as { skillTypes?: { id?: unknown; name?: unknown }[] }).skillTypes ?? [];
+  const types = skillTypeEntries(typesText);
   return new Map(types.filter((type) => typeof type.id === 'string').map((type) => [String(type.id), typeof type.name === 'string' ? type.name : String(type.id)]));
+}
+
+export function skillTypeIconsOf(typesText: string): Map<string, string> {
+  return new Map(
+    skillTypeEntries(typesText)
+      .filter((type) => typeof type.id === 'string' && typeof type.icon === 'string' && type.icon !== '')
+      .map((type) => [String(type.id), String(type.icon)]),
+  );
 }
 
 export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
@@ -55,6 +74,7 @@ export function parseNpcPlansModel(files: DataFiles): NpcPlansModel {
     jobIds: idColumn(files[JOBS_RESOURCE].content, 'job'),
     elitePlans: parseElitePlansCsv(files[ELITE_PLANS_RESOURCE].content),
     skillTypeNames: skillTypeNamesOf(files[SKILL_TYPES_RESOURCE].content),
+    skillTypeIcons: skillTypeIconsOf(files[SKILL_TYPES_RESOURCE].content),
   };
 }
 
