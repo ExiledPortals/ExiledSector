@@ -1,12 +1,15 @@
 package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
+import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Message;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.SkillEffect;
+import exiledsector.skills.skilleffect.onhit.ConcussionShells;
 import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
@@ -65,7 +68,13 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
         }
     },
     UNLOCKED_WEAPON_PIERCE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.BALLISTIC_WEAPON_PIERCE_CHANCE_PERCENT)),
-    UNLOCKED_WEAPON_DISABLE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.LARGE_BALLISTIC_HIT_DISABLE_CHANCE_PERCENT)),
+    UNLOCKED_WEAPON_DISABLE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.LARGE_BALLISTIC_HIT_DISABLE_CHANCE_PERCENT)) {
+        @Override
+        StyledText descriptionOn(float magnitude, WeaponSpecAPI weaponSpec, MutableShipStatsAPI shipStats) {
+            float chancePercent = ConcussionShells.chancePercent(magnitude, weaponSpec.getDerivedStats(), shipStats);
+            return Translation.msg(messageKey() + ON_WEAPON_SUFFIX).arg("value", Math.round(chancePercent)).styled();
+        }
+    },
     UNLOCKED_WEAPON_PROJECTILE_SPEED_PERCENT(spec(WeaponSpecEdit::raiseProjectileSpeed)),
     UNLOCKED_WEAPON_MISSILE_SPEED_PERCENT(spec(WeaponSpecEdit::raiseMissileSpeed)),
     UNLOCKED_WEAPON_ADDED_FRAGMENTATION_DAMAGE_PERCENT(UnlockedWeaponCombatLine.hitMix(UnlockedWeaponHitMixListener.addedKey(DamageType.FRAGMENTATION))),
@@ -161,6 +170,7 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
 
     static final String KEY_PREFIX = "unlockedWeapon.effect.";
     static final float FULL_CONVERSION_PERCENT = 100f;
+    static final String ON_WEAPON_SUFFIX = ".onWeapon";
 
     private final BiConsumer<WeaponSpecEdit, Float> specChange;
     private final UnlockedWeaponCombatLine combatLine;
@@ -230,5 +240,9 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
     @Override
     public StyledText description(float magnitude) {
         return withArgs(Translation.msg(messageKey()).arg("value", magnitude)).styled();
+    }
+
+    StyledText descriptionOn(float magnitude, WeaponSpecAPI weaponSpec, MutableShipStatsAPI shipStats) {
+        return description(magnitude);
     }
 }

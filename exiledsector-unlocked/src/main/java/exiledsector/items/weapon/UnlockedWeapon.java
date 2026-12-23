@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.items.Item;
@@ -8,7 +9,9 @@ import exiledsector.items.ItemType;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.unlocked.UnlockedCatalogue;
 import exiledsector.items.unlocked.UnlockedItem;
+import exiledsector.modifiers.ModifierEffects;
 import exiledsector.modifiers.ScaleContext;
+import exiledsector.ui.refit.RefitShipDisplay;
 
 import java.util.List;
 
@@ -80,6 +83,16 @@ public final class UnlockedWeapon extends UnlockedItem {
     public ScaleContext scaleContext(HullSize hullSize) {
         WeaponSpecAPI baseSpec = UnlockedWeaponSpecs.baseSpec(baseWeaponId);
         return baseSpec == null ? super.scaleContext(hullSize) : ScaleContext.ofWeaponSize(baseSpec.getSize());
+    }
+
+    @Override
+    protected ModifierEffects describedEffects() {
+        WeaponSpecAPI weaponSpec = weaponUid == null ? null : UnlockedWeaponSpecs.spec(weaponUid);
+        if (weaponSpec == null) {
+            return modifierEffects();
+        }
+        ShipAPI refitShip = RefitShipDisplay.shownShip();
+        return new WeaponLineEffects(modifierEffects(), weaponSpec, refitShip == null ? null : refitShip.getMutableStats());
     }
 
     @Override

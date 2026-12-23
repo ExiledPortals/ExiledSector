@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.compat.FirstFailureLog;
@@ -61,6 +62,18 @@ public final class RefitShipDisplay {
     public static Object currentShipDisplay() throws Throwable {
         Object refitTab = currentRefitTab();
         return refitTab == null ? null : UiReflection.call(refitPanelOf(refitTab), GET_SHIP_DISPLAY);
+    }
+
+    // java:S1181: UiReflection calls declare Throwable, and a changed refit screen may only cost tooltips their refit ship numbers
+    @SuppressWarnings("java:S1181")
+    public static ShipAPI shownShip() {
+        try {
+            Object shipDisplay = currentShipDisplay();
+            return shipDisplay != null && UiReflection.call(shipDisplay, "getShip") instanceof ShipAPI displayedShip ? displayedShip : null;
+        } catch (Throwable e) {
+            FAILURES.report("shownShip", "[ExiledSector] Couldn't read the refit screen's ship; tooltips show numbers for a ship without bonuses", e);
+            return null;
+        }
     }
 
     public static Object refitPanelOf(Object refitTab) throws Throwable {

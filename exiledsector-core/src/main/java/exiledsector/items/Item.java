@@ -129,6 +129,10 @@ public abstract class Item {
         return ItemEffects.forType(type());
     }
 
+    protected ModifierEffects describedEffects() {
+        return modifierEffects();
+    }
+
     public int tier() {
         return TierRange.NO_TIER;
     }
@@ -520,7 +524,7 @@ public abstract class Item {
 
     protected List<SlottedLine> implicitSlottedLines(boolean withRollRanges, DescribeContext describeContext) {
         List<SlottedLine> lines = new ArrayList<>();
-        ModifierEffects effects = modifierEffects();
+        ModifierEffects effects = describedEffects();
         ScaleContext context = scaleContext(null);
         for (RolledModifier implicit : implicits()) {
             addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), effects, withRollRanges, context, describeContext);
@@ -530,7 +534,7 @@ public abstract class Item {
 
     public List<StyledText> implicitLines(RolledModifier implicit) {
         List<SlottedLine> lines = new ArrayList<>();
-        addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), modifierEffects(), false, scaleContext(null), describeContext());
+        addModifierLines(lines, implicit, implicitModifier(implicit.modifierId()), describedEffects(), false, scaleContext(null), describeContext());
         return texts(lines, false);
     }
 
@@ -561,7 +565,7 @@ public abstract class Item {
     private List<SlottedLine> slottedEffectLines(boolean withRollRanges, HullSize hullSize, DescribeContext describeContext,
                                                  List<SlottedLine> kindEffectLines) {
         List<SlottedLine> lines = new ArrayList<>(kindEffectLines);
-        ModifierEffects effects = modifierEffects();
+        ModifierEffects effects = describedEffects();
         ScaleContext context = scaleContext(hullSize);
         for (RolledModifier explicitModifier : explicits()) {
             addModifierLines(lines, explicitModifier, explicitModifier(explicitModifier.modifierId()), effects, withRollRanges, context, describeContext);
@@ -571,7 +575,7 @@ public abstract class Item {
 
     public List<StyledText> explicitLines(RolledModifier explicitModifier) {
         List<SlottedLine> lines = new ArrayList<>();
-        addModifierLines(lines, explicitModifier, explicitModifier(explicitModifier.modifierId()), modifierEffects(), false, scaleContext(null),
+        addModifierLines(lines, explicitModifier, explicitModifier(explicitModifier.modifierId()), describedEffects(), false, scaleContext(null),
                 describeContext());
         return texts(lines, false);
     }

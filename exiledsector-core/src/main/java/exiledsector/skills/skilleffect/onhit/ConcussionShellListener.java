@@ -52,15 +52,6 @@ final class ConcussionShellListener extends HitSideEffectListener {
             case MEDIUM -> magnitude(MEDIUM_CHANCE_PERCENT_KEY);
             default -> 0f;
         };
-        return chancePercentPerSecond * secondsBetweenShots(weapon);
-    }
-
-    private float secondsBetweenShots(WeaponAPI weapon) {
-        WeaponAPI.DerivedWeaponStatsAPI derivedStats = weapon.getDerivedStats();
-        if (derivedStats == null) {
-            return 0f;
-        }
-        float shotsPerSecond = derivedStats.getRoF() * ownerShip.getMutableStats().getBallisticRoFMult().getModifiedValue();
-        return shotsPerSecond > 0f ? 1f / shotsPerSecond : 0f;
+        return ConcussionShells.chancePercent(chancePercentPerSecond, weapon.getDerivedStats(), ownerShip.getMutableStats());
     }
 }

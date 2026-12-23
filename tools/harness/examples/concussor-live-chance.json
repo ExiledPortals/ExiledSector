@@ -1,0 +1,24 @@
+{
+  "quitWhenDone": true,
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+    {"step": "addShip", "variant": "onslaught_Standard", "name": "ISS Breach Warden"},
+    {"step": "addUnlockedWeapon", "unique": "unique_weapon_concussor", "ship": "ISS Breach Warden", "slot": "WS 018"},
+    {"step": "openRefit", "ship": "ISS Breach Warden"},
+    {"step": "wait", "frames": 60},
+    {"step": "moveMouse", "to": "975,583"},
+    {"step": "wait", "frames": 30},
+    {"step": "screenshot", "name": "concussor_chance_before"},
+    {"step": "moveMouse", "to": "centre"},
+    {"step": "key", "key": "Escape"},
+    {"step": "wait", "frames": 30},
+    {"step": "grantNodes", "ship": "ISS Breach Warden", "nodes": ["weapon_fire_rate_1", "weapon_fire_rate_2", "weapon_fire_rate_3", "weapon_fire_rate_4", "weapon_fire_rate_5", "weapon_fire_rate_6"]},
+    {"step": "openRefit", "ship": "ISS Breach Warden"},
+    {"step": "wait", "frames": 60},
+    {"step": "moveMouse", "to": "975,583"},
+    {"step": "wait", "frames": 30},
+    {"step": "screenshot", "name": "concussor_chance_after"},
+    {"step": "expectNoErrors"}
+  ]
+}
