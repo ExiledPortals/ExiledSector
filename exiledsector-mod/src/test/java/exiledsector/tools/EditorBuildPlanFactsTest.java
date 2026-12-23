@@ -16,19 +16,19 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class EditorBuildPlanFactsTest {
 
     private static final String HEGEMONY_PLAN_REQUEST = "{\"buildPlanFacts\": {\"plans\": [{\"id\": \"hegemony_siege_line\", \"factions\": [\"hegemony\"],"
-            + " \"weapons\": [\"heavymauler\", \"tachyonlance\"], \"slots\": [{\"id\": \"capital_gun\", \"hulls\": \"capital\", \"main\": \"ballistic\", \"complement\": \"missile\"},"
+            + " \"weapons\": [\"heavymauler\", \"tachyonlance\"], \"builds\": [{\"id\": \"capital_gun\", \"hulls\": \"capital\", \"main\": \"ballistic\", \"complement\": \"missile\"},"
             + " {\"id\": \"carrier\", \"hulls\": \"bays\", \"main\": \"strikecraft\", \"complement\": \"\"},"
             + " {\"id\": \"phase_capital\", \"hulls\": \"capital; phase\", \"main\": \"beam\", \"complement\": \"\"},"
             + " {\"id\": \"typo\", \"hulls\": \"capital\", \"main\": \"railguns\", \"complement\": \"misile\"}]}]}}";
 
     @Test
-    void aSlotListsTheFactionHullsItAdmitsAndTheKnownWeaponsAndWingsOfItsGroups() throws Exception {
+    void aShipBuildListsTheFactionHullsItAdmitsAndTheKnownWeaponsAndWingsOfItsGroups() throws Exception {
         assumeTrue(VanillaWeaponData.available());
 
         JSONObject facts = new JSONObject(new EditorDescriber().respond(HEGEMONY_PLAN_REQUEST));
-        JSONObject slots = facts.getJSONObject("plans").getJSONObject("hegemony_siege_line").getJSONObject("slots");
-        JSONObject capitalGun = slots.getJSONObject("capital_gun");
-        JSONObject carrier = slots.getJSONObject("carrier");
+        JSONObject builds = facts.getJSONObject("plans").getJSONObject("hegemony_siege_line").getJSONObject("builds");
+        JSONObject capitalGun = builds.getJSONObject("capital_gun");
+        JSONObject carrier = builds.getJSONObject("carrier");
 
         assertTrue(strings(capitalGun.getJSONArray("hulls")).contains("onslaught"));
         assertFalse(strings(capitalGun.getJSONArray("hulls")).contains("dominator"));
@@ -38,9 +38,9 @@ class EditorBuildPlanFactsTest {
         assertTrue(strings(carrier.getJSONArray("hulls")).containsAll(List.of("condor", "legion")));
         assertFalse(strings(carrier.getJSONArray("hulls")).contains("onslaught"));
         assertTrue(strings(carrier.getJSONObject("groups").getJSONArray("strikecraft")).contains("talon_wing"));
-        assertEquals(List.of(), strings(slots.getJSONObject("phase_capital").getJSONArray("hulls")));
-        assertEquals(List.of(), strings(slots.getJSONObject("typo").getJSONArray("hulls")));
-        assertEquals(0, slots.getJSONObject("typo").getJSONObject("groups").length());
+        assertEquals(List.of(), strings(builds.getJSONObject("phase_capital").getJSONArray("hulls")));
+        assertEquals(List.of(), strings(builds.getJSONObject("typo").getJSONArray("hulls")));
+        assertEquals(0, builds.getJSONObject("typo").getJSONObject("groups").length());
     }
 
     @Test

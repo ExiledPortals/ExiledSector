@@ -113,26 +113,26 @@ final class EditorBuildPlanFacts {
         List<String> weightedWeaponIds = VanillaWeaponData.strings(plan.optJSONArray("weapons"));
         listedIds.hullIds().addAll(knownHullIds);
         listedIds.weaponIds().addAll(weightedWeaponIds);
-        JSONObject slots = new JSONObject();
-        JSONArray requestedSlots = plan.optJSONArray("slots");
-        for (int slotIndex = 0; requestedSlots != null && slotIndex < requestedSlots.length(); slotIndex++) {
-            JSONObject slot = requestedSlots.getJSONObject(slotIndex);
-            NpcWeaponFamily mainGroup = NpcWeaponFamily.byTag(slot.optString("main"));
-            NpcPlanHulls slotHulls = NpcPlanHulls.parse(CsvRows.entries(slot.optString("hulls")), new ArrayList<>());
+        JSONObject builds = new JSONObject();
+        JSONArray requestedBuilds = plan.optJSONArray("builds");
+        for (int buildIndex = 0; requestedBuilds != null && buildIndex < requestedBuilds.length(); buildIndex++) {
+            JSONObject build = requestedBuilds.getJSONObject(buildIndex);
+            NpcWeaponFamily mainGroup = NpcWeaponFamily.byTag(build.optString("main"));
+            NpcPlanHulls buildHulls = NpcPlanHulls.parse(CsvRows.entries(build.optString("hulls")), new ArrayList<>());
             List<String> qualifyingHullIds = mainGroup == null ? List.of()
-                    : knownHullIds.stream().filter(hullId -> slotHulls.admits(gameFacts.hullsById().get(hullId).planHull(), mainGroup)).toList();
+                    : knownHullIds.stream().filter(hullId -> buildHulls.admits(gameFacts.hullsById().get(hullId).planHull(), mainGroup)).toList();
             JSONObject idsByGroup = new JSONObject();
-            for (NpcWeaponFamily group : slotGroups(mainGroup, slot.optString("complement"))) {
+            for (NpcWeaponFamily group : buildGroups(mainGroup, build.optString("complement"))) {
                 boolean wings = group == NpcWeaponFamily.STRIKECRAFT;
                 List<String> groupIds = wings ? List.copyOf(knownWingIds)
                         : knownWeaponIds.stream().filter(weaponId -> gameFacts.groupOf(weaponId) == group).toList();
                 (wings ? listedIds.wingIds() : listedIds.weaponIds()).addAll(groupIds);
                 idsByGroup.put(group.tag(), new JSONArray(groupIds));
             }
-            slots.put(slot.optString("id"), new JSONObject().put("hulls", new JSONArray(qualifyingHullIds)).put("groups", idsByGroup));
+            builds.put(build.optString("id"), new JSONObject().put("hulls", new JSONArray(qualifyingHullIds)).put("groups", idsByGroup));
         }
         List<String> unknownWeaponIds = weightedWeaponIds.stream().filter(weaponId -> !knownWeaponIds.contains(weaponId)).toList();
-        return new JSONObject().put("knownHulls", new JSONArray(knownHullIds)).put("unknownWeapons", new JSONArray(unknownWeaponIds)).put("slots", slots);
+        return new JSONObject().put("knownHulls", new JSONArray(knownHullIds)).put("unknownWeapons", new JSONArray(unknownWeaponIds)).put("builds", builds);
     }
 
     private static JSONObject weaponsJson(GameFacts gameFacts, Set<String> weaponIds) throws JSONException {
@@ -158,7 +158,7 @@ final class EditorBuildPlanFacts {
         return wings;
     }
 
-    private static Set<NpcWeaponFamily> slotGroups(NpcWeaponFamily mainGroup, String complementText) {
+    private static Set<NpcWeaponFamily> buildGroups(NpcWeaponFamily mainGroup, String complementText) {
         Set<NpcWeaponFamily> groups = new LinkedHashSet<>();
         if (mainGroup != null) {
             groups.add(mainGroup);
