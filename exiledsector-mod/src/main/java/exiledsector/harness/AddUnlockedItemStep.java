@@ -5,6 +5,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.PlayerFleet;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
+import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTraits;
 import exiledsector.items.modifier.ItemRarity;
@@ -30,62 +31,67 @@ abstract class AddUnlockedItemStep extends CampaignStep {
     private final String baseNoun;
     private final String itemNoun;
     private final UnlockedCatalogue catalogue;
-    private final String baseId;
+    private final String requestedBaseId;
+    private final String uniqueId;
     private final ItemRarity rarity;
     private final List<String> modifierIds;
     private final long seed;
     private final String shipSelector;
 
     AddUnlockedItemStep(String command, String baseNoun, String itemNoun, UnlockedCatalogue catalogue, String baseId, String rarityName,
-                        List<String> modifierIds, long seed, String shipSelector) {
-        if (baseId.isBlank()) {
-            throw new IllegalArgumentException(command + " needs a base " + baseNoun + " id");
+                        String uniqueId, List<String> modifierIds, long seed, String shipSelector) {
+        this.uniqueId = uniqueId == null || uniqueId.isBlank() ? null : uniqueId;
+        if (this.uniqueId == null && (baseId == null || baseId.isBlank())) {
+            throw new IllegalArgumentException(command + " needs a base " + baseNoun + " id or a unique id");
         }
         this.command = command;
         this.baseNoun = baseNoun;
         this.itemNoun = itemNoun;
         this.catalogue = catalogue;
-        this.baseId = baseId;
-        this.rarity = ItemRarity.valueOf(rarityName.toUpperCase(Locale.ROOT));
-        if (rarity == ItemRarity.UNIQUE) {
-            throw new IllegalArgumentException(command + " makes common or rare DRM-unlocked " + itemNoun + "s, not unique ones");
+        this.requestedBaseId = baseId == null || baseId.isBlank() ? null : baseId;
+        this.rarity = this.uniqueId == null ? ItemRarity.valueOf(rarityName.toUpperCase(Locale.ROOT)) : ItemRarity.UNIQUE;
+        if (this.uniqueId == null && rarity == ItemRarity.UNIQUE) {
+            throw new IllegalArgumentException(command + " makes a unique DRM-unlocked " + itemNoun + " from its unique id, not from a rarity");
+        }
+        if (this.uniqueId != null && !modifierIds.isEmpty()) {
+            throw new IllegalArgumentException(command + " takes no modifiers for a unique " + itemNoun);
         }
         this.modifierIds = List.copyOf(modifierIds);
         this.seed = seed;
         this.shipSelector = shipSelector == null || shipSelector.isBlank() ? null : shipSelector;
     }
 
-    protected String baseId() {
-        return baseId;
-    }
-
-    protected abstract StepOutcome fit(FleetMemberAPI member, UnlockedItem added, String addedText);
+    protected abstract StepOutcome fit(FleetMemberAPI member, UnlockedItem added, String baseId, String addedText);
 
     @Override
     public String name() {
-        return command + " " + rarity.name().toLowerCase(Locale.ROOT) + " " + baseId + (shipSelector == null ? "" : " on " + shipSelector);
+        String itemText = uniqueId != null ? uniqueId : rarity.name().toLowerCase(Locale.ROOT) + " " + requestedBaseId;
+        return command + " " + itemText + (shipSelector == null ? "" : " on " + shipSelector);
     }
 
     @Override
     protected StepOutcome advanceInCampaign(StepContext context) {
+        String baseId = uniqueId == null ? requestedBaseId : catalogue.uniqueBaseId(uniqueId);
+        if (baseId == null) {
+            return StepOutcome.failed("no unique DRM-unlocked " + itemNoun + " \"" + uniqueId + "\"");
+        }
         if (!catalogue.baseInstalled(baseId)) {
             return StepOutcome.failed("no " + baseNoun + " \"" + baseId + "\"");
         }
-        ItemDefinition definition = catalogue.forRarity(rarity, baseId);
-        if (definition == null) {
-            return StepOutcome.failed(baseId + " can't be a DRM-unlocked " + itemNoun);
-        }
-        List<RolledModifier> explicits = new ArrayList<>();
-        Random random = new Random(seed);
-        for (String modifierId : modifierIds) {
-            PoolEntry entry = poolEntry(definition, modifierId);
-            if (entry == null) {
-                return StepOutcome.failed(modifierId + " doesn't roll on " + baseId);
+        ItemData itemData;
+        if (uniqueId != null) {
+            itemData = ItemData.rolled(ItemDefinitions.get(uniqueId), seed);
+        } else {
+            ItemDefinition definition = catalogue.forRarity(rarity, baseId);
+            if (definition == null) {
+                return StepOutcome.failed(baseId + " can't be a DRM-unlocked " + itemNoun);
             }
-            explicits.add(RolledModifier.roll(entry.modifier(), random));
+            String unrollableModifierId = firstUnrollable(definition);
+            if (unrollableModifierId != null) {
+                return StepOutcome.failed(unrollableModifierId + " doesn't roll on " + baseId);
+            }
+            itemData = rolled(definition);
         }
-        ItemData itemData = modifierIds.isEmpty() ? ItemData.rolled(definition, seed, ItemRoll.withModifierCount(ROLLED_MODIFIER_COUNT))
-                : ItemData.rolled(definition, seed).withExplicits(explicits, ItemNames.freeze(definition, seed, explicits));
         UnlockedItem added = catalogue.add(ItemStore.get(), itemData.withTraits(ItemTraits.ofBaseSpec(baseId)), baseId);
         if (added == null) {
             return StepOutcome.failed(baseId + " was refused as a DRM-unlocked " + itemNoun + "; the domain may be off");
@@ -98,12 +104,33 @@ abstract class AddUnlockedItemStep extends CampaignStep {
         if (member == null) {
             return ShipSelector.noMatch(shipSelector);
         }
-        StepOutcome fitted = fit(member, added, addedText);
+        StepOutcome fitted = fit(member, added, baseId, addedText);
         if (fitted.passed()) {
             UnlockedItemCustody.noteFleetMounts(PlayerFleet.members(), ItemStore.get());
             ShipEditSession.applyChange(member, null, Global.getSector().getPlayerFleet().getCargo());
         }
         return fitted;
+    }
+
+    private String firstUnrollable(ItemDefinition definition) {
+        for (String modifierId : modifierIds) {
+            if (poolEntry(definition, modifierId) == null) {
+                return modifierId;
+            }
+        }
+        return null;
+    }
+
+    private ItemData rolled(ItemDefinition definition) {
+        if (modifierIds.isEmpty()) {
+            return ItemData.rolled(definition, seed, ItemRoll.withModifierCount(ROLLED_MODIFIER_COUNT));
+        }
+        List<RolledModifier> explicits = new ArrayList<>();
+        Random random = new Random(seed);
+        for (String modifierId : modifierIds) {
+            explicits.add(RolledModifier.roll(poolEntry(definition, modifierId).modifier(), random));
+        }
+        return ItemData.rolled(definition, seed).withExplicits(explicits, ItemNames.freeze(definition, seed, explicits));
     }
 
     private static PoolEntry poolEntry(ItemDefinition definition, String modifierId) {

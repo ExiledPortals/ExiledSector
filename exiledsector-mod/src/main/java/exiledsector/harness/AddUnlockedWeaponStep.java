@@ -14,14 +14,14 @@ final class AddUnlockedWeaponStep extends AddUnlockedItemStep {
 
     private final String slotId;
 
-    AddUnlockedWeaponStep(String baseWeaponId, String rarityName, List<String> modifierIds, long seed, String shipSelector, String slotId) {
-        super("addUnlockedWeapon", "weapon", "weapon", UnlockedWeapons.CATALOGUE, baseWeaponId, rarityName, modifierIds, seed, shipSelector);
+    AddUnlockedWeaponStep(String baseWeaponId, String rarityName, String uniqueId, List<String> modifierIds, long seed, String shipSelector, String slotId) {
+        super("addUnlockedWeapon", "weapon", "weapon", UnlockedWeapons.CATALOGUE, baseWeaponId, rarityName, uniqueId, modifierIds, seed, shipSelector);
         this.slotId = slotId == null || slotId.isBlank() ? null : slotId;
     }
 
     @Override
-    protected StepOutcome fit(FleetMemberAPI member, UnlockedItem added, String addedText) {
-        WeaponSpecAPI baseSpec = UnlockedWeaponSpecs.baseSpec(baseId());
+    protected StepOutcome fit(FleetMemberAPI member, UnlockedItem added, String baseId, String addedText) {
+        WeaponSpecAPI baseSpec = UnlockedWeaponSpecs.baseSpec(baseId);
         ShipVariantAPI variant = member.getVariant();
         String chosenSlotId = slotId != null ? slotId : fittingSlot(variant, baseSpec);
         if (chosenSlotId == null) {

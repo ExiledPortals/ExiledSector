@@ -5,6 +5,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.i18n.I18n;
+import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemType;
@@ -101,6 +102,10 @@ public final class UnlockedWeaponSpecs {
         applyModifiers(weapon, spec);
         if (weapon.rarity() == ItemRarity.UNIQUE) {
             spec.setWeaponName(weapon.displayName().title());
+            StyledText uniqueDescription = weapon.definition().descriptionText();
+            if (uniqueDescription != null) {
+                WeaponSpecCopier.describe(spec.getWeaponId(), uniqueDescription.plain());
+            }
         } else {
             WeaponSpecAPI baseSpec = baseSpec(weapon.baseWeaponId());
             if (baseSpec != null) {

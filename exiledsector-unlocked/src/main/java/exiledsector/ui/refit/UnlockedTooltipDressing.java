@@ -3,6 +3,7 @@ package exiledsector.ui.refit;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.ui.Alignment;
+import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
@@ -14,6 +15,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTooltip;
 import exiledsector.items.lpc.UnlockedLpcSpecs;
+import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.unlocked.SpecFields;
 import exiledsector.items.unlocked.UnlockedItem;
 import exiledsector.items.weapon.UnlockedWeaponSpecs;
@@ -108,6 +110,7 @@ final class UnlockedTooltipDressing {
         Optional<UiReflection.DeclaredField> previousField = previousComponentField(tooltip.getClass());
         Object vanillaPrevious = previousField.isPresent() ? SpecFields.read(tooltip, previousField.get()) : null;
         addSection();
+        styleUniqueTitle();
         if (previousField.isPresent()) {
             SpecFields.write(tooltip, previousField.get(), vanillaPrevious);
         }
@@ -131,6 +134,18 @@ final class UnlockedTooltipDressing {
                     Alignment.MID, SECTION_PAD);
             ItemTooltip.addModifierLines(tooltip, item);
         });
+    }
+
+    private void styleUniqueTitle() throws Throwable {
+        if (item.rarity() != ItemRarity.UNIQUE || !(UiReflection.call(tooltip, "getContents") instanceof UIComponentAPI contents)) return;
+        String title = item.name();
+        for (Object child : UiReflection.children(contents)) {
+            if (child instanceof LabelAPI titleLabel && title.equals(titleLabel.getText())) {
+                titleLabel.setColor(item.rarity().color());
+                titleLabel.setAlignment(Alignment.MID);
+                return;
+            }
+        }
     }
 
     private void tintBorder() throws Throwable {

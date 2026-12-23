@@ -60,7 +60,6 @@ public final class UnlockedLpcs {
 
     public static void loadItems() {
         EXCLUSIONS.load();
-        EFFECTS.register();
         CATALOGUE.load();
     }
 

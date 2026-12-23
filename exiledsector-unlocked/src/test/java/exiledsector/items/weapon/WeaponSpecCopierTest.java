@@ -40,7 +40,12 @@ class WeaponSpecCopierTest {
         SettingsAPI settings = game.settings();
         when(settings.getSpec(eq(Description.class), anyString(), eq(true)))
                 .thenAnswer(call -> descriptionsByKey.get(call.<String>getArgument(1)));
-        doAnswer(call -> descriptionsByKey.put(call.getArgument(1), call.getArgument(2)))
+        doAnswer(call -> {
+            if (descriptionsByKey.putIfAbsent(call.getArgument(1), call.getArgument(2)) != null) {
+                throw new IllegalStateException("a description already exists under " + call.getArgument(1));
+            }
+            return null;
+        })
                 .when(settings).putSpec(eq(Description.class), anyString(), any());
     }
 
@@ -231,11 +236,28 @@ class WeaponSpecCopierTest {
 
     @Test
     void theCopyShowsTheBaseWeaponsDescription() throws Throwable {
-        Object baseDescription = new Object();
+        Description baseDescription = new Description("lightmortar", Description.Type.WEAPON);
+        baseDescription.setText1("Base text.");
         descriptionsByKey.put("lightmortar_WEAPON", baseDescription);
 
         WeaponSpecCopier.copy(spec("lightmortar", null, null), "exiledSector_weapon_abc");
 
-        assertSame(baseDescription, descriptionsByKey.get("exiledSector_weapon_abc_WEAPON"));
+        assertEquals("Base text.", ((Description) descriptionsByKey.get("exiledSector_weapon_abc_WEAPON")).getText1());
+    }
+
+    @Test
+    void aUniqueDescriptionReplacesTheMainTextOfItsOwnCopyOnly() throws Throwable {
+        Description baseDescription = new Description("lightmortar", Description.Type.WEAPON);
+        baseDescription.setText1("Base text.");
+        baseDescription.setText2("Base second text.");
+        descriptionsByKey.put("lightmortar_WEAPON", baseDescription);
+        WeaponSpecCopier.copy(spec("lightmortar", null, null), "exiledSector_weapon_abc");
+
+        WeaponSpecCopier.describe("exiledSector_weapon_abc", "Unique text.");
+
+        Description uniqueDescription = (Description) descriptionsByKey.get("exiledSector_weapon_abc_WEAPON");
+        assertEquals("Unique text.", uniqueDescription.getText1());
+        assertEquals("Base second text.", uniqueDescription.getText2());
+        assertEquals("Base text.", baseDescription.getText1());
     }
 }

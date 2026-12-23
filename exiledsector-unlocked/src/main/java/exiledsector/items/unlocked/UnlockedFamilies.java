@@ -14,9 +14,9 @@ public final class UnlockedFamilies {
 
     private static final List<UnlockedFamily> FAMILIES = List.of(
             new UnlockedFamily(UnlockedWeapons.CATALOGUE, UnlockedWeaponFitting.INSTANCE, UnlockedWeapons.SUPPORT, UnlockedWeapons.DATA_RULES,
-                    UnlockedWeapons.CODEX_PAGE, UnlockedWeapons::loadItems),
+                    UnlockedWeapons.CODEX_PAGE, UnlockedWeapons.EFFECTS, UnlockedWeapons::loadItems),
             new UnlockedFamily(UnlockedLpcs.CATALOGUE, UnlockedLpcFitting.INSTANCE, UnlockedLpcs.SUPPORT, UnlockedLpcs.DATA_RULES,
-                    UnlockedLpcs.CODEX_PAGE, UnlockedLpcs::loadItems));
+                    UnlockedLpcs.CODEX_PAGE, UnlockedLpcs.EFFECTS, UnlockedLpcs::loadItems));
     private static final List<PrivateFitting<?>> FITTINGS = FAMILIES.stream().<PrivateFitting<?>>map(UnlockedFamily::fitting).toList();
 
     private UnlockedFamilies() {

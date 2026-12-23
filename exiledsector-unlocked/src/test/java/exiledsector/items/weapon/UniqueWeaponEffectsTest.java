@@ -8,7 +8,7 @@ import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
-import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import com.fs.starfarer.api.loading.BeamWeaponSpecAPI;
 import exiledsector.skills.skilleffect.WeaponLocalMagnitudes;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -38,6 +39,7 @@ import static org.mockito.Mockito.when;
 class UniqueWeaponEffectsTest {
 
     private static final float TOLERANCE = 0.001f;
+    private static final float FRAME_SECONDS = 0.05f;
 
     @RegisterExtension
     final TestGame game = TestGame.inCombat();
@@ -51,23 +53,35 @@ class UniqueWeaponEffectsTest {
         ownerShip = TestShip.ship("owner").build();
     }
 
-    private WeaponAPI lance(Vector2f beamStart, Vector2f beamEnd) {
+    private BeamAPI beamAt(Vector2f impact, ShipAPI hitShip) {
+        BeamAPI beam = mock(BeamAPI.class);
+        when(beam.getTo()).thenReturn(impact);
+        when(beam.getDamageTarget()).thenReturn(hitShip);
+        return beam;
+    }
+
+    private WeaponAPI lance(BeamAPI beam) {
         DerivedWeaponStatsAPI derivedStats = mock(DerivedWeaponStatsAPI.class);
         when(derivedStats.getDps()).thenReturn(400f);
-        WeaponSpecAPI spec = mock(WeaponSpecAPI.class);
+        BeamWeaponSpecAPI spec = mock(BeamWeaponSpecAPI.class);
         when(spec.isBeam()).thenReturn(true);
         when(spec.getDerivedStats()).thenReturn(derivedStats);
-        BeamAPI beam = mock(BeamAPI.class);
-        when(beam.getFrom()).thenReturn(beamStart);
-        when(beam.getTo()).thenReturn(beamEnd);
+        when(spec.getChargeupTime()).thenReturn(0.5f);
+        when(spec.getBurstDuration()).thenReturn(1f);
+        when(spec.getChargedownTime()).thenReturn(1f);
         WeaponAPI lance = mock(WeaponAPI.class);
         when(lance.getId()).thenReturn("sunlance");
         when(lance.getShip()).thenReturn(ownerShip);
         when(lance.getSpec()).thenReturn(spec);
         when(lance.getBeams()).thenReturn(List.of(beam));
-        when(lance.isFiring()).thenReturn(true);
         when(lance.getChargeLevel()).thenReturn(1f);
         return lance;
+    }
+
+    private static void advanceTo(SolarLanceListener listener, float fromSeconds, float toSeconds) {
+        for (float elapsed = fromSeconds; elapsed < toSeconds - TOLERANCE; elapsed += FRAME_SECONDS) {
+            listener.advance(FRAME_SECONDS);
+        }
     }
 
     private SolarLanceListener solarLance(WeaponAPI lance, float explosions) {
@@ -111,41 +125,56 @@ class UniqueWeaponEffectsTest {
     }
 
     @Test
-    void eachSunlanceShotTriggersItsExplosionsSpacedEvenlyAlongTheBeamUpToItsEnd() {
-        WeaponAPI lance = lance(new Vector2f(0f, 0f), new Vector2f(300f, 0f));
-        SolarLanceListener listener = solarLance(lance, 3f);
+    void aSunlanceShotStaggersItsExplosionsAcrossTheWholeShotAroundTheImpactPoint() {
+        Vector2f impact = new Vector2f(300f, 0f);
+        SolarLanceListener listener = solarLance(lance(beamAt(impact, TestShip.ship("enemy").enemy().build())), 3f);
 
-        listener.advance(0.1f);
+        advanceTo(listener, 0f, 0.4f);
+        solarExplosionPoints(0);
+        advanceTo(listener, 0.4f, 0.5f);
+        solarExplosionPoints(1);
+        advanceTo(listener, 0.5f, 1.3f);
+        solarExplosionPoints(2);
+        advanceTo(listener, 1.3f, 2.5f);
 
-        List<Vector2f> points = solarExplosionPoints(3);
-        assertEquals(100f, points.get(0).x, TOLERANCE);
-        assertEquals(200f, points.get(1).x, TOLERANCE);
-        assertEquals(300f, points.get(2).x, TOLERANCE);
+        for (Vector2f point : solarExplosionPoints(3)) {
+            assertTrue(Vector2f.sub(point, impact, null).length() <= SolarLanceListener.IMPACT_OFFSET + TOLERANCE);
+        }
     }
 
     @Test
-    void aSunlanceShotExplodesOnceHoweverLongTheBeamStaysAtFullCharge() {
-        WeaponAPI lance = lance(new Vector2f(0f, 0f), new Vector2f(300f, 0f));
+    void aSunlanceBeamThatHitsNoEnemyShipTriggersNothing() {
+        SolarLanceListener missing = solarLance(lance(beamAt(new Vector2f(300f, 0f), null)), 3f);
+        SolarLanceListener onAlly = solarLance(lance(beamAt(new Vector2f(300f, 0f), TestShip.ship("ally").build())), 3f);
+
+        advanceTo(missing, 0f, 2.5f);
+        advanceTo(onAlly, 0f, 2.5f);
+
+        solarExplosionPoints(0);
+    }
+
+    @Test
+    void eachNewSunlanceShotTriggersItsExplosionsAgain() {
+        WeaponAPI lance = lance(beamAt(new Vector2f(300f, 0f), TestShip.ship("enemy").enemy().build()));
         SolarLanceListener listener = solarLance(lance, 3f);
 
-        listener.advance(0.1f);
-        listener.advance(0.1f);
+        advanceTo(listener, 0f, 4f);
         solarExplosionPoints(3);
 
-        when(lance.getChargeLevel()).thenReturn(0.4f);
-        listener.advance(0.1f);
+        when(lance.getChargeLevel()).thenReturn(0f);
+        listener.advance(FRAME_SECONDS);
         when(lance.getChargeLevel()).thenReturn(1f);
-        listener.advance(0.1f);
+        advanceTo(listener, 0f, 2.5f);
         solarExplosionPoints(6);
     }
 
     @Test
-    void aSunlanceThatIsNotFiringTriggersNothing() {
-        WeaponAPI lance = lance(new Vector2f(0f, 0f), new Vector2f(300f, 0f));
-        when(lance.isFiring()).thenReturn(false);
+    void anUnchargedSunlanceTriggersNothing() {
+        WeaponAPI lance = lance(beamAt(new Vector2f(300f, 0f), TestShip.ship("enemy").enemy().build()));
+        when(lance.getChargeLevel()).thenReturn(0f);
         SolarLanceListener listener = solarLance(lance, 3f);
 
-        listener.advance(0.1f);
+        advanceTo(listener, 0f, 2.5f);
 
         solarExplosionPoints(0);
     }
@@ -176,7 +205,7 @@ class UniqueWeaponEffectsTest {
 
     @Test
     void theUniqueLinesReadAsDesigned() {
-        assertEquals("Each shot triggers 3 solar explosions spaced along the beam.",
+        assertEquals("Each shot triggers 3 solar explosions over its duration where the beam hits an enemy ship.",
                 UnlockedWeaponModifier.UNLOCKED_WEAPON_SOLAR_EXPLOSIONS_FLAT.description(3f).plain());
         assertEquals("Hits on an enemy ship's armor or hull have a 5% chance to arc to the nearest weapon or engine, dealing 150 EMP damage.",
                 UnlockedWeaponModifier.UNLOCKED_WEAPON_HULL_HIT_ARC_CHANCE_PERCENT.description(5f).plain());

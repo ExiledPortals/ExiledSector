@@ -1,0 +1,28 @@
+{
+  "quitWhenDone": true,
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+
+    {"step": "addShip", "variant": "sunder_Assault", "name": "ISS Sunlance", "flagship": true, "replaceFleet": true, "strip": true,
+      "hullMods": ["targetingunit"], "vents": 15},
+    {"step": "addUnlockedWeapon", "unique": "unique_weapon_sunlance", "ship": "ISS Sunlance", "slot": "WS 003"},
+    {"step": "readyFleet"},
+    {"step": "expectNoErrors"},
+
+    {"step": "simulate", "ship": "ISS Sunlance"},
+    {"step": "showcase"},
+    {"step": "invincible"},
+    {"step": "spawn", "variant": "cerberus_Standard", "count": 2, "distance": 1500},
+    {"step": "autopilot"},
+    {"step": "followShip", "ship": "player", "zoom": 2.5},
+    {"step": "wait", "seconds": 3},
+    {"step": "startClip", "name": "sunlance"},
+    {"step": "recordDamage", "name": "sunlance", "seconds": 25},
+    {"step": "endClip"},
+    {"step": "screenshot", "name": "sunlance"},
+    {"step": "endSimulation"},
+    {"step": "wait", "seconds": 1},
+    {"step": "expectNoErrors"}
+  ]
+}

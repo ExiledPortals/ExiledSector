@@ -77,6 +77,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "expectPhased" -> new ExpectPhasedStep(step.optString("ship", CombatShips.PLAYER), step.optBoolean("phased", true),
                     (float) step.optDouble("seconds", ExpectPhasedStep.DEFAULT_SECONDS));
             case "autopilot" -> new AutopilotStep(step.optBoolean("on", true));
+            case "invincible" -> new InvincibleStep(step.optString("ship", CombatShips.PLAYER));
             case "speed" -> new SpeedStep((float) step.getDouble("mult"), SpeedStep.Mode.parse(step.optString("mode", null)));
             case "followShip" -> new FollowShipStep(step.optString("ship", CombatShips.PLAYER), (float) step.optDouble("zoom", FollowShipStep.KEEP_ZOOM));
             case "watchBattle" -> new WatchBattleStep((float) step.optDouble("minZoom", WatchBattleStep.ENGINE_ZOOM_LIMIT),
@@ -115,10 +116,10 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
             case "saveGame" -> new SaveGameStep();
             case "addItem" -> new AddItemStep(step.getString("item"), step.optInt("count", 1), step.optLong("seed", AddItemStep.ROLL_SEED),
                     step.optInt("modifiers", AddItemStep.RANDOM_MODIFIERS));
-            case "addUnlockedWeapon" -> new AddUnlockedWeaponStep(step.getString("weapon"), step.optString("rarity", "rare"), strings(step.optJSONArray("modifiers")),
-                    step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("ship", null), step.optString("slot", null));
-            case "addUnlockedLpc" -> new AddUnlockedLpcStep(step.getString("wing"), step.optString("rarity", "rare"), strings(step.optJSONArray("modifiers")),
-                    step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("ship", null), step.optInt("bay", AddUnlockedLpcStep.NO_BAY));
+            case "addUnlockedWeapon" -> new AddUnlockedWeaponStep(step.optString("weapon", null), step.optString("rarity", "rare"), step.optString("unique", null),
+                    strings(step.optJSONArray("modifiers")), step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("ship", null), step.optString("slot", null));
+            case "addUnlockedLpc" -> new AddUnlockedLpcStep(step.optString("wing", null), step.optString("rarity", "rare"), step.optString("unique", null),
+                    strings(step.optJSONArray("modifiers")), step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("ship", null), step.optInt("bay", AddUnlockedLpcStep.NO_BAY));
             case "openCraftingBench" -> new OpenCraftingBenchStep(step.optString("weapon", null));
             case "installHullItem" -> new InstallHullItemStep(step.optString("ship", ShipSelector.FLAGSHIP), step.getString("item"),
                     step.optLong("seed", AddItemStep.ROLL_SEED), step.optString("module", null));

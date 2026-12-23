@@ -1,0 +1,15 @@
+{
+  "quitWhenDone": true,
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+    {"step": "addShip", "variant": "paragon_Elite", "name": "ISS Lance Bearer"},
+    {"step": "addUnlockedWeapon", "unique": "unique_weapon_sunlance", "ship": "paragon", "slot": "WS 003"},
+    {"step": "openRefit", "ship": "paragon"},
+    {"step": "wait", "frames": 60},
+    {"step": "moveMouse", "to": "964,568"},
+    {"step": "wait", "frames": 30},
+    {"step": "screenshot", "name": "sunlance_refit_tooltip"},
+    {"step": "expectNoErrors"}
+  ]
+}

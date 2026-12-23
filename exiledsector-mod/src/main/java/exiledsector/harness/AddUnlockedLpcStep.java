@@ -13,13 +13,13 @@ final class AddUnlockedLpcStep extends AddUnlockedItemStep {
 
     private final int bayIndex;
 
-    AddUnlockedLpcStep(String baseWingId, String rarityName, List<String> modifierIds, long seed, String shipSelector, int bayIndex) {
-        super("addUnlockedLpc", "fighter wing", "LPC", UnlockedLpcs.CATALOGUE, baseWingId, rarityName, modifierIds, seed, shipSelector);
+    AddUnlockedLpcStep(String baseWingId, String rarityName, String uniqueId, List<String> modifierIds, long seed, String shipSelector, int bayIndex) {
+        super("addUnlockedLpc", "fighter wing", "LPC", UnlockedLpcs.CATALOGUE, baseWingId, rarityName, uniqueId, modifierIds, seed, shipSelector);
         this.bayIndex = bayIndex;
     }
 
     @Override
-    protected StepOutcome fit(FleetMemberAPI member, UnlockedItem added, String addedText) {
+    protected StepOutcome fit(FleetMemberAPI member, UnlockedItem added, String baseId, String addedText) {
         ShipVariantAPI variant = member.getVariant();
         int bayCount = variant.getHullSpec().getFighterBays();
         int chosenBay = bayIndex == NO_BAY ? 0 : bayIndex;

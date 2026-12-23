@@ -2,9 +2,12 @@ package exiledsector.items.unlocked;
 
 import exiledsector.ExiledSector;
 import exiledsector.effects.ShipEffectSources;
+import exiledsector.items.ItemEffects;
 import exiledsector.items.ItemType;
+import exiledsector.items.lpc.UnlockedLpcModifier;
 import exiledsector.items.weapon.UnlockedWeaponAffinity;
 import exiledsector.items.weapon.UnlockedWeaponCombat;
+import exiledsector.items.weapon.UnlockedWeaponModifier;
 import exiledsector.items.weapon.UnlockedWeapons;
 import exiledsector.loot.LootSources;
 import exiledsector.testkit.TestGame;
@@ -13,6 +16,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UnlockedItemsDomainTest {
@@ -49,6 +53,15 @@ class UnlockedItemsDomainTest {
 
         assertTrue(ExiledSector.domains().stream().anyMatch(UnlockedItemsDomain.class::isInstance));
         assertFalse(ExiledSector.enabledDomains().stream().anyMatch(UnlockedItemsDomain.class::isInstance));
+    }
+
+    @Test
+    void itsModifierEffectsResolveFromApplicationLoadSoTheSharedModifierCatalogueCanUseThem() {
+        game.settings();
+        new UnlockedItemsDomain().onApplicationLoad();
+
+        assertNotNull(ItemEffects.forType(ItemType.WEAPON).byName(UnlockedWeaponModifier.UNLOCKED_WEAPON_SOLAR_EXPLOSIONS_FLAT.name()));
+        assertNotNull(ItemEffects.forType(ItemType.LPC).byName(UnlockedLpcModifier.UNLOCKED_LPC_WEAPON_DAMAGE_PERCENT.name()));
     }
 
     @Test

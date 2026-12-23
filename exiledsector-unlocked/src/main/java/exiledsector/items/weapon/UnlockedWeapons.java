@@ -65,7 +65,6 @@ public final class UnlockedWeapons {
 
     public static void loadItems() {
         EXCLUSIONS.load();
-        EFFECTS.register();
         CATALOGUE.load();
     }
 

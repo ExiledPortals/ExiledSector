@@ -4,18 +4,19 @@ import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
+import com.fs.starfarer.api.loading.BeamWeaponSpecAPI;
+import com.fs.starfarer.api.util.Misc;
+import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.onhit.RiftStrike;
 import exiledsector.skills.skilleffect.weapon.RiftExplosions;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 
 final class SolarLanceListener extends ShipCombatListener implements AdvanceableListener {
 
@@ -23,9 +24,10 @@ final class SolarLanceListener extends ShipCombatListener implements Advanceable
     static final Color BEAM_FRINGE = new Color(255, 170, 30, 255);
     static final Color BEAM_CORE = new Color(255, 245, 215, 255);
     static final Color BEAM_GLOW = new Color(255, 200, 90, 235);
+    static final float IMPACT_OFFSET = 60f;
 
     private final List<WeaponAPI> lances = new ArrayList<>();
-    private final Set<WeaponAPI> lancesMidShot = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Map<WeaponAPI, LanceShot> shotsInProgress = new IdentityHashMap<>();
     private final Random random;
 
     SolarLanceListener(ShipAPI ownerShip) {
@@ -46,28 +48,47 @@ final class SolarLanceListener extends ShipCombatListener implements Advanceable
     @Override
     public void advance(float amount) {
         for (WeaponAPI lance : lances) {
-            boolean firingAtFullCharge = lance.isFiring() && lance.getChargeLevel() >= 1f;
-            if (!firingAtFullCharge) {
-                lancesMidShot.remove(lance);
-            } else if (lancesMidShot.add(lance) && ownerIsAliveNotHulk()) {
-                explodeAlongBeam(lance);
+            if (lance.getChargeLevel() <= 0f) {
+                shotsInProgress.remove(lance);
+                continue;
+            }
+            LanceShot shot = shotsInProgress.computeIfAbsent(lance, firstFrame -> new LanceShot());
+            shot.elapsedSeconds += amount;
+            int explosions = Math.round(localMagnitude(EXPLOSIONS_KEY, lance));
+            float shotSeconds = shotSeconds(lance);
+            while (shot.explosionsTriggered < explosions && shot.elapsedSeconds >= triggerSeconds(shotSeconds, shot.explosionsTriggered, explosions)) {
+                shot.explosionsTriggered++;
+                explodeAtImpact(lance);
             }
         }
     }
 
-    private void explodeAlongBeam(WeaponAPI lance) {
+    private void explodeAtImpact(WeaponAPI lance) {
         List<BeamAPI> beams = lance.getBeams();
-        int explosions = Math.round(localMagnitude(EXPLOSIONS_KEY, lance));
-        if (beams == null || beams.isEmpty() || explosions <= 0) {
+        if (!ownerIsAliveNotHulk() || beams == null || beams.isEmpty()) {
             return;
         }
-        Vector2f beamStart = beams.get(0).getFrom();
-        Vector2f beamEnd = beams.get(0).getTo();
-        float riftDamage = RiftStrike.baseRiftDamage(lance.getSpec());
-        for (int explosion = 1; explosion <= explosions; explosion++) {
-            float alongBeam = (float) explosion / explosions;
-            Vector2f point = new Vector2f(beamStart.x + (beamEnd.x - beamStart.x) * alongBeam, beamStart.y + (beamEnd.y - beamStart.y) * alongBeam);
-            RiftExplosions.spawn(ownerShip, SolarRiftExplosion.MINELAYER_WEAPON_ID, point, riftDamage, random);
+        BeamAPI beam = beams.get(0);
+        if (!(beam.getDamageTarget() instanceof ShipAPI target) || target.getOwner() == ownerShip.getOwner() || !CombatQueries.isAliveNotHulk(target)) {
+            return;
         }
+        RiftExplosions.spawn(ownerShip, SolarRiftExplosion.MINELAYER_WEAPON_ID, Misc.getPointWithinRadiusUniform(beam.getTo(), IMPACT_OFFSET, random),
+                RiftStrike.baseRiftDamage(lance.getSpec()), random);
+    }
+
+    private static float triggerSeconds(float shotSeconds, int explosionIndex, int explosions) {
+        return shotSeconds * (explosionIndex + 0.5f) / explosions;
+    }
+
+    private static float shotSeconds(WeaponAPI lance) {
+        if (lance.getSpec() instanceof BeamWeaponSpecAPI beamSpec) {
+            return beamSpec.getChargeupTime() + beamSpec.getBurstDuration() + beamSpec.getChargedownTime();
+        }
+        return 0f;
+    }
+
+    private static final class LanceShot {
+        private float elapsedSeconds;
+        private int explosionsTriggered;
     }
 }

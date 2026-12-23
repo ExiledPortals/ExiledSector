@@ -10,6 +10,7 @@ public final class UnlockedItems {
     }
 
     public static void onApplicationLoad() {
+        UnlockedFamilies.all().forEach(family -> family.effects().register());
         UnlockedFamilies.fittings().forEach(fitting -> fitting.specs().registerIndexed());
     }
 
