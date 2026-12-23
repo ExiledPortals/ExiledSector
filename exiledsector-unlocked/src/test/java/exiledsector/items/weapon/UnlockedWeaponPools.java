@@ -74,11 +74,6 @@ final class UnlockedWeaponPools {
         return effects;
     }
 
-    static void withoutUniques() {
-        List<ItemDefinition> rolledOnly = ItemDefinitions.ofType(ItemType.WEAPON).stream().filter(definition -> !definition.unique()).toList();
-        ItemDefinitions.registerOwnType(ItemType.WEAPON, rolledOnly);
-    }
-
     private static JSONObject uniqueRow(String definitionId, String baseWeaponId) throws JSONException {
         return new JSONObject().put("id", definitionId).put("name", "Test Unique").put("base_weapon", baseWeaponId).put("icon", "")
                 .put("description", "").put("lines", UNIQUE_LINE + ":5:10").put("source", "").put("rarity", "1");

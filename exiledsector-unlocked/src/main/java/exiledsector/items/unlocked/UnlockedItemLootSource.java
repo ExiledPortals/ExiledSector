@@ -46,7 +46,7 @@ public final class UnlockedItemLootSource implements LootSource {
         }
         try {
             List<FleetFittings> defeatedFleets = battle.losses().fleetFittings(LootSources::fleetLootRules);
-            Predicate<ItemDefinition> uniqueAllowed = definition -> ItemUnlock.canDrop(definition, sector);
+            Predicate<ItemDefinition> uniqueAllowed = definition -> ItemUnlock.canDrop(definition, sector) && !UnlockedUniqueDrops.dropped(definition);
             List<ItemData> drops = new ArrayList<>();
             for (UnlockedFamily family : UnlockedFamilies.all()) {
                 UnlockedCatalogue catalogue = family.catalogue();
@@ -55,6 +55,7 @@ public final class UnlockedItemLootSource implements LootSource {
                             battle.independentRandom()));
                 }
             }
+            UnlockedUniqueDrops.record(drops);
             return drops.isEmpty() ? Loot.NONE : new Loot(drops, List.of(), Map.of());
         } catch (RuntimeException e) {
             LOG.error("[ExiledSector] Rolling DRM-unlocked item drops failed", e);

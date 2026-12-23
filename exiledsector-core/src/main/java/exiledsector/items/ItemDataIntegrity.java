@@ -48,7 +48,8 @@ public final class ItemDataIntegrity {
     static final String HYBRID_ID_PREFIX = "HYBRID_";
     public static final int FIRST_DATA_LINE = 2;
     static final String TAG_BESIDE_ANCESTOR = " beside its ancestor ";
-    private static final List<ModifierScope> UNIQUE_SCOPES = List.of(ModifierScope.SECTION_ITEM, ModifierScope.UNIQUE_SUBROUTINE);
+    private static final List<ModifierScope> UNIQUE_SCOPES = List.of(ModifierScope.SECTION_ITEM, ModifierScope.UNIQUE_SUBROUTINE, ModifierScope.WEAPON,
+            ModifierScope.LPC);
     private static final Logger LOG = Logger.getLogger(ItemDataIntegrity.class);
     private static final DomainContributions<ItemDataRules> RULES = DomainContributions.fromEveryDomain(ExiledSectorDomain::itemDataRules);
 

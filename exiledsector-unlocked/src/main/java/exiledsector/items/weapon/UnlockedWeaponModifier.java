@@ -98,7 +98,21 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
             return line.arg("damage", OnHitSkillEffect.ION_ARC_DAMAGE_PERCENT);
         }
     },
+    UNLOCKED_WEAPON_HULL_HIT_ARC_CHANCE_PERCENT(spec((edit, value) -> edit.recolourProjectile(UnlockedWeaponArcListener.PROJECTILE_FRINGE,
+            UnlockedWeaponArcListener.PROJECTILE_CORE)), UnlockedWeaponCombatLine.hullHitArc()) {
+        @Override
+        Message withArgs(Message line) {
+            return line.arg("emp", UnlockedWeaponArcListener.ARC_EMP);
+        }
+    },
     UNLOCKED_WEAPON_RIFT_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.RIFT_STRIKE_CHANCE_PERCENT)),
+    UNLOCKED_WEAPON_SOLAR_EXPLOSIONS_FLAT(spec((edit, value) -> edit.recolourBeam(SolarLanceListener.BEAM_FRINGE, SolarLanceListener.BEAM_CORE,
+            SolarLanceListener.BEAM_GLOW)), UnlockedWeaponCombatLine.solarExplosions()) {
+        @Override
+        public StyledText description(float magnitude) {
+            return Translation.msg(messageKey()).count(Math.round(magnitude)).arg("value", magnitude).styled();
+        }
+    },
     UNLOCKED_WEAPON_ARMOR_BURN_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.ARMOR_BURN_DAMAGE_PERCENT)) {
         @Override
         Message withArgs(Message line) {

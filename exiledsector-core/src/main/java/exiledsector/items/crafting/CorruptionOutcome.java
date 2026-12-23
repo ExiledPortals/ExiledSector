@@ -29,4 +29,6 @@ public enum CorruptionOutcome {
             BECAME_RARE);
     public static final List<CorruptionOutcome> TWICE_CORRUPTION_OUTCOMES = List.of(DESTROYED, TWO_IMPLICITS, VALUES_RANDOMISED, BECAME_RARE,
             BECAME_UNIQUE);
+    public static final List<CorruptionOutcome> UNLOCKED_ITEM_TWICE_CORRUPTION_OUTCOMES = List.of(DESTROYED, TWO_IMPLICITS, VALUES_RANDOMISED,
+            BECAME_RARE);
 }

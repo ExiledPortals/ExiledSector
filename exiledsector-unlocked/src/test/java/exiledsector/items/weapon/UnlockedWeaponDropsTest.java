@@ -19,6 +19,7 @@ import exiledsector.items.modifier.ItemRarity;
 import exiledsector.items.unlocked.UnlockedFixtures;
 import exiledsector.items.unlocked.UnlockedItemDrops;
 import exiledsector.items.unlocked.UnlockedItemIndex;
+import exiledsector.items.unlocked.UnlockedUniqueDrops;
 import exiledsector.loot.DropType;
 import exiledsector.modifiers.Modifier;
 import exiledsector.modifiers.ModifierLine;
@@ -55,7 +56,8 @@ class UnlockedWeaponDropsTest {
 
     private static final int DRAWS = 20000;
     private static final ItemChances DOUBLED_RARITY = ItemChances.BASE.plusRarityPercent(DropType.ITEM, 100f);
-    private static final ItemChances CERTAIN_UNIQUE = ItemChances.BASE.plusRarityPercent(DropType.UNLOCKED_WEAPON, 1900f);
+    private static final ItemChances CERTAIN_UNIQUE = ItemChances.BASE.plusRarityPercent(DropType.UNLOCKED_WEAPON, 9900f);
+    private static final ItemChances NEVER_UNIQUE = ItemChances.BASE.plusRarityPercent(DropType.UNLOCKED_WEAPON, -100f);
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -102,23 +104,23 @@ class UnlockedWeaponDropsTest {
     }
 
     @Test
-    void beforeItemRaritySeventyInAHundredAreCommonTwentyFiveRareAndFiveUnique() {
+    void beforeItemRaritySeventyFourInAHundredAreCommonTwentyFiveRareAndOneUnique() {
         Map<ItemRarity, Integer> counts = rarityCounts(ItemChances.BASE);
 
-        assertEquals(0.05f, UnlockedItemDrops.uniqueShare(UnlockedWeapons.CATALOGUE, ItemChances.BASE), 1e-6f);
+        assertEquals(0.01f,UnlockedItemDrops.uniqueShare(UnlockedWeapons.CATALOGUE, ItemChances.BASE), 1e-6f);
         assertEquals(0.25f, UnlockedItemDrops.rareShare(UnlockedWeapons.CATALOGUE, ItemChances.BASE), 1e-6f);
-        assertEquals(0.70, counts.get(ItemRarity.COMMON) / (double) DRAWS, 0.015);
+        assertEquals(0.74, counts.get(ItemRarity.COMMON) / (double) DRAWS, 0.015);
         assertEquals(0.25, counts.get(ItemRarity.RARE) / (double) DRAWS, 0.015);
-        assertEquals(0.05, counts.get(ItemRarity.UNIQUE) / (double) DRAWS, 0.006);
+        assertEquals(0.01, counts.get(ItemRarity.UNIQUE) / (double) DRAWS, 0.003);
     }
 
     @Test
     void itemRarityRaisesTheRareAndUniqueSharesAndCommonTakesWhatIsLeft() {
         Map<ItemRarity, Integer> counts = rarityCounts(DOUBLED_RARITY);
 
-        assertEquals(0.10f, UnlockedItemDrops.uniqueShare(UnlockedWeapons.CATALOGUE, DOUBLED_RARITY), 1e-6f);
+        assertEquals(0.02f, UnlockedItemDrops.uniqueShare(UnlockedWeapons.CATALOGUE, DOUBLED_RARITY), 1e-6f);
         assertEquals(0.50f, UnlockedItemDrops.rareShare(UnlockedWeapons.CATALOGUE, DOUBLED_RARITY), 1e-6f);
-        assertEquals(0.40, counts.get(ItemRarity.COMMON) / (double) DRAWS, 0.015);
+        assertEquals(0.48, counts.get(ItemRarity.COMMON) / (double) DRAWS, 0.015);
         assertEquals(1f, UnlockedItemDrops.uniqueShare(UnlockedWeapons.CATALOGUE, CERTAIN_UNIQUE), 1e-6f);
         assertEquals(0f, UnlockedItemDrops.rareShare(UnlockedWeapons.CATALOGUE, CERTAIN_UNIQUE), 1e-6f);
     }
@@ -135,16 +137,30 @@ class UnlockedWeaponDropsTest {
     }
 
     @Test
-    void aUniqueDropIsBuiltOnItsOwnBaseWeaponWhateverTheFleetLost() throws Exception {
+    void aUniqueDropIsBuiltOnItsOwnBaseWeaponWhateverTheFleetLostAndDropsOnlyOnceARoll() throws Exception {
         install(uniqueRow("unique_hellbore", "hellbore", ""));
 
         List<ItemData> drops = roll(5, mounts(Map.of("lightmortar", 1)), CERTAIN_UNIQUE, 3L);
 
         assertEquals(5, drops.size());
-        for (ItemData drop : drops) {
-            assertEquals("unique_hellbore", drop.definitionId());
-            assertEquals("hellbore", drop.traits().baseSpecId());
+        assertEquals("unique_hellbore", drops.get(0).definitionId());
+        assertEquals("hellbore", drops.get(0).traits().baseSpecId());
+        for (ItemData drop : drops.subList(1, drops.size())) {
+            assertEquals(UnlockedWeapons.RARE_ID, drop.definitionId());
+            assertEquals("lightmortar", drop.traits().baseSpecId());
         }
+    }
+
+    @Test
+    void aDroppedUniqueIsRememberedForTheRestOfTheSave() throws Exception {
+        install(uniqueRow("unique_hellbore", "hellbore", ""));
+        ItemDefinition unique = ItemDefinitions.get("unique_hellbore");
+
+        UnlockedUniqueDrops.record(roll(3, mounts(Map.of("lightmortar", 1)), NEVER_UNIQUE, 2L));
+        assertFalse(UnlockedUniqueDrops.dropped(unique));
+
+        UnlockedUniqueDrops.record(roll(1, mounts(Map.of("lightmortar", 1)), CERTAIN_UNIQUE, 2L));
+        assertTrue(UnlockedUniqueDrops.dropped(unique));
     }
 
     @Test

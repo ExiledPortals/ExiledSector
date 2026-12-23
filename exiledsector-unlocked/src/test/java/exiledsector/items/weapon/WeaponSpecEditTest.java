@@ -154,4 +154,26 @@ class WeaponSpecEditTest {
 
         assertEquals(WeaponSpecEdit.INSTANT_BEAM_SPEED, spec.getBeamSpeed(), TOLERANCE);
     }
+
+    @Test
+    void theSolarExplosionsLineTurnsTheBeamGold() {
+        BeamWeaponSpecAPI spec = beam(200f, 100f, derived(200f, 0f, 0.5f, 0f));
+
+        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_SOLAR_EXPLOSIONS_FLAT, 3f);
+
+        assertEquals(SolarLanceListener.BEAM_FRINGE, spec.getFringeColor());
+        assertEquals(SolarLanceListener.BEAM_CORE, spec.getCoreColor());
+        assertEquals(SolarLanceListener.BEAM_GLOW, spec.getGlowColor());
+    }
+
+    @Test
+    void theHullHitArcLineTintsTheShotsBlue() {
+        ProjectileWeaponSpecAPI spec = standardGun(derived(100f, 100f, 0.5f, 1f));
+
+        apply(spec, UnlockedWeaponModifier.UNLOCKED_WEAPON_HULL_HIT_ARC_CHANCE_PERCENT, 5f);
+
+        ProjectileSpecAPI shot = (ProjectileSpecAPI) spec.getProjectileSpec();
+        assertEquals(UnlockedWeaponArcListener.PROJECTILE_FRINGE, shot.getFringeColor());
+        assertEquals(UnlockedWeaponArcListener.PROJECTILE_CORE, shot.getCoreColor());
+    }
 }

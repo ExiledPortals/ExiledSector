@@ -105,6 +105,20 @@ public interface UnlockedWeaponCombatLine {
         };
     }
 
+    static UnlockedWeaponCombatLine solarExplosions() {
+        return (ship, weapon, value) -> {
+            WeaponLocalMagnitudes.add(ship, weapon.getId(), SolarLanceListener.EXPLOSIONS_KEY, value);
+            SkillEffectSupport.ensureListener(ship, SolarLanceListener.class, SolarLanceListener::new).track(weapon);
+        };
+    }
+
+    static UnlockedWeaponCombatLine hullHitArc() {
+        return (ship, weapon, value) -> {
+            WeaponLocalMagnitudes.add(ship, weapon.getId(), UnlockedWeaponArcListener.CHANCE_PERCENT_KEY, value);
+            SkillEffectSupport.ensureListener(ship, UnlockedWeaponArcListener.class, UnlockedWeaponArcListener::new);
+        };
+    }
+
     static UnlockedWeaponCombatLine helix() {
         return (ship, weapon, value) -> HelixBeams.apply(ship, candidate -> candidate == weapon);
     }

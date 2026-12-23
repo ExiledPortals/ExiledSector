@@ -40,7 +40,6 @@ import java.util.function.Predicate;
 
 import static exiledsector.items.weapon.UnlockedWeaponPools.BASE_WEAPON;
 import static exiledsector.items.weapon.UnlockedWeaponPools.OTHER_BASE_WEAPON;
-import static exiledsector.items.weapon.UnlockedWeaponPools.OTHER_UNIQUE;
 import static exiledsector.items.weapon.UnlockedWeaponPools.UNIQUE;
 import static exiledsector.items.weapon.UnlockedWeaponPools.prefix;
 import static exiledsector.items.weapon.UnlockedWeaponPools.suffix;
@@ -56,7 +55,7 @@ import static org.mockito.Mockito.when;
 class UnlockedWeaponCraftingTest {
 
     private static final Predicate<ItemDefinition> ANY_UNIQUE = definition -> true;
-    private static final Set<Nanoswarm> MAY_CHANGE_DEFINITION = EnumSet.of(Nanoswarm.CORRUPTION, Nanoswarm.METAMORPH);
+    private static final Set<Nanoswarm> MAY_CHANGE_DEFINITION = EnumSet.of(Nanoswarm.CORRUPTION);
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
@@ -101,7 +100,7 @@ class UnlockedWeaponCraftingTest {
     }
 
     @Test
-    void onlyCorruptionOrMetamorphChangeTheDefinition() {
+    void onlyCorruptionChangesTheDefinition() {
         Map<Nanoswarm, Set<ItemRarity>> usableOn = new HashMap<>();
         int weaponCount = 0;
         for (Nanoswarm nanoswarm : Nanoswarm.values()) {
@@ -125,7 +124,7 @@ class UnlockedWeaponCraftingTest {
         assertEquals(EnumSet.of(ItemRarity.COMMON, ItemRarity.RARE), usableOn.get(Nanoswarm.ANNULMENT));
         assertEquals(EnumSet.of(ItemRarity.COMMON, ItemRarity.RARE, ItemRarity.UNIQUE), usableOn.get(Nanoswarm.TUNING));
         assertEquals(EnumSet.of(ItemRarity.RARE), usableOn.get(Nanoswarm.IMMUTABLE));
-        assertEquals(EnumSet.of(ItemRarity.UNIQUE), usableOn.get(Nanoswarm.METAMORPH));
+        assertNull(usableOn.get(Nanoswarm.METAMORPH));
         assertEquals(EnumSet.of(ItemRarity.COMMON, ItemRarity.RARE, ItemRarity.UNIQUE), usableOn.get(Nanoswarm.CORRUPTION));
         assertEquals(EnumSet.of(ItemRarity.COMMON, ItemRarity.RARE, ItemRarity.UNIQUE), usableOn.get(Nanoswarm.REPLICATION));
         assertNull(usableOn.get(Nanoswarm.FUNDAMENTAL), "a weapon without implicits has no fundamentals to reroll");
@@ -197,22 +196,8 @@ class UnlockedWeaponCraftingTest {
     }
 
     @Test
-    void metamorphKeepsTheBaseWeapon() {
-        UnlockedWeapon weapon = unique("aaa");
-
-        Item result = use(Nanoswarm.METAMORPH, weapon, 3L);
-
-        UnlockedWeapon metamorphed = (UnlockedWeapon) result;
-        assertEquals(OTHER_UNIQUE, metamorphed.definitionId());
-        assertEquals(BASE_WEAPON, metamorphed.baseWeaponId());
-        assertEquals("aaa", metamorphed.weaponUid());
-    }
-
-    @Test
-    void metamorphNeedsAnotherUniqueOnTheSameBaseWeapon() {
-        UnlockedWeapon foreign = UnlockedWeaponPools.weapon(store, UnlockedWeaponPools.FOREIGN_UNIQUE, "aaa");
-
-        assertFalse(ItemCrafting.canUse(Nanoswarm.METAMORPH, foreign, ANY_UNIQUE));
+    void metamorphNeverTurnsAUniqueIntoAnotherEvenOnTheSameBaseWeapon() {
+        assertFalse(ItemCrafting.canUse(Nanoswarm.METAMORPH, unique("aaa"), ANY_UNIQUE));
     }
 
     @Test

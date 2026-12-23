@@ -118,3 +118,4 @@ data/hullmods/hull_mods.csv,exiledSector_opReserve_900
 data/hullmods/hull_mods.csv,exiledSector_opReserve_9000
 data/hulls/ship_data.csv,exiledSector_split_beam_drone
 data/weapons/weapon_data.csv,exiledsector_stardust_mote_launcher
+data/weapons/weapon_data.csv,exiledsector_solar_minelayer

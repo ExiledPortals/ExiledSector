@@ -176,7 +176,7 @@ Suffixes
 ## Drops
 
 - An `unlocked_lpc` row in `battle_loot.csv` and `DropType.UNLOCKED_LPC`, rolled by the domain's loot source for every defeated fleet beside the weapon row, per 100 DP destroyed, scaled by `OutsideChartShare`, and gated by the domain's unlock level setting; chart fleets add their item quantity and rarity. Rate: 0.005 per 100 DP destroyed, the same as the weapons.
-- Rarity split 70 / 25 / 5 before item rarity, the unique pick and the loot alert as for weapons.
+- Rarity split 74 / 25 / 1 before item rarity, the unique pick, the once-per-save unique rule and the loot alert as for weapons.
 - A common or rare drop's base wing is an OP-weighted pick from the non-built-in wings fitted on that battle's destroyed ships and their modules, eligible wings only. No eligible wing, no drop.
 - The drop is a hull item stack whose `ItemTraits` carry the base wing id, absorbed into storage when loot is taken; the spec, index entry and record are made on absorption.
 

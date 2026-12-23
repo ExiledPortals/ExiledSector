@@ -27,12 +27,10 @@ import java.util.function.Predicate;
 
 import static exiledsector.items.weapon.UnlockedWeaponPools.BASE_WEAPON;
 import static exiledsector.items.weapon.UnlockedWeaponPools.OTHER_BASE_WEAPON;
-import static exiledsector.items.weapon.UnlockedWeaponPools.OTHER_UNIQUE;
 import static exiledsector.items.weapon.UnlockedWeaponPools.UNIQUE;
 import static exiledsector.items.weapon.UnlockedWeaponPools.prefix;
 import static exiledsector.items.weapon.UnlockedWeaponPools.suffix;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -76,11 +74,12 @@ class UnlockedWeaponCorruptionTest {
 
     private Set<CorruptionOutcome> twiceCorruptionOutcomes(String definitionId) {
         Set<CorruptionOutcome> seen = EnumSet.noneOf(CorruptionOutcome.class);
-        for (int seed = 0; seed < ROLLS; seed++) {
-            UnlockedWeapon weapon = definitionId.equals(UnlockedWeapons.COMMON_ID) ? common("t" + seed, prefix(0))
-                    : unique(definitionId, "t" + seed);
+        Random random = new Random(1L);
+        for (int roll = 0; roll < ROLLS; roll++) {
+            UnlockedWeapon weapon = definitionId.equals(UnlockedWeapons.COMMON_ID) ? common("t" + roll, prefix(0))
+                    : unique(definitionId, "t" + roll);
             weapon.corrupt(CorruptionOutcome.NOTHING);
-            ItemCorruption.Result result = ItemCorruption.twiceCorrupt(store, weapon, new Random(seed), ANY_UNIQUE);
+            ItemCorruption.Result result = ItemCorruption.twiceCorrupt(store, weapon, random, ANY_UNIQUE);
             seen.add(result.outcome());
         }
         return seen;
@@ -106,31 +105,15 @@ class UnlockedWeaponCorruptionTest {
     }
 
     @Test
-    void twiceCorruptionRollsEveryHullOutcomeIncludingBecomingUnique() {
-        assertEquals(EnumSet.of(CorruptionOutcome.DESTROYED, CorruptionOutcome.VALUES_RANDOMISED, CorruptionOutcome.BECAME_RARE,
-                CorruptionOutcome.BECAME_UNIQUE), twiceCorruptionOutcomes(UnlockedWeapons.COMMON_ID));
+    void twiceCorruptionRollsTheHullOutcomesExceptBecomingUnique() {
+        assertEquals(EnumSet.of(CorruptionOutcome.DESTROYED, CorruptionOutcome.VALUES_RANDOMISED, CorruptionOutcome.BECAME_RARE),
+                twiceCorruptionOutcomes(UnlockedWeapons.COMMON_ID));
     }
 
     @Test
-    void becomingUniqueGivesItsOddsAwayWhenTheBaseWeaponHasNoUnique() {
-        UnlockedWeaponPools.withoutUniques();
-
-        assertFalse(twiceCorruptionOutcomes(UnlockedWeapons.COMMON_ID).contains(CorruptionOutcome.BECAME_UNIQUE));
+    void noCorruptionTurnsAWeaponIntoAUniqueEvenWhenOneSharesItsBase() {
         assertNull(ItemCorruption.reforgeAsUnique(store, common("aaa", prefix(0)), new Random(1L), ANY_UNIQUE));
-    }
-
-    @Test
-    void becomingUniqueOnlyPicksAllowedUniquesOfTheSameBaseWeapon() {
-        UnlockedWeapon foreign = unique(UnlockedWeaponPools.FOREIGN_UNIQUE, "aaa");
-        assertNull(ItemCorruption.reforgeAsUnique(store, foreign, new Random(1L), ANY_UNIQUE));
-        assertNull(ItemCorruption.reforgeAsUnique(store, common("bbb", prefix(0)), new Random(1L), definition -> false));
-
-        UnlockedWeapon became = (UnlockedWeapon) ItemCorruption.reforgeAsUnique(store, unique(UNIQUE, "ccc"), new Random(1L), ANY_UNIQUE);
-
-        assertEquals(OTHER_UNIQUE, became.definitionId());
-        assertEquals(BASE_WEAPON, became.baseWeaponId());
-        assertEquals("ccc", became.weaponUid());
-        assertSame(became, store.find(became.id()));
+        assertNull(ItemCorruption.reforgeAsUnique(store, unique(UNIQUE, "bbb"), new Random(1L), ANY_UNIQUE));
     }
 
     @Test

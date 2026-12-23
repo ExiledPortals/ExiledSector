@@ -10,6 +10,8 @@ import com.fs.starfarer.api.loading.ProjectileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 
+import java.awt.Color;
+
 public final class WeaponSpecEdit {
 
     static final float INSTANT_BEAM_SPEED = 1_000_000f;
@@ -135,6 +137,21 @@ public final class WeaponSpecEdit {
     public void makeBeamInstant() {
         if (spec instanceof BeamWeaponSpecAPI beam) {
             beam.setBeamSpeed(INSTANT_BEAM_SPEED);
+        }
+    }
+
+    public void recolourBeam(Color fringe, Color core, Color glow) {
+        if (spec instanceof BeamWeaponSpecAPI beam) {
+            beam.setFringeColor(fringe);
+            beam.setCoreColor(core);
+            beam.setGlowColor(glow);
+        }
+    }
+
+    public void recolourProjectile(Color fringe, Color core) {
+        if (spec.getProjectileSpec() instanceof ProjectileSpecAPI projectile) {
+            projectile.setFringeColor(fringe);
+            projectile.setCoreColor(core);
         }
     }
 

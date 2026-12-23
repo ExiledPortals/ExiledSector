@@ -66,12 +66,17 @@ public final class UnlockedItemSupport extends BasicItemTypeSupport {
     }
 
     @Override
+    public CorruptionOdds twiceCorruptionOdds(Item item) {
+        return CorruptionOdds.shared(CorruptionOutcome.UNLOCKED_ITEM_TWICE_CORRUPTION_OUTCOMES);
+    }
+
+    @Override
     public Item becomeRare(ItemStore store, Item item, Random random) {
         return shape.fitting().itemClass().isInstance(item) ? UnlockedItemReforging.becomeRare(store, (UnlockedItem) item, random) : null;
     }
 
     @Override
     public boolean metamorphsInto(Item item, ItemDefinition unique) {
-        return shape.fitting().itemClass().isInstance(item) && UnlockedItemReforging.sharesBase((UnlockedItem) item, unique);
+        return false;
     }
 }

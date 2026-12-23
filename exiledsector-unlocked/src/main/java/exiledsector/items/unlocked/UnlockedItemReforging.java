@@ -1,7 +1,6 @@
 package exiledsector.items.unlocked;
 
 import exiledsector.items.Item;
-import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemCorruption;
 import exiledsector.items.crafting.ItemCrafting;
@@ -12,7 +11,6 @@ import exiledsector.skills.tags.TagWeights;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Random;
 
 public final class UnlockedItemReforging {
@@ -59,9 +57,5 @@ public final class UnlockedItemReforging {
     private static Item uniqueBecameRare(ItemStore store, UnlockedItem item, Random random) {
         UnlockedCatalogue catalogue = item.catalogue();
         return ItemCorruption.rerollAsRare(store, item, catalogue.forRarity(ItemRarity.RARE, item.baseId()), random);
-    }
-
-    public static boolean sharesBase(UnlockedItem item, ItemDefinition unique) {
-        return unique.unique() && item.baseId() != null && Objects.equals(item.catalogue().uniqueBaseId(unique.id()), item.baseId());
     }
 }

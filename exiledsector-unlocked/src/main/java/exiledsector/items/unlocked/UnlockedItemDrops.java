@@ -41,7 +41,7 @@ public final class UnlockedItemDrops {
 
     public static final ItemStore.StackAbsorber ABSORBER = UnlockedItemDrops::absorb;
     static final float BASE_RARE_SHARE = 0.25f;
-    static final float BASE_UNIQUE_SHARE = 0.05f;
+    static final float BASE_UNIQUE_SHARE = 0.01f;
     static final int COMMON_MIN_MODIFIERS = 1;
     static final int COMMON_MAX_MODIFIERS = 2;
     private static final Logger LOG = Logger.getLogger(UnlockedItemDrops.class);
@@ -66,7 +66,7 @@ public final class UnlockedItemDrops {
             int dropCount = RandomRounding.round(expectedDrops, random);
             if (dropCount > 0) {
                 Source source = new Source(dropRules.fittedBaseIds().apply(fleet), fleet.factionId());
-                drops.addAll(roll(catalogue, dropCount, source, chances, uniqueAllowed, random));
+                drops.addAll(roll(catalogue, dropCount, source, chances, notAlreadyIn(drops, uniqueAllowed), random));
             }
         }
         return drops;
@@ -76,12 +76,16 @@ public final class UnlockedItemDrops {
                                       Predicate<ItemDefinition> uniqueAllowed, Random random) {
         List<ItemData> drops = new ArrayList<>();
         for (int i = 0; i < dropCount; i++) {
-            ItemData drop = rollOne(catalogue, source, chances, uniqueAllowed, random);
+            ItemData drop = rollOne(catalogue, source, chances, notAlreadyIn(drops, uniqueAllowed), random);
             if (drop != null) {
                 drops.add(drop);
             }
         }
         return drops;
+    }
+
+    private static Predicate<ItemDefinition> notAlreadyIn(List<ItemData> drops, Predicate<ItemDefinition> uniqueAllowed) {
+        return definition -> uniqueAllowed.test(definition) && drops.stream().noneMatch(drop -> drop.definition() == definition);
     }
 
     private static ItemData rollOne(UnlockedCatalogue catalogue, Source source, ItemChances chances, Predicate<ItemDefinition> uniqueAllowed,

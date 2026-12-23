@@ -387,7 +387,7 @@ class ItemDataIntegrityTest {
         List<String> errors = errors(modifiers, validSubroutines(), hullItems, validImplicits());
         String uniqueScopeError = "VENT_RATE_PERCENT_RELIC is a unique modifier, so it only rolls on ";
 
-        assertEquals(1, errors.stream().filter(error -> error.matches(uniqueScopeError + "hull_item or unique_subroutine"))
+        assertEquals(1, errors.stream().filter(error -> error.matches(uniqueScopeError + "hull_item or unique_subroutine or unlocked_weapon or unlocked_lpc"))
                 .count(), errors.toString());
         assertEquals(List.of("VENT_RATE_PERCENT_RELIC rolls on subroutine, but subroutines only roll corrupted implicits",
                 "affixed is unique, so its modifiers belong in lines, not in prefixes or suffixes",

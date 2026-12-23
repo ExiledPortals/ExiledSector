@@ -35,7 +35,8 @@ class ModStringCatalogueDataTest {
     private static final String HULL_MODS_FILE = "data/hullmods/hull_mods.csv";
     private static final String ATLAS_TREE_TYPES_FILE = "data/skilltrees/atlas_tree_types.json";
     private static final List<String> ITEM_DEFINITION_FILES = List.of("data/config/exiledSector/subroutines.csv", "data/config/exiledSector/hull_items.csv",
-            "data/config/exiledSector/star_charts.csv", "data/config/exiledSector/wormhole_anchors.csv");
+            "data/config/exiledSector/star_charts.csv", "data/config/exiledSector/wormhole_anchors.csv", "data/config/exiledSector/unique_weapons.csv",
+            "data/config/exiledSector/unique_lpcs.csv");
     private static final List<String> ITEM_MODIFIER_FILES = List.of("data/config/exiledSector/item_modifiers.csv",
             "data/config/exiledSector/star_chart_modifiers.csv");
     private static final String ITEM_NAMES_FILE = "data/config/exiledSector/item_names.json";

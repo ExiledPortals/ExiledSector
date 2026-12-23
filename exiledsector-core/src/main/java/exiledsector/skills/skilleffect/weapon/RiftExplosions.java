@@ -26,11 +26,15 @@ public final class RiftExplosions {
     }
 
     public static void spawn(ShipAPI source, Vector2f point, float riftDamage, Random random) {
+        spawn(source, RIFT_MINE_WEAPON_ID, point, riftDamage, random);
+    }
+
+    public static void spawn(ShipAPI source, String minelayerWeaponId, Vector2f point, float riftDamage, Random random) {
         CombatEngineAPI engine = Global.getCombatEngine();
         if (engine == null || point == null) {
             return;
         }
-        if (!(engine.spawnProjectile(source, null, RIFT_MINE_WEAPON_ID, new Vector2f(point), random.nextFloat() * 360f, null) instanceof MissileAPI rift)) {
+        if (!(engine.spawnProjectile(source, null, minelayerWeaponId, new Vector2f(point), random.nextFloat() * 360f, null) instanceof MissileAPI rift)) {
             return;
         }
         rift.getDamage().setDamage(riftDamage);
