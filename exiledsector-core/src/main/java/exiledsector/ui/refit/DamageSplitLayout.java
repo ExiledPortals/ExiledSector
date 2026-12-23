@@ -2,8 +2,10 @@ package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import exiledsector.i18n.I18n;
@@ -11,6 +13,7 @@ import exiledsector.skills.skilleffect.DamageMix;
 import exiledsector.skills.skilleffect.WeaponMixContext;
 import exiledsector.skills.skilleffect.WeaponMixes;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,26 +22,39 @@ final class DamageSplitLayout {
 
     static final int LAYOUT_ATTEMPTS = 10;
     static final String GET_CONTENTS = "getContents";
+    static final String WEAPON_COUNT_MARK = " \u00D7";
+
+    private record MixedWeapon(WeaponSpecAPI spec, DamageMix mix, float fireRateMult) {
+    }
 
     private final TooltipMakerAPI tooltip;
-    private final WeaponSpecAPI spec;
-    private final DamageMix mix;
+    private final MixedWeapon shownWeapon;
+    private final FighterWingSpecAPI shownWing;
+    private final Map<WeaponSpecAPI, MixedWeapon> wingWeapons = new HashMap<>();
     private StatGrid splitGrid;
+    private Object watchedChild;
     private int attemptsLeft = LAYOUT_ATTEMPTS;
 
-    private DamageSplitLayout(TooltipMakerAPI tooltip, WeaponSpecAPI spec, DamageMix mix) {
+    private DamageSplitLayout(TooltipMakerAPI tooltip, MixedWeapon shownWeapon, FighterWingSpecAPI shownWing) {
         this.tooltip = tooltip;
-        this.spec = spec;
-        this.mix = mix;
+        this.shownWeapon = shownWeapon;
+        this.shownWing = shownWing;
     }
 
     static DamageSplitLayout attachTo(Object shownTooltip, Class<?> tooltipClass) throws Throwable {
         if (!tooltipClass.isInstance(shownTooltip) || !(shownTooltip instanceof TooltipMakerAPI tooltipMaker)) return null;
+        DamageSplitLayout layout;
         WeaponSpecAPI spec = UiReflection.fieldOfType(shownTooltip, WeaponSpecAPI.class);
-        if (spec == null) return null;
-        DamageMix mix = WeaponMixes.of(new WeaponMixContext(refitShipStats(), spec, hoveredSlot(shownTooltip)));
-        if (!DamageSplitText.changesDamage(spec, mix)) return null;
-        DamageSplitLayout layout = new DamageSplitLayout(tooltipMaker, spec, mix);
+        if (spec != null) {
+            MutableShipStatsAPI shipStats = refitShipStats();
+            DamageMix mix = WeaponMixes.of(new WeaponMixContext(shipStats, spec, hoveredSlot(shownTooltip)));
+            if (!DamageSplitText.changesDamage(spec, mix)) return null;
+            layout = new DamageSplitLayout(tooltipMaker, new MixedWeapon(spec, mix, WeaponMixes.fireRateMult(shipStats, spec)), null);
+        } else {
+            FighterWingSpecAPI wing = UiReflection.fieldOfType(shownTooltip, FighterWingSpecAPI.class);
+            if (wing == null) return null;
+            layout = new DamageSplitLayout(tooltipMaker, null, wing);
+        }
         layout.keepApplied();
         return layout;
     }
@@ -53,14 +69,46 @@ final class DamageSplitLayout {
             splitGrid = null;
             attemptsLeft = LAYOUT_ATTEMPTS;
         }
+        if (!(UiReflection.call(tooltip, GET_CONTENTS) instanceof UIComponentAPI contents)) return;
+        Object lastChild = lastChild(contents);
+        if (lastChild != watchedChild) {
+            watchedChild = lastChild;
+            attemptsLeft = LAYOUT_ATTEMPTS;
+        }
         if (attemptsLeft <= 0) return;
         attemptsLeft--;
-        if (UiReflection.call(tooltip, GET_CONTENTS) instanceof UIComponentAPI contents) {
-            splitGrid = apply(contents);
+        MixedWeapon weapon = shownWeapon != null ? shownWeapon : wingWeaponIn(contents);
+        if (weapon != null) {
+            splitGrid = apply(contents, weapon);
         }
     }
 
-    private StatGrid apply(UIComponentAPI contents) throws Throwable {
+    private MixedWeapon wingWeaponIn(UIComponentAPI contents) throws Throwable {
+        List<?> children = UiReflection.children(contents);
+        String pageTitle = !children.isEmpty() && children.get(0) instanceof LabelAPI titleLabel ? titleLabel.getText() : null;
+        if (pageTitle != null) {
+            for (String slotId : shownWing.getVariant().getFittedWeaponSlots()) {
+                WeaponSpecAPI spec = shownWing.getVariant().getWeaponSpec(slotId);
+                if (spec != null && pageTitle.startsWith(spec.getWeaponName() + WEAPON_COUNT_MARK)) {
+                    MixedWeapon weapon = wingWeapons.computeIfAbsent(spec,
+                            shownSpec -> new MixedWeapon(shownSpec, WeaponMixes.of(WeaponMixContext.onWing(shownWing, shownSpec)), 1f));
+                    if (DamageSplitText.changesDamage(spec, weapon.mix())) return weapon;
+                    break;
+                }
+            }
+        }
+        attemptsLeft = 0;
+        return null;
+    }
+
+    private static Object lastChild(UIComponentAPI contents) throws Throwable {
+        List<?> children = UiReflection.children(contents);
+        return children.isEmpty() ? null : children.get(children.size() - 1);
+    }
+
+    private StatGrid apply(UIComponentAPI contents, MixedWeapon weapon) throws Throwable {
+        WeaponSpecAPI spec = weapon.spec();
+        DamageMix mix = weapon.mix();
         List<StatGrid> grids = StatGrid.findIn(contents);
         StatGrid damageGrid = null;
         StatGrid damageTypeGrid = null;
@@ -77,7 +125,7 @@ final class DamageSplitLayout {
         Set<String> replacedRows = DamageSplitText.replacedRows(shownValues);
         int[] replacedRange = damageGrid.contiguousRange(replacedRows);
         if (replacedRange == null) return null;
-        List<StatGrid.StatRow> splitRows = I18n.forGameText(() -> DamageSplitText.rows(spec, mix, shownValues));
+        List<StatGrid.StatRow> splitRows = I18n.forGameText(() -> DamageSplitText.rows(spec, mix, weapon.fireRateMult(), shownValues));
         StatGrid.StatRow fluxTypeRow = I18n.forGameText(() -> DamageSplitText.fluxTypeRow(spec, mix));
         float heightChange = 0f;
         if (damageTypeGrid != null) {

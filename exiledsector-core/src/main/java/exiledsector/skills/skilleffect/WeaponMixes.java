@@ -36,6 +36,18 @@ public final class WeaponMixes {
         return spec.isBeam() ? derived.getEmpPerSecond() : derived.getEmpPerShot();
     }
 
+    public static float fireRateMult(MutableShipStatsAPI shipStats, WeaponSpecAPI spec) {
+        if (shipStats == null || spec.isBeam()) {
+            return 1f;
+        }
+        return switch (spec.getType()) {
+            case BALLISTIC -> shipStats.getBallisticRoFMult().getModifiedValue();
+            case ENERGY -> shipStats.getEnergyRoFMult().getModifiedValue();
+            case MISSILE -> shipStats.getMissileRoFMult().getModifiedValue();
+            default -> 1f;
+        };
+    }
+
     static DamageMix of(WeaponMixContext context, List<WeaponMixSource> domainSources) {
         WeaponSpecAPI spec = context.spec();
         DamageMixPreview preview = new DamageMixPreview(spec.getDamageType(), baseDamage(spec), baseEmp(spec));

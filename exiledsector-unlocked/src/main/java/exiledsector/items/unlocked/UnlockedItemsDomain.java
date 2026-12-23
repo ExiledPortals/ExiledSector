@@ -12,6 +12,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.custody.ShipCustody;
 import exiledsector.items.lpc.UnlockedLpcCombat;
+import exiledsector.items.lpc.UnlockedLpcMixSource;
 import exiledsector.items.weapon.UnlockedWeaponAffinity;
 import exiledsector.items.weapon.UnlockedWeaponCombat;
 import exiledsector.items.weapon.UnlockedWeaponMixSource;
@@ -55,7 +56,7 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
 
     @Override
     public List<WeaponMixSource> weaponMixSources() {
-        return List.of(UnlockedWeaponMixSource.INSTANCE);
+        return List.of(UnlockedWeaponMixSource.INSTANCE, UnlockedLpcMixSource.INSTANCE);
     }
 
     @Override

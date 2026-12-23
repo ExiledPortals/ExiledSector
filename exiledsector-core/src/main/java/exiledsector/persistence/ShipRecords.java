@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
 import exiledsector.VariantTags;
+import exiledsector.compat.WeaponTooltipPreviewCompat;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.skills.ShipSkillData;
 
@@ -34,6 +35,10 @@ public final class ShipRecords {
         ShipSkillData saved = ShipSkillDataManager.find(member.getId());
         if (saved != null) {
             return saved;
+        }
+        ShipSkillData previewed = WeaponTooltipPreviewCompat.refitRecordFor(member);
+        if (previewed != null) {
+            return previewed;
         }
         ShipSkillData tagged = taggedTree(variant);
         return tagged != null && isOutsideFleet(member) ? tagged : EMPTY_RECORDS.computeIfAbsent(member, ignored -> new ShipSkillData());

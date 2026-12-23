@@ -3,6 +3,7 @@ package exiledsector.ui.refit;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +31,14 @@ final class StatGrid {
         }
     }
 
-    record StatRow(String name, String value) {
+    record StatRow(String name, String value, List<Highlight> highlights) {
+
+        StatRow(String name, String value) {
+            this(name, value, List.of());
+        }
+    }
+
+    record Highlight(String text, Color color) {
     }
 
     private final UIComponentAPI grid;
@@ -109,7 +117,7 @@ final class StatGrid {
             Row row = position < oldRows.size() ? oldRows.get(position) : addRow();
             write(row.nameLabel(), newRow.name());
             write(row.valueLabel(), newRow.value());
-            row.valueLabel().setHighlight();
+            highlight(row.valueLabel(), newRow.highlights());
             place(row, firstIndex + position);
         }
         for (int position = newRows.size(); position < oldRows.size(); position++) {
@@ -119,11 +127,11 @@ final class StatGrid {
     }
 
     boolean isAttached() throws Throwable {
-        UIComponentAPI parent = ancestors.get(ancestors.size() - 1);
-        for (Object child : UiReflection.children(parent)) {
-            if (child == grid) return true;
+        for (int level = 0; level < ancestors.size(); level++) {
+            UIComponentAPI child = level + 1 < ancestors.size() ? ancestors.get(level + 1) : grid;
+            if (!UiReflection.children(ancestors.get(level)).contains(child)) return false;
         }
-        return false;
+        return true;
     }
 
     private void shiftRowsAfter(int lastIndex, int indexShift) {
@@ -152,6 +160,13 @@ final class StatGrid {
         if (!text.equals(label.getText())) {
             label.setText(text);
             UiReflection.call(label, AUTO_SIZE);
+        }
+    }
+
+    private static void highlight(LabelAPI label, List<Highlight> highlights) {
+        label.setHighlight(highlights.stream().map(Highlight::text).toArray(String[]::new));
+        if (!highlights.isEmpty()) {
+            label.setHighlightColors(highlights.stream().map(Highlight::color).toArray(Color[]::new));
         }
     }
 

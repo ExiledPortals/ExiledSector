@@ -76,6 +76,18 @@ public final class RefitShipDisplay {
         }
     }
 
+    // java:S1181: UiReflection calls declare Throwable, and a changed refit screen may only cost previews their refit ship's tree
+    @SuppressWarnings("java:S1181")
+    public static FleetMemberAPI shownMember() {
+        try {
+            Object refitTab = currentRefitTab();
+            return refitTab != null && UiReflection.call(refitPanelOf(refitTab), GET_MEMBER) instanceof FleetMemberAPI refitMember ? refitMember : null;
+        } catch (Throwable e) {
+            FAILURES.report("shownMember", "[ExiledSector] Couldn't read the refit screen's ship; weapon previews show it without its skill tree", e);
+            return null;
+        }
+    }
+
     public static Object refitPanelOf(Object refitTab) throws Throwable {
         Object refitPanel = UiReflection.call(refitTab, "getRefitPanel");
         return refitPanel != null ? refitPanel : UiReflection.childWithMethod(refitTab, GET_SHIP_DISPLAY, 0);

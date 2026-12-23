@@ -32,7 +32,34 @@ final class DamageSplitText {
     private static final Pattern SHOT_COUNT = Pattern.compile("x\\d+\\s*$");
     private static final DamageType[] DAMAGE_TYPES = DamageType.values();
 
-    private record Portion(String typeName, float amount) {
+    private record Portion(String typeName, float base, float changed) {
+    }
+
+    private static final class ChangedValueText {
+
+        private final StringBuilder text = new StringBuilder();
+        private final List<StatGrid.Highlight> highlights = new ArrayList<>();
+
+        ChangedValueText value(float base, float changed) {
+            String baseText = amount(base);
+            String changedText = amount(changed);
+            text.append(baseText);
+            if (!changedText.equals(baseText)) {
+                String bracket = "(" + changedText + ")";
+                text.append(' ').append(bracket);
+                highlights.add(new StatGrid.Highlight(bracket, changed > base ? Misc.getPositiveHighlightColor() : Misc.getNegativeHighlightColor()));
+            }
+            return this;
+        }
+
+        ChangedValueText plain(String more) {
+            text.append(more);
+            return this;
+        }
+
+        StatGrid.StatRow row(String name) {
+            return new StatGrid.StatRow(name, text.toString(), List.copyOf(highlights));
+        }
     }
 
     private DamageSplitText() {
@@ -69,17 +96,18 @@ final class DamageSplitText {
         return replaced;
     }
 
-    static List<StatGrid.StatRow> rows(WeaponSpecAPI spec, DamageMix mix, Map<String, String> shownValues) {
+    static List<StatGrid.StatRow> rows(WeaponSpecAPI spec, DamageMix mix, float fireRateMult, Map<String, String> shownValues) {
         List<StatGrid.StatRow> rows = new ArrayList<>();
         WeaponAPI.DerivedWeaponStatsAPI derived = spec.getDerivedStats();
         float baseDamage = WeaponMixes.baseDamage(spec);
+        List<Portion> portions = portions(spec, mix);
         String shownDamage = shownValues.get(DAMAGE_ROW);
         if (numeric(shownDamage)) {
             float shotScale = spec.isBeam() ? derived.getBurstDamage() / baseDamage : 1f;
             String shotCount = shotCountOf(shownDamage);
-            for (Portion portion : portions(spec, mix, shotScale)) {
-                rows.add(new StatGrid.StatRow(Translation.msg("weaponTooltip.typeDamage").arg("type", portion.typeName()).text(),
-                        amount(portion.amount()) + shotCount));
+            for (Portion portion : shownPortions(portions, shotScale)) {
+                ChangedValueText value = new ChangedValueText().value(portion.base() * shotScale, portion.changed() * shotScale).plain(shotCount);
+                rows.add(value.row(Translation.msg("weaponTooltip.typeDamage").arg("type", portion.typeName()).text()));
             }
         }
         boolean sustainedShown = shownValues.containsKey(SUSTAINED_DPS_ROW) || shownValues.containsKey(SHORT_SUSTAINED_DPS_ROW);
@@ -87,10 +115,12 @@ final class DamageSplitText {
             float dpsScale = derived.getDps() / baseDamage;
             float sustainedScale = derived.getSustainedDps() / baseDamage;
             String nameKey = sustainedShown ? "weaponTooltip.typeSustainedDps" : "weaponTooltip.typeDps";
-            for (Portion portion : portions(spec, mix, dpsScale)) {
-                String dps = amount(portion.amount());
-                String value = sustainedShown ? dps + " (" + amount(portion.amount() * sustainedScale / dpsScale) + ")" : dps;
-                rows.add(new StatGrid.StatRow(Translation.msg(nameKey).arg("type", portion.typeName()).text(), value));
+            for (Portion portion : shownPortions(portions, dpsScale)) {
+                ChangedValueText value = new ChangedValueText().value(portion.base() * dpsScale, portion.changed() * dpsScale * fireRateMult);
+                if (sustainedShown) {
+                    value.plain(" (").value(portion.base() * sustainedScale, portion.changed() * sustainedScale * fireRateMult).plain(")");
+                }
+                rows.add(value.row(Translation.msg(nameKey).arg("type", portion.typeName()).text()));
             }
         }
         return rows;
@@ -111,23 +141,21 @@ final class DamageSplitText {
                 .arg("soft", amount(FULL_PERCENT - hardFluxPercent)).text();
     }
 
-    private static List<Portion> portions(WeaponSpecAPI spec, DamageMix mix, float scale) {
+    private static List<Portion> portions(WeaponSpecAPI spec, DamageMix mix) {
         List<Portion> portions = new ArrayList<>(DAMAGE_TYPES.length + 1);
         DamageType weaponType = spec.getDamageType();
-        addPortion(portions, weaponType.getDisplayName(), mix.damage(weaponType) * scale);
+        portions.add(new Portion(weaponType.getDisplayName(), WeaponMixes.baseDamage(spec), mix.damage(weaponType)));
         for (DamageType type : DAMAGE_TYPES) {
             if (type != weaponType) {
-                addPortion(portions, type.getDisplayName(), mix.damage(type) * scale);
+                portions.add(new Portion(type.getDisplayName(), 0f, mix.damage(type)));
             }
         }
-        addPortion(portions, Translation.text("weaponTooltip.emp"), mix.emp() * scale);
+        portions.add(new Portion(Translation.text("weaponTooltip.emp"), WeaponMixes.baseEmp(spec), mix.emp()));
         return portions;
     }
 
-    private static void addPortion(List<Portion> portions, String typeName, float amount) {
-        if (amount >= SMALLEST_SHOWN) {
-            portions.add(new Portion(typeName, amount));
-        }
+    private static List<Portion> shownPortions(List<Portion> portions, float scale) {
+        return portions.stream().filter(portion -> Math.max(portion.base(), portion.changed()) * scale >= SMALLEST_SHOWN).toList();
     }
 
     private static boolean numeric(String shownValue) {

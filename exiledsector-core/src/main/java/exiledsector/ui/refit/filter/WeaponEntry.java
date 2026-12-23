@@ -96,7 +96,7 @@ final class WeaponEntry implements PickerEntry {
     }
 
     float dps() {
-        return spec.getDerivedStats().getSustainedDps() * damageScale() * fireRateMult();
+        return spec.getDerivedStats().getSustainedDps() * damageScale() * WeaponMixes.fireRateMult(context.shipStats(), spec);
     }
 
     float efficiency() {
@@ -112,19 +112,6 @@ final class WeaponEntry implements PickerEntry {
     private float damageScale() {
         float baseDamage = WeaponMixes.baseDamage(spec);
         return baseDamage > 0f ? mix.totalDamage() / baseDamage : 1f;
-    }
-
-    private float fireRateMult() {
-        MutableShipStatsAPI shipStats = context.shipStats();
-        if (shipStats == null || spec.isBeam()) {
-            return 1f;
-        }
-        return switch (spec.getType()) {
-            case BALLISTIC -> shipStats.getBallisticRoFMult().getModifiedValue();
-            case ENERGY -> shipStats.getEnergyRoFMult().getModifiedValue();
-            case MISSILE -> shipStats.getMissileRoFMult().getModifiedValue();
-            default -> 1f;
-        };
     }
 
     private float fluxCostMult() {
