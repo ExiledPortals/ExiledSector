@@ -9,6 +9,8 @@ import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.ship.NpcWeaponShare.FittedWeapon;
 import exiledsector.skills.npc.weapon.NpcSlotArmament;
+import exiledsector.skills.npc.weapon.NpcWeaponRule;
+import exiledsector.skills.npc.weapon.NpcWeaponRules;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -28,7 +30,7 @@ class NpcPlanSlotTest {
 
     @Test
     void aGunshipFocusesOnTheSlotsMainGroupWhateverItsStockGunsAre() {
-        NpcPlanSlot beamAnchor = slot(NpcWeaponFamily.BEAM, Set.of(NpcWeaponFamily.MISSILE));
+        NpcSlotBuild beamAnchor = slot(NpcWeaponFamily.BEAM, Set.of(NpcWeaponFamily.MISSILE));
 
         assertEquals(Set.of(NpcWeaponFamily.BEAM), beamAnchor.focusFamilies(BALLISTIC_GUNSHIP));
         assertEquals(Set.of(NpcWeaponFamily.BEAM, NpcWeaponFamily.STRIKECRAFT), beamAnchor.focusFamilies(BALLISTIC_BATTLECARRIER));
@@ -36,8 +38,8 @@ class NpcPlanSlotTest {
 
     @Test
     void aCarrierSlotKeepsAGunshipsOwnFocusAndABattlecarrierKeepsItsGunsOnlyWhenTheSlotComplementsThem() {
-        NpcPlanSlot carrierWithGuns = slot(NpcWeaponFamily.STRIKECRAFT, Set.of(NpcWeaponFamily.BALLISTIC));
-        NpcPlanSlot carrierWithBeams = slot(NpcWeaponFamily.STRIKECRAFT, Set.of(NpcWeaponFamily.BEAM));
+        NpcSlotBuild carrierWithGuns = slot(NpcWeaponFamily.STRIKECRAFT, Set.of(NpcWeaponFamily.BALLISTIC));
+        NpcSlotBuild carrierWithBeams = slot(NpcWeaponFamily.STRIKECRAFT, Set.of(NpcWeaponFamily.BEAM));
 
         assertEquals(Set.of(NpcWeaponFamily.BALLISTIC), carrierWithGuns.focusFamilies(BALLISTIC_GUNSHIP));
         assertEquals(Set.of(NpcWeaponFamily.STRIKECRAFT, NpcWeaponFamily.BALLISTIC), carrierWithGuns.focusFamilies(BALLISTIC_BATTLECARRIER));
@@ -57,9 +59,25 @@ class NpcPlanSlotTest {
         assertEquals(Set.of(), armament.finisherGroups());
     }
 
-    private static NpcPlanSlot slot(NpcWeaponFamily mainGroup, Set<NpcWeaponFamily> complementGroups) {
-        return new NpcPlanSlot("slot", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), new NpcPlanShare(0.2f, 0.4f, false), mainGroup,
-                complementGroups, NpcPlanRange.LONG, null, null, Set.of(mainGroup), Set.of(), Set.of(), Map.of(), Map.of(), 0f, 0f);
+    @Test
+    void aSlotsAndItsBuildaroundsTreeFocusAndTheSlotsOfficerSkillsAddToItsShipBuildsAndTheBuildaroundWeaponRulesJoinTheArmament() {
+        NpcShipBuild shipBuild = new NpcShipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM, Set.of(),
+                NpcPlanRange.LONG, null, null, Set.of(), Set.of(), Set.of(), Map.of("beam", 2f), Map.of("gunnery_implants", 1f));
+        NpcWeaponRules beamMajority = new NpcWeaponRules(List.of(NpcWeaponRule.parse("beam>=0.5")));
+        NpcPlanSlot slot = new NpcPlanSlot("beam_anchor", new NpcPlanShare(0.2f, 0.4f, false), List.of(shipBuild),
+                Map.of("beam", 1f, "long_range", 1f), Map.of("gunnery_implants", 1f),
+                new NpcBuildaround("gaze", List.of(NpcRequiredNode.always("lions_gaze")), List.of(), null, beamMajority, Map.of(), Map.of("long_range", 1f)));
+        NpcSlotBuild slotBuild = slot.with(shipBuild);
+
+        assertEquals(Map.of("beam", 3f, "long_range", 2f), slotBuild.treeFocus());
+        assertEquals(Map.of("gunnery_implants", 2f), slotBuild.officerSkills());
+        assertEquals(beamMajority, slotBuild.armament().weaponRules());
+    }
+
+    private static NpcSlotBuild slot(NpcWeaponFamily mainGroup, Set<NpcWeaponFamily> complementGroups) {
+        NpcShipBuild shipBuild = NpcTestPlans.shipBuild("build", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), mainGroup, complementGroups,
+                NpcPlanRange.LONG);
+        return NpcTestPlans.slot("slot", new NpcPlanShare(0.2f, 0.4f, false), shipBuild).with(shipBuild);
     }
 
     private static NpcWeaponShare ballisticGuns(int mediums) {

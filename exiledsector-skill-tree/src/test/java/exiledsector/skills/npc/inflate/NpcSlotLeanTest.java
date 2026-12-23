@@ -9,6 +9,8 @@ import exiledsector.skills.npc.plan.NpcPlanHulls;
 import exiledsector.skills.npc.plan.NpcPlanRange;
 import exiledsector.skills.npc.plan.NpcPlanShare;
 import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcShipBuild;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestWeaponSpec;
@@ -27,9 +29,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcSlotLeanTest {
 
-    private static final NpcPlanSlot BEAM_ANCHOR = new NpcPlanSlot("beam_anchor", new NpcPlanHulls(Set.of(), Set.of(), Set.of()),
-            new NpcPlanShare(0.3f, 0.5f, false), NpcWeaponFamily.BEAM, Set.of(NpcWeaponFamily.MISSILE), NpcPlanRange.LONG, null, null,
-            Set.of(NpcWeaponFamily.BEAM), Set.of(), Set.of(), Map.of(), Map.of(), 0f, 0f);
+    private static final NpcShipBuild BEAM_ARTILLERY = new NpcShipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()),
+            NpcWeaponFamily.BEAM, Set.of(NpcWeaponFamily.MISSILE), NpcPlanRange.LONG, null, null, Set.of(NpcWeaponFamily.BEAM), Set.of(), Set.of(),
+            Map.of(), Map.of());
+    private static final NpcSlotBuild BEAM_ANCHOR = new NpcPlanSlot("beam_anchor", new NpcPlanShare(0.3f, 0.5f, false), List.of(BEAM_ARTILLERY),
+            Map.of(), Map.of(), null).with(BEAM_ARTILLERY);
 
     @RegisterExtension
     final TestGame game = new TestGame();

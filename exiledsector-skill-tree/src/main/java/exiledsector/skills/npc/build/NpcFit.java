@@ -88,7 +88,8 @@ final class NpcFit {
         ShipFacts fittedFacts = fittedProfile.facts(fitInstalled::contains, hullId,
                 hullModId -> fitInstalled.contains(hullModId) && hullMods.permanent().contains(hullModId));
         NodeEligibility.Context eligibility = new NodeEligibility.Context(allocatedNodes, shieldType, fittedFacts,
-                context::isLockedWormhole, fittedProfile).withLogistics(NodeEligibility.LogisticsRule.forShip(shipData));
+                context::isLockedWormhole, fittedProfile).withLogistics(context.logisticsRule())
+                .withCampaignTypes(context.requiredTypeIds());
         AllocationCheck.Budget budget = new AllocationCheck.Budget(Integer.MAX_VALUE, freedOp.opCostPerNode(), maxNodes + 1);
         return new NpcFitState(new AllocationCheck(shipData, context.topology(), context.rootId(), budget, eligibility), shieldInvested);
     }

@@ -166,7 +166,7 @@ class NpcVolumeGrantsTest {
 
     @Test
     void aFastHullTakesMobilityGrantsOnlyOnceNoOtherNotableOrWheelNodeFits() {
-        NpcBuildRequest gunShip = request(NpcBuildQuality.ELITE, "heavyac", "heavyac", "heavymauler", "lightneedler");
+        NpcBuildRequest gunShip = request(NpcBuildQuality.UNCAPPED, "heavyac", "heavyac", "heavymauler", "lightneedler");
         boolean slowHullGrantedMobilityEarly = false;
         for (long seed = 0; seed < SEEDS; seed++) {
             List<Boolean> mobilityOrder = pick(SINDRIAN, gunShip, seed).notables().stream().map(grant -> mainlyMobility(grant.nodeId())).toList();
@@ -188,7 +188,7 @@ class NpcVolumeGrantsTest {
 
     @Test
     void aSindrianShipWithoutBeamsIsNeverGrantedLionsGaze() {
-        NpcBuildRequest gunShip = request(NpcBuildQuality.ELITE, "heavyac", "heavyac", "heavymauler", "lightneedler");
+        NpcBuildRequest gunShip = request(NpcBuildQuality.UNCAPPED, "heavyac", "heavyac", "heavymauler", "lightneedler");
 
         for (long seed = 0; seed < SEEDS; seed++) {
             assertTrue(pick(SINDRIAN, gunShip, seed).notables().stream().noneMatch(grant -> grant.nodeId().equals("lions_gaze_1")));
@@ -201,13 +201,13 @@ class NpcVolumeGrantsTest {
         NpcBuildRequest pulseShip = request(NpcBuildQuality.FACTION, "pulselaser", "pulselaser", "irpulse", "irpulse");
 
         assertEquals("ion_cascade_1", bestNotable(TRI_TACHYON, ionShip),
-                String.valueOf(pick(TRI_TACHYON, request(NpcBuildQuality.ELITE, "ioncannon", "ioncannon", "ionbeam", "ionbeam"), 1L)));
+                String.valueOf(pick(TRI_TACHYON, request(NpcBuildQuality.UNCAPPED, "ioncannon", "ioncannon", "ionbeam", "ionbeam"), 1L)));
         assertNotEquals("ion_cascade_1", bestNotable(TRI_TACHYON, pulseShip), String.valueOf(pick(TRI_TACHYON, pulseShip, 1L)));
     }
 
     @Test
     void aTriTachyonShipFiringHighExplosiveWithoutEmpIsNeverGrantedIonCascade() {
-        NpcBuildRequest blasterShip = request(NpcBuildQuality.ELITE, "amblaster", "amblaster", "heavymauler", "heavymauler");
+        NpcBuildRequest blasterShip = request(NpcBuildQuality.UNCAPPED, "amblaster", "amblaster", "heavymauler", "heavymauler");
 
         for (long seed = 0; seed < SEEDS; seed++) {
             NpcVolumeGrants.Picks picks = pick(TRI_TACHYON, blasterShip, seed);
@@ -243,21 +243,21 @@ class NpcVolumeGrantsTest {
         }
         assertEquals(new NpcVolumeGrants.Offer(1, 2), NpcVolumeGrants.offerFor(NpcBuildQuality.LOW, FULL_LEVEL));
         assertEquals(new NpcVolumeGrants.Offer(2, 3), NpcVolumeGrants.offerFor(NpcBuildQuality.FACTION, FULL_LEVEL));
-        assertEquals(new NpcVolumeGrants.Offer(5, 6), NpcVolumeGrants.offerFor(NpcBuildQuality.ELITE, FULL_LEVEL));
+        assertEquals(new NpcVolumeGrants.Offer(5, 6), NpcVolumeGrants.offerFor(NpcBuildQuality.UNCAPPED, FULL_LEVEL));
     }
 
     @Test
     void eliteFleetsRampFromTheFactionCountsAtLowLevelUpToTheFullOfferAtTheLevelCap() {
-        assertEquals(new NpcVolumeGrants.Offer(2, 3), NpcVolumeGrants.offerFor(NpcBuildQuality.ELITE, 0f));
-        assertEquals(new NpcVolumeGrants.Offer(4, 5), NpcVolumeGrants.offerFor(NpcBuildQuality.ELITE, 0.6f));
-        assertEquals(new NpcVolumeGrants.Offer(5, 6), NpcVolumeGrants.offerFor(NpcBuildQuality.ELITE, FULL_LEVEL));
+        assertEquals(new NpcVolumeGrants.Offer(2, 3), NpcVolumeGrants.offerFor(NpcBuildQuality.UNCAPPED, 0f));
+        assertEquals(new NpcVolumeGrants.Offer(4, 5), NpcVolumeGrants.offerFor(NpcBuildQuality.UNCAPPED, 0.6f));
+        assertEquals(new NpcVolumeGrants.Offer(5, 6), NpcVolumeGrants.offerFor(NpcBuildQuality.UNCAPPED, FULL_LEVEL));
         assertEquals(new NpcVolumeGrants.Offer(1, 2), NpcVolumeGrants.offerFor(NpcBuildQuality.LOW, 0f));
         assertEquals(new NpcVolumeGrants.Offer(2, 3), NpcVolumeGrants.offerFor(NpcBuildQuality.FACTION, 0f));
     }
 
     @Test
     void smallNodesFillTheFirstNotablesWheelBeforeTheNext() {
-        NpcVolumeGrants.Picks picks = pick(PERSEAN, request(NpcBuildQuality.ELITE, "pulselaser", "pulselaser", "gravitonbeam", "heavyac"), 3L);
+        NpcVolumeGrants.Picks picks = pick(PERSEAN, request(NpcBuildQuality.UNCAPPED, "pulselaser", "pulselaser", "gravitonbeam", "heavyac"), 3L);
         List<String> wheelOrder = picks.smallNodes().stream().map(NpcVolumeGrants.Grant::wheelOf).toList();
         List<String> notableOrder = picks.notables().stream().map(NpcVolumeGrants.Grant::nodeId).toList();
 
@@ -274,13 +274,13 @@ class NpcVolumeGrantsTest {
         assertEquals("hegemony", NpcVolumeGrants.volumeOf("hegemony"));
         assertNull(NpcVolumeGrants.volumeOf("independent"));
         assertNull(NpcVolumeGrants.volumeOf(null));
-        assertEquals(List.of(), NpcVolumeGrants.pick(null, request(NpcBuildQuality.ELITE, "pulselaser"), FULL_LEVEL, new Random(1L)).nodeIds());
-        assertEquals(List.of(), NpcVolumeGrants.pick("core", request(NpcBuildQuality.ELITE, "pulselaser"), FULL_LEVEL, new Random(1L)).nodeIds());
+        assertEquals(List.of(), NpcVolumeGrants.pick(null, request(NpcBuildQuality.UNCAPPED, "pulselaser"), FULL_LEVEL, new Random(1L)).nodeIds());
+        assertEquals(List.of(), NpcVolumeGrants.pick("core", request(NpcBuildQuality.UNCAPPED, "pulselaser"), FULL_LEVEL, new Random(1L)).nodeIds());
     }
 
     @Test
     void theSameSeedGrantsTheSameNodes() {
-        NpcBuildRequest ship = request(NpcBuildQuality.ELITE, "pulselaser", "pulselaser", "ionbeam", "gravitonbeam");
+        NpcBuildRequest ship = request(NpcBuildQuality.UNCAPPED, "pulselaser", "pulselaser", "ionbeam", "gravitonbeam");
         Set<List<String>> grantsBySeed = new HashSet<>();
 
         for (long seed = 0; seed < SEEDS; seed++) {
@@ -300,7 +300,7 @@ class NpcVolumeGrantsTest {
 
     @Test
     void aChartGrantThatDropsTheShieldKeepsShieldNotablesFromBeingGranted() {
-        NpcBuildRequest gunShip = request(NpcBuildQuality.ELITE, "heavyac", "heavyac", "heavymauler", "lightneedler");
+        NpcBuildRequest gunShip = request(NpcBuildQuality.UNCAPPED, "heavyac", "heavyac", "heavymauler", "lightneedler");
         NpcBuildRequest shuntedGunShip = gunShip.withMoreGrants(List.of("shield_shunt_1"));
 
         assertTrue(pick(SINDRIAN, gunShip, 1L).nodeIds().contains("sindrian_shielding_1"), String.valueOf(pick(SINDRIAN, gunShip, 1L)));
@@ -312,7 +312,7 @@ class NpcVolumeGrantsTest {
     @Test
     void omegaNodesAreGrantedOnlyOnceTheOmegaGateIsOpen() throws Exception {
         NodeGates.register(ProjectFiles.readJson(ProjectFiles.gameFile(NodeGates.DATA_PATH)));
-        NpcBuildRequest energyShip = request(NpcBuildQuality.ELITE, "pulselaser", "pulselaser", "gravitonbeam", "irpulse");
+        NpcBuildRequest energyShip = request(NpcBuildQuality.UNCAPPED, "pulselaser", "pulselaser", "gravitonbeam", "irpulse");
 
         assertEquals(List.of(), pick(OMEGA, energyShip, 1L).nodeIds());
         game.sector().getPlayerMemoryWithoutUpdate().set(FOUND_OMEGA_KEY, true);

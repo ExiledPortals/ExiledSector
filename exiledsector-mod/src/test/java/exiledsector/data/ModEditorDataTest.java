@@ -61,17 +61,20 @@ class ModEditorDataTest {
     private static final String MODSPEC_CACHES = "exiledsector/items/subroutine/ModspecCaches.java";
     private static final String UNIQUE_SUBROUTINE_RADII = "exiledsector/items/subroutine/UniqueSubroutineRadii.java";
     private static final String NPC_BUILD_PLANS = "exiledsector/skills/npc/plan/NpcBuildPlans.java";
+    private static final String NPC_ELITE_PLANS = "exiledsector/skills/npc/elitefleet/NpcElitePlans.java";
+    private static final String NPC_SHIP_BUILDS = "exiledsector/skills/npc/plan/NpcShipBuilds.java";
+    private static final String NPC_BUILDAROUNDS = "exiledsector/skills/npc/plan/NpcBuildarounds.java";
 
     private static final List<String> LOADERS = List.of(TYPE_LOADER, TREE_LOADER, TREE_LAYOUT_READER, DECORATION_LOADER, ATLAS_TREE_DATA, ITEM_DEFINITIONS, ITEM_DEFINITION, SUBROUTINE_DEFINITIONS,
             SECTION_ITEM, HULL_ITEM_IMPLICITS, ITEM_MODIFIERS, STAR_CHART_DEFINITIONS, STAR_CHART_IMPLICITS, STAR_CHART_ITEMS,
             WORMHOLE_ANCHOR_DEFINITIONS, DOCTRINE_ARCHIVES, MODSPEC_CACHES, UNIQUE_SUBROUTINE_RADII, SUBROUTINE_IMPLICITS,
-            CORRUPTION_IMPLICIT_POOL, NPC_BUILD_PLANS);
+            CORRUPTION_IMPLICIT_POOL, NPC_BUILD_PLANS, NPC_ELITE_PLANS, NPC_SHIP_BUILDS, NPC_BUILDAROUNDS);
 
     private static final List<String> EDITED_DATA_PATHS = List.of("data/skilltrees/skill_types.json", "data/skilltrees/ship_skill_tree.json", "data/skilltrees/atlas_tree",
             "data/config/exiledSector/item_modifiers", "data/config/exiledSector/hull_item", "data/config/exiledSector/subroutines",
             "data/config/exiledSector/star_charts", "data/config/exiledSector/star_chart_modifiers", "data/config/exiledSector/star_chart_implicits",
             "data/config/exiledSector/wormhole_anchors", "data/config/exiledSector/doctrine_archives", "data/config/exiledSector/subroutine_corruption_implicits",
-            "data/config/exiledSector/npc_build_plans");
+            "data/config/exiledSector/npc_build_plans", "data/config/exiledSector/npc_ship_builds", "data/config/exiledSector/npc_buildarounds");
 
     private record EditorSource(String file, String symbol) {
         String label() {
@@ -173,8 +176,14 @@ class ModEditorDataTest {
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS")), true),
             new Pin("subroutines.csv unique radius column", UNIQUE_SUBROUTINE_RADII, List.of("parseTable"),
                     List.of(new EditorSource(ITEM_DEFINITIONS_MODEL, "SUBROUTINE_COLUMNS")), true),
-            new Pin("npc_build_plans.csv columns", NPC_BUILD_PLANS, List.of("parseSlot", "treeFocus"),
-                    List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "PLAN_COLUMNS")), true));
+            new Pin("npc_build_plans.csv columns", NPC_BUILD_PLANS, List.of("parseSlot"),
+                    List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "PLAN_COLUMNS")), true),
+            new Pin("npc_elite_plans.csv columns", NPC_ELITE_PLANS, List.of("parseTable", "weaponWeights", "treeFocus"),
+                    List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "ELITE_PLAN_COLUMNS")), true),
+            new Pin("npc_ship_builds.csv columns", NPC_SHIP_BUILDS, List.of("parseBuild"),
+                    List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "SHIP_BUILD_COLUMNS")), true),
+            new Pin("npc_buildarounds.csv columns", NPC_BUILDAROUNDS, List.of("parseBuildaround"),
+                    List.of(new EditorSource(NPC_BUILD_PLANS_MODEL, "BUILDAROUND_COLUMNS")), true));
 
     private static final String JAVA_KEY_READ_PREFIX = "(?:\\.\\s*(?:opt|get|has|isNull)[A-Za-z]*\\s*\\(\\s*"
             + "|\\bModCsv\\.(?:text|isTrue)\\s*\\([^,()\"]*,\\s*|\\bModCsv\\.(?:load|rows(?:OrEmpty)?)\\s*\\(\\s*|\\bcsv\\.(?:integer|number|flag|fraction|weights)\\s*\\([^,()\"]*,\\s*"

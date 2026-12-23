@@ -7,6 +7,8 @@ import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponAxis;
+import exiledsector.skills.npc.weapon.NpcWeaponRule;
+import exiledsector.skills.npc.weapon.NpcWeaponRules;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -43,11 +45,39 @@ final class NpcArmamentRepair {
     }
 
     Set<NpcArmamentRules.Rule> repair() {
+        repairBuildaround();
         repairSlotGroups();
         repairSpread();
         repairMix();
         repairFocus();
         return rules.broken(NpcArmamentRules.fittedWeapons(variant));
+    }
+
+    private void repairBuildaround() {
+        NpcWeaponRules weaponRules = rules.weaponRules();
+        for (NpcWeaponRule rule : weaponRules.rules()) {
+            for (int attempt = 0; attempt < units.size() && !rule.metBy(NpcArmamentRules.fittedWeapons(variant)); attempt++) {
+                if (!moveTowards(rule, weaponRules)) {
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean moveTowards(NpcWeaponRule rule, NpcWeaponRules weaponRules) {
+        List<WeaponSpecAPI> offered = offeredFor(null, rule::favours);
+        List<NpcFluxUnit> breaking = unitsByLeastValue(unit -> unit.weapons(variant).stream().noneMatch(rule::favours));
+        for (NpcFluxUnit unit : breaking) {
+            List<WeaponSpecAPI> fitting = offered.stream().filter(weapon -> fitsEverySlot(unit, weapon)).toList();
+            if (replaceWithFirst(unit, fitting, (before, after) -> weaponRules.shortfall(after) < weaponRules.shortfall(before) - OP_ROUNDING)) {
+                return true;
+            }
+        }
+        if (rule.minimum() || breaking.isEmpty()) {
+            return false;
+        }
+        breaking.get(0).slotIds().forEach(variant::clearSlot);
+        return true;
     }
 
     private void repairSlotGroups() {

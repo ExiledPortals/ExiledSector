@@ -94,9 +94,9 @@ public final class EditorDescriber {
         if (sampleFleetRequest != null) {
             return afterSkillDataReload(sampleFleets.fleet(sampleFleetRequest));
         }
-        JSONObject slotExamplesRequest = request.optJSONObject(EditorSampleFleets.SLOT_EXAMPLES_REQUEST_KEY);
-        if (slotExamplesRequest != null) {
-            return afterSkillDataReload(sampleFleets.slotExamples(slotExamplesRequest));
+        JSONObject slotHullsRequest = request.optJSONObject(EditorSampleFleets.SLOT_HULLS_REQUEST_KEY);
+        if (slotHullsRequest != null) {
+            return afterSkillDataReload(sampleFleets.slotHulls(slotHullsRequest));
         }
         JSONObject sampleContentRequest = request.optJSONObject(EditorSampleFleets.CONTENT_REQUEST_KEY);
         if (sampleContentRequest != null) {

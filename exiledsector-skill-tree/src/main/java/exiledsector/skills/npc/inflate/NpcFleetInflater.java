@@ -35,6 +35,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
     private transient FleetMemberAPI paletteMember;
     private transient List<AvailableWeapon> orderedPalette;
     private transient NpcKindredPalette kindredPalette;
+    private transient NpcPlanWeapons planWeapons;
 
     public NpcFleetInflater(DefaultFleetInflaterParams params) {
         super(params);
@@ -84,9 +85,13 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             }
         }
         if (fitsThroughWeaponStep(fleet)) {
-            Set<String> knownIds = new TreeSet<>(knownWeaponIds);
-            NpcWeaponStep.start(fleet).kindredPalette(faction, getQuality(), p).all().stream()
-                    .filter(kindred -> !knownIds.contains(kindred.getWeaponId())).forEach(known::add);
+            Set<String> listedIds = new TreeSet<>(knownWeaponIds);
+            NpcWeaponStep weaponStep = NpcWeaponStep.start(fleet);
+            NpcPlanWeapons fleetPlanWeapons = weaponStep.planWeapons(faction, getQuality(), p);
+            known.removeIf(weapon -> fleetPlanWeapons.keepsOut(weapon.getWeaponId()));
+            weaponStep.kindredPalette(faction, getQuality(), p).all().stream()
+                    .filter(kindred -> listedIds.add(kindred.getWeaponId())).forEach(known::add);
+            fleetPlanWeapons.added().stream().filter(planned -> listedIds.add(planned.getWeaponId())).forEach(known::add);
         }
         return known;
     }
@@ -195,7 +200,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         if (palette != unorderedPalette || currMember != paletteMember) {
             unorderedPalette = palette;
             paletteMember = currMember;
-            orderedPalette = NpcWeaponPalette.ordered(kindredPalette().addTo(palette, currMember), currentShipFit().paletteBiases());
+            orderedPalette = NpcWeaponPalette.ordered(planWeapons().applyTo(kindredPalette().addTo(palette, currMember)), currentShipFit().paletteBiases());
             weaponStep.offerPalette(currMember, orderedPalette);
         }
         return orderedPalette;
@@ -266,6 +271,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
         paletteMember = null;
         orderedPalette = null;
         kindredPalette = null;
+        planWeapons = null;
     }
 
     private NpcKindredPalette kindredPalette() {
@@ -273,6 +279,13 @@ public class NpcFleetInflater extends DefaultFleetInflater {
             kindredPalette = weaponStep.kindredPalette(faction, getQuality(), p);
         }
         return kindredPalette;
+    }
+
+    private NpcPlanWeapons planWeapons() {
+        if (planWeapons == null) {
+            planWeapons = weaponStep.planWeapons(faction, getQuality(), p);
+        }
+        return planWeapons;
     }
 
     private boolean isFittingMainHull() {

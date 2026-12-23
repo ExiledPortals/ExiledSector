@@ -26,15 +26,14 @@ import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.plan.NpcFleetPlan;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
-import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.splash.NpcSplashRates;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.tags.ShipProfile;
 
@@ -56,7 +55,6 @@ final class NpcWeaponStep {
     static final String SYMMETRY_SEED = "symmetry";
     static final String CONVERTED_HANGAR_SEED = "converted hangar";
     static final String CONVERTED_HANGAR_WING_SEED = "converted hangar wing";
-    static final String SLOT_SAFETY_OVERRIDES_SEED = "slot safety overrides";
     static final int AVAILABLE_COUNT = 1000;
 
     private final CampaignFleetAPI fleet;
@@ -70,7 +68,7 @@ final class NpcWeaponStep {
     private NpcFleetPlan fleetPlan;
 
     record ShipFit(FleetMemberAPI member, ShipVariantAPI template, NpcTemplateHullMods offeredHullMods, List<NpcPaletteBias> paletteBiases,
-                   NpcBurstLean burstLean, boolean asymmetric, boolean convertedHangar, String planId, NpcPlanSlot slot,
+                   NpcBurstLean burstLean, boolean asymmetric, boolean convertedHangar, String planId, NpcSlotBuild slot,
                    boolean slotSafetyOverrides) {
 
         ShipFit {
@@ -103,7 +101,7 @@ final class NpcWeaponStep {
         NpcFleetDoctrine doctrine = NpcFleetLeveller.doctrineOf(fleet);
         NpcBuildQuality buildQuality = NpcFleetLeveller.buildQualityOf(fleet);
         String factionId = FleetFactions.realFactionIdOf(fleet);
-        float strikecraftLean = NpcConvertedHangar.strikecraftLean(NpcFocus.ofFaction(factionId), NpcFleetThemeRecord.treeFocusOf(fleetMemory));
+        float strikecraftLean = NpcConvertedHangar.strikecraftLean(NpcFocus.ofFaction(factionId), NpcElitePlanRecord.treeFocusOf(fleetMemory));
         return new NpcWeaponStep(fleet, doctrine, NpcSymmetry.fleetAllowsAsymmetry(factionId, fleetType), buildQuality, strikecraftLean);
     }
 
@@ -125,8 +123,15 @@ final class NpcWeaponStep {
     }
 
     NpcKindredPalette kindredPalette(FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
-        boolean splashesForbidden = NpcSplashRates.forbids(NpcShipSplashes.fleetToSplash(fleet, buildQuality, fleetQuality, params));
-        return NpcKindredPalette.of(fleet, paletteFaction, params, splashesForbidden);
+        return NpcKindredPalette.of(fleet, paletteFaction, params, splashesForbidden(fleetQuality, params));
+    }
+
+    NpcPlanWeapons planWeapons(FactionAPI paletteFaction, float fleetQuality, DefaultFleetInflaterParams params) {
+        return NpcPlanWeapons.of(NpcElitePlanRecord.planOf(fleet), paletteFaction, params, splashesForbidden(fleetQuality, params));
+    }
+
+    private boolean splashesForbidden(float fleetQuality, DefaultFleetInflaterParams params) {
+        return NpcSplashRates.forbids(NpcShipSplashes.fleetToSplash(fleet, buildQuality, fleetQuality, params));
     }
 
     void fitConvertedHangar(FleetMemberAPI member, ShipVariantAPI variant, List<AvailableFighter> fleetFighters, FactionAPI paletteFaction) {
@@ -163,6 +168,7 @@ final class NpcWeaponStep {
             NpcTemplateHullMods.restorePermanent(fitted, shipFit.template());
             NpcSymmetry.mirrorShip(fitted, shipFit.template(), shipFit.asymmetric(), ordnance);
             Set<String> swappedSlotIds = NpcSlotSwap.applyAll(ordnance, fitted, NpcFleetAudits.swapsOf(fleetMemory, shipFit.member()));
+            NpcRequiredWings.install(ordnance, fitted, shipFit.slot() == null ? List.of() : shipFit.slot().requiredWingIds());
             NpcFluxFit fluxFit = NpcFluxFit.of(fitted, palettesByMember.remove(shipFit.member()), shipFit.asymmetric(), ordnance, buildQuality, swappedSlotIds);
             NpcFluxBalance.enforceArmamentRules(shipFit.member(), fluxFit, jobOf(shipFit.member()), focusFamiliesOf(shipFit));
             NpcFluxBalance.afterFit(shipFit.member(), fluxFit);
@@ -171,7 +177,7 @@ final class NpcWeaponStep {
 
     private ShipFit planFit(FleetMemberAPI member) {
         ShipVariantAPI template = NpcTemplateHullMods.templateOf(member);
-        NpcPlanSlot slot = fleetPlan().slotFor(member);
+        NpcSlotBuild slot = fleetPlan().slotFor(member);
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         if (slot != null) {
             takeSlotRoleAndJob(fleetMemory, member, slot);
@@ -180,18 +186,19 @@ final class NpcWeaponStep {
                 NpcFleetLeveller.shipRandom(fleet, member, FIT_ROLE_SEED));
         String jobId = NpcShipJobs.jobFor(fleet, member, doctrine);
         boolean asymmetric = NpcSymmetry.shipIsAsymmetric(fleetAllowsAsymmetry, NpcFleetLeveller.shipRandom(fleet, member, SYMMETRY_SEED));
-        boolean slotSafetyOverrides = slot != null && rollsSlotSafetyOverrides(member, slot);
+        boolean slotSafetyOverrides = slot != null && slot.requires(NpcSafetyOverrides.TYPE_ID, member.getHullSpec())
+                && safetyOverridesPossible(member);
         Random convertedHangarRandom = NpcFleetLeveller.shipRandom(fleet, member, CONVERTED_HANGAR_SEED);
         boolean convertedHangar = slot == null ? NpcConvertedHangar.rolls(member, template, strikecraftLean, convertedHangarRandom)
-                : !slotSafetyOverrides && NpcConvertedHangar.rollsAt(slot.convertedHangarChance(), member, template, convertedHangarRandom);
-        NpcPaletteBiases.ShipToFit shipToFit = new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcFleetThemeRecord.themeOf(fleet),
+                : slot.requires(NpcConvertedHangar.TYPE_ID, member.getHullSpec()) && NpcConvertedHangar.possibleOn(member, template);
+        NpcPaletteBiases.ShipToFit shipToFit = new NpcPaletteBiases.ShipToFit(member, template, jobId, buildQuality, NpcElitePlanRecord.planOf(fleet),
                 slot, slotSafetyOverrides);
         return new ShipFit(member, template, NpcTemplateHullMods.of(template), NpcPaletteBiases.forShip(shipToFit),
                 NpcBurstLean.forShip(member, jobId, slot == null ? null : slot.spikeGroups()), asymmetric, convertedHangar,
                 slot == null ? null : fleetPlan().planIdFor(member), slot, slotSafetyOverrides);
     }
 
-    private static void takeSlotRoleAndJob(MemoryAPI fleetMemory, FleetMemberAPI member, NpcPlanSlot slot) {
+    private static void takeSlotRoleAndJob(MemoryAPI fleetMemory, FleetMemberAPI member, NpcSlotBuild slot) {
         if (slot.roleId() != null && NpcFitRoles.stored(fleetMemory, member) == null) {
             NpcFitRoles.store(fleetMemory, member, slot.roleId());
         }
@@ -200,12 +207,9 @@ final class NpcWeaponStep {
         }
     }
 
-    private boolean rollsSlotSafetyOverrides(FleetMemberAPI member, NpcPlanSlot slot) {
+    private static boolean safetyOverridesPossible(FleetMemberAPI member) {
         ShipProfile profile = ShipProfile.of(member);
-        boolean possible = member.getHullSpec() != null && NpcSafetyOverrides.possibleOn(profile, NpcHullFrame.of(member, profile))
-                && NpcSafetyOverrides.roleAllows(NpcRoles.byId(slot.roleId()));
-        return possible && slot.safetyOverridesChance() > 0f
-                && NpcFleetLeveller.shipRandom(fleet, member, SLOT_SAFETY_OVERRIDES_SEED).nextFloat() < slot.safetyOverridesChance();
+        return member.getHullSpec() != null && NpcSafetyOverrides.possibleOn(profile, NpcHullFrame.of(member, profile));
     }
 
     private NpcFleetPlan fleetPlan() {
@@ -225,7 +229,7 @@ final class NpcWeaponStep {
         for (ShipFit shipFit : fitsByMember.values()) {
             ShipVariantAPI fitted = shipFit.member().getVariant();
             if (fittedMembers.contains(shipFit.member()) && shipFit.slot() != null && fitted != null) {
-                NpcShipSlot.store(fitted, shipFit.planId(), shipFit.slot().id());
+                NpcShipSlot.store(fitted, shipFit.planId(), shipFit.slot());
             }
         }
     }

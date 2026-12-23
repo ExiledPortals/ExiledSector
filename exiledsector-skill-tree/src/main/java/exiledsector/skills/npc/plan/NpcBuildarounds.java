@@ -1,0 +1,111 @@
+package exiledsector.skills.npc.plan;
+
+import com.fs.starfarer.api.impl.campaign.ids.Personalities;
+import exiledsector.ModCsv;
+import exiledsector.data.CsvRows;
+import exiledsector.data.CsvTable;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.weapon.NpcWeaponProperty;
+import exiledsector.skills.npc.weapon.NpcWeaponRule;
+import exiledsector.skills.npc.weapon.NpcWeaponRules;
+import org.apache.log4j.Logger;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public final class NpcBuildarounds {
+
+    public static final String DATA_PATH = "data/config/exiledSector/npc_buildarounds.csv";
+    public static final String BUILDAROUND_COLUMN = "buildaround";
+    static final String NODES_COLUMN = "nodes";
+    static final String WINGS_COLUMN = "wings";
+    static final String PERSONALITY_COLUMN = "personality";
+    static final String WEAPONS_COLUMN = "weapons";
+    static final String LEAN_COLUMN = "lean";
+    static final String TREE_FOCUS_COLUMN = "tree_focus";
+    static final Set<String> PERSONALITY_IDS = Set.of(Personalities.TIMID, Personalities.CAUTIOUS, Personalities.STEADY, Personalities.AGGRESSIVE,
+            Personalities.RECKLESS);
+    private static final Logger LOG = Logger.getLogger(NpcBuildarounds.class);
+    private static final CsvTable<Map<String, NpcBuildaround>> BUILDAROUNDS = new CsvTable<>(DATA_PATH, BUILDAROUND_COLUMN, LOG, Map.of(),
+            NpcBuildarounds::parseTable);
+
+    private NpcBuildarounds() {
+    }
+
+    public static void load() {
+        BUILDAROUNDS.load();
+    }
+
+    public static List<String> register(JSONArray rows) throws JSONException {
+        return BUILDAROUNDS.register(rows);
+    }
+
+    public static NpcBuildaround byId(String buildaroundId) {
+        return buildaroundId == null ? null : BUILDAROUNDS.get().get(buildaroundId);
+    }
+
+    public static List<NpcBuildaround> all() {
+        return List.copyOf(BUILDAROUNDS.get().values());
+    }
+
+    private static Map<String, NpcBuildaround> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
+        Map<String, NpcBuildaround> buildaroundsById = new LinkedHashMap<>();
+        CsvRows.forEachIdRow(rows, BUILDAROUND_COLUMN, (buildaroundId, row) -> {
+            NpcBuildaround buildaround = parseBuildaround(csv, buildaroundId, row);
+            if (buildaround == null) {
+                return;
+            }
+            if (buildaroundsById.containsKey(buildaroundId)) {
+                csv.skipRow(buildaroundId, "another buildaround has this id");
+            } else {
+                buildaroundsById.put(buildaroundId, buildaround);
+            }
+        });
+        return Map.copyOf(buildaroundsById);
+    }
+
+    private static NpcBuildaround parseBuildaround(CsvRows csv, String buildaroundId, JSONObject row) {
+        List<NpcRequiredNode> nodes = new ArrayList<>();
+        for (String nodeText : CsvRows.entries(ModCsv.text(row, NODES_COLUMN))) {
+            NpcRequiredNode node = NpcRequiredNode.parse(nodeText);
+            if (node == null) {
+                csv.problem(buildaroundId, NODES_COLUMN, nodeText + " (needs a node type, optionally followed in brackets by the hull sizes"
+                        + " that take it, if eligible when only hulls able to take it need it, and integrated when it must be integrated, such as"
+                        + " rift_harmonics (integrated) or escort_package (if eligible))");
+            } else if (nodes.stream().noneMatch(listed -> listed.typeId().equals(node.typeId()))) {
+                nodes.add(node);
+            }
+        }
+        if (nodes.isEmpty()) {
+            csv.skipRow(buildaroundId, "it names no node type");
+            return null;
+        }
+        String personalityId = ModCsv.text(row, PERSONALITY_COLUMN).trim();
+        if (!personalityId.isEmpty() && !PERSONALITY_IDS.contains(personalityId)) {
+            csv.problem(buildaroundId, PERSONALITY_COLUMN, personalityId + " (needs one of " + String.join(", ", PERSONALITY_IDS.stream().sorted().toList())
+                    + ")");
+            personalityId = "";
+        }
+        List<NpcWeaponRule> weaponRules = new ArrayList<>();
+        for (String ruleText : CsvRows.entries(ModCsv.text(row, WEAPONS_COLUMN))) {
+            NpcWeaponRule rule = NpcWeaponRule.parse(ruleText);
+            if (rule == null) {
+                csv.problem(buildaroundId, WEAPONS_COLUMN, ruleText + " (needs property>=share or property<=share with a share from 0 to 1,"
+                        + " property one of " + String.join(", ", NpcWeaponProperty.ids()) + ", joined with + when a weapon must match all of them"
+                        + " and grouped as (a|b) when any one will do)");
+            } else {
+                weaponRules.add(rule);
+            }
+        }
+        List<String> wingIds = CsvRows.entries(ModCsv.text(row, WINGS_COLUMN)).stream().distinct().toList();
+        return new NpcBuildaround(buildaroundId, nodes, wingIds, personalityId.isEmpty() ? null : personalityId, new NpcWeaponRules(weaponRules),
+                csv.weights(row, LEAN_COLUMN, buildaroundId, Set.copyOf(NpcElitePlan.WEAPON_BIAS_TAGS)),
+                NpcShipBuilds.treeFocus(csv, row, buildaroundId, TREE_FOCUS_COLUMN));
+    }
+}

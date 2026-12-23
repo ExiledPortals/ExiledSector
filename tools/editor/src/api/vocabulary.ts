@@ -27,10 +27,9 @@ export interface NpcPlanVocabulary {
   hullFacts: string[];
   notFactPrefix: string;
   restShare: string;
-  defaultPlanSuffix: string;
   npcTags: string[];
   officerSkills: string[];
-  themeNames: Record<string, string>;
+  elitePlanNames: Record<string, string>;
 }
 
 const DEFAULT_NPC_PLAN_VOCABULARY: NpcPlanVocabulary = {
@@ -40,10 +39,9 @@ const DEFAULT_NPC_PLAN_VOCABULARY: NpcPlanVocabulary = {
   hullFacts: [],
   notFactPrefix: 'no_',
   restShare: 'rest',
-  defaultPlanSuffix: '_default',
   npcTags: [],
   officerSkills: [],
-  themeNames: {},
+  elitePlanNames: {},
 };
 
 export type ThemeTagScope = 'ship' | 'star_chart';
@@ -137,7 +135,7 @@ function npcPlanVocabularyOf(npcPlans: NpcPlanVocabulary): NpcPlanVocabulary {
     hullFacts: npcPlans.hullFacts.slice(),
     npcTags: npcPlans.npcTags.slice(),
     officerSkills: npcPlans.officerSkills.slice(),
-    themeNames: { ...npcPlans.themeNames },
+    elitePlanNames: { ...npcPlans.elitePlanNames },
   };
 }
 

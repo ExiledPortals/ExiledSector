@@ -1,5 +1,5 @@
 import { SERVER_HINT } from '../../../api/client.ts';
-import type { BuildPlan } from './plans.ts';
+import { slotBuildIds, type BuildPlan, type PlanSlot, type ShipBuild } from './plans.ts';
 
 export interface HullSlotCount {
   type: string;
@@ -35,14 +35,15 @@ export interface WingFacts {
   range: number;
 }
 
-export interface SlotFacts {
+export interface BuildFacts {
   hulls: string[];
   groups: Record<string, string[]>;
 }
 
 export interface PlanFacts {
   knownHulls: string[];
-  slots: Record<string, SlotFacts>;
+  unknownWeapons?: string[];
+  builds: Record<string, BuildFacts>;
 }
 
 export interface BuildPlanFacts {
@@ -57,22 +58,52 @@ export interface BuildPlanFacts {
 
 export type BuildPlanFactsResult = { facts: BuildPlanFacts } | { note: string; pending: boolean };
 
+export interface BuildFactsRequest {
+  id: string;
+  hulls: string;
+  main: string;
+  complement: string;
+}
+
 export interface PlanFactsRequest {
   id: string;
   factions: string[];
-  slots: { id: string; hulls: string; main: string; complement: string }[];
+  weapons: string[];
+  builds: BuildFactsRequest[];
 }
 
-export function planFactsRequests(plans: readonly BuildPlan[], factionsOf: (planId: string) => string[]): PlanFactsRequest[] {
+export function slotBuilds(slot: PlanSlot, shipBuilds: ReadonlyMap<string, ShipBuild>): ShipBuild[] {
+  return [...new Set(slotBuildIds(slot))].flatMap((buildId) => {
+    const build = shipBuilds.get(buildId);
+    return build ? [build] : [];
+  });
+}
+
+export function planBuilds(plan: BuildPlan, shipBuilds: ReadonlyMap<string, ShipBuild>): ShipBuild[] {
+  return [...new Set(plan.slots.flatMap((slot) => slotBuilds(slot, shipBuilds)))];
+}
+
+export function planFactsRequests(
+  plans: readonly BuildPlan[],
+  shipBuilds: ReadonlyMap<string, ShipBuild>,
+  factionsOf: (planId: string) => string[],
+  weightedWeaponsOf: (planId: string) => string[],
+): PlanFactsRequest[] {
   return plans.map((plan) => ({
     id: plan.id,
     factions: factionsOf(plan.id),
-    slots: plan.slots.map((slot) => ({ id: slot.slot, hulls: slot.hulls, main: slot.main, complement: slot.complement })),
+    weapons: weightedWeaponsOf(plan.id),
+    builds: planBuilds(plan, shipBuilds).map((build) => ({ id: build.id, hulls: build.hulls, main: build.main, complement: build.complement })),
   }));
 }
 
-export function slotFacts(facts: BuildPlanFacts | null, planId: string, slotId: string): SlotFacts | null {
-  return facts?.plans[planId]?.slots[slotId] ?? null;
+export function buildFacts(facts: BuildPlanFacts | null, planId: string, buildId: string): BuildFacts | null {
+  return facts?.plans[planId]?.builds[buildId] ?? null;
+}
+
+export function slotHullIds(facts: BuildPlanFacts | null, planId: string, builds: readonly ShipBuild[]): string[] | null {
+  const known = builds.map((build) => buildFacts(facts, planId, build.id)).filter((found): found is BuildFacts => found !== null);
+  return known.length === 0 ? null : [...new Set(known.flatMap((found) => found.hulls))];
 }
 
 export async function fetchBuildPlanFacts(plans: readonly PlanFactsRequest[]): Promise<BuildPlanFactsResult> {

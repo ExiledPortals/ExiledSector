@@ -34,15 +34,21 @@ import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.npc.grant.NpcGrantSet;
 import exiledsector.npc.grant.NpcGrants;
 import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.IntegratedEffects;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.npc.faction.NpcVolumeGrants;
 import exiledsector.skills.npc.ship.NpcFreedOp;
+import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcBuildarounds;
+import exiledsector.skills.npc.plan.NpcShipBuilds;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.faction.TestFactionVolumes;
 import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
@@ -53,8 +59,9 @@ import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.record.NpcTreeRecords;
 import exiledsector.skills.npc.record.NpcTreeTag;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.progression.ShipLevelConfig;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
@@ -728,7 +735,7 @@ class NpcFleetLevellerTest {
                 .variant(statefulVariant(new LinkedHashSet<>(), new ArrayList<>())).build();
         CampaignFleetAPI fleet = fleet(fleetId, List.of(officered), location, new Vector2f(100f, 0f));
         when(fleet.getFaction().getId()).thenReturn("hegemony");
-        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, routeSeed);
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, routeSeed);
         return fleet;
     }
 
@@ -924,7 +931,7 @@ class NpcFleetLevellerTest {
     }
 
     @Test
-    void chartFleetsRollTheirTiersFixedLevelsWhateverThePlayerFleetIs() {
+    void chartFleetsRollTheirTiersFixedLevelsWhateverThePlayerFleetIsAndBossesGrowThemTowardAnEliteTree() {
         String previous = "armor_1";
         for (int i = 0; i < 60; i++) {
             String id = "chain_" + i;
@@ -940,10 +947,11 @@ class NpcFleetLevellerTest {
         ChartTier firstTier = ChartTiers.forTier(1);
         assertTrue(tierOne >= firstTier.levelMin() && tierOne <= firstTier.levelMax(), "tier 1 rolled level " + tierOne);
         assertTrue(tierFifteen >= ChartTiers.forTier(15).levelMin() && tierFifteen <= ShipLevelConfig.DEFAULT_MAX_LEVEL, "tier 15 rolled level " + tierFifteen);
-        assertEquals(tierFifteen + 1, tierFifteenBoss);
+        assertTrue(tierFifteenBoss > tierFifteen + 1, "tier 15 boss rolled level " + tierFifteenBoss + " against " + tierFifteen);
         game.luna().set(ShipLevelConfig.MAX_LEVEL_FIELD_ID, 20);
+        int cappedBoss = levelForChartTier(15, true);
         assertEquals(20, levelForChartTier(15, false));
-        assertEquals(21, levelForChartTier(15, true));
+        assertTrue(cappedBoss >= 21 && cappedBoss <= NpcElite.nodeCap(ShipLevelConfig.maxAllocatedNodesBesidesRoot(), 1f), "capped boss level " + cappedBoss);
     }
 
     private void registerLongChain() {
@@ -1336,5 +1344,29 @@ class NpcFleetLevellerTest {
 
         Mockito.verify(fleet, Mockito.never()).inflateIfNeeded();
         assertNotNull(NpcTreeTag.find(officered.getVariant()));
+    }
+
+    @Test
+    void aShipInABuildaroundSlotTakesItsRequiredNodesEvenCampaignOnlyOnesAndIntegratesTheOnesMarkedIntegrated() throws Exception {
+        SkillTree.register(new SkillNode("b_1", type("b", SkillTier.SMALL).build(), List.of("root_1"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        SkillTree.register(new SkillNode("rift_1", type("rift", SkillTier.NOTABLE)
+                .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), List.of(), List.of())).build(),
+                List.of("b_1"), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        SkillTree.register(new SkillNode("burn_1", type("burn", SkillTier.NOTABLE).tags(List.of("campaign_only", "logistics_cap")).build(), List.of("b_1"),
+                0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        NpcShipBuilds.register(new JSONArray("[{\"build\": \"gunship\", \"main\": \"ballistic\", \"range\": \"mid\"}]"));
+        NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"rifts\", \"nodes\": \"rift (integrated); burn\"}]"));
+        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"rift_line\", \"slot\": \"rifters\", \"share\": \"rest\", \"builds\": \"gunship\","
+                + " \"buildaround\": \"rifts\"}]"));
+        ShipVariantAPI variant = statefulVariant(new LinkedHashSet<>(), new ArrayList<>());
+        NpcShipSlot.store(variant, "rift_line", "rifters", "gunship");
+        FleetMemberAPI officered = member("m1", variant, true);
+
+        NpcFleetLeveller.ensure(fleetOf(officered));
+
+        ShipSkillData decoded = NpcTreeTag.decode(NpcTreeTag.find(variant));
+        assertTrue(decoded.isAllocated("rift_1"));
+        assertTrue(decoded.isIntegrated("rift_1"));
+        assertTrue(decoded.isAllocated("burn_1"));
     }
 }

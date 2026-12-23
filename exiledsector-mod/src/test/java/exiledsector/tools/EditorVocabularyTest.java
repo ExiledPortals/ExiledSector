@@ -1,5 +1,6 @@
 package exiledsector.tools;
 
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
 import exiledsector.ProjectFiles;
 import exiledsector.skills.tags.ThemeTagScope;
 import exiledsector.skills.tags.ThemeTags;
@@ -67,19 +68,19 @@ class EditorVocabularyTest {
     }
 
     @Test
-    void theManifestNamesEveryFleetThemeAsTheGameRenamesItsFleets() throws IOException, JSONException {
-        JSONObject themeNames = new JSONObject(EditorVocabulary.generate()).getJSONObject("npcPlans").getJSONObject("themeNames");
-        JSONArray themes = ProjectFiles.csvRows("data/config/exiledSector/npc_fleet_themes.csv");
+    void theManifestNamesEveryElitePlanAsTheGameRenamesItsFleets() throws IOException, JSONException {
+        JSONObject planNames = new JSONObject(EditorVocabulary.generate()).getJSONObject("npcPlans").getJSONObject("elitePlanNames");
+        JSONArray plans = ProjectFiles.csvRows(NpcElitePlans.DATA_PATH);
 
         List<String> unnamed = new ArrayList<>();
-        for (int i = 0; i < themes.length(); i++) {
-            String themeId = themes.getJSONObject(i).optString("theme").trim();
-            if (!themeId.isEmpty() && themeNames.optString(themeId).isBlank()) {
-                unnamed.add(themeId);
+        for (int i = 0; i < plans.length(); i++) {
+            String planId = plans.getJSONObject(i).optString(NpcElitePlans.PLAN_COLUMN).trim();
+            if (!planId.isEmpty() && planNames.optString(planId).isBlank()) {
+                unnamed.add(planId);
             }
         }
         assertEquals(List.of(), unnamed);
-        assertEquals("Gaze Battery", themeNames.getString("diktat_gaze_battery"));
+        assertEquals("Gaze Battery", planNames.getString("diktat_gaze_battery"));
     }
 
     @Test

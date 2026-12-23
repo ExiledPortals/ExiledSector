@@ -7,7 +7,7 @@ import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.ship.NpcFastHulls;
 import exiledsector.skills.npc.ship.NpcFreedOp;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ public final class NpcCohesionReport {
     private static final float INTERVAL_TAIL = 0.05f;
     private static final NpcPaperFleets.Build FACTION_DEFAULT = NpcPaperFleets.Build.of(NpcBuildQuality.FACTION);
     private static final NpcPaperFleets.Build STEP_BASE = FACTION_DEFAULT.withNodes(STEP_NODE_COUNT);
-    private static final NpcPaperFleets.Build ELITE_STEP_BASE = NpcPaperFleets.Build.of(NpcBuildQuality.ELITE).withNodes(STEP_NODE_COUNT);
+    private static final NpcPaperFleets.Build ELITE_STEP_BASE = NpcPaperFleets.Build.of(NpcBuildQuality.UNCAPPED).withNodes(STEP_NODE_COUNT);
 
     enum Section {
         HEADLINE, PLAN, SHOWCASE, COHESION, SPEED, THEMES, STEPS, OP_SHARE, NODE_COUNT, DIVIDEND, DIVERSITY;
@@ -73,7 +73,7 @@ public final class NpcCohesionReport {
 
     enum Headline {
         FACTION_DEFAULT_LEVELS("FACTION default", FACTION_DEFAULT, 1.3f),
-        ELITE_60_NODES("ELITE 60 nodes", NpcPaperFleets.Build.of(NpcBuildQuality.ELITE).withNodes(60), 2f),
+        ELITE_60_NODES("UNCAPPED 60 nodes", NpcPaperFleets.Build.of(NpcBuildQuality.UNCAPPED).withNodes(60), 2f),
         LOW_DEFAULT_LEVELS("LOW default", NpcPaperFleets.Build.of(NpcBuildQuality.LOW), null),
         FACTION_40_NODES("FACTION 40 nodes", FACTION_DEFAULT.withNodes(40), null);
 
@@ -192,7 +192,7 @@ public final class NpcCohesionReport {
         private final List<Float> vanillaAnchor = new ArrayList<>();
         private int ships;
 
-        void add(NpcFleetTheme theme, NpcPaperFleets.PipelineFleet ours, NpcPaperFleets.PipelineFleet vanillaWeapons) {
+        void add(NpcElitePlan theme, NpcPaperFleets.PipelineFleet ours, NpcPaperFleets.PipelineFleet vanillaWeapons) {
             Set<String> weaponLean = positiveKeys(theme.weaponBias());
             Set<String> treeLean = positiveKeys(theme.treeFocus());
             for (NpcPaperFleets.ShipOrdnance ordnance : ours.ordnanceByShip().values()) {
@@ -437,7 +437,7 @@ public final class NpcCohesionReport {
         List<Step> steps = new ArrayList<>();
         for (NpcPaperFleets.Switch rule : NpcPaperFleets.Switch.values()) {
             if (rule == NpcPaperFleets.Switch.ELITE_MODIFIERS) {
-                steps.add(new Step("elite modifiers (ELITE 25)", ELITE_STEP_BASE, ELITE_STEP_BASE.without(rule)));
+                steps.add(new Step("elite modifiers (UNCAPPED 25)", ELITE_STEP_BASE, ELITE_STEP_BASE.without(rule)));
             } else {
                 steps.add(new Step(rule.name().toLowerCase(Locale.ROOT).replace('_', ' '), STEP_BASE, STEP_BASE.without(rule)));
             }
@@ -536,13 +536,13 @@ public final class NpcCohesionReport {
             }
             Map<String, ThemeTally> themes = new LinkedHashMap<>();
             boolean themesNeeded = !noiseOnly && (sections.contains(Section.THEMES) || sections.contains(Section.PLAN));
-            for (NpcFleetTheme theme : themesNeeded ? fleets.themesFor(factionId) : List.<NpcFleetTheme>of()) {
+            for (NpcElitePlan theme : themesNeeded ? fleets.elitePlansFor(factionId) : List.<NpcElitePlan>of()) {
                 ThemeTally tally = new ThemeTally();
                 NpcPlanReport.ThemeAsk ask = themeAsks.computeIfAbsent(theme.id(), key -> NpcPlanReport.ThemeAsk.of(theme));
                 NpcPlanReport.Pair planPair = new NpcPlanReport.Pair();
                 for (long seed : THEME_SEEDS) {
-                    NpcPaperFleets.PipelineFleet ours = fleets.pipeline(factionId, seed, FACTION_DEFAULT.withTheme(theme.id()));
-                    NpcPaperFleets.PipelineFleet vanillaWeapons = fleets.pipeline(factionId, seed, FACTION_DEFAULT.refitOnly().withTheme(theme.id()));
+                    NpcPaperFleets.PipelineFleet ours = fleets.pipeline(factionId, seed, FACTION_DEFAULT.withElitePlan(theme.id()));
+                    NpcPaperFleets.PipelineFleet vanillaWeapons = fleets.pipeline(factionId, seed, FACTION_DEFAULT.refitOnly().withElitePlan(theme.id()));
                     tally.add(theme, ours, vanillaWeapons);
                     planPair.add(ours, vanillaWeapons, ask);
                 }
@@ -589,13 +589,13 @@ public final class NpcCohesionReport {
                 + " the tree applied, pd marks point defense (left out of offence). Every charged node costs the same OP on a hull, so nodes are listed"
                 + " by tier, small ones by how often they were taken; [groups] are the weapon groups a node's tags name.\n");
         for (NpcPlanReport.Showcase showcase : NpcPlanReport.SHOWCASES) {
-            NpcFleetTheme theme = fleets.factionIds().contains(showcase.factionId()) ? fleets.themesFor(showcase.factionId()).stream()
-                    .filter(candidate -> candidate.id().equals(showcase.themeId())).findFirst().orElse(null) : null;
+            NpcElitePlan theme = fleets.factionIds().contains(showcase.factionId()) ? fleets.elitePlansFor(showcase.factionId()).stream()
+                    .filter(candidate -> candidate.id().equals(showcase.elitePlanId())).findFirst().orElse(null) : null;
             if (theme == null) {
-                text.append("\n").append(showcase.themeId()).append(": not available for ").append(showcase.factionId()).append('\n');
+                text.append("\n").append(showcase.elitePlanId()).append(": not available for ").append(showcase.factionId()).append('\n');
                 continue;
             }
-            NpcPaperFleets.PipelineFleet fleet = fleets.pipeline(showcase.factionId(), NpcPlanReport.SHOWCASE_SEED, FACTION_DEFAULT.withTheme(theme.id()));
+            NpcPaperFleets.PipelineFleet fleet = fleets.pipeline(showcase.factionId(), NpcPlanReport.SHOWCASE_SEED, FACTION_DEFAULT.withElitePlan(theme.id()));
             text.append(NpcPlanReport.showcaseText(showcase, fleet, NpcPlanReport.ThemeAsk.of(theme)));
         }
         return text.toString();
@@ -793,8 +793,8 @@ public final class NpcCohesionReport {
                 + ". weapons: mount share on weapons carrying a tag the theme's weapon bias favours, ours against vanilla autofit under the same theme."
                 + " nodes: share of our charged nodes with a tag the theme's tree focus favours. anchor: mean ship anchor range.\n");
         text.append(String.format(Locale.ROOT, "%-16s %-28s %5s %16s %6s %14s%n", "faction", "theme", "ships", "weapons", "nodes", "anchor"));
-        themesByFaction.forEach((factionId, themes) -> themes.forEach((themeId, tally) -> text.append(String.format(Locale.ROOT,
-                "%-16s %-28s %5d %16s %6s %14s%n", factionId, themeId, tally.ships, percent(mean(tally.vanillaWeaponLean)) + " -> "
+        themesByFaction.forEach((factionId, themes) -> themes.forEach((elitePlanId, tally) -> text.append(String.format(Locale.ROOT,
+                "%-16s %-28s %5d %16s %6s %14s%n", factionId, elitePlanId, tally.ships, percent(mean(tally.vanillaWeaponLean)) + " -> "
                         + percent(mean(tally.ourWeaponLean)), percent(mean(tally.ourNodeLean)),
                 String.format(Locale.ROOT, "%.0f -> %.0f", mean(tally.vanillaAnchor), mean(tally.ourAnchor))))));
         return text.toString();
@@ -804,7 +804,7 @@ public final class NpcCohesionReport {
         StringBuilder text = new StringBuilder("\nRebuilt steps at FACTION " + STEP_NODE_COUNT + " nodes: each item switched off and everything after it"
                 + " rebuilt (tree, flux, officers); the full fleet's power against vanilla autofit over that fleet's. Above 1.00 the item helps."
                 + " Both fleets are measured against the same vanilla fleet because two pipeline fleets fought head to head don't break even at 1.00"
-                + " even when identical: scaling a mixed fleet by repeating its ships changes its make-up. Elite modifiers only exist at ELITE, so that row compares ELITE builds.\n");
+                + " even when identical: scaling a mixed fleet by repeating its ships changes its make-up. Elite modifiers only exist at UNCAPPED, so that row compares UNCAPPED builds.\n");
         text.append(String.format(Locale.ROOT, "%-28s", "item"));
         stepsByFaction.keySet().forEach(factionId -> text.append(String.format(Locale.ROOT, " %10s", shortName(factionId))));
         text.append(String.format(Locale.ROOT, " %8s%n", "all"));

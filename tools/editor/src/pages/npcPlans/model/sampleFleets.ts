@@ -1,13 +1,13 @@
 import { SERVER_HINT } from '../../../api/client.ts';
+import { weaponRuleCheckText } from './buildarounds.ts';
+import type { ShipBuild } from './plans.ts';
 import type { ShipPicture } from './shipPicture.ts';
 
-export const QUALITIES = ['LOW', 'FACTION', 'ELITE'] as const;
-export type Quality = (typeof QUALITIES)[number];
 export const SAMPLE_CONTENTS = ['vanilla', 'modded'] as const;
 export type SampleContent = (typeof SAMPLE_CONTENTS)[number];
+export type GateSetting = 'met' | 'unmet';
 export const DEFAULT_FLEET_POINTS = 150;
 export const DEFAULT_SEED = 1;
-export const EXAMPLE_COUNT = 3;
 const MAX_SEED = 99999;
 
 export interface SampleWeapon {
@@ -39,14 +39,53 @@ export interface SampleSkill {
   elite: boolean;
 }
 
+export interface SampleChecklistNode {
+  id: string;
+  name: string;
+  applies: boolean;
+  taken: boolean;
+  ifEligible: boolean;
+  integrated: boolean;
+  integratedOnShip: boolean;
+}
+
+export interface SampleChecklistWing {
+  id: string;
+  name: string;
+  present: boolean;
+}
+
+export interface SampleWeaponRule {
+  rule: string;
+  share: number;
+  met: boolean;
+}
+
+export interface SampleBuildaround {
+  id: string;
+  met: boolean;
+  nodes: SampleChecklistNode[];
+  wings: SampleChecklistWing[];
+  weaponRules: SampleWeaponRule[];
+}
+
+export interface UnslottedReason {
+  slot: string;
+  reason: string;
+}
+
 export interface SampleShip {
   name: string;
   hullId: string;
   hullName: string;
   hullSize: string;
   dp: number;
+  officerLevel: number;
+  personality: string | null;
   role: string | null;
   job: string | null;
+  build: string | null;
+  buildaround: SampleBuildaround | null;
   safetyOverrides: boolean;
   convertedHangar: boolean;
   weapons: SampleWeapon[];
@@ -65,6 +104,7 @@ export interface SampleShip {
   slot: string | null;
   slotScore: number;
   matchesSlot: boolean;
+  unslottedReasons?: UnslottedReason[];
   picture?: ShipPicture | null;
   mod?: string;
   scriptedWeapons?: boolean;
@@ -79,16 +119,49 @@ export interface SampleFleet {
 }
 
 export interface SampleFleetResult {
-  themeId: string | null;
-  ours: SampleFleet;
-  twin: SampleFleet;
+  elitePlanId: string | null;
+  fleet: SampleFleet;
   millis: number;
   content: SampleContent;
 }
 
-export interface SlotExamplesResult {
-  fittingHulls: number;
-  ships: SampleShip[];
+export interface GeneratedFleet {
+  seed: number;
+  result: SampleFleetResult;
+}
+
+export interface SlotHull {
+  id: string;
+  name: string;
+  reason?: string;
+}
+
+export interface SlotBuildaroundNode {
+  id: string;
+  name: string;
+  volume: string | null;
+  anchor: string | null;
+  gate: string | null;
+  problem: string | null;
+}
+
+export interface SlotBuildaroundFacts {
+  id: string;
+  usable: boolean;
+  unusableReason: string | null;
+  nodes: SlotBuildaroundNode[];
+}
+
+export interface SlotHullFacts {
+  slot: string;
+  admitted: number;
+  qualifying: SlotHull[];
+  failing: SlotHull[];
+  buildaround: SlotBuildaroundFacts | null;
+}
+
+export interface SlotHullsResult {
+  slots: SlotHullFacts[];
   millis: number;
   content: SampleContent;
 }
@@ -110,9 +183,10 @@ export interface SampleSettings {
   content: SampleContent;
   faction: string;
   fleetType: string;
-  quality: Quality;
+  fleetPoints: number;
   level: number | null;
   seed: number;
+  gates: GateSetting;
 }
 
 export type SampleAnswer<TResult> = { result: TResult } | { note: string; pending: boolean };
@@ -124,9 +198,8 @@ export function fleetTypeName(fleetType: string): string {
     .toLowerCase();
 }
 
-export function rerolledSeed(currentSeed: number, random: () => number = Math.random): number {
-  const seed = 1 + Math.floor(random() * MAX_SEED);
-  return seed === currentSeed ? (seed % MAX_SEED) + 1 : seed;
+export function nextSeed(seed: number): number {
+  return (seed % MAX_SEED) + 1;
 }
 
 function requestOf(planId: string, settings: SampleSettings) {
@@ -134,10 +207,7 @@ function requestOf(planId: string, settings: SampleSettings) {
     content: settings.content,
     plan: planId,
     faction: settings.faction,
-    fleetType: settings.fleetType,
-    quality: settings.quality,
-    level: settings.level,
-    seed: settings.seed,
+    gates: settings.gates,
   };
 }
 
@@ -162,19 +232,14 @@ function withContent<TResult>(answer: SampleAnswer<TResult>, content: SampleCont
   return 'result' in answer ? { result: { ...answer.result, content } } : answer;
 }
 
-export async function fetchSampleFleet(planId: string, settings: SampleSettings, fleetPoints: number): Promise<SampleAnswer<SampleFleetResult>> {
-  const answer = await describeRequest<Omit<SampleFleetResult, 'content'>>(
-    { sampleFleet: { ...requestOf(planId, settings), fleetPoints } },
-    (response) => 'ours' in response && 'twin' in response,
-  );
+export async function fetchSampleFleet(planId: string, settings: SampleSettings): Promise<SampleAnswer<SampleFleetResult>> {
+  const request = { ...requestOf(planId, settings), fleetType: settings.fleetType, level: settings.level, seed: settings.seed, fleetPoints: settings.fleetPoints };
+  const answer = await describeRequest<Omit<SampleFleetResult, 'content'>>({ sampleFleet: request }, (response) => 'fleet' in response);
   return withContent(answer, settings.content);
 }
 
-export async function fetchSlotExamples(planId: string, slotId: string, settings: SampleSettings): Promise<SampleAnswer<SlotExamplesResult>> {
-  const answer = await describeRequest<Omit<SlotExamplesResult, 'content'>>(
-    { slotExamples: { ...requestOf(planId, settings), slot: slotId, count: EXAMPLE_COUNT } },
-    (response) => 'ships' in response,
-  );
+export async function fetchSlotHulls(planId: string, settings: SampleSettings): Promise<SampleAnswer<SlotHullsResult>> {
+  const answer = await describeRequest<Omit<SlotHullsResult, 'content'>>({ slotHulls: requestOf(planId, settings) }, (response) => 'slots' in response);
   return withContent(answer, settings.content);
 }
 
@@ -254,20 +319,50 @@ export function measureText(value: number | null): string {
   return value === null ? '-' : `${Math.round(value * PERCENT)}%`;
 }
 
+export function wantedMainGroup(ship: SampleShip, slotBuilds: readonly ShipBuild[]): string | null {
+  return (slotBuilds.find((build) => build.id === ship.build) ?? slotBuilds[0])?.main ?? null;
+}
+
+export function shipWeaponRuleText(rule: SampleWeaponRule): string {
+  return weaponRuleCheckText(rule.rule, rule.share);
+}
+
 export function fleetDp(fleet: SampleFleet): number {
   return fleet.ships.reduce((sum, ship) => sum + ship.dp, 0);
 }
 
-export interface SlotGroup {
-  slotId: string;
-  ships: SampleShip[];
-  dp: number;
-  matching: number;
+export interface ShownShip {
+  key: string;
+  ship: SampleShip;
+  seed: number;
+  content: SampleContent;
 }
 
-export function shipsBySlot(fleet: SampleFleet, slotIds: readonly string[]): SlotGroup[] {
-  return slotIds.map((slotId) => {
-    const ships = fleet.ships.filter((ship) => ship.slot === slotId);
-    return { slotId, ships, dp: ships.reduce((sum, ship) => sum + ship.dp, 0), matching: ships.filter((ship) => ship.matchesSlot).length };
+export interface ShipColumns {
+  bySlot: Map<string, ShownShip[]>;
+  unslotted: ShownShip[];
+  totalDp: number;
+}
+
+export function shipColumns(fleets: readonly GeneratedFleet[], slotIds: readonly string[]): ShipColumns {
+  const bySlot = new Map<string, ShownShip[]>(slotIds.map((slotId) => [slotId, []]));
+  const unslotted: ShownShip[] = [];
+  let totalDp = 0;
+  fleets.forEach((generated, fleetIndex) => {
+    for (const ship of generated.result.fleet.ships) {
+      const shown = { key: `${fleetIndex}-${ship.name}`, ship, seed: generated.seed, content: generated.result.content };
+      totalDp += ship.dp;
+      const column = ship.slot === null ? undefined : bySlot.get(ship.slot);
+      if (column) {
+        column.push(shown);
+      } else {
+        unslotted.push(shown);
+      }
+    }
   });
+  return { bySlot, unslotted, totalDp };
+}
+
+export function columnShare(ships: readonly ShownShip[], totalDp: number): number {
+  return totalDp > 0 ? ships.reduce((sum, shown) => sum + shown.ship.dp, 0) / totalDp : 0;
 }

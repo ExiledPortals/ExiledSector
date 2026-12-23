@@ -182,6 +182,29 @@ describe('data files', () => {
     expect(fs.readFileSync(path.join(projectRoot, 'data/skilltrees/ship_skill_tree.json'), 'utf8')).toBe(TREE_TEXT);
   });
 
+  it('loads and saves the NPC plan slots, Ship Builds and buildarounds, refusing a file that does not start with its key column', async () => {
+    const files = {
+      'npc-build-plans': ['data/config/exiledSector/npc_build_plans.csv', 'plan,slot,share,builds,tree_focus,officer_skills,buildaround,note\r\nsiege,line,rest,gun,,,gaze,\r\n'],
+      'npc-ship-builds': ['data/config/exiledSector/npc_ship_builds.csv', 'build,hulls,main,complement,range,role,job,pressure,spike,finisher,tree_focus,officer_skills,note\r\ngun,cruiser,ballistic,,mid,bastion,line,ballistic,ballistic,ballistic,,,\r\n'],
+      'npc-buildarounds': ['data/config/exiledSector/npc_buildarounds.csv', 'buildaround,nodes,weapons,note\r\ngaze,lions_gaze,beam>=0.5,\r\n'],
+    };
+    for (const [relativePath, content] of Object.values(files)) {
+      writeProjectFile(relativePath, content);
+    }
+    const loaded = (await app.inject({ method: 'GET', url: `/api/files?names=${Object.keys(files).join(',')}` })).json().files;
+    for (const [name, [, content]] of Object.entries(files)) {
+      expect(loaded[name].content).toBe(content);
+    }
+    const save = (name: keyof typeof files, content: string) =>
+      app.inject({ method: 'POST', url: '/api/files', headers: EDITOR_HEADERS, payload: { files: { [name]: { content, baseHash: loaded[name].hash } } } });
+
+    expect((await save('npc-ship-builds', 'hulls,build\r\n')).json().message).toContain('must start with the build column');
+    expect((await save('npc-buildarounds', 'nodes,buildaround\r\n')).json().message).toContain('must start with the buildaround column');
+    const ranged = files['npc-buildarounds'][1].replace('beam>=0.5', 'beam>=0.6');
+    expect((await save('npc-buildarounds', ranged)).statusCode).toBe(200);
+    expect(fs.readFileSync(path.join(projectRoot, files['npc-buildarounds'][0]), 'utf8')).toBe(ranged);
+  });
+
   it('saves an English catalogue only when every value is text and none contains a hash', async () => {
     const original = '{\r\n    "stat.armor": "armor"\r\n}\r\n';
     writeProjectFile('data/strings/exiledSector/core/en.json', original);
@@ -582,11 +605,11 @@ describe('describe', () => {
     expect(JSON.parse(describeRequestWithStrings(paths, ownStrings))).toEqual(ownStrings);
   });
 
-  it('gives fleet and slot example requests longer than a tooltip to answer', () => {
+  it('gives fleet and slot hull requests longer than a tooltip to answer', () => {
     const tooltipTimeout = requestTimeoutMs('{"typeId":"a"}');
 
     expect(requestTimeoutMs('{"sampleFleet":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
-    expect(requestTimeoutMs('{"slotExamples":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
+    expect(requestTimeoutMs('{"slotHulls":{"plan":"a"}}')).toBeGreaterThan(tooltipTimeout);
     expect(requestTimeoutMs('not json')).toBe(tooltipTimeout);
   });
 
@@ -595,7 +618,7 @@ describe('describe', () => {
     const moddedFleet = '{"sampleFleet":{"plan":"a","content":"modded"}}';
 
     expect(requestContent(moddedFleet)).toBe('modded');
-    expect(requestContent('{"slotExamples":{"plan":"a","content":"modded"}}')).toBe('modded');
+    expect(requestContent('{"slotHulls":{"plan":"a","content":"modded"}}')).toBe('modded');
     expect(requestContent('{"sampleContent":{"content":"modded"}}')).toBe('modded');
     expect(requestContent(vanillaFleet)).toBe('vanilla');
     expect(requestContent('{"sampleFleet":{"plan":"a"}}')).toBe('vanilla');

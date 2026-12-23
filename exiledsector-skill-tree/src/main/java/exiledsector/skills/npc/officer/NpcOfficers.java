@@ -17,13 +17,13 @@ import exiledsector.skills.npc.build.NpcTreeBuild;
 import exiledsector.skills.npc.faction.NpcPersonalities;
 import exiledsector.skills.npc.identity.NpcBuildIdentity;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcRole;
 import exiledsector.skills.npc.role.NpcRoles;
-import exiledsector.skills.npc.theme.NpcFleetIdentity;
-import exiledsector.skills.npc.theme.NpcFleetTheme;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcFleetIdentity;
+import exiledsector.skills.npc.elitefleet.NpcElitePlan;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.List;
@@ -48,11 +48,17 @@ public final class NpcOfficers {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         NpcBuildIdentity identity = treeBuild.identity();
         boolean needsBoldness = NpcCaptainPersonality.needsBoldness(treeBuild);
-        String personality = NpcCaptainPersonality.forBuild(basePersonality(fleet, member), roleOf(treeBuild.roleId()),
-                NpcShipJobs.stored(fleetMemory, member), identity.band(), needsBoldness);
+        String slotPersonality = slotPersonality(member);
+        String personality = slotPersonality != null ? slotPersonality : NpcCaptainPersonality.forBuild(basePersonality(fleet, member),
+                roleOf(treeBuild.roleId()), NpcShipJobs.stored(fleetMemory, member), identity.band(), needsBoldness);
         NpcOfficerFit fit = NpcOfficerFit.of(identity, treeBuild.roleId(), personality, needsBoldness);
         NpcOfficerFits.store(fleetMemory, member, fit);
         apply(fleet, member, fit);
+    }
+
+    private static String slotPersonality(FleetMemberAPI member) {
+        NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+        return slotBuild == null ? null : slotBuild.personalityId();
     }
 
     static String basePersonality(CampaignFleetAPI fleet, FleetMemberAPI member) {
@@ -100,19 +106,20 @@ public final class NpcOfficers {
     private static void fitOfficer(CampaignFleetAPI fleet, FleetMemberAPI member, PersonAPI captain, NpcOfficerFit fit) {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         String ownPersonality = captain.getPersonalityAPI() == null ? null : captain.getPersonalityAPI().getId();
-        String personality = NpcCaptainPersonality.officerPersonality(ownPersonality, fit.needsBoldness());
+        String slotPersonality = slotPersonality(member);
+        String personality = slotPersonality != null ? slotPersonality : NpcCaptainPersonality.officerPersonality(ownPersonality, fit.needsBoldness());
         if (!Objects.equals(personality, ownPersonality)) {
             captain.setPersonality(personality);
         }
-        NpcFleetTheme theme = NpcFleetThemeRecord.themeOf(fleetMemory);
+        NpcElitePlan elitePlan = NpcElitePlanRecord.planOf(fleetMemory);
         FactionDoctrineAPI doctrine = doctrineOf(fleet, member);
-        NpcPlanSlot slot = NpcShipSlot.of(member);
-        Map<String, Float> fleetSkillWeights = slot != null ? slot.officerSkills() : theme == null ? Map.of() : theme.officerSkills();
+        NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+        Map<String, Float> fleetSkillWeights = slotBuild != null ? slotBuild.officerSkills() : elitePlan == null ? Map.of() : elitePlan.officerSkills();
         NpcOfficerBuild officerBuild = NpcOfficerBuild.of(fit, roleOf(fit.roleId()), NpcShipJobs.stored(fleetMemory, member), ShipProfile.of(member),
                 fleetSkillWeights, skillIds(doctrine == null ? null : doctrine.getOfficerSkills()));
         NpcOfficerSkills.repick(captain.getStats(), officerBuild, NpcFleetLeveller.shipRandom(fleet, member, OFFICER_SEED));
         if (captain == fleet.getCommander()) {
-            NpcCommanderSkills.lean(captain.getStats(), theme, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),
+            NpcCommanderSkills.lean(captain.getStats(), elitePlan, skillIds(doctrine == null ? null : doctrine.getCommanderSkills()),
                     NpcFleetLeveller.shipRandom(fleet, member, COMMANDER_SEED));
         }
     }

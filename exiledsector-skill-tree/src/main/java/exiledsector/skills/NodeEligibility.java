@@ -6,9 +6,11 @@ import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipRequirement;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -47,7 +49,11 @@ public final class NodeEligibility {
 
     public record Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
                           ShipProfile profile, ToDoubleFunction<String> heldItems, Predicate<SkillNode> gated, LogisticsRule logistics,
-                          UnaryOperator<String> copyPartner) {
+                          UnaryOperator<String> copyPartner, Set<String> campaignTypeIds) {
+
+        public Context {
+            campaignTypeIds = campaignTypeIds == null ? Set.of() : Set.copyOf(campaignTypeIds);
+        }
 
         public Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
                        ShipProfile profile) {
@@ -56,11 +62,15 @@ public final class NodeEligibility {
 
         public Context(List<AllocatedNode> allocated, ShieldType shieldType, ShipFacts shipFacts, Predicate<SkillType> locked,
                        ShipProfile profile, ToDoubleFunction<String> heldItems, Predicate<SkillNode> gated, LogisticsRule logistics) {
-            this(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, logistics, null);
+            this(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, logistics, null, null);
         }
 
         public Context withLogistics(LogisticsRule rule) {
-            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, rule, copyPartner);
+            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, rule, copyPartner, campaignTypeIds);
+        }
+
+        public Context withCampaignTypes(Set<String> typeIds) {
+            return new Context(allocated, shieldType, shipFacts, locked, profile, heldItems, gated, logistics, copyPartner, typeIds);
         }
 
         public Context withLogisticsChangesAllowed(boolean allowed) {
@@ -79,7 +89,7 @@ public final class NodeEligibility {
         public static Context of(ShipSkillData data, ShipFacts shipFacts, Predicate<SkillType> locked, ToDoubleFunction<String> heldItems) {
             return new Context(AllocatedNode.of(data), currentShieldType(data, shipFacts.hullSize(), shipFacts.hullShieldType()), shipFacts, locked,
                     null, heldItems, node -> NodeGates.isLocked(node, data), LogisticsRule.forShip(data),
-                    nodeId -> DoctrineOverrides.layer(data).copyPartner(nodeId));
+                    nodeId -> DoctrineOverrides.layer(data).copyPartner(nodeId), null);
         }
 
         public Context excluding(String nodeId, ShipSkillData data) {
@@ -89,7 +99,8 @@ public final class NodeEligibility {
             SkillItemCost refund = ItemCostLedger.paidItemCost(data, nodeId);
             ToDoubleFunction<String> heldAfterRefund = refund == null || heldItems == null ? heldItems
                     : itemId -> heldItems.applyAsDouble(itemId) + (itemId.equals(refund.itemId()) ? refund.quantity() : 0f);
-            return new Context(remaining, remainingShieldType, shipFacts, locked, profile, heldAfterRefund, gated, logistics, copyPartner);
+            return new Context(remaining, remainingShieldType, shipFacts, locked, profile, heldAfterRefund, gated, logistics, copyPartner,
+                    campaignTypeIds);
         }
     }
 
@@ -133,7 +144,12 @@ public final class NodeEligibility {
             return new Block(Kind.UNMET_HULL_REQUIREMENT, unmetRequirement, null);
         }
         if (context.profile() != null) {
-            String unmetShipRequirement = NodeRequirements.firstUnmet(effectiveTags, context.profile());
+            Set<String> requiredTags = effectiveTags;
+            if (context.campaignTypeIds().contains(candidate.effectiveType().getId())) {
+                requiredTags = new HashSet<>(effectiveTags);
+                requiredTags.remove(ShipRequirement.CAMPAIGN_ONLY.tag());
+            }
+            String unmetShipRequirement = NodeRequirements.firstUnmet(requiredTags, context.profile());
             if (unmetShipRequirement != null) {
                 return new Block(Kind.UNMET_SHIP_REQUIREMENT, unmetShipRequirement, null);
             }

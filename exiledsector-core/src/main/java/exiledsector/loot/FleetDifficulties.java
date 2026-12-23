@@ -36,6 +36,10 @@ public final class FleetDifficulties {
         return DIFFICULTIES.first(difficulty -> difficulty.levelRange(fleetMemory));
     }
 
+    public static boolean bossFleet(MemoryAPI fleetMemory) {
+        return DIFFICULTIES.all().stream().anyMatch(difficulty -> difficulty.bossFleet(fleetMemory));
+    }
+
     public static String levelSeed(MemoryAPI fleetMemory) {
         return DIFFICULTIES.first(difficulty -> difficulty.levelSeed(fleetMemory));
     }

@@ -1,7 +1,10 @@
 package exiledsector.skills.npc.record;
 
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.record.NpcStationSubsystem.EtSettings;
 import exiledsector.skills.npc.record.NpcStationSubsystem.Loadout;
+import exiledsector.skills.tags.SkillTags;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -129,5 +132,18 @@ class NpcStationSubsystemTest {
         assertEquals(EMITTER_DIODES, NpcStationSubsystem.hullModId(remnant(Set.of(), false, false, 4, 0, 0), EtSettings.DEFAULTS,
                 new Random(1), EVERY_NODE));
         assertNull(NpcStationSubsystem.hullModId(synthesisShip, noSynthesis, new Random(1), EVERY_NODE));
+    }
+
+    @Test
+    void aBuildaroundsStationSubsystemTakesThePlaceOfTheRolledOneOnlyOnShipsThatGetASubsystem() {
+        TestTrees.root("root_1", "Root");
+        TestTrees.node("drive_field_1", TestTrees.registered(TestTrees.type("adaptive_drive_field", SkillTier.NOTABLE)
+                .tags(List.of(SkillTags.STATION_SUBSYSTEM)).phantomHullModIds(List.of("vice_adaptive_drive_field")).build()), "root_1");
+        TestTrees.node("temporal_shell_1", TestTrees.registered(TestTrees.type("temporal_shell", SkillTier.NOTABLE)
+                .tags(List.of(SkillTags.STATION_SUBSYSTEM)).phantomHullModIds(List.of(TEMPORAL_SHELL)).build()), "root_1");
+
+        assertEquals("drive_field_1", NpcStationSubsystem.subsystemFor(TEMPORAL_SHELL, List.of("navy_heartbeat", "adaptive_drive_field")).getId());
+        assertEquals("temporal_shell_1", NpcStationSubsystem.subsystemFor(TEMPORAL_SHELL, List.of("navy_heartbeat")).getId());
+        assertNull(NpcStationSubsystem.subsystemFor(null, List.of("adaptive_drive_field")));
     }
 }

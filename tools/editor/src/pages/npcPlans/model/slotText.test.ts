@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { readRepositoryFile } from '../../../test/testServer.ts';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
-import type { BuildPlanFacts } from './facts.ts';
+import { slotBuilds, type BuildPlanFacts } from './facts.ts';
 import { slotName } from './planNames.ts';
-import { parseBuildPlansCsv, type BuildPlan, type PlanSlot } from './plans.ts';
-import { fitsText, shareText, slotDetails, slotOverview } from './slotText.ts';
-import { blankSlot } from './testSlots.ts';
+import { parseBuildPlansCsv, parseShipBuildsCsv, type BuildPlan, type ShipBuild } from './plans.ts';
+import { fitsText, shareText, shipBuildDetails, slotExtraDetails, slotOverview } from './slotText.ts';
+import { blankShipBuild } from './testSlots.ts';
 
 const { npcPlans } = repositoryVocabulary();
 const plans = parseBuildPlansCsv(readRepositoryFile('data/config/exiledSector/npc_build_plans.csv')).plans;
+const shipBuilds = new Map(parseShipBuildsCsv(readRepositoryFile('data/config/exiledSector/npc_ship_builds.csv')).records.map((build) => [build.id, build]));
 const facts: BuildPlanFacts = {
   factions: [],
   hulls: {},
@@ -27,42 +28,62 @@ function planNamed(planId: string): BuildPlan {
   return plan;
 }
 
-function overviewLines(plan: BuildPlan): string[] {
-  return plan.slots.map((slot, slotIndex) => `${slotName(slot, slotIndex)}, ${shareText(slot.share, npcPlans.restShare)}: ${slotOverview(slot, npcPlans)}`);
+function shipBuild(buildId: string): ShipBuild {
+  const build = shipBuilds.get(buildId);
+  if (!build) {
+    throw new Error(`No Ship Build ${buildId}`);
+  }
+  return build;
 }
 
-function slotWith(fields: Partial<PlanSlot>): PlanSlot {
-  return blankSlot(fields);
+function overviewLines(plan: BuildPlan): string[] {
+  return plan.slots.map(
+    (slot, slotIndex) => `${slotName(slot, slotIndex)}, ${shareText(slot.share, npcPlans.restShare)}: ${slotOverview(slotBuilds(slot, shipBuilds), npcPlans)}`,
+  );
 }
 
 describe('slot text', () => {
-  it('reads each gaze battery slot as one overview line', () => {
+  it("reads each gaze battery slot as one overview line from its Ship Build", () => {
     expect(overviewLines(planNamed('diktat_gaze_battery'))).toEqual([
       'Beam anchor, 30-50%: cruisers and capitals, long range, beams with missiles.',
       'HIL brawler, 15-30%: destroyers and cruisers, close range, beams with non-beam energy weapons.',
-      'Graviton escort, 20-35%: frigates and destroyers, mid range, beams with missiles.',
-      'Line holder, the rest: any hull with no energy slots, mid range, ballistics.',
+      'Graviton escort, 20-35%: frigates, destroyers and cruisers, mid range, beams with missiles.',
+      'Line holder, the rest: any hull, mid range, ballistics.',
     ]);
   });
 
-  it('describes what the bar leaves out in one short line per topic', () => {
-    const [beamAnchor, hilBrawler, , lineHolder] = planNamed('diktat_gaze_battery').slots;
+  it('joins the overviews of a slot with several Ship Builds and names a slot with none', () => {
+    expect(slotOverview([shipBuild('beam_artillery'), shipBuild('ballistic_line')], npcPlans)).toBe(
+      'cruisers and capitals, long range, beams with missiles; or any hull, mid range, ballistics.',
+    );
+    expect(slotOverview([], npcPlans)).toBe('No Ship Build.');
+  });
 
-    expect(slotDetails(beamAnchor, facts)).toEqual([
+  it('describes what the bar leaves out of a Ship Build in one short line per topic', () => {
+    expect(shipBuildDetails(shipBuild('beam_artillery'), facts)).toEqual([
       { label: 'Damage', text: 'Beams for pressure; missiles for spike and armour cracking.' },
-      { label: 'Tree', text: 'Artillery role, leans to beams, long range and shield' },
+      { label: 'Tree', text: 'Artillery role, anchor job, leans to beams, long range and shield' },
       { label: 'Officer', text: 'Gunnery Implants, Energy Weapon Mastery' },
     ]);
-    expect(slotDetails(hilBrawler, facts)).toContainEqual({ label: 'Extras', text: 'Safety Overrides 70%' });
-    expect(slotDetails(lineHolder, null).map((detail) => detail.text)).toEqual([
+    expect(shipBuildDetails(shipBuild('ballistic_line'), null).map((detail) => detail.text)).toEqual([
       'Ballistics for pressure, spike and armour cracking.',
-      'Bastion role, leans to shield, point defense and armour',
+      'Bastion role, line job, leans to shield, point defense and armour',
       'Field Modulation',
     ]);
   });
 
-  it('orders weighted lists by weight and names a slot that cracks no armour', () => {
-    const slot = slotWith({
+  it('lists what a slot adds to its Ship Builds', () => {
+    const [, , gravitonEscort, lineHolder] = planNamed('diktat_gaze_battery').slots;
+
+    expect(slotExtraDetails(gravitonEscort, facts)).toEqual([
+      { label: 'Slot adds tree focus', text: 'Missiles' },
+      { label: 'Slot adds officer skills', text: 'Missile Specialization' },
+    ]);
+    expect(slotExtraDetails(lineHolder, facts)).toEqual([]);
+  });
+
+  it('orders weighted lists by weight and names a build that cracks no armour', () => {
+    const build = blankShipBuild({
       main: 'strikecraft',
       role: '',
       pressure: '',
@@ -70,14 +91,12 @@ describe('slot text', () => {
       finisher: '',
       treeFocus: 'missile:1; strikecraft:2; ammo',
       officerSkills: 'helmsmanship:0; ordnance_expert:1',
-      convertedHangar: '1',
     });
 
-    expect(slotDetails(slot, facts)).toEqual([
+    expect(shipBuildDetails(build, facts)).toEqual([
       { label: 'Damage', text: 'Strikecraft for spike; no armour cracking.' },
       { label: 'Tree', text: 'Leans to strikecraft, missiles and ammo' },
       { label: 'Officer', text: 'Ordnance Expertise' },
-      { label: 'Extras', text: 'Always Converted Hangar' },
     ]);
   });
 

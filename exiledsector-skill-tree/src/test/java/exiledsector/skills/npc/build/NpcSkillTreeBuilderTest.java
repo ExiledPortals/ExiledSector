@@ -200,7 +200,7 @@ class NpcSkillTreeBuilderTest {
         node("missile_gate", missileSmall, ROOT);
         chain("hull_", 6, "missile_gate");
         NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 5).freedOp(NpcFreedOp.NONE).build()
-                .withFleetBuild(CANNONS, Map.of()).withFittedWeapons(List.of(), NpcBuildQuality.ELITE);
+                .withFleetBuild(CANNONS, Map.of()).withFittedWeapons(List.of(), NpcBuildQuality.UNCAPPED);
 
         for (long seed = 1; seed <= 20; seed++) {
             NpcTreeBuild build = NpcSkillTreeBuilder.generate(request, new Random(seed));

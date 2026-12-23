@@ -1,10 +1,10 @@
 package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.NpcFleetLeveller;
-import exiledsector.skills.npc.theme.NpcFleetIdentity;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,52 +17,53 @@ public final class NpcFleetPlan {
     public static final NpcFleetPlan NONE = new NpcFleetPlan(null, Map.of());
 
     private final NpcBuildPlan plan;
-    private final Map<String, NpcPlanSlot> slotsByMemberId;
+    private final Map<String, NpcSlotBuild> slotBuildsByMemberId;
 
-    private NpcFleetPlan(NpcBuildPlan plan, Map<String, NpcPlanSlot> slotsByMemberId) {
+    private NpcFleetPlan(NpcBuildPlan plan, Map<String, NpcSlotBuild> slotBuildsByMemberId) {
         this.plan = plan;
-        this.slotsByMemberId = slotsByMemberId;
+        this.slotBuildsByMemberId = slotBuildsByMemberId;
     }
 
     public static NpcFleetPlan of(CampaignFleetAPI fleet) {
-        String factionId = fleet.getFaction() == null ? null : NpcFleetIdentity.themeFactionIdOf(fleet);
-        NpcBuildPlan plan = planFor(NpcFleetThemeRecord.themeIdOf(fleet.getMemoryWithoutUpdate()), factionId);
+        NpcBuildPlan plan = planFor(NpcElitePlanRecord.planIdOf(fleet.getMemoryWithoutUpdate()));
         if (plan == null || fleet.getFleetData() == null) {
             return NONE;
         }
         long seed = NpcFleetLeveller.fleetRandom(fleet, SLOT_SEED).nextLong();
-        return new NpcFleetPlan(plan, assign(plan, fleet.getFleetData().getMembersListCopy(), seed));
+        NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(fleet.getFaction());
+        return new NpcFleetPlan(plan, assign(plan, fleet.getFleetData().getMembersListCopy(), seed, hullCheck));
     }
 
-    public static NpcBuildPlan planFor(String themeId, String factionId) {
-        NpcBuildPlan themePlan = themeId == null ? null : NpcBuildPlans.byId(themeId);
-        if (themePlan != null) {
-            return themePlan;
-        }
-        return factionId == null ? null : NpcBuildPlans.byId(factionId + NpcBuildPlans.DEFAULT_PLAN_SUFFIX);
+    public static NpcBuildPlan planFor(String elitePlanId) {
+        return elitePlanId == null ? null : NpcBuildPlans.byId(elitePlanId);
     }
 
-    public static Map<String, NpcPlanSlot> assign(NpcBuildPlan plan, List<FleetMemberAPI> members, long seed) {
+    public static Map<String, NpcSlotBuild> assign(NpcBuildPlan plan, List<FleetMemberAPI> members, long seed, NpcBuildaroundFit.HullCheck hullCheck) {
         List<NpcPlanSlotAssignment.Ship> ships = new ArrayList<>();
         for (FleetMemberAPI member : members) {
             if (takesASlot(member)) {
-                ships.add(new NpcPlanSlotAssignment.Ship(member.getId(), NpcPlanHull.of(member.getHullSpec()), member.getHullSpec().getSuppliesToRecover()));
+                ShipHullSpecAPI hullSpec = member.getHullSpec();
+                ships.add(new NpcPlanSlotAssignment.Ship(member.getId(), NpcPlanHull.of(hullSpec), hullSpec.getSuppliesToRecover(),
+                        buildaround -> hullCheck.meets(buildaround, hullSpec)));
             }
         }
-        Map<String, NpcPlanSlot> slotsByMemberId = new HashMap<>();
+        Map<String, NpcSlotBuild> slotBuildsByMemberId = new HashMap<>();
         for (NpcPlanSlotAssignment.Placement placement : NpcPlanSlotAssignment.assign(plan, ships, seed)) {
-            slotsByMemberId.put(placement.shipId(), plan.slot(placement.slotId()));
+            NpcPlanSlot slot = placement.slotId() == null ? null : plan.slot(placement.slotId());
+            if (slot != null) {
+                slotBuildsByMemberId.put(placement.shipId(), slot.with(slot.shipBuild(placement.buildId())));
+            }
         }
-        return slotsByMemberId;
+        return slotBuildsByMemberId;
     }
 
     public NpcBuildPlan plan() {
         return plan;
     }
 
-    public NpcPlanSlot slotFor(FleetMemberAPI member) {
-        NpcPlanSlot storedSlot = NpcShipSlot.of(member);
-        return storedSlot != null ? storedSlot : slotsByMemberId.get(member.getId());
+    public NpcSlotBuild slotFor(FleetMemberAPI member) {
+        NpcSlotBuild storedSlot = NpcShipSlot.of(member);
+        return storedSlot != null ? storedSlot : slotBuildsByMemberId.get(member.getId());
     }
 
     public String planIdFor(FleetMemberAPI member) {

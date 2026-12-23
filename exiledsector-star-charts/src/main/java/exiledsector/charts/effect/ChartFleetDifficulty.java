@@ -25,6 +25,11 @@ public final class ChartFleetDifficulty implements FleetDifficulty {
     }
 
     @Override
+    public boolean bossFleet(MemoryAPI fleetMemory) {
+        return ChartFleetMarks.hasBossMark(fleetMemory);
+    }
+
+    @Override
     public String levelSeed(MemoryAPI fleetMemory) {
         return ChartFleetMarks.seedOf(fleetMemory);
     }

@@ -1,0 +1,182 @@
+package exiledsector.skills.npc.plan;
+
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.impl.campaign.ids.HullMods;
+import exiledsector.items.anchor.AnchorRows;
+import exiledsector.items.anchor.WormholeAnchorDefinitions;
+import exiledsector.skills.IntegratedEffects;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.SkillTree;
+import exiledsector.skills.SkillType;
+import exiledsector.skills.SkillTypeEffect;
+import exiledsector.skills.TestTrees;
+import exiledsector.skills.npc.identity.NpcSafetyOverrides;
+import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.skills.tags.SkillTags;
+import exiledsector.skills.unlock.FactionEncounterGate;
+import exiledsector.skills.unlock.NodeGates;
+import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestWingSpec;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class NpcBuildaroundFitTest {
+
+    private static final String CIVILIAN_ONLY = "civilian_only";
+    private static final String MID_SIZES = "mid_sizes";
+    private static final String DRIVE_SUBSYSTEM = "drive_subsystem";
+    private static final String INTEGRABLE = "integrable";
+    private static final String PLAIN = "plain";
+    private static final String TEST_GATE = "gate_test";
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
+
+    @BeforeEach
+    void setUp() {
+        TestTrees.root("root_1", "Root");
+        TestTrees.node("plain_1", TestTrees.registered(TestTrees.type(PLAIN, SkillTier.NOTABLE).build()), "root_1");
+        TestTrees.node("civilian_only_1", TestTrees.registered(TestTrees.type(CIVILIAN_ONLY, SkillTier.NOTABLE)
+                .tags(List.of("req_civilian_hull")).build()), "root_1");
+        TestTrees.node("mid_sizes_1", TestTrees.registered(TestTrees.type(MID_SIZES, SkillTier.NOTABLE)
+                .requiredHullSizes(List.of(HullSize.DESTROYER, HullSize.CRUISER)).build()), "root_1");
+        TestTrees.node("drive_subsystem_1", TestTrees.registered(TestTrees.type(DRIVE_SUBSYSTEM, SkillTier.NOTABLE)
+                .tags(List.of(SkillTags.STATION_SUBSYSTEM)).build()), "root_1");
+        TestTrees.node("integrable_1", TestTrees.registered(TestTrees.type(INTEGRABLE, SkillTier.NOTABLE)
+                .integratedEffects(new IntegratedEffects(List.of(new SkillTypeEffect(DefenseSkillEffect.HULL_PERCENT, 10f)), List.of(), List.of()))
+                .build()), "root_1");
+        TestTrees.node("burn_a_1", TestTrees.registered(TestTrees.type("burn_a", SkillTier.NOTABLE).tags(List.of("logistics_cap")).build()), "root_1");
+        TestTrees.node("burn_b_1", TestTrees.registered(TestTrees.type("burn_b", SkillTier.NOTABLE).tags(List.of("logistics_cap")).build()), "root_1");
+        TestTrees.node("burn_c_1", TestTrees.registered(TestTrees.type("burn_c", SkillTier.NOTABLE).tags(List.of("campaign_only", "logistics_cap"))
+                .build()), "root_1");
+    }
+
+    private static NpcBuildaround buildaround(String... nodeEntries) {
+        return new NpcBuildaround("test", List.of(nodeEntries).stream().map(NpcRequiredNode::parse).toList(), List.of(), null, null, Map.of(), Map.of());
+    }
+
+    @Test
+    void aNodeRequiredIfEligibleIsOnlyRequiredOnHullsThatCanTakeItAndNeverTurnsTheOthersAway() {
+        NpcBuildaround heartbeat = buildaround(PLAIN, "civilian_only (if eligible)", "drive_subsystem (if eligible)");
+        ShipHullSpecAPI freighter = TestHullSpec.hullSpec("buffalo").hullSize(HullSize.DESTROYER).builtInMods(HullMods.CIVGRADE).build();
+        ShipHullSpecAPI warship = TestHullSpec.hullSpec("enforcer").hullSize(HullSize.DESTROYER).build();
+
+        assertEquals(List.of(PLAIN, CIVILIAN_ONLY), NpcBuildaroundFit.requiredTypeIds(heartbeat, freighter));
+        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(heartbeat, warship));
+        assertTrue(NpcBuildaroundFit.usable(heartbeat, Set.of()));
+        assertTrue(NpcBuildaroundFit.nodesFit(heartbeat, freighter));
+        assertTrue(NpcBuildaroundFit.nodesFit(heartbeat, warship));
+        assertFalse(NpcBuildaroundFit.nodesFit(buildaround(PLAIN, CIVILIAN_ONLY), warship));
+    }
+
+    @Test
+    void aNodeLimitedToHullSizesIsOnlyRequiredOnThemAndAPlainRequiredNodeTheHullCannotTakeTurnsItAway() {
+        ShipHullSpecAPI frigate = TestHullSpec.hullSpec("wolf").hullSize(HullSize.FRIGATE).build();
+        ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
+
+        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "mid_sizes (destroyer, cruiser)"), frigate));
+        assertEquals(List.of(PLAIN, MID_SIZES), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "mid_sizes (destroyer, cruiser)"), cruiser));
+        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "mid_sizes (if eligible)"), frigate));
+        assertTrue(NpcBuildaroundFit.nodesFit(buildaround(PLAIN, "mid_sizes (if eligible)"), frigate));
+        assertFalse(NpcBuildaroundFit.nodesFit(buildaround(PLAIN, MID_SIZES), frigate));
+        assertTrue(NpcBuildaroundFit.nodesFit(buildaround(PLAIN, MID_SIZES), cruiser));
+    }
+
+    @Test
+    void aRequiredCampaignOnlyNodeIsTakenAndRequiredLogisticsNodesAreNotHeldToTheLogisticsCap() {
+        ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
+        NpcBuildaround burns = buildaround("burn_a", "burn_c", "burn_b (if eligible)");
+
+        assertEquals(List.of("burn_a", "burn_c", "burn_b"), NpcBuildaroundFit.requiredTypeIds(burns, cruiser));
+        assertTrue(NpcBuildaroundFit.nodesFit(burns, cruiser));
+        assertTrue(NpcBuildaroundFit.nodesFit(buildaround("burn_a", "burn_b", "burn_c"), cruiser));
+    }
+
+    @Test
+    void aRequiredNodeBehindAnUnmetGateLeavesTheBuildaroundUnusableUntilThePlayerMeetsIt() throws Exception {
+        NodeGates.register(new JSONObject("{\"" + TEST_GATE + "\": {\"unlockConditions\": [{\"type\": \"remnantFought\"}]}}"));
+        SkillTree.register(TestTrees.unregistered("gated_1", TestTrees.registered(TestTrees.type("gated", SkillTier.NOTABLE).build()), List.of(TEST_GATE), "root_1"));
+        SkillType exitType = TestTrees.registered(TestTrees.type("wormhole_exit", SkillTier.WORMHOLE_EXIT).build());
+        SkillTree.register(TestTrees.unregistered("omega_exit_1", exitType, List.of(SkillTags.OMEGA_VOLUME, TEST_GATE)));
+        SkillTree.register(TestTrees.unregistered("rift_1", TestTrees.registered(TestTrees.type("rift", SkillTier.NOTABLE).build()),
+                List.of(SkillTags.OMEGA_VOLUME), "omega_exit_1"));
+        WormholeAnchorDefinitions.register(new JSONArray().put(AnchorRows.row("omega_anchor", SkillTags.OMEGA_VOLUME, "omega_exit_1")));
+        ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
+
+        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.GATED_NODE, "gated", TEST_GATE),
+                NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "gated"), Set.of()));
+        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.GATED_NODE, "rift", TEST_GATE),
+                NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "rift"), Set.of()));
+        assertEquals(List.of(PLAIN), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "gated (if eligible)"), cruiser));
+
+        game.sector().getPlayerMemoryWithoutUpdate().set(FactionEncounterGate.REMNANT.flagKey(), true);
+
+        assertTrue(NpcBuildaroundFit.usable(buildaround(PLAIN, "gated"), Set.of()));
+        assertTrue(NpcBuildaroundFit.usable(buildaround(PLAIN, "rift"), Set.of()));
+        assertEquals(List.of(PLAIN, "gated"), NpcBuildaroundFit.requiredTypeIds(buildaround(PLAIN, "gated (if eligible)"), cruiser));
+    }
+
+    @Test
+    void anIntegratedNodeMustBeIntegrableAndIsListedForIntegration() {
+        ShipHullSpecAPI cruiser = TestHullSpec.hullSpec("eagle").hullSize(HullSize.CRUISER).build();
+
+        assertTrue(NpcBuildaroundFit.usable(buildaround(PLAIN, "integrable (integrated)"), Set.of()));
+        assertFalse(NpcBuildaroundFit.usable(buildaround("plain (integrated)"), Set.of()));
+        assertEquals(List.of(INTEGRABLE), NpcBuildaroundFit.integratedTypeIds(buildaround(PLAIN, "integrable (integrated)"), cruiser));
+        assertFalse(NpcBuildaroundFit.usable(buildaround(PLAIN, "missing_type"), Set.of()));
+    }
+
+    @Test
+    void aShortfallNamesTheFirstRuleAHullBreaksSoTheEditorCanSayWhyTheHullIsTurnedAway() {
+        TestTrees.node("safety_overrides_1", TestTrees.registered(TestTrees.type(NpcSafetyOverrides.TYPE_ID, SkillTier.NOTABLE).build()), "root_1");
+        ShipHullSpecAPI frigate = TestHullSpec.hullSpec("wolf").hullSize(HullSize.FRIGATE).build();
+        ShipHullSpecAPI capital = TestHullSpec.hullSpec("onslaught").hullSize(HullSize.CAPITAL_SHIP).build();
+        ShipHullSpecAPI carrier = TestHullSpec.hullSpec("condor").hullSize(HullSize.DESTROYER).fighterBays(2).build();
+
+        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.MISSING_NODE, "missing_type"),
+                NpcBuildaroundFit.usableShortfall(buildaround(PLAIN, "missing_type"), Set.of()));
+        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NOT_INTEGRABLE, PLAIN),
+                NpcBuildaroundFit.usableShortfall(buildaround("plain (integrated)"), Set.of()));
+        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, DRIVE_SUBSYSTEM, NpcBuildaroundShortfall.STATION_SUBSYSTEM),
+                NpcBuildaroundFit.nodesShortfall(buildaround(PLAIN, DRIVE_SUBSYSTEM), frigate));
+        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, NpcSafetyOverrides.TYPE_ID, NpcBuildaroundShortfall.CAPITAL),
+                NpcBuildaroundFit.nodesShortfall(buildaround(NpcSafetyOverrides.TYPE_ID), capital));
+        assertEquals(NpcBuildaroundShortfall.of(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, NpcSafetyOverrides.TYPE_ID, NpcBuildaroundShortfall.CARRIER),
+                NpcBuildaroundFit.nodesShortfall(buildaround(NpcSafetyOverrides.TYPE_ID), carrier));
+        NpcBuildaroundShortfall wrongSize = NpcBuildaroundFit.nodesShortfall(buildaround(PLAIN, MID_SIZES), frigate);
+        assertEquals(NpcBuildaroundShortfall.Reason.NODE_NOT_ALLOWED, wrongSize.reason());
+        assertTrue(wrongSize.detail().startsWith("WRONG_HULL_SIZE"), wrongSize.detail());
+        assertNull(NpcBuildaroundFit.shortfall(buildaround(PLAIN, NpcSafetyOverrides.TYPE_ID), frigate, List.of(), Set.of()));
+    }
+
+    @Test
+    void requiredWingsNeedAFreeBayEachAndAWingTheFactionDoesNotKnowMustNotBeASplashExclusion() {
+        game.fighterWings(TestWingSpec.wing("xyphos_wing").tags("fighter").build());
+        NpcBuildaround escortCarrier = new NpcBuildaround("escort", List.of(NpcRequiredNode.always(PLAIN)), List.of("xyphos_wing"), null, null,
+                Map.of(), Map.of());
+        ShipHullSpecAPI condor = TestHullSpec.hullSpec("condor").fighterBays(2).build();
+        ShipHullSpecAPI builtInOnly = TestHullSpec.hullSpec("drover").fighterBays(1).builtInWings("talon_wing").build();
+
+        assertTrue(NpcBuildaroundFit.usable(escortCarrier, Set.of("xyphos_wing")));
+        assertTrue(NpcBuildaroundFit.wingsFit(escortCarrier, condor));
+        assertFalse(NpcBuildaroundFit.wingsFit(escortCarrier, builtInOnly));
+        assertEquals(new NpcBuildaroundShortfall(NpcBuildaroundShortfall.Reason.NO_FREE_BAY, null, null, 0f, 1f),
+                NpcBuildaroundFit.wingsShortfall(escortCarrier, builtInOnly));
+        assertFalse(NpcBuildaroundFit.usable(new NpcBuildaround("escort", List.of(NpcRequiredNode.always(PLAIN)), List.of("unknown_wing"), null, null,
+                Map.of(), Map.of()), Set.of()));
+    }
+}

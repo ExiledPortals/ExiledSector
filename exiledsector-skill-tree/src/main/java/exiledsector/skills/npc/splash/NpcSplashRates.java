@@ -22,7 +22,7 @@ public final class NpcSplashRates {
     public static final String AUTOMATED_SOURCE = "fleet:automated";
     public static final String FLEET_TYPE_PREFIX = "fleet_type:";
     public static final String FACTION_PREFIX = "faction:";
-    public static final String THEME_PREFIX = "theme:";
+    public static final String ELITE_PLAN_PREFIX = "plan:";
     public static final int HIGHEST_TIER = 3;
     static final float LOW_QUALITY_CHANCE_MULT = 1.5f;
     static final int LOWEST_QUALITY_TIER_CAP = 1;
@@ -40,7 +40,7 @@ public final class NpcSplashRates {
         public static final Rate NONE = new Rate(0f, -1);
     }
 
-    public record FleetToSplash(String factionId, String fleetType, String themeId, boolean automated, NpcBuildQuality buildQuality,
+    public record FleetToSplash(String factionId, String fleetType, String elitePlanId, boolean automated, NpcBuildQuality buildQuality,
                                 float fleetQuality, Integer inflaterMaxTier) {
     }
 
@@ -120,7 +120,7 @@ public final class NpcSplashRates {
         }
         addPrefixed(sources, FLEET_TYPE_PREFIX, fleet.fleetType());
         addPrefixed(sources, FACTION_PREFIX, fleet.factionId());
-        addPrefixed(sources, THEME_PREFIX, fleet.themeId());
+        addPrefixed(sources, ELITE_PLAN_PREFIX, fleet.elitePlanId());
         return sources;
     }
 

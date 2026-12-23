@@ -31,11 +31,12 @@ import exiledsector.skills.npc.inflate.NpcFleetInflater;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 import exiledsector.skills.npc.inflate.NpcShipJobs;
 import exiledsector.skills.npc.officer.NpcOfficers;
-import exiledsector.skills.npc.plan.NpcPlanSlot;
+import exiledsector.skills.npc.plan.NpcBuildaroundFit;
+import exiledsector.skills.npc.plan.NpcSlotBuild;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.role.NpcFleetDoctrine;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
-import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
+import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
 import exiledsector.skills.npc.scoring.NpcFocus;
 import exiledsector.skills.npc.ship.NpcFreedOp;
 import exiledsector.skills.npc.record.NpcFixedHullModConflicts;
@@ -84,7 +85,6 @@ public final class NpcFleetLeveller {
     private static final String CHART_SEED_PREFIX = "chart|";
     private static final String STORED_SEED_PREFIX = "seed:";
     private static final String DOCTRINE_SEED_SUFFIX = "doctrine";
-    static final String BUILD_QUALITY_SEED_SUFFIX = "buildQuality";
     static final String VOLUME_GRANT_PURPOSE = "volumeGrants";
     static final int MAX_REJECTED_VOLUME_NOTABLES = 3;
     static final String DOCTRINE_MEMORY_KEY = "$exiledSector_npcDoctrine";
@@ -139,7 +139,7 @@ public final class NpcFleetLeveller {
     }
 
     public static NpcFleetDoctrine doctrineOf(CampaignFleetAPI npcFleet) {
-        NpcFleetThemeRoll.rollAndName(npcFleet);
+        NpcEliteFleets.decide(npcFleet);
         MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
         String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
         return storedDoctrine(npcFleet, fleetMemory, FleetSeeds.of(npcFleet), fleetFactionId, FleetDifficulties.npcFocus(fleetMemory),
@@ -147,12 +147,8 @@ public final class NpcFleetLeveller {
     }
 
     public static NpcBuildQuality buildQualityOf(CampaignFleetAPI npcFleet) {
-        NpcFleetThemeRoll.rollAndName(npcFleet);
-        return storedBuildQuality(npcFleet, FleetSeeds.of(npcFleet));
-    }
-
-    private static NpcBuildQuality storedBuildQuality(CampaignFleetAPI npcFleet, FleetSeeds seeds) {
-        return NpcBuildQuality.of(npcFleet, () -> Seeds.random(seeds.prefix() + BUILD_QUALITY_SEED_SUFFIX));
+        NpcEliteFleets.decide(npcFleet);
+        return NpcBuildQuality.of(npcFleet);
     }
 
     public static Random fleetRandom(CampaignFleetAPI npcFleet, String purpose) {
@@ -412,9 +408,15 @@ public final class NpcFleetLeveller {
             }
             volumeGrantIds = volumeGrantPicks.keptIn(shipData::isFleetGranted);
             NpcVolumeGrants.detach(shipData, volumeGrantPicks.nodeIds());
-            NpcIntegratedNodes.mark(shipData, NpcIntegratedNodes.count(member, fleetContext.rolledAverageSMods(), random),
-                    treeBuild.integrationPriority(), random);
-            NpcStationSubsystem.grant(shipData, member, fleetContext.fleetMemory(), random);
+            int integrations = NpcIntegratedNodes.count(member, fleetContext.rolledAverageSMods(), random);
+            NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+            if (slotBuild != null) {
+                List<String> integratedTypeIds = slotBuild.integratedTypeIds(member.getHullSpec());
+                integrations = Math.max(integrations, NpcIntegratedNodes.ofTypes(shipData, integratedTypeIds));
+            }
+            NpcIntegratedNodes.mark(shipData, integrations, treeBuild.integrationPriority(), random);
+            NpcStationSubsystem.grant(shipData, member, fleetContext.fleetMemory(), random,
+                    slotBuild == null || slotBuild.buildaround() == null ? List.of() : slotBuild.buildaround().nodeTypeIds());
             record = NpcTreeTag.encode(shipData, treeBuild.roleId());
         }
 
@@ -449,19 +451,25 @@ public final class NpcFleetLeveller {
 
     private static NpcBuildRequest requestFor(FleetMemberAPI member, String jobId, NpcNodeRange memberChartLevels, FleetLevelContext fleetContext,
                                               Random random) {
-        if (!NpcShipSelector.isCandidate(member) || !NpcShipSelector.isChosen(member, random, NpcElite.otherShipChance(fleetContext.eliteShare()))) {
+        NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+        boolean buildaroundShip = slotBuild != null && slotBuild.buildaround() != null;
+        if (!NpcShipSelector.isCandidate(member)
+                || !NpcShipSelector.isChosen(member, random, NpcElite.otherShipChance(fleetContext.eliteShare())) && !buildaroundShip) {
             return null;
         }
         float chartTreeShare = fleetContext.chartTreeShare();
-        if (memberChartLevels != null && chartTreeShare < 1f && random.nextFloat() >= chartTreeShare) {
+        if (memberChartLevels != null && chartTreeShare < 1f && random.nextFloat() >= chartTreeShare && !buildaroundShip) {
             return null;
         }
         NpcLevelLimit levelLimit = fleetContext.levelLimit();
         int maxNodes = NpcElite.nodeCap(ShipLevelConfig.maxAllocatedNodesBesidesRoot(), fleetContext.eliteShare());
-        int nodeCount = memberChartLevels != null ? memberChartLevels.roll(random)
+        int nodeCount = memberChartLevels != null ? NpcElite.chartNodeCount(memberChartLevels.roll(random), fleetContext.eliteShare(), maxNodes, random)
                 : levelLimit.nodeCount(levelLimit.isFixed() ? levelLimit.rollFixed(random)
                         : NpcTreeSize.roll(fleetContext.playerShipPowers(), NpcElite.treeSizeRange(fleetContext.eliteShare()), random),
                         maxNodes, member.isFlagship());
+        if (buildaroundShip) {
+            nodeCount = Math.max(nodeCount, Math.min(maxNodes, NpcBuildaroundFit.nodesNeeded(slotBuild.buildaround(), member.getHullSpec())));
+        }
         if (nodeCount <= 0 && memberChartLevels == null && MasterSchematic.required()) {
             return null;
         }
@@ -478,8 +486,8 @@ public final class NpcFleetLeveller {
         if (!fleetContext.chartFocus().isEmpty()) {
             focusSources.add(fleetContext.chartFocus());
         }
-        NpcPlanSlot slot = NpcShipSlot.of(member);
-        Map<String, Float> fleetFocus = slot != null ? slot.treeFocus() : NpcFleetThemeRecord.treeFocusOf(fleetContext.fleetMemory());
+        NpcSlotBuild slotBuild = NpcShipSlot.of(member);
+        Map<String, Float> fleetFocus = slotBuild != null ? slotBuild.treeFocus() : NpcElitePlanRecord.treeFocusOf(fleetContext.fleetMemory());
         if (!fleetFocus.isEmpty()) {
             focusSources.add(fleetFocus);
         }
@@ -491,7 +499,12 @@ public final class NpcFleetLeveller {
                 .withHullFrame(NpcHullFrame.of(member, shipProfile))
                 .withFittedWeapons(NpcWeaponProfiles.fittedWeaponIds(member.getVariant()), fleetContext.buildQuality())
                 .withEliteModifiers(NpcEliteShips.of(fleetContext.fleetMemory(), member.getId()));
-        return slot == null ? request : request.withSlotDecidingSafetyOverrides();
+        if (slotBuild == null) {
+            return request;
+        }
+        NpcBuildRequest slotRequest = request.withSlotDecidingSafetyOverrides()
+                .withRequiredNodes(slotBuild.requiredTypeIds(member.getHullSpec()), slotBuild.integratedTypeIds(member.getHullSpec()));
+        return slotBuild.personalityId() == null ? slotRequest : slotRequest.withPersonality(slotBuild.personalityId());
     }
 
     record FleetSeeds(MemoryAPI fleetMemory, String chartSeed, String prefix, boolean storedFleetSeed) {
@@ -499,7 +512,7 @@ public final class NpcFleetLeveller {
         static FleetSeeds of(CampaignFleetAPI npcFleet) {
             MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
             String chartSeed = FleetDifficulties.levelSeed(fleetMemory);
-            Long storedFleetSeed = NpcFleetThemeRecord.seedOf(fleetMemory);
+            Long storedFleetSeed = NpcElitePlanRecord.seedOf(fleetMemory);
             String fleetKey = storedFleetSeed != null ? STORED_SEED_PREFIX + Long.toString(storedFleetSeed, Character.MAX_RADIX) : npcFleet.getId();
             String prefix = chartSeed != null ? CHART_SEED_PREFIX + chartSeed + "|" : Global.getSector().getSeedString() + "|" + fleetKey + "|";
             return new FleetSeeds(fleetMemory, chartSeed, prefix, storedFleetSeed != null);
@@ -537,9 +550,9 @@ public final class NpcFleetLeveller {
                              NpcFleetDoctrine doctrine, int factionAggression, float eliteShare, NpcBuildQuality buildQuality) {
 
         static FleetLevelContext of(CampaignFleetAPI npcFleet, NpcLevelLimit levelLimit) {
-            NpcFleetThemeRoll.rollAndName(npcFleet);
+            NpcEliteFleets.decide(npcFleet);
             FleetSeeds seeds = FleetSeeds.of(npcFleet);
-            NpcBuildQuality buildQuality = storedBuildQuality(npcFleet, seeds);
+            NpcBuildQuality buildQuality = NpcBuildQuality.of(npcFleet);
             NpcEliteShips.pickAtLevelling(npcFleet, buildQuality);
             MemoryAPI fleetMemory = npcFleet.getMemoryWithoutUpdate();
             String fleetFactionId = FleetFactions.realFactionIdOf(npcFleet);
@@ -607,7 +620,7 @@ public final class NpcFleetLeveller {
             }
         }
         NpcWeaponShare flagshipWeapons = flagship == null ? NpcWeaponShare.NONE : NpcWeaponShare.of(flagship.getVariant());
-        return NpcFleetDoctrine.roll(flagshipProfile, flagshipWeapons, fleetFocus, commanderIntent, NpcFleetThemeRecord.roleWeightsOf(npcFleet), random);
+        return NpcFleetDoctrine.roll(flagshipProfile, flagshipWeapons, fleetFocus, commanderIntent, NpcElitePlanRecord.roleWeightsOf(npcFleet), random);
     }
 
     static String expectedPersonality(FleetMemberAPI member, boolean automated, int factionAggression, Random random) {
@@ -618,7 +631,7 @@ public final class NpcFleetLeveller {
         return automated ? Personalities.RECKLESS : NpcPersonalities.forAggression(factionAggression, random);
     }
 
-    static String designType(ShipHullSpecAPI hullSpec) {
+    public static String designType(ShipHullSpecAPI hullSpec) {
         if (hullSpec == null) {
             return null;
         }

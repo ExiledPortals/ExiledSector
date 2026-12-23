@@ -209,8 +209,12 @@ public final class NpcLevelCaps {
     }
 
     public static float eliteShare(CampaignFleetAPI fleet) {
-        if (fleet == null || isChartFleet(fleet.getMemoryWithoutUpdate())) {
+        if (fleet == null) {
             return 0f;
+        }
+        MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
+        if (isChartFleet(fleetMemory)) {
+            return FleetDifficulties.bossFleet(fleetMemory) ? 1f : 0f;
         }
         NpcBounties.Bounty bounty = NpcBounties.find(fleet);
         return eliteShare(factionIdOf(fleet), categoryFor(fleet, bounty), bounty);
@@ -220,6 +224,14 @@ public final class NpcLevelCaps {
         Integer elitePercent = resolve(factionId, category, LevelRule::elitePercent);
         float factionShare = elitePercent == null ? 0f : elitePercent / (float) FULL_ELITE_PERCENT;
         return Math.max(factionShare, bounty == null ? 0f : bounty.difficulty());
+    }
+
+    public static boolean isElite(CampaignFleetAPI fleet) {
+        return eliteShare(fleet) > 0f;
+    }
+
+    public static boolean isAutomatedFaction(String factionId) {
+        return categoryFor(factionId, false, false) == NpcLevelCategory.AI;
     }
 
     public static boolean isChartFleet(CampaignFleetAPI fleet) {

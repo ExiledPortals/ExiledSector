@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class EditorBuildPlanFactsTest {
 
-    private static final String HEGEMONY_PLAN_REQUEST = "{\"buildPlanFacts\": {\"plans\": [{\"id\": \"hegemony_default\", \"factions\": [\"hegemony\"],"
-            + " \"slots\": [{\"id\": \"capital_gun\", \"hulls\": \"capital\", \"main\": \"ballistic\", \"complement\": \"missile\"},"
+    private static final String HEGEMONY_PLAN_REQUEST = "{\"buildPlanFacts\": {\"plans\": [{\"id\": \"hegemony_siege_line\", \"factions\": [\"hegemony\"],"
+            + " \"weapons\": [\"heavymauler\", \"tachyonlance\"], \"slots\": [{\"id\": \"capital_gun\", \"hulls\": \"capital\", \"main\": \"ballistic\", \"complement\": \"missile\"},"
             + " {\"id\": \"carrier\", \"hulls\": \"bays\", \"main\": \"strikecraft\", \"complement\": \"\"},"
             + " {\"id\": \"phase_capital\", \"hulls\": \"capital; phase\", \"main\": \"beam\", \"complement\": \"\"},"
             + " {\"id\": \"typo\", \"hulls\": \"capital\", \"main\": \"railguns\", \"complement\": \"misile\"}]}]}}";
@@ -26,7 +26,7 @@ class EditorBuildPlanFactsTest {
         assumeTrue(VanillaWeaponData.available());
 
         JSONObject facts = new JSONObject(new EditorDescriber().respond(HEGEMONY_PLAN_REQUEST));
-        JSONObject slots = facts.getJSONObject("plans").getJSONObject("hegemony_default").getJSONObject("slots");
+        JSONObject slots = facts.getJSONObject("plans").getJSONObject("hegemony_siege_line").getJSONObject("slots");
         JSONObject capitalGun = slots.getJSONObject("capital_gun");
         JSONObject carrier = slots.getJSONObject("carrier");
 
@@ -41,6 +41,16 @@ class EditorBuildPlanFactsTest {
         assertEquals(List.of(), strings(slots.getJSONObject("phase_capital").getJSONArray("hulls")));
         assertEquals(List.of(), strings(slots.getJSONObject("typo").getJSONArray("hulls")));
         assertEquals(0, slots.getJSONObject("typo").getJSONObject("groups").length());
+    }
+
+    @Test
+    void aPlanNamesTheWeightedWeaponsItsFactionsDoNotKnowAndListsTheirFacts() throws Exception {
+        assumeTrue(VanillaWeaponData.available());
+
+        JSONObject facts = new JSONObject(new EditorDescriber().respond(HEGEMONY_PLAN_REQUEST));
+
+        assertEquals(List.of("tachyonlance"), strings(facts.getJSONObject("plans").getJSONObject("hegemony_siege_line").getJSONArray("unknownWeapons")));
+        assertFalse(facts.getJSONObject("weapons").getJSONObject("tachyonlance").getString("name").isEmpty());
     }
 
     @Test

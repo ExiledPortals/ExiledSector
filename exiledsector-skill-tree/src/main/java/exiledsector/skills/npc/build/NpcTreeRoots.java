@@ -41,19 +41,32 @@ public final class NpcTreeRoots {
         return shipData;
     }
 
+    public static SkillNode rootFor(String designType) {
+        String rootTypeId = designType == null ? null : ROOT_TYPE_BY_DESIGN_TYPE.get(designType.trim());
+        for (SkillNode rootNode : roots()) {
+            if (rootNode.getType().getId().equals(rootTypeId)) {
+                return rootNode;
+            }
+        }
+        return null;
+    }
+
     static SkillNode choose(String designType, Random random) {
+        SkillNode designRoot = rootFor(designType);
+        if (designRoot != null) {
+            return designRoot;
+        }
+        List<SkillNode> roots = roots();
+        return roots.isEmpty() ? null : roots.get(random.nextInt(roots.size()));
+    }
+
+    private static List<SkillNode> roots() {
         List<SkillNode> roots = new ArrayList<>();
         for (SkillNode node : SkillTree.topology().sortedById()) {
             if (node.getType().getTier() == SkillTier.ROOT) {
                 roots.add(node);
             }
         }
-        String rootTypeId = designType == null ? null : ROOT_TYPE_BY_DESIGN_TYPE.get(designType.trim());
-        for (SkillNode rootNode : roots) {
-            if (rootNode.getType().getId().equals(rootTypeId)) {
-                return rootNode;
-            }
-        }
-        return roots.isEmpty() ? null : roots.get(random.nextInt(roots.size()));
+        return roots;
     }
 }

@@ -27,8 +27,12 @@ import exiledsector.skills.npc.role.NpcRoles;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.ship.NpcWeaponShare.FittedWeapon;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
-import exiledsector.skills.npc.theme.NpcFleetThemes;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
+import exiledsector.skills.npc.plan.NpcBuildPlans;
+import exiledsector.skills.npc.plan.NpcBuildarounds;
+import exiledsector.skills.npc.plan.NpcShipBuilds;
+import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.ShipProfileFixture;
 import exiledsector.testkit.TestFleet;
@@ -65,9 +69,9 @@ class NpcOfficersTest {
             + "{\"role\": \"bastion\", \"focus\": \"tank:2; long_range:1\", \"job\": \"anchor\"},"
             + "{\"role\": \"carrier\", \"focus\": \"strikecraft:2; close_range:-0.8\", \"job\": \"pure_carrier\"}]";
     private static final String THEME_ROWS = "["
-            + "{\"theme\": \"raiders\", \"factions\": \"pirates:1\", \"fleet_types\": \"patrolSmall:1\", \"roles\": \"brawler:2\","
+            + "{\"plan\": \"raiders\", \"factions\": \"pirates:1\", \"roles\": \"brawler:2\","
             + " \"safety_overrides\": \"true\"},"
-            + "{\"theme\": \"carriers\", \"factions\": \"hegemony:1\", \"fleet_types\": \"patrolLarge:1\", \"roles\": \"carrier:10\"}]";
+            + "{\"plan\": \"carriers\", \"factions\": \"hegemony:1\", \"roles\": \"carrier:10\"}]";
     private static final ShipProfile SHIELDED_CRUISER = ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).build();
 
     @RegisterExtension
@@ -77,9 +81,9 @@ class NpcOfficersTest {
     void setUp() throws Exception {
         game.sector();
         TestCsv.serve(game.settings(), "role", NpcRoles.DATA_PATH, new JSONArray(ROLE_ROWS));
-        TestCsv.serve(game.settings(), NpcFleetThemes.THEME_COLUMN, NpcFleetThemes.DATA_PATH, new JSONArray(THEME_ROWS));
+        TestCsv.serve(game.settings(), NpcElitePlans.PLAN_COLUMN, NpcElitePlans.DATA_PATH, new JSONArray(THEME_ROWS));
         NpcRoles.load();
-        NpcFleetThemes.load();
+        NpcElitePlans.load();
     }
 
     private static FleetMemberAPI cruiser(PersonAPI captain) {
@@ -200,6 +204,25 @@ class NpcOfficersTest {
     }
 
     @Test
+    void aBuildaroundPersonalityOverridesTheRoleAndTheOfficersOwn() throws Exception {
+        NpcShipBuilds.register(new JSONArray("[{\"build\": \"artillery\", \"main\": \"ballistic\", \"range\": \"long\"}]"));
+        NpcBuildarounds.register(new JSONArray("[{\"buildaround\": \"martyrs\", \"nodes\": \"safety_overrides\", \"personality\": \"reckless\"}]"));
+        NpcBuildPlans.register(new JSONArray("[{\"plan\": \"martyr_line\", \"slot\": \"martyrs\", \"share\": \"rest\", \"builds\": \"artillery\","
+                + " \"buildaround\": \"martyrs\"}]"));
+        FleetMemberAPI captainless = cruiser(TestPerson.defaultCaptain());
+        PersonAPI cautious = officer(Personalities.CAUTIOUS);
+        FleetMemberAPI officered = cruiser(cautious);
+        NpcShipSlot.store(captainless.getVariant(), "martyr_line", "martyrs", "artillery");
+        NpcShipSlot.store(officered.getVariant(), "martyr_line", "martyrs", "artillery");
+
+        NpcOfficers.fit(fleetOf(captainless, "artillery"), captainless, treeBuild("artillery", false));
+        NpcOfficers.fit(fleetOf(officered, "artillery"), officered, treeBuild("artillery", false));
+
+        assertEquals(Personalities.RECKLESS, captainless.getPersonalityOverride());
+        assertEquals(Personalities.RECKLESS, cautious.getPersonalityAPI().getId());
+    }
+
+    @Test
     void anOfficerKeepsHisOwnPersonalityAndHisSkillsAreRepickedForTheBuild() {
         PersonAPI officer = officer(Personalities.RECKLESS);
         FleetMemberAPI member = cruiser(officer);
@@ -284,7 +307,7 @@ class NpcOfficersTest {
     }
 
     @Test
-    void aFleetCommanderLeansHisAdmiralSkillsTowardsTheThemeAndKeepsTheirCount() {
+    void aFleetCommanderLeansHisAdmiralSkillsTowardsTheElitePlanAndKeepsTheirCount() {
         when(game.settings().getSkillSpec(anyString())).thenAnswer(invocation -> admiralSpec(invocation.getArgument(0)));
         int carrierTakes = 0;
         for (int route = 0; route < ROUTES; route++) {
@@ -296,7 +319,7 @@ class NpcOfficersTest {
             FleetMemberAPI flagship = cruiser(commander);
             CampaignFleetAPI fleet = TestFleet.fleet().members(flagship).commander(commander).build();
             when(fleet.getId()).thenReturn("fleet_" + route);
-            fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, "carriers");
+            fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, "carriers");
 
             NpcOfficers.fit(fleet, flagship, treeBuild("bastion", false));
 
@@ -308,7 +331,7 @@ class NpcOfficersTest {
     }
 
     @Test
-    void aFleetWithoutAThemeKeepsItsCommandersAdmiralSkills() {
+    void aFleetWithoutAnElitePlanKeepsItsCommandersAdmiralSkills() {
         when(game.settings().getSkillSpec(anyString())).thenAnswer(invocation -> admiralSpec(invocation.getArgument(0)));
         PersonAPI commander = TestPerson.officer().personality(Personalities.STEADY).skill(Skills.ENERGY_WEAPON_MASTERY, 1f)
                 .admiralSkill(Skills.TACTICAL_DRILLS).build();
@@ -429,7 +452,7 @@ class NpcOfficersTest {
         FleetMemberAPI member = cruiser(officer);
         CampaignFleetAPI fleet = fleetOf(member, NpcShipJobs.LINE);
         when(fleet.getId()).thenReturn(fleetId);
-        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.SEED_MEMORY_KEY, routeSeed);
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.SEED_MEMORY_KEY, routeSeed);
 
         NpcOfficers.fit(fleet, member, treeBuild("bastion", false));
 

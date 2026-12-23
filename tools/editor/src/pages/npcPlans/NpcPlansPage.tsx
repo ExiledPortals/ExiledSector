@@ -9,7 +9,17 @@ import { DocumentLoadError, DocumentLoading } from '../../shared/DocumentState.t
 import { fetchBuildPlanFacts, planFactsRequests, type BuildPlanFactsResult } from './model/facts.ts';
 import { planIssues, type PlanCheckContext } from './model/planChecks.ts';
 import { factionName } from './model/planNames.ts';
-import { factionsOfPlan, fleetTypesOfPlan, NPC_PLANS_RESOURCES, parseNpcPlansModel, planCheckContext, planFactionOptions, type NpcPlansModel } from './model/workspace.ts';
+import {
+  factionsOfPlan,
+  NPC_PLANS_RESOURCES,
+  parseNpcPlansModel,
+  planCheckContext,
+  planFactionOptions,
+  rollsForAnyFactionOf,
+  VANILLA_FLEET_TYPES,
+  weightedWeaponsOfPlan,
+  type NpcPlansModel,
+} from './model/workspace.ts';
 import { PlanCards, type PlanCardView } from './PlanCards.tsx';
 import { PlanDetail } from './PlanDetail.tsx';
 
@@ -53,7 +63,16 @@ export function NpcPlansPage() {
 }
 
 function useBuildPlanFacts(model: NpcPlansModel, context: PlanCheckContext) {
-  const requests = useMemo(() => planFactsRequests(model.plansFile.plans, (planId) => factionsOfPlan(context, planId)), [model.plansFile.plans, context]);
+  const requests = useMemo(
+    () =>
+      planFactsRequests(
+        model.plansFile.plans,
+        context.shipBuilds,
+        (planId) => factionsOfPlan(context, planId),
+        (planId) => weightedWeaponsOfPlan(context, planId),
+      ),
+    [model.plansFile.plans, context],
+  );
   return useQuery({
     queryKey: ['buildPlanFacts', JSON.stringify(requests), codeRevision()],
     queryFn: (): Promise<BuildPlanFactsResult> => fetchBuildPlanFacts(requests),
@@ -82,7 +101,13 @@ function NpcPlansView({ model, vocabulary, reloading, onReload }: NpcPlansViewPr
   const cards: PlanCardView[] = useMemo(
     () =>
       plans
-        .map((plan, planIndex) => ({ plan, planIndex, factions: factionsOfPlan(context, plan.id), issues: planIssues(plan, plans, context, facts) }))
+        .map((plan, planIndex) => ({
+          plan,
+          planIndex,
+          factions: factionsOfPlan(context, plan.id),
+          anyFaction: rollsForAnyFactionOf(context, plan.id),
+          issues: planIssues(plan, plans, context, facts),
+        }))
         .filter((row) => factionFilter === null || row.factions.includes(factionFilter)),
     [plans, context, facts, factionFilter],
   );
@@ -117,15 +142,17 @@ function NpcPlansView({ model, vocabulary, reloading, onReload }: NpcPlansViewPr
             plan={openPlan}
             planIndex={openPlanIndex}
             factions={factionsOfPlan(context, openPlan.id)}
-            fleetTypes={fleetTypesOfPlan(model, openPlan.id)}
+            elitePlan={context.elitePlans.get(openPlan.id) ?? null}
+            fleetTypes={VANILLA_FLEET_TYPES}
             issues={planIssues(openPlan, plans, context, facts)}
-            npcPlans={vocabulary.npcPlans}
+            context={context}
+            skillTypeIcons={model.skillTypeIcons}
             facts={facts}
             factsNote={factsNote}
             onBack={() => setOpenPlanIndex(null)}
           />
         ) : (
-          <PlanCards cards={cards} npcPlans={vocabulary.npcPlans} facts={facts} onOpen={setOpenPlanIndex} />
+          <PlanCards cards={cards} context={context} facts={facts} onOpen={setOpenPlanIndex} />
         )}
       </Box>
     </Stack>

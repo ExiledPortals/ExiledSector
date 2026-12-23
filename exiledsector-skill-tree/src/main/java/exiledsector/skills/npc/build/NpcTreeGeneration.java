@@ -12,7 +12,7 @@ import java.util.Random;
 
 final class NpcTreeGeneration {
 
-    private enum Stage { GRANTS, HULL_MODS, ROLES, TARGETING_CORE, FLUX_RESERVATION, SHIELD_LAYER, PAYOFF, FIRST_GOALS, GOALS, DONE }
+    private enum Stage { GRANTS, HULL_MODS, BUILDAROUND, ROLES, TARGETING_CORE, FLUX_RESERVATION, SHIELD_LAYER, PAYOFF, FIRST_GOALS, GOALS, DONE }
 
     private final NpcBuildContext context;
     private final List<String> grantedNodeIds;
@@ -24,6 +24,7 @@ final class NpcTreeGeneration {
     private final NpcGoalPursuit goals;
     private final NpcTargetingCore targetingCore;
     private final NpcShieldLayerFirst shieldLayerFirst;
+    private final NpcBuildaroundNodes buildaroundNodes;
     private final boolean balancedLayer;
     private final NpcReservationFirst reservationFirst;
     private final NpcSupplements.Source supplementSource;
@@ -43,6 +44,7 @@ final class NpcTreeGeneration {
         this.goals = new NpcGoalPursuit(context, budget, scoring, pathfinder, allocator);
         this.targetingCore = new NpcTargetingCore(context, budget, scoring, pathfinder, allocator, request);
         this.shieldLayerFirst = new NpcShieldLayerFirst(context, budget, scoring, pathfinder, allocator);
+        this.buildaroundNodes = new NpcBuildaroundNodes(context, budget, pathfinder, allocator, request.requiredTypeIds());
         this.reservationFirst = new NpcReservationFirst(context, budget, pathfinder, allocator, request.buildQuality());
         this.balancedLayer = NpcLayerBalance.balanced(request.hullId());
         this.supplementSource = new NpcFittedSupplements(request.fittedWeaponIds(), request.buildQuality(), request.jobId());
@@ -59,6 +61,12 @@ final class NpcTreeGeneration {
                 if (!hullModConversion.step()) {
                     hullModConversion.settleBudget();
                     hullModConversion = null;
+                    stage = Stage.BUILDAROUND;
+                }
+            }
+            case BUILDAROUND -> {
+                if (!buildaroundNodes.takeNext()) {
+                    goals.countFirstGoals(buildaroundNodes.taken());
                     stage = Stage.ROLES;
                 }
             }

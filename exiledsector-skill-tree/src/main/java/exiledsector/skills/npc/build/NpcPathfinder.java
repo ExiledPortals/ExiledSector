@@ -55,7 +55,7 @@ final class NpcPathfinder {
 
     private boolean traversable(SkillNode node, NpcFitState fitState, Map<String, SkillType> pickedOptions,
                                 NpcNodeScoring.SearchScores scores) {
-        if (context.shipData().isAllocated(node.getId()) || !inCoreVolume(node)) {
+        if (context.shipData().isAllocated(node.getId()) || !inCoreVolume(node) && !context.opensVolume(node.getVolume())) {
             return false;
         }
         if (node.getType().getTier().isWormhole() || context.neverTaken(node.getType())) {
@@ -92,7 +92,7 @@ final class NpcPathfinder {
         return ShipTreeLinks.wormholePartner(context.shipData(), node);
     }
 
-    private static boolean inCoreVolume(SkillNode node) {
+    static boolean inCoreVolume(SkillNode node) {
         return node.getVolume() == null || SkillTags.CORE_VOLUME.equals(node.getVolume());
     }
 }

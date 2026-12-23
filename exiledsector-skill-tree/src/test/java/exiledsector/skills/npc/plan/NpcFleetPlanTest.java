@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.npc.theme.NpcFleetThemeRecord;
+import exiledsector.skills.npc.elitefleet.NpcElitePlanRecord;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestHullSpec;
@@ -34,12 +34,10 @@ class NpcFleetPlanTest {
     }
 
     @Test
-    void aFleetTakesItsThemesPlanElseItsFactionsDefaultPlanElseNone() {
-        assertEquals(NpcTestPlans.GAZE, NpcFleetPlan.planFor(NpcTestPlans.GAZE, "hegemony").id());
-        assertEquals(NpcTestPlans.HEGEMONY_DEFAULT, NpcFleetPlan.planFor("theme_without_plan", "hegemony").id());
-        assertEquals(NpcTestPlans.HEGEMONY_DEFAULT, NpcFleetPlan.planFor(null, "hegemony").id());
-        assertNull(NpcFleetPlan.planFor(null, "some_modded_faction"));
-        assertNull(NpcFleetPlan.planFor(null, null));
+    void onlyAFleetWithAnElitePlanThatHasSlotsTakesAPlan() {
+        assertEquals(NpcTestPlans.GAZE, NpcFleetPlan.planFor(NpcTestPlans.GAZE).id());
+        assertNull(NpcFleetPlan.planFor("plan_without_slots"));
+        assertNull(NpcFleetPlan.planFor(null));
     }
 
     @Test
@@ -48,13 +46,13 @@ class NpcFleetPlanTest {
         FleetMemberAPI gunDestroyer = member("gun_destroyer", HullSize.DESTROYER, WeaponType.BALLISTIC);
         FleetMemberAPI freighter = TestMember.member("freighter").hullSize(HullSize.DESTROYER).civilian().build();
         CampaignFleetAPI fleet = TestFleet.fleet().faction("sindrian_diktat").members(beamCruiser, gunDestroyer, freighter).build();
-        fleet.getMemoryWithoutUpdate().set(NpcFleetThemeRecord.THEME_MEMORY_KEY, NpcTestPlans.GAZE);
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, NpcTestPlans.GAZE);
 
         NpcFleetPlan fleetPlan = NpcFleetPlan.of(fleet);
 
         assertEquals(NpcTestPlans.GAZE, fleetPlan.plan().id());
-        assertEquals("beam_anchor", fleetPlan.slotFor(beamCruiser).id());
-        assertEquals("line_holder", fleetPlan.slotFor(gunDestroyer).id());
+        assertEquals("beam_anchor", fleetPlan.slotFor(beamCruiser).slotId());
+        assertEquals("line_holder", fleetPlan.slotFor(gunDestroyer).slotId());
         assertNull(fleetPlan.slotFor(freighter));
         assertEquals(NpcTestPlans.GAZE, fleetPlan.planIdFor(beamCruiser));
     }
@@ -62,13 +60,15 @@ class NpcFleetPlanTest {
     @Test
     void aShipsStoredSlotWinsOverTheFleetsAssignment() {
         FleetMemberAPI beamCruiser = member("beam_cruiser", HullSize.CRUISER, WeaponType.ENERGY);
-        NpcShipSlot.store(beamCruiser.getVariant(), NpcTestPlans.GAZE, "line_holder");
+        NpcShipSlot.store(beamCruiser.getVariant(), NpcTestPlans.GAZE, "line_holder", "ballistic_brawler");
         CampaignFleetAPI fleet = TestFleet.fleet().faction("hegemony").members(beamCruiser).build();
+        fleet.getMemoryWithoutUpdate().set(NpcElitePlanRecord.PLAN_MEMORY_KEY, NpcTestPlans.LINE);
 
         NpcFleetPlan fleetPlan = NpcFleetPlan.of(fleet);
 
-        assertEquals(NpcTestPlans.HEGEMONY_DEFAULT, fleetPlan.plan().id());
-        assertSame(NpcBuildPlans.byId(NpcTestPlans.GAZE).slot("line_holder"), fleetPlan.slotFor(beamCruiser));
+        assertEquals(NpcTestPlans.LINE, fleetPlan.plan().id());
+        assertSame(NpcBuildPlans.byId(NpcTestPlans.GAZE).slot("line_holder"), fleetPlan.slotFor(beamCruiser).slot());
+        assertEquals("ballistic_brawler", fleetPlan.slotFor(beamCruiser).buildId());
         assertEquals(NpcTestPlans.GAZE, fleetPlan.planIdFor(beamCruiser));
     }
 
@@ -81,7 +81,7 @@ class NpcFleetPlanTest {
 
         assertSame(NpcFleetPlan.NONE, fleetPlan);
         assertNull(fleetPlan.slotFor(beamCruiser));
-        assertEquals(Map.of(), NpcFleetPlan.assign(new NpcBuildPlan("empty", List.of()), List.of(beamCruiser), 1L));
+        assertEquals(Map.of(), NpcFleetPlan.assign(new NpcBuildPlan("empty", List.of()), List.of(beamCruiser), 1L, (buildaround, hullSpec) -> true));
     }
 
     private static FleetMemberAPI member(String memberId, HullSize hullSize, WeaponType mountType) {

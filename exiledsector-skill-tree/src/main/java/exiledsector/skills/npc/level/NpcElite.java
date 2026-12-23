@@ -4,6 +4,8 @@ import exiledsector.ModSettings;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.skilleffect.render.Fade;
 
+import java.util.Random;
+
 public final class NpcElite {
 
     public static final String TREE_SIZE_MIN_PERCENT_FIELD_ID = "exiledSector_npcEliteTreeSizeMinPercent";
@@ -18,6 +20,7 @@ public final class NpcElite {
     public static final float DEFAULT_BONUS_MULTIPLIER = 1.3f;
     public static final int DEFAULT_NODE_CAP_BONUS_PERCENT = 25;
     public static final int MAX_NODE_CAP_BONUS_PERCENT = 200;
+    static final NpcTreeSize.PercentRange UNSCALED_CHART_RANGE = new NpcTreeSize.PercentRange(100, 100);
 
     private NpcElite() {
     }
@@ -30,6 +33,17 @@ public final class NpcElite {
         NpcTreeSize.PercentRange eliteRange = NpcTreeSize.rangeOf(ModSettings.intOr(TREE_SIZE_MIN_PERCENT_FIELD_ID, DEFAULT_TREE_SIZE_MIN_PERCENT),
                 ModSettings.intOr(TREE_SIZE_MAX_PERCENT_FIELD_ID, DEFAULT_TREE_SIZE_MAX_PERCENT));
         return blend(regularRange, eliteRange, eliteShare);
+    }
+
+    public static int chartNodeCount(int chartNodes, float eliteShare, int maxNodes, Random random) {
+        if (eliteShare <= 0f) {
+            return chartNodes;
+        }
+        NpcTreeSize.PercentRange eliteRange = NpcTreeSize.rangeOf(ModSettings.intOr(TREE_SIZE_MIN_PERCENT_FIELD_ID, DEFAULT_TREE_SIZE_MIN_PERCENT),
+                ModSettings.intOr(TREE_SIZE_MAX_PERCENT_FIELD_ID, DEFAULT_TREE_SIZE_MAX_PERCENT));
+        NpcTreeSize.PercentRange percentRange = blend(UNSCALED_CHART_RANGE, eliteRange, eliteShare);
+        int percent = percentRange.min() + random.nextInt(percentRange.max() - percentRange.min() + 1);
+        return Math.max(chartNodes, Math.min(maxNodes, NpcTreeSize.nodesFor(chartNodes, percent)));
     }
 
     static NpcTreeSize.PercentRange blend(NpcTreeSize.PercentRange regularRange, NpcTreeSize.PercentRange eliteRange, float eliteShare) {

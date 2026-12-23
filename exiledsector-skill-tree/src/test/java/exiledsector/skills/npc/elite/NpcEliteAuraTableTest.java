@@ -5,8 +5,8 @@ import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.skills.npc.role.NpcRoles;
-import exiledsector.skills.npc.theme.NpcFleetThemes;
-import exiledsector.skills.npc.theme.TestFleetThemes;
+import exiledsector.skills.npc.elitefleet.NpcElitePlans;
+import exiledsector.skills.npc.elitefleet.TestElitePlans;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -31,8 +31,8 @@ class NpcEliteAuraTableTest {
     final TestGame game = new TestGame();
 
     @Test
-    void aShipWeighsItsDoctrineRowOrTheDefaultAndLeansTowardItsTheme() throws Exception {
-        TestFleetThemes.load(game.settings(), new JSONArray("[{\"theme\": \"siege\", \"factions\": \"hegemony:1\", \"fleet_types\": \"patrolLarge:1\"}]"));
+    void aShipWeighsItsDoctrineRowOrTheDefaultAndLeansTowardItsElitePlan() throws Exception {
+        TestElitePlans.load(game.settings(), new JSONArray("[{\"plan\": \"siege\", \"factions\": \"hegemony:1\"}]"));
         List<String> problems = NpcEliteAuraTable.register(new JSONArray("["
                 + "{\"source\": \"default\", \"auras\": \"unique_haste:1\"},"
                 + "{\"source\": \"artillery\", \"auras\": \"unique_discipline:2; unique_clarity:1\"},"
@@ -42,17 +42,17 @@ class NpcEliteAuraTableTest {
         assertEquals(1, problems.size(), problems.toString());
         assertEquals(Map.of("unique_haste", 1f), NpcEliteAuraTable.weightsFor(null, null));
         assertEquals(Map.of("unique_haste", 1f), NpcEliteAuraTable.weightsFor("brawler", null));
-        assertEquals(Map.of("unique_discipline", 2f, "unique_clarity", 1f + NpcEliteAuraTable.THEME_LEAN),
+        assertEquals(Map.of("unique_discipline", 2f, "unique_clarity", 1f + NpcEliteAuraTable.ELITE_PLAN_LEAN),
                 NpcEliteAuraTable.weightsFor("artillery", "siege"));
-        assertEquals(Map.of("unique_haste", 1f, "unique_clarity", NpcEliteAuraTable.THEME_LEAN), NpcEliteAuraTable.weightsFor(null, "siege"));
+        assertEquals(Map.of("unique_haste", 1f, "unique_clarity", NpcEliteAuraTable.ELITE_PLAN_LEAN), NpcEliteAuraTable.weightsFor(null, "siege"));
     }
 
     @Test
-    void theShippedTableNamesOnlyRealDoctrinesThemesAndAuraHullItems() throws Exception {
+    void theShippedTableNamesOnlyRealDoctrinesElitePlansAndAuraHullItems() throws Exception {
         TestCsv.serve(game.settings(), "role", NpcRoles.DATA_PATH, ProjectFiles.csvRows(NpcRoles.DATA_PATH));
-        TestCsv.serve(game.settings(), NpcFleetThemes.THEME_COLUMN, NpcFleetThemes.DATA_PATH, ProjectFiles.csvRows(NpcFleetThemes.DATA_PATH));
+        TestCsv.serve(game.settings(), NpcElitePlans.PLAN_COLUMN, NpcElitePlans.DATA_PATH, ProjectFiles.csvRows(NpcElitePlans.DATA_PATH));
         NpcRoles.load();
-        NpcFleetThemes.load();
+        NpcElitePlans.load();
         JSONArray rows = ProjectFiles.csvRows(NpcEliteAuraTable.DATA_PATH);
         Map<String, String> linesByHullItemId = columnById(HULL_ITEMS_PATH, "lines");
         Map<String, String> tagsByModifierId = columnById(ITEM_MODIFIERS_PATH, "tags");
@@ -70,7 +70,7 @@ class NpcEliteAuraTableTest {
         }
 
         assertEquals(List.of(), problems);
-        assertEquals(rows.length(), NpcRoles.all().size() + NpcFleetThemes.all().size() + 1);
+        assertEquals(rows.length(), NpcRoles.all().size() + NpcElitePlans.all().size() + 1);
     }
 
     private static boolean isAuraModifier(String line, Map<String, String> tagsByModifierId) {

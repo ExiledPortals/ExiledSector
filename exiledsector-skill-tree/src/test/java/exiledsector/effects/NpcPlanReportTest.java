@@ -48,6 +48,6 @@ class NpcPlanReportTest {
     private static NpcPlanFacts ship(float deploymentPoints, String roleId, Map<NpcWeaponFamily, Float> offence, Set<NpcWeaponFamily> auraFamilies,
                                      Set<NpcWeaponFamily> doctrineFamilies) {
         return new NpcPlanFacts("line", roleId, deploymentPoints, new NpcShipPlan(offence), Float.NaN, Float.NaN, 0, 0, 0, Float.NaN, Map.of(),
-                Float.NaN, auraFamilies, doctrineFamilies, List.of(), List.of(), List.of(), null);
+                Float.NaN, auraFamilies, doctrineFamilies, List.of(), List.of(), List.of(), null, 0, null);
     }
 }

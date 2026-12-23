@@ -26,9 +26,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class EditorSampleFleetsTest {
 
     private static final Set<String> GAZE_SLOTS = Set.of("beam_anchor", "hil_brawler", "graviton_escort", "line_holder");
-    private static final Set<String> HEGEMONY_SLOTS = Set.of("ballistic_line", "ballistic_artillery", "armoured_anchor", "carrier_support", "escort");
+    private static final Set<String> SIEGE_LINE_SLOTS = Set.of("artillery_anchor", "he_breaker", "armoured_line", "carrier_support");
     private static final String GAZE_REQUEST = "{\"plan\": \"diktat_gaze_battery\", \"faction\": \"sindrian_diktat\", \"fleetType\": \"patrolLarge\","
-            + " \"fleetPoints\": 150, \"quality\": \"FACTION\", \"seed\": 1}";
+            + " \"fleetPoints\": 150, \"seed\": 1}";
     private static final String TEST_MOD_NAME = "Test Mod";
     private static final String MODDED_HULL_ID = "eagle";
     private static final String SCRIPTED_WEAPON_ID = "vulcan";
@@ -37,39 +37,77 @@ class EditorSampleFleetsTest {
     Path modFolder;
 
     @Test
-    void aThemedPlanForcesItsThemeADefaultPlanRollsNoneAndEveryShipShowsItsBuildAndTheSlotItWouldTake() throws Exception {
+    void anElitePlanBuildsItsFleetAndEveryShipShowsItsBuildTheSlotItTakesAndItsBuildaroundChecklist() throws Exception {
         assumeTrue(NpcSampleFleets.available());
 
         try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
             JSONObject gaze = sampleFleets.fleet(new JSONObject(GAZE_REQUEST));
-            JSONObject hegemony = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_default\", \"faction\": \"hegemony\","
-                    + " \"fleetType\": \"patrolMedium\", \"fleetPoints\": 80, \"quality\": \"LOW\", \"level\": 10, \"seed\": 2}"));
-            JSONObject examples = sampleFleets.slotExamples(new JSONObject("{\"plan\": \"diktat_gaze_battery\", \"slot\": \"beam_anchor\","
-                    + " \"faction\": \"sindrian_diktat\", \"fleetType\": \"patrolLarge\", \"quality\": \"FACTION\", \"seed\": 1}"));
-
+            JSONObject siegeLine = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_siege_line\", \"faction\": \"hegemony\","
+                    + " \"fleetType\": \"patrolMedium\", \"fleetPoints\": 80, \"level\": 10, \"seed\": 2}"));
             JSONObject gazeAsVanilla = sampleFleets.fleet(new JSONObject(GAZE_REQUEST).put("content", "vanilla"));
 
             assertFalse(gaze.has("error"), gaze.optString("error"));
             assertEquals(withoutMillis(gaze).toString(), withoutMillis(gazeAsVanilla).toString());
-            assertNoModKeys(gaze.getJSONObject("ours").getJSONArray("ships"));
-            assertEquals("diktat_gaze_battery", gaze.getString("themeId"));
-            assertShipsTakeSlotsOf(gaze.getJSONObject("ours").getJSONArray("ships"), GAZE_SLOTS);
-            assertEquals(hullIds(gaze.getJSONObject("ours").getJSONArray("ships")), hullIds(gaze.getJSONObject("twin").getJSONArray("ships")));
-            assertTrue(gaze.getJSONObject("ours").has("realised"));
-            assertFalse(hegemony.has("error"), hegemony.optString("error"));
-            assertTrue(hegemony.isNull("themeId"));
-            assertTrue(hegemony.getJSONObject("ours").isNull("realised"));
-            assertShipsTakeSlotsOf(hegemony.getJSONObject("ours").getJSONArray("ships"), HEGEMONY_SLOTS);
-            assertFalse(examples.has("error"), examples.optString("error"));
-            JSONArray exampleShips = examples.getJSONArray("ships");
-            assertTrue(exampleShips.length() > 0 && exampleShips.length() <= EditorSampleFleets.DEFAULT_EXAMPLE_COUNT);
-            for (int index = 0; index < exampleShips.length(); index++) {
-                JSONObject ship = exampleShips.getJSONObject(index);
-                assertEquals("beam_anchor", ship.getString("slot"));
-                assertEquals("anchor", ship.getString("job"));
-                assertTrue(Set.of("CRUISER", "CAPITAL_SHIP").contains(ship.getString("hullSize")));
-                assertTrue(ship.getJSONArray("officerSkills").length() > 0);
+            JSONArray gazeShips = gaze.getJSONObject("fleet").getJSONArray("ships");
+            assertNoModKeys(gazeShips);
+            assertEquals("diktat_gaze_battery", gaze.getString("elitePlanId"));
+            assertShipsTakeSlotsOf(gazeShips, GAZE_SLOTS);
+            assertTrue(gaze.getJSONObject("fleet").has("realised"));
+            for (int index = 0; index < gazeShips.length(); index++) {
+                JSONObject ship = gazeShips.getJSONObject(index);
+                assertTrue(ship.getInt("officerLevel") >= 0, ship.toString());
+                assertFalse(ship.getString("personality").isEmpty());
+                JSONObject buildaround = ship.optJSONObject("buildaround");
+                if (buildaround != null && "beam_anchor".equals(ship.getString("slot"))) {
+                    assertEquals("lions_gaze_battery", buildaround.getString("id"));
+                    assertEquals("lions_gaze", buildaround.getJSONArray("nodes").getJSONObject(0).getString("id"));
+                    assertTrue(buildaround.getJSONArray("nodes").getJSONObject(0).getBoolean("applies"));
+                    assertEquals("beam>=0.5", buildaround.getJSONArray("weaponRules").getJSONObject(0).getString("rule"));
+                }
             }
+            assertFalse(siegeLine.has("error"), siegeLine.optString("error"));
+            assertEquals("hegemony_siege_line", siegeLine.getString("elitePlanId"));
+            assertShipsTakeSlotsOf(siegeLine.getJSONObject("fleet").getJSONArray("ships"), SIEGE_LINE_SLOTS);
+        }
+    }
+
+    @Test
+    void slotHullsListTheHullsEachSlotTakesWithTheReasonTheBuildaroundTurnsTheRestAwayAndLockNodesBehindUnmetGates() throws Exception {
+        assumeTrue(NpcSampleFleets.available());
+
+        try (EditorSampleFleets sampleFleets = new EditorSampleFleets()) {
+            JSONObject gaze = sampleFleets.slotHulls(new JSONObject("{\"plan\": \"diktat_gaze_battery\", \"faction\": \"sindrian_diktat\"}"));
+            String riftRequest = "{\"plan\": \"omega_rift_incursion\", \"faction\": \"omega\", \"gates\": \"%s\"}";
+            JSONObject riftUnmet = sampleFleets.slotHulls(new JSONObject(riftRequest.formatted(EditorSampleFleets.GATES_UNMET)));
+            JSONObject riftMet = sampleFleets.slotHulls(new JSONObject(riftRequest.formatted("met")));
+
+            assertFalse(gaze.has("error"), gaze.optString("error"));
+            JSONObject beamAnchor = slotOf(gaze, "beam_anchor");
+            assertTrue(beamAnchor.getJSONArray("qualifying").length() > 0, beamAnchor.toString());
+            List<String> failReasons = new ArrayList<>();
+            JSONArray gazeSlots = gaze.getJSONArray("slots");
+            for (int slotIndex = 0; slotIndex < gazeSlots.length(); slotIndex++) {
+                JSONObject slot = gazeSlots.getJSONObject(slotIndex);
+                JSONArray failing = slot.getJSONArray("failing");
+                assertEquals(slot.getInt("admitted"), slot.getJSONArray("qualifying").length() + failing.length(), slot.toString());
+                for (int index = 0; index < failing.length(); index++) {
+                    failReasons.add(failing.getJSONObject(index).getString("reason"));
+                }
+            }
+            assertTrue(failReasons.stream().noneMatch(String::isEmpty), failReasons.toString());
+            JSONObject gazeRules = beamAnchor.getJSONObject("buildaround");
+            assertTrue(gazeRules.getBoolean("usable"));
+            assertEquals("lions_gaze", gazeRules.getJSONArray("nodes").getJSONObject(0).getString("id"));
+            assertTrue(slotOf(gaze, "line_holder").isNull("buildaround"));
+            assertEquals(0, slotOf(gaze, "line_holder").getJSONArray("failing").length());
+
+            JSONObject lockedRules = slotOf(riftUnmet, "rift_beamer").getJSONObject("buildaround");
+            JSONObject openRules = slotOf(riftMet, "rift_beamer").getJSONObject("buildaround");
+            assertFalse(lockedRules.getBoolean("usable"), lockedRules.toString());
+            assertFalse(lockedRules.isNull("unusableReason"));
+            assertTrue(gatedNodes(lockedRules).contains("rift_harmonics"), lockedRules.toString());
+            assertTrue(gatedNodes(openRules).isEmpty(), openRules.toString());
+            assertFalse(openRules.getJSONArray("nodes").getJSONObject(1).isNull("volume"), openRules.toString());
         }
     }
 
@@ -92,8 +130,8 @@ class EditorSampleFleetsTest {
 
         try (EditorSampleFleets sampleFleets = EditorSampleFleets.modded(modFolder)) {
             JSONObject content = sampleFleets.content(new JSONObject().put("content", "modded"));
-            JSONObject fleet = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_default\", \"faction\": \"test_faction\", \"fleetType\": \"patrolMedium\","
-                    + " \"fleetPoints\": 120, \"quality\": \"FACTION\", \"seed\": 1, \"content\": \"modded\"}"));
+            JSONObject fleet = sampleFleets.fleet(new JSONObject("{\"plan\": \"hegemony_siege_line\", \"faction\": \"test_faction\", \"fleetType\": \"patrolMedium\","
+                    + " \"fleetPoints\": 120, \"seed\": 1, \"content\": \"modded\"}"));
 
             assertFalse(content.has("error"), content.optString("error"));
             assertEquals("[{\"name\":\"Test Mod\",\"id\":\"test_mod\"}]", withoutFolders(content.getJSONArray("mods")).toString());
@@ -102,7 +140,7 @@ class EditorSampleFleetsTest {
             assertEquals("test_faction", content.getJSONArray("factions").getJSONObject(0).getString("id"));
             assertEquals("Test Faction", content.getJSONArray("factions").getJSONObject(0).getString("name"));
             assertFalse(fleet.has("error"), fleet.optString("error"));
-            JSONArray ships = fleet.getJSONObject("ours").getJSONArray("ships");
+            JSONArray ships = fleet.getJSONObject("fleet").getJSONArray("ships");
             boolean carriesScriptedWeapon = false;
             for (int index = 0; index < ships.length(); index++) {
                 JSONObject ship = ships.getJSONObject(index);
@@ -188,6 +226,28 @@ class EditorSampleFleetsTest {
                 assertFalse(weapons.getJSONObject(weaponIndex).getString("name").isEmpty());
             }
         }
+    }
+
+    private static JSONObject slotOf(JSONObject slotHulls, String slotId) throws Exception {
+        assertFalse(slotHulls.has("error"), slotHulls.optString("error"));
+        JSONArray slots = slotHulls.getJSONArray("slots");
+        for (int index = 0; index < slots.length(); index++) {
+            if (slots.getJSONObject(index).getString("slot").equals(slotId)) {
+                return slots.getJSONObject(index);
+            }
+        }
+        throw new AssertionError("No slot " + slotId + " in " + slotHulls);
+    }
+
+    private static List<String> gatedNodes(JSONObject buildaroundRules) throws Exception {
+        List<String> gatedTypeIds = new ArrayList<>();
+        JSONArray nodes = buildaroundRules.getJSONArray("nodes");
+        for (int index = 0; index < nodes.length(); index++) {
+            if (!nodes.getJSONObject(index).isNull("gate")) {
+                gatedTypeIds.add(nodes.getJSONObject(index).getString("id"));
+            }
+        }
+        return gatedTypeIds;
     }
 
     private static List<String> hullIds(JSONArray ships) throws Exception {

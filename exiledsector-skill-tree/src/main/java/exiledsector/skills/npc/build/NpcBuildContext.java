@@ -1,6 +1,8 @@
 package exiledsector.skills.npc.build;
 
 import exiledsector.skills.AllocatedNode;
+import exiledsector.skills.LogisticsNodes;
+import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillNode;
@@ -24,8 +26,10 @@ import exiledsector.skills.skilleffect.fighter.FighterSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -44,6 +48,9 @@ final class NpcBuildContext {
     private final List<NpcBuildStep> steps = new ArrayList<>();
     private final Set<String> rejectedNodeIds = new HashSet<>();
     private final Map<SkillType, Boolean> neverTakenByType = new IdentityHashMap<>();
+    private final Set<String> requiredTypeIds;
+    private final Set<String> integratedTypeIds;
+    private final Set<String> openedVolumes = new HashSet<>();
     private final Map<SkillType, Boolean> eliteLeanByType = new IdentityHashMap<>();
     private NpcBuildIdentity identity;
     private NpcIdentityShares identityShares;
@@ -52,12 +59,15 @@ final class NpcBuildContext {
     private final boolean fastHull;
     private final NpcEliteModifiers eliteModifiers;
     private Boolean safetyOverridesDecision;
+    private int raisedLogisticsSlots;
 
     NpcBuildContext(NpcBuildRequest request, ShipSkillData shipData, Random random) {
         this.shipData = shipData;
         this.profile = request.profile();
         this.weaponShare = request.weaponShare();
         this.lockedTypes = request.lockedTypes();
+        this.requiredTypeIds = Collections.unmodifiableSet(new LinkedHashSet<>(request.requiredTypeIds()));
+        this.integratedTypeIds = Set.copyOf(request.integratedTypeIds());
         this.random = random;
         this.momentum = NpcMomentum.over(topology);
         this.affinityValue = new NpcAffinityValue(profile.hullSize());
@@ -218,7 +228,34 @@ final class NpcBuildContext {
         safetyOverridesDecision = safetyOverrides;
     }
 
+    Set<String> requiredTypeIds() {
+        return requiredTypeIds;
+    }
+
+    NodeEligibility.LogisticsRule logisticsRule() {
+        return new NodeEligibility.LogisticsRule(LogisticsNodes.cap(shipData) + raisedLogisticsSlots, true);
+    }
+
+    boolean logisticsCapFull() {
+        return LogisticsNodes.allocated(shipData) >= logisticsRule().cap();
+    }
+
+    void raiseLogisticsCap() {
+        raisedLogisticsSlots++;
+    }
+
+    void lowerLogisticsCap() {
+        raisedLogisticsSlots--;
+    }
+
+    boolean mustIntegrate(SkillType effectiveType) {
+        return effectiveType != null && integratedTypeIds.contains(effectiveType.getId());
+    }
+
     boolean neverTaken(SkillType type) {
+        if (requiredTypeIds.contains(type.getId())) {
+            return false;
+        }
         boolean bannedSafetyOverrides = NpcSafetyOverrides.isSafetyOverrides(type)
                 && (!safetyOverridesPossible || Boolean.FALSE.equals(safetyOverridesDecision));
         if (bannedSafetyOverrides || Boolean.TRUE.equals(safetyOverridesDecision) && NpcTargetingCore.isTargetingCore(type)
@@ -239,6 +276,14 @@ final class NpcBuildContext {
             }
         }
         return false;
+    }
+
+    boolean opensVolume(String volume) {
+        return volume != null && openedVolumes.contains(volume);
+    }
+
+    void openVolume(String volume) {
+        openedVolumes.add(volume);
     }
 
     boolean isLockedWormhole(SkillType type) {

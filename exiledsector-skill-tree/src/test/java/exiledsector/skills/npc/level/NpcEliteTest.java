@@ -5,6 +5,8 @@ import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.Random;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class NpcEliteTest {
@@ -65,5 +67,17 @@ class NpcEliteTest {
         assertEquals(NpcElite.DEFAULT_BONUS_MULTIPLIER, NpcElite.configuredBonusMultiplier(), TOLERANCE);
         game.luna().set(NpcElite.BONUS_MULTIPLIER_FIELD_ID, 0.5f);
         assertEquals(1f, NpcElite.configuredBonusMultiplier(), TOLERANCE);
+    }
+
+    @Test
+    void aChartBossTreeGrowsFromTheChartRollTowardTheEliteTreeSizeAndNeverShrinks() {
+        game.luna().set(NpcElite.TREE_SIZE_MIN_PERCENT_FIELD_ID, 150).set(NpcElite.TREE_SIZE_MAX_PERCENT_FIELD_ID, 150);
+        Random random = new Random(3L);
+
+        assertEquals(40, NpcElite.chartNodeCount(40, 0f, 100, random));
+        assertEquals(60, NpcElite.chartNodeCount(40, 1f, 100, random));
+        assertEquals(50, NpcElite.chartNodeCount(40, 0.5f, 100, random));
+        assertEquals(55, NpcElite.chartNodeCount(40, 1f, 55, random));
+        assertEquals(40, NpcElite.chartNodeCount(40, 1f, 30, random));
     }
 }

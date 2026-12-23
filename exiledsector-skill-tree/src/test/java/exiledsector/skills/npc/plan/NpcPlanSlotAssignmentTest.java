@@ -33,7 +33,7 @@ class NpcPlanSlotAssignmentTest {
     void aHullScoresItsMainGroupMountShareWithAQuarterOfItsComplementAndZeroWhereItCannotMountTheMainGroup() {
         NpcPlanSlot beamAnchor = GAZE.slot("beam_anchor");
 
-        assertEquals(0.75f + NpcPlanSlotAssignment.COMPLEMENT_WEIGHT * 0.25f, NpcPlanSlotAssignment.score(beamAnchor, BEAM_CRUISER), TOLERANCE);
+        assertEquals(0.75f + NpcShipBuild.COMPLEMENT_WEIGHT * 0.25f, NpcPlanSlotAssignment.score(beamAnchor, BEAM_CRUISER), TOLERANCE);
         assertEquals(0f, NpcPlanSlotAssignment.score(beamAnchor, BALLISTIC_CRUISER));
         assertEquals(0f, NpcPlanSlotAssignment.score(GAZE.slot("escort"), BALLISTIC_CRUISER));
         assertEquals(0f, NpcPlanSlotAssignment.score(slot("carrier", Set.of(), NpcPlanShare.REST_SHARE, NpcWeaponFamily.STRIKECRAFT, Set.of()),
@@ -93,14 +93,46 @@ class NpcPlanSlotAssignmentTest {
         assertEquals(4, countIn(slotsOf(first), "beam_anchor"));
     }
 
+    @Test
+    void aHullThatCannotMeetASlotsBuildaroundNeverJoinsItEvenAsOverflow() {
+        NpcBuildaround lionsGaze = NpcBuildaround.ofNodes("lions_gaze_battery", List.of("lions_gaze"), null);
+        NpcShipBuild beamBuild = NpcTestPlans.shipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM,
+                Set.of(), NpcPlanRange.LONG);
+        NpcBuildPlan gazeOnly = new NpcBuildPlan("gaze_only", List.of(
+                new NpcPlanSlot("beam_anchor", NpcPlanShare.REST_SHARE, List.of(beamBuild), Map.of(), Map.of(), lionsGaze)));
+        NpcPlanSlotAssignment.Ship turnedAway = new NpcPlanSlotAssignment.Ship("turned_away", BEAM_CRUISER, 20f, buildaround -> false);
+        NpcPlanSlotAssignment.Ship meetsIt = new NpcPlanSlotAssignment.Ship("meets_it", BEAM_CRUISER, 20f, buildaround -> true);
+
+        List<NpcPlanSlotAssignment.Placement> placements = NpcPlanSlotAssignment.assign(gazeOnly, List.of(turnedAway, meetsIt), 1L);
+
+        assertEquals("beam_anchor", placements.get(1).slotId());
+        assertEquals("beam_artillery", placements.get(1).buildId());
+        assertEquals(null, placements.get(0).slotId());
+    }
+
+    @Test
+    void aShipTakesTheShipBuildOfItsSlotThatSuitsItsHullBest() {
+        NpcShipBuild beamBuild = NpcTestPlans.shipBuild("beam_build", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM,
+                Set.of(), NpcPlanRange.LONG);
+        NpcShipBuild gunBuild = NpcTestPlans.shipBuild("gun_build", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BALLISTIC,
+                Set.of(), NpcPlanRange.MID);
+        NpcBuildPlan either = new NpcBuildPlan("either", List.of(NpcTestPlans.slot("line", NpcPlanShare.REST_SHARE, beamBuild, gunBuild)));
+
+        List<NpcPlanSlotAssignment.Placement> placements = NpcPlanSlotAssignment.assign(either,
+                List.of(ship("beam", BEAM_CRUISER, 20f), ship("gun", BALLISTIC_CRUISER, 20f)), 1L);
+
+        assertEquals("beam_build", placements.get(0).buildId());
+        assertEquals("gun_build", placements.get(1).buildId());
+    }
+
     private static NpcPlanHull hull(HullSize hullSize, int fighterBays, Map<WeaponType, Float> slotWeights) {
         return new NpcPlanHull(hullSize, true, false, new NpcHullFrame(false, false, fighterBays, false, slotWeights));
     }
 
     private static NpcPlanSlot slot(String slotId, Set<HullSize> hullSizes, NpcPlanShare share, NpcWeaponFamily mainGroup,
                                     Set<NpcWeaponFamily> complementGroups) {
-        return new NpcPlanSlot(slotId, new NpcPlanHulls(hullSizes, Set.of(), Set.of()), share, mainGroup, complementGroups, NpcPlanRange.MID,
-                null, null, Set.of(), Set.of(), Set.of(), Map.of(), Map.of(), 0f, 0f);
+        return NpcTestPlans.slot(slotId, share,
+                NpcTestPlans.shipBuild(slotId, new NpcPlanHulls(hullSizes, Set.of(), Set.of()), mainGroup, complementGroups, NpcPlanRange.MID));
     }
 
     private static NpcPlanSlotAssignment.Ship ship(String shipId, NpcPlanHull hull, float deploymentPoints) {

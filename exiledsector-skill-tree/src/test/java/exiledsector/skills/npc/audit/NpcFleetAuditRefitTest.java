@@ -479,7 +479,7 @@ class NpcFleetAuditRefitTest {
         MemoryAPI fleetMemory = fleet.getMemoryWithoutUpdate();
         Map<String, Map<String, String>> weaponsBefore = weaponsByMember(fleet);
 
-        NpcFleetAudit.step(fleet, NpcBuildQuality.ELITE, true);
+        NpcFleetAudit.step(fleet, NpcBuildQuality.UNCAPPED, true);
 
         NpcAuditProgress.Trial trial = NpcFleetAudits.progressOf(fleetMemory).trial();
         Map<String, String> otherMountsBefore = new TreeMap<>(weaponsBefore.get(trial.memberId()));
@@ -490,7 +490,7 @@ class NpcFleetAuditRefitTest {
                 .findFirst().orElseThrow();
         rebuilt.getVariant().clearSlot(strayCleared);
 
-        NpcFleetAudit.Step judged = NpcFleetAudit.step(fleet, NpcBuildQuality.ELITE, true);
+        NpcFleetAudit.Step judged = NpcFleetAudit.step(fleet, NpcBuildQuality.UNCAPPED, true);
 
         assertEquals(0, judged.kept());
         assertNull(NpcFleetAudits.repairOf(fleetMemory, rebuilt));

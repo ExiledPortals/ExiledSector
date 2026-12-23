@@ -44,7 +44,7 @@ public final class NpcPaperSeedSweep {
 
     private static String factionSweep(NpcPaperFleets fleets, String factionId) {
         StringBuilder lines = new StringBuilder(String.format(Locale.ROOT, "%n%-14s %4s %5s %6s %8s %6s %10s  %s%n", factionId, "seed", "DP", "LOW",
-                "FACTION", "ELITE", "refit only", "fleet"));
+                "FACTION", "UNCAPPED", "refit only", "fleet"));
         Map<NpcBuildQuality, List<Float>> powersByQuality = new EnumMap<>(NpcBuildQuality.class);
         List<Float> refitOnlyPowers = new ArrayList<>();
         for (long seed = 1; seed <= SEED_COUNT; seed++) {
@@ -66,7 +66,7 @@ public final class NpcPaperSeedSweep {
             float refitOnlyPower = NpcPaperCombatReport.power(refitOnly, factionShips, 1f);
             refitOnlyPowers.add(refitOnlyPower);
             lines.append(String.format(Locale.ROOT, "%-14s %4d %5.0f %6.2f %8.2f %6.2f %10.2f  %s%n", "", seed, PaperFleets.deploymentPoints(vanilla),
-                    seedPowers.get(NpcBuildQuality.LOW), seedPowers.get(NpcBuildQuality.FACTION), seedPowers.get(NpcBuildQuality.ELITE), refitOnlyPower,
+                    seedPowers.get(NpcBuildQuality.LOW), seedPowers.get(NpcBuildQuality.FACTION), seedPowers.get(NpcBuildQuality.UNCAPPED), refitOnlyPower,
                     String.join(", ", vanilla.stream().map(PaperShip::name).toList())));
         }
         lines.append(meanLine("mean, all", powersByQuality, refitOnlyPowers, Integer.MAX_VALUE));
@@ -76,7 +76,7 @@ public final class NpcPaperSeedSweep {
 
     private static String meanLine(String label, Map<NpcBuildQuality, List<Float>> powersByQuality, List<Float> refitOnlyPowers, int seedLimit) {
         return String.format(Locale.ROOT, "%-25s %6.2f %8.2f %6.2f %10.2f%n", label, firstMean(powersByQuality.get(NpcBuildQuality.LOW), seedLimit),
-                firstMean(powersByQuality.get(NpcBuildQuality.FACTION), seedLimit), firstMean(powersByQuality.get(NpcBuildQuality.ELITE), seedLimit),
+                firstMean(powersByQuality.get(NpcBuildQuality.FACTION), seedLimit), firstMean(powersByQuality.get(NpcBuildQuality.UNCAPPED), seedLimit),
                 firstMean(refitOnlyPowers, seedLimit));
     }
 

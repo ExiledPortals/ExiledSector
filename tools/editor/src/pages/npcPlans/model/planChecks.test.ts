@@ -1,21 +1,95 @@
 import { describe, expect, it } from 'vitest';
+import { readRepositoryFile } from '../../../test/testServer.ts';
 import { repositoryVocabulary } from '../../../test/testVocabulary.ts';
 import type { BuildPlanFacts } from './facts.ts';
-import { parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
-import type { BuildPlan, PlanSlot } from './plans.ts';
-import { blankSlot } from './testSlots.ts';
+import { buildaroundIssues, parseShare, planIssues, type PlanCheckContext } from './planChecks.ts';
+import { parseBuildaroundsCsv, type Buildaround, type BuildPlan, type ElitePlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './plans.ts';
+import { blankBuildaround, blankShipBuild, blankSlot } from './testSlots.ts';
+import { shipThemeTagIds, skillTypeNamesOf } from './workspace.ts';
 
 const vocabulary = repositoryVocabulary();
+const SHIP_BUILDS: ShipBuild[] = [
+  build({ id: 'gun', complement: 'missile', spike: 'missile', treeFocus: 'ballistic:2; long_range:1', officerSkills: 'ballistic_mastery:2' }),
+  build({ id: 'line', hulls: 'cruiser; no_phase' }),
+  build({ id: 'phase_beam', main: 'beam', hulls: 'phase' }),
+  build({ id: 'carrier', main: 'strikecraft', role: 'carrier', job: 'pure_carrier' }),
+  build({
+    id: 'bad_gun',
+    hulls: 'cruiser; wings; no_shields',
+    main: 'railgun',
+    complement: 'missile; lasers',
+    range: 'far',
+    role: 'sniper',
+    job: '',
+    pressure: 'beam',
+    treeFocus: 'energy:2; sparkle:1; armour:x',
+    officerSkills: 'helmsmanship:1; gunnery:2',
+  }),
+];
+const BUILDAROUNDS: Buildaround[] = [
+  blankBuildaround({
+    id: 'lions_gaze_battery',
+    nodes: 'lions_gaze; additional_beam_splits; safety_overrides (Integrated); lions_gaze (cruiser, capital, if eligible)',
+    wings: 'xyphos_wing',
+    personality: 'reckless',
+    weapons: 'beam>=0.5; missile<=0.15; close<=0.2; burst>=0; non_beam+(kinetic|energy_damage)>=0.2; missile + high_explosive<=0.1',
+    lean: 'disable:4; long_range:1',
+    treeFocus: 'ballistic:2; burst:1',
+  }),
+  blankBuildaround({
+    id: 'odd_rules',
+    nodes: 'lions_gaze; made_up_node (cruiser); safety_overrides; escort_package (if eligble); heavy_armor (destroyer',
+    personality: 'brave',
+    weapons: 'beam>0.5; lasers>=0.5; missile<=1.5; energy>=lots; non_beam+(kinetic|lasers)>=0.6; missile++kinetic>=0.1',
+    lean: 'disable:4; sparkle:1',
+    treeFocus: 'ballistic:x',
+  }),
+  blankBuildaround({ id: 'no_nodes', nodes: '', weapons: '' }),
+];
 const context: PlanCheckContext = {
   npcPlans: vocabulary.npcPlans,
-  shipThemeTags: new Set(['ballistic', 'energy', 'beam', 'missile', 'armour', 'strikecraft']),
+  shipThemeTags: new Set(['ballistic', 'energy', 'beam', 'missile', 'armour', 'strikecraft', 'hull']),
   roleIds: new Set(['artillery', 'brawler', 'carrier']),
   jobIds: new Set(['anchor', 'line', 'pure_carrier']),
-  factionsByTheme: new Map([['hegemony_siege_line', ['hegemony']]]),
+  elitePlans: new Map([
+    ['hegemony_siege_line', elitePlan('hegemony_siege_line', [{ id: 'hellbore', weight: '2' }])],
+    [
+      'odd_weights',
+      elitePlan('odd_weights', [
+        { id: 'gauss', weight: '1.5' },
+        { id: 'not_a_gun', weight: '2' },
+        { id: 'hellbore', weight: '0' },
+      ]),
+    ],
+  ]),
+  shipBuilds: new Map(SHIP_BUILDS.map((shipBuild) => [shipBuild.id, shipBuild])),
+  buildarounds: new Map(BUILDAROUNDS.map((buildaround) => [buildaround.id, buildaround])),
+  skillTypeNames: new Map([
+    ['lions_gaze', "Lion's Gaze"],
+    ['additional_beam_splits', 'Additional Beam Splits'],
+    ['safety_overrides', 'Safety Overrides'],
+  ]),
 };
 
+function build(fields: Partial<ShipBuild>): ShipBuild {
+  return blankShipBuild({ role: 'brawler', job: 'line', ...fields });
+}
+
+function elitePlan(id: string, weaponWeights: WeightedEntry[]): ElitePlan {
+  return {
+    id,
+    factions: [{ id: 'hegemony', weight: '1' }],
+    volumes: [],
+    weaponWeights,
+    roles: [],
+    weaponBias: [],
+    treeFocus: [],
+    officerSkills: [],
+  };
+}
+
 function slot(fields: Partial<PlanSlot>): PlanSlot {
-  return blankSlot({ slot: 'line', role: 'brawler', job: 'line', share: 'rest', ...fields });
+  return blankSlot({ slot: 'line', builds: 'line', share: 'rest', ...fields });
 }
 
 function messages(plan: BuildPlan, facts: BuildPlanFacts | null = null): string[] {
@@ -32,71 +106,126 @@ describe('build plan checks', () => {
     expect(parseShare('0.5-1.2', 'rest')).toBeNull();
   });
 
-  it('passes a plan whose slots use known ids and shares that can make up the fleet', () => {
+  it('passes a plan whose slots name known Ship Builds and buildarounds and whose shares can make up the fleet', () => {
     const plan: BuildPlan = {
       id: 'hegemony_siege_line',
       slots: [
-        slot({ slot: 'gun', share: '0.3-0.5', complement: 'missile', spike: 'missile', treeFocus: 'ballistic:2; long_range:1', officerSkills: 'ballistic_mastery:2' }),
-        slot({ slot: 'line', share: 'rest', hulls: 'cruiser; no_phase', safetyOverrides: '0.5' }),
+        slot({ slot: 'gun', share: '0.3-0.5', builds: 'gun; line', treeFocus: 'missile:1', officerSkills: 'helmsmanship:0.5', buildaround: 'lions_gaze_battery' }),
+        slot({ slot: 'line', share: 'rest' }),
       ],
     };
     expect(messages(plan)).toEqual([]);
   });
 
-  it('names every unknown id, bad value and group the slot does not mount', () => {
+  it('runs the field checks on each Ship Build of a slot, naming the build', () => {
     const plan: BuildPlan = {
       id: 'hegemony_siege_line',
-      slots: [
-        slot({
-          slot: 'gun',
-          hulls: 'cruiser; wings; no_shields',
-          share: '0.6',
-          main: 'railgun',
-          complement: 'missile; lasers',
-          range: 'far',
-          role: 'sniper',
-          job: '',
-          pressure: 'beam',
-          treeFocus: 'energy:2; sparkle:1; armour:x',
-          officerSkills: 'helmsmanship:1; gunnery:2',
-          safetyOverrides: '1.5',
-        }),
-        slot({ slot: 'gun', share: '0.5' }),
-      ],
+      slots: [slot({ slot: 'gun', share: '0.6', builds: 'bad_gun' }), slot({ slot: 'gun', share: '0.5' })],
     };
     expect(messages(plan)).toEqual([
       'The smallest shares already add up to 110%',
-      '0: Hulls "wings" is not a hull size or hull fact',
-      '0: Hulls "no_shields" is not a hull size or hull fact',
-      '0: Main group "railgun" is not a weapon group, so the game skips the slot',
-      '0: Complement "lasers" is not a weapon group',
-      "0: Pressure uses beams, which the slot doesn't mount",
-      "0: Tree focus leans to energy, which the slot doesn't mount",
-      '0: Range "far" is not close, mid or long',
-      '0: Role "sniper" is not in npc_roles.csv',
-      '0: No job',
-      '0: Tree focus "sparkle" is not a theme or NPC tag',
-      '0: Tree focus entry "armour:x" needs a weight of 0 or more',
-      '0: Officer skill "gunnery" is not one the NPC builder manages',
-      '0: Safety Overrides chance 1.5 is not from 0 to 1',
+      '0: Ship Build bad_gun: Hulls "wings" is not a hull size or hull fact',
+      '0: Ship Build bad_gun: Hulls "no_shields" is not a hull size or hull fact',
+      '0: Ship Build bad_gun: Main group "railgun" is not a weapon group, so the game skips the build',
+      '0: Ship Build bad_gun: Complement "lasers" is not a weapon group',
+      "0: Ship Build bad_gun: Pressure uses beams, which the build doesn't mount",
+      "0: Ship Build bad_gun: Tree focus leans to energy, which the build doesn't mount",
+      '0: Ship Build bad_gun: Range "far" is not close, mid or long',
+      '0: Ship Build bad_gun: Role "sniper" is not in npc_roles.csv',
+      '0: Ship Build bad_gun: No job',
+      '0: Ship Build bad_gun: Tree focus "sparkle" is not a theme or NPC tag',
+      '0: Ship Build bad_gun: Tree focus entry "armour:x" needs a weight of 0 or more',
+      '0: Ship Build bad_gun: Officer skill "gunnery" is not one the NPC builder manages',
       '1: A slot above is also gun, so the game skips this one',
     ]);
   });
 
-  it('flags shares that cannot fill the fleet, a second rest slot and plan ids that match no theme or faction', () => {
+  it("flags slots without Ship Builds, unknown builds and buildarounds, and the slot's own unknown weights", () => {
+    const plan: BuildPlan = {
+      id: 'hegemony_siege_line',
+      slots: [
+        slot({ slot: 'empty', share: '0.1', builds: '' }),
+        slot({ slot: 'mystery', share: '0.1', builds: 'line; ghost_build', buildaround: 'ghost_rules' }),
+        slot({ slot: 'extras', share: 'rest', builds: 'gun', treeFocus: 'energy:1; sparkle:1', officerSkills: 'gunnery:1' }),
+      ],
+    };
+    expect(messages(plan)).toEqual([
+      '0: The slot names no Ship Build, so no ship joins it',
+      '1: Ship Build "ghost_build" is not in npc_ship_builds.csv',
+      '1: Buildaround "ghost_rules" is not in npc_buildarounds.csv',
+      '2: Tree focus "sparkle" is not a theme or NPC tag',
+      '2: Officer skill "gunnery" is not one the NPC builder manages',
+      "2: Tree focus leans to energy, which the slot's Ship Builds don't mount",
+    ]);
+  });
+
+  it('flags bad buildaround nodes, personalities, weapon rules, weapon lean and tree focus, and a buildaround without nodes', () => {
+    const plan: BuildPlan = {
+      id: 'hegemony_siege_line',
+      slots: [slot({ slot: 'odd', share: '0.5', buildaround: 'odd_rules' }), slot({ slot: 'bare', share: 'rest', buildaround: 'no_nodes' })],
+    };
+    expect(messages(plan)).toEqual([
+      '0: Buildaround odd_rules: Node "made_up_node" is not a skill tree node type in skill_types.json',
+      '0: Buildaround odd_rules: Node "escort_package (if eligble)" is not a node type, optionally followed in brackets by hull sizes, if eligible or integrated',
+      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, optionally followed in brackets by hull sizes, if eligible or integrated',
+      '0: Buildaround odd_rules: Personality "brave" is not aggressive, cautious, reckless, steady or timid',
+      '0: Buildaround odd_rules: Weapon rule "beam>0.5" is not property>=share or property<=share, with properties joined by + or grouped as (a|b)',
+      '0: Buildaround odd_rules: Weapon rule "lasers>=0.5" names "lasers", which is not a weapon group, range band, damage type or weapon axis',
+      '0: Buildaround odd_rules: Weapon rule "missile<=1.5" has share 1.5, which is not from 0 to 1',
+      '0: Buildaround odd_rules: Weapon rule "energy>=lots" has share lots, which is not from 0 to 1',
+      '0: Buildaround odd_rules: Weapon rule "non_beam+(kinetic|lasers)>=0.6" names "lasers", which is not a weapon group, range band, damage type or weapon axis',
+      '0: Buildaround odd_rules: Weapon rule "missile++kinetic>=0.1" is not property>=share or property<=share, with properties joined by + or grouped as (a|b)',
+      '0: Buildaround odd_rules: Lean "sparkle" is not a weapon bias tag',
+      '0: Buildaround odd_rules: Tree focus entry "ballistic:x" needs a weight of 0 or more',
+      '1: Buildaround no_nodes: Names no node type, so the game skips it',
+    ]);
+    expect(planIssues(plan, [plan], context, null).map((issue) => issue.short)).toEqual([
+      'unknown buildaround node',
+      'bad buildaround node',
+      'bad buildaround node',
+      'unknown personality',
+      'bad weapon rule',
+      'unknown weapon rule property',
+      'bad weapon rule share',
+      'bad weapon rule share',
+      'unknown weapon rule property',
+      'bad weapon rule',
+      'unknown lean',
+      'bad tree focus',
+      'no buildaround nodes',
+    ]);
+  });
+
+
+  it('finds no problem in the buildarounds of the repository', () => {
+    const repositoryContext: PlanCheckContext = {
+      ...context,
+      shipThemeTags: new Set(shipThemeTagIds(vocabulary)),
+      skillTypeNames: skillTypeNamesOf(readRepositoryFile('data/skilltrees/skill_types.json')),
+    };
+    const buildarounds = parseBuildaroundsCsv(readRepositoryFile('data/config/exiledSector/npc_buildarounds.csv', { stripByteOrderMark: true })).records;
+    expect(buildarounds.length).toBeGreaterThan(0);
+    expect(buildarounds.flatMap((buildaround) => buildaroundIssues(buildaround, repositoryContext)).map((found) => found.message)).toEqual([]);
+  });
+
+  it('flags shares that cannot fill the fleet, a second rest slot and plan ids that match no elite plan', () => {
     expect(messages({ id: 'mystery_fleet', slots: [slot({ slot: 'a', share: '0.2-0.4' }), slot({ slot: 'b', share: '0.1-0.3' })] })).toEqual([
-      'mystery_fleet is not a fleet theme or <faction>_default, so no fleet uses it',
+      'mystery_fleet is not an elite plan in npc_elite_plans.csv, so no fleet uses it',
       'The largest shares add up to only 70% and no slot takes the rest',
     ]);
-    expect(messages({ id: 'pirates_default', slots: [slot({ slot: 'a' }), slot({ slot: 'b' })] })).toEqual([
+    expect(messages({ id: 'hegemony_siege_line', slots: [slot({ slot: 'a' }), slot({ slot: 'b' })] })).toEqual([
       '2 slots take the rest; the game keeps only the first',
     ]);
   });
 
-  it('flags slots no known hull fits and main groups the factions know nothing for once the facts arrive', () => {
+  it('flags slots no known hull fits and Ship Builds whose main group the factions know nothing for once the facts arrive', () => {
     const plan: BuildPlan = {
       id: 'hegemony_siege_line',
-      slots: [slot({ slot: 'phase_beam', main: 'beam', hulls: 'phase' }), slot({ slot: 'carrier', main: 'strikecraft', role: 'carrier', job: 'pure_carrier' })],
+      slots: [
+        slot({ slot: 'phase_beam', share: '0.2', builds: 'phase_beam' }),
+        slot({ slot: 'carrier', share: '0.2', builds: 'carrier' }),
+        slot({ slot: 'mixed', builds: 'line; phase_beam' }),
+      ],
     };
     const facts: BuildPlanFacts = {
       factions: ['hegemony', 'pirates'],
@@ -107,26 +236,36 @@ describe('build plan checks', () => {
       skillNames: {},
       plans: {
         hegemony_siege_line: {
-          knownHulls: ['condor'],
-          slots: {
+          knownHulls: ['condor', 'onslaught'],
+          builds: {
             phase_beam: { hulls: [], groups: { beam: [] } },
             carrier: { hulls: ['condor'], groups: { strikecraft: [] } },
+            line: { hulls: ['onslaught'], groups: { ballistic: ['hellbore'] } },
           },
         },
       },
     };
     expect(messages(plan, facts)).toEqual([
-      '2 slots take the rest; the game keeps only the first',
       '0: No Hegemony hull fits',
-      '0: Hegemony knows no beams',
-      '1: Hegemony knows no fighter wings',
+      '0: Ship Build phase_beam: Hegemony knows no beams',
+      '1: Ship Build carrier: Hegemony knows no fighter wings',
+      '2: Ship Build phase_beam: No Hegemony hull fits',
+      '2: Ship Build phase_beam: Hegemony knows no beams',
     ]);
     expect(planIssues(plan, [plan], context, facts).map((issue) => issue.short)).toEqual([
-      'two rest slots',
       'no hull fits',
       'no known beams',
       'no known fighter wings',
+      'no hull fits build',
+      'no known beams',
     ]);
-    expect(messages({ id: 'tritachyon_default', slots: [slot({})] }, facts)).toEqual(['No vanilla faction has the id tritachyon']);
+    const weaponFacts: BuildPlanFacts = {
+      ...facts,
+      weapons: { hellbore: { name: 'Hellbore Cannon', group: 'ballistic', type: 'BALLISTIC', size: 'LARGE', range: 900, damageType: 'HIGH_EXPLOSIVE', pointDefense: false } },
+    };
+    expect(messages({ id: 'odd_weights', slots: [slot({})] }, weaponFacts)).toEqual([
+      'Weapon weight "gauss:1.5" is not a whole number, so the game skips it',
+      'Weapon weight names not_a_gun, which is not a vanilla weapon',
+    ]);
   });
 });

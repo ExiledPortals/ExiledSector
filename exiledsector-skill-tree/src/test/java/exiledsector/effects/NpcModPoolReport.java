@@ -229,7 +229,7 @@ final class NpcModPoolReport {
                 }
             });
         }
-        text.append("\nPower per faction and set (FACTION default / ELITE 60 nodes)\n");
+        text.append("\nPower per faction and set (FACTION default / UNCAPPED 60 nodes)\n");
         for (SetResult result : results) {
             text.append("  ").append(result.name()).append('\n');
             result.samples().headlineByFaction.forEach((factionId, powers) -> {

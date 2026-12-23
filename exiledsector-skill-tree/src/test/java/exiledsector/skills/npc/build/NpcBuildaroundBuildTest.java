@@ -1,0 +1,72 @@
+package exiledsector.skills.npc.build;
+
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.skills.LogisticsNodes;
+import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.SkillTier;
+import exiledsector.skills.TestTrees;
+import exiledsector.skills.tags.ShipProfile;
+import exiledsector.skills.tags.ShipProfileFixture;
+import exiledsector.skills.tags.WeaponKind;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+
+import static exiledsector.skills.TestTrees.registered;
+import static exiledsector.skills.TestTrees.type;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class NpcBuildaroundBuildTest {
+
+    private static final ShipProfile BALLISTIC_CRUISER =
+            ShipProfileFixture.of(HullSize.CRUISER, ShieldType.FRONT).weaponKinds(Set.of(WeaponKind.BALLISTIC)).build();
+    private static final List<String> LOGISTICS_TAGS = List.of(LogisticsNodes.TAG);
+
+    @BeforeEach
+    void setUp() {
+        TestTrees.node("root", registered(type("root_type", SkillTier.ROOT).build()));
+        TestTrees.node("lead_1", registered(type("lead", SkillTier.SMALL).build()), "root");
+    }
+
+    private static void notable(String typeId, List<String> typeTags) {
+        TestTrees.node(typeId + "_1", registered(type(typeId, SkillTier.NOTABLE).tags(typeTags).build()), "lead_1");
+    }
+
+    private static NpcTreeBuild build(List<String> requiredTypeIds, List<String> integratedTypeIds) {
+        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build().withRequiredNodes(requiredTypeIds, integratedTypeIds);
+        return NpcSkillTreeBuilder.generate(request, new Random(1L));
+    }
+
+    @Test
+    void requiredLogisticsNodesAreAllTakenPastTheLogisticsCapWhileOtherLogisticsNodesKeepTheNormalCap() {
+        notable("burn_a", LOGISTICS_TAGS);
+        notable("burn_b", LOGISTICS_TAGS);
+        notable("burn_c", LOGISTICS_TAGS);
+        notable("burn_d", LOGISTICS_TAGS);
+
+        ShipSkillData shipData = build(List.of("burn_a", "burn_b", "burn_c"), List.of()).shipData();
+
+        assertTrue(shipData.isAllocated("burn_a_1"));
+        assertTrue(shipData.isAllocated("burn_b_1"));
+        assertTrue(shipData.isAllocated("burn_c_1"));
+        assertFalse(shipData.isAllocated("burn_d_1"));
+        assertEquals(3, LogisticsNodes.allocated(shipData));
+    }
+
+    @Test
+    void requiredNodesComeFirstInTheIntegrationPriorityInTheirListedOrderAfterTheOnesMarkedIntegrated() {
+        notable("first", List.of());
+        notable("second", List.of());
+        notable("rift", List.of());
+
+        assertEquals(List.of("second_1", "first_1"), build(List.of("second", "first"), List.of()).integrationPriority().subList(0, 2));
+        assertEquals(List.of("rift_1", "first_1", "second_1"),
+                build(List.of("first", "rift", "second"), List.of("rift")).integrationPriority().subList(0, 3));
+    }
+}

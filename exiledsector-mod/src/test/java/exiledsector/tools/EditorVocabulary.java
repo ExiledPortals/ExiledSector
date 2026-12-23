@@ -28,13 +28,12 @@ import exiledsector.modifiers.TierRange;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
-import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcPlanHullFact;
 import exiledsector.skills.npc.plan.NpcPlanHulls;
 import exiledsector.skills.npc.plan.NpcPlanRange;
 import exiledsector.skills.npc.plan.NpcPlanShare;
 import exiledsector.skills.npc.scoring.NpcNodeTags;
-import exiledsector.skills.npc.theme.NpcFleetThemeRoll;
+import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
 import exiledsector.skills.tags.VolumeToggles;
@@ -136,10 +135,9 @@ public final class EditorVocabulary {
                 .append(", \"hullFacts\": ").append(list(Arrays.stream(NpcPlanHullFact.values()).map(NpcPlanHullFact::id).toList()))
                 .append(", \"notFactPrefix\": ").append(quote(NpcPlanHullFact.NOT_PREFIX))
                 .append(", \"restShare\": ").append(quote(NpcPlanShare.REST))
-                .append(", \"defaultPlanSuffix\": ").append(quote(NpcBuildPlans.DEFAULT_PLAN_SUFFIX))
                 .append(", \"npcTags\": ").append(list(NpcNodeTags.VOCABULARY))
                 .append(", \"officerSkills\": ").append(list(NpcOfficerSkills.MANAGED_SKILL_IDS))
-                .append(", \"themeNames\": ").append(object(fleetThemeNames())).append("},\n");
+                .append(", \"elitePlanNames\": ").append(object(elitePlanNames())).append("},\n");
         json.append("  \"chartSystemTypes\": ").append(list(StarChartDefinitions.SYSTEM_TYPES)).append("\n");
         return json.append("}\n").toString();
     }
@@ -169,18 +167,18 @@ public final class EditorVocabulary {
         return "{\"id\": " + quote(group.id()) + ", \"minTier\": " + tiers.get(0) + ", \"maxTier\": " + tiers.get(tiers.size() - 1) + "}";
     }
 
-    private static Map<String, String> fleetThemeNames() {
-        Map<String, String> namesByTheme = new TreeMap<>();
+    private static Map<String, String> elitePlanNames() {
+        Map<String, String> namesByPlan = new TreeMap<>();
         for (String catalogueFile : ExiledSector.stringsPaths(LocaleChain.ENGLISH + ".json")) {
             JSONObject catalogue = englishCatalogue(catalogueFile);
             for (String key : JSONObject.getNames(catalogue)) {
-                String themeId = key.startsWith(NpcFleetThemeRoll.NAME_KEY_PREFIX) ? key.substring(NpcFleetThemeRoll.NAME_KEY_PREFIX.length()) : "";
-                if (!themeId.isEmpty() && !themeId.contains(".")) {
-                    namesByTheme.put(themeId, catalogue.optString(key));
+                String planId = key.startsWith(NpcEliteFleets.NAME_KEY_PREFIX) ? key.substring(NpcEliteFleets.NAME_KEY_PREFIX.length()) : "";
+                if (!planId.isEmpty() && !planId.contains(".")) {
+                    namesByPlan.put(planId, catalogue.optString(key));
                 }
             }
         }
-        return namesByTheme;
+        return namesByPlan;
     }
 
     private static JSONObject englishCatalogue(String catalogueFile) {

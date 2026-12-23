@@ -1375,7 +1375,7 @@
     "effect.HOLD_FIRE_SHIELD_DAMAGE_REDUCTION_PERCENT": "护盾受到的伤害最多降低<good>{value}%</good>：没有武器开火时在<hl>{seconds}</hl>秒内逐渐生效，任一武器开火时在<hl>{seconds}</hl>秒内逐渐消退。",
     "effect.ION_ARC_CHANCE_PERCENT": "能量弹丸命中敌方护盾时可能产生穿透电弧击中船体，造成弹丸伤害<hl>{damage}%</hl>的伤害以及<hl>{emp}%</hl>的EMP伤害。目标硬幅能满时几率为<good>{value}%</good>，硬幅能越低几率越低。",
     "effect.RIFT_STRIKE_CHANCE_PERCENT": "能量弹丸命中时有<good>{value}%</good>几率引发裂隙爆炸，造成相当于武器基础单发伤害<hl>{share}%</hl>的能量伤害，最少<hl>{min}</hl>点，最多<hl>{max}</hl>点。",
-    "effect.BEAM_RIFT_STRIKE_CHANCE_PERCENT": "能量光束命中时有<good>{value}%</good>几率引发裂隙爆炸，每件武器每秒最多判定一次，造成相当于武器基础每秒伤害<hl>{share}%</hl>的能量伤害，最少<hl>{min}</hl>点，最多<hl>{max}</hl>点。",
+    "effect.BEAM_RIFT_STRIKE_CHANCE_PERCENT": "能量光束命中时有<good>{value}%</good>几率引发裂隙爆炸，每道光束每秒最多判定一次，造成相当于武器基础每秒伤害<hl>{share}%</hl>的能量伤害，最少<hl>{min}</hl>点，最多<hl>{max}</hl>点。",
     "effect.GRAVITY_DRAG_TIMEFLOW_MULT": "<hl>{range}</hl> su内的敌舰时间流速最多降低<good>{value}%</good>（乘算），距离越近效果越强；本舰处于相位状态时最多降低<good>{phased}%</good>。所有来源的引力拖拽对每艘舰船的效果上限为<hl>{cap}%</hl>。不影响战机。",
     "effect.GRAVITY_DRAG_PHASED_TIMEFLOW_MULT": "本舰处于相位状态时，<hl>{range}</hl> su内的敌舰时间流速最多降低<good>{value}%</good>（乘算），距离越近效果越强。所有来源的引力拖拽对每艘舰船的效果上限为<hl>{cap}%</hl>。不影响战机。",
     "effect.TERMINAL_DESCENT_HULL_DAMAGE_TAKEN_MULT": "战斗中船体值跌破<hl>{enter}%</hl>时，舰船进入终末坠落，直到船体值回升至<hl>{leave}%</hl>以上。终末坠落期间，船体所受伤害降低<good>{value}%</good>（乘算），但峰值战备时间停止流逝，且<bad>无法主动排散</bad>。",

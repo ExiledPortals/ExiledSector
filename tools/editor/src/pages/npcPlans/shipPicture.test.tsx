@@ -4,7 +4,7 @@ import { getLabelled, queryLabelled } from '../../test/labelledQueries.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import type { SampleShip } from './model/sampleFleets.ts';
 import { testPicture, testSlot, testWeapon } from './model/testPictures.ts';
-import { SampleShipRow } from './SampleShipRow.tsx';
+import { ShipCard } from './ShipCard.tsx';
 import { ShipPicture } from './ShipPicture.tsx';
 
 const requestedSources: string[] = [];
@@ -86,15 +86,19 @@ describe('ship picture', () => {
     expect(requestedSources.filter((source) => source.endsWith('shared_turret.png'))).toHaveLength(1);
   });
 
-  it('shows the picture beside a sample ship when the fleet builder sends one', () => {
+  it('shows the picture on a sample ship card when the fleet builder sends one', () => {
     const ship: SampleShip = {
       name: 'eagle#4',
       hullId: 'eagle',
       hullName: 'Eagle',
       hullSize: 'CRUISER',
       dp: 22,
+      officerLevel: 0,
+      personality: null,
       role: null,
       job: null,
+      build: null,
+      buildaround: null,
       safetyOverrides: false,
       convertedHangar: false,
       weapons: [],
@@ -114,11 +118,11 @@ describe('ship picture', () => {
       slotScore: 1,
       matchesSlot: true,
     };
-    renderWithProviders(<SampleShipRow ship={ship} slotMain={null} content="vanilla" />);
+    renderWithProviders(<ShipCard ship={ship} seed={1} content="vanilla" wantedMain={null} slotNames={new Map()} />);
     expect(queryLabelled('Picture of eagle#4')).toBeNull();
     cleanup();
 
-    renderWithProviders(<SampleShipRow ship={{ ...ship, picture: PICTURE }} slotMain={null} content="vanilla" />);
+    renderWithProviders(<ShipCard ship={{ ...ship, picture: PICTURE }} seed={1} content="vanilla" wantedMain={null} slotNames={new Map()} />);
     expect(within(getLabelled('Ship eagle#4')).getByAltText('Broadsword')).toBeTruthy();
     expect(getLabelled('Picture of eagle#4')).toBeTruthy();
   });

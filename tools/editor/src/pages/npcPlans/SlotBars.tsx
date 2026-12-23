@@ -1,12 +1,13 @@
 import { Box, Group, Stack, Text, UnstyledButton } from '@mantine/core';
 import type { ReactNode } from 'react';
 import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
-import { slotFacts, type BuildPlanFacts } from './model/facts.ts';
+import { buildaroundName } from './model/buildarounds.ts';
+import { slotBuilds, slotHullIds, type BuildPlanFacts } from './model/facts.ts';
 import { slotBounds, type SlotBounds } from './model/makeup.ts';
 import { issuesOf, type PlanIssue } from './model/planChecks.ts';
 import { groupName, slotName } from './model/planNames.ts';
-import type { BuildPlan } from './model/plans.ts';
-import { fitsText, fittingHulls, shareText, slotOverview } from './model/slotText.ts';
+import type { BuildPlan, ShipBuild } from './model/plans.ts';
+import { fitsText, fittingHulls, shareText, slotMainGroup, slotOverview } from './model/slotText.ts';
 import { groupColour } from './slotDisplay.ts';
 import { InlineWarnings } from './Warnings.tsx';
 
@@ -25,7 +26,7 @@ interface ShareBarProps {
   children: ReactNode;
 }
 
-export function ShareBar({ colour, solid, light, label, children }: ShareBarProps) {
+function ShareBar({ colour, solid, light, label, children }: ShareBarProps) {
   return (
     <Box
       pos="relative"
@@ -63,6 +64,7 @@ interface SlotBarsProps {
   plan: BuildPlan;
   issues: readonly PlanIssue[];
   npcPlans: NpcPlanVocabulary;
+  shipBuilds: ReadonlyMap<string, ShipBuild>;
   facts: BuildPlanFacts | null;
   onSelectSlot?: (slotIndex: number) => void;
 }
@@ -71,21 +73,28 @@ function barShares(bounds: SlotBounds | null): { solid: number; light: number } 
   return bounds ? { solid: bounds.min, light: bounds.max } : { solid: 0, light: 0 };
 }
 
-export function SlotBars({ plan, issues, npcPlans, facts, onSelectSlot }: SlotBarsProps) {
+function buildaroundText(buildaroundId: string): string {
+  return buildaroundId === '' ? '' : ` Buildaround ${buildaroundName(buildaroundId)}.`;
+}
+
+export function SlotBars({ plan, issues, npcPlans, shipBuilds, facts, onSelectSlot }: SlotBarsProps) {
   const bounds = slotBounds(plan.slots, npcPlans.restShare);
   return (
     <Stack gap={4} aria-label={`${plan.id} slots`}>
       {plan.slots.map((slot, slotIndex) => {
-        const fits = fitsText(fittingHulls(slotFacts(facts, plan.id, slot.slot), facts));
+        const builds = slotBuilds(slot, shipBuilds);
+        const mainGroup = slotMainGroup(builds);
+        const fits = fitsText(fittingHulls(slotHullIds(facts, plan.id, builds), facts));
         const shares = barShares(bounds[slotIndex]);
         const bar = (
-          <ShareBar colour={groupColour(slot.main)} solid={shares.solid} light={shares.light} label={`${plan.id} ${slot.slot}`}>
+          <ShareBar colour={groupColour(mainGroup)} solid={shares.solid} light={shares.light} label={`${plan.id} ${slot.slot}`}>
             <Group gap="xs" wrap="nowrap" justify="space-between" align="flex-start">
-              <Text size="sm" aria-label={`${plan.id} ${slot.slot} bar text`} title={`${groupName(slot.main)} slot ${slot.slot}`}>
+              <Text size="sm" aria-label={`${plan.id} ${slot.slot} bar text`} title={`${groupName(mainGroup)} slot ${slot.slot}`}>
                 <Text span inherit fw={700}>
                   {slotName(slot, slotIndex)}, {shareText(slot.share, npcPlans.restShare)}:
                 </Text>{' '}
-                {slotOverview(slot, npcPlans)}
+                {slotOverview(builds, npcPlans)}
+                {buildaroundText(slot.buildaround)}
                 {fits === '' ? '' : ` ${fits}`}
               </Text>
               <InlineWarnings problems={issuesOf(issues, slotIndex)} label={`${plan.id} ${slot.slot}`} />
