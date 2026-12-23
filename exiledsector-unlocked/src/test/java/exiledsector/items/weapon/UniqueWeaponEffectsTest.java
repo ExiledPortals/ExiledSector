@@ -209,5 +209,7 @@ class UniqueWeaponEffectsTest {
                 UnlockedWeaponModifier.UNLOCKED_WEAPON_SOLAR_EXPLOSIONS_FLAT.description(3f).plain());
         assertEquals("Hits on an enemy ship's armor or hull have a 5% chance to arc to the nearest weapon or engine, dealing 150 EMP damage.",
                 UnlockedWeaponModifier.UNLOCKED_WEAPON_HULL_HIT_ARC_CHANCE_PERCENT.description(5f).plain());
+        assertEquals("20% less missile top speed.", UnlockedWeaponModifier.UNLOCKED_WEAPON_MISSILE_TOP_SPEED_MULT.description(20f).plain());
+        assertEquals("Missiles home in on enemy ships.", UnlockedWeaponModifier.UNLOCKED_WEAPON_HOMING_MISSILES.description(1f).plain());
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.items.weapon;
 
 import exiledsector.items.unlocked.SpecFields;
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.loading.MissileSpecAPI;
 import exiledsector.compat.FirstFailureLog;
@@ -8,6 +9,9 @@ import exiledsector.skills.skilleffect.HullSpecCopies;
 import exiledsector.ui.refit.UiReflection;
 import exiledsector.ui.refit.UiReflection.DeclaredField;
 import org.apache.log4j.Logger;
+
+import java.util.ArrayList;
+import java.util.List;
 
 record MissileHull(ShipHullSpecAPI spec) {
 
@@ -22,7 +26,7 @@ record MissileHull(ShipHullSpecAPI spec) {
             return null;
         }
         try {
-            ShipHullSpecAPI copiedHull = HullSpecCopies.copyOf(sharedHull);
+            ShipHullSpecAPI copiedHull = copyWithBorrowedParts(sharedHull);
             if (copiedHull == null) {
                 return null;
             }
@@ -38,6 +42,49 @@ record MissileHull(ShipHullSpecAPI spec) {
             FAILURES.report(FAILURE_KEY, "[ExiledSector] Missile modifiers on DRM-unlocked weapons are off: the missile hull could not be copied", e);
             return null;
         }
+    }
+
+    private static ShipHullSpecAPI copyWithBorrowedParts(ShipHullSpecAPI sharedHull) throws Throwable {
+        List<DeclaredField> borrowedFields = borrowMissingParts(sharedHull, shipHullOfTheSameClass(sharedHull));
+        try {
+            ShipHullSpecAPI copiedHull = HullSpecCopies.copyOf(sharedHull);
+            if (copiedHull != null) {
+                clear(copiedHull, borrowedFields);
+            }
+            return copiedHull;
+        } finally {
+            clear(sharedHull, borrowedFields);
+        }
+    }
+
+    private static List<DeclaredField> borrowMissingParts(ShipHullSpecAPI missileHull, ShipHullSpecAPI shipHull) throws Throwable {
+        List<DeclaredField> borrowedFields = new ArrayList<>();
+        if (shipHull == null) {
+            return borrowedFields;
+        }
+        for (DeclaredField field : UiReflection.instanceFields(missileHull.getClass())) {
+            Object shipPart = field.type().isPrimitive() ? null : SpecFields.read(shipHull, field);
+            if (shipPart != null && SpecFields.read(missileHull, field) == null) {
+                SpecFields.write(missileHull, field, shipPart);
+                borrowedFields.add(field);
+            }
+        }
+        return borrowedFields;
+    }
+
+    private static void clear(ShipHullSpecAPI hull, List<DeclaredField> fields) throws Throwable {
+        for (DeclaredField field : fields) {
+            SpecFields.write(hull, field, null);
+        }
+    }
+
+    private static ShipHullSpecAPI shipHullOfTheSameClass(ShipHullSpecAPI missileHull) {
+        for (ShipHullSpecAPI candidate : Global.getSettings().getAllShipHullSpecs()) {
+            if (candidate.getClass() == missileHull.getClass() && candidate.getShieldSpec() != null) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     // java:S1181: the hull spec has no hit point setter, so the field is found by its value and checked through the getter

@@ -2,6 +2,7 @@ package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
+import exiledsector.i18n.I18n;
 import exiledsector.i18n.Message;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -77,6 +78,9 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
     UNLOCKED_WEAPON_ALSO_TARGETS_MISSILES_AND_FIGHTERS(spec((edit, value) -> edit.addAiHint(AIHints.PD_ALSO))),
     UNLOCKED_WEAPON_CHARGE_UP_PERCENT(spec(WeaponSpecEdit::speedUpChargeUp)),
     UNLOCKED_WEAPON_MISSILE_MANEUVERABILITY_PERCENT(spec(WeaponSpecEdit::raiseMissileManeuverability)),
+    UNLOCKED_WEAPON_MISSILE_TOP_SPEED_MULT(spec(WeaponSpecEdit::lowerMissileTopSpeed)),
+    UNLOCKED_WEAPON_HOMING_MISSILES(spec((edit, value) -> edit.makeMissilesHome(
+            I18n.forGameText(() -> Translation.msg("unlockedWeapon.tracking.homing").text())))),
     UNLOCKED_WEAPON_BEAM_RIFT_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.BEAM_RIFT_STRIKE_CHANCE_PERCENT)),
     UNLOCKED_WEAPON_PROJECTILE_ECHO_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.NON_MISSILE_PROJECTILE_ECHO_CHANCE_PERCENT)),
     UNLOCKED_WEAPON_ADAPTIVE_DAMAGE_CHANCE_PERCENT(UnlockedWeaponCombatLine.reusing(OnHitSkillEffect.ADAPTIVE_DAMAGE_TYPE_CHANCE_PERCENT)),

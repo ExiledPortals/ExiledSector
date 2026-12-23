@@ -104,6 +104,7 @@ record HarnessScenario(List<HarnessStep> steps, boolean quitWhenDone, NewGameSet
                     (float) step.optDouble("minReactionShare", 0d), (float) step.optDouble("reactionSeconds", RecordPhaseReactionsStep.DEFAULT_REACTION_SECONDS)));
             case "recordFighters" -> new RecordFightersStep(step.optString("wing", RecordFightersStep.DEFAULT_WING_PREFIX), step.optString("name", "fighters"),
                     step.optBoolean("target", true));
+            case "recordMissiles" -> new RecordMissilesStep(step.optString("weapon", RecordMissilesStep.DEFAULT_WEAPON_PREFIX), step.optString("name", "missiles"));
             case "endSimulation" -> new EndSimulationStep();
             case "endBattle" -> new EndBattleStep();
             case "addShip" -> new AddShipStep(step.getString("variant"), step.optInt("count", 1), AddShipStep.Loadout.parse(step));

@@ -1,0 +1,47 @@
+{
+  "quitWhenDone": true,
+  "steps": [
+    {"step": "wait", "seconds": 3},
+    {"step": "ignoreErrorsSoFar"},
+
+    {"step": "addShip", "variant": "dominator_Assault", "name": "ISS Reaper's Due", "flagship": true, "replaceFleet": true, "strip": true,
+      "vents": 15},
+    {"step": "addUnlockedWeapon", "unique": "unique_weapon_fear_the_reaper", "ship": "ISS Reaper's Due", "slot": "WS 014"},
+    {"step": "readyFleet"},
+    {"step": "openRefit", "ship": "ISS Reaper's Due"},
+    {"step": "wait", "frames": 60},
+    {"step": "moveMouse", "to": "centre"},
+    {"step": "wait", "frames": 10},
+    {"step": "screenshot", "name": "fear_the_reaper_refit"},
+    {"step": "key", "key": "Escape"},
+    {"step": "wait", "frames": 30},
+    {"step": "expectNoErrors"},
+
+    {"step": "simulate", "ship": "ISS Reaper's Due"},
+    {"step": "showcase"},
+    {"step": "invincible"},
+    {"step": "spawn", "variant": "onslaught_Standard", "count": 1, "distance": 1400},
+    {"step": "spawn", "variant": "hammerhead_Balanced", "count": 1, "distance": 1400},
+    {"step": "autopilot"},
+    {"step": "followShip", "ship": "player", "zoom": 3},
+    {"step": "wait", "seconds": 2},
+    {"step": "startClip", "name": "fear_the_reaper"},
+    {"step": "recordMissiles", "name": "torpedoes"},
+    {"step": "recordDamage", "name": "fear_the_reaper", "seconds": 25},
+    {"step": "endClip"},
+    {"step": "endSimulation"},
+    {"step": "wait", "seconds": 1},
+    {"step": "expectNoErrors"},
+
+    {"step": "grantNodes", "ship": "ISS Reaper's Due", "nodes": ["missile_maneuverability_1"]},
+    {"step": "readyFleet"},
+    {"step": "simulate", "ship": "ISS Reaper's Due"},
+    {"step": "invincible"},
+    {"step": "spawn", "variant": "onslaught_Standard", "count": 1, "distance": 1400},
+    {"step": "autopilot"},
+    {"step": "recordMissiles", "name": "torpedoes_with_maneuverability_node"},
+    {"step": "endSimulation"},
+    {"step": "wait", "seconds": 1},
+    {"step": "expectNoErrors"}
+  ]
+}

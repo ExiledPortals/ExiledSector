@@ -16,10 +16,13 @@ public final class WeaponSpecEdit {
 
     static final float INSTANT_BEAM_SPEED = 1_000_000f;
     static final float MIN_ORDNANCE_POINT_COST = 1f;
+    static final float HOMING_TURN_RATE = 40f;
+    static final float HOMING_TURN_ACCELERATION = 150f;
 
     private final WeaponSpecAPI spec;
     private final WeaponDerivedStats.Snapshot before;
     private MissileHull missileHull;
+    private float missileManeuverabilityMult = 1f;
 
     WeaponSpecEdit(WeaponSpecAPI spec) {
         this.spec = spec;
@@ -164,11 +167,32 @@ public final class WeaponSpecEdit {
     }
 
     public void raiseMissileManeuverability(float percent) {
+        missileManeuverabilityMult = raised(missileManeuverabilityMult, percent);
         ShipHullSpecAPI.EngineSpecAPI engine = missileEngine();
         if (engine != null) {
             engine.setMaxTurnRate(raised(engine.getMaxTurnRate(), percent));
             engine.setTurnAcceleration(raised(engine.getTurnAcceleration(), percent));
         }
+    }
+
+    public void lowerMissileTopSpeed(float percent) {
+        float speedMult = lowered(1f, percent);
+        ShipHullSpecAPI.EngineSpecAPI engine = missileEngine();
+        if (speedMult <= 0f || engine == null || !(spec.getProjectileSpec() instanceof MissileSpecAPI missile)) {
+            return;
+        }
+        engine.setMaxSpeed(engine.getMaxSpeed() * speedMult);
+        missile.setMaxFlightTime(missile.getMaxFlightTime() / speedMult);
+    }
+
+    public void makeMissilesHome(String trackingText) {
+        ShipHullSpecAPI.EngineSpecAPI engine = missileEngine();
+        if (engine == null || !(spec.getProjectileSpec() instanceof MissileSpecAPI missile) || !MissileGuidance.guide(missile)) {
+            return;
+        }
+        engine.setMaxTurnRate(Math.max(engine.getMaxTurnRate(), HOMING_TURN_RATE * missileManeuverabilityMult));
+        engine.setTurnAcceleration(Math.max(engine.getTurnAcceleration(), HOMING_TURN_ACCELERATION * missileManeuverabilityMult));
+        spec.setTrackingStr(trackingText);
     }
 
     public void raiseMissileHitpoints(float percent) {
