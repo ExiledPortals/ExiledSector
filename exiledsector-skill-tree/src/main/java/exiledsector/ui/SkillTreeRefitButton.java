@@ -16,6 +16,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillTreeSetting;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.ui.hyperspace.HyperspaceCamera;
 import exiledsector.ui.perf.ScreenPerformance;
 import exiledsector.ui.perf.TimedPanelPlugin;
@@ -112,12 +113,27 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
 
     @Override
     public boolean hasTooltip(FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
-        return !treeOpen(member, variant);
+        return linkParent(member) != null || !treeOpen(member, variant);
     }
 
     @Override
     public void addTooltip(TooltipMakerAPI tooltip, FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market) {
+        FleetMemberAPI linkParent = linkParent(member);
+        if (linkParent != null) {
+            I18n.forGameText(() -> VanillaText.plainPara(tooltip, Translation.msg("ui.linkedTrees.refitButton").arg("ship", linkParent.getShipName())
+                    .text(), 0f, Misc.getHighlightColor()));
+            return;
+        }
         I18n.forGameText(() -> VanillaText.plainPara(tooltip, Translation.text("masterSchematic.button.locked"), 0f, Misc.getNegativeHighlightColor()));
+    }
+
+    static FleetMemberAPI linkParent(FleetMemberAPI member) {
+        if (member == null) {
+            return null;
+        }
+        String treeOwnerId = ModuleTrees.isModule(member) ? ModuleTrees.parentIdOf(member.getId()) : member.getId();
+        String parentId = TreeLinks.activeParentId(treeOwnerId);
+        return parentId == null ? null : PlayerFleet.member(parentId);
     }
 
     static boolean treeOpen(FleetMemberAPI member, ShipVariantAPI variant) {
@@ -187,6 +203,11 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
     private void buildPanel(CustomPanelAPI backgroundPanel, FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market,
                             HyperspaceCamera carriedCamera, ModularShip carriedShip, boolean carriedPartsExpanded) {
         forgetShownScreen();
+        FleetMemberAPI linkParent = linkParent(member);
+        if (linkParent != null) {
+            openLinkParent(backgroundPanel, linkParent, market);
+            return;
+        }
         FleetMemberAPI lockedOwner = lockedTreeOwner(member, variant);
         if (lockedOwner != null) {
             shownOffer = MasterSchematicOffer.open(backgroundPanel, lockedOwner.getId(), () -> {
@@ -208,6 +229,20 @@ public class SkillTreeRefitButton extends FullScreenRefitButton {
         } finally {
             performance.abandonIfUnopened();
         }
+    }
+
+    private void openLinkParent(CustomPanelAPI backgroundPanel, FleetMemberAPI linkParent, MarketAPI market) {
+        Global.getSector().addTransientScript(RefitShipSwitch.to(linkParent, shown -> {
+            RefitButtonAdder adder = RefitPanelLauncher.refitButtonAdder();
+            if (adder == null || adder.getActivePanel() != backgroundPanel) {
+                return;
+            }
+            if (shown == null || shown.member() != linkParent) {
+                closePanel();
+                return;
+            }
+            buildPanel(backgroundPanel, shown.member(), shown.variant(), market, null, null, false);
+        }));
     }
 
     private SkillTreeCanvasPlugin buildTimedPanel(CustomPanelAPI backgroundPanel, FleetMemberAPI member, ShipVariantAPI variant, MarketAPI market,

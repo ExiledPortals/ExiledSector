@@ -151,7 +151,7 @@ public interface ExiledSectorDomain {
         return List.of();
     }
 
-    default ShipSkillData shipRecord(ShipVariantAPI variant) {
+    default ShipSkillData shipRecord(FleetMemberAPI member, ShipVariantAPI variant) {
         return null;
     }
 

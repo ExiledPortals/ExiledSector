@@ -27,6 +27,7 @@ public class TemplateDockingRetry implements ColonyInteractionListener {
             int allocatedCount = TemplateLevelUp.spendBankedWhileDocked(member, logisticsChangesAllowed);
             if (allocatedCount > 0) {
                 allocatedAny = true;
+                ShipTreeSync.linkedTreeChanged(member);
                 announce(member, allocatedCount);
             }
         }

@@ -25,6 +25,7 @@ final class SkillTreeChrome {
     private final SkillTreeTemplateController templateUi;
     private final SocketPlacement socketPlacement;
     private final SchematicButtons schematicButtons;
+    private final LinkedTreesBar linkedTrees;
     private final FleetMemberAPI member;
     private final SkillTreeReadoutBar ordnancePointsBar = new SkillTreeReadoutBar(SkillTreeChrome.class, 0, "ui.readout.opBar");
     private final SkillTreeLevelBar levelBar;
@@ -47,8 +48,8 @@ final class SkillTreeChrome {
     private float shipCardOpacity = 1f;
 
     SkillTreeChrome(FleetMemberAPI member, SkillTreePanelStyle panelStyle, SkillTreeStatPanel statPanel, CanvasSearchBar searchBar,
-                    SkillTreeTemplateController templateUi, SocketPlacement socketPlacement, SchematicButtons schematicButtons, float shipCardHeight,
-                    Runnable tutorialReplay) {
+                    SkillTreeTemplateController templateUi, SocketPlacement socketPlacement, SchematicButtons schematicButtons,
+                    LinkedTreesBar linkedTrees, float shipCardHeight, Runnable tutorialReplay) {
         this.member = member;
         this.tutorialReplay = tutorialReplay;
         this.statPanel = statPanel;
@@ -56,6 +57,7 @@ final class SkillTreeChrome {
         this.templateUi = templateUi;
         this.socketPlacement = socketPlacement;
         this.schematicButtons = schematicButtons;
+        this.linkedTrees = linkedTrees;
         this.levelBar = new SkillTreeLevelBar(member, 1);
         this.infoTooltipRenderer = new SkillTreeInfoTooltipRenderer(panelStyle);
         this.readoutTooltipBody = buildReadoutTooltipBody(member);
@@ -77,6 +79,8 @@ final class SkillTreeChrome {
         boolean storageButtonShown = visibility.alpha(CanvasMode.Chrome.STORAGE_BUTTON) > 0f;
         socketPlacement.layoutButton(canvasPosition, shipCardFrame(canvasPosition), storageButtonShown);
         schematicButtons.layout(socketPlacement.buttonBounds(), visibility.alpha(CanvasMode.Chrome.SCHEMATIC_BUTTONS) > 0f, mouseX, mouseY);
+        float linkedTreesAlpha = visibility.alpha(CanvasMode.Chrome.LINKED_TREES);
+        linkedTrees.layout(canvasPosition, shipCardFrame(canvasPosition), linkedTreesAlpha > 0f, linkedTreesAlpha);
         if (!mode.enables(CanvasMode.Chrome.SEARCH)) {
             searchBar.unfocus();
         }
@@ -117,6 +121,7 @@ final class SkillTreeChrome {
                 || (mode.shows(CanvasMode.Chrome.TEMPLATE_BAR) && templateUi.barContains(x, y))
                 || (mode.shows(CanvasMode.Chrome.STORAGE_BUTTON) && socketPlacement.buttonContains(x, y))
                 || (mode.shows(CanvasMode.Chrome.SCHEMATIC_BUTTONS) && schematicButtons.contains(x, y))
+                || (mode.shows(CanvasMode.Chrome.LINKED_TREES) && linkedTrees.contains(x, y))
                 || socketPlacement.panelContains(x, y)
                 || shipCardFrame(canvasPosition).contains(x, y);
     }
@@ -142,6 +147,9 @@ final class SkillTreeChrome {
             return true;
         }
         if (mode.enables(CanvasMode.Chrome.SCHEMATIC_BUTTONS) && schematicButtons.press(x, y)) {
+            return true;
+        }
+        if (mode.enables(CanvasMode.Chrome.LINKED_TREES) && linkedTrees.press(x, y)) {
             return true;
         }
         if (mode.enables(CanvasMode.Chrome.TEMPLATE_BAR) && templateUi.handleLmbDown(x, y)) {
@@ -183,6 +191,7 @@ final class SkillTreeChrome {
                 mode.enables(CanvasMode.Chrome.STORAGE_BUTTON));
         schematicButtons.renderButtons(mouseX, mouseY, alphaMult * visibility.alpha(CanvasMode.Chrome.SCHEMATIC_BUTTONS),
                 mode.enables(CanvasMode.Chrome.SCHEMATIC_BUTTONS));
+        linkedTrees.render(mouseX, mouseY, alphaMult * visibility.alpha(CanvasMode.Chrome.LINKED_TREES), mode.enables(CanvasMode.Chrome.LINKED_TREES));
         ScreenRect frame = shipCardFrame(canvasPosition);
         BorderedPanel.draw(frame, alphaMult);
         statPanel.renderSheet(canvasPosition, mouseX, mouseY, alphaMult * visibility.alpha(CanvasMode.Chrome.STATS_TOGGLE) * (1f - craftingBenchDim),
@@ -212,6 +221,9 @@ final class SkillTreeChrome {
         if (hoveredSchematic != null) {
             infoTooltipRenderer.render(hoveredSchematic.tooltipTitle(), hoveredSchematic.tooltipBody(), mouseX, mouseY, alphaMult);
         }
+        if (mode.enables(CanvasMode.Chrome.LINKED_TREES) && !linkedTrees.isListOpen() && linkedTrees.hovered(mouseX, mouseY)) {
+            infoTooltipRenderer.render(linkedTrees.tooltipTitle(), linkedTrees.tooltipBody(), mouseX, mouseY, alphaMult);
+        }
         if (mode.enables(CanvasMode.Chrome.TEMPLATE_BAR)) {
             templateUi.renderBarTooltip(mouseX, mouseY, alphaMult);
         }
@@ -232,7 +244,7 @@ final class SkillTreeChrome {
     }
 
     ScreenRect bottomLeftBounds(PositionAPI canvasPosition) {
-        return shipCardFrame(canvasPosition).union(socketPlacement.buttonBounds()).union(schematicButtons.bounds());
+        return shipCardFrame(canvasPosition).union(socketPlacement.buttonBounds()).union(schematicButtons.bounds()).union(linkedTrees.bounds());
     }
 
     ScreenRect readoutBounds(PositionAPI canvasPosition) {

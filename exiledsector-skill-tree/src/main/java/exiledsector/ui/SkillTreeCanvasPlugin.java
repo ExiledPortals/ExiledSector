@@ -21,6 +21,7 @@ import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.ui.decoration.AbyssDarknessRenderer;
 import exiledsector.ui.decoration.DecorationScene;
 import exiledsector.ui.decoration.ResearchStationOrbit;
@@ -90,6 +91,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private final SocketPlacement socketPlacement;
     private final VolumeCompass volumeCompass;
     private final SchematicButtons schematicButtons;
+    private final LinkedTreesBar linkedTrees;
     private final SkillTreeChrome chrome;
     private final CanvasDrag<CanvasMode> drag = new CanvasDrag<>(camera);
     private final PointerGesture<CanvasMode> gesture = drag.gesture();
@@ -153,8 +155,9 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         this.socketPlacement = new SocketPlacement(hostPanel, treeSession, nodeSearch, searchBar, panelStyle);
         this.schematicButtons = new SchematicButtons(new LogisticsSlots(member.getId()),
                 new IntegrationResetButton(member.getId(), treeSession::refreshAfterIntegrationReset));
+        this.linkedTrees = new LinkedTreesBar(hostPanel, member, shipCardHeight);
         this.chrome = ScreenPerformance.phase("chrome", () -> new SkillTreeChrome(member, panelStyle, shipStatPanel, searchBar, templateUi,
-                socketPlacement, schematicButtons, shipCardHeight, this::replayTutorial));
+                socketPlacement, schematicButtons, linkedTrees, shipCardHeight, this::replayTutorial));
         this.shipList = new FleetShipList(hostPanel, shipCardHeight, this::switchToShip, modularShip != null && !modularShip.isParent(member));
         this.shipSwitcher = shipSwitcher;
         this.openedStatsRevision = treeSession.statsRevision();
@@ -247,6 +250,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             shipParts.dispose();
         }
         overReservedBanner.dispose();
+        linkedTrees.dispose();
     }
 
     private void switchToShip(FleetMemberAPI target) {
@@ -270,6 +274,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         }
         collapseShipParts();
         socketPlacement.dismiss();
+        linkedTrees.closeList();
         treeSession.closeChoicePicker();
         searchBar.unfocus();
         ScreenRect cardFrame = chrome.shipCardFrame(canvasPosition);
@@ -329,6 +334,9 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         }
         if (!mode.switchesShips()) {
             shipList.close();
+        }
+        if (!mode.enables(CanvasMode.Chrome.LINKED_TREES)) {
+            linkedTrees.closeList();
         }
         templateUi.advance(amount, canvasPosition, mode.enables(CanvasMode.Chrome.TEMPLATE_BAR));
         schematicButtons.advance(amount);
@@ -439,6 +447,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         socketPlacement.dismiss();
         searchBar.unfocus();
         shipList.close();
+        linkedTrees.closeList();
         collapseShipParts();
         tutorial.start(shown, ended);
     }
@@ -552,7 +561,8 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
             return false;
         }
         FleetMemberAPI target = ShipCycle.target(RefitFleetList.read(), action,
-                member -> SkillTreeRefitButton.treeOpen(member, member.getVariant()), UnusedPointsBadge::hasUnusedPoints);
+                member -> SkillTreeRefitButton.treeOpen(member, member.getVariant()) && TreeLinks.activeParentId(member.getId()) == null,
+                UnusedPointsBadge::hasUnusedPoints);
         if (target == null) {
             SkillTreeSounds.play("ui_button_disabled_pressed");
             return true;
@@ -582,6 +592,10 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
     private boolean escapeTopmost(CanvasMode mode) {
         if (shipList.isOpen()) {
             shipList.close();
+            return true;
+        }
+        if (linkedTrees.isListOpen()) {
+            linkedTrees.closeList();
             return true;
         }
         if (shipParts != null && shipParts.collapse()) {

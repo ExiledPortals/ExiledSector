@@ -217,6 +217,38 @@ public final class ShipTrees {
         return paid;
     }
 
+    public static List<String> newestNodesOverOp(ShipSkillData data, int opCostPerNode, int availableOp) {
+        int spentOp = getSpentOp(data, opCostPerNode);
+        if (spentOp <= availableOp) {
+            return List.of();
+        }
+        String startingRoot = resolveStartingRootId(data);
+        List<String> allocationOrder = new ArrayList<>(data.allocatedNodeIds);
+        Set<String> heldBackNodeIds = new LinkedHashSet<>();
+        for (int index = allocationOrder.size() - 1; index >= 0 && spentOp > availableOp; index--) {
+            String nodeId = allocationOrder.get(index);
+            if (!nodeId.equals(startingRoot) && !data.isFreeNode(nodeId)) {
+                heldBackNodeIds.add(nodeId);
+                spentOp -= opCostPerNode;
+            }
+        }
+        SkillTreeTopology topology = SkillTree.topology();
+        Set<String> strandedNodeIds = reachableAllocatedNodeIds(data, topology, startingRoot, Set.of());
+        strandedNodeIds.removeAll(reachableAllocatedNodeIds(data, topology, startingRoot, heldBackNodeIds));
+        heldBackNodeIds.addAll(strandedNodeIds);
+        return List.copyOf(heldBackNodeIds);
+    }
+
+    public static ShipSkillData withoutNodes(ShipSkillData data, Collection<String> heldBackNodeIds) {
+        ShipSkillData copy = data.fullCopy();
+        for (String nodeId : heldBackNodeIds) {
+            copy.allocatedNodeIds.remove(nodeId);
+            copy.release(nodeId);
+            copy.forgetIntegration(nodeId);
+        }
+        return copy;
+    }
+
     public static void refundBankedFreeAllocationAsOp(ShipSkillData data, Collection<SkillNode> allNodes) {
         if (data.bankedFreeAllocations > 0) {
             spendBankedFreeAllocationOnNewestPaidNode(data, resolveStartingRootId(data, allNodes));

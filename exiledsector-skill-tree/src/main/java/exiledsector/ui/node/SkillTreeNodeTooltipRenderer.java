@@ -74,6 +74,7 @@ final class SkillTreeNodeTooltipRenderer {
     private final SkillTreePanelStyle panelStyle;
     private final BooleanSupplier planning;
     private final Function<SkillNode, IntegrationLines.TemplateMark> templateMark;
+    private final Function<String, List<String>> shipsSkippingNode;
     private final TooltipText tooltipText = SkillTreePanelStyle.tooltipText();
     private final Map<String, TextLabel> tooltipTitles = new HashMap<>();
     private final Map<String, TextLabel> tooltipBodies = new HashMap<>();
@@ -119,11 +120,13 @@ final class SkillTreeNodeTooltipRenderer {
     }
 
     SkillTreeNodeTooltipRenderer(FleetMemberAPI fleetMember, SkillTreePanelStyle panelStyle, BooleanSupplier planning,
-                                 Function<SkillNode, IntegrationLines.TemplateMark> templateMark) {
+                                 Function<SkillNode, IntegrationLines.TemplateMark> templateMark,
+                                 Function<String, List<String>> shipsSkippingNode) {
         this.fleetMember = fleetMember;
         this.panelStyle = panelStyle;
         this.planning = planning;
         this.templateMark = templateMark;
+        this.shipsSkippingNode = shipsSkippingNode;
     }
 
     void renderTooltip(SkillNode node, NodeAllocator.Snapshot allocation, String tooltipWarning, float mouseX, float mouseY, float alphaMult) {
@@ -142,6 +145,7 @@ final class SkillTreeNodeTooltipRenderer {
         List<NodeGrantStatus> socketGrantStatuses = socketed instanceof Subroutine ? allocation.nodeGrantStatuses(node.getId()) : List.of();
         String unmetHullItemRequirement = socketed instanceof HullItem hullItem && hullItem.hasRequirement()
                 ? SocketedHullItemRequirements.unmetRequirement(skillData, fleetMember.getVariant(), node.getId()) : null;
+        List<String> skippingShips = skillData.isAllocated(node.getId()) ? shipsSkippingNode.apply(node.getId()) : List.of();
         boolean affinityTooltip = TypeAffinity.of(effectiveType) != null;
         boolean shipStateTooltip = socketed instanceof WormholeAnchor || affinityTooltip;
         Object shipState = shipStateTooltip ? skillData : "";
@@ -158,7 +162,7 @@ final class SkillTreeNodeTooltipRenderer {
                 socketed == null ? "" : socketed.id(), refusalReason == null ? "" : refusalReason, shipState, shipStateRevision,
                 rewrite == null ? "" : rewrite, radiusLine == null ? "" : radiusLine, tooltipWarning == null ? "" : tooltipWarning,
                 socketGrantStatuses, grantingItem == null ? "" : grantingItem.id(), costLine == null ? "" : costLine, logistics == null ? "" : logistics,
-                integration, station, unmetHullItemRequirement == null ? "" : unmetHullItemRequirement);
+                integration, station, unmetHullItemRequirement == null ? "" : unmetHullItemRequirement, skippingShips);
 
         TextLabel title = tooltipTitles.computeIfAbsent(node.getId(), id -> titleLabel()).refresh(signature, label -> {
             if (socketed != null) {
@@ -174,6 +178,7 @@ final class SkillTreeNodeTooltipRenderer {
                         .withEffect(grantLine(grantingItem))
                         .withLeadingEffect(costText(costLine))
                         .withLeadingEffect(inactiveHullItemLine(unmetHullItemRequirement))
+                        .withLeadingEffect(heldBackLine(skippingShips))
                         .withLeadingEffects(logistics == null ? List.of() : logistics.lines())
                         .withLeadingEffects(station.leadingLines())
                         .withEffects(station.trailingLines()),
@@ -495,6 +500,11 @@ final class SkillTreeNodeTooltipRenderer {
         }
         effects.add(new DescriptionLine(DoctrineText.rewrittenBy(rewrite), false));
         return effects;
+    }
+
+    private static StyledText heldBackLine(List<String> skippingShips) {
+        return skippingShips.isEmpty() ? null : Translation.msg("ui.linkedTrees.heldBack")
+                .arg("ships", String.join(Translation.text("format.list.sep"), skippingShips)).styled();
     }
 
     private static StyledText inactiveHullItemLine(String unmetRequirement) {

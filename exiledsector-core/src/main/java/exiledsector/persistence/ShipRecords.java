@@ -23,7 +23,7 @@ public final class ShipRecords {
 
     public static ShipSkillData resolve(FleetMemberAPI member, ShipVariantAPI variant) {
         for (ExiledSectorDomain domain : ExiledSector.domains()) {
-            ShipSkillData domainRecord = domain.shipRecord(variant);
+            ShipSkillData domainRecord = domain.shipRecord(member, variant);
             if (domainRecord != null) {
                 return domainRecord;
             }

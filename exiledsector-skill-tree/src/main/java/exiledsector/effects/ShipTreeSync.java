@@ -7,6 +7,7 @@ import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.PlayerFleet;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
@@ -18,10 +19,12 @@ import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.officer.NpcOfficers;
 import exiledsector.skills.npc.record.NpcTreeTag;
 import exiledsector.skills.tags.SkillTags;
+import exiledsector.ui.refit.ShipEditSession;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.items.drop.NpcItems;
@@ -56,7 +59,7 @@ public final class ShipTreeSync {
         if (fleet == null || fleet.getFleetData() == null) return false;
 
         boolean treeEnabled = SkillTreeSetting.enabled();
-        boolean changed = false;
+        boolean changed = fleet.isPlayerFleet() && syncRelinkedShips();
         for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
             changed |= installTree(member);
             changed |= syncModuleTrees(member, member.getVariant());
@@ -67,6 +70,30 @@ public final class ShipTreeSync {
         }
         if (changed) {
             fleet.getFleetData().setSyncNeeded();
+        }
+        return changed;
+    }
+
+    private static boolean syncRelinkedShips() {
+        boolean changed = false;
+        for (String childId : TreeLinks.takeChildrenChangedSinceLastSync()) {
+            FleetMemberAPI child = PlayerFleet.member(childId);
+            if (child != null) {
+                TreeLinks.measureOpRoom(child, child.getVariant());
+                syncVariant(child, child.getVariant());
+                child.setStatUpdateNeeded(true);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    public static boolean linkedTreeChanged(FleetMemberAPI parent) {
+        boolean changed = false;
+        for (FleetMemberAPI child : TreeLinks.activeChildren(parent)) {
+            TreeLinks.measureOpRoom(child, child.getVariant());
+            ShipEditSession.applyChange(child, null, PlayerFleet.cargoOrNull());
+            changed = true;
         }
         return changed;
     }
@@ -94,6 +121,7 @@ public final class ShipTreeSync {
                 autoAllocatedCounts.put(member, autoAllocatedCount);
             }
             member.setStatUpdateNeeded(true);
+            linkedTreeChanged(member);
         }
         if (fleet != null && fleet.getFleetData() != null) {
             fleet.getFleetData().setSyncNeeded();
@@ -117,6 +145,7 @@ public final class ShipTreeSync {
         if (changed) {
             member.setStatUpdateNeeded(true);
         }
+        linkedTreeChanged(member);
         return changed;
     }
 
@@ -141,10 +170,11 @@ public final class ShipTreeSync {
             SkillDataResolver.syncShipTag(member, variant);
             reserveChanged = OpReserveHullMods.sync(member, variant);
         }
-        PhantomConflictWatch.inspect(member, variant, phantomHullModIds, !isNpcTree);
+        boolean ownPlayerTree = !isNpcTree && (member == null || !TreeLinks.runsLinkedTree(member.getId()));
+        PhantomConflictWatch.inspect(member, variant, phantomHullModIds, ownPlayerTree);
         Set<String> placeableHullModIds = PhantomConflictWatch.withoutLearnedConflicts(phantomHullModIds, variant);
-        PhantomConflictWatch.queueRevertsForBlocked(member, phantomHullModIds, placeableHullModIds, !isNpcTree);
-        PhantomConflictWatch.queueRevertsForFixedConflicts(member, variant, allocatedNodes, !isNpcTree);
+        PhantomConflictWatch.queueRevertsForBlocked(member, phantomHullModIds, placeableHullModIds, ownPlayerTree);
+        PhantomConflictWatch.queueRevertsForFixedConflicts(member, variant, allocatedNodes, ownPlayerTree);
         boolean phantomsChanged = PhantomInstallSync.sync(placeableHullModIds, variant);
         boolean moduleCopiesRemoved = false;
         if (isNpcTree) {
@@ -172,7 +202,10 @@ public final class ShipTreeSync {
         int levelFloor = currentLevelFloor();
         boolean changed = false;
         for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
-            changed |= raiseToLevelFloor(member, levelFloor);
+            if (raiseToLevelFloor(member, levelFloor)) {
+                changed = true;
+                linkedTreeChanged(member);
+            }
         }
         if (changed) {
             fleet.getFleetData().setSyncNeeded();

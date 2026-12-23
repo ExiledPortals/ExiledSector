@@ -5,10 +5,10 @@ import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.effects.NpcBonusScale;
-import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.StatBaseline;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.npc.record.NpcTreeTag;
 
 import java.util.List;
@@ -44,7 +44,7 @@ public final class ShipTreeLookup {
         if (NpcTreeTag.find(variant) != null) {
             return npcTree(member, variant);
         }
-        ShipSkillData skillData = member == null ? null : ShipSkillDataManager.find(member.getId());
+        ShipSkillData skillData = member == null ? null : TreeLinks.runningTree(member.getId());
         return skillData == null || skillData.isBlank() ? null
                 : new ShipTree(skillData, List.of(), 1f, variant, StatBaseline.of(variant));
     }

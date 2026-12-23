@@ -10,6 +10,7 @@ import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.ShipHullSizes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
+import exiledsector.skills.link.HullTypes;
 import exiledsector.skills.template.AutoAllocateRun;
 import exiledsector.skills.template.AutoAllocateSetting;
 import exiledsector.skills.template.SkillTreeTemplate;
@@ -349,18 +350,7 @@ final class SkillTreeTemplateController {
         if (hullSpec == null) {
             return "";
         }
-        return undamagedHull(hullSpec).getHullName();
-    }
-
-    private static ShipHullSpecAPI undamagedHull(ShipHullSpecAPI hullSpec) {
-        if (!hullSpec.isDHull()) {
-            return hullSpec;
-        }
-        ShipHullSpecAPI parent = hullSpec.getDParentHull();
-        if (parent != null) {
-            return parent;
-        }
-        return hullSpec.getBaseHull() == null ? hullSpec : hullSpec.getBaseHull();
+        return HullTypes.undamaged(hullSpec).getHullName();
     }
 
     private static String resultText(AutoAllocateRun.Summary summary) {

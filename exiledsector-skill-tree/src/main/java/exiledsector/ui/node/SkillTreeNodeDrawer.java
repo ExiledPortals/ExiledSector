@@ -42,6 +42,7 @@ public final class SkillTreeNodeDrawer {
     private static final Color UNALLOCATED_TINT = new Color(90, 90, 90);
     private static final Color REWRITTEN_TINT = new Color(255, 196, 120);
     private static final Color AUGMENTED_TINT = new Color(150, 220, 255);
+    private static final Color HELD_BACK_TINT = new Color(230, 120, 100);
     private static final float UNALLOCATED_TINT_SCALE = UNALLOCATED_TINT.getRed() / 255f;
     private static final Color REWRITTEN_UNALLOCATED_TINT = scaled(REWRITTEN_TINT, UNALLOCATED_TINT_SCALE);
     private static final Color AUGMENTED_UNALLOCATED_TINT = scaled(AUGMENTED_TINT, UNALLOCATED_TINT_SCALE);
@@ -78,6 +79,7 @@ public final class SkillTreeNodeDrawer {
     private final SocketWormholes socketWormholes = new SocketWormholes();
     private final AllocationAnimation allocationAnimation;
     private final GrantMarkers grantMarkers = GrantMarkers.fromItemStore();
+    private final HeldBackNodes heldBackNodes;
     private final StardustMotes stardustMotes = new StardustMotes();
     private final TreeFeedback feedback = new DrawerFeedback();
     private final TextLabel startingRootPrompt = new TextLabel(UiFonts.TITLE,
@@ -88,11 +90,13 @@ public final class SkillTreeNodeDrawer {
         this.session = session;
         this.panelStyle = panelStyle;
         this.nodeSearch = nodeSearch;
+        this.heldBackNodes = new HeldBackNodes(member);
         this.ringRenderer = new SkillTreeNodeRingRenderer(panelStyle, wormholeOpenness);
         this.beams = ringRenderer.beams();
         this.allocationAnimation = new AllocationAnimation(new AnimatedTree(), new AnimationSounds());
         this.connectorRenderer = new SkillTreeNodeConnectorRenderer(panelStyle, nodeSearch, wormholeOpenness, socketWormholes, beams);
-        this.tooltipRenderer = new SkillTreeNodeTooltipRenderer(member, panelStyle, session::isPlanning, session::templateMark);
+        this.tooltipRenderer = new SkillTreeNodeTooltipRenderer(member, panelStyle, session::isPlanning, session::templateMark,
+                heldBackNodes::shipNamesSkipping);
         this.rootAffinityNumber = new RootAffinityNumber(member);
         this.choicePickerRenderer = new SkillTreeNodeChoicePickerRenderer(panelStyle);
     }
@@ -135,6 +139,7 @@ public final class SkillTreeNodeDrawer {
         float alphaMult = layers.treeAlpha();
         TreeLayers shownLayers = layers.withAlpha(rootChoice.treeAlpha());
         grantMarkers.refresh(allocation);
+        heldBackNodes.refresh();
         String tetheredSocketId = hovered ? hoveredGrantSocketId(layers, rootChoice, mouseX, mouseY) : null;
         if (tetheredSocketId != null) {
             connectorRenderer.drawGrantTethers(shownLayers, allocation, SkillTree.get(tetheredSocketId), grantMarkers.grantedBy(tetheredSocketId),
@@ -303,11 +308,14 @@ public final class SkillTreeNodeDrawer {
     }
 
     private Color iconTint(SkillNode node, NodeAllocator.Snapshot allocation, boolean allocated) {
+        if (allocated && heldBackNodes.isHeldBack(node.getId())) {
+            return HELD_BACK_TINT;
+        }
         return allocated || nodeSearch.matches(node, allocation) ? ALLOCATED_TINT : UNALLOCATED_TINT;
     }
 
     private static Color doctrineTint(DoctrineRewrite rewrite, Color tint) {
-        if (rewrite == null) {
+        if (rewrite == null || tint == HELD_BACK_TINT) {
             return tint;
         }
         boolean lit = tint == ALLOCATED_TINT;

@@ -22,6 +22,7 @@ import exiledsector.skills.template.StepVerdict;
 import exiledsector.skills.template.TemplateAnchors;
 import exiledsector.skills.template.TemplateBridge;
 import exiledsector.skills.template.TemplateStepRules;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.unlock.NodeGates;
 
 import java.util.HashSet;
@@ -48,7 +49,7 @@ final class TemplateLevelUp {
 
     static int spendFreeAllocations(FleetMemberAPI member, ShipVariantAPI variant) {
         ShipSkillData shipData = ShipSkillDataManager.find(member.getId());
-        if (shipData == null) {
+        if (shipData == null || TreeLinks.runsLinkedTree(member.getId())) {
             return 0;
         }
         int pendingCredits = shipData.takePendingTemplateFreeAllocations();
@@ -70,7 +71,8 @@ final class TemplateLevelUp {
 
     static int spendBankedWhileDocked(FleetMemberAPI member, boolean logisticsChangesAllowed) {
         ShipSkillData shipData = ShipSkillDataManager.find(member.getId());
-        if (shipData == null || !shipData.isAutoAllocatingTemplate() || shipData.getBankedFreeAllocations() <= 0) {
+        if (shipData == null || !shipData.isAutoAllocatingTemplate() || shipData.getBankedFreeAllocations() <= 0
+                || TreeLinks.runsLinkedTree(member.getId())) {
             return 0;
         }
         ShipVariantAPI variant = member.getVariant();

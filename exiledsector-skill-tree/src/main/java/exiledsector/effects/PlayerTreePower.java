@@ -5,7 +5,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.FleetMembers;
 import exiledsector.items.schematic.MasterSchematic;
-import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.npc.level.NpcLevelCaps;
@@ -79,7 +79,7 @@ public final class PlayerTreePower {
             if (member.isFighterWing() || member.isCivilian() || member.isMothballed()) {
                 continue;
             }
-            shipPowers.add(shipPower(ShipSkillDataManager.find(member.getId()), levelFloor, SkillNodeOpCost.perNode(member.getHullSpec())));
+            shipPowers.add(shipPower(TreeLinks.runningTree(member.getId()), levelFloor, SkillNodeOpCost.perNode(member.getHullSpec())));
         }
         if (shipPowers.isEmpty()) {
             shipPowers.add(MasterSchematic.required() ? 0 : Math.max(0, levelFloor));

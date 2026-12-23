@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import static exiledsector.ui.CanvasMode.Chrome.LINKED_TREES;
 import static exiledsector.ui.CanvasMode.Chrome.READOUTS;
 import static exiledsector.ui.CanvasMode.Chrome.SCHEMATIC_BUTTONS;
 import static exiledsector.ui.CanvasMode.Chrome.STATS_TOGGLE;
@@ -46,7 +47,7 @@ class CanvasModeTest {
     }
 
     private static final Set<CanvasMode.Chrome> ALL_CHROME = EnumSet.allOf(CanvasMode.Chrome.class);
-    private static final Set<CanvasMode.Chrome> VIEW_CHROME = EnumSet.of(STATS_TOGGLE, READOUTS, STORAGE_BUTTON, SCHEMATIC_BUTTONS);
+    private static final Set<CanvasMode.Chrome> VIEW_CHROME = EnumSet.of(STATS_TOGGLE, READOUTS, STORAGE_BUTTON, SCHEMATIC_BUTTONS, LINKED_TREES);
 
     static Stream<Arguments> modes() {
         return Stream.of(

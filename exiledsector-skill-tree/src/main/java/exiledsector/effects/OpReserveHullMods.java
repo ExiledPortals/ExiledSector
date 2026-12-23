@@ -5,7 +5,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.items.schematic.MasterSchematic;
-import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillDataResolver;
@@ -48,7 +48,7 @@ public final class OpReserveHullMods {
     public static boolean sync(FleetMemberAPI member, ShipVariantAPI variant) {
         if (member == null || variant == null || SkillDataResolver.isNpcTree(variant)) return false;
 
-        ShipSkillData shipData = ShipSkillDataManager.find(member.getId());
+        ShipSkillData shipData = TreeLinks.runningTree(member.getId());
         if (shipData == null) return false;
 
         int opSpent = SkillTreeSetting.enabled() && MasterSchematic.treeOpen(shipData) ? ShipTrees.getSpentOp(shipData, SkillNodeOpCost.perNode(member.getHullSpec())) : 0;

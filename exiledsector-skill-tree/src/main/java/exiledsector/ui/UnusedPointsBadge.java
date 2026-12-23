@@ -6,6 +6,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.TextLabel;
 import org.lazywizard.lazylib.ui.LazyFont;
@@ -38,7 +39,10 @@ final class UnusedPointsBadge extends BaseCustomUIPanelPlugin {
     }
 
     private static int unusedPoints(FleetMemberAPI member) {
-        ShipSkillData skillData = member == null ? null : ShipSkillDataManager.find(member.getId());
+        if (member == null || TreeLinks.activeParentId(member.getId()) != null) {
+            return 0;
+        }
+        ShipSkillData skillData = ShipSkillDataManager.find(member.getId());
         return skillData == null ? 0 : skillData.getBankedFreeAllocations();
     }
 

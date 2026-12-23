@@ -3,7 +3,7 @@ package exiledsector.ui;
 enum CanvasMode {
     ROOT_CHOICE, MODAL, CRAFTING_BENCH, HYPERSPACE, EXOSHIP_VIEW, RESEARCH_STATION_VIEW, TREE;
 
-    enum Chrome { STATS_TOGGLE, READOUTS, SEARCH, TEMPLATE_BAR, STORAGE_BUTTON, SCHEMATIC_BUTTONS, TUTORIAL_BUTTON }
+    enum Chrome { STATS_TOGGLE, READOUTS, SEARCH, TEMPLATE_BAR, STORAGE_BUTTON, SCHEMATIC_BUTTONS, LINKED_TREES, TUTORIAL_BUTTON }
 
     static CanvasMode resolve(boolean rootChoiceLocked, boolean modalBlocking, boolean craftingBenchOpen, boolean hyperspaceActive,
                               boolean viewingExoship, boolean viewingResearchStation) {
@@ -34,7 +34,7 @@ enum CanvasMode {
             case SEARCH, TUTORIAL_BUTTON -> this != HYPERSPACE && this != ROOT_CHOICE && !followsAView();
             case STATS_TOGGLE -> this != HYPERSPACE;
             case TEMPLATE_BAR -> this != HYPERSPACE && !followsAView();
-            case STORAGE_BUTTON, SCHEMATIC_BUTTONS -> this != HYPERSPACE && this != ROOT_CHOICE;
+            case STORAGE_BUTTON, SCHEMATIC_BUTTONS, LINKED_TREES -> this != HYPERSPACE && this != ROOT_CHOICE;
         };
     }
 

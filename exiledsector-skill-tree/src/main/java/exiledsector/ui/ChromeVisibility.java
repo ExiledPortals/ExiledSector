@@ -29,7 +29,7 @@ final class ChromeVisibility {
         float transitionAlpha = switch (chrome) {
             case READOUTS -> 1f;
             case SEARCH, TUTORIAL_BUTTON -> transitionTreeAlpha;
-            case STATS_TOGGLE, TEMPLATE_BAR, STORAGE_BUTTON, SCHEMATIC_BUTTONS -> transitionChromeAlpha;
+            case STATS_TOGGLE, TEMPLATE_BAR, STORAGE_BUTTON, SCHEMATIC_BUTTONS, LINKED_TREES -> transitionChromeAlpha;
         };
         return modeFadeByChrome[chrome.ordinal()] * transitionAlpha;
     }

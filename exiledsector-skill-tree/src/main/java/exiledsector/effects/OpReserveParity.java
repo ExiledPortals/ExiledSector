@@ -4,7 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
-import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.SkillDataResolver;
@@ -42,7 +42,7 @@ public final class OpReserveParity {
     public static void warnIfOutOfSync(FleetMemberAPI member, ShipVariantAPI variant, String moment) {
         if (member == null || variant == null || SkillDataResolver.isNpcTree(variant)) return;
 
-        ShipSkillData shipData = ShipSkillDataManager.find(member.getId());
+        ShipSkillData shipData = TreeLinks.runningTree(member.getId());
         int spentOp = shipData == null ? 0 : ShipTrees.getSpentOp(shipData, SkillNodeOpCost.perNode(member.getHullSpec()));
         warnIfOutOfSync(member, variant, spentOp, reservedOp(variant), moment);
     }

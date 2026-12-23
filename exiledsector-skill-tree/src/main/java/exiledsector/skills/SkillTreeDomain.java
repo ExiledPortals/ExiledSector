@@ -99,6 +99,8 @@ import exiledsector.loot.LootTakenListener;
 import exiledsector.loot.MarketStock;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
+import exiledsector.skills.link.TreeLinkCustody;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.npc.elite.NpcEliteAuraTable;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.npc.elite.NpcEliteShips;
@@ -291,6 +293,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     public void onGameLoad(boolean newGame, List<CargoAPI> savedCargoes) {
         SkillTree.applyDisabledVolumes(VolumeToggles.disabledVolumes());
         SkillDataResolver.clearCache();
+        TreeLinks.gameLoaded();
         ModuleTrees.clearCache();
         DoctrineOverrides.clearCache();
         RadiusUniques.clearCache();
@@ -418,8 +421,9 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     }
 
     @Override
-    public ShipSkillData shipRecord(ShipVariantAPI variant) {
-        return SkillDataResolver.npcRecord(variant);
+    public ShipSkillData shipRecord(FleetMemberAPI member, ShipVariantAPI variant) {
+        ShipSkillData npcRecord = SkillDataResolver.npcRecord(variant);
+        return npcRecord != null ? npcRecord : TreeLinks.linkedRecord(member, variant);
     }
 
     @Override
@@ -439,12 +443,13 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     @Override
     public void playerFleetSynced() {
+        TreeLinks.playerFleetSynced();
         ShipTreeSync.requestPlayerFleetSync();
     }
 
     @Override
     public List<ShipCustody> shipCustodies() {
-        return List.of(TreeSocketCustody.INSTANCE);
+        return List.of(TreeSocketCustody.INSTANCE, TreeLinkCustody.INSTANCE);
     }
 
     @Override

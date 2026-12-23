@@ -1,12 +1,14 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.persistence.InMemoryTemplateFile;
+import exiledsector.persistence.SaveData;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.LogisticsNodes;
@@ -16,11 +18,14 @@ import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
+import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.progression.ShipLevelSystem;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateStep;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestHullSpec;
+import exiledsector.testkit.TestMember;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -246,5 +252,26 @@ class TemplateLevelUpTest {
         assertEquals(1, TemplateLevelUp.spendBankedWhileDocked(member, true));
         assertEquals(0, TemplateLevelUp.spendBankedWhileDocked(member, true));
         assertTrue(shipData.isAllocated("first"));
+    }
+    @Test
+    void aShipRunningALinkedTreeKeepsItsFreeAllocationsUntilTheLinkEnds() {
+        assignTemplate("first", "second");
+        shipData.setAutoAllocateTemplate(true);
+        ShipHullSpecAPI hullSpec = TestHullSpec.hullSpec("wolf").hullSize(HullSize.FRIGATE).build();
+        FleetMemberAPI linkedShip = TestMember.member("planned").hullSpec(hullSpec).variant(member.getVariant()).build();
+        FleetMemberAPI lead = TestMember.member("lead").hullSpec(hullSpec).build();
+        when(game.playerFleetData().getMembersListCopy()).thenReturn(List.of(linkedShip, lead));
+        Map<String, String> links = SaveData.getOrCreate("exiledSector_treeLinks", LinkedHashMap::new);
+        links.put("planned", "lead");
+        TreeLinks.playerFleetSynced();
+
+        levelUp(2);
+        assertEquals(0, TemplateLevelUp.spendFreeAllocations(linkedShip));
+        assertEquals(Set.of("root"), shipData.getAllocatedNodeIds());
+
+        links.clear();
+        TreeLinks.playerFleetSynced();
+        assertEquals(2, TemplateLevelUp.spendFreeAllocations(linkedShip));
+        assertEquals(Set.of("root", "first", "second"), shipData.getAllocatedNodeIds());
     }
 }
