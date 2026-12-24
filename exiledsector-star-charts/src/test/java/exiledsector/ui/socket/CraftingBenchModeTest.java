@@ -4,6 +4,7 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import exiledsector.items.Item;
 import exiledsector.testkit.TestGame;
 import exiledsector.ui.chart.StarChartBrowser;
+import exiledsector.ui.chart.StarChartCraftingBench;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,9 +68,9 @@ class CraftingBenchModeTest {
     @Test
     void theStarChartsOnlyBayOpensOnChartsAndOffersItsTarget() {
         BenchModeSupport.OpenTarget target = new BenchModeSupport.OpenTarget("system", List::of);
-        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, target, bayListener);
+        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, StarChartCraftingBench.MODE, item -> null, target, bayListener);
 
-        assertEquals(BenchMode.STAR_CHARTS, openedMode.get());
+        assertEquals(StarChartCraftingBench.MODE, openedMode.get());
         assertSame(target, benchListener.get().openTarget());
         chartStorageMock.verify(() -> StarChartStoragePanel.open(any(), any(), any(), any(), any()), times(1));
         itemStorageMock.verify(() -> ItemStoragePanel.openPicker(any(), any(), any(), any(), anyBoolean()), never());
@@ -106,7 +107,7 @@ class CraftingBenchModeTest {
 
     @Test
     void aStarChartsBayWithoutATargetOffersNoWormhole() {
-        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, BenchMode.STAR_CHARTS, item -> null, null, bayListener);
+        CraftingBench.openMode(mock(CustomPanelAPI.class), SIDE_BY_SIDE_AREA, StarChartCraftingBench.MODE, item -> null, null, bayListener);
 
         assertNull(benchListener.get().openTarget());
     }

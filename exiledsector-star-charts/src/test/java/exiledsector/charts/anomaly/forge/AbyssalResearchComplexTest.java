@@ -20,7 +20,6 @@ import exiledsector.charts.layout.abyss.ChartPhotospherePlugin;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.testkit.TestGame;
-import exiledsector.ui.socket.BenchMode;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -111,7 +110,7 @@ class AbyssalResearchComplexTest {
         assertEquals(AbyssalResearchComplex.BIOME_ID, ForgeStates.infusionBiome(run, ForgeSite.ABYSSAL_RESEARCH_COMPLEX));
         assertEquals(new ForgeRules.Cost(500, 0),
                 ChartForge.costFor(run, ForgeSite.ABYSSAL_RESEARCH_COMPLEX, ForgePrograms.byId(AbyssalResearchComplex.INFUSE_PROGRAM)));
-        assertEquals(BenchMode.ABYSSAL_FORGE, ForgeSite.ABYSSAL_RESEARCH_COMPLEX.benchMode());
+        assertEquals("graphics/exiledSector/ui/bench_abyssal_research_complex.png", ForgeSite.ABYSSAL_RESEARCH_COMPLEX.benchMode().artPath());
     }
 
     @Test

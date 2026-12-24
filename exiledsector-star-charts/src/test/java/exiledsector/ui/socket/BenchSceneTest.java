@@ -1,8 +1,12 @@
 package exiledsector.ui.socket;
 
+import exiledsector.charts.anomaly.forge.ForgeSite;
 import exiledsector.items.crafting.material.Nanoswarm;
 import exiledsector.items.crafting.material.StarChartCipher;
+import exiledsector.ui.chart.StarChartCraftingBench;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -36,7 +40,7 @@ class BenchSceneTest {
     @Test
     void tilesStayClearOfTheConsolesTheNoticeAndTheDetailsPlateInEveryMode() {
         assertTilesClear(BenchMode.HULL_ITEMS, Nanoswarm.values().length);
-        assertTilesClear(BenchMode.STAR_CHARTS, StarChartCipher.KERNELS_ON_CHARTS.size() + StarChartCipher.values().length);
+        assertTilesClear(StarChartCraftingBench.MODE, StarChartCipher.KERNELS_ON_CHARTS.size() + StarChartCipher.values().length);
     }
 
     private static void assertTilesClear(BenchMode mode, int tileCount) {
@@ -61,7 +65,8 @@ class BenchSceneTest {
 
     @Test
     void theDetailsPlateStartsJustUnderTheSocketGraphicInEveryModeAndFitsTheArt() {
-        for (BenchMode mode : BenchMode.values()) {
+        for (BenchMode mode : List.of(BenchMode.HULL_ITEMS, StarChartCraftingBench.MODE, ForgeSite.DERELICT_FORGE.benchMode(),
+                ForgeSite.ABYSSAL_RESEARCH_COMPLEX.benchMode())) {
             float gap = BenchScene.detailsTop(mode) - (mode.socketY() + BenchScene.SLOT_RADIUS * 1.05f);
             assertTrue(gap > 0f && gap < 3f, mode + " plate does not start just under its socket graphic");
             assertTrue(BenchScene.detailsTop(mode) < BenchScene.CHART_DETAILS_BOTTOM, mode + " plate has no height");
@@ -71,7 +76,7 @@ class BenchSceneTest {
 
     @Test
     void theStarfieldBenchesCentreTheSocket() {
-        for (BenchMode mode : new BenchMode[]{BenchMode.HULL_ITEMS, BenchMode.STAR_CHARTS}) {
+        for (BenchMode mode : new BenchMode[]{BenchMode.HULL_ITEMS, StarChartCraftingBench.MODE}) {
             assertEquals(BenchScene.ART_WIDTH / 2f, mode.socketX(), 1e-6f, mode + " socket is off-centre");
         }
     }

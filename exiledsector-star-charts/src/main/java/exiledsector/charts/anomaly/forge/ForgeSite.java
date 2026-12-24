@@ -7,8 +7,9 @@ import exiledsector.charts.run.ChartRunEffects;
 import exiledsector.ui.socket.BenchMode;
 
 public enum ForgeSite {
-    DERELICT_FORGE(DerelictForge.STATION, BenchMode.FORGE, DerelictForge.COST_KEY),
-    ABYSSAL_RESEARCH_COMPLEX(AbyssalResearchComplex.STATION, BenchMode.ABYSSAL_FORGE, null);
+    DERELICT_FORGE(DerelictForge.STATION, new BenchMode("graphics/exiledSector/ui/bench_derelict_forge.png", 165f, 88f, 58f, 42f), DerelictForge.COST_KEY),
+    ABYSSAL_RESEARCH_COMPLEX(AbyssalResearchComplex.STATION, new BenchMode("graphics/exiledSector/ui/bench_abyssal_research_complex.png", 160f, 88f, 58f, 42f),
+            null);
 
     private final GuardedStation station;
     private final BenchMode benchMode;

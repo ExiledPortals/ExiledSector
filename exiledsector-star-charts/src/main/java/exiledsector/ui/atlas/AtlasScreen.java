@@ -52,7 +52,6 @@ import exiledsector.ui.chart.StarChartCraftingBench;
 import exiledsector.ui.decoration.StarfieldRenderer;
 import exiledsector.ui.socket.AtlasAnomalyPanel;
 import exiledsector.ui.socket.BenchLayout;
-import exiledsector.ui.socket.BenchMode;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.GameTextTooltip;
 import exiledsector.ui.socket.SocketPanelPlacement;
@@ -153,7 +152,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     private final SpriteCache spriteCache = new SpriteCache(AtlasScreen.class);
     private final OfficerBoardTooltip officerTooltip = new OfficerBoardTooltip(spriteCache);
     private final AtlasSystemCard systemCard = new AtlasSystemCard(spriteCache);
-    private String wormholeMessage;
+    private String leaveMessage;
     private float mouseX;
     private float mouseY;
     private final OverlayFade fade = new OverlayFade(OPEN_SECONDS);
@@ -404,7 +403,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         BenchLayout layout = chartLayout();
         BenchModeSupport.OpenTarget target = new BenchModeSupport.OpenTarget(cell,
                 () -> AtlasNodeText.confirmLines(map.generator(), map.state(), cell, CraftingMaterials.forPlayer(PlayerFleet.cargoOrNull())::count), () -> AtlasNodeText.entryChoices(map.generator(), map.state(), cell));
-        chartBench = CraftingBenchPanel.openEmbedded(panelRoot, BenchMode.STAR_CHARTS, layout, new CraftingBenchPanel.Listener() {
+        chartBench = CraftingBenchPanel.openEmbedded(panelRoot, StarChartCraftingBench.MODE, layout, new CraftingBenchPanel.Listener() {
             @Override
             public void changed(Item loaded) {
                 if (chartPicker != null) {
@@ -427,8 +426,8 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
             }
 
             @Override
-            public void wormholeOpened(String message) {
-                wormholeMessage = message;
+            public void targetOpened(String message) {
+                leaveMessage = message;
                 close();
             }
 
@@ -902,8 +901,8 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         }
         if (finishedClosing) {
             AtlasCameraMemory.remember(Global.getSector(), camera.centreTreeX(), camera.centreTreeY());
-            if (wormholeMessage != null) {
-                host.leave(wormholeMessage);
+            if (leaveMessage != null) {
+                host.leave(leaveMessage);
             } else {
                 host.close();
             }

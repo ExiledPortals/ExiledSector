@@ -3,6 +3,8 @@ package exiledsector.ui.socket;
 import exiledsector.Easing;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,6 +14,11 @@ class BenchSpreadTest {
     private static final float TOLERANCE = 0.001f;
     private static final BenchSpread.Contents HULL_BENCH = new BenchSpread.Contents(true, true, true);
     private static final BenchSpread.Contents FORGE = new BenchSpread.Contents(false, false, false);
+    private static final BenchMode STARFIELD_MODE = new BenchMode(null, 160f, 70f, 58f, 34f);
+    private static final BenchMode FORGE_MODE = new BenchMode("graphics/exiledSector/ui/bench_derelict_forge.png", 165f, 88f, 58f, 42f);
+    private static final BenchMode ABYSSAL_FORGE_MODE = new BenchMode("graphics/exiledSector/ui/bench_abyssal_research_complex.png", 160f, 88f, 58f,
+            42f);
+    private static final List<BenchMode> MODES = List.of(BenchMode.HULL_ITEMS, STARFIELD_MODE, FORGE_MODE, ABYSSAL_FORGE_MODE);
     private static final float[] SCALES = {3f, 4f, 5f, 6f};
     private static final float SMALLEST_SCALE = 3f;
     private static final float SCREEN_WIDTH = 1280f;
@@ -43,7 +50,7 @@ class BenchSpreadTest {
 
     @Test
     void theContractedBenchStillHoldsTheDetailsPlate() {
-        for (BenchMode mode : BenchMode.values()) {
+        for (BenchMode mode : MODES) {
             for (BenchSpread.Contents contents : new BenchSpread.Contents[]{HULL_BENCH, FORGE}) {
                 for (float scale : SCALES) {
                     BenchSpread contracted = BenchSpread.contracted(mode, scale, contents);
@@ -118,7 +125,7 @@ class BenchSpreadTest {
 
     @Test
     void aForgeContractsToItsDetailsPlateWithTheArtCroppedAroundTheSocket() {
-        BenchMode mode = BenchMode.FORGE;
+        BenchMode mode = FORGE_MODE;
         float scale = 3f;
         BenchSpread contracted = BenchSpread.contracted(mode, scale, FORGE);
         float gap = BenchScene.COLUMN_GAP * scale;

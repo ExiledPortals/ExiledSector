@@ -37,6 +37,7 @@ import java.util.function.Predicate;
 
 public final class StarChartCraftingBench implements BenchModeSupport {
 
+    public static final BenchMode MODE = new BenchMode(null, 160f, 70f, 58f, 34f);
     public static final StarChartCraftingBench INSTANCE = new StarChartCraftingBench();
     static final String NO_SYSTEM_KEY = "chart.atlas.blocked.no_system";
     private static final DebugAction COMPLETE_TARGET = new DebugAction("chart.atlas.debug.complete", "chart.atlas.debug.complete.tooltip");
@@ -48,7 +49,7 @@ public final class StarChartCraftingBench implements BenchModeSupport {
 
     @Override
     public BenchMode mode() {
-        return BenchMode.STAR_CHARTS;
+        return MODE;
     }
 
     @Override

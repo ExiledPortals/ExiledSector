@@ -31,8 +31,8 @@ class StarChartCraftingBenchTest {
     @Test
     void theStarChartBenchAndTheForgesUseNoInhibitorsAndOfferNoTrays() {
         for (BenchModeSupport support : List.of(StarChartCraftingBench.INSTANCE, ForgeCraftingBench.DERELICT_FORGE, ForgeCraftingBench.ABYSSAL_RESEARCH_COMPLEX)) {
-            assertFalse(support.usesInhibitors(), support.mode().name());
-            assertEquals(List.of(), support.trays(), support.mode().name());
+            assertFalse(support.usesInhibitors(), String.valueOf(support.mode()));
+            assertEquals(List.of(), support.trays(), String.valueOf(support.mode()));
         }
     }
 
