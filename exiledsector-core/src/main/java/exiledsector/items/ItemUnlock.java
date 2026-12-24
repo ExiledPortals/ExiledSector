@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.impl.campaign.intel.misc.GateHaulerIntel;
 import exiledsector.ModSettings;
+import exiledsector.SectorMemory;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
@@ -15,10 +16,10 @@ import java.util.function.Predicate;
 
 public enum ItemUnlock {
 
-    FOUND_ONSLAUGHT_MK1("found_onslaught_mk1", sector -> sector.getMemoryWithoutUpdate().getBoolean("$foundOneslaught")),
+    FOUND_ONSLAUGHT_MK1("found_onslaught_mk1", sector -> SectorMemory.flag(sector, "$foundOneslaught")),
     FOUND_GATE_HAULER("found_gate_hauler", ItemUnlock::foundGateHauler),
-    FOUND_PLANETKILLER("found_planetkiller", sector -> sector.getMemoryWithoutUpdate().getBoolean("$pk_recovered")),
-    DEFEATED_ZIGGURAT("defeated_ziggurat", sector -> sector.getMemoryWithoutUpdate().getBoolean("$defeatedZiggurat")),
+    FOUND_PLANETKILLER("found_planetkiller", sector -> SectorMemory.flag(sector, "$pk_recovered")),
+    DEFEATED_ZIGGURAT("defeated_ziggurat", sector -> SectorMemory.flag(sector, "$defeatedZiggurat")),
     RAT_PLAYER_EXOSHIP("rat_player_exoship", sector -> RandomAssortmentCompat.isModEnabled() && RandomAssortmentCompat.exoshipConfirmedRecovered());
 
     public static final String GAME_STATE_OVERRIDE_FIELD_ID = "exiledSector_disableMemoryFlagUnlock";

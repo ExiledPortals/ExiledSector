@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import exiledsector.GameSpecs;
+import exiledsector.SectorMemory;
 import exiledsector.Seeds;
 import exiledsector.data.WeightedPick;
 import exiledsector.i18n.I18n;
@@ -62,7 +63,7 @@ public final class NpcEliteFleets {
     }
 
     public static void markDecidedFromStart(SectorAPI sector) {
-        sector.getMemoryWithoutUpdate().set(DECIDED_SECTOR_MEMORY_KEY, true);
+        SectorMemory.raise(sector, DECIDED_SECTOR_MEMORY_KEY);
     }
 
     public static void markOlderFleetsDecided(SectorAPI sector) {

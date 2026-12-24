@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
+import exiledsector.SectorMemory;
 import exiledsector.items.blueprint.NodeBlueprints;
 import exiledsector.skills.ShipSkillData;
 
@@ -46,6 +47,6 @@ final class PlayerUnlockChecks {
     static boolean hasMemoryFlag(UnlockCondition condition) {
         String flagKey = condition.getKey();
         if (flagKey == null) return false;
-        return Global.getSector().getMemoryWithoutUpdate().getBoolean(flagKey);
+        return SectorMemory.flag(Global.getSector(), flagKey);
     }
 }

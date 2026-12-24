@@ -1,6 +1,7 @@
 package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.JanusDevice;
 import exiledsector.ModSettings;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;

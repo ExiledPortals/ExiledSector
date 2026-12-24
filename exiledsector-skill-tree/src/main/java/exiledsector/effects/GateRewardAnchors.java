@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.listeners.EconomyTickListener;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ExiledSector;
+import exiledsector.SectorMemory;
 import exiledsector.Seeds;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
@@ -178,10 +179,7 @@ public final class GateRewardAnchors implements EconomyTickListener {
     }
 
     private static void markGranted(SectorAPI sector, String gateTag) {
-        MemoryAPI sectorMemory = sector == null ? null : sector.getMemoryWithoutUpdate();
-        if (sectorMemory != null) {
-            sectorMemory.set(GRANTED_PREFIX + gateTag, true);
-        }
+        SectorMemory.raise(sector, GRANTED_PREFIX + gateTag);
     }
 
     private static void announce(ItemData reward) {

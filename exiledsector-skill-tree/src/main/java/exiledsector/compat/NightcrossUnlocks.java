@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.FleetMembers;
 import exiledsector.HullIds;
+import exiledsector.SectorMemory;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.skills.unlock.GateTriggers;
 import exiledsector.skills.unlock.UnlockConditionType;
@@ -34,7 +35,7 @@ public final class NightcrossUnlocks {
             return false;
         }
         MemoryAPI playerMemory = sector.getPlayerMemoryWithoutUpdate();
-        return CompatTarget.sectorFlag(sector, EXISTENTIAL_THREAT_DEFEATED_SECTOR_FLAG)
+        return SectorMemory.flag(sector, EXISTENTIAL_THREAT_DEFEATED_SECTOR_FLAG)
                 || playerMemory != null && playerMemory.getBoolean(EXISTENTIAL_THREAT_DEFEATED_PLAYER_FLAG);
     }
 

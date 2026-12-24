@@ -10,7 +10,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.BaseSalvageSpecial;
 import com.fs.starfarer.campaign.rules.Memory;
-import exiledsector.items.anchor.JanusDevice;
+import exiledsector.JanusDevice;
 import exiledsector.items.starchart.WormholeTechItems;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;

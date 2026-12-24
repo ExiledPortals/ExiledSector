@@ -1,4 +1,4 @@
-package exiledsector.items.anchor;
+package exiledsector;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;

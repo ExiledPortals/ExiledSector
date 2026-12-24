@@ -3,6 +3,7 @@ package exiledsector.items.blueprint;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import exiledsector.SectorMemory;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
@@ -36,13 +37,13 @@ public final class NodeBlueprints {
 
     public static boolean isKnown(String blueprintId) {
         SectorAPI sector = Global.getSector();
-        return blueprintId != null && sector != null && sector.getMemoryWithoutUpdate().getBoolean(KNOWN_KEY_PREFIX + blueprintId);
+        return blueprintId != null && SectorMemory.flag(sector, KNOWN_KEY_PREFIX + blueprintId);
     }
 
     public static void learn(String blueprintId) {
         SectorAPI sector = Global.getSector();
-        if (blueprintId != null && sector != null) {
-            sector.getMemoryWithoutUpdate().set(KNOWN_KEY_PREFIX + blueprintId, true);
+        if (blueprintId != null) {
+            SectorMemory.raise(sector, KNOWN_KEY_PREFIX + blueprintId);
         }
     }
 
