@@ -130,8 +130,6 @@ import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.unlock.GateBattleListener;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.OmegaAnchorAcquisition;
-import exiledsector.skills.unlock.UnlockConditionOverrides;
-import exiledsector.skills.unlock.UnlockConditionType;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.SkillTreeSettings;
 import exiledsector.ui.TreeCameraMemory;
@@ -450,11 +448,6 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public List<ShipCustody> shipCustodies() {
         return List.of(TreeSocketCustody.INSTANCE, TreeLinkCustody.INSTANCE);
-    }
-
-    @Override
-    public boolean ignoresMemoryFlagUnlocks() {
-        return UnlockConditionOverrides.isDisabled(UnlockConditionType.MEMORY_FLAG);
     }
 
     @Override

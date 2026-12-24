@@ -111,8 +111,12 @@ public enum ItemUnlock {
         return unlock != null && unlock.isMet(sector);
     }
 
+    public static boolean gameStateUnlocksIgnored() {
+        return ModSettings.booleanOr(GAME_STATE_OVERRIDE_FIELD_ID, false);
+    }
+
     private static boolean gameStateOverrideLifts(ItemDefinition definition) {
-        return byId(definition.unlock()) != null && ModSettings.booleanOr(GAME_STATE_OVERRIDE_FIELD_ID, false);
+        return byId(definition.unlock()) != null && gameStateUnlocksIgnored();
     }
 
     public static boolean isKnownUnlock(String unlockId) {

@@ -4,11 +4,10 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
-import exiledsector.ExiledSector;
 import exiledsector.SectorMemory;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
-import exiledsector.domain.ExiledSectorDomain;
+import exiledsector.items.ItemUnlock;
 
 public final class PhaseGateRules {
 
@@ -25,7 +24,7 @@ public final class PhaseGateRules {
         if (WormholeGateway.researchGated()) {
             return VaultsOfKnowledgeCompat.isResearchedAt(VaultsOfKnowledgeCompat.PHASE_GATE_RESEARCH_ID, market);
         }
-        return ExiledSector.domains().stream().anyMatch(ExiledSectorDomain::ignoresMemoryFlagUnlocks) || isUnlocked(Global.getSector());
+        return ItemUnlock.gameStateUnlocksIgnored() || isUnlocked(Global.getSector());
     }
 
     public static boolean isUnlocked(SectorAPI sector) {

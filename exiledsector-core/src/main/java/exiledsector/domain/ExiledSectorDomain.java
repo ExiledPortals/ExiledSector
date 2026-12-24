@@ -178,10 +178,6 @@ public interface ExiledSectorDomain {
         return List.of();
     }
 
-    default boolean ignoresMemoryFlagUnlocks() {
-        return false;
-    }
-
     default List<ShipEffectSource> shipEffectSources() {
         return List.of();
     }

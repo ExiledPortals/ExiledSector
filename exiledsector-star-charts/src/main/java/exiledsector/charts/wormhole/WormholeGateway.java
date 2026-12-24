@@ -10,14 +10,13 @@ import com.fs.starfarer.api.impl.campaign.econ.impl.BaseIndustry;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.ExiledSector;
 import exiledsector.SectorMemory;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.phasing.HypershuntPower;
 import exiledsector.charts.phasing.PhaseGateRules;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
-import exiledsector.domain.ExiledSectorDomain;
+import exiledsector.items.ItemUnlock;
 import exiledsector.ui.VanillaText;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
@@ -123,7 +122,7 @@ public class WormholeGateway extends BaseIndustry {
     }
 
     static boolean blueprintUsed() {
-        return ExiledSector.domains().stream().anyMatch(ExiledSectorDomain::ignoresMemoryFlagUnlocks) || isUnlocked(Global.getSector());
+        return ItemUnlock.gameStateUnlocksIgnored() || isUnlocked(Global.getSector());
     }
 
     public static boolean isUnlocked(SectorAPI sector) {
