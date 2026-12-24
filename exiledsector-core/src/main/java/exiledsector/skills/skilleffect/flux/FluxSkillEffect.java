@@ -20,6 +20,7 @@ import java.util.List;
 import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
+import static exiledsector.skills.skilleffect.PerCountStatEffect.perFluxVent;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.MULT;
 import static exiledsector.skills.skilleffect.StatMode.PERCENT;
@@ -127,19 +128,7 @@ public enum FluxSkillEffect implements BackedSkillEffect {
     },
     FLUX_DISSIPATION_WITHOUT_HARD_FLUX_PERCENT(new ConditionalStatEffect(PERCENT, stat(MutableShipStatsAPI::getFluxDissipation),
             "stat.fluxDissipationWithoutHardFlux", ship -> ship.getFluxTracker().getHardFlux() <= 0f)),
-    FLUX_DISSIPATION_PER_FLUX_VENT_FLAT {
-        @Override
-        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            ShipVariantAPI variant = stats.getVariant();
-            int vents = variant == null ? 0 : variant.getNumFluxVents();
-            stats.getFluxDissipation().modifyFlat(modId + VENT_MOD_SUFFIX, vents * magnitude);
-        }
-
-        @Override
-        public StyledText description(float magnitude) {
-            return FLAT.describeStat(magnitude, "stat.fluxDissipationPerFluxVent");
-        }
-    },
+    FLUX_DISSIPATION_PER_FLUX_VENT_FLAT(perFluxVent(FLAT, stat(MutableShipStatsAPI::getFluxDissipation), "stat.fluxDissipationPerFluxVent", false)),
     FLUX_CAPACITOR_EFFECTIVENESS_PERCENT {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
@@ -228,7 +217,6 @@ public enum FluxSkillEffect implements BackedSkillEffect {
     static final String RESISTANT_FLUX_CONDUITS = "fluxbreakers";
     static final float RESISTANT_CONDUITS_VENT_SHARE = 0.5f;
     private static final String CAPACITOR_MOD_SUFFIX = "_capacitors";
-    private static final String VENT_MOD_SUFFIX = "_vents";
     private static final String FLUX_PER_CAPACITOR_SETTING = "fluxPerCapacitor";
     private static final float DEFAULT_FLUX_PER_CAPACITOR = 200f;
 

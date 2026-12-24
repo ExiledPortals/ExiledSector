@@ -148,6 +148,21 @@ class NpcBonusScalingTest {
     }
 
     @Test
+    void perDModAndPerBayCombatEffectsScaleWhileTheirCampaignCounterpartsStayAsWritten() {
+        SkillEffect rateOfFirePerDMod = SkillEffect.byName("WEAPON_RATE_OF_FIRE_PERCENT_PER_DMOD");
+        SkillEffect armorDamageTakenPerDMod = SkillEffect.byName("ARMOR_DAMAGE_TAKEN_MULT_PER_DMOD");
+        SkillEffect cargoPerBay = SkillEffect.byName("CARGO_CAPACITY_PER_FIGHTER_BAY");
+        ShipSkillData shipData = shipWith(List.of(), new SkillTypeEffect(rateOfFirePerDMod, 2f), new SkillTypeEffect(armorDamageTakenPerDMod, -2f),
+                new SkillTypeEffect(cargoPerBay, 50f));
+
+        ResolvedTree resolvedTree = ResolvedTrees.of(shipData, HullSize.CRUISER, 3f);
+
+        assertEquals(6f, magnitude(resolvedTree, rateOfFirePerDMod), TOLERANCE);
+        assertEquals(-100f * (1f - (float) Math.pow(0.98f, 3)), magnitude(resolvedTree, armorDamageTakenPerDMod), TOLERANCE);
+        assertEquals(50f, magnitude(resolvedTree, cargoPerBay), TOLERANCE);
+    }
+
+    @Test
     void everyUnscaledEffectNameIsARealEffect() {
         NpcBonusScaling.UNSCALED_EFFECTS.forEach(effectName -> assertNotNull(SkillEffect.byName(effectName)));
     }

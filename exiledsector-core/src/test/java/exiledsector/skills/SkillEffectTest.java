@@ -250,7 +250,7 @@ class SkillEffectTest {
 
         FluxSkillEffect.FLUX_DISSIPATION_PER_FLUX_VENT_FLAT.apply(stats, "mod_id", -5f);
 
-        assertEquals(-100f, fluxDissipation.getFlatStatMod("mod_id_vents").getValue());
+        assertEquals(-100f, fluxDissipation.getFlatStatMod("mod_id").getValue());
     }
 
     @Test
