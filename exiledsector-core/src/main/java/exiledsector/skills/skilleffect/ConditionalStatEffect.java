@@ -6,17 +6,17 @@ import exiledsector.i18n.StyledText;
 import java.util.Map;
 import java.util.function.Predicate;
 
-public record ConditionalStatEffect(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition, boolean floorsDamageTaken)
-        implements EffectBacking {
+public record ConditionalStatEffect(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition, boolean floorsDamageTaken,
+                                    boolean lowerIsBetter) implements EffectBacking {
 
     private static final String ACTIVE_KEY_PREFIX = "exiledSector_conditionalActive_";
 
     public ConditionalStatEffect(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition) {
-        this(mode, target, statKey, condition, false);
+        this(mode, target, statKey, condition, false, false);
     }
 
     public static ConditionalStatEffect damageTaken(StatMode mode, StatTarget target, String statKey, Predicate<ShipAPI> condition) {
-        return new ConditionalStatEffect(mode, target, statKey, condition, mode == StatMode.PERCENT);
+        return new ConditionalStatEffect(mode, target, statKey, condition, mode == StatMode.PERCENT, true);
     }
 
     @Override
