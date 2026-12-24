@@ -51,7 +51,7 @@ class ModProjectDataTest {
             "exiledsector-core", CORE_PART,
             "exiledsector-skill-tree", "skill-tree",
             "exiledsector-star-charts", "star-charts",
-            "exiledsector-unlocked", "unlocked",
+            "exiledsector-loadouts", "unlocked",
             "exiledsector-mod", CORE_PART);
 
     @Test

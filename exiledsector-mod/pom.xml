@@ -34,7 +34,7 @@
         </dependency>
         <dependency>
             <groupId>starsector.mods.exiledsector</groupId>
-            <artifactId>exiledsector-unlocked</artifactId>
+            <artifactId>exiledsector-loadouts</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
@@ -60,7 +60,7 @@
         </dependency>
         <dependency>
             <groupId>starsector.mods.exiledsector</groupId>
-            <artifactId>exiledsector-unlocked</artifactId>
+            <artifactId>exiledsector-loadouts</artifactId>
             <version>${project.version}</version>
             <type>test-jar</type>
             <scope>test</scope>

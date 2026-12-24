@@ -12,6 +12,6 @@
     {"id": "lunalib", "name": "LunaLib"}
   ],
   "jars": ["jars/ExiledSector-Core.jar", "jars/ExiledSector-SkillTree.jar",
-    "jars/ExiledSector-StarCharts.jar", "jars/ExiledSector-Unlocked.jar", "jars/ExiledSector.jar"],
+    "jars/ExiledSector-StarCharts.jar", "jars/ExiledSector-Loadouts.jar", "jars/ExiledSector.jar"],
   "modPlugin": "exiledsector.ExiledSectorModPlugin"
 }
