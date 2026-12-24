@@ -12,6 +12,7 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.mission.FleetSide;
 import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
+import exiledsector.skills.skilleffect.TickTimer;
 import org.apache.log4j.Logger;
 
 import java.util.List;
@@ -26,8 +27,7 @@ public class ChartBattlePlugin extends BaseEveryFrameCombatPlugin {
 
     private CombatEngineAPI engine;
     private boolean active;
-    private boolean started;
-    private float secondsSinceRefresh;
+    private TickTimer refreshTimer = TickTimer.dueOnFirstAdvance(REFRESH_SECONDS);
     private boolean capsFrozen;
     private int playerBaseCap;
     private int enemyBaseCap;
@@ -38,8 +38,7 @@ public class ChartBattlePlugin extends BaseEveryFrameCombatPlugin {
     @Override
     public void init(CombatEngineAPI engine) {
         this.engine = engine;
-        started = false;
-        secondsSinceRefresh = 0f;
+        refreshTimer = TickTimer.dueOnFirstAdvance(REFRESH_SECONDS);
         capsFrozen = false;
         appliedPlayerCap = -1;
         appliedEnemyCap = -1;
@@ -65,13 +64,9 @@ public class ChartBattlePlugin extends BaseEveryFrameCombatPlugin {
             return;
         }
         try {
-            secondsSinceRefresh += amount;
-            if (started && secondsSinceRefresh < REFRESH_SECONDS) {
-                return;
+            if (refreshTimer.advance(amount)) {
+                refresh();
             }
-            secondsSinceRefresh = 0f;
-            started = true;
-            refresh();
         } catch (RuntimeException | LinkageError e) {
             active = false;
             FAILURES.report(ExiledSector.LOG_PREFIX + "Applying the Star Chart battle drawbacks failed; they are off for this battle", e);

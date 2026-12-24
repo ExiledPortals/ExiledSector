@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.input.InputEventAPI;
 import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
+import exiledsector.skills.skilleffect.TickTimer;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -29,8 +30,7 @@ public class ChartMisfirePlugin extends BaseEveryFrameCombatPlugin {
     private CombatEngineAPI engine;
     private float misfiresPerWeaponSecond;
     private List<Armed> armedWeapons = List.of();
-    private boolean refreshed;
-    private float secondsSinceRefresh;
+    private TickTimer refreshTimer = TickTimer.dueOnFirstAdvance(REFRESH_SECONDS);
     private float secondsToMisfire;
 
     record Armed(ShipAPI ship, WeaponAPI weapon) {
@@ -65,8 +65,7 @@ public class ChartMisfirePlugin extends BaseEveryFrameCombatPlugin {
         this.engine = engine;
         misfires.clear();
         armedWeapons = List.of();
-        refreshed = false;
-        secondsSinceRefresh = 0f;
+        refreshTimer = TickTimer.dueOnFirstAdvance(REFRESH_SECONDS);
         misfiresPerWeaponSecond = ChartCombatPlugins.isCampaignBattle(engine) ? ChartPlayerModifiers.battleRules().weaponMisfireRate() : 0f;
     }
 
@@ -83,8 +82,7 @@ public class ChartMisfirePlugin extends BaseEveryFrameCombatPlugin {
             return;
         }
         try {
-            secondsSinceRefresh += amount;
-            if (!refreshed || secondsSinceRefresh >= REFRESH_SECONDS) {
+            if (refreshTimer.advance(amount)) {
                 refresh();
             }
             secondsToMisfire -= amount;
@@ -101,8 +99,6 @@ public class ChartMisfirePlugin extends BaseEveryFrameCombatPlugin {
     }
 
     private void refresh() {
-        refreshed = true;
-        secondsSinceRefresh = 0f;
         armedWeapons = armedWeapons(engine.getShips());
         secondsToMisfire = secondsToNextMisfire();
     }
