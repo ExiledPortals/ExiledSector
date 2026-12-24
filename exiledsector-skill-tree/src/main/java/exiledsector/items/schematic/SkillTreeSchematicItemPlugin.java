@@ -37,7 +37,7 @@ abstract class SkillTreeSchematicItemPlugin extends SchematicItemPlugin {
     @Override
     protected void writeTooltip(TooltipMakerAPI tooltip) {
         ItemTooltip.writeFrame(tooltip, () -> {
-            tooltip.addTitle(schematic.displayName(), Misc.getStoryOptionColor());
+            ItemTooltip.addTitle(tooltip, schematic.displayName(), Misc.getStoryOptionColor());
             VanillaText.addPara(tooltip, body(), ItemTooltip.PAD, Misc.getTextColor());
             VanillaText.addPara(tooltip, Translation.styled(flavourKey), ItemTooltip.PAD, Misc.getGrayColor());
             if (!SkillTreeSetting.enabled()) {

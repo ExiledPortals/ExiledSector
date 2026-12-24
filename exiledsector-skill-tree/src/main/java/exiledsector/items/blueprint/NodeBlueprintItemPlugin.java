@@ -115,10 +115,12 @@ public class NodeBlueprintItemPlugin extends BaseSpecialItemPlugin {
     }
 
     private void writeTooltip(TooltipMakerAPI tooltip, CargoTransferHandlerAPI transferHandler, Object stackSource) {
-        tooltip.addTitle(getName());
+        ItemTooltip.addTitle(tooltip, getName());
         SkillType nodeType = nodeType();
         if (nodeType != null) {
             ItemTooltip.addSection(tooltip, Translation.text("nodeBlueprint.tooltip.effects"), effectLines(nodeType));
+        } else if (Global.CODEX_TOOLTIP_MODE) {
+            writePossibleNodes(tooltip);
         }
         addCostLabel(tooltip, ItemTooltip.PAD, transferHandler, stackSource);
         if (!SkillTreeSetting.enabled()) {
@@ -126,9 +128,22 @@ public class NodeBlueprintItemPlugin extends BaseSpecialItemPlugin {
                     Misc.getNegativeHighlightColor());
         } else if (NodeBlueprints.isKnown(blueprintId)) {
             VanillaText.addPara(tooltip, Translation.styled("nodeBlueprint.tooltip.known"), ItemTooltip.PAD, Misc.getGrayColor());
-        } else if (nodeType != null) {
+        } else if (nodeType != null || Global.CODEX_TOOLTIP_MODE) {
             VanillaText.addPara(tooltip, Translation.styled("nodeBlueprint.tooltip.learn"), ItemTooltip.PAD,
                     Misc.getPositiveHighlightColor());
+        }
+    }
+
+    private static void writePossibleNodes(TooltipMakerAPI tooltip) {
+        List<StyledText> nodeNames = new ArrayList<>();
+        for (String blueprintId : NodeBlueprints.blueprintIds(SkillTree.getAllNodes().values())) {
+            SkillType blueprintType = SkillTree.getType(blueprintId);
+            if (blueprintType != null) {
+                nodeNames.add(StyledText.of(blueprintType.getDisplayName()));
+            }
+        }
+        if (!nodeNames.isEmpty()) {
+            ItemTooltip.addSection(tooltip, Translation.text("nodeBlueprint.codex.nodes"), nodeNames);
         }
     }
 

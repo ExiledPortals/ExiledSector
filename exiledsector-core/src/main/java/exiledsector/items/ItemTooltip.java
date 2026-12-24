@@ -1,5 +1,6 @@
 package exiledsector.items;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
@@ -73,6 +74,18 @@ public final class ItemTooltip {
             SlottedRows.add(tooltip, rows, layout, PAD, LINE_PAD);
         } else {
             addLines(tooltip, rows.stream().map(SlottedLine::inlineText).toList(), Misc.getTextColor());
+        }
+    }
+
+    public static void addTitle(TooltipMakerAPI tooltip, String title) {
+        if (!Global.CODEX_TOOLTIP_MODE) {
+            tooltip.addTitle(title);
+        }
+    }
+
+    public static void addTitle(TooltipMakerAPI tooltip, String title, Color color) {
+        if (!Global.CODEX_TOOLTIP_MODE) {
+            tooltip.addTitle(title, color);
         }
     }
 

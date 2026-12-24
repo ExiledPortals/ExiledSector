@@ -3,6 +3,7 @@ package exiledsector.data;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import exiledsector.ProjectFiles;
 import exiledsector.effects.SkillTreeHullMod;
+import exiledsector.items.ItemData;
 import exiledsector.items.RetiredItems;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -113,6 +114,25 @@ class ModFilesDataTest {
                 if (SPECIAL_ITEMS.equals(file) && !rowTags.contains(Tags.HIDE_IN_CODEX)) {
                     violations.add(file + "," + id + " is retired but shows in the codex");
                 }
+            }
+        }
+
+        assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void everyCurrentSpecialItemExceptHullItemsHasAVanillaCodexEntry() throws Exception {
+        Set<String> ownCodexIds = Set.of(ItemData.ITEM_ID, ItemData.LISTING_ITEM_ID);
+        List<String> violations = new ArrayList<>();
+        JSONArray rows = ProjectFiles.csvRows(SPECIAL_ITEMS);
+        for (int index = 0; index < rows.length(); index++) {
+            JSONObject row = rows.getJSONObject(index);
+            String id = row.optString("id").trim();
+            Set<String> rowTags = tags(row);
+            boolean hidden = rowTags.contains(Tags.HIDE_IN_CODEX);
+            boolean shouldHide = ownCodexIds.contains(id) || rowTags.contains(RetiredItems.RETIRED_ID_TAG);
+            if (hidden != shouldHide) {
+                violations.add(id + (hidden ? " is hidden from the codex" : " shows a vanilla codex entry"));
             }
         }
 

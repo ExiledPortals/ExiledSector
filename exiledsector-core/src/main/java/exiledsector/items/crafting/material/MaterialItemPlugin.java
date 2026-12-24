@@ -9,6 +9,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.AnimatedCargoItemPlugin;
 import exiledsector.items.ItemType;
+import exiledsector.items.ItemTooltip;
 import exiledsector.items.ItemUnlock;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.cargo.CargoIconLook;
@@ -32,7 +33,7 @@ public class MaterialItemPlugin extends AnimatedCargoItemPlugin {
     }
 
     private static void writeTooltip(TooltipMakerAPI tooltip, String itemId, String name) {
-        tooltip.addTitle(name, MaterialItems.color(itemId));
+        ItemTooltip.addTitle(tooltip, name, MaterialItems.color(itemId));
         CraftingMaterialFamily craftingItem = CraftingMaterialFamilies.byItemId(itemId);
         StyledText description = description(craftingItem, itemId);
         if (description != null && !description.isEmpty()) {

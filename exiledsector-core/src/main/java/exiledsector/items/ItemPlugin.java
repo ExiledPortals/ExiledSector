@@ -1,14 +1,17 @@
 package exiledsector.items;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.CargoTransferHandlerAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
+import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
+import exiledsector.ui.VanillaText;
 import exiledsector.ui.cargo.CargoIconLook;
 import exiledsector.ui.cargo.CargoIconLooks;
 import exiledsector.ui.socket.ItemCodexLink;
@@ -75,6 +78,11 @@ public class ItemPlugin extends AnimatedCargoItemPlugin {
     @Override
     public void createTooltip(TooltipMakerAPI tooltip, boolean expanded, CargoTransferHandlerAPI transferHandler, Object stackSource) {
         Item preview = previewItem();
+        if (preview == null && Global.CODEX_TOOLTIP_MODE) {
+            writeCodexTooltip(tooltip);
+            addCostLabel(tooltip, ItemTooltip.PAD, transferHandler, stackSource);
+            return;
+        }
         String codexEntryId = preview == null ? null : ItemCodexLink.existingEntryId(preview.definitionId());
         if (codexEntryId != null) {
             tooltip.setCodexEntryId(codexEntryId);
@@ -82,6 +90,15 @@ public class ItemPlugin extends AnimatedCargoItemPlugin {
         boolean showCodexHint = codexEntryId != null && expanded;
         ItemTooltip.write(tooltip, preview, () -> footer(showCodexHint), expanded);
         addCostLabel(tooltip, ItemTooltip.PAD, transferHandler, stackSource);
+    }
+
+    private void writeCodexTooltip(TooltipMakerAPI tooltip) {
+        String description = spec == null ? null : spec.getDesc();
+        ItemTooltip.writeFrame(tooltip, () -> {
+            if (description != null && !description.isEmpty()) {
+                VanillaText.plainPara(tooltip, description, ItemTooltip.PAD, Misc.getTextColor());
+            }
+        }, () -> footer(false));
     }
 
     @Override

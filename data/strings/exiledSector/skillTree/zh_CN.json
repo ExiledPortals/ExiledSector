@@ -237,6 +237,7 @@
     "nodeBlueprint.tooltip.effects": "节点效果",
     "nodeBlueprint.tooltip.known": "已掌握",
     "nodeBlueprint.tooltip.learn": "右键点击学习",
+    "nodeBlueprint.codex.nodes": "可能的节点",
     "nodeBlueprint.learned": "获得节点蓝图：{node}",
     "nodeBlueprint.alreadyKnown": "{node}：已掌握",
     "deintegrationSchematic.name": "解除整合图纸",

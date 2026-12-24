@@ -5,12 +5,16 @@ import com.fs.starfarer.api.SoundPlayerAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
+import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.impl.campaign.submarkets.BaseSubmarketPlugin;
+import com.fs.starfarer.api.ui.Alignment;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.campaign.rules.Memory;
+import exiledsector.i18n.Translation;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillType;
@@ -33,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -144,6 +149,34 @@ class NodeBlueprintsTest {
         new NodeBlueprintStock(new Random(0)).reportSubmarketCargoAndShipsUpdated(open);
 
         verify(open.getCargo(), never()).addSpecial(any(SpecialItemData.class), anyFloat());
+    }
+
+    @Test
+    void theCodexEntryListsEveryNodeABlueprintCanCarryWithoutATitle() {
+        blueprintNode("rationing", UnlockCondition.blueprint(BlueprintCategory.NODE, "rationing"));
+        blueprintNode("escort", UnlockCondition.blueprint(BlueprintCategory.HULLMOD, "escort_package"));
+        SpecialItemSpecAPI blueprintSpec = mock(SpecialItemSpecAPI.class);
+        when(blueprintSpec.getName()).thenReturn("Node Blueprint");
+        when(game.settings().getSpecialItemSpec(NodeBlueprints.ITEM_ID)).thenReturn(blueprintSpec);
+        NodeBlueprintItemPlugin codexBlueprint = new NodeBlueprintItemPlugin();
+        codexBlueprint.setId(NodeBlueprints.ITEM_ID);
+        CargoStackAPI codexStack = mock(CargoStackAPI.class);
+        when(codexStack.getSpecialDataIfSpecial()).thenReturn(NodeBlueprints.item(null));
+        codexBlueprint.init(codexStack);
+        TooltipMakerAPI tooltip = mock(TooltipMakerAPI.class);
+
+        Global.CODEX_TOOLTIP_MODE = true;
+        try {
+            codexBlueprint.createTooltip(tooltip, false, null, null);
+        } finally {
+            Global.CODEX_TOOLTIP_MODE = false;
+        }
+
+        verify(tooltip, never()).addTitle(anyString());
+        verify(tooltip).addSectionHeading(eq(Translation.text("nodeBlueprint.codex.nodes")), any(Alignment.class), anyFloat());
+        verify(tooltip).addPara(eq("%s"), anyFloat(), any(Color.class), any(Color.class), eq("rationing name"));
+        verify(tooltip).addPara(eq("%s"), anyFloat(), any(Color.class), any(Color.class), eq(Translation.text("nodeBlueprint.tooltip.learn")));
+        verify(tooltip, never()).addPara(eq("%s"), anyFloat(), any(Color.class), any(Color.class), eq("escort name"));
     }
 
     private static SubmarketAPI restockedSubmarket(String specId, CargoStackAPI... stacks) {

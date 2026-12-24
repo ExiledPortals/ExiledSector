@@ -210,6 +210,7 @@
     "nodeBlueprint.tooltip.effects": "Node effects",
     "nodeBlueprint.tooltip.known": "Already known",
     "nodeBlueprint.tooltip.learn": "Right-click to learn",
+    "nodeBlueprint.codex.nodes": "Possible nodes",
     "nodeBlueprint.learned": "Acquired node blueprint: {node}",
     "nodeBlueprint.alreadyKnown": "{node}: already known",
     "deintegrationSchematic.name": "Deintegration Schematic",

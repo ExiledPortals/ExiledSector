@@ -17,7 +17,7 @@ public final class MasterSchematicTooltip {
 
     public static void write(TooltipMakerAPI tooltip, Supplier<List<StyledText>> footer) {
         ItemTooltip.writeFrame(tooltip, () -> {
-            tooltip.addTitle(MasterSchematic.INSTANCE.displayName(), MasterSchematic.COLOR);
+            ItemTooltip.addTitle(tooltip, MasterSchematic.INSTANCE.displayName(), MasterSchematic.COLOR);
             VanillaText.addPara(tooltip, Translation.styled("masterSchematic.tooltip.body"), ItemTooltip.PAD, Misc.getTextColor());
             VanillaText.addPara(tooltip, Translation.styled("masterSchematic.tooltip.flavour"), ItemTooltip.PAD, Misc.getGrayColor());
             if (!MasterSchematic.required()) {

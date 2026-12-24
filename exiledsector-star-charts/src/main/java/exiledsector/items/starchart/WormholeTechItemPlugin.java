@@ -9,6 +9,7 @@ import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.wormhole.WormholeGateway;
 import exiledsector.charts.wormhole.ColonyFreeAtlas;
 import exiledsector.i18n.Translation;
+import exiledsector.items.ItemTooltip;
 import exiledsector.ui.CampaignMessages;
 import exiledsector.ui.VanillaText;
 
@@ -18,7 +19,7 @@ public class WormholeTechItemPlugin extends BaseSpecialItemPlugin {
 
     @Override
     public void createTooltip(TooltipMakerAPI tooltip, boolean expanded, CargoTransferHandlerAPI transferHandler, Object stackSource) {
-        tooltip.addTitle(getName());
+        ItemTooltip.addTitle(tooltip, getName());
         String description = spec == null ? null : spec.getDesc();
         if (description != null && !description.isEmpty()) {
             VanillaText.plainPara(tooltip, description, TOOLTIP_PAD, Misc.getGrayColor());
