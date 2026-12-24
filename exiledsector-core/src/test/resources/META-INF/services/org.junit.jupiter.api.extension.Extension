@@ -1,6 +1,6 @@
 exiledsector.GameStaticsExtension
-exiledsector.i18n.EnglishCatalogueExtension
 exiledsector.domain.DomainsExtension
+exiledsector.i18n.EnglishCatalogueExtension
 exiledsector.skills.tags.ThemeTagsExtension
 exiledsector.testkit.StaticStateExtension
 exiledsector.testkit.KitMockRecordingExtension

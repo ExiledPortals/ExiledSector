@@ -41,6 +41,8 @@ public interface ExiledSectorDomain {
 
     String id();
 
+    String stringsDirectory();
+
     default boolean enabled() {
         return true;
     }

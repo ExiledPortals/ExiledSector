@@ -5,6 +5,7 @@ import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.items.ItemType;
 import exiledsector.items.ItemTypes;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class ExiledSector {
@@ -12,8 +13,7 @@ public final class ExiledSector {
     public static final String LOG_PREFIX = "[ExiledSector] ";
     public static final String MOD_ID = "exiledSector";
     public static final String CONFIG_DIRECTORY = "data/config/exiledSector/";
-    public static final List<String> STRINGS_DIRECTORIES = List.of("data/strings/exiledSector/core/",
-            "data/strings/exiledSector/skillTree/", "data/strings/exiledSector/starCharts/", "data/strings/exiledSector/loadouts/");
+    private static final String CORE_STRINGS_DIRECTORY = "data/strings/exiledSector/core/";
     private static final String KEY_PREFIX = "exiledSector_";
 
     private static final DomainContributions<ExiledSectorDomain> ENABLED_DOMAINS = new DomainContributions<>(List::of);
@@ -38,8 +38,15 @@ public final class ExiledSector {
         return CONFIG_DIRECTORY + fileName;
     }
 
+    public static List<String> stringsDirectories() {
+        List<String> directories = new ArrayList<>();
+        directories.add(CORE_STRINGS_DIRECTORY);
+        domains().forEach(domain -> directories.add(domain.stringsDirectory()));
+        return directories;
+    }
+
     public static List<String> stringsPaths(String fileName) {
-        return STRINGS_DIRECTORIES.stream().map(directory -> directory + fileName).toList();
+        return stringsDirectories().stream().map(directory -> directory + fileName).toList();
     }
 
     public static String key(String name) {

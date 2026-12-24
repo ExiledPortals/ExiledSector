@@ -41,6 +41,11 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
     }
 
     @Override
+    public String stringsDirectory() {
+        return "data/strings/exiledSector/loadouts/";
+    }
+
+    @Override
     public boolean enabled() {
         return UnlockedItemsSettings.enabled();
     }

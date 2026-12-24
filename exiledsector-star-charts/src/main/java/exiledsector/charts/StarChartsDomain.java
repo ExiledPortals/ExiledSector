@@ -91,6 +91,11 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     }
 
     @Override
+    public String stringsDirectory() {
+        return "data/strings/exiledSector/starCharts/";
+    }
+
+    @Override
     public boolean enabled() {
         return StarChartSettings.enabled() || Global.getSector() != null && ChartRuns.hasRun();
     }

@@ -164,6 +164,11 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
         return ID;
     }
 
+    @Override
+    public String stringsDirectory() {
+        return "data/strings/exiledSector/skillTree/";
+    }
+
     public SkillTreeDomain() {
         ItemStore.absorbStacksWith(MasterSchematic.STACK_ABSORBER);
     }
