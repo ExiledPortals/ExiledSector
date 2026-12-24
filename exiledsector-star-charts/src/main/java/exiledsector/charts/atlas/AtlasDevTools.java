@@ -1,6 +1,7 @@
 package exiledsector.charts.atlas;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.persistence.SaveData;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -101,9 +102,9 @@ public final class AtlasDevTools {
     }
 
     public static AtlasState reset(SectorAPI sector, Long seed) {
-        sector.getPersistentData().remove(AtlasState.PERSISTENT_KEY);
+        SaveData.remove(AtlasState.PERSISTENT_KEY);
         AtlasState state = seed == null ? AtlasState.get(sector) : new AtlasState(seed);
-        sector.getPersistentData().put(AtlasState.PERSISTENT_KEY, state);
+        SaveData.put(AtlasState.PERSISTENT_KEY, state);
         AtlasRuntime.invalidate();
         return state;
     }

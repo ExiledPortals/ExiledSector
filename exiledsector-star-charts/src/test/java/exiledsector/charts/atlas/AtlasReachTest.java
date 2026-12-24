@@ -1,7 +1,10 @@
 package exiledsector.charts.atlas;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -13,15 +16,18 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class AtlasReachTest {
 
     private static final long SEED = 0xa71a5L;
     private static final String THREAT = "$encounteredThreat";
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static AtlasRules rules() {
         List<AtlasRegion> regions = List.of(
@@ -164,9 +170,7 @@ class AtlasReachTest {
 
     @Test
     void theStateIsCreatedOncePerSaveAndTiersGiveOnePointEach() {
-        SectorAPI sector = mock(SectorAPI.class);
-        Map<String, Object> data = new HashMap<>();
-        when(sector.getPersistentData()).thenReturn(data);
+        SectorAPI sector = game.sector();
 
         AtlasState state = AtlasState.get(sector);
 
@@ -178,5 +182,20 @@ class AtlasReachTest {
         assertEquals(Set.of(3, 4), state.clearedTiers());
         assertEquals(0, state.earnedAtlasPoints());
         assertTrue(state.isCompleted(AtlasCell.ORIGIN));
+    }
+
+    @Test
+    void whileASaveIsReadOverTheRunningGameTheRunningAtlasIsNeitherReadNorReplaced() {
+        SectorAPI sector = game.sector();
+        AtlasState running = AtlasState.get(sector);
+        Global.LOADING_SAVE = true;
+        try {
+            assertNull(AtlasState.getIfCreated(sector));
+            assertNotSame(running, AtlasState.get(sector));
+        } finally {
+            Global.LOADING_SAVE = false;
+        }
+
+        assertSame(running, game.persistentData().get(AtlasState.PERSISTENT_KEY));
     }
 }

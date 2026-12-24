@@ -1,11 +1,11 @@
 package exiledsector.charts.atlas;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,12 +14,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class AtlasDevToolsTest {
 
     private static final long SEED = 0xde7001L;
+
+    @RegisterExtension
+    final TestGame game = new TestGame();
 
     private static AtlasRules rules() {
         List<AtlasRegion> regions = List.of(TestAtlasRules.region(AtlasRegion.NORMAL, 1f));
@@ -107,9 +108,7 @@ class AtlasDevToolsTest {
 
     @Test
     void resettingReplacesTheStateWithTheGivenSeed() {
-        SectorAPI sector = mock(SectorAPI.class);
-        Map<String, Object> data = new HashMap<>();
-        when(sector.getPersistentData()).thenReturn(data);
+        SectorAPI sector = game.sector();
         AtlasState old = AtlasState.get(sector);
         old.addAtlasPoints(3);
 

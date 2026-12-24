@@ -3,6 +3,7 @@ package exiledsector.charts.atlas;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.reward.CarriedItem;
+import exiledsector.persistence.SaveData;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -80,17 +81,18 @@ public final class AtlasState implements AtlasMemory {
     }
 
     public static AtlasState get(SectorAPI sector) {
-        Map<String, Object> data = sector.getPersistentData();
-        if (data.get(PERSISTENT_KEY) instanceof AtlasState existing) {
+        AtlasState existing = SaveData.findOrNull(PERSISTENT_KEY, AtlasState.class);
+        if (existing != null) {
             return existing.repaired();
         }
         AtlasState created = new AtlasState(SEEDS.nextLong());
-        data.put(PERSISTENT_KEY, created);
+        SaveData.put(PERSISTENT_KEY, created);
         return created;
     }
 
     public static AtlasState getIfCreated(SectorAPI sector) {
-        return sector != null && sector.getPersistentData().get(PERSISTENT_KEY) instanceof AtlasState existing ? existing.repaired() : null;
+        AtlasState existing = sector == null ? null : SaveData.findOrNull(PERSISTENT_KEY, AtlasState.class);
+        return existing == null ? null : existing.repaired();
     }
 
     AtlasState repaired() {
