@@ -10,15 +10,23 @@ const SKILL_TYPE_NAMES = new Map([
 
 describe('buildaround nodes', () => {
   it('reads a node type alone or with bracketed hull sizes, if eligible and integrated in any case and spacing', () => {
-    expect(parseBuildaroundNode(' converted_hangar ', HULL_SIZES)).toEqual({ typeId: 'converted_hangar', hullSizes: [], ifEligible: false, integrated: false });
-    expect(parseBuildaroundNode('escort_package (if eligible)', HULL_SIZES)).toEqual({ typeId: 'escort_package', hullSizes: [], ifEligible: true, integrated: false });
-    expect(parseBuildaroundNode('rift_harmonics(Integrated)', HULL_SIZES)).toEqual({ typeId: 'rift_harmonics', hullSizes: [], ifEligible: false, integrated: true });
+    expect(parseBuildaroundNode(' converted_hangar ', HULL_SIZES)).toEqual({ typeId: 'converted_hangar', hullSizes: [], ifEligible: false, integrated: false, arcTarget: null });
+    expect(parseBuildaroundNode('escort_package (if eligible)', HULL_SIZES)).toEqual({ typeId: 'escort_package', hullSizes: [], ifEligible: true, integrated: false, arcTarget: null });
+    expect(parseBuildaroundNode('rift_harmonics(Integrated)', HULL_SIZES)).toEqual({ typeId: 'rift_harmonics', hullSizes: [], ifEligible: false, integrated: true, arcTarget: null });
     expect(parseBuildaroundNode('heavy_armor ( Destroyer ,cruiser, IF   eligible, cruiser )', HULL_SIZES)).toEqual({
       typeId: 'heavy_armor',
       hullSizes: ['destroyer', 'cruiser'],
       ifEligible: true,
       integrated: false,
+      arcTarget: null,
     });
+  });
+
+  it('reads an arc condition as the shield arc the node is repeated up to', () => {
+    expect(parseBuildaroundNode('shield_arc (arc  300)', HULL_SIZES)).toEqual({ typeId: 'shield_arc', hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300 });
+    expect(buildaroundNodeConditions({ typeId: 'shield_arc', hullSizes: [], ifEligible: false, integrated: false, arcTarget: 300 })).toEqual(['shield arc to 300°']);
+    expect(parseBuildaroundNode('shield_arc (arc 400)', HULL_SIZES)).toBeNull();
+    expect(parseBuildaroundNode('shield_arc (arc wide)', HULL_SIZES)).toBeNull();
   });
 
   it('turns away unclosed brackets, unknown conditions, empty conditions and a missing node type', () => {

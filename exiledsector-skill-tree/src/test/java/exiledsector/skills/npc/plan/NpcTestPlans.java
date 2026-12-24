@@ -50,7 +50,7 @@ final class NpcTestPlans {
     }
 
     static NpcPlanSlot slot(String slotId, NpcPlanShare share, NpcShipBuild... shipBuilds) {
-        return new NpcPlanSlot(slotId, share, List.of(shipBuilds), Map.of(), Map.of(), null);
+        return new NpcPlanSlot(slotId, share, List.of(shipBuilds), Map.of(), Map.of(), List.of());
     }
 
     private static void requireNoProblems(List<String> problems) {

@@ -72,6 +72,8 @@ export interface Buildaround extends CsvRecord {
   weapons: string;
   lean: string;
   treeFocus: string;
+  officerSkills: string;
+  affinity: string;
   note: string;
 }
 
@@ -128,6 +130,8 @@ export const BUILDAROUND_COLUMNS: readonly CsvColumn<Buildaround>[] = [
   { column: 'weapons', field: 'weapons' },
   { column: 'lean', field: 'lean' },
   { column: 'tree_focus', field: 'treeFocus' },
+  { column: 'officer_skills', field: 'officerSkills' },
+  { column: 'affinity', field: 'affinity' },
   { column: 'note', field: 'note' },
 ];
 
@@ -171,6 +175,10 @@ export function serializeBuildaroundsCsv(model: CsvRecords<Buildaround>): string
 
 export function slotBuildIds(slot: PlanSlot): string[] {
   return splitList(slot.builds);
+}
+
+export function slotBuildarounds(slot: PlanSlot): WeightedEntry[] {
+  return parseWeights(slot.buildaround);
 }
 
 export function parseWeights(text: string): WeightedEntry[] {

@@ -51,7 +51,7 @@ public final class NpcFleetPlan {
         for (NpcPlanSlotAssignment.Placement placement : NpcPlanSlotAssignment.assign(plan, ships, seed)) {
             NpcPlanSlot slot = placement.slotId() == null ? null : plan.slot(placement.slotId());
             if (slot != null) {
-                slotBuildsByMemberId.put(placement.shipId(), slot.with(slot.shipBuild(placement.buildId())));
+                slotBuildsByMemberId.put(placement.shipId(), slot.with(slot.shipBuild(placement.buildId()), slot.buildaround(placement.buildaroundId())));
             }
         }
         return slotBuildsByMemberId;

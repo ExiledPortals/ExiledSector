@@ -3,6 +3,8 @@ package exiledsector.skills.npc.plan;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
@@ -22,6 +24,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TreeSearch;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
@@ -30,6 +33,7 @@ import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.splash.NpcSplashStops;
 import exiledsector.skills.npc.weapon.NpcWeaponRule;
 import exiledsector.skills.npc.weapon.NpcWeaponRules;
+import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.tags.WeaponKind;
@@ -38,8 +42,10 @@ import exiledsector.skills.unlock.SkillTypeUnlockStatus;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,6 +57,7 @@ public final class NpcBuildaroundFit {
     private static final Set<WeaponType> NOT_MOUNTS = EnumSet.of(WeaponType.DECORATIVE, WeaponType.SYSTEM, WeaponType.STATION_MODULE,
             WeaponType.LAUNCH_BAY);
     public static final int UNREACHABLE = Integer.MAX_VALUE;
+    private static final float FULL_COVERAGE = 360f;
     private static final Map<String, Integer> NODES_NEEDED_BY_HULL = new ConcurrentHashMap<>();
     private static SkillTreeTopology cachedTopology;
 
@@ -155,12 +162,37 @@ public final class NpcBuildaroundFit {
 
     public static List<NpcRequiredNode> requiredNodes(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
         List<NpcRequiredNode> required = new ArrayList<>();
+        float shieldArc = frontShieldArc(hullSpec);
         for (NpcRequiredNode node : buildaround.nodes()) {
-            if (node.appliesTo(hullSpec.getHullSize()) && (!node.ifEligible() || hullTakes(node, hullSpec))) {
+            if (!node.appliesTo(hullSpec.getHullSize()) || node.ifEligible() && !hullTakes(node, hullSpec)) {
+                continue;
+            }
+            if (!node.hasArcTarget()) {
                 required.add(node);
+                continue;
+            }
+            float arcPerNode = flatArcOf(node.typeId(), hullSpec.getHullSize());
+            int nodesInTree = reachableNodesOf(node.typeId()).size();
+            for (int copy = 0; copy < nodesInTree && arcPerNode > 0f && shieldArc < node.arcTarget(); copy++) {
+                required.add(node);
+                shieldArc += arcPerNode;
             }
         }
         return required;
+    }
+
+    private static float frontShieldArc(ShipHullSpecAPI hullSpec) {
+        ShieldSpecAPI shield = hullSpec.getShieldSpec();
+        return shield == null || hullSpec.getShieldType() != ShieldType.FRONT ? FULL_COVERAGE : shield.getArc();
+    }
+
+    private static float flatArcOf(String typeId, HullSize hullSize) {
+        SkillType type = SkillTree.getType(typeId);
+        float arc = 0f;
+        for (SkillTypeEffect typeEffect : type == null ? List.<SkillTypeEffect>of() : type.effectsFor(hullSize, false)) {
+            arc += typeEffect.effect() == ShieldSkillEffect.SHIELD_ARC_FLAT ? typeEffect.magnitude() : 0f;
+        }
+        return arc;
     }
 
     public static List<String> requiredTypeIds(NpcBuildaround buildaround, ShipHullSpecAPI hullSpec) {
@@ -393,26 +425,34 @@ public final class NpcBuildaroundFit {
 
     private static int pathNodes(SkillTreeTopology topology, List<String> typeIds, List<String> rootIds) {
         TreeSearch coreSearch = TreeSearch.from(topology, rootIds, node -> inCoreVolume(node) && !node.getType().getTier().isWormhole());
+        Map<String, Integer> countByTypeId = new LinkedHashMap<>();
+        typeIds.forEach(typeId -> countByTypeId.merge(typeId, 1, Integer::sum));
         Set<String> pathNodeIds = new HashSet<>();
-        for (String typeId : typeIds) {
-            Set<String> typePath = pathTo(topology, coreSearch, typeId);
-            if (typePath == null) {
+        for (Map.Entry<String, Integer> typeCount : countByTypeId.entrySet()) {
+            Set<String> typePaths = pathsTo(topology, coreSearch, typeCount.getKey(), typeCount.getValue());
+            if (typePaths == null) {
                 return UNREACHABLE;
             }
-            pathNodeIds.addAll(typePath);
+            pathNodeIds.addAll(typePaths);
         }
         return pathNodeIds.size();
     }
 
-    private static Set<String> pathTo(SkillTreeTopology topology, TreeSearch coreSearch, String typeId) {
-        Set<String> bestPath = null;
+    private static Set<String> pathsTo(SkillTreeTopology topology, TreeSearch coreSearch, String typeId, int nodeCount) {
+        List<Set<String>> paths = new ArrayList<>();
         for (SkillNode node : reachableNodesOf(typeId)) {
             Set<String> path = inCoreVolume(node) ? chain(coreSearch, node.getId()) : volumePath(topology, coreSearch, node);
-            if (path != null && (bestPath == null || path.size() < bestPath.size())) {
-                bestPath = path;
+            if (path != null) {
+                paths.add(path);
             }
         }
-        return bestPath;
+        if (paths.size() < nodeCount) {
+            return null;
+        }
+        paths.sort(Comparator.comparingInt(Set::size));
+        Set<String> nearestPaths = new HashSet<>();
+        paths.subList(0, nodeCount).forEach(nearestPaths::addAll);
+        return nearestPaths;
     }
 
     private static Set<String> volumePath(SkillTreeTopology topology, TreeSearch coreSearch, SkillNode target) {

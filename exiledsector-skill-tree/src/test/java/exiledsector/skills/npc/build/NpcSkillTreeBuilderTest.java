@@ -348,6 +348,23 @@ class NpcSkillTreeBuilderTest {
         }
     }
 
+    @Test
+    void aBuildaroundsAffinityPicksTheOptionOfItsTechLevelOnEveryChoiceNode() {
+        root();
+        registered(type("low_tech_option", SkillTier.SMALL).tags(List.of("low_tech")).build());
+        registered(type("high_tech_option", SkillTier.SMALL).tags(List.of("high_tech")).build());
+        node("optional", registered(type("optional_type", SkillTier.SMALL)
+                .choiceOptionIds(List.of("low_tech_option", "high_tech_option")).build()), ROOT);
+        NpcBuildaroundNeeds highTech = new NpcBuildaroundNeeds(List.of(), List.of(), "high_tech");
+
+        for (long seed = 1; seed <= 20; seed++) {
+            NpcTreeBuild build = NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, 1).focusSources(List.of(Map.of("low_tech", 30f)))
+                    .build().withBuildaroundNeeds(highTech), new Random(seed));
+
+            assertEquals("high_tech_option", build.shipData().getChoiceSelection("optional"), "seed " + seed);
+        }
+    }
+
     private static NpcTreeBuild generateFocused(int nodeCount, Map<String, Float> focus, long seed) {
         return NpcSkillTreeBuilder.generate(NpcBuildRequestFixture.of(BALLISTIC_FRIGATE, nodeCount).focusSources(List.of(focus)).build(),
                 new Random(seed));

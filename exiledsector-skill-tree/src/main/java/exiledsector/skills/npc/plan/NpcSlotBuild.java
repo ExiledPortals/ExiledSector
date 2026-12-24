@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild) {
+public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild, NpcBuildaround buildaround) {
 
     public String slotId() {
         return slot.id();
@@ -21,36 +21,44 @@ public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild) {
         return shipBuild.id();
     }
 
-    public NpcBuildaround buildaround() {
-        return slot.buildaround();
+    public String buildaroundId() {
+        return buildaround == null ? null : buildaround.id();
     }
 
     public List<String> requiredTypeIds(ShipHullSpecAPI hullSpec) {
-        return slot.buildaround() == null ? List.of() : NpcBuildaroundFit.requiredTypeIds(slot.buildaround(), hullSpec);
+        return buildaround == null ? List.of() : NpcBuildaroundFit.requiredTypeIds(buildaround, hullSpec);
     }
 
     public boolean requires(String typeId, ShipHullSpecAPI hullSpec) {
-        return slot.buildaround() != null && slot.buildaround().nodeTypeIds().contains(typeId) && requiredTypeIds(hullSpec).contains(typeId);
+        return buildaround != null && buildaround.nodeTypeIds().contains(typeId) && requiredTypeIds(hullSpec).contains(typeId);
     }
 
     public List<String> integratedTypeIds(ShipHullSpecAPI hullSpec) {
-        return slot.buildaround() == null ? List.of() : NpcBuildaroundFit.integratedTypeIds(slot.buildaround(), hullSpec);
+        return buildaround == null ? List.of() : NpcBuildaroundFit.integratedTypeIds(buildaround, hullSpec);
+    }
+
+    public List<String> officerSkillIds() {
+        return buildaround == null ? List.of() : buildaround.officerSkillIds();
+    }
+
+    public String affinityTag() {
+        return buildaround == null ? null : buildaround.affinityTag();
     }
 
     public List<String> requiredWingIds() {
-        return slot.buildaround() == null ? List.of() : slot.buildaround().wingIds();
+        return buildaround == null ? List.of() : buildaround.wingIds();
     }
 
     public String personalityId() {
-        return slot.buildaround() == null ? null : slot.buildaround().personalityId();
+        return buildaround == null ? null : buildaround.personalityId();
     }
 
     public NpcWeaponRules weaponRules() {
-        return slot.buildaround() == null ? NpcWeaponRules.NONE : slot.buildaround().weaponRules();
+        return buildaround == null ? NpcWeaponRules.NONE : buildaround.weaponRules();
     }
 
     public Map<String, Float> weaponLean() {
-        return slot.buildaround() == null ? Map.of() : slot.buildaround().weaponLean();
+        return buildaround == null ? Map.of() : buildaround.weaponLean();
     }
 
     public NpcWeaponFamily mainGroup() {
@@ -78,7 +86,7 @@ public record NpcSlotBuild(NpcPlanSlot slot, NpcShipBuild shipBuild) {
     }
 
     public Map<String, Float> treeFocus() {
-        Map<String, Float> buildaroundFocus = slot.buildaround() == null ? Map.of() : slot.buildaround().treeFocus();
+        Map<String, Float> buildaroundFocus = buildaround == null ? Map.of() : buildaround.treeFocus();
         return summed(summed(shipBuild.treeFocus(), slot.treeFocus()), buildaroundFocus);
     }
 

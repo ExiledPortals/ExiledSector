@@ -2,6 +2,7 @@ package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
+import exiledsector.skills.npc.officer.NpcOfficerSkills;
 import exiledsector.skills.tags.RealThemeTags;
 import exiledsector.skills.npc.weapon.NpcWeaponProperty;
 import exiledsector.skills.npc.weapon.NpcWeaponRule;
@@ -54,8 +55,9 @@ class NpcBuildaroundsTest {
 
         assertEquals(List.of(
                 "typos nodes = 'escort_package (corvette) (needs a node type, optionally followed in brackets by the hull sizes"
-                        + " that take it, if eligible when only hulls able to take it need it, and integrated when it must be integrated, such as"
-                        + " rift_harmonics (integrated) or escort_package (if eligible))'",
+                        + " that take it, if eligible when only hulls able to take it need it, integrated when it must be integrated, and arc and a"
+                        + " number of degrees when it is taken as often as it takes to bring the shield arc up to that, such as rift_harmonics"
+                        + " (integrated), escort_package (if eligible) or shield_arc (arc 300))'",
                 "typos personality = 'brave (needs one of aggressive, cautious, reckless, steady, timid)'",
                 "typos weapons = 'lasers>=0.5 (needs property>=share or property<=share with a share from 0 to 1, property one of "
                         + String.join(", ", NpcWeaponProperty.ids()) + RULE_JOINING + ")'",
@@ -74,5 +76,27 @@ class NpcBuildaroundsTest {
         assertNull(NpcRequiredNode.parse("rift_harmonics (integrated"));
         assertNull(NpcRequiredNode.parse("rift_harmonics (soon)"));
         assertNull(NpcRequiredNode.parse("(integrated)"));
+    }
+
+    @Test
+    void anArcConditionNamesTheShieldArcTheNodeIsRepeatedUpTo() {
+        assertEquals(new NpcRequiredNode("shield_arc", Set.of(), false, false, 300), NpcRequiredNode.parse("shield_arc (arc 300)"));
+        assertNull(NpcRequiredNode.parse("shield_arc (arc wide)"));
+        assertNull(NpcRequiredNode.parse("shield_arc (arc 400)"));
+    }
+
+    @Test
+    void aBuildaroundGuaranteesItsOfficerSkillsAndPicksItsAffinityOnChoiceNodes() throws Exception {
+        List<String> problems = NpcBuildarounds.register(new JSONArray("["
+                + "{\"buildaround\": \"shield_tank\", \"nodes\": \"hardened_shields\", \"officer_skills\": \"field_modulation\", \"affinity\": \"high_tech\"},"
+                + "{\"buildaround\": \"typos\", \"nodes\": \"hardened_shields\", \"officer_skills\": \"field_modulator\", \"affinity\": \"hi_tech\"}]"));
+
+        assertEquals(List.of(
+                "typos officer_skills = 'field_modulator (needs one of " + String.join(", ", NpcOfficerSkills.MANAGED_SKILL_IDS) + ")'",
+                "typos affinity = 'hi_tech (needs one of high_tech, midline, low_tech)'"), problems);
+        assertEquals(List.of("field_modulation"), NpcBuildarounds.byId("shield_tank").officerSkillIds());
+        assertEquals("high_tech", NpcBuildarounds.byId("shield_tank").affinityTag());
+        assertEquals(List.of(), NpcBuildarounds.byId("typos").officerSkillIds());
+        assertNull(NpcBuildarounds.byId("typos").affinityTag());
     }
 }

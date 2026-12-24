@@ -85,15 +85,18 @@ public final class NpcBuildPlans {
             csv.skipRow(slotLabel, "it names no known Ship Build from " + NpcShipBuilds.DATA_PATH);
             return null;
         }
-        String buildaroundId = ModCsv.text(row, BUILDAROUND_COLUMN);
-        NpcBuildaround buildaround = buildaroundId.isEmpty() ? null : NpcBuildarounds.byId(buildaroundId);
-        if (!buildaroundId.isEmpty() && buildaround == null) {
-            csv.skipRow(slotLabel, "its buildaround '" + buildaroundId + "' is not in " + NpcBuildarounds.DATA_PATH);
-            return null;
+        List<NpcWeightedBuildaround> buildarounds = new ArrayList<>();
+        for (Map.Entry<String, Float> weightedId : csv.weights(row, BUILDAROUND_COLUMN, slotLabel, null).entrySet()) {
+            NpcBuildaround buildaround = NpcBuildarounds.byId(weightedId.getKey());
+            if (buildaround == null) {
+                csv.skipRow(slotLabel, "its buildaround '" + weightedId.getKey() + "' is not in " + NpcBuildarounds.DATA_PATH);
+                return null;
+            }
+            buildarounds.add(new NpcWeightedBuildaround(buildaround, weightedId.getValue()));
         }
         return new NpcPlanSlot(slotId, share(csv, slotLabel, ModCsv.text(row, SHARE_COLUMN)), shipBuilds,
                 NpcShipBuilds.treeFocus(csv, row, slotLabel, TREE_FOCUS_COLUMN), NpcShipBuilds.officerSkills(csv, row, slotLabel, OFFICER_SKILLS_COLUMN),
-                buildaround);
+                buildarounds);
     }
 
     private static List<NpcShipBuild> shipBuilds(CsvRows csv, String slotLabel, String buildsText) {

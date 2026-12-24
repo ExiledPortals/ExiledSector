@@ -119,7 +119,7 @@ public final class NpcEliteFleets {
     }
 
     public static boolean slotTakes(NpcPlanSlot slot, ShipHullSpecAPI hullSpec, NpcBuildaroundFit.HullCheck hullCheck) {
-        return slot.admits(NpcPlanHull.of(hullSpec)) && (slot.buildaround() == null || hullCheck.meets(slot.buildaround(), hullSpec));
+        return slot.admits(NpcPlanHull.of(hullSpec)) && slot.takes(buildaround -> hullCheck.meets(buildaround, hullSpec));
     }
 
     static List<ShipHullSpecAPI> knownCombatHulls(FactionAPI faction) {

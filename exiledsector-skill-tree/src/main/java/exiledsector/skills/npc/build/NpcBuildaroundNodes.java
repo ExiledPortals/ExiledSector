@@ -38,8 +38,9 @@ final class NpcBuildaroundNodes {
         if (nextIndex >= requiredTypeIds.size()) {
             return false;
         }
-        String typeId = requiredTypeIds.get(nextIndex++);
-        if (allocatesType(typeId) || take(typeId)) {
+        String typeId = requiredTypeIds.get(nextIndex);
+        int copiesNeeded = (int) requiredTypeIds.subList(0, ++nextIndex).stream().filter(typeId::equals).count();
+        if (allocatedCount(typeId) >= copiesNeeded || take(typeId)) {
             taken++;
         } else {
             context.log(context.rootId(), NpcBuildStep.BUILDAROUND_MISSED + typeId);
@@ -140,12 +141,13 @@ final class NpcBuildaroundNodes {
         return nearestId;
     }
 
-    private boolean allocatesType(String typeId) {
+    private int allocatedCount(String typeId) {
+        int count = 0;
         for (AllocatedNode allocated : AllocatedNode.of(context.shipData())) {
             if (allocated.node().getType().getId().equals(typeId) || allocated.effectiveType().getId().equals(typeId)) {
-                return true;
+                count++;
             }
         }
-        return false;
+        return count;
     }
 }

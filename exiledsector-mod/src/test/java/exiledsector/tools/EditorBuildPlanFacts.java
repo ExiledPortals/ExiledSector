@@ -26,9 +26,9 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -229,12 +229,11 @@ final class EditorBuildPlanFacts {
         VanillaCombatData combatData = VanillaCombatData.load();
         VanillaShipData shipData = VanillaShipData.load();
         VanillaNames names = VanillaNames.load(combatData);
-        Set<String> notFleetShipIds = notFleetShipIds(GameContent.current());
         Map<String, HullFacts> hullsById = new LinkedHashMap<>();
         shipData.hullsById().forEach((hullId, hull) -> {
             HullRow hullRow = combatData.hull(hullId);
             HullSize hullSize = hullRow == null ? null : EnumKeys.parse(HullSize.class, hullRow.size());
-            if (hullSize != null && SHIP_SIZES.contains(hullSize) && !notFleetShipIds.contains(hullId)) {
+            if (hullSize != null && SHIP_SIZES.contains(hullSize) && Collections.disjoint(hull.hints(), NOT_FLEET_SHIP_HINTS)) {
                 NpcHullFrame hullFrame = new NpcHullFrame(false, false, hullRow.fighterBays(), false, NpcHullFrame.slotWeightsOf(hull.spec()));
                 hullsById.put(hullId, new HullFacts(names.hullName(hullId), hullRow, hull.spec(),
                         new NpcPlanHull(hullSize, hullRow.shielded(), hullRow.phase(), hullFrame)));
@@ -244,19 +243,4 @@ final class EditorBuildPlanFacts {
                 combatData.knownWingIdsByFaction());
     }
 
-    private static Set<String> notFleetShipIds(GameContent content) throws IOException, JSONException {
-        Set<String> notFleetShipIds = new TreeSet<>();
-        for (Map<String, String> row : content.csvRows(VanillaShipData.SHIP_DATA_PATH)) {
-            if (VanillaWeaponData.listEntries(row.getOrDefault("hints", "")).stream().anyMatch(NOT_FLEET_SHIP_HINTS::contains)) {
-                notFleetShipIds.add(row.getOrDefault("id", "").trim());
-            }
-        }
-        for (Path skinFile : content.files(VanillaShipData.SKINS_PATH, ".skin", true)) {
-            JSONObject skin = content.json(skinFile);
-            if (skin != null && notFleetShipIds.contains(skin.optString("baseHullId"))) {
-                notFleetShipIds.add(skin.optString("skinHullId"));
-            }
-        }
-        return notFleetShipIds;
-    }
 }

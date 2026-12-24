@@ -6,6 +6,7 @@ import {
   buildaroundName,
   buildaroundNodeConditions,
   buildaroundNodeEntries,
+  buildaroundOfficerSkillIds,
   buildaroundWeaponRules,
   buildaroundWingIds,
   nodeTypeName,
@@ -20,6 +21,7 @@ import { byWeight } from './model/slotText.ts';
 
 const ICON_SIZE = 20;
 const NOTE_WIDTH = 300;
+const PERCENT = 100;
 
 function ChipLine({ label, chips }: { label: string; chips: readonly string[] }) {
   if (chips.length === 0) {
@@ -135,6 +137,7 @@ function LockBadge({ slotId, helperFacts }: { slotId: string; helperFacts: SlotB
 interface SlotBuildaroundProps {
   slotId: string;
   buildaroundId: string;
+  weightShare: number | null;
   buildaround: Buildaround | null;
   hullSizes: readonly string[];
   skillTypeNames: ReadonlyMap<string, string>;
@@ -143,7 +146,7 @@ interface SlotBuildaroundProps {
   helperFacts: SlotBuildaroundFacts | null;
 }
 
-export function SlotBuildaround({ slotId, buildaroundId, buildaround, hullSizes, skillTypeNames, skillTypeIcons, facts, helperFacts }: SlotBuildaroundProps) {
+export function SlotBuildaround({ slotId, buildaroundId, weightShare, buildaround, hullSizes, skillTypeNames, skillTypeIcons, facts, helperFacts }: SlotBuildaroundProps) {
   const helperNodes = new Map((helperFacts?.nodes ?? []).map((node) => [node.id, node]));
   return (
     <Stack gap={4} aria-label={`${slotId} buildaround`} p={6} style={{ border: '1px solid var(--mantine-color-default-border)', borderRadius: 'var(--mantine-radius-sm)' }}>
@@ -154,6 +157,11 @@ export function SlotBuildaround({ slotId, buildaroundId, buildaround, hullSizes,
         <Text size="xs" fw={700} title={buildaroundId}>
           {buildaroundName(buildaroundId)}
         </Text>
+        {weightShare === null ? null : (
+          <Text size="xs" c="dimmed" aria-label={`${slotId} ${buildaroundId} weight`}>
+            {`${Math.round(weightShare * PERCENT)}% of rolls`}
+          </Text>
+        )}
         <LockBadge slotId={slotId} helperFacts={helperFacts} />
       </Group>
       {buildaround ? (
@@ -169,6 +177,8 @@ export function SlotBuildaround({ slotId, buildaroundId, buildaround, hullSizes,
           <ChipLine label="Wings" chips={buildaroundWingIds(buildaround).map((wingId) => facts?.wings[wingId]?.name ?? humanise(wingId))} />
           <ChipLine label="Personality" chips={buildaround.personality === '' ? [] : [capitalise(buildaround.personality)]} />
           <ChipLine label="Tree focus" chips={byWeight(buildaround.treeFocus).map(tagNoun)} />
+          <ChipLine label="Officer skills" chips={buildaroundOfficerSkillIds(buildaround).map(humanise)} />
+          <ChipLine label="Affinity" chips={buildaround.affinity === '' ? [] : [humanise(buildaround.affinity)]} />
         </>
       ) : null}
     </Stack>

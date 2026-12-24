@@ -5,8 +5,8 @@ import { buildaroundName } from './model/buildarounds.ts';
 import { slotBuilds, slotHullIds, type BuildPlanFacts } from './model/facts.ts';
 import { slotBounds, type SlotBounds } from './model/makeup.ts';
 import { issuesOf, type PlanIssue } from './model/planChecks.ts';
-import { groupName, slotName } from './model/planNames.ts';
-import type { BuildPlan, ShipBuild } from './model/plans.ts';
+import { groupName, joinWords, slotName } from './model/planNames.ts';
+import { slotBuildarounds, type BuildPlan, type PlanSlot, type ShipBuild } from './model/plans.ts';
 import { fitsText, fittingHulls, shareText, slotMainGroup, slotOverview } from './model/slotText.ts';
 import { groupColour } from './slotDisplay.ts';
 import { InlineWarnings } from './Warnings.tsx';
@@ -73,8 +73,9 @@ function barShares(bounds: SlotBounds | null): { solid: number; light: number } 
   return bounds ? { solid: bounds.min, light: bounds.max } : { solid: 0, light: 0 };
 }
 
-function buildaroundText(buildaroundId: string): string {
-  return buildaroundId === '' ? '' : ` Buildaround ${buildaroundName(buildaroundId)}.`;
+function buildaroundText(slot: PlanSlot): string {
+  const names = slotBuildarounds(slot).map((entry) => buildaroundName(entry.id));
+  return names.length === 0 ? '' : ` Buildaround${names.length > 1 ? 's' : ''} ${joinWords(names, 'or')}.`;
 }
 
 export function SlotBars({ plan, issues, npcPlans, shipBuilds, facts, onSelectSlot }: SlotBarsProps) {
@@ -94,7 +95,7 @@ export function SlotBars({ plan, issues, npcPlans, shipBuilds, facts, onSelectSl
                   {slotName(slot, slotIndex)}, {shareText(slot.share, npcPlans.restShare)}:
                 </Text>{' '}
                 {slotOverview(builds, npcPlans)}
-                {buildaroundText(slot.buildaround)}
+                {buildaroundText(slot)}
                 {fits === '' ? '' : ` ${fits}`}
               </Text>
               <InlineWarnings problems={issuesOf(issues, slotIndex)} label={`${plan.id} ${slot.slot}`} />

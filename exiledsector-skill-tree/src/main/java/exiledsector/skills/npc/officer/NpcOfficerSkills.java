@@ -99,6 +99,12 @@ public final class NpcOfficerSkills {
         List<String> focusAndLayerSkillIds = new ArrayList<>(focusSkillIds(build));
         focusAndLayerSkillIds.addAll(layerSkillIds(build));
         Set<String> picked = new LinkedHashSet<>();
+        for (String skillId : build.requiredSkillIds()) {
+            if (picked.size() < skillCount && allowed(skillId, build)) {
+                picked.add(skillId);
+                focusAndLayerSkillIds.add(skillId);
+            }
+        }
         for (String skillId : coreSkillIds(build)) {
             if (picked.size() < skillCount && allowed(skillId, build)) {
                 picked.add(skillId);

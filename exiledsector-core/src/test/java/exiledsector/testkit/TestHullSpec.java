@@ -3,6 +3,7 @@ package exiledsector.testkit;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 
@@ -33,6 +34,7 @@ public final class TestHullSpec {
     private String hullName = "Test";
     private HullSize hullSize = HullSize.FRIGATE;
     private ShieldType shieldType = ShieldType.NONE;
+    private float shieldArc;
     private final List<String> builtInMods = new ArrayList<>();
     private final List<String> builtInWings = new ArrayList<>();
     private final LinkedHashMap<String, String> builtInWeaponIdsBySlot = new LinkedHashMap<>();
@@ -85,6 +87,12 @@ public final class TestHullSpec {
 
     public TestHullSpec shieldType(ShieldType shieldType) {
         this.shieldType = shieldType;
+        return this;
+    }
+
+    public TestHullSpec frontShield(float arc) {
+        this.shieldType = ShieldType.FRONT;
+        this.shieldArc = arc;
         return this;
     }
 
@@ -198,6 +206,12 @@ public final class TestHullSpec {
         when(spec.getShieldType()).thenReturn(shieldType);
         when(spec.getDefenseType()).thenReturn(shieldType);
         when(spec.isPhase()).thenReturn(shieldType == ShieldType.PHASE);
+        if (shieldArc > 0f) {
+            ShieldSpecAPI shield = TestMocks.mock(ShieldSpecAPI.class);
+            when(shield.getType()).thenReturn(shieldType);
+            when(shield.getArc()).thenReturn(shieldArc);
+            when(spec.getShieldSpec()).thenReturn(shield);
+        }
         when(spec.getBuiltInMods()).thenReturn(builtInMods);
         when(spec.isBuiltInMod(anyString())).thenAnswer(call -> builtInMods.contains(call.<String>getArgument(0)));
         doAnswer(call -> builtInMods.add(call.getArgument(0))).when(spec).addBuiltInMod(anyString());

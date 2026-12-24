@@ -21,8 +21,12 @@ const GROUP_CLOSE = ')';
 const CONDITION_SEPARATOR = ',';
 const IF_ELIGIBLE = 'if eligible';
 const INTEGRATED = 'integrated';
+const ARC_PREFIX = 'arc ';
+const ARC_DEGREES = /^[0-9]+$/;
+const FULL_CIRCLE = 360;
 const PERCENT = 100;
 export const PERSONALITY_IDS = ['aggressive', 'cautious', 'reckless', 'steady', 'timid'];
+export const AFFINITY_TAGS = ['high_tech', 'midline', 'low_tech'];
 
 export interface WeaponRule {
   property: string;
@@ -35,6 +39,7 @@ export interface BuildaroundNode {
   hullSizes: string[];
   ifEligible: boolean;
   integrated: boolean;
+  arcTarget: number | null;
 }
 
 export function parseWeaponRule(text: string): WeaponRule | null {
@@ -109,18 +114,23 @@ export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]
   const trimmed = entry.trim();
   const openIndex = trimmed.indexOf(GROUP_OPEN);
   if (openIndex < 0) {
-    return trimmed === '' ? null : { typeId: trimmed, hullSizes: [], ifEligible: false, integrated: false };
+    return trimmed === '' ? null : { typeId: trimmed, hullSizes: [], ifEligible: false, integrated: false, arcTarget: null };
   }
   if (!trimmed.endsWith(GROUP_CLOSE)) {
     return null;
   }
-  const node: BuildaroundNode = { typeId: trimmed.slice(0, openIndex).trim(), hullSizes: [], ifEligible: false, integrated: false };
+  const node: BuildaroundNode = { typeId: trimmed.slice(0, openIndex).trim(), hullSizes: [], ifEligible: false, integrated: false, arcTarget: null };
   for (const condition of trimmed.slice(openIndex + 1, trimmed.lastIndexOf(GROUP_CLOSE)).split(CONDITION_SEPARATOR)) {
     const conditionId = condition.trim().replace(/\s+/g, ' ').toLowerCase();
     if (conditionId === IF_ELIGIBLE) {
       node.ifEligible = true;
     } else if (conditionId === INTEGRATED) {
       node.integrated = true;
+    } else if (conditionId.startsWith(ARC_PREFIX)) {
+      node.arcTarget = arcTargetOf(conditionId.slice(ARC_PREFIX.length));
+      if (node.arcTarget === null) {
+        return null;
+      }
     } else if (hullSizes.includes(conditionId)) {
       node.hullSizes = node.hullSizes.includes(conditionId) ? node.hullSizes : [...node.hullSizes, conditionId];
     } else {
@@ -128,6 +138,12 @@ export function parseBuildaroundNode(entry: string, hullSizes: readonly string[]
     }
   }
   return node.typeId === '' ? null : node;
+}
+
+function arcTargetOf(degreesText: string): number | null {
+  const trimmed = degreesText.trim();
+  const degrees = ARC_DEGREES.test(trimmed) ? Number(trimmed) : 0;
+  return degrees > 0 && degrees <= FULL_CIRCLE ? degrees : null;
 }
 
 export function buildaroundNodeEntries(buildaround: Buildaround): string[] {
@@ -142,12 +158,21 @@ export function buildaroundWingIds(buildaround: Buildaround): string[] {
   return splitList(buildaround.wings);
 }
 
+export function buildaroundOfficerSkillIds(buildaround: Buildaround): string[] {
+  return splitList(buildaround.officerSkills);
+}
+
 export function nodeTypeName(skillTypeNames: ReadonlyMap<string, string>, typeId: string): string {
   return skillTypeNames.get(typeId) ?? typeId;
 }
 
 export function buildaroundNodeConditions(node: BuildaroundNode): string[] {
-  return [...node.hullSizes, ...(node.ifEligible ? [IF_ELIGIBLE] : []), ...(node.integrated ? [INTEGRATED] : [])];
+  return [
+    ...node.hullSizes,
+    ...(node.ifEligible ? [IF_ELIGIBLE] : []),
+    ...(node.integrated ? [INTEGRATED] : []),
+    ...(node.arcTarget === null ? [] : [`shield arc to ${node.arcTarget}°`]),
+  ];
 }
 
 export function buildaroundName(buildaroundId: string): string {

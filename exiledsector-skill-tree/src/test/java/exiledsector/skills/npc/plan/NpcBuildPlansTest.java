@@ -14,7 +14,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 class NpcBuildPlansTest {
 
@@ -22,7 +21,8 @@ class NpcBuildPlansTest {
     private static final String JOB_ROWS = "[{\"job\": \"anchor\", \"burst\": \"0.25\"}, {\"job\": \"line\", \"burst\": \"0.25\"}]";
     private static final String BUILD_ROWS = "[{\"build\": \"beam_artillery\", \"main\": \"beam\", \"range\": \"long\", \"role\": \"artillery\","
             + " \"job\": \"anchor\"}, {\"build\": \"ballistic_line\", \"main\": \"ballistic\", \"range\": \"mid\", \"role\": \"bastion\", \"job\": \"line\"}]";
-    private static final String BUILDAROUND_ROWS = "[{\"buildaround\": \"gaze\", \"nodes\": \"lions_gaze\", \"weapons\": \"beam>=0.5\"}]";
+    private static final String BUILDAROUND_ROWS = "[{\"buildaround\": \"gaze\", \"nodes\": \"lions_gaze\", \"weapons\": \"beam>=0.5\"},"
+            + " {\"buildaround\": \"tank\", \"nodes\": \"hardened_shields\"}]";
     private static final String GAZE_ROWS = "["
             + "{\"plan\": \"gaze\", \"slot\": \"beam_anchor\", \"share\": \"0.3-0.5\", \"builds\": \"beam_artillery; ballistic_line\","
             + " \"tree_focus\": \"beam:2; long_range:1.5\", \"officer_skills\": \"gunnery_implants:2\", \"buildaround\": \"gaze\"},"
@@ -55,11 +55,20 @@ class NpcBuildPlansTest {
         assertEquals(List.of(NpcShipBuilds.byId("beam_artillery"), NpcShipBuilds.byId("ballistic_line")), beamAnchor.shipBuilds());
         assertEquals(Map.of("beam", 2f, "long_range", 1.5f), beamAnchor.treeFocus());
         assertEquals(Map.of("gunnery_implants", 2f), beamAnchor.officerSkills());
-        assertSame(NpcBuildarounds.byId("gaze"), beamAnchor.buildaround());
-        assertNull(gaze.slot("line_holder").buildaround());
+        assertEquals(List.of(new NpcWeightedBuildaround(NpcBuildarounds.byId("gaze"), 1f)), beamAnchor.buildarounds());
+        assertEquals(List.of(), gaze.slot("line_holder").buildarounds());
         assertEquals(new NpcPlanShare(0f, 1f, true), gaze.slot("line_holder").share());
         assertEquals(new NpcPlanShare(0.4f, 0.4f, false), NpcBuildPlans.byId("siege_line").slot("line").share());
         assertNull(NpcBuildPlans.byId("unknown"));
+    }
+
+    @Test
+    void aSlotMayListSeveralBuildaroundsWithWeights() throws Exception {
+        assertEquals(List.of(), NpcBuildPlans.register(new JSONArray("[{\"plan\": \"line\", \"slot\": \"shield_line\", \"share\": \"rest\","
+                + " \"builds\": \"ballistic_line\", \"buildaround\": \"gaze:1; tank:3\"}]")));
+
+        assertEquals(List.of(new NpcWeightedBuildaround(NpcBuildarounds.byId("gaze"), 1f), new NpcWeightedBuildaround(NpcBuildarounds.byId("tank"), 3f)),
+                NpcBuildPlans.byId("line").slot("shield_line").buildarounds());
     }
 
     @Test

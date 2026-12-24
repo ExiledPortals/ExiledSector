@@ -1,7 +1,9 @@
 import type { NpcPlanVocabulary } from '../../../api/vocabulary.ts';
 import { splitList } from '../../../shared/csv.ts';
 import {
+  AFFINITY_TAGS,
   buildaroundNodeEntries,
+  buildaroundOfficerSkillIds,
   buildaroundWeaponRules,
   parseBuildaroundNode,
   parseWeaponRule,
@@ -12,7 +14,18 @@ import {
 } from './buildarounds.ts';
 import { buildFacts, slotBuilds, slotHullIds, type BuildPlanFacts } from './facts.ts';
 import { factionNames, groupNoun, joinWords, tagName } from './planNames.ts';
-import { namedFactionIds, parseWeights, slotBuildIds, WEAPON_BIAS_TAGS, type Buildaround, type BuildPlan, type ElitePlan, type ShipBuild } from './plans.ts';
+import {
+  namedFactionIds,
+  parseWeights,
+  slotBuildarounds,
+  slotBuildIds,
+  WEAPON_BIAS_TAGS,
+  type Buildaround,
+  type BuildPlan,
+  type ElitePlan,
+  type PlanSlot,
+  type ShipBuild,
+} from './plans.ts';
 
 const NUMBER = /^[0-9]*\.?[0-9]+$/;
 const WHOLE_NUMBER = /^[0-9]+(\.0+)?$/;
@@ -227,7 +240,7 @@ function buildaroundNodeProblems(buildaround: Buildaround, context: PlanCheckCon
       return [
         problem(
           'bad buildaround node',
-          `Node "${entry}" is not a node type, optionally followed in brackets by hull sizes, if eligible or integrated`,
+          `Node "${entry}" is not a node type, optionally followed in brackets by hull sizes, if eligible, integrated or arc followed by up to 360 degrees`,
         ),
       ];
     }
@@ -235,6 +248,18 @@ function buildaroundNodeProblems(buildaround: Buildaround, context: PlanCheckCon
       ? []
       : [problem('unknown buildaround node', `Node "${node.typeId}" is not a skill tree node type in skill_types.json`)];
   });
+}
+
+function buildaroundOfficerSkillProblems(buildaround: Buildaround, context: PlanCheckContext): Problem[] {
+  return buildaroundOfficerSkillIds(buildaround)
+    .filter((skillId) => !context.npcPlans.officerSkills.includes(skillId))
+    .map((skillId) => problem('unknown officer skill', `Officer skill "${skillId}" is not one the NPC builder manages`));
+}
+
+function affinityProblems(affinity: string): Problem[] {
+  return affinity === '' || AFFINITY_TAGS.includes(affinity)
+    ? []
+    : [problem('unknown affinity', `Affinity "${affinity}" is not ${joinWords(AFFINITY_TAGS, 'or')}`)];
 }
 
 function personalityProblems(personality: string): Problem[] {
@@ -251,6 +276,8 @@ export function buildaroundIssues(buildaround: Buildaround, context: PlanCheckCo
     ...buildaroundWeaponRules(buildaround).flatMap((ruleText) => weaponRuleProblems(ruleText, properties)),
     ...weightProblems('Lean', buildaround.lean, (tag) => WEAPON_BIAS_TAGS.includes(tag), 'a weapon bias tag'),
     ...treeFocusProblems(buildaround.treeFocus, context),
+    ...buildaroundOfficerSkillProblems(buildaround, context),
+    ...affinityProblems(buildaround.affinity),
   ];
   return problems.map((found) => buildaroundProblem(buildaround, found));
 }
@@ -299,14 +326,16 @@ function slotBuildProblems(buildIds: readonly string[], context: PlanCheckContex
     .map((buildId) => problem('unknown ship build', `Ship Build "${buildId}" is not in npc_ship_builds.csv`));
 }
 
-function slotBuildaroundProblems(buildaroundId: string, context: PlanCheckContext): Problem[] {
-  if (buildaroundId === '') {
-    return [];
-  }
-  const buildaround = context.buildarounds.get(buildaroundId);
-  return buildaround
-    ? buildaroundIssues(buildaround, context)
-    : [problem('unknown buildaround', `Buildaround "${buildaroundId}" is not in npc_buildarounds.csv`)];
+function slotBuildaroundProblems(slot: PlanSlot, context: PlanCheckContext): Problem[] {
+  return slotBuildarounds(slot).flatMap((entry) => {
+    if (entry.id === '' || (entry.weight !== '' && !NUMBER.test(entry.weight))) {
+      return [problem('bad buildaround', `Buildaround entry "${entry.id}:${entry.weight}" needs a weight of 0 or more`)];
+    }
+    const buildaround = context.buildarounds.get(entry.id);
+    return buildaround
+      ? buildaroundIssues(buildaround, context)
+      : [problem('unknown buildaround', `Buildaround "${entry.id}" is not in npc_buildarounds.csv`)];
+  });
 }
 
 export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanCheckContext, facts: BuildPlanFacts | null): Problem[] {
@@ -318,7 +347,7 @@ export function slotIssues(plan: BuildPlan, slotIndex: number, context: PlanChec
     ...idProblems(plan, slotIndex),
     ...(parseShare(slot.share, npcPlans.restShare) ? [] : [problem('bad share', `Share "${slot.share}" is not min-max, one number or ${npcPlans.restShare}`)]),
     ...slotBuildProblems(slotBuildIds(slot), context),
-    ...slotBuildaroundProblems(slot.buildaround, context),
+    ...slotBuildaroundProblems(slot, context),
     ...focusAndSkillProblems(slot.treeFocus, slot.officerSkills, context),
     ...(builds.length > 0 ? unmountedFocusProblems(slot.treeFocus, mounted, npcPlans.groups, "the slot's Ship Builds don't mount") : []),
     ...builds.flatMap((build) => shipBuildIssues(build, context).map((found) => shipBuildProblem(build, found))),

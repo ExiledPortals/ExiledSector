@@ -112,6 +112,23 @@ class NpcOfficerSkillsTest {
     }
 
     @Test
+    void aBuildaroundsOfficerSkillIsTakenFirstAndMadeEliteFirstWhenTheShipCanUseIt() {
+        NpcOfficerBuild plain = ballisticShieldLine();
+        NpcOfficerBuild guaranteed = new NpcOfficerBuild(plain.focusFamilies(), plain.layers(), plain.band(), false, plain.role(), plain.jobId(), true,
+                Map.of(), List.of(), List.of(Skills.TARGET_ANALYSIS));
+        NpcOfficerBuild shieldless = new NpcOfficerBuild(Set.of(NpcWeaponFamily.BALLISTIC), Set.of(NpcDefenceLayer.ARMOUR), NpcRangeBand.LONG, false,
+                NpcCaptainPersonalityTest.BASTION, NpcShipJobs.LINE, false, Map.of(), List.of(), List.of(Skills.FIELD_MODULATION));
+
+        NpcOfficerSkills.Pick pick = NpcOfficerSkills.pick(guaranteed, held(2), 1, new Random(1L));
+
+        assertEquals(List.of(Skills.TARGET_ANALYSIS, Skills.BALLISTIC_MASTERY), pick.skillIds());
+        assertEquals(Set.of(Skills.TARGET_ANALYSIS), pick.eliteSkillIds());
+        for (int seed = 0; seed < SEEDS; seed++) {
+            assertFalse(NpcOfficerSkills.pick(shieldless, held(10), 2, new Random(seed)).skillIds().contains(Skills.FIELD_MODULATION));
+        }
+    }
+
+    @Test
     void anOfficerWithMoreSkillsThanTheBuildAllowsKeepsHisOwnInTheLeftoverSlots() {
         NpcOfficerBuild shieldlessBrawler = build(Set.of(), Set.of(NpcDefenceLayer.ARMOUR), NpcRangeBand.CLOSE, false,
                 NpcCaptainPersonalityTest.BRAWLER, NpcShipJobs.LINE);
