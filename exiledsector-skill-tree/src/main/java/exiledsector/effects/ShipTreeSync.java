@@ -7,6 +7,7 @@ import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -300,7 +301,7 @@ public final class ShipTreeSync {
             List<String> trimmedNodeIds = new ArrayList<>(ShipTrees.trimFreeAllocationsToLevel(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
             trimmedNodeIds.addAll(ShipTrees.trimPaidNodes(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
             if (!trimmedNodeIds.isEmpty()) {
-                Logger.getLogger(ShipTreeSync.class).info("[ExiledSector] Trimmed the nodes " + trimmedNodeIds + " from captured ship "
+                Logger.getLogger(ShipTreeSync.class).info(ExiledSector.LOG_PREFIX + "Trimmed the nodes " + trimmedNodeIds + " from captured ship "
                         + member.getId() + ", leaving a tree as large as its level.");
             }
             ShipSkillDataManager.put(member.getId(), npcTree);

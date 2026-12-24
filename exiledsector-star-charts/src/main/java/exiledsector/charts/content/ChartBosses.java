@@ -1,6 +1,7 @@
 package exiledsector.charts.content;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.ExiledSector;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.CsvRows;
@@ -24,8 +25,8 @@ import java.util.Set;
 
 public final class ChartBosses {
 
-    static final String PATH = "data/config/exiledSector/chart_bosses.csv";
-    static final String STATIONS_PATH = "data/config/exiledSector/chart_boss_stations.csv";
+    static final String PATH = ExiledSector.configPath("chart_bosses.csv");
+    static final String STATIONS_PATH = ExiledSector.configPath("chart_boss_stations.csv");
     static final String VARIANT_COLUMN = "variant";
     static final Definition BUILT_IN_FLEET = new Definition(ChartBossType.FLEET, 1f, ChartTiers.LOWEST_TIER, ChartTiers.HIGHEST_TIER, 1f);
     private static final Logger LOG = Logger.getLogger(ChartBosses.class);
@@ -81,7 +82,7 @@ public final class ChartBosses {
             if (Global.getSettings().doesVariantExist(station.variantId())) {
                 loaded.add(station);
             } else {
-                LOG.info("[ExiledSector] " + STATIONS_PATH + " skips " + station.variantId() + ", a variant the game has not loaded");
+                LOG.info(ExiledSector.LOG_PREFIX + STATIONS_PATH + " skips " + station.variantId() + ", a variant the game has not loaded");
             }
         }
         STATIONS.set(List.copyOf(loaded));

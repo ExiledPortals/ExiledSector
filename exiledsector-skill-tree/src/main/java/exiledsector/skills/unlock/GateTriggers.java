@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.ExiledSector;
 import exiledsector.loot.FleetFactions;
 import org.apache.log4j.Logger;
 
@@ -25,7 +26,7 @@ public final class GateTriggers {
         RelockedGates.reopen(sector, conditionType);
         if (flagMemory != null && flagKey != null && !flagMemory.getBoolean(flagKey)) {
             flagMemory.set(flagKey, true);
-            LOG.info("[ExiledSector] " + reason + ".");
+            LOG.info(ExiledSector.LOG_PREFIX + reason + ".");
         }
     }
 

@@ -1,6 +1,7 @@
 package exiledsector.charts.generation;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.data.CsvRows;
@@ -24,7 +25,7 @@ public final class ChartTiers {
     public static final int LOWEST_TIER = ItemTraits.LOWEST_TIER;
     public static final int HIGHEST_DROP_TIER = ItemTraits.HIGHEST_DROP_TIER;
     public static final int HIGHEST_TIER = ItemTraits.HIGHEST_TIER;
-    public static final String PATH = "data/config/exiledSector/star_chart_tiers.csv";
+    public static final String PATH = ExiledSector.configPath("star_chart_tiers.csv");
     static final String TIER_COLUMN = "tier";
     private static final Logger LOG = Logger.getLogger(ChartTiers.class);
     static final float MAX_COLONY_ITEM_CHANCE = 1f;
@@ -113,7 +114,7 @@ public final class ChartTiers {
             }
         }
         if (!missing.isEmpty()) {
-            LOG.warn("[ExiledSector] " + PATH + " has no row for tier(s) " + missing + "; those tiers use built-in values and have no colony item chance");
+            LOG.warn(ExiledSector.LOG_PREFIX + PATH + " has no row for tier(s) " + missing + "; those tiers use built-in values and have no colony item chance");
         }
     }
 

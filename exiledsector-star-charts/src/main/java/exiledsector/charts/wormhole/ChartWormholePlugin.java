@@ -1,5 +1,6 @@
 package exiledsector.charts.wormhole;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.campaign.CampaignEngineLayers;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.combat.ViewportAPI;
@@ -57,7 +58,7 @@ public class ChartWormholePlugin extends BaseCustomEntityPlugin {
         try {
             visual = ChartWormholeVisual.create(entity, newlyCreated);
         } catch (RuntimeException e) {
-            LOG.warn("[ExiledSector] The Star Chart wormhole sprites could not be loaded; the wormhole draws nothing", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "The Star Chart wormhole sprites could not be loaded; the wormhole draws nothing", e);
             visual = null;
         }
         visualMissing = visual == null;

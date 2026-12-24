@@ -3,6 +3,7 @@ package exiledsector.charts.anomaly.breach;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.charts.effect.TimedStrikePlugin;
 import exiledsector.compat.FirstFailureLog;
@@ -27,8 +28,8 @@ public class BreachLightningPlugin extends TimedStrikePlugin {
     }
 
     BreachLightningPlugin(Random random) {
-        super(FAILURES, "[ExiledSector] Checking for hyperspace lightning in a Spatial Breach failed; it is off for this battle",
-                "[ExiledSector] The Spatial Breach's hyperspace lightning failed; it is off for this battle");
+        super(FAILURES, ExiledSector.LOG_PREFIX + "Checking for hyperspace lightning in a Spatial Breach failed; it is off for this battle",
+                ExiledSector.LOG_PREFIX + "The Spatial Breach's hyperspace lightning failed; it is off for this battle");
         this.random = random;
     }
 

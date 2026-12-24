@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect;
 import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
 import com.fs.starfarer.api.combat.DeployedFleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
@@ -58,14 +59,14 @@ public final class DeploymentRecordPruner {
             try {
                 return lookup.findVirtual(candidate, ALL_EVER_DEPLOYED_GETTER, LIST_GETTER);
             } catch (ReflectiveOperationException | LinkageError | SecurityException e) {
-                LOG.debug("No reachable " + ALL_EVER_DEPLOYED_GETTER + "() on " + candidate.getName(), e);
+                LOG.debug(ExiledSector.LOG_PREFIX + "No reachable " + ALL_EVER_DEPLOYED_GETTER + "() on " + candidate.getName(), e);
             }
         }
         return null;
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        FAILURES.report("Can't tidy the fleet manager (" + reason + "); temporary fleet members spawned in combat will stay in memory until the battle ends",
+        FAILURES.report(ExiledSector.LOG_PREFIX + "Can't tidy the fleet manager (" + reason + "); temporary fleet members spawned in combat will stay in memory until the battle ends",
                 cause);
     }
 }

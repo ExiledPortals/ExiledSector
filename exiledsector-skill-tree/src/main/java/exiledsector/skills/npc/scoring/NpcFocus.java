@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.scoring;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvRows.WeightedEntry;
@@ -18,9 +19,9 @@ import java.util.Map;
 
 public final class NpcFocus {
 
-    public static final String FACTION_PATH = "data/config/exiledSector/npc_faction_focus.csv";
-    static final String SHIP_SYSTEM_PATH = "data/config/exiledSector/npc_ship_system_focus.csv";
-    public static final String PERSONALITY_PATH = "data/config/exiledSector/npc_personality_focus.csv";
+    public static final String FACTION_PATH = ExiledSector.configPath("npc_faction_focus.csv");
+    static final String SHIP_SYSTEM_PATH = ExiledSector.configPath("npc_ship_system_focus.csv");
+    public static final String PERSONALITY_PATH = ExiledSector.configPath("npc_personality_focus.csv");
     private static final String FACTION_COLUMN = "faction";
     private static final String SHIP_SYSTEM_COLUMN = "system";
     private static final String PERSONALITY_COLUMN = "personality";
@@ -81,7 +82,7 @@ public final class NpcFocus {
         for (WeightedEntry entry : CsvRows.weightedEntries(focusText, Float.NaN)) {
             float weight = entry.weight();
             if (!isFocusTag(entry.key()) || Float.isNaN(weight) || weight <= 0f) {
-                LOG.warn("Ignoring focus '" + entry.text() + "' for " + id + " in " + path
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring focus '" + entry.text() + "' for " + id + " in " + path
                         + ": expected tag:weight with a ship theme tag from " + ThemeTags.PATH + " or an NPC tag from " + NpcNodeTags.VOCABULARY
                         + " and a positive weight");
                 continue;

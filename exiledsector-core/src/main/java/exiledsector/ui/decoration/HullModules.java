@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.HullIds;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.skilleffect.render.SpriteCache;
@@ -113,7 +114,7 @@ final class HullModules {
             ShipVariantAPI moduleVariant = variant.getModuleVariant(slotId);
             return moduleVariant != null || variantId == null ? moduleVariant : Global.getSettings().getVariant(variantId);
         } catch (RuntimeException e) {
-            LOG.debug("No module variant " + variantId + " in slot " + slotId + " of " + variant.getHullVariantId() + ": " + e.getMessage());
+            LOG.debug(ExiledSector.LOG_PREFIX + "No module variant " + variantId + " in slot " + slotId + " of " + variant.getHullVariantId() + ": " + e.getMessage());
             return null;
         }
     }
@@ -138,7 +139,7 @@ final class HullModules {
         try {
             return Global.getSettings().getVariant(variantId);
         } catch (RuntimeException e) {
-            LOG.debug("No variant " + variantId + ": " + e.getMessage());
+            LOG.debug(ExiledSector.LOG_PREFIX + "No variant " + variantId + ": " + e.getMessage());
             return null;
         }
     }

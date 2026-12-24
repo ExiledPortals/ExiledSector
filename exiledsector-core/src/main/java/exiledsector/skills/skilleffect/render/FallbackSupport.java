@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect.render;
 
+import exiledsector.ExiledSector;
 import org.apache.log4j.Logger;
 
 public final class FallbackSupport {
@@ -19,7 +20,7 @@ public final class FallbackSupport {
             T result = supplier.get();
             return result != null ? result : fallback;
         } catch (Exception e) {
-            logger.error(context, e);
+            logger.error(ExiledSector.LOG_PREFIX + context, e);
             return fallback;
         }
     }

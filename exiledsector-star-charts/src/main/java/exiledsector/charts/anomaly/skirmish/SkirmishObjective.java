@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.CurrentDialog;
+import exiledsector.ExiledSector;
 import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
@@ -94,7 +95,7 @@ public final class SkirmishObjective {
             AtlasOfficer officer = state == null ? null : state.officer(officerRecordId);
             return SpoilsOfWar.of(run).extraLoot(sector, officer, run);
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Rolling the Spoils of War of Atlas officer " + officerRecordId + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling the Spoils of War of Atlas officer " + officerRecordId + " failed", e);
             return Loot.NONE;
         }
     }
@@ -106,7 +107,7 @@ public final class SkirmishObjective {
                 OfficerTurns.officerBeatenInOpenRun(AtlasRuntime.generator(sector), state, officerRecordId);
             }
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Taking the Atlas officer turn after a Faction Skirmish officer was beaten failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Taking the Atlas officer turn after a Faction Skirmish officer was beaten failed", e);
         }
     }
 

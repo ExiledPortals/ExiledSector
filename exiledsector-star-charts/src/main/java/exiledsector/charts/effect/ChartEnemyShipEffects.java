@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.StarChartsDomain;
 import exiledsector.charts.generation.ChartGenContext;
@@ -112,7 +113,7 @@ public final class ChartEnemyShipEffects implements ShipEffectSource {
                     statMults.put(stat, Float.parseFloat(fields[1]));
                 }
             } catch (RuntimeException e) {
-                LOG.warn("[ExiledSector] Skipping the unreadable chart enemy effect " + entry, e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Skipping the unreadable chart enemy effect " + entry, e);
             }
         }
         return statMults.isEmpty() ? Granted.NONE : new Granted(Map.copyOf(statMults), ChartEnemyDamageListener.of(statMults));

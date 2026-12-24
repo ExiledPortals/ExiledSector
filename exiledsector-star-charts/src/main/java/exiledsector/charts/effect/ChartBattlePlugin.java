@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.MutableStat.StatMod;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.mission.FleetSide;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
@@ -73,7 +74,7 @@ public class ChartBattlePlugin extends BaseEveryFrameCombatPlugin {
             refresh();
         } catch (RuntimeException | LinkageError e) {
             active = false;
-            FAILURES.report("[ExiledSector] Applying the Star Chart battle drawbacks failed; they are off for this battle", e);
+            FAILURES.report(ExiledSector.LOG_PREFIX + "Applying the Star Chart battle drawbacks failed; they are off for this battle", e);
         }
     }
 

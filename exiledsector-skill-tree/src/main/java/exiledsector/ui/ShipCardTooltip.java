@@ -5,6 +5,7 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
@@ -131,10 +132,10 @@ class ShipCardTooltip {
     }
 
     private static void logFailure(Throwable e) {
-        FAILURES.report("tooltip", "[ExiledSector] Couldn't reuse the vanilla ship tooltip; skill tree ship cards show none", e);
+        FAILURES.report("tooltip", ExiledSector.LOG_PREFIX + "Couldn't reuse the vanilla ship tooltip; skill tree ship cards show none", e);
     }
 
     private static void logShipNameFailure(Throwable e) {
-        FAILURES.report("ship name", "[ExiledSector] Couldn't add the ship name to the vanilla ship tooltip; skill tree ship cards show it without", e);
+        FAILURES.report("ship name", ExiledSector.LOG_PREFIX + "Couldn't add the ship name to the vanilla ship tooltip; skill tree ship cards show it without", e);
     }
 }

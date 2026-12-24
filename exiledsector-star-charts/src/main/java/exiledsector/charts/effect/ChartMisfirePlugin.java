@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
@@ -95,7 +96,7 @@ public class ChartMisfirePlugin extends BaseEveryFrameCombatPlugin {
         } catch (RuntimeException | LinkageError e) {
             misfiresPerWeaponSecond = 0f;
             endAll();
-            FAILURES.report("[ExiledSector] The Star Chart's weapon misfires failed; they are off for this battle", e);
+            FAILURES.report(ExiledSector.LOG_PREFIX + "The Star Chart's weapon misfires failed; they are off for this battle", e);
         }
     }
 

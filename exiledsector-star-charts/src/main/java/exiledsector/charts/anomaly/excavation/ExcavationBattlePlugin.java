@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.mission.FleetSide;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.run.ChartRuns;
@@ -40,7 +41,7 @@ public class ExcavationBattlePlugin extends BaseEveryFrameCombatPlugin {
             return;
         }
         if (!onCavernMap(engine)) {
-            LOG.warn("[ExiledSector] A shaft fight started without the cavern map; another battle plugin was used, so cruisers and capitals are held back here");
+            LOG.warn(ExiledSector.LOG_PREFIX + "A shaft fight started without the cavern map; another battle plugin was used, so cruisers and capitals are held back here");
         }
         ExcavationTuning tuning = liveTuning();
         maxShipSize = ExcavationRules.maxShipSize(tuning);

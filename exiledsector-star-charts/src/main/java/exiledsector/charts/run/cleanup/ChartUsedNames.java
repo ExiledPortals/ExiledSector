@@ -1,6 +1,7 @@
 package exiledsector.charts.run.cleanup;
 
 import com.fs.starfarer.api.impl.campaign.procgen.ProcgenUsedNames;
+import exiledsector.ExiledSector;
 import exiledsector.compat.PrivateField;
 import org.apache.log4j.Logger;
 
@@ -50,7 +51,7 @@ public final class ChartUsedNames {
         try {
             usedNames = ProcgenUsedNames.getUsed();
         } catch (RuntimeException e) {
-            LOG.debug("The used procgen name list could not be read this time", e);
+            LOG.debug(ExiledSector.LOG_PREFIX + "The used procgen name list could not be read this time", e);
             return null;
         }
         return NAMES.read(usedNames) instanceof Set<?> names ? names : null;

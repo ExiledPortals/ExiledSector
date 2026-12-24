@@ -1,5 +1,6 @@
 package exiledsector.items.unlocked;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import org.apache.log4j.Logger;
 
@@ -114,7 +115,7 @@ public final class UnlockedItemIndex {
             try {
                 fileText = storage.read(fileName(fileNumber));
             } catch (IOException e) {
-                LOG.error("[ExiledSector] Could not read the DRM-unlocked item index " + fileName(fileNumber), e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Could not read the DRM-unlocked item index " + fileName(fileNumber), e);
                 fileText = "";
             }
             for (Entry entry : parse(fileText, fileName(fileNumber))) {
@@ -135,7 +136,7 @@ public final class UnlockedItemIndex {
             String[] fields = line.split(FIELD_SEPARATOR);
             boolean tagged = fields.length == 3;
             if (fields.length < 2 || fields.length > 3 || Arrays.stream(fields).anyMatch(String::isBlank)) {
-                LOG.warn("[ExiledSector] Skipping a malformed line in " + fileName + ": " + line);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Skipping a malformed line in " + fileName + ": " + line);
                 continue;
             }
             entries.add(tagged ? new Entry(fields[0].trim(), fields[1].trim(), fields[2].trim()) : new Entry(UNTAGGED_FAMILY, fields[0].trim(), fields[1].trim()));

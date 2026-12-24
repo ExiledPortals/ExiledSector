@@ -1,5 +1,6 @@
 package exiledsector.ui.node;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -14,7 +15,7 @@ import java.util.Objects;
 
 final class RootCircuit {
 
-    static final String DATA_PATH = "data/config/exiledSector/root_circuit.json";
+    static final String DATA_PATH = ExiledSector.configPath("root_circuit.json");
     static final float SPARK_INTERVAL_SECONDS = 5f;
     static final float SPARK_SPEED_RADII_PER_SECOND = 1.2f;
     static final RootCircuit EMPTY = new RootCircuit(1f, List.of());
@@ -91,7 +92,7 @@ final class RootCircuit {
         try {
             return parse(Global.getSettings().loadJSON(DATA_PATH));
         } catch (IOException | JSONException | RuntimeException e) {
-            LOG.error("Couldn't load the root circuit from " + DATA_PATH + "; roots draw without it", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Couldn't load the root circuit from " + DATA_PATH + "; roots draw without it", e);
             return EMPTY;
         }
     }

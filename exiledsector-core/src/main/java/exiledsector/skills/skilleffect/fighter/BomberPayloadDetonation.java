@@ -23,6 +23,7 @@ import com.fs.starfarer.api.loading.ProjectileSpecAPI;
 import com.fs.starfarer.api.loading.ShotBehaviorSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.ExiledSector;
 import exiledsector.compat.CombatGlow;
 import exiledsector.skills.skilleffect.Chance;
 import exiledsector.skills.skilleffect.CombatQueries;
@@ -335,7 +336,7 @@ final class BomberPayloadDetonation implements AdvanceableListener {
             payloads = payloads(bomber);
             blowUp(engine, payloads, at);
         } catch (RuntimeException | LinkageError e) {
-            LOG.warn("[ExiledSector] Martyr's Payload could not blow up the payload of " + bomber.getId(), e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Martyr's Payload could not blow up the payload of " + bomber.getId(), e);
         }
         float visualRadius = MIN_BLAST_RADIUS;
         Color visualColor = DEFAULT_BLAST_COLOR;
@@ -398,7 +399,7 @@ final class BomberPayloadDetonation implements AdvanceableListener {
                 }
             }
         } catch (RuntimeException | LinkageError | JSONException e) {
-            LOG.warn("[ExiledSector] Martyr's Payload could not set off " + weapon.getId() + " on its own; folding it into the blast", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Martyr's Payload could not set off " + weapon.getId() + " on its own; folding it into the blast", e);
         }
         discard(engine, shot);
         return exploded;
@@ -417,7 +418,7 @@ final class BomberPayloadDetonation implements AdvanceableListener {
             try {
                 effect.onExplosion(explosion, missile);
             } catch (RuntimeException | LinkageError e) {
-                LOG.warn("[ExiledSector] Martyr's Payload proximity explosion effect failed for " + missile.getProjectileSpecId(), e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Martyr's Payload proximity explosion effect failed for " + missile.getProjectileSpecId(), e);
             }
         }
         return true;
@@ -429,7 +430,7 @@ final class BomberPayloadDetonation implements AdvanceableListener {
                 engine.removeEntity(shot);
             }
         } catch (RuntimeException | LinkageError e) {
-            LOG.warn("[ExiledSector] Martyr's Payload could not remove a spawned payload shot", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Martyr's Payload could not remove a spawned payload shot", e);
         }
     }
 

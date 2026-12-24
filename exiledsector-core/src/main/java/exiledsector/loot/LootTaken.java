@@ -1,6 +1,7 @@
 package exiledsector.loot;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
@@ -36,7 +37,7 @@ public final class LootTaken {
             try {
                 listener.reportLootTaken(playerCargo);
             } catch (RuntimeException e) {
-                LOG.error("[ExiledSector] " + listener.getClass().getSimpleName() + " failed after loot was taken", e);
+                LOG.error(ExiledSector.LOG_PREFIX + listener.getClass().getSimpleName() + " failed after loot was taken", e);
             }
         }
     }

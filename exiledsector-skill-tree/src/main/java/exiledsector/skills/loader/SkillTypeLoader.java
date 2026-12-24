@@ -2,6 +2,7 @@ package exiledsector.skills.loader;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.ExiledSector;
 import exiledsector.skills.HullModConflicts;
 import exiledsector.skills.HullSizeSkillEffect;
 import exiledsector.skills.IntegratedEffects;
@@ -45,7 +46,7 @@ public final class SkillTypeLoader {
             JSONArray declaredTypes = typesJson.optJSONArray("skillTypes");
             return new LoadedTypes(parseSkillTypes(typesJson, HullModConflicts.load()), declaredTypes == null ? 0 : declaredTypes.length());
         } catch (IOException | JSONException e) {
-            Logger.getLogger(SkillTypeLoader.class).error("Failed to load " + DATA_PATH, e);
+            Logger.getLogger(SkillTypeLoader.class).error(ExiledSector.LOG_PREFIX + "Failed to load " + DATA_PATH, e);
             return new LoadedTypes(new LinkedHashMap<>(), 0);
         }
     }
@@ -62,12 +63,12 @@ public final class SkillTypeLoader {
             try {
                 skillType = parseSkillType(typeArray.getJSONObject(i), hullModConflicts);
             } catch (JSONException | IllegalArgumentException e) {
-                Logger.getLogger(SkillTypeLoader.class).error("Skipping skill type " + TreeJson.entryLabel(typeArray, i)
+                Logger.getLogger(SkillTypeLoader.class).error(ExiledSector.LOG_PREFIX + "Skipping skill type " + TreeJson.entryLabel(typeArray, i)
                         + " in " + DATA_PATH + ": " + e.getMessage());
                 continue;
             }
             if (typesById.containsKey(skillType.getId())) {
-                Logger.getLogger(SkillTypeLoader.class).error("Duplicate skill type id \"" + skillType.getId()
+                Logger.getLogger(SkillTypeLoader.class).error(ExiledSector.LOG_PREFIX + "Duplicate skill type id \"" + skillType.getId()
                         + "\" in " + DATA_PATH + " - the earlier definition was overwritten.");
             }
             typesById.put(skillType.getId(), skillType);
@@ -142,7 +143,7 @@ public final class SkillTypeLoader {
         }
         SkillItemCost itemCost = new SkillItemCost(itemCostJson.getString("itemId"), (float) itemCostJson.getDouble("quantity"));
         if (!CostItems.exists(itemCost.itemId())) {
-            Logger.getLogger(SkillTypeLoader.class).info("Waiving the " + itemCost.itemId() + " item cost: no such commodity or special item in this game");
+            Logger.getLogger(SkillTypeLoader.class).info(ExiledSector.LOG_PREFIX + "Waiving the " + itemCost.itemId() + " item cost: no such commodity or special item in this game");
             return null;
         }
         return itemCost;
@@ -202,7 +203,7 @@ public final class SkillTypeLoader {
     }
 
     private static void logTypeError(String typeId, String problem) {
-        Logger.getLogger(SkillTypeLoader.class).error("Skill type \"" + typeId + "\" " + problem);
+        Logger.getLogger(SkillTypeLoader.class).error(ExiledSector.LOG_PREFIX + "Skill type \"" + typeId + "\" " + problem);
     }
 
     public static List<UnlockCondition> parseUnlockConditions(JSONArray conditionsArray) throws JSONException {

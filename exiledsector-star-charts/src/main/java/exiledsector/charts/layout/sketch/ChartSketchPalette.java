@@ -1,5 +1,6 @@
 package exiledsector.charts.layout.sketch;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.CategoryGenDataSpec;
@@ -116,7 +117,7 @@ public record ChartSketchPalette(List<StarKind> stars, Map<String, Float> catego
             }
             return new ChartSketchPalette(stars, categories, bodies, categoryParentMultipliers);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Reading the system generation tables for atlas previews failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Reading the system generation tables for atlas previews failed", e);
             return EMPTY;
         }
     }

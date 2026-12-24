@@ -1,5 +1,6 @@
 package exiledsector.items.name;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModJson;
 import exiledsector.items.ItemType;
 import org.apache.log4j.Logger;
@@ -8,7 +9,7 @@ import org.json.JSONObject;
 
 public final class StarChartNames {
 
-    static final String DATA_PATH = "data/config/exiledSector/star_chart_names.json";
+    static final String DATA_PATH = ExiledSector.configPath("star_chart_names.json");
     private static final Logger LOG = Logger.getLogger(StarChartNames.class);
 
     private StarChartNames() {

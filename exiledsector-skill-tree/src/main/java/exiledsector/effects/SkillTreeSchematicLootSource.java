@@ -1,6 +1,7 @@
 package exiledsector.effects;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.drop.SkillTreeSchematicDrops;
 import exiledsector.items.schematic.ShipSchematic;
 import exiledsector.loot.BattleLoot;
@@ -59,7 +60,7 @@ public final class SkillTreeSchematicLootSource implements LootSource {
                         drop.schematic()));
             }
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Rolling skill tree schematic battle drops failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling skill tree schematic battle drops failed", e);
         }
         return drops;
     }

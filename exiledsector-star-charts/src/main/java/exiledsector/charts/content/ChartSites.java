@@ -3,6 +3,7 @@ package exiledsector.charts.content;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
+import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.generation.ChartTiers;
@@ -85,7 +86,7 @@ public final class ChartSites {
                     ChartGenContext.orNone(context), ChartTiers.clamp(tier), lootRandom);
         } catch (RuntimeException | LinkageError e) {
             system.removeEntity(site);
-            LOG.error("[ExiledSector] Adding loot to a Star Chart " + poi.id() + " site failed; the site is left out", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Adding loot to a Star Chart " + poi.id() + " site failed; the site is left out", e);
             return null;
         }
         return site;

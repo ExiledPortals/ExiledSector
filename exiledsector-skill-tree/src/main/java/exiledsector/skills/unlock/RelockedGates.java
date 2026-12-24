@@ -1,5 +1,6 @@
 package exiledsector.skills.unlock;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import org.apache.log4j.Logger;
 
@@ -57,7 +58,7 @@ public final class RelockedGates {
         if (relocked.isEmpty()) {
             sector.getPersistentData().remove(PERSISTENT_KEY);
         }
-        LOG.info("[ExiledSector] Reopened the relocked " + conditionType + " gate");
+        LOG.info(ExiledSector.LOG_PREFIX + "Reopened the relocked " + conditionType + " gate");
         return true;
     }
 

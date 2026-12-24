@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.Seeds;
 import exiledsector.charts.anomaly.CircularAnomalyTerrain;
@@ -121,7 +122,7 @@ public class AnomalousDebrisTerrainPlugin extends CircularAnomalyTerrain {
             }
         } catch (RuntimeException | LinkageError e) {
             revealed = true;
-            LOG.error("[ExiledSector] Anomalous Debris in Star Chart run " + runId + " could not reveal its fleet", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Anomalous Debris in Star Chart run " + runId + " could not reveal its fleet", e);
         }
     }
 

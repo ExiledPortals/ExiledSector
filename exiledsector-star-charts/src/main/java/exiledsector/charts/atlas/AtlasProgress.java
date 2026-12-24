@@ -1,6 +1,7 @@
 package exiledsector.charts.atlas;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.officer.OfficerFleets;
 import exiledsector.charts.officer.turn.OfficerTurns;
@@ -40,7 +41,7 @@ public final class AtlasProgress {
             }
             AtlasReach.refreshReveal(generator, state);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Recording the completed atlas system for run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Recording the completed atlas system for run " + run.runId() + " failed", e);
         }
     }
 
@@ -48,12 +49,12 @@ public final class AtlasProgress {
         try {
             ItemUnlock.recordChartCleared(sector, run.tier());
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Recording the cleared Star Chart tier for run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Recording the cleared Star Chart tier for run " + run.runId() + " failed", e);
         }
         try {
             GatewayUpgradeRewards.completed(sector, run.tier());
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Granting the Wormhole Gateway upgrade for run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Granting the Wormhole Gateway upgrade for run " + run.runId() + " failed", e);
         }
     }
 
@@ -65,7 +66,7 @@ public final class AtlasProgress {
         try {
             OfficerTurns.bossKilled(generator, state, beatenOfficerId);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Taking the Atlas officer turn for run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Taking the Atlas officer turn for run " + run.runId() + " failed", e);
         }
     }
 
@@ -115,7 +116,7 @@ public final class AtlasProgress {
             AtlasReach.refreshReveal(AtlasRuntime.generatorFor(sector, run), state);
             return true;
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Revealing the atlas lanes around run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Revealing the atlas lanes around run " + run.runId() + " failed", e);
             return false;
         }
     }
@@ -140,7 +141,7 @@ public final class AtlasProgress {
                 OfficerTurns.handOverCommission(generator, state, AtlasReach.visible(generator, state), context);
             }
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Handing over the commission faction's Atlas territories after run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Handing over the commission faction's Atlas territories after run " + run.runId() + " failed", e);
         }
     }
 

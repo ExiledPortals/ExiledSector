@@ -3,6 +3,7 @@ package exiledsector.skills.npc.weapon;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import org.apache.log4j.Logger;
 
@@ -57,7 +58,7 @@ final class NpcWeaponProfiler {
         try {
             return measure(spec, overrideByWeaponId, fighterOnlyWeaponIds);
         } catch (RuntimeException e) {
-            LOG.warn("Skipping the role profile of weapon " + (spec == null ? null : spec.getWeaponId()) + ": its spec could not be read", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Skipping the role profile of weapon " + (spec == null ? null : spec.getWeaponId()) + ": its spec could not be read", e);
             return null;
         }
     }

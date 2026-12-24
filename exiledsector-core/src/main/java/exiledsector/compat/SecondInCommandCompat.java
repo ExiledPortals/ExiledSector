@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.PlayerFleet;
 import org.apache.log4j.Level;
@@ -92,7 +93,7 @@ public final class SecondInCommandCompat {
                 }
             });
         } catch (IOException | JSONException | RuntimeException e) {
-            LOG.error("Failed to load Second-in-Command skill names from " + SKILLS_CSV, e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Failed to load Second-in-Command skill names from " + SKILLS_CSV, e);
         }
         return Map.copyOf(names);
     }

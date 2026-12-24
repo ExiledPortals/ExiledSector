@@ -1,5 +1,6 @@
 package exiledsector.compat;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.ModSpecAPI;
@@ -13,7 +14,6 @@ import java.util.function.Function;
 public final class CompatChecks {
 
     private static final Logger LOG = Logger.getLogger(CompatChecks.class);
-    private static final String PREFIX = "[ExiledSector] ";
     private static final String UNKNOWN_VERSION = "(unknown version)";
     static final List<ApiMember> ENGINE_MEMBERS = List.of(
             ApiMember.instanceMethod("com.fs.starfarer.combat.CombatFleetManager", "getAllEverDeployed", "java.util.List"));
@@ -56,9 +56,9 @@ public final class CompatChecks {
     static List<Finding> checkEngine(List<ApiMember> engineMembers, ClassLoader loader) {
         List<ApiMember> missing = ApiMember.missingFrom(engineMembers, loader);
         if (missing.isEmpty()) {
-            return List.of(new Finding(Level.INFO, PREFIX + "Starsector still provides the engine methods Exiled Sector relies on."));
+            return List.of(new Finding(Level.INFO, ExiledSector.LOG_PREFIX + "Starsector still provides the engine methods Exiled Sector relies on."));
         }
-        return missing.stream().map(member -> new Finding(Level.WARN, PREFIX + "This Starsector version no longer provides "
+        return missing.stream().map(member -> new Finding(Level.WARN, ExiledSector.LOG_PREFIX + "This Starsector version no longer provides "
                 + member.displayName() + ", so Coalition Flight Doctrine's copy fighters will keep their temporary wings in memory until each battle ends."))
                 .toList();
     }
@@ -70,20 +70,20 @@ public final class CompatChecks {
             if (installedModVersion != null) break;
         }
         if (installedModVersion == null) {
-            return List.of(new Finding(Level.INFO, PREFIX + target.displayName() + " isn't installed, so its compatibility code stays idle."));
+            return List.of(new Finding(Level.INFO, ExiledSector.LOG_PREFIX + target.displayName() + " isn't installed, so its compatibility code stays idle."));
         }
         List<Finding> findings = new ArrayList<>();
         if (!target.testedVersions().contains(installedModVersion)) {
-            findings.add(new Finding(Level.WARN, PREFIX + target.displayName() + " " + installedModVersion + " is installed, but Exiled Sector's "
+            findings.add(new Finding(Level.WARN, ExiledSector.LOG_PREFIX + target.displayName() + " " + installedModVersion + " is installed, but Exiled Sector's "
                     + "compatibility was last checked against " + String.join(" and ", target.testedVersions())
                     + ". If " + target.displayName() + " features stop working with Exiled Sector, start here."));
         }
         for (String missingFeature : missingFeatures(target)) {
-            findings.add(new Finding(Level.WARN, PREFIX + target.displayName() + " " + installedModVersion + " no longer provides " + missingFeature
+            findings.add(new Finding(Level.WARN, ExiledSector.LOG_PREFIX + target.displayName() + " " + installedModVersion + " no longer provides " + missingFeature
                     + ", so the compatibility that relies on it won't work."));
         }
         if (findings.isEmpty()) {
-            findings.add(new Finding(Level.INFO, PREFIX + target.displayName() + " " + installedModVersion + " matches the version Exiled Sector "
+            findings.add(new Finding(Level.INFO, ExiledSector.LOG_PREFIX + target.displayName() + " " + installedModVersion + " matches the version Exiled Sector "
                     + "was tested against, and everything Exiled Sector uses from it is present."));
         }
         return findings;

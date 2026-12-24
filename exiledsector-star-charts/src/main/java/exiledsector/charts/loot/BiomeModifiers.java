@@ -2,6 +2,7 @@ package exiledsector.charts.loot;
 
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.Seeds;
 import exiledsector.charts.atlas.AtlasRuntime;
@@ -38,7 +39,7 @@ import java.util.Set;
 
 public final class BiomeModifiers {
 
-    public static final String PATH = "data/config/exiledSector/biome_modifiers.csv";
+    public static final String PATH = ExiledSector.configPath("biome_modifiers.csv");
     public static final String ID_COLUMN = "modifier";
     public static final String OWNER_PREFIX = "biome:";
     public static final String HEADER_KEY_PREFIX = "chart.biomeModifier.header.";
@@ -68,7 +69,7 @@ public final class BiomeModifiers {
     public static void register(JSONArray rows) throws JSONException {
         unregisterAll();
         BIOMES.register(rows);
-        LOG.info("[ExiledSector] " + BIOMES.get().weightsByModifier().size() + " biome modifier(s) loaded for " + BIOMES.get().biomeIds().size() + " biome(s)");
+        LOG.info(ExiledSector.LOG_PREFIX + BIOMES.get().weightsByModifier().size() + " biome modifier(s) loaded for " + BIOMES.get().biomeIds().size() + " biome(s)");
     }
 
     private static Biomes parseTable(CsvRows csv, JSONArray rows) throws JSONException {

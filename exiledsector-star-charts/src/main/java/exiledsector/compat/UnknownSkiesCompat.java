@@ -3,6 +3,7 @@ package exiledsector.compat;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarAge;
+import exiledsector.ExiledSector;
 import exiledsector.ModSettings;
 import org.apache.log4j.Logger;
 import org.magiclib.util.MagicSettings;
@@ -60,7 +61,7 @@ public final class UnknownSkiesCompat {
             try {
                 cached = Map.copyOf(MagicSettings.getStringMap(SETTINGS_ID, "backgrounds"));
             } catch (RuntimeException | LinkageError e) {
-                LOG.warn("[ExiledSector] Reading Unknown Skies backgrounds failed; Star Chart systems use their own", e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Reading Unknown Skies backgrounds failed; Star Chart systems use their own", e);
                 cached = Map.of();
             }
             backgroundAges = cached;

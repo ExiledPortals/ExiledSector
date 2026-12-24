@@ -2,6 +2,7 @@ package exiledsector.compat;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.ModSettings;
 import exiledsector.data.CsvRows;
@@ -16,7 +17,7 @@ public final class SalvageSiteCompat {
 
     public static final String DROPS_FIELD_ID = "exiledSector_socketableOtherModDrops";
     public static final boolean DEFAULT_DROPS = true;
-    static final String FOLDER = "data/config/exiledSector/compat/salvage/";
+    static final String FOLDER = ExiledSector.configPath("compat/salvage/");
 
     public record Source(String modName, String modId, List<String> testedVersions) {
 

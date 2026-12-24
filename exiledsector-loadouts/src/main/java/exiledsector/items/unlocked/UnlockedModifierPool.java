@@ -1,5 +1,6 @@
 package exiledsector.items.unlocked;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.items.ItemDataIntegrity;
@@ -116,7 +117,7 @@ public final class UnlockedModifierPool<S> {
                 return weight;
             }
         } catch (NumberFormatException e) {
-            LOG.debug("Weight \"" + weightText + "\" of " + modifierId + " is not a number", e);
+            LOG.debug(ExiledSector.LOG_PREFIX + "Weight \"" + weightText + "\" of " + modifierId + " is not a number", e);
         }
         throw new IllegalArgumentException(modifierId + " needs a positive " + WEIGHT_COLUMN + ", not \"" + weightText + "\"");
     }

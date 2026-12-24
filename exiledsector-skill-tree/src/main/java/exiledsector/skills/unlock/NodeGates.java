@@ -1,6 +1,7 @@
 package exiledsector.skills.unlock;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.ExiledSector;
 import exiledsector.data.EnumKeys;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
@@ -20,7 +21,7 @@ import java.util.function.Predicate;
 
 public final class NodeGates {
 
-    public static final String DATA_PATH = "data/config/exiledSector/node_gates.json";
+    public static final String DATA_PATH = ExiledSector.configPath("node_gates.json");
     static final String ANCHORS_FIELD = "anchors";
     static final String REWARD_ANCHOR_FIELD = "rewardAnchor";
     static final String CONCEALED_FIELD = "concealed";
@@ -42,7 +43,7 @@ public final class NodeGates {
             }
             AnchorRule rule = EnumKeys.byId(values(), anchorRule -> anchorRule.id, ruleId);
             if (rule == null) {
-                LOG.error("Unknown " + ANCHORS_FIELD + " rule '" + ruleId + "' on " + gateTag + " in " + DATA_PATH + "; withholding its anchors");
+                LOG.error(ExiledSector.LOG_PREFIX + "Unknown " + ANCHORS_FIELD + " rule '" + ruleId + "' on " + gateTag + " in " + DATA_PATH + "; withholding its anchors");
                 return WITHHELD;
             }
             return rule;
@@ -63,7 +64,7 @@ public final class NodeGates {
         try {
             register(Global.getSettings().loadJSON(DATA_PATH));
         } catch (IOException | JSONException | RuntimeException e) {
-            LOG.error("Couldn't load node gates from " + DATA_PATH + "; gated nodes stay open", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Couldn't load node gates from " + DATA_PATH + "; gated nodes stay open", e);
             GATES_BY_TAG.set(Map.of());
         }
     }
@@ -79,7 +80,7 @@ public final class NodeGates {
                         AnchorRule.parse(gateTag, gateJson.optString(ANCHORS_FIELD, "")), gateJson.optBoolean(REWARD_ANCHOR_FIELD, false),
                         gateJson.optBoolean(CONCEALED_FIELD, false)));
             } catch (JSONException | RuntimeException e) {
-                LOG.error("Skipping malformed gate " + gateTag + " in " + DATA_PATH + "; its nodes stay open", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Skipping malformed gate " + gateTag + " in " + DATA_PATH + "; its nodes stay open", e);
             }
         }
         GATES_BY_TAG.set(Collections.unmodifiableMap(gatesByTag));

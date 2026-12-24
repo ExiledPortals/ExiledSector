@@ -2,6 +2,7 @@ package exiledsector.charts.atlas;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.anomaly.AtlasRule;
 import exiledsector.charts.anomaly.ChartAnomalies;
@@ -38,13 +39,13 @@ import java.util.Set;
 
 public final class AtlasData {
 
-    static final String REGIONS_PATH = "data/config/exiledSector/atlas_regions.csv";
-    static final String LAYOUTS_PATH = "data/config/exiledSector/atlas_layouts.csv";
-    static final String ANOMALY_CHANCES_PATH = "data/config/exiledSector/atlas_anomaly_chances.csv";
-    static final String SPECIALS_PATH = "data/config/exiledSector/atlas_specials.csv";
-    static final String NODE_EFFECTS_PATH = "data/config/exiledSector/atlas_node_effects.csv";
-    static final String DECORATIONS_PATH = "data/config/exiledSector/atlas_decorations.csv";
-    static final String ABYSS_PALETTES_PATH = "data/config/exiledSector/atlas_abyss_palettes.csv";
+    static final String REGIONS_PATH = ExiledSector.configPath("atlas_regions.csv");
+    static final String LAYOUTS_PATH = ExiledSector.configPath("atlas_layouts.csv");
+    static final String ANOMALY_CHANCES_PATH = ExiledSector.configPath("atlas_anomaly_chances.csv");
+    static final String SPECIALS_PATH = ExiledSector.configPath("atlas_specials.csv");
+    static final String NODE_EFFECTS_PATH = ExiledSector.configPath("atlas_node_effects.csv");
+    static final String DECORATIONS_PATH = ExiledSector.configPath("atlas_decorations.csv");
+    static final String ABYSS_PALETTES_PATH = ExiledSector.configPath("atlas_abyss_palettes.csv");
     static final String ID_COLUMN = "id";
     static final String VOID_MARKER = "void";
     static final String ANOMALY_MARKER = "anomaly";
@@ -85,7 +86,7 @@ public final class AtlasData {
         SPECIALS.load();
         NODE_EFFECTS.load();
         AtlasRuntime.invalidate();
-        LOG.info("[ExiledSector] The atlas has " + REGIONS.get().regions().size() + " region(s), " + LAYOUTS.get().weights().size() + " layout(s) and "
+        LOG.info(ExiledSector.LOG_PREFIX + "The atlas has " + REGIONS.get().regions().size() + " region(s), " + LAYOUTS.get().weights().size() + " layout(s) and "
                 + SPECIALS.get().size() + " special site(s)");
     }
 

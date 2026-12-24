@@ -2,6 +2,7 @@ package exiledsector.charts.anomaly.breach;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.ExiledSector;
 import exiledsector.Seeds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
@@ -78,13 +79,13 @@ public final class SpatialBreachSectorBreaches implements SectorAnomaly {
             for (StarSystemAPI candidate : replacementCandidates(sector.getStarSystems())) {
                 Random random = Seeds.forSector(sector, candidate.getId() + REPLACEMENT_SEED_SUFFIX);
                 if (SectorSites.place(candidate, anomalyId(), random.nextLong(), breachPlacer)) {
-                    LOG.info("[ExiledSector] A Spatial Breach collapsed in " + collapsedIn.getId() + " and formed again in " + candidate.getId());
+                    LOG.info(ExiledSector.LOG_PREFIX + "A Spatial Breach collapsed in " + collapsedIn.getId() + " and formed again in " + candidate.getId());
                     return;
                 }
             }
-            LOG.info("[ExiledSector] A Spatial Breach collapsed in " + collapsedIn.getId() + " and no unentered system was left for another");
+            LOG.info(ExiledSector.LOG_PREFIX + "A Spatial Breach collapsed in " + collapsedIn.getId() + " and no unentered system was left for another");
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Placing a new Spatial Breach after one collapsed in " + collapsedIn.getId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Placing a new Spatial Breach after one collapsed in " + collapsedIn.getId() + " failed", e);
         }
     }
 }

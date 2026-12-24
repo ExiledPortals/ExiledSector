@@ -2,6 +2,7 @@ package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import org.apache.log4j.Logger;
@@ -27,10 +28,10 @@ public final class UniqueSourceCheck {
                 knownFactionIds.add(factionSpec.getId());
             }
             for (String warning : unreachableSources(ItemDefinitions.all(), knownFactionIds, SalvageSiteDrops::hasUniqueRoll)) {
-                LOG.warn(warning);
+                LOG.warn(ExiledSector.LOG_PREFIX + warning);
             }
         } catch (RuntimeException e) {
-            LOG.warn("Could not check where the unique items drop", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not check where the unique items drop", e);
         }
     }
 

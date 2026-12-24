@@ -19,6 +19,7 @@ import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.ModSounds;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.Countdown;
@@ -83,7 +84,7 @@ final class PhaseAfterimage extends BaseEveryFrameCombatPlugin {
         temporaryMember.setAlly(ownerShip.isAlly() || ownerShip.getOwner() == Misc.OWNER_PLAYER);
         temporaryMember.getRepairTracker().setCR(AFTERIMAGE_READINESS);
         ShipAPI afterimage = TemporaryCombatSpawn.spawnQuietly(fleetManager, temporaryMember, ownerShip.getLocation(), ownerShip.getFacing(),
-                (error, settledShip) -> LOG.warn("The afterimage of " + ownerShip.getHullSpec().getHullId() + " threw while settling in after spawning"
+                (error, settledShip) -> LOG.warn(ExiledSector.LOG_PREFIX + "The afterimage of " + ownerShip.getHullSpec().getHullId() + " threw while settling in after spawning"
                         + (settledShip == null ? "; Phantom Wake leaves none" : "; Phantom Wake keeps it"), error));
         if (afterimage == null) {
             return null;

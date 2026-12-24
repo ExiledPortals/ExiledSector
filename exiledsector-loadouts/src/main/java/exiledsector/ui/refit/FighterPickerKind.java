@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.RefitFiltersCompat;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
@@ -18,7 +19,7 @@ final class FighterPickerKind extends PickerKind<UnlockedLpc> {
     static final FighterPickerKind INSTANCE = new FighterPickerKind();
 
     private static final InjectionGuard GUARD = new InjectionGuard(FighterPickerKind.class,
-            "[ExiledSector] The fighter picker's DRM-unlocked list is off until the game restarts; fitted unlocked LPCs keep working");
+            ExiledSector.LOG_PREFIX + "The fighter picker's DRM-unlocked list is off until the game restarts; fitted unlocked LPCs keep working");
 
     private FighterPickerKind() {
         super(UnlockedLpcFitting.INSTANCE, RefitFiltersCompat.FIGHTER_PICKER_CLASS);

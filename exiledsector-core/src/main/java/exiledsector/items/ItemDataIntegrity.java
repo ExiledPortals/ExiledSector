@@ -1,5 +1,6 @@
 package exiledsector.items;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.domain.DomainContributions;
@@ -100,13 +101,13 @@ public final class ItemDataIntegrity {
             }
             for (Violation violation : violations) {
                 if (violation.severity() == Severity.ERROR) {
-                    LOG.error(violation);
+                    LOG.error(ExiledSector.LOG_PREFIX + violation);
                 } else {
-                    LOG.warn(violation);
+                    LOG.warn(ExiledSector.LOG_PREFIX + violation);
                 }
             }
         } catch (IOException | JSONException e) {
-            LOG.error("Could not check the item data", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Could not check the item data", e);
         }
     }
 

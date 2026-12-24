@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -45,7 +46,7 @@ public final class LearnedPhantomConflicts {
         try {
             contents = STORAGE.read();
         } catch (IOException e) {
-            LOG.warn("[ExiledSector] Could not read learned hull mod conflicts from " + COMMON_FILE, e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not read learned hull mod conflicts from " + COMMON_FILE, e);
             return;
         }
         if (contents == null || contents.isBlank()) {
@@ -62,7 +63,7 @@ public final class LearnedPhantomConflicts {
                 }
             }
         } catch (JSONException e) {
-            LOG.warn("[ExiledSector] Ignoring unreadable learned hull mod conflicts in " + COMMON_FILE, e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring unreadable learned hull mod conflicts in " + COMMON_FILE, e);
             CONFLICT_KEYS_BY_PHANTOM.clear();
         }
     }
@@ -99,7 +100,7 @@ public final class LearnedPhantomConflicts {
         if (!CONFLICT_KEYS_BY_PHANTOM.computeIfAbsent(phantomHullModId, id -> new LinkedHashSet<>()).add(key)) {
             return false;
         }
-        LOG.info("[ExiledSector] Learned that " + key + " removes the skill tree's " + phantomHullModId + "; nodes that place it are now"
+        LOG.info(ExiledSector.LOG_PREFIX + "Learned that " + key + " removes the skill tree's " + phantomHullModId + "; nodes that place it are now"
                 + " refused there.");
         save();
         return true;
@@ -113,7 +114,7 @@ public final class LearnedPhantomConflicts {
             }
             STORAGE.write(root.toString(2));
         } catch (IOException | JSONException e) {
-            LOG.warn("[ExiledSector] Could not save learned hull mod conflicts to " + COMMON_FILE, e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not save learned hull mod conflicts to " + COMMON_FILE, e);
         }
     }
 

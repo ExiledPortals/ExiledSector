@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.weapon;
 
+import exiledsector.ExiledSector;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.skills.npc.role.NpcRole;
@@ -16,7 +17,7 @@ import java.util.Set;
 
 public final class NpcJobs {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_jobs.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_jobs.csv");
     public static final String JOB_COLUMN = "job";
     public static final float PHASE_BURST_WANT = 0.8f;
     private static final Logger LOG = Logger.getLogger(NpcJobs.class);
@@ -36,7 +37,7 @@ public final class NpcJobs {
         CsvRows.forEachIdRow(rows, JOB_COLUMN, (jobId, row) -> {
             NpcRoleProfile wanted = new NpcRoleProfile(NpcAxisColumns.scores(row, jobId, DATA_PATH, LOG));
             if (wanted.isEmpty()) {
-                LOG.warn("Ignoring job " + jobId + " in " + DATA_PATH + ": it wants none of the axes " + NpcWeaponAxis.ids());
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring job " + jobId + " in " + DATA_PATH + ": it wants none of the axes " + NpcWeaponAxis.ids());
                 return;
             }
             wantedByJob.put(jobId, wanted);

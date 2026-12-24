@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
+import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
@@ -43,7 +44,7 @@ public final class SectorSites {
             placer.accept(site);
         } catch (RuntimeException | LinkageError e) {
             site.rollBack();
-            LOG.info("[ExiledSector] The " + anomalyId + " anomaly found no room in " + system.getId() + ": " + e.getMessage());
+            LOG.info(ExiledSector.LOG_PREFIX + "The " + anomalyId + " anomaly found no room in " + system.getId() + ": " + e.getMessage());
             return false;
         }
         if (site.placed().isEmpty() && !site.hasStagedStates()) {

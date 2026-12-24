@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
+import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.content.ChartFleetOrders;
@@ -27,7 +28,7 @@ final class BossVengeance {
             StarSystemAPI system = run.system(sector);
             begin(system, run.runId(), bossAt(system, fallenFleet, sector.getPlayerFleet()));
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Rallying the Star Chart fleets to avenge the boss of run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rallying the Star Chart fleets to avenge the boss of run " + run.runId() + " failed", e);
         }
     }
 

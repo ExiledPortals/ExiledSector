@@ -1,5 +1,6 @@
 package exiledsector.compat;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
@@ -68,6 +69,6 @@ public record CompatTarget(String displayName, List<String> modIds, List<String>
 
     public static void raiseSectorFlag(SectorAPI sector, String flag, Logger log, String logLine) {
         sector.getMemoryWithoutUpdate().set(flag, true);
-        log.info("[ExiledSector] " + logLine + ".");
+        log.info(ExiledSector.LOG_PREFIX + logLine + ".");
     }
 }

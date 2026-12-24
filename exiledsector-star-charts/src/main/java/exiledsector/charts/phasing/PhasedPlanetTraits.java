@@ -1,6 +1,7 @@
 package exiledsector.charts.phasing;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -22,7 +23,7 @@ import java.util.function.Predicate;
 public final class PhasedPlanetTraits {
 
     public static final String PHASE_DISPLACED_CONDITION_ID = "exiledSector_phase_displaced";
-    public static final String PATH = "data/config/exiledSector/phased_planet_traits.csv";
+    public static final String PATH = ExiledSector.configPath("phased_planet_traits.csv");
     static final String ID_COLUMN = "id";
     static final int FIRST_MIDDLE_TIER = 6;
     static final int FIRST_HIGH_TIER = 11;
@@ -40,7 +41,7 @@ public final class PhasedPlanetTraits {
 
     static List<String> register(JSONArray rows, Predicate<String> knownCondition) throws JSONException {
         List<String> problems = TRAITS.register(rows, (csv, traitRows) -> parseTable(csv, traitRows, knownCondition));
-        LOG.info("[ExiledSector] Phased planets can roll " + TRAITS.get().size() + " trait(s)");
+        LOG.info(ExiledSector.LOG_PREFIX + "Phased planets can roll " + TRAITS.get().size() + " trait(s)");
         return problems;
     }
 

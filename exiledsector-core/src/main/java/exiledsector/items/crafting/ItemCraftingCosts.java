@@ -40,7 +40,7 @@ public final class ItemCraftingCosts {
             try {
                 loaded.put(itemId, Math.max(0, Integer.parseInt(costText)));
             } catch (NumberFormatException e) {
-                LOG.error("Skipping the crafting cost for " + itemId + ": " + e.getMessage());
+                LOG.error(ExiledSector.LOG_PREFIX + "Skipping the crafting cost for " + itemId + ": " + e.getMessage());
             }
         });
         return Map.copyOf(loaded);

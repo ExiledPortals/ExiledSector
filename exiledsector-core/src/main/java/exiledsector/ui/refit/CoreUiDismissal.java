@@ -1,5 +1,6 @@
 package exiledsector.ui.refit;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import org.apache.log4j.Logger;
 
@@ -25,7 +26,7 @@ public final class CoreUiDismissal {
         try {
             return dismissCore(UiReflection.coreUI(campaignUI));
         } catch (Throwable e) {
-            LOG.warn("[ExiledSector] Could not close the refit screen after opening a Star Chart wormhole; close it by hand", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not close the refit screen after opening a Star Chart wormhole; close it by hand", e);
             return false;
         }
     }

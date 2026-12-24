@@ -1,6 +1,7 @@
 package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.compat.SalvageSiteCompat;
 import exiledsector.data.CsvRows;
@@ -34,7 +35,7 @@ import java.util.function.Predicate;
 
 public final class SalvageSiteDrops {
 
-    static final String DATA_PATH = "data/config/exiledSector/item_salvage.csv";
+    static final String DATA_PATH = ExiledSector.configPath("item_salvage.csv");
     public static final String TECH_MINING_FIRST_FIND = "techmining_first_find";
     public static final String TECH_MINING_MONTHLY = "techmining_monthly";
     static final int MIN_FEEDSTOCK_PER_FIND = 1;
@@ -68,7 +69,7 @@ public final class SalvageSiteDrops {
             try {
                 registerOtherMod(SalvageSiteCompat.rows(source));
             } catch (IOException | JSONException | RuntimeException e) {
-                LOG.error("Failed to load " + source.file(), e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Failed to load " + source.file(), e);
             }
         }
     }
@@ -98,7 +99,7 @@ public final class SalvageSiteDrops {
                 loaded.put(siteId, new Rule(List.copyOf(chances), chanceIn(row, SECTION_ITEM_UNIQUE_CHANCE_COLUMN),
                         chanceIn(row, SUBROUTINE_UNIQUE_CHANCE_COLUMN), feedstockMin, feedstockMax, otherMod));
             } catch (NumberFormatException e) {
-                LOG.error("Skipping the salvage drop row for site " + siteId + ": " + e.getMessage());
+                LOG.error(ExiledSector.LOG_PREFIX + "Skipping the salvage drop row for site " + siteId + ": " + e.getMessage());
             }
         });
         return loaded;

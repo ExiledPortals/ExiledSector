@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
@@ -36,6 +37,6 @@ public final class HullSpecCopies {
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        FAILURES.report("Ship hulls can't be copied (" + reason + "); weapon slots and ship systems stay as the hull has them", cause);
+        FAILURES.report(ExiledSector.LOG_PREFIX + "Ship hulls can't be copied (" + reason + "); weapon slots and ship systems stay as the hull has them", cause);
     }
 }

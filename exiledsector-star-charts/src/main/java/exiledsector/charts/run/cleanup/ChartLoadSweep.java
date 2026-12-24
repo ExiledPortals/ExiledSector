@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.effect.ChartPlayerModifiers;
 import exiledsector.compat.Guarded;
@@ -85,7 +86,7 @@ public final class ChartLoadSweep {
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         boolean playerInside = system != null && playerFleet != null && playerFleet.getContainingLocation() == system;
         if (system == null) {
-            LOG.warn("[ExiledSector] Star Chart run " + run.runId() + " lost its system; closing it");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Star Chart run " + run.runId() + " lost its system; closing it");
             run.beginClosing();
             ChartRunCloser.close(sector, run);
             return;
@@ -93,7 +94,7 @@ public final class ChartLoadSweep {
         if (playerInside) {
             run.resumeInside();
         } else if (run.runState() == ChartRunState.OPEN && sector.getEntityById(run.outerWormholeId()) == null) {
-            LOG.warn("[ExiledSector] Star Chart run " + run.runId() + " lost its outer wormhole; closing it");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Star Chart run " + run.runId() + " lost its outer wormhole; closing it");
             run.collapseOuter();
         }
     }
@@ -111,7 +112,7 @@ public final class ChartLoadSweep {
             ChartLayoutGenerator.dropHiddenNebulaStar(system);
             switch (decision) {
                 case PURGE -> {
-                    LOG.info("[ExiledSector] Purging Star Chart system " + system.getOptionalUniqueId() + " with no live run");
+                    LOG.info(ExiledSector.LOG_PREFIX + "Purging Star Chart system " + system.getOptionalUniqueId() + " with no live run");
                     if (run != null && run.runId().equals(runId)) {
                         ChartRunCloser.close(sector, run);
                     } else {
@@ -129,7 +130,7 @@ public final class ChartLoadSweep {
                     }
                 }
                 case LEAVE_FOR_NOW -> {
-                    LOG.warn("[ExiledSector] The player is inside Star Chart system " + system.getOptionalUniqueId()
+                    LOG.warn(ExiledSector.LOG_PREFIX + "The player is inside Star Chart system " + system.getOptionalUniqueId()
                             + " while another run is open; leaving it until they leave");
                     leftForNowSystemId = system.getOptionalUniqueId();
                 }
@@ -151,12 +152,12 @@ public final class ChartLoadSweep {
             }
             leftForNowSystemId = null;
             if (system != null) {
-                LOG.info("[ExiledSector] The player left orphan Star Chart system " + systemId + "; purging it");
+                LOG.info(ExiledSector.LOG_PREFIX + "The player left orphan Star Chart system " + systemId + "; purging it");
                 ChartRunCloser.close(sector, ChartIds.runIdOf(system), system);
             }
         } catch (RuntimeException | LinkageError e) {
             leftForNowSystemId = null;
-            LOG.warn("[ExiledSector] Purging orphan Star Chart system " + systemId + " failed; the next load sweep retries", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Purging orphan Star Chart system " + systemId + " failed; the next load sweep retries", e);
         }
     }
 
@@ -183,7 +184,7 @@ public final class ChartLoadSweep {
         if (!adopted.systemId().equals(system.getOptionalUniqueId())) {
             return;
         }
-        LOG.warn("[ExiledSector] The player is inside Star Chart system " + system.getOptionalUniqueId() + " with no run record; adopting it");
+        LOG.warn(ExiledSector.LOG_PREFIX + "The player is inside Star Chart system " + system.getOptionalUniqueId() + " with no run record; adopting it");
         ChartRuns.replace(adopted);
         ensureInnerWormhole(sector, system, runId);
     }
@@ -228,6 +229,6 @@ public final class ChartLoadSweep {
     }
 
     private static void stepFailed(String stepName, Throwable cause) {
-        LOG.warn("[ExiledSector] The Star Chart load sweep could not " + stepName, cause);
+        LOG.warn(ExiledSector.LOG_PREFIX + "The Star Chart load sweep could not " + stepName, cause);
     }
 }

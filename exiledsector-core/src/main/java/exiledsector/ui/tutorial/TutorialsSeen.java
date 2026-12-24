@@ -52,7 +52,7 @@ public final class TutorialsSeen {
             try {
                 return LunaCommons.get(ExiledSector.MOD_ID, KEY_PREFIX + tutorialId) instanceof Number version ? version.intValue() : 0;
             } catch (Exception e) {
-                LOG.warn("Could not read the seen state of tutorial " + tutorialId, e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Could not read the seen state of tutorial " + tutorialId, e);
                 return Integer.MAX_VALUE;
             }
         }
@@ -62,7 +62,7 @@ public final class TutorialsSeen {
             try {
                 LunaCommons.set(ExiledSector.MOD_ID, KEY_PREFIX + tutorialId, version);
             } catch (Exception e) {
-                LOG.warn("Could not save the seen state of tutorial " + tutorialId, e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Could not save the seen state of tutorial " + tutorialId, e);
             }
         }
     }

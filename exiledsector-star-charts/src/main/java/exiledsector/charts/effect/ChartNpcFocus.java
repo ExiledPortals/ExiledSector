@@ -46,7 +46,7 @@ public final class ChartNpcFocus {
             String statId = ModCsv.text(row, STAT_COLUMN);
             ChartFleetStat stat = EnumKeys.parse(ChartFleetStat.class, statId);
             if (stat == null) {
-                LOG.warn("Ignoring row " + index + " in " + DATA_PATH + ": unknown chart fleet stat '" + statId + "'");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring row " + index + " in " + DATA_PATH + ": unknown chart fleet stat '" + statId + "'");
                 return;
             }
             putIfAny(focusWhenRaised, stat, parseFocus(statId, ModCsv.text(row, RAISED_COLUMN)));
@@ -66,7 +66,7 @@ public final class ChartNpcFocus {
         for (WeightedEntry entry : CsvRows.weightedEntries(focusText, Float.NaN)) {
             float weight = entry.weight();
             if (entry.key().isEmpty() || Float.isNaN(weight) || weight <= 0f) {
-                LOG.warn("Ignoring focus '" + entry.text() + "' for " + statId + " in " + DATA_PATH + ": expected tag:weight with a positive weight");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring focus '" + entry.text() + "' for " + statId + " in " + DATA_PATH + ": expected tag:weight with a positive weight");
                 continue;
             }
             weightByTag.put(entry.key(), weight);

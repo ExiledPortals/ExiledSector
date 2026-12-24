@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.skills.npc.weapon.NpcFighterOnlyWeapons;
 import exiledsector.skills.npc.weapon.NpcWeaponProfile;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
@@ -154,7 +155,7 @@ public final class NpcSplashPool {
                     builtInWeaponIds.addAll(builtInWeapons.values());
                 }
             } catch (RuntimeException e) {
-                LOG.warn("Skipping hull " + hullSpec.getHullId() + " when finding built-in weapons for splashes", e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Skipping hull " + hullSpec.getHullId() + " when finding built-in weapons for splashes", e);
             }
         }
         return builtInWeaponIds;

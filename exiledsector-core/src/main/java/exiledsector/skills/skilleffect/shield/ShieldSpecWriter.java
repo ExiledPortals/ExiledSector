@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.shield;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.skills.skilleffect.PublicMethodHandles;
 import org.apache.log4j.Logger;
@@ -56,6 +57,6 @@ final class ShieldSpecWriter {
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        FAILURES.report("Ship shields can't be rewritten (" + reason + "); phase ships keep their phase cloak", cause);
+        FAILURES.report(ExiledSector.LOG_PREFIX + "Ship shields can't be rewritten (" + reason + "); phase ships keep their phase cloak", cause);
     }
 }

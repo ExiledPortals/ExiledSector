@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.anomaly.AnomalyState;
@@ -103,7 +104,7 @@ final class SkirmishBattle {
         try {
             return spawnOfficerFleet(side, state, fleetSeed);
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] The Faction Skirmish fleet of the " + side.key() + " could not be spawned", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "The Faction Skirmish fleet of the " + side.key() + " could not be spawned", e);
             return null;
         }
     }

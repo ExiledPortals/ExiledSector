@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.Seeds;
 import exiledsector.charts.ChartIds;
@@ -79,7 +80,7 @@ public final class StarChartLootSource implements LootSource {
             try {
                 anomaly.engagementRecorded(battle, engagement);
             } catch (RuntimeException e) {
-                LOG.error("[ExiledSector] Recording an engagement failed in anomaly " + anomaly.id(), e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Recording an engagement failed in anomaly " + anomaly.id(), e);
             }
         }
         float spentDeploymentPoints = 0f;
@@ -125,7 +126,7 @@ public final class StarChartLootSource implements LootSource {
         try {
             return ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(sourceFleet, member));
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Reading whether a destroyed ship was elite failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Reading whether a destroyed ship was elite failed", e);
             return 1f;
         }
     }
@@ -134,7 +135,7 @@ public final class StarChartLootSource implements LootSource {
         try {
             return ChartAnomalies.holdingPlayerBattle();
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Checking which anomalies hold a battle failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Checking which anomalies hold a battle failed", e);
             return List.of();
         }
     }
@@ -147,7 +148,7 @@ public final class StarChartLootSource implements LootSource {
         try {
             return ChartFleetLedger.adoptDefender(sourceFleet, playerFleet.getContainingLocation());
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Checking whether a fleet defends a Star Chart site failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Checking whether a fleet defends a Star Chart site failed", e);
             return false;
         }
     }
@@ -158,7 +159,7 @@ public final class StarChartLootSource implements LootSource {
         try {
             losses(battle).shipSalvage.addTo(loot, battle.encounterSalvage(), battle.random());
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Adding Star Chart salvage from destroyed ships failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Adding Star Chart salvage from destroyed ships failed", e);
         }
     }
 
@@ -181,7 +182,7 @@ public final class StarChartLootSource implements LootSource {
                         losses.highestDefeatedLevel, battle.independentRandom());
                 chartLoot = chartLoot.plus(battleLoot.asLoot());
             } catch (RuntimeException e) {
-                LOG.error("[ExiledSector] Rolling Star Chart battle drops failed", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Rolling Star Chart battle drops failed", e);
             }
         }
         for (Map.Entry<CampaignFleetAPI, Float> fleetLosses : losses.chartFleetDeploymentPoints.entrySet()) {
@@ -194,7 +195,7 @@ public final class StarChartLootSource implements LootSource {
                         losses.battleAnomalies == null ? List.of() : losses.battleAnomalies, itemQuantityMult);
                 chartLoot = chartLoot.plus(ChartFleetLoot.roll(sector, fleetLosses.getKey(), deploymentPoints, fleetBattle, battle.independentRandom()));
             } catch (RuntimeException e) {
-                LOG.error("[ExiledSector] Rolling Star Chart fleet loot failed for fleet " + fleetLosses.getKey().getId(), e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Rolling Star Chart fleet loot failed for fleet " + fleetLosses.getKey().getId(), e);
             }
         }
         recordWin(battle, playerFleet.getContainingLocation());
@@ -208,7 +209,7 @@ public final class StarChartLootSource implements LootSource {
         try {
             ChartAnomalies.battleWon(location);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Recording a won battle for the run's anomalies failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Recording a won battle for the run's anomalies failed", e);
         }
     }
 
@@ -234,7 +235,7 @@ public final class StarChartLootSource implements LootSource {
             FleetLootRules rules = FleetLootRules.ownLedger(fleetLoot.multipliers(1f));
             return ChartFleetLoot.overchargesHullItems(fleet, run) ? rules.overchargingHullItems() : rules;
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Reading the loot rules of a defeated fleet failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Reading the loot rules of a defeated fleet failed", e);
             return null;
         }
     }
@@ -245,7 +246,7 @@ public final class StarChartLootSource implements LootSource {
         try {
             multipliers = ChartLootContext.at(location).multipliers(1f);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Reading the Star Chart loot bonuses failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Reading the Star Chart loot bonuses failed", e);
             multipliers = LootMultipliers.NONE;
         }
         return BlackHoleHullItems.withBonus(multipliers, location);
@@ -280,7 +281,7 @@ public final class StarChartLootSource implements LootSource {
             Random chartRandom = new Random(Misc.getSalvageSeed(salvageEntity) ^ SALVAGE_SEED_SALT);
             return ChartDrops.forSalvage(sector, salvageEntity.getContainingLocation(), chartRandom);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Rolling Star Chart salvage drops failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling Star Chart salvage drops failed", e);
             return ChartDrops.Rolled.NONE;
         }
     }
@@ -295,7 +296,7 @@ public final class StarChartLootSource implements LootSource {
             Random chartRandom = Seeds.forSector(sector, marketId + "|" + minedMonths + TECH_MINING_SEED_SUFFIX);
             return ChartDrops.forTechMining(sector, minedMonths == 0, chanceMult, chartRandom).charts();
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Rolling Star Chart tech mining finds failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling Star Chart tech mining finds failed", e);
             return List.of();
         }
     }
@@ -331,7 +332,7 @@ public final class StarChartLootSource implements LootSource {
                 shaped = anomaly.shapeBattleDrop(sector, shaped, location);
                 alreadyLucky = alreadyLucky.or(anomaly.battleLuckyModifiers());
             } catch (RuntimeException e) {
-                LOG.error("[ExiledSector] Shaping a battle drop failed in anomaly " + anomaly.id(), e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Shaping a battle drop failed in anomaly " + anomaly.id(), e);
             }
         }
         return shapedByRunAnomalies(sector, shaped, location, alreadyLucky);
@@ -341,7 +342,7 @@ public final class StarChartLootSource implements LootSource {
         try {
             return BiomeModifiers.onDrop(sector, item, location);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Adding a biome modifier to a dropped item failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Adding a biome modifier to a dropped item failed", e);
             return item;
         }
     }
@@ -352,7 +353,7 @@ public final class StarChartLootSource implements LootSource {
             AnomalyRun host = AnomalyRun.in(location);
             anomalies = host == null ? List.of() : ChartAnomalies.among(host.anomalyIds(), LootShaper.class);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Checking which anomalies shape a drop failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Checking which anomalies shape a drop failed", e);
             return item;
         }
         ItemData shaped = item;
@@ -360,7 +361,7 @@ public final class StarChartLootSource implements LootSource {
             try {
                 shaped = anomaly.shapeDrop(sector, shaped, location, alreadyLucky);
             } catch (RuntimeException e) {
-                LOG.error("[ExiledSector] Shaping a drop failed in anomaly " + anomaly.id(), e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Shaping a drop failed in anomaly " + anomaly.id(), e);
             }
         }
         return shaped;
@@ -371,7 +372,7 @@ public final class StarChartLootSource implements LootSource {
             MemoryAPI memory = site.getMemoryWithoutUpdate();
             return ImmutableDrops.onSiteDrop(EventHorizon.onSiteDrop(item, memory), memory);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Making a modifier of a salvaged item immutable failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Making a modifier of a salvaged item immutable failed", e);
             return item;
         }
     }

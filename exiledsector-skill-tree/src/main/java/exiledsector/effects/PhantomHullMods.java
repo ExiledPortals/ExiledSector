@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.HullModEffect;
 import com.fs.starfarer.api.combat.HullModFleetEffect;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.PhantomHullModStatus;
 import exiledsector.skills.ShipSkillData;
@@ -20,8 +21,7 @@ import java.util.Map;
 public final class PhantomHullMods {
 
     private static final Logger LOG = Logger.getLogger(PhantomHullMods.class);
-    private static final String LOG_PREFIX = "[ExiledSector] ";
-    private static final String CANNOT_MAKE = LOG_PREFIX + "Can't make ";
+    private static final String CANNOT_MAKE = ExiledSector.LOG_PREFIX + "Can't make ";
     private static final Map<String, String> ORIGINAL_EFFECT_CLASSES = new HashMap<>();
 
     private PhantomHullMods() {
@@ -37,7 +37,7 @@ public final class PhantomHullMods {
         if (isActive(hullModId)) return;
         HullModSpecAPI hullModSpec = Global.getSettings().getHullModSpec(hullModId);
         if (hullModSpec == null) {
-            LOG.info(LOG_PREFIX + hullModId + " isn't loaded, so its nodes won't place it as a phantom hull mod.");
+            LOG.info(ExiledSector.LOG_PREFIX + hullModId + " isn't loaded, so its nodes won't place it as a phantom hull mod.");
             return;
         }
         String originalClass = hullModSpec.getEffectClass();
@@ -56,11 +56,11 @@ public final class PhantomHullMods {
         HullModEffect installedEffect = createdEffect(hullModSpec);
         if (installedEffect instanceof PhantomHullModEffect phantomEffect && phantomEffect.wrapsOriginal()) {
             PhantomHullModStatus.markActive(hullModId);
-            LOG.info(LOG_PREFIX + hullModId + " is now a phantom hull mod (vanilla effect " + originalClass + ").");
+            LOG.info(ExiledSector.LOG_PREFIX + hullModId + " is now a phantom hull mod (vanilla effect " + originalClass + ").");
             return;
         }
         if (installedEffect instanceof PhantomHullModEffect) {
-            LOG.error(LOG_PREFIX + hullModId + " could not recreate its vanilla effect " + originalClass
+            LOG.error(ExiledSector.LOG_PREFIX + hullModId + " could not recreate its vanilla effect " + originalClass
                     + "; the hull mod will do nothing this session and nodes will not place it.");
             return;
         }
@@ -74,7 +74,7 @@ public final class PhantomHullMods {
         try {
             return hullModSpec.getEffect();
         } catch (RuntimeException e) {
-            LOG.error(LOG_PREFIX + "The game failed to create the phantom effect for " + hullModSpec.getId(), e);
+            LOG.error(ExiledSector.LOG_PREFIX + "The game failed to create the phantom effect for " + hullModSpec.getId(), e);
             return null;
         }
     }
@@ -94,7 +94,7 @@ public final class PhantomHullMods {
             Object effectInstance = MethodHandles.publicLookup().findConstructor(effectClass, MethodType.methodType(void.class)).invoke();
             return effectInstance instanceof HullModEffect hullModEffect ? hullModEffect : null;
         } catch (Throwable e) {
-            LOG.error(LOG_PREFIX + "Could not create hull mod effect " + className, e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Could not create hull mod effect " + className, e);
             return null;
         }
     }

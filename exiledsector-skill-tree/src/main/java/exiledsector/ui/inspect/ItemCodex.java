@@ -69,7 +69,7 @@ public final class ItemCodex {
                 }
             }
         } catch (RuntimeException e) {
-            Logger.getLogger(ItemCodex.class).warn("Could not check which unique hull items are unlocked", e);
+            Logger.getLogger(ItemCodex.class).warn(ExiledSector.LOG_PREFIX + "Could not check which unique hull items are unlocked", e);
         }
         unlockState = new UnlockState(new WeakReference<>(sector), Set.copyOf(unlockedUniqueIds));
     }
@@ -119,7 +119,7 @@ public final class ItemCodex {
         try {
             Global.getSettings().loadTexture(iconPath);
         } catch (IOException | RuntimeException e) {
-            Logger.getLogger(ItemCodex.class).warn("Could not load the hull item icon " + iconPath + " for the codex", e);
+            Logger.getLogger(ItemCodex.class).warn(ExiledSector.LOG_PREFIX + "Could not load the hull item icon " + iconPath + " for the codex", e);
         }
     }
 
@@ -157,7 +157,7 @@ public final class ItemCodex {
             CodexDataV2.ROOT.addChild(category);
             CodexDataV2.rebuildIdToEntryMap();
         } catch (RuntimeException e) {
-            Logger.getLogger(ItemCodex.class).error("Could not add the Exiled Sector hull item codex entries", e);
+            Logger.getLogger(ItemCodex.class).error(ExiledSector.LOG_PREFIX + "Could not add the Exiled Sector hull item codex entries", e);
         }
     }
 }

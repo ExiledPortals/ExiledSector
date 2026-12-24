@@ -1,5 +1,6 @@
 package exiledsector.items.subroutine;
 
+import exiledsector.ExiledSector;
 import exiledsector.items.ItemDefinition;
 import org.apache.log4j.Logger;
 
@@ -42,7 +43,7 @@ public final class SubroutineNodePools {
         try {
             return sortedCandidates(pool.apply(definition));
         } catch (RuntimeException e) {
-            LOG.error("Could not build the node pool for the subroutine " + definition.id() + "; it rolls no node", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Could not build the node pool for the subroutine " + definition.id() + "; it rolls no node", e);
             return List.of();
         }
     }

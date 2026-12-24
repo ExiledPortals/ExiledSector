@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.DockedStorage;
+import exiledsector.ExiledSector;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.charts.anomaly.sector.SectorAnomalies;
@@ -68,7 +69,7 @@ public final class StarCharts {
     }
 
     private static void sectorStepFailed(String stepName, Throwable cause) {
-        LOG.warn("[ExiledSector] Loading the sector anomalies could not " + stepName, cause);
+        LOG.warn(ExiledSector.LOG_PREFIX + "Loading the sector anomalies could not " + stepName, cause);
     }
 
     public static int absorbCharts(SectorAPI sector) {
@@ -84,7 +85,7 @@ public final class StarCharts {
             }
             return movedCount;
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Moving Star Charts from cargo into storage failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Moving Star Charts from cargo into storage failed", e);
             return 0;
         }
     }

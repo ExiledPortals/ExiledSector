@@ -8,6 +8,7 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.VariantTags;
 import exiledsector.data.CsvRows;
@@ -33,7 +34,7 @@ public final class NpcLevelCaps {
     public static final String RECOVERY_TAG_PREFIX = "exiledSector_npcTreeRecovery|";
     public static final String ELITE_TAG_PREFIX = "exiledSector_npcElite|";
     public static final String FIXED_LEVEL_MEMORY_KEY = "$exiledSector_npcFixedLevel";
-    static final String DATA_PATH = "data/config/exiledSector/npc_levels.csv";
+    static final String DATA_PATH = ExiledSector.configPath("npc_levels.csv");
     private static final String ID_COLUMN = "id";
     private static final String CATEGORY_COLUMN = "category";
     private static final String CAP_COLUMN = "cap";
@@ -91,7 +92,7 @@ public final class NpcLevelCaps {
             String categoryText = ModCsv.text(row, CATEGORY_COLUMN);
             NpcLevelCategory category = NpcLevelCategory.fromCsvId(categoryText);
             if (!categoryText.isEmpty() && category == null) {
-                LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": '" + categoryText + "' is not pirate, faction or ai");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + rowId + " in " + DATA_PATH + ": '" + categoryText + "' is not pirate, faction or ai");
                 return;
             }
             LevelRule rule;
@@ -101,7 +102,7 @@ public final class NpcLevelCaps {
                         parseChoice(ModCsv.text(row, KEEP_TREE_COLUMN), KEEP_TREE_COLUMN, KEEP, WIPE),
                         parseElitePercent(ModCsv.text(row, ELITE_COLUMN)));
             } catch (IllegalArgumentException e) {
-                LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": " + e.getMessage());
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + rowId + " in " + DATA_PATH + ": " + e.getMessage());
                 return;
             }
             if (category != null && rowId.equals(category.csvId())) {
@@ -109,7 +110,7 @@ public final class NpcLevelCaps {
                 return;
             }
             if (category == null && rule.isEmpty()) {
-                LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": it sets no category, cap, min, mode, keep_tree or elite");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + rowId + " in " + DATA_PATH + ": it sets no category, cap, min, mode, keep_tree or elite");
                 return;
             }
             overrideByFaction.put(rowId, new FactionOverride(category, rule));
@@ -271,7 +272,7 @@ public final class NpcLevelCaps {
             try {
                 return Integer.parseInt(capTag.substring(TAG_PREFIX.length()));
             } catch (NumberFormatException e) {
-                LOG.warn("Ignoring malformed level cap tag " + capTag);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring malformed level cap tag " + capTag);
             }
         }
         return capFor(member);
@@ -306,7 +307,7 @@ public final class NpcLevelCaps {
         try {
             return Fade.unit(Integer.parseInt(eliteTag.substring(ELITE_TAG_PREFIX.length())) / (float) FULL_ELITE_PERCENT);
         } catch (NumberFormatException e) {
-            LOG.warn("Ignoring malformed elite tag " + eliteTag);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring malformed elite tag " + eliteTag);
             return 0f;
         }
     }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.HyperspaceAutomaton;
 import com.fs.starfarer.api.impl.campaign.terrain.HyperspaceTerrainPlugin.CellStateTracker;
+import exiledsector.ExiledSector;
 import exiledsector.Seeds;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
@@ -385,7 +386,7 @@ public final class HyperspaceClouds {
             try {
                 path = Global.getSettings().getSpriteName(TEXTURE_CATEGORY, key);
             } catch (RuntimeException e) {
-                LOG.warn("No " + TEXTURE_CATEGORY + "/" + key + " sprite for the hyperspace clouds: " + e.getMessage());
+                LOG.warn(ExiledSector.LOG_PREFIX + "No " + TEXTURE_CATEGORY + "/" + key + " sprite for the hyperspace clouds: " + e.getMessage());
                 path = "";
             }
             if (cloud) {

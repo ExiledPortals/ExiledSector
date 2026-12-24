@@ -93,7 +93,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     public void onApplicationLoad() throws Exception {
         Harness.startIfLaunched();
         loadLanguage();
-        Global.getLogger(ExiledSectorModPlugin.class).info(ExiledSector.LOG_TAG + " loaded");
+        Global.getLogger(ExiledSectorModPlugin.class).info(ExiledSector.LOG_PREFIX + "Loaded");
         localiseGameText();
         DOMAINS.forEach(ExiledSectorDomain::onApplicationLoad);
         CraftingBenchRefitButton.addButton();

@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.weapon;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -17,7 +18,7 @@ import java.util.Set;
 
 public final class NpcWeaponOverrides {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_weapon_overrides.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_weapon_overrides.csv");
     public static final String WEAPON_COLUMN = "weapon";
     private static final String FAMILY_COLUMN = "family";
     private static final Set<NpcWeaponFamily> WEAPON_FAMILIES = EnumSet.complementOf(EnumSet.of(NpcWeaponFamily.STRIKECRAFT));
@@ -42,11 +43,11 @@ public final class NpcWeaponOverrides {
             NpcWeaponFamily parsedFamily = EnumKeys.parse(NpcWeaponFamily.class, familyText);
             NpcWeaponFamily family = WEAPON_FAMILIES.contains(parsedFamily) ? parsedFamily : null;
             if (!familyText.isEmpty() && family == null) {
-                LOG.warn("Ignoring family '" + familyText + "' for " + weaponId + " in " + DATA_PATH + ": expected one of " + WEAPON_FAMILY_KEYS);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring family '" + familyText + "' for " + weaponId + " in " + DATA_PATH + ": expected one of " + WEAPON_FAMILY_KEYS);
             }
             NpcWeaponOverride override = new NpcWeaponOverride(family, NpcAxisColumns.scores(row, weaponId, DATA_PATH, LOG));
             if (override.isEmpty()) {
-                LOG.warn("Ignoring " + weaponId + " in " + DATA_PATH + ": it overrides neither the family nor any axis " + NpcWeaponAxis.ids());
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + weaponId + " in " + DATA_PATH + ": it overrides neither the family nor any axis " + NpcWeaponAxis.ids());
                 return;
             }
             overridesByWeapon.put(weaponId, override);

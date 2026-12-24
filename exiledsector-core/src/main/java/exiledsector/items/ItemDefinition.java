@@ -1,5 +1,6 @@
 package exiledsector.items;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.Seeds;
 import exiledsector.data.CsvRows;
@@ -385,7 +386,7 @@ public record ItemDefinition(String id, HullItemType hullItemType, String name, 
         try {
             return PoolEntry.parse(entryText, slot, scope);
         } catch (IllegalArgumentException e) {
-            LOG.error("Skipping pool entry " + entryText + (definitionId == null ? "" : " of " + definitionId) + ": " + e.getMessage());
+            LOG.error(ExiledSector.LOG_PREFIX + "Skipping pool entry " + entryText + (definitionId == null ? "" : " of " + definitionId) + ": " + e.getMessage());
             return null;
         }
     }
@@ -393,7 +394,7 @@ public record ItemDefinition(String id, HullItemType hullItemType, String name, 
     public static String currentEffectName(String listedName, ModifierEffects effects) {
         String currentName = effects.currentName(listedName);
         if (currentName == null) {
-            LOG.warn("Skipping pool entry " + listedName + ": it is not a skill effect");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Skipping pool entry " + listedName + ": it is not a skill effect");
         }
         return currentName;
     }

@@ -1,12 +1,13 @@
 package exiledsector.ui.refit;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.SectorAPI;
 
 public final class DamageSplitTooltips implements EveryFrameScript {
 
     static final InjectionGuard GUARD = new InjectionGuard(DamageSplitTooltips.class,
-            "[ExiledSector] Weapon tooltips show damage without the split from damage conversions until the game restarts");
+            ExiledSector.LOG_PREFIX + "Weapon tooltips show damage without the split from damage conversions until the game restarts");
     static final String EXPANDABLE_TOOLTIP_CLASS = "com.fs.starfarer.ui.impl.StandardTooltipV2Expandable";
 
     private final ScreenPanelChildren screenChildren = new ScreenPanelChildren();

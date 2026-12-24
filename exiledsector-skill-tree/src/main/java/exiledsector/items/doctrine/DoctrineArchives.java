@@ -1,5 +1,6 @@
 package exiledsector.items.doctrine;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -41,7 +42,7 @@ import java.util.stream.Stream;
 
 public final class DoctrineArchives {
 
-    public static final String DATA_PATH = "data/config/exiledSector/doctrine_archives.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("doctrine_archives.csv");
     public static final String ID_COLUMN = "id";
     public static final String BEHAVIOUR_COLUMN = "behaviour";
     static final String RADIUS_COLUMN = "radius";
@@ -89,7 +90,7 @@ public final class DoctrineArchives {
         });
         for (ItemDefinition definition : DoctrineArchive.definitions()) {
             if (!loaded.containsKey(definition.id())) {
-                LOG.error(definition.id() + " is a Doctrine Archive with no row in " + DATA_PATH
+                LOG.error(ExiledSector.LOG_PREFIX + definition.id() + " is a Doctrine Archive with no row in " + DATA_PATH
                         + ", so it rewrites nothing");
             }
         }
@@ -229,7 +230,7 @@ public final class DoctrineArchives {
             try {
                 pool.add(PoolEntry.parse(entryText, ModifierSlot.PREFIX, ModifierScope.DOCTRINE));
             } catch (IllegalArgumentException e) {
-                LOG.error("Skipping modifier " + entryText + " of " + definitionId + " in " + DATA_PATH + ": " + e.getMessage());
+                LOG.error(ExiledSector.LOG_PREFIX + "Skipping modifier " + entryText + " of " + definitionId + " in " + DATA_PATH + ": " + e.getMessage());
             }
         }
         return pool;

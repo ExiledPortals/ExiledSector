@@ -1,5 +1,6 @@
 package exiledsector.charts.tree;
 
+import exiledsector.ExiledSector;
 import exiledsector.skills.loader.TreeJson;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -84,7 +85,7 @@ public final class AtlasBodyReader {
         try {
             return Enum.valueOf(type, name.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            LOG.error("[ExiledSector] " + BODIES_PATH + ": unknown " + type.getSimpleName() + " \"" + name + "\"");
+            LOG.error(ExiledSector.LOG_PREFIX + BODIES_PATH + ": unknown " + type.getSimpleName() + " \"" + name + "\"");
             return fallback;
         }
     }

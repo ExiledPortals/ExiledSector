@@ -1,6 +1,7 @@
 package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.compat.NexerelinCompat;
 import exiledsector.data.CsvRows;
@@ -25,7 +26,7 @@ import java.util.Set;
 
 public final class FactionlessAnchors {
 
-    static final String DATA_PATH = "data/config/exiledSector/anchor_salvage.csv";
+    static final String DATA_PATH = ExiledSector.configPath("anchor_salvage.csv");
     static final String SITE_COLUMN = "site";
     static final String CHANCE_COLUMN = "chance";
     private static final Logger LOG = Logger.getLogger(FactionlessAnchors.class);

@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.faction;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -14,7 +15,7 @@ import java.util.Map;
 
 public final class NpcFactionVolumes {
 
-    static final String DATA_PATH = "data/config/exiledSector/npc_faction_volumes.csv";
+    static final String DATA_PATH = ExiledSector.configPath("npc_faction_volumes.csv");
     private static final String FACTION_COLUMN = "faction";
     private static final String VOLUME_COLUMN = "volume";
     private static final Logger LOG = Logger.getLogger(NpcFactionVolumes.class);
@@ -33,7 +34,7 @@ public final class NpcFactionVolumes {
         CsvRows.forEachIdRow(rows, FACTION_COLUMN, (faction, row) -> {
             String volume = ModCsv.text(row, VOLUME_COLUMN);
             if (!SkillTags.FACTION_VOLUMES.contains(volume)) {
-                LOG.warn("Ignoring faction " + faction + " in " + DATA_PATH + ": '" + volume
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring faction " + faction + " in " + DATA_PATH + ": '" + volume
                         + "' is not a vanilla faction volume " + SkillTags.FACTION_VOLUMES);
                 return;
             }

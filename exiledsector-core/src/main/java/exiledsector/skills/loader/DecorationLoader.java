@@ -1,5 +1,6 @@
 package exiledsector.skills.loader;
 
+import exiledsector.ExiledSector;
 import exiledsector.skills.decoration.AbyssSerpent;
 import exiledsector.skills.decoration.Decoration;
 import exiledsector.skills.decoration.DecorationKind;
@@ -33,7 +34,7 @@ public final class DecorationLoader {
     public static Decorations parse(JSONObject treeJson, String sourceName, Predicate<String> isVolume) {
         for (String retiredSection : RETIRED_SECTIONS) {
             if (treeJson.has(retiredSection)) {
-                Logger.getLogger(DecorationLoader.class).error(sourceName + " still has a \"" + retiredSection + "\" list, which is no longer read; move its entries into \""
+                Logger.getLogger(DecorationLoader.class).error(ExiledSector.LOG_PREFIX + sourceName + " still has a \"" + retiredSection + "\" list, which is no longer read; move its entries into \""
                         + SECTION + "\" with a kind");
             }
         }

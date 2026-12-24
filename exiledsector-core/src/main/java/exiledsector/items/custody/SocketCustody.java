@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.SectorMarkets;
 import exiledsector.compat.IndustrialEvolutionHeldShips;
@@ -116,7 +117,7 @@ public final class SocketCustody {
     private static void forget(Set<String> lostShipIds) {
         lostShipIds.forEach(ShipSkillDataManager::remove);
         lostShipIds.forEach(shipId -> custodies().forEach(custody -> custody.forgetShip(shipId)));
-        LOG.info("[ExiledSector] Forgot the skill trees of ships lost in combat: " + lostShipIds);
+        LOG.info(ExiledSector.LOG_PREFIX + "Forgot the skill trees of ships lost in combat: " + lostShipIds);
     }
 
     public static Set<String> ownedShipIds() {
@@ -232,7 +233,7 @@ public final class SocketCustody {
         }
         custodies().forEach(custody -> custody.moveShip(formerShipId, recoveredShipId));
         lostShipIds.remove(formerShipId);
-        LOG.info("[ExiledSector] Moved the skill tree of " + formerShipId + " onto its recovered wreck " + recoveredShipId);
+        LOG.info(ExiledSector.LOG_PREFIX + "Moved the skill tree of " + formerShipId + " onto its recovered wreck " + recoveredShipId);
         for (String moduleRecordId : List.copyOf(ShipSkillDataManager.all().keySet())) {
             String recoveredModuleId = ShipRecords.moduleRecordId(recoveredShipId, ShipRecords.moduleSlotId(moduleRecordId));
             if (formerShipId.equals(ShipRecords.moduleParentId(moduleRecordId)) && ShipSkillDataManager.find(recoveredModuleId) == null) {

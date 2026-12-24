@@ -3,6 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.skills.link.TreeLinks;
@@ -88,7 +89,7 @@ public final class OpReserveHullMods {
     private static void reportIfCapped(FleetMemberAPI member, int opSpent) {
         if (opSpent <= MAX_RESERVED_OP) return;
 
-        CAP_REPORT.report("[ExiledSector] Ship " + member.getId() + " has spent " + opSpent
+        CAP_REPORT.report(ExiledSector.LOG_PREFIX + "Ship " + member.getId() + " has spent " + opSpent
                 + " OP on paid nodes, more than the " + MAX_RESERVED_OP + " OP the reserve hull mods can hold.", null);
     }
 }

@@ -6,6 +6,7 @@ import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.fs.starfarer.api.impl.campaign.abilities.BaseDurationAbility;
 import com.fs.starfarer.api.impl.campaign.abilities.FractureJumpAbility;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
@@ -60,7 +61,7 @@ public final class ChartTransverseJump {
     }
 
     private static void reportForeignPlugin(AbilityPlugin current) {
-        FOREIGN_PLUGIN.report("[ExiledSector] Transverse Jump uses " + current.getClass().getName()
+        FOREIGN_PLUGIN.report(ExiledSector.LOG_PREFIX + "Transverse Jump uses " + current.getClass().getName()
                 + " instead of the vanilla plugin, so it stays blocked inside Star Chart systems", null);
     }
 

@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
+import exiledsector.ExiledSector;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.TickTimer;
@@ -105,7 +106,7 @@ final class AutoforgeEscortsListener extends ShipCombatListener implements Advan
         try {
             drone = forge.build(ownerShip);
         } catch (RuntimeException e) {
-            LOG.error("Couldn't build an escort drone for " + ownerShip.getName(), e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Couldn't build an escort drone for " + ownerShip.getName(), e);
             drone = null;
         }
         if (drone == null) {

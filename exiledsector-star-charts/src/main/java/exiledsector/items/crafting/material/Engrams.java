@@ -1,6 +1,7 @@
 package exiledsector.items.crafting.material;
 
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.WeightedPick;
 import exiledsector.i18n.Translation;
@@ -32,7 +33,7 @@ import java.util.function.Consumer;
 
 public final class Engrams {
 
-    public static final String PATH = "data/config/exiledSector/engrams.csv";
+    public static final String PATH = ExiledSector.configPath("engrams.csv");
     static final String ID_COLUMN = "id";
     static final Set<ModifierScope> TAKEN_SCOPES = Set.of(ModifierScope.SECTION_ITEM);
     private static final Logger LOG = Logger.getLogger(Engrams.class);
@@ -49,7 +50,7 @@ public final class Engrams {
     public static List<String> register(JSONArray rows) throws JSONException {
         unregisterAll();
         List<String> problems = ENGRAMS.register(rows);
-        LOG.info("[ExiledSector] Corrupted dormant fleets can drop " + ENGRAMS.get().size() + " crafting item(s)");
+        LOG.info(ExiledSector.LOG_PREFIX + "Corrupted dormant fleets can drop " + ENGRAMS.get().size() + " crafting item(s)");
         return problems;
     }
 

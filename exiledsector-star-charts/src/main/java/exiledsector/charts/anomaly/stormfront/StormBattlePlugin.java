@@ -3,6 +3,7 @@ package exiledsector.charts.anomaly.stormfront;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModSounds;
 import exiledsector.charts.effect.TimedStrikePlugin;
 import exiledsector.charts.run.ChartRun;
@@ -20,7 +21,7 @@ public class StormBattlePlugin extends TimedStrikePlugin {
     static final float LIGHT_SIZE = 600f;
     static final float LIGHT_INTENSITY = 1f;
     static final float LIGHT_SECONDS = 0.5f;
-    private static final String FAILURE_MESSAGE = "[ExiledSector] The Storm Front's battle strikes failed; they are off for this battle";
+    private static final String FAILURE_MESSAGE = ExiledSector.LOG_PREFIX + "The Storm Front's battle strikes failed; they are off for this battle";
     private static final FirstFailureLog FAILURES = FirstFailureLog.errors(Logger.getLogger(StormBattlePlugin.class));
 
     private int tier;

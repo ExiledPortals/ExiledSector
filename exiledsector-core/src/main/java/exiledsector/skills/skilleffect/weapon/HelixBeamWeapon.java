@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.loading.BeamWeaponSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.node.BeamStroke;
 import exiledsector.ui.refit.UiReflection;
@@ -286,7 +287,7 @@ final class HelixBeamWeapon {
             }
             return fringe != null && core != null ? new Textures(fringe, core) : null;
         } catch (Throwable e) {
-            LOG.debug("Couldn't read the beam texture type of " + spec.getWeaponId() + ": " + e.getMessage());
+            LOG.debug(ExiledSector.LOG_PREFIX + "Couldn't read the beam texture type of " + spec.getWeaponId() + ": " + e.getMessage());
             return null;
         }
     }

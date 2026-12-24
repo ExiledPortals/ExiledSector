@@ -275,11 +275,11 @@ public final class ItemStore {
             return 0;
         }
         if (itemData.definition() == null) {
-            LOG.warn("Leaving an item in cargo: its definition \"" + itemData.definitionId() + "\" is not loaded");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Leaving an item in cargo: its definition \"" + itemData.definitionId() + "\" is not loaded");
             return 0;
         }
         if (!accepts(itemData.definition())) {
-            LOG.warn("Leaving an item in cargo: \"" + itemData.definitionId() + "\" does not belong in this storage");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Leaving an item in cargo: \"" + itemData.definitionId() + "\" does not belong in this storage");
             return 0;
         }
         int stackCount = Math.round(stack.getSize());

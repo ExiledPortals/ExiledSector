@@ -1,5 +1,6 @@
 package exiledsector.ui.refit;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
@@ -13,7 +14,7 @@ import java.util.List;
 public final class UnlockedTooltipWatcher implements EveryFrameScript, CampaignInputListener {
 
     static final InjectionGuard GUARD = new InjectionGuard(UnlockedTooltipWatcher.class,
-            "[ExiledSector] DRM-unlocked weapon and LPC tooltips show without their modifier section and rarity border until the game restarts");
+            ExiledSector.LOG_PREFIX + "DRM-unlocked weapon and LPC tooltips show without their modifier section and rarity border until the game restarts");
     static final String EXPANDABLE_TOOLTIP_CLASS = "com.fs.starfarer.ui.impl.StandardTooltipV2Expandable";
     static final int INPUT_PRIORITY = 0;
 

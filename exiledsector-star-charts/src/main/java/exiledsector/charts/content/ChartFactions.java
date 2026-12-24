@@ -2,6 +2,7 @@ package exiledsector.charts.content;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.effect.ChartFactionEffect;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -21,7 +22,7 @@ import java.util.function.Predicate;
 
 public final class ChartFactions {
 
-    public static final String PATH = "data/config/exiledSector/chart_factions.csv";
+    public static final String PATH = ExiledSector.configPath("chart_factions.csv");
     static final String FACTION_COLUMN = "faction";
     private static final Logger LOG = Logger.getLogger(ChartFactions.class);
     private static final CsvTable<List<ChartFaction>> FACTIONS = new CsvTable<>(PATH, FACTION_COLUMN, LOG, List.of(), ChartFactions::parseTable);

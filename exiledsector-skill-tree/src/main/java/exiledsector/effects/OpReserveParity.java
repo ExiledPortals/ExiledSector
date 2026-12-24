@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -50,7 +51,7 @@ public final class OpReserveParity {
     public static void warnIfOutOfSync(FleetMemberAPI member, ShipVariantAPI variant, int spentOp, int reservedOp, String moment) {
         if (spentOp == reservedOp || !WARNED.add(member.getId() + "|" + moment + "|" + spentOp + "|" + reservedOp)) return;
 
-        Logger.getLogger(OpReserveParity.class).warn("[ExiledSector] OP reserve out of sync " + moment + " on "
+        Logger.getLogger(OpReserveParity.class).warn(ExiledSector.LOG_PREFIX + "OP reserve out of sync " + moment + " on "
                 + member.getShipName() + " (" + member.getHullId() + ", member " + member.getId() + "): its paid nodes cost "
                 + spentOp + " OP but the variant reserves " + reservedOp + " OP " + reserveHullMods(variant)
                 + (variant == member.getVariant() ? "" : " on the refit screen's working copy") + ".");

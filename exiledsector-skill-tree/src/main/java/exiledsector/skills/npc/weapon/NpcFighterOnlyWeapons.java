@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.weapon;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -26,7 +27,7 @@ public final class NpcFighterOnlyWeapons {
                 wingVariantIds.add(wingSpec.getVariantId());
                 addFittedWeapons(wingSpec.getVariant(), wingWeaponIds);
             } catch (RuntimeException e) {
-                LOG.warn("Skipping fighter wing " + wingSpec.getId() + " when finding fighter-only weapons", e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Skipping fighter wing " + wingSpec.getId() + " when finding fighter-only weapons", e);
             }
         }
         if (wingWeaponIds.isEmpty()) {
@@ -43,7 +44,7 @@ public final class NpcFighterOnlyWeapons {
                     addFittedWeapons(variant, shipWeaponIds);
                 }
             } catch (RuntimeException e) {
-                LOG.warn("Skipping variant " + variantId + " when finding fighter-only weapons", e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Skipping variant " + variantId + " when finding fighter-only weapons", e);
             }
         }
         wingWeaponIds.removeAll(shipWeaponIds);

@@ -1,6 +1,7 @@
 package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.Seeds;
 import exiledsector.charts.anomaly.breach.RiftDuel;
 import exiledsector.charts.anomaly.stormfront.ThunderDuel;
@@ -40,7 +41,7 @@ public final class OfficerDefeat {
             }
             return defeated(sector, state, run, officer, run.bossFlagshipId());
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Recording the defeat of the Atlas officer of run " + (run == null ? null : run.runId()) + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Recording the defeat of the Atlas officer of run " + (run == null ? null : run.runId()) + " failed", e);
             return Loot.NONE;
         }
     }
@@ -54,7 +55,7 @@ public final class OfficerDefeat {
             AtlasOfficer officer = state.officer(officerRecordId);
             return officer == null ? Loot.NONE : defeated(sector, state, run, officer, flagshipId);
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Recording the defeat of Atlas officer " + officerRecordId + " in run " + (run == null ? null : run.runId())
+            LOG.error(ExiledSector.LOG_PREFIX + "Recording the defeat of Atlas officer " + officerRecordId + " in run " + (run == null ? null : run.runId())
                     + " failed", e);
             return Loot.NONE;
         }

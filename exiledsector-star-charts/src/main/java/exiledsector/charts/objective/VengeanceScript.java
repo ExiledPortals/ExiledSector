@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.charts.content.ChartFleetMarks;
 import exiledsector.charts.content.ChartFleetOrders;
 import exiledsector.compat.FirstFailureLog;
@@ -61,7 +62,7 @@ public final class VengeanceScript implements EveryFrameScript {
         try {
             tick(sector.getPlayerFleet(), days);
         } catch (RuntimeException | LinkageError e) {
-            FAILURES.report("[ExiledSector] Leading the Star Chart fleets avenging their boss failed; trying again shortly", e);
+            FAILURES.report(ExiledSector.LOG_PREFIX + "Leading the Star Chart fleets avenging their boss failed; trying again shortly", e);
         }
     }
 

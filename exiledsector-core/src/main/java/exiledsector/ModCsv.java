@@ -32,7 +32,7 @@ public final class ModCsv {
             JSONArray rows = rows(idColumn, path);
             return rows == null ? new JSONArray() : rows;
         } catch (IOException | JSONException | RuntimeException e) {
-            log.error("Failed to load " + path, e);
+            log.error(ExiledSector.LOG_PREFIX + "Failed to load " + path, e);
             return new JSONArray();
         }
     }
@@ -41,7 +41,7 @@ public final class ModCsv {
         try {
             handler.accept(rows(idColumn, path));
         } catch (IOException | JSONException | RuntimeException e) {
-            log.error("Failed to load " + path, e);
+            log.error(ExiledSector.LOG_PREFIX + "Failed to load " + path, e);
         }
     }
 

@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.role;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvRows.WeightedEntry;
@@ -20,7 +21,7 @@ import java.util.Map;
 
 public final class NpcRoles {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_roles.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_roles.csv");
     private static final String ROLE_COLUMN = "role";
     private static final String FOCUS_COLUMN = "focus";
     private static final String FIT_COLUMN = "fit";
@@ -81,7 +82,7 @@ public final class NpcRoles {
         for (WeightedEntry entry : CsvRows.weightedEntries(focusText, Float.NaN)) {
             float weight = entry.weight();
             if (!NpcFocus.isFocusTag(entry.key()) || Float.isNaN(weight) || weight == 0f || weight < -1f) {
-                LOG.warn("Ignoring focus '" + entry.text() + "' for role " + roleId + " in " + DATA_PATH
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring focus '" + entry.text() + "' for role " + roleId + " in " + DATA_PATH
                         + ": expected tag:weight with a ship theme tag or an NPC tag from " + NpcNodeTags.VOCABULARY
                         + " and a positive weight, or a weight from -1 to 0 for tags the role avoids");
                 continue;
@@ -96,7 +97,7 @@ public final class NpcRoles {
         for (WeightedEntry entry : CsvRows.weightedEntries(fitText, Float.NaN)) {
             NpcRoleFact fact = NpcRoleFact.byId(entry.key());
             if (fact == null || Float.isNaN(entry.weight())) {
-                LOG.warn("Ignoring fit '" + entry.text() + "' for role " + roleId + " in " + DATA_PATH
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring fit '" + entry.text() + "' for role " + roleId + " in " + DATA_PATH
                         + ": expected fact:weight with a fact from " + EnumKeys.keys(NpcRoleFact.class));
                 continue;
             }

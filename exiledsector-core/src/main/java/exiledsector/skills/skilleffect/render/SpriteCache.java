@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect.render;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ui.perf.LoadCounters;
 import org.apache.log4j.Logger;
 
@@ -35,7 +36,7 @@ public final class SpriteCache {
             loadedSprites.add(path);
             return true;
         } catch (IOException | RuntimeException e) {
-            logger.error("Failed to load texture " + path, e);
+            logger.error(ExiledSector.LOG_PREFIX + "Failed to load texture " + path, e);
             failedSprites.add(path);
             return false;
         }
@@ -57,7 +58,7 @@ public final class SpriteCache {
             sprite = Global.getSettings().getSprite(category, key);
             categorySprites.put(spriteId, sprite);
         } catch (RuntimeException e) {
-            logger.error("Failed to load sprite " + category + " " + key, e);
+            logger.error(ExiledSector.LOG_PREFIX + "Failed to load sprite " + category + " " + key, e);
             failedCategorySprites.add(spriteId);
         }
         return sprite;

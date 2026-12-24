@@ -2,6 +2,7 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ui.perf.LoadCounters;
 import org.apache.log4j.Logger;
 
@@ -81,7 +82,7 @@ public final class DecorationWarmup {
         }
         loadingNanos += nowNanos - frameStartNanos;
         if (steps.isEmpty()) {
-            report.accept("[ExiledSector] [perf] " + warmupName + " warm-up finished: " + stepsDone + " assets over " + framesUsed + " frames and "
+            report.accept(ExiledSector.LOG_PREFIX + "[perf] " + warmupName + " warm-up finished: " + stepsDone + " assets over " + framesUsed + " frames and "
                     + (nowNanos - firstFrameNanos) / NANOS_PER_MILLI + " ms, " + loadingNanos / NANOS_PER_MILLI + " ms spent loading");
         }
     }
@@ -92,7 +93,7 @@ public final class DecorationWarmup {
             Global.getSettings().loadTexture(path);
             LoadCounters.textureLoaded(System.nanoTime() - startNanos);
         } catch (IOException | RuntimeException e) {
-            LOG.debug("Couldn't warm up texture " + path + "; it loads when first drawn: " + e.getMessage());
+            LOG.debug(ExiledSector.LOG_PREFIX + "Couldn't warm up texture " + path + "; it loads when first drawn: " + e.getMessage());
         }
     }
 
@@ -101,7 +102,7 @@ public final class DecorationWarmup {
         try {
             hullSpec = Global.getSettings().getHullSpec(hullId);
         } catch (RuntimeException e) {
-            LOG.debug("Couldn't warm up hull " + hullId + ": " + e.getMessage());
+            LOG.debug(ExiledSector.LOG_PREFIX + "Couldn't warm up hull " + hullId + ": " + e.getMessage());
             return;
         }
         if (hullSpec == null) {
@@ -114,7 +115,7 @@ public final class DecorationWarmup {
         try {
             HullEngines.of(hullSpec);
         } catch (RuntimeException e) {
-            LOG.debug("Couldn't warm up the engines and modules of hull " + hullId + ": " + e.getMessage());
+            LOG.debug(ExiledSector.LOG_PREFIX + "Couldn't warm up the engines and modules of hull " + hullId + ": " + e.getMessage());
         }
     }
 }

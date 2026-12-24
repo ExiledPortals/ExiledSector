@@ -9,7 +9,7 @@ import java.util.List;
 
 public final class ExiledSector {
 
-    public static final String LOG_TAG = "ExiledSector";
+    public static final String LOG_PREFIX = "[ExiledSector] ";
     public static final String MOD_ID = "exiledSector";
     public static final String CONFIG_DIRECTORY = "data/config/exiledSector/";
     public static final List<String> STRINGS_DIRECTORIES = List.of("data/strings/exiledSector/core/",

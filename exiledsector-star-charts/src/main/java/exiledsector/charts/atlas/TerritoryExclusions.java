@@ -1,5 +1,6 @@
 package exiledsector.charts.atlas;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import org.apache.log4j.Logger;
@@ -11,8 +12,8 @@ import java.util.Set;
 
 public final class TerritoryExclusions {
 
-    static final String PATH = "data/config/exiledSector/atlas_territoryless_factions.csv";
-    static final String OLD_PATH = "data/config/exiledSector/chart_skirmish_factions.csv";
+    static final String PATH = ExiledSector.configPath("atlas_territoryless_factions.csv");
+    static final String OLD_PATH = ExiledSector.configPath("chart_skirmish_factions.csv");
     static final String FACTION_COLUMN = "faction";
     private static final Logger LOG = Logger.getLogger(TerritoryExclusions.class);
     private static volatile Set<String> excluded = Set.of();
@@ -25,7 +26,7 @@ public final class TerritoryExclusions {
         ModCsv.load(FACTION_COLUMN, PATH, LOG, rows -> loaded.addAll(factionIds(rows)));
         ModCsv.load(FACTION_COLUMN, OLD_PATH, LOG, rows -> loaded.addAll(factionIds(rows)));
         excluded = Set.copyOf(loaded);
-        LOG.info("[ExiledSector] " + excluded.size() + " faction(s) never hold Atlas territory: " + excluded);
+        LOG.info(ExiledSector.LOG_PREFIX + excluded.size() + " faction(s) never hold Atlas territory: " + excluded);
     }
 
     static Set<String> factionIds(JSONArray rows) throws JSONException {

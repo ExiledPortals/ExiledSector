@@ -1,6 +1,7 @@
 package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.OfficerRewardPool;
@@ -29,7 +30,7 @@ public final class OfficerScavenging {
             StartingItemOdds odds = OfficerRanks.startingOdds(officer.rankId());
             return lucky ? OfficerRewardPool.luckyStartingItem(context, odds, random) : OfficerRewardPool.startingItem(context, odds, random);
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Rolling the scavenged item of Atlas officer " + officer.recordId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling the scavenged item of Atlas officer " + officer.recordId() + " failed", e);
             return null;
         }
     }

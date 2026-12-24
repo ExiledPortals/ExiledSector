@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.ItemStore;
 import exiledsector.items.custody.SavedCargo;
 import exiledsector.items.custody.ShipPlace;
@@ -53,7 +54,7 @@ public final class UnlockedItemSaves {
         try {
             strip(ItemStore.get(), scope(sector));
         } catch (Throwable e) {
-            LOG.error("[ExiledSector] Could not take DRM-unlocked items out of the save; the saved game may name their private ids", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Could not take DRM-unlocked items out of the save; the saved game may name their private ids", e);
         }
     }
 
@@ -67,7 +68,7 @@ public final class UnlockedItemSaves {
             Scope scope = scope(sector);
             restore(ItemStore.get(), membersById(scope.ownedMembers()), scope.savedDesignsById());
         } catch (Throwable e) {
-            LOG.error("[ExiledSector] Could not put DRM-unlocked items back on their mounts after a save or load", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Could not put DRM-unlocked items back on their mounts after a save or load", e);
         }
     }
 
@@ -211,7 +212,7 @@ public final class UnlockedItemSaves {
             });
             return designsById;
         } catch (Throwable e) {
-            LOG.warn("[ExiledSector] Could not read the saved ship designs; DRM-unlocked items in them are left as they are", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not read the saved ship designs; DRM-unlocked items in them are left as they are", e);
             return Map.of();
         }
     }

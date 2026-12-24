@@ -1,5 +1,6 @@
 package exiledsector.skills.loader;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModJson;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.decoration.Decorations;
@@ -57,7 +58,7 @@ public final class TreeLayoutReader {
         try {
             nodes = parseNodes(treeJson, sourceName, isVolume, factory);
         } catch (JSONException e) {
-            Logger.getLogger(TreeLayoutReader.class).error("Failed to parse nodes from " + sourceName, e);
+            Logger.getLogger(TreeLayoutReader.class).error(ExiledSector.LOG_PREFIX + "Failed to parse nodes from " + sourceName, e);
             nodes = new ArrayList<>();
         }
         return new Layout<>(nodes, declaredNodes == null ? 0 : declaredNodes.length(), parseConnectorCurves(treeJson, sourceName),
@@ -68,7 +69,7 @@ public final class TreeLayoutReader {
         try {
             return List.copyOf(TreeJson.stringList(treeJson.optJSONArray("volumes")));
         } catch (JSONException e) {
-            Logger.getLogger(TreeLayoutReader.class).error("Skipping the volumes list in " + sourceName + ": " + e.getMessage());
+            Logger.getLogger(TreeLayoutReader.class).error(ExiledSector.LOG_PREFIX + "Skipping the volumes list in " + sourceName + ": " + e.getMessage());
             return List.of();
         }
     }
@@ -113,7 +114,7 @@ public final class TreeLayoutReader {
 
         String pairedWith = nodeJson.optString("pairedWith", null);
         if (pairedWith != null && tier != SkillTier.WORMHOLE) {
-            Logger.getLogger(TreeLayoutReader.class).error("Ignoring pairedWith on tree node \"" + nodeJson.getString("id")
+            Logger.getLogger(TreeLayoutReader.class).error(ExiledSector.LOG_PREFIX + "Ignoring pairedWith on tree node \"" + nodeJson.getString("id")
                     + "\" in " + sourceName + ": only wormhole-tier nodes can be paired");
             pairedWith = null;
         }

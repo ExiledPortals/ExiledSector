@@ -1,5 +1,6 @@
 package exiledsector.ui.util;
 
+import exiledsector.ExiledSector;
 import org.apache.log4j.Logger;
 
 import java.awt.Color;
@@ -23,7 +24,7 @@ public final class ColorUtil {
         try {
             return parseHexColorOrThrow(hex);
         } catch (NumberFormatException e) {
-            logger.warn("Invalid " + context + " \"" + hex + "\", using default");
+            logger.warn(ExiledSector.LOG_PREFIX + "Invalid " + context + " \"" + hex + "\", using default");
             return fallback;
         }
     }

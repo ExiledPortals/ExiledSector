@@ -1,5 +1,6 @@
 package exiledsector.items.subroutine;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvTable;
 import exiledsector.items.ItemDefinition;
@@ -39,7 +40,7 @@ public final class UniqueSubroutineRadii {
             }
             RadiusSize size = RadiusSize.byDataKeyOrNull(radiusText);
             if (size == null) {
-                LOG.error(radiusProblem(definition.id(), radiusText) + ", so it has no radius");
+                LOG.error(ExiledSector.LOG_PREFIX + radiusProblem(definition.id(), radiusText) + ", so it has no radius");
                 return;
             }
             sizes.put(definition.id(), size);

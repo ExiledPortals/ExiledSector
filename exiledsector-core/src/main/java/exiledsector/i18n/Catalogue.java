@@ -83,7 +83,7 @@ public final class Catalogue {
         String raw = stringsByKey.get(key);
         if (raw == null) {
             if (reportedMissing.add(key)) {
-                LOG.warn("Missing " + ExiledSector.MOD_ID + " string for locale " + locale + ": " + key);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Missing " + ExiledSector.MOD_ID + " string for locale " + locale + ": " + key);
             }
             return Template.parse("[[" + key + "]]");
         }

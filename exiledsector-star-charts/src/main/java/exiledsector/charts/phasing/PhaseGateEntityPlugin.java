@@ -10,6 +10,7 @@ import com.fs.starfarer.api.impl.campaign.BaseCustomEntityPlugin;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WarpingSpriteRendererUtil;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.VanillaText;
@@ -333,7 +334,7 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
         try {
             ghost = PhasedPlanetGhost.load(planetTexture);
         } catch (RuntimeException e) {
-            LOG.warn("[ExiledSector] The phase gate could not load the incoming planet's texture " + planetTexture, e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "The phase gate could not load the incoming planet's texture " + planetTexture, e);
             ghost = null;
         }
         ghostMissing = ghost == null;
@@ -356,7 +357,7 @@ public class PhaseGateEntityPlugin extends BaseCustomEntityPlugin {
                     scaled("concentric", scale), scaled("whirl1", scale), scaled("whirl2", scale),
                     Global.getSettings().getSprite(SPRITE_CATEGORY, "arc_fringe"), Global.getSettings().getSprite(SPRITE_CATEGORY, "arc_core"));
         } catch (RuntimeException e) {
-            LOG.warn("[ExiledSector] The phase gate sprites could not be loaded; the gate draws nothing", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "The phase gate sprites could not be loaded; the gate draws nothing", e);
             sprites = null;
         }
         spritesMissing = sprites == null;

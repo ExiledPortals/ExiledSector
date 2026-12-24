@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.weapon;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvRows.WeightedEntry;
@@ -20,7 +21,7 @@ import java.util.Set;
 
 public final class NpcAxisTags {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_axis_tags.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_axis_tags.csv");
     public static final String AXIS_COLUMN = "axis";
     private static final String TAGS_COLUMN = "tags";
     private static final float BARE_TAG_WEIGHT = 1f;
@@ -40,12 +41,12 @@ public final class NpcAxisTags {
         CsvRows.forEachIdRow(rows, AXIS_COLUMN, (axisId, row) -> {
             NpcWeaponAxis axis = NpcWeaponAxis.byId(axisId);
             if (axis == null) {
-                LOG.warn("Ignoring axis '" + axisId + "' in " + DATA_PATH + ": expected one of " + NpcWeaponAxis.ids());
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring axis '" + axisId + "' in " + DATA_PATH + ": expected one of " + NpcWeaponAxis.ids());
                 return;
             }
             Map<String, Float> weightByTag = parseTags(axisId, ModCsv.text(row, TAGS_COLUMN));
             if (weightByTag.isEmpty()) {
-                LOG.warn("Ignoring axis " + axisId + " in " + DATA_PATH + ": it names no valid tags");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring axis " + axisId + " in " + DATA_PATH + ": it names no valid tags");
                 return;
             }
             tagsByAxis.put(axis, Collections.unmodifiableMap(weightByTag));
@@ -58,7 +59,7 @@ public final class NpcAxisTags {
         for (WeightedEntry entry : CsvRows.weightedEntries(tagsText, BARE_TAG_WEIGHT)) {
             float weight = entry.weight();
             if (!NpcFocus.isFocusTag(entry.key()) || Float.isNaN(weight) || Float.isInfinite(weight) || weight <= 0f) {
-                LOG.warn("Ignoring tag '" + entry.text() + "' for axis " + axisId + " in " + DATA_PATH
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring tag '" + entry.text() + "' for axis " + axisId + " in " + DATA_PATH
                         + ": expected tag or tag:weight with a ship theme tag from " + ThemeTags.PATH + " or an NPC tag from "
                         + NpcNodeTags.VOCABULARY + " and a positive weight");
                 continue;

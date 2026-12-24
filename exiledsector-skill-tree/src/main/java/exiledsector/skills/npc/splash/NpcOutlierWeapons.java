@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
@@ -20,7 +21,7 @@ import java.util.Set;
 
 public final class NpcOutlierWeapons {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_outlier_allow_list.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_outlier_allow_list.csv");
     public static final String WEAPON_COLUMN = "weapon";
     public static final float OUTLIER_MULT = 3f;
     public static final float ENGAGEMENT_SECONDS = 120f;

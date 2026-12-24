@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.ActiveCatalysts;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.ChartIds;
@@ -91,7 +92,7 @@ public final class ChartRunActions {
         List<ActiveCatalysts.Planned> shownCatalysts = ActiveCatalysts.plan(generator, state, cell, materials::count);
         ChartRun previous = ChartRuns.currentOrNull();
         if (previous != null) {
-            LOG.info("[ExiledSector] Closing Star Chart run " + previous.runId() + " to open another from the atlas");
+            LOG.info(ExiledSector.LOG_PREFIX + "Closing Star Chart run " + previous.runId() + " to open another from the atlas");
             previous.beginClosing();
             ChartRunCloser.close(sector, previous);
             if (ChartRuns.hasRun() || !AtlasOpening.check(generator, state, cell, chart).allowsOpening()) {
@@ -159,7 +160,7 @@ public final class ChartRunActions {
             ChartObjectiveIntel.addFor(sector, run);
             return OpenResult.OPENED;
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Opening Star Chart run " + run.runId() + " failed; cleaning up what was created", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Opening Star Chart run " + run.runId() + " failed; cleaning up what was created", e);
             run.recordAtlasNode(null);
             run.beginClosing();
             ChartRunCloser.close(sector, run);

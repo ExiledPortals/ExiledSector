@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.FleetMembers;
 import exiledsector.Seeds;
 import exiledsector.charts.ChartIds;
@@ -174,7 +175,7 @@ public final class ChartObjectives {
         try {
             flagshipsLostInLostEngagement(Global.getSector(), engagement.result().getBattle(), engagement.enemyLosses());
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Checking whether a Faction Skirmish flagship fell in a lost engagement failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Checking whether a Faction Skirmish flagship fell in a lost engagement failed", e);
         }
     }
 
@@ -242,7 +243,7 @@ public final class ChartObjectives {
             List<ItemData> charts = ChartDrops.guaranteedCharts(ChartDrops.Source.CHART_BOSS, ChartLootContext.of(run), random);
             return charts.isEmpty() ? Loot.NONE : new Loot(charts, List.of(), Map.of());
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Rolling the guaranteed boss Star Charts for run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling the guaranteed boss Star Charts for run " + run.runId() + " failed", e);
             return Loot.NONE;
         }
     }
@@ -254,7 +255,7 @@ public final class ChartObjectives {
                 anomalyLoot = anomalyLoot.plus(anomaly.bossDefeatedLoot(sector, run));
             }
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Rolling the anomaly boss drops for run " + run.runId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling the anomaly boss drops for run " + run.runId() + " failed", e);
         }
         return anomalyLoot;
     }
@@ -268,7 +269,7 @@ public final class ChartObjectives {
                 try {
                     objectiveIntel.sendUpdateIfPlayerHasIntel(null, false);
                 } catch (RuntimeException e) {
-                    LOG.debug("Updating the Star Chart objective intel failed", e);
+                    LOG.debug(ExiledSector.LOG_PREFIX + "Updating the Star Chart objective intel failed", e);
                 }
             }
         }

@@ -1,5 +1,6 @@
 package exiledsector.skills.unlock;
 
+import exiledsector.ExiledSector;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillType;
 import org.apache.log4j.Logger;
@@ -40,7 +41,7 @@ public final class SkillTypeUnlockStatus {
         try {
             return type.isSatisfied(condition, shipData);
         } catch (RuntimeException e) {
-            Logger.getLogger(SkillTypeUnlockStatus.class).error("Failed to check unlock condition " + condition
+            Logger.getLogger(SkillTypeUnlockStatus.class).error(ExiledSector.LOG_PREFIX + "Failed to check unlock condition " + condition
                     + (type.failsOpen() ? "; leaving it open" : "; leaving it locked"), e);
             return type.failsOpen();
         }

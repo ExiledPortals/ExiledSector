@@ -14,6 +14,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.StarAge;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
+import exiledsector.ExiledSector;
 import exiledsector.data.EnumKeys;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.ChartIds;
@@ -167,7 +168,7 @@ public final class ChartLayoutGenerator {
             }
             return new Built(true, result.featureAnchor(), result.unshapedAnomalyIds());
         } catch (RuntimeException | LinkageError e) {
-            String failure = "[ExiledSector] Generating a Star Chart layout (seed " + seed + ", " + systemType + ") failed";
+            String failure = ExiledSector.LOG_PREFIX + "Generating a Star Chart layout (seed " + seed + ", " + systemType + ") failed";
             FAILURES.reportThenDebug(failure +"; using a single star instead. Later failures are logged at debug level",
                     failure + " again", e);
             return new Built(false, null, List.of());

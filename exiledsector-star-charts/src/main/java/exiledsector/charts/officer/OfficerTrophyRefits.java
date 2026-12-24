@@ -1,6 +1,7 @@
 package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.OfficerRewardPool;
 import exiledsector.charts.officer.reward.RewardContext;
@@ -36,7 +37,7 @@ public final class OfficerTrophyRefits {
                     multipliers -> multipliers.withChances(ItemChances.BASE.plusRarityPercent(DropType.ITEM, rarityPercent)));
             return TrophyRefitRolls.refitted(officer.carried(), OfficerRewardPool.candidates(context, random), rarityPercent, random);
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Refitting the trophies of Atlas officer " + officer.recordId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Refitting the trophies of Atlas officer " + officer.recordId() + " failed", e);
             return officer.carried();
         }
     }

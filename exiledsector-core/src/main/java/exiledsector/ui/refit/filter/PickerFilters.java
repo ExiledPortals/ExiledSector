@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ui.refit.InjectionGuard;
 import exiledsector.ui.refit.PickerList;
 import exiledsector.ui.refit.UiReflection;
@@ -15,7 +16,7 @@ import static exiledsector.ui.refit.UiReflection.call;
 public final class PickerFilters implements EveryFrameScript {
 
     static final InjectionGuard GUARD = new InjectionGuard(PickerFilters.class,
-            "[ExiledSector] The refit pickers' filters are off until the game restarts");
+            ExiledSector.LOG_PREFIX + "The refit pickers' filters are off until the game restarts");
 
     private static final PickerType[] PICKER_TYPES = PickerType.values();
 

@@ -1,6 +1,7 @@
 package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.NodeGrantStatus;
@@ -34,7 +35,7 @@ public final class SocketedAnchorRelease {
     private static void releaseAll(Map<String, ShipSkillData> shipDataById) {
         List<String> releasedItemIds = release(shipDataById, ItemStore::lookup, SkillTree.topology());
         if (!releasedItemIds.isEmpty()) {
-            LOG.info("[ExiledSector] Returned " + releasedItemIds.size() + " wormhole anchors installed outside Stable Locations to storage: " + releasedItemIds);
+            LOG.info(ExiledSector.LOG_PREFIX + "Returned " + releasedItemIds.size() + " wormhole anchors installed outside Stable Locations to storage: " + releasedItemIds);
         }
     }
 

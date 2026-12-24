@@ -1,5 +1,6 @@
 package exiledsector.skills.skilleffect;
 
+import exiledsector.ExiledSector;
 import org.apache.log4j.Logger;
 
 import java.lang.invoke.MethodHandle;
@@ -36,7 +37,7 @@ public final class PublicMethodHandles {
             try {
                 return lookup.findVirtual(candidate, methodName, methodType);
             } catch (ReflectiveOperationException | LinkageError | SecurityException e) {
-                LOG.debug("No reachable " + methodName + "() on " + candidate.getName(), e);
+                LOG.debug(ExiledSector.LOG_PREFIX + "No reachable " + methodName + "() on " + candidate.getName(), e);
             }
         }
         return null;

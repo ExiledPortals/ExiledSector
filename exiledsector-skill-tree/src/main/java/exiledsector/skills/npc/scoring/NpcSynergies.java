@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.scoring;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -12,7 +13,7 @@ import java.util.Map;
 
 public final class NpcSynergies {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_synergies.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_synergies.csv");
     private static final String FROM_COLUMN = "from";
     private static final String TO_COLUMN = "to";
     private static final String WEIGHT_COLUMN = "weight";
@@ -34,7 +35,7 @@ public final class NpcSynergies {
             String toTypeId = ModCsv.text(row, TO_COLUMN);
             float weight = CsvRows.numberOrNaN(ModCsv.text(row, WEIGHT_COLUMN));
             if (fromTypeId.isEmpty() || toTypeId.isEmpty() || Float.isNaN(weight) || weight <= 0f) {
-                LOG.warn("Ignoring row " + index + " in " + DATA_PATH + ": expected from and to skill type ids and a positive weight");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring row " + index + " in " + DATA_PATH + ": expected from and to skill type ids and a positive weight");
                 return;
             }
             weightByTargetBySource.computeIfAbsent(fromTypeId, key -> new HashMap<>()).put(toTypeId, weight);

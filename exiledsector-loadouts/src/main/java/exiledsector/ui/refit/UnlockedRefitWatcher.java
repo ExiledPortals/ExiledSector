@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.items.ItemStore;
 import exiledsector.items.unlocked.UnlockedItemCustody;
@@ -18,7 +19,7 @@ import java.util.List;
 public final class UnlockedRefitWatcher implements EveryFrameScript {
 
     static final InjectionGuard GUARD = new InjectionGuard(UnlockedRefitWatcher.class,
-            "[ExiledSector] The refit pickers' DRM-unlocked lists are off until the game restarts; mounted unlocked weapons and LPCs keep working");
+            ExiledSector.LOG_PREFIX + "The refit pickers' DRM-unlocked lists are off until the game restarts; mounted unlocked weapons and LPCs keep working");
     static final float SHIP_DISPLAY_CHECK_SECONDS = 1f;
     private static final List<PickerKind<?>> PICKER_KINDS = List.of(WeaponPickerKind.INSTANCE, FighterPickerKind.INSTANCE);
 

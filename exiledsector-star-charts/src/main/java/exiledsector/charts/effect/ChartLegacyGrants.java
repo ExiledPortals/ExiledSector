@@ -1,6 +1,7 @@
 package exiledsector.charts.effect;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.npc.grant.NpcGrantMigration;
 import exiledsector.npc.grant.NpcGrantSet;
@@ -96,10 +97,10 @@ public final class ChartLegacyGrants implements NpcGrantMigration {
                 String[] fields = entry.substring(EFFECT_PREFIX.length()).split(VALUE_SEPARATOR);
                 grants.fleetEffects(Map.of(SkillEffect.byName(fields[0]), Float.parseFloat(fields[1])));
             } else {
-                LOG.warn("[ExiledSector] Dropping the unknown chart enemy effect " + entry);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Dropping the unknown chart enemy effect " + entry);
             }
         } catch (RuntimeException e) {
-            LOG.warn("[ExiledSector] Dropping the unreadable chart enemy effect " + entry, e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Dropping the unreadable chart enemy effect " + entry, e);
         }
     }
 }

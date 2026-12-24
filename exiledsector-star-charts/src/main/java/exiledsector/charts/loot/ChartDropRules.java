@@ -1,5 +1,6 @@
 package exiledsector.charts.loot;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.CsvRows;
@@ -18,7 +19,7 @@ import java.util.Random;
 
 public final class ChartDropRules {
 
-    static final String PATH = "data/config/exiledSector/chart_drops.csv";
+    static final String PATH = ExiledSector.configPath("chart_drops.csv");
     static final String SOURCE_COLUMN = "source";
     static final String CIPHER_CHANCE_COLUMN = "cipher_chance";
     static final String CATALYST_CHANCE_COLUMN = "catalyst_chance";

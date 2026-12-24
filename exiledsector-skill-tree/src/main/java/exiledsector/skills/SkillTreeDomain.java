@@ -474,7 +474,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     private static void forgetUnknownNodes() {
         if (!SkillTree.isLoadedCompletely()) {
-            Global.getLogger(SkillTreeDomain.class).warn(ExiledSector.LOG_TAG + ": the skill tree did not load completely, so saved allocations were left as they are.");
+            Global.getLogger(SkillTreeDomain.class).warn(ExiledSector.LOG_PREFIX + "The skill tree did not load completely, so saved allocations were left as they are.");
             return;
         }
         ShipTreeRepairs.replaceRemovedNodes(SkillTree.getDeclaredNodes(), NodeReplacements.all());

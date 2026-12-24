@@ -1,6 +1,7 @@
 package exiledsector.charts.generation;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.content.ChartPoi;
@@ -172,7 +173,7 @@ public final class ChartGenContext {
     }
 
     private static void reportUnresolved(Item chart, ChartModifier effect) {
-        UNRESOLVED_ROLLS.report(chart.definitionId() + "/" + effect.name(), "[ExiledSector] Star Chart " + chart.definitionId() + " has a "
+        UNRESOLVED_ROLLS.report(chart.definitionId() + "/" + effect.name(), ExiledSector.LOG_PREFIX + "Star Chart " + chart.definitionId() + " has a "
                 + effect.name() + " roll whose modifier is no longer defined; the roll is ignored", null);
     }
 

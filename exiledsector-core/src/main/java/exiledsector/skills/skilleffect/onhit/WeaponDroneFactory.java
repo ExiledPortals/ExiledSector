@@ -188,7 +188,7 @@ final class WeaponDroneFactory {
             String skillId = skill.getSkill().getId();
             if (!SKILLS_UNSAFE_ON_DRONES.contains(skillId) && !trySetCaptain(drone, officerCopy(captain, skillId::equals))) {
                 SKILLS_UNSAFE_ON_DRONES.add(skillId);
-                LOG.warn("[ExiledSector] Captain skill " + skillId + " fails on weapon drones, which have no fleet member; "
+                LOG.warn(ExiledSector.LOG_PREFIX + "Captain skill " + skillId + " fails on weapon drones, which have no fleet member; "
                         + "drones copying the captain leave it out for the rest of the session");
             }
         }

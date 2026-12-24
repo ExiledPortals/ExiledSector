@@ -1,6 +1,7 @@
 package exiledsector.items.weapon;
 
 import com.fs.starfarer.api.loading.MissileSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.items.unlocked.SpecFields;
 import exiledsector.ui.refit.UiReflection;
@@ -27,9 +28,9 @@ final class MissileGuidance {
                     return true;
                 }
             }
-            FAILURES.report(FAILURE_KEY, "[ExiledSector] No field of a missile spec holds its " + UNGUIDED_TYPE + " type", null);
+            FAILURES.report(FAILURE_KEY, ExiledSector.LOG_PREFIX + "No field of a missile spec holds its " + UNGUIDED_TYPE + " type", null);
         } catch (Throwable e) {
-            FAILURES.report(FAILURE_KEY, "[ExiledSector] A DRM-unlocked weapon's missiles could not be made guided", e);
+            FAILURES.report(FAILURE_KEY, ExiledSector.LOG_PREFIX + "A DRM-unlocked weapon's missiles could not be made guided", e);
         }
         return false;
     }

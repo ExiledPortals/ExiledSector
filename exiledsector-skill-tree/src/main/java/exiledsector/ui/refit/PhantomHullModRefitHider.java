@@ -11,6 +11,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
+import exiledsector.ExiledSector;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.PhantomHullModStatus;
@@ -25,7 +26,7 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
     static final int MAX_VISIBLE_ROWS = 10;
 
     private static final InjectionGuard GUARD = new InjectionGuard(PhantomHullModRefitHider.class,
-            "[ExiledSector] Could not hide phantom hull mods in the refit screen; they stay visible until the game is restarted");
+            ExiledSector.LOG_PREFIX + "Could not hide phantom hull mods in the refit screen; they stay visible until the game is restarted");
     private static HideOnce pendingHide;
 
     @Override

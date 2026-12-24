@@ -1,6 +1,7 @@
 package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.subroutine.NodeGrantStatus;
@@ -31,7 +32,7 @@ public final class ConvertedAnchorRelease {
     private static void releaseAll(Map<String, ShipSkillData> shipDataById) {
         List<String> releasedItemIds = release(shipDataById, ItemStore::lookup);
         if (!releasedItemIds.isEmpty()) {
-            LOG.info("[ExiledSector] Returned " + releasedItemIds.size()
+            LOG.info(ExiledSector.LOG_PREFIX + "Returned " + releasedItemIds.size()
                     + " Threat and Shrouded Wormhole Anchors to storage as Fabricator Seeds and Shroud Grafts: " + releasedItemIds);
         }
     }

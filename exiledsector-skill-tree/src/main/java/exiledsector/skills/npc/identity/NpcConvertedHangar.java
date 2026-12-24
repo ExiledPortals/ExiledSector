@@ -8,6 +8,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -31,7 +32,7 @@ public final class NpcConvertedHangar {
 
     public static final String TYPE_ID = "converted_hangar";
     public static final String VARIANT_TAG = "exiledSector_npcConvertedHangar";
-    public static final String DATA_PATH = "data/config/exiledSector/npc_converted_hangar.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_converted_hangar.csv");
     public static final String HULL_SIZE_COLUMN = "hull_size";
     public static final String STRIKECRAFT_TAG = "strikecraft";
     static final float NO_LEAN = 1f;

@@ -3,6 +3,7 @@ package exiledsector.ui.decoration;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.ExiledSector;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 import org.apache.log4j.Logger;
@@ -275,7 +276,7 @@ public final class AtlasShipGroup implements AtlasShipScene {
         try {
             return Global.getSettings().getHullSpec(hullId);
         } catch (RuntimeException e) {
-            LOG.warn("[ExiledSector] atlas fleet hull \"" + hullId + "\" is missing");
+            LOG.warn(ExiledSector.LOG_PREFIX + "atlas fleet hull \"" + hullId + "\" is missing");
             return null;
         }
     }

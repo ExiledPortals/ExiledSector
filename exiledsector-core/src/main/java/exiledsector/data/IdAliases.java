@@ -1,5 +1,6 @@
 package exiledsector.data;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -39,7 +40,7 @@ public final class IdAliases {
                 return;
             }
             if (loaded.putIfAbsent(alias, currentId) != null) {
-                log.error("Skipping row " + (index + 1) + " of " + path() + ": " + alias + " is listed more than once");
+                log.error(ExiledSector.LOG_PREFIX + "Skipping row " + (index + 1) + " of " + path() + ": " + alias + " is listed more than once");
             }
         });
         return Map.copyOf(loaded);

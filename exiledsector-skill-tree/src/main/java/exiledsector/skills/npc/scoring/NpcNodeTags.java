@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.scoring;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvRows.WeightedEntry;
@@ -27,7 +28,7 @@ import java.util.TreeSet;
 
 public final class NpcNodeTags {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_node_tags.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_node_tags.csv");
     public static final List<String> VOCABULARY = List.of(
             "close_range", "long_range", "burst", "sustained_fire", "flux_pressure", "anti_fighter", "tank");
     public static final List<Float> POWER_SCALE = List.of(0.6f, 1f, 1.6f);
@@ -111,7 +112,7 @@ public final class NpcNodeTags {
             if (LAYER_VOCABULARY.contains(trimmed)) {
                 layers.add(trimmed);
             } else {
-                LOG.warn("Ignoring layer '" + trimmed + "' for " + typeId + " in " + DATA_PATH + ": expected layers from " + LAYER_VOCABULARY
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring layer '" + trimmed + "' for " + typeId + " in " + DATA_PATH + ": expected layers from " + LAYER_VOCABULARY
                         + " joined by +");
             }
         }
@@ -128,9 +129,9 @@ public final class NpcNodeTags {
                 return power;
             }
         } catch (NumberFormatException e) {
-            LOG.debug("Unreadable power '" + powerText + "' for " + typeId, e);
+            LOG.debug(ExiledSector.LOG_PREFIX + "Unreadable power '" + powerText + "' for " + typeId, e);
         }
-        LOG.warn("Ignoring power '" + powerText + "' for " + typeId + " in " + DATA_PATH + ": expected one of " + POWER_SCALE);
+        LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring power '" + powerText + "' for " + typeId + " in " + DATA_PATH + ": expected one of " + POWER_SCALE);
         return null;
     }
 
@@ -199,7 +200,7 @@ public final class NpcNodeTags {
         for (WeightedEntry entry : CsvRows.weightedEntries(tagsText, DEFAULT_WEIGHT)) {
             float weight = entry.weight();
             if (!isNpcTag(entry.key()) || Float.isNaN(weight) || weight == 0f || Math.abs(weight) > MAX_WEIGHT) {
-                LOG.warn("Ignoring NPC tag '" + entry.text() + "' for " + typeId + " in " + DATA_PATH
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring NPC tag '" + entry.text() + "' for " + typeId + " in " + DATA_PATH
                         + ": expected tag or tag:weight with a tag from " + VOCABULARY + " and a weight from -1 to 1 other than 0");
                 continue;
             }
@@ -213,7 +214,7 @@ public final class NpcNodeTags {
         for (String entry : CsvRows.entries(factsText)) {
             Set<NpcRoleFact> allOfFacts = parseAllOf(entry);
             if (allOfFacts.isEmpty()) {
-                LOG.warn("Ignoring " + column + " '" + entry + "' for " + typeId + " in " + DATA_PATH
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + column + " '" + entry + "' for " + typeId + " in " + DATA_PATH
                         + ": expected ship facts joined by + from " + EnumKeys.keys(NpcRoleFact.class));
                 continue;
             }

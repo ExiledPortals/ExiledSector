@@ -1,6 +1,7 @@
 package exiledsector.charts.run;
 
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.data.CsvRows;
@@ -12,7 +13,7 @@ import java.util.Set;
 
 public final class ChartBlockedAbilities {
 
-    static final String PATH = "data/config/exiledSector/chart_blocked_abilities.csv";
+    static final String PATH = ExiledSector.configPath("chart_blocked_abilities.csv");
     static final String ID_COLUMN = "ability_id";
     static final List<String> ALWAYS_BLOCKED = List.of(Abilities.TRANSVERSE_JUMP);
     private static final Logger LOG = Logger.getLogger(ChartBlockedAbilities.class);
@@ -27,7 +28,7 @@ public final class ChartBlockedAbilities {
             Set<String> loaded = new LinkedHashSet<>(ALWAYS_BLOCKED);
             CsvRows.forEachIdRow(rows, ID_COLUMN, (abilityId, row) -> loaded.add(abilityId));
             abilityIds = List.copyOf(loaded);
-            LOG.info("[ExiledSector] Star Chart systems block " + abilityIds.size() + " escape abilities: " + abilityIds);
+            LOG.info(ExiledSector.LOG_PREFIX + "Star Chart systems block " + abilityIds.size() + " escape abilities: " + abilityIds);
         });
     }
 
@@ -36,7 +37,7 @@ public final class ChartBlockedAbilities {
     }
 
     static void reportBlockFailure(String abilityId, Throwable cause) {
-        BLOCK_FAILURES.report(abilityId, "[ExiledSector] Could not block the ability " + abilityId
+        BLOCK_FAILURES.report(abilityId, ExiledSector.LOG_PREFIX + "Could not block the ability " + abilityId
                 + " inside a Star Chart system; the other abilities stay blocked", cause);
     }
 }

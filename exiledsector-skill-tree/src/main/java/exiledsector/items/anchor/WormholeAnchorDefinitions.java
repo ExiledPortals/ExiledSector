@@ -1,6 +1,7 @@
 package exiledsector.items.anchor;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.items.ItemData;
@@ -33,7 +34,7 @@ import java.util.regex.Pattern;
 
 public final class WormholeAnchorDefinitions {
 
-    public static final String DATA_PATH = "data/config/exiledSector/wormhole_anchors.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("wormhole_anchors.csv");
     static final String VOLUME_COLUMN = "volume";
     static final String EXIT_NODE_COLUMN = "exit_node";
     static final String DROP_FACTIONS_COLUMN = "drop_factions";
@@ -104,7 +105,7 @@ public final class WormholeAnchorDefinitions {
                 throw new IllegalArgumentException(definition.id() + " leads to " + volume + ", which already has the anchor " + earlierAnchor);
             }
             if (!isKnownUnlock(definition.unlock())) {
-                LOG.warn(definition.id() + " in " + DATA_PATH + " has the unknown unlock \"" + definition.unlock()
+                LOG.warn(ExiledSector.LOG_PREFIX + definition.id() + " in " + DATA_PATH + " has the unknown unlock \"" + definition.unlock()
                         + "\", so it stays inert; use an item unlock id, " + ItemUnlock.CLEARED_CHART_TIER_PREFIX + "N or leave it blank");
             }
             float dropChance = dropChance(definition.id(), ModCsv.text(row, DROP_CHANCE_COLUMN));
@@ -131,7 +132,7 @@ public final class WormholeAnchorDefinitions {
         Color color = parseColor(colorText);
         if (color == null) {
             if (!colorText.isEmpty()) {
-                LOG.error(definitionId + " in " + DATA_PATH + " has the color \"" + colorText + "\"; expected #RRGGBB, so it uses the default");
+                LOG.error(ExiledSector.LOG_PREFIX + definitionId + " in " + DATA_PATH + " has the color \"" + colorText + "\"; expected #RRGGBB, so it uses the default");
             }
             color = DEFAULT_COLOR;
         }
@@ -169,7 +170,7 @@ public final class WormholeAnchorDefinitions {
         }
         float price = CsvRows.numberOrNaN(priceText);
         if (!(price >= 0f) || price > Integer.MAX_VALUE) {
-            LOG.error(definitionId + " in " + DATA_PATH + " has the price \"" + priceText + "\"; expected a number of 0 or more, so it costs "
+            LOG.error(ExiledSector.LOG_PREFIX + definitionId + " in " + DATA_PATH + " has the price \"" + priceText + "\"; expected a number of 0 or more, so it costs "
                     + DEFAULT_PRICE);
             return DEFAULT_PRICE;
         }

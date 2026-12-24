@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.anomaly.abyssstorm.AbyssalStorm;
 import exiledsector.charts.anomaly.breach.SpatialBreach;
@@ -57,7 +58,7 @@ import java.util.function.Supplier;
 
 public final class ChartAnomalies {
 
-    public static final String PATH = "data/config/exiledSector/chart_anomalies.csv";
+    public static final String PATH = ExiledSector.configPath("chart_anomalies.csv");
     static final String ID_COLUMN = "id";
     static final List<ChartAnomaly> BUILT_IN = List.of(StarAnomalies.BLACK_HOLE, StarAnomalies.NEUTRON_STAR, DenseNebula.INSTANCE,
             MagneticStorm.INSTANCE, StellarFlares.INSTANCE, SpatialBreach.INSTANCE, FactionSkirmish.INSTANCE, Holdouts.INSTANCE,
@@ -109,7 +110,7 @@ public final class ChartAnomalies {
 
     public static List<String> register(JSONArray rows) throws JSONException {
         List<String> problems = DEFINITIONS.register(rows);
-        LOG.info("[ExiledSector] Star Charts can roll " + DEFINITIONS.get().size() + " anomaly/anomalies");
+        LOG.info(ExiledSector.LOG_PREFIX + "Star Charts can roll " + DEFINITIONS.get().size() + " anomaly/anomalies");
         return problems;
     }
 
@@ -323,7 +324,7 @@ public final class ChartAnomalies {
             return call.get();
         } catch (RuntimeException | LinkageError e) {
             HOOK_FAILURES.report(anomaly.id() + ":" + hook,
-                    "[ExiledSector] The " + anomaly.id() + " anomaly's " + hook + " failed; it is skipped until the next try", e);
+                    ExiledSector.LOG_PREFIX + "The " + anomaly.id() + " anomaly's " + hook + " failed; it is skipped until the next try", e);
             return null;
         }
     }

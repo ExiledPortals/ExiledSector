@@ -1,5 +1,6 @@
 package exiledsector.charts.anomaly.forge;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
@@ -20,7 +21,7 @@ import java.util.Set;
 
 public final class ForgePrograms {
 
-    public static final String PATH = "data/config/exiledSector/chart_forge_programs.csv";
+    public static final String PATH = ExiledSector.configPath("chart_forge_programs.csv");
     static final String ID_COLUMN = "id";
     private static final Logger LOG = Logger.getLogger(ForgePrograms.class);
     private static final CsvTable<Map<String, Program>> PROGRAMS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), ForgePrograms::parseTable);
@@ -52,7 +53,7 @@ public final class ForgePrograms {
 
     public static List<String> register(JSONArray rows) throws JSONException {
         List<String> problems = PROGRAMS.register(rows);
-        LOG.info("[ExiledSector] The Derelict Forge knows " + PROGRAMS.get().size() + " program(s)");
+        LOG.info(ExiledSector.LOG_PREFIX + "The Derelict Forge knows " + PROGRAMS.get().size() + " program(s)");
         return problems;
     }
 

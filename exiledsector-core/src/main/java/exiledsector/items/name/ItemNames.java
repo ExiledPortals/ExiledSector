@@ -238,7 +238,7 @@ public final class ItemNames {
         try {
             return Style.valueOf(styleName.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            LOG.warn("Unknown name style \"" + styleName + "\" " + source + " - using codename");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Unknown name style \"" + styleName + "\" " + source + " - using codename");
             return Style.CODENAME;
         }
     }

@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.custody.SavedCargo;
 import exiledsector.persistence.ShipSkillDataManager;
 import org.apache.log4j.Logger;
@@ -55,14 +56,14 @@ public final class RetiredItems {
             }
             int removedCount = SavedCargo.removeStacks(SavedCargo.withFleets(sector, savedCargoes), retired::holds);
             if (removedCount > 0) {
-                LOG.info("[ExiledSector] Removed " + removedCount + " retired items from saved cargo");
+                LOG.info(ExiledSector.LOG_PREFIX + "Removed " + removedCount + " retired items from saved cargo");
             }
             int removedOwnedCount = removeOwnedItems(retired);
             if (removedOwnedCount > 0) {
-                LOG.info("[ExiledSector] Removed " + removedOwnedCount + " retired items from item storage and installed slots");
+                LOG.info(ExiledSector.LOG_PREFIX + "Removed " + removedOwnedCount + " retired items from item storage and installed slots");
             }
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Removing retired items from saved cargo failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Removing retired items from saved cargo failed", e);
         }
     }
 

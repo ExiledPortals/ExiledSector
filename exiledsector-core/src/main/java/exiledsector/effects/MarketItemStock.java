@@ -12,6 +12,7 @@ import com.fs.starfarer.api.campaign.listeners.ColonyInteractionListener;
 import com.fs.starfarer.api.campaign.listeners.SubmarketUpdateListener;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.submarkets.BaseSubmarketPlugin;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.domain.DomainContributions;
@@ -58,7 +59,7 @@ public class MarketItemStock implements SubmarketUpdateListener, ColonyInteracti
                 }
             }
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Stocking market items failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Stocking market items failed", e);
         }
     }
 
@@ -119,7 +120,7 @@ public class MarketItemStock implements SubmarketUpdateListener, ColonyInteracti
         try {
             unlistBought(playerFleet == null ? null : playerFleet.getCargo());
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Converting bought market items failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Converting bought market items failed", e);
         }
     }
 

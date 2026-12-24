@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.FullName;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
@@ -16,7 +17,7 @@ public final class Harness {
     static final String SAVE_PROPERTY = "exiledsector.harness.save";
     static final String NEW_GAME_PROPERTY = "exiledsector.harness.newGame";
     static final String NEW_GAME = "a new game";
-    static final String LOG_TAG = "[ExiledSector] [harness] ";
+    static final String LOG_TAG = ExiledSector.LOG_PREFIX + "[harness] ";
     private static final Logger LOG = Logger.getLogger(Harness.class);
     private static final String IDLE_WHILE_UNFOCUSED_SETTING = "idleWhileWindowNotVisible";
     private static final int FAILED_LOAD_EXIT_CODE = 2;

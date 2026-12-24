@@ -3,6 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.FleetMembers;
 import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.skills.link.TreeLinks;
@@ -59,7 +60,7 @@ public final class PlayerTreePower {
         NpcTreeSize.PercentRange percentRange = NpcTreeSize.percentRange();
         int fewestNodes = NpcTreeSize.nodesFor(shipPowers.get(0), percentRange.min());
         int mostNodes = NpcTreeSize.nodesFor(shipPowers.get(shipPowers.size() - 1), percentRange.max());
-        LOG.info("[ExiledSector] Your combat ships' tree power is " + shipPowers + ", so new NPC trees get " + fewestNodes + " to " + mostNodes
+        LOG.info(ExiledSector.LOG_PREFIX + "Your combat ships' tree power is " + shipPowers + ", so new NPC trees get " + fewestNodes + " to " + mostNodes
                 + " nodes (" + percentRange.min() + " to " + percentRange.max() + " percent of a random ship's tree power), "
                 + (NpcTreeConfig.levelCaps() ? "capped at " + categoryCaps() : "with level caps off") + ".");
     }

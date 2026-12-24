@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.weapon;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import org.apache.log4j.Logger;
@@ -30,7 +31,7 @@ final class NpcAxisColumns {
             }
             float score = CsvRows.numberOrNaN(scoreText);
             if (Float.isNaN(score) || score < 0f || score > 1f) {
-                log.warn("Ignoring " + axis.id() + " '" + scoreText + "' for " + rowId + " in " + path + ": expected a number from 0 to 1");
+                log.warn(ExiledSector.LOG_PREFIX + "Ignoring " + axis.id() + " '" + scoreText + "' for " + rowId + " in " + path + ": expected a number from 0 to 1");
                 continue;
             }
             scoreByAxis.put(axis, score);
@@ -50,7 +51,7 @@ final class NpcAxisColumns {
             }
         });
         for (String column : unknownColumns) {
-            log.warn("Ignoring column '" + column + "' in " + path + ": expected an axis column from " + NpcWeaponAxis.ids() + ", "
+            log.warn(ExiledSector.LOG_PREFIX + "Ignoring column '" + column + "' in " + path + ": expected an axis column from " + NpcWeaponAxis.ids() + ", "
                     + NOTE_COLUMN + " or " + otherColumns);
         }
     }

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.ColorUtil;
@@ -380,7 +381,7 @@ public final class AnchorIconFx {
             String crest = spec == null ? null : spec.getCrest();
             return crest == null || crest.isEmpty() ? null : crest;
         } catch (RuntimeException e) {
-            LOG.warn("Could not read the crest of faction " + factionId + " for a wormhole anchor badge", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not read the crest of faction " + factionId + " for a wormhole anchor badge", e);
             return null;
         }
     }
