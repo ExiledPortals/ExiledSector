@@ -46,12 +46,12 @@ class ModProjectDataTest {
             CORE_PART, "data/strings/exiledSector/core/en.json",
             "skill-tree", "data/strings/exiledSector/skillTree/en.json",
             "star-charts", "data/strings/exiledSector/starCharts/en.json",
-            "unlocked", "data/strings/exiledSector/unlocked/en.json");
+            "loadouts", "data/strings/exiledSector/loadouts/en.json");
     private static final Map<String, String> PART_BY_MODULE = Map.of(
             "exiledsector-core", CORE_PART,
             "exiledsector-skill-tree", "skill-tree",
             "exiledsector-star-charts", "star-charts",
-            "exiledsector-loadouts", "unlocked",
+            "exiledsector-loadouts", "loadouts",
             "exiledsector-mod", CORE_PART);
 
     @Test

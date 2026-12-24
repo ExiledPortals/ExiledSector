@@ -13,7 +13,7 @@ public final class ExiledSector {
     public static final String MOD_ID = "exiledSector";
     public static final String CONFIG_DIRECTORY = "data/config/exiledSector/";
     public static final List<String> STRINGS_DIRECTORIES = List.of("data/strings/exiledSector/core/",
-            "data/strings/exiledSector/skillTree/", "data/strings/exiledSector/starCharts/", "data/strings/exiledSector/unlocked/");
+            "data/strings/exiledSector/skillTree/", "data/strings/exiledSector/starCharts/", "data/strings/exiledSector/loadouts/");
     private static final String KEY_PREFIX = "exiledSector_";
 
     private static final DomainContributions<ExiledSectorDomain> ENABLED_DOMAINS = new DomainContributions<>(List::of);
