@@ -180,7 +180,6 @@ public interface ExiledSectorDomain {
         return List.of();
     }
 
-
     default List<ShipEffectSource> shipEffectSources() {
         return List.of();
     }

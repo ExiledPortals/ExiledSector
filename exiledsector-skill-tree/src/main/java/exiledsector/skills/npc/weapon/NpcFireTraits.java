@@ -1,13 +1,10 @@
 package exiledsector.skills.npc.weapon;
 
 import exiledsector.SpecTraits;
-import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.ProjectileSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-
-import java.util.Set;
 
 public record NpcFireTraits(boolean pointDefense, boolean beam, boolean missileType, float projectileSpeed, boolean recoilSpread,
                             boolean usesAmmo, boolean regeneratesAmmo, float sustainedFluxPerSecond, float hitStrengthPercentile) {
@@ -15,7 +12,6 @@ public record NpcFireTraits(boolean pointDefense, boolean beam, boolean missileT
     public static final NpcFireTraits NONE = new NpcFireTraits(false, false, false, 0f, false, false, false, 0f, 0f);
 
     static NpcFireTraits of(WeaponSpecAPI spec) {
-        Set<AIHints> hints = NpcWeaponMeasures.hintsOf(spec);
         boolean pointDefense = SpecTraits.isPointDefense(spec);
         boolean usesAmmo = spec.usesAmmo() && spec.getMaxAmmo() > 0;
         DerivedWeaponStatsAPI derived = spec.getDerivedStats();
