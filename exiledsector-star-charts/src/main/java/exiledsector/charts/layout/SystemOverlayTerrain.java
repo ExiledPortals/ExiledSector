@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.BaseTerrain;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.compat.Guarded;
@@ -33,7 +34,7 @@ public abstract class SystemOverlayTerrain extends BaseTerrain {
     }
 
     private void advanceFailed(String what, Throwable cause) {
-        String failure = "[ExiledSector] The " + getClass().getSimpleName() + " terrain failed to " + what;
+        String failure = ExiledSector.LOG_PREFIX + "The " + getClass().getSimpleName() + " terrain failed to " + what;
         ADVANCE_FAILURES.reportThenDebug(getClass().getName(), failure + "; later failures of this terrain are logged at debug level", failure + " again",
                 cause);
     }

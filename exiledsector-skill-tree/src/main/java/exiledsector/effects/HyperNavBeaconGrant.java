@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.listeners.EconomyTickListener;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.Seeds;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.i18n.I18n;
@@ -54,7 +55,7 @@ public class HyperNavBeaconGrant implements EconomyTickListener {
         playerFleet.getCargo().addSpecial(beaconData.toSpecialItem(), 1f);
         sectorMemory.set(GRANTED_KEY, true);
         WormholeAnchorDefinitions.recordFound(List.of(beaconData), sector, "the recovered Exoship");
-        LOG.info("[ExiledSector] Gave the player a " + beacon.id() + " for recovering the Exoship");
+        LOG.info(ExiledSector.LOG_PREFIX + "Gave the player a " + beacon.id() + " for recovering the Exoship");
         Item preview = beaconData.preview();
         if (preview != null && CampaignMessages.available()) {
             String message = I18n.forGameText(() -> Translation.msg("socketable.anchor.beaconGranted").arg("name", preview.name()).text());
