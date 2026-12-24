@@ -40,19 +40,21 @@ public final class ChartNpcFocus {
     }
 
     public static void register(JSONArray rows) throws JSONException {
+        CsvRows csv = new CsvRows(DATA_PATH);
         Map<ChartFleetStat, Map<String, Float>> focusWhenRaised = new EnumMap<>(ChartFleetStat.class);
         Map<ChartFleetStat, Map<String, Float>> focusWhenLowered = new EnumMap<>(ChartFleetStat.class);
         ModCsv.forEach(rows, (index, row) -> {
             String statId = ModCsv.text(row, STAT_COLUMN);
             ChartFleetStat stat = EnumKeys.parse(ChartFleetStat.class, statId);
             if (stat == null) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring row " + index + " in " + DATA_PATH + ": unknown chart fleet stat '" + statId + "'");
+                csv.skipRow("row " + index, "unknown chart fleet stat '" + statId + "'");
                 return;
             }
-            putIfAny(focusWhenRaised, stat, parseFocus(statId, ModCsv.text(row, RAISED_COLUMN)));
-            putIfAny(focusWhenLowered, stat, parseFocus(statId, ModCsv.text(row, LOWERED_COLUMN)));
+            putIfAny(focusWhenRaised, stat, parseFocus(csv, statId, RAISED_COLUMN, ModCsv.text(row, RAISED_COLUMN)));
+            putIfAny(focusWhenLowered, stat, parseFocus(csv, statId, LOWERED_COLUMN, ModCsv.text(row, LOWERED_COLUMN)));
         });
         TABLE.set(new Table(Map.copyOf(focusWhenRaised), Map.copyOf(focusWhenLowered)));
+        csv.report(LOG);
     }
 
     private static void putIfAny(Map<ChartFleetStat, Map<String, Float>> focusByStat, ChartFleetStat stat, Map<String, Float> focus) {
@@ -61,12 +63,12 @@ public final class ChartNpcFocus {
         }
     }
 
-    static Map<String, Float> parseFocus(String statId, String focusText) {
+    static Map<String, Float> parseFocus(CsvRows csv, String statId, String column, String focusText) {
         Map<String, Float> weightByTag = new LinkedHashMap<>();
         for (WeightedEntry entry : CsvRows.weightedEntries(focusText, Float.NaN)) {
             float weight = entry.weight();
             if (entry.key().isEmpty() || Float.isNaN(weight) || weight <= 0f) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring focus '" + entry.text() + "' for " + statId + " in " + DATA_PATH + ": expected tag:weight with a positive weight");
+                csv.problem(statId, column, entry.text() + " (expected tag:weight with a positive weight)");
                 continue;
             }
             weightByTag.put(entry.key(), weight);

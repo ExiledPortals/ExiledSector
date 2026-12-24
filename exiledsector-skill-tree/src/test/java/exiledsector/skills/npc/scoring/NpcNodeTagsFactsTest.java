@@ -3,6 +3,7 @@ package exiledsector.skills.npc.scoring;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.TestCsv;
+import exiledsector.data.CsvRows;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.npc.ship.NpcFitFacts;
@@ -71,6 +72,6 @@ class NpcNodeTagsFactsTest {
 
         assertEquals(List.of(false, true), List.of(NpcNodeTags.neverTakenBy(MISTYPED, CRUISER, beamsOnly),
                 NpcNodeTags.takenFirstBy(MISTYPED, CRUISER, beamsOnly)));
-        assertEquals(List.of(Set.of(NpcRoleFact.FLUX_STRAINED)), NpcNodeTags.parseFacts("mistyped", "first", "not_a_fact; flux_strained"));
+        assertEquals(List.of(Set.of(NpcRoleFact.FLUX_STRAINED)), NpcNodeTags.parseFacts(new CsvRows(NpcNodeTags.DATA_PATH), "mistyped", "first", "not_a_fact; flux_strained"));
     }
 }

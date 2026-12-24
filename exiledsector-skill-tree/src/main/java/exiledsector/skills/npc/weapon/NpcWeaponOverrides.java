@@ -25,7 +25,7 @@ public final class NpcWeaponOverrides {
     private static final List<String> WEAPON_FAMILY_KEYS = WEAPON_FAMILIES.stream().map(EnumKeys::key).toList();
     private static final Logger LOG = Logger.getLogger(NpcWeaponOverrides.class);
     private static final CsvTable<Map<String, NpcWeaponOverride>> OVERRIDES_BY_WEAPON = new CsvTable<>(DATA_PATH, WEAPON_COLUMN, LOG, Map.of(),
-            (csv, rows) -> parseTable(rows));
+            NpcWeaponOverrides::parseTable);
 
     private NpcWeaponOverrides() {
     }
@@ -35,19 +35,19 @@ public final class NpcWeaponOverrides {
         NpcWeaponProfiles.clearCache();
     }
 
-    private static Map<String, NpcWeaponOverride> parseTable(JSONArray rows) throws JSONException {
+    private static Map<String, NpcWeaponOverride> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, NpcWeaponOverride> overridesByWeapon = new HashMap<>();
-        NpcAxisColumns.warnAboutUnknownColumns(rows, Set.of(WEAPON_COLUMN, FAMILY_COLUMN), DATA_PATH, LOG);
+        NpcAxisColumns.reportUnknownColumns(csv, rows, Set.of(WEAPON_COLUMN, FAMILY_COLUMN));
         CsvRows.forEachIdRow(rows, WEAPON_COLUMN, (weaponId, row) -> {
             String familyText = ModCsv.text(row, FAMILY_COLUMN);
             NpcWeaponFamily parsedFamily = EnumKeys.parse(NpcWeaponFamily.class, familyText);
             NpcWeaponFamily family = WEAPON_FAMILIES.contains(parsedFamily) ? parsedFamily : null;
             if (!familyText.isEmpty() && family == null) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring family '" + familyText + "' for " + weaponId + " in " + DATA_PATH + ": expected one of " + WEAPON_FAMILY_KEYS);
+                csv.problem(weaponId, FAMILY_COLUMN, familyText + " (expected one of " + WEAPON_FAMILY_KEYS + ")");
             }
-            NpcWeaponOverride override = new NpcWeaponOverride(family, NpcAxisColumns.scores(row, weaponId, DATA_PATH, LOG));
+            NpcWeaponOverride override = new NpcWeaponOverride(family, NpcAxisColumns.scores(csv, row, weaponId));
             if (override.isEmpty()) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + weaponId + " in " + DATA_PATH + ": it overrides neither the family nor any axis " + NpcWeaponAxis.ids());
+                csv.skipRow(weaponId, "it overrides neither the family nor any axis " + NpcWeaponAxis.ids());
                 return;
             }
             overridesByWeapon.put(weaponId, override);

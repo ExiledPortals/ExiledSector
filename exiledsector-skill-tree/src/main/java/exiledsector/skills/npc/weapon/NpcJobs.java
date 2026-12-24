@@ -22,7 +22,7 @@ public final class NpcJobs {
     public static final float PHASE_BURST_WANT = 0.8f;
     private static final Logger LOG = Logger.getLogger(NpcJobs.class);
     private static final CsvTable<Map<String, NpcRoleProfile>> WANTED_BY_JOB = new CsvTable<>(DATA_PATH, JOB_COLUMN, LOG, Map.of(),
-            (csv, rows) -> parseTable(rows));
+            NpcJobs::parseTable);
 
     private NpcJobs() {
     }
@@ -31,13 +31,13 @@ public final class NpcJobs {
         WANTED_BY_JOB.load();
     }
 
-    private static Map<String, NpcRoleProfile> parseTable(JSONArray rows) throws JSONException {
+    private static Map<String, NpcRoleProfile> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, NpcRoleProfile> wantedByJob = new LinkedHashMap<>();
-        NpcAxisColumns.warnAboutUnknownColumns(rows, Set.of(JOB_COLUMN), DATA_PATH, LOG);
+        NpcAxisColumns.reportUnknownColumns(csv, rows, Set.of(JOB_COLUMN));
         CsvRows.forEachIdRow(rows, JOB_COLUMN, (jobId, row) -> {
-            NpcRoleProfile wanted = new NpcRoleProfile(NpcAxisColumns.scores(row, jobId, DATA_PATH, LOG));
+            NpcRoleProfile wanted = new NpcRoleProfile(NpcAxisColumns.scores(csv, row, jobId));
             if (wanted.isEmpty()) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring job " + jobId + " in " + DATA_PATH + ": it wants none of the axes " + NpcWeaponAxis.ids());
+                csv.skipRow(jobId, "it wants none of the axes " + NpcWeaponAxis.ids());
                 return;
             }
             wantedByJob.put(jobId, wanted);

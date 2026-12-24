@@ -20,7 +20,7 @@ public final class NpcFactionVolumes {
     private static final String VOLUME_COLUMN = "volume";
     private static final Logger LOG = Logger.getLogger(NpcFactionVolumes.class);
     private static final CsvTable<Map<String, String>> VOLUME_BY_FACTION = new CsvTable<>(DATA_PATH, FACTION_COLUMN, LOG, Map.of(),
-            (csv, rows) -> parseTable(rows));
+            NpcFactionVolumes::parseTable);
 
     private NpcFactionVolumes() {
     }
@@ -29,13 +29,12 @@ public final class NpcFactionVolumes {
         VOLUME_BY_FACTION.load();
     }
 
-    private static Map<String, String> parseTable(JSONArray rows) throws JSONException {
+    private static Map<String, String> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
         CsvRows.forEachIdRow(rows, FACTION_COLUMN, (faction, row) -> {
             String volume = ModCsv.text(row, VOLUME_COLUMN);
             if (!SkillTags.FACTION_VOLUMES.contains(volume)) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring faction " + faction + " in " + DATA_PATH + ": '" + volume
-                        + "' is not a vanilla faction volume " + SkillTags.FACTION_VOLUMES);
+                csv.skipRow(faction, "'" + volume + "' is not a vanilla faction volume " + SkillTags.FACTION_VOLUMES);
                 return;
             }
             loaded.put(faction, volume);

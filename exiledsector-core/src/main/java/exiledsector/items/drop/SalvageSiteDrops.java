@@ -67,7 +67,7 @@ public final class SalvageSiteDrops {
         ModCsv.load("site", DATA_PATH, LOG, SalvageSiteDrops::register);
         for (SalvageSiteCompat.Source source : SalvageSiteCompat.enabledSources()) {
             try {
-                registerOtherMod(SalvageSiteCompat.rows(source));
+                registerOtherMod(source.file(), SalvageSiteCompat.rows(source));
             } catch (IOException | JSONException | RuntimeException e) {
                 LOG.error(ExiledSector.LOG_PREFIX + "Failed to load " + source.file(), e);
             }
@@ -75,16 +75,17 @@ public final class SalvageSiteDrops {
     }
 
     public static void register(JSONArray rows) throws JSONException {
-        RULES.set(Map.copyOf(parse(rows, false)));
+        RULES.set(Map.copyOf(parse(DATA_PATH, rows, false)));
     }
 
-    public static void registerOtherMod(JSONArray rows) throws JSONException {
-        Map<String, Rule> mergedRules = new HashMap<>(parse(rows, true));
+    public static void registerOtherMod(String path, JSONArray rows) throws JSONException {
+        Map<String, Rule> mergedRules = new HashMap<>(parse(path, rows, true));
         mergedRules.putAll(RULES.get());
         RULES.set(Map.copyOf(mergedRules));
     }
 
-    private static Map<String, Rule> parse(JSONArray rows, boolean otherMod) throws JSONException {
+    private static Map<String, Rule> parse(String path, JSONArray rows, boolean otherMod) throws JSONException {
+        CsvRows csv = new CsvRows(path);
         Map<String, Rule> loaded = new HashMap<>();
         CsvRows.forEachIdRow(rows, "site", (siteId, row) -> {
             try {
@@ -99,9 +100,10 @@ public final class SalvageSiteDrops {
                 loaded.put(siteId, new Rule(List.copyOf(chances), chanceIn(row, SECTION_ITEM_UNIQUE_CHANCE_COLUMN),
                         chanceIn(row, SUBROUTINE_UNIQUE_CHANCE_COLUMN), feedstockMin, feedstockMax, otherMod));
             } catch (NumberFormatException e) {
-                LOG.error(ExiledSector.LOG_PREFIX + "Skipping the salvage drop row for site " + siteId + ": " + e.getMessage());
+                csv.skipRow(siteId, e.getMessage());
             }
         });
+        csv.report(LOG);
         return loaded;
     }
 

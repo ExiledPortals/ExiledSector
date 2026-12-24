@@ -174,7 +174,7 @@ class SalvageSiteDropsTest {
 
     @Test
     void otherModSitesOnlyDropWhileTheSettingIsOnAndNeverOverrideOurOwnRows() throws Exception {
-        SalvageSiteDrops.registerOtherMod(new JSONArray()
+        SalvageSiteDrops.registerOtherMod("other_mod_salvage.csv", new JSONArray()
                 .put(new JSONObject().put("site", "rat_abyss_research").put("chances", "1").put("hullItemUniqueChance", "0"))
                 .put(new JSONObject().put("site", "probe").put("chances", "1").put("hullItemUniqueChance", "0")));
 

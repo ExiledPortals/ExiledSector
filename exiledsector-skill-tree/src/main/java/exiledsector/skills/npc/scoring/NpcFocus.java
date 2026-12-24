@@ -35,7 +35,7 @@ public final class NpcFocus {
     }
 
     private static CsvTable<Map<String, Map<String, Float>>> focusTable(String path, String idColumn) {
-        return new CsvTable<>(path, idColumn, LOG, Map.of(), (csv, rows) -> parse(rows, idColumn, path));
+        return new CsvTable<>(path, idColumn, LOG, Map.of(), (csv, rows) -> parse(csv, rows, idColumn));
     }
 
     public static void load() {
@@ -71,20 +71,19 @@ public final class NpcFocus {
         return id == null ? Map.of() : focusById.getOrDefault(id, Map.of());
     }
 
-    private static Map<String, Map<String, Float>> parse(JSONArray rows, String idColumn, String path) throws JSONException {
+    private static Map<String, Map<String, Float>> parse(CsvRows csv, JSONArray rows, String idColumn) throws JSONException {
         Map<String, Map<String, Float>> focusById = new HashMap<>();
-        CsvRows.forEachIdRow(rows, idColumn, (id, row) -> focusById.put(id, Map.copyOf(parseFocus(id, ModCsv.text(row, FOCUS_COLUMN), path))));
+        CsvRows.forEachIdRow(rows, idColumn, (id, row) -> focusById.put(id, Map.copyOf(parseFocus(csv, id, ModCsv.text(row, FOCUS_COLUMN)))));
         return Map.copyOf(focusById);
     }
 
-    static Map<String, Float> parseFocus(String id, String focusText, String path) {
+    static Map<String, Float> parseFocus(CsvRows csv, String id, String focusText) {
         Map<String, Float> weightsByTag = new LinkedHashMap<>();
         for (WeightedEntry entry : CsvRows.weightedEntries(focusText, Float.NaN)) {
             float weight = entry.weight();
             if (!isFocusTag(entry.key()) || Float.isNaN(weight) || weight <= 0f) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring focus '" + entry.text() + "' for " + id + " in " + path
-                        + ": expected tag:weight with a ship theme tag from " + ThemeTags.PATH + " or an NPC tag from " + NpcNodeTags.VOCABULARY
-                        + " and a positive weight");
+                csv.problem(id, FOCUS_COLUMN, entry.text() + " (expected tag:weight with a ship theme tag from " + ThemeTags.PATH + " or an NPC tag from " + NpcNodeTags.VOCABULARY
+                        + " and a positive weight)");
                 continue;
             }
             weightsByTag.put(entry.key(), weight);

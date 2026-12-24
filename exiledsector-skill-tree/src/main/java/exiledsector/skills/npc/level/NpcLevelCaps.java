@@ -48,7 +48,7 @@ public final class NpcLevelCaps {
     private static final String KEEP = "keep";
     private static final String WIPE = "wipe";
     private static final Logger LOG = Logger.getLogger(NpcLevelCaps.class);
-    private static final CsvTable<CapData> CAP_DATA = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, CapData.defaults(), (csv, rows) -> parseTable(rows));
+    private static final CsvTable<CapData> CAP_DATA = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, CapData.defaults(), NpcLevelCaps::parseTable);
 
     private record LevelRule(Integer cap, Integer min, Boolean fixed, Boolean keepTree, Integer elitePercent) {
 
@@ -85,14 +85,14 @@ public final class NpcLevelCaps {
         CAP_DATA.load();
     }
 
-    private static CapData parseTable(JSONArray rows) throws JSONException {
+    private static CapData parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<NpcLevelCategory, LevelRule> ruleByCategory = new EnumMap<>(CapData.defaults().ruleByCategory());
         Map<String, FactionOverride> overrideByFaction = new HashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (rowId, row) -> {
             String categoryText = ModCsv.text(row, CATEGORY_COLUMN);
             NpcLevelCategory category = NpcLevelCategory.fromCsvId(categoryText);
             if (!categoryText.isEmpty() && category == null) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + rowId + " in " + DATA_PATH + ": '" + categoryText + "' is not pirate, faction or ai");
+                csv.skipRow(rowId, "'" + categoryText + "' is not pirate, faction or ai");
                 return;
             }
             LevelRule rule;
@@ -102,7 +102,7 @@ public final class NpcLevelCaps {
                         parseChoice(ModCsv.text(row, KEEP_TREE_COLUMN), KEEP_TREE_COLUMN, KEEP, WIPE),
                         parseElitePercent(ModCsv.text(row, ELITE_COLUMN)));
             } catch (IllegalArgumentException e) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + rowId + " in " + DATA_PATH + ": " + e.getMessage());
+                csv.skipRow(rowId, e.getMessage());
                 return;
             }
             if (category != null && rowId.equals(category.csvId())) {
@@ -110,7 +110,7 @@ public final class NpcLevelCaps {
                 return;
             }
             if (category == null && rule.isEmpty()) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring " + rowId + " in " + DATA_PATH + ": it sets no category, cap, min, mode, keep_tree or elite");
+                csv.skipRow(rowId, "it sets no category, cap, min, mode, keep_tree or elite");
                 return;
             }
             overrideByFaction.put(rowId, new FactionOverride(category, rule));

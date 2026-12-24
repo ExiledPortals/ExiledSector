@@ -143,7 +143,7 @@ class NpcDataTest {
             if (SkillTree.getType(typeId) == null) {
                 violations.add(typeId + ": no such skill type");
             }
-            if (NpcNodeTags.parseTags(typeId, tagsText).size() != entryCount(tagsText)) {
+            if (NpcNodeTags.parseTags(new CsvRows(NpcNodeTags.DATA_PATH), typeId, tagsText).size() != entryCount(tagsText)) {
                 violations.add(typeId + ": invalid tags '" + tagsText + "'");
             }
             for (String axisId : NpcNodeTags.requiredAxisIds(SkillTree.getType(typeId))) {
@@ -166,7 +166,7 @@ class NpcDataTest {
             if (powerText.isEmpty()) {
                 continue;
             }
-            if (NpcNodeTags.parsePower(typeId, powerText) == null) {
+            if (NpcNodeTags.parsePower(new CsvRows(NpcNodeTags.DATA_PATH), typeId, powerText) == null) {
                 violations.add(typeId + ": power '" + powerText + "' is not one of " + NpcNodeTags.POWER_SCALE);
             }
             SkillType type = SkillTree.getType(typeId);

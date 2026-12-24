@@ -19,7 +19,7 @@ public final class NpcSynergies {
     private static final String WEIGHT_COLUMN = "weight";
     private static final Logger LOG = Logger.getLogger(NpcSynergies.class);
     private static final CsvTable<Map<String, Map<String, Float>>> WEIGHT_BY_TARGET_BY_SOURCE = new CsvTable<>(DATA_PATH, FROM_COLUMN, LOG,
-            Map.of(), (csv, rows) -> parseTable(rows));
+            Map.of(), NpcSynergies::parseTable);
 
     private NpcSynergies() {
     }
@@ -28,14 +28,14 @@ public final class NpcSynergies {
         WEIGHT_BY_TARGET_BY_SOURCE.load();
     }
 
-    private static Map<String, Map<String, Float>> parseTable(JSONArray rows) throws JSONException {
+    private static Map<String, Map<String, Float>> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Map<String, Float>> weightByTargetBySource = new HashMap<>();
         ModCsv.forEach(rows, (index, row) -> {
             String fromTypeId = ModCsv.text(row, FROM_COLUMN);
             String toTypeId = ModCsv.text(row, TO_COLUMN);
             float weight = CsvRows.numberOrNaN(ModCsv.text(row, WEIGHT_COLUMN));
             if (fromTypeId.isEmpty() || toTypeId.isEmpty() || Float.isNaN(weight) || weight <= 0f) {
-                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring row " + index + " in " + DATA_PATH + ": expected from and to skill type ids and a positive weight");
+                csv.skipRow("row " + index, "expected from and to skill type ids and a positive weight");
                 return;
             }
             weightByTargetBySource.computeIfAbsent(fromTypeId, key -> new HashMap<>()).put(toTypeId, weight);
