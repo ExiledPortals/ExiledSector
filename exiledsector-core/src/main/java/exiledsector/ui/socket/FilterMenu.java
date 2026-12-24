@@ -98,7 +98,7 @@ final class FilterMenu {
     }
 
     static List<Option> rarityOptions(Set<ItemRarity> chosen, Function<ItemRarity, Object> optionId) {
-        return Arrays.stream(ItemRarity.values()).map(rarity -> new Option(ItemStoragePanel.rarityLabel(rarity), optionId.apply(rarity),
+        return Arrays.stream(ItemRarity.values()).map(rarity -> new Option(rarity.displayName(), optionId.apply(rarity),
                 ChipFlow.Colors.of(rarity.color()), chosen.contains(rarity), null)).toList();
     }
 

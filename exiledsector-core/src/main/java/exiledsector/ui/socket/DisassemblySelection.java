@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -175,7 +174,7 @@ public final class DisassemblySelection {
             long count = targets.stream().filter(item -> item.rarity() == rarity).count();
             if (count > 0) {
                 rarityCounts.add(Translation.msg("ui.socketStorage.confirm.rarityCount").arg("count", count)
-                        .arg("rarity", Translation.text("ui.socketStorage.rarity." + rarity.name().toLowerCase(Locale.ROOT))).text());
+                        .arg("rarity", rarity.displayName()).text());
                 rarityColors.add(rarity.color());
             }
         }

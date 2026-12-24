@@ -4,7 +4,6 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
@@ -50,7 +49,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     @Override
     public void advance(float amount) {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
-        boolean refitShowing = campaignUI != null && campaignUI.getCurrentCoreTab() == CoreUITabId.REFIT;
+        boolean refitShowing = RefitScreen.showing(campaignUI);
         if (!refitShowing) {
             if (inRefit) {
                 leaveRefit();
@@ -81,9 +80,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         inRefit = true;
         UnlockedPickerMode.forget();
         try {
-            Object coreUi = UiReflection.coreUI(campaignUI);
-            Object subDialogParent = UiReflection.call(coreUi, "getDialogParentForSubDialog");
-            dialogParent = subDialogParent != null ? subDialogParent : coreUi;
+            dialogParent = RefitScreen.dialogParent(campaignUI);
         } catch (Throwable e) {
             GUARD.disable(e);
         }

@@ -1,12 +1,12 @@
 package exiledsector.charts.loot;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyRun;
@@ -72,12 +72,8 @@ public final class ChartFleetLedger {
     }
 
     static float deploymentPoints(CampaignFleetAPI fleet) {
-        FleetDataAPI fleetData = fleet == null ? null : fleet.getFleetData();
-        if (fleetData == null) {
-            return 0f;
-        }
         float totalDeploymentPoints = 0f;
-        for (FleetMemberAPI member : fleetData.getMembersListCopy()) {
+        for (FleetMemberAPI member : FleetMembers.of(fleet)) {
             totalDeploymentPoints += member.getDeploymentPointsCost();
         }
         return totalDeploymentPoints;

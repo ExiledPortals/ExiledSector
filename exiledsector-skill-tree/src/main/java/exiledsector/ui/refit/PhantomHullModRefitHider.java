@@ -4,7 +4,6 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.listeners.CharacterStatsRefreshListener;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -36,7 +35,7 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
     @Override
     public void reportRefreshedCharacterStatEffects() {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
-        if (campaignUI != null && campaignUI.getCurrentCoreTab() == CoreUITabId.REFIT) {
+        if (RefitScreen.showing(campaignUI)) {
             hideInRefitScreen(campaignUI);
         }
     }

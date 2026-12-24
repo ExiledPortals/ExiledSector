@@ -1,6 +1,9 @@
 package exiledsector.items.modifier;
 
+import exiledsector.i18n.Translation;
+
 import java.awt.Color;
+import java.util.Locale;
 
 public enum ItemRarity {
 
@@ -22,5 +25,9 @@ public enum ItemRarity {
 
     public int disassemblyFeedstock() {
         return disassemblyFeedstock;
+    }
+
+    public String displayName() {
+        return Translation.text("ui.socketStorage.rarity." + name().toLowerCase(Locale.ROOT));
     }
 }

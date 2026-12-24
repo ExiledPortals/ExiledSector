@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.listeners.CampaignUIRenderingListener;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import exiledsector.ModSounds;
+import exiledsector.charts.run.CampaignScreen;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunIntel;
 import exiledsector.charts.run.ChartRuns;
@@ -121,8 +122,7 @@ public final class ChartInfoTab implements CampaignUIRenderingListener, Campaign
 
     static ChartRun shownRun(SectorAPI sector) {
         CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
-        if (campaignUI == null || campaignUI.isShowingDialog() || campaignUI.isShowingMenu() || campaignUI.getCurrentCoreTab() != null
-                || campaignUI.isHideUI() || CampaignOverlay.isOpenOver(campaignUI)) {
+        if (!CampaignScreen.isClear(campaignUI) || campaignUI.isHideUI() || CampaignOverlay.isOpenOver(campaignUI)) {
             return null;
         }
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();

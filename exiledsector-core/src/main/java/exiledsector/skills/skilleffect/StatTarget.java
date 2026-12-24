@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.persistence.CombatData;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 
@@ -268,13 +269,7 @@ public sealed interface StatTarget {
 
         @Override
         public void applyAfterShipCreation(ShipAPI ship) {
-            float baseMass;
-            if (ship.getCustomData().get(BASE_MASS_KEY) instanceof Float stored) {
-                baseMass = stored;
-            } else {
-                baseMass = ship.getMass();
-                ship.setCustomData(BASE_MASS_KEY, baseMass);
-            }
+            float baseMass = CombatData.getOrCreate(ship, BASE_MASS_KEY, Float.class, ship::getMass);
             float massFactor = ship.getMutableStats().getDynamic().getMod(KEY).computeEffective(1f);
             ship.setMass(baseMass * Math.max(MIN_MASS_FRACTION, massFactor));
         }

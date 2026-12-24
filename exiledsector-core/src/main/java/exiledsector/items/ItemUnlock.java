@@ -8,6 +8,7 @@ import com.fs.starfarer.api.impl.campaign.intel.misc.GateHaulerIntel;
 import exiledsector.ModSettings;
 import exiledsector.SectorMemory;
 import exiledsector.compat.RandomAssortmentCompat;
+import exiledsector.data.EnumKeys;
 import exiledsector.items.crafting.material.CraftingMaterialFamilies;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 
@@ -41,12 +42,7 @@ public enum ItemUnlock {
     }
 
     public static ItemUnlock byId(String id) {
-        for (ItemUnlock unlock : values()) {
-            if (unlock.id.equals(id)) {
-                return unlock;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), unlock -> unlock.id, id);
     }
 
     public static boolean available(ItemType type, SectorAPI sector) {

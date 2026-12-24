@@ -2,7 +2,6 @@ package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -54,7 +53,7 @@ public final class RefitShipDisplay {
     public static Object currentRefitTab() throws Throwable {
         SectorAPI sector = Global.getSector();
         CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
-        if (campaignUI == null || campaignUI.getCurrentCoreTab() != CoreUITabId.REFIT) {
+        if (!RefitScreen.showing(campaignUI)) {
             return null;
         }
         return UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab");

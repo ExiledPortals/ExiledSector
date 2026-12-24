@@ -14,6 +14,7 @@ import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import exiledsector.Easing;
+import exiledsector.FleetMembers;
 import exiledsector.OwnedVariants;
 import exiledsector.Seeds;
 import exiledsector.compat.VariantsLibCompat;
@@ -161,7 +162,7 @@ public final class NpcFleetLeveller {
     }
 
     public static String shipKey(CampaignFleetAPI npcFleet, FleetMemberAPI member) {
-        List<FleetMemberAPI> members = npcFleet.getFleetData() == null ? List.of() : npcFleet.getFleetData().getMembersListCopy();
+        List<FleetMemberAPI> members = FleetMembers.of(npcFleet);
         int memberIndex = members.indexOf(member);
         return memberIndex < 0 ? member.getShipName() : FleetSeeds.routeKeyOf(members, memberIndex);
     }
