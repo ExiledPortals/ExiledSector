@@ -24,6 +24,7 @@ import exiledsector.items.ItemType;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.crafting.StarChartCrafting;
 import exiledsector.items.UseVerdict;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.ui.socket.BenchMode;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.SocketPanelPlacement;
@@ -64,7 +65,7 @@ public final class StarChartCraftingBench implements BenchModeSupport {
 
     @Override
     public ItemStore store() {
-        return ItemStore.starChartsIfCreated();
+        return StarChartStore.ifCreated();
     }
 
     @Override
@@ -238,7 +239,7 @@ public final class StarChartCraftingBench implements BenchModeSupport {
         @Override
         public void changed(Item loaded) {
             if (storagePanel != null) {
-                browser.reload(ItemStore.ownedStarCharts());
+                browser.reload(StarChartStore.owned());
                 browser.select(loaded);
                 storagePanel.refresh();
             }

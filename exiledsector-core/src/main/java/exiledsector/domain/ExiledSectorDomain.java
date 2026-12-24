@@ -15,6 +15,7 @@ import exiledsector.effects.ShipEffectSource;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.DomainMaterial;
 import exiledsector.items.ItemDataRules;
+import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.custody.ShipCustody;
 import exiledsector.loot.FleetDifficulty;
@@ -179,6 +180,11 @@ public interface ExiledSectorDomain {
     default List<ShipCustody> shipCustodies() {
         return List.of();
     }
+
+    default List<ItemStore> extraItemStores() {
+        return List.of();
+    }
+
 
     default List<ShipEffectSource> shipEffectSources() {
         return List.of();

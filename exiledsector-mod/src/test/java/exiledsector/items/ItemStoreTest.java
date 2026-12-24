@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import exiledsector.items.modifier.ItemRoller;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,7 +52,7 @@ class ItemStoreTest {
     @Test
     void theStoresKeepTheSaveKeysOlderSavesUse() {
         assertEquals("exiledSector_socketables", ItemStore.dataKey());
-        assertEquals("exiledSector_starCharts", ItemStore.starChartDataKey());
+        assertEquals("exiledSector_starCharts", StarChartStore.dataKey());
     }
 
     @Test

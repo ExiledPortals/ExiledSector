@@ -39,6 +39,7 @@ import exiledsector.charts.run.cleanup.ChartLoadSweep;
 import exiledsector.charts.run.diagnostics.ChartSoakScript;
 import exiledsector.charts.tree.AtlasTreeData;
 import exiledsector.items.ItemStore;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.ui.chart.ChartInfoTab;
 import org.apache.log4j.Logger;
 
@@ -75,13 +76,13 @@ public final class StarCharts {
     public static int absorbCharts(SectorAPI sector) {
         CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         try {
-            ItemStore existing = ItemStore.starChartsIfCreated();
+            ItemStore existing = StarChartStore.ifCreated();
             if (existing != null) {
                 existing.freezeNames();
             }
             int movedCount = 0;
             for (CargoAPI cargo : DockedStorage.withPlayerCargo(playerFleet == null ? null : playerFleet.getCargo())) {
-                movedCount += ItemStore.carriesStarCharts(cargo) ? ItemStore.starCharts().absorbFrom(cargo) : 0;
+                movedCount += StarChartStore.carriedIn(cargo) ? StarChartStore.get().absorbFrom(cargo) : 0;
             }
             return movedCount;
         } catch (RuntimeException e) {

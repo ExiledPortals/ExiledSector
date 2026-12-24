@@ -40,6 +40,7 @@ import exiledsector.effects.ShipEffectSource;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.SpecLocalisation;
 import exiledsector.i18n.Translation;
+import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.material.Engrams;
 import exiledsector.items.starchart.AtlasCatalystItems;
 import exiledsector.charts.officer.scar.ScarBattleResults;
@@ -53,6 +54,7 @@ import exiledsector.items.starchart.StarChart;
 import exiledsector.items.crafting.material.StarChartCipher;
 import exiledsector.items.starchart.StarChartDataRules;
 import exiledsector.items.starchart.StarChartItems;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.items.starchart.WormholeTechItems;
 import exiledsector.loot.FleetDifficulty;
 import exiledsector.loot.LootSource;
@@ -240,6 +242,12 @@ public final class StarChartsDomain implements ExiledSectorDomain {
     @Override
     public List<ItemTypeSupport> itemTypes() {
         return List.of(StarChart.SUPPORT);
+    }
+
+    @Override
+    public List<ItemStore> extraItemStores() {
+        ItemStore starCharts = StarChartStore.ifCreated();
+        return starCharts == null ? List.of() : List.of(starCharts);
     }
 
     @Override

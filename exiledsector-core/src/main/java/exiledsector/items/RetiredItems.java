@@ -78,10 +78,7 @@ public final class RetiredItems {
             return 0;
         }
         List<ItemStore> stores = new ArrayList<>(List.of(ItemStore.get()));
-        ItemStore starCharts = ItemStore.starChartsIfCreated();
-        if (starCharts != null) {
-            stores.add(starCharts);
-        }
+        ExiledSector.domains().forEach(domain -> stores.addAll(domain.extraItemStores()));
         return RetiredItemDefinitions.removeFrom(retired.itemDefinitionIds(), stores, ShipSkillDataManager.all().values());
     }
 

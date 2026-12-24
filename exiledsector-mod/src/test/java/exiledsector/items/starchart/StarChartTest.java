@@ -365,7 +365,7 @@ class StarChartTest {
         assertTrue(chartStore.owned().stream().allMatch(item -> item.type() == ItemType.STAR_CHART));
         assertFalse(hullStore.holdsStarCharts());
         assertTrue(chartStore.holdsStarCharts());
-        assertTrue(ItemStore.starChartDataKey() != null && !ItemStore.starChartDataKey().equals(ItemStore.dataKey()));
+        assertTrue(StarChartStore.dataKey() != null && !StarChartStore.dataKey().equals(ItemStore.dataKey()));
     }
 
     @Test
@@ -386,7 +386,7 @@ class StarChartTest {
         verify(cargo).removeStack(chartStack);
         assertEquals(2, chartStore.owned().size());
         assertTrue(chartStore.owned().stream().allMatch(item -> item.tier() == 5));
-        assertTrue(ItemStore.carriesStarCharts(cargo));
+        assertTrue(StarChartStore.carriedIn(cargo));
         assertEquals(1, hullStore.owned().size());
         assertEquals(1, hullStore.masterSchematicCount());
     }

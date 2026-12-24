@@ -8,9 +8,9 @@ import exiledsector.i18n.LocaleChain;
 import exiledsector.i18n.RealCatalogue;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
-import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChartFixtures;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +62,7 @@ class StarChartCargoTest {
         assertEquals(3, moved);
         verify(cargo).removeStack(threes);
         verify(cargo).removeStack(eight);
-        assertEquals(3, ItemStore.starChartsIfCreated().owned().size());
+        assertEquals(3, StarChartStore.ifCreated().owned().size());
         assertEquals(2, browser.count(3));
         assertEquals(1, browser.count(8));
         assertEquals(3, browser.selectedTier());
@@ -78,7 +78,7 @@ class StarChartCargoTest {
 
         assertEquals(0, StarChartBrowser.prepare(game.sector(), browser));
 
-        assertNull(ItemStore.starChartsIfCreated());
+        assertNull(StarChartStore.ifCreated());
         assertEquals(0, browser.storedCount());
         verify(cargo, never()).removeStack(Mockito.any());
     }
