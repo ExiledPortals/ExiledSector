@@ -3,7 +3,6 @@ package exiledsector.charts.anomaly.relay;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.FleetMembers;
-import exiledsector.Seeds;
 import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.objective.ChartObjectives;
@@ -58,7 +57,7 @@ public final class RelayChoices {
     }
 
     static Random offerRandom(ChartRun run, RelaySlot slot) {
-        return Seeds.random(OFFER_SEED_PREFIX + run.runId() + "|" + slot.key());
+        return run.random(OFFER_SEED_PREFIX, slot.key());
     }
 
     static List<RelayChoice> roll(RewardContext context, HullFacts bossHull, Offering offering, Random random) {

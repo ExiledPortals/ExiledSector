@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly.relay;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.Seeds;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerText;
@@ -32,7 +31,7 @@ final class RelayBroadcast {
         if (state == null) {
             return null;
         }
-        Random random = Seeds.random(SEED_PREFIX + run.runId() + "|" + slot.key());
+        Random random = run.random(SEED_PREFIX, slot.key());
         AtlasOfficer officer = pickOfficer(state.officers(), random);
         if (officer == null) {
             return null;

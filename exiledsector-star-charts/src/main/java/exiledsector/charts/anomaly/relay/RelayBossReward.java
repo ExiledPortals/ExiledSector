@@ -1,7 +1,6 @@
 package exiledsector.charts.anomaly.relay;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.Seeds;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.loot.ChartLootContext;
@@ -36,8 +35,8 @@ final class RelayBossReward {
         ChartGenContext runContext = RelayTuning.of(run);
         Loot chosen = picks.isEmpty() ? Loot.NONE
                 : bossReward(picks, RewardContext.forRun(sector, run, run.contentFaction()), run.tier(), runContext,
-                Seeds.random(REWARD_SEED_PREFIX + run.runId()));
-        Loot echo = echoUnique(sector, run, runContext, Seeds.random(ECHO_SEED_PREFIX + run.runId()));
+                run.random(REWARD_SEED_PREFIX));
+        Loot echo = echoUnique(sector, run, runContext, run.random(ECHO_SEED_PREFIX));
         return echo.isEmpty() ? chosen : chosen.plus(echo);
     }
 

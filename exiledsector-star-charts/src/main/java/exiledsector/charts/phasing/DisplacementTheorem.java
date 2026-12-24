@@ -1,6 +1,5 @@
 package exiledsector.charts.phasing;
 
-import exiledsector.Seeds;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.run.ChartRun;
@@ -29,7 +28,7 @@ public final class DisplacementTheorem {
         if (run == null) {
             return Map.of();
         }
-        Random random = Seeds.random(SEED_PREFIX + run.runId() + "|" + officerRecordId);
+        Random random = run.random(SEED_PREFIX, officerRecordId);
         return drops(rankIdBeforeDefeat, run.tier(), random) ? Map.of(ITEM_ID, 1) : Map.of();
     }
 

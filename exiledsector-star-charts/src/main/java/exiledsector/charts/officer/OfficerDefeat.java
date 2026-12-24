@@ -2,7 +2,6 @@ package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.ExiledSector;
-import exiledsector.Seeds;
 import exiledsector.charts.anomaly.breach.RiftDuel;
 import exiledsector.charts.anomaly.stormfront.ThunderDuel;
 import exiledsector.charts.atlas.AtlasState;
@@ -62,7 +61,7 @@ public final class OfficerDefeat {
     }
 
     private static Loot defeated(SectorAPI sector, AtlasState state, ChartRun run, AtlasOfficer officer, String flagshipId) {
-        Random random = Seeds.random(SEED_PREFIX + run.runId() + "|" + officer.recordId());
+        Random random = run.random(SEED_PREFIX, officer.recordId());
         Map<String, Integer> theorem = DisplacementTheorem.bossDrop(run, officer.rankId(), officer.recordId());
         HullFacts hull = OfficerFleets.flagshipHull(officer);
         String scarId = Scars.pickAfterBattle(flagshipId, officer.scars(), hull);

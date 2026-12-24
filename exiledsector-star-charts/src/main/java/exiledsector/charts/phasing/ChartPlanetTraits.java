@@ -6,7 +6,6 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.MarketConditionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
-import exiledsector.Seeds;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.run.ChartRun;
 
@@ -30,7 +29,7 @@ public final class ChartPlanetTraits {
         List<PlanetAPI> planets = system.getPlanets().stream().filter(PhaseLock::isLockablePlanet).toList();
         List<String> planetIds = planets.stream().map(PlanetAPI::getId).toList();
         Map<String, List<String>> traitsByPlanet = PhasedPlanetTraits.assign(planetIds, run.tier(), regionId, run.anomalyIds(),
-                Seeds.random(SEED_PREFIX + run.runId()));
+                run.random(SEED_PREFIX));
         for (PlanetAPI planet : planets) {
             addHiddenConditions(planet.getMarket(), traitsByPlanet.getOrDefault(planet.getId(), List.of()));
         }

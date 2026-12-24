@@ -61,6 +61,7 @@ class OfficerDefeatTheoremTest {
 
     @BeforeEach
     void setUp() {
+        when(run.random(anyString(), any())).thenCallRealMethod();
         when(state.officer(BOSS_RECORD_ID)).thenReturn(boss);
         when(state.officer(SKIRMISH_RECORD_ID)).thenReturn(skirmisher);
         when(state.officer(CARRYING_RECORD_ID)).thenReturn(carrier);

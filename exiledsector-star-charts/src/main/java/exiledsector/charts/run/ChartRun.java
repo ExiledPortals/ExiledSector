@@ -2,6 +2,7 @@ package exiledsector.charts.run;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.Seeds;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.ChartIds;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.regex.Pattern;
 
 public final class ChartRun {
@@ -78,6 +80,14 @@ public final class ChartRun {
 
     public String runId() {
         return runId;
+    }
+
+    public Random random(String purpose) {
+        return Seeds.random(purpose + runId);
+    }
+
+    public Random random(String purpose, Object key) {
+        return Seeds.random(purpose + runId + "|" + key);
     }
 
     public String systemId() {

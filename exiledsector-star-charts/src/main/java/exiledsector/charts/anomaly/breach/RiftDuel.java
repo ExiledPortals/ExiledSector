@@ -2,7 +2,6 @@ package exiledsector.charts.anomaly.breach;
 
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.Seeds;
 import exiledsector.charts.generation.ChartGenContext;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.reward.CarriedItem;
@@ -37,7 +36,7 @@ public record RiftDuel(int duplicatedRewards) {
         if (duplicatedRewards <= 0 || officer == null || run == null) {
             return Loot.NONE;
         }
-        Random random = Seeds.random(SEED_PREFIX + run.runId() + "|" + officer.recordId());
+        Random random = run.random(SEED_PREFIX, officer.recordId());
         List<CarriedItem> duplicated = duplicated(officer.carried(), duplicatedRewards, random);
         return duplicated.isEmpty() ? Loot.NONE : OfficerRewardDrop.roll(duplicated, run, random);
     }
