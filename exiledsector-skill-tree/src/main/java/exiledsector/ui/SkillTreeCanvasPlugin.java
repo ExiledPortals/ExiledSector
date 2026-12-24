@@ -7,7 +7,7 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.effects.OpReserveParity;
 import exiledsector.i18n.Translation;
 import exiledsector.effects.PhantomConflictWatch;
@@ -351,7 +351,7 @@ public class SkillTreeCanvasPlugin extends BaseCustomUIPanelPlugin implements Zo
         nodeSearch.setLogisticsFocus(pointerLive() && schematicButtons.hovered(mouseX, mouseY) instanceof LogisticsSlots);
         advanceShipParts(amount, mode);
         float dimStep = amount / CRAFTING_BENCH_DIM_SECONDS;
-        craftingBenchDimProgress = Fade.step(craftingBenchDimProgress, socketPlacement.isCraftingBenchOpen(), dimStep);
+        craftingBenchDimProgress = Easing.step(craftingBenchDimProgress, socketPlacement.isCraftingBenchOpen(), dimStep);
         rememberCamera(mode);
         advanceTutorial(amount, mode);
     }

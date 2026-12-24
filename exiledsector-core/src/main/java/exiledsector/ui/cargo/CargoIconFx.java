@@ -3,8 +3,8 @@ package exiledsector.ui.cargo;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
@@ -142,7 +142,7 @@ public final class CargoIconFx {
         if (look.heartbeat()) {
             return 0.55f + 0.45f * heartbeat(t);
         }
-        return 1f - BREATH_DEPTH * Fade.pulse(t * BREATH_SPEED);
+        return 1f - BREATH_DEPTH * Easing.pulse(t * BREATH_SPEED);
     }
 
     static float heartbeat(float t) {
@@ -438,7 +438,7 @@ public final class CargoIconFx {
 
     static float perimeterX(float position) {
         int edge = edgeOf(position);
-        float along = Fade.cycle(position, 1f);
+        float along = Easing.cycle(position, 1f);
         return switch (edge) {
             case 0 -> -1f + 2f * along;
             case 1 -> 1f;
@@ -449,7 +449,7 @@ public final class CargoIconFx {
 
     static float perimeterY(float position) {
         int edge = edgeOf(position);
-        float along = Fade.cycle(position, 1f);
+        float along = Easing.cycle(position, 1f);
         return switch (edge) {
             case 0 -> -1f;
             case 1 -> -1f + 2f * along;

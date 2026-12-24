@@ -10,6 +10,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.util.ListMap;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.identity.NpcConvertedHangar;
 import exiledsector.skills.tags.ShipProfile;
 
@@ -65,7 +66,7 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
         Set<ShipTypeHints> hints = hullSpec == null ? null : hullSpec.getHints();
         boolean carrierHint = hints != null && hints.contains(ShipTypeHints.CARRIER);
         boolean combatHint = hints != null && hints.contains(ShipTypeHints.COMBAT);
-        int fighterBays = profile.station() ? profile.fighterBays() : profile.fighterBays() + moduleFighterBays(member.getVariant());
+        int fighterBays = profile.station() ? profile.fighterBays() : profile.fighterBays() + SpecTraits.moduleFighterBays(member.getVariant());
         Map<WeaponType, Float> slotWeightByType = slotWeightsOf(hullSpec);
         if (!profile.station()) {
             addModuleSlotWeights(slotWeightByType, member.getVariant());
@@ -105,20 +106,6 @@ public record NpcHullFrame(boolean carrierHint, boolean combatHint, int fighterB
                 slotWeightByType.merge(slotType, NpcWeaponShare.mountWeight(slot.getSlotSize()), Float::sum);
             }
         }
-    }
-
-    private static int moduleFighterBays(ShipVariantAPI variant) {
-        if (variant == null || variant.getModuleSlots() == null) {
-            return 0;
-        }
-        int moduleBays = 0;
-        for (String moduleSlotId : variant.getModuleSlots()) {
-            ShipVariantAPI moduleVariant = variant.getModuleVariant(moduleSlotId);
-            if (moduleVariant != null && moduleVariant.getHullSpec() != null) {
-                moduleBays += moduleVariant.getHullSpec().getFighterBays();
-            }
-        }
-        return moduleBays;
     }
 
     public static boolean stockVariantsMostlyCarrySafetyOverrides(ShipHullSpecAPI hullSpec) {

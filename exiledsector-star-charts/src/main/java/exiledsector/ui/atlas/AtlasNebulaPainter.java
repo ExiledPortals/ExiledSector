@@ -2,8 +2,8 @@ package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.charts.tree.AtlasBodyArt.Nebula;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.atlas.AtlasBodyPainter.Placement;
@@ -94,7 +94,7 @@ final class AtlasNebulaPainter {
         if (aurora == null) {
             return;
         }
-        float shift = Fade.pulse(cloudSeconds * AURORA_SHIFT_RATE + seed);
+        float shift = Easing.pulse(cloudSeconds * AURORA_SHIFT_RATE + seed);
         Color auroraColour = AtlasBodyPainter.tintFor(lighting,
                 Misc.interpolateColor(AtlasSystemArt.AURORA_COLOUR, AtlasSystemArt.AURORA_SHIFT_COLOUR, shift));
         bandCentre.set(centreX, centreY);

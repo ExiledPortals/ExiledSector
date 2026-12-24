@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.OwnedVariants;
 import exiledsector.VariantTags;
 import exiledsector.persistence.ShipRecords;
 
@@ -73,19 +74,9 @@ public final class ModuleLinks {
             if (ShipRecords.taggedTree(moduleVariant) != null) {
                 unlink(moduleVariant);
             } else if (!isLinked(moduleVariant, parentMemberId, slotId)) {
-                link(ownedModuleVariant(parentVariant, slotId, moduleVariant), parentMemberId, slotId);
+                link(OwnedVariants.ofModule(parentVariant, slotId, moduleVariant), parentMemberId, slotId);
             }
         }
-    }
-
-    static ShipVariantAPI ownedModuleVariant(ShipVariantAPI parentVariant, String slotId, ShipVariantAPI moduleVariant) {
-        if (moduleVariant.getSource() == VariantSource.REFIT) {
-            return moduleVariant;
-        }
-        ShipVariantAPI owned = moduleVariant.clone();
-        owned.setSource(VariantSource.REFIT);
-        parentVariant.setModuleVariant(slotId, owned);
-        return owned;
     }
 
     private static boolean isLinked(ShipVariantAPI moduleVariant, String parentMemberId, String slotId) {

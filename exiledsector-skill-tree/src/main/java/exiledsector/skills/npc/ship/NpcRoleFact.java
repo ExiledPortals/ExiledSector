@@ -2,6 +2,7 @@ package exiledsector.skills.npc.ship;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.SpecTraits;
 import exiledsector.data.EnumKeys;
 import exiledsector.skills.HullSizeTable;
 import exiledsector.skills.tags.ShipProfile;
@@ -120,6 +121,6 @@ public enum NpcRoleFact {
     }
 
     private static boolean isShielded(ShipProfile profile) {
-        return profile.shieldType() == ShieldType.FRONT || profile.shieldType() == ShieldType.OMNI;
+        return SpecTraits.hasShields(profile.shieldType());
     }
 }

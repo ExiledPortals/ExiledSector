@@ -5,7 +5,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.decoration.ShipPart;
 import exiledsector.ui.decoration.ShipPartSprites;
@@ -212,7 +212,7 @@ final class ShipPartsDisplay {
     }
 
     private static int channel(int dimmed, float dim) {
-        return Math.round(Fade.lerp(COLOUR_CHANNEL_MAX, dimmed, dim));
+        return Math.round(Easing.lerp(COLOUR_CHANNEL_MAX, dimmed, dim));
     }
 
     void dispose() {

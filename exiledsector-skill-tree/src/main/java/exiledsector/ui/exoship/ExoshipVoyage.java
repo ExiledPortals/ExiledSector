@@ -1,6 +1,6 @@
 package exiledsector.ui.exoship;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.util.HoloShapes;
 
 import java.util.ArrayList;
@@ -156,8 +156,8 @@ public final class ExoshipVoyage {
 
     private void warp() {
         float progress = Math.min(1f, phaseSeconds / warpSeconds);
-        shipX = Fade.lerp(legStartX, legEndX, progress);
-        shipY = Fade.lerp(legStartY, legEndY, progress);
+        shipX = Easing.lerp(legStartX, legEndX, progress);
+        shipY = Easing.lerp(legStartY, legEndY, progress);
         if (progress >= 1f) {
             legStartX = legEndX;
             legStartY = legEndY;

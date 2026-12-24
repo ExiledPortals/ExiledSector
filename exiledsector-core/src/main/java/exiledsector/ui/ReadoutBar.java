@@ -3,8 +3,8 @@ package exiledsector.ui;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.util.FaderUtil;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.FallbackSupport;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GLDraw;
@@ -112,7 +112,7 @@ public final class ReadoutBar {
     }
 
     static float fillFraction(float spent, float total) {
-        return total > 0f ? Fade.unit(spent / total) : 0f;
+        return total > 0f ? Easing.unit(spent / total) : 0f;
     }
 
     public void render(float barLeft, float barBottom, float alphaMult, String labelOverride) {
@@ -237,7 +237,7 @@ public final class ReadoutBar {
 
     private void glColorAlpha(Color color, float alpha) {
         GL11.glColor4ub((byte) color.getRed(), (byte) color.getGreen(), (byte) color.getBlue(),
-                (byte) (int) (255f * Fade.unit(alpha)));
+                (byte) (int) (255f * Easing.unit(alpha)));
     }
 
     private void drawLabel(String label, float barLeft, float barBottom, float alphaMult) {

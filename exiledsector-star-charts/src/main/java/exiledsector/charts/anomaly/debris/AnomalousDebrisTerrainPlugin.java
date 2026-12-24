@@ -9,11 +9,11 @@ import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.Seeds;
 import exiledsector.charts.anomaly.CircularAnomalyTerrain;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 import org.apache.log4j.Logger;
@@ -241,7 +241,7 @@ public class AnomalousDebrisTerrainPlugin extends CircularAnomalyTerrain {
             int cell = cellOf(piece);
             SpriteDraw.drawCellAtCenter(sheet, sheetColumns, sheetRows, cell, x, y, piece.size(), piece.size(), facing, light, alpha, false);
             if (piece.glows() && glowSheet != null) {
-                float pulse = Fade.pulse(pulses[index]);
+                float pulse = Easing.pulse(pulses[index]);
                 SpriteDraw.drawCellAtCenter(glowSheet, sheetColumns, sheetRows, cell, x, y, piece.size(), piece.size(), facing, GLOW_COLOUR,
                         alpha * GLOW_ALPHA * pulse, true);
             }

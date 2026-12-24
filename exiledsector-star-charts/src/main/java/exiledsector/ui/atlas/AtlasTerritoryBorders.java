@@ -1,7 +1,7 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.Easing;
 import exiledsector.i18n.I18n;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasNoise;
 import exiledsector.ui.TreeViewport;
@@ -136,11 +136,11 @@ final class AtlasTerritoryBorders {
     }
 
     void advance(float amount) {
-        level = Fade.step(level, shown, amount / FADE_SECONDS);
+        level = Easing.step(level, shown, amount / FADE_SECONDS);
     }
 
     void render(DepthLens lens, float alphaMult) {
-        float alpha = Fade.smooth(level) * alphaMult;
+        float alpha = Easing.smooth(level) * alphaMult;
         if (alpha <= 0f || regions.isEmpty()) {
             return;
         }
@@ -479,7 +479,7 @@ final class AtlasTerritoryBorders {
             float shiftY = ROUGH_CELLS * roughness(seed, ROUGH_Y_SALT, noiseX, noiseY);
             float room = (float) Math.hypot(point[0] - Math.round(point[0]), point[1] - Math.round(point[1])) - INSET_CELLS - SYSTEM_CLEARANCE_CELLS;
             float shift = (float) Math.hypot(shiftX, shiftY);
-            float kept = shift <= 0f ? 0f : Fade.unit(room / shift);
+            float kept = shift <= 0f ? 0f : Easing.unit(room / shift);
             roughened.add(new float[] {point[0] + shiftX * kept, point[1] + shiftY * kept});
         }
         return roughened;

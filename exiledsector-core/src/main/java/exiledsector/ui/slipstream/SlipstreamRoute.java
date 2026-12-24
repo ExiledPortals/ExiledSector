@@ -1,6 +1,6 @@
 package exiledsector.ui.slipstream;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -41,8 +41,8 @@ public final class SlipstreamRoute {
         Vector2f from = points.get(index);
         Vector2f to = points.get(index + 1);
         float segmentLength = distanceAtPoint[index + 1] - distanceAtPoint[index];
-        float along = segmentLength <= 0f ? 0f : Fade.unit((distance - distanceAtPoint[index]) / segmentLength);
-        return new Vector2f(Fade.lerp(from.x, to.x, along), Fade.lerp(from.y, to.y, along));
+        float along = segmentLength <= 0f ? 0f : Easing.unit((distance - distanceAtPoint[index]) / segmentLength);
+        return new Vector2f(Easing.lerp(from.x, to.x, along), Easing.lerp(from.y, to.y, along));
     }
 
     public float firstDistanceInside(ViewWindow area) {
@@ -71,10 +71,10 @@ public final class SlipstreamRoute {
         Vector2f from = points.get(index);
         Vector2f to = points.get(index + 1);
         float segmentLength = distanceAtPoint[index + 1] - distanceAtPoint[index];
-        float along = segmentLength <= 0f ? 0f : Fade.unit((distance - distanceAtPoint[index]) / segmentLength);
+        float along = segmentLength <= 0f ? 0f : Easing.unit((distance - distanceAtPoint[index]) / segmentLength);
         float headingX = segmentLength <= 0f ? 1f : (to.x - from.x) / segmentLength;
         float headingY = segmentLength <= 0f ? 0f : (to.y - from.y) / segmentLength;
-        out.set(Fade.lerp(from.x, to.x, along) - headingY * lateralOffset, Fade.lerp(from.y, to.y, along) + headingX * lateralOffset);
+        out.set(Easing.lerp(from.x, to.x, along) - headingY * lateralOffset, Easing.lerp(from.y, to.y, along) + headingX * lateralOffset);
     }
 
     private int segmentIndexAt(float distance) {

@@ -1,6 +1,7 @@
 package exiledsector.charts.generation;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.content.ChartFleetMarks;
@@ -10,7 +11,6 @@ import exiledsector.ModCsv;
 import exiledsector.items.drop.CraftingDrops;
 import exiledsector.items.ItemTraits;
 import exiledsector.loot.FleetLevelRange;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -101,7 +101,7 @@ public final class ChartTiers {
                 csv.problem(label, ATLAS_POINT_CAP_COLUMN, atlasPointCap + " is outside 0 to " + AtlasState.MAX_ATLAS_SKILL_POINTS);
             }
             loadedExtras.put(tier, new ChartTierExtras(Math.max(0f, Math.min(MAX_COLONY_ITEM_CHANCE, colonyItemChance)),
-                    Fade.unit(treeShare), Math.max(0f, craftingRarity), Math.max(0, Math.min(AtlasState.MAX_ATLAS_SKILL_POINTS, atlasPointCap))));
+                    Easing.unit(treeShare), Math.max(0f, craftingRarity), Math.max(0, Math.min(AtlasState.MAX_ATLAS_SKILL_POINTS, atlasPointCap))));
         });
         return new Tiers(Map.copyOf(loaded), Map.copyOf(loadedExtras));
     }

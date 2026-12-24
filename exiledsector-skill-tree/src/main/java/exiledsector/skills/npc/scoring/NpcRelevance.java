@@ -2,6 +2,7 @@ package exiledsector.skills.npc.scoring;
 
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import exiledsector.SpecTraits;
 import exiledsector.skills.HullSizeTable;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillType;
@@ -70,7 +71,7 @@ public final class NpcRelevance {
         weaponFocus(weightsByTag, "missile", weaponShare.of(WeaponKind.MISSILE), SECONDARY_MISSILE_SHARE);
         focus(weightsByTag, "strikecraft", profile.fighterBays() > 0);
         focus(weightsByTag, "phase", profile.allowsPhaseNodes() || profile.shieldType() == ShieldType.PHASE);
-        boolean shielded = profile.shieldType() == ShieldType.FRONT || profile.shieldType() == ShieldType.OMNI;
+        boolean shielded = SpecTraits.hasShields(profile.shieldType());
         focus(weightsByTag, "shield", shielded);
         focus(weightsByTag, "front_shield", profile.shieldType() == ShieldType.FRONT);
         focus(weightsByTag, "omni_shield", profile.shieldType() == ShieldType.OMNI);

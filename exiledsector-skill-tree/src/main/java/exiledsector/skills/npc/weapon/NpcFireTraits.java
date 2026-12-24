@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.weapon;
 
+import exiledsector.SpecTraits;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
@@ -15,7 +16,7 @@ public record NpcFireTraits(boolean pointDefense, boolean beam, boolean missileT
 
     static NpcFireTraits of(WeaponSpecAPI spec) {
         Set<AIHints> hints = NpcWeaponMeasures.hintsOf(spec);
-        boolean pointDefense = hints.contains(AIHints.PD) || hints.contains(AIHints.PD_ONLY);
+        boolean pointDefense = SpecTraits.isPointDefense(spec);
         boolean usesAmmo = spec.usesAmmo() && spec.getMaxAmmo() > 0;
         DerivedWeaponStatsAPI derived = spec.getDerivedStats();
         float sustainedFluxPerSecond = derived == null ? 0f : positive(derived.getSustainedFluxPerSecond());

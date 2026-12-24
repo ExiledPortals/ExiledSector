@@ -1,8 +1,8 @@
-package exiledsector.skills.skilleffect.render;
+package exiledsector;
 
-public final class Fade {
+public final class Easing {
 
-    private Fade() {
+    private Easing() {
     }
 
     public static float step(float level, boolean rising, float stepSize) {

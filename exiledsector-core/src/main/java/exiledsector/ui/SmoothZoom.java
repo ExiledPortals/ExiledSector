@@ -1,6 +1,7 @@
 package exiledsector.ui;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
+
 
 public final class SmoothZoom {
 
@@ -31,7 +32,7 @@ public final class SmoothZoom {
     }
 
     public static float panAbout(float pan, float pivot, float zoomRatio) {
-        return Fade.lerp(pivot, pan, zoomRatio);
+        return Easing.lerp(pivot, pan, zoomRatio);
     }
 
     public boolean isSettledAtMinimum() {

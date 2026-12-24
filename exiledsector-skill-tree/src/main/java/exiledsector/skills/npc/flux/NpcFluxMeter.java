@@ -1,11 +1,9 @@
 package exiledsector.skills.npc.flux;
 
+import exiledsector.SpecTraits;
 import com.fs.starfarer.api.combat.MutableStat;
-import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.DerivedWeaponStatsAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-
-import java.util.Set;
 
 final class NpcFluxMeter {
 
@@ -51,15 +49,10 @@ final class NpcFluxMeter {
     }
 
     float fluxPerSecond(WeaponSpecAPI weapon) {
-        DerivedWeaponStatsAPI derived = weapon == null || isPointDefense(weapon) ? null : weapon.getDerivedStats();
+        DerivedWeaponStatsAPI derived = weapon == null || SpecTraits.isPointDefense(weapon) ? null : weapon.getDerivedStats();
         if (derived == null) {
             return 0f;
         }
         return Math.max(0f, derived.getSustainedFluxPerSecond()) * costs.multiplierFor(weapon);
-    }
-
-    static boolean isPointDefense(WeaponSpecAPI weapon) {
-        Set<AIHints> hints = weapon.getAIHints();
-        return hints != null && (hints.contains(AIHints.PD) || hints.contains(AIHints.PD_ONLY));
     }
 }

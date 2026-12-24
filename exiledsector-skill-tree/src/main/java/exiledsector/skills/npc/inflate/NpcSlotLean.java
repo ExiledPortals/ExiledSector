@@ -1,9 +1,9 @@
 package exiledsector.skills.npc.inflate;
 
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.plan.NpcSlotBuild;
-import exiledsector.skills.npc.weapon.NpcArmamentRules;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 
 record NpcSlotLean(NpcSlotBuild slot) implements NpcPaletteBias {
@@ -17,7 +17,7 @@ record NpcSlotLean(NpcSlotBuild slot) implements NpcPaletteBias {
 
     @Override
     public int preferenceFor(WeaponSpecAPI weapon) {
-        if (weapon == null || NpcArmamentRules.isPointDefense(weapon)) {
+        if (weapon == null || SpecTraits.isPointDefense(weapon)) {
             return NEUTRAL;
         }
         NpcWeaponFamily family = NpcWeaponProfiles.familyOf(weapon.getWeaponId());

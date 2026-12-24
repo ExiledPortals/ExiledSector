@@ -8,6 +8,7 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.VariantTags;
@@ -15,7 +16,6 @@ import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.skills.progression.ShipLevelConfig;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -262,7 +262,7 @@ public final class NpcLevelCaps {
     static NpcLevelLimit bountyLimit(int categoryCap, float bountyDifficulty) {
         int bountyTopCap = clampToMaxLevel(BOUNTY_TOP_CAP);
         int bountyCap = categoryCap >= bountyTopCap ? categoryCap
-                : Math.round(Fade.lerp(categoryCap, bountyTopCap, Fade.unit(bountyDifficulty)));
+                : Math.round(Easing.lerp(categoryCap, bountyTopCap, Easing.unit(bountyDifficulty)));
         return new NpcLevelLimit(bountyCap, clampToMaxLevel(bountyCap + BOUNTY_FLAGSHIP_LEVELS), BOUNTY_FLAGSHIP_LEVELS);
     }
 
@@ -295,7 +295,7 @@ public final class NpcLevelCaps {
     }
 
     public static void tagElite(ShipVariantAPI variant, float eliteShare) {
-        int elitePercent = Math.round(Fade.unit(eliteShare) * FULL_ELITE_PERCENT);
+        int elitePercent = Math.round(Easing.unit(eliteShare) * FULL_ELITE_PERCENT);
         replaceTag(variant, ELITE_TAG_PREFIX, elitePercent <= 0 ? null : ELITE_TAG_PREFIX + elitePercent);
     }
 
@@ -305,7 +305,7 @@ public final class NpcLevelCaps {
             return 0f;
         }
         try {
-            return Fade.unit(Integer.parseInt(eliteTag.substring(ELITE_TAG_PREFIX.length())) / (float) FULL_ELITE_PERCENT);
+            return Easing.unit(Integer.parseInt(eliteTag.substring(ELITE_TAG_PREFIX.length())) / (float) FULL_ELITE_PERCENT);
         } catch (NumberFormatException e) {
             LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring malformed elite tag " + eliteTag);
             return 0f;

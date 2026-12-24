@@ -2,6 +2,7 @@ package exiledsector.charts.atlas;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.anomaly.AtlasRule;
@@ -20,7 +21,6 @@ import exiledsector.charts.layout.abyss.AbyssPalette;
 import exiledsector.charts.anomaly.ChartAnomaly;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -225,7 +225,7 @@ public final class AtlasData {
                 stars.remove(star);
             }
         }
-        float nebulaChance = Fade.unit(csv.fraction(row, "nebula_chance", Float.NaN, rowId));
+        float nebulaChance = Easing.unit(csv.fraction(row, "nebula_chance", Float.NaN, rowId));
         return new ChartLook(CsvRows.entries(ModCsv.text(row, "backgrounds")), CsvRows.entries(ModCsv.text(row, "nebula_backgrounds")),
                 nebulaChance, csv.colour(row, "light_tint", null, rowId), csv.number(row, "light_tint_strength", 0f, rowId), stars,
                 categoryWeights(csv, row, "planets", rowId), csv.flag(row, "keep_ruins", false, rowId), ModCsv.text(row, "music"),

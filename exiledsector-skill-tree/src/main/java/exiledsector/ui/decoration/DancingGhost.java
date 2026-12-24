@@ -1,7 +1,7 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.Random;
 
@@ -58,9 +58,9 @@ final class DancingGhost {
 
     float visibility() {
         return switch (phase) {
-            case FADING_IN -> Fade.smooth(Fade.unit(1f - phaseSecondsLeft / FADE_SECONDS));
+            case FADING_IN -> Easing.smooth(Easing.unit(1f - phaseSecondsLeft / FADE_SECONDS));
             case SHOWN -> 1f;
-            case FADING_OUT -> Fade.smooth(Fade.unit(phaseSecondsLeft / FADE_SECONDS));
+            case FADING_OUT -> Easing.smooth(Easing.unit(phaseSecondsLeft / FADE_SECONDS));
             case HIDDEN -> 0f;
         };
     }

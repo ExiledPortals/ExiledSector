@@ -2,7 +2,7 @@ package exiledsector.ui;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
@@ -118,12 +118,12 @@ final class ExoshipView {
         }
         voyage.advance(amount);
         renderer.advance(amount, voyage, shipLength());
-        viewLevel = Fade.step(viewLevel, active, amount / VIEW_FADE_SECONDS);
-        dockedLevel = Fade.step(dockedLevel, docked, amount / DOCK_FADE_SECONDS);
+        viewLevel = Easing.step(viewLevel, active, amount / VIEW_FADE_SECONDS);
+        dockedLevel = Easing.step(dockedLevel, docked, amount / DOCK_FADE_SECONDS);
     }
 
     float viewLevel() {
-        return Fade.smooth(viewLevel);
+        return Easing.smooth(viewLevel);
     }
 
     float focusX() {
@@ -135,7 +135,7 @@ final class ExoshipView {
     }
 
     float shipLength() {
-        return Fade.lerp(ROAMING_SHIP_LENGTH, VIEWED_SHIP_LENGTH, viewLevel());
+        return Easing.lerp(ROAMING_SHIP_LENGTH, VIEWED_SHIP_LENGTH, viewLevel());
     }
 
     float fitZoom(PositionAPI canvasPosition) {

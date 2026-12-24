@@ -1,9 +1,9 @@
 package exiledsector.charts.atlas;
 
+import exiledsector.Easing;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.data.EnumKeys;
 import exiledsector.items.starchart.StarChart;
-import exiledsector.skills.skilleffect.render.Fade;
 
 public record AtlasSpecial(String id, Kind kind, Placement placement, float chance, float minSteps, float radius, int count, float steps,
                            String requiredMod, String unlock, String factionId) {
@@ -55,7 +55,7 @@ public record AtlasSpecial(String id, Kind kind, Placement placement, float chan
 
     public AtlasSpecial {
         kind = kind == null ? Kind.UNIQUE : kind;
-        chance = Fade.unit(chance);
+        chance = Easing.unit(chance);
         minSteps = Math.max(1f, minSteps);
         radius = Math.max(0f, Math.min(MOST_RADIUS, radius));
         count = Math.max(1, count);

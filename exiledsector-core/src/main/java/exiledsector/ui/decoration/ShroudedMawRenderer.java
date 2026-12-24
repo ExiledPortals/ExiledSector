@@ -1,9 +1,9 @@
 package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Easing;
 import exiledsector.Seeds;
 import exiledsector.skills.decoration.ShroudedMaw;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.TexturedQuadBatch;
 
@@ -193,7 +193,7 @@ public final class ShroudedMawRenderer extends UnitDecorationRenderer<ShroudedMa
         float aged = atSeconds / lifeSeconds + Seeds.unitHash(index, 0, 4);
         int life = (int) Math.floor(aged);
         float age = aged - life;
-        float spawnShare = Fade.lerp(MIN_SPAWN_SHARE, MAX_SPAWN_SHARE, (float) Math.sqrt(Seeds.unitHash(index, life, 5)));
+        float spawnShare = Easing.lerp(MIN_SPAWN_SHARE, MAX_SPAWN_SHARE, (float) Math.sqrt(Seeds.unitHash(index, life, 5)));
         float radiusShare = spawnShare + (1f - spawnShare) * OUTWARD_DRIFT * age;
         float swirl = (index % 2 == 0 ? 1f : -1f) * SWIRL_RAD_PER_SECOND * atSeconds;
         float angle = TWO_PI * Seeds.unitHash(index, life, 6) + swirl;

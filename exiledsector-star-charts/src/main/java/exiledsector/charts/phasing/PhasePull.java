@@ -13,11 +13,11 @@ import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.Pair;
+import exiledsector.Easing;
 import exiledsector.Seeds;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.lwjgl.util.vector.Vector2f;
 
 public final class PhasePull {
@@ -206,7 +206,7 @@ public final class PhasePull {
     }
 
     static float progressShare(float progress) {
-        return Fade.unit(progress / PULL_DAYS);
+        return Easing.unit(progress / PULL_DAYS);
     }
 
     static void removeLegacyWormhole(SectorAPI sector, MarketAPI market) {

@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.weapon;
 
+import exiledsector.SpecTraits;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
@@ -38,7 +39,7 @@ public final class NpcWeaponTags {
         if (weapon.isBeam()) {
             tags.add(BEAM);
         }
-        if (NpcArmamentRules.isPointDefense(weapon)) {
+        if (SpecTraits.isPointDefense(weapon)) {
             tags.add(POINT_DEFENSE);
         }
         Set<AIHints> hints = weapon.getAIHints();

@@ -1,8 +1,8 @@
 package exiledsector.skills.npc.level;
 
+import exiledsector.Easing;
 import exiledsector.ModSettings;
 import exiledsector.skills.progression.ShipLevelConfig;
-import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.Random;
 
@@ -47,9 +47,9 @@ public final class NpcElite {
     }
 
     static NpcTreeSize.PercentRange blend(NpcTreeSize.PercentRange regularRange, NpcTreeSize.PercentRange eliteRange, float eliteShare) {
-        float share = Fade.unit(eliteShare);
-        return new NpcTreeSize.PercentRange(Math.round(Fade.lerp(regularRange.min(), eliteRange.min(), share)),
-                Math.round(Fade.lerp(regularRange.max(), eliteRange.max(), share)));
+        float share = Easing.unit(eliteShare);
+        return new NpcTreeSize.PercentRange(Math.round(Easing.lerp(regularRange.min(), eliteRange.min(), share)),
+                Math.round(Easing.lerp(regularRange.max(), eliteRange.max(), share)));
     }
 
     public static float otherShipChance(float eliteShare) {
@@ -58,7 +58,7 @@ public final class NpcElite {
             return regularChance;
         }
         float eliteChance = ModSettings.percentOr(OTHER_SHIP_CHANCE_FIELD_ID, DEFAULT_OTHER_SHIP_CHANCE_PERCENT) / 100f;
-        return Fade.lerp(regularChance, eliteChance, Fade.unit(eliteShare));
+        return Easing.lerp(regularChance, eliteChance, Easing.unit(eliteShare));
     }
 
     public static int nodeCap(int regularCap, float eliteShare) {
@@ -72,7 +72,7 @@ public final class NpcElite {
 
     static int nodeCap(int regularCap, int playerNodeCap, int bonusPercent, float eliteShare) {
         int eliteCap = Math.max(regularCap, Math.round(playerNodeCap * (1f + bonusPercent / 100f)));
-        return Math.round(Fade.lerp(regularCap, eliteCap, Fade.unit(eliteShare)));
+        return Math.round(Easing.lerp(regularCap, eliteCap, Easing.unit(eliteShare)));
     }
 
     public static float configuredBonusMultiplier() {
@@ -80,6 +80,6 @@ public final class NpcElite {
     }
 
     public static float bonusMultiplier(float eliteShare, float eliteMultiplier) {
-        return Fade.lerp(1f, eliteMultiplier, Fade.unit(eliteShare));
+        return Easing.lerp(1f, eliteMultiplier, Easing.unit(eliteShare));
     }
 }

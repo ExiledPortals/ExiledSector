@@ -26,11 +26,6 @@ final class NpcAuditWeapons {
     private NpcAuditWeapons() {
     }
 
-    static boolean isPointDefenseRole(WeaponSpecAPI weapon) {
-        Set<AIHints> hints = weapon == null ? null : weapon.getAIHints();
-        return hints != null && (hints.contains(AIHints.PD) || hints.contains(AIHints.PD_ONLY));
-    }
-
     static boolean countsAsPointDefense(WeaponSpecAPI weapon) {
         NpcWeaponProfile profile = weapon == null ? null : NpcWeaponProfiles.of(weapon.getWeaponId());
         float score = profile == null ? 0f : profile.score(NpcWeaponAxis.POINT_DEFENSE);

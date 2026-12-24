@@ -1,7 +1,7 @@
 package exiledsector.ui.node;
 
+import exiledsector.Easing;
 import exiledsector.skills.SkillTier;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.SkillTreePanelStyle;
 
 import java.awt.Color;
@@ -98,8 +98,8 @@ public final class ConnectorPainter {
             float from = breakpoints[i - 1];
             float to = breakpoints[i];
             if (to > from) {
-                scratchSegment.set(Fade.lerp(startX, endX, from), Fade.lerp(startY, endY, from),
-                        Fade.lerp(startX, endX, to), Fade.lerp(startY, endY, to), from, to);
+                scratchSegment.set(Easing.lerp(startX, endX, from), Easing.lerp(startY, endY, from),
+                        Easing.lerp(startX, endX, to), Easing.lerp(startY, endY, to), from, to);
                 drawFadedSegment(scratchSegment, segmentFade);
             }
         }
@@ -128,7 +128,7 @@ public final class ConnectorPainter {
     }
 
     private static float helixAlpha(float zoom) {
-        return Fade.unit((zoom - HELIX_MIN_ZOOM) / HELIX_FADE_IN_ZOOM);
+        return Easing.unit((zoom - HELIX_MIN_ZOOM) / HELIX_FADE_IN_ZOOM);
     }
 
     private static float tipFraction(boolean fades, float visibleLength, float zoom) {
@@ -421,8 +421,8 @@ public final class ConnectorPainter {
         Segment setPart(Segment whole, float from, float to) {
             float f0 = (from - whole.progress1) / (whole.progress2 - whole.progress1);
             float f1 = (to - whole.progress1) / (whole.progress2 - whole.progress1);
-            return set(Fade.lerp(whole.x1, whole.x2, f0), Fade.lerp(whole.y1, whole.y2, f0),
-                    Fade.lerp(whole.x1, whole.x2, f1), Fade.lerp(whole.y1, whole.y2, f1), from, to);
+            return set(Easing.lerp(whole.x1, whole.x2, f0), Easing.lerp(whole.y1, whole.y2, f0),
+                    Easing.lerp(whole.x1, whole.x2, f1), Easing.lerp(whole.y1, whole.y2, f1), from, to);
         }
     }
 

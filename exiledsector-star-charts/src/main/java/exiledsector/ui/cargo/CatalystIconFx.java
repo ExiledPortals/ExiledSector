@@ -2,8 +2,8 @@ package exiledsector.ui.cargo;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.ui.util.ColorUtil;
@@ -107,7 +107,7 @@ public final class CatalystIconFx {
         AtlasCatalysts.Family family = catalyst.family() == null ? AtlasCatalysts.Family.TERMINUS : catalyst.family();
         float seconds = cycleSeconds(family) * (full ? 1f : CALM_SLOWDOWN);
         float t = IconFxClock.phasedSeconds(phaseSeed, seconds);
-        float cycle = Fade.cycle(t, seconds);
+        float cycle = Easing.cycle(t, seconds);
         int round = (int) Math.floor(t / seconds);
         Color color = look.color();
         float coronaAlpha = CORONA_ALPHA + (full ? CORONA_BREATHE * (float) Math.sin(t * 1.3f) : 0f);
@@ -135,25 +135,25 @@ public final class CatalystIconFx {
     }
 
     static float bracketDistance(float cycle) {
-        return BRACKET_OPEN - (BRACKET_OPEN - BRACKET_HELD) * Fade.window(0f, BRACKET_CLOSE_END, cycle);
+        return BRACKET_OPEN - (BRACKET_OPEN - BRACKET_HELD) * Easing.window(0f, BRACKET_CLOSE_END, cycle);
     }
 
     static float bracketAlpha(float cycle) {
-        return Fade.window(0f, BRACKET_CLOSE_END / 2f, cycle) * (1f - Fade.window(BRACKET_FADE_START, 1f, cycle));
+        return Easing.window(0f, BRACKET_CLOSE_END / 2f, cycle) * (1f - Easing.window(BRACKET_FADE_START, 1f, cycle));
     }
 
     static float strainRadius(float cycle) {
         if (cycle <= STRAIN_PEAK) {
-            return Fade.lerp(STRAIN_MIN_RADIUS, STRAIN_MAX_RADIUS, Fade.window(STRAIN_START, STRAIN_PEAK, cycle));
+            return Easing.lerp(STRAIN_MIN_RADIUS, STRAIN_MAX_RADIUS, Easing.window(STRAIN_START, STRAIN_PEAK, cycle));
         }
-        return STRAIN_MAX_RADIUS - (STRAIN_MAX_RADIUS - STRAIN_SNAP_RADIUS) * Fade.window(STRAIN_PEAK, SNAP_END, cycle);
+        return STRAIN_MAX_RADIUS - (STRAIN_MAX_RADIUS - STRAIN_SNAP_RADIUS) * Easing.window(STRAIN_PEAK, SNAP_END, cycle);
     }
 
     static float strainAlpha(float cycle, boolean full) {
         if (!full) {
-            return CALM_STRAIN_ALPHA * Fade.window(STRAIN_START, STRAIN_PEAK, cycle) * (1f - Fade.window(STRAIN_PEAK, 0.7f, cycle));
+            return CALM_STRAIN_ALPHA * Easing.window(STRAIN_START, STRAIN_PEAK, cycle) * (1f - Easing.window(STRAIN_PEAK, 0.7f, cycle));
         }
-        return 0.8f * Fade.window(STRAIN_START, STRAIN_PEAK, cycle) * (1f - Fade.window(SNAP_END - 0.02f, SNAP_END, cycle));
+        return 0.8f * Easing.window(STRAIN_START, STRAIN_PEAK, cycle) * (1f - Easing.window(SNAP_END - 0.02f, SNAP_END, cycle));
     }
 
     static float collapseProgress(float cycle) {
@@ -164,7 +164,7 @@ public final class CatalystIconFx {
         if (cycle < SCAR_START || cycle > SCAR_END) {
             return 0f;
         }
-        return SCAR_ALPHA * (1f - Fade.window(SCAR_START, SCAR_END, cycle));
+        return SCAR_ALPHA * (1f - Easing.window(SCAR_START, SCAR_END, cycle));
     }
 
     static float sweepPosition(float cycle) {
@@ -172,8 +172,8 @@ public final class CatalystIconFx {
     }
 
     static float revealLevel(float fromTop, float cycle) {
-        float passed = Fade.window(fromTop - REVEAL_SOFTNESS, fromTop, sweepPosition(cycle));
-        return passed * (1f - Fade.window(REVEAL_FADE_START, REVEAL_FADE_END, cycle));
+        float passed = Easing.window(fromTop - REVEAL_SOFTNESS, fromTop, sweepPosition(cycle));
+        return passed * (1f - Easing.window(REVEAL_FADE_START, REVEAL_FADE_END, cycle));
     }
 
     static float streakProgress(float cycle, int streak) {
@@ -184,7 +184,7 @@ public final class CatalystIconFx {
                                      float alphaMult) {
         float ringAlpha = strainAlpha(cycle, full) * alphaMult;
         if (ringAlpha > 0f) {
-            float strain = Fade.window(STRAIN_START, STRAIN_PEAK, cycle);
+            float strain = Easing.window(STRAIN_START, STRAIN_PEAK, cycle);
             float wobble = full ? STRAIN_WOBBLE * strain * (float) Math.sin(t * STRAIN_WOBBLE_HZ * Math.PI * 2.0) : 0f;
             float diameter = strainRadius(full ? cycle : Math.min(cycle, STRAIN_PEAK)) * 2f * unit;
             SpriteDraw.drawAdditiveAtCenter(FX_SPRITES, STRAIN_TEXTURE, cx, cy, diameter * (1f + wobble), diameter * (1f - wobble),

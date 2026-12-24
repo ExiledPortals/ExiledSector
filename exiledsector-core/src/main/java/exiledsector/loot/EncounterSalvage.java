@@ -1,8 +1,8 @@
 package exiledsector.loot;
 
+import exiledsector.Easing;
 import com.fs.starfarer.api.campaign.FleetEncounterContextPlugin;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -26,7 +26,7 @@ public record EncounterSalvage(float playerShare, Set<FleetMemberAPI> recoveredE
                 }
             }
         }
-        return new EncounterSalvage(Fade.unit(encounter.computePlayerContribFraction()), recovered);
+        return new EncounterSalvage(Easing.unit(encounter.computePlayerContribFraction()), recovered);
     }
 
     public boolean recovered(FleetMemberAPI member) {

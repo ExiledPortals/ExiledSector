@@ -1,9 +1,9 @@
 package exiledsector.charts.anomaly.listeningpost;
 
+import exiledsector.Easing;
 import exiledsector.charts.anomaly.AnomalyState;
 import exiledsector.charts.anomaly.StateFields;
 import exiledsector.charts.run.ChartRun;
-import exiledsector.skills.skilleffect.render.Fade;
 
 public record PostState(float suspicion, boolean alarm, float vaultShare, boolean taken, long seed) {
 
@@ -11,8 +11,8 @@ public record PostState(float suspicion, boolean alarm, float vaultShare, boolea
     static final int FIELDS = 5;
 
     public PostState {
-        suspicion = Fade.unit(suspicion);
-        vaultShare = Fade.unit(vaultShare);
+        suspicion = Easing.unit(suspicion);
+        vaultShare = Easing.unit(vaultShare);
     }
 
     static PostState fresh(long seed) {

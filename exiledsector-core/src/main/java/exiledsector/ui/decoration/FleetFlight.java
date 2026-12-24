@@ -1,7 +1,7 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.Random;
 import java.util.function.UnaryOperator;
@@ -73,7 +73,7 @@ final class FleetFlight {
         }
         boolean thrusting = idleSecondsLeft <= 0f && speed > MOVING_SPEED;
         float engineStep = amount / ENGINE_FADE_SECONDS;
-        engineLevel = Fade.step(engineLevel, thrusting, engineStep);
+        engineLevel = Easing.step(engineLevel, thrusting, engineStep);
         if (!holding && idleSecondsLeft <= 0f && distanceToWaypoint() < ARRIVAL_DISTANCE) {
             if (random.nextFloat() < IDLE_CHANCE) {
                 idleSecondsLeft = Seeds.between(random, MIN_IDLE_SECONDS, MAX_IDLE_SECONDS);

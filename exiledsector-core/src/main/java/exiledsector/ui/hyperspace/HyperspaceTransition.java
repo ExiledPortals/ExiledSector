@@ -1,6 +1,7 @@
 package exiledsector.ui.hyperspace;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
+
 
 public final class HyperspaceTransition {
 
@@ -63,30 +64,30 @@ public final class HyperspaceTransition {
         if (travelDirection == 0) {
             return;
         }
-        transitionProgress = Fade.unit(transitionProgress + travelDirection * amount / DURATION_SECONDS);
+        transitionProgress = Easing.unit(transitionProgress + travelDirection * amount / DURATION_SECONDS);
         if (transitionProgress == 0f || transitionProgress == 1f) {
             travelDirection = 0;
         }
     }
 
     public HyperspaceCamera camera() {
-        HyperspaceCamera blended = HyperspaceCamera.between(treeCamera, mapCamera, Fade.smooth(transitionProgress));
+        HyperspaceCamera blended = HyperspaceCamera.between(treeCamera, mapCamera, Easing.smooth(transitionProgress));
         return pivoted ? mapCamera.zoomedAbout(pivotX, pivotY, blended.zoom()) : blended;
     }
 
     public float mapAmount() {
-        return Fade.smooth(transitionProgress);
+        return Easing.smooth(transitionProgress);
     }
 
     public float treeAlpha() {
-        return 1f - Fade.window(0f, TREE_FADE_END, transitionProgress);
+        return 1f - Easing.window(0f, TREE_FADE_END, transitionProgress);
     }
 
     public float chromeAlpha() {
-        return 1f - Fade.window(CHROME_FADE_START, CHROME_FADE_END, transitionProgress);
+        return 1f - Easing.window(CHROME_FADE_START, CHROME_FADE_END, transitionProgress);
     }
 
     public float labelAlpha() {
-        return Fade.window(LABEL_FADE_START, 1f, transitionProgress);
+        return Easing.window(LABEL_FADE_START, 1f, transitionProgress);
     }
 }

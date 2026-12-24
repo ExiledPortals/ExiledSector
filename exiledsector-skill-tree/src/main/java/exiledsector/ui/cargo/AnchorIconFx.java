@@ -4,8 +4,8 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.ColorUtil;
 import exiledsector.ui.util.GlScope;
@@ -107,7 +107,7 @@ public final class AnchorIconFx {
         float reach = tunnelReach(inset);
         Color color = look.color();
         float t = IconFxClock.phasedSeconds(phaseSeed, CYCLE_SECONDS);
-        float cycle = Fade.cycle(t, CYCLE_SECONDS);
+        float cycle = Easing.cycle(t, CYCLE_SECONDS);
         float wave = animated ? wave(cycle) : IconFxKit.IDLE_WAVE;
 
         if (animated) {
@@ -134,15 +134,15 @@ public final class AnchorIconFx {
     }
 
     static float openness(float cycle) {
-        return Fade.window(OPEN_START, OPEN_FULL, cycle) * (1f - Fade.window(CLOSE_START, CLOSE_END, cycle));
+        return Easing.window(OPEN_START, OPEN_FULL, cycle) * (1f - Easing.window(CLOSE_START, CLOSE_END, cycle));
     }
 
     static float lockTravel(float cycle) {
-        return Fade.window(0f, LOCK_TRAVEL_END, cycle);
+        return Easing.window(0f, LOCK_TRAVEL_END, cycle);
     }
 
     static float lockAlpha(float cycle) {
-        float alpha = Fade.window(0f, LOCK_FADE_IN, cycle) * (1f - Fade.window(LOCK_BLINK_END, LOCK_FADE_END, cycle));
+        float alpha = Easing.window(0f, LOCK_FADE_IN, cycle) * (1f - Easing.window(LOCK_BLINK_END, LOCK_FADE_END, cycle));
         if (cycle > LOCK_TRAVEL_END && cycle < LOCK_BLINK_END && (int) ((cycle - LOCK_TRAVEL_END) / LOCK_BLINK_STEP) % 2 == 1) {
             alpha *= LOCK_BLINK_DIM;
         }
@@ -163,13 +163,13 @@ public final class AnchorIconFx {
     }
 
     static float tunnelReach(float inset) {
-        float fromLeft = Fade.lerp(DESIGN_CENTRE, GEM_X, inset);
-        float fromTop = Fade.lerp(DESIGN_CENTRE, GEM_Y_FROM_TOP, inset);
+        float fromLeft = Easing.lerp(DESIGN_CENTRE, GEM_X, inset);
+        float fromTop = Easing.lerp(DESIGN_CENTRE, GEM_Y_FROM_TOP, inset);
         return Math.min(Math.min(fromLeft, fromTop), Math.min(DESIGN_SIZE - fromLeft, DESIGN_SIZE - fromTop));
     }
 
     static float tunnelFade(float ring) {
-        return Fade.window(TUNNEL_RINGS[0], 0.3f, ring) * (1f - Fade.window(0.62f, 1f, ring));
+        return Easing.window(TUNNEL_RINGS[0], 0.3f, ring) * (1f - Easing.window(0.62f, 1f, ring));
     }
 
     private static void drawTunnel(SpriteCache sprites, Color color, float gemX, float gemY, float radius, float t, float alpha) {
@@ -274,12 +274,12 @@ public final class AnchorIconFx {
 
     static float plateGap(float cycle, float startDistance) {
         float closing = 1f - lockTravel(cycle);
-        float parting = Fade.window(OPEN_START, LOCK_FADE_END, cycle);
-        return Fade.lerp(PLATE_CLOSED_GAP, startDistance, Math.min(1f, closing + parting));
+        float parting = Easing.window(OPEN_START, LOCK_FADE_END, cycle);
+        return Easing.lerp(PLATE_CLOSED_GAP, startDistance, Math.min(1f, closing + parting));
     }
 
     static float plateAlpha(float cycle) {
-        return Fade.window(0f, LOCK_FADE_IN, cycle) * (1f - Fade.window(LOCK_BLINK_END, LOCK_FADE_END, cycle));
+        return Easing.window(0f, LOCK_FADE_IN, cycle) * (1f - Easing.window(LOCK_BLINK_END, LOCK_FADE_END, cycle));
     }
 
     static float seamGlow(float cycle) {

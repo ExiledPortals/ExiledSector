@@ -11,6 +11,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -30,7 +31,6 @@ import exiledsector.items.ItemUnlock;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.modifier.SlottedRows;
 import exiledsector.items.UseVerdict;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreePanelStyle;
@@ -439,15 +439,15 @@ public final class CraftingBenchPanel extends HoloPanel {
     private BenchSpread currentSpread() {
         OrbitShape shape = orbitShape();
         BenchSpread full = BenchSpread.full(shape, sceneScale, spreadContents);
-        BenchSpread contracted = full.towards(BenchSpread.contracted(shape, sceneScale, spreadContents), Fade.smooth(contractProgress));
+        BenchSpread contracted = full.towards(BenchSpread.contracted(shape, sceneScale, spreadContents), Easing.smooth(contractProgress));
         if (traysBeside()) {
             return contracted;
         }
-        return contracted.towards(BenchSpread.trayOpen(shape, sceneScale, spreadContents, shownTrayWidth()), Fade.smooth(trayProgress));
+        return contracted.towards(BenchSpread.trayOpen(shape, sceneScale, spreadContents, shownTrayWidth()), Easing.smooth(trayProgress));
     }
 
     private float shownTrayWidth() {
-        return Fade.lerp(trayFromWidth, trayToWidth, Fade.smooth(trayResizeProgress));
+        return Easing.lerp(trayFromWidth, trayToWidth, Easing.smooth(trayResizeProgress));
     }
 
     private float wantedTrayWidth(BenchTray tray) {
@@ -653,7 +653,7 @@ public final class CraftingBenchPanel extends HoloPanel {
                 PositionAPI host = hostPanel.getPosition();
                 float paneLeft = host.getX() + trayPane.left();
                 float paneBottom = host.getY() + host.getHeight() - trayPane.bottom();
-                float paneAlpha = alpha * Fade.smooth(trayProgress);
+                float paneAlpha = alpha * Easing.smooth(trayProgress);
                 GLDraw.fillQuad(paneLeft, paneBottom, trayPane.width(), trayPane.height(), Color.BLACK, paneAlpha);
                 BorderedPanel.draw(paneLeft, paneBottom, trayPane.width(), trayPane.height(), paneAlpha);
             }

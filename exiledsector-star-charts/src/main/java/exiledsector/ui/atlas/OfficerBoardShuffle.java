@@ -1,8 +1,8 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.Easing;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.turn.TurnResult;
-import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -116,34 +116,34 @@ final class OfficerBoardShuffle {
     }
 
     static float slideProgress(float elapsedSeconds) {
-        return Fade.smooth(Fade.unit((elapsedSeconds - SLIDE_START) / SLIDE_SECONDS));
+        return Easing.smooth(Easing.unit((elapsedSeconds - SLIDE_START) / SLIDE_SECONDS));
     }
 
     static float departAlpha(float elapsedSeconds) {
-        return 1f - Fade.unit((elapsedSeconds - DEPART_START) / DEPART_SECONDS);
+        return 1f - Easing.unit((elapsedSeconds - DEPART_START) / DEPART_SECONDS);
     }
 
     static float arriveAlpha(float elapsedSeconds) {
-        return Fade.unit((elapsedSeconds - ARRIVE_START) / ARRIVE_SECONDS);
+        return Easing.unit((elapsedSeconds - ARRIVE_START) / ARRIVE_SECONDS);
     }
 
     static float markAlpha(float elapsedSeconds) {
-        float in = Fade.unit((elapsedSeconds - MARK_IN_START) / MARK_FADE_SECONDS);
-        float out = 1f - Fade.unit((elapsedSeconds - SETTLE_START) / MARK_FADE_SECONDS);
+        float in = Easing.unit((elapsedSeconds - MARK_IN_START) / MARK_FADE_SECONDS);
+        float out = 1f - Easing.unit((elapsedSeconds - SETTLE_START) / MARK_FADE_SECONDS);
         return Math.min(in, out);
     }
 
     static float lootProgress(float elapsedSeconds) {
-        return Fade.unit((elapsedSeconds - LOOT_START) / LOOT_SECONDS);
+        return Easing.unit((elapsedSeconds - LOOT_START) / LOOT_SECONDS);
     }
 
     static float lootAlpha(float elapsedSeconds) {
         float progress = lootProgress(elapsedSeconds);
-        return Fade.unit(Math.min(progress / LOOT_FADE_IN_SHARE, (1f - progress) / LOOT_FADE_OUT_SHARE));
+        return Easing.unit(Math.min(progress / LOOT_FADE_IN_SHARE, (1f - progress) / LOOT_FADE_OUT_SHARE));
     }
 
     static float lootScale(float elapsedSeconds) {
-        float shifted = Fade.unit(lootProgress(elapsedSeconds) / LOOT_POP_SHARE) - 1f;
+        float shifted = Easing.unit(lootProgress(elapsedSeconds) / LOOT_POP_SHARE) - 1f;
         return 1f + (LOOT_OVERSHOOT + 1f) * shifted * shifted * shifted + LOOT_OVERSHOOT * shifted * shifted;
     }
 
@@ -153,6 +153,6 @@ final class OfficerBoardShuffle {
     }
 
     static float arrowAlpha(float elapsedSeconds) {
-        return Fade.unit((elapsedSeconds - SETTLE_START) / (DURATION_SECONDS - SETTLE_START));
+        return Easing.unit((elapsedSeconds - SETTLE_START) / (DURATION_SECONDS - SETTLE_START));
     }
 }

@@ -1,7 +1,7 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.Easing;
 import exiledsector.charts.atlas.AtlasCell;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.util.HoloBeams;
 
 import java.awt.Color;
@@ -58,7 +58,7 @@ final class AtlasSpotlight {
             if (progress <= 0f || progress >= 1f) {
                 continue;
             }
-            float radius = Fade.lerp(startRadius, endRadius, Fade.easeOut(progress));
+            float radius = Easing.lerp(startRadius, endRadius, Easing.easeOut(progress));
             float ringAlpha = ringAlpha(progress) * alpha;
             HoloBeams.circle(centreX, centreY, radius, GLOW_WIDTH, accent, GLOW_ALPHA * ringAlpha);
             HoloBeams.circle(centreX, centreY, radius, CORE_WIDTH, CORE_COLOUR, ringAlpha);

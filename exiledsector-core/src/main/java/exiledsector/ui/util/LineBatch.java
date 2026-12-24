@@ -1,6 +1,6 @@
 package exiledsector.ui.util;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
@@ -36,7 +36,7 @@ public final class LineBatch {
         positions[vertexCount * 2] = x;
         positions[vertexCount * 2 + 1] = y;
         colors[vertexCount] = argb;
-        alphas[vertexCount] = Fade.unit(alphaMult);
+        alphas[vertexCount] = Easing.unit(alphaMult);
         vertexCount++;
     }
 

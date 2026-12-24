@@ -3,6 +3,7 @@ package exiledsector.skills.npc.faction;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.Easing;
 import exiledsector.data.WeightedPick;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.anchor.WormholeAnchorDefinitions;
@@ -39,7 +40,6 @@ import exiledsector.skills.npc.weapon.NpcRoleProfile;
 import exiledsector.skills.npc.weapon.NpcWeaponAxis;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.tags.ShipProfile;
 import exiledsector.skills.tags.SkillTags;
@@ -154,9 +154,9 @@ public final class NpcVolumeGrants {
         if (quality != NpcBuildQuality.UNCAPPED) {
             return FACTION_OFFER;
         }
-        float share = Fade.unit(levelShare);
-        return new Offer(Math.round(Fade.lerp(FACTION_OFFER.notables(), ELITE_OFFER.notables(), share)),
-                Math.round(Fade.lerp(FACTION_OFFER.smallNodes(), ELITE_OFFER.smallNodes(), share)));
+        float share = Easing.unit(levelShare);
+        return new Offer(Math.round(Easing.lerp(FACTION_OFFER.notables(), ELITE_OFFER.notables(), share)),
+                Math.round(Easing.lerp(FACTION_OFFER.smallNodes(), ELITE_OFFER.smallNodes(), share)));
     }
 
     public static String volumeOf(String factionId) {

@@ -1,6 +1,6 @@
 package exiledsector.ui;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.decoration.ShipPart;
 
 import java.util.ArrayList;
@@ -220,13 +220,13 @@ final class ShipPartsLayout {
         }
         float collapsedScale = fitScale(boxes.collapsed(), 0f, COLLAPSED_MAX_SCALE);
         float expandedScale = Math.max(collapsedScale, fitScale(boxes.expanded(), 1f, EXPANDED_MAX_SCALE));
-        float scale = Fade.lerp(collapsedScale, expandedScale, explodeShare);
+        float scale = Easing.lerp(collapsedScale, expandedScale, explodeShare);
         float left = boundsLeft(explodeShare);
         float right = boundsRight(explodeShare);
         float bottom = boundsBottom(explodeShare);
         float top = boundsTop(explodeShare);
-        float centreX = Fade.lerp(boxes.collapsed().centreX(), boxes.expanded().centreX(), explodeShare);
-        float floor = Fade.lerp(boxes.collapsed().bottom(), boxes.expanded().bottom(), explodeShare);
+        float centreX = Easing.lerp(boxes.collapsed().centreX(), boxes.expanded().centreX(), explodeShare);
+        float floor = Easing.lerp(boxes.collapsed().bottom(), boxes.expanded().bottom(), explodeShare);
         placedScale = scale;
         placedShare = explodeShare;
         originX = centreX - (left + right) / 2f * scale;

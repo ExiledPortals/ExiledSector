@@ -7,12 +7,12 @@ import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Easing;
 import exiledsector.LiveCombat;
 import exiledsector.ModSettings;
 import exiledsector.persistence.CombatData;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.TickTimer;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.belt.RadiusBand;
 import org.lwjgl.input.Keyboard;
@@ -108,7 +108,7 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
             Iterator<ShownAura> shownAuras = shown.values().iterator();
             while (shownAuras.hasNext()) {
                 ShownAura shownAura = shownAuras.next();
-                shownAura.presence = Fade.step(shownAura.presence, shownAura.projected, amount / FADE_SECONDS);
+                shownAura.presence = Easing.step(shownAura.presence, shownAura.projected, amount / FADE_SECONDS);
                 if (!shownAura.projected && shownAura.presence <= 0f) {
                     shownAuras.remove();
                 }
@@ -238,8 +238,8 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
         float glowShare = (float) (1.0 / Math.sqrt(count));
         int index = 0;
         for (ShownAura shownAura : shipAuras.shown.values()) {
-            float presence = Fade.smooth(shownAura.presence) * alpha;
-            float pulse = Fade.pulse((float) (Math.PI * 2 * (pulseSeconds / PULSE_SECONDS + (double) index / count)));
+            float presence = Easing.smooth(shownAura.presence) * alpha;
+            float pulse = Easing.pulse((float) (Math.PI * 2 * (pulseSeconds / PULSE_SECONDS + (double) index / count)));
             float glowSize = collisionRadius * GLOW_SIZE_PER_COLLISION_RADIUS;
             drawGlow(centre, glowSize, shownAura.aura.colour(), presence * glowShare * (GLOW_ALPHA + GLOW_PULSE_ALPHA * pulse));
             index++;
@@ -277,7 +277,7 @@ public final class AuraVisuals extends BaseCombatLayeredRenderingPlugin {
             float thickness = ringThickness(radius);
             float outerRadius = radius - stacked * thickness * STACKED_RING_STEP_SHARE;
             if (outerRadius > thickness && viewport.isNearViewport(centre, outerRadius)) {
-                band.draw(centre.x, centre.y, 1f, outerRadius, thickness, shownAura.aura.colour(), RING_ALPHA * Fade.smooth(shownAura.presence) * alpha);
+                band.draw(centre.x, centre.y, 1f, outerRadius, thickness, shownAura.aura.colour(), RING_ALPHA * Easing.smooth(shownAura.presence) * alpha);
             }
         }
     }

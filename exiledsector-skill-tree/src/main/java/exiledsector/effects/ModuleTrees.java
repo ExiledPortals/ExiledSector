@@ -6,6 +6,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.ModSettings;
+import exiledsector.OwnedVariants;
 import exiledsector.PlayerFleet;
 import exiledsector.VariantTags;
 import exiledsector.persistence.ShipRecords;
@@ -241,7 +242,7 @@ public final class ModuleTrees {
     }
 
     private static boolean syncModule(FleetMemberAPI parentMember, ShipVariantAPI parentVariant, String slotId) {
-        ShipVariantAPI moduleVariant = ModuleLinks.ownedModuleVariant(parentVariant, slotId, parentVariant.getModuleVariant(slotId));
+        ShipVariantAPI moduleVariant = OwnedVariants.ofModule(parentVariant, slotId, parentVariant.getModuleVariant(slotId));
         String moduleRecordId = recordId(parentMember.getId(), slotId);
         ShipSkillData moduleData = ShipSkillDataManager.get(moduleRecordId);
         FleetMemberAPI standIn = standIn(parentMember, moduleVariant, moduleRecordId);

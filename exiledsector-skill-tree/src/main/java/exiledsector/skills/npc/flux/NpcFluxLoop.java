@@ -3,6 +3,7 @@ package exiledsector.skills.npc.flux;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
@@ -234,7 +235,7 @@ final class NpcFluxLoop {
         float bestValuePerFlux = Float.NEGATIVE_INFINITY;
         float bestCost = Float.POSITIVE_INFINITY;
         for (WeaponSpecAPI offered : palette) {
-            if (NpcFluxMeter.isPointDefense(offered) || family != NpcFluxJudge.familyOf(offered) || judge.standingOf(offered) != candidate.standing()
+            if (SpecTraits.isPointDefense(offered) || family != NpcFluxJudge.familyOf(offered) || judge.standingOf(offered) != candidate.standing()
                     || candidate.standing() == NpcFluxStanding.SUPPLEMENT && !judge.gapFilledBy(offered).containsAll(gapFilled)) {
                 continue;
             }

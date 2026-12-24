@@ -1,5 +1,6 @@
 package exiledsector.charts.officer.scar;
 
+import exiledsector.SpecTraits;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -36,7 +37,7 @@ public record HullFacts(boolean shields, boolean frontShield, boolean omniShield
         Collection<String> hullMods = variant.getHullMods();
         boolean shunted = hullMods.contains(SHIELD_SHUNT);
         ShieldType shieldType = shunted ? ShieldType.NONE : hull.getShieldType();
-        return new HullFacts(hasShields(shieldType), shieldType == ShieldType.FRONT, shieldType == ShieldType.OMNI,
+        return new HullFacts(SpecTraits.hasShields(shieldType), shieldType == ShieldType.FRONT, shieldType == ShieldType.OMNI,
                 hull.getFighterBays() > 0 || hullMods.contains(CONVERTED_HANGAR), hasMissileSlots(hull), hull.isPhase(),
                 variant.isCivilian(), hullMods.contains(HullMods.AUTOMATED) || isAutomated(hull),
                 hull.getNoCRLossTime() >= PEAKLESS_SECONDS, variant.isCarrier());
@@ -47,13 +48,9 @@ public record HullFacts(boolean shields, boolean frontShield, boolean omniShield
             return null;
         }
         ShieldType shieldType = hull.getShieldType();
-        return new HullFacts(hasShields(shieldType), shieldType == ShieldType.FRONT, shieldType == ShieldType.OMNI,
+        return new HullFacts(SpecTraits.hasShields(shieldType), shieldType == ShieldType.FRONT, shieldType == ShieldType.OMNI,
                 hull.getFighterBays() > 0, hasMissileSlots(hull), hull.isPhase(), hull.isCivilianNonCarrier(), isAutomated(hull),
                 hull.getNoCRLossTime() >= PEAKLESS_SECONDS, hull.isCarrier());
-    }
-
-    private static boolean hasShields(ShieldType shieldType) {
-        return shieldType == ShieldType.FRONT || shieldType == ShieldType.OMNI;
     }
 
     private static boolean isAutomated(ShipHullSpecAPI hull) {

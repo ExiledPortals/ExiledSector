@@ -7,8 +7,8 @@ import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.loading.BeamWeaponSpecAPI;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.node.BeamStroke;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
@@ -105,7 +105,7 @@ final class HelixBeamWeapon {
         float phase = phase(elapsedSeconds);
         for (int pair = 0; pair < pairs; pair++) {
             boolean open = beams != null && drawnAsHelix && (hitsShip(beams.get(pair)) || hitsShip(beams.get(pair + pairs)));
-            openShares[pair] = Fade.step(openShares[pair], open, amount / OPEN_SECONDS);
+            openShares[pair] = Easing.step(openShares[pair], open, amount / OPEN_SECONDS);
             if (angleOffsets == null) {
                 continue;
             }

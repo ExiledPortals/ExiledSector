@@ -2,8 +2,8 @@ package exiledsector.ui.cargo;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.ColorUtil;
 import exiledsector.ui.util.GlScope;
@@ -141,7 +141,7 @@ public final class DoctrineIconFx {
             return;
         }
         float t = IconFxClock.phasedSeconds(phaseSeed, CYCLE_SECONDS);
-        float cycle = Fade.cycle(t, CYCLE_SECONDS);
+        float cycle = Easing.cycle(t, CYCLE_SECONDS);
         float key = keyMoment(screen);
         float flash = IconFxKit.flash(cycle, key);
         int seed = doctrine.factionId().hashCode();
@@ -224,17 +224,17 @@ public final class DoctrineIconFx {
     }
 
     static float writeProgress(float cycle) {
-        return Fade.unit((cycle - WRITE_START) / (WRITE_END - WRITE_START)) * ROWS;
+        return Easing.unit((cycle - WRITE_START) / (WRITE_END - WRITE_START)) * ROWS;
     }
 
     static float pageAlpha(float cycle) {
-        return 1f - Fade.window(PAGE_CLEAR_START, PAGE_CLEAR_END, cycle);
+        return 1f - Easing.window(PAGE_CLEAR_START, PAGE_CLEAR_END, cycle);
     }
 
     static float drillOffset(float seconds) {
         float beats = seconds / BEAT_SECONDS;
         float beat = (float) Math.floor(beats);
-        return beat + Fade.window(0f, DRILL_SNAP, beats - beat);
+        return beat + Easing.window(0f, DRILL_SNAP, beats - beat);
     }
 
     static boolean dropped(float cycle) {
@@ -246,7 +246,7 @@ public final class DoctrineIconFx {
     }
 
     static float committeeAlpha(float cycle) {
-        return Fade.window(0f, 0.04f, cycle) * (1f - Fade.window(0.95f, 1f, cycle));
+        return Easing.window(0f, 0.04f, cycle) * (1f - Easing.window(0.95f, 1f, cycle));
     }
 
     static boolean blackedOut(float cycle) {
@@ -263,13 +263,13 @@ public final class DoctrineIconFx {
     private static float screenX(float u, float v) {
         float top = SCREEN[0] + (SCREEN[2] - SCREEN[0]) * u;
         float bottom = SCREEN[6] + (SCREEN[4] - SCREEN[6]) * u;
-        return Fade.lerp(top, bottom, v);
+        return Easing.lerp(top, bottom, v);
     }
 
     private static float screenY(float u, float v) {
         float top = SCREEN[1] + (SCREEN[3] - SCREEN[1]) * u;
         float bottom = SCREEN[7] + (SCREEN[5] - SCREEN[7]) * u;
-        return Fade.lerp(top, bottom, v);
+        return Easing.lerp(top, bottom, v);
     }
 
     private static void vertex(float u, float v) {
@@ -338,7 +338,7 @@ public final class DoctrineIconFx {
     }
 
     private static float rowFade(float v) {
-        return Fade.window(ROW_TOP, ROW_TOP + ROW_FADE, v) * (1f - Fade.window(ROW_BOTTOM - ROW_FADE, ROW_BOTTOM, v));
+        return Easing.window(ROW_TOP, ROW_TOP + ROW_FADE, v) * (1f - Easing.window(ROW_BOTTOM - ROW_FADE, ROW_BOTTOM, v));
     }
 
     private static float rowDepth(float v) {
@@ -434,7 +434,7 @@ public final class DoctrineIconFx {
                 Misc.setColor(ColorUtil.lighten(color, 0.3f), 0.85f * page * alphaMult);
                 screenQuad(TEXT_LEFT, v - ROW_THICKNESS, TEXT_LEFT + DROP_CAP_WIDTH, v + ROW_PITCH + ROW_THICKNESS / 2f);
             }
-            float revealU = Fade.lerp(fromU, TEXT_RIGHT, written);
+            float revealU = Easing.lerp(fromU, TEXT_RIGHT, written);
             Misc.setColor(color, TEXT_ALPHA * page * alphaMult);
             words(seed, row, v, fromU, TEXT_RIGHT, revealU, 0f, ROW_THICKNESS, WOBBLE);
             if (written < 1f && t * 4f % 1f < 0.6f) {
@@ -544,7 +544,7 @@ public final class DoctrineIconFx {
                         textAlpha = cycle < start + STRIKE_SPAN ? 1f : 1f - (cycle - start - STRIKE_SPAN) / ERASE_SPAN;
                     } else if (cycle >= erased) {
                         revision = ROWS * 2 + session * EDITS + edit;
-                        revealU = Fade.lerp(fromU, toU, Math.min(1f, (cycle - erased) / REWRITE_SPAN));
+                        revealU = Easing.lerp(fromU, toU, Math.min(1f, (cycle - erased) / REWRITE_SPAN));
                     }
                 }
                 Misc.setColor(color, TEXT_ALPHA * textAlpha * page * alphaMult);
@@ -726,8 +726,8 @@ public final class DoctrineIconFx {
     }
 
     private static void setMix(Color base, Color other, float amount, float alpha) {
-        GL11.glColor4f(Fade.lerp(base.getRed(), other.getRed(), amount) / 255f,
-                Fade.lerp(base.getGreen(), other.getGreen(), amount) / 255f,
-                Fade.lerp(base.getBlue(), other.getBlue(), amount) / 255f, Fade.unit(alpha));
+        GL11.glColor4f(Easing.lerp(base.getRed(), other.getRed(), amount) / 255f,
+                Easing.lerp(base.getGreen(), other.getGreen(), amount) / 255f,
+                Easing.lerp(base.getBlue(), other.getBlue(), amount) / 255f, Easing.unit(alpha));
     }
 }

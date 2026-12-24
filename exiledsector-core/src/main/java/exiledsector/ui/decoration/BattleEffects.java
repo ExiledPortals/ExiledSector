@@ -1,6 +1,6 @@
 package exiledsector.ui.decoration;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.TexturedQuadBatch;
 
@@ -94,10 +94,10 @@ final class BattleEffects {
             float progress = effect.progress();
             ShipSpot from = effect.from;
             ShipSpot to = effect.to;
-            float worldX = Fade.lerp(from.shipX(), to.shipX(), progress);
-            float worldY = Fade.lerp(from.shipY(), to.shipY(), progress);
-            float fleetX = Fade.lerp(from.fleetX(), to.fleetX(), progress);
-            float fleetY = Fade.lerp(from.fleetY(), to.fleetY(), progress);
+            float worldX = Easing.lerp(from.shipX(), to.shipX(), progress);
+            float worldY = Easing.lerp(from.shipY(), to.shipY(), progress);
+            float fleetX = Easing.lerp(from.fleetX(), to.fleetX(), progress);
+            float fleetY = Easing.lerp(from.fleetY(), to.fleetY(), progress);
             lens.place(fleetX, fleetY, placed);
             float scale = placed[DepthLens.SCALE];
             float screenX = placed[DepthLens.X] + (viewport.screenX(worldX) - viewport.screenX(fleetX)) * scale;

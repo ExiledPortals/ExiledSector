@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogPlugin;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.anomaly.abyssstorm.AbyssalStorm;
@@ -38,7 +39,6 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -84,7 +84,7 @@ public final class ChartAnomalies {
             biomes = biomes == null ? Set.of() : Set.copyOf(biomes);
             insertable = insertable && !replacesStar && biomes.isEmpty();
             effects = effects == null ? List.of() : List.copyOf(effects);
-            openingChance = Float.isFinite(openingChance) && !replacesStar && biomes.isEmpty() ? Fade.unit(openingChance) : 0f;
+            openingChance = Float.isFinite(openingChance) && !replacesStar && biomes.isEmpty() ? Easing.unit(openingChance) : 0f;
         }
 
         public boolean perBiome() {

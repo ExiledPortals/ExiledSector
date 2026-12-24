@@ -2,7 +2,7 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.SkillTree;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.GlScope;
@@ -89,8 +89,8 @@ public class AbyssDarknessRenderer {
     }
 
     static float darkness(float depth) {
-        float clamped = Fade.unit(depth);
-        return Fade.smooth(clamped);
+        float clamped = Easing.unit(depth);
+        return Easing.smooth(clamped);
     }
 
     private float depthAt(float screenX, float screenY) {

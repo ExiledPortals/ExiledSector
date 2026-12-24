@@ -1,7 +1,7 @@
 package exiledsector.ui.atlas;
 
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.DepthLens;
 
@@ -44,8 +44,8 @@ final class AtlasDepth implements DepthLens.Field {
     static float strength(float zoom) {
         double span = Math.log(AtlasMapCanvas.MAX_ZOOM / AtlasMapCanvas.MIN_ZOOM);
         float level = (float) (Math.log(Math.max(zoom, 1e-6f) / AtlasMapCanvas.MIN_ZOOM) / span);
-        level = Fade.unit(level);
-        return Fade.lerp(STRENGTH_ZOOMED_OUT, STRENGTH_ZOOMED_IN, level);
+        level = Easing.unit(level);
+        return Easing.lerp(STRENGTH_ZOOMED_OUT, STRENGTH_ZOOMED_IN, level);
     }
 
     static float systemSize(float depth) {
@@ -59,17 +59,17 @@ final class AtlasDepth implements DepthLens.Field {
     }
 
     static float fade(float depth) {
-        return 1f - FAR_FADE * Fade.unit(-depth);
+        return 1f - FAR_FADE * Easing.unit(-depth);
     }
 
     static float valueNoise(long salt, float u, float v) {
         int cellU = (int) Math.floor(u);
         int cellV = (int) Math.floor(v);
-        float fracU = Fade.smooth(u - cellU);
-        float fracV = Fade.smooth(v - cellV);
-        float bottom = Fade.lerp(lattice(salt, cellU, cellV), lattice(salt, cellU + 1, cellV), fracU);
-        float top = Fade.lerp(lattice(salt, cellU, cellV + 1), lattice(salt, cellU + 1, cellV + 1), fracU);
-        return Fade.lerp(bottom, top, fracV);
+        float fracU = Easing.smooth(u - cellU);
+        float fracV = Easing.smooth(v - cellV);
+        float bottom = Easing.lerp(lattice(salt, cellU, cellV), lattice(salt, cellU + 1, cellV), fracU);
+        float top = Easing.lerp(lattice(salt, cellU, cellV + 1), lattice(salt, cellU + 1, cellV + 1), fracU);
+        return Easing.lerp(bottom, top, fracV);
     }
 
     private static float lattice(long salt, int cellU, int cellV) {

@@ -1,13 +1,13 @@
 package exiledsector.ui.infestation;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.infestation.InfestedGeometry.InfestedNode;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.Easing.lerp;
 import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ThreatFabricationPulse {
@@ -41,7 +41,7 @@ final class ThreatFabricationPulse {
     }
 
     static float pulseSeconds(float atSeconds) {
-        return Fade.cycle(atSeconds / PULSE_PERIOD_SECONDS, 1f) * PULSE_PERIOD_SECONDS;
+        return Easing.cycle(atSeconds / PULSE_PERIOD_SECONDS, 1f) * PULSE_PERIOD_SECONDS;
     }
 
     static float frontShare(float pulseSeconds) {
@@ -51,7 +51,7 @@ final class ThreatFabricationPulse {
     }
 
     static float arrivalSeconds(float distanceShare) {
-        float clamped = Fade.unit(distanceShare);
+        float clamped = Easing.unit(distanceShare);
         return (1f - (float) Math.sqrt(1f - clamped)) * WAVE_SECONDS;
     }
 

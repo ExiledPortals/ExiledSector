@@ -2,9 +2,9 @@ package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.charts.tree.AtlasBodyArt.Field;
 import exiledsector.charts.tree.AtlasBodyArt.Flare;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.atlas.AtlasBodyPainter.Placement;
@@ -95,7 +95,7 @@ final class AtlasFieldPainter {
         if (aurora == null) {
             return;
         }
-        float shift = Fade.pulse(fieldSeconds * AURORA_SHIFT_RATE + seed);
+        float shift = Easing.pulse(fieldSeconds * AURORA_SHIFT_RATE + seed);
         Color auroraColour = AtlasBodyPainter.tintFor(lighting, Misc.interpolateColor(AURORA_COLOUR, AURORA_SHIFT_COLOUR, shift));
         float auroraAlpha = Math.min(1f, style.auroraAlpha() * MagneticWeather.shimmer(seed, fieldSeconds) + surge * (1f - style.auroraAlpha()));
         float outer = style.auroraOuter() + (style.auroraOuter() - style.auroraInner()) * surge * MagneticWeather.SURGE_AURORA_SWELL;

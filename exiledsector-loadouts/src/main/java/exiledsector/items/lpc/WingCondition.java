@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.SpecTraits;
 import exiledsector.items.unlocked.SpecCondition;
 import exiledsector.items.unlocked.SpecRequirements;
 
@@ -48,7 +49,7 @@ public enum WingCondition implements SpecCondition<FighterWingSpecAPI> {
         ShipVariantAPI fighterVariant = spec.getVariant();
         ShipHullSpecAPI fighterHull = fighterVariant == null ? null : fighterVariant.getHullSpec();
         ShieldType shieldType = fighterHull == null ? null : fighterHull.getShieldType();
-        return shieldType == ShieldType.FRONT || shieldType == ShieldType.OMNI;
+        return SpecTraits.hasShields(shieldType);
     }
 
     private static boolean hasEnergyWeapon(FighterWingSpecAPI spec) {

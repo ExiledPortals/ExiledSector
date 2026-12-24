@@ -1,11 +1,11 @@
 package exiledsector.ui.node;
 
+import exiledsector.Easing;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TitleBodyTooltip;
@@ -133,12 +133,12 @@ public final class AnchorFan {
         if (socket != null) {
             ringArt.advance(amount);
         }
-        expansion = Fade.step(expansion, open, amount / OPEN_SECONDS);
+        expansion = Easing.step(expansion, open, amount / OPEN_SECONDS);
         if (!open && expansion <= 0f) {
             socket = null;
             slots = List.of();
         }
-        float surroundingAlpha = 1f - SURROUNDING_DIM * Fade.smooth(expansion);
+        float surroundingAlpha = 1f - SURROUNDING_DIM * Easing.smooth(expansion);
         if (socket == null) {
             focus = TreeLayers.Focus.NONE;
         } else if (focus.node() != socket || focus.surroundingAlpha() != surroundingAlpha) {
@@ -183,7 +183,7 @@ public final class AnchorFan {
         if (socket == null || expansion <= 0f) {
             return;
         }
-        float shown = Fade.smooth(expansion);
+        float shown = Easing.smooth(expansion);
         float alpha = layers.treeAlpha() * shown;
         if (alpha <= 0f) {
             return;
@@ -251,7 +251,7 @@ public final class AnchorFan {
         float socketY = viewport.screenY(socket.getOffsetY());
         float socketHalf = NodeMetrics.footprintSize(socket.getType().getTier(), viewport.zoom()) / 2f;
         float radius = AnchorFanLayout.radius(slots.size(), SLOT_SIZE, SLOT_GAP, socketHalf + SOCKET_CLEARANCE + SLOT_SIZE / 2f);
-        float shown = Fade.smooth(expansion);
+        float shown = Easing.smooth(expansion);
         double turn = SPIRAL_TURN_RADIANS * (1f - shown);
         for (int index = 0; index < slots.size(); index++) {
             double angle = AnchorFanLayout.angleRadians(index, slots.size()) + turn;

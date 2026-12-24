@@ -1,6 +1,6 @@
 package exiledsector.charts.anomaly.stormfront;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import org.lwjgl.util.vector.Vector2f;
 
 record StormPath(float angleDegrees, float edgeRadius, float bandWidth, float crossingDays) implements StormCourse {
@@ -30,7 +30,7 @@ record StormPath(float angleDegrees, float edgeRadius, float bandWidth, float cr
         if (!(crossingDays > 0f)) {
             return 1f;
         }
-        return Fade.unit(elapsedDays / crossingDays);
+        return Easing.unit(elapsedDays / crossingDays);
     }
 
     @Override
@@ -39,7 +39,7 @@ record StormPath(float angleDegrees, float edgeRadius, float bandWidth, float cr
     }
 
     float offset(float elapsedDays) {
-        return Fade.lerp(startOffset(), endOffset(), progress(elapsedDays));
+        return Easing.lerp(startOffset(), endOffset(), progress(elapsedDays));
     }
 
     @Override

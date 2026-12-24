@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.audit;
 
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcWeaponProfile;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
@@ -27,7 +28,7 @@ public record NpcGunRange(float range, float mountWeight) {
 
     static boolean isGun(WeaponSpecAPI weapon) {
         NpcWeaponProfile profile = weapon == null ? null : NpcWeaponProfiles.of(weapon.getWeaponId());
-        return profile != null && !profile.missileLike() && !NpcAuditWeapons.isPointDefenseRole(weapon);
+        return profile != null && !profile.missileLike() && !SpecTraits.isPointDefense(weapon);
     }
 
     public boolean hasGuns() {

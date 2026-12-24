@@ -6,8 +6,8 @@ import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.loading.VariantSource;
 import exiledsector.ExiledSector;
+import exiledsector.OwnedVariants;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.effects.SkillTreeHullMod;
@@ -117,12 +117,7 @@ public final class NpcGrants {
         if (variant == null || variant.hasHullMod(SkillTreeHullMod.ID)) {
             return;
         }
-        if (variant.getSource() != VariantSource.REFIT) {
-            variant = variant.clone();
-            variant.setSource(VariantSource.REFIT);
-            member.setVariant(variant, false, true);
-        }
-        variant.addMod(SkillTreeHullMod.ID);
+        OwnedVariants.of(member).addMod(SkillTreeHullMod.ID);
     }
 
     static void store(MemoryAPI fleetMemory, NpcGrantRecord record) {

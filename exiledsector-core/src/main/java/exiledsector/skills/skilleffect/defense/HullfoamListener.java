@@ -2,12 +2,12 @@ package exiledsector.skills.skilleffect.defense;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
+import exiledsector.Easing;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.DeploymentRepairTally;
 import exiledsector.skills.skilleffect.HullMend;
 import exiledsector.skills.skilleffect.PlayerStatus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.render.Fade;
 
 final class HullfoamListener extends ShipCombatListener implements AdvanceableListener {
 
@@ -49,7 +49,7 @@ final class HullfoamListener extends ShipCombatListener implements AdvanceableLi
     }
 
     static float repairCapLevel(float usedShare) {
-        return 1f - EMPTY_POOL_HULL_LEVEL_PERCENT / 100f * Fade.unit(usedShare);
+        return 1f - EMPTY_POOL_HULL_LEVEL_PERCENT / 100f * Easing.unit(usedShare);
     }
 
     private void showStatus(float shareLeft) {

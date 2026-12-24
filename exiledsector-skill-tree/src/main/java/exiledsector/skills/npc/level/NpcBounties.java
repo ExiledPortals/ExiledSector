@@ -8,8 +8,8 @@ import com.fs.starfarer.api.impl.campaign.missions.cb.BaseCustomBounty;
 import com.fs.starfarer.api.impl.campaign.missions.cb.CustomBountyCreator;
 import com.fs.starfarer.api.impl.campaign.missions.cb.CustomBountyCreator.CustomBountyData;
 import com.fs.starfarer.api.impl.campaign.missions.hub.MissionFleetAutoDespawn;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
 
@@ -67,12 +67,12 @@ public final class NpcBounties {
     }
 
     static float personBountyDifficulty(int bountyLevel) {
-        return Fade.unit(bountyLevel / (float) PERSON_BOUNTY_TOP_LEVEL);
+        return Easing.unit(bountyLevel / (float) PERSON_BOUNTY_TOP_LEVEL);
     }
 
     static float customBountyDifficulty(int difficulty) {
         int span = CustomBountyCreator.MAX_DIFFICULTY - CustomBountyCreator.MIN_DIFFICULTY;
-        return span <= 0 ? 1f : Fade.unit((difficulty - CustomBountyCreator.MIN_DIFFICULTY) / (float) span);
+        return span <= 0 ? 1f : Easing.unit((difficulty - CustomBountyCreator.MIN_DIFFICULTY) / (float) span);
     }
 
     private static Float customBountyDifficulty(BaseCustomBounty customBounty, CampaignFleetAPI fleet) {

@@ -7,10 +7,10 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.procgen.NebulaEditor;
 import com.fs.starfarer.api.impl.campaign.terrain.BaseTiledTerrain.TileParams;
+import exiledsector.Easing;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.layout.ChartDeepSpace;
 import exiledsector.charts.layout.ChartGeometry;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -58,7 +58,7 @@ public final class ChartAbyss {
     }
 
     private static int blend(int from, int to) {
-        return Math.round(Fade.lerp(from, to, LIGHT_TINT));
+        return Math.round(Easing.lerp(from, to, LIGHT_TINT));
     }
 
     public static void dress(StarSystemAPI system, AbyssPalette palette, boolean litCentre, float outermost, String idPrefix, Random random) {

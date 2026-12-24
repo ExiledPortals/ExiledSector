@@ -1,6 +1,6 @@
 package exiledsector.ui.infestation;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.infestation.InfestedGeometry.InfestedLink;
 
 import java.awt.Color;
@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.Easing.lerp;
 import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ShroudTendrils {
@@ -71,7 +71,7 @@ final class ShroudTendrils {
         int count = tendril.puffCount();
         for (int index = 0; index < count; index++) {
             int puffKey = link.linkSeed() * 53 + index;
-            float alongShare = Fade.cycle((index + 0.5f + slotOffset) / count + crawlShare, 1f);
+            float alongShare = Easing.cycle((index + 0.5f + slotOffset) / count + crawlShare, 1f);
             float flash = flashesOnly ? ShroudPuffs.flash(puffKey, atSeconds, FLASH_CHANCE) : 1f;
             if (flash <= 0f) {
                 continue;

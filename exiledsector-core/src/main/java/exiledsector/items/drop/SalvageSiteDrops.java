@@ -1,6 +1,7 @@
 package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.compat.SalvageSiteCompat;
@@ -16,7 +17,6 @@ import exiledsector.items.modifier.ItemRoll;
 import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -207,7 +207,7 @@ public final class SalvageSiteDrops {
         float reachChance = 1f;
         float expectedCount = 0f;
         for (float chance : chances) {
-            reachChance *= Fade.unit(chance);
+            reachChance *= Easing.unit(chance);
             expectedCount += reachChance;
         }
         return expectedCount;

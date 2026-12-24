@@ -1,5 +1,6 @@
 package exiledsector.ui.node;
 
+import exiledsector.Easing;
 import exiledsector.items.subroutine.RootConduits;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.ShipDataCache;
@@ -10,7 +11,6 @@ import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.layout.ConnectorCurve;
 import exiledsector.skills.layout.TreeTopology;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TreeLayers;
 import exiledsector.ui.TreeViewport;
@@ -207,7 +207,7 @@ final class SkillTreeNodeConnectorRenderer {
         if (morph <= 0f) return stableLocationEdge;
         float wormholeFootprint = NodeMetrics.footprintSize(SkillTier.WORMHOLE_EXIT, zoom);
         float wormholeEdge = connectorEndpointRadius(SkillTier.WORMHOLE_EXIT, wormholeFootprint, zoom) * (1f - socketWormholes.openness(stableLocationId));
-        return Fade.lerp(stableLocationEdge, wormholeEdge, morph);
+        return Easing.lerp(stableLocationEdge, wormholeEdge, morph);
     }
 
     private static boolean isOpenWormhole(SkillNode node, ShipSkillData skillData, String satisfiedRootId) {
