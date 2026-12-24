@@ -30,6 +30,7 @@ import exiledsector.ui.cargo.ItemIconLooks;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.inspect.CodexModifierTable;
 import exiledsector.ui.refit.RefitButtonColumn;
+import exiledsector.ui.refit.TooltipDresser;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.BenchTray;
 
@@ -135,6 +136,10 @@ public interface ExiledSectorDomain {
     }
 
     default List<RefitButtonColumn.ButtonSpec> refitButtons() {
+        return List.of();
+    }
+
+    default List<TooltipDresser> tooltipDressers() {
         return List.of();
     }
 

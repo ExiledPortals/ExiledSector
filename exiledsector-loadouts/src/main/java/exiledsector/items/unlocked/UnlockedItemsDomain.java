@@ -20,7 +20,8 @@ import exiledsector.loot.LootSource;
 import exiledsector.skills.skilleffect.WeaponMixSource;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.refit.UnlockedRefitWatcher;
-import exiledsector.ui.refit.UnlockedTooltipWatcher;
+import exiledsector.ui.refit.TooltipDresser;
+import exiledsector.ui.refit.UnlockedTooltipDresser;
 
 import java.util.List;
 
@@ -97,7 +98,6 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
     @Override
     public void afterSaveRepair() {
         UnlockedRefitWatcher.register(Global.getSector());
-        UnlockedTooltipWatcher.register(Global.getSector());
     }
 
     @Override
@@ -138,5 +138,10 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
     @Override
     public List<CompatTarget> compatTargets() {
         return List.of(RefitFiltersCompat.TARGET);
+    }
+
+    @Override
+    public List<TooltipDresser> tooltipDressers() {
+        return List.of(new UnlockedTooltipDresser());
     }
 }

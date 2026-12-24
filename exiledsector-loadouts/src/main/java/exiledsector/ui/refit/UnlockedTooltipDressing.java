@@ -1,5 +1,6 @@
 package exiledsector.ui.refit;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.ui.Alignment;
@@ -22,12 +23,11 @@ import exiledsector.items.weapon.UnlockedWeaponSpecs;
 
 import java.awt.Color;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-final class UnlockedTooltipDressing {
+final class UnlockedTooltipDressing implements TooltipDresser.Dressing {
 
     static final float SECTION_PAD = 10f;
     static final float HEADING_BACKGROUND_SCALE = 0.35f;
@@ -69,8 +69,16 @@ final class UnlockedTooltipDressing {
         return dressing;
     }
 
-    Object tooltip() {
+    @Override
+    public Object tooltip() {
         return tooltip;
+    }
+
+    @Override
+    public void keepShown(Object screenPanel) throws Throwable {
+        keepDressed();
+        PositionAPI screenPosition = ((UIComponentAPI) screenPanel).getPosition();
+        keepOnScreen(Global.getSettings().getScreenHeight(), screenPosition.getX(), screenPosition.getY());
     }
 
     void keepDressed() throws Throwable {
@@ -97,11 +105,13 @@ final class UnlockedTooltipDressing {
         placedBottom = fittedBottom;
     }
 
-    boolean scrollsOn(float screenHeight) {
+    @Override
+    public boolean scrollsOn(float screenHeight) {
         return TooltipFit.scrollRange(tooltip.getPosition().getHeight(), footerHeight, screenHeight) > 0f;
     }
 
-    void scrollBy(float wheelNotches) {
+    @Override
+    public void scrollBy(float wheelNotches) {
         scrollOffset = Math.max(0f, scrollOffset - wheelNotches * SCROLL_STEP);
     }
 
@@ -135,7 +145,7 @@ final class UnlockedTooltipDressing {
     private void addSection() {
         Color rarityColor = item.rarity().color();
         I18n.forGameText(() -> {
-            String rarityName = Translation.text("ui.socketStorage.rarity." + item.rarity().name().toLowerCase(Locale.ROOT));
+            String rarityName = item.rarity().displayName();
             String heading = Translation.msg(item.tooltipHeaderKey()).arg("rarity", rarityName).text();
             tooltip.addSectionHeading(heading, rarityColor, Misc.scaleColorOnly(rarityColor, HEADING_BACKGROUND_SCALE),
                     Alignment.MID, SECTION_PAD);
