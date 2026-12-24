@@ -6,6 +6,9 @@ import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.BaseTerrain;
 import exiledsector.PlayerFleet;
+import exiledsector.compat.FirstFailureLog;
+import exiledsector.compat.Guarded;
+import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
@@ -15,6 +18,7 @@ public abstract class SystemOverlayTerrain extends BaseTerrain {
 
     static final float RENDER_RANGE = 100000f;
     private static final EnumSet<CampaignEngineLayers> LAYERS = EnumSet.of(CampaignEngineLayers.ABOVE);
+    private static final FirstFailureLog ADVANCE_FAILURES = FirstFailureLog.errors(Logger.getLogger(SystemOverlayTerrain.class));
 
     protected abstract void advanceWhilePlayerInside(float amount, LocationAPI location);
 
@@ -24,8 +28,14 @@ public abstract class SystemOverlayTerrain extends BaseTerrain {
     public final void advance(float amount) {
         LocationAPI location = entity == null ? null : entity.getContainingLocation();
         if (PlayerFleet.isIn(location)) {
-            advanceWhilePlayerInside(amount, location);
+            Guarded.run(this::advanceFailed, "update", () -> advanceWhilePlayerInside(amount, location));
         }
+    }
+
+    private void advanceFailed(String what, Throwable cause) {
+        String failure = "[ExiledSector] The " + getClass().getSimpleName() + " terrain failed to " + what;
+        ADVANCE_FAILURES.reportThenDebug(getClass().getName(), failure + "; later failures of this terrain are logged at debug level", failure + " again",
+                cause);
     }
 
     @Override
