@@ -22,7 +22,7 @@ public final class NpcPlanSlotAssignment {
         }
 
         boolean mayJoin(NpcPlanSlot slot) {
-            return slot.takes(meetsBuildaround);
+            return slot.allowsHull(hull) && slot.takes(meetsBuildaround);
         }
     }
 
@@ -152,15 +152,15 @@ public final class NpcPlanSlotAssignment {
 
     private NpcPlanSlot overflowSlotFor(Ship ship) {
         for (NpcPlanSlot slot : plan.slots()) {
-            if (slot.share().rest() && score(slot, ship) > 0f) {
+            if (slot.share().rest() && ship.mayJoin(slot)) {
                 return slot;
             }
         }
         NpcPlanSlot bestSlot = null;
-        float bestScore = 0f;
+        float bestScore = -1f;
         for (NpcPlanSlot slot : plan.slots()) {
             float score = score(slot, ship);
-            if (score > bestScore) {
+            if (ship.mayJoin(slot) && score > bestScore) {
                 bestSlot = slot;
                 bestScore = score;
             }

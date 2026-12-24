@@ -25,6 +25,10 @@ public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> ship
         return shipBuilds.stream().anyMatch(shipBuild -> shipBuild.admits(hull));
     }
 
+    public boolean allowsHull(NpcPlanHull hull) {
+        return shipBuilds.stream().anyMatch(shipBuild -> shipBuild.allowsHull(hull));
+    }
+
     public float score(NpcPlanHull hull) {
         float bestScore = 0f;
         for (NpcShipBuild shipBuild : shipBuilds) {
@@ -34,7 +38,7 @@ public record NpcPlanSlot(String id, NpcPlanShare share, List<NpcShipBuild> ship
     }
 
     public NpcShipBuild shipBuildFor(NpcPlanHull hull) {
-        NpcShipBuild bestBuild = shipBuilds.get(0);
+        NpcShipBuild bestBuild = shipBuilds.stream().filter(shipBuild -> shipBuild.allowsHull(hull)).findFirst().orElse(shipBuilds.get(0));
         float bestScore = 0f;
         for (NpcShipBuild shipBuild : shipBuilds) {
             float buildScore = shipBuild.score(hull);

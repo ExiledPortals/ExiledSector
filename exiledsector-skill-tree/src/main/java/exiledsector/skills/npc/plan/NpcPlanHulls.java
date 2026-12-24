@@ -43,6 +43,10 @@ public record NpcPlanHulls(Set<HullSize> hullSizes, Set<NpcPlanHullFact> require
     }
 
     public boolean admits(NpcPlanHull hull, NpcWeaponFamily mainGroup) {
+        return allows(hull) && hull.mountShare(mainGroup) >= MIN_MAIN_GROUP_SLOT_SHARE;
+    }
+
+    public boolean allows(NpcPlanHull hull) {
         if (!hullSizes.isEmpty() && !hullSizes.contains(hull.hullSize())) {
             return false;
         }
@@ -56,7 +60,7 @@ public record NpcPlanHulls(Set<HullSize> hullSizes, Set<NpcPlanHullFact> require
                 return false;
             }
         }
-        return hull.mountShare(mainGroup) >= MIN_MAIN_GROUP_SLOT_SHARE;
+        return true;
     }
 
     private static Map<String, HullSize> hullSizesById() {

@@ -69,7 +69,7 @@ class NpcPlanSlotAssignmentTest {
     }
 
     @Test
-    void aHullThatFitsNoSlotStaysUnslotted() {
+    void aHullThatFitsNoSlotTakesTheRestSlotAndIsMarkedAsNotFitting() {
         NpcBuildPlan beamOnly = new NpcBuildPlan("beams", List.of(
                 slot("beam_anchor", Set.of(), new NpcPlanShare(0.5f, 1f, false), NpcWeaponFamily.BEAM, Set.of()),
                 slot("carrier", Set.of(), NpcPlanShare.REST_SHARE, NpcWeaponFamily.STRIKECRAFT, Set.of())));
@@ -79,7 +79,7 @@ class NpcPlanSlotAssignmentTest {
 
         assertEquals("beam_anchor", placements.get(0).slotId());
         assertTrue(placements.get(0).fits());
-        assertNull(placements.get(1).slotId());
+        assertEquals("carrier", placements.get(1).slotId());
         assertFalse(placements.get(1).fits());
     }
 
@@ -89,7 +89,7 @@ class NpcPlanSlotAssignmentTest {
         NpcShipBuild gunBuild = NpcTestPlans.shipBuild("gun_line", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BALLISTIC,
                 Set.of(), NpcPlanRange.MID);
         NpcBuildPlan strikersAndLine = new NpcBuildPlan("strikers_and_line", List.of(
-                slot("beam_striker", Set.of(), new NpcPlanShare(0.35f, 0.6f, false), NpcWeaponFamily.BEAM, Set.of()),
+                slot("frigate_striker", Set.of(HullSize.FRIGATE), new NpcPlanShare(0.35f, 0.6f, false), NpcWeaponFamily.BALLISTIC, Set.of()),
                 new NpcPlanSlot("shield_line", NpcPlanShare.REST_SHARE, List.of(gunBuild), Map.of(), Map.of(), boltCoherers)));
 
         List<NpcPlanSlotAssignment.Placement> placements = NpcPlanSlotAssignment.assign(strikersAndLine,

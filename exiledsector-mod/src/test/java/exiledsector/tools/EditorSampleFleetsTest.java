@@ -95,14 +95,14 @@ class EditorSampleFleetsTest {
                 }
             }
             assertTrue(failReasons.stream().noneMatch(String::isEmpty), failReasons.toString());
-            JSONObject gazeRules = beamAnchor.getJSONObject("buildaround");
+            JSONObject gazeRules = beamAnchor.getJSONArray("buildarounds").getJSONObject(0);
             assertTrue(gazeRules.getBoolean("usable"));
             assertEquals("lions_gaze", gazeRules.getJSONArray("nodes").getJSONObject(0).getString("id"));
-            assertTrue(slotOf(gaze, "line_holder").isNull("buildaround"));
+            assertEquals(0, slotOf(gaze, "line_holder").getJSONArray("buildarounds").length());
             assertEquals(0, slotOf(gaze, "line_holder").getJSONArray("failing").length());
 
-            JSONObject lockedRules = slotOf(riftUnmet, "rift_beamer").getJSONObject("buildaround");
-            JSONObject openRules = slotOf(riftMet, "rift_beamer").getJSONObject("buildaround");
+            JSONObject lockedRules = slotOf(riftUnmet, "rift_beamer").getJSONArray("buildarounds").getJSONObject(0);
+            JSONObject openRules = slotOf(riftMet, "rift_beamer").getJSONArray("buildarounds").getJSONObject(0);
             assertFalse(lockedRules.getBoolean("usable"), lockedRules.toString());
             assertFalse(lockedRules.isNull("unusableReason"));
             assertTrue(gatedNodes(lockedRules).contains("rift_harmonics"), lockedRules.toString());
@@ -218,13 +218,24 @@ class EditorSampleFleetsTest {
         assertTrue(ships.length() > 0);
         for (int index = 0; index < ships.length(); index++) {
             JSONObject ship = ships.getJSONObject(index);
-            assertTrue(slotIds.contains(ship.getString("slot")), ship.getString("slot"));
+            if (ship.isNull("slot")) {
+                assertNoSlotTakesTheHull(ship);
+            } else {
+                assertTrue(slotIds.contains(ship.getString("slot")), ship.getString("slot"));
+            }
             assertFalse(ship.getString("hullName").isEmpty());
             assertTrue(ship.getDouble("dp") > 0d);
             JSONArray weapons = ship.getJSONArray("weapons");
             for (int weaponIndex = 0; weaponIndex < weapons.length(); weaponIndex++) {
                 assertFalse(weapons.getJSONObject(weaponIndex).getString("name").isEmpty());
             }
+        }
+    }
+
+    private static void assertNoSlotTakesTheHull(JSONObject ship) throws Exception {
+        JSONArray reasons = ship.getJSONArray("unslottedReasons");
+        for (int index = 0; index < reasons.length(); index++) {
+            assertEquals("no Ship Build takes this hull", reasons.getJSONObject(index).getString("reason"), ship.getString("hullName") + " " + reasons);
         }
     }
 

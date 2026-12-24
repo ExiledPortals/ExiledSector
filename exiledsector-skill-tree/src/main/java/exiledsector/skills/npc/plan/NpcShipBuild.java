@@ -27,6 +27,10 @@ public record NpcShipBuild(String id, NpcPlanHulls hulls, NpcWeaponFamily mainGr
         return hulls.admits(hull, mainGroup);
     }
 
+    public boolean allowsHull(NpcPlanHull hull) {
+        return hulls.allows(hull);
+    }
+
     public float score(NpcPlanHull hull) {
         if (!admits(hull)) {
             return 0f;
