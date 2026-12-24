@@ -147,6 +147,6 @@ public final class UnlockedItemsDomain implements ExiledSectorDomain {
 
     @Override
     public List<TooltipDresser> tooltipDressers() {
-        return List.of(new UnlockedTooltipDresser());
+        return List.of(UnlockedTooltipDresser.INSTANCE);
     }
 }
