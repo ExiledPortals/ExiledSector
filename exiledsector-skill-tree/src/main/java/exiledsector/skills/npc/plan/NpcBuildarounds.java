@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.plan;
 
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -21,7 +22,7 @@ import java.util.Set;
 
 public final class NpcBuildarounds {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_buildarounds.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_buildarounds.csv");
     public static final String BUILDAROUND_COLUMN = "buildaround";
     static final String NODES_COLUMN = "nodes";
     static final String WINGS_COLUMN = "wings";

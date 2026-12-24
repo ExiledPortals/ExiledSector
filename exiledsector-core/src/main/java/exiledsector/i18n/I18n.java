@@ -70,7 +70,7 @@ public final class I18n {
         Catalogue uiCatalogue = read(languages.ui());
         Catalogue gameCatalogue = languages.game().equals(languages.ui()) ? uiCatalogue : read(languages.game());
         install(uiCatalogue, gameCatalogue);
-        LOG.info(ExiledSector.MOD_ID + " language " + languages.ui() + " (" + uiCatalogue.size() + " strings), game-rendered text "
+        LOG.info(ExiledSector.LOG_PREFIX + ExiledSector.MOD_ID + " language " + languages.ui() + " (" + uiCatalogue.size() + " strings), game-rendered text "
                 + languages.game());
     }
 
@@ -110,7 +110,7 @@ public final class I18n {
     }
 
     private static void logUnreadable(String locale, String path, Exception e) {
-        LOG.error("Failed to load " + ExiledSector.MOD_ID + " strings for " + locale + " from " + path
+        LOG.error(ExiledSector.LOG_PREFIX + "Failed to load " + ExiledSector.MOD_ID + " strings for " + locale + " from " + path
                 + "; those strings fall back to English", e);
     }
 
@@ -123,7 +123,7 @@ public final class I18n {
             if (value instanceof String text) {
                 entries.put(key, text);
             } else {
-                LOG.warn("Ignoring non-text " + ExiledSector.MOD_ID + " string " + key + " in a catalogue file");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring non-text " + ExiledSector.MOD_ID + " string " + key + " in a catalogue file");
             }
         }
         return entries;

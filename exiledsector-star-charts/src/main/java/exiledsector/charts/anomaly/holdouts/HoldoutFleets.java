@@ -3,6 +3,7 @@ package exiledsector.charts.anomaly.holdouts;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
+import exiledsector.ExiledSector;
 import exiledsector.charts.anomaly.AnomalyContentSite;
 import exiledsector.charts.content.ChartAnomalyFleets;
 import exiledsector.charts.content.ChartContentGenerator;
@@ -66,7 +67,7 @@ final class HoldoutFleets {
                     holdouts.add(fleet);
                 }
             } catch (RuntimeException | LinkageError e) {
-                LOG.error("[ExiledSector] A " + holdoutFactionId + " holdout fleet could not be spawned", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "A " + holdoutFactionId + " holdout fleet could not be spawned", e);
             }
         }
         bosses.forEach(boss -> keepOutOfTheFight(boss, holdoutFactionId, holdouts));

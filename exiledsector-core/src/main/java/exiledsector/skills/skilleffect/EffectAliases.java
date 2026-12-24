@@ -45,11 +45,11 @@ public final class EffectAliases {
                 return;
             }
             if (SkillEffectRegistry.contains(alias)) {
-                LOG.warn("Skipping row " + (index + 1) + " of " + dataPath() + ": " + alias + " is still a skill effect of its own");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Skipping row " + (index + 1) + " of " + dataPath() + ": " + alias + " is still a skill effect of its own");
             } else if (currentName.isEmpty()) {
                 retired.add(alias);
             } else if (!SkillEffectRegistry.contains(currentName)) {
-                LOG.error("Skipping row " + (index + 1) + " of " + dataPath() + ": " + currentName + " is not a skill effect");
+                LOG.error(ExiledSector.LOG_PREFIX + "Skipping row " + (index + 1) + " of " + dataPath() + ": " + currentName + " is not a skill effect");
             } else {
                 loaded.put(alias, currentName);
             }

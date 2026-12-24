@@ -66,7 +66,7 @@ import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ExiledSectorSettings;
 import exiledsector.ui.CraftingBenchRefitButton;
 import exiledsector.ui.market.MarketBench;
-import exiledsector.ui.refit.DamageSplitTooltips;
+import exiledsector.ui.refit.TooltipWatcher;
 import exiledsector.ui.refit.filter.PickerFilters;
 import exiledsector.ui.ShownScreens;
 import exiledsector.ui.cargo.LootAlertListener;
@@ -93,7 +93,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
     public void onApplicationLoad() throws Exception {
         Harness.startIfLaunched();
         loadLanguage();
-        Global.getLogger(ExiledSectorModPlugin.class).info(ExiledSector.LOG_TAG + " loaded");
+        Global.getLogger(ExiledSectorModPlugin.class).info(ExiledSector.LOG_PREFIX + "Loaded");
         localiseGameText();
         DOMAINS.forEach(ExiledSectorDomain::onApplicationLoad);
         CraftingBenchRefitButton.addButton();
@@ -196,7 +196,7 @@ public class ExiledSectorModPlugin extends BaseModPlugin {
         sector.getListenerManager().addListener(new NpcGrantInflationListener(), true);
         MarketBench.install(sector);
         PickerFilters.register(sector);
-        DamageSplitTooltips.register(sector);
+        TooltipWatcher.register(sector);
         RecoveryDModAvoidance.install(sector);
         DOMAINS.forEach(ExiledSectorDomain::afterLootListeners);
         SocketFitRepair.run();

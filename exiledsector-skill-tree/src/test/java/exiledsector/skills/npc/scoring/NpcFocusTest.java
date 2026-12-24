@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.scoring;
 
 import exiledsector.TestCsv;
+import exiledsector.data.CsvRows;
 import exiledsector.testkit.TestGame;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -16,8 +17,8 @@ class NpcFocusTest {
 
     @Test
     void focusEntriesNeedAShipThemeTagAndAPositiveWeight() {
-        Map<String, Float> focus = NpcFocus.parseFocus("hegemony", "armour:2; region_core:3; ballistic:-1; hull; flux:x; mobility:1.5; enemy:2",
-                NpcFocus.FACTION_PATH);
+        Map<String, Float> focus = NpcFocus.parseFocus(new CsvRows(NpcFocus.FACTION_PATH), "hegemony",
+                "armour:2; region_core:3; ballistic:-1; hull; flux:x; mobility:1.5; enemy:2");
 
         assertEquals(Map.of("armour", 2f, "mobility", 1.5f), focus);
     }

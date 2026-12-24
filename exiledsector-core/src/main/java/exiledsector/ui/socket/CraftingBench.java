@@ -16,7 +16,7 @@ public final class CraftingBench {
 
         void pressedInside();
 
-        default void wormholeOpened(String message) {
+        default void targetOpened(String message) {
         }
 
         default void debugActionApplied() {
@@ -154,8 +154,8 @@ public final class CraftingBench {
             }
 
             @Override
-            public void wormholeOpened(String message) {
-                bayListener.wormholeOpened(message);
+            public void targetOpened(String message) {
+                bayListener.targetOpened(message);
                 close();
             }
 

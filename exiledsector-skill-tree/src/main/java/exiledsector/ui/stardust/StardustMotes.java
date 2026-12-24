@@ -1,11 +1,11 @@
 package exiledsector.ui.stardust;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Easing;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.node.NodeMetrics;
@@ -69,12 +69,12 @@ public final class StardustMotes {
         SkillTier tier = node.getTier();
         float zoom = viewport.zoom();
         float ringRadius = SkillTreeNodeGeometry.ringRadius(tier, NodeMetrics.footprintSize(tier, zoom), zoom);
-        float zoomFade = Fade.window(FAINTEST_RING_RADIUS_PX, CLEAREST_RING_RADIUS_PX, ringRadius);
+        float zoomFade = Easing.window(FAINTEST_RING_RADIUS_PX, CLEAREST_RING_RADIUS_PX, ringRadius);
         if (zoomFade <= 0f) {
             return;
         }
         cloud.placeOnScreen(viewport.screenX(node.getOffsetX()), viewport.screenY(node.getOffsetY()), ringRadius,
-                nodeAlpha * zoomFade * Fade.smooth(cloud.fadeLevel()));
+                nodeAlpha * zoomFade * Easing.smooth(cloud.fadeLevel()));
         drawnClouds.add(cloud);
     }
 

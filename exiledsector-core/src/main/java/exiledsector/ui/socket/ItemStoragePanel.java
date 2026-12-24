@@ -1023,10 +1023,6 @@ public final class ItemStoragePanel extends HoloPanel {
         return Translation.text("ui.socketStorage.status." + status.name().toLowerCase(Locale.ROOT));
     }
 
-    static String rarityLabel(ItemRarity rarity) {
-        return Translation.text("ui.socketStorage.rarity." + rarity.name().toLowerCase(Locale.ROOT));
-    }
-
     private List<Menu> menus() {
         return List.of(Menu.values());
     }
@@ -1064,7 +1060,7 @@ public final class ItemStoragePanel extends HoloPanel {
         List<String> chosenLabels = switch (menu) {
             case STATUS -> FilterMenu.chosenLabels(Arrays.asList(ItemStorageFilter.Status.values()), storageFilter.statuses,
                     ItemStoragePanel::statusLabel);
-            case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
+            case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemRarity::displayName);
             case TYPE -> StorageType.chosenLabels(typeChoices(), storageFilter);
             case SORT -> List.of(Translation.text(sortKey(storageFilter.sort)));
         };

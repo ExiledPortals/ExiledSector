@@ -1,6 +1,6 @@
 package exiledsector.ui;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.BorderedPanel;
@@ -137,6 +137,6 @@ public final class CanvasButton {
         float seconds = lastFadeNanos == 0L ? 0f : Math.min(MAX_FADE_STEP_SECONDS, (now - lastFadeNanos) / 1_000_000_000f);
         lastFadeNanos = now;
         float step = seconds / FADE_SECONDS;
-        fadeAlpha = Fade.step(fadeAlpha, buttonShown, step);
+        fadeAlpha = Easing.step(fadeAlpha, buttonShown, step);
     }
 }

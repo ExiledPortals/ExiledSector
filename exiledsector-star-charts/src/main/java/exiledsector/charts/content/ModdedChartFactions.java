@@ -1,6 +1,7 @@
 package exiledsector.charts.content;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.compat.CompatTarget;
 import exiledsector.charts.anomaly.ChartAnomalies;
@@ -37,7 +38,7 @@ public final class ModdedChartFactions {
                     found.add(factionId);
                 }
             });
-            LOG.info("[ExiledSector] The atlas found " + found.size() + " modded faction(s): " + String.join(", ", found));
+            LOG.info(ExiledSector.LOG_PREFIX + "The atlas found " + found.size() + " modded faction(s): " + String.join(", ", found));
             return List.copyOf(found);
         } catch (IOException | JSONException | RuntimeException e) {
             return List.of();

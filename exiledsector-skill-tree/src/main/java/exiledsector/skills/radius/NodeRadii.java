@@ -1,5 +1,6 @@
 package exiledsector.skills.radius;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
@@ -12,7 +13,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public final class NodeRadii {
 
-    public static final String DATA_PATH = "data/config/exiledSector/node_radii.json";
+    public static final String DATA_PATH = ExiledSector.configPath("node_radii.json");
     private static final Logger LOG = Logger.getLogger(NodeRadii.class);
     private static final Map<RadiusSize, Float> UNCONFIGURED = unconfigured();
     private static final AtomicReference<Map<RadiusSize, Float>> DISTANCES_BY_SIZE = new AtomicReference<>(UNCONFIGURED);
@@ -24,7 +25,7 @@ public final class NodeRadii {
         try {
             register(Global.getSettings().loadJSON(DATA_PATH));
         } catch (IOException | JSONException | RuntimeException e) {
-            LOG.error("Couldn't load node radii from " + DATA_PATH + "; radius effects cover no nodes", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Couldn't load node radii from " + DATA_PATH + "; radius effects cover no nodes", e);
             DISTANCES_BY_SIZE.set(UNCONFIGURED);
         }
     }

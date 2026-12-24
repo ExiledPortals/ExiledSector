@@ -6,8 +6,8 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
+import exiledsector.Easing;
 import exiledsector.i18n.Style;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.cargo.IconFxClock;
 import exiledsector.ui.cargo.ItemAnimationSetting;
 
@@ -67,7 +67,7 @@ public final class OverchargeBreath extends BaseCustomUIPanelPlugin {
     }
 
     private static int channel(int from, int to, float fraction) {
-        return Math.round(Fade.lerp(from, to, fraction));
+        return Math.round(Easing.lerp(from, to, fraction));
     }
 
     static int glowStep(float glow) {

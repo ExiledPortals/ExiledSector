@@ -1,5 +1,6 @@
 package exiledsector.items.subroutine;
 
+import exiledsector.ExiledSector;
 import exiledsector.items.modifier.CorruptionImplicitPool;
 import exiledsector.items.modifier.CorruptionTier;
 import exiledsector.items.modifier.ModifierScope;
@@ -11,7 +12,7 @@ import java.util.List;
 
 public final class SubroutineImplicits {
 
-    public static final String DATA_PATH = "data/config/exiledSector/subroutine_corruption_implicits.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("subroutine_corruption_implicits.csv");
     public static final String IMPLICIT_COLUMN = CorruptionImplicitPool.IMPLICIT_COLUMN;
     private static final CorruptionImplicitPool CORRUPTION_POOL = new CorruptionImplicitPool(DATA_PATH, ModifierScope.SUBROUTINE,
             Logger.getLogger(SubroutineImplicits.class));

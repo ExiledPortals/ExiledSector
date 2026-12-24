@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -12,9 +13,9 @@ import java.util.function.Predicate;
 
 public final class NodeReplacements {
 
-    static final String DATA_PATH = "data/config/exiledSector/node_replacements.csv";
-    static final String NODE_RENAMES_PATH = "data/config/exiledSector/node_id_renames.csv";
-    static final String TYPE_RENAMES_PATH = "data/config/exiledSector/type_id_renames.csv";
+    static final String DATA_PATH = ExiledSector.configPath("node_replacements.csv");
+    static final String NODE_RENAMES_PATH = ExiledSector.configPath("node_id_renames.csv");
+    static final String TYPE_RENAMES_PATH = ExiledSector.configPath("type_id_renames.csv");
     private static final Logger LOG = Logger.getLogger(NodeReplacements.class);
     private static final AtomicReference<Lookup> LOOKUP = new AtomicReference<>(Lookup.EMPTY);
 

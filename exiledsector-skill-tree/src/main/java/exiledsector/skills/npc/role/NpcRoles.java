@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.role;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvRows.WeightedEntry;
@@ -20,7 +21,7 @@ import java.util.Map;
 
 public final class NpcRoles {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_roles.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_roles.csv");
     private static final String ROLE_COLUMN = "role";
     private static final String FOCUS_COLUMN = "focus";
     private static final String FIT_COLUMN = "fit";
@@ -30,7 +31,7 @@ public final class NpcRoles {
     private static final String JOB_COLUMN = "job";
     private static final String CRITICAL_STRIKE_PAYOFFS_COLUMN = "critical_strike_payoffs";
     private static final Logger LOG = Logger.getLogger(NpcRoles.class);
-    private static final CsvTable<List<NpcRole>> ROLES = new CsvTable<>(DATA_PATH, ROLE_COLUMN, LOG, List.of(), (csv, rows) -> parseTable(rows));
+    private static final CsvTable<List<NpcRole>> ROLES = new CsvTable<>(DATA_PATH, ROLE_COLUMN, LOG, List.of(), NpcRoles::parseTable);
 
     private NpcRoles() {
     }
@@ -39,10 +40,10 @@ public final class NpcRoles {
         ROLES.load();
     }
 
-    private static List<NpcRole> parseTable(JSONArray rows) throws JSONException {
+    private static List<NpcRole> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         List<NpcRole> roles = new ArrayList<>();
         CsvRows.forEachIdRow(rows, ROLE_COLUMN, (roleId, row) ->
-                roles.add(new NpcRole(roleId, parseFocus(roleId, ModCsv.text(row, FOCUS_COLUMN)), parseFit(roleId, ModCsv.text(row, FIT_COLUMN)),
+                roles.add(new NpcRole(roleId, parseFocus(csv, roleId, ModCsv.text(row, FOCUS_COLUMN)), parseFit(csv, roleId, ModCsv.text(row, FIT_COLUMN)),
                         CsvRows.entries(ModCsv.text(row, PAYOFFS_COLUMN)), CsvRows.entries(ModCsv.text(row, COMPLEMENTS_COLUMN)),
                         CsvRows.entries(ModCsv.text(row, INTENTS_COLUMN)), jobOf(ModCsv.text(row, JOB_COLUMN)),
                         ModCsv.isTrue(row, CRITICAL_STRIKE_PAYOFFS_COLUMN))));
@@ -76,14 +77,13 @@ public final class NpcRoles {
         return roleIds;
     }
 
-    static Map<String, Float> parseFocus(String roleId, String focusText) {
+    static Map<String, Float> parseFocus(CsvRows csv, String roleId, String focusText) {
         Map<String, Float> weightByTag = new LinkedHashMap<>();
         for (WeightedEntry entry : CsvRows.weightedEntries(focusText, Float.NaN)) {
             float weight = entry.weight();
             if (!NpcFocus.isFocusTag(entry.key()) || Float.isNaN(weight) || weight == 0f || weight < -1f) {
-                LOG.warn("Ignoring focus '" + entry.text() + "' for role " + roleId + " in " + DATA_PATH
-                        + ": expected tag:weight with a ship theme tag or an NPC tag from " + NpcNodeTags.VOCABULARY
-                        + " and a positive weight, or a weight from -1 to 0 for tags the role avoids");
+                csv.problem(roleId, FOCUS_COLUMN, entry.text() + " (expected tag:weight with a ship theme tag or an NPC tag from " + NpcNodeTags.VOCABULARY
+                        + " and a positive weight, or a weight from -1 to 0 for tags the role avoids)");
                 continue;
             }
             weightByTag.put(entry.key(), weight);
@@ -91,13 +91,12 @@ public final class NpcRoles {
         return weightByTag;
     }
 
-    static Map<NpcRoleFact, Float> parseFit(String roleId, String fitText) {
+    static Map<NpcRoleFact, Float> parseFit(CsvRows csv, String roleId, String fitText) {
         Map<NpcRoleFact, Float> weightByFact = new EnumMap<>(NpcRoleFact.class);
         for (WeightedEntry entry : CsvRows.weightedEntries(fitText, Float.NaN)) {
             NpcRoleFact fact = NpcRoleFact.byId(entry.key());
             if (fact == null || Float.isNaN(entry.weight())) {
-                LOG.warn("Ignoring fit '" + entry.text() + "' for role " + roleId + " in " + DATA_PATH
-                        + ": expected fact:weight with a fact from " + EnumKeys.keys(NpcRoleFact.class));
+                csv.problem(roleId, FIT_COLUMN, entry.text() + " (expected fact:weight with a fact from " + EnumKeys.keys(NpcRoleFact.class) + ")");
                 continue;
             }
             weightByFact.put(fact, entry.weight());

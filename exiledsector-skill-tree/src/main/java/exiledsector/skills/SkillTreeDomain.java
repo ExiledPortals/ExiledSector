@@ -130,8 +130,6 @@ import exiledsector.skills.tags.VolumeToggles;
 import exiledsector.skills.unlock.GateBattleListener;
 import exiledsector.skills.unlock.NodeGates;
 import exiledsector.skills.unlock.OmegaAnchorAcquisition;
-import exiledsector.skills.unlock.UnlockConditionOverrides;
-import exiledsector.skills.unlock.UnlockConditionType;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.SkillTreeSettings;
 import exiledsector.ui.TreeCameraMemory;
@@ -164,6 +162,11 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     @Override
     public String id() {
         return ID;
+    }
+
+    @Override
+    public String stringsDirectory() {
+        return "data/strings/exiledSector/skillTree/";
     }
 
     public SkillTreeDomain() {
@@ -453,11 +456,6 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
     }
 
     @Override
-    public boolean ignoresMemoryFlagUnlocks() {
-        return UnlockConditionOverrides.isDisabled(UnlockConditionType.MEMORY_FLAG);
-    }
-
-    @Override
     public List<CompatTarget> compatTargets() {
         return List.of(LostSectorCompat.TARGET, MagicLibCompat.TARGET, NightcrossCompat.TARGET, TaniaCompat.TARGET,
                 NexerelinCompat.TARGET, SymbioticVoidCreaturesCompat.TARGET, MoreHullModsCompat.TARGET,
@@ -474,7 +472,7 @@ public final class SkillTreeDomain implements ExiledSectorDomain {
 
     private static void forgetUnknownNodes() {
         if (!SkillTree.isLoadedCompletely()) {
-            Global.getLogger(SkillTreeDomain.class).warn(ExiledSector.LOG_TAG + ": the skill tree did not load completely, so saved allocations were left as they are.");
+            Global.getLogger(SkillTreeDomain.class).warn(ExiledSector.LOG_PREFIX + "The skill tree did not load completely, so saved allocations were left as they are.");
             return;
         }
         ShipTreeRepairs.replaceRemovedNodes(SkillTree.getDeclaredNodes(), NodeReplacements.all());

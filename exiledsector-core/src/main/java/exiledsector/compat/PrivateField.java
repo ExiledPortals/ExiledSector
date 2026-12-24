@@ -1,5 +1,6 @@
 package exiledsector.compat;
 
+import exiledsector.ExiledSector;
 import org.apache.log4j.Logger;
 
 import java.lang.invoke.MethodHandle;
@@ -58,7 +59,7 @@ public final class PrivateField<O> {
         try {
             return handle.invoke(owner);
         } catch (Throwable e) {
-            LOG.debug(ownerClassName + "." + fieldName + " could not be read this time", e);
+            LOG.debug(ExiledSector.LOG_PREFIX + ownerClassName + "." + fieldName + " could not be read this time", e);
             return null;
         }
     }
@@ -74,7 +75,7 @@ public final class PrivateField<O> {
             handle.invoke(owner, value);
             return true;
         } catch (Throwable e) {
-            LOG.debug(ownerClassName + "." + fieldName + " could not be written this time", e);
+            LOG.debug(ExiledSector.LOG_PREFIX + ownerClassName + "." + fieldName + " could not be written this time", e);
             return false;
         }
     }
@@ -128,7 +129,7 @@ public final class PrivateField<O> {
 
     private void markUnreachable(Throwable cause) {
         unreachable = true;
-        LOG.warn("[ExiledSector] " + unreachableWarning, cause);
+        LOG.warn(ExiledSector.LOG_PREFIX + unreachableWarning, cause);
     }
 
     @FunctionalInterface

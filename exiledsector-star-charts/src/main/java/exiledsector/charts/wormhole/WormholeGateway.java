@@ -6,18 +6,17 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.econ.impl.BaseIndustry;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.ExiledSector;
+import exiledsector.SectorMemory;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.generation.ChartTiers;
 import exiledsector.charts.phasing.HypershuntPower;
 import exiledsector.charts.phasing.PhaseGateRules;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
-import exiledsector.domain.ExiledSectorDomain;
+import exiledsector.items.ItemUnlock;
 import exiledsector.ui.VanillaText;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
@@ -123,18 +122,15 @@ public class WormholeGateway extends BaseIndustry {
     }
 
     static boolean blueprintUsed() {
-        return ExiledSector.domains().stream().anyMatch(ExiledSectorDomain::ignoresMemoryFlagUnlocks) || isUnlocked(Global.getSector());
+        return ItemUnlock.gameStateUnlocksIgnored() || isUnlocked(Global.getSector());
     }
 
     public static boolean isUnlocked(SectorAPI sector) {
-        MemoryAPI sectorMemory = sector == null ? null : sector.getMemoryWithoutUpdate();
-        return sectorMemory != null && sectorMemory.getBoolean(UNLOCKED_FLAG);
+        return SectorMemory.flag(sector, UNLOCKED_FLAG);
     }
 
     public static void unlock(SectorAPI sector) {
-        if (sector != null && sector.getMemoryWithoutUpdate() != null) {
-            sector.getMemoryWithoutUpdate().set(UNLOCKED_FLAG, true);
-        }
+        SectorMemory.raise(sector, UNLOCKED_FLAG);
     }
 
     static String predecessorOf(String industryId) {

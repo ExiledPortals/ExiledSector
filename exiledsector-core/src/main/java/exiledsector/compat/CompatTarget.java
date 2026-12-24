@@ -3,8 +3,6 @@ package exiledsector.compat;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.campaign.SectorAPI;
-import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,14 +58,5 @@ public record CompatTarget(String displayName, List<String> modIds, List<String>
         } catch (ClassNotFoundException | LinkageError e) {
             return false;
         }
-    }
-
-    public static boolean sectorFlag(SectorAPI sector, String flag) {
-        return sector != null && sector.getMemoryWithoutUpdate() != null && sector.getMemoryWithoutUpdate().getBoolean(flag);
-    }
-
-    public static void raiseSectorFlag(SectorAPI sector, String flag, Logger log, String logLine) {
-        sector.getMemoryWithoutUpdate().set(flag, true);
-        log.info("[ExiledSector] " + logLine + ".");
     }
 }

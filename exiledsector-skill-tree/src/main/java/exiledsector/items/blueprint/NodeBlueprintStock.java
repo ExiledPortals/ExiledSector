@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.listeners.SubmarketUpdateListener;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
+import exiledsector.ExiledSector;
 import exiledsector.effects.MarketItemStock;
 import org.apache.log4j.Logger;
 
@@ -46,7 +47,7 @@ public final class NodeBlueprintStock implements SubmarketUpdateListener {
                 cargo.addSpecial(NodeBlueprints.item(blueprintId), 1f);
             }
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Stocking node blueprints failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Stocking node blueprints failed", e);
         }
     }
 

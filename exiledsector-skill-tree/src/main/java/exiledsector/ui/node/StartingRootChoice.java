@@ -1,6 +1,6 @@
 package exiledsector.ui.node;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import org.lwjgl.util.vector.Vector2f;
@@ -126,12 +126,12 @@ final class StartingRootChoice {
 
     float offsetX(SkillNode node) {
         Vector2f clusterOffset = clusterOffsets.get(node.getId());
-        return clusterOffset == null ? node.getOffsetX() : Fade.lerp(clusterOffset.x, node.getOffsetX(), progress());
+        return clusterOffset == null ? node.getOffsetX() : Easing.lerp(clusterOffset.x, node.getOffsetX(), progress());
     }
 
     float offsetY(SkillNode node) {
         Vector2f clusterOffset = clusterOffsets.get(node.getId());
-        return clusterOffset == null ? node.getOffsetY() : Fade.lerp(clusterOffset.y, node.getOffsetY(), progress());
+        return clusterOffset == null ? node.getOffsetY() : Easing.lerp(clusterOffset.y, node.getOffsetY(), progress());
     }
 
     float cameraTargetX() {
@@ -151,7 +151,7 @@ final class StartingRootChoice {
     }
 
     float treeAlpha() {
-        return Fade.lerp(NodeSearch.DIM_ALPHA, 1f, progress());
+        return Easing.lerp(NodeSearch.DIM_ALPHA, 1f, progress());
     }
 
     float promptOffsetY() {
@@ -166,8 +166,8 @@ final class StartingRootChoice {
         return switch (phase) {
             case CHOOSING -> 0f;
             case CHOSEN -> 1f;
-            case FLYING -> Fade.smooth(flightElapsed / FLIGHT_SECONDS);
-            case RETURNING -> 1f - Fade.smooth(flightElapsed / FLIGHT_SECONDS);
+            case FLYING -> Easing.smooth(flightElapsed / FLIGHT_SECONDS);
+            case RETURNING -> 1f - Easing.smooth(flightElapsed / FLIGHT_SECONDS);
         };
     }
 }

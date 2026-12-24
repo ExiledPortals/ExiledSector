@@ -1,6 +1,8 @@
 package exiledsector.items.drop;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.Easing;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.compat.SalvageSiteCompat;
 import exiledsector.data.CsvRows;
@@ -15,7 +17,6 @@ import exiledsector.items.modifier.ItemRoll;
 import exiledsector.loot.DropType;
 import exiledsector.loot.Loot;
 import exiledsector.loot.LootMultipliers;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -34,7 +35,7 @@ import java.util.function.Predicate;
 
 public final class SalvageSiteDrops {
 
-    static final String DATA_PATH = "data/config/exiledSector/item_salvage.csv";
+    static final String DATA_PATH = ExiledSector.configPath("item_salvage.csv");
     public static final String TECH_MINING_FIRST_FIND = "techmining_first_find";
     public static final String TECH_MINING_MONTHLY = "techmining_monthly";
     static final int MIN_FEEDSTOCK_PER_FIND = 1;
@@ -66,24 +67,25 @@ public final class SalvageSiteDrops {
         ModCsv.load("site", DATA_PATH, LOG, SalvageSiteDrops::register);
         for (SalvageSiteCompat.Source source : SalvageSiteCompat.enabledSources()) {
             try {
-                registerOtherMod(SalvageSiteCompat.rows(source));
+                registerOtherMod(source.file(), SalvageSiteCompat.rows(source));
             } catch (IOException | JSONException | RuntimeException e) {
-                LOG.error("Failed to load " + source.file(), e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Failed to load " + source.file(), e);
             }
         }
     }
 
     public static void register(JSONArray rows) throws JSONException {
-        RULES.set(Map.copyOf(parse(rows, false)));
+        RULES.set(Map.copyOf(parse(DATA_PATH, rows, false)));
     }
 
-    public static void registerOtherMod(JSONArray rows) throws JSONException {
-        Map<String, Rule> mergedRules = new HashMap<>(parse(rows, true));
+    public static void registerOtherMod(String path, JSONArray rows) throws JSONException {
+        Map<String, Rule> mergedRules = new HashMap<>(parse(path, rows, true));
         mergedRules.putAll(RULES.get());
         RULES.set(Map.copyOf(mergedRules));
     }
 
-    private static Map<String, Rule> parse(JSONArray rows, boolean otherMod) throws JSONException {
+    private static Map<String, Rule> parse(String path, JSONArray rows, boolean otherMod) throws JSONException {
+        CsvRows csv = new CsvRows(path);
         Map<String, Rule> loaded = new HashMap<>();
         CsvRows.forEachIdRow(rows, "site", (siteId, row) -> {
             try {
@@ -98,9 +100,10 @@ public final class SalvageSiteDrops {
                 loaded.put(siteId, new Rule(List.copyOf(chances), chanceIn(row, SECTION_ITEM_UNIQUE_CHANCE_COLUMN),
                         chanceIn(row, SUBROUTINE_UNIQUE_CHANCE_COLUMN), feedstockMin, feedstockMax, otherMod));
             } catch (NumberFormatException e) {
-                LOG.error("Skipping the salvage drop row for site " + siteId + ": " + e.getMessage());
+                csv.skipRow(siteId, e.getMessage());
             }
         });
+        csv.report(LOG);
         return loaded;
     }
 
@@ -204,7 +207,7 @@ public final class SalvageSiteDrops {
         float reachChance = 1f;
         float expectedCount = 0f;
         for (float chance : chances) {
-            reachChance *= Fade.unit(chance);
+            reachChance *= Easing.unit(chance);
             expectedCount += reachChance;
         }
         return expectedCount;

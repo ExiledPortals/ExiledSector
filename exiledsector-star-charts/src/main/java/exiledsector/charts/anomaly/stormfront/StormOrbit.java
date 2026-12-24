@@ -1,5 +1,6 @@
 package exiledsector.charts.anomaly.stormfront;
 
+import com.fs.starfarer.api.util.Misc;
 import org.lwjgl.util.vector.Vector2f;
 
 record StormOrbit(float holeX, float holeY, float innerRadius, float outerRadius, float bandWidth, float startDegrees, float orbitDays)
@@ -63,7 +64,7 @@ record StormOrbit(float holeX, float holeY, float innerRadius, float outerRadius
         }
         float pointDegrees = (float) Math.toDegrees(Math.atan2(point.y - holeY, point.x - holeX));
         float leadingDegrees = spokeDegrees(travelledDays) + (float) Math.toDegrees(bandWidth / 2f / pointRadius);
-        float gapDegrees = ((pointDegrees - leadingDegrees) % 360f + 360f) % 360f;
+        float gapDegrees = Misc.normalizeAngle(pointDegrees - leadingDegrees);
         return gapDegrees / 360f * orbitDays;
     }
 }

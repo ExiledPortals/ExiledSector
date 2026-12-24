@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.compat.MagicLibCompat;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -247,7 +248,7 @@ public final class PhantomConflictWatch {
 
     private static void log(FleetMemberAPI member, List<SkillNode> removedNodes, LearnedPhantomConflicts.Conflict conflict) {
         String cause = conflict.isWholeHull() ? "the built-in systems of hull " + member.getHullId() : "hull mod " + conflict.hullModId();
-        LOG.info("[ExiledSector] Removed and refunded " + removedNodes.stream().map(SkillNode::getId).toList() + " and the nodes depending on them on ship "
+        LOG.info(ExiledSector.LOG_PREFIX + "Removed and refunded " + removedNodes.stream().map(SkillNode::getId).toList() + " and the nodes depending on them on ship "
                 + member.getId() + " (" + member.getShipName() + "), because they conflict with " + cause + ".");
     }
 

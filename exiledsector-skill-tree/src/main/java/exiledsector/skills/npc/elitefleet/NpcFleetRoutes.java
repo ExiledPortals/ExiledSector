@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.RouteManager;
 import com.fs.starfarer.api.impl.campaign.fleets.RouteManager.RouteData;
+import exiledsector.ExiledSector;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
 
@@ -39,7 +40,7 @@ final class NpcFleetRoutes {
             List<?> routes = UiReflection.fieldNamed(routeManager, ROUTES_FIELD, List.class);
             return routes == null ? List.of() : routes;
         } catch (Throwable e) {
-            LOG.debug("Could not read the routes of the route manager", e);
+            LOG.debug(ExiledSector.LOG_PREFIX + "Could not read the routes of the route manager", e);
             return List.of();
         }
     }

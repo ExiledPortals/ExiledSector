@@ -1,6 +1,6 @@
 package exiledsector.ui.cargo;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 
 import java.awt.Color;
@@ -30,11 +30,11 @@ public final class IconCrossFade {
         if (iconCount <= 1) {
             return new Frame(0, 0, 0f);
         }
-        float cycleSeconds = Fade.cycle(seconds, periodSeconds(iconCount)) * periodSeconds(iconCount);
+        float cycleSeconds = Easing.cycle(seconds, periodSeconds(iconCount)) * periodSeconds(iconCount);
         int shownIndex = Math.min(iconCount - 1, (int) (cycleSeconds / STEP_SECONDS));
         float secondsIntoStep = cycleSeconds - shownIndex * STEP_SECONDS;
         float fade = secondsIntoStep <= HOLD_SECONDS ? 0f : Math.min(1f, (secondsIntoStep - HOLD_SECONDS) / FADE_SECONDS);
-        return new Frame(shownIndex, (shownIndex + 1) % iconCount, Fade.smooth(fade));
+        return new Frame(shownIndex, (shownIndex + 1) % iconCount, Easing.smooth(fade));
     }
 
     public static void drawAtCenter(SpriteCache cache, List<String> iconPaths, float seconds, float centreX, float centreY, float iconWidth,

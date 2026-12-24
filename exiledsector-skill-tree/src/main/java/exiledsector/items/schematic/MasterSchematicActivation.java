@@ -3,6 +3,7 @@ package exiledsector.items.schematic;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.effects.PlayerFleetStats;
 import exiledsector.items.ItemStore;
@@ -45,7 +46,7 @@ public final class MasterSchematicActivation {
         Collection<ShipSkillData> playerShips = ShipSkillDataManager.all().values();
         int unlockedCount = unlockShipsWithNodes(playerShips);
         if (unlockedCount > 0) {
-            LOG.info("[ExiledSector] Master Schematics are required: unlocked " + unlockedCount + " ships that already had nodes allocated");
+            LOG.info(ExiledSector.LOG_PREFIX + "Master Schematics are required: unlocked " + unlockedCount + " ships that already had nodes allocated");
         }
         if (playerShips.stream().noneMatch(ShipSkillData::isMasterSchematicd) && !memory.getBoolean(STARTER_GRANTED_KEY)) {
             ItemStore.get().addMasterSchematics(1);

@@ -3,6 +3,7 @@ package exiledsector.charts.wormhole;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.starchart.WormholeTechItems;
@@ -40,7 +41,7 @@ public final class GatewayUpgradeRewards {
                 grantUpTo(sector, state.clearedTiers().stream().mapToInt(Integer::intValue).max().orElse(0));
             }
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Granting Wormhole Gateway upgrades for already cleared tiers failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Granting Wormhole Gateway upgrades for already cleared tiers failed", e);
         }
         if (!pending(sector).isEmpty() && !sector.hasTransientScript(GatewayUpgradeNotice.class)) {
             sector.addTransientScript(new GatewayUpgradeNotice());

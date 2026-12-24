@@ -1,6 +1,8 @@
 package exiledsector.i18n;
 
 import com.fs.starfarer.api.SettingsAPI;
+import exiledsector.ExiledSector;
+import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.testkit.TestGame;
 import org.apache.log4j.AppenderSkeleton;
 import org.apache.log4j.Level;
@@ -12,6 +14,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +24,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class I18nTest {
@@ -82,11 +87,16 @@ class I18nTest {
     }
 
     @Test
-    void mergesTheCoreCatalogueWithEveryPartCatalogue() throws Exception {
+    void mergesTheCoreCatalogueWithEveryDomainCatalogue() throws Exception {
         when(settings.getMergedJSON("data/strings/exiledSector/core/en.json")).thenReturn(new JSONObject("{\"a\":\"Core A\"}"));
         when(settings.getMergedJSON("data/strings/exiledSector/starCharts/en.json")).thenReturn(new JSONObject("{\"b\":\"Charts B\"}"));
+        ExiledSectorDomain charts = mock(ExiledSectorDomain.class);
+        when(charts.stringsDirectory()).thenReturn("data/strings/exiledSector/starCharts/");
+        try (MockedStatic<ExiledSector> exiledSector = Mockito.mockStatic(ExiledSector.class, Mockito.CALLS_REAL_METHODS)) {
+            exiledSector.when(ExiledSector::domains).thenReturn(List.of(charts));
 
-        I18n.load(new Languages("en", "en"));
+            I18n.load(new Languages("en", "en"));
+        }
 
         assertEquals("Core A", Translation.text("a"));
         assertEquals("Charts B", Translation.text("b"));

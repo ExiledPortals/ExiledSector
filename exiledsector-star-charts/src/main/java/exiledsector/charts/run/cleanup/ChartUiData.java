@@ -2,6 +2,7 @@ package exiledsector.charts.run.cleanup;
 
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
@@ -98,13 +99,13 @@ final class ChartUiData {
         try {
             return lookup.findVirtual(owner, name, type);
         } catch (ReflectiveOperationException | LinkageError | SecurityException e) {
-            LOG.debug("No reachable " + name + " on " + owner.getName(), e);
+            LOG.debug(ExiledSector.LOG_PREFIX + "No reachable " + name + " on " + owner.getName(), e);
             return null;
         }
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        FAILURES.report("[ExiledSector] Star Chart cleanup can't reach the campaign UI data (" + reason
+        FAILURES.report(ExiledSector.LOG_PREFIX + "Star Chart cleanup can't reach the campaign UI data (" + reason
                 + "); a closed system may stay in the save until the map is viewed elsewhere", cause);
     }
 }

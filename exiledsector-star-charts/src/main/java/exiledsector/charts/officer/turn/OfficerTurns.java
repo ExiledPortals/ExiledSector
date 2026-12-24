@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasReach;
@@ -77,7 +78,7 @@ public final class OfficerTurns {
         try {
             take(AtlasRuntime.generator(sector), state, TurnCause.officerVictorious(officerRecordId), TerritoryContext.current());
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Taking the Atlas officer turn after a lost battle failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Taking the Atlas officer turn after a lost battle failed", e);
         }
     }
 
@@ -115,7 +116,7 @@ public final class OfficerTurns {
             try {
                 listener.turnTaken(generator, state, result, openRunCell);
             } catch (RuntimeException e) {
-                LOG.error("[ExiledSector] An Atlas officer turn listener failed", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "An Atlas officer turn listener failed", e);
             }
         }
         return result;

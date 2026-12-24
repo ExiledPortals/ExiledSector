@@ -1,6 +1,6 @@
 package exiledsector.ui.cargo;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,7 +27,7 @@ class DoctrineIconFxTest {
         assertEquals(1f, IconFxKit.flash(DoctrineIconFx.SEAL_KEY, DoctrineIconFx.SEAL_KEY), 1e-5f);
         assertTrue(IconFxKit.flash(0.2f, DoctrineIconFx.SEAL_KEY) < 0.01f);
         assertEquals(IconFxKit.flash(0.99f, 0.01f), IconFxKit.flash(0.03f, 0.01f), 1e-4f);
-        assertEquals(Fade.cycle(1f, DoctrineIconFx.CYCLE_SECONDS), Fade.cycle(1f + DoctrineIconFx.CYCLE_SECONDS, DoctrineIconFx.CYCLE_SECONDS), 1e-4f);
+        assertEquals(Easing.cycle(1f, DoctrineIconFx.CYCLE_SECONDS), Easing.cycle(1f + DoctrineIconFx.CYCLE_SECONDS, DoctrineIconFx.CYCLE_SECONDS), 1e-4f);
     }
 
     @Test

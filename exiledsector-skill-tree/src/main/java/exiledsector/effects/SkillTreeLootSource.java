@@ -10,6 +10,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.compat.NightcrossCompat;
 import exiledsector.compat.NightcrossUnlocks;
 import exiledsector.compat.RandomAssortmentCompat;
@@ -130,7 +131,7 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
                     subroutineQuantityWeightedDeploymentPointsByFaction(battle), battle.random(),
                     FactionFleetDrops::available);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Rolling faction fleet item drops failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling faction fleet item drops failed", e);
             return List.of();
         }
     }

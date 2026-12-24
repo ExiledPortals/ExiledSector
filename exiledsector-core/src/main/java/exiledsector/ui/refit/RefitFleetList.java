@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.ui.util.Rects;
 import org.apache.log4j.Logger;
@@ -137,6 +138,6 @@ public final class RefitFleetList {
     }
 
     private static void logFailure(Throwable e) {
-        FAILURES.report("[ExiledSector] Couldn't read the refit screen's fleet list; switching ships from Exiled Sector screens stays off", e);
+        FAILURES.report(ExiledSector.LOG_PREFIX + "Couldn't read the refit screen's fleet list; switching ships from Exiled Sector screens stays off", e);
     }
 }

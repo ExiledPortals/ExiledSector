@@ -3,11 +3,12 @@ package exiledsector.ui.refit.filter;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ui.refit.InjectionGuard;
 import exiledsector.ui.refit.PickerList;
+import exiledsector.ui.refit.RefitScreen;
 import exiledsector.ui.refit.UiReflection;
 
 import static exiledsector.ui.refit.UiReflection.call;
@@ -15,7 +16,7 @@ import static exiledsector.ui.refit.UiReflection.call;
 public final class PickerFilters implements EveryFrameScript {
 
     static final InjectionGuard GUARD = new InjectionGuard(PickerFilters.class,
-            "[ExiledSector] The refit pickers' filters are off until the game restarts");
+            ExiledSector.LOG_PREFIX + "The refit pickers' filters are off until the game restarts");
 
     private static final PickerType[] PICKER_TYPES = PickerType.values();
 
@@ -65,7 +66,7 @@ public final class PickerFilters implements EveryFrameScript {
     @Override
     public void advance(float amount) {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
-        boolean refitShowing = campaignUI != null && campaignUI.getCurrentCoreTab() == CoreUITabId.REFIT;
+        boolean refitShowing = RefitScreen.showing(campaignUI);
         if (!refitShowing) {
             if (inRefit) {
                 leaveRefit();
@@ -107,9 +108,7 @@ public final class PickerFilters implements EveryFrameScript {
     private void enterRefit(CampaignUIAPI campaignUI) throws Throwable {
         inRefit = true;
         filtersOn = PickerFilterSettings.enabled();
-        Object coreUi = UiReflection.coreUI(campaignUI);
-        Object subDialogParent = call(coreUi, "getDialogParentForSubDialog");
-        dialogParent = subDialogParent != null ? subDialogParent : coreUi;
+        dialogParent = RefitScreen.dialogParent(campaignUI);
     }
 
     private void leaveRefit() {

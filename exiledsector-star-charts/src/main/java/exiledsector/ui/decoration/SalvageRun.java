@@ -1,7 +1,7 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.Random;
 
@@ -66,9 +66,9 @@ final class SalvageRun implements EscortPath {
     float shareAt(float seconds) {
         float into = intoCycle(seconds);
         return switch (legAt(seconds)) {
-            case OUT -> Fade.smooth(Fade.unit(into / OUT_SECONDS));
+            case OUT -> Easing.smooth(Easing.unit(into / OUT_SECONDS));
             case WORKING -> 1f;
-            case BACK -> 1f - Fade.smooth(Fade.unit((into - OUT_SECONDS - WORK_SECONDS) / BACK_SECONDS));
+            case BACK -> 1f - Easing.smooth(Easing.unit((into - OUT_SECONDS - WORK_SECONDS) / BACK_SECONDS));
             case RESTING -> 0f;
         };
     }

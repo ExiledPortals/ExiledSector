@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.CampaignEngineLayers;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.BaseCustomEntityPlugin;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
@@ -39,7 +39,7 @@ public class BreachCorePlugin extends BaseCustomEntityPlugin {
     }
 
     void shrinkTo(float scale) {
-        shrink = 1f - Fade.unit(scale);
+        shrink = 1f - Easing.unit(scale);
     }
 
     float scale() {

@@ -1,6 +1,6 @@
 package exiledsector.ui.cargo;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import org.junit.jupiter.api.Test;
 
 import java.util.function.Predicate;
@@ -27,9 +27,9 @@ class AnchorIconFxTest {
 
     @Test
     void theCycleWrapsEverySixSecondsAndStaysInTheUnitRange() {
-        assertEquals(0.5f, Fade.cycle(3f, AnchorIconFx.CYCLE_SECONDS), 1e-5f);
-        assertEquals(Fade.cycle(1f, AnchorIconFx.CYCLE_SECONDS), Fade.cycle(1f + AnchorIconFx.CYCLE_SECONDS, AnchorIconFx.CYCLE_SECONDS), 1e-4f);
-        float negative = Fade.cycle(-1f, AnchorIconFx.CYCLE_SECONDS);
+        assertEquals(0.5f, Easing.cycle(3f, AnchorIconFx.CYCLE_SECONDS), 1e-5f);
+        assertEquals(Easing.cycle(1f, AnchorIconFx.CYCLE_SECONDS), Easing.cycle(1f + AnchorIconFx.CYCLE_SECONDS, AnchorIconFx.CYCLE_SECONDS), 1e-4f);
+        float negative = Easing.cycle(-1f, AnchorIconFx.CYCLE_SECONDS);
         assertTrue(negative >= 0f && negative < 1f);
     }
 

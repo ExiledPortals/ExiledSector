@@ -1,6 +1,7 @@
 package exiledsector.npc.grant;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.ExiledSector;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
@@ -58,7 +59,7 @@ public final class NpcGrantAuras {
         try {
             return SkillEffect.byName(effectName);
         } catch (IllegalArgumentException e) {
-            LOG.warn("[ExiledSector] Skipping the unknown effect " + effectName + " on the NPC aura from " + hullItemId);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Skipping the unknown effect " + effectName + " on the NPC aura from " + hullItemId);
             return null;
         }
     }

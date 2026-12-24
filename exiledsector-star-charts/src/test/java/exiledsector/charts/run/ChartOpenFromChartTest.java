@@ -19,6 +19,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,7 +68,7 @@ class ChartOpenFromChartTest {
         when(system.getStar()).thenReturn(mock(PlanetAPI.class));
         FakeChartLayoutEngine.install(FakeChartLayoutEngine.doingNothing());
         FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
-        store = ItemStore.starCharts();
+        store = StarChartStore.get();
         firstChart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 31L, ItemRoll.atTier(9)));
         secondChart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 32L, ItemRoll.atTier(2)));
     }
@@ -127,8 +128,8 @@ class ChartOpenFromChartTest {
 
     @Test
     void theStoredChartsLiveUnderTheirOwnSaveKey() {
-        assertSame(store, ItemStore.starCharts());
-        assertSame(store, ItemStore.starChartsIfCreated());
+        assertSame(store, StarChartStore.get());
+        assertSame(store, StarChartStore.ifCreated());
         assertTrue(ItemStore.get().owned().isEmpty());
         assertFalse(ItemStore.get().holdsStarCharts());
     }

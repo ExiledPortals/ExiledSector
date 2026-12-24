@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.Description;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.unlocked.GameSpecTable;
 import exiledsector.items.unlocked.OwnDescriptions;
 import exiledsector.items.unlocked.SpecRegistry;
@@ -31,7 +32,7 @@ final class PrivateFighters {
             ShipVariantAPI::getHullVariantId);
     private static volatile HullCopier hullCopier = PrivateFighters::cloneHull;
     private static final InjectionGuard GUARD = new InjectionGuard(PrivateFighters.class,
-            "[ExiledSector] DRM-unlocked LPCs fly their base fighters under the base name until the game restarts");
+            ExiledSector.LOG_PREFIX + "DRM-unlocked LPCs fly their base fighters under the base name until the game restarts");
 
     private PrivateFighters() {
     }

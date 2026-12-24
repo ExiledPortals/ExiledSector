@@ -2,6 +2,7 @@ package exiledsector.skills.npc.audit;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcLoadoutProfile;
 import exiledsector.skills.npc.weapon.NpcWeaponAxis;
@@ -31,7 +32,7 @@ public record NpcAuditArmament(NpcLoadoutProfile damage, NpcGunRange gunRange, f
         float pointDefense = 0f;
         float flak = 0f;
         for (WeaponSpecAPI weapon : weapons) {
-            if (!NpcAuditWeapons.isPointDefenseRole(weapon)) {
+            if (!SpecTraits.isPointDefense(weapon)) {
                 damageWeaponIds.add(weapon.getWeaponId());
             }
             if (NpcAuditWeapons.countsAsPointDefense(weapon)) {

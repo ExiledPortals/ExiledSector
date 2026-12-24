@@ -1,5 +1,7 @@
 package exiledsector.i18n;
 
+import exiledsector.data.EnumKeys;
+
 public enum Style {
     GOOD("good"),
     BAD("bad"),
@@ -31,11 +33,6 @@ public enum Style {
     }
 
     public static Style byTag(String tag) {
-        for (Style style : values()) {
-            if (style.tag.equals(tag)) {
-                return style;
-            }
-        }
-        return null;
+        return EnumKeys.byId(values(), style -> style.tag, tag);
     }
 }

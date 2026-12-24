@@ -34,7 +34,7 @@ public final class HullModConflicts {
         try {
             return fromRows(ModCsv.rows(HULL_MOD_COLUMN, DATA_PATH));
         } catch (IOException | JSONException e) {
-            LOG.error("Failed to load " + DATA_PATH, e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Failed to load " + DATA_PATH, e);
             return NONE;
         }
     }

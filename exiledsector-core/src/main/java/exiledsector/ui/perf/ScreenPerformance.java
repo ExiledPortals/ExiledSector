@@ -1,5 +1,6 @@
 package exiledsector.ui.perf;
 
+import exiledsector.ExiledSector;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ public final class ScreenPerformance {
     static final long SLOW_FRAME_NANOS = 100_000_000L;
     static final int MAX_SLOW_FRAME_LINES = 20;
     static final int LOGGED_PHASES = 6;
-    static final String PREFIX = "[ExiledSector] [perf] ";
+    static final String PREFIX = ExiledSector.LOG_PREFIX + "[perf] ";
     private static final long NANOS_PER_MILLI = 1_000_000L;
     private static final Logger LOG = Logger.getLogger(ScreenPerformance.class);
     private static ScreenPerformance opening;

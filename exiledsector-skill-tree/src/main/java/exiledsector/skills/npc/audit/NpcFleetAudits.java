@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.SectorMemory;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
 
 import java.util.HashMap;
@@ -92,7 +93,7 @@ public final class NpcFleetAudits {
     }
 
     public static void markAuditedFromStart(SectorAPI sector) {
-        sector.getMemoryWithoutUpdate().set(AUDITED_SECTOR_MEMORY_KEY, true);
+        SectorMemory.raise(sector, AUDITED_SECTOR_MEMORY_KEY);
     }
 
     public static void markOlderFleetsAudited(SectorAPI sector) {

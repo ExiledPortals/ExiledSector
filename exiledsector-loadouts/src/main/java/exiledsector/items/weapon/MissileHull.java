@@ -1,5 +1,6 @@
 package exiledsector.items.weapon;
 
+import exiledsector.ExiledSector;
 import exiledsector.items.unlocked.SpecFields;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
@@ -39,7 +40,7 @@ record MissileHull(ShipHullSpecAPI spec) {
             }
             return new MissileHull(copiedHull);
         } catch (Throwable e) {
-            FAILURES.report(FAILURE_KEY, "[ExiledSector] Missile modifiers on DRM-unlocked weapons are off: the missile hull could not be copied", e);
+            FAILURES.report(FAILURE_KEY, ExiledSector.LOG_PREFIX + "Missile modifiers on DRM-unlocked weapons are off: the missile hull could not be copied", e);
             return null;
         }
     }
@@ -102,9 +103,9 @@ record MissileHull(ShipHullSpecAPI spec) {
                 }
                 SpecFields.write(spec, field, current);
             }
-            FAILURES.report(FAILURE_KEY + "Hitpoints", "[ExiledSector] No field of missile hull " + spec.getHullId() + " holds its hit points", null);
+            FAILURES.report(FAILURE_KEY + "Hitpoints", ExiledSector.LOG_PREFIX + "No field of missile hull " + spec.getHullId() + " holds its hit points", null);
         } catch (Throwable e) {
-            FAILURES.report(FAILURE_KEY + "Hitpoints", "[ExiledSector] Missile hit points could not be changed", e);
+            FAILURES.report(FAILURE_KEY + "Hitpoints", ExiledSector.LOG_PREFIX + "Missile hit points could not be changed", e);
         }
     }
 }

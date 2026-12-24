@@ -3,6 +3,7 @@ package exiledsector.skills.npc.splash;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import org.apache.log4j.Logger;
@@ -15,9 +16,9 @@ import java.util.Set;
 
 public final class NpcSplashStops {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_splash_exclusions.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_splash_exclusions.csv");
     public static final String WEAPON_COLUMN = "weapon";
-    public static final String WING_DATA_PATH = "data/config/exiledSector/npc_wing_splash_exclusions.csv";
+    public static final String WING_DATA_PATH = ExiledSector.configPath("npc_wing_splash_exclusions.csv");
     public static final String WING_COLUMN = "wing";
     public static final Set<String> STOP_TAGS = Set.of("restricted", "no_drop", "omega", "threat", "dweller");
     private static final Logger LOG = Logger.getLogger(NpcSplashStops.class);

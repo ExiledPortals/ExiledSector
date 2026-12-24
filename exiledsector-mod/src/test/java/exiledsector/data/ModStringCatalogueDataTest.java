@@ -159,7 +159,7 @@ class ModStringCatalogueDataTest {
 
     private static Set<String> localesOnDisk() throws IOException {
         Set<String> locales = new TreeSet<>();
-        for (String directory : ExiledSector.STRINGS_DIRECTORIES) {
+        for (String directory : ExiledSector.stringsDirectories()) {
             try (DirectoryStream<Path> files = Files.newDirectoryStream(ProjectFiles.gameFile(directory), "*.json")) {
                 for (Path file : files) {
                     locales.add(file.getFileName().toString().replaceFirst("\\.json$", ""));

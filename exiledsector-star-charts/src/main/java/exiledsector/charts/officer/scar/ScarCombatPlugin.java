@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.input.InputEventAPI;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.charts.effect.ChartCombatPlugins;
 import exiledsector.compat.FirstFailureLog;
@@ -168,6 +169,6 @@ public class ScarCombatPlugin extends BaseEveryFrameCombatPlugin {
     }
 
     private static void reportFailure(Throwable failure) {
-        FAILURES.report("[ExiledSector] Tallying the Atlas officer flagship's battle for scars failed; no scar is read from this battle", failure);
+        FAILURES.report(ExiledSector.LOG_PREFIX + "Tallying the Atlas officer flagship's battle for scars failed; no scar is read from this battle", failure);
     }
 }

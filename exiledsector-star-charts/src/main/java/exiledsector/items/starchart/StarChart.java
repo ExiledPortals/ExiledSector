@@ -35,6 +35,8 @@ import java.util.function.Function;
 
 public final class StarChart extends Item {
 
+    public static final List<CorruptionOutcome> CORRUPTION_OUTCOMES = List.of(CorruptionOutcome.NOTHING, CorruptionOutcome.IMPLICIT_REPLACED,
+            CorruptionOutcome.VALUES_RANDOMISED, CorruptionOutcome.MODIFIERS_RANDOMISED, CorruptionOutcome.TIER_RAISED, CorruptionOutcome.MODIFIERS_EXPANDED);
     public static final int LOWEST_TIER = ItemTraits.LOWEST_TIER;
     public static final int HIGHEST_DROP_TIER = ItemTraits.HIGHEST_DROP_TIER;
     public static final int HIGHEST_TIER = ItemTraits.HIGHEST_TIER;
@@ -82,7 +84,7 @@ public final class StarChart extends Item {
 
         @Override
         public CorruptionOdds corruptionOdds(Item item) {
-            return CorruptionOdds.shared(CorruptionOutcome.STAR_CHART_OUTCOMES);
+            return CorruptionOdds.shared(CORRUPTION_OUTCOMES);
         }
 
         @Override

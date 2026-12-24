@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunBound;
@@ -109,7 +110,7 @@ public abstract class AnomalyRunScript implements EveryFrameScript, ChartRunBoun
         } catch (RuntimeException | LinkageError e) {
             if (!failureReported) {
                 failureReported = true;
-                LOG.error("[ExiledSector] Running the " + anomalyId() + " anomaly failed; it is tried again next check", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Running the " + anomalyId() + " anomaly failed; it is tried again next check", e);
             }
         }
     }

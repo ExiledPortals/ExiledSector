@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.listeners.FleetEventListener;
+import exiledsector.ExiledSector;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.objective.ChartObjectives;
@@ -46,7 +47,7 @@ public class ChartContentListener implements FleetEventListener {
         } catch (RuntimeException | LinkageError e) {
             if (!failureReported) {
                 failureReported = true;
-                LOG.error("[ExiledSector] Handling a Star Chart fleet or battle report failed; the objective is checked again every second while inside", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Handling a Star Chart fleet or battle report failed; the objective is checked again every second while inside", e);
             }
         }
     }

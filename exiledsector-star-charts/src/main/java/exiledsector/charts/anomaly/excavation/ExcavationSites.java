@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.BattleCreationPlugin;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.MarketAPI.SurveyLevel;
+import exiledsector.ExiledSector;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
@@ -84,7 +85,7 @@ public final class ExcavationSites implements LayoutShaper, ContentPlacer, RunPa
         if (!ExcavationEncounters.isExcavationBattle(opponent)) {
             return null;
         }
-        LOG.info("[ExiledSector] Offering the cavern map for the shaft fight against " + opponent.getName());
+        LOG.info(ExiledSector.LOG_PREFIX + "Offering the cavern map for the shaft fight against " + opponent.getName());
         return new ExcavationBattleCreationPlugin();
     }
 

@@ -1,5 +1,6 @@
 package exiledsector.charts.layout.feature;
 
+import exiledsector.ExiledSector;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -12,7 +13,7 @@ import java.util.Set;
 
 public final class ChartFeatures {
 
-    public static final String PATH = "data/config/exiledSector/atlas_features.csv";
+    public static final String PATH = ExiledSector.configPath("atlas_features.csv");
     static final String ID_COLUMN = "id";
     static final List<ChartFeature> BUILT_IN = List.of(RingedGiant.INSTANCE, DebrisRing.INSTANCE, TwinWorlds.INSTANCE, RoguePlanet.INSTANCE);
     private static final Logger LOG = Logger.getLogger(ChartFeatures.class);

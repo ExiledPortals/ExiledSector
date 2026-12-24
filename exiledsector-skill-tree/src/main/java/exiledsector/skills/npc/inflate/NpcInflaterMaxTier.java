@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.inflate;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.impl.campaign.fleets.DefaultFleetInflaterParams;
 import org.apache.log4j.Logger;
 
@@ -22,7 +23,7 @@ final class NpcInflaterMaxTier {
         try {
             return (Integer) GETTER.invoke(params);
         } catch (Throwable e) {
-            LOG.warn("Could not read the inflater's max tier for splashes", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not read the inflater's max tier for splashes", e);
             return null;
         }
     }

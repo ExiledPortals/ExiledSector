@@ -8,7 +8,7 @@ import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.StarCharts;
 import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
+import exiledsector.items.starchart.StarChartStore;
 import org.lazywizard.console.Console;
 
 import java.util.List;
@@ -38,7 +38,7 @@ public class ChartOpenStoredCommand extends CampaignCommand {
             return badSyntax();
         }
         StarCharts.absorbCharts(Global.getSector());
-        List<Item> charts = ItemStore.ownedStarCharts();
+        List<Item> charts = StarChartStore.owned();
         if (index > charts.size()) {
             Console.showMessage("There is no stored Star Chart " + index + "; Star Chart storage holds " + charts.size() + ".");
             return CommandResult.ERROR;
@@ -46,7 +46,7 @@ public class ChartOpenStoredCommand extends CampaignCommand {
         Item chart = charts.get(index - 1);
         String chartText = ChartListCommand.describe(chart);
         int entries = StarChartSettings.wormholeEntries(chart.tier());
-        OpenResult result = ChartRunActions.openFromStore(Global.getSector(), entries, random, ItemStore.starChartsIfCreated(), chart);
+        OpenResult result = ChartRunActions.openFromStore(Global.getSector(), entries, random, StarChartStore.ifCreated(), chart);
         switch (result) {
             case OPENED -> {
                 ChartRun run = ChartRuns.currentOrNull();

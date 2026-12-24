@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.skills.skilleffect.HullSpecCopies;
 import exiledsector.skills.skilleffect.PublicMethodHandles;
@@ -218,6 +219,6 @@ public final class WeaponSlotConversion {
     }
 
     private static void reportFailure(String reason, Throwable cause) {
-        FAILURES.report("Weapon slots can't change type (" + reason + "); ships keep their original slots", cause);
+        FAILURES.report(ExiledSector.LOG_PREFIX + "Weapon slots can't change type (" + reason + "); ships keep their original slots", cause);
     }
 }

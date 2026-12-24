@@ -13,10 +13,10 @@ import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.OverlayFade;
 import exiledsector.charts.atlas.ActiveCatalysts;
@@ -52,7 +52,6 @@ import exiledsector.ui.chart.StarChartCraftingBench;
 import exiledsector.ui.decoration.StarfieldRenderer;
 import exiledsector.ui.socket.AtlasAnomalyPanel;
 import exiledsector.ui.socket.BenchLayout;
-import exiledsector.ui.socket.BenchMode;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.GameTextTooltip;
 import exiledsector.ui.socket.SocketPanelPlacement;
@@ -153,7 +152,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     private final SpriteCache spriteCache = new SpriteCache(AtlasScreen.class);
     private final OfficerBoardTooltip officerTooltip = new OfficerBoardTooltip(spriteCache);
     private final AtlasSystemCard systemCard = new AtlasSystemCard(spriteCache);
-    private String wormholeMessage;
+    private String leaveMessage;
     private float mouseX;
     private float mouseY;
     private final OverlayFade fade = new OverlayFade(OPEN_SECONDS);
@@ -265,7 +264,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     }
 
     private float searchBarOpacity() {
-        return officerBoard.isShowing() ? 0f : 1f - Fade.smooth(focusLevel);
+        return officerBoard.isShowing() ? 0f : 1f - Easing.smooth(focusLevel);
     }
 
     private boolean overSearchBar(float x, float y) {
@@ -404,7 +403,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         BenchLayout layout = chartLayout();
         BenchModeSupport.OpenTarget target = new BenchModeSupport.OpenTarget(cell,
                 () -> AtlasNodeText.confirmLines(map.generator(), map.state(), cell, CraftingMaterials.forPlayer(PlayerFleet.cargoOrNull())::count), () -> AtlasNodeText.entryChoices(map.generator(), map.state(), cell));
-        chartBench = CraftingBenchPanel.openEmbedded(panelRoot, BenchMode.STAR_CHARTS, layout, new CraftingBenchPanel.Listener() {
+        chartBench = CraftingBenchPanel.openEmbedded(panelRoot, StarChartCraftingBench.MODE, layout, new CraftingBenchPanel.Listener() {
             @Override
             public void changed(Item loaded) {
                 if (chartPicker != null) {
@@ -427,8 +426,8 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
             }
 
             @Override
-            public void wormholeOpened(String message) {
-                wormholeMessage = message;
+            public void targetOpened(String message) {
+                leaveMessage = message;
                 close();
             }
 
@@ -589,15 +588,15 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
     }
 
     private AtlasMapCanvas.Focus focus() {
-        float level = Fade.smooth(focusLevel);
-        float chart = Fade.smooth(chartLevel);
+        float level = Easing.smooth(focusLevel);
+        float chart = Easing.smooth(chartLevel);
         if (chart <= 0f) {
             return new AtlasMapCanvas.Focus(focusCentreX(), focusCentreY(), focusReach(), level, AtlasSystemPreview.Spotlight.NONE);
         }
         BenchLayout layout = chartLayout();
         float chartX = panelPosition.getX() + layout.panel().left() + layout.socketX();
         float chartY = panelPosition.getY() + panelPosition.getHeight() - layout.panel().top() - layout.socketY();
-        return new AtlasMapCanvas.Focus(Fade.lerp(focusCentreX(), chartX, chart), Fade.lerp(focusCentreY(), chartY, chart),
+        return new AtlasMapCanvas.Focus(Easing.lerp(focusCentreX(), chartX, chart), Easing.lerp(focusCentreY(), chartY, chart),
                 focusReach(), level, new AtlasSystemPreview.Spotlight(chart, layout.socketRadius() * CHART_STAR_SHARE));
     }
 
@@ -891,19 +890,19 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         if (fade.fullyOpen()) {
             host.shown();
         }
-        focusLevel = Fade.step(focusLevel, focusing, amount / FOCUS_SECONDS);
-        chartLevel = Fade.step(chartLevel, chartMode, amount / FOCUS_SECONDS);
+        focusLevel = Easing.step(focusLevel, focusing, amount / FOCUS_SECONDS);
+        chartLevel = Easing.step(chartLevel, chartMode, amount / FOCUS_SECONDS);
         if (!focusing && focusLevel <= 0f) {
             focusedCell = null;
             removeChooseButton();
         }
         if (chooseElement != null) {
-            chooseElement.setOpacity(Fade.smooth(focusLevel));
+            chooseElement.setOpacity(Easing.smooth(focusLevel));
         }
         if (finishedClosing) {
             AtlasCameraMemory.remember(Global.getSector(), camera.centreTreeX(), camera.centreTreeY());
-            if (wormholeMessage != null) {
-                host.leave(wormholeMessage);
+            if (leaveMessage != null) {
+                host.leave(leaveMessage);
             } else {
                 host.close();
             }
@@ -917,7 +916,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         camera.advancePan(amount);
         advanceSpotlight(amount);
         advanceOfficerBoard(amount);
-        treeButton.advance(amount, 1f - Fade.smooth(focusLevel), !focusing);
+        treeButton.advance(amount, 1f - Easing.smooth(focusLevel), !focusing);
         if (panelPosition != null) {
             boolean hovering = focusedCell == null && !officerBoard.isShowing() && !camera.isDragging() && !overSearchBar(mouseX, mouseY);
             hoveredAnomaly = hovering ? map.anomalyAt(viewport(), mouseX, mouseY) : null;
@@ -955,7 +954,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
             placeOfficerBoard();
         }
         officerBoard.advance(amount, mouseX, mouseY);
-        float officersOpacity = 1f - Fade.smooth(focusLevel);
+        float officersOpacity = 1f - Easing.smooth(focusLevel);
         if (officersElement != null) {
             officersElement.setOpacity(officersOpacity);
             officersButton.setEnabled(!focusing);
@@ -978,7 +977,7 @@ public final class AtlasScreen extends BaseCustomUIPanelPlugin implements Campai
         }
         frame.drawBackdrop(alpha, !host.replacing());
         try (GlScope clip = frame.clipContent()) {
-            float level = focusedCell == null ? 0f : Fade.smooth(focusLevel);
+            float level = focusedCell == null ? 0f : Easing.smooth(focusLevel);
             if (level < 1f) {
                 starfield.render(panelPosition, camera.panX(), camera.panY(), search.backgroundAlpha() * alpha);
                 map.render(viewport(), panelStyle.getAccentColor(), alpha, focusedCell);

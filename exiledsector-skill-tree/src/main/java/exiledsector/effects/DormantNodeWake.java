@@ -3,6 +3,7 @@ package exiledsector.effects;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -45,7 +46,7 @@ final class DormantNodeWake {
                 dormantNode -> fitsTheOpBudget(shipData, dormantNode, opCostPerNode, totalOp) && isEligible(shipData, dormantNode, shipFacts));
         refund(shipData, releasedNodeIds);
         if (!releasedNodeIds.isEmpty()) {
-            LOG.info("[ExiledSector] Released hidden-volume nodes of ship " + member.getId()
+            LOG.info(ExiledSector.LOG_PREFIX + "Released hidden-volume nodes of ship " + member.getId()
                     + " that no longer connect to its tree, fit its OP or node cap, or are allowed on it: " + releasedNodeIds);
         }
         member.setStatUpdateNeeded(true);

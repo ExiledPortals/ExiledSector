@@ -10,6 +10,7 @@ import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.run.diagnostics.ChartCensus;
 import exiledsector.items.ItemStore;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 
@@ -59,7 +60,7 @@ final class HarnessBaseline {
     }
 
     static List<String> persistentKeys() {
-        return List.of(AtlasState.PERSISTENT_KEY, ItemStore.dataKey(), ItemStore.starChartDataKey());
+        return List.of(AtlasState.PERSISTENT_KEY, ItemStore.dataKey(), StarChartStore.dataKey());
     }
 
     static HarnessBaseline capture(SectorAPI sector) throws Throwable {

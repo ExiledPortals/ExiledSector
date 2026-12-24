@@ -3,7 +3,7 @@ package exiledsector.ui.infestation;
 import java.awt.Color;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.Easing.lerp;
 import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ShroudBlobRim {

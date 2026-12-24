@@ -1,7 +1,7 @@
 package exiledsector.ui;
 
 import com.fs.starfarer.api.ui.PositionAPI;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.hyperspace.HyperspaceCamera;
 
 public class CanvasCamera {
@@ -65,8 +65,8 @@ public class CanvasCamera {
         }
         followSeconds += amount;
         float progress = Math.min(1f, followSeconds / FOLLOW_SETTLE_SECONDS);
-        float eased = Fade.smooth(progress);
-        centreOn(Fade.lerp(followStartX, treeX, eased) + followNudgeX, Fade.lerp(followStartY, treeY, eased) + followNudgeY);
+        float eased = Easing.smooth(progress);
+        centreOn(Easing.lerp(followStartX, treeX, eased) + followNudgeX, Easing.lerp(followStartY, treeY, eased) + followNudgeY);
     }
 
     public void advanceZoom(float amount) {

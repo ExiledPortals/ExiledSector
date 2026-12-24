@@ -1,6 +1,6 @@
 package exiledsector.ui.node;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 
@@ -34,18 +34,18 @@ public final class StableLocationArt {
 
     public void drawGlow(float cx, float cy, float footprintSize, String nodeId, float alphaMult) {
         float size = footprintSize * GLOW_SIZE_RATIO;
-        float glowAlpha = Fade.lerp(GLOW_MAX_ALPHA, GLOW_MIN_ALPHA, pulseProgress(nodeId));
+        float glowAlpha = Easing.lerp(GLOW_MAX_ALPHA, GLOW_MIN_ALPHA, pulseProgress(nodeId));
         SpriteDraw.drawAdditiveAtCenter(spriteCache, GLOW_TEXTURE_PATH, cx, cy, size, size, STABLE_LOCATION_COLOR, glowAlpha * alphaMult);
     }
 
     public void drawPulse(float cx, float cy, float ringRadius, String nodeId, float alphaMult, float widthScale) {
         float progress = pulseProgress(nodeId);
-        float pulseRadius = ringRadius * Fade.lerp(1f, PULSE_END_RADIUS_FRACTION, Fade.easeOut(progress));
+        float pulseRadius = ringRadius * Easing.lerp(1f, PULSE_END_RADIUS_FRACTION, Easing.easeOut(progress));
         beams.ring(cx, cy, pulseRadius, null, beams.lit(STABLE_LOCATION_COLOR), (1f - progress) * PULSE_ALPHA * alphaMult, widthScale);
     }
 
     private float pulseProgress(String nodeId) {
         float phaseOffset = Math.floorMod(nodeId.hashCode(), PHASE_STEPS) / (float) PHASE_STEPS;
-        return Fade.cycle(ringArt.elapsedSeconds() + phaseOffset * PULSE_PERIOD_SECONDS, PULSE_PERIOD_SECONDS);
+        return Easing.cycle(ringArt.elapsedSeconds() + phaseOffset * PULSE_PERIOD_SECONDS, PULSE_PERIOD_SECONDS);
     }
 }

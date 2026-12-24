@@ -262,7 +262,7 @@ final class AdvancedSearchPane extends HoloPanel {
     private String menuButtonLabel(Menu menu, float buttonWidth) {
         List<String> chosenLabels = switch (menu) {
             case TYPE -> StorageType.chosenLabels(host.typeChoices(), storageFilter);
-            case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemStoragePanel::rarityLabel);
+            case RARITY -> FilterMenu.chosenLabels(Arrays.asList(ItemRarity.values()), storageFilter.rarities, ItemRarity::displayName);
         };
         return FilterMenu.buttonLabel(menu.nameKey, chosenLabels, buttonWidth);
     }

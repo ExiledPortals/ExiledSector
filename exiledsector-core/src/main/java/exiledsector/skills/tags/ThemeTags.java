@@ -133,10 +133,10 @@ public final class ThemeTags {
                 continue;
             }
             if (!tagsById.containsKey(tag.parent())) {
-                LOG.error(tag.id() + " in " + PATH + " has the unknown parent \"" + tag.parent() + "\", so it has no parent");
+                LOG.error(ExiledSector.LOG_PREFIX + tag.id() + " in " + PATH + " has the unknown parent \"" + tag.parent() + "\", so it has no parent");
                 tagsById.put(tag.id(), tag.withoutParent());
             } else if (leadsBackTo(tag.id(), tagsById)) {
-                LOG.error(tag.id() + " in " + PATH + " is its own ancestor through \"" + tag.parent() + "\", so it has no parent");
+                LOG.error(ExiledSector.LOG_PREFIX + tag.id() + " in " + PATH + " is its own ancestor through \"" + tag.parent() + "\", so it has no parent");
                 tagsById.put(tag.id(), tag.withoutParent());
             }
         }

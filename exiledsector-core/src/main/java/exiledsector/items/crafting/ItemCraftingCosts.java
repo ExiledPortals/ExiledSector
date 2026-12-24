@@ -17,7 +17,7 @@ public final class ItemCraftingCosts {
     private static final String ITEM_COLUMN = "item";
     private static final Logger LOG = Logger.getLogger(ItemCraftingCosts.class);
     private static final CsvTable<Map<String, Integer>> COSTS = new CsvTable<>(dataPath(), ITEM_COLUMN, LOG, Map.of(),
-            (csv, rows) -> parseTable(rows));
+            ItemCraftingCosts::parseTable);
 
     private ItemCraftingCosts() {
     }
@@ -30,7 +30,7 @@ public final class ItemCraftingCosts {
         COSTS.load();
     }
 
-    private static Map<String, Integer> parseTable(JSONArray rows) throws JSONException {
+    private static Map<String, Integer> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Integer> loaded = new HashMap<>();
         CsvRows.forEachIdRow(rows, ITEM_COLUMN, (itemId, row) -> {
             String costText = ModCsv.text(row, "partsCost");
@@ -40,7 +40,7 @@ public final class ItemCraftingCosts {
             try {
                 loaded.put(itemId, Math.max(0, Integer.parseInt(costText)));
             } catch (NumberFormatException e) {
-                LOG.error("Skipping the crafting cost for " + itemId + ": " + e.getMessage());
+                csv.skipRow(itemId, e.getMessage());
             }
         });
         return Map.copyOf(loaded);

@@ -1,7 +1,7 @@
 package exiledsector.ui.decoration;
 
-import exiledsector.skills.skilleffect.render.Fade;
 
+import exiledsector.Easing;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +39,7 @@ final class FactionFleet {
     }
 
     void advance(float amount) {
-        spawnLevel = Fade.step(spawnLevel, true, amount / SPAWN_FADE_SECONDS);
+        spawnLevel = Easing.step(spawnLevel, true, amount / SPAWN_FADE_SECONDS);
         flight.advance(amount);
         for (RoamingShip ship : ships) {
             ship.drift().advance(amount, flight.facingDeg());

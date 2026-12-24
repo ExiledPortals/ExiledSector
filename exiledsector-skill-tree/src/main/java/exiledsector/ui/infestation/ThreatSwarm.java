@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.Easing.lerp;
 import static exiledsector.ui.infestation.InfestationHash.clamp;
 import static exiledsector.ui.util.HoloShapes.TWO_PI;
 

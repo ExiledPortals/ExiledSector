@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.characters.AbilityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Abilities;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.AnomalyRun;
@@ -68,7 +69,7 @@ public class ChartRunScript implements EveryFrameScript {
             watch(sector, run);
             checkObjective(sector, run, systemFor(sector, run), amount);
         } catch (RuntimeException | LinkageError e) {
-            failures.report("[ExiledSector] The Star Chart watchdog failed; the run will be checked again next frame", e);
+            failures.report(ExiledSector.LOG_PREFIX + "The Star Chart watchdog failed; the run will be checked again next frame", e);
         }
     }
 

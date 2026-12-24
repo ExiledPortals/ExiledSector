@@ -1,6 +1,7 @@
 package exiledsector.skills.tags;
 
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
+import exiledsector.SpecTraits;
 import exiledsector.data.EnumKeys;
 
 import java.util.Arrays;
@@ -9,7 +10,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 public enum ShipRequirement {
-    SHIELDS("req_shields", profile -> profile.shieldType() == ShieldType.FRONT || profile.shieldType() == ShieldType.OMNI),
+    SHIELDS("req_shields", profile -> SpecTraits.hasShields(profile.shieldType())),
     NO_SHIELDS("req_no_shields", profile -> profile.shieldType() == ShieldType.NONE),
     FRONT_SHIELD("req_front_shield", profile -> profile.shieldType() == ShieldType.FRONT),
     OMNI_SHIELD("req_omni_shield", profile -> profile.shieldType() == ShieldType.OMNI),

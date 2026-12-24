@@ -1,5 +1,6 @@
 package exiledsector.items.anchor;
 
+import exiledsector.JanusDevice;
 import exiledsector.i18n.StyledText;
 import exiledsector.data.CsvRows;
 import exiledsector.items.Item;

@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.listeners.CargoScreenListener;
+import exiledsector.ExiledSector;
 import exiledsector.ModSettings;
 import exiledsector.SectorMarkets;
 import exiledsector.ui.refit.InjectionGuard;
@@ -22,7 +23,7 @@ public final class MarketBench implements CargoScreenListener {
     public static final boolean DEFAULT_FULL_SCREEN = false;
 
     static final InjectionGuard GUARD = new InjectionGuard(MarketBench.class,
-            "[ExiledSector] Could not show the crafting bench in the market screen; it stays available from the refit screen");
+            ExiledSector.LOG_PREFIX + "Could not show the crafting bench in the market screen; it stays available from the refit screen");
 
     private static MarketBenchSession openSession;
 

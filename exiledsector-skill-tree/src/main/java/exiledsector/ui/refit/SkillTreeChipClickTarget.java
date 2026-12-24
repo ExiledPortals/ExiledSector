@@ -8,6 +8,7 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.util.ClickSwallow;
 import exiledsector.ui.util.Rects;
@@ -19,7 +20,7 @@ import static exiledsector.ui.refit.UiReflection.call;
 final class SkillTreeChipClickTarget extends BaseCustomUIPanelPlugin {
 
     private static final InjectionGuard GUARD = new InjectionGuard(SkillTreeChipClickTarget.class,
-            "[ExiledSector] Opening the skill tree by clicking its hull mod failed, so it is off until the game restarts; use the refit button instead");
+            ExiledSector.LOG_PREFIX + "Opening the skill tree by clicking its hull mod failed, so it is off until the game restarts; use the refit button instead");
 
     private Object modList;
     private UIComponentAPI chipRow;

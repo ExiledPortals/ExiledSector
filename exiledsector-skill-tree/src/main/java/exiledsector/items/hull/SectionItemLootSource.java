@@ -3,6 +3,7 @@ package exiledsector.items.hull;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.ItemUnlock;
 import exiledsector.items.drop.BattleItemDrops;
 import exiledsector.items.drop.HullItemDropSetting;
@@ -56,7 +57,7 @@ public final class SectionItemLootSource implements LootSource {
             return BattleItemDrops.roll(battleItems(battle), battle.random(),
                     definition -> ItemUnlock.canDrop(definition, sector), hullItemDropsOpen);
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Rolling battle hull item drops failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling battle hull item drops failed", e);
             return Loot.NONE;
         }
     }

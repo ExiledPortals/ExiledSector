@@ -5,6 +5,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.RefitFiltersCompat;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
@@ -24,7 +25,7 @@ final class WeaponPickerKind extends PickerKind<UnlockedWeapon> {
     private static final int UNIQUE_BASE_NAME_LABEL_INDEX = 1;
 
     private static final InjectionGuard GUARD = new InjectionGuard(WeaponPickerKind.class,
-            "[ExiledSector] The weapon picker's DRM-unlocked list is off until the game restarts; mounted unlocked weapons keep working");
+            ExiledSector.LOG_PREFIX + "The weapon picker's DRM-unlocked list is off until the game restarts; mounted unlocked weapons keep working");
 
     private WeaponPickerKind() {
         super(UnlockedWeaponFitting.INSTANCE, RefitFiltersCompat.PICKER_CLASS);

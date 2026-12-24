@@ -62,7 +62,7 @@ public final class DoctrineArchive extends HullItem {
 
         @Override
         public CorruptionOdds corruptionOdds(Item item) {
-            return CorruptionOdds.shared(CorruptionOutcome.SUBROUTINE_OUTCOMES);
+            return CorruptionOdds.shared(Subroutine.CORRUPTION_OUTCOMES);
         }
     };
 

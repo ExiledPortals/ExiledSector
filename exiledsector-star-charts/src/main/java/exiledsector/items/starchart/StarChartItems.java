@@ -1,5 +1,6 @@
 package exiledsector.items.starchart;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.items.modifier.ItemModifiers;
 import exiledsector.items.modifier.ModifierScope;
@@ -8,7 +9,7 @@ import org.apache.log4j.Logger;
 
 public final class StarChartItems {
 
-    public static final String MODIFIERS_PATH = "data/config/exiledSector/star_chart_modifiers.csv";
+    public static final String MODIFIERS_PATH = ExiledSector.configPath("star_chart_modifiers.csv");
     private static final Logger LOG = Logger.getLogger(StarChartItems.class);
 
     private StarChartItems() {

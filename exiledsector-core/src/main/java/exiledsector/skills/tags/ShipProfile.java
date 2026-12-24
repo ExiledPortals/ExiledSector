@@ -6,13 +6,13 @@ import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WithSourceMod;
+import exiledsector.SpecTraits;
 import exiledsector.compat.SecretsOfTheFrontierCompat;
 import exiledsector.skills.FittedShipProfile;
 import exiledsector.skills.ShipFacts;
@@ -84,21 +84,7 @@ public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, in
 
     private static int fighterBays(FleetMemberAPI member, ShipHullSpecAPI hullSpec) {
         int ownBays = member.getStats() != null ? member.getNumFlightDecks() : hullSpec.getFighterBays();
-        return member.isStation() ? ownBays + moduleFighterBays(member.getVariant()) : ownBays;
-    }
-
-    private static int moduleFighterBays(ShipVariantAPI variant) {
-        if (variant == null || variant.getModuleSlots() == null) {
-            return 0;
-        }
-        int moduleBays = 0;
-        for (String slotId : variant.getModuleSlots()) {
-            ShipVariantAPI moduleVariant = variant.getModuleVariant(slotId);
-            if (moduleVariant != null && moduleVariant.getHullSpec() != null) {
-                moduleBays += moduleVariant.getHullSpec().getFighterBays();
-            }
-        }
-        return moduleBays;
+        return member.isStation() ? ownBays + SpecTraits.moduleFighterBays(member.getVariant()) : ownBays;
     }
 
     private static Set<WeaponKind> fittedWeaponKinds(ShipVariantAPI variant) {
@@ -133,14 +119,9 @@ public record ShipProfile(HullSize hullSize, ShieldAPI.ShieldType shieldType, in
         }
         if (isBeam) {
             fittedKinds.add(WeaponKind.BEAM);
-            if (!isPointDefense(weaponSpec)) {
+            if (!SpecTraits.isPointDefense(weaponSpec)) {
                 fittedKinds.add(WeaponKind.OFFENSIVE_BEAM);
             }
         }
-    }
-
-    private static boolean isPointDefense(WeaponSpecAPI weaponSpec) {
-        Set<AIHints> aiHints = weaponSpec.getAIHints();
-        return aiHints != null && (aiHints.contains(AIHints.PD) || aiHints.contains(AIHints.PD_ONLY));
     }
 }

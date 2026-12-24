@@ -2,6 +2,7 @@ package exiledsector.items.unlocked;
 
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
+import exiledsector.ExiledSector;
 import exiledsector.data.RandomRounding;
 import exiledsector.data.WeightedPick;
 import exiledsector.items.ItemData;
@@ -177,7 +178,7 @@ public final class UnlockedItemDrops {
             cargo.removeStack(stack);
             return absorbedCount;
         }
-        LOG.warn("[ExiledSector] Leaving a DRM-unlocked " + catalogue.itemType().id() + " in cargo: it could not be added to storage (base " + baseId + ")");
+        LOG.warn(ExiledSector.LOG_PREFIX + "Leaving a DRM-unlocked " + catalogue.itemType().id() + " in cargo: it could not be added to storage (base " + baseId + ")");
         if (absorbedCount > 0) {
             stack.subtract(absorbedCount);
         }

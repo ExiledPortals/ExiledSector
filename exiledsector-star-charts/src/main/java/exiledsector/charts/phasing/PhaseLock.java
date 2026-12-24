@@ -10,7 +10,6 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI.SurveyLevel;
 import com.fs.starfarer.api.campaign.econ.MarketConditionAPI;
 import com.fs.starfarer.api.characters.MarketConditionSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import exiledsector.Seeds;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.ChartAnomalies;
@@ -99,7 +98,7 @@ public final class PhaseLock {
         StarSystemAPI system = planet.getStarSystem();
         String texture = planet.getSpec() == null ? null : planet.getSpec().getTexture();
         List<String> traits = ChartPlanetTraits.seededIn(system) ? ChartPlanetTraits.traitsOn(planet.getMarket())
-                : PhasedPlanetTraits.roll(run.tier(), regionId, run.anomalyIds(), Seeds.random(TRAIT_SEED_PREFIX + run.runId() + "|" + planet.getId()));
+                : PhasedPlanetTraits.roll(run.tier(), regionId, run.anomalyIds(), run.random(TRAIT_SEED_PREFIX, planet.getId()));
         return new PhasedPlanetRecord(run.runId(), planet.getId(), planet.getName(), planet.getTypeId(), planet.getRadius(), texture,
                 keptConditions(planet.getMarket()), system == null ? null : system.getBaseName(), regionId, run.anomalyIds(), run.tier(),
                 traits);

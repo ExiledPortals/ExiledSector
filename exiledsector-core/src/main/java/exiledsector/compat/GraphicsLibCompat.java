@@ -1,5 +1,6 @@
 package exiledsector.compat;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import org.apache.log4j.Logger;
 
@@ -89,7 +90,7 @@ public final class GraphicsLibCompat {
 
     public static void reportBroken(Throwable cause) {
         if (!bridgeBroken) {
-            LOG.warn("[ExiledSector] GraphicsLib lighting for Exiled Sector effects is off: the installed GraphicsLib didn't accept our calls.",
+            LOG.warn(ExiledSector.LOG_PREFIX + "GraphicsLib lighting for Exiled Sector effects is off: the installed GraphicsLib didn't accept our calls.",
                     cause);
         }
         bridgeBroken = true;

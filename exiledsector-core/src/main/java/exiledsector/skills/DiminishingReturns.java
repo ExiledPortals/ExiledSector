@@ -1,10 +1,10 @@
 package exiledsector.skills;
 
+import exiledsector.Easing;
 import exiledsector.ExiledSector;
 import exiledsector.ModSettings;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.skills.skilleffect.weapon.WeaponScope;
 
@@ -121,7 +121,7 @@ public final class DiminishingReturns {
         if (bonus <= 0f) {
             return 1f;
         }
-        return Fade.unit(bonusBudget(bonus, drawback, thresholdPercent, efficiency) / bonus);
+        return Easing.unit(bonusBudget(bonus, drawback, thresholdPercent, efficiency) / bonus);
     }
 
     private static float bonusBudget(float bonus, float drawback, float thresholdPercent, float efficiency) {
@@ -160,7 +160,7 @@ public final class DiminishingReturns {
             for (WeaponScope leafScope : WEAPON_LEAF_SCOPES) {
                 if (reaches(scope, leafScope)) {
                     float unassignedBonus = chainTotalFrom(bonusByScope, leafScope, depth(scope));
-                    ratio = Math.max(ratio, Fade.unit(budgetLeft.get(leafScope) / unassignedBonus));
+                    ratio = Math.max(ratio, Easing.unit(budgetLeft.get(leafScope) / unassignedBonus));
                 }
             }
             for (WeaponScope leafScope : WEAPON_LEAF_SCOPES) {

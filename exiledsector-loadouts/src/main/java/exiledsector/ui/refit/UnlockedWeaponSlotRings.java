@@ -10,6 +10,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
+import exiledsector.ExiledSector;
 import exiledsector.items.weapon.UnlockedWeapon;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
@@ -27,7 +28,7 @@ final class UnlockedWeaponSlotRings extends BaseCustomUIPanelPlugin {
     static final int RING_SEGMENTS = 32;
     private static final UnitCircle RING_CIRCLE = UnitCircle.of(RING_SEGMENTS);
     private static final InjectionGuard GUARD = new InjectionGuard(UnlockedWeaponSlotRings.class,
-            "[ExiledSector] The rarity rings around mounted DRM-unlocked weapons in the refit screen are off until the game restarts");
+            ExiledSector.LOG_PREFIX + "The rarity rings around mounted DRM-unlocked weapons in the refit screen are off until the game restarts");
 
     private final Object shipDisplay;
     private CustomPanelAPI ringPanel;

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
+import exiledsector.ExiledSector;
 import exiledsector.charts.layout.ChartLayoutGenerator;
 import exiledsector.charts.layout.ChartLayoutRequest;
 import exiledsector.charts.run.ChartRun;
@@ -78,7 +79,7 @@ public class ChartSoakScript implements EveryFrameScript {
         try {
             step(Global.getSector());
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] The Star Chart soak failed after " + systemsDone + " system(s)", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "The Star Chart soak failed after " + systemsDone + " system(s)", e);
             finish(Global.getSector(), "failed after " + systemsDone + " system(s): " + e);
         }
     }
@@ -176,7 +177,7 @@ public class ChartSoakScript implements EveryFrameScript {
                 : "CHANGED before vs after: " + String.join("; ", changes)
                 + " (fleets and intel can also change if the game ran unpaused during the soak).")
                 + "\nBefore: " + before.describe() + "\nAfter:  " + after.describe();
-        LOG.info("[ExiledSector] " + report);
+        LOG.info(ExiledSector.LOG_PREFIX + report);
         reporter.accept(report);
     }
 }

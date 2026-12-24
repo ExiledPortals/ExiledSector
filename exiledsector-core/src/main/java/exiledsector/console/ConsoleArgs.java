@@ -1,7 +1,5 @@
 package exiledsector.console;
 
-import exiledsector.i18n.I18n;
-import exiledsector.i18n.Translation;
 import org.lazywizard.console.Console;
 
 import java.util.List;
@@ -24,8 +22,7 @@ final class ConsoleArgs {
     }
 
     static String rangeProblem(String what, int min, int max) {
-        return I18n.forGameText(() -> Translation.msg("console.wholeNumberRange").arg("what", what).arg("min", Integer.toString(min))
-                .arg("max", Integer.toString(max)).text());
+        return what + " must be a whole number from " + min + " to " + max + ".";
     }
 
     static Integer count(String text, int defaultCount, int min, int max) {

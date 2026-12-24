@@ -1,6 +1,7 @@
 package exiledsector.ui;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
+
 
 public final class OverlayFade {
 
@@ -19,7 +20,7 @@ public final class OverlayFade {
     }
 
     public boolean advance(float amount, boolean holdOpen) {
-        openLevel = Fade.step(openLevel, !closing || holdOpen, amount / openSeconds);
+        openLevel = Easing.step(openLevel, !closing || holdOpen, amount / openSeconds);
         if (closing && openLevel <= 0f && !closed) {
             closed = true;
             return true;
@@ -48,6 +49,6 @@ public final class OverlayFade {
     }
 
     public float smoothLevel() {
-        return Fade.smooth(openLevel);
+        return Easing.smooth(openLevel);
     }
 }

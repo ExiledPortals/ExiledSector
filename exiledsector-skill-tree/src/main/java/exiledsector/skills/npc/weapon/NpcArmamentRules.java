@@ -4,12 +4,12 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 
@@ -106,18 +106,13 @@ public final class NpcArmamentRules {
 
     public static boolean isAntiShip(WeaponSpecAPI weapon) {
         NpcWeaponProfile profile = weapon == null ? null : NpcWeaponProfiles.of(weapon.getWeaponId());
-        return profile != null && !profile.missileLike() && !isPointDefense(weapon);
-    }
-
-    public static boolean isPointDefense(WeaponSpecAPI weapon) {
-        Set<AIHints> hints = weapon == null ? null : weapon.getAIHints();
-        return hints != null && (hints.contains(AIHints.PD) || hints.contains(AIHints.PD_ONLY));
+        return profile != null && !profile.missileLike() && !SpecTraits.isPointDefense(weapon);
     }
 
     public static Set<NpcWeaponAxis> mixAxesOf(WeaponSpecAPI weapon) {
         Set<NpcWeaponAxis> axes = EnumSet.noneOf(NpcWeaponAxis.class);
         NpcWeaponProfile profile = weapon == null ? null : NpcWeaponProfiles.of(weapon.getWeaponId());
-        if (profile == null || isPointDefense(weapon)) {
+        if (profile == null || SpecTraits.isPointDefense(weapon)) {
             return axes;
         }
         axes.addAll(NpcJobGap.strongAxesOf(profile));
@@ -155,7 +150,7 @@ public final class NpcArmamentRules {
         }
         Set<NpcWeaponAxis> axes = EnumSet.noneOf(NpcWeaponAxis.class);
         NpcWeaponProfile profile = weapon == null ? null : NpcWeaponProfiles.of(weapon.getWeaponId());
-        if (profile == null || profile.family() == null || isPointDefense(weapon)) {
+        if (profile == null || profile.family() == null || SpecTraits.isPointDefense(weapon)) {
             return axes;
         }
         Set<NpcWeaponAxis> strongAxes = NpcJobGap.strongAxesOf(profile);
@@ -172,7 +167,7 @@ public final class NpcArmamentRules {
         WeaponFacts facts = factsByWeapon.get(weapon);
         if (facts == null) {
             NpcWeaponFamily family = weapon == null ? null : NpcWeaponProfiles.familyOf(weapon.getWeaponId());
-            boolean offSlot = slotArmament != null && weapon != null && !isPointDefense(weapon) && !slotArmament.admits(family)
+            boolean offSlot = slotArmament != null && weapon != null && !SpecTraits.isPointDefense(weapon) && !slotArmament.admits(family)
                     && !slotArmament.weaponRules().wants(weapon);
             facts = new WeaponFacts(isAntiShip(weapon), weapon != null && focusFamilies.contains(family), offSlot, coveredAxesOf(weapon),
                     weapon == null ? 0f : NpcWeaponShare.mountWeight(weapon.getSize()), weapon == null ? 0f : range.of(weapon));

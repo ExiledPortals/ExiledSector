@@ -1,6 +1,7 @@
 package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.campaign.FactionAPI;
+import exiledsector.Easing;
 import exiledsector.charts.anomaly.skirmish.SkirmishContests;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
@@ -13,7 +14,6 @@ import exiledsector.charts.officer.turn.OfficerTurns;
 import exiledsector.charts.officer.turn.TurnResult;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.UiFonts;
@@ -308,7 +308,7 @@ final class OfficerBoard {
     }
 
     void advance(float amount, float mouseX, float mouseY) {
-        openLevel = Fade.step(openLevel, open, amount / OPEN_SECONDS);
+        openLevel = Easing.step(openLevel, open, amount / OPEN_SECONDS);
         if (!isShowing()) {
             return;
         }
@@ -397,7 +397,7 @@ final class OfficerBoard {
         if (mover.departs()) {
             return geometry.centreX(mover.from());
         }
-        return Fade.lerp(geometry.centreX(mover.from()), geometry.centreX(mover.to()), OfficerBoardShuffle.slideProgress(shuffleSeconds));
+        return Easing.lerp(geometry.centreX(mover.from()), geometry.centreX(mover.to()), OfficerBoardShuffle.slideProgress(shuffleSeconds));
     }
 
     private float centreY(OfficerBoardShuffle.Mover mover) {
@@ -407,7 +407,7 @@ final class OfficerBoard {
         if (mover.departs()) {
             return geometry.centreY(mover.from());
         }
-        return Fade.lerp(geometry.centreY(mover.from()), geometry.centreY(mover.to()), OfficerBoardShuffle.slideProgress(shuffleSeconds));
+        return Easing.lerp(geometry.centreY(mover.from()), geometry.centreY(mover.to()), OfficerBoardShuffle.slideProgress(shuffleSeconds));
     }
 
     private float moverAlpha(OfficerBoardShuffle.Mover mover) {
@@ -421,7 +421,7 @@ final class OfficerBoard {
     }
 
     void render(float alphaMult, float mouseX, float mouseY, Color accent) {
-        float alpha = Fade.smooth(openLevel) * alphaMult;
+        float alpha = Easing.smooth(openLevel) * alphaMult;
         if (alpha <= 0f || geometry == null) {
             return;
         }
@@ -452,7 +452,7 @@ final class OfficerBoard {
     }
 
     void renderChartCount(float right, float centreY, float alphaMult) {
-        float alpha = Fade.smooth(openLevel) * alphaMult;
+        float alpha = Easing.smooth(openLevel) * alphaMult;
         if (alpha > 0f) {
             chartCountLabel.setAlpha(alpha).draw(right - chartCountLabel.width(), centreY + chartCountLabel.height() / 2f);
         }

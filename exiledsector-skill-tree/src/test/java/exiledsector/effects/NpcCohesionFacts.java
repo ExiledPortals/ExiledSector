@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.SpecTraits;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -78,7 +79,7 @@ record NpcCohesionFacts(String jobId, List<Set<String>> chargedNodeTags, List<St
         }
         List<WeaponTags> weapons = new ArrayList<>();
         fitted.forEach(weapon -> weapons.add(weaponTagsOf(weapon)));
-        return new NpcCohesionFacts(jobId, chargedNodeTags, wasteReasons, loadout, fitted.stream().anyMatch(NpcArmamentRules::isPointDefense),
+        return new NpcCohesionFacts(jobId, chargedNodeTags, wasteReasons, loadout, fitted.stream().anyMatch(SpecTraits::isPointDefense),
                 rules.anchor(fitted), auraNeeds, weapons);
     }
 

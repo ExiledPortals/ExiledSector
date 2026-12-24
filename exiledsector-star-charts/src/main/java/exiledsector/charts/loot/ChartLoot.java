@@ -2,6 +2,7 @@ package exiledsector.charts.loot;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.procgen.DropGroupRow;
+import exiledsector.ExiledSector;
 import exiledsector.data.EnumKeys;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.LootShaper;
@@ -29,7 +30,7 @@ import java.util.function.Predicate;
 
 public final class ChartLoot {
 
-    static final String PATH = "data/config/exiledSector/chart_loot.csv";
+    static final String PATH = ExiledSector.configPath("chart_loot.csv");
     static final String ID_COLUMN = "id";
     static final String FLEET_SCOPE = "fleet";
     static final Set<String> COLONY_ITEM_GROUPS = Set.of("rare_tech", "rare_tech_low", "rare_tech_mothership", "nanoforge_always");

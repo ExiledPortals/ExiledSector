@@ -1,5 +1,6 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -16,13 +17,13 @@ import java.util.stream.Stream;
 
 public final class TreeFleetFactions {
 
-    static final String DATA_PATH = "data/config/exiledSector/tree_fleet_factions.csv";
+    static final String DATA_PATH = ExiledSector.configPath("tree_fleet_factions.csv");
     static final String STATION_HOME = SkillTags.AI_SUBSYSTEM_INTEGRATION;
     private static final String FACTION_COLUMN = "faction";
     private static final String VOLUME_COLUMN = "volume";
     private static final Logger LOG = Logger.getLogger(TreeFleetFactions.class);
     private static final CsvTable<Map<String, String>> VOLUME_BY_FACTION = new CsvTable<>(DATA_PATH, FACTION_COLUMN, LOG, Map.of(),
-            (csv, rows) -> parseTable(rows));
+            TreeFleetFactions::parseTable);
 
     private TreeFleetFactions() {
     }
@@ -31,12 +32,12 @@ public final class TreeFleetFactions {
         VOLUME_BY_FACTION.load();
     }
 
-    private static Map<String, String> parseTable(JSONArray rows) throws JSONException {
+    private static Map<String, String> parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, String> loaded = new HashMap<>();
         CsvRows.forEachIdRow(rows, FACTION_COLUMN, (faction, row) -> {
             String volume = ModCsv.text(row, VOLUME_COLUMN);
             if (!isHome(volume)) {
-                LOG.warn("Ignoring faction " + faction + " in " + DATA_PATH + ": '" + volume + "' is not a faction volume");
+                csv.skipRow(faction, "'" + volume + "' is not a faction volume");
                 return;
             }
             loaded.put(faction, volume);

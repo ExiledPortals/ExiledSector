@@ -1,6 +1,6 @@
 package exiledsector.ui.atlas;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.AtlasShipGroup;
 
@@ -26,7 +26,7 @@ final class ConvoyLooks {
     }
 
     static float smallVisibility(float zoom) {
-        return Fade.unit((zoom - HIDDEN_BELOW_ZOOM) / (SHOWN_FROM_ZOOM - HIDDEN_BELOW_ZOOM));
+        return Easing.unit((zoom - HIDDEN_BELOW_ZOOM) / (SHOWN_FROM_ZOOM - HIDDEN_BELOW_ZOOM));
     }
 
     static float largeVisibility(float zoom) {

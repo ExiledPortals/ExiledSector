@@ -2,12 +2,12 @@ package exiledsector.skills.npc.ship;
 
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.SpecTraits;
 import exiledsector.skills.tags.WeaponKind;
 
 import java.util.ArrayList;
@@ -96,7 +96,7 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
         for (String slotId : variant.getFittedWeaponSlots()) {
             WeaponSpecAPI weaponSpec = variant.getWeaponSpec(slotId);
             if (weaponSpec != null) {
-                weapons.add(new FittedWeapon(weaponSpec.getType(), weaponSpec.getSize(), weaponSpec.isBeam(), isPointDefense(weaponSpec),
+                weapons.add(new FittedWeapon(weaponSpec.getType(), weaponSpec.getSize(), weaponSpec.isBeam(), SpecTraits.isPointDefense(weaponSpec),
                         weaponSpec.getDamageType()));
             }
         }
@@ -210,10 +210,5 @@ public record NpcWeaponShare(Map<WeaponKind, Float> shareByKind, float pointDefe
             return LARGE_MOUNT_WEIGHT;
         }
         return size == WeaponSize.MEDIUM ? MEDIUM_MOUNT_WEIGHT : SMALL_MOUNT_WEIGHT;
-    }
-
-    private static boolean isPointDefense(WeaponSpecAPI weaponSpec) {
-        Set<AIHints> aiHints = weaponSpec.getAIHints();
-        return aiHints != null && (aiHints.contains(AIHints.PD) || aiHints.contains(AIHints.PD_ONLY));
     }
 }

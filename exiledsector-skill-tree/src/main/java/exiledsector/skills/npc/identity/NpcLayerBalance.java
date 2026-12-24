@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.identity;
 
+import exiledsector.SpecTraits;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
@@ -59,7 +60,7 @@ public final class NpcLayerBalance {
 
     private static boolean shielded(ShipHullSpecAPI hullSpec) {
         ShipHullSpecAPI.ShieldSpecAPI shieldSpec = hullSpec == null ? null : hullSpec.getShieldSpec();
-        return shieldSpec != null && (shieldSpec.getType() == ShieldType.FRONT || shieldSpec.getType() == ShieldType.OMNI)
+        return shieldSpec != null && SpecTraits.hasShields(shieldSpec.getType())
                 && shieldSpec.getFluxPerDamageAbsorbed() > 0f;
     }
 

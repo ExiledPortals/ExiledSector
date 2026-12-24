@@ -17,6 +17,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.hullmods.ConvertedHangar;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModSounds;
 import exiledsector.skills.skilleffect.DeploymentRecordPruner;
 import exiledsector.skills.skilleffect.TemporaryCombatSpawn;
@@ -63,7 +64,7 @@ final class CarrierLaunch {
                     throw error;
                 }
                 if (REPORTED_SETTLING_ERROR_TYPES.add(wingSpecId)) {
-                    LOG.warn("Wing " + wingSpecId + " threw while settling in after spawning; " + featureName + " launches it anyway", error);
+                    LOG.warn(ExiledSector.LOG_PREFIX + "Wing " + wingSpecId + " threw while settling in after spawning; " + featureName + " launches it anyway", error);
                 }
             });
         } finally {
@@ -87,7 +88,7 @@ final class CarrierLaunch {
         if (!spawned.isFighter()) {
             TemporaryCombatSpawn.dismiss(engine, fleetManager, spawned, wingMember);
             if (REPORTED_UNLAUNCHABLE_TYPES.add(wingSpecId)) {
-                LOG.warn("Wing " + wingSpecId + " spawned a " + spawned.getHullSize() + " instead of a fighter; " + featureName + " won't launch it");
+                LOG.warn(ExiledSector.LOG_PREFIX + "Wing " + wingSpecId + " spawned a " + spawned.getHullSize() + " instead of a fighter; " + featureName + " won't launch it");
             }
             return null;
         }

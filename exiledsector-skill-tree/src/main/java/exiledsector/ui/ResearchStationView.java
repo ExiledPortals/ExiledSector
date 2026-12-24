@@ -3,9 +3,9 @@ package exiledsector.ui;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.decoration.ResearchStationOrbit;
 import exiledsector.ui.util.ColorUtil;
@@ -148,7 +148,7 @@ final class ResearchStationView {
             flashLevel = 1f;
         }
         integrated = stationIntegrated;
-        holdProgress = stationIntegrated ? 0f : Fade.unit(stationHoldProgress);
+        holdProgress = stationIntegrated ? 0f : Easing.unit(stationHoldProgress);
     }
 
     boolean isSpiralling() {
@@ -174,10 +174,10 @@ final class ResearchStationView {
         }
         orbit.advance(amount);
         animationSeconds = (animationSeconds + amount) % ANIMATION_LOOP_SECONDS;
-        wakeLevel = Fade.step(wakeLevel, integrated, amount / WAKE_SECONDS);
+        wakeLevel = Easing.step(wakeLevel, integrated, amount / WAKE_SECONDS);
         flashLevel = Math.max(0f, flashLevel - amount / FLASH_SECONDS);
-        expansion = Fade.step(expansion, active && pickedSubsystem == null, amount / SPIRAL_SECONDS);
-        viewLevel = Fade.step(viewLevel, active, amount / VIEW_FADE_SECONDS);
+        expansion = Easing.step(expansion, active && pickedSubsystem == null, amount / SPIRAL_SECONDS);
+        viewLevel = Easing.step(viewLevel, active, amount / VIEW_FADE_SECONDS);
         updateLayer(pickedSubsystem);
     }
 
@@ -188,7 +188,7 @@ final class ResearchStationView {
     private void updateLayer(SkillNode pickedSubsystem) {
         float stationX = focusX();
         float stationY = focusY();
-        float shown = Fade.smooth(expansion);
+        float shown = Easing.smooth(expansion);
         float pickedPresence = pickedSubsystem == null ? 0f : 1f - shown;
         shiftX[0] = stationX - stationNode.getX();
         shiftY[0] = stationY - stationNode.getY();
@@ -208,7 +208,7 @@ final class ResearchStationView {
             alpha[slot] = picked ? 1f : shown;
             interactive[slot] = active && (picked ? expansion <= SETTLED : expansion >= 1f - SETTLED);
         }
-        layer.setSurroundings(1f - SURROUNDING_DIM * Fade.smooth(viewLevel), !active);
+        layer.setSurroundings(1f - SURROUNDING_DIM * Easing.smooth(viewLevel), !active);
     }
 
     static float holdFillBottom(float progress) {
@@ -274,7 +274,7 @@ final class ResearchStationView {
                     alphaMult * wakeLevel * (BREATH_BASE_ALPHA + BREATH_SWING_ALPHA * breath));
             float travel = (animationSeconds % PULSE_PERIOD_SECONDS) / PULSE_TRAVEL_SECONDS;
             if (travel < 1f) {
-                float reach = Fade.smooth(travel);
+                float reach = Easing.smooth(travel);
                 float pulseAlpha = alphaMult * wakeLevel * PULSE_ALPHA * (1f - travel);
                 float down = holdFillBottom(reach);
                 float up = holdFillTop(reach);

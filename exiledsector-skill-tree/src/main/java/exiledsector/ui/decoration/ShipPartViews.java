@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
+import exiledsector.ExiledSector;
 import exiledsector.VariantTags;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.persistence.ShipRecords;
@@ -64,7 +65,7 @@ public final class ShipPartViews {
             FleetMemberAPI shownMember = Global.getFactory().createFleetMember(FleetMemberType.SHIP, shownVariant);
             return VanillaShipView.of(shownMember, shownVariant, part.spriteWidth() / 2f - part.pivotX(), part.spriteHeight() / 2f - part.pivotY());
         } catch (RuntimeException e) {
-            LOG.warn("Could not build the ship view for " + partVariant.getHullVariantId(), e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not build the ship view for " + partVariant.getHullVariantId(), e);
             return null;
         }
     }

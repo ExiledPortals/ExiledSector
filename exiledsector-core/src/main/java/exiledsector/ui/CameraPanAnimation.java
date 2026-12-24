@@ -1,6 +1,7 @@
 package exiledsector.ui;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
+
 
 public final class CameraPanAnimation {
 
@@ -28,15 +29,15 @@ public final class CameraPanAnimation {
     }
 
     public float x() {
-        return Fade.lerp(startX, targetX, eased());
+        return Easing.lerp(startX, targetX, eased());
     }
 
     public float y() {
-        return Fade.lerp(startY, targetY, eased());
+        return Easing.lerp(startY, targetY, eased());
     }
 
     private float eased() {
         float t = panAnimationElapsed / DURATION_SECONDS;
-        return Fade.smooth(t);
+        return Easing.smooth(t);
     }
 }

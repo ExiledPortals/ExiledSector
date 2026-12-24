@@ -6,7 +6,8 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.loading.VariantSource;
+import exiledsector.ExiledSector;
+import exiledsector.OwnedVariants;
 import exiledsector.PlayerFleet;
 import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -238,7 +239,7 @@ public final class ShipTreeSync {
             changed |= DormantNodeWake.wake(member);
         }
         changed |= DoctrineRevertRelease.release(member);
-        ShipVariantAPI variant = member.getVariant().hasHullMod(SkillTreeHullMod.ID) ? member.getVariant() : ownedVariant(member);
+        ShipVariantAPI variant = member.getVariant().hasHullMod(SkillTreeHullMod.ID) ? member.getVariant() : OwnedVariants.of(member);
         if (ensureAppliesLast(variant)) {
             changed = true;
         }
@@ -300,13 +301,13 @@ public final class ShipTreeSync {
             List<String> trimmedNodeIds = new ArrayList<>(ShipTrees.trimFreeAllocationsToLevel(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
             trimmedNodeIds.addAll(ShipTrees.trimPaidNodes(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
             if (!trimmedNodeIds.isEmpty()) {
-                Logger.getLogger(ShipTreeSync.class).info("[ExiledSector] Trimmed the nodes " + trimmedNodeIds + " from captured ship "
+                Logger.getLogger(ShipTreeSync.class).info(ExiledSector.LOG_PREFIX + "Trimmed the nodes " + trimmedNodeIds + " from captured ship "
                         + member.getId() + ", leaving a tree as large as its level.");
             }
             ShipSkillDataManager.put(member.getId(), npcTree);
         }
 
-        clearNpcTree(ownedVariant(member));
+        clearNpcTree(OwnedVariants.of(member));
         return true;
     }
 
@@ -321,7 +322,7 @@ public final class ShipTreeSync {
             return;
         }
         NpcOfficers.forgetPersonality(member);
-        clearNpcTree(ownedVariant(member));
+        clearNpcTree(OwnedVariants.of(member));
         member.setStatUpdateNeeded(true);
     }
 
@@ -332,16 +333,5 @@ public final class ShipTreeSync {
             variant.removeMod(SkillTreeHullMod.ID);
         }
         SkillTreeHullMod.restoreVariantRewrites(variant);
-    }
-
-    static ShipVariantAPI ownedVariant(FleetMemberAPI member) {
-        ShipVariantAPI currentVariant = member.getVariant();
-        if (currentVariant.getSource() == VariantSource.REFIT) {
-            return currentVariant;
-        }
-        ShipVariantAPI refitCopy = currentVariant.clone();
-        refitCopy.setSource(VariantSource.REFIT);
-        member.setVariant(refitCopy, false, true);
-        return refitCopy;
     }
 }

@@ -1,5 +1,6 @@
 package exiledsector.compat;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
@@ -18,7 +19,7 @@ public final class AbsoluteMovementCompat extends BaseEveryFrameCombatPlugin {
     static final String MOVEMENT_PLUGIN_CLASS = "data.AbsoluteWASDCombatPlugin";
     static final ApiMember GET_PLUGINS = ApiMember.instanceMethod("com.fs.starfarer.api.combat.CombatEngineAPI", "getPlugins", "java.util.List");
     private static final OptionalApi ENGINE_PLUGINS = new OptionalApi(List.of(GET_PLUGINS), Logger.getLogger(AbsoluteMovementCompat.class),
-            Level.WARN, "[ExiledSector] Finding Absolute Movement's combat plugin failed, so it can steer the player ship while the AI flies it",
+            Level.WARN, ExiledSector.LOG_PREFIX + "Finding Absolute Movement's combat plugin failed, so it can steer the player ship while the AI flies it",
             OptionalApi.RuntimeFailure.DISABLE);
     private static final PrivateField<Object> ABSOLUTE_MODE = PrivateField.named(MOVEMENT_PLUGIN_CLASS, "absoluteMode", boolean.class,
             "Absolute Movement's mode switch is unreachable, so it can steer the player ship while the AI flies it");

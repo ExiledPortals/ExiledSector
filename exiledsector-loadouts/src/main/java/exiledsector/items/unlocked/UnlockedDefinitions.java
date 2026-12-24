@@ -1,5 +1,6 @@
 package exiledsector.items.unlocked;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.items.ItemDefinition;
@@ -66,7 +67,7 @@ public final class UnlockedDefinitions {
         try {
             register(ModCsv.rowsOrEmpty("id", shape.uniquesPath(), LOG));
         } catch (JSONException e) {
-            LOG.error("Failed to load " + shape.uniquesPath(), e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Failed to load " + shape.uniquesPath(), e);
         }
     }
 
@@ -80,7 +81,7 @@ public final class UnlockedDefinitions {
                 throw new IllegalArgumentException(definitionId + " has no " + shape.baseColumn());
             }
             if (!shape.baseInstalled().test(baseId)) {
-                LOG.info("[ExiledSector] " + shape.uniqueNoun() + " " + definitionId + " is not registered: its base " + baseId + " is not installed");
+                LOG.info(ExiledSector.LOG_PREFIX + shape.uniqueNoun() + " " + definitionId + " is not registered: its base " + baseId + " is not installed");
                 return;
             }
             if (uniqueBaseIds.containsKey(definitionId) || definitionId.equals(shape.commonId()) || definitionId.equals(shape.rareId())) {

@@ -1,5 +1,6 @@
 package exiledsector.charts.content;
 
+import exiledsector.ExiledSector;
 import exiledsector.compat.ChartModGates;
 import exiledsector.charts.table.BuiltInTable;
 import exiledsector.data.CsvRows;
@@ -20,7 +21,7 @@ import java.util.Set;
 
 public final class ChartPois {
 
-    public static final String PATH = "data/config/exiledSector/chart_poi.csv";
+    public static final String PATH = ExiledSector.configPath("chart_poi.csv");
     static final String ID_COLUMN = "id";
     static final Set<String> DERELICT_TYPES = Set.of("CIVILIAN", "SMALL", "MEDIUM", "LARGE");
     public static final List<String> KIND_NAMES = Arrays.stream(ChartPoi.Kind.values()).map(kind -> kind.name().toLowerCase(Locale.ROOT)).toList();
@@ -36,7 +37,7 @@ public final class ChartPois {
 
     public static void register(JSONArray rows) throws JSONException {
         POIS.register(rows);
-        LOG.info("[ExiledSector] Star Chart systems can place " + POIS.get().size() + " kinds of point of interest");
+        LOG.info(ExiledSector.LOG_PREFIX + "Star Chart systems can place " + POIS.get().size() + " kinds of point of interest");
     }
 
     private static List<ChartPoi> parseTable(CsvRows csv, JSONArray rows) throws JSONException {

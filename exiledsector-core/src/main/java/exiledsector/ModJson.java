@@ -25,7 +25,7 @@ public final class ModJson {
         try {
             return json(path, merged);
         } catch (IOException | JSONException | RuntimeException e) {
-            log.error("Failed to load " + path, e);
+            log.error(ExiledSector.LOG_PREFIX + "Failed to load " + path, e);
             return null;
         }
     }
@@ -34,7 +34,7 @@ public final class ModJson {
         try {
             handler.accept(json(path, merged));
         } catch (IOException | JSONException | RuntimeException e) {
-            log.error("Failed to load " + path, e);
+            log.error(ExiledSector.LOG_PREFIX + "Failed to load " + path, e);
         }
     }
 }

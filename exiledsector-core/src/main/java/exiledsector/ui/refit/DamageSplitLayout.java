@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-final class DamageSplitLayout {
+final class DamageSplitLayout implements TooltipDresser.Dressing {
 
     static final int LAYOUT_ATTEMPTS = 10;
     static final String GET_CONTENTS = "getContents";
@@ -59,8 +59,14 @@ final class DamageSplitLayout {
         return layout;
     }
 
-    Object tooltip() {
+    @Override
+    public Object tooltip() {
         return tooltip;
+    }
+
+    @Override
+    public void keepShown(Object screenPanel) throws Throwable {
+        keepApplied();
     }
 
     void keepApplied() throws Throwable {

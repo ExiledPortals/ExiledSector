@@ -6,6 +6,8 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.listeners.CurrentLocationChangedListener;
+import exiledsector.ExiledSector;
+import exiledsector.SectorMemory;
 import exiledsector.skills.unlock.GateTriggers;
 import exiledsector.skills.unlock.UnlockConditionType;
 import org.apache.log4j.Logger;
@@ -24,7 +26,7 @@ public final class LostSectorUnlocks {
         if (sector == null) {
             return false;
         }
-        if (CompatTarget.sectorFlag(sector, FROZEN_HEART_SYSTEM_VISITED_FLAG)) {
+        if (SectorMemory.flag(sector, FROZEN_HEART_SYSTEM_VISITED_FLAG)) {
             return true;
         }
         StarSystemAPI frost = frostSystem(sector);
@@ -32,8 +34,8 @@ public final class LostSectorUnlocks {
             return true;
         }
         if (frost.isEnteredByPlayer()) {
-            CompatTarget.raiseSectorFlag(sector, FROZEN_HEART_SYSTEM_VISITED_FLAG, LOG,
-                    "Unlocking the Enigma volume: the player has entered " + frost.getBaseName() + ", the Frozen Heart's system");
+            SectorMemory.raise(sector, FROZEN_HEART_SYSTEM_VISITED_FLAG);
+            LOG.info(ExiledSector.LOG_PREFIX + "Unlocking the Enigma volume: the player has entered " + frost.getBaseName() + ", the Frozen Heart's system.");
             return true;
         }
         return false;

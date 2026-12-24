@@ -1,5 +1,6 @@
 package exiledsector.items.starchart;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.Seeds;
 import exiledsector.data.CsvRows;
@@ -22,7 +23,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public final class StarChartImplicits {
 
-    public static final String DATA_PATH = "data/config/exiledSector/star_chart_implicits.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("star_chart_implicits.csv");
     static final String SYSTEM_TYPE_COLUMN = "system_type";
     private static final long IMPLICIT_SEED_SALT = 0x43484152544D50L;
     private static final Logger LOG = Logger.getLogger(StarChartImplicits.class);

@@ -1,5 +1,6 @@
 package exiledsector.ui.decoration;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -27,7 +28,7 @@ public final class FleetHulls {
     public static void preloadHullFiles() {
         long startNanos = System.nanoTime();
         int readCount = preloadHullFiles(Global.getSettings().getAllShipHullSpecs(), FleetHullVisuals::of);
-        LOG.info("Read hull files for " + readCount + " roaming hulls in " + (System.nanoTime() - startNanos) / 1_000_000L + " ms");
+        LOG.info(ExiledSector.LOG_PREFIX + "Read hull files for " + readCount + " roaming hulls in " + (System.nanoTime() - startNanos) / 1_000_000L + " ms");
     }
 
     static int preloadHullFiles(Collection<ShipHullSpecAPI> hullSpecs, Consumer<ShipHullSpecAPI> reader) {
@@ -40,7 +41,7 @@ public final class FleetHulls {
                 reader.accept(hullSpec);
                 readCount++;
             } catch (RuntimeException e) {
-                LOG.warn("Couldn't read the hull file of " + hullSpec.getHullId() + "; it is read when its fleet sprite first appears", e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Couldn't read the hull file of " + hullSpec.getHullId() + "; it is read when its fleet sprite first appears", e);
             }
         }
         return readCount;
@@ -89,7 +90,7 @@ public final class FleetHulls {
                     hulls.add(hullSpec);
                 }
             } catch (RuntimeException e) {
-                LOG.debug("Faction " + factionId + " knows hull " + hullId + " but it has no spec: " + e.getMessage());
+                LOG.debug(ExiledSector.LOG_PREFIX + "Faction " + factionId + " knows hull " + hullId + " but it has no spec: " + e.getMessage());
             }
         }
         hulls.sort(Comparator.comparing(ShipHullSpecAPI::getHullId));

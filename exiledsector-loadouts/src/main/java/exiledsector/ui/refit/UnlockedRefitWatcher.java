@@ -4,10 +4,10 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
+import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.items.ItemStore;
 import exiledsector.items.unlocked.UnlockedItemCustody;
@@ -18,7 +18,7 @@ import java.util.List;
 public final class UnlockedRefitWatcher implements EveryFrameScript {
 
     static final InjectionGuard GUARD = new InjectionGuard(UnlockedRefitWatcher.class,
-            "[ExiledSector] The refit pickers' DRM-unlocked lists are off until the game restarts; mounted unlocked weapons and LPCs keep working");
+            ExiledSector.LOG_PREFIX + "The refit pickers' DRM-unlocked lists are off until the game restarts; mounted unlocked weapons and LPCs keep working");
     static final float SHIP_DISPLAY_CHECK_SECONDS = 1f;
     private static final List<PickerKind<?>> PICKER_KINDS = List.of(WeaponPickerKind.INSTANCE, FighterPickerKind.INSTANCE);
 
@@ -49,7 +49,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     @Override
     public void advance(float amount) {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
-        boolean refitShowing = campaignUI != null && campaignUI.getCurrentCoreTab() == CoreUITabId.REFIT;
+        boolean refitShowing = RefitScreen.showing(campaignUI);
         if (!refitShowing) {
             if (inRefit) {
                 leaveRefit();
@@ -80,9 +80,7 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         inRefit = true;
         UnlockedPickerMode.forget();
         try {
-            Object coreUi = UiReflection.coreUI(campaignUI);
-            Object subDialogParent = UiReflection.call(coreUi, "getDialogParentForSubDialog");
-            dialogParent = subDialogParent != null ? subDialogParent : coreUi;
+            dialogParent = RefitScreen.dialogParent(campaignUI);
         } catch (Throwable e) {
             GUARD.disable(e);
         }

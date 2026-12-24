@@ -1,5 +1,6 @@
 package exiledsector.items.custody;
 
+import exiledsector.ExiledSector;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
 import exiledsector.items.NodeSocketable;
@@ -38,7 +39,7 @@ public final class SocketLimits {
     public static List<Item> unsocketExtras(Map<String, ShipSkillData> shipDataById, ItemStore store) {
         List<Item> unsocketedItems = SocketPeers.unsocketPastLimits(shipDataById, store, SocketLimits::limitsOf);
         if (!unsocketedItems.isEmpty()) {
-            LOG.info("[ExiledSector] Returned " + unsocketedItems.size() + " socketed items to storage that went past a per-ship limit: "
+            LOG.info(ExiledSector.LOG_PREFIX + "Returned " + unsocketedItems.size() + " socketed items to storage that went past a per-ship limit: "
                     + unsocketedItems.stream().map(Item::definitionId).toList());
         }
         return unsocketedItems;

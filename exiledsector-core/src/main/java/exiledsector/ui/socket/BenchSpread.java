@@ -1,6 +1,7 @@
 package exiledsector.ui.socket;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
+
 
 record BenchSpread(float artWidth, float socketX, float columnLeft, float controlsLeft, float trayLeft, float trayWidth, float artShift) {
 
@@ -85,8 +86,8 @@ record BenchSpread(float artWidth, float socketX, float columnLeft, float contro
         if (share >= 1f) {
             return target;
         }
-        return new BenchSpread(Fade.lerp(artWidth, target.artWidth, share), Fade.lerp(socketX, target.socketX, share),
-                Fade.lerp(columnLeft, target.columnLeft, share), Fade.lerp(controlsLeft, target.controlsLeft, share),
-                Fade.lerp(trayLeft, target.trayLeft, share), Fade.lerp(trayWidth, target.trayWidth, share), Fade.lerp(artShift, target.artShift, share));
+        return new BenchSpread(Easing.lerp(artWidth, target.artWidth, share), Easing.lerp(socketX, target.socketX, share),
+                Easing.lerp(columnLeft, target.columnLeft, share), Easing.lerp(controlsLeft, target.controlsLeft, share),
+                Easing.lerp(trayLeft, target.trayLeft, share), Easing.lerp(trayWidth, target.trayWidth, share), Easing.lerp(artShift, target.artShift, share));
     }
 }

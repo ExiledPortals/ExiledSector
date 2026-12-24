@@ -1,5 +1,6 @@
 package exiledsector.persistence;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import org.apache.log4j.Logger;
 
@@ -20,7 +21,7 @@ public final class OneTimeLoadPass {
         try {
             pass.run();
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] One-time load pass " + passName + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "One-time load pass " + passName + " failed", e);
         }
         persistentData.put(doneKey, Boolean.TRUE);
     }

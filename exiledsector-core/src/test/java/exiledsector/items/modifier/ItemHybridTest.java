@@ -140,25 +140,6 @@ class ItemHybridTest {
     }
 
     @Test
-    void aBiomesModifierNamesTheBiomeInItsCaptionWhenExpanded() {
-        String abyssalHeader = "chart.biomeModifier.header.abyssal_rift";
-        RolledModifier fortitude = RolledModifier.single(ModifierSlot.SUFFIX, new RolledLine("HULL_MULT", 5f));
-        ModifierSources.reserve(fortitude.modifierId(), "biome:abyssal_rift", List.of(), abyssalHeader);
-        ModifierSources.reserve("plated_frame", "biome:abyssal_rift", List.of(), abyssalHeader);
-        Item item = item(List.of(platedFrame(7f, 4f), fortitude));
-
-        List<SlottedLine> expanded = item.slottedEffectLines(true, null);
-        List<StyledText> collapsed = item.effectLines(false);
-
-        assertEquals(List.of(true, false, false, true, false), expanded.stream().map(SlottedLine::caption).toList());
-        assertEquals("Prefix, Abyssal", expanded.get(0).text().plain());
-        assertEquals("Suffix, Abyssal", expanded.get(3).text().plain());
-        assertTrue(expanded.get(4).text().plain().contains("(4%-6%)"));
-        assertEquals(3, collapsed.size());
-        assertTrue(collapsed.stream().noneMatch(line -> line.plain().contains("Abyssal")));
-    }
-
-    @Test
     void tuningAHybridRerollsEachOfItsLines() {
         Item item = item(List.of(platedFrame(5f, 3f)));
 

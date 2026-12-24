@@ -27,11 +27,8 @@ public final class ModifierSources {
         if (modifierId == null || ownerId == null || parts == null) {
             throw new IllegalArgumentException("a reserved modifier needs a modifier id, an owner and its parts");
         }
-        Map<String, Source> previous;
-        Map<String, Source> updated;
-        do {
-            previous = SOURCES_BY_MODIFIER.get();
-            Source earlier = previous.get(modifierId);
+        SOURCES_BY_MODIFIER.updateAndGet(current -> {
+            Source earlier = current.get(modifierId);
             if (earlier != null && !earlier.ownerId().equals(ownerId)) {
                 throw new IllegalArgumentException(modifierId + " is already reserved by " + earlier.ownerId());
             }
@@ -40,25 +37,19 @@ public final class ModifierSources {
                 joinedParts.addAll(earlier.parts());
             }
             joinedParts.addAll(parts);
-            Map<String, Source> reserved = new LinkedHashMap<>(previous);
+            Map<String, Source> reserved = new LinkedHashMap<>(current);
             String joinedHeaderKey = headerKey != null || earlier == null ? headerKey : earlier.headerKey();
             reserved.put(modifierId, new Source(ownerId, Collections.unmodifiableSet(joinedParts), joinedHeaderKey));
-            updated = Collections.unmodifiableMap(reserved);
-        } while (!SOURCES_BY_MODIFIER.compareAndSet(previous, updated));
+            return Collections.unmodifiableMap(reserved);
+        });
     }
 
     public static void release(String ownerId) {
-        Map<String, Source> previous;
-        Map<String, Source> updated;
-        do {
-            previous = SOURCES_BY_MODIFIER.get();
-            Map<String, Source> remaining = new LinkedHashMap<>(previous);
+        SOURCES_BY_MODIFIER.updateAndGet(current -> {
+            Map<String, Source> remaining = new LinkedHashMap<>(current);
             remaining.values().removeIf(source -> source.ownerId().equals(ownerId));
-            if (remaining.size() == previous.size()) {
-                return;
-            }
-            updated = Collections.unmodifiableMap(remaining);
-        } while (!SOURCES_BY_MODIFIER.compareAndSet(previous, updated));
+            return remaining.size() == current.size() ? current : Collections.unmodifiableMap(remaining);
+        });
     }
 
     public static boolean isReserved(String modifierId) {

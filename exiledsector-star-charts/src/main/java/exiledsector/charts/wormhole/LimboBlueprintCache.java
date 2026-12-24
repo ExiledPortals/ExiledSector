@@ -11,8 +11,9 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.BaseSalvageSpecial;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
+import exiledsector.JanusDevice;
 import exiledsector.i18n.Translation;
-import exiledsector.items.anchor.JanusDevice;
 import exiledsector.items.crafting.material.MaterialItems;
 import exiledsector.items.starchart.WormholeTechItems;
 import exiledsector.ui.CampaignMessages;
@@ -40,7 +41,7 @@ public final class LimboBlueprintCache {
                 sector.addTransientScript(new Watch());
             }
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Placing the Wormhole Tech Blueprint failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Placing the Wormhole Tech Blueprint failed", e);
         }
     }
 
@@ -114,7 +115,7 @@ public final class LimboBlueprintCache {
                 done = settle(sector) != Outcome.WAITING;
             } catch (RuntimeException e) {
                 done = true;
-                LOG.error("[ExiledSector] Granting the Wormhole Tech Blueprint failed", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Granting the Wormhole Tech Blueprint failed", e);
             }
         }
     }

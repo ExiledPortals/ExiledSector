@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import exiledsector.ExiledSector;
 import exiledsector.skills.decoration.Decorations;
 import exiledsector.skills.layout.ConnectorCurve;
 import exiledsector.skills.loader.SkillTreeLoader;
@@ -54,7 +55,7 @@ public class SkillTree {
         loadedCompletely = declaredTree.declaredNodeCount > 0 && DECLARED_NODES.size() == declaredTree.declaredNodeCount
                 && TYPES.size() == loadedTypes.declaredTypeCount();
         for (String issue : WormholePairValidator.findIssues(DECLARED_NODES.values())) {
-            Logger.getLogger(SkillTree.class).error(issue);
+            Logger.getLogger(SkillTree.class).error(ExiledSector.LOG_PREFIX + issue);
         }
         activate();
     }
@@ -135,7 +136,7 @@ public class SkillTree {
 
     public static void register(SkillNode node) {
         if (NODES.containsKey(node.getId())) {
-            Logger.getLogger(SkillTree.class).error("Duplicate skill node id \"" + node.getId() + "\" - the earlier definition was overwritten.");
+            Logger.getLogger(SkillTree.class).error(ExiledSector.LOG_PREFIX + "Duplicate skill node id \"" + node.getId() + "\" - the earlier definition was overwritten.");
         }
         NODES.put(node.getId(), node);
         topology = null;
@@ -160,7 +161,7 @@ public class SkillTree {
 
     public static void registerType(SkillType type) {
         if (TYPES.containsKey(type.getId())) {
-            Logger.getLogger(SkillTree.class).error("Duplicate skill type id \"" + type.getId() + "\" - the earlier definition was overwritten.");
+            Logger.getLogger(SkillTree.class).error(ExiledSector.LOG_PREFIX + "Duplicate skill type id \"" + type.getId() + "\" - the earlier definition was overwritten.");
         }
         TYPES.put(type.getId(), type);
     }

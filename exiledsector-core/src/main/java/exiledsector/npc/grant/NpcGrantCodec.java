@@ -1,5 +1,6 @@
 package exiledsector.npc.grant;
 
+import exiledsector.ExiledSector;
 import exiledsector.skills.skilleffect.SkillEffect;
 import org.apache.log4j.Logger;
 
@@ -97,7 +98,7 @@ final class NpcGrantCodec {
             }
         }
         if (origin == null) {
-            LOG.warn("[ExiledSector] Skipping NPC grants without an origin: " + encodedSet);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Skipping NPC grants without an origin: " + encodedSet);
             return null;
         }
         Map<String, NpcShipGrants> builtByMemberId = new LinkedHashMap<>();
@@ -143,7 +144,7 @@ final class NpcGrantCodec {
 
     private static void skip(String entry) {
         if (!entry.isEmpty()) {
-            LOG.warn("[ExiledSector] Skipping the unreadable NPC grant " + entry);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Skipping the unreadable NPC grant " + entry);
         }
     }
 }

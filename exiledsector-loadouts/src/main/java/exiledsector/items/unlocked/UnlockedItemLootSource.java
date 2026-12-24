@@ -3,6 +3,7 @@ package exiledsector.items.unlocked;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemUnlock;
@@ -58,7 +59,7 @@ public final class UnlockedItemLootSource implements LootSource {
             UnlockedUniqueDrops.record(drops);
             return drops.isEmpty() ? Loot.NONE : new Loot(drops, List.of(), Map.of());
         } catch (RuntimeException e) {
-            LOG.error("[ExiledSector] Rolling DRM-unlocked item drops failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling DRM-unlocked item drops failed", e);
             return Loot.NONE;
         }
     }

@@ -1,11 +1,11 @@
 package exiledsector.ui;
 
 import com.fs.starfarer.api.ui.PositionAPI;
+import exiledsector.Easing;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.decoration.TreeFactionColours;
 import exiledsector.ui.hyperspace.HyperspaceAnchor;
@@ -69,10 +69,10 @@ final class VolumeCompass {
         }
         held = wanted;
         if (held) {
-            growth = Fade.step(growth, true, amount / GROW_SECONDS);
+            growth = Easing.step(growth, true, amount / GROW_SECONDS);
             visibility = 1f;
         } else {
-            visibility = Fade.step(visibility, false, amount / FADE_OUT_SECONDS);
+            visibility = Easing.step(visibility, false, amount / FADE_OUT_SECONDS);
         }
         if (held) {
             pointers = VolumeCompassLayout.place(headings(viewport), ScreenRect.of(canvasPosition), ICON_RADIUS, ICON_GAP, blocker);
@@ -139,7 +139,7 @@ final class VolumeCompass {
     }
 
     static float pop(float progress) {
-        float remaining = Fade.unit(progress) - 1f;
+        float remaining = Easing.unit(progress) - 1f;
         return 1f + (POP_OVERSHOOT + 1f) * remaining * remaining * remaining + POP_OVERSHOOT * remaining * remaining;
     }
 

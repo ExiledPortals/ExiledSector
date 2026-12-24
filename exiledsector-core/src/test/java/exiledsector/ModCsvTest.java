@@ -60,7 +60,7 @@ class ModCsvTest {
             throw new JSONException("bad row");
         });
 
-        verify(log).error(eq("Failed to load " + PATH), any(JSONException.class));
+        verify(log).error(eq(ExiledSector.LOG_PREFIX + "Failed to load " + PATH), any(JSONException.class));
     }
 
     @Test
@@ -74,7 +74,7 @@ class ModCsvTest {
         });
         assertEquals(0, ModCsv.rowsOrEmpty("id", PATH, log).length());
 
-        verify(log, times(2)).error("Failed to load " + PATH, malformed);
+        verify(log, times(2)).error(ExiledSector.LOG_PREFIX + "Failed to load " + PATH, malformed);
     }
 
     @Test

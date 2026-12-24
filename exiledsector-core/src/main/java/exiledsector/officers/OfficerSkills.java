@@ -1,5 +1,6 @@
 package exiledsector.officers;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -21,7 +22,7 @@ import java.util.Map;
 
 public final class OfficerSkills {
 
-    public static final String DATA_PATH = "data/config/exiledSector/officer_skills.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("officer_skills.csv");
     private static final String EFFECT_SEPARATOR = ":";
     private static final Logger LOG = Logger.getLogger(OfficerSkills.class);
     private static final CsvTable<Map<String, OfficerSkill>> SKILLS = new CsvTable<>(DATA_PATH, "id", LOG, Map.of(), OfficerSkills::parse);

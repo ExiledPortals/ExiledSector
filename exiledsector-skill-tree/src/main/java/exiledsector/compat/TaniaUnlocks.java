@@ -1,5 +1,6 @@
 package exiledsector.compat;
 
+import exiledsector.SectorMemory;
 import com.fs.starfarer.api.campaign.SectorAPI;
 
 public final class TaniaUnlocks {
@@ -12,14 +13,14 @@ public final class TaniaUnlocks {
     }
 
     public static boolean isBloodTrailDefeated(SectorAPI sector) {
-        return CompatTarget.sectorFlag(sector, BLOOD_TRAIL_DEFEATED_FLAG);
+        return SectorMemory.flag(sector, BLOOD_TRAIL_DEFEATED_FLAG);
     }
 
     public static boolean isFrostFireDefeated(SectorAPI sector) {
-        return CompatTarget.sectorFlag(sector, FROST_FIRE_DEFEATED_FLAG);
+        return SectorMemory.flag(sector, FROST_FIRE_DEFEATED_FLAG);
     }
 
     public static boolean isLastStriveCompleted(SectorAPI sector) {
-        return CompatTarget.sectorFlag(sector, LAST_STRIVE_COMPLETED_FLAG);
+        return SectorMemory.flag(sector, LAST_STRIVE_COMPLETED_FLAG);
     }
 }

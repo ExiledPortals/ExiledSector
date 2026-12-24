@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.plan;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -15,7 +16,7 @@ import java.util.Map;
 
 public final class NpcBuildPlans {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_build_plans.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_build_plans.csv");
     public static final String PLAN_COLUMN = "plan";
     static final String SLOT_COLUMN = "slot";
     static final String SHARE_COLUMN = "share";

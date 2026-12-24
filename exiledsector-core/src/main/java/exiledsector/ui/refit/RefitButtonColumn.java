@@ -10,6 +10,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.compat.ExoticaCompat;
 import exiledsector.domain.DomainContributions;
 import exiledsector.i18n.Translation;
@@ -42,7 +43,7 @@ public final class RefitButtonColumn {
             .toList());
 
     private static final InjectionGuard GUARD = new InjectionGuard(RefitButtonColumn.class,
-            "[ExiledSector] Could not add the buttons under the hull mods in the refit screen; they stay off until the game restarts");
+            ExiledSector.LOG_PREFIX + "Could not add the buttons under the hull mods in the refit screen; they stay off until the game restarts");
 
     private RefitButtonColumn() {
     }

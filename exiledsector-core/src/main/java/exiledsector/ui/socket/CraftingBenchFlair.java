@@ -1,6 +1,6 @@
 package exiledsector.ui.socket;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.cargo.AnimatedItemIcons;
 import exiledsector.ui.cargo.CargoIconFx;
@@ -36,7 +36,7 @@ final class CraftingBenchFlair {
     void advance(float amount, boolean loaded) {
         elapsedSeconds += amount;
         float step = amount / LOAD_SECONDS;
-        loadProgress = Fade.step(loadProgress, loaded, step);
+        loadProgress = Easing.step(loadProgress, loaded, step);
         flashProgress = Math.max(0f, flashProgress - amount / FLASH_SECONDS);
     }
 
@@ -60,8 +60,8 @@ final class CraftingBenchFlair {
 
     private void renderLayers(GlScope scope, float cx, float cy, float radius, Color accent, Color subjectColor, String iconPath,
                               CargoIconLook iconLook, float alpha) {
-        float easedLoad = Fade.easeOut(loadProgress);
-        float pulse = Fade.pulse(elapsedSeconds * 2.2f);
+        float easedLoad = Easing.easeOut(loadProgress);
+        float pulse = Easing.pulse(elapsedSeconds * 2.2f);
         float half = HoloSocketFrame.socketHalf(radius);
         Color coreColor = subjectColor == null ? accent : subjectColor;
 

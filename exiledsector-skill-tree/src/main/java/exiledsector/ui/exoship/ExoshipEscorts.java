@@ -2,8 +2,8 @@ package exiledsector.ui.exoship;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.Easing;
 import exiledsector.skills.HullSizeTable;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.ui.TreeViewport;
@@ -119,10 +119,10 @@ final class ExoshipEscorts {
                             float amount) {
         if (launched) {
             boolean released = secondsSinceOrder >= DEPART_GAP_SECONDS * escortIndex;
-            return released ? Fade.step(escortLevel, true, amount / departSeconds) : escortLevel;
+            return released ? Easing.step(escortLevel, true, amount / departSeconds) : escortLevel;
         }
         boolean recalled = secondsSinceOrder >= RECALL_GAP_SECONDS * (MAX_ESCORTS - 1 - escortIndex);
-        return recalled ? Fade.step(escortLevel, false, amount / RECALL_TRAVEL_SECONDS) : escortLevel;
+        return recalled ? Easing.step(escortLevel, false, amount / RECALL_TRAVEL_SECONDS) : escortLevel;
     }
 
     float escortLevel(int escortIndex) {
@@ -135,7 +135,7 @@ final class ExoshipEscorts {
         if (escortLevel >= 1f) {
             return orbit;
         }
-        float eased = Fade.smooth(escortLevel);
+        float eased = Easing.smooth(escortLevel);
         float offsetX = orbit.treeX() - centerX;
         float offsetY = orbit.treeY() - centerY;
         double outwardRad = Math.atan2(offsetY, offsetX);
@@ -174,7 +174,7 @@ final class ExoshipEscorts {
             if (pose.inFront() != inFront) {
                 continue;
             }
-            float scale = HANGAR_SCALE + (1f - HANGAR_SCALE) * Fade.smooth(escortLevel);
+            float scale = HANGAR_SCALE + (1f - HANGAR_SCALE) * Easing.smooth(escortLevel);
             float length = escort.lengthShare() * shipLength * zoom * scale;
             float width = length * escort.width() / escort.height();
             float screenX = viewport.screenX(pose.treeX());

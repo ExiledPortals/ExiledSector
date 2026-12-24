@@ -7,8 +7,8 @@ import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Easing;
 import exiledsector.compat.CombatGlow;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -49,7 +49,7 @@ final class RepairDroneRenderer extends BaseCombatLayeredRenderingPlugin {
         }
 
         private boolean fadedAway(float amount) {
-            presence = Fade.step(presence, false, amount / ORPHAN_FADE_SECONDS);
+            presence = Easing.step(presence, false, amount / ORPHAN_FADE_SECONDS);
             return presence <= 0f;
         }
     }

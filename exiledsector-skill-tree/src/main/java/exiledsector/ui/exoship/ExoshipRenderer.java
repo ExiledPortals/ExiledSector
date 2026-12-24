@@ -3,7 +3,7 @@ package exiledsector.ui.exoship;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.HullEngines;
@@ -240,7 +240,7 @@ public final class ExoshipRenderer {
     }
 
     static Color trailColor(float progress) {
-        int step = Math.round(Fade.unit(progress) * TRAIL_COLOR_STEPS);
+        int step = Math.round(Easing.unit(progress) * TRAIL_COLOR_STEPS);
         return TRAIL_COLORS[step];
     }
 

@@ -4,8 +4,8 @@ import com.fs.starfarer.api.Global;
 import exiledsector.charts.StarCharts;
 import exiledsector.i18n.StyledText;
 import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
 import exiledsector.items.starchart.StarChart;
+import exiledsector.items.starchart.StarChartStore;
 import org.lazywizard.console.Console;
 
 import java.util.List;
@@ -16,7 +16,7 @@ public class ChartListCommand extends CampaignCommand {
     @Override
     protected CommandResult runInCampaign(String args) {
         int absorbed = StarCharts.absorbCharts(Global.getSector());
-        List<Item> charts = ItemStore.ownedStarCharts();
+        List<Item> charts = StarChartStore.owned();
         StringBuilder listing = new StringBuilder();
         if (absorbed > 0) {
             listing.append("Moved ").append(absorbed).append(" Star Chart(s) from your cargo into Star Chart storage.\n");

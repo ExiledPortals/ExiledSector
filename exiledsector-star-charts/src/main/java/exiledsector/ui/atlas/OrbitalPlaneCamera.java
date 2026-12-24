@@ -1,6 +1,6 @@
 package exiledsector.ui.atlas;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.belt.PlaneProjection;
 
 final class OrbitalPlaneCamera implements PlaneProjection {
@@ -18,7 +18,7 @@ final class OrbitalPlaneCamera implements PlaneProjection {
     private float depthPerPlaneUnit;
 
     void aim(float centreX, float centreY, float reach, float tiltLevel) {
-        double tilt = Math.toRadians(MAX_TILT_DEGREES * Fade.unit(tiltLevel));
+        double tilt = Math.toRadians(MAX_TILT_DEGREES * Easing.unit(tiltLevel));
         float sinTilt = (float) Math.sin(tilt);
         float cameraDistance = CAMERA_DISTANCE_REACHES;
         float foreshortenedDistance = cameraDistance * cameraDistance - sinTilt * sinTilt;

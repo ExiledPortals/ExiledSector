@@ -2,11 +2,11 @@ package exiledsector.ui.refit;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
@@ -31,7 +31,7 @@ public final class RefitShipDisplay {
                 rebuildSlots(refitPanelOf(refitTab), member, variant);
             }
         } catch (Throwable e) {
-            FAILURES.report("[ExiledSector] Couldn't rebuild the refit screen's weapon slots; they update once the ship is reselected", e);
+            FAILURES.report(ExiledSector.LOG_PREFIX + "Couldn't rebuild the refit screen's weapon slots; they update once the ship is reselected", e);
         }
     }
 
@@ -53,7 +53,7 @@ public final class RefitShipDisplay {
     public static Object currentRefitTab() throws Throwable {
         SectorAPI sector = Global.getSector();
         CampaignUIAPI campaignUI = sector == null ? null : sector.getCampaignUI();
-        if (campaignUI == null || campaignUI.getCurrentCoreTab() != CoreUITabId.REFIT) {
+        if (!RefitScreen.showing(campaignUI)) {
             return null;
         }
         return UiReflection.call(UiReflection.coreUI(campaignUI), "getCurrentTab");
@@ -71,7 +71,7 @@ public final class RefitShipDisplay {
             Object shipDisplay = currentShipDisplay();
             return shipDisplay != null && UiReflection.call(shipDisplay, "getShip") instanceof ShipAPI displayedShip ? displayedShip : null;
         } catch (Throwable e) {
-            FAILURES.report("shownShip", "[ExiledSector] Couldn't read the refit screen's ship; tooltips show numbers for a ship without bonuses", e);
+            FAILURES.report("shownShip", ExiledSector.LOG_PREFIX + "Couldn't read the refit screen's ship; tooltips show numbers for a ship without bonuses", e);
             return null;
         }
     }
@@ -83,7 +83,7 @@ public final class RefitShipDisplay {
             Object refitTab = currentRefitTab();
             return refitTab != null && UiReflection.call(refitPanelOf(refitTab), GET_MEMBER) instanceof FleetMemberAPI refitMember ? refitMember : null;
         } catch (Throwable e) {
-            FAILURES.report("shownMember", "[ExiledSector] Couldn't read the refit screen's ship; weapon previews show it without its skill tree", e);
+            FAILURES.report("shownMember", ExiledSector.LOG_PREFIX + "Couldn't read the refit screen's ship; weapon previews show it without its skill tree", e);
             return null;
         }
     }

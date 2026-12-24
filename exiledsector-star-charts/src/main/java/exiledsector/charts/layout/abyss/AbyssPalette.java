@@ -1,12 +1,12 @@
 package exiledsector.charts.layout.abyss;
 
-import exiledsector.skills.skilleffect.render.Fade;
 
+import exiledsector.Easing;
 import java.awt.Color;
 
 public record AbyssPalette(Color colour, Color darkColour, float vignette) {
 
     public AbyssPalette {
-        vignette = Fade.unit(vignette);
+        vignette = Easing.unit(vignette);
     }
 }

@@ -1,6 +1,7 @@
 package exiledsector.charts.anomaly.excavation;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ui.refit.UiReflection;
 import org.apache.log4j.Logger;
 
@@ -25,7 +26,7 @@ final class ShaftDeploymentScreen {
             return holdBack(UiReflection.currentAppState(), maxShipSize);
         } catch (Throwable error) {
             unreachable = true;
-            LOG.warn("[ExiledSector] Could not reach the deployment screen, so cruisers and capitals may be offered for this shaft fight", error);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not reach the deployment screen, so cruisers and capitals may be offered for this shaft fight", error);
             return 0;
         }
     }

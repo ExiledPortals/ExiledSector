@@ -1,13 +1,13 @@
 package exiledsector.ui.infestation;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.infestation.InfestedGeometry.InfestedNode;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.Easing.lerp;
 import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ShroudEyes {
@@ -50,7 +50,7 @@ final class ShroudEyes {
     static float openness(float cycleShare) {
         float opening = (cycleShare - OPENING_START) / OPENING_SHARE;
         float closing = (CLOSING_END - cycleShare) / CLOSING_SHARE;
-        return Fade.unit(Math.min(opening, closing));
+        return Easing.unit(Math.min(opening, closing));
     }
 
     void emitSockets(PuffSink sink, float atSeconds) {
@@ -85,7 +85,7 @@ final class ShroudEyes {
     }
 
     private static float opennessAt(Eye eye, float atSeconds) {
-        return openness(Fade.cycle(atSeconds / eye.cycleSeconds() + eye.cycleOffset(), 1f));
+        return openness(Easing.cycle(atSeconds / eye.cycleSeconds() + eye.cycleOffset(), 1f));
     }
 
     private static float angleAt(Eye eye, float atSeconds) {

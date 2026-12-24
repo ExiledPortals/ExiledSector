@@ -1,5 +1,6 @@
 package exiledsector.items;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import java.util.List;
@@ -38,7 +39,7 @@ public final class ItemDefinitions {
         try {
             register(rowsByPath);
         } catch (JSONException e) {
-            LOG.error("Failed to load the item definitions", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Failed to load the item definitions", e);
         }
     }
 

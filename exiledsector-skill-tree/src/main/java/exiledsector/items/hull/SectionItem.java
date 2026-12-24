@@ -28,6 +28,8 @@ import java.util.Objects;
 
 public final class SectionItem extends HullItem {
 
+    public static final List<CorruptionOutcome> UNIQUE_CORRUPTION_OUTCOMES = List.of(CorruptionOutcome.NOTHING, CorruptionOutcome.IMPLICIT_REPLACED,
+            CorruptionOutcome.VALUES_RANDOMISED, CorruptionOutcome.MODIFIERS_RANDOMISED, CorruptionOutcome.BECAME_RARE);
     public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(HullItemType.sections(), SectionItem.class, "exiledSector.HullItem",
             SectionItem::new, SectionItem::new) {
         @Override
@@ -63,7 +65,7 @@ public final class SectionItem extends HullItem {
         @Override
         public CorruptionOdds corruptionOdds(Item item) {
             ItemDefinition definition = item.definition();
-            return CorruptionOdds.shared(definition != null && definition.unique() ? CorruptionOutcome.UNIQUE_SECTION_ITEM_OUTCOMES
+            return CorruptionOdds.shared(definition != null && definition.unique() ? UNIQUE_CORRUPTION_OUTCOMES
                     : CorruptionOutcome.NANOSWARM_OUTCOMES);
         }
     };

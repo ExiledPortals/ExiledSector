@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.scoring;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvRows.WeightedEntry;
@@ -18,9 +19,9 @@ import java.util.Map;
 
 public final class NpcFocus {
 
-    public static final String FACTION_PATH = "data/config/exiledSector/npc_faction_focus.csv";
-    static final String SHIP_SYSTEM_PATH = "data/config/exiledSector/npc_ship_system_focus.csv";
-    public static final String PERSONALITY_PATH = "data/config/exiledSector/npc_personality_focus.csv";
+    public static final String FACTION_PATH = ExiledSector.configPath("npc_faction_focus.csv");
+    static final String SHIP_SYSTEM_PATH = ExiledSector.configPath("npc_ship_system_focus.csv");
+    public static final String PERSONALITY_PATH = ExiledSector.configPath("npc_personality_focus.csv");
     private static final String FACTION_COLUMN = "faction";
     private static final String SHIP_SYSTEM_COLUMN = "system";
     private static final String PERSONALITY_COLUMN = "personality";
@@ -34,7 +35,7 @@ public final class NpcFocus {
     }
 
     private static CsvTable<Map<String, Map<String, Float>>> focusTable(String path, String idColumn) {
-        return new CsvTable<>(path, idColumn, LOG, Map.of(), (csv, rows) -> parse(rows, idColumn, path));
+        return new CsvTable<>(path, idColumn, LOG, Map.of(), (csv, rows) -> parse(csv, rows, idColumn));
     }
 
     public static void load() {
@@ -70,20 +71,19 @@ public final class NpcFocus {
         return id == null ? Map.of() : focusById.getOrDefault(id, Map.of());
     }
 
-    private static Map<String, Map<String, Float>> parse(JSONArray rows, String idColumn, String path) throws JSONException {
+    private static Map<String, Map<String, Float>> parse(CsvRows csv, JSONArray rows, String idColumn) throws JSONException {
         Map<String, Map<String, Float>> focusById = new HashMap<>();
-        CsvRows.forEachIdRow(rows, idColumn, (id, row) -> focusById.put(id, Map.copyOf(parseFocus(id, ModCsv.text(row, FOCUS_COLUMN), path))));
+        CsvRows.forEachIdRow(rows, idColumn, (id, row) -> focusById.put(id, Map.copyOf(parseFocus(csv, id, ModCsv.text(row, FOCUS_COLUMN)))));
         return Map.copyOf(focusById);
     }
 
-    static Map<String, Float> parseFocus(String id, String focusText, String path) {
+    static Map<String, Float> parseFocus(CsvRows csv, String id, String focusText) {
         Map<String, Float> weightsByTag = new LinkedHashMap<>();
         for (WeightedEntry entry : CsvRows.weightedEntries(focusText, Float.NaN)) {
             float weight = entry.weight();
             if (!isFocusTag(entry.key()) || Float.isNaN(weight) || weight <= 0f) {
-                LOG.warn("Ignoring focus '" + entry.text() + "' for " + id + " in " + path
-                        + ": expected tag:weight with a ship theme tag from " + ThemeTags.PATH + " or an NPC tag from " + NpcNodeTags.VOCABULARY
-                        + " and a positive weight");
+                csv.problem(id, FOCUS_COLUMN, entry.text() + " (expected tag:weight with a ship theme tag from " + ThemeTags.PATH + " or an NPC tag from " + NpcNodeTags.VOCABULARY
+                        + " and a positive weight)");
                 continue;
             }
             weightsByTag.put(entry.key(), weight);

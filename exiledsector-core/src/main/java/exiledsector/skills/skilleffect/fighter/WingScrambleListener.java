@@ -16,6 +16,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WingRole;
+import exiledsector.ExiledSector;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;
@@ -277,7 +278,7 @@ final class WingScrambleListener extends ShipCombatListener implements Advanceab
             copy = launchCopy(engine, fighterType, hostBay);
         } catch (RuntimeException e) {
             unlaunchableTypes.add(fighterType);
-            LOG.error("Couldn't add a " + fighterType + " to a wing of " + ownerShip.getName(), e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Couldn't add a " + fighterType + " to a wing of " + ownerShip.getName(), e);
             return;
         }
         if (copy == null) {

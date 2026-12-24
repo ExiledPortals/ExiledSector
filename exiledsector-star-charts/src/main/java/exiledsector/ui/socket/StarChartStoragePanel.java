@@ -12,6 +12,7 @@ import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.Item;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.ItemStore;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.chart.StarChartBrowser;
@@ -81,7 +82,7 @@ public final class StarChartStoragePanel extends HoloPanel {
 
     public void refresh() {
         queue(() -> {
-            List<Item> owned = ItemStore.ownedStarCharts();
+            List<Item> owned = StarChartStore.owned();
             disassembly.closeConfirmIfGone(chart -> !owned.contains(chart));
             disassembly.forget(chart -> !owned.contains(chart));
             rebuildControls();
@@ -206,7 +207,7 @@ public final class StarChartStoragePanel extends HoloPanel {
     }
 
     private void combineSelectedTier() {
-        ItemStore store = ItemStore.starChartsIfCreated();
+        ItemStore store = StarChartStore.ifCreated();
         int tier = browser.selectedTier();
         Item made = ChartSupply.combine(store, tier, browser.selectedChart(), new Random());
         if (made == null) {
@@ -238,8 +239,8 @@ public final class StarChartStoragePanel extends HoloPanel {
 
         @Override
         public void disassemble(List<Item> requested, boolean leaveMode) {
-            ItemStore store = ItemStore.starChartsIfCreated();
-            List<Item> owned = ItemStore.ownedStarCharts();
+            ItemStore store = StarChartStore.ifCreated();
+            List<Item> owned = StarChartStore.owned();
             List<Item> targets = requested.stream().filter(owned::contains).toList();
             if (store == null || targets.isEmpty()) {
                 return;
@@ -280,7 +281,7 @@ public final class StarChartStoragePanel extends HoloPanel {
         TooltipMakerAPI summary = panelRoot.createUIElement(innerWidth(), FOOTER_HEIGHT, false);
         float modeWidth = disassembly.addModeButton(summary, Control.DISASSEMBLY_MODE, FOOTER_HEIGHT, browser.storedCount() > 0);
         int tier = browser.selectedTier();
-        if (!disassembly.active() && !ChartSupply.combinable(ItemStore.starChartsIfCreated(), tier, browser.selectedChart()).isEmpty()) {
+        if (!disassembly.active() && !ChartSupply.combinable(StarChartStore.ifCreated(), tier, browser.selectedChart()).isEmpty()) {
             summary.addButton(Translation.text("chart.ui.storage.combine"), Control.COMBINE, COMBINE_BUTTON_WIDTH, FOOTER_HEIGHT, 0f)
                     .getPosition().inTR(modeWidth + GAP, 0f);
             summary.addTooltipToPrevious(new GameTextTooltip(COMBINE_TOOLTIP_WIDTH, tooltip -> VanillaText.plainPara(tooltip,

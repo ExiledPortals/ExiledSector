@@ -1,7 +1,7 @@
 package exiledsector.ui.util;
 
-import exiledsector.skills.skilleffect.render.Fade;
 
+import exiledsector.Easing;
 import java.awt.Color;
 
 public final class HoloTransition {
@@ -36,7 +36,7 @@ public final class HoloTransition {
 
     public void advance(float amount) {
         float step = amount / (opening ? OPEN_SECONDS : CLOSE_SECONDS);
-        openProgress = Fade.unit(openProgress + (opening ? step : -step));
+        openProgress = Easing.unit(openProgress + (opening ? step : -step));
     }
 
     public boolean isOpening() {
@@ -102,7 +102,7 @@ public final class HoloTransition {
     }
 
     private float phase(float start, float end) {
-        return Fade.unit((openProgress - start) / (end - start));
+        return Easing.unit((openProgress - start) / (end - start));
     }
 
     private static float easeOut(float t) {

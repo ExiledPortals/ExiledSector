@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
+import exiledsector.ExiledSector;
 import exiledsector.SectorMarkets;
 import exiledsector.items.ItemData;
 import exiledsector.items.custody.SavedCargo;
@@ -29,7 +30,7 @@ public final class MarketHullItemRemoval {
     private static void remove(SectorAPI sector) {
         int removedCount = SavedCargo.removeStacks(marketCargoes(sector), MarketHullItemRemoval::isHullItemListing);
         if (removedCount > 0) {
-            LOG.info("[ExiledSector] Removed " + removedCount + " hull items from market stock");
+            LOG.info(ExiledSector.LOG_PREFIX + "Removed " + removedCount + " hull items from market stock");
         }
     }
 

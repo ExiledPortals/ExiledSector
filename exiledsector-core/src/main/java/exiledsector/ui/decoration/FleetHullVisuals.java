@@ -3,6 +3,7 @@ package exiledsector.ui.decoration;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.EngineSlotAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.GameSpecs;
 import exiledsector.HullIds;
 import exiledsector.ui.perf.LoadCounters;
@@ -82,7 +83,7 @@ record FleetHullVisuals(float centerX, float centerY, List<EngineFlame> flames, 
                 return path.replace('\\', '/');
             }
         } catch (Throwable e) {
-            LOG.debug("Couldn't read the hull file path of " + hullSpec.getHullId() + ": " + e.getMessage());
+            LOG.debug(ExiledSector.LOG_PREFIX + "Couldn't read the hull file path of " + hullSpec.getHullId() + ": " + e.getMessage());
         }
         return null;
     }
@@ -93,7 +94,7 @@ record FleetHullVisuals(float centerX, float centerY, List<EngineFlame> flames, 
         try {
             hullJson = Global.getSettings().loadJSON(path);
         } catch (Exception e) {
-            LOG.debug("No hull file at " + path + ": " + e.getMessage());
+            LOG.debug(ExiledSector.LOG_PREFIX + "No hull file at " + path + ": " + e.getMessage());
             return HullFile.MISSING;
         } finally {
             LoadCounters.hullFileRead(System.nanoTime() - startNanos);
@@ -139,7 +140,7 @@ record FleetHullVisuals(float centerX, float centerY, List<EngineFlame> flames, 
             }
             return List.copyOf(flames);
         } catch (Throwable e) {
-            LOG.warn("Couldn't read engine slots for " + hullSpec.getHullId() + "; its fleet sprite flies without engine flames", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Couldn't read engine slots for " + hullSpec.getHullId() + "; its fleet sprite flies without engine flames", e);
             return List.of();
         }
     }

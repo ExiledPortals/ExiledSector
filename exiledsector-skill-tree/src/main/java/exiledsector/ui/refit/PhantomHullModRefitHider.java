@@ -4,13 +4,13 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
-import com.fs.starfarer.api.campaign.CoreUITabId;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.listeners.CharacterStatsRefreshListener;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
+import exiledsector.ExiledSector;
 import exiledsector.effects.SkillTreeHullMod;
 import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.PhantomHullModStatus;
@@ -25,7 +25,7 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
     static final int MAX_VISIBLE_ROWS = 10;
 
     private static final InjectionGuard GUARD = new InjectionGuard(PhantomHullModRefitHider.class,
-            "[ExiledSector] Could not hide phantom hull mods in the refit screen; they stay visible until the game is restarted");
+            ExiledSector.LOG_PREFIX + "Could not hide phantom hull mods in the refit screen; they stay visible until the game is restarted");
     private static HideOnce pendingHide;
 
     @Override
@@ -35,7 +35,7 @@ public class PhantomHullModRefitHider implements CharacterStatsRefreshListener {
     @Override
     public void reportRefreshedCharacterStatEffects() {
         CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
-        if (campaignUI != null && campaignUI.getCurrentCoreTab() == CoreUITabId.REFIT) {
+        if (RefitScreen.showing(campaignUI)) {
             hideInRefitScreen(campaignUI);
         }
     }

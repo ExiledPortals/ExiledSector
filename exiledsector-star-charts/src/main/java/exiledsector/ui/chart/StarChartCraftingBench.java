@@ -24,6 +24,7 @@ import exiledsector.items.ItemType;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.crafting.StarChartCrafting;
 import exiledsector.items.UseVerdict;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.ui.socket.BenchMode;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.SocketPanelPlacement;
@@ -37,6 +38,7 @@ import java.util.function.Predicate;
 
 public final class StarChartCraftingBench implements BenchModeSupport {
 
+    public static final BenchMode MODE = new BenchMode(null, 160f, 70f, 58f, 34f);
     public static final StarChartCraftingBench INSTANCE = new StarChartCraftingBench();
     static final String NO_SYSTEM_KEY = "chart.atlas.blocked.no_system";
     private static final DebugAction COMPLETE_TARGET = new DebugAction("chart.atlas.debug.complete", "chart.atlas.debug.complete.tooltip");
@@ -48,7 +50,7 @@ public final class StarChartCraftingBench implements BenchModeSupport {
 
     @Override
     public BenchMode mode() {
-        return BenchMode.STAR_CHARTS;
+        return MODE;
     }
 
     @Override
@@ -63,7 +65,7 @@ public final class StarChartCraftingBench implements BenchModeSupport {
 
     @Override
     public ItemStore store() {
-        return ItemStore.starChartsIfCreated();
+        return StarChartStore.ifCreated();
     }
 
     @Override
@@ -237,7 +239,7 @@ public final class StarChartCraftingBench implements BenchModeSupport {
         @Override
         public void changed(Item loaded) {
             if (storagePanel != null) {
-                browser.reload(ItemStore.ownedStarCharts());
+                browser.reload(StarChartStore.owned());
                 browser.select(loaded);
                 storagePanel.refresh();
             }

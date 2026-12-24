@@ -1,7 +1,9 @@
 package exiledsector.ui.socket;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -12,6 +14,11 @@ class BenchSpreadTest {
     private static final float TOLERANCE = 0.001f;
     private static final BenchSpread.Contents HULL_BENCH = new BenchSpread.Contents(true, true, true);
     private static final BenchSpread.Contents FORGE = new BenchSpread.Contents(false, false, false);
+    private static final BenchMode STARFIELD_MODE = new BenchMode(null, 160f, 70f, 58f, 34f);
+    private static final BenchMode FORGE_MODE = new BenchMode("graphics/exiledSector/ui/bench_derelict_forge.png", 165f, 88f, 58f, 42f);
+    private static final BenchMode ABYSSAL_FORGE_MODE = new BenchMode("graphics/exiledSector/ui/bench_abyssal_research_complex.png", 160f, 88f, 58f,
+            42f);
+    private static final List<BenchMode> MODES = List.of(BenchMode.HULL_ITEMS, STARFIELD_MODE, FORGE_MODE, ABYSSAL_FORGE_MODE);
     private static final float[] SCALES = {3f, 4f, 5f, 6f};
     private static final float SMALLEST_SCALE = 3f;
     private static final float SCREEN_WIDTH = 1280f;
@@ -43,7 +50,7 @@ class BenchSpreadTest {
 
     @Test
     void theContractedBenchStillHoldsTheDetailsPlate() {
-        for (BenchMode mode : BenchMode.values()) {
+        for (BenchMode mode : MODES) {
             for (BenchSpread.Contents contents : new BenchSpread.Contents[]{HULL_BENCH, FORGE}) {
                 for (float scale : SCALES) {
                     BenchSpread contracted = BenchSpread.contracted(mode, scale, contents);
@@ -118,7 +125,7 @@ class BenchSpreadTest {
 
     @Test
     void aForgeContractsToItsDetailsPlateWithTheArtCroppedAroundTheSocket() {
-        BenchMode mode = BenchMode.FORGE;
+        BenchMode mode = FORGE_MODE;
         float scale = 3f;
         BenchSpread contracted = BenchSpread.contracted(mode, scale, FORGE);
         float gap = BenchScene.COLUMN_GAP * scale;
@@ -134,11 +141,11 @@ class BenchSpreadTest {
         BenchSpread full = BenchSpread.full(mode, 4f, HULL_BENCH);
         BenchSpread contracted = BenchSpread.contracted(mode, 4f, HULL_BENCH);
 
-        assertSame(full, full.towards(contracted, Fade.smooth(0f)));
-        assertSame(contracted, full.towards(contracted, Fade.smooth(1f)));
+        assertSame(full, full.towards(contracted, Easing.smooth(0f)));
+        assertSame(contracted, full.towards(contracted, Easing.smooth(1f)));
         float previousWidth = full.artWidth();
         for (int step = 1; step <= 20; step++) {
-            float width = full.towards(contracted, Fade.smooth(step / 20f)).artWidth();
+            float width = full.towards(contracted, Easing.smooth(step / 20f)).artWidth();
             assertTrue(width <= previousWidth, "step " + step);
             previousWidth = width;
         }
@@ -153,7 +160,7 @@ class BenchSpreadTest {
         float previousTrayLeft = full.trayLeft();
         float previousSocket = full.socketX();
         for (int step = 1; step <= 20; step++) {
-            BenchSpread shown = full.towards(trayOpen, Fade.smooth(step / 20f));
+            BenchSpread shown = full.towards(trayOpen, Easing.smooth(step / 20f));
             assertTrue(shown.trayLeft() <= previousTrayLeft, "step " + step + " tray edge");
             assertTrue(shown.socketX() <= previousSocket, "step " + step + " socket");
             previousTrayLeft = shown.trayLeft();

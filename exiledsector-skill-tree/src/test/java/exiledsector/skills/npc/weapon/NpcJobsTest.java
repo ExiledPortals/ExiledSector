@@ -2,7 +2,7 @@ package exiledsector.skills.npc.weapon;
 
 import exiledsector.ProjectFiles;
 import exiledsector.TestCsv;
-import org.apache.log4j.Logger;
+import exiledsector.data.CsvRows;
 import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
@@ -13,11 +13,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.contains;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 class NpcJobsTest {
 
@@ -98,15 +93,15 @@ class NpcJobsTest {
     }
 
     @Test
-    void unknownColumnsAreWarnedAboutOnceEach() throws Exception {
-        Logger log = mock(Logger.class);
+    void unknownColumnsAreReportedOnceEach() throws Exception {
+        CsvRows csv = new CsvRows(NpcJobs.DATA_PATH);
         JSONArray rows = new JSONArray("[{\"job\": \"escort\", \"sustian\": \"0.7\", \"note\": \"x\", \"fs_rowSource\": \"a\", \"range\": \"0.2\"},"
                 + "{\"job\": \"line\", \"sustian\": \"0.5\", \"armor_cracking\": \"0.5\"}]");
 
-        NpcAxisColumns.warnAboutUnknownColumns(rows, Set.of(NpcJobs.JOB_COLUMN), NpcJobs.DATA_PATH, log);
+        NpcAxisColumns.reportUnknownColumns(csv, rows, Set.of(NpcJobs.JOB_COLUMN));
 
-        verify(log, times(1)).warn(contains("'sustian'"));
-        verify(log, times(1)).warn(contains("'armor_cracking'"));
-        verify(log, times(2)).warn(anyString());
+        assertEquals(2, csv.problems().size());
+        assertTrue(csv.problems().get(0).contains("'armor_cracking'"));
+        assertTrue(csv.problems().get(1).contains("'sustian'"));
     }
 }

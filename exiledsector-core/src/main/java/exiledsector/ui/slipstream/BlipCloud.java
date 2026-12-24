@@ -1,7 +1,7 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.util.TexturedQuadBatch;
 
 import java.awt.Color;
@@ -63,7 +63,7 @@ final class BlipCloud {
             float bounce = age[i] < half ? age[i] / half : (duration[i] - age[i]) / half;
             projection.place(centerX + offsetX[i], centerY + offsetY[i], placed);
             quads.quadAtCenter(placed[SlipstreamProjection.X], placed[SlipstreamProjection.Y], blipPixels, blipPixels, 0f,
-                    colour, Fade.unit(bounce) * alphaMult);
+                    colour, Easing.unit(bounce) * alphaMult);
         }
     }
 

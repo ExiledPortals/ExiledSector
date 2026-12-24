@@ -2,6 +2,7 @@ package exiledsector.persistence;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.ExiledSector;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.skills.template.TemplateCodec;
 import exiledsector.skills.template.TemplateNames;
@@ -54,7 +55,7 @@ public final class SkillTreeTemplateStore {
         try {
             contents = TEMPLATE_FILE.read();
         } catch (IOException e) {
-            LOG.warn("[ExiledSector] Could not read skill tree templates from " + COMMON_FILE + "; keeping the ones already loaded.", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not read skill tree templates from " + COMMON_FILE + "; keeping the ones already loaded.", e);
             everyTemplateLoaded = false;
             return;
         }
@@ -68,7 +69,7 @@ public final class SkillTreeTemplateStore {
         JSONArray templateEntries = templateEntries(contents.strip());
         if (templateEntries == null) {
             if (REPORTED_UNREADABLE.add(contents)) {
-                LOG.warn("[ExiledSector] " + COMMON_FILE + " is not valid JSON; keeping the templates already loaded. The next template change"
+                LOG.warn(ExiledSector.LOG_PREFIX + COMMON_FILE + " is not valid JSON; keeping the templates already loaded. The next template change"
                         + " backs it up to " + UNREADABLE_BACKUP_FILE + " and rewrites it.");
             }
             unreadableFileContents = contents;
@@ -86,7 +87,7 @@ public final class SkillTreeTemplateStore {
             } else {
                 UNREADABLE_ENTRIES.add(entry);
                 if (REPORTED_UNREADABLE.add(String.valueOf(entry))) {
-                    LOG.warn("[ExiledSector] Skill tree template " + (i + 1) + " in " + COMMON_FILE + " could not be read and is ignored.");
+                    LOG.warn(ExiledSector.LOG_PREFIX + "Skill tree template " + (i + 1) + " in " + COMMON_FILE + " could not be read and is ignored.");
                 }
             }
         }
@@ -244,7 +245,7 @@ public final class SkillTreeTemplateStore {
             TEMPLATE_FILE.write(COMMON_FILE, root.toString(2));
             return true;
         } catch (IOException | JSONException e) {
-            LOG.warn("[ExiledSector] Could not write skill tree templates to " + COMMON_FILE, e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Could not write skill tree templates to " + COMMON_FILE, e);
             return false;
         }
     }

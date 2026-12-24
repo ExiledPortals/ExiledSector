@@ -1,6 +1,7 @@
 package exiledsector.charts.effect;
 
 import exiledsector.ProjectFiles;
+import exiledsector.data.CsvRows;
 import org.json.CDL;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -28,7 +29,7 @@ class ChartNpcFocusTest {
 
     @Test
     void focusEntriesNeedATagAndAPositiveWeight() {
-        assertEquals(Map.of("flux_pressure", 1.5f, "kinetic", 2f), ChartNpcFocus.parseFocus("SHIELD_UPKEEP", "flux_pressure:1.5; hull; armour:-1; kinetic:2"));
+        assertEquals(Map.of("flux_pressure", 1.5f, "kinetic", 2f), ChartNpcFocus.parseFocus(new CsvRows(ChartNpcFocus.DATA_PATH), "SHIELD_UPKEEP", "raised", "flux_pressure:1.5; hull; armour:-1; kinetic:2"));
     }
 
     @Test
@@ -77,7 +78,7 @@ class ChartNpcFocusTest {
             for (String column : new String[]{"raised", "lowered"}) {
                 String focusText = row.optString(column, "");
                 long entryCount = Arrays.stream(focusText.split(";")).filter(entry -> !entry.isBlank()).count();
-                assertEquals(entryCount, ChartNpcFocus.parseFocus(statId, focusText).size(), statId + " " + column);
+                assertEquals(entryCount, ChartNpcFocus.parseFocus(new CsvRows(ChartNpcFocus.DATA_PATH), statId, column, focusText).size(), statId + " " + column);
             }
         }
     }

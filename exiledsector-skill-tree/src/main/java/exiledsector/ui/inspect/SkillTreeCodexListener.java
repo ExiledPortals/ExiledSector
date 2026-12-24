@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.codex.CodexDataV2;
 import com.fs.starfarer.api.impl.codex.CodexEntryPlugin;
+import exiledsector.ExiledSector;
 import exiledsector.LiveCombat;
 import exiledsector.i18n.I18n;
 import exiledsector.skills.InstalledHullMods;
@@ -38,7 +39,7 @@ public class SkillTreeCodexListener implements CodexEventListener {
                 }
             }
         } catch (RuntimeException e) {
-            Logger.getLogger(SkillTreeCodexListener.class).error("Could not add Exiled Sector skill tree codex entries", e);
+            Logger.getLogger(SkillTreeCodexListener.class).error(ExiledSector.LOG_PREFIX + "Could not add Exiled Sector skill tree codex entries", e);
         }
     }
 

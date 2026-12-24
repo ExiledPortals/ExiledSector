@@ -8,6 +8,7 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.ShipRecoverySpecial;
+import exiledsector.ExiledSector;
 import exiledsector.HullIds;
 import exiledsector.skills.unlock.DefeatedHullGate;
 import org.apache.log4j.Logger;
@@ -31,7 +32,7 @@ public final class AbyssSingularity {
             known = CompatTarget.specExists(() -> Global.getSettings().getHullSpec(RandomAssortmentCompat.GENESIS_HULL_ID));
             genesisHullKnown = known;
             if (!known) {
-                LOG.warn("[ExiledSector] Random Assortment of Things has no " + RandomAssortmentCompat.GENESIS_HULL_ID
+                LOG.warn(ExiledSector.LOG_PREFIX + "Random Assortment of Things has no " + RandomAssortmentCompat.GENESIS_HULL_ID
                         + " hull, so the Singularity win can't be detected; the Abyss unlocks so its volume stays usable.");
             }
         }

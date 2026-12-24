@@ -1,5 +1,6 @@
 package exiledsector.items.starchart;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.layout.ChartLayoutGenerator;
 import exiledsector.data.CsvRows;
@@ -21,7 +22,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public final class StarChartDefinitions {
 
-    public static final String DATA_PATH = "data/config/exiledSector/star_charts.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("star_charts.csv");
     static final String SYSTEM_TYPE_COLUMN = "system_type";
     static final String MIN_TIER_COLUMN = "min_tier";
     public static final String ANY_SYSTEM_TYPE = "any";

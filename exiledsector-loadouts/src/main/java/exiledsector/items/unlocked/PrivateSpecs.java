@@ -36,7 +36,7 @@ public final class PrivateSpecs<S, R extends UnlockedItem> {
         this.registry = registry;
         this.copier = copier;
         this.guard = new InjectionGuard(PrivateSpecs.class,
-                "[ExiledSector] DRM-unlocked " + shape.noun() + " are disabled: their specs could not be copied");
+                ExiledSector.LOG_PREFIX + "DRM-unlocked " + shape.noun() + " are disabled: their specs could not be copied");
     }
 
     public static String newUid() {
@@ -108,7 +108,7 @@ public final class PrivateSpecs<S, R extends UnlockedItem> {
                 registeredCount++;
             }
         }
-        LOG.info("[ExiledSector] Registered " + registeredCount + " DRM-unlocked " + shape.noun() + " specs from the index");
+        LOG.info(ExiledSector.LOG_PREFIX + "Registered " + registeredCount + " DRM-unlocked " + shape.noun() + " specs from the index");
         return registeredCount;
     }
 
@@ -146,7 +146,7 @@ public final class PrivateSpecs<S, R extends UnlockedItem> {
             try {
                 index.append(shape.indexTag(), item.uid(), item.baseId());
             } catch (IOException | RuntimeException e) {
-                LOG.error("[ExiledSector] Could not add DRM-unlocked " + shape.noun() + " " + item.uid() + " to the index", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Could not add DRM-unlocked " + shape.noun() + " " + item.uid() + " to the index", e);
                 return false;
             }
         }

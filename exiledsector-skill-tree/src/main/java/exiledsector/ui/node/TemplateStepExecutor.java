@@ -1,5 +1,6 @@
 package exiledsector.ui.node;
 
+import exiledsector.ExiledSector;
 import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
@@ -67,7 +68,7 @@ final class TemplateStepExecutor {
     private static void logSkip(TemplateStep step, StepVerdict verdict) {
         Logger logger = Logger.getLogger(TemplateStepExecutor.class);
         if (verdict != StepVerdict.ALREADY_ALLOCATED && verdict != StepVerdict.NOT_ALLOCATABLE && logger.isDebugEnabled()) {
-            logger.debug("[ExiledSector] Auto-allocate skipped " + step.nodeId() + ": " + verdict);
+            logger.debug(ExiledSector.LOG_PREFIX + "Auto-allocate skipped " + step.nodeId() + ": " + verdict);
         }
     }
 }

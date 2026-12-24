@@ -1,7 +1,6 @@
 package exiledsector.charts.officer.reward;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.Seeds;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.loot.Loot;
@@ -18,7 +17,7 @@ public final class OfficerPoolLoot {
         if (count <= 0 || officer == null || run == null) {
             return Loot.NONE;
         }
-        Random random = Seeds.random(seedPrefix + run.runId() + "|" + officer.recordId());
+        Random random = run.random(seedPrefix, officer.recordId());
         List<CarriedItem> drawn = OfficerRewardPool.offers(RewardContext.forRun(sector, run, officer.factionId()), count, random).stream()
                 .map(offer -> OfficerRewardPool.picked(offer, random))
                 .toList();

@@ -3,6 +3,7 @@ package exiledsector.charts.anomaly.sector;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ModSettings;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.charts.anomaly.SectorAnomalyHost;
@@ -74,7 +75,7 @@ public final class SectorAnomalies {
             List<StarSystemAPI> placed = wanted <= 0 ? List.of() : anomaly.place(List.copyOf(available), wanted, new Random(random.nextLong()));
             available.removeAll(placed);
             hosts.put(anomaly.anomalyId(), placed);
-            LOG.info("[ExiledSector] Sector anomaly " + anomaly.anomalyId() + ": " + featureCount + " counted, room for " + capacity + ", placed in "
+            LOG.info(ExiledSector.LOG_PREFIX + "Sector anomaly " + anomaly.anomalyId() + ": " + featureCount + " counted, room for " + capacity + ", placed in "
                     + placed.size() + " system(s)");
         }
         return hosts;
@@ -90,7 +91,7 @@ public final class SectorAnomalies {
             try {
                 generate(sector.getStarSystems(), seedOf(sector));
             } catch (RuntimeException | LinkageError e) {
-                LOG.error("[ExiledSector] Placing the sector anomalies failed; this game starts without some of them", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Placing the sector anomalies failed; this game starts without some of them", e);
             }
         }
         boolean domainOn = StarChartSettings.enabled();
@@ -112,7 +113,7 @@ public final class SectorAnomalies {
             try {
                 anomaly.onGameLoad(sector, List.copyOf(hosts));
             } catch (RuntimeException | LinkageError e) {
-                LOG.error("[ExiledSector] Sector anomaly " + anomaly.anomalyId() + " could not prepare its loaded content", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Sector anomaly " + anomaly.anomalyId() + " could not prepare its loaded content", e);
             }
         });
     }
@@ -125,6 +126,6 @@ public final class SectorAnomalies {
             anomaly.clearFrom(system);
         }
         SectorAnomalyHost.removeAnomaly(system, anomalyId);
-        LOG.info("[ExiledSector] Removed the switched-off sector anomaly " + anomalyId + " from " + system.getId());
+        LOG.info(ExiledSector.LOG_PREFIX + "Removed the switched-off sector anomaly " + anomalyId + " from " + system.getId());
     }
 }

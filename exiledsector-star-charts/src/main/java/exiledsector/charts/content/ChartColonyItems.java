@@ -1,5 +1,6 @@
 package exiledsector.charts.content;
 
+import exiledsector.ExiledSector;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.data.WeightedPick;
@@ -15,7 +16,7 @@ import java.util.function.Predicate;
 
 public final class ChartColonyItems {
 
-    static final String PATH = "data/config/exiledSector/chart_colony_items.csv";
+    static final String PATH = ExiledSector.configPath("chart_colony_items.csv");
     static final String ID_COLUMN = "id";
     static final String CEILING_ID = "ceiling";
     static final float DEFAULT_CEILING = 0.25f;

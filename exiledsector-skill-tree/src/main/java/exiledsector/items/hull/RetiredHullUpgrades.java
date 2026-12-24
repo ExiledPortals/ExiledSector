@@ -2,6 +2,7 @@ package exiledsector.items.hull;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.thoughtworks.xstream.XStream;
+import exiledsector.ExiledSector;
 import exiledsector.items.ItemStore;
 import exiledsector.items.crafting.ItemDisassembly;
 import exiledsector.items.crafting.material.CraftingMaterials;
@@ -41,7 +42,7 @@ public final class RetiredHullUpgrades {
             CraftingMaterials.forPlayer(sector.getPlayerFleet().getCargo()).add(ItemDisassembly.FEEDSTOCK_ITEM_ID, refundedFeedstock);
         }
         if (!storedItemIds.isEmpty() || heldRefitSchematics || refundedFeedstock > 0) {
-            LOG.info("[ExiledSector] Retired Hull Upgrades: returned " + storedItemIds.size() + " hull items from sections to storage, cleared "
+            LOG.info(ExiledSector.LOG_PREFIX + "Retired Hull Upgrades: returned " + storedItemIds.size() + " hull items from sections to storage, cleared "
                     + (heldRefitSchematics ? "" : "no ") + "Refit Schematics and refunded " + refundedFeedstock + " Nanite Feedstock for hull patterns");
         }
     }

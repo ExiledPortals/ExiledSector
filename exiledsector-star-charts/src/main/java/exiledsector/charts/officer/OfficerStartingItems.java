@@ -1,6 +1,7 @@
 package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
+import exiledsector.ExiledSector;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.OfficerRewardPool;
 import exiledsector.charts.officer.reward.RewardContext;
@@ -30,7 +31,7 @@ public final class OfficerStartingItems {
             RewardContext context = RewardContext.forOfficer(sector, officer);
             return OfficerRewardPool.startingItem(context, OfficerRanks.startingOdds(officer.rankId()), random);
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Rolling the starting item of Atlas officer " + officer.recordId() + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Rolling the starting item of Atlas officer " + officer.recordId() + " failed", e);
             return null;
         }
     }

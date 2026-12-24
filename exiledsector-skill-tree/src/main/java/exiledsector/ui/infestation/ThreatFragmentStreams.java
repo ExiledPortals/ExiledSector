@@ -1,13 +1,13 @@
 package exiledsector.ui.infestation;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.infestation.InfestedGeometry.InfestedLink;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static exiledsector.Seeds.unitHash;
-import static exiledsector.skills.skilleffect.render.Fade.lerp;
+import static exiledsector.Easing.lerp;
 import static exiledsector.ui.util.HoloShapes.TWO_PI;
 
 final class ThreatFragmentStreams {
@@ -53,7 +53,7 @@ final class ThreatFragmentStreams {
             float directionY = link.directionY();
             float travelShare = atSeconds * stream.speedWorldPerSecond() / Math.max(1f, link.worldLength() * span);
             for (int index = 0; index < stream.fragmentCount(); index++) {
-                float progress = Fade.cycle(index / (float) stream.fragmentCount() + travelShare + unitHash(link.linkSeed(), index, SALT) * 0.3f, 1f);
+                float progress = Easing.cycle(index / (float) stream.fragmentCount() + travelShare + unitHash(link.linkSeed(), index, SALT) * 0.3f, 1f);
                 float alongShare = stream.startShare() + span * progress;
                 float envelope = (float) Math.sin(Math.PI * progress);
                 float wiggle = WIGGLE_WORLD * envelope

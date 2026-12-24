@@ -1,9 +1,9 @@
 package exiledsector.ui.cargo;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import exiledsector.Easing;
 import exiledsector.Seeds;
 import exiledsector.items.crafting.material.MaterialTier;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
@@ -137,7 +137,7 @@ public final class CanisterIconFx {
     static float lightLevel(CanisterLook canister, float t, int seed) {
         float level = canister.tier().compareTo(MaterialTier.UNIQUE) >= 0
                 ? HEARTBEAT_FLOOR + (1f - HEARTBEAT_FLOOR) * CargoIconFx.heartbeat(t)
-                : 1f - BREATH_DEPTH * Fade.pulse(t * BREATH_SPEED);
+                : 1f - BREATH_DEPTH * Easing.pulse(t * BREATH_SPEED);
         return canister.nanites() == CanisterNanites.FERAL ? level * flicker(t, seed) : level;
     }
 
@@ -163,7 +163,7 @@ public final class CanisterIconFx {
     }
 
     static float blink(float t, float period, float onSeconds, float offset) {
-        float cycle = Fade.cycle(t + offset, period) * period;
+        float cycle = Easing.cycle(t + offset, period) * period;
         return cycle >= onSeconds ? 0f : (float) Math.sin(cycle / onSeconds * Math.PI);
     }
 

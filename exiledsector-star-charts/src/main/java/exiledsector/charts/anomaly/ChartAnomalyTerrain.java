@@ -3,6 +3,7 @@ package exiledsector.charts.anomaly;
 import com.fs.starfarer.api.impl.campaign.terrain.BaseTerrain;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import exiledsector.compat.Guarded;
 import exiledsector.i18n.I18n;
@@ -41,7 +42,7 @@ public abstract class ChartAnomalyTerrain extends BaseTerrain {
     }
 
     private void advanceFailed(String what, Throwable cause) {
-        String failure = "[ExiledSector] The " + getClass().getSimpleName() + " terrain failed to " + what;
+        String failure = ExiledSector.LOG_PREFIX + "The " + getClass().getSimpleName() + " terrain failed to " + what;
         ADVANCE_FAILURES.reportThenDebug(getClass().getName(), failure + "; later failures of this terrain are logged at debug level", failure + " again",
                 cause);
     }

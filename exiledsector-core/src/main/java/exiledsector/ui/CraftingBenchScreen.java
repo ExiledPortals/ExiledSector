@@ -33,8 +33,8 @@ final class CraftingBenchScreen extends BaseCustomUIPanelPlugin implements Campa
         }
 
         @Override
-        public void leave(String wormholeMessage) {
-            RefitScreenExit.leave(refitButton, wormholeMessage);
+        public void leave(String leaveMessage) {
+            RefitScreenExit.leave(refitButton, leaveMessage);
         }
     }
 
@@ -96,7 +96,7 @@ final class CraftingBenchScreen extends BaseCustomUIPanelPlugin implements Campa
                 }
 
                 @Override
-                public void wormholeOpened(String message) {
+                public void targetOpened(String message) {
                     if (opened != null) {
                         opened.accept(message);
                     }

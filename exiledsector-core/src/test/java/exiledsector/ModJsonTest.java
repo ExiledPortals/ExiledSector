@@ -62,7 +62,7 @@ class ModJsonTest {
             throw new JSONException("bad entry");
         });
 
-        verify(log).error("Failed to load " + PATH, missing);
-        verify(log).error(eq("Failed to load " + PATH), any(JSONException.class));
+        verify(log).error(ExiledSector.LOG_PREFIX + "Failed to load " + PATH, missing);
+        verify(log).error(eq(ExiledSector.LOG_PREFIX + "Failed to load " + PATH), any(JSONException.class));
     }
 }

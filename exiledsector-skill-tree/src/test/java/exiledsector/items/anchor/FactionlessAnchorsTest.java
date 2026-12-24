@@ -10,6 +10,7 @@ import com.fs.starfarer.api.util.Misc;
 import exerelin.campaign.SectorManager;
 import exerelin.utilities.NexConfig;
 import exerelin.utilities.NexFactionConfig;
+import exiledsector.JanusDevice;
 import exiledsector.TestCsv;
 import exiledsector.compat.NexerelinCompat;
 import exiledsector.effects.SkillTreeLootSource;

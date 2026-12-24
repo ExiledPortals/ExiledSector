@@ -3,6 +3,7 @@ package exiledsector.skills.npc.plan;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.ship.NpcHullFrame;
 
@@ -10,7 +11,7 @@ public record NpcPlanHull(HullSize hullSize, boolean shielded, boolean phase, Np
 
     public static NpcPlanHull of(ShipHullSpecAPI hullSpec) {
         ShieldType shieldType = hullSpec.getShieldType();
-        boolean shielded = shieldType == ShieldType.FRONT || shieldType == ShieldType.OMNI;
+        boolean shielded = SpecTraits.hasShields(shieldType);
         NpcHullFrame hullFrame = new NpcHullFrame(false, false, hullSpec.getFighterBays(), false, NpcHullFrame.slotWeightsOf(hullSpec));
         return new NpcPlanHull(hullSpec.getHullSize(), shielded, hullSpec.isPhase(), hullFrame);
     }

@@ -1,9 +1,9 @@
 package exiledsector.ui.util;
 
+import exiledsector.Easing;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.TextWrapper;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.ui.SkillTreePanelStyle;
 import org.lazywizard.lazylib.ui.LazyFont;
 import org.lwjgl.opengl.GL11;
@@ -179,7 +179,7 @@ public final class TextLabel {
     }
 
     static int toByteAlpha(float alphaMult) {
-        return Math.round(Fade.unit(alphaMult) * OPAQUE);
+        return Math.round(Easing.unit(alphaMult) * OPAQUE);
     }
 
     static int quantisedAlpha(int byteAlpha) {

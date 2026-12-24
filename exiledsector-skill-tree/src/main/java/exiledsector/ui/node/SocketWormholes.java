@@ -1,6 +1,6 @@
 package exiledsector.ui.node;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
@@ -54,7 +54,7 @@ final class SocketWormholes {
 
     float morph(String socketId) {
         Float morph = morphBySocketId.get(socketId);
-        return morph == null ? 0f : Fade.smooth(morph);
+        return morph == null ? 0f : Easing.smooth(morph);
     }
 
     float openness(String socketId) {

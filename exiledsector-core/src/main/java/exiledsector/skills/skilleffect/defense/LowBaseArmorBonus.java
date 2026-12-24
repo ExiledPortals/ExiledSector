@@ -1,8 +1,8 @@
 package exiledsector.skills.skilleffect.defense;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import exiledsector.Easing;
 import exiledsector.i18n.NumberText;
-import exiledsector.skills.skilleffect.render.Fade;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -33,7 +33,7 @@ final class LowBaseArmorBonus {
             return 0f;
         }
         float progress = Math.max(0f, baseArmor) / scale.cutoff();
-        return Fade.lerp(scale.bonusWithNoArmor(), scale.bonusAtCutoff(), progress);
+        return Easing.lerp(scale.bonusWithNoArmor(), scale.bonusAtCutoff(), progress);
     }
 
     static boolean fits(HullSize hullSize, boolean phaseHull, float baseArmor) {

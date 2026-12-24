@@ -18,6 +18,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.impl.campaign.terrain.BaseRingTerrain;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin;
+import exiledsector.ExiledSector;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.charts.layout.NebulaCentre;
@@ -294,7 +295,7 @@ public final class ChartContentGenerator {
     }
 
     private static void report(String what, long seed, Throwable cause) {
-        String failure = "[ExiledSector] A Star Chart system (seed " + seed + ") could not " + what;
+        String failure = ExiledSector.LOG_PREFIX + "A Star Chart system (seed " + seed + ") could not " + what;
         FAILURES.reportThenDebug(what, failure + "; the system gets less content. Later failures of this kind are logged at debug level",
                 failure + " again", cause);
     }
@@ -665,7 +666,7 @@ public final class ChartContentGenerator {
                     fleet.despawn(FleetDespawnReason.PLAYER_FAR_AWAY, null);
                     system.removeEntity(fleet);
                 } catch (RuntimeException e) {
-                    LOG.debug("Removing a half-generated Star Chart fleet failed", e);
+                    LOG.debug(ExiledSector.LOG_PREFIX + "Removing a half-generated Star Chart fleet failed", e);
                 }
             }
             for (SectorEntityToken entity : poiEntities) {
@@ -673,7 +674,7 @@ public final class ChartContentGenerator {
                     try {
                         system.removeEntity(entity);
                     } catch (RuntimeException e) {
-                        LOG.debug("Removing a half-generated Star Chart point of interest failed", e);
+                        LOG.debug(ExiledSector.LOG_PREFIX + "Removing a half-generated Star Chart point of interest failed", e);
                     }
                 }
             }
@@ -683,7 +684,7 @@ public final class ChartContentGenerator {
                 try {
                     site.rollBack();
                 } catch (RuntimeException e) {
-                    LOG.debug("Removing a half-generated Star Chart anomaly failed", e);
+                    LOG.debug(ExiledSector.LOG_PREFIX + "Removing a half-generated Star Chart anomaly failed", e);
                 }
             }
             generatedSites.clear();

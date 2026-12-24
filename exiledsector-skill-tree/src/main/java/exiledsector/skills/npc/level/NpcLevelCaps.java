@@ -8,13 +8,14 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.Easing;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.VariantTags;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
 import exiledsector.loot.FleetDifficulties;
 import exiledsector.skills.progression.ShipLevelConfig;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -33,7 +34,7 @@ public final class NpcLevelCaps {
     public static final String RECOVERY_TAG_PREFIX = "exiledSector_npcTreeRecovery|";
     public static final String ELITE_TAG_PREFIX = "exiledSector_npcElite|";
     public static final String FIXED_LEVEL_MEMORY_KEY = "$exiledSector_npcFixedLevel";
-    static final String DATA_PATH = "data/config/exiledSector/npc_levels.csv";
+    static final String DATA_PATH = ExiledSector.configPath("npc_levels.csv");
     private static final String ID_COLUMN = "id";
     private static final String CATEGORY_COLUMN = "category";
     private static final String CAP_COLUMN = "cap";
@@ -47,7 +48,7 @@ public final class NpcLevelCaps {
     private static final String KEEP = "keep";
     private static final String WIPE = "wipe";
     private static final Logger LOG = Logger.getLogger(NpcLevelCaps.class);
-    private static final CsvTable<CapData> CAP_DATA = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, CapData.defaults(), (csv, rows) -> parseTable(rows));
+    private static final CsvTable<CapData> CAP_DATA = new CsvTable<>(DATA_PATH, ID_COLUMN, LOG, CapData.defaults(), NpcLevelCaps::parseTable);
 
     private record LevelRule(Integer cap, Integer min, Boolean fixed, Boolean keepTree, Integer elitePercent) {
 
@@ -84,14 +85,14 @@ public final class NpcLevelCaps {
         CAP_DATA.load();
     }
 
-    private static CapData parseTable(JSONArray rows) throws JSONException {
+    private static CapData parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<NpcLevelCategory, LevelRule> ruleByCategory = new EnumMap<>(CapData.defaults().ruleByCategory());
         Map<String, FactionOverride> overrideByFaction = new HashMap<>();
         CsvRows.forEachIdRow(rows, ID_COLUMN, (rowId, row) -> {
             String categoryText = ModCsv.text(row, CATEGORY_COLUMN);
             NpcLevelCategory category = NpcLevelCategory.fromCsvId(categoryText);
             if (!categoryText.isEmpty() && category == null) {
-                LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": '" + categoryText + "' is not pirate, faction or ai");
+                csv.skipRow(rowId, "'" + categoryText + "' is not pirate, faction or ai");
                 return;
             }
             LevelRule rule;
@@ -101,7 +102,7 @@ public final class NpcLevelCaps {
                         parseChoice(ModCsv.text(row, KEEP_TREE_COLUMN), KEEP_TREE_COLUMN, KEEP, WIPE),
                         parseElitePercent(ModCsv.text(row, ELITE_COLUMN)));
             } catch (IllegalArgumentException e) {
-                LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": " + e.getMessage());
+                csv.skipRow(rowId, e.getMessage());
                 return;
             }
             if (category != null && rowId.equals(category.csvId())) {
@@ -109,7 +110,7 @@ public final class NpcLevelCaps {
                 return;
             }
             if (category == null && rule.isEmpty()) {
-                LOG.warn("Ignoring " + rowId + " in " + DATA_PATH + ": it sets no category, cap, min, mode, keep_tree or elite");
+                csv.skipRow(rowId, "it sets no category, cap, min, mode, keep_tree or elite");
                 return;
             }
             overrideByFaction.put(rowId, new FactionOverride(category, rule));
@@ -261,7 +262,7 @@ public final class NpcLevelCaps {
     static NpcLevelLimit bountyLimit(int categoryCap, float bountyDifficulty) {
         int bountyTopCap = clampToMaxLevel(BOUNTY_TOP_CAP);
         int bountyCap = categoryCap >= bountyTopCap ? categoryCap
-                : Math.round(Fade.lerp(categoryCap, bountyTopCap, Fade.unit(bountyDifficulty)));
+                : Math.round(Easing.lerp(categoryCap, bountyTopCap, Easing.unit(bountyDifficulty)));
         return new NpcLevelLimit(bountyCap, clampToMaxLevel(bountyCap + BOUNTY_FLAGSHIP_LEVELS), BOUNTY_FLAGSHIP_LEVELS);
     }
 
@@ -271,7 +272,7 @@ public final class NpcLevelCaps {
             try {
                 return Integer.parseInt(capTag.substring(TAG_PREFIX.length()));
             } catch (NumberFormatException e) {
-                LOG.warn("Ignoring malformed level cap tag " + capTag);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring malformed level cap tag " + capTag);
             }
         }
         return capFor(member);
@@ -294,7 +295,7 @@ public final class NpcLevelCaps {
     }
 
     public static void tagElite(ShipVariantAPI variant, float eliteShare) {
-        int elitePercent = Math.round(Fade.unit(eliteShare) * FULL_ELITE_PERCENT);
+        int elitePercent = Math.round(Easing.unit(eliteShare) * FULL_ELITE_PERCENT);
         replaceTag(variant, ELITE_TAG_PREFIX, elitePercent <= 0 ? null : ELITE_TAG_PREFIX + elitePercent);
     }
 
@@ -304,9 +305,9 @@ public final class NpcLevelCaps {
             return 0f;
         }
         try {
-            return Fade.unit(Integer.parseInt(eliteTag.substring(ELITE_TAG_PREFIX.length())) / (float) FULL_ELITE_PERCENT);
+            return Easing.unit(Integer.parseInt(eliteTag.substring(ELITE_TAG_PREFIX.length())) / (float) FULL_ELITE_PERCENT);
         } catch (NumberFormatException e) {
-            LOG.warn("Ignoring malformed elite tag " + eliteTag);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Ignoring malformed elite tag " + eliteTag);
             return 0f;
         }
     }

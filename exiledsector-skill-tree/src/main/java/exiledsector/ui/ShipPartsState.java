@@ -1,6 +1,7 @@
 package exiledsector.ui;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
+
 
 final class ShipPartsState {
 
@@ -37,14 +38,14 @@ final class ShipPartsState {
         if (!shown) {
             expanded = false;
         }
-        visibility = advancedOnce ? Fade.step(visibility, shown, amount / SHOW_SECONDS) : shown ? 1f : 0f;
+        visibility = advancedOnce ? Easing.step(visibility, shown, amount / SHOW_SECONDS) : shown ? 1f : 0f;
         advancedOnce = true;
-        expansion = Fade.step(expansion, expanded, amount / EXPAND_SECONDS);
+        expansion = Easing.step(expansion, expanded, amount / EXPAND_SECONDS);
         hoveredPart = expanded && interactive() ? partUnderPointer : ShipPartsLayout.NO_PART;
         for (int part = 0; part < hoverLevels.length; part++) {
-            hoverLevels[part] = Fade.step(hoverLevels[part], part == hoveredPart, amount / HOVER_SECONDS);
+            hoverLevels[part] = Easing.step(hoverLevels[part], part == hoveredPart, amount / HOVER_SECONDS);
         }
-        figureHoverLevel = Fade.step(figureHoverLevel, !expanded && interactive() && figureUnderPointer, amount / HOVER_SECONDS);
+        figureHoverLevel = Easing.step(figureHoverLevel, !expanded && interactive() && figureUnderPointer, amount / HOVER_SECONDS);
     }
 
     boolean interactive() {
@@ -80,7 +81,7 @@ final class ShipPartsState {
     }
 
     float explodeShare() {
-        return Fade.smooth(expansion);
+        return Easing.smooth(expansion);
     }
 
     int hoveredPart() {

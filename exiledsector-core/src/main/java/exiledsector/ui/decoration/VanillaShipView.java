@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import exiledsector.ExiledSector;
 import exiledsector.ui.refit.UiReflection;
 import exiledsector.ui.util.GlScope;
 import org.apache.log4j.Logger;
@@ -172,7 +173,7 @@ final class VanillaShipView {
 
     private static void disable(String message, Throwable cause) {
         if (!unavailable) {
-            LOG.warn(message, cause);
+            LOG.warn(ExiledSector.LOG_PREFIX + message, cause);
         }
         unavailable = true;
     }

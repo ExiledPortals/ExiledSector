@@ -24,7 +24,7 @@ public final class TexturePreloader {
         try {
             textureRows = Global.getSettings().loadCSV(listPath, ExiledSector.MOD_ID);
         } catch (Exception e) {
-            LOG.warn("No texture preload list at " + listPath + "; textures will load the first time they are drawn", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "No texture preload list at " + listPath + "; textures will load the first time they are drawn", e);
             return;
         }
         if (textureRows == null) {
@@ -32,7 +32,7 @@ public final class TexturePreloader {
         }
         long startNanos = System.nanoTime();
         int loadedCount = preload(textureRows, path -> Global.getSettings().loadTexture(path));
-        LOG.info("Preloaded " + loadedCount + " of " + textureRows.length() + " textures in " + (System.nanoTime() - startNanos) / 1_000_000L
+        LOG.info(ExiledSector.LOG_PREFIX + "Preloaded " + loadedCount + " of " + textureRows.length() + " textures in " + (System.nanoTime() - startNanos) / 1_000_000L
                 + " ms");
     }
 
@@ -47,7 +47,7 @@ public final class TexturePreloader {
                 loader.load(path);
                 loadedCount++;
             } catch (Exception e) {
-                LOG.warn("Failed to preload texture " + path, e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Failed to preload texture " + path, e);
             }
         }
         return loadedCount;

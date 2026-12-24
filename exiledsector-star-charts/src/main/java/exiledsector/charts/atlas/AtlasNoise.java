@@ -1,7 +1,7 @@
 package exiledsector.charts.atlas;
 
-import static exiledsector.skills.skilleffect.render.Fade.lerp;
-import static exiledsector.skills.skilleffect.render.Fade.smooth;
+import static exiledsector.Easing.lerp;
+import static exiledsector.Easing.smooth;
 
 public final class AtlasNoise {
 

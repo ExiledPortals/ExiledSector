@@ -7,6 +7,7 @@ import com.fs.starfarer.api.loading.MissileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
 import org.apache.log4j.Logger;
 
@@ -163,7 +164,7 @@ final class WeaponDerivedStats {
                 setField(statsClass, derived, "empPerShot", values.empPerShot());
             }
         } catch (Throwable e) {
-            FAILURES.report("derivedStats", "[ExiledSector] DRM-unlocked weapon tooltips show the base weapon's DPS and flux: "
+            FAILURES.report("derivedStats", ExiledSector.LOG_PREFIX + "DRM-unlocked weapon tooltips show the base weapon's DPS and flux: "
                     + "the derived weapon stats could not be updated", e);
         }
     }

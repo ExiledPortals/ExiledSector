@@ -3,6 +3,7 @@ package exiledsector.skills.npc.flux;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.inflate.NpcOrdnance;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcArmamentRules;
@@ -87,7 +88,7 @@ final class NpcArmamentRepair {
                 continue;
             }
             float anchor = rules.anchor(NpcArmamentRules.fittedWeapons(variant));
-            List<WeaponSpecAPI> inSlot = new ArrayList<>(offeredFor(unit, weapon -> !NpcArmamentRules.isPointDefense(weapon) && !rules.isOffSlot(weapon)));
+            List<WeaponSpecAPI> inSlot = new ArrayList<>(offeredFor(unit, weapon -> !SpecTraits.isPointDefense(weapon) && !rules.isOffSlot(weapon)));
             inSlot.sort(Comparator.comparing((WeaponSpecAPI weapon) -> !rules.inWindow(weapon, anchor)));
             replaceWithFirst(unit, inSlot, rules::keepsMix);
         }
@@ -167,7 +168,7 @@ final class NpcArmamentRepair {
     }
 
     private boolean carriesPointDefense(NpcFluxUnit unit) {
-        return unit.weapons(variant).stream().anyMatch(NpcArmamentRules::isPointDefense);
+        return unit.weapons(variant).stream().anyMatch(SpecTraits::isPointDefense);
     }
 
     private boolean countsAgainstFocus(NpcFluxUnit unit, List<WeaponSpecAPI> fitted) {
@@ -201,7 +202,7 @@ final class NpcArmamentRepair {
         List<WeaponSpecAPI> offered = new ArrayList<>();
         for (WeaponSpecAPI weapon : palette) {
             boolean clearedStray = judge.clearsStrays() && judge.standingOf(weapon) == NpcFluxStanding.STRAY;
-            if (!clearedStray && !NpcArmamentRules.isPointDefense(weapon) && wanted.test(weapon) && (unit == null || fitsEverySlot(unit, weapon))) {
+            if (!clearedStray && !SpecTraits.isPointDefense(weapon) && wanted.test(weapon) && (unit == null || fitsEverySlot(unit, weapon))) {
                 offered.add(weapon);
             }
         }

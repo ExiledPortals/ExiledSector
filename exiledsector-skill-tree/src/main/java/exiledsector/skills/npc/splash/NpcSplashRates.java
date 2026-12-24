@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.splash;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -16,7 +17,7 @@ import java.util.Map;
 
 public final class NpcSplashRates {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_splash_rates.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_splash_rates.csv");
     public static final String SOURCE_COLUMN = "source";
     public static final String DEFAULT_SOURCE = "default";
     public static final String AUTOMATED_SOURCE = "fleet:automated";

@@ -2,6 +2,7 @@ package exiledsector.charts.objective;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import exiledsector.ExiledSector;
 import exiledsector.loot.BattleEngagement;
 import exiledsector.loot.BattleLoot;
 import exiledsector.loot.DropOrigin;
@@ -33,7 +34,7 @@ public final class BossDefeatLootSource implements LootSource {
             try {
                 fallen.loot = fallen.loot.plus(ChartObjectives.bossFellInBattle(Global.getSector(), sourceFleet, members));
             } catch (RuntimeException | LinkageError e) {
-                LOG.error("[ExiledSector] Checking whether the Star Chart boss fell in battle failed", e);
+                LOG.error(ExiledSector.LOG_PREFIX + "Checking whether the Star Chart boss fell in battle failed", e);
             }
         });
     }

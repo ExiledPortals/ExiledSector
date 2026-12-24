@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.scoring;
 
 import exiledsector.TestCsv;
+import exiledsector.data.CsvRows;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
 import org.json.JSONArray;
@@ -39,9 +40,9 @@ class NpcNodeTagsPowerTest {
 
     @Test
     void onlyValuesOnTheScaleParse() {
-        assertEquals(1f, NpcNodeTags.parsePower("rated", "1"));
-        assertNull(NpcNodeTags.parsePower("rated", "1.2"));
-        assertNull(NpcNodeTags.parsePower("rated", "strong"));
-        assertNull(NpcNodeTags.parsePower("rated", ""));
+        assertEquals(1f, NpcNodeTags.parsePower(new CsvRows(NpcNodeTags.DATA_PATH), "rated", "1"));
+        assertNull(NpcNodeTags.parsePower(new CsvRows(NpcNodeTags.DATA_PATH), "rated", "1.2"));
+        assertNull(NpcNodeTags.parsePower(new CsvRows(NpcNodeTags.DATA_PATH), "rated", "strong"));
+        assertNull(NpcNodeTags.parsePower(new CsvRows(NpcNodeTags.DATA_PATH), "rated", ""));
     }
 }

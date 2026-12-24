@@ -1,6 +1,7 @@
 package exiledsector.items.drop;
 
 import exiledsector.data.CsvRows;
+import exiledsector.data.EnumKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,12 +25,7 @@ public record UniqueSource(Kind kind, String sourceId) {
         }
 
         static Kind byPrefixOrNull(String prefix) {
-            for (Kind kind : values()) {
-                if (kind.prefix.equals(prefix)) {
-                    return kind;
-                }
-            }
-            return null;
+            return EnumKeys.byId(values(), kind -> kind.prefix, prefix);
         }
     }
 

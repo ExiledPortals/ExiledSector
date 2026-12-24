@@ -9,11 +9,10 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.loading.IndustrySpecAPI;
-import exiledsector.ExiledSector;
 import exiledsector.charts.StarChartSettings;
 import exiledsector.compat.VaultsOfKnowledgeCompat;
-import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.i18n.Translation;
+import exiledsector.items.ItemUnlock;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -165,13 +164,9 @@ class WormholeGatewayTest {
     @Test
     void theUnlockBypassOpensItWithoutTheBlueprint() {
         when(sectorMemory.getBoolean(WormholeGateway.UNLOCKED_FLAG)).thenReturn(false);
-        ExiledSectorDomain bypass = mock(ExiledSectorDomain.class);
-        when(bypass.ignoresMemoryFlagUnlocks()).thenReturn(true);
-        try (MockedStatic<ExiledSector> exiledSector = Mockito.mockStatic(ExiledSector.class, Mockito.CALLS_REAL_METHODS)) {
-            exiledSector.when(ExiledSector::domains).thenReturn(List.of(bypass));
+        game.luna().set(ItemUnlock.GAME_STATE_OVERRIDE_FIELD_ID, true);
 
-            assertTrue(WormholeGateway.isUnlockedFor(colony("Home")));
-        }
+        assertTrue(WormholeGateway.isUnlockedFor(colony("Home")));
     }
 
     @Test

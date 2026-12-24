@@ -1,7 +1,7 @@
 package exiledsector.ui.node;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloShapes;
@@ -114,7 +114,7 @@ public final class NodeRingArt {
     }
 
     public static float pulseRadiusFraction(float progress) {
-        return Fade.lerp(PULSE_START_RADIUS_FRACTION, PULSE_END_RADIUS_FRACTION, progress);
+        return Easing.lerp(PULSE_START_RADIUS_FRACTION, PULSE_END_RADIUS_FRACTION, progress);
     }
 
     public float breathing() {

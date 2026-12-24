@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.splash;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
@@ -43,7 +44,7 @@ public final class NpcStockMounts {
                 try {
                     countMounts(settings.getVariant(variantId), mountsByHull);
                 } catch (RuntimeException e) {
-                    LOG.warn("Skipping variant " + variantId + " when counting stock weapon mounts for splashes", e);
+                    LOG.warn(ExiledSector.LOG_PREFIX + "Skipping variant " + variantId + " when counting stock weapon mounts for splashes", e);
                 }
             }
             cachedMountsByHull = mountsByHull;

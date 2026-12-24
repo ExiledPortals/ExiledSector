@@ -11,6 +11,7 @@ import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
@@ -30,7 +31,6 @@ import exiledsector.items.ItemUnlock;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.modifier.SlottedRows;
 import exiledsector.items.UseVerdict;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.tags.ThemeTags;
 import exiledsector.ui.ScreenRect;
 import exiledsector.ui.SkillTreePanelStyle;
@@ -77,7 +77,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             return null;
         }
 
-        default void wormholeOpened(String message) {
+        default void targetOpened(String message) {
         }
 
         default void debugActionApplied() {
@@ -136,7 +136,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     private static final Color PLATE_COLOR = Color.BLACK;
     private static final String FALLBACK_ICON = ItemDefinition.FALLBACK_ICON;
 
-    private enum Control {CLOSE, PICK, OPEN_WORMHOLE, DEBUG_ACTION, TUTORIAL}
+    private enum Control {CLOSE, PICK, OPEN_TARGET, DEBUG_ACTION, TUTORIAL}
 
     private static final float CONFIRM_WIDTH = 460f;
     private static final float INHIBITOR_LINE_HEIGHT = 22f;
@@ -158,7 +158,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     private UIComponentAPI noticeElement;
     private UIComponentAPI openElement;
     private ButtonAPI embeddedOpenButton;
-    private boolean wormholeOpened;
+    private boolean targetOpened;
     private Item loadedItem;
     private CargoIconLook loadedLook;
     private final ActiveInhibitors activeInhibitors = new ActiveInhibitors();
@@ -343,7 +343,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     public void runDebugAction() {
         queue(() -> {
-            if (!wormholeOpened && !isConfirmOpen()) {
+            if (!targetOpened && !isConfirmOpen()) {
                 debugPressed();
             }
         });
@@ -439,15 +439,15 @@ public final class CraftingBenchPanel extends HoloPanel {
     private BenchSpread currentSpread() {
         OrbitShape shape = orbitShape();
         BenchSpread full = BenchSpread.full(shape, sceneScale, spreadContents);
-        BenchSpread contracted = full.towards(BenchSpread.contracted(shape, sceneScale, spreadContents), Fade.smooth(contractProgress));
+        BenchSpread contracted = full.towards(BenchSpread.contracted(shape, sceneScale, spreadContents), Easing.smooth(contractProgress));
         if (traysBeside()) {
             return contracted;
         }
-        return contracted.towards(BenchSpread.trayOpen(shape, sceneScale, spreadContents, shownTrayWidth()), Fade.smooth(trayProgress));
+        return contracted.towards(BenchSpread.trayOpen(shape, sceneScale, spreadContents, shownTrayWidth()), Easing.smooth(trayProgress));
     }
 
     private float shownTrayWidth() {
-        return Fade.lerp(trayFromWidth, trayToWidth, Fade.smooth(trayResizeProgress));
+        return Easing.lerp(trayFromWidth, trayToWidth, Easing.smooth(trayResizeProgress));
     }
 
     private float wantedTrayWidth(BenchTray tray) {
@@ -653,7 +653,7 @@ public final class CraftingBenchPanel extends HoloPanel {
                 PositionAPI host = hostPanel.getPosition();
                 float paneLeft = host.getX() + trayPane.left();
                 float paneBottom = host.getY() + host.getHeight() - trayPane.bottom();
-                float paneAlpha = alpha * Fade.smooth(trayProgress);
+                float paneAlpha = alpha * Easing.smooth(trayProgress);
                 GLDraw.fillQuad(paneLeft, paneBottom, trayPane.width(), trayPane.height(), Color.BLACK, paneAlpha);
                 BorderedPanel.draw(paneLeft, paneBottom, trayPane.width(), trayPane.height(), paneAlpha);
             }
@@ -758,7 +758,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             close();
             return;
         }
-        if (wormholeOpened || isConfirmOpen()) {
+        if (targetOpened || isConfirmOpen()) {
             return;
         }
         if (id == Control.CLOSE) {
@@ -768,7 +768,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             craftingBenchListener.replayTutorial();
         } else if (id == Control.PICK) {
             requestItem();
-        } else if (id == Control.OPEN_WORMHOLE) {
+        } else if (id == Control.OPEN_TARGET) {
             openPressed();
         } else if (id == Control.DEBUG_ACTION) {
             debugPressed();
@@ -794,7 +794,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private void tileClicked(CraftingMaterialFamily craftingItem, boolean skipConfirm) {
         hoverTooltip.hide();
-        if (wormholeOpened || isConfirmOpen() || reshaping() || !usable(craftingItem)) {
+        if (targetOpened || isConfirmOpen() || reshaping() || !usable(craftingItem)) {
             return;
         }
         if (skipConfirm) {
@@ -806,7 +806,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private void tileRightClicked(GrowableMaterial material, boolean skipConfirm) {
         hoverTooltip.hide();
-        if (wormholeOpened || isConfirmOpen() || reshaping() || !growable(material)) {
+        if (targetOpened || isConfirmOpen() || reshaping() || !growable(material)) {
             return;
         }
         if (skipConfirm) {
@@ -1047,9 +1047,9 @@ public final class CraftingBenchPanel extends HoloPanel {
         float openWidth = debugAction == null ? buttonWidth : buttonWidth - debugWidth - DEBUG_BUTTON_GAP;
         TooltipMakerAPI element = panelRoot.createUIElement(buttonWidth, buttonHeight, false);
         element.setButtonFontOrbitron20Bold();
-        ButtonAPI openButton = element.addButton(Translation.text(openTexts.buttonKey()), Control.OPEN_WORMHOLE, Misc.getBrightPlayerColor(),
+        ButtonAPI openButton = element.addButton(Translation.text(openTexts.buttonKey()), Control.OPEN_TARGET, Misc.getBrightPlayerColor(),
                 Misc.getDarkPlayerColor(), Alignment.MID, CutStyle.ALL, openWidth, buttonHeight, 0f);
-        openButton.setEnabled(blocker.allowsOpening() && !wormholeOpened);
+        openButton.setEnabled(blocker.allowsOpening() && !targetOpened);
         openButton.setShowTooltipWhileInactive(true);
         String tooltipText = Translation.text(blocker.allowsOpening() ? openTexts.tooltipKey() : blocker.reasonKey());
         element.addTooltipToPrevious(GameTextTooltip.plain(TOOLTIP_WIDTH, tooltipText), TooltipMakerAPI.TooltipLocation.BELOW);
@@ -1069,10 +1069,10 @@ public final class CraftingBenchPanel extends HoloPanel {
         BenchModeSupport.OpenCheck blocker = openBlocker();
         BenchModeSupport.OpenTexts openTexts = support().openTexts();
         BenchLayout.Rect open = embeddedLayout.openButton();
-        openAllowed = blocker.allowsOpening() && !wormholeOpened;
+        openAllowed = blocker.allowsOpening() && !targetOpened;
         TooltipMakerAPI element = panelRoot.createUIElement(open.width(), open.height(), false);
         element.setButtonFontOrbitron20Bold();
-        ButtonAPI openButton = element.addButton(Translation.text(openTexts.buttonKey()), Control.OPEN_WORMHOLE, WormholeButtonFx.TEXT_COLOR,
+        ButtonAPI openButton = element.addButton(Translation.text(openTexts.buttonKey()), Control.OPEN_TARGET, WormholeButtonFx.TEXT_COLOR,
                 WormholeButtonFx.BACKGROUND_COLOR, Alignment.MID, CutStyle.ALL, open.width(), open.height(), 0f);
         embeddedOpenButton = openButton;
         openButton.setEnabled(openAllowed);
@@ -1086,7 +1086,7 @@ public final class CraftingBenchPanel extends HoloPanel {
     private void addDebugButton(TooltipMakerAPI element, BenchModeSupport.DebugAction debugAction, float left, float width, float height) {
         ButtonAPI debugButton = element.addButton(Translation.text(debugAction.buttonKey()), Control.DEBUG_ACTION, Misc.getNegativeHighlightColor(),
                 Misc.getDarkPlayerColor(), Alignment.MID, CutStyle.ALL, width, height, 0f);
-        debugButton.setEnabled(!wormholeOpened);
+        debugButton.setEnabled(!targetOpened);
         debugButton.getPosition().inTL(left, 0f);
         element.addTooltipToPrevious(GameTextTooltip.plain(TOOLTIP_WIDTH, Translation.text(debugAction.tooltipKey())),
                 TooltipMakerAPI.TooltipLocation.BELOW);
@@ -1185,7 +1185,7 @@ public final class CraftingBenchPanel extends HoloPanel {
             refreshOpacity();
             return;
         }
-        wormholeOpened = true;
+        targetOpened = true;
         if (outcome.destroyedItem()) {
             burstDestroyedItem(message);
             return;
@@ -1193,7 +1193,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         support().playOpened();
         rebuildOpenButton();
         refreshOpacity();
-        craftingBenchListener.wormholeOpened(message);
+        craftingBenchListener.targetOpened(message);
     }
 
     private void burstDestroyedItem(String message) {
@@ -1211,7 +1211,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         }
         String message = burstMessage;
         burstMessage = null;
-        craftingBenchListener.wormholeOpened(message);
+        craftingBenchListener.targetOpened(message);
     }
 
     private void rebuildTiles() {
@@ -1264,7 +1264,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private void toggleTray(BenchTray tray) {
         hoverTooltip.hide();
-        if (wormholeOpened || isConfirmOpen() || isClosing() || !traysUsable()) {
+        if (targetOpened || isConfirmOpen() || isClosing() || !traysUsable()) {
             return;
         }
         float shownWidth = shownTrayWidth();
@@ -1506,7 +1506,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
     private void toggleInhibitor(CraftingInhibitor inhibitor) {
         hoverTooltip.hide();
-        if (wormholeOpened || isConfirmOpen()) {
+        if (targetOpened || isConfirmOpen()) {
             return;
         }
         String inhibitorName = MaterialItems.displayName(inhibitor.itemId());
@@ -1754,7 +1754,7 @@ public final class CraftingBenchPanel extends HoloPanel {
 
         @Override
         public boolean busy() {
-            return wormholeOpened || isConfirmOpen() || isClosing() || reshaping();
+            return targetOpened || isConfirmOpen() || isClosing() || reshaping();
         }
 
         @Override

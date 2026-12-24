@@ -1,5 +1,6 @@
 package exiledsector.charts.tree;
 
+import exiledsector.ExiledSector;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasModifier;
 import exiledsector.charts.effect.ChartModifier;
@@ -58,10 +59,10 @@ public final class AtlasTreeData {
         TreeLayoutReader.Layout<AtlasTreeNode> layout = TreeLayoutReader.read(treeJson, TREE_PATH, volumeIds::contains, nodeFactory(types));
         AtlasTreeData data = new AtlasTreeData(layout, AtlasBodyReader.parse(bodiesJson));
         for (String issue : WormholePairValidator.findIssues(layout.nodes())) {
-            LOG.error("[ExiledSector] " + TREE_PATH + ": " + issue);
+            LOG.error(ExiledSector.LOG_PREFIX + TREE_PATH + ": " + issue);
         }
         if (layout.declaredNodeCount() > 0 && data.topology.roots().isEmpty()) {
-            LOG.error("[ExiledSector] " + TREE_PATH + " has no root node, so nothing on the Atlas Tree can be allocated");
+            LOG.error(ExiledSector.LOG_PREFIX + TREE_PATH + " has no root node, so nothing on the Atlas Tree can be allocated");
         }
         return data;
     }
@@ -128,7 +129,7 @@ public final class AtlasTreeData {
             } else if (atlasEffect != null) {
                 atlasLines.add(new AtlasEffects.Line(atlasEffect, magnitude));
             } else {
-                LOG.error("[ExiledSector] Skipping effect " + effectName + " on atlas tree type \"" + typeId + "\" in " + TYPES_PATH
+                LOG.error(ExiledSector.LOG_PREFIX + "Skipping effect " + effectName + " on atlas tree type \"" + typeId + "\" in " + TYPES_PATH
                         + ": not a chart or atlas effect");
             }
         }

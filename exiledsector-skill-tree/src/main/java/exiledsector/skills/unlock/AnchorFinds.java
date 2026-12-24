@@ -1,5 +1,6 @@
 package exiledsector.skills.unlock;
 
+import exiledsector.ExiledSector;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import org.apache.log4j.Logger;
@@ -43,7 +44,7 @@ public final class AnchorFinds {
         MemoryAPI sectorMemory = sector == null || volume == null ? null : sector.getMemoryWithoutUpdate();
         if (sectorMemory != null && !sectorMemory.getBoolean(FOUND_FLAG_PREFIX + volume)) {
             sectorMemory.set(FOUND_FLAG_PREFIX + volume, true);
-            LOG.info("[ExiledSector] Recorded a found " + volume + " anchor: " + reason);
+            LOG.info(ExiledSector.LOG_PREFIX + "Recorded a found " + volume + " anchor: " + reason);
         }
     }
 }

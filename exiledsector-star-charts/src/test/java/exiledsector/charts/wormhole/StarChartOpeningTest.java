@@ -20,6 +20,7 @@ import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChartFixtures;
+import exiledsector.items.starchart.StarChartStore;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,7 +53,7 @@ class StarChartOpeningTest {
         when(game.playerFleet().getContainingLocation()).thenReturn(mock(LocationAPI.class));
         game.luna().set(StarChartSettings.NO_COLONY_FIELD_ID, true);
         StarChartSettings.reloadSettings();
-        store = ItemStore.starCharts();
+        store = StarChartStore.get();
         chart = store.add(ItemData.rolled(ItemDefinitions.get("star_chart"), 12L, ItemRoll.atTier(4)));
     }
 

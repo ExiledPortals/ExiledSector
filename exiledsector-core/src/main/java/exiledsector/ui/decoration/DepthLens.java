@@ -1,6 +1,6 @@
 package exiledsector.ui.decoration;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.ui.TreeViewport;
 
 public final class DepthLens {
@@ -77,8 +77,8 @@ public final class DepthLens {
             return;
         }
         float speed = speed(depth);
-        out[X] = Fade.lerp(eyeX, flatX, speed);
-        out[Y] = Fade.lerp(eyeY, flatY, speed);
+        out[X] = Easing.lerp(eyeX, flatX, speed);
+        out[Y] = Easing.lerp(eyeY, flatY, speed);
     }
 
     public float speed(float depth) {

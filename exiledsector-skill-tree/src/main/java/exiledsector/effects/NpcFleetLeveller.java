@@ -13,6 +13,9 @@ import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
+import exiledsector.Easing;
+import exiledsector.FleetMembers;
+import exiledsector.OwnedVariants;
 import exiledsector.Seeds;
 import exiledsector.compat.VariantsLibCompat;
 import exiledsector.persistence.ShipSkillDataManager;
@@ -60,7 +63,6 @@ import exiledsector.skills.npc.ship.NpcWeaponShare;
 import exiledsector.skills.npc.weapon.NpcFitFactSurvey;
 import exiledsector.skills.npc.weapon.NpcWeaponProfiles;
 import exiledsector.skills.progression.ShipLevelConfig;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.progression.SkillNodeOpCost;
 import exiledsector.skills.ShipTrees;
 import exiledsector.skills.tags.ShipProfile;
@@ -160,7 +162,7 @@ public final class NpcFleetLeveller {
     }
 
     public static String shipKey(CampaignFleetAPI npcFleet, FleetMemberAPI member) {
-        List<FleetMemberAPI> members = npcFleet.getFleetData() == null ? List.of() : npcFleet.getFleetData().getMembersListCopy();
+        List<FleetMemberAPI> members = FleetMembers.of(npcFleet);
         int memberIndex = members.indexOf(member);
         return memberIndex < 0 ? member.getShipName() : FleetSeeds.routeKeyOf(members, memberIndex);
     }
@@ -570,9 +572,9 @@ public final class NpcFleetLeveller {
 
         float levelShareFor(FleetMemberAPI member, NpcNodeRange memberChartLevels) {
             if (memberChartLevels != null) {
-                return Fade.unit(memberChartLevels.max() / (float) ShipLevelConfig.maxAllocatedNodesBesidesRoot());
+                return Easing.unit(memberChartLevels.max() / (float) ShipLevelConfig.maxAllocatedNodesBesidesRoot());
             }
-            return Fade.unit(levelLimit.capFor(member.isFlagship()) / (float) ShipLevelConfig.maxLevel());
+            return Easing.unit(levelLimit.capFor(member.isFlagship()) / (float) ShipLevelConfig.maxLevel());
         }
 
         NpcNodeRange chartLevelsFor(FleetMemberAPI member) {
@@ -653,7 +655,7 @@ public final class NpcFleetLeveller {
         if (currentVariant.hasHullMod(SkillTreeHullMod.ID) && treeTag.equals(NpcTreeTag.find(currentVariant))) {
             return treeTag;
         }
-        ShipVariantAPI ownedVariant = ShipTreeSync.ownedVariant(member);
+        ShipVariantAPI ownedVariant = OwnedVariants.of(member);
         String appliedTag = NpcFixedHullModConflicts.release(treeTag, NpcHullMods.of(ownedVariant).permanent());
         NpcTreeTag.removeAll(ownedVariant);
         ownedVariant.addTag(appliedTag);

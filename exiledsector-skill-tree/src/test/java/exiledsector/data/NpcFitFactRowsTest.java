@@ -54,7 +54,7 @@ class NpcFitFactRowsTest {
     }
 
     private static List<Set<NpcRoleFact>> neverFacts(FactRow row) {
-        return ALWAYS.equalsIgnoreCase(row.never()) ? List.of() : NpcNodeTags.parseFacts(row.typeId(), NEVER_COLUMN, row.never());
+        return ALWAYS.equalsIgnoreCase(row.never()) ? List.of() : NpcNodeTags.parseFacts(new CsvRows(NpcNodeTags.DATA_PATH), row.typeId(), NEVER_COLUMN, row.never());
     }
 
     private static List<FactRow> factRows() throws Exception {
@@ -164,11 +164,11 @@ class NpcFitFactRowsTest {
     void everyNeverAndFirstCellNamesOnlyKnownFacts() throws Exception {
         List<String> violations = new ArrayList<>();
         for (FactRow row : factRows()) {
-            if (!ALWAYS.equalsIgnoreCase(row.never()) && NpcNodeTags.parseFacts(row.typeId(), NEVER_COLUMN, row.never()).size()
+            if (!ALWAYS.equalsIgnoreCase(row.never()) && NpcNodeTags.parseFacts(new CsvRows(NpcNodeTags.DATA_PATH), row.typeId(), NEVER_COLUMN, row.never()).size()
                     != CsvRows.entries(row.never()).size()) {
                 violations.add(row.typeId() + " never '" + row.never() + "'");
             }
-            if (NpcNodeTags.parseFacts(row.typeId(), FIRST_COLUMN, row.first()).size() != CsvRows.entries(row.first()).size()) {
+            if (NpcNodeTags.parseFacts(new CsvRows(NpcNodeTags.DATA_PATH), row.typeId(), FIRST_COLUMN, row.first()).size() != CsvRows.entries(row.first()).size()) {
                 violations.add(row.typeId() + " first '" + row.first() + "'");
             }
         }

@@ -7,7 +7,7 @@ import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -53,7 +53,7 @@ final class UndershieldBubble extends BaseCombatLayeredRenderingPlugin {
         if (amount <= 0f) {
             return;
         }
-        presence = Fade.step(presence, fallback.bubbleRaised(), amount / FADE_SECONDS);
+        presence = Easing.step(presence, fallback.bubbleRaised(), amount / FADE_SECONDS);
         ringAngle = (ringAngle + RING_SPIN_DEGREES_PER_SECOND * amount) % 360f;
     }
 
@@ -77,7 +77,7 @@ final class UndershieldBubble extends BaseCombatLayeredRenderingPlugin {
             return;
         }
         float strength = MIN_STRENGTH_ALPHA + (1f - MIN_STRENGTH_ALPHA) * fallback.poolShare();
-        float alpha = viewport.getAlphaMult() * Fade.smooth(presence) * strength;
+        float alpha = viewport.getAlphaMult() * Easing.smooth(presence) * strength;
         draw(FILL_PATH, centre, radius, FILL_COLOUR, alpha, 0f);
         draw(RING_PATH, centre, radius, RING_COLOUR, alpha, ringAngle);
     }

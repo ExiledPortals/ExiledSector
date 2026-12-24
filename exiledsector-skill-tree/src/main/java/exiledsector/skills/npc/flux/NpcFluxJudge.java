@@ -1,6 +1,7 @@
 package exiledsector.skills.npc.flux;
 
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import exiledsector.SpecTraits;
 import exiledsector.skills.npc.identity.NpcWeaponFamily;
 import exiledsector.skills.npc.level.NpcBuildQuality;
 import exiledsector.skills.npc.ship.NpcWeaponShare;
@@ -63,7 +64,7 @@ record NpcFluxJudge(Set<NpcWeaponFamily> focusFamilies, NpcJobGap jobGap, NpcRol
     }
 
     boolean protects(WeaponSpecAPI weapon) {
-        return NpcFluxMeter.isPointDefense(weapon) && wanted.score(NpcWeaponAxis.POINT_DEFENSE) > 0f;
+        return SpecTraits.isPointDefense(weapon) && wanted.score(NpcWeaponAxis.POINT_DEFENSE) > 0f;
     }
 
     boolean clearsStrays() {

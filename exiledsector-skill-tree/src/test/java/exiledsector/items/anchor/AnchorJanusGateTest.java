@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import exiledsector.JanusDevice;
 import exiledsector.effects.SkillTreeLootSource;
 import exiledsector.items.HullItemType;
 import exiledsector.items.Item;

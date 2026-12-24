@@ -43,33 +43,29 @@ public final class CraftingMaterialFamilies {
         if (craftingItem.appliesTo(type)) {
             return false;
         }
-        Set<Extension> previous;
-        Set<Extension> updated;
-        do {
-            previous = EXTENSIONS.get();
-            if (previous.contains(new Extension(craftingItem, type))) {
-                return false;
+        Extension extension = new Extension(craftingItem, type);
+        Set<Extension> previous = EXTENSIONS.getAndUpdate(current -> {
+            if (current.contains(extension)) {
+                return current;
             }
-            Set<Extension> extended = new HashSet<>(previous);
-            extended.add(new Extension(craftingItem, type));
-            updated = Set.copyOf(extended);
-        } while (!EXTENSIONS.compareAndSet(previous, updated));
-        return true;
+            Set<Extension> extended = new HashSet<>(current);
+            extended.add(extension);
+            return Set.copyOf(extended);
+        });
+        return !previous.contains(extension);
     }
 
     public static boolean retract(CraftingMaterialFamily craftingItem, ItemType type) {
-        Set<Extension> previous;
-        Set<Extension> updated;
-        do {
-            previous = EXTENSIONS.get();
-            if (!previous.contains(new Extension(craftingItem, type))) {
-                return false;
+        Extension extension = new Extension(craftingItem, type);
+        Set<Extension> previous = EXTENSIONS.getAndUpdate(current -> {
+            if (!current.contains(extension)) {
+                return current;
             }
-            Set<Extension> remaining = new HashSet<>(previous);
-            remaining.remove(new Extension(craftingItem, type));
-            updated = Set.copyOf(remaining);
-        } while (!EXTENSIONS.compareAndSet(previous, updated));
-        return true;
+            Set<Extension> remaining = new HashSet<>(current);
+            remaining.remove(extension);
+            return Set.copyOf(remaining);
+        });
+        return previous.contains(extension);
     }
 
     public static CraftingMaterialFamily byItemId(String itemId) {
@@ -95,35 +91,29 @@ public final class CraftingMaterialFamilies {
         if (CraftingInhibitor.byItemId(craftingItem.itemId()) != null || ItemDisassembly.FEEDSTOCK_ITEM_ID.equals(craftingItem.itemId())) {
             throw new IllegalArgumentException(craftingItem.itemId() + " is already a crafting material");
         }
-        List<CraftingMaterialFamily> previous;
-        List<CraftingMaterialFamily> updated;
-        do {
-            previous = REGISTERED.get();
-            for (CraftingMaterialFamily known : previous) {
+        REGISTERED.updateAndGet(current -> {
+            for (CraftingMaterialFamily known : current) {
                 if (known.itemId().equals(craftingItem.itemId()) || known.key().equals(craftingItem.key())) {
                     throw new IllegalArgumentException("a crafting item with the item id " + craftingItem.itemId() + " or the key "
                             + craftingItem.key() + " is already registered");
                 }
             }
-            updated = new ArrayList<>(previous);
+            List<CraftingMaterialFamily> updated = new ArrayList<>(current);
             updated.add(craftingItem);
-            updated = List.copyOf(updated);
-        } while (!REGISTERED.compareAndSet(previous, updated));
+            return List.copyOf(updated);
+        });
     }
 
     public static boolean unregister(CraftingMaterialFamily craftingItem) {
         if (craftingItem == null || BUILT_IN.contains(craftingItem)) {
             return false;
         }
-        List<CraftingMaterialFamily> previous;
-        List<CraftingMaterialFamily> updated;
-        do {
-            previous = REGISTERED.get();
-            if (!previous.contains(craftingItem)) {
-                return false;
-            }
-            updated = previous.stream().filter(known -> known != craftingItem).toList();
-        } while (!REGISTERED.compareAndSet(previous, updated));
+        List<CraftingMaterialFamily> previous = REGISTERED.getAndUpdate(current -> current.contains(craftingItem)
+                ? current.stream().filter(known -> known != craftingItem).toList()
+                : current);
+        if (!previous.contains(craftingItem)) {
+            return false;
+        }
         for (ItemType type : ItemType.values()) {
             retract(craftingItem, type);
         }

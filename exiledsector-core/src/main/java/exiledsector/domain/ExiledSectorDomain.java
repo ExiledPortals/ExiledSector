@@ -14,6 +14,7 @@ import exiledsector.effects.PlayerEngagementPipeline;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.items.crafting.material.DomainMaterial;
 import exiledsector.items.ItemDataRules;
+import exiledsector.items.ItemStore;
 import exiledsector.items.ItemTypeSupport;
 import exiledsector.items.custody.ShipCustody;
 import exiledsector.loot.FleetDifficulty;
@@ -29,6 +30,7 @@ import exiledsector.ui.cargo.ItemIconLooks;
 import exiledsector.ui.inspect.CodexModifierPage;
 import exiledsector.ui.inspect.CodexModifierTable;
 import exiledsector.ui.refit.RefitButtonColumn;
+import exiledsector.ui.refit.TooltipDresser;
 import exiledsector.ui.socket.BenchModeSupport;
 import exiledsector.ui.socket.BenchTray;
 
@@ -38,6 +40,8 @@ import java.util.Map;
 public interface ExiledSectorDomain {
 
     String id();
+
+    String stringsDirectory();
 
     default boolean enabled() {
         return true;
@@ -133,6 +137,10 @@ public interface ExiledSectorDomain {
         return List.of();
     }
 
+    default List<TooltipDresser> tooltipDressers() {
+        return List.of();
+    }
+
     default Map<PlayerEngagementPipeline.Stage, PlayerEngagementPipeline.Step> engagementSteps() {
         return Map.of();
     }
@@ -168,9 +176,10 @@ public interface ExiledSectorDomain {
         return List.of();
     }
 
-    default boolean ignoresMemoryFlagUnlocks() {
-        return false;
+    default List<ItemStore> extraItemStores() {
+        return List.of();
     }
+
 
     default List<ShipEffectSource> shipEffectSources() {
         return List.of();

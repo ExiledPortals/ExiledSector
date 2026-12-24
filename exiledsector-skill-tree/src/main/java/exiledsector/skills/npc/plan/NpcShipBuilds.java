@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.plan;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvTable;
@@ -25,7 +26,7 @@ import java.util.stream.Collectors;
 
 public final class NpcShipBuilds {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_ship_builds.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_ship_builds.csv");
     public static final String BUILD_COLUMN = "build";
     static final String HULLS_COLUMN = "hulls";
     static final String MAIN_COLUMN = "main";

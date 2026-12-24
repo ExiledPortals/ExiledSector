@@ -3,7 +3,7 @@ package exiledsector.ui.atlas;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator.StarSystemType;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.charts.anomaly.StarAnomalies;
 import exiledsector.charts.anomaly.breach.BreachCorePlugin;
@@ -493,7 +493,7 @@ final class AtlasSystemArt {
         }
         boolean onPlanet = onPlanet(piece, frame);
         float bodyPlanePixels = auroraBodyPlanePixels(piece, frame);
-        float shift = Fade.pulse(frame.elapsedSeconds * 0.7f + piece.variant());
+        float shift = Easing.pulse(frame.elapsedSeconds * 0.7f + piece.variant());
         bandCentre.set(onPlanet ? frame.planetPlaneX[piece.planet()] : frame.starPlaneX, onPlanet ? frame.planetPlaneY[piece.planet()] : frame.starPlaneY);
         AuroraBeltRenderer.renderArcOnPlane(texture, new RadialBand(bandCentre, bodyPlanePixels * AURORA_INNER_SHARE, bodyPlanePixels * AURORA_OUTER_SHARE),
                 Misc.interpolateColor(AURORA_COLOUR, AURORA_SHIFT_COLOUR, shift), 0.75f * frame.alpha, frame.elapsedSeconds, 1f, arc, frame.camera);
@@ -508,7 +508,7 @@ final class AtlasSystemArt {
     }
 
     private void drawFlare(Piece piece, Frame frame) {
-        float progress = Fade.cycle(flareCycle(piece, frame), 1f);
+        float progress = Easing.cycle(flareCycle(piece, frame), 1f);
         StarFlareGlow.drawRising(spriteCache, frame.starX, frame.starY, frame.starPixels, flareAngle(piece, frame), frame.camera.flattening(), progress,
                 StarFlareGlow.MAP_RISE, frame.starColour, frame.alpha);
     }
@@ -561,7 +561,7 @@ final class AtlasSystemArt {
         }
         float shotCycle = frame.elapsedSeconds / BATTLE_SHOT_SECONDS;
         int shot = (int) Math.floor(shotCycle) + piece.variant();
-        float fade = 1f - Fade.cycle(shotCycle, 1f);
+        float fade = 1f - Easing.cycle(shotCycle, 1f);
         int from = Math.floorMod(shot * 7, BATTLE_SHIPS);
         int to = Math.floorMod(shot * 11 + 1, BATTLE_SHIPS);
         float firing = shot % 2 == 0 ? -1f : 1f;
@@ -662,7 +662,7 @@ final class AtlasSystemArt {
         }
         int planet = piece.planet();
         BandArc[] arcs = arcs(frame);
-        float progress = Fade.cycle(frame.elapsedSeconds / SCAN_SECONDS + piece.variant() * 0.5f, 1f);
+        float progress = Easing.cycle(frame.elapsedSeconds / SCAN_SECONDS + piece.variant() * 0.5f, 1f);
         float ringRadius = frame.planetPlanePixels[planet] * (SCAN_START_SHARE + SCAN_GROWTH_SHARE * progress);
         try (GlScope scan = GlScope.flat().additive()) {
             drawScanArc(frame, frame.planetPlaneX[planet], frame.planetPlaneY[planet], ringRadius, arcs[part], (1f - progress) * 0.7f * frame.alpha);
@@ -706,7 +706,7 @@ final class AtlasSystemArt {
             return;
         }
         int flashing = Math.floorMod((int) Math.floor(frame.elapsedSeconds / STORM_FLASH_SECONDS) * 3 + piece.variant(), STORM_PUFFS);
-        float flash = 1f - Fade.cycle(frame.elapsedSeconds / STORM_FLASH_SECONDS, 1f);
+        float flash = 1f - Easing.cycle(frame.elapsedSeconds / STORM_FLASH_SECONDS, 1f);
         float across = placeStormPuff(piece, frame, puff);
         float size = piece.size() * frame.radius * 2f * pieceScale;
         float edgeFade = 1f - across * across * 0.6f;

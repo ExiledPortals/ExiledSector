@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
+import exiledsector.ExiledSector;
 import exiledsector.effects.TransientScripts;
 import exiledsector.ui.perf.ScreenPerformance;
 import exiledsector.ui.perf.TimedPanelPlugin;
@@ -23,7 +24,7 @@ public final class CampaignOverlay {
 
         void close();
 
-        void leave(String wormholeMessage);
+        void leave(String leaveMessage);
 
         default void switchTo(Function<Host, Screen> nextScreen) {
             close();
@@ -55,7 +56,7 @@ public final class CampaignOverlay {
         try {
             return openOver(hostPanel(campaignUI), screenFor, afterClose, null);
         } catch (Throwable e) {
-            LOG.error("[ExiledSector] Could not open a full-screen window over the campaign screens", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Could not open a full-screen window over the campaign screens", e);
             return false;
         }
     }
@@ -86,7 +87,7 @@ public final class CampaignOverlay {
             performance.opened(screen.getClass().getSimpleName());
             return true;
         } catch (Throwable e) {
-            LOG.error("[ExiledSector] Could not open a full-screen window over the campaign screens", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Could not open a full-screen window over the campaign screens", e);
             return false;
         } finally {
             if (performance != null) {
@@ -181,8 +182,8 @@ public final class CampaignOverlay {
         }
 
         @Override
-        public void leave(String wormholeMessage) {
-            TransientScripts.nextFrame(Global.getSector(), () -> remove(wormholeMessage));
+        public void leave(String leaveMessage) {
+            TransientScripts.nextFrame(Global.getSector(), () -> remove(leaveMessage));
         }
 
         @Override
@@ -202,7 +203,7 @@ public final class CampaignOverlay {
             });
         }
 
-        private void remove(String wormholeMessage) {
+        private void remove(String leaveMessage) {
             detach();
             if (overlayPanel != null) {
                 hostPanel.removeComponent(overlayPanel);
@@ -210,8 +211,8 @@ public final class CampaignOverlay {
             if (afterClose != null) {
                 afterClose.run();
             }
-            if (wormholeMessage != null) {
-                RefitScreenExit.leave(null, wormholeMessage);
+            if (leaveMessage != null) {
+                RefitScreenExit.leave(null, leaveMessage);
             }
         }
 

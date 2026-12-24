@@ -1,5 +1,6 @@
 package exiledsector.charts.effect;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.generation.ChartGenContext.AppliedEffect;
 import exiledsector.data.CsvRows;
@@ -18,7 +19,7 @@ import java.util.Map;
 
 public final class ChartPrefixRewards {
 
-    public static final String PATH = "data/config/exiledSector/star_chart_prefix_rewards.csv";
+    public static final String PATH = ExiledSector.configPath("star_chart_prefix_rewards.csv");
     private static final String ID_COLUMN = "id";
     private static final Map<String, ChartModifier> REWARD_COLUMNS = rewardColumns();
     private static final Logger LOG = Logger.getLogger(ChartPrefixRewards.class);

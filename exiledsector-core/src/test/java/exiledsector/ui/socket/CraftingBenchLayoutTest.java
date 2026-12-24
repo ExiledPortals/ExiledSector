@@ -38,7 +38,7 @@ class CraftingBenchLayoutTest {
     @Test
     void aBenchModeNoDomainServesFallsBackToTheHullCraftingBench() {
         assertEquals(HullCraftingBench.INSTANCE, BenchModes.of(BenchMode.HULL_ITEMS));
-        assertEquals(HullCraftingBench.INSTANCE, BenchModes.of(BenchMode.FORGE));
+        assertEquals(HullCraftingBench.INSTANCE, BenchModes.of(new BenchMode("graphics/exiledSector/ui/bench_derelict_forge.png", 165f, 88f, 58f, 42f)));
         assertEquals(BenchMode.HULL_ITEMS, BenchModes.modeFor(ItemType.STAR_CHART));
     }
 }

@@ -1,6 +1,6 @@
 package exiledsector.ui.socket;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloBeams;
@@ -51,7 +51,7 @@ final class BenchItemBurst {
             return;
         }
         float progress = elapsedSeconds / SECONDS;
-        float spread = Fade.easeOut(progress);
+        float spread = Easing.easeOut(progress);
         float fade = 1f - progress;
         float ringSize = radius * 2f * (0.3f + 2.2f * spread);
         SpriteDraw.drawAdditiveAtCenter(SPRITES, RING_TEXTURE, cx, cy, ringSize, ringSize, EMP_RED, fade * alpha, progress * 60f);

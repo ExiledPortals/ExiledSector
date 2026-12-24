@@ -19,6 +19,7 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.enc.StrandedGiveTJScript;
 import com.fs.starfarer.api.impl.campaign.intel.BaseIntelPlugin;
 import com.fs.starfarer.api.impl.campaign.intel.misc.SalvorsTallyIntel;
+import exiledsector.ExiledSector;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunBound;
@@ -110,10 +111,10 @@ public final class ChartRunCloser {
                 step.action().accept(target);
             } catch (RuntimeException | LinkageError e) {
                 failedSteps++;
-                LOG.warn("[ExiledSector] Closing Star Chart run " + target.runId() + " could not " + step.name() + "; the remaining steps still run", e);
+                LOG.warn(ExiledSector.LOG_PREFIX + "Closing Star Chart run " + target.runId() + " could not " + step.name() + "; the remaining steps still run", e);
             }
             if (isDone()) {
-                LOG.info("[ExiledSector] Closed Star Chart run " + target.runId() + (failedSteps == 0 ? "" : " with " + failedSteps + " failed step(s)"));
+                LOG.info(ExiledSector.LOG_PREFIX + "Closed Star Chart run " + target.runId() + (failedSteps == 0 ? "" : " with " + failedSteps + " failed step(s)"));
             }
         }
     }

@@ -1,5 +1,6 @@
 package exiledsector.charts.atlas;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.generation.ChartTiers;
@@ -21,7 +22,7 @@ import java.util.Random;
 
 public final class AtlasCatalysts {
 
-    public static final String PATH = "data/config/exiledSector/atlas_catalysts.csv";
+    public static final String PATH = ExiledSector.configPath("atlas_catalysts.csv");
     static final String ID_COLUMN = "id";
     private static final Logger LOG = Logger.getLogger(AtlasCatalysts.class);
     private static final CsvTable<Map<String, Catalyst>> CATALYSTS = new CsvTable<>(PATH, ID_COLUMN, LOG, Map.of(), AtlasCatalysts::parseTable);
@@ -64,7 +65,7 @@ public final class AtlasCatalysts {
 
     public static List<String> register(JSONArray rows) throws JSONException {
         List<String> problems = CATALYSTS.register(rows);
-        LOG.info("[ExiledSector] The atlas has " + CATALYSTS.get().size() + " Atlas Catalyst(s)");
+        LOG.info(ExiledSector.LOG_PREFIX + "The atlas has " + CATALYSTS.get().size() + " Atlas Catalyst(s)");
         return problems;
     }
 

@@ -1,7 +1,7 @@
 package exiledsector.charts.atlas;
 
-import exiledsector.skills.skilleffect.render.Fade;
 
+import exiledsector.Easing;
 import java.util.Map;
 
 public record AtlasRegion(String id, float weight, int minSteps, String requiredMod, String unlock, Map<String, Float> layoutWeights,
@@ -22,9 +22,9 @@ public record AtlasRegion(String id, float weight, int minSteps, String required
         requiredMod = requiredMod == null ? "" : requiredMod;
         unlock = unlock == null ? "" : unlock;
         size = Float.isNaN(size) ? 1f : Math.max(MIN_SIZE, Math.min(MAX_SIZE, size));
-        density = Float.isNaN(density) ? 1f : Fade.unit(density);
-        clouds = Float.isNaN(clouds) ? 0f : Fade.unit(clouds);
-        walls = Float.isNaN(walls) ? 0f : Fade.unit(walls);
+        density = Float.isNaN(density) ? 1f : Easing.unit(density);
+        clouds = Float.isNaN(clouds) ? 0f : Easing.unit(clouds);
+        walls = Float.isNaN(walls) ? 0f : Easing.unit(walls);
         layoutWeights = Map.copyOf(layoutWeights);
         factionWeights = Map.copyOf(factionWeights);
         anomalyWeights = Map.copyOf(anomalyWeights);

@@ -1,8 +1,8 @@
 package exiledsector.ui.section;
 
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.items.HullItemType;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.cargo.AnimatedItemIcons;
 import exiledsector.ui.util.GlScope;
@@ -70,7 +70,7 @@ public final class SectionFlair {
     private static void renderLayers(GlScope scope, float cx, float cy, float radius, Color accent, SectionLook look,
                                      float elapsedSeconds, float alpha) {
         float hover = look.hover();
-        float pulse = Fade.pulse(elapsedSeconds * 2.4f);
+        float pulse = Easing.pulse(elapsedSeconds * 2.4f);
         float half = HoloSocketFrame.socketHalf(radius);
         boolean filled = look.iconPath() != null;
 
@@ -135,15 +135,15 @@ public final class SectionFlair {
             float pulseY;
             if (travel < firstLength) {
                 float share = firstLength <= 0f ? 1f : travel / firstLength;
-                pulseX = Fade.lerp(edgeX, elbowX, share);
-                pulseY = Fade.lerp(edgeY, elbowY, share);
+                pulseX = Easing.lerp(edgeX, elbowX, share);
+                pulseY = Easing.lerp(edgeY, elbowY, share);
             } else {
                 float share = secondLength <= 0f ? 1f : (travel - firstLength) / secondLength;
-                pulseX = Fade.lerp(elbowX, anchorX, share);
-                pulseY = Fade.lerp(elbowY, anchorY, share);
+                pulseX = Easing.lerp(elbowX, anchorX, share);
+                pulseY = Easing.lerp(elbowY, anchorY, share);
             }
             HoloShapes.diamond(pulseX, pulseY, 2.5f, Color.WHITE, 0.8f * alpha);
-            float markerPulse = Fade.pulse(elapsedSeconds * 3f);
+            float markerPulse = Easing.pulse(elapsedSeconds * 3f);
             HoloBeams.circle(anchorX, anchorY, 6f + 2f * markerPulse, 1.5f, accent, (0.5f + 0.4f * markerPulse) * alpha);
             HoloShapes.diamond(anchorX, anchorY, 2.5f, accent, alpha);
             scope.normalBlend();

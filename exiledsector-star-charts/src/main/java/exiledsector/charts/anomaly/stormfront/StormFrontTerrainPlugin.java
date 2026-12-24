@@ -11,6 +11,7 @@ import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.Easing;
 import exiledsector.Seeds;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Style;
@@ -18,7 +19,6 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.ChartAnomalyTerrain;
 import exiledsector.charts.anomaly.SlowsFleets;
-import exiledsector.skills.skilleffect.render.Fade;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.SpriteDraw;
@@ -262,7 +262,7 @@ public class StormFrontTerrainPlugin extends ChartAnomalyTerrain implements Slow
         if (!(fadeLength > 0f)) {
             return 1f;
         }
-        return Fade.unit((bandLength / 2f - Math.abs(across)) / fadeLength);
+        return Easing.unit((bandLength / 2f - Math.abs(across)) / fadeLength);
     }
 
     private boolean ensurePuffs() {

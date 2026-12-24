@@ -46,7 +46,6 @@ public final class ItemStore {
     }
 
     static final String DATA_KEY_NAME = "socketables";
-    static final String STAR_CHART_DATA_KEY_NAME = "starCharts";
     private static final String ID_PREFIX = "socketable_";
     private static final String STAR_CHART_ID_PREFIX = "star_chart_";
     private static final Logger LOG = Logger.getLogger(ItemStore.class);
@@ -75,10 +74,6 @@ public final class ItemStore {
         return ExiledSector.key(DATA_KEY_NAME);
     }
 
-    public static String starChartDataKey() {
-        return ExiledSector.key(STAR_CHART_DATA_KEY_NAME);
-    }
-
     public static void absorbStacksWith(StackAbsorber absorber) {
         if (!STACK_ABSORBERS.contains(absorber)) {
             STACK_ABSORBERS.add(absorber);
@@ -87,32 +82,6 @@ public final class ItemStore {
 
     public static ItemStore get() {
         return SaveData.getOrCreate(dataKey(), ItemStore::new);
-    }
-
-    public static ItemStore starCharts() {
-        return SaveData.getOrCreate(starChartDataKey(), ItemStore::forStarCharts);
-    }
-
-    public static ItemStore starChartsIfCreated() {
-        return SaveData.findOrNull(starChartDataKey(), ItemStore.class);
-    }
-
-    public static List<Item> ownedStarCharts() {
-        ItemStore store = starChartsIfCreated();
-        return store == null ? List.of() : store.owned();
-    }
-
-    public static boolean carriesStarCharts(CargoAPI cargo) {
-        if (cargo == null) {
-            return false;
-        }
-        for (CargoStackAPI stack : cargo.getStacksCopy()) {
-            SpecialItemData special = stack.getSpecialDataIfSpecial();
-            if (special != null && ItemData.STAR_CHART_ITEM_ID.equals(special.getId())) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public static ItemStore forStarCharts() {
@@ -275,11 +244,11 @@ public final class ItemStore {
             return 0;
         }
         if (itemData.definition() == null) {
-            LOG.warn("Leaving an item in cargo: its definition \"" + itemData.definitionId() + "\" is not loaded");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Leaving an item in cargo: its definition \"" + itemData.definitionId() + "\" is not loaded");
             return 0;
         }
         if (!accepts(itemData.definition())) {
-            LOG.warn("Leaving an item in cargo: \"" + itemData.definitionId() + "\" does not belong in this storage");
+            LOG.warn(ExiledSector.LOG_PREFIX + "Leaving an item in cargo: \"" + itemData.definitionId() + "\" does not belong in this storage");
             return 0;
         }
         int stackCount = Math.round(stack.getSize());

@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.scoring;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.data.CsvRows.WeightedEntry;
@@ -27,7 +28,7 @@ import java.util.TreeSet;
 
 public final class NpcNodeTags {
 
-    public static final String DATA_PATH = "data/config/exiledSector/npc_node_tags.csv";
+    public static final String DATA_PATH = ExiledSector.configPath("npc_node_tags.csv");
     public static final List<String> VOCABULARY = List.of(
             "close_range", "long_range", "burst", "sustained_fire", "flux_pressure", "anti_fighter", "tank");
     public static final List<Float> POWER_SCALE = List.of(0.6f, 1f, 1.6f);
@@ -45,7 +46,7 @@ public final class NpcNodeTags {
     private static final String ALL_OF_SEPARATOR = "\\+";
     private static final float DEFAULT_WEIGHT = 1f;
     private static final Logger LOG = Logger.getLogger(NpcNodeTags.class);
-    private static final CsvTable<Loaded> LOADED = new CsvTable<>(DATA_PATH, TYPE_COLUMN, LOG, Loaded.EMPTY, (csv, rows) -> parseTable(rows));
+    private static final CsvTable<Loaded> LOADED = new CsvTable<>(DATA_PATH, TYPE_COLUMN, LOG, Loaded.EMPTY, NpcNodeTags::parseTable);
 
     private record Loaded(Map<String, Map<String, Float>> tagsByType, Set<String> neverTakenTypeIds,
                           Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType, Map<String, List<Set<NpcRoleFact>>> firstFactsByType,
@@ -60,7 +61,7 @@ public final class NpcNodeTags {
         LOADED.load();
     }
 
-    private static Loaded parseTable(JSONArray rows) throws JSONException {
+    private static Loaded parseTable(CsvRows csv, JSONArray rows) throws JSONException {
         Map<String, Map<String, Float>> tagsByType = new HashMap<>();
         Set<String> neverTakenTypeIds = new HashSet<>();
         Map<String, List<Set<NpcRoleFact>>> neverTakenFactsByType = new HashMap<>();
@@ -69,7 +70,7 @@ public final class NpcNodeTags {
         Map<String, Float> powerByType = new HashMap<>();
         Map<String, Set<String>> layersByType = new HashMap<>();
         CsvRows.forEachIdRow(rows, TYPE_COLUMN, (typeId, row) -> {
-            Map<String, Float> tags = parseTags(typeId, ModCsv.text(row, TAGS_COLUMN));
+            Map<String, Float> tags = parseTags(csv, typeId, ModCsv.text(row, TAGS_COLUMN));
             if (!tags.isEmpty()) {
                 tagsByType.put(typeId, Collections.unmodifiableMap(new TreeMap<>(tags)));
             }
@@ -77,12 +78,12 @@ public final class NpcNodeTags {
             if (ALWAYS_NEVER.equalsIgnoreCase(neverText)) {
                 neverTakenTypeIds.add(typeId);
             } else {
-                List<Set<NpcRoleFact>> factAlternatives = parseFacts(typeId, NEVER_COLUMN, neverText);
+                List<Set<NpcRoleFact>> factAlternatives = parseFacts(csv, typeId, NEVER_COLUMN, neverText);
                 if (!factAlternatives.isEmpty()) {
                     neverTakenFactsByType.put(typeId, factAlternatives);
                 }
             }
-            List<Set<NpcRoleFact>> firstFactAlternatives = parseFacts(typeId, FIRST_COLUMN, ModCsv.text(row, FIRST_COLUMN));
+            List<Set<NpcRoleFact>> firstFactAlternatives = parseFacts(csv, typeId, FIRST_COLUMN, ModCsv.text(row, FIRST_COLUMN));
             if (!firstFactAlternatives.isEmpty()) {
                 firstFactsByType.put(typeId, firstFactAlternatives);
             }
@@ -91,11 +92,11 @@ public final class NpcNodeTags {
             if (!requiredAxisIds.isEmpty()) {
                 requiredAxisIdsByType.put(typeId, Collections.unmodifiableSet(requiredAxisIds));
             }
-            Float power = parsePower(typeId, ModCsv.text(row, POWER_COLUMN));
+            Float power = parsePower(csv, typeId, ModCsv.text(row, POWER_COLUMN));
             if (power != null) {
                 powerByType.put(typeId, power);
             }
-            Set<String> layers = parseLayers(typeId, ModCsv.text(row, LAYERS_COLUMN));
+            Set<String> layers = parseLayers(csv, typeId, ModCsv.text(row, LAYERS_COLUMN));
             if (!layers.isEmpty()) {
                 layersByType.put(typeId, layers);
             }
@@ -104,21 +105,20 @@ public final class NpcNodeTags {
                 Map.copyOf(firstFactsByType), Map.copyOf(requiredAxisIdsByType), Map.copyOf(powerByType), Map.copyOf(layersByType));
     }
 
-    static Set<String> parseLayers(String typeId, String layersText) {
+    static Set<String> parseLayers(CsvRows csv, String typeId, String layersText) {
         Set<String> layers = new TreeSet<>();
         for (String layer : layersText.isEmpty() ? new String[0] : layersText.split(ALL_OF_SEPARATOR)) {
             String trimmed = layer.trim();
             if (LAYER_VOCABULARY.contains(trimmed)) {
                 layers.add(trimmed);
             } else {
-                LOG.warn("Ignoring layer '" + trimmed + "' for " + typeId + " in " + DATA_PATH + ": expected layers from " + LAYER_VOCABULARY
-                        + " joined by +");
+                csv.problem(typeId, LAYERS_COLUMN, trimmed + " (expected layers from " + LAYER_VOCABULARY + " joined by +)");
             }
         }
         return Collections.unmodifiableSet(layers);
     }
 
-    public static Float parsePower(String typeId, String powerText) {
+    public static Float parsePower(CsvRows csv, String typeId, String powerText) {
         if (powerText.isEmpty()) {
             return null;
         }
@@ -128,9 +128,9 @@ public final class NpcNodeTags {
                 return power;
             }
         } catch (NumberFormatException e) {
-            LOG.debug("Unreadable power '" + powerText + "' for " + typeId, e);
+            LOG.debug(ExiledSector.LOG_PREFIX + "Unreadable power '" + powerText + "' for " + typeId, e);
         }
-        LOG.warn("Ignoring power '" + powerText + "' for " + typeId + " in " + DATA_PATH + ": expected one of " + POWER_SCALE);
+        csv.problem(typeId, POWER_COLUMN, powerText + " (expected one of " + POWER_SCALE + ")");
         return null;
     }
 
@@ -194,13 +194,13 @@ public final class NpcNodeTags {
         return VOCABULARY.contains(tag);
     }
 
-    public static Map<String, Float> parseTags(String typeId, String tagsText) {
+    public static Map<String, Float> parseTags(CsvRows csv, String typeId, String tagsText) {
         Map<String, Float> weightByTag = new LinkedHashMap<>();
         for (WeightedEntry entry : CsvRows.weightedEntries(tagsText, DEFAULT_WEIGHT)) {
             float weight = entry.weight();
             if (!isNpcTag(entry.key()) || Float.isNaN(weight) || weight == 0f || Math.abs(weight) > MAX_WEIGHT) {
-                LOG.warn("Ignoring NPC tag '" + entry.text() + "' for " + typeId + " in " + DATA_PATH
-                        + ": expected tag or tag:weight with a tag from " + VOCABULARY + " and a weight from -1 to 1 other than 0");
+                csv.problem(typeId, TAGS_COLUMN, entry.text() + " (expected tag or tag:weight with a tag from " + VOCABULARY
+                        + " and a weight from -1 to 1 other than 0)");
                 continue;
             }
             weightByTag.put(entry.key(), weight);
@@ -208,13 +208,12 @@ public final class NpcNodeTags {
         return weightByTag;
     }
 
-    public static List<Set<NpcRoleFact>> parseFacts(String typeId, String column, String factsText) {
+    public static List<Set<NpcRoleFact>> parseFacts(CsvRows csv, String typeId, String column, String factsText) {
         List<Set<NpcRoleFact>> factAlternatives = new ArrayList<>();
         for (String entry : CsvRows.entries(factsText)) {
             Set<NpcRoleFact> allOfFacts = parseAllOf(entry);
             if (allOfFacts.isEmpty()) {
-                LOG.warn("Ignoring " + column + " '" + entry + "' for " + typeId + " in " + DATA_PATH
-                        + ": expected ship facts joined by + from " + EnumKeys.keys(NpcRoleFact.class));
+                csv.problem(typeId, column, entry + " (expected ship facts joined by + from " + EnumKeys.keys(NpcRoleFact.class) + ")");
                 continue;
             }
             factAlternatives.add(allOfFacts);

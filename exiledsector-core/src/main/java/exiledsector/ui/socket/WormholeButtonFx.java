@@ -1,7 +1,7 @@
 package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
 import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.SpriteDraw;
@@ -50,7 +50,7 @@ public final class WormholeButtonFx {
             return;
         }
         float strength = intensity.strength() * alpha;
-        float pulse = Fade.pulse(elapsedSeconds * PULSE_SPEED);
+        float pulse = Easing.pulse(elapsedSeconds * PULSE_SPEED);
         float centreY = bottom + height / 2f;
         float mouthSize = height * MOUTH_SIZE_SHARE * mouthScale(intensity, pulse);
         float spin = elapsedSeconds * MOUTH_SPIN_DEGREES;
@@ -98,7 +98,7 @@ public final class WormholeButtonFx {
     }
 
     private static void vertex(float x, float y, float left, float width, float alpha) {
-        float share = Fade.unit((x - left) / width);
+        float share = Easing.unit((x - left) / width);
         Misc.setColor(Misc.interpolateColor(VIOLET, CYAN, share), alpha);
         GL11.glVertex2f(x, y);
     }

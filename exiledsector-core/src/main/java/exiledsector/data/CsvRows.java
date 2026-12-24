@@ -1,5 +1,6 @@
 package exiledsector.data;
 
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.ui.util.ColorUtil;
 import org.apache.log4j.Logger;
@@ -53,7 +54,7 @@ public final class CsvRows {
             try {
                 parser.accept(index, row);
             } catch (IllegalArgumentException e) {
-                log.error("Skipping row " + (index + 1) + " of " + path + ": " + e.getMessage());
+                log.error(ExiledSector.LOG_PREFIX + "Skipping row " + (index + 1) + " of " + path + ": " + e.getMessage());
             }
         });
     }
@@ -109,7 +110,7 @@ public final class CsvRows {
             return 0f;
         }
         if (!isValidChance(chanceText)) {
-            log.error(rowId + " in " + path + " has the " + column + " \"" + chanceText + "\"; expected a number of 0 or more, so it is never used");
+            log.error(ExiledSector.LOG_PREFIX + rowId + " in " + path + " has the " + column + " \"" + chanceText + "\"; expected a number of 0 or more, so it is never used");
             return 0f;
         }
         return numberOrNaN(chanceText);
@@ -213,7 +214,7 @@ public final class CsvRows {
             return;
         }
         List<String> shown = problems.size() > MAX_LOGGED_PROBLEMS ? problems.subList(0, MAX_LOGGED_PROBLEMS) : problems;
-        log.warn("[ExiledSector] " + path + " has " + problems.size() + " problem(s); those values fall back to defaults: " + String.join("; ", shown)
+        log.warn(ExiledSector.LOG_PREFIX + path + " has " + problems.size() + " problem(s); those values fall back to defaults: " + String.join("; ", shown)
                 + (problems.size() > MAX_LOGGED_PROBLEMS ? "; ..." : ""));
     }
 }

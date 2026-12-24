@@ -5,8 +5,8 @@ import exiledsector.charts.StarCharts;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
-import exiledsector.items.ItemStore;
 import exiledsector.items.starchart.StarChart;
+import exiledsector.items.starchart.StarChartStore;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,7 +30,7 @@ public final class StarChartBrowser {
 
     public static int prepare(SectorAPI sector, StarChartBrowser browser) {
         int moved = sector == null ? 0 : StarCharts.absorbCharts(sector);
-        browser.reload(ItemStore.ownedStarCharts());
+        browser.reload(StarChartStore.owned());
         return moved;
     }
 

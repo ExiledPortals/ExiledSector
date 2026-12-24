@@ -1,7 +1,7 @@
 package exiledsector.ui.decoration;
 
-import exiledsector.skills.skilleffect.render.Fade;
 
+import exiledsector.Easing;
 import java.util.Objects;
 import java.util.Random;
 
@@ -49,7 +49,7 @@ final class RoamVolume {
         float segmentY = toY - fromY;
         float lengthSquared = segmentX * segmentX + segmentY * segmentY;
         float along = lengthSquared <= 0f ? 0f
-                : Fade.unit(((centerX - fromX) * segmentX + (centerY - fromY) * segmentY) / lengthSquared);
+                : Easing.unit(((centerX - fromX) * segmentX + (centerY - fromY) * segmentY) / lengthSquared);
         float closestX = fromX + segmentX * along - centerX;
         float closestY = fromY + segmentY * along - centerY;
         return closestX * closestX + closestY * closestY >= innerRadius * innerRadius;

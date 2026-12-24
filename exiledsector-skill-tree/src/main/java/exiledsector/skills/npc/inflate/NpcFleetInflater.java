@@ -11,6 +11,7 @@ import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin.AvailableWeapon;
+import exiledsector.FleetMembers;
 import exiledsector.npc.grant.NpcGrants;
 import exiledsector.skills.npc.flux.NpcFluxFit;
 import exiledsector.skills.npc.splash.NpcSplashStops;
@@ -105,7 +106,7 @@ public class NpcFleetInflater extends DefaultFleetInflater {
     }
 
     public static boolean everyShipAutomated(CampaignFleetAPI fleet) {
-        List<FleetMemberAPI> members = fleet.getFleetData() == null ? List.of() : fleet.getFleetData().getMembersListCopy();
+        List<FleetMemberAPI> members = FleetMembers.of(fleet);
         for (FleetMemberAPI member : members) {
             if (member.getVariant() == null || !ShipProfile.automated(member.getVariant())) {
                 return false;

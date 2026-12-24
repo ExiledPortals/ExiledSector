@@ -1,5 +1,6 @@
 package exiledsector.skills.loader;
 
+import exiledsector.ExiledSector;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -50,7 +51,7 @@ public final class TreeJson {
             try {
                 parser.parse(entries.getJSONObject(i));
             } catch (JSONException e) {
-                Logger.getLogger(TreeJson.class).error("Skipping " + entryName + " " + entryLabel(entries, i) + " in " + sourceName + ": " + e.getMessage());
+                Logger.getLogger(TreeJson.class).error(ExiledSector.LOG_PREFIX + "Skipping " + entryName + " " + entryLabel(entries, i) + " in " + sourceName + ": " + e.getMessage());
             }
         }
     }

@@ -17,6 +17,7 @@ import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin;
 import com.fs.starfarer.api.impl.campaign.terrain.StarCoronaTerrainPlugin.CoronaParams;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
+import exiledsector.ExiledSector;
 import exiledsector.PlanetSpecs;
 import exiledsector.Seeds;
 import exiledsector.charts.wormhole.ChartWormholePlacement;
@@ -309,7 +310,7 @@ final class ChartStarSystemGenerator extends StarSystemGenerator {
         try {
             anomaly.shape(new AnomalyLayoutSite(system, visibleStars(), anomalyRandom));
         } catch (RuntimeException | LinkageError e) {
-            LOG.warn("[ExiledSector] Shaping the " + anomaly.id() + " anomaly failed; the Star Chart is generated without it", e);
+            LOG.warn(ExiledSector.LOG_PREFIX + "Shaping the " + anomaly.id() + " anomaly failed; the Star Chart is generated without it", e);
             for (SectorEntityToken added : new ArrayList<>(system.getAllEntities())) {
                 if (!before.contains(added)) {
                     system.removeEntity(added);

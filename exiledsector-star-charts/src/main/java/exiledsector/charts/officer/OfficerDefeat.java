@@ -1,7 +1,7 @@
 package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.Seeds;
+import exiledsector.ExiledSector;
 import exiledsector.charts.anomaly.breach.RiftDuel;
 import exiledsector.charts.anomaly.stormfront.ThunderDuel;
 import exiledsector.charts.atlas.AtlasState;
@@ -40,7 +40,7 @@ public final class OfficerDefeat {
             }
             return defeated(sector, state, run, officer, run.bossFlagshipId());
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Recording the defeat of the Atlas officer of run " + (run == null ? null : run.runId()) + " failed", e);
+            LOG.error(ExiledSector.LOG_PREFIX + "Recording the defeat of the Atlas officer of run " + (run == null ? null : run.runId()) + " failed", e);
             return Loot.NONE;
         }
     }
@@ -54,14 +54,14 @@ public final class OfficerDefeat {
             AtlasOfficer officer = state.officer(officerRecordId);
             return officer == null ? Loot.NONE : defeated(sector, state, run, officer, flagshipId);
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] Recording the defeat of Atlas officer " + officerRecordId + " in run " + (run == null ? null : run.runId())
+            LOG.error(ExiledSector.LOG_PREFIX + "Recording the defeat of Atlas officer " + officerRecordId + " in run " + (run == null ? null : run.runId())
                     + " failed", e);
             return Loot.NONE;
         }
     }
 
     private static Loot defeated(SectorAPI sector, AtlasState state, ChartRun run, AtlasOfficer officer, String flagshipId) {
-        Random random = Seeds.random(SEED_PREFIX + run.runId() + "|" + officer.recordId());
+        Random random = run.random(SEED_PREFIX, officer.recordId());
         Map<String, Integer> theorem = DisplacementTheorem.bossDrop(run, officer.rankId(), officer.recordId());
         HullFacts hull = OfficerFleets.flagshipHull(officer);
         String scarId = Scars.pickAfterBattle(flagshipId, officer.scars(), hull);

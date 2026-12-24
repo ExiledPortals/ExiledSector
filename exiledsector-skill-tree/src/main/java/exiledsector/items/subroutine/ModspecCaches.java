@@ -1,6 +1,7 @@
 package exiledsector.items.subroutine;
 
 import com.fs.starfarer.api.Global;
+import exiledsector.ExiledSector;
 import exiledsector.ModCsv;
 import exiledsector.data.CsvRows;
 import exiledsector.items.ItemData;
@@ -76,7 +77,7 @@ public final class ModspecCaches {
         });
         for (ItemDefinition definition : SubroutineKind.MODSPEC_CACHE.definitions()) {
             if (!bases.containsKey(definition.id())) {
-                LOG.error(definition.id() + " is a " + SubroutineKind.MODSPEC_CACHE.id() + " subroutine with no usable row, so it rolls no node");
+                LOG.error(ExiledSector.LOG_PREFIX + definition.id() + " is a " + SubroutineKind.MODSPEC_CACHE.id() + " subroutine with no usable row, so it rolls no node");
             }
         }
         BASES_BY_ID.set(Collections.unmodifiableMap(bases));

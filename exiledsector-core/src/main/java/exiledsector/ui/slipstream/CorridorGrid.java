@@ -1,7 +1,7 @@
 package exiledsector.ui.slipstream;
 
-import exiledsector.skills.skilleffect.render.Fade;
 
+import exiledsector.Easing;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 
@@ -145,7 +145,7 @@ public final class CorridorGrid {
         int steps = Math.max(1, (int) Math.ceil(length * LINE_SAMPLES_PER_CELL / cellSize));
         for (int step = 0; step <= steps; step++) {
             float t = step / (float) steps;
-            if (!isFree(Fade.lerp(fromX, toX, t), Fade.lerp(fromY, toY, t))) {
+            if (!isFree(Easing.lerp(fromX, toX, t), Easing.lerp(fromY, toY, t))) {
                 return false;
             }
         }
@@ -174,7 +174,7 @@ public final class CorridorGrid {
         int steps = Math.max(1, (int) Math.ceil(length * LINE_SAMPLES_PER_CELL / cellSize));
         for (int step = 0; step <= steps; step++) {
             float t = step / (float) steps;
-            if (!isClear(Fade.lerp(fromX, toX, t), Fade.lerp(fromY, toY, t))) {
+            if (!isClear(Easing.lerp(fromX, toX, t), Easing.lerp(fromY, toY, t))) {
                 return false;
             }
         }

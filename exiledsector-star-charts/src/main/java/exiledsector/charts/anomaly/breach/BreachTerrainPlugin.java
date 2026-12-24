@@ -14,6 +14,7 @@ import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import exiledsector.ExiledSector;
 import exiledsector.FleetMembers;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.Translation;
@@ -309,7 +310,7 @@ public class BreachTerrainPlugin extends CircularAnomalyTerrain {
                 markCache(cache);
             }
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("[ExiledSector] A Spatial Breach cache could not form in Star Chart run " + runId, e);
+            LOG.error(ExiledSector.LOG_PREFIX + "A Spatial Breach cache could not form in Star Chart run " + runId, e);
         }
     }
 

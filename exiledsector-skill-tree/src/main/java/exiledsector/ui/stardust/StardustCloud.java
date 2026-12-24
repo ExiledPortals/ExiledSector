@@ -1,7 +1,7 @@
 package exiledsector.ui.stardust;
 
-import exiledsector.skills.skilleffect.render.Fade;
 
+import exiledsector.Easing;
 import java.util.List;
 
 final class StardustCloud {
@@ -41,7 +41,7 @@ final class StardustCloud {
     }
 
     boolean advanceFade(float fadeStep) {
-        fadeLevel = Fade.step(fadeLevel, allocatedTarget, fadeStep);
+        fadeLevel = Easing.step(fadeLevel, allocatedTarget, fadeStep);
         fading = fadeLevel != (allocatedTarget ? 1f : 0f);
         return fading;
     }

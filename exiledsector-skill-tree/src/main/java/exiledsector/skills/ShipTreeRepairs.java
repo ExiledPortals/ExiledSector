@@ -1,5 +1,6 @@
 package exiledsector.skills;
 
+import exiledsector.ExiledSector;
 import exiledsector.persistence.ShipSkillDataManager;
 import org.apache.log4j.Logger;
 
@@ -61,7 +62,7 @@ public final class ShipTreeRepairs {
             int refundedStoryPoints = IntegratedNodes.forgetInapplicable(shipData, declaredNodesById);
             if (refundedStoryPoints > 0 && ownedShip.getAsBoolean()) {
                 refundStoryPoints.accept(refundedStoryPoints);
-                logger.info("[ExiledSector] Refunded " + refundedStoryPoints + " story points for integrated nodes that no longer apply on ship "
+                logger.info(ExiledSector.LOG_PREFIX + "Refunded " + refundedStoryPoints + " story points for integrated nodes that no longer apply on ship "
                         + entry.getKey());
             }
             List<String> forgottenNodeIds = ShipTrees.forgetUnknownNodes(shipData, nodesById, declaredNodesById, typesById);
@@ -69,7 +70,7 @@ public final class ShipTreeRepairs {
             if (ShipTrees.hasLostStartingRoot(shipData, nodesById)) {
                 List<String> releasedNodeIds = ShipTrees.resetAllocations(shipData);
                 refundCharges(shipData, releasedNodeIds, ownedShip, refund);
-                logger.info("[ExiledSector] Reset the skill tree of ship " + entry.getKey()
+                logger.info(ExiledSector.LOG_PREFIX + "Reset the skill tree of ship " + entry.getKey()
                         + " because its starting root is no longer in the tree; released " + releasedNodeIds + ", removed " + forgottenNodeIds);
             } else if (!forgottenNodeIds.isEmpty()) {
                 topology = topology == null ? SkillTreeTopology.of(nodesById.values()) : topology;
@@ -77,7 +78,7 @@ public final class ShipTreeRepairs {
                 if (ownedShip.getAsBoolean()) {
                     stranded.charges().forEach(refund);
                 }
-                logger.info("[ExiledSector] Removed nodes that are no longer in the skill tree or whose chosen option is gone from ship " + entry.getKey()
+                logger.info(ExiledSector.LOG_PREFIX + "Removed nodes that are no longer in the skill tree or whose chosen option is gone from ship " + entry.getKey()
                         + ": " + forgottenNodeIds + (stranded.isEmpty() ? "" : ", and released the nodes they stranded: " + stranded.nodeIds()));
             }
         }

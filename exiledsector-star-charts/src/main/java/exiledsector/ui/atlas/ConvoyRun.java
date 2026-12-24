@@ -1,6 +1,7 @@
 package exiledsector.ui.atlas;
 
-import exiledsector.skills.skilleffect.render.Fade;
+import exiledsector.Easing;
+
 
 final class ConvoyRun {
 
@@ -105,7 +106,7 @@ final class ConvoyRun {
         float y = lineY - tangentX * side;
         float sign = outbound ? 1f : -1f;
         float heading = (float) Math.toDegrees(Math.atan2(-tangentY * sign, tangentX * sign));
-        float visibility = underWay ? Fade.unit(Math.min(distance, length - distance) / FADE_DISTANCE) : 0f;
+        float visibility = underWay ? Easing.unit(Math.min(distance, length - distance) / FADE_DISTANCE) : 0f;
         return new Position(underWay ? x : lineX, underWay ? y : lineY, heading, visibility);
     }
 

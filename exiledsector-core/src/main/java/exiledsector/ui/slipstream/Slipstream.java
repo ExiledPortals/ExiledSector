@@ -1,7 +1,7 @@
 package exiledsector.ui.slipstream;
 
+import exiledsector.Easing;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.Fade;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;
@@ -103,8 +103,8 @@ public final class Slipstream {
 
     public void advance(float amount) {
         float scroll = SCROLL_REPEATS_PER_SECOND * amount;
-        middleLayerScroll = Fade.cycle(middleLayerScroll + scroll * MIDDLE_LAYER_SCROLL, 1f);
-        topLayerScroll = Fade.cycle(topLayerScroll + scroll * TOP_LAYER_SCROLL, 1f);
+        middleLayerScroll = Easing.cycle(middleLayerScroll + scroll * MIDDLE_LAYER_SCROLL, 1f);
+        topLayerScroll = Easing.cycle(topLayerScroll + scroll * TOP_LAYER_SCROLL, 1f);
         float widenPerSecond = baseWidth * WIDEN_SHARE_PER_SECOND;
         for (StreamSegment segment : segments) {
             segment.advance(amount, widenPerSecond, SEGMENT_FADE_IN_SECONDS);
@@ -150,7 +150,7 @@ public final class Slipstream {
             return 0f;
         }
         int index = Math.min(segments.size() - 2, (int) (distance / spacing));
-        float along = Fade.unit((distance - segments.get(index).distance) / spacing);
+        float along = Easing.unit((distance - segments.get(index).distance) / spacing);
         return alphaOf(index) * (1f - along) + alphaOf(index + 1) * along;
     }
 
@@ -163,7 +163,7 @@ public final class Slipstream {
     }
 
     private float headFade(float distance) {
-        return Fade.unit((headDistance - distance) / (baseWidth * HEAD_FADE_WIDTHS));
+        return Easing.unit((headDistance - distance) / (baseWidth * HEAD_FADE_WIDTHS));
     }
 
     private void addSegment(float distance) {
