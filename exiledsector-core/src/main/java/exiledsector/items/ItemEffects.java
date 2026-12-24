@@ -54,15 +54,12 @@ public final class ItemEffects {
         if (type == null || effects == null) {
             throw new IllegalArgumentException("an effect resolver needs an item type and a resolver");
         }
-        Registry previous;
-        Registry updated;
-        do {
-            previous = REGISTRY.get();
+        Registry previous = REGISTRY.getAndUpdate(current -> {
             Map<ItemType, ModifierEffects> byType = new EnumMap<>(ItemType.class);
-            byType.putAll(previous.byType());
+            byType.putAll(current.byType());
             byType.put(type, effects);
-            updated = Registry.of(byType);
-        } while (!REGISTRY.compareAndSet(previous, updated));
+            return Registry.of(byType);
+        });
         return previous.byType().get(type);
     }
 
