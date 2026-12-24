@@ -22,15 +22,19 @@ final class NpcRequiredWings {
         List<String> fittedWingIds = variant.getWings() == null ? List.of() : variant.getWings();
         Set<String> carriedWingIds = new HashSet<>();
         List<Integer> freeBayIndexes = new ArrayList<>();
+        List<Integer> replaceableBayIndexes = new ArrayList<>();
         for (int bayIndex = 0; bayIndex < hullSpec.getFighterBays(); bayIndex++) {
             if (hullSpec.isBuiltInWing(bayIndex)) {
                 continue;
             }
             String fittedWingId = bayIndex < fittedWingIds.size() ? fittedWingIds.get(bayIndex) : null;
-            if (!requiredWingIds.contains(fittedWingId) || !carriedWingIds.add(fittedWingId)) {
+            if (fittedWingId == null || fittedWingId.isEmpty()) {
                 freeBayIndexes.add(bayIndex);
+            } else if (!requiredWingIds.contains(fittedWingId) || !carriedWingIds.add(fittedWingId)) {
+                replaceableBayIndexes.add(bayIndex);
             }
         }
+        freeBayIndexes.addAll(replaceableBayIndexes);
         int nextFreeBay = 0;
         for (String wingId : requiredWingIds) {
             FighterWingSpecAPI wing = carriedWingIds.contains(wingId) ? null : NpcSlotSwap.wingSpec(wingId);

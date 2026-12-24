@@ -104,7 +104,7 @@ final class NpcPlanReport {
                 if (ask != null) {
                     boolean onTheme = dominant != null && ask.families().contains(dominant);
                     realisedDp += onTheme ? ship.deploymentPoints() : 0f;
-                    realisedWithHoldersDp += onTheme || ask.holderRoleIds().contains(ship.roleId()) ? ship.deploymentPoints() : 0f;
+                    realisedWithHoldersDp += onTheme || (ship.roleId() != null && ask.holderRoleIds().contains(ship.roleId())) ? ship.deploymentPoints() : 0f;
                 }
             }
             NpcWeaponFamily concentrated = dpByDominant.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
