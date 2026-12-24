@@ -23,6 +23,7 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.GameSpecs;
 import exiledsector.ExiledSector;
 import exiledsector.ProjectFiles;
+import exiledsector.Seeds;
 import exiledsector.TestCsv;
 import exiledsector.npc.combat.PaperShip;
 import exiledsector.skills.ShipSkillData;
@@ -47,9 +48,13 @@ import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.level.TestLevelCaps;
 import exiledsector.skills.npc.modpool.GameContent;
 import exiledsector.skills.npc.officer.NpcOfficerSkills;
+import exiledsector.skills.npc.plan.NpcBuildPlan;
 import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcBuildPlans;
 import exiledsector.skills.npc.plan.NpcBuildarounds;
+import exiledsector.skills.npc.plan.NpcFleetPlan;
+import exiledsector.skills.npc.plan.NpcPlanHull;
+import exiledsector.skills.npc.plan.NpcPlanMinimums;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.plan.NpcShipSlot;
 import exiledsector.skills.npc.record.NpcTreeTag;
@@ -673,6 +678,9 @@ public final class NpcPaperFleets implements AutoCloseable {
         serveSplashes(!build.partsOff().contains(Part.SPLASHES));
         serveNodeCount(build.nodeCount());
         List<ComposedMember> composed = roster == null ? compose(factionId, seed) : compose(factionId, seed, roster);
+        if (build.elitePlanId() != null) {
+            composed = withSlotMinimums(factionId, seed, build.elitePlanId(), composed);
+        }
         List<FleetMemberAPI> members = composed.stream().map(ComposedMember::member).toList();
         CampaignFleetAPI fleet = fleet(factionId, seed, members);
         if (roster != null) {
@@ -995,6 +1003,45 @@ public final class NpcPaperFleets implements AutoCloseable {
             composed.add(member(memberIdPrefix(factionId, seed), index, others.get(random.nextInt(others.size())), false, random));
         }
         return composed;
+    }
+
+    private List<ComposedMember> withSlotMinimums(String factionId, long seed, String elitePlanId, List<ComposedMember> composed) {
+        NpcBuildPlan buildPlan = NpcFleetPlan.planFor(elitePlanId);
+        if (buildPlan == null || composed.isEmpty()) {
+            return composed;
+        }
+        NpcBuildaroundFit.HullCheck hullCheck = buildaroundCheck(factionId);
+        Map<String, List<Candidate>> candidatesByHull = new LinkedHashMap<>();
+        candidatesByFaction.getOrDefault(factionId, List.of())
+                .forEach(candidate -> candidatesByHull.computeIfAbsent(candidate.hull().hullId(), hullId -> new ArrayList<>()).add(candidate));
+        List<NpcPlanMinimums.Offer> offers = new ArrayList<>();
+        candidatesByHull.forEach((hullId, candidates) -> {
+            ShipHullSpecAPI hullSpec = candidates.get(0).hull().spec();
+            offers.add(new NpcPlanMinimums.Offer(hullId, NpcPlanHull.of(hullSpec), hullSpec.getSuppliesToRecover(),
+                    buildaround -> hullCheck.meets(buildaround, hullSpec)));
+        });
+        List<FleetMemberAPI> members = composed.stream().map(ComposedMember::member).toList();
+        Random random = Seeds.random(seed + "|plan minimums");
+        List<NpcPlanMinimums.Swap> swaps = NpcPlanMinimums.swaps(buildPlan, NpcFleetPlan.shipsOf(members, hullCheck), offers,
+                Set.of(members.get(0).getId()), random.nextLong());
+        Map<String, Integer> indexByMemberId = new HashMap<>();
+        for (int index = 0; index < members.size(); index++) {
+            indexByMemberId.put(members.get(index).getId(), index);
+        }
+        List<ComposedMember> swapped = new ArrayList<>(composed);
+        for (NpcPlanMinimums.Swap swap : swaps) {
+            int index = indexByMemberId.get(swap.shipId());
+            List<Candidate> candidates = candidatesByHull.get(swap.hullId());
+            swapped.set(index, swappedIn(composed.get(index).member(), index, candidates.get(random.nextInt(candidates.size()))));
+        }
+        return swapped;
+    }
+
+    private ComposedMember swappedIn(FleetMemberAPI replaced, int index, Candidate candidate) {
+        ShipVariantAPI variant = stockVariantOf(candidate);
+        registerStockVariant(candidate, variant);
+        PersonAPI captain = replaced.getCaptain() == null || replaced.getCaptain().isDefault() ? null : replaced.getCaptain();
+        return new ComposedMember(fleetMember(replaced.getId(), candidate.hull().spec(), variant, captain, false), candidate.variantId() + "#" + index);
     }
 
     private List<ComposedMember> compose(String factionId, long seed, Roster roster) {

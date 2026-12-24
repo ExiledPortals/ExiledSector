@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.skills.npc.elite.NpcEliteShips;
 import exiledsector.skills.npc.level.NpcTreeConfig;
 import exiledsector.skills.npc.elitefleet.NpcEliteFleets;
+import exiledsector.skills.npc.elitefleet.NpcEliteRoster;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +46,7 @@ public class NpcEliteFleetListener extends BaseCampaignEventListener implements 
         for (CampaignFleetAPI fleet : settled) {
             if (fleet.isAlive() && fleet.getContainingLocation() != null) {
                 NpcEliteFleets.decide(fleet);
+                NpcEliteRoster.meetSlotMinimums(fleet);
                 NpcEliteShips.pickAtSpawn(fleet);
             }
         }

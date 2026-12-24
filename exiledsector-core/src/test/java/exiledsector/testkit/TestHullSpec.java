@@ -10,9 +10,11 @@ import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -232,8 +234,9 @@ public final class TestHullSpec {
         when(spec.getShipSystemId()).thenReturn(shipSystemId);
         when(spec.getMinCrew()).thenReturn(minCrew);
         when(spec.getAllWeaponSlotsCopy()).thenAnswer(call -> new ArrayList<>(weaponSlots));
-        when(spec.getWeaponSlotAPI(anyString())).thenAnswer(call -> weaponSlots.stream()
-                .filter(slot -> slot.getId().equals(call.getArgument(0))).findFirst().orElse(null));
+        Map<String, WeaponSlotAPI> weaponSlotsById = new HashMap<>();
+        weaponSlots.forEach(slot -> weaponSlotsById.putIfAbsent(slot.getId(), slot));
+        when(spec.getWeaponSlotAPI(anyString())).thenAnswer(call -> weaponSlotsById.get(call.<String>getArgument(0)));
         when(spec.getSuppliesToRecover()).thenReturn(suppliesToRecover);
         when(spec.getFluxDissipation()).thenReturn(fluxDissipation);
         if (maxSpeed != null) {

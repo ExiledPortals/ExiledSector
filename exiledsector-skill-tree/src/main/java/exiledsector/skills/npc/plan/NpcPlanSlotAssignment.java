@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,12 +18,21 @@ public final class NpcPlanSlotAssignment {
 
     public record Ship(String id, NpcPlanHull hull, float deploymentPoints, Predicate<NpcBuildaround> meetsBuildaround) {
 
+        public Ship {
+            meetsBuildaround = remembered(meetsBuildaround);
+        }
+
         public Ship(String id, NpcPlanHull hull, float deploymentPoints) {
             this(id, hull, deploymentPoints, buildaround -> true);
         }
 
         boolean mayJoin(NpcPlanSlot slot) {
             return slot.allowsHull(hull) && slot.takes(meetsBuildaround);
+        }
+
+        private static Predicate<NpcBuildaround> remembered(Predicate<NpcBuildaround> meetsBuildaround) {
+            Map<NpcBuildaround, Boolean> answers = new IdentityHashMap<>();
+            return buildaround -> answers.computeIfAbsent(buildaround, meetsBuildaround::test);
         }
     }
 

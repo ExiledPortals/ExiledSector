@@ -29,9 +29,12 @@ public final class NpcFleetPlan {
         if (plan == null || fleet.getFleetData() == null) {
             return NONE;
         }
-        long seed = NpcFleetLeveller.fleetRandom(fleet, SLOT_SEED).nextLong();
         NpcBuildaroundFit.HullCheck hullCheck = NpcBuildaroundFit.forFaction(fleet.getFaction());
-        return new NpcFleetPlan(plan, assign(plan, fleet.getFleetData().getMembersListCopy(), seed, hullCheck));
+        return new NpcFleetPlan(plan, assign(plan, fleet.getFleetData().getMembersListCopy(), slotSeed(fleet), hullCheck));
+    }
+
+    public static long slotSeed(CampaignFleetAPI fleet) {
+        return NpcFleetLeveller.fleetRandom(fleet, SLOT_SEED).nextLong();
     }
 
     public static NpcBuildPlan planFor(String elitePlanId) {
@@ -39,6 +42,17 @@ public final class NpcFleetPlan {
     }
 
     public static Map<String, NpcSlotBuild> assign(NpcBuildPlan plan, List<FleetMemberAPI> members, long seed, NpcBuildaroundFit.HullCheck hullCheck) {
+        Map<String, NpcSlotBuild> slotBuildsByMemberId = new HashMap<>();
+        for (NpcPlanSlotAssignment.Placement placement : NpcPlanSlotAssignment.assign(plan, shipsOf(members, hullCheck), seed)) {
+            NpcPlanSlot slot = placement.slotId() == null ? null : plan.slot(placement.slotId());
+            if (slot != null) {
+                slotBuildsByMemberId.put(placement.shipId(), slot.with(slot.shipBuild(placement.buildId()), slot.buildaround(placement.buildaroundId())));
+            }
+        }
+        return slotBuildsByMemberId;
+    }
+
+    public static List<NpcPlanSlotAssignment.Ship> shipsOf(List<FleetMemberAPI> members, NpcBuildaroundFit.HullCheck hullCheck) {
         List<NpcPlanSlotAssignment.Ship> ships = new ArrayList<>();
         for (FleetMemberAPI member : members) {
             if (takesASlot(member)) {
@@ -47,14 +61,7 @@ public final class NpcFleetPlan {
                         buildaround -> hullCheck.meets(buildaround, hullSpec)));
             }
         }
-        Map<String, NpcSlotBuild> slotBuildsByMemberId = new HashMap<>();
-        for (NpcPlanSlotAssignment.Placement placement : NpcPlanSlotAssignment.assign(plan, ships, seed)) {
-            NpcPlanSlot slot = placement.slotId() == null ? null : plan.slot(placement.slotId());
-            if (slot != null) {
-                slotBuildsByMemberId.put(placement.shipId(), slot.with(slot.shipBuild(placement.buildId()), slot.buildaround(placement.buildaroundId())));
-            }
-        }
-        return slotBuildsByMemberId;
+        return ships;
     }
 
     public NpcBuildPlan plan() {

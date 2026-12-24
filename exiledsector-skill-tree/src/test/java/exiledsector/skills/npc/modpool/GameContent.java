@@ -6,14 +6,17 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 public final class GameContent {
@@ -32,6 +35,7 @@ public final class GameContent {
 
     private final List<Source> sources;
     private final List<String> skipped = new ArrayList<>();
+    private final Map<Path, Map<String, Path>> filesByFolder = new ConcurrentHashMap<>();
 
     private GameContent(List<Source> sources) {
         this.sources = List.copyOf(sources);
@@ -125,11 +129,33 @@ public final class GameContent {
     public Path file(String relativePath) {
         for (int index = sources.size() - 1; index >= 0; index--) {
             Path file = sources.get(index).dataFolder().resolve(relativePath);
-            if (Files.isRegularFile(file)) {
-                return file;
+            Path found = file.getParent() == null ? null : filesIn(file.getParent()).get(lowerCaseName(file));
+            if (found != null) {
+                return found;
             }
         }
         return null;
+    }
+
+    private Map<String, Path> filesIn(Path folder) {
+        return filesByFolder.computeIfAbsent(folder, GameContent::listFiles);
+    }
+
+    private static Map<String, Path> listFiles(Path folder) {
+        Map<String, Path> filesByName = new HashMap<>();
+        if (!Files.isDirectory(folder)) {
+            return filesByName;
+        }
+        try (Stream<Path> listed = Files.list(folder)) {
+            listed.filter(Files::isRegularFile).forEach(path -> filesByName.put(lowerCaseName(path), path));
+        } catch (IOException | UncheckedIOException e) {
+            return Map.of();
+        }
+        return filesByName;
+    }
+
+    private static String lowerCaseName(Path file) {
+        return file.getFileName().toString().toLowerCase(Locale.ROOT);
     }
 
     public List<Path> files(String relativeFolder, String extension, boolean recursive) {

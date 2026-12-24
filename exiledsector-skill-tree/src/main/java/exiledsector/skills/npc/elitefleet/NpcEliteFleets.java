@@ -81,7 +81,7 @@ public final class NpcEliteFleets {
         markDecidedFromStart(sector);
     }
 
-    private static FactionAPI planningFaction(CampaignFleetAPI fleet, String factionId) {
+    static FactionAPI planningFaction(CampaignFleetAPI fleet, String factionId) {
         FactionAPI sectorFaction = factionId == null ? null : Global.getSector().getFaction(factionId);
         return sectorFaction != null ? sectorFaction : fleet.getFaction();
     }

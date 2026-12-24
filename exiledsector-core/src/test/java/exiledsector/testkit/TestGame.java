@@ -130,6 +130,12 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
             when(settings.getScriptClassLoader()).thenReturn(TestGame.class.getClassLoader());
             when(settings.getModManager()).thenAnswer(call -> modManager());
             when(settings.getHullModSpec(anyString())).thenAnswer(call -> hullModSpecsById.get(call.<String>getArgument(0)));
+            when(settings.getWeaponSpec(anyString())).thenAnswer(call -> weaponSpecsById.get(call.<String>getArgument(0)));
+            when(settings.getAllWeaponSpecs()).thenAnswer(call -> new ArrayList<>(weaponSpecsById.values()));
+            when(settings.getVariant(anyString())).thenAnswer(call -> variantsById.get(call.<String>getArgument(0)));
+            when(settings.getAllVariantIds()).thenAnswer(call -> new ArrayList<>(variantsById.keySet()));
+            when(settings.getFighterWingSpec(anyString())).thenAnswer(call -> fighterWingSpecsById.get(call.<String>getArgument(0)));
+            when(settings.getAllFighterWingSpecs()).thenAnswer(call -> new ArrayList<>(fighterWingSpecsById.values()));
             when(settings.computeNumFighterBays(any())).thenAnswer(call -> hullFighterBays(call.getArgument(0)));
             global.when(Global::getSettings).thenReturn(settings);
         }
@@ -172,22 +178,16 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public TestGame weapons(WeaponSpecAPI... specs) {
         settings();
-        when(settings.getAllWeaponSpecs()).thenAnswer(call -> new ArrayList<>(weaponSpecsById.values()));
         for (WeaponSpecAPI spec : specs) {
-            String weaponId = spec.getWeaponId();
-            weaponSpecsById.put(weaponId, spec);
-            when(settings.getWeaponSpec(weaponId)).thenReturn(spec);
+            weaponSpecsById.put(spec.getWeaponId(), spec);
         }
         return this;
     }
 
     public TestGame variants(ShipVariantAPI... variants) {
         settings();
-        when(settings.getAllVariantIds()).thenAnswer(call -> new ArrayList<>(variantsById.keySet()));
         for (ShipVariantAPI variant : variants) {
-            String variantId = variant.getHullVariantId();
-            variantsById.put(variantId, variant);
-            when(settings.getVariant(variantId)).thenReturn(variant);
+            variantsById.put(variant.getHullVariantId(), variant);
         }
         return this;
     }
@@ -206,10 +206,8 @@ public final class TestGame implements BeforeEachCallback, AfterEachCallback, Au
 
     public TestGame fighterWings(FighterWingSpecAPI... wingSpecs) {
         settings();
-        when(settings.getAllFighterWingSpecs()).thenAnswer(call -> new ArrayList<>(fighterWingSpecsById.values()));
         for (FighterWingSpecAPI wingSpec : wingSpecs) {
             fighterWingSpecsById.put(wingSpec.getId(), wingSpec);
-            when(settings.getFighterWingSpec(wingSpec.getId())).thenReturn(wingSpec);
         }
         return this;
     }
