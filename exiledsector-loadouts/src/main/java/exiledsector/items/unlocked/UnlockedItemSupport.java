@@ -9,10 +9,16 @@ import exiledsector.items.ItemType;
 import exiledsector.items.crafting.CorruptionOdds;
 import exiledsector.items.crafting.CorruptionOutcome;
 
+import java.util.List;
 import java.util.Random;
 import java.util.function.UnaryOperator;
 
 public final class UnlockedItemSupport extends BasicItemTypeSupport {
+
+    public static final List<CorruptionOutcome> CORRUPTION_OUTCOMES = List.of(CorruptionOutcome.NOTHING, CorruptionOutcome.IMPLICIT_ADDED,
+            CorruptionOutcome.VALUES_RANDOMISED, CorruptionOutcome.MODIFIERS_RANDOMISED, CorruptionOutcome.BECAME_RARE);
+    public static final List<CorruptionOutcome> TWICE_CORRUPTION_OUTCOMES = List.of(CorruptionOutcome.DESTROYED, CorruptionOutcome.TWO_IMPLICITS,
+            CorruptionOutcome.VALUES_RANDOMISED, CorruptionOutcome.BECAME_RARE);
 
     public record Shape(ItemType itemType, PrivateFitting<?> fitting, String saveAlias, Creator creator, UnaryOperator<Item> converter,
                         String installedLineKey, String storageChipKey) {
@@ -62,12 +68,12 @@ public final class UnlockedItemSupport extends BasicItemTypeSupport {
 
     @Override
     public CorruptionOdds corruptionOdds(Item item) {
-        return CorruptionOdds.shared(CorruptionOutcome.UNLOCKED_ITEM_OUTCOMES);
+        return CorruptionOdds.shared(CORRUPTION_OUTCOMES);
     }
 
     @Override
     public CorruptionOdds twiceCorruptionOdds(Item item) {
-        return CorruptionOdds.shared(CorruptionOutcome.UNLOCKED_ITEM_TWICE_CORRUPTION_OUTCOMES);
+        return CorruptionOdds.shared(TWICE_CORRUPTION_OUTCOMES);
     }
 
     @Override

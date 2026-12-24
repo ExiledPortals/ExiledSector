@@ -33,8 +33,8 @@ class StarChartCorruptionTest {
     void chartsRollTheTierAndExpandedOutcomesBesideTheNanoswarmOnes() {
         StarChart chart = StarChartFixtures.chart(CHART, 1L, 5);
 
-        assertEquals(CorruptionOutcome.STAR_CHART_OUTCOMES, ItemCorruption.corruptionOdds(chart).sharedOutcomes());
-        assertTrue(CorruptionOutcome.STAR_CHART_OUTCOMES.containsAll(CorruptionOutcome.NANOSWARM_OUTCOMES));
+        assertEquals(StarChart.CORRUPTION_OUTCOMES, ItemCorruption.corruptionOdds(chart).sharedOutcomes());
+        assertTrue(StarChart.CORRUPTION_OUTCOMES.containsAll(CorruptionOutcome.NANOSWARM_OUTCOMES));
     }
 
     @Test

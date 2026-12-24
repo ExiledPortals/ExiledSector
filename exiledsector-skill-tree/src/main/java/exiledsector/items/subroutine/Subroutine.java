@@ -49,6 +49,8 @@ import java.util.SplittableRandom;
 
 public final class Subroutine extends HullItem {
 
+    public static final List<CorruptionOutcome> CORRUPTION_OUTCOMES = List.of(CorruptionOutcome.NOTHING, CorruptionOutcome.IMPLICIT_ADDED,
+            CorruptionOutcome.VALUES_RANDOMISED, CorruptionOutcome.MODIFIERS_RANDOMISED, CorruptionOutcome.BECAME_RARE);
     public static final ItemTypeSupport SUPPORT = new BasicItemTypeSupport(List.of(HullItemType.SUBROUTINE), Subroutine.class, "exiledSector.Subroutine",
             Subroutine::new, Subroutine::new) {
         @Override
@@ -110,7 +112,7 @@ public final class Subroutine extends HullItem {
         @Override
         public CorruptionOdds corruptionOdds(Item item) {
             ModspecCaches.CacheBase cache = cacheBaseOf(item);
-            CorruptionOdds odds = CorruptionOdds.shared(CorruptionOutcome.SUBROUTINE_OUTCOMES);
+            CorruptionOdds odds = CorruptionOdds.shared(CORRUPTION_OUTCOMES);
             return cache == null ? odds : odds.withFixedChance(CorruptionOutcome.NODE_ADDED, cache.corruptNodeChance());
         }
 

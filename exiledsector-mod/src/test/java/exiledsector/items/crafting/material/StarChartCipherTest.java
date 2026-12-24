@@ -217,7 +217,7 @@ class StarChartCipherTest {
                 assertFalse(ItemCrafting.canUse(craftingItem, corrupted, ANY_UNIQUE), craftingItem.key());
             }
         }
-        Set<CorruptionOutcome> reachable = EnumSet.copyOf(CorruptionOutcome.STAR_CHART_OUTCOMES);
+        Set<CorruptionOutcome> reachable = EnumSet.copyOf(StarChart.CORRUPTION_OUTCOMES);
         reachable.remove(CorruptionOutcome.IMPLICIT_REPLACED);
         assertEquals(reachable, outcomes);
     }
