@@ -35,6 +35,7 @@ import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.TitleBodyTooltip;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.UiFonts;
+import exiledsector.ui.VanillaText;
 import exiledsector.ui.ZoomableScreen;
 import exiledsector.ui.decoration.DecorationScene;
 import exiledsector.ui.decoration.StarfieldRenderer;
@@ -224,13 +225,13 @@ public final class AtlasTreeScreen extends BaseCustomUIPanelPlugin implements Ca
     }
 
     private void writeLoadoutTooltip(TooltipMakerAPI tooltip, int loadout) {
-        tooltip.addPara(Translation.msg("atlasTree.loadout.spent").arg("spent", AtlasTree.spentPoints(state, loadout))
-                .arg("earned", AtlasPoints.available(state)).text(), 0f);
+        VanillaText.plainPara(tooltip, Translation.msg("atlasTree.loadout.spent").arg("spent", AtlasTree.spentPoints(state, loadout))
+                .arg("earned", AtlasPoints.available(state)).text(), 0f, Misc.getTextColor());
         StyledText heldLine = AtlasTreeNodeText.heldPointsLine(state);
         if (heldLine != null) {
-            tooltip.addPara(heldLine.plain(), 0f);
+            VanillaText.addPara(tooltip, heldLine, 0f, Misc.getTextColor());
         }
-        tooltip.addPara(Translation.text("atlasTree.loadout.hint"), Misc.getGrayColor(), ChromeMetrics.CONTROL_HEIGHT / 4f);
+        VanillaText.plainPara(tooltip, Translation.text("atlasTree.loadout.hint"), ChromeMetrics.CONTROL_HEIGHT / 4f, Misc.getGrayColor());
     }
 
     private void checkActiveLoadout() {
