@@ -18,9 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class AtlasTreeTest {
@@ -92,8 +89,8 @@ class AtlasTreeTest {
 
     @Test
     void theAtlasGeneratorIsRebuiltOnlyWhenTheAllocatedAtlasLinesChange() {
-        SectorAPI sector = mock(SectorAPI.class);
-        when(sector.getPersistentData()).thenReturn(new HashMap<>(Map.of(AtlasState.PERSISTENT_KEY, state)));
+        SectorAPI sector = game.sector();
+        game.persistentData().put(AtlasState.PERSISTENT_KEY, state);
         AtlasGenerator before = AtlasRuntime.generator(sector);
         state.addAtlasPoints(3);
         AtlasTree.allocatePath(state, data.node("b"));
@@ -146,8 +143,8 @@ class AtlasTreeTest {
 
     @Test
     void switchingAtlasSwitchesTheAtlasLinesTheGeneratorUses() {
-        SectorAPI sector = mock(SectorAPI.class);
-        when(sector.getPersistentData()).thenReturn(new HashMap<>(Map.of(AtlasState.PERSISTENT_KEY, state)));
+        SectorAPI sector = game.sector();
+        game.persistentData().put(AtlasState.PERSISTENT_KEY, state);
         state.addAtlasPoints(3);
         AtlasTree.allocatePath(state, data.node("c"));
         assertEquals(1, AtlasRuntime.generator(sector).effects().count(AtlasModifier.ATLAS_VISIBILITY_LANES));
@@ -161,8 +158,8 @@ class AtlasTreeTest {
 
     @Test
     void aRunOpenedBeforeAtlasesExistedRevealsWithTheFirstAtlas() {
-        SectorAPI sector = mock(SectorAPI.class);
-        when(sector.getPersistentData()).thenReturn(new HashMap<>(Map.of(AtlasState.PERSISTENT_KEY, state)));
+        SectorAPI sector = game.sector();
+        game.persistentData().put(AtlasState.PERSISTENT_KEY, state);
         state.addAtlasPoints(3);
         AtlasTree.allocatePath(state, data.node("c"));
         state.selectAtlasLoadout(1);

@@ -1,7 +1,5 @@
 {
     "chart.system.name": "Charted Space",
-    "socketable.unlocked_weapon_common.name": "DRM-unlocked weapon",
-    "socketable.unlocked_weapon_rare.name": "DRM-unlocked weapon",
     "chart.wormhole.outer.name": "Wormhole",
     "chart.wormhole.inner.name": "Exit Wormhole",
     "chart.wormhole.dialog.outer.description": "The wormhole holds steady on the chart's coordinates, its far end fixed on a star system with no jump points. Your navigator keeps a close eye on the field readings anyway.",

@@ -11,13 +11,14 @@ import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.GatedStatEffect;
 import exiledsector.skills.skilleffect.MaxCrewSteps;
-import exiledsector.skills.skilleffect.PerCountPercentEffect;
 import exiledsector.skills.skilleffect.PerDModMultEffect;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.special.ShroudedCount;
 
 import static exiledsector.skills.skilleffect.Backings.flag;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
+import static exiledsector.skills.skilleffect.PerCountStatEffect.perDMod;
+import static exiledsector.skills.skilleffect.PerCountStatEffect.perFighterBay;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.MULT;
 import static exiledsector.skills.skilleffect.StatMode.PERCENT;
@@ -38,30 +39,8 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
     CARGO_CAPACITY_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getCargoMod), "stat.cargoCapacity", false)),
     CARGO_CAPACITY_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getCargoMod), "stat.cargoCapacity", false)),
     CARGO_CAPACITY_FLAT(statEffect(FLAT, bonus(MutableShipStatsAPI::getCargoMod), "stat.cargoCapacity", false)),
-    CARGO_CAPACITY_PER_FIGHTER_BAY {
-        @Override
-        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            float bays = stats.getNumFighterBays().getBaseValue();
-            stats.getCargoMod().modifyFlat(modId, bays * magnitude);
-        }
-
-        @Override
-        public StyledText description(float magnitude) {
-            return StatMode.FLAT.describeStat(magnitude, "stat.cargoCapacityPerFighterBay");
-        }
-    },
-    FUEL_CAPACITY_PER_FIGHTER_BAY {
-        @Override
-        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            float bays = stats.getNumFighterBays().getBaseValue();
-            stats.getFuelMod().modifyFlat(modId, bays * magnitude);
-        }
-
-        @Override
-        public StyledText description(float magnitude) {
-            return StatMode.FLAT.describeStat(magnitude, "stat.fuelCapacityPerFighterBay");
-        }
-    },
+    CARGO_CAPACITY_PER_FIGHTER_BAY(perFighterBay(FLAT, bonus(MutableShipStatsAPI::getCargoMod), "stat.cargoCapacityPerFighterBay", false)),
+    FUEL_CAPACITY_PER_FIGHTER_BAY(perFighterBay(FLAT, bonus(MutableShipStatsAPI::getFuelMod), "stat.fuelCapacityPerFighterBay", false)),
     CREW_CAPACITY_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getMaxCrewMod), "stat.crewCapacity", false)),
     CREW_CAPACITY_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getMaxCrewMod), "stat.crewCapacity", false)),
     CREW_CAPACITY_FLAT(statEffect(FLAT, bonus(MutableShipStatsAPI::getMaxCrewMod), "stat.crewCapacity", false)),
@@ -149,65 +128,17 @@ public enum LogisticsSkillEffect implements BackedSkillEffect {
     MIN_CREW_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getMinCrewMod), StatNames.MIN_CREW_REQUIRED, true)),
     MIN_CREW_PERCENT(statEffect(PERCENT, bonus(MutableShipStatsAPI::getMinCrewMod), StatNames.MIN_CREW_REQUIRED, true)),
     MIN_CREW_FLAT(statEffect(FLAT, bonus(MutableShipStatsAPI::getMinCrewMod), StatNames.MIN_CREW_REQUIRED, true)),
-    MIN_CREW_PER_FIGHTER_BAY {
-        @Override
-        public boolean lowerIsBetter() {
-            return true;
-        }
-
-        @Override
-        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            float bays = stats.getNumFighterBays().getBaseValue();
-            stats.getMinCrewMod().modifyFlat(modId, bays * magnitude);
-        }
-
-        @Override
-        public StyledText description(float magnitude) {
-            return StatMode.FLAT.describeStat(magnitude, "stat.minimumCrewRequiredPerFighterBay");
-        }
-    },
-    MIN_CREW_PERCENT_PER_FIGHTER_BAY {
-        @Override
-        public boolean lowerIsBetter() {
-            return true;
-        }
-
-        @Override
-        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            float bays = stats.getNumFighterBays().getBaseValue();
-            float total = Math.max(bays * magnitude, -80f);
-            stats.getMinCrewMod().modifyPercent(modId, total);
-        }
-
-        @Override
-        public StyledText description(float magnitude) {
-            return StatMode.PERCENT.describeStat(magnitude, "stat.minimumCrewPerBay");
-        }
-    },
-    SUPPLIES_PER_MONTH_PERCENT_PER_FIGHTER_BAY {
-        @Override
-        public boolean lowerIsBetter() {
-            return true;
-        }
-
-        @Override
-        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            float bays = stats.getNumFighterBays().getBaseValue();
-            float total = Math.max(bays * magnitude, -80f);
-            stats.getSuppliesPerMonth().modifyPercent(modId, total);
-        }
-
-        @Override
-        public StyledText description(float magnitude) {
-            return StatMode.PERCENT.describeStat(magnitude, "stat.supplyUseForMaintenancePerBay");
-        }
-    },
+    MIN_CREW_PER_FIGHTER_BAY(perFighterBay(FLAT, bonus(MutableShipStatsAPI::getMinCrewMod), "stat.minimumCrewRequiredPerFighterBay", true)),
+    MIN_CREW_PERCENT_PER_FIGHTER_BAY(perFighterBay(PERCENT, bonus(MutableShipStatsAPI::getMinCrewMod), "stat.minimumCrewPerBay", true)
+            .withFloor(-80f)),
+    SUPPLIES_PER_MONTH_PERCENT_PER_FIGHTER_BAY(perFighterBay(PERCENT, stat(MutableShipStatsAPI::getSuppliesPerMonth), "stat.supplyUseForMaintenancePerBay", true)
+            .withFloor(-80f)),
     SUPPLIES_PER_MONTH_MULT(statEffect(MULT, stat(MutableShipStatsAPI::getSuppliesPerMonth), "stat.supplyUseForMaintenance", true)),
     SUPPLIES_TO_RECOVER_MULT(statEffect(MULT, stat(MutableShipStatsAPI::getSuppliesToRecover), "stat.suppliesToRecover", true)),
     FUEL_USE_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getFuelUseMod), "stat.fuelConsumptionRate", true)),
     FUEL_AND_SUPPLY_USE_MULT_PER_DMOD(new PerDModMultEffect(all(bonus(MutableShipStatsAPI::getFuelUseMod), stat(MutableShipStatsAPI::getSuppliesPerMonth)),
             "stat.fuelAndSupplyUsePerDMod", true)),
-    DEPLOYMENT_POINTS_PERCENT_PER_DMOD(PerCountPercentEffect.perDMod(dynamicMod(Stats.DEPLOYMENT_POINTS_MOD), "stat.deploymentPointsPerDMod", true)),
+    DEPLOYMENT_POINTS_PERCENT_PER_DMOD(perDMod(PERCENT, dynamicMod(Stats.DEPLOYMENT_POINTS_MOD), "stat.deploymentPointsPerDMod", true)),
     REMOVE_CIVILIAN_HULL_PENALTY {
         @Override
         public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {

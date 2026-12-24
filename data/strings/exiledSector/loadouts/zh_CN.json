@@ -1,6 +1,10 @@
 {
     "unlockedWeapon.codex.title": "DRM解锁武器词缀",
     "unlockedLpc.codex.title": "DRM解锁LPC词缀",
+    "socketable.unlocked_weapon_common.name": "DRM解锁武器",
+    "socketable.unlocked_weapon_rare.name": "DRM解锁武器",
+    "socketable.unlocked_lpc_common.name": "DRM解锁LPC",
+    "socketable.unlocked_lpc_rare.name": "DRM解锁LPC",
     "socketable.unique_weapon_concussor.name": "震荡者",
     "socketable.unique_weapon_sunlance.name": "日矛",
     "socketable.unique_weapon_ion_storm.name": "离子风暴",

@@ -39,6 +39,8 @@ public class AbyssalStormTerrainPlugin extends SystemOverlayTerrain {
     private StormCycle cycle;
     private transient Random random;
     private transient float sinceApplied;
+    private transient List<AbyssalFogTerrainPlugin> fogTerrains;
+    private transient String exposedDescription;
 
     @Override
     public void init(String terrainId, SectorEntityToken entity, Object param) {
@@ -69,16 +71,18 @@ public class AbyssalStormTerrainPlugin extends SystemOverlayTerrain {
         }
     }
 
-    static void expose(LocationAPI location, float brightness) {
-        List<AbyssalFogTerrainPlugin> fog = AnomalyTerrains.in(location, AbyssalFogTerrainPlugin.class);
-        String description = Translation.gameText("chart.anomaly.abyssal_storm.detected");
+    void expose(LocationAPI location, float brightness) {
+        if (fogTerrains == null) {
+            fogTerrains = AnomalyTerrains.in(location, AbyssalFogTerrainPlugin.class);
+            exposedDescription = Translation.gameText("chart.anomaly.abyssal_storm.detected");
+        }
         for (CampaignFleetAPI fleet : location.getFleets()) {
-            if (AnomalyTerrains.holding(fleet, fog) != null) {
+            if (AnomalyTerrains.holding(fleet, fogTerrains) != null) {
                 continue;
             }
             MutableFleetStatsAPI stats = fleet.getStats();
-            stats.addTemporaryModMult(MOD_DAYS, MOD_ID, description, detectedRangeMult(brightness), stats.getDetectedRangeMod());
-            stats.addTemporaryModFlat(MOD_DAYS, MOD_ID, description, DETECTED_RANGE_FLAT_PER_BRIGHTNESS * brightness, stats.getDetectedRangeMod());
+            stats.addTemporaryModMult(MOD_DAYS, MOD_ID, exposedDescription, detectedRangeMult(brightness), stats.getDetectedRangeMod());
+            stats.addTemporaryModFlat(MOD_DAYS, MOD_ID, exposedDescription, DETECTED_RANGE_FLAT_PER_BRIGHTNESS * brightness, stats.getDetectedRangeMod());
         }
     }
 

@@ -23,6 +23,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -86,7 +87,7 @@ class AbyssalStormTest {
         when(fog.containsEntity(hidden)).thenReturn(true);
         when(location.getFleets()).thenReturn(List.of(exposed, hidden));
 
-        AbyssalStormTerrainPlugin.expose(location, 1f);
+        new AbyssalStormTerrainPlugin().expose(location, 1f);
 
         MutableFleetStatsAPI exposedStats = exposed.getStats();
         StatBonus exposedRange = exposedStats.getDetectedRangeMod();
@@ -97,6 +98,21 @@ class AbyssalStormTest {
         MutableFleetStatsAPI hiddenStats = hidden.getStats();
         StatBonus hiddenRange = hiddenStats.getDetectedRangeMod();
         verify(hiddenStats, never()).addTemporaryModMult(anyFloat(), anyString(), anyString(), anyFloat(), eq(hiddenRange));
+    }
+
+    @Test
+    void theStormListsTheSystemsFogOnceRatherThanOnEveryFlash() {
+        game.sector();
+        LocationAPI location = mock(LocationAPI.class);
+        CampaignFleetAPI exposed = fleet();
+        when(location.getTerrainCopy()).thenReturn(List.of());
+        when(location.getFleets()).thenReturn(List.of(exposed));
+        AbyssalStormTerrainPlugin storm = new AbyssalStormTerrainPlugin();
+
+        storm.expose(location, 1f);
+        storm.expose(location, 0.5f);
+
+        verify(location, times(1)).getTerrainCopy();
     }
 
     private static CampaignFleetAPI fleet() {

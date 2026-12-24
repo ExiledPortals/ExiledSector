@@ -18,7 +18,6 @@ import exiledsector.skills.skilleffect.EffectBacking;
 import exiledsector.skills.skilleffect.EffectText;
 import exiledsector.skills.skilleffect.GatedStatEffect;
 import exiledsector.skills.skilleffect.MaxCrewSteps;
-import exiledsector.skills.skilleffect.PerCountPercentEffect;
 import exiledsector.skills.skilleffect.PerDModMultEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
@@ -36,6 +35,8 @@ import static exiledsector.skills.skilleffect.Backings.listener;
 import static exiledsector.skills.skilleffect.Backings.reductionListener;
 import static exiledsector.skills.skilleffect.Backings.multiplierListener;
 import static exiledsector.skills.skilleffect.Backings.statEffect;
+import static exiledsector.skills.skilleffect.PerCountStatEffect.perDMod;
+import static exiledsector.skills.skilleffect.PerCountStatEffect.perFighterBay;
 import static exiledsector.skills.skilleffect.StatMode.FLAT;
 import static exiledsector.skills.skilleffect.StatMode.MULT;
 import static exiledsector.skills.skilleffect.StatMode.PERCENT;
@@ -51,7 +52,7 @@ import static exiledsector.skills.skilleffect.weapon.TargetDamageBonusEffect.tar
 public enum WeaponSkillEffect implements BackedSkillEffect {
 
     WEAPON_DAMAGE_MULT_PER_DMOD(new PerDModMultEffect(WeaponStatFamily.DAMAGE.target(WeaponScope.ALL), "stat.weaponDamagePerDMod", false)),
-    WEAPON_RATE_OF_FIRE_PERCENT_PER_DMOD(PerCountPercentEffect.perDMod(WeaponStatFamily.RATE_OF_FIRE.target(WeaponScope.ALL),
+    WEAPON_RATE_OF_FIRE_PERCENT_PER_DMOD(perDMod(PERCENT, WeaponStatFamily.RATE_OF_FIRE.target(WeaponScope.ALL),
             "stat.weaponRateOfFirePerDMod", false)),
     WEAPON_FLUX_COST_MULT_PER_DMOD(new PerDModMultEffect(WeaponStatFamily.FLUX_COST.target(WeaponScope.ALL), "stat.weaponFluxCostPerDMod", true)),
     BALLISTIC_WEAPON_DAMAGE_PER_BURN_LEVEL_MULT(new DerivedStatEffect(WeaponSkillEffect::applyBurnDamage, StatMode.MULT, true)),
@@ -249,18 +250,8 @@ public enum WeaponSkillEffect implements BackedSkillEffect {
             MissilePrefabrication.keepRegen(ship, magnitude);
         }
     },
-    MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY {
-        @Override
-        public void apply(MutableShipStatsAPI stats, String modId, float magnitude) {
-            float bays = stats.getNumFighterBays().getBaseValue();
-            stats.getMissileAmmoBonus().modifyPercent(modId, bays * magnitude);
-        }
-
-        @Override
-        public StyledText description(float magnitude) {
-            return PERCENT.describeStat(magnitude, "stat.missileWeaponAmmoCapacityPerFighterBay");
-        }
-    },
+    MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY(perFighterBay(PERCENT, bonus(MutableShipStatsAPI::getMissileAmmoBonus),
+            "stat.missileWeaponAmmoCapacityPerFighterBay", false)),
     NON_BEAM_WEAPON_TURN_RATE_MULT(statEffect(MULT, bonus(MutableShipStatsAPI::getWeaponTurnRateBonus), "stat.nonBeamWeaponTurnRate", false)),
     WEAPON_MALFUNCTION_PERCENT(statEffect(PERCENT, new StatTarget.PercentagePoints(MutableShipStatsAPI::getWeaponMalfunctionChance),
             "stat.weaponMalfunctionChance", true)),

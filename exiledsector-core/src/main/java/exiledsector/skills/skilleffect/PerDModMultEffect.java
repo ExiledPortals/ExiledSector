@@ -18,8 +18,8 @@ public record PerDModMultEffect(StatApplier multApplier, String statKey, boolean
     }
 
     @Override
-    public boolean isMultiplicative() {
-        return true;
+    public StatMode mode() {
+        return StatMode.MULT;
     }
 
     @Override

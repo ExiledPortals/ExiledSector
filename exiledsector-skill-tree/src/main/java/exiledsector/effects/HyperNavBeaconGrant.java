@@ -22,6 +22,8 @@ import exiledsector.skills.tags.SkillTags;
 import exiledsector.ui.CampaignMessages;
 import org.apache.log4j.Logger;
 
+import java.util.List;
+
 public class HyperNavBeaconGrant implements EconomyTickListener {
 
     static final String GRANTED_KEY = "$exiledSector_hyperNavBeaconGranted";
@@ -51,6 +53,7 @@ public class HyperNavBeaconGrant implements EconomyTickListener {
         ItemData beaconData = ItemData.rolled(beacon, Seeds.forSector(sector, GRANTED_KEY).nextLong());
         playerFleet.getCargo().addSpecial(beaconData.toSpecialItem(), 1f);
         sectorMemory.set(GRANTED_KEY, true);
+        WormholeAnchorDefinitions.recordFound(List.of(beaconData), sector, "the recovered Exoship");
         LOG.info("[ExiledSector] Gave the player a " + beacon.id() + " for recovering the Exoship");
         Item preview = beaconData.preview();
         if (preview != null && CampaignMessages.available()) {

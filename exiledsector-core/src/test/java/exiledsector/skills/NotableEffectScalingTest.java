@@ -98,6 +98,17 @@ class NotableEffectScalingTest {
     }
 
     @Test
+    void perDModPerBayAndPerVentEffectsGetTheBoostLikeTheirPlainStatsButCampaignOnesStayAsWritten() {
+        assertEquals(4f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("WEAPON_DAMAGE_MULT_PER_DMOD"), 2f), 2f), 1e-4f);
+        assertEquals(4f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("WEAPON_RATE_OF_FIRE_PERCENT_PER_DMOD"), 2f), 2f), 1e-4f);
+        assertEquals(60f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("MISSILE_WEAPON_AMMO_PERCENT_PER_FIGHTER_BAY"), 30f), 2f), 1e-4f);
+        assertEquals(4f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("FLUX_DISSIPATION_PER_FLUX_VENT_FLAT"), 2f), 2f), 1e-4f);
+        assertEquals(50f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("CARGO_CAPACITY_PER_FIGHTER_BAY"), 50f), 2f), 1e-4f);
+        assertEquals(-20f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("MIN_CREW_PERCENT_PER_FIGHTER_BAY"), -20f), 2f), 1e-4f);
+        assertEquals(-3f, NotableEffectScaling.scaledMagnitude(new SkillTypeEffect(SkillEffect.byName("FUEL_AND_SUPPLY_USE_MULT_PER_DMOD"), -3f), 2f), 1e-4f);
+    }
+
+    @Test
     void theBoostLeavesProcAndListenerMagnitudesAlone() {
         SkillEffect listenerEffect = DefenseSkillEffect.MISSILE_EJECTION_CHANCE_PERCENT;
 

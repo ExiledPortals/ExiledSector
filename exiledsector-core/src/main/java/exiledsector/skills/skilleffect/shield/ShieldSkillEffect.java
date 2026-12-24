@@ -153,11 +153,6 @@ public enum ShieldSkillEffect implements BackedSkillEffect {
     SHIELD_DAMAGE_TAKEN_AT_SPEED_PERCENT(ConditionalStatEffect.damageTaken(PERCENT, liveStat(MutableShipStatsAPI::getShieldDamageTakenMult),
             StatNames.DAMAGE_TAKEN_BY_SHIELDS, ShieldSkillEffect::isMovingFast)) {
         @Override
-        public boolean lowerIsBetter() {
-            return true;
-        }
-
-        @Override
         public boolean invertsDescriptionColours() {
             return false;
         }

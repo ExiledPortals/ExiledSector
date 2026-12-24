@@ -1,6 +1,10 @@
 {
     "unlockedWeapon.codex.title": "DRM-Unlocked Weapon Modifiers",
     "unlockedLpc.codex.title": "DRM-Unlocked LPC Modifiers",
+    "socketable.unlocked_weapon_common.name": "DRM-unlocked weapon",
+    "socketable.unlocked_weapon_rare.name": "DRM-unlocked weapon",
+    "socketable.unlocked_lpc_common.name": "DRM-unlocked LPC",
+    "socketable.unlocked_lpc_rare.name": "DRM-unlocked LPC",
     "unlockedLpc.condition.any": "Any wing",
     "unlockedLpc.condition.not": "not {condition}",
     "unlockedLpc.condition.separator": ", ",
