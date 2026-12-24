@@ -4,7 +4,7 @@ import type { NpcPlanVocabulary } from '../../api/vocabulary.ts';
 import { slotBuilds, type BuildPlanFacts } from './model/facts.ts';
 import { issuesOf, type PlanCheckContext, type PlanIssue } from './model/planChecks.ts';
 import { slotName } from './model/planNames.ts';
-import type { BuildPlan, PlanSlot, ShipBuild } from './model/plans.ts';
+import { slotBuildarounds, type BuildPlan, type PlanSlot, type ShipBuild, type WeightedEntry } from './model/plans.ts';
 import { columnShare, shipColumns, wantedMainGroup, type GeneratedFleet, type ShownShip, type SlotHullFacts } from './model/sampleFleets.ts';
 import { buildOverview, shareRangeText, shareText, shipBuildDetails, slotExtraDetails, slotMainGroup, type SlotDetail } from './model/slotText.ts';
 import { isFileNote } from './model/workspace.ts';
@@ -137,6 +137,12 @@ function ColumnFrame({ label, colour, header, ships, wantedMain, slotNames }: Co
   );
 }
 
+function weightShareOf(entry: WeightedEntry, entries: readonly WeightedEntry[]): number {
+  const weightOf = (weighted: WeightedEntry) => (weighted.weight === '' ? 1 : Number(weighted.weight) || 0);
+  const total = entries.reduce((sum, weighted) => sum + weightOf(weighted), 0);
+  return total > 0 ? weightOf(entry) / total : 0;
+}
+
 interface SlotHeaderProps {
   planIndex: number;
   slot: PlanSlot;
@@ -152,7 +158,8 @@ interface SlotHeaderProps {
 
 function SlotHeader({ planIndex, slot, slotIndex, builds, issues, context, skillTypeIcons, facts, slotHulls, actualShare }: SlotHeaderProps) {
   const { npcPlans } = context;
-  const helperFacts = slotHulls?.status === 'done' ? (slotHulls.result.slots.find((hullFacts) => hullFacts.slot === slot.slot)?.buildaround ?? null) : null;
+  const helperBuildarounds = slotHulls?.status === 'done' ? (slotHulls.result.slots.find((hullFacts) => hullFacts.slot === slot.slot)?.buildarounds ?? []) : [];
+  const weightedBuildarounds = slotBuildarounds(slot);
   return (
     <Stack gap={6}>
       <Group gap="xs" justify="space-between" wrap="nowrap" align="flex-start">
@@ -176,18 +183,20 @@ function SlotHeader({ planIndex, slot, slotIndex, builds, issues, context, skill
         <ShipBuildLines key={build.id} slotId={slot.slot} build={build} npcPlans={npcPlans} facts={facts} />
       ))}
       <DetailLines details={slotExtraDetails(slot, facts)} label={`${slot.slot} slot additions`} />
-      {slot.buildaround === '' ? null : (
+      {weightedBuildarounds.map((entry) => (
         <SlotBuildaround
+          key={entry.id}
           slotId={slot.slot}
-          buildaroundId={slot.buildaround}
-          buildaround={context.buildarounds.get(slot.buildaround) ?? null}
+          buildaroundId={entry.id}
+          weightShare={weightedBuildarounds.length > 1 ? weightShareOf(entry, weightedBuildarounds) : null}
+          buildaround={context.buildarounds.get(entry.id) ?? null}
           hullSizes={npcPlans.hullSizes}
           skillTypeNames={context.skillTypeNames}
           skillTypeIcons={skillTypeIcons}
           facts={facts}
-          helperFacts={helperFacts}
+          helperFacts={helperBuildarounds.find((helperFacts) => helperFacts.id === entry.id) ?? null}
         />
-      )}
+      ))}
       <QualifyingHulls slotId={slot.slot} slotHulls={slotHulls} />
     </Stack>
   );

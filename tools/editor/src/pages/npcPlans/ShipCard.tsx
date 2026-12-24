@@ -94,7 +94,7 @@ function CheckRow({ state, children, note }: { state: CheckState; children: stri
   );
 }
 
-function BuildaroundChecklist({ buildaround }: { buildaround: SampleBuildaround }) {
+function BuildaroundChecklist({ buildaround, hasOfficer }: { buildaround: SampleBuildaround; hasOfficer: boolean }) {
   return (
     <Stack gap={1} aria-label={`Buildaround ${buildaround.id}`}>
       <Group gap={6}>
@@ -107,6 +107,11 @@ function BuildaroundChecklist({ buildaround }: { buildaround: SampleBuildaround 
         <Badge size="xs" variant="outline" tt="none" color={buildaround.met ? 'teal' : 'orange'}>
           {buildaround.met ? 'met' : 'not met'}
         </Badge>
+        {buildaround.affinity === null ? null : (
+          <Badge size="xs" variant="light" color="gray" tt="none">
+            {`${humanise(buildaround.affinity).toLowerCase()} affinity`}
+          </Badge>
+        )}
       </Group>
       {buildaround.nodes.map((node) => {
         if (!node.applies) {
@@ -127,7 +132,7 @@ function BuildaroundChecklist({ buildaround }: { buildaround: SampleBuildaround 
         ) : null;
         return (
           <CheckRow key={node.id} state={node.taken ? 'met' : 'missed'} note={integratedNote}>
-            {node.name}
+            {node.needed > 1 ? `${node.name}, ${Math.min(node.takenCount, node.needed)} of ${node.needed}` : node.name}
           </CheckRow>
         );
       })}
@@ -139,6 +144,11 @@ function BuildaroundChecklist({ buildaround }: { buildaround: SampleBuildaround 
       {buildaround.wings.map((wing) => (
         <CheckRow key={wing.id} state={wing.present ? 'met' : 'missed'}>
           {wing.present ? wing.name : `${wing.name} missing`}
+        </CheckRow>
+      ))}
+      {buildaround.officerSkills.map((skill) => (
+        <CheckRow key={skill.id} state={!hasOfficer ? 'not applying' : skill.present ? 'met' : 'missed'}>
+          {!hasOfficer ? `Officer: ${skill.name}, no officer` : skill.present ? `Officer: ${skill.name}` : `Officer: ${skill.name} missing`}
         </CheckRow>
       ))}
     </Stack>
@@ -259,7 +269,7 @@ export function ShipCard({ ship, seed, content, wantedMain, slotNames }: ShipCar
             </Tooltip>
           ) : null}
         </Group>
-        {ship.buildaround ? <BuildaroundChecklist buildaround={ship.buildaround} /> : null}
+        {ship.buildaround ? <BuildaroundChecklist buildaround={ship.buildaround} hasOfficer={ship.officerSkills.length > 0} /> : null}
         {ship.unslottedReasons ? <UnslottedReasons reasons={ship.unslottedReasons} slotNames={slotNames} /> : null}
         <GearList label="Weapons" lines={weapons.main} />
         <GearList label="PD" lines={weapons.pointDefense} />

@@ -39,13 +39,13 @@ public final class VanillaShipData {
     private static final Set<WeaponType> UNFITTABLE_SLOT_TYPES = Set.of(WeaponType.DECORATIVE, WeaponType.SYSTEM, WeaponType.LAUNCH_BAY,
             WeaponType.STATION_MODULE);
 
-    public record Hull(String hullId, ShipHullSpecAPI spec, int ordnancePoints, Set<String> tags) {
+    public record Hull(String hullId, ShipHullSpecAPI spec, int ordnancePoints, Set<String> tags, Set<String> hints) {
     }
 
     public record StockVariant(String variantId, String hullId, Map<String, String> weaponIdsBySlot, int vents, int capacitors) {
     }
 
-    private record HullSource(JSONArray slots, Map<String, String> builtInWeapons, int ordnancePoints, Set<String> tags, HullSize hullSize) {
+    private record HullSource(JSONArray slots, Map<String, String> builtInWeapons, int ordnancePoints, Set<String> tags, Set<String> hints, HullSize hullSize) {
     }
 
     private final Map<String, Hull> hullsById;
@@ -61,12 +61,14 @@ public final class VanillaShipData {
     public static VanillaShipData load() throws IOException, JSONException {
         Map<String, Integer> ordnanceByHull = new TreeMap<>();
         Map<String, Set<String>> tagsByHull = new TreeMap<>();
+        Map<String, Set<String>> hintsByHull = new TreeMap<>();
         GameContent content = GameContent.current();
         for (Map<String, String> row : content.csvRows(SHIP_DATA_PATH)) {
             String hullId = row.getOrDefault("id", "").trim();
             if (!hullId.isEmpty()) {
                 ordnanceByHull.put(hullId, Math.round(number(row.get("ordnance points"))));
                 tagsByHull.put(hullId, new HashSet<>(VanillaWeaponData.listEntries(row.getOrDefault("tags", ""))));
+                hintsByHull.put(hullId, hintsOf(row.getOrDefault("hints", "")));
             }
         }
         Map<String, HullSource> sources = new TreeMap<>();
@@ -79,7 +81,7 @@ public final class VanillaShipData {
             String hullId = ship.optString("hullId");
             modByHull.put(hullId, content.modOf(shipFile));
             sources.put(hullId, new HullSource(ship.optJSONArray("weaponSlots"), stringMap(ship.optJSONObject("builtInWeapons")),
-                    ordnanceByHull.getOrDefault(hullId, 0), tagsByHull.getOrDefault(hullId, Set.of()),
+                    ordnanceByHull.getOrDefault(hullId, 0), tagsByHull.getOrDefault(hullId, Set.of()), hintsByHull.getOrDefault(hullId, Set.of()),
                     EnumKeys.parseOr(HullSize.class, ship.optString("hullSize"), HullSize.DEFAULT)));
         }
         for (Path skinFile : content.files(SKINS_PATH, ".skin", false)) {
@@ -97,7 +99,7 @@ public final class VanillaShipData {
         Map<String, Hull> hullsById = new TreeMap<>();
         sources.forEach((hullId, source) -> {
             try {
-                hullsById.put(hullId, new Hull(hullId, hullSpec(hullId, source), source.ordnancePoints(), source.tags()));
+                hullsById.put(hullId, new Hull(hullId, hullSpec(hullId, source), source.ordnancePoints(), source.tags(), source.hints()));
             } catch (RuntimeException e) {
                 content.skip(modByHull.getOrDefault(hullId, GameContent.VANILLA_SOURCE_ID), "hull " + hullId, e.getClass().getSimpleName());
             }
@@ -141,7 +143,20 @@ public final class VanillaShipData {
         JSONArray skinTags = skin.optJSONArray("tags");
         Set<String> tags = skinTags == null ? base.tags() : new HashSet<>(VanillaWeaponData.strings(skinTags));
         return new HullSource(skinnedSlots(base.slots(), skin), skinnedBuiltInWeapons(base.builtInWeapons(), skin),
-                skin.optInt("ordnancePoints", base.ordnancePoints()), tags, base.hullSize());
+                skin.optInt("ordnancePoints", base.ordnancePoints()), tags, skinnedHints(base.hints(), skin), base.hullSize());
+    }
+
+    private static Set<String> hintsOf(String hintsText) {
+        Set<String> hints = new HashSet<>();
+        VanillaWeaponData.listEntries(hintsText).forEach(hint -> hints.add(hint.trim()));
+        return hints;
+    }
+
+    private static Set<String> skinnedHints(Set<String> baseHints, JSONObject skin) throws JSONException {
+        Set<String> hints = new HashSet<>(baseHints);
+        VanillaWeaponData.strings(skin.optJSONArray("removeHints")).forEach(hints::remove);
+        hints.addAll(VanillaWeaponData.strings(skin.optJSONArray("addHints")));
+        return hints;
     }
 
     public static JSONArray skinnedSlots(JSONArray baseSlots, JSONObject skin) throws JSONException {

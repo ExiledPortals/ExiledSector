@@ -60,7 +60,10 @@ final class NpcChoiceOptions {
         if (options.stream().anyMatch(optionType -> !NpcStationNodes.isWasted(optionType, profile))) {
             options.removeIf(optionType -> NpcStationNodes.isWasted(optionType, profile));
         }
-        if (options.stream().anyMatch(this::sharesRootAffinity)) {
+        String buildaroundAffinity = context.affinityTag();
+        if (buildaroundAffinity != null && options.stream().anyMatch(optionType -> optionType.getTags().contains(buildaroundAffinity))) {
+            options.removeIf(optionType -> !optionType.getTags().contains(buildaroundAffinity));
+        } else if (options.stream().anyMatch(this::sharesRootAffinity)) {
             options.removeIf(optionType -> !sharesRootAffinity(optionType));
         }
         return options;

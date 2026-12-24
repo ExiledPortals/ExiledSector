@@ -1,0 +1,302 @@
+# DRM-unlocked weapons
+
+Star Chart fleets rarely drop a DRM-unlocked weapon: an ordinary weapon whose firmware locks have been stripped, carrying Exiled Sector modifiers. It is a wrapper around the weapon: any weapon the game knows, other mods' weapons included, can be the base, and the modifiers only change that one weapon. Common and rare ones carry at most 2 and 4 rolled modifiers, uniques are hand-designed, none of them stack, and they are fitted through the vanilla refit screen, which is patched so they stand out.
+
+"Unlocked weapon" is the short form in this plan and in code names.
+
+Status: approved 2026-12-20, being built on the `unlocked-weapons` branch.
+
+## Decisions
+
+- Star Charts only. The family belongs to the Star Charts domain and its switch. No market stock, no NPC use (bosses included), no drops outside chart fleets, no biome modifiers in the first version.
+- Rarity is rolled at the drop and crafting never changes it: augmenting a common weapon stops at 2 modifiers. Only corruption changes rarity (see Crafting).
+- Common weapons hold at most 2 modifiers and rare ones at most 4, split evenly between prefixes and suffixes (1 / 2 a side). A drop rolls 1-2 or 3-4.
+- Uniques are hand-designed: each is its own definition with a fixed base weapon, a name and up to 6 fixed lines, like unique hull items. They roll nothing from the pools. The first version builds uniques on vanilla weapons only, and there is no promise of a unique for every weapon.
+- Every modifier affects only the weapon it is on. Nothing touches the ship, other weapons or the fleet.
+- The modifiers come from one pool of prefixes and suffixes. A line that only suits some weapons names what it requires of the base weapon (missile, ammo, charge-up and so on), and a weapon that fails a requirement never rolls that line.
+- Every modifier value is written per weapon size, small/medium/large, the way hull item modifiers are written per hull size, and rolls a range at each size unless a row says it is fixed.
+- Weapon modifiers change the weapon's base values only, like local modifiers on a Path of Exile weapon. A raise reads "increased", never "more"; a cut reads "less" (recoil, flux cost to fire).
+- An unlocked weapon starts with no implicit modifier. Corruption can add implicits.
+- Common and rare weapons keep the base weapon's name. A unique shows its own name with the base weapon's name beneath it.
+- Every unlocked weapon's icon has a rarity border like a hull item's, on the loot screen, in item storage and on the benches, so it never reads as an ordinary weapon.
+- An unlocked weapon is one weapon. It mounts in one slot, costs the base weapon's ordnance points unless a modifier changes that, and obeys the base weapon's mount type and size. A ship may mount any number of them.
+- Unmounted unlocked weapons live in Exiled Sector storage, not in vanilla cargo. A dropped one is absorbed from the loot cargo when loot is taken, exactly as hull items are, and a weapon taken off a ship goes back to storage.
+- Crafting follows the hull item rules. The crafting bench and the market crafting bench get a Weapons category filter.
+- Disassembly returns feedstock only.
+- A common or rare drop takes its base weapon from the weapons mounted on the chart ships destroyed in that battle, so it is always something the player just fought and other mods' weapons arrive without any list. Uniques drop the way unique hull items do.
+
+## How a wrapped weapon exists in the game
+
+The engine identifies a weapon only by its spec id, in cargo and in variants alike, and has nowhere to hang per-instance data. So each unlocked weapon gets its own weapon spec: a copy of the base weapon's spec registered under a private id (`SettingsAPI.putSpec`, in the API since 0.98a-RC8; `BaseWeaponSpec.clone()` is public). From then on vanilla does all the handling:
+
+- A slot holding it is an ordinary variant entry, so combat, the fleet screen, stripping and ship storage work with no code of ours.
+- Wherever it does appear as a cargo stack (while the refit picker shows the unlocked list) it is a stack of one that can never merge, because no other weapon shares its id.
+- Its tooltip, range ring, OP cost and AI behaviour read the private spec, so modifiers that edit the spec show up everywhere for free.
+
+The modifiers, rarity, base weapon id and frozen name live in an item record (`Item` subclass) in `ItemStore`, beside the hull items. The record is the truth and never leaves the store: the spec is rebuilt from it, and a weapon is "stored" when its id is mounted on none of the player's ships. Weapon stacks with a private id are only tokens. An absorber (`ItemStore.absorbStacksWith`) removes them from player cargo wherever hull item stacks are absorbed, and a private id mounted twice, or mounted on a ship the player no longer owns, is cleared by the custody pass. So a token can be lost or copied by any vanilla path without the weapon being lost or duplicated.
+
+Considered and rejected: keeping the weapon as a special item in the mod's storage and binding it to a slot that holds the plain base weapon. Vanilla hands the base weapon back to cargo whenever the slot is cleared, stripped, autofitted or reverted, and every one of those paths would need reconciling against duplication.
+
+### Spec ids and loading
+
+- The id is `exiledSector_weapon_<uid>` with a random uid stored on the record. Store ids (`socketable_N`) count per save and would collide between saves.
+- The spec must exist before a save that names it is read. Spec lookups throw on an unknown id (`SpecStore`), and nothing of ours runs before deserialisation. So an index file in `saves/common` lists every uid with its base weapon id, and `onApplicationLoad` registers a plain copy for each entry.
+- `onGameLoad` then resets each owned weapon's spec to the base weapon's values and applies its record's modifiers. The same uid in an older save of the same campaign simply gets that save's modifiers.
+- The index is appended to at the drop and never pruned, because an older save may still name the id. Entries are a uid and a weapon id; it rolls over into a second file before the common-file size limit.
+- An entry whose base weapon no longer exists is skipped, which fails the same way removing that weapon's mod already does.
+- The private specs are tagged so nothing else picks them up: hidden from the codex, no drop, no blueprint drop, not sold by default market stock.
+
+### What the spec copy can and cannot carry
+
+- `clone()` is likely shallow. What it shares with the base weapon (the projectile spec and the derived stats are the suspects) is found by decompiling before any modifier is written. Anything shared is copied too, or the modifier that needs it runs as a combat listener instead.
+- The id field is a private obfuscated string; it is set by reflection and verified through `getWeaponId()`. A failure disables the family through `InjectionGuard` and drops nothing.
+- Other mods' scripts that compare weapon ids (a hull mod that buffs one named weapon, MagicLib tables keyed by id) will not recognise the copy. Scripts attached through the spec (every-frame and on-hit classes) are copied and keep working. A mergeable `unlocked_weapon_exclusions.csv` lists weapon ids that must never be wrapped, and weapons with the SYSTEM hint, decorative weapons and `no_drop` weapons are never wrapped.
+- Variants the player saves from the refit screen can name a private id. How the game loads a saved variant file naming an unknown or later-registered id is checked by decompiling the variant loader; if it rejects the file, saving strips private ids from the saved copy.
+
+## Item family
+
+- A new `ItemType.WEAPON` and `ModifierScope.WEAPON`, with the item class, support, definitions, store and effects in `exiledsector.items.weapon` in the Star Charts module. Tests mirror the package.
+- Definitions are registered as an own type (`ItemDefinitions.registerOwnType`): one for common, one for rare, and one per unique from `unique_weapons.csv` (id, name, base weapon id, description, `lines`, sources, drop weight). Rarity is the definition, so `AffixLayout.rarityFor`'s count rule never applies; the support returns the limits for its definition (1 or 2 a side).
+- A unique whose base weapon isn't installed is not registered and never drops. The first uniques are all vanilla weapons, so this only matters later.
+- The icon is the base weapon's own sprite inside the family's rarity border, drawn by the item plugin through `ItemIconLooks` (`ownLook`) wherever items are drawn.
+- The record adds `baseWeaponId` and `weaponUid` to the `Item` fields. Save alias `exiledSector.UnlockedWeapon`.
+- Modifiers resolve through their own `ModifierEffects` (`ItemEffects.register`), as star charts do with `ChartEffects`.
+- Data rules (`ItemDataRules`), icon looks and the codex modifier table are registered from the Star Charts domain like the star chart family's.
+- Custody follows hull items: a sold or scuttled ship returns its unlocked weapons to storage and its slots are cleared, a lost ship that isn't recovered destroys them, a recovered ship keeps them. A `ShipCustody` from the Star Charts domain does this from the variant's weapon ids.
+- Item storage shows "Mounted on {ship}" for a mounted weapon, as it shows "Socketed in {ship}" for hull items.
+- Domain switched off: drops stop, every private spec is reset to a plain copy of its base weapon, and no listener attaches. The weapons stay usable as ordinary copies and regain their modifiers when the switch goes back on.
+
+## Modifier pools
+
+- The catalogue part is `weapon_modifiers.csv`, merged with `ItemModifiers.registerPart`, with a `requires` column: a list of conditions on the base weapon, such as `projectile; not fragmentation`. Every condition listed must hold; any can be negated with `not`; an empty list rolls on every weapon. `canRoll` checks them, and a line that fails is left out of the roll while the rest share the odds by weight.
+- Each condition reads the base weapon's spec, through API members present back to 0.98a-RC8, so other mods' weapons need nothing extra:
+
+| Condition | Read from |
+|---|---|
+| missile / ballistic / energy | `getType()` |
+| beam / projectile | `isBeam()`; a projectile is a non-missile that isn't a beam |
+| ammo | `usesAmmo()` |
+| regenerating | `getAmmoPerSecond() > 0` |
+| flux cost | flux per shot in `getDerivedStats()` above 0 |
+| spread | `getMaxSpread() > 0` |
+| charge-up | `getChargeTime() > 0`, or a burst beam's `getBeamChargeupTime()` |
+| guided | a missile with the HEATSEEKER hint or a turning projectile spec; the exact test is settled in step 1 |
+| point defense | `getAIHints()` holds PD |
+| small / medium / large | `getSize()` |
+| kinetic / high explosive / energy damage / fragmentation | `getDamageType()` |
+
+- A data rule refuses an unknown condition name at load.
+- Turret or hardpoint is the slot's, not the weapon's, and a stored weapon has no slot, so no condition tests it.
+- Every row holds three roll ranges, small/medium/large, set by hand and applied by the base weapon's size. A weapon's own tooltip shows only its rolled value; the codex and the bench's advanced search show all three as small/medium/large, "+40-60/80-120/120-180 to range", and a line with the same range at every size once, "5-10% increased damage".
+- A row whose value makes no sense as a range is fixed per size, like hull items' per-hull-size rows. Which rows are fixed is decided per row in review.
+- Tuning rerolls each rolled value within its size's range.
+
+## Modifier effects
+
+Two kinds, chosen per modifier:
+
+- Spec modifiers edit the private spec once, when it is built. No combat code, and vanilla's tooltip and AI see the result. They act on the weapon's base value only, so the ship's own bonuses apply on top of the modified value, as local modifiers on a Path of Exile weapon do. A raise reads "increased" and a cut "less", with `_PERCENT` names, and flat values "+N to".
+- Combat modifiers need the fight: bonus damage by target, on-hit effects, changes to spawned missiles. One listener per kind is added to a ship only when one of its weapons has that modifier, and it filters on the firing weapon's spec id (the `param` weapon, as `HardlightFocusListener` does). A `ShipEffectSource` from the Star Charts domain finds a ship's unlocked weapons from its variant's weapon ids, cached per ship in the combat plan.
+
+## Draft pool
+
+Approved 2026-12-20 from the "DRM-unlocked weapon modifier pool" Claude Sheet (https://claude.ai/artifact/CDSdK5sJPLUDcfoFMTfL1W). Values are roll ranges; "a/b/c" is small/medium/large, anything else is the same at every size, and a single number is fixed. Weights are on the hull item scale. Lines already worded as the tooltip shows them; values in other lines (M seconds, R su, the falloff of row "refract when hitting enemy shields") take the source effect's existing constant. Every line reuses an existing skill effect or hull item mechanic where one exists, narrowed to the firing weapon.
+
+Prefixes
+
+| Line | Value | Weight | Requires |
+|---|---|---|---|
+| N% increased damage | 5-10 | 500 |  |
+| +N to range | 40-60/80-120/120-180 | 750 |  |
+| N% increased damage to shields | 7-12 | 750 |  |
+| N% increased damage to armor | 7-12 | 750 |  |
+| N% increased damage to hull | 7-12 | 750 |  |
+| N% increased rate of fire | 4-6 | 500 |  |
+| N% less recoil | 10-20 | 750 | spread |
+| N% increased range | 5-10 | 500 |  |
+| N% of damage converted to Energy damage | 100 | 50 | not energy damage |
+| N% of damage converted to Fragmentation damage | 100 | 100 | not fragmentation |
+| N% of damage converted to High Explosive damage | 100 | 50 | not high explosive |
+| N% of damage converted to Kinetic damage | 100 | 50 | not kinetic |
+| N% of damage converted to EMP damage | 100 | 100 |  |
+| N% increased damage to missiles and fighters | 7-12 | 750 |  |
+| N% increased missile hit points | 10-20 | 250 | missile |
+| N% of this weapon's damage to shields is dealt as hard flux | 5-10 | 250 | beam |
+| Every fourth hit deals N% increased damage | 16 | 250 | not beam |
+| Up to N% increased damage, scaling with flux level | 15-20 | 250 |  |
+| N% increased damage for every su/s of this ship's current speed | 0.04 | 250 | not missile; not beam |
+| N% increased damage for the first 120 seconds after this ship deploys | 10-15 | 250 |  |
+
+Suffixes
+
+| Line | Value | Weight | Requires |
+|---|---|---|---|
+| N% less flux cost to fire | 5-10 | 750 | flux cost |
+| -N to ordnance point cost | 1/2/3 | 50 |  |
+| Beams are split into a helix. N% less weapon damage | 60 | 25 | beam |
+| Hits split their damage evenly across the target and up to N additional nearby non-strikecraft enemy ships. The target acquisition range is half this weapon's range. This beam reaches its target instantly. | 1 | 25 | beam |
+| N% chance to refract when hitting enemy shields. Each refraction deals 20% less damage than the shot before it | 10-15 | 25 | energy; projectile |
+| When this ship leaves phase, this weapon deals N% increased damage, tapering off over 3 seconds | 10-15 | 25 |  |
+| Hits on an enemy ship's armor or hull have a N% chance to pierce | 10-15 | 25 | ballistic; projectile |
+| Hits on an enemy ship's armor or hull have a N% chance for every second between this weapon's shots to disable the weapon or engine nearest the impact | 5 | 25 | ballistic; projectile; not small |
+| N% increased projectile speed | 5-10 | 750 | projectile |
+| N% increased missile speed | 8-12 | 500 | missile |
+| Deals N% of its damage as additional fragmentation damage | 5-8 | 250 | not fragmentation |
+| Deals N% of its damage as additional Energy damage | 5-8 | 250 | not energy damage |
+| Deals N% of its damage as additional Kinetic damage | 5-8 | 50 | not kinetic |
+| Deals N% of its damage as additional High Explosive damage | 5-8 | 50 | not high explosive |
+| Deals N% of its damage as additional EMP damage | 5-8 | 250 |  |
+| N% increased ammo capacity | 10-20 | 750 | ammo |
+| N% increased ammo regeneration | 10-20 | 500 | regenerating |
+| Also targets missiles and fighters |  | 50 | not point defense; not large; not missile |
+| N% faster charge-up | 8-12 | 500 | charge-up |
+| N% increased missile maneuverability | 10-20 | 500 | guided |
+| Hits on armor or hull are reflected to a random non-strikecraft enemy ship within half this weapon's range, dealing N% less damage | not set | 25 | beam |
+| Hits have a N% chance to trigger a rift explosion, rolled at most once a second | 10 | 5 | beam; energy damage |
+| Projectiles that hit an enemy ship have a N% chance to be fired again | 5-10 | 25 | projectile |
+| N% chance for each hit to deal kinetic damage to shields or high explosive damage to armor instead | 10 | 25 | not missile |
+| N% chance to refract when hitting enemy armor or hull | 10 | 50 | energy; projectile |
+| Pierced shots can pierce N additional times | 1 | 50 | ballistic; projectile |
+| Shots that hit an enemy shield can arc through to its hull, dealing N% of the shot's damage plus EMP, more likely the higher the target's hard flux | 5 | 25 | energy; projectile |
+| Hits have a N% chance to trigger a rift explosion | 10 | 5 | energy; projectile |
+| Hits on enemy armor burn it for N% of the hit's damage over M seconds | 3-5 | 250 |  |
+| N% chance for hits on enemy hull to double the target's weapon and engine repair time for M seconds | 10-15 | 250 |  |
+| Ships hit have N% less top speed for M seconds | 5-10 | 250 | missile |
+| Hits arc to the nearest other enemy ship within R su, dealing N% of the missile's damage as energy damage | 5 | 25 | missile |
+| Hits have a N% chance to trigger a series of rift explosions | 10 | 25 | missile |
+| The first time this weapon runs out of ammo in a battle, it reloads N% of its maximum ammo | 25 | 250 | ammo |
+| Reloads N% of its base ammo every minute in combat | 10-20 | 5 | ammo; not regenerating |
+| N% chance not to consume ammo when firing | 10 | 500 | ammo |
+| Gets the best possible target leading, regardless of combat readiness. Identifies and ignores decoy flares. |  | 50 | point defense |
+
+### Ideas for unique lines
+
+Uniques are designed one by one; these are candidate mechanics, not a pool.
+
+| Line | Applies to | Kind |
+|---|---|---|
+| Fires an additional projectile | projectiles | spec (`HelixBeams` copies fire offsets the same way) |
+| Deals energy / kinetic / high explosive / fragmentation damage | all, never the base type | spec |
+| Destroying a ship refills this weapon's ammo | ammo weapons | combat |
+| N% of damage dealt to shields is dealt as hard flux | beams | combat |
+| N% more damage for each second of continuous fire, up to a maximum of M% | beams, sustained fire | combat |
+| N% more range, N% less rate of fire | non-beam | spec |
+
+## Names and uniques
+
+- Common and rare: the spec keeps the base weapon's name.
+- Unique: the spec's name becomes the unique's name. The base weapon's name is the tooltip's subtitle and the second line of its picker row.
+- Each unique is designed by hand: a vanilla base weapon, name, lines and description. Suggestions are shown as a table with one row per unique, its name, base weapon and the effect lines its tooltip would show.
+- Unique names and descriptions are flavour text: drafted with the `starsector-prose` skill, listed in full for approval, translated to zh_CN.
+- A unique follows its current definition, as unique hull items do: copies already owned pick up added lines on load and lose removed ones.
+
+## Tooltip
+
+- Spec modifiers already change the numbers vanilla prints.
+- The modifier list itself goes into the spec's custom text block (`setCustomPrimary` and its highlight list), below whatever the base weapon already had there: "DRM-unlocked" with the rarity, then the implicits, then one line per modifier. That block is part of every vanilla weapon tooltip (cargo, picker, mounted slot, loot), so no tooltip is patched. `%` is escaped, since the text passes through `String.format`.
+- How that block renders (colours, wrapping, highlight limits) is read from `CargoTooltipFactory` before the format is fixed.
+
+## Refit screen
+
+The player clicks a weapon mount, the vanilla weapon picker opens as always, and a toggle on the picker switches its list between ordinary weapons and unlocked weapons. The second view is the same picker showing only unlocked weapons from storage. Ctrl-click stays vanilla's.
+
+### The toggle
+
+- Two tabs on the outside of the picker's right edge, stacked vertically: Standard (the vanilla list) and Unlocked. The top edge is left to Refit Filters, whose rows sit there and which pins the picker's top, and the left edge to the weapon tooltip vanilla opens there. The tabs are attached to the dialog itself, not its inner panel, so the rebuild that clears the inner panel on every filter change leaves them alone, and they are clamped to the screen.
+- The picker opens on the vanilla list. The choice is remembered while the refit screen stays open, so fitting several mounts from storage takes one click on the toggle, not one per mount.
+- The unlocked tab shows how many stored weapons fit the clicked mount, and is disabled at zero.
+
+### The unlocked list is the vanilla picker
+
+The list is not a copy we draw. Turning the toggle on makes vanilla build its own picker from the stored weapons:
+
+1. Every stored unlocked weapon is placed in player cargo as its token, a weapon stack of one with the private id.
+2. The picker is rebuilt through its own public `notifyFilterChanged()`, which is what a click on a vanilla filter chip does.
+3. Rows whose weapon is not an unlocked weapon are removed from the built list, and the list and picker are resized to what is left, as `PhantomHullModRefitHider` does for hull mod rows. The picker's own `updateYPosition()` then places it.
+4. The remaining rows are dressed: name in the rarity colour, a rarity frame, and the base weapon's name under a unique's name.
+
+Turning the toggle off, closing the picker or leaving the refit screen takes the unmounted tokens out of cargo again and, with the picker still open, rebuilds the vanilla list. Tokens are in cargo only while the unlocked list is showing, so autofit and the cargo screen never see stored weapons.
+
+Because the rows are vanilla's, so is everything they do: the ordnance point check and greyed-out rows, the mount type and size check, "Currently mounted" with Ctrl to compare, the weapon tooltip, the install itself, and the refit screen's undo. Vanilla's type chips and its Owned chip still apply; the two Buy chips have nothing to show.
+
+A weapon taken off a mount lands in cargo as its token, on either list, and is absorbed back into storage when the picker closes.
+
+### Keeping the list pruned
+
+- The picker rebuilds itself whenever a filter changes, which would bring the ordinary rows back. A small component on the dialog, beside the tabs, notices in its own advance that the list was rebuilt and prunes and dresses it again before it is drawn.
+- That component only exists while a picker is open. Finding a newly opened picker is one child scan of the refit panel per frame, and only while `CoreUITabId.REFIT` is current.
+- Reflection goes through `UiReflection` and `InjectionGuard`. If any step fails the toggle is not added, the tokens are taken back and the vanilla picker is left as it is; unlocked weapons already on mounts keep working.
+
+### Refit Filters
+
+Refit Filters 4.0.0 (Starficz, with PatchLib and StarUILib) is the mod that adds the search bar, weapon type and damage range rows and the sort row to this picker. It patches the picker's bytecode: its filters run inside vanilla's filter step, its sort and search ranking run after vanilla's sort, its panels are added after every build, and their height is added to vanilla's own height sum. Its filter controls rebuild the picker through the same `notifyFilterChanged()`.
+
+- Its filters, search and sort apply to the unlocked list unchanged, because our rows are real picker entries with a weapon spec, which is all it reads. Searching a unique finds it by its unique name.
+- Its panels live in the inner panel along the top, and our tabs are outside the right edge of the dialog's frame, so neither covers the other, and its settings for panel order need no handling.
+- Pruning runs after its hooks, on the finished list. The resize keeps whatever height the build gave everything above the list, so its extra rows stay counted, and `updateYPosition()` runs its own hook that pins the picker's top. The tabs follow the frame's right edge, so the resize moves them with it.
+- A rebuild it triggers is caught by the same component that catches vanilla's.
+- Refit Filters becomes a `CompatTarget` with 4.0.0 as its tested version. Its check verifies the picker methods both mods lean on (`notifyFilterChanged`, `updateYPosition`, `getInnerPanel`, `getSlotButton`).
+- Nothing depends on it or on PatchLib. Without them the toggle works the same on the plain vanilla picker.
+
+Considered and rejected: filtering inside vanilla's filter step with a PatchLib patch of our own, which needs no pruning but makes PatchLib a dependency; and drawing our own copy of the picker, which Refit Filters could not filter and which would have to redo the OP check, compare and undo.
+
+### Mounted weapons
+
+- A slot holding an unlocked weapon gets a thin ring in the rarity colour on the ship display.
+- Nothing is removed from a vanilla panel outside the picker's own list, and nothing is added to the hull mod column.
+
+## Drops
+
+- An `unlocked_weapon` row in `battle_loot.csv`, rolled only for fleets with a chart loot ledger, from `ChartFleetLoot.roll`. Starting rate: 0.02 per 100 DP destroyed, about a fifth of the hull item rate.
+- A new `DropType`, so item quantity and item rarity apply to it like any other chart drop.
+- Rarity split before item rarity: 70 common, 25 rare, 5 unique. Item rarity raises the rare and unique shares as it raises hull items' unique share (`UniqueDropRoll.conversionChance`).
+- A unique drop picks among the registered uniques the way unique hull items do: only uniques whose sources allow battle drops, weighted double when a unique's sources favour the fleet's faction (`DroppableDefinitions.pickUniqueFromFaction`). With no unique left to pick, the drop stays rare.
+- A common or rare drop's base weapon is a random pick, weighted by OP cost, from the eligible weapons mounted on that fleet's destroyed ships. No eligible weapon, no drop.
+- The drop goes into the loot cargo as a special item stack like a hull item's, and is absorbed into storage when loot is taken. The private spec, the index entry and the record are only made on absorption, so loot left behind leaves nothing. `shape` (biome and anomaly shaping) does not apply.
+- A loot alert in the rarity colour, as hull items have.
+
+## Crafting
+
+- The crafting bench and the market crafting bench list unlocked weapons, stored or mounted, under a Weapons filter chip in `ItemStorageFilter` beside the hull item types. The advanced search covers their modifiers. Changing a record rebuilds its spec at once.
+- Every crafting item and forge program that works on hull items works the same way here, extended through `CraftingMaterialFamilies.extend`, with the same rules for uniques. Augmentation stops at the rarity's cap.
+- Crafting never changes rarity, since rarity is the definition. Corruption can, through the became rare and became unique outcomes, which move the record to another definition and rebuild its spec:
+  - Became rare on a common weapon makes it rare and adds 2 random modifiers it is allowed to roll.
+  - Became rare on a rare weapon makes it common and keeps 2 of its modifiers, one random prefix and one random suffix (two of one side if it has no other).
+  - Became rare on a unique makes it a rare weapon of the same base weapon with 3-4 rolled modifiers, as a unique hull item becomes a rare base.
+  - Became unique turns it into a unique built on the same base weapon. It only enters the roll when such a unique exists and is allowed; otherwise its odds go to the other outcomes, as the corruption rules already do for an outcome that can't apply.
+  - Single corruption has the hull item outcomes plus became rare for every rarity; twice corruption has the hull item twice corruption outcomes, became rare and became unique included.
+- Corruption adds implicits from a weapon corruption implicit pool, with the same `requires` conditions, small/medium/large ranges and the three corruption tiers hull items use (`CorruptionTier`). A weapon has no implicit to replace, so where a hull item rolls implicit replaced, a weapon rolls implicit added. A corrupted weapon is locked from further crafting as a corrupted hull item is, and twice corruption at the Derelict Forge takes it as it takes hull items.
+- Disassembly returns feedstock by rarity, nothing else, and removes the weapon.
+
+## Selling and losing
+
+- Unlocked weapons are never in cargo outside the loot screen, so they can't be sold by accident. Disassembly at the bench is the way to get rid of one.
+- A weapon on a destroyed ship is destroyed with it unless the ship is recovered.
+
+## Docs
+
+- `docs.md` gets a short section: what a DRM-unlocked weapon is, that rarity is fixed, and what selling or losing the ship does to it.
+- `tooltip_wording.md` gets "DRM-unlocked weapons" as a fixed category name and the rule that weapon modifiers change base values, with raises as "increased" and cuts as "less".
+- README and `forum_post.bbcode` gain a line in the Star Charts rewards.
+- zh_CN glossary entry for the term.
+
+## Open decisions
+
+1. The corruption implicit pool, which isn't drafted yet. Until it is, the pool is empty and the implicit-adding outcomes can't apply.
+2. The unique definitions: none ship until each is approved, so the unique drop and the became unique outcome have nothing to pick yet.
+3. The beam reflection line's value isn't set.
+
+## Steps
+
+1. [ ] Engine groundwork by decompile: what `BaseWeaponSpec.clone()` shares, the id field, how saved variant files and cargo react to an unknown weapon id, how the custom text block renders.
+2. [ ] Private specs: copy, register, reset and rebuild; the common index; the tags that keep them out of the codex and markets; the exclusion list.
+3. [ ] The item family: type, scope, record, store, definitions, data rules, save alias, custody, switch-off behaviour, the bordered weapon icon.
+4. [ ] The pool and size values: the per-size row format, the `requires` column with its conditions and data rule, the `canRoll` check.
+5. [ ] Spec modifiers with the tooltip text block.
+6. [ ] Combat modifiers and the per-ship effect source.
+7. [ ] The modifier pool and the corruption implicit pool, after review of the drafts.
+8. [ ] The unique definitions on vanilla weapons, each after approval of its lines, name and description.
+9. [ ] Drops from chart fleets, the drop type, the unique pick and the loot alert.
+10. [ ] The picker toggle: tabs on the dialog's right edge, lending tokens, rebuild, pruning and dressing the list, taking tokens back; the Refit Filters compat target; the mounted-slot ring.
+11. [ ] Crafting bench support, corruption and twice corruption.
+12. [ ] Docs, README, forum post, glossary.

@@ -35,14 +35,18 @@ const BUILDAROUNDS: Buildaround[] = [
     weapons: 'beam>=0.5; missile<=0.15; close<=0.2; burst>=0; non_beam+(kinetic|energy_damage)>=0.2; missile + high_explosive<=0.1',
     lean: 'disable:4; long_range:1',
     treeFocus: 'ballistic:2; burst:1',
+    officerSkills: 'field_modulation',
+    affinity: 'high_tech',
   }),
   blankBuildaround({
     id: 'odd_rules',
-    nodes: 'lions_gaze; made_up_node (cruiser); safety_overrides; escort_package (if eligble); heavy_armor (destroyer',
+    nodes: 'lions_gaze; made_up_node (cruiser); safety_overrides; escort_package (if eligble); heavy_armor (destroyer; safety_overrides (arc 400)',
     personality: 'brave',
     weapons: 'beam>0.5; lasers>=0.5; missile<=1.5; energy>=lots; non_beam+(kinetic|lasers)>=0.6; missile++kinetic>=0.1',
     lean: 'disable:4; sparkle:1',
     treeFocus: 'ballistic:x',
+    officerSkills: 'field_modulation; gunnery',
+    affinity: 'hi_tech',
   }),
   blankBuildaround({ id: 'no_nodes', nodes: '', weapons: '' }),
 ];
@@ -159,6 +163,17 @@ describe('build plan checks', () => {
     ]);
   });
 
+  it("reads a slot's buildarounds as a weighted list and flags bad weights and unknown ids in it", () => {
+    const plan: BuildPlan = {
+      id: 'hegemony_siege_line',
+      slots: [slot({ slot: 'line', share: 'rest', builds: 'gun', buildaround: 'lions_gaze_battery:2; ghost_rules:1; lions_gaze_battery:x' })],
+    };
+    expect(messages(plan)).toEqual([
+      '0: Buildaround "ghost_rules" is not in npc_buildarounds.csv',
+      '0: Buildaround entry "lions_gaze_battery:x" needs a weight of 0 or more',
+    ]);
+  });
+
   it('flags bad buildaround nodes, personalities, weapon rules, weapon lean and tree focus, and a buildaround without nodes', () => {
     const plan: BuildPlan = {
       id: 'hegemony_siege_line',
@@ -166,8 +181,9 @@ describe('build plan checks', () => {
     };
     expect(messages(plan)).toEqual([
       '0: Buildaround odd_rules: Node "made_up_node" is not a skill tree node type in skill_types.json',
-      '0: Buildaround odd_rules: Node "escort_package (if eligble)" is not a node type, optionally followed in brackets by hull sizes, if eligible or integrated',
-      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, optionally followed in brackets by hull sizes, if eligible or integrated',
+      '0: Buildaround odd_rules: Node "escort_package (if eligble)" is not a node type, optionally followed in brackets by hull sizes, if eligible, integrated or arc followed by up to 360 degrees',
+      '0: Buildaround odd_rules: Node "heavy_armor (destroyer" is not a node type, optionally followed in brackets by hull sizes, if eligible, integrated or arc followed by up to 360 degrees',
+      '0: Buildaround odd_rules: Node "safety_overrides (arc 400)" is not a node type, optionally followed in brackets by hull sizes, if eligible, integrated or arc followed by up to 360 degrees',
       '0: Buildaround odd_rules: Personality "brave" is not aggressive, cautious, reckless, steady or timid',
       '0: Buildaround odd_rules: Weapon rule "beam>0.5" is not property>=share or property<=share, with properties joined by + or grouped as (a|b)',
       '0: Buildaround odd_rules: Weapon rule "lasers>=0.5" names "lasers", which is not a weapon group, range band, damage type or weapon axis',
@@ -177,10 +193,13 @@ describe('build plan checks', () => {
       '0: Buildaround odd_rules: Weapon rule "missile++kinetic>=0.1" is not property>=share or property<=share, with properties joined by + or grouped as (a|b)',
       '0: Buildaround odd_rules: Lean "sparkle" is not a weapon bias tag',
       '0: Buildaround odd_rules: Tree focus entry "ballistic:x" needs a weight of 0 or more',
+      '0: Buildaround odd_rules: Officer skill "gunnery" is not one the NPC builder manages',
+      '0: Buildaround odd_rules: Affinity "hi_tech" is not high_tech, midline or low_tech',
       '1: Buildaround no_nodes: Names no node type, so the game skips it',
     ]);
     expect(planIssues(plan, [plan], context, null).map((issue) => issue.short)).toEqual([
       'unknown buildaround node',
+      'bad buildaround node',
       'bad buildaround node',
       'bad buildaround node',
       'unknown personality',
@@ -192,6 +211,8 @@ describe('build plan checks', () => {
       'bad weapon rule',
       'unknown lean',
       'bad tree focus',
+      'unknown officer skill',
+      'unknown affinity',
       'no buildaround nodes',
     ]);
   });

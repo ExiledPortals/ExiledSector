@@ -25,6 +25,7 @@ import exiledsector.skills.npc.plan.NpcPlanHull;
 import exiledsector.skills.npc.plan.NpcPlanSlot;
 import exiledsector.skills.npc.plan.NpcShipBuilds;
 import exiledsector.skills.npc.plan.NpcSlotBuild;
+import exiledsector.skills.npc.plan.NpcWeightedBuildaround;
 import exiledsector.skills.npc.plan.NpcBuildaround;
 import exiledsector.skills.npc.plan.NpcBuildaroundFit;
 import exiledsector.skills.npc.plan.NpcBuildaroundShortfall;
@@ -38,6 +39,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -158,16 +160,42 @@ public final class NpcSampleFleets implements AutoCloseable {
                 continue;
             }
             admitted++;
-            NpcBuildaroundShortfall shortfall = slot.buildaround() == null ? null : factionFit.shortfall(slot.buildaround(), hullSpec);
+            String refusal = buildaroundRefusal(slot, hullSpec, factionFit);
             JSONObject hullJson = new JSONObject().put("id", hullSpec.getHullId()).put("name", names.hullName(hullSpec.getHullId()));
-            if (shortfall == null) {
-                qualifying.put(hullJson);
+            if (refusal == null) {
+                qualifying.put(hullJson.put("buildarounds", new JSONArray(metBuildaroundIds(slot, hullSpec, factionFit))));
             } else {
-                failing.put(hullJson.put("reason", shortfallText(shortfall)));
+                failing.put(hullJson.put("reason", refusal));
             }
         }
         return new JSONObject().put("slot", slot.id()).put("admitted", admitted).put("qualifying", qualifying).put("failing", failing)
-                .put("buildaround", slot.buildaround() == null ? JSONObject.NULL : buildaroundRulesJson(slot.buildaround(), factionFit));
+                .put("buildarounds", buildaroundsRulesJson(slot, factionFit));
+    }
+
+    private JSONArray buildaroundsRulesJson(NpcPlanSlot slot, FactionFit factionFit) throws JSONException {
+        JSONArray buildarounds = new JSONArray();
+        for (NpcWeightedBuildaround weighted : slot.buildarounds()) {
+            buildarounds.put(buildaroundRulesJson(weighted.buildaround(), factionFit).put("weight", rounded(weighted.weight())));
+        }
+        return buildarounds;
+    }
+
+    private static List<String> metBuildaroundIds(NpcPlanSlot slot, ShipHullSpecAPI hullSpec, FactionFit factionFit) {
+        return slot.buildarounds().stream().map(NpcWeightedBuildaround::buildaround)
+                .filter(buildaround -> factionFit.shortfall(buildaround, hullSpec) == null).map(NpcBuildaround::id).toList();
+    }
+
+    private String buildaroundRefusal(NpcPlanSlot slot, ShipHullSpecAPI hullSpec, FactionFit factionFit) {
+        List<String> reasons = new ArrayList<>();
+        for (NpcWeightedBuildaround weighted : slot.buildarounds()) {
+            NpcBuildaroundShortfall shortfall = factionFit.shortfall(weighted.buildaround(), hullSpec);
+            if (shortfall == null) {
+                return null;
+            }
+            String reason = shortfallText(shortfall);
+            reasons.add(slot.buildarounds().size() > 1 ? weighted.buildaround().id() + ": " + reason : reason);
+        }
+        return reasons.isEmpty() ? null : String.join("; ", reasons);
     }
 
     private JSONObject buildaroundRulesJson(NpcBuildaround buildaround, FactionFit factionFit) throws JSONException {
@@ -347,13 +375,8 @@ public final class NpcSampleFleets implements AutoCloseable {
     private JSONArray unslottedReasonsJson(NpcBuildPlan buildPlan, ShipHullSpecAPI hullSpec, FactionFit factionFit) throws JSONException {
         JSONArray reasons = new JSONArray();
         for (NpcPlanSlot slot : buildPlan.slots()) {
-            NpcBuildaroundShortfall shortfall = slot.buildaround() == null ? null : factionFit.shortfall(slot.buildaround(), hullSpec);
-            String reason;
-            if (shortfall != null) {
-                reason = shortfallText(shortfall);
-            } else if (!slot.admits(NpcPlanHull.of(hullSpec))) {
-                reason = "no Ship Build takes this hull";
-            } else {
+            String reason = slot.admits(NpcPlanHull.of(hullSpec)) ? buildaroundRefusal(slot, hullSpec, factionFit) : "no Ship Build takes this hull";
+            if (reason == null) {
                 reason = "no room left";
             }
             reasons.put(new JSONObject().put("slot", slot.id()).put("reason", reason));
@@ -405,10 +428,10 @@ public final class NpcSampleFleets implements AutoCloseable {
         if (buildaround == null) {
             return JSONObject.NULL;
         }
-        Set<String> takenTypeIds = new HashSet<>();
+        Map<String, Integer> takenCountByTypeId = new HashMap<>();
         Set<String> integratedTypeIds = new HashSet<>();
         for (NpcPlanFacts.NodeLine node : facts.nodes()) {
-            takenTypeIds.add(node.typeId());
+            takenCountByTypeId.merge(node.typeId(), 1, Integer::sum);
             if (node.integrated()) {
                 integratedTypeIds.add(node.typeId());
             }
@@ -417,10 +440,12 @@ public final class NpcSampleFleets implements AutoCloseable {
         boolean met = true;
         JSONArray nodes = new JSONArray();
         for (NpcRequiredNode node : buildaround.nodes()) {
-            boolean applies = applyingNodes.contains(node);
-            boolean taken = takenTypeIds.contains(node.typeId());
-            met &= !applies || taken;
-            nodes.put(new JSONObject().put("id", node.typeId()).put("name", typeName(node.typeId())).put("applies", applies).put("taken", taken)
+            int needed = (int) applyingNodes.stream().filter(node::equals).count();
+            int takenCount = takenCountByTypeId.getOrDefault(node.typeId(), 0);
+            boolean taken = takenCount >= Math.max(1, needed);
+            met &= needed == 0 || taken;
+            nodes.put(new JSONObject().put("id", node.typeId()).put("name", typeName(node.typeId())).put("applies", needed > 0).put("taken", taken)
+                    .put("needed", needed).put("takenCount", takenCount).put("arcTarget", node.hasArcTarget() ? node.arcTarget() : JSONObject.NULL)
                     .put("ifEligible", node.ifEligible()).put("integrated", node.integrated())
                     .put("integratedOnShip", integratedTypeIds.contains(node.typeId())));
         }
@@ -437,7 +462,15 @@ public final class NpcSampleFleets implements AutoCloseable {
             met &= ruleMet;
             weaponRules.put(new JSONObject().put("rule", rule.text()).put("share", rounded(rule.shareIn(fitted))).put("met", ruleMet));
         }
-        return new JSONObject().put("id", buildaround.id()).put("met", met).put("nodes", nodes).put("wings", wings).put("weaponRules", weaponRules);
+        JSONArray officerSkills = new JSONArray();
+        boolean hasOfficer = !facts.officerSkills().isEmpty();
+        for (String skillId : buildaround.officerSkillIds()) {
+            boolean present = facts.officerSkills().containsKey(skillId);
+            met &= !hasOfficer || present;
+            officerSkills.put(new JSONObject().put("id", skillId).put("name", names.officerSkillName(skillId)).put("present", present));
+        }
+        return new JSONObject().put("id", buildaround.id()).put("met", met).put("nodes", nodes).put("wings", wings).put("weaponRules", weaponRules)
+                .put("officerSkills", officerSkills).put("affinity", orNull(buildaround.affinityTag()));
     }
 
     private static JSONArray nodesJson(List<NpcPlanFacts.NodeLine> nodes) throws JSONException {

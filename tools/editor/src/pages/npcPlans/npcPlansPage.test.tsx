@@ -93,24 +93,28 @@ const BUILDAROUND_MET: SampleBuildaround = {
   id: 'lions_gaze_battery',
   met: true,
   nodes: [
-    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: true },
-    { id: 'additional_beam_splits', name: 'Additional Beam Splits', applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: false },
+    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: true, needed: 1, takenCount: 1, arcTarget: null },
+    { id: 'additional_beam_splits', name: 'Additional Beam Splits', applies: true, taken: true, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 1, arcTarget: null },
   ],
   wings: [],
   weaponRules: [{ rule: 'beam>=0.5', share: 0.62, met: true }],
+  officerSkills: [],
+  affinity: null,
 };
 const BUILDAROUND_NOT_MET: SampleBuildaround = {
   id: 'lions_gaze_battery',
   met: false,
   nodes: [
-    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: false, ifEligible: false, integrated: false, integratedOnShip: false },
-    { id: 'escort_package', name: 'Escort Package', applies: false, taken: false, ifEligible: true, integrated: false, integratedOnShip: false },
+    { id: 'lions_gaze', name: "Lion's Gaze", applies: true, taken: false, ifEligible: false, integrated: false, integratedOnShip: false, needed: 1, takenCount: 0, arcTarget: null },
+    { id: 'escort_package', name: 'Escort Package', applies: false, taken: false, ifEligible: true, integrated: false, integratedOnShip: false, needed: 0, takenCount: 0, arcTarget: null },
   ],
   wings: [{ id: 'xyphos_wing', name: 'Xyphos', present: false }],
   weaponRules: [
     { rule: 'beam>=0.5', share: 0.32, met: false },
     { rule: 'non_beam+(kinetic|energy_damage)<=0.2', share: 0.1, met: true },
   ],
+  officerSkills: [{ id: 'field_modulation', name: 'Field Modulation', present: false }],
+  affinity: 'high_tech',
 };
 
 function sampleShip(name: string, hullName: string, slot: string | null, mainGroup: string, matchesSlot: boolean, buildaround: SampleBuildaround | null = BUILDAROUND_MET): SampleShip {
@@ -197,17 +201,20 @@ function slotHullsResult(gates: unknown): Omit<SlotHullsResult, 'content'> {
           { id: 'executor', name: 'Executor' },
         ],
         failing: [{ id: 'falcon', name: 'Falcon', reason: "mounts can't hold beam ≥ 50% (best 32%)" }],
-        buildaround: {
-          id: 'lions_gaze_battery',
-          usable: !gated,
-          unusableReason: gated ? "Lion's Gaze waits for the diktat_gate gate" : null,
-          nodes: [
-            { id: 'lions_gaze', name: "Lion's Gaze", volume: 'sindrian_dictat', anchor: 'wormhole_anchor_sindrian_dictat', gate: gated ? 'diktat_gate' : null, problem: null },
-            { id: 'additional_beam_splits', name: 'Additional Beam Splits', volume: null, anchor: null, gate: null, problem: null },
-          ],
-        },
+        buildarounds: [
+          {
+            id: 'lions_gaze_battery',
+            weight: 1,
+            usable: !gated,
+            unusableReason: gated ? "Lion's Gaze waits for the diktat_gate gate" : null,
+            nodes: [
+              { id: 'lions_gaze', name: "Lion's Gaze", volume: 'sindrian_dictat', anchor: 'wormhole_anchor_sindrian_dictat', gate: gated ? 'diktat_gate' : null, problem: null },
+              { id: 'additional_beam_splits', name: 'Additional Beam Splits', volume: null, anchor: null, gate: null, problem: null },
+            ],
+          },
+        ],
       },
-      { slot: 'line_holder', admitted: 2, qualifying: [{ id: 'eagle', name: 'Eagle' }, { id: 'falcon', name: 'Falcon' }], failing: [], buildaround: null },
+      { slot: 'line_holder', admitted: 2, qualifying: [{ id: 'eagle', name: 'Eagle' }, { id: 'falcon', name: 'Falcon' }], failing: [], buildarounds: [] },
     ],
     millis: 300,
   };

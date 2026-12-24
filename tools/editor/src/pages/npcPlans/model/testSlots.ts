@@ -37,8 +37,9 @@ const BLANK_BUILDAROUND: Buildaround = {
   weapons: '',
   lean: '',
   treeFocus: '',
+  officerSkills: '',
+  affinity: '',
   note: '',
-
 };
 
 export function blankSlot(fields: Partial<PlanSlot>): PlanSlot {

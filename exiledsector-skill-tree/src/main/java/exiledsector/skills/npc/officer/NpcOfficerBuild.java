@@ -16,21 +16,27 @@ import java.util.Set;
 
 public record NpcOfficerBuild(Set<NpcWeaponFamily> focusFamilies, Set<NpcDefenceLayer> layers, NpcRangeBand band, boolean safetyOverrides,
                               NpcRole role, String jobId, boolean shieldOrPhase, Map<String, Float> fleetSkillWeights,
-                              List<String> factionSkillIds) {
+                              List<String> factionSkillIds, List<String> requiredSkillIds) {
 
     public NpcOfficerBuild {
         focusFamilies = focusFamilies.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(focusFamilies));
         layers = layers.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(layers));
         fleetSkillWeights = Map.copyOf(fleetSkillWeights);
         factionSkillIds = List.copyOf(factionSkillIds);
+        requiredSkillIds = requiredSkillIds == null ? List.of() : List.copyOf(requiredSkillIds);
+    }
+
+    public NpcOfficerBuild(Set<NpcWeaponFamily> focusFamilies, Set<NpcDefenceLayer> layers, NpcRangeBand band, boolean safetyOverrides,
+                           NpcRole role, String jobId, boolean shieldOrPhase, Map<String, Float> fleetSkillWeights, List<String> factionSkillIds) {
+        this(focusFamilies, layers, band, safetyOverrides, role, jobId, shieldOrPhase, fleetSkillWeights, factionSkillIds, List.of());
     }
 
     public static NpcOfficerBuild of(NpcOfficerFit fit, NpcRole role, String jobId, ShipProfile profile, Map<String, Float> fleetSkillWeights,
-                                     List<String> factionSkillIds) {
+                                     List<String> factionSkillIds, List<String> requiredSkillIds) {
         boolean shieldOrPhase = NpcRoleFact.SHIELD.valueFor(profile, NpcWeaponShare.NONE) > 0f
                 || NpcRoleFact.PHASE.valueFor(profile, NpcWeaponShare.NONE) > 0f;
         return new NpcOfficerBuild(fit.focusFamilies(), fit.layers(), fit.band(), fit.safetyOverrides(), role, jobId,
-                shieldOrPhase, fleetSkillWeights, factionSkillIds);
+                shieldOrPhase, fleetSkillWeights, factionSkillIds, requiredSkillIds);
     }
 
     boolean focuses(NpcWeaponFamily family) {

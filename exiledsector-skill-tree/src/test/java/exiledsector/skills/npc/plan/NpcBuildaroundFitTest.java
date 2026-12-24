@@ -1,5 +1,6 @@
 package exiledsector.skills.npc.plan;
 
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.impl.campaign.ids.HullMods;
@@ -13,6 +14,7 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.npc.identity.NpcSafetyOverrides;
 import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
+import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.tags.SkillTags;
 import exiledsector.skills.unlock.FactionEncounterGate;
 import exiledsector.skills.unlock.NodeGates;
@@ -67,6 +69,29 @@ class NpcBuildaroundFitTest {
 
     private static NpcBuildaround buildaround(String... nodeEntries) {
         return new NpcBuildaround("test", List.of(nodeEntries).stream().map(NpcRequiredNode::parse).toList(), List.of(), null, null, Map.of(), Map.of());
+    }
+
+    @Test
+    void anArcTargetRepeatsANodeUntilTheFrontShieldReachesItAndOnlyAsOftenAsTheTreeHoldsIt() {
+        TestTrees.node("wide_arc_1", TestTrees.registered(TestTrees.typeWithEffect("wide_arc", "Wide Arc", SkillTier.NOTABLE, ShieldSkillEffect.SHIELD_ARC_FLAT, 40f)),
+                "root_1");
+        SkillType arcType = TestTrees.registered(TestTrees.typeWithEffect("arc", "Arc", SkillTier.SMALL, ShieldSkillEffect.SHIELD_ARC_FLAT, 15f));
+        for (int arcNode = 1; arcNode <= 4; arcNode++) {
+            TestTrees.node("arc_" + arcNode, arcType, "root_1");
+        }
+        NpcBuildaround tank = buildaround(PLAIN, "wide_arc (arc 300)", "arc (arc 300)");
+
+        assertEquals(List.of(PLAIN, "wide_arc", "arc", "arc", "arc", "arc"),
+                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("sunder").hullSize(HullSize.DESTROYER).frontShield(200f).build()));
+        assertEquals(List.of(PLAIN, "wide_arc", "arc"),
+                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("medusa").hullSize(HullSize.DESTROYER).frontShield(250f).build()));
+        assertEquals(List.of(PLAIN),
+                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("aurora").hullSize(HullSize.CRUISER).frontShield(300f).build()));
+        assertEquals(List.of(PLAIN, "wide_arc", "arc", "arc", "arc", "arc"),
+                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("tempest").hullSize(HullSize.FRIGATE).frontShield(60f).build()));
+        assertEquals(List.of(PLAIN),
+                NpcBuildaroundFit.requiredTypeIds(tank, TestHullSpec.hullSpec("omen").hullSize(HullSize.FRIGATE).shieldType(ShieldType.OMNI).build()));
+        assertTrue(NpcBuildaroundFit.nodesFit(tank, TestHullSpec.hullSpec("sunder").hullSize(HullSize.DESTROYER).frontShield(200f).build()));
     }
 
     @Test

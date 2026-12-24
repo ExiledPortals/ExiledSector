@@ -11,9 +11,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NpcPlanSlotAssignmentTest {
@@ -66,7 +69,7 @@ class NpcPlanSlotAssignmentTest {
     }
 
     @Test
-    void aHullThatFitsNoSlotTakesTheRestSlotAndIsMarkedAsNotFitting() {
+    void aHullThatFitsNoSlotStaysUnslotted() {
         NpcBuildPlan beamOnly = new NpcBuildPlan("beams", List.of(
                 slot("beam_anchor", Set.of(), new NpcPlanShare(0.5f, 1f, false), NpcWeaponFamily.BEAM, Set.of()),
                 slot("carrier", Set.of(), NpcPlanShare.REST_SHARE, NpcWeaponFamily.STRIKECRAFT, Set.of())));
@@ -76,8 +79,24 @@ class NpcPlanSlotAssignmentTest {
 
         assertEquals("beam_anchor", placements.get(0).slotId());
         assertTrue(placements.get(0).fits());
-        assertEquals("carrier", placements.get(1).slotId());
+        assertNull(placements.get(1).slotId());
         assertFalse(placements.get(1).fits());
+    }
+
+    @Test
+    void aHullTheRestSlotsBuildaroundTurnsAwayNeverOverflowsIntoASlotThatDoesNotAdmitIt() {
+        NpcBuildaround boltCoherers = NpcBuildaround.ofNodes("bolt_coherer_gunline", List.of("modular_bolt_coherer"), null);
+        NpcShipBuild gunBuild = NpcTestPlans.shipBuild("gun_line", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BALLISTIC,
+                Set.of(), NpcPlanRange.MID);
+        NpcBuildPlan strikersAndLine = new NpcBuildPlan("strikers_and_line", List.of(
+                slot("beam_striker", Set.of(), new NpcPlanShare(0.35f, 0.6f, false), NpcWeaponFamily.BEAM, Set.of()),
+                new NpcPlanSlot("shield_line", NpcPlanShare.REST_SHARE, List.of(gunBuild), Map.of(), Map.of(), boltCoherers)));
+
+        List<NpcPlanSlotAssignment.Placement> placements = NpcPlanSlotAssignment.assign(strikersAndLine,
+                List.of(new NpcPlanSlotAssignment.Ship("gun", BALLISTIC_CRUISER, 20f, buildaround -> false)), 1L);
+
+        assertNull(placements.get(0).slotId());
+        assertFalse(placements.get(0).fits());
     }
 
     @Test
@@ -108,6 +127,31 @@ class NpcPlanSlotAssignmentTest {
         assertEquals("beam_anchor", placements.get(1).slotId());
         assertEquals("beam_artillery", placements.get(1).buildId());
         assertEquals(null, placements.get(0).slotId());
+    }
+
+    @Test
+    void aShipRollsOneOfItsSlotsBuildaroundsAmongThoseItCanMeet() {
+        NpcBuildaround lionsGaze = NpcBuildaround.ofNodes("lions_gaze_battery", List.of("lions_gaze"), null);
+        NpcBuildaround shieldTank = NpcBuildaround.ofNodes("shield_tank", List.of("hardened_shields"), null);
+        NpcShipBuild beamBuild = NpcTestPlans.shipBuild("beam_artillery", new NpcPlanHulls(Set.of(), Set.of(), Set.of()), NpcWeaponFamily.BEAM,
+                Set.of(), NpcPlanRange.LONG);
+        NpcBuildPlan line = new NpcBuildPlan("line", List.of(new NpcPlanSlot("shield_line", NpcPlanShare.REST_SHARE, List.of(beamBuild), Map.of(), Map.of(),
+                List.of(new NpcWeightedBuildaround(lionsGaze, 1f), new NpcWeightedBuildaround(shieldTank, 1f)))));
+        NpcPlanSlotAssignment.Ship tankOnly = new NpcPlanSlotAssignment.Ship("tank_only", BEAM_CRUISER, 20f, buildaround -> buildaround == shieldTank);
+        NpcPlanSlotAssignment.Ship neither = new NpcPlanSlotAssignment.Ship("neither", BEAM_CRUISER, 20f, buildaround -> false);
+        List<NpcPlanSlotAssignment.Ship> either = IntStream.range(0, 20)
+                .mapToObj(index -> new NpcPlanSlotAssignment.Ship("either_" + index, BEAM_CRUISER, 20f, buildaround -> true)).toList();
+        List<NpcPlanSlotAssignment.Ship> ships = new ArrayList<>(List.of(tankOnly, neither));
+        ships.addAll(either);
+
+        List<NpcPlanSlotAssignment.Placement> placements = NpcPlanSlotAssignment.assign(line, ships, 3L);
+
+        assertEquals("shield_tank", placements.get(0).buildaroundId());
+        assertNull(placements.get(1).slotId());
+        assertNull(placements.get(1).buildaroundId());
+        assertEquals(Set.of("lions_gaze_battery", "shield_tank"),
+                placements.subList(2, placements.size()).stream().map(NpcPlanSlotAssignment.Placement::buildaroundId).collect(Collectors.toSet()));
+        assertEquals(placements, NpcPlanSlotAssignment.assign(line, ships, 3L));
     }
 
     @Test

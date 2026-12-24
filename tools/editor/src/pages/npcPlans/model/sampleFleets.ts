@@ -47,9 +47,18 @@ export interface SampleChecklistNode {
   ifEligible: boolean;
   integrated: boolean;
   integratedOnShip: boolean;
+  needed: number;
+  takenCount: number;
+  arcTarget: number | null;
 }
 
 export interface SampleChecklistWing {
+  id: string;
+  name: string;
+  present: boolean;
+}
+
+export interface SampleChecklistSkill {
   id: string;
   name: string;
   present: boolean;
@@ -67,6 +76,8 @@ export interface SampleBuildaround {
   nodes: SampleChecklistNode[];
   wings: SampleChecklistWing[];
   weaponRules: SampleWeaponRule[];
+  officerSkills: SampleChecklistSkill[];
+  affinity: string | null;
 }
 
 export interface UnslottedReason {
@@ -134,6 +145,7 @@ export interface SlotHull {
   id: string;
   name: string;
   reason?: string;
+  buildarounds?: string[];
 }
 
 export interface SlotBuildaroundNode {
@@ -147,6 +159,7 @@ export interface SlotBuildaroundNode {
 
 export interface SlotBuildaroundFacts {
   id: string;
+  weight: number;
   usable: boolean;
   unusableReason: string | null;
   nodes: SlotBuildaroundNode[];
@@ -157,7 +170,7 @@ export interface SlotHullFacts {
   admitted: number;
   qualifying: SlotHull[];
   failing: SlotHull[];
-  buildaround: SlotBuildaroundFacts | null;
+  buildarounds: SlotBuildaroundFacts[];
 }
 
 export interface SlotHullsResult {

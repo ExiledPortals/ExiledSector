@@ -1,5 +1,5 @@
 plan,slot,share,builds,tree_focus,officer_skills,buildaround,note
-hegemony_siege_line,artillery_anchor,0.3-0.5,ballistic_artillery,,,navy_heartbeat,"One row per slot of an elite plan: a kind of ship the fleet wants. plan is an elite plan from npc_elite_plans.csv. share is the slot's share of fleet DP as min-max or one number, or rest for the slot that takes what the others leave, at most one per plan. builds lists the Ship Builds from npc_ship_builds.csv the slot draws from; each ship takes the one that suits its hull best, and a hull no build takes never joins the slot. tree_focus and officer_skills add to the Ship Build's own. buildaround names a rule set from npc_buildarounds.csv every ship in the slot must meet, blank for none; a slot only gets Safety Overrides or a Converted Hangar through a buildaround that requires that node. Only elite fleets have a plan; each of their ships keeps its slot and Ship Build, whose role, job, weapons, tree focus and officer skills replace the fleet-wide ones. Shares are first guesses"
+hegemony_siege_line,artillery_anchor,0.3-0.5,ballistic_artillery,,,navy_heartbeat,"One row per slot of an elite plan: a kind of ship the fleet wants. plan is an elite plan from npc_elite_plans.csv. share is the slot's share of fleet DP as min-max or one number, or rest for the slot that takes what the others leave, at most one per plan. builds lists the Ship Builds from npc_ship_builds.csv the slot draws from; each ship takes the one that suits its hull best, and a hull no build takes never joins the slot. tree_focus and officer_skills add to the Ship Build's own. buildaround names rule sets from npc_buildarounds.csv with weights, as in bolt_coherer_gunline:1; shield_tank:1, blank for none: each ship in the slot rolls one of those its hull can meet by weight, a lone name needs no weight, and a hull that meets none goes to another slot; a slot only gets Safety Overrides or a Converted Hangar through a buildaround that requires that node. Only elite fleets have a plan; each of their ships keeps its slot and Ship Build, whose role, job, weapons, tree focus and officer skills replace the fleet-wide ones. Shares are first guesses"
 hegemony_siege_line,he_breaker,0.15-0.3,he_breaker,,,,
 hegemony_siege_line,armoured_line,rest,armoured_line,,,,
 hegemony_siege_line,carrier_support,0.05-0.2,fleet_carrier,,point_defense:0.5,pd_escort_carrier,
@@ -8,7 +8,7 @@ hegemony_breacher_gunline,burst_skirmisher,0.2-0.35,ballistic_skirmisher,,,safet
 hegemony_breacher_gunline,armoured_anchor,rest,ballistic_anchor,,,shunted_armour_brick,
 tritachyon_phase_ambush,phase_striker,0.35-0.6,phase_striker,,,,
 tritachyon_phase_ambush,phase_support,0-0.25,phase_support,,,lions_gaze_battery,
-tritachyon_phase_ambush,shield_line,rest,energy_shield_line,,,bolt_coherer_gunline,
+tritachyon_phase_ambush,shield_line,rest,energy_shield_line,,,bolt_coherer_gunline:1; shield_tank:1,
 tritachyon_pulse_skirmish,pulse_skirmisher,0.35-0.55,energy_skirmisher,,,safety_overrides_brawler,
 tritachyon_pulse_skirmish,beam_escort,0.15-0.3,beam_escort,,,lions_gaze_battery,
 tritachyon_pulse_skirmish,energy_anchor,rest,energy_anchor,,,bolt_coherer_gunline,

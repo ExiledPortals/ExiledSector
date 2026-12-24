@@ -21,12 +21,17 @@ public final class NpcShipSlot {
     }
 
     public static void store(ShipVariantAPI variant, String planId, NpcSlotBuild slotBuild) {
-        store(variant, planId, slotBuild.slotId(), slotBuild.buildId());
+        store(variant, planId, slotBuild.slotId(), slotBuild.buildId(), slotBuild.buildaroundId());
     }
 
     public static void store(ShipVariantAPI variant, String planId, String slotId, String buildId) {
+        store(variant, planId, slotId, buildId, null);
+    }
+
+    public static void store(ShipVariantAPI variant, String planId, String slotId, String buildId, String buildaroundId) {
         clear(variant);
-        variant.addTag(TAG_PREFIX + planId + SEPARATOR + slotId + (buildId == null ? "" : SEPARATOR + buildId));
+        String buildPart = buildId == null && buildaroundId == null ? "" : SEPARATOR + (buildId == null ? "" : buildId);
+        variant.addTag(TAG_PREFIX + planId + SEPARATOR + slotId + buildPart + (buildaroundId == null ? "" : SEPARATOR + buildaroundId));
     }
 
     public static void clear(ShipVariantAPI variant) {
@@ -55,10 +60,11 @@ public final class NpcShipSlot {
             return null;
         }
         NpcShipBuild storedBuild = ids.length > 2 ? slot.shipBuild(ids[2]) : null;
-        if (storedBuild != null) {
-            return slot.with(storedBuild);
+        if (storedBuild == null) {
+            storedBuild = variant.getHullSpec() == null ? slot.shipBuilds().get(0) : slot.shipBuildFor(NpcPlanHull.of(variant.getHullSpec()));
         }
-        return variant.getHullSpec() == null ? slot.with(slot.shipBuilds().get(0)) : slot.with(slot.shipBuildFor(NpcPlanHull.of(variant.getHullSpec())));
+        NpcBuildaround storedBuildaround = ids.length > 3 ? slot.buildaround(ids[3]) : null;
+        return storedBuildaround == null ? slot.with(storedBuild) : slot.with(storedBuild, storedBuildaround);
     }
 
     public static String planIdOf(ShipVariantAPI variant) {

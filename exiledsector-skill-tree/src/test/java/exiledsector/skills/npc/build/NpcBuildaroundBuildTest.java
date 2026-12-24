@@ -39,7 +39,8 @@ class NpcBuildaroundBuildTest {
     }
 
     private static NpcTreeBuild build(List<String> requiredTypeIds, List<String> integratedTypeIds) {
-        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build().withRequiredNodes(requiredTypeIds, integratedTypeIds);
+        NpcBuildRequest request = NpcBuildRequestFixture.of(BALLISTIC_CRUISER, 12).build()
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(requiredTypeIds, integratedTypeIds, null));
         return NpcSkillTreeBuilder.generate(request, new Random(1L));
     }
 

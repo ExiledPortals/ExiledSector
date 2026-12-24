@@ -86,6 +86,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -430,18 +431,16 @@ public final class NpcPaperFleets implements AutoCloseable {
         }
     }
 
+    private static boolean skipped(VanillaShipData.Hull hull) {
+        return !Collections.disjoint(hull.hints(), SKIPPED_HINTS);
+    }
+
     private void findCandidates(VanillaWeaponData weapons, Set<String> autofitWeaponIds) throws Exception {
         VanillaShipData ships = VanillaShipData.load();
-        Set<String> skippedHullIds = new LinkedHashSet<>();
-        for (Map<String, String> row : GameContent.current().csvRows(VanillaShipData.SHIP_DATA_PATH)) {
-            if (VanillaWeaponData.listEntries(row.getOrDefault("hints", "")).stream().anyMatch(hint -> SKIPPED_HINTS.contains(hint.trim()))) {
-                skippedHullIds.add(row.getOrDefault("id", "").trim());
-            }
-        }
         List<Candidate> candidates = new ArrayList<>();
         for (VanillaShipData.StockVariant stock : ships.variants()) {
             VanillaShipData.Hull hull = ships.hullsById().get(stock.hullId());
-            if (hull == null || skippedHullIds.contains(stock.hullId()) || data.hull(stock.hullId()) == null) {
+            if (hull == null || skipped(hull) || data.hull(stock.hullId()) == null) {
                 continue;
             }
             long mounted = stock.weaponIdsBySlot().entrySet().stream().filter(slotWeapon -> data.weapon(slotWeapon.getValue()) != null
@@ -456,7 +455,7 @@ public final class NpcPaperFleets implements AutoCloseable {
             }
         }
         for (VanillaShipData.Hull hull : ships.hullsById().values()) {
-            if (!skippedHullIds.contains(hull.hullId()) && data.hull(hull.hullId()) != null) {
+            if (!skipped(hull) && data.hull(hull.hullId()) != null) {
                 if (!hullSpecsById.containsKey(hull.hullId())) {
                     describeHull(hull.spec(), data.hull(hull.hullId()));
                     sharedSpecs.add(hull.spec());

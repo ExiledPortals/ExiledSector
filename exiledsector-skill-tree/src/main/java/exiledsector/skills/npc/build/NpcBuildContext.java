@@ -50,6 +50,7 @@ final class NpcBuildContext {
     private final Map<SkillType, Boolean> neverTakenByType = new IdentityHashMap<>();
     private final Set<String> requiredTypeIds;
     private final Set<String> integratedTypeIds;
+    private final String affinityTag;
     private final Set<String> openedVolumes = new HashSet<>();
     private final Map<SkillType, Boolean> eliteLeanByType = new IdentityHashMap<>();
     private NpcBuildIdentity identity;
@@ -66,8 +67,9 @@ final class NpcBuildContext {
         this.profile = request.profile();
         this.weaponShare = request.weaponShare();
         this.lockedTypes = request.lockedTypes();
-        this.requiredTypeIds = Collections.unmodifiableSet(new LinkedHashSet<>(request.requiredTypeIds()));
-        this.integratedTypeIds = Set.copyOf(request.integratedTypeIds());
+        this.requiredTypeIds = Collections.unmodifiableSet(new LinkedHashSet<>(request.buildaroundNeeds().requiredTypeIds()));
+        this.integratedTypeIds = Set.copyOf(request.buildaroundNeeds().integratedTypeIds());
+        this.affinityTag = request.buildaroundNeeds().affinityTag();
         this.random = random;
         this.momentum = NpcMomentum.over(topology);
         this.affinityValue = new NpcAffinityValue(profile.hullSize());
@@ -230,6 +232,10 @@ final class NpcBuildContext {
 
     Set<String> requiredTypeIds() {
         return requiredTypeIds;
+    }
+
+    String affinityTag() {
+        return affinityTag;
     }
 
     NodeEligibility.LogisticsRule logisticsRule() {

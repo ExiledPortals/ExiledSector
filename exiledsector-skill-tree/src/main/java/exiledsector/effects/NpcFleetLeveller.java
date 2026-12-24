@@ -23,6 +23,7 @@ import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.npc.audit.NpcFleetAudit;
+import exiledsector.skills.npc.build.NpcBuildaroundNeeds;
 import exiledsector.skills.npc.build.NpcBuildRequest;
 import exiledsector.skills.npc.build.NpcTreeRoots;
 import exiledsector.skills.npc.elite.NpcEliteShips;
@@ -505,7 +506,8 @@ public final class NpcFleetLeveller {
             return request;
         }
         NpcBuildRequest slotRequest = request.withSlotDecidingSafetyOverrides()
-                .withRequiredNodes(slotBuild.requiredTypeIds(member.getHullSpec()), slotBuild.integratedTypeIds(member.getHullSpec()));
+                .withBuildaroundNeeds(new NpcBuildaroundNeeds(slotBuild.requiredTypeIds(member.getHullSpec()), slotBuild.integratedTypeIds(member.getHullSpec()),
+                        slotBuild.affinityTag()));
         return slotBuild.personalityId() == null ? slotRequest : slotRequest.withPersonality(slotBuild.personalityId());
     }
 
