@@ -1,7 +1,6 @@
 package exiledsector.ui.socket;
 
 import com.fs.starfarer.api.campaign.SectorAPI;
-import exiledsector.ExiledSector;
 import exiledsector.domain.DomainContributions;
 import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.i18n.StyledText;
@@ -24,7 +23,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.function.ToIntFunction;
 
 public final class HullCraftingBench implements BenchModeSupport {
 
@@ -88,9 +86,7 @@ public final class HullCraftingBench implements BenchModeSupport {
 
     @Override
     public List<CraftingMaterialFamily> craftingItems() {
-        List<CraftingMaterialFamily> offered = new ArrayList<>();
-        ExiledSector.enabledDomains().forEach(domain -> offered.addAll(domain.hullCraftingBenchCraftingItems()));
-        return hullCraftingBenchCraftingItems(offered, HoloPanel.playerMaterials()::count);
+        return List.of(Nanoswarm.values());
     }
 
     @Override
@@ -105,29 +101,9 @@ public final class HullCraftingBench implements BenchModeSupport {
         return trays;
     }
 
-    static List<CraftingMaterialFamily> hullCraftingBenchCraftingItems(List<CraftingMaterialFamily> registered, ToIntFunction<String> owned) {
-        List<CraftingMaterialFamily> shown = new ArrayList<>(List.of(Nanoswarm.values()));
-        for (CraftingMaterialFamily craftingItem : registered) {
-            if (columnCandidate(craftingItem) && owned.applyAsInt(craftingItem.itemId()) > 0) {
-                shown.add(craftingItem);
-            }
-        }
-        return shown;
-    }
-
-    private static boolean columnCandidate(CraftingMaterialFamily craftingItem) {
-        return !(craftingItem instanceof Nanoswarm) && craftingItem.appliesToShipItems();
-    }
-
     @Override
     public boolean inOrbit(CraftingMaterialFamily craftingItem) {
         return craftingItem instanceof Nanoswarm;
-    }
-
-    @Override
-    public boolean reservesColumn() {
-        return ExiledSector.enabledDomains().stream().flatMap(domain -> domain.hullCraftingBenchCraftingItems().stream())
-                .anyMatch(HullCraftingBench::columnCandidate);
     }
 
     @Override

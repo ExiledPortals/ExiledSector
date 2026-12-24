@@ -12,7 +12,6 @@ import exiledsector.compat.CompatTarget;
 import exiledsector.effects.GrantedNodeEffects;
 import exiledsector.effects.PlayerEngagementPipeline;
 import exiledsector.effects.ShipEffectSource;
-import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.crafting.material.DomainMaterial;
 import exiledsector.items.ItemDataRules;
 import exiledsector.items.ItemTypeSupport;
@@ -107,10 +106,6 @@ public interface ExiledSectorDomain {
 
 
     default List<BenchModeSupport> benchModes() {
-        return List.of();
-    }
-
-    default List<CraftingMaterialFamily> hullCraftingBenchCraftingItems() {
         return List.of();
     }
 

@@ -1,5 +1,6 @@
 package exiledsector.ui.socket;
 
+import exiledsector.items.ItemType;
 import exiledsector.items.crafting.material.Nanoswarm;
 import org.junit.jupiter.api.Test;
 
@@ -24,5 +25,20 @@ class CraftingBenchLayoutTest {
     @Test
     void aLoneTileSitsAboveTheSlot() {
         assertEquals((float) (Math.PI / 2.0), CraftingBenchPanel.tileAngle(0, 1), 1e-6f);
+    }
+
+    @Test
+    void columnTilesCentreBesideTheSlotAndATallColumnStaysInsideTheBench() {
+        assertEquals(80f, CraftingBenchPanel.columnTileTop(0, 1, 100f, 40f, 10f, 300f));
+        assertEquals(55f, CraftingBenchPanel.columnTileTop(0, 2, 100f, 40f, 10f, 300f));
+        assertEquals(105f, CraftingBenchPanel.columnTileTop(1, 2, 100f, 40f, 10f, 300f));
+        assertEquals(0f, CraftingBenchPanel.columnTileTop(0, 5, 60f, 40f, 10f, 300f));
+    }
+
+    @Test
+    void aBenchModeNoDomainServesFallsBackToTheHullCraftingBench() {
+        assertEquals(HullCraftingBench.INSTANCE, BenchModes.of(BenchMode.HULL_ITEMS));
+        assertEquals(HullCraftingBench.INSTANCE, BenchModes.of(BenchMode.FORGE));
+        assertEquals(BenchMode.HULL_ITEMS, BenchModes.modeFor(ItemType.STAR_CHART));
     }
 }
