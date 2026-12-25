@@ -20,12 +20,11 @@ abstract class PickerKind<R extends UnlockedItem> {
     static final String ROW_CONTENT_MARKER = PickerList.ROW_CONTENT_MARKER;
 
     private final PrivateFitting<R> fitting;
-    private final String pickerClassName;
-    private Class<?> pickerClass;
+    private final RefitPicker picker;
 
-    PickerKind(PrivateFitting<R> fitting, String pickerClassName) {
+    PickerKind(PrivateFitting<R> fitting, RefitPicker picker) {
         this.fitting = fitting;
-        this.pickerClassName = pickerClassName;
+        this.picker = picker;
     }
 
     public abstract InjectionGuard guard();
@@ -42,11 +41,12 @@ abstract class PickerKind<R extends UnlockedItem> {
 
     public abstract void dress(Object row, String specId, UnlockedItem item) throws Throwable;
 
+    RefitPicker picker() {
+        return picker;
+    }
+
     Class<?> pickerClass() throws ClassNotFoundException {
-        if (pickerClass == null) {
-            pickerClass = Class.forName(pickerClassName, false, PickerKind.class.getClassLoader());
-        }
-        return pickerClass;
+        return picker.dialogClass();
     }
 
     boolean familyOn() {

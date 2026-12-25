@@ -1,37 +1,28 @@
 package exiledsector.ui.refit.filter;
 
-import com.fs.starfarer.api.EveryFrameScript;
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
-import exiledsector.TransientScripts;
 import exiledsector.ExiledSector;
 import exiledsector.ui.refit.InjectionGuard;
 import exiledsector.ui.refit.PickerList;
-import exiledsector.ui.refit.RefitScreen;
-import exiledsector.ui.refit.UiReflection;
+import exiledsector.ui.refit.RefitPickerWatch;
 
 import static exiledsector.ui.refit.UiReflection.call;
 
-public final class PickerFilters implements EveryFrameScript {
+public final class PickerFilters implements RefitPickerWatch.Listener {
 
     static final InjectionGuard GUARD = new InjectionGuard(PickerFilters.class,
             ExiledSector.LOG_PREFIX + "The refit pickers' filters are off until the game restarts");
 
-    private static final PickerType[] PICKER_TYPES = PickerType.values();
-
     private static FilterSession openSession;
 
-    private boolean inRefit;
     private boolean filtersOn;
-    private Object dialogParent;
 
     private PickerFilters() {
     }
 
     public static void register(SectorAPI sector) {
-        TransientScripts.addIfMissing(sector, PickerFilters.class, PickerFilters::new);
+        RefitPickerWatch.listen(sector, PickerFilters.class, PickerFilters::new);
     }
 
     // java:S1181: a filter failure turns the filters off and leaves the plain vanilla rebuild to the caller
@@ -51,42 +42,39 @@ public final class PickerFilters implements EveryFrameScript {
     }
 
     @Override
-    public boolean isDone() {
-        return false;
+    public void refitEntered() {
+        filtersOn = PickerFilterSettings.enabled();
     }
 
     @Override
-    public boolean runWhilePaused() {
-        return true;
+    public void refitUnreachable(Throwable failure) {
+        if (!GUARD.failed()) {
+            GUARD.disable(failure);
+        }
+        restoreVanillaPicker();
     }
 
     // java:S1181: the pickers are vanilla panels reached by reflection; any failure turns the filters off instead of breaking the refit screen
     @SuppressWarnings("java:S1181")
     @Override
-    public void advance(float amount) {
-        CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
-        boolean refitShowing = RefitScreen.showing(campaignUI);
-        if (!refitShowing) {
-            if (inRefit) {
-                leaveRefit();
-            }
-            return;
-        }
+    public void refitFrame(float amount, RefitPickerWatch watch) {
         if (GUARD.failed()) {
             restoreVanillaPicker();
             return;
         }
         try {
-            if (!inRefit) {
-                enterRefit(campaignUI);
-            }
             if (filtersOn) {
-                watchPicker();
+                watchPicker(watch.openPicker());
             }
         } catch (Throwable e) {
             GUARD.disable(e);
             restoreVanillaPicker();
         }
+    }
+
+    @Override
+    public void refitLeft() {
+        closeSession();
     }
 
     // java:S1181: the vanilla rebuild is reached by reflection; when it fails too, the picker stays as it was until it closes
@@ -104,37 +92,16 @@ public final class PickerFilters implements EveryFrameScript {
         }
     }
 
-    private void enterRefit(CampaignUIAPI campaignUI) throws Throwable {
-        inRefit = true;
-        filtersOn = PickerFilterSettings.enabled();
-        dialogParent = RefitScreen.dialogParent(campaignUI);
-    }
-
-    private void leaveRefit() {
-        inRefit = false;
-        dialogParent = null;
-        closeSession();
-    }
-
-    private void watchPicker() throws Throwable {
-        UIPanelAPI openPicker = null;
-        PickerType openType = null;
-        for (Object child : UiReflection.children(dialogParent)) {
-            for (PickerType pickerType : PICKER_TYPES) {
-                if (pickerType.pickerClass().isInstance(child) && child instanceof UIPanelAPI pickerPanel) {
-                    openPicker = pickerPanel;
-                    openType = pickerType;
-                }
-            }
-        }
-        if (openSession != null && openSession.dialog() != openPicker) {
+    private static void watchPicker(RefitPickerWatch.OpenPicker openPicker) throws Throwable {
+        UIPanelAPI openDialog = openPicker == null ? null : openPicker.dialog();
+        if (openSession != null && openSession.dialog() != openDialog) {
             closeSession();
         }
         if (openPicker == null) {
             return;
         }
         if (openSession == null) {
-            openSession = new FilterSession(openType, openPicker);
+            openSession = new FilterSession(PickerType.of(openPicker.picker()), openDialog);
         }
         openSession.advance();
     }

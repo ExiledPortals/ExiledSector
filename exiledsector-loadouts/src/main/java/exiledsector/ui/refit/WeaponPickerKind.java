@@ -6,7 +6,6 @@ import com.fs.starfarer.api.plugins.AutofitPlugin;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.ExiledSector;
-import exiledsector.compat.RefitFiltersCompat;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.modifier.ItemRarity;
@@ -28,7 +27,7 @@ final class WeaponPickerKind extends PickerKind<UnlockedWeapon> {
             ExiledSector.LOG_PREFIX + "The weapon picker's DRM-unlocked list is off until the game restarts; mounted unlocked weapons keep working");
 
     private WeaponPickerKind() {
-        super(UnlockedWeaponFitting.INSTANCE, RefitFiltersCompat.PICKER_CLASS);
+        super(UnlockedWeaponFitting.INSTANCE, RefitPicker.WEAPONS);
     }
 
     @Override

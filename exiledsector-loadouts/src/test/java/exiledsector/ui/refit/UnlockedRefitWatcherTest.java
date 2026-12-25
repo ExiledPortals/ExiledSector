@@ -1,5 +1,6 @@
 package exiledsector.ui.refit;
 
+import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.CoreUITabId;
@@ -10,11 +11,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -26,12 +29,13 @@ class UnlockedRefitWatcherTest {
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
 
-    private final UnlockedRefitWatcher watcher = new UnlockedRefitWatcher();
+    private final RefitPickerWatch watch = new RefitPickerWatch();
     private CargoAPI cargo;
     private CargoStackAPI token;
 
     @BeforeEach
     void putATokenInCargo() {
+        watch.listen(UnlockedRefitWatcher.class, UnlockedRefitWatcher::new);
         cargo = game.cargo();
         token = mock(CargoStackAPI.class);
         when(token.isWeaponStack()).thenReturn(true);
@@ -41,7 +45,7 @@ class UnlockedRefitWatcherTest {
 
     private void showTab(CoreUITabId tab) {
         when(game.campaignUI().getCurrentCoreTab()).thenReturn(tab);
-        watcher.advance(0.016f);
+        watch.advance(0.016f);
     }
 
     @Test
@@ -82,12 +86,20 @@ class UnlockedRefitWatcherTest {
     }
 
     @Test
-    void theWatcherIsRegisteredOncePerSector() {
-        when(game.sector().hasTransientScript(UnlockedRefitWatcher.class)).thenReturn(false, true);
+    void theWatcherListensOncePerSector() {
+        List<EveryFrameScript> transientScripts = new ArrayList<>();
+        when(game.sector().getTransientScripts()).thenReturn(transientScripts);
+        doAnswer(invocation -> transientScripts.add(invocation.getArgument(0))).when(game.sector()).addTransientScript(any());
 
         UnlockedRefitWatcher.register(game.sector());
         UnlockedRefitWatcher.register(game.sector());
+        RefitPickerWatch registeredWatch = (RefitPickerWatch) transientScripts.get(0);
+        when(game.campaignUI().getCurrentCoreTab()).thenReturn(CoreUITabId.REFIT);
+        registeredWatch.advance(0.016f);
+        when(game.campaignUI().getCurrentCoreTab()).thenReturn(CoreUITabId.FLEET);
+        registeredWatch.advance(0.016f);
 
-        verify(game.sector()).addTransientScript(any(UnlockedRefitWatcher.class));
+        verify(game.sector()).addTransientScript(any(RefitPickerWatch.class));
+        verify(cargo).removeStack(token);
     }
 }

@@ -1,13 +1,9 @@
 package exiledsector.ui.refit;
 
-import com.fs.starfarer.api.EveryFrameScript;
-import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignUIAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
-import exiledsector.TransientScripts;
 import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.items.ItemStore;
@@ -16,7 +12,7 @@ import exiledsector.items.unlocked.UnlockedItemLoan;
 
 import java.util.List;
 
-public final class UnlockedRefitWatcher implements EveryFrameScript {
+public final class UnlockedRefitWatcher implements RefitPickerWatch.Listener {
 
     static final InjectionGuard GUARD = new InjectionGuard(UnlockedRefitWatcher.class,
             ExiledSector.LOG_PREFIX + "The refit pickers' DRM-unlocked lists are off until the game restarts; mounted unlocked weapons and LPCs keep working");
@@ -24,45 +20,41 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
     private static final List<PickerKind<?>> PICKER_KINDS = List.of(WeaponPickerKind.INSTANCE, FighterPickerKind.INSTANCE);
 
     private final IntervalUtil shipDisplayCheck = new IntervalUtil(SHIP_DISPLAY_CHECK_SECONDS, SHIP_DISPLAY_CHECK_SECONDS);
-    private boolean inRefit;
-    private Object dialogParent;
-    private Object trackedPicker;
+    private UIPanelAPI trackedPicker;
     private PickerKind<?> trackedKind;
     private UnlockedPickerTabs trackedTabs;
     private UnlockedWeaponSlotRings slotRings;
 
     public static void register(SectorAPI sector) {
-        TransientScripts.addIfMissing(sector, UnlockedRefitWatcher.class, UnlockedRefitWatcher::new);
+        RefitPickerWatch.listen(sector, UnlockedRefitWatcher.class, UnlockedRefitWatcher::new);
     }
 
     @Override
-    public boolean isDone() {
-        return false;
+    public void refitEntered() {
+        UnlockedPickerMode.forget();
+        attachSlotRings();
     }
 
     @Override
-    public boolean runWhilePaused() {
-        return true;
+    public void refitUnreachable(Throwable failure) {
+        GUARD.disable(failure);
     }
 
     @Override
-    public void advance(float amount) {
-        CampaignUIAPI campaignUI = Global.getSector().getCampaignUI();
-        boolean refitShowing = RefitScreen.showing(campaignUI);
-        if (!refitShowing) {
-            if (inRefit) {
-                leaveRefit();
-            }
-            return;
-        }
-        if (!inRefit) {
-            enterRefit(campaignUI);
-        }
+    public void refitFrame(float amount, RefitPickerWatch watch) {
         shipDisplayCheck.advance(amount);
         if (shipDisplayCheck.intervalElapsed()) {
             attachSlotRings();
         }
-        watchPicker();
+        watchPicker(watch);
+    }
+
+    @Override
+    public void refitLeft() {
+        pickerClosed();
+        slotRings = null;
+        UnlockedPickerMode.forget();
+        UnlockedItemCustody.noteFleetMounts(PlayerFleet.members(), ItemStore.get());
     }
 
     static boolean featureOn(PickerKind<?> kind) {
@@ -73,44 +65,23 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         return !GUARD.failed() && !kind.guard().failed();
     }
 
-    // java:S1181: the refit screen is reached by reflection; any failure turns the unlocked list off instead of breaking the screen
-    @SuppressWarnings("java:S1181")
-    private void enterRefit(CampaignUIAPI campaignUI) {
-        inRefit = true;
-        UnlockedPickerMode.forget();
-        try {
-            dialogParent = RefitScreen.dialogParent(campaignUI);
-        } catch (Throwable e) {
-            GUARD.disable(e);
-        }
-        attachSlotRings();
-    }
-
-    private void leaveRefit() {
-        inRefit = false;
-        dialogParent = null;
-        pickerClosed();
-        slotRings = null;
-        UnlockedPickerMode.forget();
-        UnlockedItemCustody.noteFleetMounts(PlayerFleet.members(), ItemStore.get());
-    }
-
     private void attachSlotRings() {
         slotRings = UnlockedWeaponSlotRings.attachToCurrentShipDisplay(slotRings);
     }
 
     // java:S1181: the picker is a vanilla panel reached by reflection; any failure turns the unlocked list off instead of breaking the screen
     @SuppressWarnings("java:S1181")
-    private void watchPicker() {
-        if (dialogParent == null) return;
+    private void watchPicker(RefitPickerWatch watch) {
         try {
-            OpenPicker openPicker = findPicker();
-            if ((openPicker == null ? null : openPicker.panel()) == trackedPicker) return;
+            RefitPickerWatch.OpenPicker openPicker = watch.openPicker();
+            PickerKind<?> openKind = openPicker == null ? null : kindOf(openPicker.picker());
+            UIPanelAPI openDialog = openKind == null || openKind.guard().failed() ? null : openPicker.dialog();
+            if (openDialog == trackedPicker) return;
             if (trackedPicker != null) {
                 pickerClosed();
             }
-            if (openPicker != null) {
-                pickerOpened(openPicker);
+            if (openDialog != null) {
+                pickerOpened(openDialog, openKind);
             }
         } catch (Throwable e) {
             if (trackedTabs != null) {
@@ -122,25 +93,14 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         }
     }
 
-    private OpenPicker findPicker() throws Throwable {
-        for (Object child : UiReflection.children(dialogParent)) {
-            for (PickerKind<?> kind : PICKER_KINDS) {
-                if (isPickerOf(kind, child)) {
-                    return new OpenPicker(child, kind);
-                }
+    private static PickerKind<?> kindOf(RefitPicker picker) {
+        for (int index = 0; index < PICKER_KINDS.size(); index++) {
+            PickerKind<?> kind = PICKER_KINDS.get(index);
+            if (kind.picker() == picker) {
+                return kind;
             }
         }
         return null;
-    }
-
-    private static boolean isPickerOf(PickerKind<?> kind, Object child) {
-        if (kind.guard().failed()) return false;
-        try {
-            return kind.pickerClass().isInstance(child);
-        } catch (ClassNotFoundException e) {
-            kind.guard().disable(e);
-            return false;
-        }
     }
 
     private void pickerClosed() {
@@ -153,22 +113,15 @@ public final class UnlockedRefitWatcher implements EveryFrameScript {
         }
     }
 
-    private void pickerOpened(OpenPicker openPicker) throws Throwable {
-        trackedPicker = openPicker.panel();
-        PickerKind<?> kind = openPicker.kind();
+    private void pickerOpened(UIPanelAPI dialog, PickerKind<?> kind) throws Throwable {
+        trackedPicker = dialog;
         trackedKind = kind;
-        if (!(openPicker.panel() instanceof UIPanelAPI dialog)) {
-            throw new IllegalStateException("The refit picker is not a panel");
-        }
         if (takeBackTokens() > 0 && pickerWorking(kind)) {
             new UnlockedPicker(kind, dialog).rebuild();
         }
         if (featureOn(kind)) {
             trackedTabs = UnlockedPickerTabs.attach(kind, dialog);
         }
-    }
-
-    private record OpenPicker(Object panel, PickerKind<?> kind) {
     }
 
     private static int takeBackTokens() {

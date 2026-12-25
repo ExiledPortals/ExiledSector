@@ -5,7 +5,6 @@ import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.plugins.AutofitPlugin;
 import com.fs.starfarer.api.ui.UIPanelAPI;
 import exiledsector.ExiledSector;
-import exiledsector.compat.RefitFiltersCompat;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.lpc.UnlockedLpc;
@@ -22,7 +21,7 @@ final class FighterPickerKind extends PickerKind<UnlockedLpc> {
             ExiledSector.LOG_PREFIX + "The fighter picker's DRM-unlocked list is off until the game restarts; fitted unlocked LPCs keep working");
 
     private FighterPickerKind() {
-        super(UnlockedLpcFitting.INSTANCE, RefitFiltersCompat.FIGHTER_PICKER_CLASS);
+        super(UnlockedLpcFitting.INSTANCE, RefitPicker.FIGHTERS);
     }
 
     @Override
