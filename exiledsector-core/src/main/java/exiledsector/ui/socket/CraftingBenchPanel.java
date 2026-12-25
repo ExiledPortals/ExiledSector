@@ -851,6 +851,12 @@ public final class CraftingBenchPanel extends HoloPanel {
         refreshOpacity();
     }
 
+    void showOpenedItem(Item itemAfter) {
+        loadedItem = itemAfter;
+        noticeText = null;
+        afterChange();
+    }
+
     void burstDestroyedItem(String message) {
         SkillTreeSounds.itemDestroyed();
         burstMessage = message;
