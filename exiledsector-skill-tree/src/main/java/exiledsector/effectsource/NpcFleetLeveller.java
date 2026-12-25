@@ -235,7 +235,7 @@ public final class NpcFleetLeveller {
                 if (!NpcLevelCaps.hasTag(member.getVariant())) {
                     NpcLevelCaps.tag(member.getVariant(), levelLimit().capFor(member.isFlagship()));
                     NpcLevelCaps.tagRecovery(member.getVariant(), NpcLevelCaps.keepTreeSetting(npcFleet));
-                    NpcLevelCaps.tagElite(member.getVariant(), fleetContext().eliteShare());
+                    NpcLevelCaps.tagElite(member.getVariant(), NpcLevelCaps.eliteShare(npcFleet));
                 }
             }
             if (fluxSettling != null) {

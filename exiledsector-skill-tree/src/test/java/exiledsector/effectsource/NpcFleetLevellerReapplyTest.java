@@ -26,6 +26,21 @@ class NpcFleetLevellerReapplyTest {
     final TestGame game = TestGame.inCampaign();
 
     @Test
+    void reapplyingALevelledShipWithoutCapTagsTagsItWithoutRollingADoctrine() {
+        SkillNode root = TestTrees.root("root_1", "Root");
+        String treeTag = NpcTreeTag.encode(TestTrees.allocated(root, TestTrees.small("plain_node", "root_1")), null);
+        FleetMemberAPI untaggedShip = TestMember.member("untagged").hullSize(HullSize.CRUISER).build();
+        CampaignFleetAPI fleet = TestFleet.fleet().faction("hegemony").members(untaggedShip).build();
+        LocationAPI location = mock(LocationAPI.class);
+        when(fleet.getContainingLocation()).thenReturn(location);
+        NpcTreeRecords.of(fleet.getMemoryWithoutUpdate()).put(untaggedShip.getId(), treeTag);
+
+        NpcFleetLeveller.applyGrownTrees(fleet);
+
+        assertTrue(NpcLevelCaps.hasTag(untaggedShip.getVariant()));
+        assertFalse(fleet.getMemoryWithoutUpdate().contains(NpcFleetLeveller.DOCTRINE_MEMORY_KEY));
+    }
+    @Test
     void reapplyingAnAlreadyLevelledFleetRollsNoDoctrine() {
         SkillNode root = TestTrees.root("root_1", "Root");
         String treeTag = NpcTreeTag.encode(TestTrees.allocated(root, TestTrees.small("plain_node", "root_1")), null);
