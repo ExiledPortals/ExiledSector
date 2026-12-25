@@ -238,33 +238,18 @@ public record ItemDefinition(String id, HullItemType hullItemType, String name, 
     }
 
     public List<RolledModifier> withCurrentIds(List<RolledModifier> modifiers) {
-        List<RolledModifier> resolved = null;
-        for (int index = 0; index < modifiers.size(); index++) {
-            RolledModifier modifier = modifiers.get(index);
+        return RolledModifier.withEach(modifiers, modifier -> {
             String currentId = currentId(modifier);
-            if (!currentId.equals(modifier.modifierId())) {
-                if (resolved == null) {
-                    resolved = new ArrayList<>(modifiers);
-                }
-                resolved.set(index, modifier.withModifierId(currentId));
-            }
-        }
-        return resolved == null ? modifiers : resolved;
+            return currentId.equals(modifier.modifierId()) ? modifier : modifier.withModifierId(currentId);
+        });
+    }
+
+    public List<RolledModifier> upgradeSaved(List<RolledModifier> savedModifiers) {
+        return withAddedFixedLines(RolledModifier.withCurrentLineEffects(withCurrentIds(savedModifiers)));
     }
 
     public List<RolledModifier> withAddedFixedLines(List<RolledModifier> modifiers) {
-        List<RolledModifier> completed = null;
-        for (int index = 0; index < modifiers.size(); index++) {
-            RolledModifier modifier = modifiers.get(index);
-            RolledModifier withAddedLines = withAddedFixedLines(modifier);
-            if (withAddedLines != modifier) {
-                if (completed == null) {
-                    completed = new ArrayList<>(modifiers);
-                }
-                completed.set(index, withAddedLines);
-            }
-        }
-        return completed == null ? modifiers : completed;
+        return RolledModifier.withEach(modifiers, this::withAddedFixedLines);
     }
 
     private RolledModifier withAddedFixedLines(RolledModifier modifier) {

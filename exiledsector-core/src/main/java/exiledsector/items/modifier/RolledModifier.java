@@ -57,18 +57,22 @@ public final class RolledModifier {
     }
 
     public static List<RolledModifier> withCurrentLineEffects(List<RolledModifier> modifiers) {
-        List<RolledModifier> current = null;
+        return withEach(modifiers, modifier -> modifier.withCurrentLineEffect(ItemModifiers.get(modifier.modifierId())));
+    }
+
+    public static List<RolledModifier> withEach(List<RolledModifier> modifiers, UnaryOperator<RolledModifier> update) {
+        List<RolledModifier> updated = null;
         for (int index = 0; index < modifiers.size(); index++) {
             RolledModifier modifier = modifiers.get(index);
-            RolledModifier withCurrentEffect = modifier.withCurrentLineEffect(ItemModifiers.get(modifier.modifierId()));
-            if (withCurrentEffect != modifier) {
-                if (current == null) {
-                    current = new ArrayList<>(modifiers);
+            RolledModifier updatedModifier = update.apply(modifier);
+            if (updatedModifier != modifier) {
+                if (updated == null) {
+                    updated = new ArrayList<>(modifiers);
                 }
-                current.set(index, withCurrentEffect);
+                updated.set(index, updatedModifier);
             }
         }
-        return current == null ? modifiers : current;
+        return updated == null ? modifiers : updated;
     }
 
     RolledModifier withCurrentLineEffect(Modifier currentModifier) {
