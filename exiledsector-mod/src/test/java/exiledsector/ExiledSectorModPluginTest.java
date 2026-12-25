@@ -42,7 +42,7 @@ import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestVariant;
 import exiledsector.ui.SkillTreeRefitButton;
 import exiledsector.ui.inspect.NpcTreeInspectInput;
-import exiledsector.ui.inspect.SkillTreeCodexListener;
+import exiledsector.ui.codex.SkillTreeCodexListener;
 import lunalib.lunaRefit.BaseRefitButton;
 import lunalib.lunaRefit.LunaRefitManager;
 import lunalib.lunaSettings.LunaSettings;

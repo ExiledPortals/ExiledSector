@@ -1,4 +1,4 @@
-package exiledsector.ui.inspect;
+package exiledsector.ui.codex;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModSpecAPI;
@@ -17,7 +17,6 @@ import exiledsector.items.ItemDefinition;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemUnlock;
 import exiledsector.ui.VanillaText;
-import exiledsector.ui.bench.ItemCodexLink;
 import org.apache.log4j.Logger;
 
 import java.io.IOException;

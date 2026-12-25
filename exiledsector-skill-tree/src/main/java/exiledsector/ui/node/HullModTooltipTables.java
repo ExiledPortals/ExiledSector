@@ -11,8 +11,8 @@ import com.fs.starfarer.api.loading.WeaponSlotAPI;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.ShipHullSizes;
 import exiledsector.skills.SkillType;
-import exiledsector.ui.TooltipTable;
-import exiledsector.ui.TooltipTable.Row;
+import exiledsector.ui.tooltip.TooltipTable;
+import exiledsector.ui.tooltip.TooltipTable.Row;
 
 import java.util.ArrayList;
 import java.util.Comparator;

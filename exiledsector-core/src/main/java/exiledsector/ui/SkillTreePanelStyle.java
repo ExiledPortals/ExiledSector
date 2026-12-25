@@ -9,6 +9,9 @@ import exiledsector.skills.DescriptionLine;
 import exiledsector.ui.util.FallbackSupport;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.TextLabel;
+import exiledsector.ui.tooltip.SkillTreeTooltipTable;
+import exiledsector.ui.tooltip.TooltipText;
+import exiledsector.ui.tooltip.TooltipTextSize;
 import org.apache.log4j.Logger;
 import org.lazywizard.lazylib.ui.LazyFont;
 

@@ -12,7 +12,7 @@ import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TestTrees;
 import exiledsector.testkit.TestHullSpec;
-import exiledsector.ui.TooltipTable;
+import exiledsector.ui.tooltip.TooltipTable;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

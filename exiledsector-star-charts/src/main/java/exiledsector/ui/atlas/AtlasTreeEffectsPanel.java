@@ -11,7 +11,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.SkillTreeSounds;
-import exiledsector.ui.TooltipText;
+import exiledsector.ui.tooltip.TooltipText;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloFrame;

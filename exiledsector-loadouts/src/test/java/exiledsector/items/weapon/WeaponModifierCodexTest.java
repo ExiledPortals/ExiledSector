@@ -2,7 +2,7 @@ package exiledsector.items.weapon;
 
 import exiledsector.i18n.Translation;
 import exiledsector.testkit.TestWeaponSpec;
-import exiledsector.ui.inspect.CodexModifierTable;
+import exiledsector.ui.codex.CodexModifierTable;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;

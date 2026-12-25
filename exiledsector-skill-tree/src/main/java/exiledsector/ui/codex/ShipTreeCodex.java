@@ -1,4 +1,4 @@
-package exiledsector.ui.inspect;
+package exiledsector.ui.codex;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -7,16 +7,17 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.codex.CodexDataV2;
 import com.fs.starfarer.api.impl.codex.CodexEntryPlugin;
 import exiledsector.skills.SkillTreeSetting;
+import exiledsector.ui.inspect.ShipTreeLookup;
 
 import java.util.ArrayList;
 import java.util.List;
 
-final class ShipTreeCodex {
+public final class ShipTreeCodex {
 
     private ShipTreeCodex() {
     }
 
-    static void openTree(FleetMemberAPI member) {
+    public static void openTree(FleetMemberAPI member) {
         if (member == null || Global.getSettings().isShowingCodex()) {
             return;
         }

@@ -1,9 +1,10 @@
-package exiledsector.ui;
+package exiledsector.ui.tooltip;
 
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.TextFont;
 import exiledsector.ui.util.TextLabel;
+import exiledsector.ui.SkillTreePanelStyle;
 import org.lazywizard.lazylib.ui.LazyFont;
 
 import java.awt.Color;

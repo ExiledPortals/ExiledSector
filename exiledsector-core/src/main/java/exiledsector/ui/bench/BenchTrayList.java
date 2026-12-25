@@ -12,7 +12,7 @@ import com.fs.starfarer.api.ui.TextFieldAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.Translation;
-import exiledsector.ui.TooltipTextSize;
+import exiledsector.ui.tooltip.TooltipTextSize;
 import exiledsector.ui.VanillaText;
 
 import java.awt.Color;

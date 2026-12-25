@@ -1,4 +1,4 @@
-package exiledsector.ui.inspect;
+package exiledsector.ui.codex;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
@@ -7,6 +7,8 @@ import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.progression.ShipLevelConfig;
 import exiledsector.ui.VanillaText;
+import exiledsector.ui.inspect.ShipTreeLookup;
+import exiledsector.ui.inspect.ShipTreeSummaryRenderer;
 
 public class SkillTreeCodexEntry extends BoxedCodexEntry {
 

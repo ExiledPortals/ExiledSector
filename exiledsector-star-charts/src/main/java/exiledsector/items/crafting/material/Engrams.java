@@ -17,7 +17,7 @@ import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.Modifier;
 import exiledsector.items.modifier.ModifierSlot;
 import exiledsector.i18n.StyledText;
-import exiledsector.ui.inspect.CodexModifierTable;
+import exiledsector.ui.codex.CodexModifierTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

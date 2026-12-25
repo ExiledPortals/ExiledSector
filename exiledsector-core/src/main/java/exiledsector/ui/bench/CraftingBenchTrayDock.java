@@ -9,7 +9,7 @@ import exiledsector.Easing;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.material.MaterialItemPlugin;
-import exiledsector.ui.TooltipTextSize;
+import exiledsector.ui.tooltip.TooltipTextSize;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.BorderedPanel;
 import exiledsector.ui.util.GLDraw;

@@ -13,7 +13,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
-import exiledsector.ui.TooltipText;
+import exiledsector.ui.tooltip.TooltipText;
 import exiledsector.ui.util.BorderedPanel;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.SpriteDraw;

@@ -1,4 +1,4 @@
-package exiledsector.ui.inspect;
+package exiledsector.ui.codex;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.listeners.CodexEventListener;
@@ -16,6 +16,7 @@ import exiledsector.skills.PhantomHullModStatus;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.items.Item;
 import exiledsector.items.ItemStore;
+import exiledsector.ui.inspect.ShipTreeLookup;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;

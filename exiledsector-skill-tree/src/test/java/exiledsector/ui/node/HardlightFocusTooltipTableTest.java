@@ -12,7 +12,7 @@ import exiledsector.skills.skilleffect.weapon.HardlightFocus;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestStats;
-import exiledsector.ui.TooltipTable;
+import exiledsector.ui.tooltip.TooltipTable;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;

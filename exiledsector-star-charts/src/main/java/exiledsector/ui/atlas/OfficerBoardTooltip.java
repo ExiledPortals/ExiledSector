@@ -18,7 +18,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
-import exiledsector.ui.TooltipText;
+import exiledsector.ui.tooltip.TooltipText;
 import exiledsector.ui.cargo.IconCrossFade;
 import exiledsector.ui.cargo.IconFxClock;
 import exiledsector.ui.decoration.RefitShipPortrait;

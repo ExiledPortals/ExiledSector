@@ -1,6 +1,7 @@
 package exiledsector.ui;
 
 import exiledsector.ui.util.TextLabel;
+import exiledsector.ui.tooltip.TooltipText;
 
 final class SkillTreeInfoTooltipRenderer {
 

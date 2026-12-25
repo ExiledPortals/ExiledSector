@@ -10,7 +10,7 @@ import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.ModifierSlot;
-import exiledsector.ui.inspect.CodexModifierTable;
+import exiledsector.ui.codex.CodexModifierTable;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;

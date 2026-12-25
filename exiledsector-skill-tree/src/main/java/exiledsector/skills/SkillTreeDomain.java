@@ -137,14 +137,14 @@ import exiledsector.ui.cargo.ItemIconLooks;
 import exiledsector.ui.cargo.SkillTreeIconLooks;
 import exiledsector.ui.decoration.TreeFactionColours;
 import exiledsector.ui.decoration.TreeFleetFactions;
-import exiledsector.ui.inspect.ItemCodex;
+import exiledsector.ui.codex.ItemCodex;
 import exiledsector.ui.inspect.NpcTreeInspectInput;
 import exiledsector.ui.inspect.ShipTreeSummaryRenderer;
-import exiledsector.ui.inspect.SkillTreeCodexListener;
+import exiledsector.ui.codex.SkillTreeCodexListener;
 import exiledsector.ui.refit.PhantomHullModRefitHider;
 import exiledsector.ui.refit.RefitButtonColumn;
 import exiledsector.ui.section.SectionIconLooks;
-import exiledsector.ui.bench.ItemCodexLink;
+import exiledsector.ui.codex.ItemCodexLink;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

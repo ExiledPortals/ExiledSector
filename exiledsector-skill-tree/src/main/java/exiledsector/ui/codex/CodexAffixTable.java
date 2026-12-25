@@ -1,4 +1,4 @@
-package exiledsector.ui.inspect;
+package exiledsector.ui.codex;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ui.Alignment;

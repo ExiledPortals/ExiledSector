@@ -23,7 +23,7 @@ import exiledsector.items.modifier.ModifierScope;
 import exiledsector.items.modifier.ModifierSources;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.Modifier;
-import exiledsector.ui.inspect.CodexModifierTable;
+import exiledsector.ui.codex.CodexModifierTable;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;

@@ -1,4 +1,4 @@
-package exiledsector.ui;
+package exiledsector.ui.tooltip;
 
 import java.util.List;
 

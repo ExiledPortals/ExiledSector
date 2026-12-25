@@ -32,7 +32,7 @@ import exiledsector.ui.PointerGesture;
 import exiledsector.ui.ReadoutBar;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.SkillTreeSounds;
-import exiledsector.ui.TitleBodyTooltip;
+import exiledsector.ui.tooltip.TitleBodyTooltip;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.VanillaText;

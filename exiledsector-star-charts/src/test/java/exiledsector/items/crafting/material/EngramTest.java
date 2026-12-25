@@ -23,7 +23,7 @@ import exiledsector.items.modifier.PoolEntry;
 import exiledsector.items.modifier.RolledLine;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.ModifierSlot;
-import exiledsector.ui.inspect.CodexModifierTable;
+import exiledsector.ui.codex.CodexModifierTable;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;

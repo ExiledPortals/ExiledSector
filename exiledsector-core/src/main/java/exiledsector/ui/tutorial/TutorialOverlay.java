@@ -4,7 +4,7 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ui.ScreenRect;
-import exiledsector.ui.TooltipExpansion;
+import exiledsector.ui.tooltip.TooltipExpansion;
 import exiledsector.ui.util.GLDraw;
 
 import java.util.ArrayList;

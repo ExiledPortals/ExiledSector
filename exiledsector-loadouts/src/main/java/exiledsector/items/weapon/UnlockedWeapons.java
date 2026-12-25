@@ -19,7 +19,7 @@ import exiledsector.items.unlocked.UnlockedModifierEffects;
 import exiledsector.items.unlocked.UnlockedModifierPool;
 import exiledsector.loot.DropType;
 import exiledsector.loot.FleetFittings;
-import exiledsector.ui.inspect.CodexModifierPage;
+import exiledsector.ui.codex.CodexModifierPage;
 import org.apache.log4j.Logger;
 
 import java.util.EnumSet;

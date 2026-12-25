@@ -9,8 +9,8 @@ import exiledsector.skills.SkillType;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.weapon.HardlightFocus;
 import exiledsector.skills.skilleffect.weapon.WeaponSkillEffect;
-import exiledsector.ui.TooltipTable;
-import exiledsector.ui.TooltipTable.Row;
+import exiledsector.ui.tooltip.TooltipTable;
+import exiledsector.ui.tooltip.TooltipTable.Row;
 
 import java.util.ArrayList;
 import java.util.Comparator;

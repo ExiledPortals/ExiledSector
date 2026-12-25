@@ -7,7 +7,7 @@ import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.name.ItemName;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
-import exiledsector.ui.TitleBodyTooltip;
+import exiledsector.ui.tooltip.TitleBodyTooltip;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.bench.AtlasAnomalyPanel.Entry;
 import exiledsector.ui.util.BorderedPanel;

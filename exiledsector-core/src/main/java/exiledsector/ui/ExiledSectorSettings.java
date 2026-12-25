@@ -20,6 +20,7 @@ import exiledsector.ui.bench.MarketBench;
 import exiledsector.ui.refit.RefitButtonConfig;
 import exiledsector.ui.refit.filter.PickerFilterSettings;
 import exiledsector.ui.tutorial.TutorialsSeen;
+import exiledsector.ui.tooltip.TooltipTextSize;
 import lunalib.lunaSettings.LunaSettings.SettingsCreator;
 
 import java.util.List;

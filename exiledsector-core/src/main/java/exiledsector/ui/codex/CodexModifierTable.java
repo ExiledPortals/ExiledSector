@@ -1,4 +1,4 @@
-package exiledsector.ui.inspect;
+package exiledsector.ui.codex;
 
 import exiledsector.i18n.StyledText;
 import exiledsector.items.HullItemType;

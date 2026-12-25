@@ -63,7 +63,7 @@ import exiledsector.ui.cargo.BiomeItemIconLooks;
 import exiledsector.ui.cargo.CatalystIconFx;
 import exiledsector.ui.cargo.InfusedFeedstockIconLooks;
 import exiledsector.ui.cargo.ItemIconLooks;
-import exiledsector.ui.inspect.CodexModifierTable;
+import exiledsector.ui.codex.CodexModifierTable;
 import exiledsector.ui.bench.ForgeCraftingBench;
 import exiledsector.ui.bench.StarChartCraftingBench;
 import exiledsector.ui.chart.WormholeGatewayOption;

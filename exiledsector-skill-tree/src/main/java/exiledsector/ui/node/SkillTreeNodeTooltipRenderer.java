@@ -48,11 +48,11 @@ import exiledsector.items.SocketedHullItemRequirements;
 import exiledsector.items.subroutine.NodeGrantStatus;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.ui.SkillTreePanelStyle;
-import exiledsector.ui.SkillTreeTooltipTable;
-import exiledsector.ui.TooltipExpansion;
-import exiledsector.ui.TooltipTable;
-import exiledsector.ui.TooltipText;
-import exiledsector.ui.inspect.ItemCodex;
+import exiledsector.ui.tooltip.SkillTreeTooltipTable;
+import exiledsector.ui.tooltip.TooltipExpansion;
+import exiledsector.ui.tooltip.TooltipTable;
+import exiledsector.ui.tooltip.TooltipText;
+import exiledsector.ui.codex.ItemCodex;
 import exiledsector.ui.util.TextLabel;
 
 import java.util.ArrayList;

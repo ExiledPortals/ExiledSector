@@ -11,8 +11,8 @@ import exiledsector.skills.skilleffect.onhit.OnHitSkillEffect;
 import exiledsector.skills.skilleffect.onhit.RiftStrike;
 import exiledsector.skills.skilleffect.weapon.BallisticAsEnergy;
 import exiledsector.skills.skilleffect.weapon.RiftExplosions;
-import exiledsector.ui.TooltipTable;
-import exiledsector.ui.TooltipTable.Row;
+import exiledsector.ui.tooltip.TooltipTable;
+import exiledsector.ui.tooltip.TooltipTable.Row;
 
 import java.util.ArrayList;
 import java.util.Comparator;

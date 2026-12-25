@@ -1,7 +1,8 @@
-package exiledsector.ui;
+package exiledsector.ui.tooltip;
 
 import exiledsector.i18n.StyledText;
 import exiledsector.ui.util.TextLabel;
+import exiledsector.ui.SkillTreePanelStyle;
 
 import java.util.List;
 

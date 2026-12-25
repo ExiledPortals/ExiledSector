@@ -10,8 +10,9 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.Item;
 import exiledsector.items.ItemTooltip;
-import exiledsector.ui.TooltipExpansion;
+import exiledsector.ui.tooltip.TooltipExpansion;
 import exiledsector.ui.util.FramedPanelPlugin;
+import exiledsector.ui.codex.ItemCodexLink;
 import org.lwjgl.input.Keyboard;
 
 import java.awt.Color;

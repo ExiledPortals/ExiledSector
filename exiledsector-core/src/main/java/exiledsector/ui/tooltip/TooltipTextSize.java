@@ -1,4 +1,4 @@
-package exiledsector.ui;
+package exiledsector.ui.tooltip;
 
 import com.fs.starfarer.api.ui.Fonts;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;

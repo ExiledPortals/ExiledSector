@@ -1,7 +1,9 @@
-package exiledsector.ui;
+package exiledsector.ui.tooltip;
 
 import exiledsector.items.ItemTooltip;
 import exiledsector.testkit.TestLuna;
+import exiledsector.ui.SkillTreePanelStyle;
+import exiledsector.ui.UiFonts;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

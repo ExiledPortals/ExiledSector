@@ -12,6 +12,7 @@ import exiledsector.ui.hyperspace.HyperspaceAnchor;
 import exiledsector.ui.node.TreeAllocationSession;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.TextLabel;
+import exiledsector.ui.tooltip.TooltipText;
 import org.lwjgl.input.Keyboard;
 
 import java.awt.Color;

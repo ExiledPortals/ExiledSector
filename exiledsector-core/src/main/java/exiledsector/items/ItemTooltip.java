@@ -11,7 +11,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.modifier.SlottedRows;
 import exiledsector.items.name.ItemName;
-import exiledsector.ui.TooltipTextSize;
+import exiledsector.ui.tooltip.TooltipTextSize;
 import exiledsector.ui.VanillaText;
 
 import java.awt.Color;

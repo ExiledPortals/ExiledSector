@@ -8,7 +8,7 @@ import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.skills.SkillNode;
 import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
-import exiledsector.ui.TitleBodyTooltip;
+import exiledsector.ui.tooltip.TitleBodyTooltip;
 import exiledsector.ui.TreeLayers;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.cargo.AnimatedItemIcons;

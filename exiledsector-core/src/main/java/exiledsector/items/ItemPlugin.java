@@ -14,7 +14,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.cargo.CargoIconLook;
 import exiledsector.ui.cargo.CargoIconLooks;
-import exiledsector.ui.bench.ItemCodexLink;
+import exiledsector.ui.codex.ItemCodexLink;
 
 import java.util.List;
 

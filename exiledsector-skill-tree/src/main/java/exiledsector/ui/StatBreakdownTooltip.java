@@ -3,6 +3,9 @@ package exiledsector.ui;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.stats.ShipStatSheet;
 import exiledsector.ui.util.TextLabel;
+import exiledsector.ui.tooltip.SkillTreeTooltipTable;
+import exiledsector.ui.tooltip.TooltipTable;
+import exiledsector.ui.tooltip.TooltipText;
 
 import java.awt.Color;
 import java.util.ArrayList;

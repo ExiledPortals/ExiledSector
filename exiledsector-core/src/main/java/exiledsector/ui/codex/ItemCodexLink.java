@@ -1,4 +1,4 @@
-package exiledsector.ui.bench;
+package exiledsector.ui.codex;
 
 public final class ItemCodexLink {
 

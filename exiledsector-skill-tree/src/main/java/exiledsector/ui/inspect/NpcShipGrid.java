@@ -10,6 +10,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.Translation;
 import exiledsector.ui.ShipCardClickTarget;
 import exiledsector.ui.VanillaText;
+import exiledsector.ui.codex.ShipTreeCodex;
 
 import java.awt.Color;
 import java.util.List;
