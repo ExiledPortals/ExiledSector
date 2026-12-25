@@ -29,6 +29,8 @@ public final class SocketActions {
     private final ReleaseConfirmation releaseConfirmation;
     private final DoctrineRemovalWarningCache doctrineRemovalWarnings = new DoctrineRemovalWarningCache(this::buildDoctrineRemovalWarning);
     private String targetedSocketId;
+    private NodeAllocator.Snapshot footprintSnapshot;
+    private SubroutineRadius.Footprint socketedFootprint;
 
     SocketActions(TreeAllocationSession session, NodeAllocator allocator, ReleaseConfirmation releaseConfirmation) {
         this.session = session;
@@ -45,7 +47,16 @@ public final class SocketActions {
     }
 
     public SubroutineRadius.Footprint socketedRadiusFootprint() {
-        for (Map.Entry<String, String> socketed : allocator.data().getSocketedItems().entrySet()) {
+        NodeAllocator.Snapshot liveSnapshot = session.snapshot();
+        if (liveSnapshot != footprintSnapshot) {
+            footprintSnapshot = liveSnapshot;
+            socketedFootprint = radiusFootprintIn(liveSnapshot.skillData());
+        }
+        return socketedFootprint;
+    }
+
+    private static SubroutineRadius.Footprint radiusFootprintIn(ShipSkillData skillData) {
+        for (Map.Entry<String, String> socketed : skillData.getSocketedItems().entrySet()) {
             SubroutineRadius.Footprint footprint = SubroutineRadius.footprint(ItemStore.lookup(socketed.getValue()), socketed.getKey());
             if (footprint != null) {
                 return footprint;
