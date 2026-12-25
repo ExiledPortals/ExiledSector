@@ -21,6 +21,7 @@ import exiledsector.skills.skilleffect.HullLoss;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
+import exiledsector.testkit.TestStats;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.lwjgl.util.vector.Vector2f;
@@ -28,6 +29,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -470,6 +472,186 @@ class PhaseEntangledWingsListenerTest {
         lethal.applies(0f, 100f);
 
         verify(engine, never()).applyDamage(any(CombatEntityAPI.class), any(Vector2f.class), anyFloat(), any(DamageType.class), anyFloat(), anyBoolean(), anyBoolean(), any());
+        verify(hit, never()).setHitpoints(anyFloat());
+        verify(wingmate, never()).setHitpoints(anyFloat());
+    }
+
+    private static final float ARMOR_RATING = 100f;
+    private static final float FULL_CELL = ARMOR_RATING / 15f;
+    private static final int HIT_COLUMN = 4;
+    private static final int HIT_ROW = 4;
+
+    private static final class CellGrid implements ArmorGridAPI {
+
+        private static final float CELL_SIZE = 10f;
+        private static final int CELLS_EACH_SIDE = 4;
+        private final float[][] cells = new float[CELLS_EACH_SIDE * 2][CELLS_EACH_SIDE * 2];
+
+        private CellGrid() {
+            for (float[] column : cells) {
+                Arrays.fill(column, FULL_CELL);
+            }
+        }
+
+        void spread(float damageAfterArmor) {
+            forEachCellInReach((column, row, core) -> cells[column][row] -= damageAfterArmor * (core ? 1f / 15f : 1f / 30f));
+        }
+
+        void forEachCellInReach(CellVisitor visitor) {
+            for (int columnStep = -2; columnStep <= 2; columnStep++) {
+                for (int rowStep = -2; rowStep <= 2; rowStep++) {
+                    if (Math.abs(columnStep) != 2 || Math.abs(rowStep) != 2) {
+                        visitor.visit(HIT_COLUMN + columnStep, HIT_ROW + rowStep, Math.abs(columnStep) < 2 && Math.abs(rowStep) < 2);
+                    }
+                }
+            }
+        }
+
+        @Override
+        public float getArmorRating() {
+            return ARMOR_RATING;
+        }
+
+        @Override
+        public float getMaxArmorInCell() {
+            return FULL_CELL;
+        }
+
+        @Override
+        public float getArmorFraction(int column, int row) {
+            return getArmorValue(column, row) / FULL_CELL;
+        }
+
+        @Override
+        public float getArmorValue(int column, int row) {
+            return column >= 0 && row >= 0 && column < cells.length && row < cells[column].length ? cells[column][row] : 0f;
+        }
+
+        @Override
+        public void setArmorValue(int column, int row, float armor) {
+            if (column >= 0 && row >= 0 && column < cells.length && row < cells[column].length) {
+                cells[column][row] = armor;
+            }
+        }
+
+        @Override
+        public float[][] getGrid() {
+            return cells;
+        }
+
+        @Override
+        public float getCellSize() {
+            return CELL_SIZE;
+        }
+
+        @Override
+        public int getAbove() {
+            return CELLS_EACH_SIDE;
+        }
+
+        @Override
+        public int getBelow() {
+            return CELLS_EACH_SIDE;
+        }
+
+        @Override
+        public int getRightOf() {
+            return CELLS_EACH_SIDE;
+        }
+
+        @Override
+        public int getLeftOf() {
+            return CELLS_EACH_SIDE;
+        }
+
+        @Override
+        public int[] getCellAtLocation(Vector2f location) {
+            return null;
+        }
+
+        @Override
+        public Vector2f getLocation(int column, int row) {
+            return new Vector2f();
+        }
+
+        @Override
+        public void clearComponentMap() {
+        }
+
+        @Override
+        public void buildComponentMap() {
+        }
+    }
+
+    private interface CellVisitor {
+        void visit(int column, int row, boolean core);
+    }
+
+    private static CellGrid armored(ShipAPI fighter) {
+        MutableShipStatsAPI stats = TestStats.create();
+        stats.getMaxArmorDamageReduction().setBaseValue(0.85f);
+        when(fighter.getMutableStats()).thenReturn(stats);
+        when(fighter.getFacing()).thenReturn(90f);
+        CellGrid grid = new CellGrid();
+        when(fighter.getArmorGrid()).thenReturn(grid);
+        return grid;
+    }
+
+    private static DamageAPI energyDamage(boolean beam) {
+        DamageAPI damage = Hit.freshDamage();
+        when(damage.getType()).thenReturn(DamageType.ENERGY);
+        when(damage.isDps()).thenReturn(beam);
+        return damage;
+    }
+
+    private static ApplyDamageResultAPI armorOnly(float armorDamage) {
+        ApplyDamageResultAPI result = mock(ApplyDamageResultAPI.class);
+        when(result.getTotalDamageToArmor()).thenReturn(armorDamage);
+        return result;
+    }
+
+    private static void assertCells(CellGrid grid, float coreArmor, float edgeArmor) {
+        grid.forEachCellInReach((column, row, core) -> assertEquals(core ? coreArmor : edgeArmor, grid.getArmorValue(column, row), 0.01f));
+    }
+
+    @Test
+    void theStruckFighterTakesTheWholeHitsArmorDamageAndOnlyTheHullThatGetsThroughIsShared() {
+        ShipAPI hit = fighter(300f);
+        CellGrid grid = armored(hit);
+        ShipAPI wingmate = fighter(300f);
+        wingOf(hit, wingmate);
+        Object projectile = new Object();
+        Hit shell = new Hit(attachedTo(hit, 100f), hit, projectile, energyDamage(false));
+
+        shell.strikes(false);
+        grid.spread(50f);
+        shell.listener().reportDamageApplied(projectile, hit, armorOnly(50f));
+
+        shell.keeps(0.5f);
+        assertCells(grid, 0f, FULL_CELL - 200f * 2f / 3f / 30f);
+        verify(hit).setHitpoints(about(290f, 0.01f));
+        verify(wingmate).setHitpoints(about(290f, 0.01f));
+    }
+
+    @Test
+    void aBeamTicksArmorDamageIsRestoredWithItsOwnHitStrength() {
+        when(game.settings().getFloat(WholeHitArmor.DPS_HIT_STRENGTH_SETTING)).thenReturn(0.5f);
+        ShipAPI hit = fighter(300f);
+        CellGrid grid = armored(hit);
+        ShipAPI wingmate = fighter(300f);
+        wingOf(hit, wingmate);
+        Object beam = new Object();
+        DamageAPI tick = energyDamage(true);
+        when(tick.getDpsDuration()).thenReturn(0.1f);
+        Hit beamTick = new Hit(attachedTo(hit, 100f), hit, beam, tick);
+        float keptAfterArmor = 50f * 250f / 350f;
+        float wholeAfterArmor = 100f * 500f / 600f;
+
+        beamTick.strikes(false);
+        grid.spread(keptAfterArmor);
+        beamTick.listener().reportDamageApplied(beam, hit, armorOnly(keptAfterArmor));
+
+        assertCells(grid, FULL_CELL - wholeAfterArmor / 15f, FULL_CELL - wholeAfterArmor / 30f);
         verify(hit, never()).setHitpoints(anyFloat());
         verify(wingmate, never()).setHitpoints(anyFloat());
     }

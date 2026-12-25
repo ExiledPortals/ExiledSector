@@ -96,11 +96,17 @@ class AnchorIconFxTest {
     @Test
     void bothLightPathsRunFromTheTopLeftCornerToTheCrestCorner() {
         for (int path = 0; path < 2; path++) {
-            assertArrayEquals(new float[]{-IconFxKit.FRAME_HALF, -IconFxKit.FRAME_HALF}, IconFxKit.framePoint(path, 0f), 1e-4f);
-            assertArrayEquals(new float[]{IconFxKit.FRAME_HALF, IconFxKit.FRAME_HALF}, IconFxKit.framePoint(path, 1.9999f), 1e-2f);
+            assertArrayEquals(new float[]{-IconFxKit.FRAME_HALF, -IconFxKit.FRAME_HALF}, framePoint(path, 0f), 1e-4f);
+            assertArrayEquals(new float[]{IconFxKit.FRAME_HALF, IconFxKit.FRAME_HALF}, framePoint(path, 1.9999f), 1e-2f);
         }
-        assertArrayEquals(new float[]{IconFxKit.FRAME_HALF, -IconFxKit.FRAME_HALF}, IconFxKit.framePoint(0, 1f), 1e-4f);
-        assertArrayEquals(new float[]{-IconFxKit.FRAME_HALF, IconFxKit.FRAME_HALF}, IconFxKit.framePoint(1, 1f), 1e-4f);
+        assertArrayEquals(new float[]{IconFxKit.FRAME_HALF, -IconFxKit.FRAME_HALF}, framePoint(0, 1f), 1e-4f);
+        assertArrayEquals(new float[]{-IconFxKit.FRAME_HALF, IconFxKit.FRAME_HALF}, framePoint(1, 1f), 1e-4f);
+        assertArrayEquals(new float[]{0f, -IconFxKit.FRAME_HALF}, framePoint(0, 0.5f), 1e-4f);
+        assertArrayEquals(new float[]{-IconFxKit.FRAME_HALF, 0f}, framePoint(1, 0.5f), 1e-4f);
+    }
+
+    private static float[] framePoint(int path, float distance) {
+        return new float[]{IconFxKit.frameX(path, distance), IconFxKit.frameY(path, distance)};
     }
 
     @Test

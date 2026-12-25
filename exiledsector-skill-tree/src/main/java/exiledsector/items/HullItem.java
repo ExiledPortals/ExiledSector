@@ -4,8 +4,10 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.custody.SocketLimits;
 import exiledsector.items.custody.SocketPeers;
+import exiledsector.items.custody.SystemSwapSockets;
 import exiledsector.items.modifier.RolledModifier;
 import exiledsector.items.modifier.SlottedLine;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.radius.RadiusSize;
 import exiledsector.skills.tags.NodeRequirements;
@@ -13,7 +15,6 @@ import exiledsector.skills.tags.ShipProfile;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Supplier;
 
 public abstract class HullItem extends Item implements NodeSocketable {
@@ -87,12 +88,17 @@ public abstract class HullItem extends Item implements NodeSocketable {
     }
 
     @Override
-    public final UseVerdict socketRefusal(String socketNodeId, Map<String, String> socketedItemIds, Supplier<ShipProfile> fit) {
-        UseVerdict limitRefusal = SocketLimits.refusal(this, socketNodeId, socketedItemIds);
-        if (!limitRefusal.allowed() || !hasRequirement()) {
+    public final UseVerdict socketRefusal(String socketNodeId, ShipSkillData shipData, Supplier<ShipProfile> fit) {
+        UseVerdict limitRefusal = SocketLimits.refusal(this, socketNodeId, shipData.getSocketedItems());
+        if (!limitRefusal.allowed()) {
             return limitRefusal;
         }
-        String unmetRequirement = unmetRequirement(fit.get());
+        ShipProfile profile = fit.get();
+        UseVerdict swapRefusal = SystemSwapSockets.refusal(this, socketNodeId, shipData, profile == null ? null : profile.hullSize());
+        if (!swapRefusal.allowed() || !hasRequirement()) {
+            return swapRefusal;
+        }
+        String unmetRequirement = unmetRequirement(profile);
         return unmetRequirement == null ? UseVerdict.ALLOW
                 : UseVerdict.refused("framework.transfer.needs").with("requirement", requirementText(unmetRequirement));
     }

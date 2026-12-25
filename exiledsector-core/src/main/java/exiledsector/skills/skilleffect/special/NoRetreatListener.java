@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.DeployedFleetMemberAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.phase.PhaseAnchorDiveListener;
 
 final class NoRetreatListener extends ShipCombatListener implements AdvanceableListener {
 
@@ -17,7 +18,7 @@ final class NoRetreatListener extends ShipCombatListener implements AdvanceableL
 
     @Override
     public void advance(float amount) {
-        if (!ownerIsAliveNotHulk() || !ownerShip.isRetreating()) {
+        if (!ownerIsAliveNotHulk() || !ownerShip.isRetreating() || PhaseAnchorDiveListener.isDiving(ownerShip)) {
             return;
         }
         ownerShip.setRetreating(false, false);

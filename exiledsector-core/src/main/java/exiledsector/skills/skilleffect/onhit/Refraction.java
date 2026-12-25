@@ -11,29 +11,41 @@ final class Refraction {
     private Refraction() {
     }
 
-    static Vector2f origin(ShipAPI hitShip, Vector2f impactPoint, Vector2f towards) {
-        Vector2f direction = Vector2f.sub(towards, impactPoint, null);
-        if (direction.lengthSquared() <= 0f) {
-            return new Vector2f(impactPoint);
+    static Vector2f origin(ShipAPI hitShip, Vector2f impactPoint, Vector2f towards, Vector2f exit) {
+        exit.set(impactPoint);
+        float directionX = towards.x - impactPoint.x;
+        float directionY = towards.y - impactPoint.y;
+        float directionLength = (float) Math.sqrt(directionX * directionX + directionY * directionY);
+        if (directionLength <= 0f) {
+            return exit;
         }
-        direction.normalise();
+        directionX /= directionLength;
+        directionY /= directionLength;
         Vector2f center = hitShip.getShieldCenterEvenIfNoShield();
         float radius = blockingRadius(hitShip);
-        if (Vector2f.sub(towards, center, null).lengthSquared() < radius * radius) {
-            return new Vector2f(impactPoint);
+        float targetOffsetX = towards.x - center.x;
+        float targetOffsetY = towards.y - center.y;
+        if (targetOffsetX * targetOffsetX + targetOffsetY * targetOffsetY < radius * radius) {
+            return exit;
         }
-        float exitDistance = exitDistance(center, radius, impactPoint, direction);
+        float exitDistance = exitDistance(center, radius, impactPoint, directionX, directionY);
         if (exitDistance <= 0f) {
-            return new Vector2f(impactPoint);
+            return exit;
         }
         float travel = exitDistance + EXIT_MARGIN;
-        return new Vector2f(impactPoint.x + direction.x * travel, impactPoint.y + direction.y * travel);
+        exit.set(impactPoint.x + directionX * travel, impactPoint.y + directionY * travel);
+        return exit;
     }
 
     static float exitDistance(Vector2f center, float radius, Vector2f point, Vector2f direction) {
-        Vector2f offset = Vector2f.sub(point, center, null);
-        float along = Vector2f.dot(offset, direction);
-        float discriminant = along * along - (offset.lengthSquared() - radius * radius);
+        return exitDistance(center, radius, point, direction.x, direction.y);
+    }
+
+    private static float exitDistance(Vector2f center, float radius, Vector2f point, float directionX, float directionY) {
+        float offsetX = point.x - center.x;
+        float offsetY = point.y - center.y;
+        float along = offsetX * directionX + offsetY * directionY;
+        float discriminant = along * along - (offsetX * offsetX + offsetY * offsetY - radius * radius);
         return discriminant < 0f ? 0f : -along + (float) Math.sqrt(discriminant);
     }
 

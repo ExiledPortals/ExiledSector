@@ -7,7 +7,6 @@ import exiledsector.skills.skilleffect.render.FallbackSupport;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.TexturedQuadBatch;
 import org.apache.log4j.Logger;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
 import java.util.Random;
@@ -30,18 +29,29 @@ public final class GhostFlight {
 
     private static Color neutralFactionColor;
 
-    private final Vector2f startPoint;
-    private final Vector2f endPoint;
+    private final float startX;
+    private final float startY;
+    private final float controlX;
+    private final float controlY;
+    private final float endX;
+    private final float endY;
     private final float flightDuration;
-    private final float arcOffset;
     private final float animationPhase;
     private float flightElapsed;
 
-    private GhostFlight(Vector2f startPoint, Vector2f endPoint, float flightDuration, float arcOffset, float animationPhase) {
-        this.startPoint = startPoint;
-        this.endPoint = endPoint;
+    private GhostFlight(float fromX, float fromY, float toX, float toY, float flightDuration, float arcOffset, float animationPhase) {
+        startX = fromX;
+        startY = fromY;
+        endX = toX;
+        endY = toY;
+        float deltaX = toX - fromX;
+        float deltaY = toY - fromY;
+        float length = (float) Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        float midX = (fromX + toX) / 2f;
+        float midY = (fromY + toY) / 2f;
+        controlX = length <= 0f ? midX : midX - deltaY / length * arcOffset;
+        controlY = length <= 0f ? midY : midY + deltaX / length * arcOffset;
         this.flightDuration = flightDuration;
-        this.arcOffset = arcOffset;
         this.animationPhase = animationPhase;
     }
 
@@ -55,10 +65,8 @@ public final class GhostFlight {
     }
 
     public static GhostFlight between(float fromX, float fromY, float toX, float toY, float speed, Random random) {
-        Vector2f startPoint = new Vector2f(fromX, fromY);
-        Vector2f endPoint = new Vector2f(toX, toY);
-        float distance = Vector2f.sub(endPoint, startPoint, null).length();
-        return new GhostFlight(startPoint, endPoint, Math.max(MIN_FLIGHT_SECONDS, distance / speed),
+        float distance = (float) Math.hypot(toX - fromX, toY - fromY);
+        return new GhostFlight(fromX, fromY, toX, toY, Math.max(MIN_FLIGHT_SECONDS, distance / speed),
                 (random.nextFloat() * 2f - 1f) * MAX_ARC_RATIO * distance, random.nextFloat() * 10f);
     }
 
@@ -69,56 +77,39 @@ public final class GhostFlight {
 
     public void draw(TexturedQuadBatch quads, Color ghostColor, float ghostSize, TreeViewport viewport, float alphaMult) {
         float t = flightElapsed / flightDuration;
-        Vector2f leaderPosition = pointAt(t);
-        Vector2f heading = headingAt(t);
+        float u = 1f - t;
+        float leaderX = u * u * startX + 2f * u * t * controlX + t * t * endX;
+        float leaderY = u * u * startY + 2f * u * t * controlY + t * t * endY;
+        float headingX = 2f * u * (controlX - startX) + 2f * t * (endX - controlX);
+        float headingY = 2f * u * (controlY - startY) + 2f * t * (endY - controlY);
+        float headingLength = (float) Math.sqrt(headingX * headingX + headingY * headingY);
+        if (headingLength <= 0f) {
+            headingX = 1f;
+            headingY = 0f;
+        } else {
+            headingX /= headingLength;
+            headingY /= headingLength;
+        }
         float fade = Math.min(1f, Math.min(flightElapsed, flightDuration - flightElapsed) / FADE_SECONDS);
-        float screenAngle = (float) Math.toDegrees(Math.atan2(-heading.y, heading.x));
+        float screenAngle = (float) Math.toDegrees(Math.atan2(-headingY, headingX));
+        float spacing = ghostSize / viewport.zoom();
 
         for (int i = 0; i < GHOSTS_PER_FLIGHT; i++) {
-            Vector2f wingOffset = formationOffset(i, heading, ghostSize / viewport.zoom());
+            float back = i == 0 ? 0f : -WING_BACK_SPACING * spacing;
+            float side = sideOffset(i, spacing);
             float flicker = (float) (0.5 + 0.5 * Math.sin(FLICKER_FREQUENCY * flightElapsed + animationPhase + i * 2.1));
             float ghostAlpha = Easing.lerp(MIN_ALPHA, MAX_ALPHA, flicker) * fade * alphaMult;
-            quads.quadAtCenter(viewport.screenX(leaderPosition.x + wingOffset.x), viewport.screenY(leaderPosition.y + wingOffset.y),
+            quads.quadAtCenter(viewport.screenX(leaderX + headingX * back - headingY * side),
+                    viewport.screenY(leaderY + headingY * back + headingX * side),
                     ghostSize, ghostSize, screenAngle - 90f, ghostColor, ghostAlpha);
         }
     }
 
-    private Vector2f formationOffset(int index, Vector2f heading, float spacing) {
-        float back = index == 0 ? 0f : -WING_BACK_SPACING * spacing;
+    private float sideOffset(int index, float spacing) {
         float side = 0f;
         if (index > 0) {
             side = (index == 1 ? 1f : -1f) * WING_SIDE_SPACING * spacing;
         }
-        side += (float) Math.sin(WOBBLE_FREQUENCY * flightElapsed + animationPhase + index) * WOBBLE_RATIO * spacing;
-        return new Vector2f(heading.x * back - heading.y * side, heading.y * back + heading.x * side);
-    }
-
-    private Vector2f control() {
-        Vector2f delta = Vector2f.sub(endPoint, startPoint, null);
-        float length = delta.length();
-        Vector2f mid = new Vector2f((startPoint.x + endPoint.x) / 2f, (startPoint.y + endPoint.y) / 2f);
-        if (length <= 0f) {
-            return mid;
-        }
-        return new Vector2f(mid.x - delta.y / length * arcOffset, mid.y + delta.x / length * arcOffset);
-    }
-
-    private Vector2f pointAt(float t) {
-        Vector2f controlPoint = control();
-        float u = 1f - t;
-        return new Vector2f(u * u * startPoint.x + 2f * u * t * controlPoint.x + t * t * endPoint.x,
-                u * u * startPoint.y + 2f * u * t * controlPoint.y + t * t * endPoint.y);
-    }
-
-    private Vector2f headingAt(float t) {
-        Vector2f controlPoint = control();
-        float u = 1f - t;
-        Vector2f heading = new Vector2f(2f * u * (controlPoint.x - startPoint.x) + 2f * t * (endPoint.x - controlPoint.x),
-                2f * u * (controlPoint.y - startPoint.y) + 2f * t * (endPoint.y - controlPoint.y));
-        if (heading.lengthSquared() <= 0f) {
-            return new Vector2f(1f, 0f);
-        }
-        heading.normalise();
-        return heading;
+        return side + (float) Math.sin(WOBBLE_FREQUENCY * flightElapsed + animationPhase + index) * WOBBLE_RATIO * spacing;
     }
 }

@@ -24,9 +24,12 @@ import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestShip;
+import exiledsector.ui.refit.UiReflection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.util.HashMap;
 import java.util.List;
@@ -176,6 +179,24 @@ class ExcavationBattleTest {
         verify(player, times(1)).removeFromReserves(capital);
         plugin.advance(0.6f, List.of());
         verify(player, times(2)).removeFromReserves(capital);
+    }
+
+    @Test
+    void thePausedDeploymentScreenIsTrimmedOncePerFrame() {
+        CombatEngineAPI engine = engineAgainst(excavationFleet());
+        when(engine.isPaused()).thenReturn(true);
+        ExcavationBattlePlugin plugin = new ExcavationBattlePlugin();
+        plugin.init(engine);
+
+        try (MockedStatic<UiReflection> reflection = Mockito.mockStatic(UiReflection.class)) {
+            reflection.when(UiReflection::currentAppState).thenReturn(new Object());
+            plugin.advance(0f, List.of());
+            plugin.renderInUICoords(null);
+            reflection.verify(UiReflection::currentAppState, times(1));
+
+            plugin.renderInUICoords(null);
+            reflection.verify(UiReflection::currentAppState, times(2));
+        }
     }
 
     @Test

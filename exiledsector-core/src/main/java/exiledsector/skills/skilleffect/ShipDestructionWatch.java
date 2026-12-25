@@ -41,11 +41,8 @@ public final class ShipDestructionWatch extends BaseEveryFrameCombatPlugin {
     private final TickTimer checkTimer = new TickTimer(CHECK_INTERVAL_SECONDS);
 
     public static void subscribe(Subscriber subscriber) {
-        CombatEngineAPI engine = LiveCombat.engineOrNull();
-        if (engine == null) {
-            return;
-        }
-        CombatData.getOrCreatePlugin(engine, CUSTOM_DATA_KEY, ShipDestructionWatch.class, ShipDestructionWatch::new).subscribers.add(subscriber);
+        FirstCombatFrame.join(subscriber.watchingShip(), () -> CombatData.getOrCreatePlugin(LiveCombat.engineOrNull(), CUSTOM_DATA_KEY,
+                ShipDestructionWatch.class, ShipDestructionWatch::new).subscribers.add(subscriber));
     }
 
     @Override

@@ -139,7 +139,7 @@ public final class SocketActions {
         if (!(item instanceof NodeSocketable socketable)) {
             return UseVerdict.ALLOW;
         }
-        return socketable.socketRefusal(node.getId(), shipAllocator.data().getSocketedItems(), shipAllocator::currentFit);
+        return socketable.socketRefusal(node.getId(), shipAllocator.data(), shipAllocator::currentFit);
     }
 
     static boolean socketAccepts(NodeAllocator shipAllocator, SkillNode node, Item item) {

@@ -10,9 +10,15 @@ import exiledsector.items.ItemFixtures;
 import exiledsector.items.ItemStore;
 import exiledsector.items.TestItemRows;
 import exiledsector.items.custody.SocketCustody;
+import exiledsector.items.HullItem;
+import exiledsector.skills.NodeEligibility;
+import exiledsector.skills.ShipFacts;
+import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
+import exiledsector.skills.skilleffect.shipsystem.ShipSystemSkillEffect;
 import exiledsector.skills.SkillType;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.tags.ShipProfile;
@@ -52,6 +58,8 @@ class HullItemSocketingTest {
                 .put(HullItemRows.row("captain", "bridge", "HULL_PERCENT:10:10"))
                 .put(HullItemRows.row("plating", "armor_plating", "HULL_PERCENT:10:10"))
                 .put(HullItemRows.row("emitter", "shield_generator", "HULL_PERCENT:10:10"))
+                .put(HullItemRows.row("song", "reactor", "REPLACE_SYSTEM_WITH_CONCORD_SHIFT:1:1"))
+                .put(HullItemRows.row("jumper", "armor_plating", "REPLACE_SYSTEM_WITH_FLEET_JUMP:1:1"))
                 .put(HullItemRows.row("veteran", "bridge", "HULL_PERCENT:10:10").put("crew", "crewed"))
                 .put(HullItemRows.row("relay", "bridge", "HULL_PERCENT:10:10").put("crew", "automated"))
                 .put(ItemFixtures.subroutineRow("chip")));
@@ -135,6 +143,47 @@ class HullItemSocketingTest {
     @Test
     void anUnknownCrewValueIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> SectionItem.parseDefinition(HullItemRows.row("robot", "bridge", "HULL_PERCENT:1:1").put("crew", "robots")));
+    }
+
+    @Test
+    void aHullItemReplacingTheSystemCannotBeInstalledWhileANodeAlreadyReplacesIt() {
+        ShipSkillData shipData = shipWithSockets("ship");
+        HullItem song = (HullItem) owned("song", 1L);
+        HullItem officer = (HullItem) owned("officer", 2L);
+        assertTrue(song.socketRefusal("socket_1", shipData, () -> fit(ShieldType.FRONT)).allowed());
+
+        ShipTrees.allocate(shipData, TestTrees.node("jump_1", TestTrees.typeWithEffect("jump", "Jump", SkillTier.NOTABLE,
+                ShipSystemSkillEffect.REPLACE_SYSTEM_WITH_FLEET_JUMP, 1f)), 1);
+
+        assertEquals(song.name() + " can't be installed: another node or installed item already replaces this ship's system.",
+                song.socketRefusal("socket_1", shipData, () -> fit(ShieldType.FRONT)).text(song.name()));
+        assertTrue(officer.socketRefusal("socket_1", shipData, () -> fit(ShieldType.FRONT)).allowed());
+    }
+
+    @Test
+    void aSecondHullItemReplacingTheSystemIsRefusedButTheInstalledOneCanBeSwappedInPlace() {
+        ShipSkillData shipData = shipWithSockets("ship");
+        HullItem song = (HullItem) owned("song", 1L);
+        HullItem jumper = (HullItem) owned("jumper", 2L);
+        shipData.socketItem("socket_1", song.id());
+
+        assertFalse(jumper.socketRefusal("socket_2", shipData, () -> fit(ShieldType.FRONT)).allowed());
+        assertTrue(jumper.socketRefusal("socket_1", shipData, () -> fit(ShieldType.FRONT)).allowed());
+        assertTrue(song.socketRefusal("socket_2", shipData, () -> fit(ShieldType.FRONT)).allowed());
+    }
+
+    @Test
+    void aNodeReplacingTheSystemIsBlockedWhileAnInstalledItemReplacesIt() {
+        ShipSkillData shipData = shipWithSockets("ship");
+        shipData.socketItem("socket_1", owned("song", 1L).id());
+        SkillNode jump = TestTrees.node("jump_1", TestTrees.typeWithEffect("jump", "Jump", SkillTier.NOTABLE,
+                ShipSystemSkillEffect.REPLACE_SYSTEM_WITH_FLEET_JUMP, 1f));
+        ShipFacts cruiser = ShipFactsFixture.of(HullSize.CRUISER, ShieldType.FRONT).baseArmor(1000f).build();
+
+        NodeEligibility.Block block = NodeEligibility.check(jump, null, NodeEligibility.Context.of(shipData, cruiser, null, null));
+
+        assertEquals(NodeEligibility.Kind.EFFECT_BLOCK, block.kind());
+        assertEquals("Another node or installed item already replaces this ship's system.", block.detail());
     }
 
     @Test

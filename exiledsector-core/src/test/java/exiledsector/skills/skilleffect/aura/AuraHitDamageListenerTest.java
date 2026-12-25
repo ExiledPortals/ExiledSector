@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.BeamAPI;
+import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
@@ -116,6 +117,23 @@ class AuraHitDamageListenerTest {
         }
 
         verify(hit).addDamage(DamageType.HIGH_EXPLOSIVE, 10f);
+    }
+
+    @Test
+    void aShipTheAuraHasLeftSkipsTheHitMixingUntilItReturns() {
+        ShipAPI ally = ship(0, Map.of());
+        ShipAPI enemy = ship(1, Map.of());
+        DamageAPI damage = mock(DamageAPI.class);
+        AuraHitDamageListener listener = new AuraHitDamageListener(ally);
+
+        try (MockedStatic<HitMix> mixing = Mockito.mockStatic(HitMix.class)) {
+            listener.modifyDamageDealt(null, enemy, damage, null, false);
+            mixing.verifyNoInteractions();
+
+            AuraHitDamageListener.grant(ally, AuraHitDamageListener.EXTRA_FRAGMENTATION_PERCENT_KEY, "hatred", 20f);
+            listener.modifyDamageDealt(null, enemy, damage, null, false);
+            mixing.verify(() -> HitMix.resolve(ally, listener, null, enemy, damage, null, false));
+        }
     }
 
     @Test

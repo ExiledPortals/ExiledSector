@@ -78,6 +78,7 @@
     "summary.fluxReserved": "Flux Reservation: <bad>{percent}%</bad>",
     "summary.fragmentsReserved": "Fragment Reservation: <bad>{percent}%</bad>",
     "summary.slotConflict": "More than one effect changes this ship's {types} mounts; only one of them applies.",
+    "summary.systemSwapConflict": "More than one effect replaces this ship's system; none of them applies.",
 
     "node.requires.req_civilian_hull": "Can only be allocated on civilian-grade hulls.",
     "node.requires.req_system_charges": "Can only be allocated on ships whose ship system or defense system uses charges.",
@@ -99,6 +100,7 @@
     "node.block.learnedHullConflict": "This hull's built-in systems can't be combined with this node.",
     "node.block.logisticsCap": "This ship is at its logistics node limit.",
     "node.block.logisticsUndocked": "Can only be allocated near a colony with a spaceport or an orbital station.",
+    "node.block.systemSwap": "Another node or installed item already replaces this ship's system.",
     "node.logistics.count": "Logistics node: <hl>{used}/{cap}</hl> allocated on this ship.",
     "node.logistics.removeUndocked": "Can only be unallocated near a colony with a spaceport or an orbital station.",
     "node.temporary": "These effects only last for the first <hl>{seconds}</hl> seconds after the ship is deployed.",
@@ -181,6 +183,7 @@
     "subroutine.grant.grantedBy": "Allocated by <hl>{item}</hl>.",
     "socketable.socket.kindLimit": "{name} can't be installed: this ship already has the most subroutines of its kind ({limit}).",
     "socketable.socket.typeLimit": "{name} can't be installed: this ship already has a {noun}.",
+    "socketable.socket.systemSwap": "{name} can't be installed: another node or installed item already replaces this ship's system.",
     "socketable.socket.definitionLimit": "{name} can't be installed: this ship already has the most copies of it ({limit}).",
     "ui.socketItems.button": "Hull Items ({count})",
     "ui.anchorFan.install": "Click to install it in this Stable Location.",

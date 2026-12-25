@@ -70,13 +70,25 @@ final class IconFxKit {
         return (float) Math.exp(-offset * offset);
     }
 
-    static float[] framePoint(int path, float distance) {
-        float along = distance < 1f ? distance : distance - 1f;
-        float edge = -FRAME_HALF + along * 2f * FRAME_HALF;
+    static float frameX(int path, float distance) {
+        boolean firstSide = distance < 1f;
         if (path == 0) {
-            return distance < 1f ? new float[]{edge, -FRAME_HALF} : new float[]{FRAME_HALF, edge};
+            return firstSide ? frameEdge(distance) : FRAME_HALF;
         }
-        return distance < 1f ? new float[]{-FRAME_HALF, edge} : new float[]{edge, FRAME_HALF};
+        return firstSide ? -FRAME_HALF : frameEdge(distance);
+    }
+
+    static float frameY(int path, float distance) {
+        boolean firstSide = distance < 1f;
+        if (path == 0) {
+            return firstSide ? -FRAME_HALF : frameEdge(distance);
+        }
+        return firstSide ? frameEdge(distance) : FRAME_HALF;
+    }
+
+    private static float frameEdge(float distance) {
+        float along = distance < 1f ? distance : distance - 1f;
+        return -FRAME_HALF + along * 2f * FRAME_HALF;
     }
 
     private static void drawFrame(Color color, float cx, float cy, float unit, float alphaMult) {
@@ -116,11 +128,10 @@ final class IconFxKit {
                 for (int light = 0; light < LIGHTS_PER_SIDE; light++) {
                     float distance = LIGHT_SPACING / 2f + light * LIGHT_SPACING;
                     float level = lightLevel(distance, wave);
-                    float[] point = framePoint(path, distance);
                     float lightSize = LIGHT_IDLE_SIZE + LIGHT_LIT_SIZE * level;
                     float limit = DESIGN_CENTRE - lightSize / 2f;
-                    float lightX = Math.max(-limit, Math.min(limit, point[0]));
-                    float lightY = Math.max(-limit, Math.min(limit, point[1]));
+                    float lightX = Math.max(-limit, Math.min(limit, frameX(path, distance)));
+                    float lightY = Math.max(-limit, Math.min(limit, frameY(path, distance)));
                     batch.quadAtCenter(cx + lightX * unit, cy - lightY * unit, lightSize * unit, lightSize * unit, 0f, tint,
                             (0.25f + 0.75f * level) * alphaMult);
                 }

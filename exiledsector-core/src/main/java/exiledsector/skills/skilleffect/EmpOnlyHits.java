@@ -51,10 +51,7 @@ public final class EmpOnlyHits implements DamageListener {
     }
 
     public static void register(ShipAPI dealer) {
-        EmpOnlyHits router = routerInCombat();
-        if (router != null) {
-            router.addDealer(dealer);
-        }
+        FirstCombatFrame.join(dealer, () -> routerInCombat().addDealer(dealer));
     }
 
     public static void queue(ShipAPI dealer, ShipAPI target, Vector2f point, float emp) {

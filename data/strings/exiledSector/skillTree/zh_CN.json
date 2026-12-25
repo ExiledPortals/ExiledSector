@@ -74,6 +74,7 @@
     "summary.fluxReserved": "幅能预留：<bad>{percent}%</bad>",
     "summary.fragmentsReserved": "碎片预留：<bad>{percent}%</bad>",
     "summary.slotConflict": "多个效果会改变本舰的{types}槽位，只有其中一个生效。",
+    "summary.systemSwapConflict": "多个效果会替换本舰的舰船系统，它们都不会生效。",
 
     "node.requires.req_civilian_hull": "只能在民用级船体上分配。",
     "node.requires.req_system_charges": "只能在舰船系统或防御系统使用充能的舰船上分配。",
@@ -95,6 +96,7 @@
     "node.block.learnedHullConflict": "该船体的内置系统无法与此节点共存。",
     "node.block.logisticsCap": "本舰的后勤节点已达上限。",
     "node.block.logisticsUndocked": "只能在拥有太空港或轨道空间站的殖民地附近分配。",
+    "node.block.systemSwap": "已有其他节点或已安装的物品替换了本舰的舰船系统。",
     "node.logistics.count": "后勤节点：本舰已分配<hl>{used}/{cap}</hl>。",
     "node.logistics.removeUndocked": "只能在拥有太空港或轨道空间站的殖民地附近取消分配。",
     "node.temporary": "这些效果仅在舰船部署后的前<hl>{seconds}</hl>秒内生效。",
@@ -211,6 +213,7 @@
     "subroutine.grant.grantedBy": "由<hl>{item}</hl>分配。",
     "socketable.socket.kindLimit": "无法安装{name}：这艘舰船安装的同类子程序已达上限（{limit}个）。",
     "socketable.socket.typeLimit": "无法安装{name}：此舰已装有一份{noun}。",
+    "socketable.socket.systemSwap": "无法安装{name}：已有其他节点或已安装的物品替换了本舰的舰船系统。",
     "socketable.socket.definitionLimit": "无法安装{name}：这艘舰船安装的该子程序已达上限（{limit}个）。",
     "ui.socketItems.button": "船体物品（{count}）",
     "ui.anchorFan.install": "点击即可将其安装到此稳定点。",

@@ -62,9 +62,7 @@ public final class DealtDamage implements DamageListener {
     }
 
     private static void registerInCombat(ShipAPI dealer, Registration registration) {
-        if (LiveCombat.engineOrNull() != null) {
-            SkillEffectSupport.ensureEngineListener(DealtDamage.class, DealtDamage::new).add(dealer, registration);
-        }
+        FirstCombatFrame.join(dealer, () -> SkillEffectSupport.ensureEngineListener(DealtDamage.class, DealtDamage::new).add(dealer, registration));
     }
 
     private void add(ShipAPI dealer, Registration registration) {

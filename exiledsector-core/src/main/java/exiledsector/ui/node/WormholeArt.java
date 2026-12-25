@@ -38,6 +38,8 @@ public final class WormholeArt {
     private final NodeRingArt ringArt;
     private final SpriteCache spriteCache = new SpriteCache(WormholeArt.class);
     private final TexturedQuadBatch quads = new TexturedQuadBatch();
+    private final Vector2f bandCenter = new Vector2f();
+    private RadialBand band;
 
     public WormholeArt(NodeRingArt ringArt) {
         this.ringArt = ringArt;
@@ -107,7 +109,10 @@ public final class WormholeArt {
         float rotationA = (elapsed * BAND_ROTATION_SPEED_DEG) % 360f;
         float rotationB = (-elapsed * BAND_ROTATION_SPEED_DEG) % 360f;
 
-        RadialBand band = new RadialBand(new Vector2f(cx, cy), innerRadius, outerRadius);
+        bandCenter.set(cx, cy);
+        if (band == null || band.innerRadius() != innerRadius || band.outerRadius() != outerRadius) {
+            band = new RadialBand(bandCenter, innerRadius, outerRadius);
+        }
         WormholeBandRenderer.render(texture, band, 0, rotationA, wormholeColor, alphaMult, elapsed);
         WormholeBandRenderer.render(texture, band, 1, rotationB, wormholeColor, alphaMult, elapsed);
     }
