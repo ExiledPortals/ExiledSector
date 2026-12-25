@@ -15,6 +15,7 @@ import exiledsector.items.subroutine.SubroutineRadius;
 import exiledsector.ui.node.AnchorFan;
 import exiledsector.ui.node.HeldSocketEditor;
 import exiledsector.ui.node.NodeSearch;
+import exiledsector.ui.node.SocketActions;
 import exiledsector.ui.node.TreeAllocationSession;
 import exiledsector.ui.socket.HeldItemText;
 import exiledsector.ui.socket.SocketPanelPlacement;
@@ -32,6 +33,7 @@ final class SocketPlacement {
 
     private final CustomPanelAPI hostPanel;
     private final TreeAllocationSession treeSession;
+    private final SocketActions socketActions;
     private final NodeSearch nodeSearch;
     private final CanvasSearchBar searchBar;
     private final CanvasButton storageButton = new CanvasButton("");
@@ -43,6 +45,7 @@ final class SocketPlacement {
                     SkillTreePanelStyle panelStyle) {
         this.hostPanel = hostPanel;
         this.treeSession = treeSession;
+        this.socketActions = treeSession.sockets();
         this.nodeSearch = nodeSearch;
         this.searchBar = searchBar;
         this.anchorFan = new AnchorFan(panelStyle);
@@ -62,7 +65,7 @@ final class SocketPlacement {
         if (!storage.isOpen() || hoveredStorageItem == null || !SubroutineRadius.hasRadius(hoveredStorageItem)) {
             return null;
         }
-        String socketId = treeSession.socketHolding(hoveredStorageItem);
+        String socketId = socketActions.socketHolding(hoveredStorageItem);
         if (socketId == null && storage.target() != null) {
             socketId = storage.target().getId();
         }
@@ -104,21 +107,21 @@ final class SocketPlacement {
     void closeFan() {
         if (anchorFan.isOpen()) {
             anchorFan.close();
-            treeSession.setTargetedSocket(null);
+            socketActions.setTargetedSocket(null);
         }
     }
 
     void commitFanSlot(AnchorFan.Slot slot) {
         SkillNode socket = anchorFan.socket();
-        if (socket == null || !treeSession.isAllocatedSocket(socket)) {
+        if (socket == null || !socketActions.isAllocatedSocket(socket)) {
             closeFan();
             return;
         }
-        if (treeSession.installInSocket(socket, slot.anchor())) {
+        if (socketActions.installInSocket(socket, slot.anchor())) {
             closeFan();
         } else {
             SkillTreeSounds.refused();
-            anchorFan.showRefusal(slot, treeSession.socketRefusal(socket, slot.anchor()));
+            anchorFan.showRefusal(slot, socketActions.socketRefusal(socket, slot.anchor()));
         }
     }
 
@@ -126,9 +129,9 @@ final class SocketPlacement {
         if (ItemStore.get().absorbPlayerCargo() > 0) {
             refreshButtonLabel();
         }
-        Item socketed = treeSession.socketedItem(socket);
+        Item socketed = socketActions.socketedItem(socket);
         List<WormholeAnchor> anchorTypes = AnchorFan.distinctTypes(WormholeAnchor.unusedInStorage(), socketed == null ? null : socketed.definitionId(),
-                anchor -> treeSession.fitsSocket(socket, anchor));
+                anchor -> socketActions.fitsSocket(socket, anchor));
         if (anchorTypes.isEmpty()) {
             closeFan();
             SkillTreeSounds.refused();
@@ -141,7 +144,7 @@ final class SocketPlacement {
         treeSession.closeChoicePicker();
         searchBar.unfocus();
         anchorFan.open(socket, anchorTypes);
-        treeSession.setTargetedSocket(socket);
+        socketActions.setTargetedSocket(socket);
         SkillTreeSounds.panelOpened();
     }
 
@@ -197,10 +200,10 @@ final class SocketPlacement {
         if (node == null || !node.getType().getTier().holdsItem()) {
             return false;
         }
-        if (treeSession.clearGhost(node)) {
+        if (socketActions.clearGhost(node)) {
             SkillTreeSounds.deallocated();
             refresh();
-        } else if (treeSession.emptySocket(node)) {
+        } else if (socketActions.emptySocket(node)) {
             refresh();
         } else if (storage.isOpen() && treeSession.releaseWarning(node) != null) {
             storage.panel().showRefusal(treeSession.releaseWarning(node));
@@ -209,7 +212,7 @@ final class SocketPlacement {
     }
 
     void advance(float amount, boolean mustClose) {
-        if (anchorFan.isOpen() && (mustClose || !treeSession.isAllocatedSocket(anchorFan.socket()))) {
+        if (anchorFan.isOpen() && (mustClose || !socketActions.isAllocatedSocket(anchorFan.socket()))) {
             closeFan();
         }
         anchorFan.advance(amount);
@@ -220,7 +223,7 @@ final class SocketPlacement {
             storage.panel().close();
         } else if (storage.isStale(treeSession.statsRevision())) {
             refresh();
-            if (storage.target() != null && !treeSession.isAllocatedSocket(storage.target())) {
+            if (storage.target() != null && !socketActions.isAllocatedSocket(storage.target())) {
                 clearTargetSocket();
             }
         }
@@ -262,7 +265,7 @@ final class SocketPlacement {
         clearRefusal();
         if (storage.offered(placingItem)) {
             transferInto(node, placingItem);
-        } else if (treeSession.installInSocket(node, placingItem)) {
+        } else if (socketActions.installInSocket(node, placingItem)) {
             stopPlacing();
             refresh();
         } else {
@@ -274,7 +277,7 @@ final class SocketPlacement {
 
     private void transferInto(SkillNode socket, Item item) {
         HeldItem heldItem = storage.heldItem(item);
-        HeldItemTransfer.Outcome outcome = treeSession.transferIntoSocket(socket, item, heldItem, storage.dockedMarketId());
+        HeldItemTransfer.Outcome outcome = socketActions.transferIntoSocket(socket, item, heldItem, storage.dockedMarketId());
         String text = HeldItemText.outcome(outcome, item, heldItem);
         if (!outcome.result().moved()) {
             SkillTreeSounds.refused();
@@ -293,7 +296,7 @@ final class SocketPlacement {
     }
 
     private void showRefusal(SkillNode node, Item item) {
-        String refusal = treeSession.socketRefusal(node, item);
+        String refusal = socketActions.socketRefusal(node, item);
         if (refusal != null && storage.isOpen()) {
             storage.panel().showRefusal(refusal);
         }
@@ -322,7 +325,7 @@ final class SocketPlacement {
             }
             return true;
         }
-        if (storage.target() != null && storage.isOpen() && treeSession.isAllocatedSocket(node) && node.getType().getTier() == SkillTier.SOCKET) {
+        if (storage.target() != null && storage.isOpen() && socketActions.isAllocatedSocket(node) && node.getType().getTier() == SkillTier.SOCKET) {
             setTargetSocket(node);
             return true;
         }
@@ -401,7 +404,7 @@ final class SocketPlacement {
         storage.forget();
         hoveredStorageItem = null;
         nodeSearch.clearSocketFocus();
-        treeSession.setTargetedSocket(null);
+        socketActions.setTargetedSocket(null);
         refreshButtonSelected();
     }
 
@@ -426,7 +429,7 @@ final class SocketPlacement {
     private void setTargetSocket(SkillNode socket) {
         stopPlacing();
         storage.setTarget(socket);
-        treeSession.setTargetedSocket(socket);
+        socketActions.setTargetedSocket(socket);
         showItemsFittingTarget();
         showDoctrineRemovalWarning(socket);
     }
@@ -444,7 +447,7 @@ final class SocketPlacement {
     }
 
     private void showDoctrineRemovalWarning(SkillNode socket) {
-        String warning = treeSession.doctrineRemovalWarning(socket);
+        String warning = socketActions.doctrineRemovalWarning(socket);
         if (warning != null && storage.isOpen()) {
             storage.panel().showRefusal(warning);
         }
@@ -452,7 +455,7 @@ final class SocketPlacement {
 
     private void clearTargetSocket() {
         storage.setTarget(null);
-        treeSession.setTargetedSocket(null);
+        socketActions.setTargetedSocket(null);
         showItemsFittingTarget();
     }
 
@@ -461,16 +464,16 @@ final class SocketPlacement {
         if (targetSocket == null) {
             return false;
         }
-        if (!treeSession.isAllocatedSocket(targetSocket)) {
+        if (!socketActions.isAllocatedSocket(targetSocket)) {
             clearTargetSocket();
             return false;
         }
         clearRefusal();
         if (storage.offered(item)) {
             transferInto(targetSocket, item);
-        } else if (treeSession.installInSocket(targetSocket, item)) {
+        } else if (socketActions.installInSocket(targetSocket, item)) {
             refresh();
-        } else if (treeSession.socketRefusal(targetSocket, item) != null) {
+        } else if (socketActions.socketRefusal(targetSocket, item) != null) {
             SkillTreeSounds.refused();
             showRefusal(targetSocket, item);
         }

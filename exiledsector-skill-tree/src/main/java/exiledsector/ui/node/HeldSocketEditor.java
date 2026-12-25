@@ -34,7 +34,7 @@ public final class HeldSocketEditor {
     }
 
     public String unequipWarning() {
-        return TreeAllocationSession.releaseWarning(allocator, socket, planned -> planned.unsocketItem(socket.getId()), allocator::opCostPerNode);
+        return ReleaseConfirmation.releaseWarning(allocator, socket, planned -> planned.unsocketItem(socket.getId()), allocator::opCostPerNode);
     }
 
     String swapOutReservationRefusal(Item replacement) {
@@ -43,7 +43,7 @@ public final class HeldSocketEditor {
     }
 
     boolean accepts(Item item) {
-        return allocator.data().isAllocated(socket.getId()) && TreeAllocationSession.socketAccepts(allocator, socket, item);
+        return allocator.data().isAllocated(socket.getId()) && SocketActions.socketAccepts(allocator, socket, item);
     }
 
     boolean unequip(Item item) {
