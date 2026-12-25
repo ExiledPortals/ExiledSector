@@ -1,7 +1,7 @@
 package exiledsector.items.crafting;
 
 import exiledsector.data.EnumKeys;
-import exiledsector.i18n.Translation;
+import exiledsector.i18n.IndefiniteArticle;
 import exiledsector.items.Item;
 import exiledsector.items.ItemDefinition;
 import exiledsector.items.UseVerdict;
@@ -90,12 +90,7 @@ public enum InfusedCraft {
     }
 
     public static String article(String tag) {
-        return articleFor(tag == null ? "" : ThemeTags.displayName(tag));
-    }
-
-    public static String articleFor(String name) {
-        boolean vowel = !name.isEmpty() && "aeiou".indexOf(Character.toLowerCase(name.charAt(0))) >= 0;
-        return Translation.text(vowel ? "ui.infusedCraft.article.an" : "ui.infusedCraft.article.a");
+        return IndefiniteArticle.before(tag == null ? "" : ThemeTags.displayName(tag));
     }
 
     private UseVerdict refusal(Item item, String tag, Set<ModifierSlot> inhibited) {

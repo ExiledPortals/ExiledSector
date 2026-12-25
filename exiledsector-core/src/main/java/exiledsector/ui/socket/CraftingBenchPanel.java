@@ -10,6 +10,7 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.i18n.I18n;
+import exiledsector.i18n.IndefiniteArticle;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.material.MaterialItems;
@@ -17,7 +18,6 @@ import exiledsector.items.crafting.material.CraftingInhibitor;
 import exiledsector.items.crafting.material.GrowableMaterial;
 import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.Item;
-import exiledsector.items.crafting.InfusedCraft;
 import exiledsector.items.crafting.ItemCrafting;
 import exiledsector.items.crafting.material.CraftingMaterialFamily;
 import exiledsector.items.ItemDefinition;
@@ -689,7 +689,7 @@ public final class CraftingBenchPanel extends HoloPanel {
         }
         for (CraftingInhibitor inhibitor : spentInhibitors) {
             String inhibitorName = MaterialItems.displayName(inhibitor.itemId());
-            VanillaText.plainPara(element, Translation.msg("ui.craftingBench.confirm.inhibitorSpent").arg("article", InfusedCraft.articleFor(inhibitorName))
+            VanillaText.plainPara(element, Translation.msg("ui.craftingBench.confirm.inhibitorSpent").arg("article", IndefiniteArticle.before(inhibitorName))
                     .arg("name", inhibitorName).text(), LINE_PAD * 2f, Misc.getHighlightColor());
         }
         if (SKIP_HINTS_SHOWN.get() < SKIP_HINT_SHOWINGS) {
