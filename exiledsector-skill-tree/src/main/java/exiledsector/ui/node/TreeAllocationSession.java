@@ -380,7 +380,7 @@ public final class TreeAllocationSession {
         boolean holdsGrant = ShipTreeLinks.grantedNodesBySocket(allocation.skillData()).containsKey(node.getId());
         boolean holdsRadiusSubroutine = ReleaseConfirmation.holdsRadiusSubroutine(allocation.skillData(), node);
         if ((anchorLinked || holdsGrant || holdsRadiusSubroutine) && allocation.gate().deallocation(node).allowed()
-                && !confirmRelease(ReleaseConfirmation.DEALLOCATE_ACTION, node, planned -> ShipTrees.deallocate(planned, node))) {
+                && !confirmRelease(ReleaseConfirmation.DEALLOCATE_ACTION, node, planned -> ShipTrees.releaseNode(planned, SkillTree.topology(), node))) {
             return;
         }
         Set<String> allocatedBefore = allocatedNodeIds();
