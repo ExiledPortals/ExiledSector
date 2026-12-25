@@ -1,4 +1,4 @@
-package exiledsector.ui.chart;
+package exiledsector.rulecmd;
 
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasEffects;

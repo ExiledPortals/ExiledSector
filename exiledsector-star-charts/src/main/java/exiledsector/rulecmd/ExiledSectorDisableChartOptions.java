@@ -1,4 +1,4 @@
-package exiledsector.charts.run;
+package exiledsector.rulecmd;
 
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;

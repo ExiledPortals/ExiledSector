@@ -1,4 +1,4 @@
-package exiledsector.ui.chart;
+package exiledsector.rulecmd;
 
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.BaseCommandPlugin;

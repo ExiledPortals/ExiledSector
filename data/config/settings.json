@@ -15,9 +15,7 @@
 		"exiledSector_absoluteMovementCompatPlugin":"exiledsector.compat.AbsoluteMovementCompat",
 	},
 	"ruleCommandPackages":[
-		"exiledsector.charts.run",
-		"exiledsector.ui.chart",
-		"exiledsector.ui.anchor",
+		"exiledsector.rulecmd",
 	],
 	"graphics":{
 		"illustrations":{
