@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.CombatTaskManagerAPI;
 import com.fs.starfarer.api.combat.DeployedFleetMemberAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
+import com.fs.starfarer.api.impl.hullmods.PhaseAnchor;
 import exiledsector.skills.skilleffect.phase.PhaseSkillEffect;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
@@ -63,6 +64,18 @@ class NoRetreatListenerTest {
         PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.applyAfterShipCreation(ship, "mod_id", 0f);
         LethalHitArbiter arbiter = ship.getListeners(LethalHitArbiter.class).get(0);
         arbiter.notifyAboutToTakeHullDamage(null, ship, new Vector2f(), ship.getHitpoints() + 1f);
+
+        new NoRetreatListener(ship).advance(0.1f);
+
+        verify(ship, never()).setRetreating(anyBoolean(), anyBoolean());
+    }
+
+    @Test
+    void aShipDivingOutOfTheBattleWithTheVanillaPhaseAnchorIsLetGo() {
+        ShipAPI ship = ship(true);
+        PhaseAnchor.PhaseAnchorScript vanillaDive = new PhaseAnchor.PhaseAnchorScript(ship);
+        vanillaDive.emergencyDive = true;
+        ship.addListener(vanillaDive);
 
         new NoRetreatListener(ship).advance(0.1f);
 

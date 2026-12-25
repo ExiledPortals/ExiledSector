@@ -7,6 +7,7 @@ import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.skills.NeuralLinkScript;
+import com.fs.starfarer.api.impl.hullmods.PhaseAnchor;
 import com.fs.starfarer.api.util.FaderUtil;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.ModSounds;
@@ -40,7 +41,11 @@ public final class PhaseAnchorDiveListener implements LethalHitArbiter.Saver, Ad
 
     public static boolean isDiving(ShipAPI ship) {
         List<PhaseAnchorDiveListener> diveListeners = ship.getListeners(PhaseAnchorDiveListener.class);
-        return diveListeners != null && diveListeners.stream().anyMatch(listener -> listener.diving);
+        if (diveListeners != null && diveListeners.stream().anyMatch(listener -> listener.diving)) {
+            return true;
+        }
+        List<PhaseAnchor.PhaseAnchorScript> vanillaDives = ship.getListeners(PhaseAnchor.PhaseAnchorScript.class);
+        return vanillaDives != null && vanillaDives.stream().anyMatch(vanillaDive -> vanillaDive.emergencyDive);
     }
 
     @Override
