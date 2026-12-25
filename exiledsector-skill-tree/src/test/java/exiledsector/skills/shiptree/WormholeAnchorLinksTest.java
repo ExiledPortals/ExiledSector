@@ -42,6 +42,7 @@ class WormholeAnchorLinksTest {
     private SkillNode coreNode;
     private SkillNode socket;
     private SkillNode secondSocket;
+    private SkillNode stableLocation;
     private SkillNode exit;
     private SkillNode volumeSmall;
     private SkillNode volumeNotable;
@@ -53,10 +54,11 @@ class WormholeAnchorLinksTest {
         coreNode = node("core_a", SkillTier.SMALL, "core", "root");
         socket = node("socket", SkillTier.SOCKET, "core", "core_a");
         secondSocket = node("socket_b", SkillTier.SOCKET, "core", "core_a");
+        stableLocation = node("stable", SkillTier.STABLE_LOCATION, "core", "core_a");
         exit = node("exit", SkillTier.WORMHOLE_EXIT, VOLUME, "vol_a");
         volumeSmall = node("vol_a", SkillTier.SMALL, VOLUME, "exit");
         volumeNotable = node("vol_b", SkillTier.NOTABLE, VOLUME, "vol_a");
-        topology = SkillTreeTopology.of(List.of(root, coreNode, socket, secondSocket, exit, volumeSmall, volumeNotable));
+        topology = SkillTreeTopology.of(List.of(root, coreNode, socket, secondSocket, stableLocation, exit, volumeSmall, volumeNotable));
         exitByItemId.put(ANCHOR, "exit");
         exitByItemId.put(SECOND_ANCHOR, "exit");
         AnchorLinks.install(new AnchorLinks.ExitLookup() {
@@ -216,17 +218,21 @@ class WormholeAnchorLinksTest {
     }
 
     @Test
-    void releasingTheExitReleasesItsSocketSoTheWormholeStaysClosedAsThePreviewSaid() {
-        ShipSkillData data = shipWithOpenVolume();
-        Set<String> previewed = ShipTrees.previewRelease(data, topology, "root", planned -> ShipTrees.releaseNode(planned, topology, exit));
+    void releasingAnAnchorExitKeepsTheAnchorInItsStableLocation() {
+        ShipSkillData data = shipWithSocket();
+        ShipTrees.allocate(data, stableLocation, 1);
+        data.socketItem("stable", ANCHOR);
+        ShipTrees.openAnchorWormholes(data, 100);
+        ShipTrees.allocate(data, volumeSmall, 1);
+        ShipTrees.allocate(data, volumeNotable, 1);
+        Set<String> previewed = ShipTrees.previewRelease(data, topology, "root", planned -> ShipTrees.releaseNode(planned, exit));
 
         ReleasedNodes released = ShipTrees.release(data, topology, "root", List.of(exit));
 
-        assertEquals(Set.of("socket", "exit", "vol_a", "vol_b"), previewed);
+        assertEquals(Set.of("exit", "vol_a", "vol_b"), previewed);
         assertEquals(previewed, Set.copyOf(released.nodeIds()));
-        assertEquals(ANCHOR, data.getGhostedItem("socket"));
-        assertEquals(List.of(), ShipTrees.openAnchorWormholes(data, 100));
-        assertFalse(data.isAllocated("exit"));
+        assertTrue(data.isAllocated("stable"));
+        assertEquals(ANCHOR, data.getSocketedItem("stable"));
     }
 
     @Test
@@ -288,7 +294,7 @@ class WormholeAnchorLinksTest {
     void anExitThatWentDormantWakesThroughItsAnchor() {
         ShipSkillData data = shipWithOpenVolume();
         Map<String, SkillNode> fullTree = new LinkedHashMap<>();
-        for (SkillNode node : List.of(root, coreNode, socket, secondSocket, exit, volumeSmall, volumeNotable)) {
+        for (SkillNode node : List.of(root, coreNode, socket, secondSocket, stableLocation, exit, volumeSmall, volumeNotable)) {
             fullTree.put(node.getId(), node);
         }
         Map<String, SkillNode> coreOnly = new LinkedHashMap<>(fullTree);
@@ -306,7 +312,7 @@ class WormholeAnchorLinksTest {
     void trimmingATreeNeverClosesAWormholeOnItsOwn() {
         ShipSkillData data = shipWithOpenVolume();
         Map<String, SkillNode> tree = new LinkedHashMap<>();
-        for (SkillNode node : List.of(root, coreNode, socket, secondSocket, exit, volumeSmall, volumeNotable)) {
+        for (SkillNode node : List.of(root, coreNode, socket, secondSocket, stableLocation, exit, volumeSmall, volumeNotable)) {
             tree.put(node.getId(), node);
         }
 

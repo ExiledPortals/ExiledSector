@@ -241,17 +241,21 @@ public final class SocketActions {
     }
 
     public boolean emptySocket(SkillNode node) {
-        if (session.isBusy() || node == null) {
+        return emptySocket(node, node);
+    }
+
+    boolean emptySocket(SkillNode socket, SkillNode clicked) {
+        if (session.isBusy() || socket == null) {
             return false;
         }
-        Consumer<ShipSkillData> emptying = planned -> planned.unsocketItem(node.getId());
+        Consumer<ShipSkillData> emptying = planned -> planned.unsocketItem(socket.getId());
         if (session.refusedForReservation(allocator.socketEditLogisticsRefusal(emptying))) {
             SkillTreeSounds.refused();
             return false;
         }
-        if (!session.confirmRelease(ReleaseConfirmation.EMPTY_ACTION, node, emptying)) {
+        if (!session.confirmRelease(ReleaseConfirmation.EMPTY_ACTION, clicked, emptying)) {
             return false;
         }
-        return session.apply(node, () -> allocator.unsocketItem(node));
+        return session.apply(clicked, () -> allocator.unsocketItem(socket));
     }
 }

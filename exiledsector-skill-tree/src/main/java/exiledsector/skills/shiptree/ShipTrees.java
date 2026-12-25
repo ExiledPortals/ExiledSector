@@ -233,7 +233,7 @@ public final class ShipTrees {
     }
 
     public static ReleasedNodes release(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Collection<SkillNode> nodes) {
-        return releaseWithStranded(data, topology, satisfiedRootId, () -> nodes.forEach(node -> releaseNode(data, topology, node)));
+        return releaseWithStranded(data, topology, satisfiedRootId, () -> nodes.forEach(node -> releaseNode(data, node)));
     }
 
     public static ReleasedNodes releaseWithStranded(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Runnable deallocation) {
@@ -247,13 +247,22 @@ public final class ShipTrees {
         return takeReleased(data, allocatedBefore);
     }
 
-    public static void releaseNode(ShipSkillData data, SkillTreeTopology topology, SkillNode node) {
-        String anchorSocketId = ShipTreeLinks.anchorSocket(data, node.getId());
-        SkillNode anchorSocket = anchorSocketId == null ? null : topology.node(anchorSocketId);
-        SkillNode released = anchorSocket != null ? anchorSocket : node;
-        if (data.isAllocated(released.getId())) {
-            deallocate(data, released);
+    public static void releaseNode(ShipSkillData data, SkillNode node) {
+        if (!data.isAllocated(node.getId())) {
+            return;
         }
+        if (ShipTreeLinks.anchorSocket(data, node.getId()) != null) {
+            deallocateAnchorExit(data, node);
+        } else {
+            deallocate(data, node);
+        }
+    }
+
+    private static void deallocateAnchorExit(ShipSkillData data, SkillNode exit) {
+        data.revision++;
+        ItemCostLedger.ensure(data);
+        data.allocatedNodeIds.remove(exit.getId());
+        data.release(exit.getId());
     }
 
     public static ReleasedNodes releaseNewlyStranded(ShipSkillData data, SkillTreeTopology topology, String satisfiedRootId, Set<String> reachableBefore) {

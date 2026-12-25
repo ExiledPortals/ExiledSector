@@ -389,11 +389,16 @@ public final class TreeAllocationSession {
     }
 
     private void removeOrSwitchOption(SkillNode node, NodeAllocator.Snapshot allocation) {
+        String anchorSocketId = ShipTreeLinks.anchorSocket(allocation.skillData(), node.getId());
+        if (anchorSocketId != null && allocation.gate().deallocation(node).allowed()) {
+            sockets.emptySocket(SkillTree.get(anchorSocketId), node);
+            return;
+        }
         boolean anchorLinked = ShipTreeLinks.anchorPartner(allocation.skillData(), node.getId()) != null;
         boolean holdsGrant = ShipTreeLinks.grantedNodesBySocket(allocation.skillData()).containsKey(node.getId());
         boolean holdsRadiusSubroutine = ReleaseConfirmation.holdsRadiusSubroutine(allocation.skillData(), node);
         if ((anchorLinked || holdsGrant || holdsRadiusSubroutine) && allocation.gate().deallocation(node).allowed()
-                && !confirmRelease(ReleaseConfirmation.DEALLOCATE_ACTION, node, planned -> ShipTrees.releaseNode(planned, SkillTree.topology(), node))) {
+                && !confirmRelease(ReleaseConfirmation.DEALLOCATE_ACTION, node, planned -> ShipTrees.releaseNode(planned, node))) {
             return;
         }
         Set<String> allocatedBefore = allocatedNodeIds();
