@@ -15,7 +15,7 @@ final class MalfunctionAuraField extends AuraField<MalfunctionAuraListener> {
     private static final String CUSTOM_DATA_KEY = "exiledSector_malfunctionAuraField";
     private static final StatTarget MALFUNCTION_CHANCE = new StatTarget.PercentagePoints(MutableShipStatsAPI::getWeaponMalfunctionChance);
 
-    private final AppliedAuraValues appliedPercent = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
+    private final AppliedAuraValues appliedPercent = new AppliedAuraValues(Aura.MALFUNCTION, AppliedAuraValues.Change.EXACT);
 
     MalfunctionAuraField() {
         super(true);

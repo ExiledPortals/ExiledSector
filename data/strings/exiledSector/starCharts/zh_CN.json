@@ -599,6 +599,8 @@
     "material.exiledSector_snare_engram.name": "罗网印痕",
     "material.exiledSector_recursion_engram.name": "递归印痕",
     "material.exiledSector_fracture_engram.name": "碎裂印痕",
+    "material.exiledSector_precision_engram.name": "精准印痕",
+    "material.exiledSector_chorus_engram.name": "合唱印痕",
     "chart.engram.description": "<hl>重铸一件物品，使其拥有四个修正</hl>，其中一个必定为{modifier}<hl>{slot}</hl>。",
     "chart.engram.slot.prefix": "前缀",
     "chart.engram.slot.suffix": "后缀",

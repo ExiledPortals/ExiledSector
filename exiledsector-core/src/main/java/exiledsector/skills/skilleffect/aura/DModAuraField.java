@@ -14,8 +14,8 @@ final class DModAuraField extends AuraField<DModAuraListener> {
     static final String TOP_SPEED_MOD_ID = "exiledSector_dModTopSpeedAura";
     private static final String CUSTOM_DATA_KEY = "exiledSector_dModArmorAuraField";
 
-    private final AppliedAuraValues appliedArmorReduction = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
-    private final AppliedAuraValues appliedTopSpeedBonus = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
+    private final AppliedAuraValues appliedArmorReduction = new AppliedAuraValues(Aura.DMOD, AppliedAuraValues.Change.EXACT);
+    private final AppliedAuraValues appliedTopSpeedBonus = new AppliedAuraValues(Aura.DMOD, AppliedAuraValues.Change.EXACT);
 
     DModAuraField() {
         super(true);

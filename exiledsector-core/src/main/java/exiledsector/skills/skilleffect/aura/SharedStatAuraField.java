@@ -16,7 +16,7 @@ final class SharedStatAuraField extends AuraField<SharedStatAuraListener> {
     SharedStatAuraField() {
         super(true);
         for (SharedStat stat : SharedStat.values()) {
-            appliedByStat.put(stat, new AppliedAuraValues(AppliedAuraValues.Change.EXACT));
+            appliedByStat.put(stat, new AppliedAuraValues(Aura.withMagnitudeKey(stat.magnitudeKey()), AppliedAuraValues.Change.EXACT));
         }
     }
 

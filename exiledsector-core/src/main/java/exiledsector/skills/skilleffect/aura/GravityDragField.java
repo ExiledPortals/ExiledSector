@@ -28,7 +28,7 @@ final class GravityDragField extends AuraField<GravityDragListener> {
     private static final float LENS_MAX_INTENSITY_SHARE = 0.15f;
     private static final float LENS_FADE_SECONDS = 0.5f;
 
-    private final AppliedAuraValues appliedTimeMult = new AppliedAuraValues(AppliedAuraValues.Change.beyond(CHANGE_EPSILON));
+    private final AppliedAuraValues appliedTimeMult = new AppliedAuraValues(Aura.GRAVITY_DRAG, AppliedAuraValues.Change.beyond(CHANGE_EPSILON));
     private final Map<ShipAPI, Float> shownPercentByTarget = new IdentityHashMap<>();
     private final Map<GravityDragListener, LensState> lenses = new IdentityHashMap<>();
     private final PlayerStatus playerStatus = new PlayerStatus(STATUS_KEY, STATUS_ICON, "combat.gravityDrag");

@@ -11,6 +11,7 @@ import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import exiledsector.LiveCombat;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
+import exiledsector.skills.skilleffect.aura.AuraCoverage;
 import exiledsector.skills.skilleffect.weapon.MissileReloader;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -29,6 +30,7 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
     static final String SPEED_KEY = "exiledSector_unlockedWeaponSpeedDamagePercent";
     static final String EARLY_BATTLE_KEY = "exiledSector_unlockedWeaponEarlyBattleDamagePercent";
     static final String PHASE_EXIT_KEY = "exiledSector_unlockedWeaponPhaseExitDamagePercent";
+    static final String AURA_COUNT_KEY = "exiledSector_unlockedWeaponAuraCountDamagePercent";
     static final String RELOAD_PER_MINUTE_KEY = "exiledSector_unlockedWeaponReloadPercentPerMinute";
     static final float EARLY_BATTLE_SECONDS = 120f;
     static final float PHASE_EXIT_TAPER_SECONDS = 3f;
@@ -104,6 +106,10 @@ final class UnlockedWeaponDamageListener extends ShipCombatListener implements D
             percent += localMagnitude(EARLY_BATTLE_KEY, weapon);
         }
         percent += localMagnitude(PHASE_EXIT_KEY, weapon) * phaseExitShare();
+        float percentPerAura = localMagnitude(AURA_COUNT_KEY, weapon);
+        if (percentPerAura > 0f) {
+            percent += percentPerAura * AuraCoverage.auraCount(CombatQueries.owningShip(ownerShip));
+        }
         return percent;
     }
 

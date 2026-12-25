@@ -112,6 +112,15 @@ public enum Aura {
         return BY_MAIN_EFFECT.get(effect);
     }
 
+    static Aura withMagnitudeKey(String magnitudeKey) {
+        for (Aura aura : values()) {
+            if (aura.magnitudeKeys().contains(magnitudeKey)) {
+                return aura;
+            }
+        }
+        throw new IllegalArgumentException("no aura uses the magnitude key " + magnitudeKey);
+    }
+
     public static boolean isAuraEffect(SkillEffect effect) {
         return BY_MAIN_EFFECT.containsKey(effect) || AURA_MODIFIERS.contains(effect);
     }

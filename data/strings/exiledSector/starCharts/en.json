@@ -564,6 +564,8 @@
     "material.exiledSector_snare_engram.name": "Snare Engram",
     "material.exiledSector_recursion_engram.name": "Recursion Engram",
     "material.exiledSector_fracture_engram.name": "Fracture Engram",
+    "material.exiledSector_precision_engram.name": "Precision Engram",
+    "material.exiledSector_chorus_engram.name": "Chorus Engram",
     "chart.engram.description": "<hl>Rerolls an item with four modifiers</hl>, one always the {modifier} <hl>{slot}</hl>.",
     "chart.engram.slot.prefix": "prefix",
     "chart.engram.slot.suffix": "suffix",

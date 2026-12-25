@@ -18,7 +18,7 @@ final class HarmonicTuningField extends AuraField<HarmonicTuningListener> {
     static final String MOD_ID = "exiledSector_harmonicTuning";
     private static final String CUSTOM_DATA_KEY = "exiledSector_harmonicTuningField";
 
-    private final AppliedAuraValues appliedPercent = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
+    private final AppliedAuraValues appliedPercent = new AppliedAuraValues(Aura.HARMONIC_TUNING, AppliedAuraValues.Change.EXACT);
 
     HarmonicTuningField() {
         super(true);

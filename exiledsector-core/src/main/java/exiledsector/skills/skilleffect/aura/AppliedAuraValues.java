@@ -26,9 +26,11 @@ final class AppliedAuraValues {
     }
 
     private final Map<ShipAPI, Float> appliedByTarget = new IdentityHashMap<>();
+    private final Aura aura;
     private final Change change;
 
-    AppliedAuraValues(Change change) {
+    AppliedAuraValues(Aura aura, Change change) {
+        this.aura = aura;
         this.change = change;
     }
 
@@ -43,11 +45,15 @@ final class AppliedAuraValues {
             ShipAPI previous = applied.next().getKey();
             if (!wantedByTarget.containsKey(previous)) {
                 remove.accept(previous);
+                AuraCoverage.uncover(previous, aura);
                 applied.remove();
             }
         }
         wantedByTarget.forEach((target, wanted) -> {
             Float appliedValue = appliedByTarget.get(target);
+            if (appliedValue == null) {
+                AuraCoverage.cover(target, aura);
+            }
             if (appliedValue == null || change.needsReapply(appliedValue, wanted)) {
                 apply.apply(target, wanted);
                 appliedByTarget.put(target, wanted);

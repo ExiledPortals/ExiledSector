@@ -10,6 +10,7 @@ data/campaign/special_items.csv,exiledSector_beam_inhibitor
 data/campaign/special_items.csv,exiledSector_bolthole_survey
 data/campaign/special_items.csv,exiledSector_breach_terminus
 data/campaign/special_items.csv,exiledSector_cartographer_cipher
+data/campaign/special_items.csv,exiledSector_chorus_engram
 data/campaign/special_items.csv,exiledSector_convoy_orders
 data/campaign/special_items.csv,exiledSector_corrupted_nanoswarm
 data/campaign/special_items.csv,exiledSector_deintegration_schematic
@@ -37,6 +38,7 @@ data/campaign/special_items.csv,exiledSector_phase_feedstock
 data/campaign/special_items.csv,exiledSector_phase_inhibitor
 data/campaign/special_items.csv,exiledSector_picket_orders
 data/campaign/special_items.csv,exiledSector_prefix_inhibitor
+data/campaign/special_items.csv,exiledSector_precision_engram
 data/campaign/special_items.csv,exiledSector_reaper_engram
 data/campaign/special_items.csv,exiledSector_recursion_engram
 data/campaign/special_items.csv,exiledSector_redeployment_orders

@@ -130,6 +130,7 @@ public enum UnlockedLpcModifier implements ModifierEffect {
             return line.arg("range", WingDeathWard.WARD_RANGE).arg("seconds", WingDeathWard.WARD_SECONDS);
         }
     },
+    UNLOCKED_LPC_CARRIER_AURA_COUNT_DAMAGE_PERCENT(StrikecraftLine.everyWeapon(UnlockedWeaponCombatLine.auraCountDamage())),
     UNLOCKED_LPC_DISINTEGRATION_ARMOR_DAMAGE_PERCENT(StrikecraftLine.everyWeapon(UnlockedWeaponCombatLine.disintegration())) {
         @Override
         Message withArgs(Message line) {

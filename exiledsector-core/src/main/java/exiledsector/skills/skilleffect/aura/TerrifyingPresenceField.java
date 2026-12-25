@@ -17,7 +17,7 @@ final class TerrifyingPresenceField extends AuraField<TerrifyingPresenceListener
     private static final String CUSTOM_DATA_KEY = "exiledSector_terrifyingPresenceField";
     private static final StatTarget AUTOFIRE_ACCURACY_PENALTY = StatTarget.scaled(StatTarget.liveStat(MutableShipStatsAPI::getAutofireAimAccuracy), -1f);
 
-    private final AppliedAuraValues appliedPenalty = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
+    private final AppliedAuraValues appliedPenalty = new AppliedAuraValues(Aura.TERRIFYING_PRESENCE, AppliedAuraValues.Change.EXACT);
 
     TerrifyingPresenceField() {
         super(true);

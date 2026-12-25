@@ -14,7 +14,7 @@ final class DisabledEnemyDamageField extends AuraField<DisabledEnemyDamageListen
     static final String MOD_ID = "exiledSector_cascadingVulnerabilities";
     private static final String CUSTOM_DATA_KEY = "exiledSector_cascadingVulnerabilitiesField";
 
-    private final AppliedAuraValues appliedPercent = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
+    private final AppliedAuraValues appliedPercent = new AppliedAuraValues(Aura.DISABLED_ENEMY_DAMAGE, AppliedAuraValues.Change.EXACT);
 
     DisabledEnemyDamageField() {
         super(true);

@@ -153,6 +153,10 @@ public interface UnlockedWeaponCombatLine {
         };
     }
 
+    static UnlockedWeaponCombatLine auraCountDamage() {
+        return damage(UnlockedWeaponDamageListener.AURA_COUNT_KEY);
+    }
+
     static UnlockedWeaponCombatLine disintegration() {
         return DisintegrationListener::addToWeapon;
     }

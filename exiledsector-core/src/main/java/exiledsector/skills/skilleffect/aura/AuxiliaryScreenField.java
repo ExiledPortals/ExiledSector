@@ -16,7 +16,7 @@ final class AuxiliaryScreenField extends AuraField<AuxiliaryScreenListener> {
     private static final String CUSTOM_DATA_KEY = "exiledSector_auxiliaryScreenField";
     private static final StatTarget DAMAGE_TAKEN_REDUCTION = StatTarget.scaled(StatTarget.DAMAGE_TAKEN, -1f);
 
-    private final AppliedAuraValues appliedReduction = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
+    private final AppliedAuraValues appliedReduction = new AppliedAuraValues(Aura.AUXILIARY_SCREEN, AppliedAuraValues.Change.EXACT);
 
     AuxiliaryScreenField() {
         super(true);

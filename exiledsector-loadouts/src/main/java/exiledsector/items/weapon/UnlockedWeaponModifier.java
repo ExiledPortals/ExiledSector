@@ -206,6 +206,7 @@ public enum UnlockedWeaponModifier implements WeaponSpecEffect {
             return line.arg("seconds", TargetDebuffListener.DEBUFF_SECONDS);
         }
     },
+    UNLOCKED_WEAPON_AURA_COUNT_DAMAGE_PERCENT(UnlockedWeaponCombatLine.auraCountDamage()),
     UNLOCKED_WEAPON_DISINTEGRATION_ARMOR_DAMAGE_PERCENT(UnlockedWeaponCombatLine.disintegration()) {
         @Override
         Message withArgs(Message line) {

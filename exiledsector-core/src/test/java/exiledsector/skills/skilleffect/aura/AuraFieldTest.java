@@ -3,6 +3,7 @@ package exiledsector.skills.skilleffect.aura;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -120,9 +122,9 @@ class AuraFieldTest {
         ShipAPI second = mock(ShipAPI.class);
         Map<ShipAPI, List<Float>> applied = new HashMap<>();
         List<ShipAPI> removed = new ArrayList<>();
-        AppliedAuraValues exact = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
-        AppliedAuraValues loose = new AppliedAuraValues(AppliedAuraValues.Change.beyond(0.01f));
-        AppliedAuraValues always = new AppliedAuraValues((appliedValue, wantedValue) -> true);
+        AppliedAuraValues exact = new AppliedAuraValues(Aura.DISCIPLINE, AppliedAuraValues.Change.EXACT);
+        AppliedAuraValues loose = new AppliedAuraValues(Aura.DISCIPLINE, AppliedAuraValues.Change.beyond(0.01f));
+        AppliedAuraValues always = new AppliedAuraValues(Aura.DISCIPLINE, (appliedValue, wantedValue) -> true);
         AppliedAuraValues.Apply recordApplied = (target, value) -> applied.computeIfAbsent(target, ignored -> new ArrayList<>()).add(value);
         for (AppliedAuraValues values : List.of(exact, loose, always)) {
             values.update(Map.of(first, 1f, second, 2f), removed::add, recordApplied);
@@ -131,6 +133,38 @@ class AuraFieldTest {
 
         assertEquals(List.of(second, second, second), removed);
         assertEquals(List.of(1f, 1.005f, 1f, 1f, 1.005f), applied.get(first));
+    }
+
+    @Test
+    void eachAuraCoveringAShipCountsOnceHoweverManyOfItsStatsReachIt() {
+        ShipAPI covered = TestShip.ship("covered").build();
+        AppliedAuraValues dModArmor = new AppliedAuraValues(Aura.DMOD, AppliedAuraValues.Change.EXACT);
+        AppliedAuraValues dModSpeed = new AppliedAuraValues(Aura.DMOD, AppliedAuraValues.Change.EXACT);
+        AppliedAuraValues discipline = new AppliedAuraValues(Aura.DISCIPLINE, AppliedAuraValues.Change.EXACT);
+        AppliedAuraValues.Apply ignoreApply = (target, value) -> {
+        };
+
+        dModArmor.update(Map.of(covered, 5f), target -> {
+        }, ignoreApply);
+        dModSpeed.update(Map.of(covered, 3f), target -> {
+        }, ignoreApply);
+        discipline.update(Map.of(covered, 10f), target -> {
+        }, ignoreApply);
+        assertEquals(2, AuraCoverage.auraCount(covered));
+
+        dModArmor.update(Map.of(), target -> {
+        }, ignoreApply);
+        assertEquals(2, AuraCoverage.auraCount(covered));
+        dModSpeed.update(Map.of(), target -> {
+        }, ignoreApply);
+        assertEquals(1, AuraCoverage.auraCount(covered));
+    }
+
+    @Test
+    void everySharedStatBelongsToAnAura() {
+        for (SharedStat stat : SharedStat.values()) {
+            assertTrue(Aura.withMagnitudeKey(stat.magnitudeKey()).magnitudeKeys().contains(stat.magnitudeKey()), stat.name());
+        }
     }
 
     private static List<Float> roundedUpdates(RecordingField field) {

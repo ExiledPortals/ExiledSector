@@ -13,7 +13,7 @@ final class RateOfFireAuraField extends AuraField<RateOfFireAuraListener> {
     static final String MOD_ID = "exiledSector_rateOfFireAura";
     private static final String CUSTOM_DATA_KEY = "exiledSector_rateOfFireAuraField";
 
-    private final AppliedAuraValues appliedPercent = new AppliedAuraValues(AppliedAuraValues.Change.EXACT);
+    private final AppliedAuraValues appliedPercent = new AppliedAuraValues(Aura.RATE_OF_FIRE, AppliedAuraValues.Change.EXACT);
 
     RateOfFireAuraField() {
         super(true);
