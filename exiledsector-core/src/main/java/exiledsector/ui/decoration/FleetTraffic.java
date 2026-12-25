@@ -2,7 +2,7 @@ package exiledsector.ui.decoration;
 
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.TreeViewport;
 
 import java.util.ArrayList;

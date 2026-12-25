@@ -11,7 +11,7 @@ import exiledsector.charts.officer.OfficerText;
 import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TooltipText;
 import exiledsector.ui.util.BorderedPanel;

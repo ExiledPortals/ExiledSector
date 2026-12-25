@@ -3,7 +3,7 @@ package exiledsector.ui.node;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.layout.TreeNode;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.SmoothZoom;
 import exiledsector.ui.belt.AuroraBeltRenderer;

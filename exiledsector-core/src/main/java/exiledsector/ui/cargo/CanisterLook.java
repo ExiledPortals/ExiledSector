@@ -1,7 +1,7 @@
 package exiledsector.ui.cargo;
 
 import exiledsector.items.crafting.material.MaterialTier;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 
 public record CanisterLook(MaterialTier tier, CanisterNanites nanites) implements IconArt {
 

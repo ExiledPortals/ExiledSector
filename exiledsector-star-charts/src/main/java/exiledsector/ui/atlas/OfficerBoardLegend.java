@@ -1,7 +1,7 @@
 package exiledsector.ui.atlas;
 
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.decoration.SensorGhostRenderer;

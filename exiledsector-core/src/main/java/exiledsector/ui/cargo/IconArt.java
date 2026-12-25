@@ -1,6 +1,6 @@
 package exiledsector.ui.cargo;
 
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 
 public interface IconArt {
 

@@ -13,7 +13,7 @@ import exiledsector.charts.run.CampaignScreen;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunIntel;
 import exiledsector.charts.run.ChartRuns;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.CampaignOverlay;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.util.BorderedPanel;

@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.HullEngines;
 import exiledsector.ui.util.ColorUtil;

@@ -1,7 +1,7 @@
 package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 import org.lwjgl.opengl.GL11;
 

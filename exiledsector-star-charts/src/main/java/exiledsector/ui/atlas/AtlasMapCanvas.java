@@ -2,7 +2,7 @@ package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.charts.anomaly.AtlasRule;
 import exiledsector.charts.anomaly.ChartAnomalies;
 import exiledsector.charts.anomaly.ChartAnomaly;

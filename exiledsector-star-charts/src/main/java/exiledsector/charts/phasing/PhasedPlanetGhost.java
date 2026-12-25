@@ -1,7 +1,7 @@
 package exiledsector.charts.phasing;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import org.lwjgl.opengl.GL11;
 

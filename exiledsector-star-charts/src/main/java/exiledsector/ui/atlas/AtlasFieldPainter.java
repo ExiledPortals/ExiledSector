@@ -5,7 +5,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.Easing;
 import exiledsector.charts.tree.AtlasBodyArt.Field;
 import exiledsector.charts.tree.AtlasBodyArt.Flare;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.atlas.AtlasBodyPainter.Placement;
 import exiledsector.ui.belt.AuroraBeltRenderer;

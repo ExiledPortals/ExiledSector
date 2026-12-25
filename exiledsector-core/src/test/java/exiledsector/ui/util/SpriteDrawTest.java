@@ -2,7 +2,6 @@ package exiledsector.ui.util;
 
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import org.junit.jupiter.api.BeforeEach;

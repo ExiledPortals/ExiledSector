@@ -14,7 +14,7 @@ import exiledsector.PlayerFleet;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import org.lwjgl.opengl.GL11;
 

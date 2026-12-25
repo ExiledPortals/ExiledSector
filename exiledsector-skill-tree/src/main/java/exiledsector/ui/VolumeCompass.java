@@ -6,7 +6,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.skills.ExoshipNodes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.decoration.TreeFactionColours;
 import exiledsector.ui.hyperspace.HyperspaceAnchor;
 import exiledsector.ui.node.TreeAllocationSession;

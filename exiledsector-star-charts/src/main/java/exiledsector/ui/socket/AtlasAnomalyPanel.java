@@ -13,7 +13,7 @@ import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreeSounds;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.cargo.CargoIconLook;

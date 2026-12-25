@@ -4,7 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import exiledsector.Easing;
 import exiledsector.skills.HullSizeTable;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.compat.RandomAssortmentCompat;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.decoration.HullEngines;

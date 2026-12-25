@@ -1,7 +1,7 @@
 package exiledsector.ui.cargo;
 
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 
 import java.awt.Color;
 import java.util.List;

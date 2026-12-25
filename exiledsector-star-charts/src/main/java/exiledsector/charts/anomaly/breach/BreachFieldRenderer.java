@@ -1,7 +1,7 @@
 package exiledsector.charts.anomaly.breach;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.belt.AuroraBeltRenderer;
 import exiledsector.ui.belt.RadialBand;
 import exiledsector.ui.util.GlScope;

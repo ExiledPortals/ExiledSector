@@ -12,7 +12,7 @@ import exiledsector.skills.EffectTotals;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.StatMode;
-import exiledsector.skills.skilleffect.render.FallbackSupport;
+import exiledsector.ui.util.FallbackSupport;
 import exiledsector.skills.skilleffect.shield.ShieldSkillEffect;
 import exiledsector.skills.skilleffect.weapon.ScopedWeaponEffect;
 import exiledsector.effects.ResolvedTree;

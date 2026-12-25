@@ -15,7 +15,7 @@ import exiledsector.Easing;
 import exiledsector.PlayerFleet;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.OverlayFade;
 import exiledsector.charts.atlas.ActiveCatalysts;
 import exiledsector.charts.atlas.AtlasAnomalies;

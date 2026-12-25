@@ -6,7 +6,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.anchor.WormholeAnchor;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TitleBodyTooltip;
 import exiledsector.ui.TreeLayers;

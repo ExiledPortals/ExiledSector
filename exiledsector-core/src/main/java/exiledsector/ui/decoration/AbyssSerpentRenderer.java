@@ -1,7 +1,7 @@
 package exiledsector.ui.decoration;
 
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.skills.decoration.AbyssSerpent;
 import exiledsector.skills.decoration.Orbit;
 import exiledsector.ui.TreeViewport;

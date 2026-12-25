@@ -1,8 +1,8 @@
 package exiledsector.ui.atlas;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.CategorySprite;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.CategorySprite;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.belt.RadialBand;
 import exiledsector.ui.belt.RingBeltRenderer;

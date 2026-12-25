@@ -1,7 +1,7 @@
 package exiledsector.ui.socket;
 
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloBeams;
 import exiledsector.ui.util.HoloShapes;

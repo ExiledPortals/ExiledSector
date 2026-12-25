@@ -15,7 +15,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.ModSounds;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.UiFonts;
 import exiledsector.ui.socket.GameTextTooltip;
 import exiledsector.ui.util.GlScope;

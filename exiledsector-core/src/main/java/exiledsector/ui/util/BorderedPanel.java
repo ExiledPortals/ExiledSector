@@ -2,7 +2,6 @@ package exiledsector.ui.util;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
-import exiledsector.skills.skilleffect.render.SpriteCache;
 import exiledsector.ui.ScreenRect;
 
 import java.awt.Color;

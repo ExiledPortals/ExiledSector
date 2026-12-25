@@ -10,7 +10,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.ExiledSector;
 import exiledsector.HullIds;
 import exiledsector.skills.ShipFacts;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.TexturedQuadBatch;
 import org.apache.log4j.Logger;
 import org.lwjgl.util.vector.Vector2f;

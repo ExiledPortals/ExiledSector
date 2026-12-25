@@ -6,7 +6,7 @@ import exiledsector.i18n.Style;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.DescriptionLine;
-import exiledsector.skills.skilleffect.render.FallbackSupport;
+import exiledsector.ui.util.FallbackSupport;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.TextLabel;
 import org.apache.log4j.Logger;

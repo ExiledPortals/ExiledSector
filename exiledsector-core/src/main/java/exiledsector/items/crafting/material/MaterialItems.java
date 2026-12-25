@@ -9,7 +9,7 @@ import exiledsector.domain.ExiledSectorDomain;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.crafting.ItemDisassembly;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 
 import java.awt.Color;
 import java.util.ArrayList;

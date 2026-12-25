@@ -6,7 +6,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.Easing;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.SkillNode;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.decoration.ResearchStationOrbit;
 import exiledsector.ui.util.ColorUtil;
 import exiledsector.ui.util.SpriteDraw;

@@ -1,7 +1,7 @@
 package exiledsector.ui.belt;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.CategorySprite;
+import exiledsector.ui.util.CategorySprite;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.UnitCircle;

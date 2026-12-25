@@ -1,7 +1,7 @@
 package exiledsector.ui.atlas;
 
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 
 import java.awt.Color;

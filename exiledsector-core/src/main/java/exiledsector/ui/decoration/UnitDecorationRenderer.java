@@ -1,7 +1,7 @@
 package exiledsector.ui.decoration;
 
 import exiledsector.skills.decoration.Decoration;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.TreeViewport;
 
 import java.util.List;

@@ -26,7 +26,7 @@ import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRunEffects;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.content.ChartSites;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.belt.RadialBand;
 import exiledsector.ui.util.SpriteDraw;

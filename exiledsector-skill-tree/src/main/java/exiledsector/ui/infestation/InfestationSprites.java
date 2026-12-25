@@ -1,7 +1,7 @@
 package exiledsector.ui.infestation;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 
 final class InfestationSprites {
 

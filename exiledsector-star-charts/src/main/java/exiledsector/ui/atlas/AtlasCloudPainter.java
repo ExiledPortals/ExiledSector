@@ -3,7 +3,7 @@ package exiledsector.ui.atlas;
 import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.charts.tree.AtlasBodyArt;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.atlas.AtlasBodyPainter.Lighting;
 import exiledsector.ui.atlas.AtlasBodyPainter.Placement;
 import exiledsector.ui.decoration.PlanetClouds;

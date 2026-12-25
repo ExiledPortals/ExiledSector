@@ -19,7 +19,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.charts.anomaly.ChartAnomalyTerrain;
 import exiledsector.charts.anomaly.SlowsFleets;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.VanillaText;
 import exiledsector.ui.util.SpriteDraw;
 import org.lwjgl.util.vector.Vector2f;

@@ -1,7 +1,7 @@
 package exiledsector.ui;
 
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.util.SpriteDraw;
 import exiledsector.ui.util.BorderedPanel;
 import exiledsector.ui.util.GLDraw;

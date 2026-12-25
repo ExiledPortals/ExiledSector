@@ -6,7 +6,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.node.NodeMetrics;
 import exiledsector.ui.node.SkillTreeNodeGeometry;

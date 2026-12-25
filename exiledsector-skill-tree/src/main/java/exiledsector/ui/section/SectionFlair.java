@@ -3,7 +3,7 @@ package exiledsector.ui.section;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.Easing;
 import exiledsector.items.HullItemType;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.cargo.AnimatedItemIcons;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.HoloBeams;

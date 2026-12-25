@@ -7,7 +7,7 @@ import exiledsector.i18n.Translation;
 import exiledsector.skills.ShipHullSizes;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.skills.template.SkillTreeTemplate;
 import exiledsector.ui.util.GLDraw;
 import exiledsector.ui.util.SpriteDraw;

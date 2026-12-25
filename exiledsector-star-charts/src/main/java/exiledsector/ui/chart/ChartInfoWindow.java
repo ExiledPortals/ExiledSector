@@ -5,7 +5,7 @@ import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.items.modifier.SlottedLine;
 import exiledsector.items.name.ItemName;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.SkillTreePanelStyle;
 import exiledsector.ui.TitleBodyTooltip;
 import exiledsector.ui.UiFonts;

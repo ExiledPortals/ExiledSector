@@ -2,7 +2,7 @@ package exiledsector.ui.atlas;
 
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.items.starchart.AtlasCatalystItems;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.cargo.CargoIconFx;
 import exiledsector.ui.cargo.CatalystCargo;
 import exiledsector.ui.util.BorderedPanel;

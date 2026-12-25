@@ -2,7 +2,7 @@ package exiledsector.ui.slipstream;
 
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.decoration.GhostFlight;
 import exiledsector.ui.util.GlScope;
 import exiledsector.ui.util.LineBatch;

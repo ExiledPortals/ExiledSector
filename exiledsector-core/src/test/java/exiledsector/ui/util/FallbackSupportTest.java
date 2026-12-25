@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect.render;
+package exiledsector.ui.util;
 
 import org.apache.log4j.Logger;
 import org.junit.jupiter.api.Test;

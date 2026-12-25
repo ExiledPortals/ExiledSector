@@ -13,7 +13,7 @@ import exiledsector.ModSettings;
 import exiledsector.persistence.CombatData;
 import exiledsector.skills.skilleffect.CombatQueries;
 import exiledsector.skills.skilleffect.TickTimer;
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.ui.belt.RadiusBand;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.util.vector.Vector2f;

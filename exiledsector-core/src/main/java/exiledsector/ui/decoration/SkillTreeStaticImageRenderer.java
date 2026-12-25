@@ -1,6 +1,6 @@
 package exiledsector.ui.decoration;
 
-import exiledsector.skills.skilleffect.render.SpriteCache;
+import exiledsector.ui.util.SpriteCache;
 import exiledsector.skills.decoration.StaticImage;
 import exiledsector.ui.TreeViewport;
 import exiledsector.ui.util.SpriteDraw;

@@ -3,7 +3,7 @@ package exiledsector.ui;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.ui.LabelAPI;
-import exiledsector.skills.skilleffect.render.FallbackSupport;
+import exiledsector.ui.util.FallbackSupport;
 import org.apache.log4j.Logger;
 
 import java.awt.Color;

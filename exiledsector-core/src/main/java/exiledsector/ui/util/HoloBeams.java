@@ -3,7 +3,6 @@ package exiledsector.ui.util;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.Easing;
-import exiledsector.skills.skilleffect.render.SpriteCache;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;

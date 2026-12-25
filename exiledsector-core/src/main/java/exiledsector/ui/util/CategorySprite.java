@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect.render;
+package exiledsector.ui.util;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
