@@ -8,6 +8,14 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import exiledsector.charts.ChartIds;
+import exiledsector.charts.ChartTables;
+import exiledsector.charts.anomaly.magneticstorm.MagneticStorm;
+import exiledsector.charts.atlas.AtlasCatalysts;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasRuntime;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.TestAtlasData;
 import exiledsector.charts.content.FakeChartContentEngine;
 import exiledsector.charts.layout.ChartLayoutGenerator;
 import exiledsector.charts.layout.ChartLayoutRequest;
@@ -16,6 +24,7 @@ import exiledsector.items.Item;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinitions;
 import exiledsector.items.ItemStore;
+import exiledsector.items.crafting.material.CraftingMaterials;
 import exiledsector.items.modifier.ItemRoll;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.items.starchart.StarChartFixtures;
@@ -115,6 +124,34 @@ class ChartOpenFromChartTest {
         assertNull(ChartRuns.currentOrNull());
     }
 
+    @Test
+    void anAtlasSystemWhoseBossCannotBePlacedLeavesTheCellUnfailedTheCatalystsUnspentAndTheChartKept() throws Exception {
+        TestAtlasData.loadShippedInto(game.settings());
+        ChartTables.loadAnomalies();
+        AtlasCatalysts.Catalyst stormTerminus = new AtlasCatalysts.Catalyst("test_storm_terminus", MagneticStorm.ANOMALY_ID,
+                AtlasCatalysts.Family.TERMINUS, 1f, 1, AtlasCatalysts.Effect.ANOMALY, "");
+        TestAtlasData.useCatalysts(stormTerminus);
+        game.luna().set(CraftingMaterials.STORE_FIELD_ID, true);
+        CraftingMaterials materials = CraftingMaterials.forPlayer(game.cargo());
+        materials.add(stormTerminus.itemId(), 2);
+        AtlasState state = AtlasState.get(sector);
+        state.setCatalystOn(stormTerminus.itemId(), true);
+        AtlasGenerator generator = AtlasRuntime.generator(sector);
+        AtlasCell cell = generator.lanes(AtlasCell.ORIGIN).stream().filter(lane -> generator.specialAt(lane) == null).findFirst().orElseThrow();
+        FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing().withEmptyFleets());
+
+        assertEquals(ChartRunActions.OpenResult.FAILED, ChartRunActions.openFromAtlas(sector, 1, new Random(1), store, secondChart, cell));
+
+        assertFalse(state.has(cell, AtlasState.FAILED));
+        assertFalse(state.has(cell, AtlasState.ANOMALIES_SPENT));
+        assertEquals(2, materials.count(stormTerminus.itemId()));
+        assertSame(secondChart, store.find(secondChart.id()));
+        assertNull(ChartRuns.currentOrNull());
+
+        FakeChartContentEngine.install(FakeChartContentEngine.offeringNothing());
+        assertEquals(ChartRunActions.OpenResult.OPENED, ChartRunActions.openFromAtlas(sector, 1, new Random(1), store, secondChart, cell));
+        assertEquals(1, materials.count(stormTerminus.itemId()));
+    }
     @Test
     void onlyAChartThatIsReallyInTheChartStoreCanBeOpened() {
         Item looseChart = ItemData.rolled(ItemDefinitions.get("star_chart"), 33L, ItemRoll.atTier(2)).preview();

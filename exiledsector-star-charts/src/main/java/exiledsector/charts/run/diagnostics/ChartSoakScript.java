@@ -134,7 +134,7 @@ public class ChartSoakScript implements EveryFrameScript {
             typesSeen.add(run.layoutType());
         }
         tiersSeen.add(run.tier());
-        bossesSeen.add(run.hasBoss() ? run.bossType().key() : "none");
+        bossesSeen.add(run.bossType().key());
         fleetsGenerated += run.contentFleets();
         poisGenerated += run.contentPois();
         pendingRunId = run.runId();

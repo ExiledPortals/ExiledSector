@@ -41,6 +41,13 @@ public final class TestAtlasData {
         return load(shipped);
     }
 
+    public static void loadShippedInto(SettingsAPI settings) throws Exception {
+        for (String path : TABLE_PATHS) {
+            TestCsv.serve(settings, AtlasData.ID_COLUMN, path, ChartTables.csvRows(path));
+        }
+        AtlasData.load();
+    }
+
     public static void loadNodeEffects(JSONArray rows) throws Exception {
         load(Map.of(AtlasData.NODE_EFFECTS_PATH, rows));
     }
