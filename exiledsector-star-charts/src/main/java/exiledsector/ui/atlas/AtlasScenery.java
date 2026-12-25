@@ -8,7 +8,7 @@ import exiledsector.charts.atlas.AtlasData;
 import exiledsector.charts.atlas.AtlasDecoration;
 import exiledsector.charts.atlas.AtlasNode;
 import exiledsector.charts.atlas.AtlasRegion;
-import exiledsector.charts.atlas.TerritoryFactions;
+import exiledsector.charts.atlas.territory.TerritoryFactions;
 import exiledsector.charts.content.ChartFactions;
 import exiledsector.ui.decoration.DepthLens;
 import exiledsector.ui.decoration.FactionStarColours;

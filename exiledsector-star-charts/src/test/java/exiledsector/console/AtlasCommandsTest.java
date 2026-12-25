@@ -2,7 +2,7 @@ package exiledsector.console;
 
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.TestTerritories;
+import exiledsector.charts.atlas.territory.TestTerritories;
 import exiledsector.charts.officer.turn.Intent;
 import exiledsector.charts.officer.turn.IntentKind;
 import exiledsector.charts.officer.turn.TurnCause;

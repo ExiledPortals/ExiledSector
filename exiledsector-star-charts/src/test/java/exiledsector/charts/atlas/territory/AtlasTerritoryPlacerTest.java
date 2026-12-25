@@ -1,9 +1,19 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.OfficerRolls;
+import exiledsector.charts.atlas.AtlasAnomalyChance;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasEffects;
+import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasProgress;
+import exiledsector.charts.atlas.AtlasReach;
+import exiledsector.charts.atlas.AtlasRegion;
+import exiledsector.charts.atlas.AtlasRules;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.TestAtlasRules;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;

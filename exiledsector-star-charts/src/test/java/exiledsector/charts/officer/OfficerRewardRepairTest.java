@@ -1,16 +1,11 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.officer;
 
-import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.FlagshipCatalogue;
-import exiledsector.charts.officer.OfficerBoardGenerator;
-import exiledsector.charts.officer.OfficerRank;
-import exiledsector.charts.officer.OfficerRolls;
-import exiledsector.charts.officer.ScavengeRoll;
-import exiledsector.charts.officer.StartingItemRoll;
-import exiledsector.charts.officer.TrophyRefit;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
 import exiledsector.charts.officer.turn.OfficerBoons;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.TestBorders;
+import exiledsector.charts.atlas.territory.TerritoryContext;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

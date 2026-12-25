@@ -1,4 +1,4 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import exiledsector.ExiledSector;
 import exiledsector.ModCsv;

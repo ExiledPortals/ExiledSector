@@ -9,6 +9,8 @@ import exiledsector.charts.anomaly.breach.SpatialBreach;
 import exiledsector.charts.wormhole.GatewayTierLimit;
 import exiledsector.items.starchart.StarChart;
 import exiledsector.loot.DropType;
+import exiledsector.charts.atlas.territory.AtlasTerritoryTransfer;
+import exiledsector.charts.atlas.territory.TestTerritories;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;

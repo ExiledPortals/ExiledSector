@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-final class AtlasSpecialPlacer {
+public final class AtlasSpecialPlacer {
 
     private static final int CACHE_LIMIT = 4096;
     private static final long SPECIAL_SALT = 0x53504543L;
@@ -84,7 +84,7 @@ final class AtlasSpecialPlacer {
         return nearest;
     }
 
-    static List<AtlasCell> cellsOf(int chunkX, int chunkY) {
+    public static List<AtlasCell> cellsOf(int chunkX, int chunkY) {
         List<AtlasCell> cells = new ArrayList<>(AtlasCell.CHUNK_SIZE * AtlasCell.CHUNK_SIZE);
         for (int x = chunkX * AtlasCell.CHUNK_SIZE; x < (chunkX + 1) * AtlasCell.CHUNK_SIZE; x++) {
             for (int y = chunkY * AtlasCell.CHUNK_SIZE; y < (chunkY + 1) * AtlasCell.CHUNK_SIZE; y++) {

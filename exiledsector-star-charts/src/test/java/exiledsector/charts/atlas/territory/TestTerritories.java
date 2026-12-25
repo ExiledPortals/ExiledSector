@@ -1,9 +1,11 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import exiledsector.TestCsv;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.OfficerSeats;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasState;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;

@@ -6,6 +6,8 @@ import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
 import exiledsector.charts.officer.turn.OfficerTurns;
 import exiledsector.charts.officer.turn.TurnResult;
+import exiledsector.charts.atlas.territory.TerritoryContext;
+import exiledsector.charts.atlas.territory.TestTerritories;
 import org.junit.jupiter.api.Test;
 
 import java.util.Comparator;

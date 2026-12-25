@@ -1,8 +1,8 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.OfficerText;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.territory.TerritoryContext;
 
 import java.util.ArrayList;
 import java.util.Collections;

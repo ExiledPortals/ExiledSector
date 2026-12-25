@@ -4,7 +4,7 @@ import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasRegion;
-import exiledsector.charts.atlas.AtlasTerritoryPlacer;
+import exiledsector.charts.atlas.territory.AtlasTerritoryPlacer;
 import exiledsector.charts.atlas.TestAtlasRules;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerText;

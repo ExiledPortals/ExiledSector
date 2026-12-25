@@ -3,7 +3,7 @@ package exiledsector.charts.officer.turn;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.AtlasTerritoryTransfer;
+import exiledsector.charts.atlas.territory.AtlasTerritoryTransfer;
 import exiledsector.charts.officer.AtlasOfficer;
 
 import java.util.List;

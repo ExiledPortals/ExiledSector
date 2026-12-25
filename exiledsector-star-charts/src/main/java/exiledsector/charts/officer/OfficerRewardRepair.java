@@ -1,8 +1,8 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.officer;
 
 import exiledsector.Seeds;
-import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.OfficerStartingItems;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.territory.TerritoryContext;
 
 import java.util.Random;
 

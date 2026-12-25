@@ -1,4 +1,4 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import com.fs.starfarer.api.SettingsAPI;
 import exiledsector.charts.ChartTables;

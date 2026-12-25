@@ -1,6 +1,9 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import exiledsector.charts.officer.AtlasOfficer;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasState;
 
 import java.util.ArrayDeque;
 import java.util.Collection;

@@ -11,7 +11,7 @@ import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasLine;
 import exiledsector.charts.atlas.AtlasNames;
-import exiledsector.charts.atlas.AtlasTerritoryPlacer;
+import exiledsector.charts.atlas.territory.AtlasTerritoryPlacer;
 import exiledsector.charts.officer.reward.OfficerRewardText;
 import exiledsector.charts.officer.scar.HullFacts;
 import exiledsector.charts.officer.scar.ScarDModOrigins;

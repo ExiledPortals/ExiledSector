@@ -1,4 +1,8 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
+
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasState;
 
 final class TerritorylessClaimRepair {
 

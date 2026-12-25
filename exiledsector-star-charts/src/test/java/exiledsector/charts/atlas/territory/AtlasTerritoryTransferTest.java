@@ -1,7 +1,14 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerText;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasEffects;
+import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasRegion;
+import exiledsector.charts.atlas.AtlasRules;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.TestAtlasRules;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

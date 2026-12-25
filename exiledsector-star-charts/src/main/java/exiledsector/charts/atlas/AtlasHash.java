@@ -14,11 +14,11 @@ public final class AtlasHash {
     private AtlasHash() {
     }
 
-    static long of(long seed, long salt, int q, int r) {
+    public static long of(long seed, long salt, int q, int r) {
         return Seeds.mix(Seeds.mix(Seeds.mix(seed ^ salt) ^ q) ^ ((long) r << 32));
     }
 
-    static long of(long seed, long salt, String id, int q, int r) {
+    public static long of(long seed, long salt, String id, int q, int r) {
         return of(seed, salt ^ idSalt(id), q, r);
     }
 
@@ -30,7 +30,7 @@ public final class AtlasHash {
         return roll < bestRoll || roll == bestRoll && bestId != null && id.compareTo(bestId) < 0;
     }
 
-    static long idSalt(String id) {
+    public static long idSalt(String id) {
         long hash = FNV_OFFSET;
         for (byte b : id.getBytes(StandardCharsets.UTF_8)) {
             hash = (hash ^ (b & 0xff)) * FNV_PRIME;

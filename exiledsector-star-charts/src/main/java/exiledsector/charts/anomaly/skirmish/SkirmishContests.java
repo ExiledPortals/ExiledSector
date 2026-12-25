@@ -4,7 +4,7 @@ import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasOpening;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.AtlasTerritoryTransfer;
+import exiledsector.charts.atlas.territory.AtlasTerritoryTransfer;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.turn.Intent;
 import exiledsector.charts.officer.turn.IntentKind;

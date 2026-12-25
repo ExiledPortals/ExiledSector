@@ -1,6 +1,7 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.officer.AtlasOfficer;
+import exiledsector.charts.atlas.territory.TestTerritories;
 
 import java.util.List;
 import java.util.Map;

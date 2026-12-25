@@ -8,6 +8,8 @@ import exiledsector.charts.officer.turn.OfficerTurns;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.wormhole.GatewayUpgradeRewards;
 import exiledsector.items.ItemUnlock;
+import exiledsector.charts.atlas.territory.AtlasTerritoryTransfer;
+import exiledsector.charts.atlas.territory.TerritoryContext;
 import org.apache.log4j.Logger;
 
 public final class AtlasProgress {
@@ -70,11 +72,11 @@ public final class AtlasProgress {
         }
     }
 
-    static void complete(AtlasGenerator generator, AtlasState state, AtlasCell cell, int tier) {
+    public static void complete(AtlasGenerator generator, AtlasState state, AtlasCell cell, int tier) {
         complete(generator, state, cell, tier, false);
     }
 
-    static void complete(AtlasGenerator generator, AtlasState state, AtlasCell cell, int tier, boolean keepsNewClaim) {
+    public static void complete(AtlasGenerator generator, AtlasState state, AtlasCell cell, int tier, boolean keepsNewClaim) {
         if (state.isCompleted(cell)) {
             return;
         }

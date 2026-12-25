@@ -10,7 +10,7 @@ import exiledsector.charts.atlas.AtlasRunNode;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.AtlasEffects;
 import exiledsector.charts.atlas.TestAtlasRules;
-import exiledsector.charts.atlas.TestTerritories;
+import exiledsector.charts.atlas.territory.TestTerritories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

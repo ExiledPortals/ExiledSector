@@ -4,7 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.TerritoryContext;
+import exiledsector.charts.atlas.territory.TerritoryContext;
 import exiledsector.charts.officer.turn.OfficerTurns;
 import exiledsector.charts.officer.turn.TurnCause;
 import exiledsector.charts.officer.turn.TurnResult;

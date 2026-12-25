@@ -2,7 +2,7 @@ package exiledsector.charts.officer.turn;
 
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.AtlasTerritoryPlacer;
+import exiledsector.charts.atlas.territory.AtlasTerritoryPlacer;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.FlagshipCatalogue;
 import exiledsector.charts.officer.OfficerRank;

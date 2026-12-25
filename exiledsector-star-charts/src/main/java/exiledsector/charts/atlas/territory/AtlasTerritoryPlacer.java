@@ -1,10 +1,20 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.OfficerText;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasHash;
+import exiledsector.charts.atlas.AtlasReach;
+import exiledsector.charts.atlas.AtlasSpecialPlacer;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.officer.OfficerFlagshipRepair;
+import exiledsector.charts.officer.OfficerPortraits;
+import exiledsector.charts.officer.OfficerRewardRepair;
+import exiledsector.charts.officer.OfficerSeatRepair;
 
 import java.util.ArrayDeque;
 import java.util.Comparator;
@@ -223,7 +233,7 @@ public final class AtlasTerritoryPlacer {
         return factionId != null ? pickable.get(factionId) : furthestActiveOfficer(officers, allowed);
     }
 
-    static Map<String, Float> openFactions(Map<String, Float> regionWeights, String excludedFactionId, Map<String, Integer> visibleTerritories) {
+    public static Map<String, Float> openFactions(Map<String, Float> regionWeights, String excludedFactionId, Map<String, Integer> visibleTerritories) {
         Map<String, Float> open = new LinkedHashMap<>();
         regionWeights.forEach((factionId, weight) -> {
             if (!factionId.equals(excludedFactionId) && visibleTerritories.getOrDefault(factionId, 0) < MAX_VISIBLE_TERRITORIES) {
@@ -233,7 +243,7 @@ public final class AtlasTerritoryPlacer {
         return open;
     }
 
-    static float absenceWeight(float regionWeight, int heldTerritories) {
+    public static float absenceWeight(float regionWeight, int heldTerritories) {
         return regionWeight * (heldTerritories == 0 ? ABSENT_WEIGHT : 1f / (1 + heldTerritories));
     }
 
@@ -286,7 +296,7 @@ public final class AtlasTerritoryPlacer {
         return withinLanes(centre, FLED_REACH_LANES).stream().anyMatch(reachable::contains);
     }
 
-    static Map<String, Integer> visibleTerritoryCounts(AtlasState state, Set<AtlasCell> visible) {
+    public static Map<String, Integer> visibleTerritoryCounts(AtlasState state, Set<AtlasCell> visible) {
         Map<String, Set<AtlasCell>> centresByFaction = new HashMap<>();
         for (AtlasCell cell : visible) {
             AtlasCell centre = state.commandCentreOf(cell);

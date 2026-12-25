@@ -9,7 +9,7 @@ import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasState;
 import exiledsector.charts.atlas.TestBorders;
 import exiledsector.charts.atlas.TestBorders.Border;
-import exiledsector.charts.atlas.TestTerritories;
+import exiledsector.charts.atlas.territory.TestTerritories;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.turn.Intent;
 import org.junit.jupiter.api.BeforeEach;

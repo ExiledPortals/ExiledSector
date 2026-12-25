@@ -1,5 +1,6 @@
 package exiledsector.charts.atlas;
 
+import exiledsector.charts.atlas.territory.TestTerritories;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;

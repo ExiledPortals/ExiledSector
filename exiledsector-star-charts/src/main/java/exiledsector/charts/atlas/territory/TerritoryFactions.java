@@ -1,6 +1,10 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasHash;
+import exiledsector.charts.atlas.AtlasRegion;
+import exiledsector.charts.atlas.AtlasRules;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -48,7 +52,7 @@ public final class TerritoryFactions {
         return factions;
     }
 
-    static String holdoutFaction(long seed, AtlasRegion region, AtlasCell cell, String ownerFactionId) {
+    public static String holdoutFaction(long seed, AtlasRegion region, AtlasCell cell, String ownerFactionId) {
         Map<String, Float> natives = AtlasRegion.NORMAL.equals(region.id()) ? Map.of() : capable(region.factionWeights());
         if (ownerFactionId == null || natives.isEmpty() || natives.containsKey(ownerFactionId)) {
             return null;
@@ -56,7 +60,7 @@ public final class TerritoryFactions {
         return AtlasHash.race(seed, HOLDOUT_SALT ^ AtlasHash.idSalt(region.id()), cell.gridX(), cell.gridY(), natives);
     }
 
-    static String unclaimedFaction(long seed, AtlasRules rules, AtlasRegion region, AtlasCell cell) {
+    public static String unclaimedFaction(long seed, AtlasRules rules, AtlasRegion region, AtlasCell cell) {
         Map<String, Float> regionPool = region.factionWeights();
         if (!regionPool.isEmpty() && capable(regionPool).isEmpty()) {
             return AtlasHash.race(seed, UNCLAIMED_SALT ^ AtlasHash.idSalt(region.id()), cell.gridX(), cell.gridY(), regionPool);

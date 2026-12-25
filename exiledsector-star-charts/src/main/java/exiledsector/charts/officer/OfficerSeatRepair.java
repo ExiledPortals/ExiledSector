@@ -1,12 +1,14 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.officer;
 
-import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.OfficerBoardGenerator;
-import exiledsector.charts.officer.OfficerRank;
-import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.turn.Intent;
 import exiledsector.charts.officer.turn.IntentKind;
 import exiledsector.charts.officer.turn.OfficerTurn;
+import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasHash;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.territory.AtlasTerritoryTransfer;
+import exiledsector.charts.atlas.territory.TerritoryContext;
+import exiledsector.charts.atlas.territory.TerritoryFactions;
 
 import java.util.ArrayList;
 import java.util.Comparator;

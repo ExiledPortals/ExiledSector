@@ -11,7 +11,7 @@ import exiledsector.charts.anomaly.sector.SectorAnomalies;
 import exiledsector.compat.Guarded;
 import exiledsector.charts.atlas.AtlasCatalysts;
 import exiledsector.charts.atlas.AtlasData;
-import exiledsector.charts.atlas.TerritoryExclusions;
+import exiledsector.charts.atlas.territory.TerritoryExclusions;
 import exiledsector.charts.content.ChartBosses;
 import exiledsector.charts.content.ChartColonyItems;
 import exiledsector.charts.content.ChartFactions;

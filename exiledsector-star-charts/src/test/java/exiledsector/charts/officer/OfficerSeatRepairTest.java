@@ -1,14 +1,14 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.officer;
 
-import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.FlagshipCatalogue;
-import exiledsector.charts.officer.OfficerBoardGenerator;
-import exiledsector.charts.officer.OfficerRank;
-import exiledsector.charts.officer.OfficerSeats;
-import exiledsector.charts.officer.StartingItemRoll;
 import exiledsector.charts.officer.turn.Intent;
 import exiledsector.charts.officer.turn.IntentKind;
 import exiledsector.charts.officer.turn.OfficerTurn;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasGenerator;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.TestBorders;
+import exiledsector.charts.atlas.territory.AtlasTerritoryPlacer;
+import exiledsector.charts.atlas.territory.TestTerritories;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

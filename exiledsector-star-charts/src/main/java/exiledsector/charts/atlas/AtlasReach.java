@@ -1,6 +1,8 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.officer.turn.OfficerTurns;
+import exiledsector.charts.atlas.territory.AtlasTerritoryPlacer;
+import exiledsector.charts.atlas.territory.TerritoryContext;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;

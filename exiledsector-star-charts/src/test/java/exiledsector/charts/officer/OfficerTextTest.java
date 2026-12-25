@@ -2,7 +2,7 @@ package exiledsector.charts.officer;
 
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasLine;
-import exiledsector.charts.atlas.AtlasTerritoryPlacer;
+import exiledsector.charts.atlas.territory.AtlasTerritoryPlacer;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.charts.officer.reward.RewardKind;
 import org.junit.jupiter.api.Test;

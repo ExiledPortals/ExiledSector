@@ -1,4 +1,4 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.util.Misc;
@@ -7,6 +7,9 @@ import exiledsector.charts.officer.OfficerFleets;
 import exiledsector.charts.officer.OfficerRolls;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
+import exiledsector.charts.atlas.AtlasAnomalies;
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasState;
 
 import java.util.Set;
 

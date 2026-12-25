@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.reward.CarriedItem;
 import exiledsector.persistence.SaveData;
+import exiledsector.charts.atlas.territory.TerritoryFactions;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -494,7 +495,7 @@ public final class AtlasState implements AtlasMemory {
         return flagshipRoll;
     }
 
-    void setFlagshipRoll(int roll) {
+    public void setFlagshipRoll(int roll) {
         flagshipRoll = roll;
     }
 
@@ -665,11 +666,11 @@ public final class AtlasState implements AtlasMemory {
         territoryClaims.values().removeIf(centre -> centre == commandCentre.pack());
     }
 
-    boolean decideChunk(long chunkKey) {
+    public boolean decideChunk(long chunkKey) {
         return decidedChunks.add(chunkKey);
     }
 
-    boolean fillFingerprintChanged(long fingerprint) {
+    public boolean fillFingerprintChanged(long fingerprint) {
         if (fingerprint == fillFingerprint) {
             return false;
         }

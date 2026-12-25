@@ -4,6 +4,9 @@ import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerBoardGenerator;
 import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.StartingItemRoll;
+import exiledsector.charts.atlas.territory.AtlasTerritoryPlacer;
+import exiledsector.charts.atlas.territory.TerritoryContext;
+import exiledsector.charts.atlas.territory.TerritoryFactions;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

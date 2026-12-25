@@ -1,13 +1,11 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.officer;
 
 import com.fs.starfarer.api.Global;
 import exiledsector.Seeds;
-import exiledsector.charts.officer.AtlasOfficer;
-import exiledsector.charts.officer.FlagshipCatalogue;
-import exiledsector.charts.officer.OfficerRank;
-import exiledsector.charts.officer.OfficerRanks;
 import exiledsector.charts.officer.scar.HullFacts;
 import exiledsector.charts.officer.scar.ScarDMods;
+import exiledsector.charts.atlas.AtlasState;
+import exiledsector.charts.atlas.territory.TerritoryContext;
 
 import java.util.List;
 import java.util.Random;

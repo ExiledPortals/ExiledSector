@@ -5,7 +5,7 @@ import exiledsector.charts.anomaly.skirmish.SkirmishContests;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasRuntime;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.TerritoryContext;
+import exiledsector.charts.atlas.territory.TerritoryContext;
 import exiledsector.charts.officer.AtlasOfficer;
 import exiledsector.charts.officer.OfficerRank;
 import exiledsector.charts.officer.OfficerRanks;

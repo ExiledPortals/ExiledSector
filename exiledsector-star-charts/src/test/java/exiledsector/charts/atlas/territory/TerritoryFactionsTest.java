@@ -1,5 +1,9 @@
-package exiledsector.charts.atlas;
+package exiledsector.charts.atlas.territory;
 
+import exiledsector.charts.atlas.AtlasCell;
+import exiledsector.charts.atlas.AtlasRegion;
+import exiledsector.charts.atlas.AtlasRules;
+import exiledsector.charts.atlas.TestAtlasRules;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

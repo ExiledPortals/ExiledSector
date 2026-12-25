@@ -4,7 +4,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import exiledsector.charts.atlas.AtlasCell;
 import exiledsector.charts.atlas.AtlasGenerator;
 import exiledsector.charts.atlas.AtlasState;
-import exiledsector.charts.atlas.AtlasTerritoryTransfer;
+import exiledsector.charts.atlas.territory.AtlasTerritoryTransfer;
 import org.lazywizard.console.Console;
 
 import java.util.List;

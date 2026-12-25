@@ -1,6 +1,7 @@
 package exiledsector.charts.atlas;
 
 import exiledsector.charts.content.ChartAbyssalFleets;
+import exiledsector.charts.atlas.territory.TerritoryFactions;
 
 import java.util.ArrayList;
 import java.util.HashSet;
