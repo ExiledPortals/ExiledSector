@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.module;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -16,6 +16,10 @@ import exiledsector.skills.skilleffect.defense.DefenseSkillEffect;
 import exiledsector.skills.skilleffect.stationmodule.StationModuleSkillEffect;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;
+import exiledsector.effects.ModuleLinks;
+import exiledsector.effects.ResolvedTree;
+import exiledsector.effects.ShipEffectContext;
+import exiledsector.effects.SkillTreeEffectSource;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,7 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
 
-final class ModuleTreeShare {
+public final class ModuleTreeShare {
 
     private static final Object AFFINITY_BONUS_RATIOS_KEY = new Object();
     private static final Object MODULE_AFFINITY_ORIGIN = new Object();
@@ -40,7 +44,7 @@ final class ModuleTreeShare {
     private ModuleTreeShare() {
     }
 
-    static Map<SkillEffect, Float> moduleTotals(ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
+    public static Map<SkillEffect, Float> moduleTotals(ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
         Map<SkillEffect, Float> totals = new LinkedHashMap<>();
         float share = share(parentContext);
         if (share > 0f) {
@@ -62,11 +66,11 @@ final class ModuleTreeShare {
         return totals;
     }
 
-    static float share(ShipEffectContext parentContext) {
+    public static float share(ShipEffectContext parentContext) {
         return ModuleShareSetting.shareFor(parentContext.member() != null && parentContext.member().isStation());
     }
 
-    static List<String> providedHullModIds(ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
+    public static List<String> providedHullModIds(ShipEffectContext parentContext, ResolvedTree parentTree, ShipVariantAPI moduleVariant) {
         if (share(parentContext) < 1f) {
             return List.of();
         }

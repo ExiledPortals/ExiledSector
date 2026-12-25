@@ -65,7 +65,7 @@ public final class OpReserveHullMods {
         return changed;
     }
 
-    static boolean removeAll(ShipVariantAPI variant) {
+    public static boolean removeAll(ShipVariantAPI variant) {
         return removeMatching(variant, OpReserveHullMods::isReserveHullMod);
     }
 

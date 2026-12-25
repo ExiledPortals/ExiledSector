@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.module;
 
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -15,6 +15,10 @@ import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import exiledsector.effects.ModuleHullMod;
+import exiledsector.effects.ModuleLinks;
+import exiledsector.effects.SkillConflictWarningHullMod;
+import exiledsector.effects.SkillConflictWarnings;
 
 import java.util.List;
 

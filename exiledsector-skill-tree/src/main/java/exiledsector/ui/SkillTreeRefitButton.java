@@ -9,7 +9,7 @@ import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
-import exiledsector.effects.ModuleTrees;
+import exiledsector.effects.module.ModuleTrees;
 import exiledsector.effects.ShipTreeSync;
 import exiledsector.i18n.I18n;
 import exiledsector.i18n.Translation;

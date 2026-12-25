@@ -1,16 +1,14 @@
-package exiledsector.effects;
+package exiledsector.effects.module;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.skills.AffinitySteps;
-import exiledsector.skills.DiminishingReturns;
 import exiledsector.skills.EffectContribution;
 import exiledsector.skills.EffectTotals;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.SkillTypeEffect;
-import exiledsector.skills.StatBaseline;
 import exiledsector.skills.TestTrees;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.persistence.ShipRecords;
@@ -29,6 +27,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
+import exiledsector.effects.ModuleHullMod;
+import exiledsector.effects.ModuleLinks;
+import exiledsector.effects.ModuleParentTrees;
+import exiledsector.effects.ShipEffectContext;
+import exiledsector.effects.ShipEffectSource;
+import exiledsector.effects.SkillTreeEffectSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -219,7 +223,7 @@ class ModuleTreeShareTest {
                 return contributions;
             }
         };
-        ModuleParents.register(parentContext, ResolvedTree.of(parentContext, 1f, StatBaseline.NONE, DiminishingReturns.OFF, List.of(parentTree)));
+        ModuleParentTrees.register(parentContext, parentTree);
     }
 
     private static MutableShipStatsAPI buildModule(ShipVariantAPI moduleVariant) {

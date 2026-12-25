@@ -58,7 +58,7 @@ public final class ModuleLinks {
         return moduleHullSize == null || moduleHullSize == HullSize.DEFAULT || moduleHullSize == HullSize.FIGHTER ? parentHullSize : moduleHullSize;
     }
 
-    static boolean hasModules(ShipVariantAPI variant) {
+    public static boolean hasModules(ShipVariantAPI variant) {
         return variant != null && variant.getStationModules() != null && !variant.getStationModules().isEmpty();
     }
 

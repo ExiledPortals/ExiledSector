@@ -1,4 +1,4 @@
-package exiledsector.effects;
+package exiledsector.effects.module;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
@@ -12,6 +12,7 @@ import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import exiledsector.effects.SkillTreeHullMod;
 
 import java.util.List;
 import java.util.Map;

@@ -31,7 +31,7 @@ import exiledsector.npc.grant.NpcGrantOrigin;
 import exiledsector.items.anchor.AlphaSiteOmegaCache;
 import exiledsector.effects.CombatXpAward;
 import exiledsector.items.anchor.GateRewardAnchors;
-import exiledsector.effects.ModuleTrees;
+import exiledsector.effects.module.ModuleTrees;
 import exiledsector.items.anchor.HyperNavBeaconGrant;
 import exiledsector.items.schematic.SkillTreeSchematicLootSource;
 import exiledsector.effects.NpcBonusScale;

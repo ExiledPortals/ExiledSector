@@ -35,6 +35,8 @@ import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.skilleffect.SkillEffect;
 import exiledsector.skills.skilleffect.special.SpecialSkillEffect;
 import exiledsector.ui.VanillaText;
+import exiledsector.effects.module.ModuleShareSetting;
+import exiledsector.effects.module.ModuleTreeShare;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -222,7 +224,7 @@ public final class SkillTreeEffectSource implements ShipEffectSource {
         }
     }
 
-    static List<NodeEffects> nodeEffects(ResolvedTree resolvedTree) {
+    public static List<NodeEffects> nodeEffects(ResolvedTree resolvedTree) {
         return resolvedTree.derived(NODE_EFFECTS_KEY, () -> nodeEffectsOf(resolvedTree.contributions()));
     }
 

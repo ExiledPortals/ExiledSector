@@ -10,7 +10,7 @@ import exiledsector.compat.MagicLibCompat;
 import exiledsector.effects.FighterBayOverflow;
 import exiledsector.effects.PlayerShipFacts;
 import exiledsector.effects.ShipTreeSync;
-import exiledsector.effects.ModuleTrees;
+import exiledsector.effects.module.ModuleTrees;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.InstalledHullMods;
