@@ -85,14 +85,15 @@ public final class SkillTreeLootSource implements LootSource, FleetDifficulty, M
 
     @Override
     public void recordEngagement(BattleLoot battle, BattleEngagement engagement) {
+        BattleEngagement droppingItems = engagement.fromItemDroppingFleets();
         Map<String, Float> defeatedDeploymentPointsByFaction = defeatedDeploymentPointsByFaction(battle);
-        engagement.deploymentPointsLostByFaction().forEach((factionId, deploymentPoints) ->
+        droppingItems.deploymentPointsLostByFaction().forEach((factionId, deploymentPoints) ->
                 defeatedDeploymentPointsByFaction.merge(factionId, deploymentPoints, Float::sum));
         Map<String, Float> defeatedDeploymentPointsByFleetFaction = defeatedDeploymentPointsByFleetFaction(battle);
-        engagement.deploymentPointsLostByFleetFaction().forEach((factionId, deploymentPoints) ->
+        droppingItems.deploymentPointsLostByFleetFaction().forEach((factionId, deploymentPoints) ->
                 defeatedDeploymentPointsByFleetFaction.merge(factionId, deploymentPoints, Float::sum));
         Map<String, Float> subroutineQuantityWeightedByFaction = subroutineQuantityWeightedDeploymentPointsByFaction(battle);
-        engagement.itemQuantityWeightedDeploymentPointsLostByFaction(SkillTreeLootSource::subroutineQuantity).forEach((factionId, deploymentPoints) ->
+        droppingItems.itemQuantityWeightedDeploymentPointsLostByFaction(SkillTreeLootSource::subroutineQuantity).forEach((factionId, deploymentPoints) ->
                 subroutineQuantityWeightedByFaction.merge(factionId, deploymentPoints, Float::sum));
         GateRewardAnchors.recordEngagement(battle, engagement);
         DeserterBountyAnchors.recordEngagement(battle, engagement, Global.getSector());

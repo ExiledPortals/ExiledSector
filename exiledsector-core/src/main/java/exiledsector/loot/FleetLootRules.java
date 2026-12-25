@@ -19,6 +19,10 @@ public record FleetLootRules(Kind kind, LootMultipliers multipliers, boolean ove
         public boolean rollsBattleCraftingItems() {
             return this == LEVEL_SCALED;
         }
+
+        public boolean dropsItems() {
+            return this == LEVEL_SCALED || this == OWN_LEDGER;
+        }
     }
 
     public static final FleetLootRules LEVEL_SCALED = new FleetLootRules(Kind.LEVEL_SCALED, LootMultipliers.NONE, false);

@@ -29,6 +29,13 @@ public record BattleEngagement(Function<FleetMemberAPI, CampaignFleetAPI> source
         return new BattleEngagement(member -> fleet, 1f, deploymentPoints(members), members);
     }
 
+    public BattleEngagement fromItemDroppingFleets() {
+        List<FleetMemberAPI> droppingItems = lostEnemies.stream()
+                .filter(member -> member != null && LootSources.fleetLootRules(sourceFleetOf(member)).kind().dropsItems())
+                .toList();
+        return new BattleEngagement(sourceFleets, difficultyMultiplier, defeatedDeploymentPoints, droppingItems);
+    }
+
     public CampaignFleetAPI sourceFleetOf(FleetMemberAPI member) {
         return member == null ? null : sourceFleets.apply(member);
     }
