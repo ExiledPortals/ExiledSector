@@ -5,12 +5,14 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
+import com.fs.starfarer.api.campaign.PluginPickerAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.StatBonus;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.MutableFleetStatsAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
@@ -27,11 +29,13 @@ import exiledsector.charts.anomaly.StellarFlares;
 import exiledsector.charts.anomaly.debris.DormantFleets;
 import exiledsector.charts.effect.ChartModifier;
 import exiledsector.charts.generation.ChartGenContext;
+import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.charts.run.ChartRun;
 import exiledsector.charts.run.ChartRuns;
 import exiledsector.charts.run.cleanup.ChartDefenderTallies;
 import exiledsector.testkit.TestFleet;
 import exiledsector.testkit.TestGame;
+import exiledsector.testkit.TestMember;
 import exiledsector.testkit.TestVariant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -311,6 +315,36 @@ class StormFrontTest {
         }
         assertEquals(1f, StormFrontTerrainPlugin.endFade(0f, path.bandLength()));
         assertEquals(0f, StormFrontTerrainPlugin.endFade(path.bandLength() / 2f, path.bandLength()));
+    }
+
+    @Test
+    void theRedactedFrigatesCountTowardTheLootOfAFleetThatKeepsItsOwnLedger() {
+        CampaignFleetAPI ledgered = fleetFightingInTheFront();
+        frigateJoining(ledgered);
+        MemoryAPI memory = ledgered.getMemoryWithoutUpdate();
+        memory.set(ChartIds.START_FP_MEMORY_KEY, 40f);
+        memory.set(ChartIds.START_DP_MEMORY_KEY, 60f);
+
+        StormFront.reinforce(ledgered);
+
+        assertEquals(45f, ChartFleetLedger.recordedStartFleetPoints(memory));
+        assertEquals(67f, memory.getFloat(ChartIds.START_DP_MEMORY_KEY));
+    }
+
+    @Test
+    void aFleetWithoutItsOwnLedgerGetsNoneFromTheRedactedFrigates() {
+        CampaignFleetAPI unledgered = fleetFightingInTheFront();
+        frigateJoining(unledgered);
+
+        StormFront.reinforce(unledgered);
+
+        assertFalse(ChartFleetLedger.recordedOwnStart(unledgered.getMemoryWithoutUpdate()));
+    }
+
+    private void frigateJoining(CampaignFleetAPI engaged) {
+        when(game.sector().getPluginPicker()).thenReturn(mock(PluginPickerAPI.class));
+        FleetMemberAPI frigate = TestMember.member().hullSize(HullSize.FRIGATE).fleetPoints(5).deploymentPoints(7f).build();
+        when(engaged.getFleetData().addFleetMember(anyString())).thenReturn(frigate);
     }
 
     private CampaignFleetAPI fleetFightingInTheFront(String... tags) {

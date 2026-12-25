@@ -16,6 +16,7 @@ import exiledsector.Seeds;
 import exiledsector.charts.ChartIds;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.anomaly.debris.DormantFleets;
+import exiledsector.charts.loot.ChartFleetLedger;
 import exiledsector.fleet.FleetFactions;
 
 import java.util.ArrayList;
@@ -55,11 +56,15 @@ final class RedactedFront {
         Random random = Seeds.random(SEED_PREFIX + run.runId() + "_" + fleet.getId());
         int joining = joiningCount(tuning.redactedFrigatesFewest(), tuning.redactedFrigatesMost(), random);
         Map<FleetMemberAPI, String> factionIdsByMember = recordedFactions(fleet);
+        boolean ledgered = memory != null && ChartFleetLedger.recordedOwnStart(memory);
         for (int index = 0; index < joining; index++) {
             FleetMemberAPI frigate = fleet.getFleetData().addFleetMember(frigates.get(random.nextInt(frigates.size())));
             if (frigate != null) {
                 DormantFleets.crewWithCore(frigate, run.tier(), 0, FACTION_ID, random);
                 factionIdsByMember.put(frigate, FACTION_ID);
+                if (ledgered) {
+                    ChartFleetLedger.raiseStart(memory, frigate.getFleetPointCost(), frigate.getDeploymentPointsCost());
+                }
             }
         }
         FleetFactions.recordMemberFactions(fleet, factionIdsByMember);
