@@ -36,10 +36,13 @@ public final class LootPods {
         }
         CustomCampaignEntityAPI pods = Misc.addCargoPods(podLocation, podPoint);
         pods.getCargo().addAll(cargo);
-        if (pods.getCustomPlugin() instanceof CargoPodsEntityPlugin plugin) {
+        boolean claimed = false;
+        for (LootSource source : LootSources.all()) {
+            claimed |= source.claimsDroppedPods(pods);
+        }
+        if (claimed && pods.getCustomPlugin() instanceof CargoPodsEntityPlugin plugin) {
             plugin.setNeverExpire(true);
         }
-        LootSources.all().forEach(source -> source.lootPodsDropped(pods));
         return pods;
     }
 

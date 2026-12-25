@@ -1,6 +1,15 @@
 package exiledsector.charts.loot;
 
+import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.CustomCampaignEntityAPI;
+import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.impl.campaign.CargoPodsEntityPlugin;
+import com.fs.starfarer.api.impl.campaign.ids.Entities;
+import exiledsector.charts.ChartIds;
+import exiledsector.charts.content.FakeChartContentEngine;
+import exiledsector.loot.LootPods;
+import org.lwjgl.util.vector.Vector2f;
 import exiledsector.charts.anomaly.DenseNebula;
 import exiledsector.charts.anomaly.settlingdust.SettlingDust;
 import exiledsector.charts.anomaly.LiveAnomalyRuns;
@@ -31,7 +40,12 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class StarChartLootSourceTest {
 
@@ -39,6 +53,7 @@ class StarChartLootSourceTest {
 
     @RegisterExtension
     final TestGame game = TestGame.inCampaign();
+    private final FakeChartContentEngine tags = new FakeChartContentEngine();
 
     @BeforeEach
     void setUp() {
@@ -55,6 +70,33 @@ class StarChartLootSourceTest {
 
     private static ItemData dropped(long seed) {
         return ItemData.rolled(ItemDefinitions.get(PLATE), seed, ItemRoll.withModifierCount(2));
+    }
+
+    @Test
+    void podsDroppedInsideALiveChartSystemAreTaggedToItsRunAndNeverExpireWhileOthersExpire() {
+        StarSystemAPI chartSystem = LiveAnomalyRuns.systemWith();
+        CustomCampaignEntityAPI chartPods = podsLandingIn(chartSystem);
+        LocationAPI elsewhere = mock(LocationAPI.class);
+        when(elsewhere.getId()).thenReturn("elsewhere");
+        CustomCampaignEntityAPI elsewherePods = podsLandingIn(elsewhere);
+
+        LootPods.drop(chartSystem, new Vector2f(), mock(CargoAPI.class));
+        LootPods.drop(elsewhere, new Vector2f(), mock(CargoAPI.class));
+
+        assertTrue(ChartIds.belongsToRun(chartPods, ChartRuns.currentOrNull().runId()));
+        verify((CargoPodsEntityPlugin) chartPods.getCustomPlugin()).setNeverExpire(true);
+        verify((CargoPodsEntityPlugin) elsewherePods.getCustomPlugin(), never()).setNeverExpire(true);
+    }
+
+    private CustomCampaignEntityAPI podsLandingIn(LocationAPI location) {
+        CustomCampaignEntityAPI pods = tags.tagged(mock(CustomCampaignEntityAPI.class));
+        when(pods.getLocation()).thenReturn(new Vector2f());
+        when(pods.getVelocity()).thenReturn(new Vector2f());
+        when(pods.getCargo()).thenReturn(mock(CargoAPI.class));
+        when(pods.getCustomPlugin()).thenReturn(mock(CargoPodsEntityPlugin.class));
+        when(pods.getContainingLocation()).thenReturn(location);
+        when(location.addCustomEntity(any(), any(), eq(Entities.CARGO_PODS), any())).thenReturn(pods);
+        return pods;
     }
 
     @Test

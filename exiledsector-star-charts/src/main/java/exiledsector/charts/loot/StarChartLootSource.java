@@ -148,11 +148,13 @@ public final class StarChartLootSource implements LootSource {
     }
 
     @Override
-    public void lootPodsDropped(SectorEntityToken pods) {
+    public boolean claimsDroppedPods(SectorEntityToken pods) {
         ChartRun run = ChartRuns.liveIn(pods.getContainingLocation());
-        if (run != null) {
-            ChartAnomalyFleets.tag(pods, run.runId());
+        if (run == null) {
+            return false;
         }
+        ChartAnomalyFleets.tag(pods, run.runId());
+        return true;
     }
 
     private Loot battleLoot(BattleLoot battle) {

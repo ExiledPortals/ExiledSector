@@ -37,7 +37,7 @@ class LootPodsTest {
     }
 
     @Test
-    void podsLandWhereTheLootFellAndNeverExpire() {
+    void podsLandWhereTheLootFellAndExpireLikeVanillaPodsUnlessADomainClaimsThem() {
         LocationAPI system = mock(LocationAPI.class);
         CustomCampaignEntityAPI pods = podsLandingIn(system);
         CargoAPI dropped = mock(CargoAPI.class);
@@ -46,7 +46,7 @@ class LootPodsTest {
 
         assertEquals(new Vector2f(300f, -200f), pods.getLocation());
         verify(pods.getCargo()).addAll(dropped);
-        verify((CargoPodsEntityPlugin) pods.getCustomPlugin()).setNeverExpire(true);
+        verify((CargoPodsEntityPlugin) pods.getCustomPlugin(), never()).setNeverExpire(true);
     }
 
     @Test

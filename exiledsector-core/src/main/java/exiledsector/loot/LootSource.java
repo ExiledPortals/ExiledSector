@@ -26,7 +26,8 @@ public interface LootSource {
     default void addEncounterLoot(BattleLoot battle, CargoAPI loot) {
     }
 
-    default void lootPodsDropped(SectorEntityToken pods) {
+    default boolean claimsDroppedPods(SectorEntityToken pods) {
+        return false;
     }
 
     default FleetLootRules fleetLootRules(CampaignFleetAPI fleet) {
