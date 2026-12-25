@@ -25,7 +25,7 @@ public final class RespecPlan {
             removed.add(pairedId);
         }
         Set<String> dependents = dependents(data, topology, startingRootId, selected, removed);
-        Set<String> grantedDependents = new LinkedHashSet<>(ShipTrees.grantOnlyNodeIds(data, topology, startingRootId));
+        Set<String> grantedDependents = new LinkedHashSet<>(TreeReach.grantOnlyNodeIds(data, topology, startingRootId));
         grantedDependents.retainAll(dependents);
         dependents.removeAll(grantedDependents);
         Map<String, Integer> distanceById = distancesAwayFrom(removed, dependents, topology, ShipTreeLinks.wormholePartners(data));
@@ -69,8 +69,8 @@ public final class RespecPlan {
         if (selected.getId().equals(startingRootId)) {
             dependents = new HashSet<>(data.getAllocatedNodeIds());
         } else {
-            dependents = ShipTrees.reachableAllocatedNodeIds(data, topology, startingRootId, Set.of());
-            dependents.removeAll(ShipTrees.reachableAllocatedNodeIds(data, topology, startingRootId, removed));
+            dependents = TreeReach.reachableAllocatedNodeIds(data, topology, startingRootId, Set.of());
+            dependents.removeAll(TreeReach.reachableAllocatedNodeIds(data, topology, startingRootId, removed));
         }
         dependents.removeAll(removed);
         return dependents;

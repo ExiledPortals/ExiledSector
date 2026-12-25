@@ -10,6 +10,7 @@ import exiledsector.persistence.ShipRecords;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -264,7 +265,7 @@ class TreeLinksTest {
         SkillNode root = TestTrees.node("root", SkillTier.ROOT);
         TestTrees.small("first", "root");
         TestTrees.small("second", "first");
-        ShipTrees.chooseStartingRoot(parentTree, root);
+        StartingRoots.choose(parentTree, root);
         int opCostPerNode = SkillNodeOpCost.perNode(HullSize.DESTROYER);
         ShipTrees.allocate(parentTree, SkillTree.get("first"), opCostPerNode);
         ShipTrees.allocate(parentTree, SkillTree.get("second"), opCostPerNode);
@@ -287,7 +288,7 @@ class TreeLinksTest {
         TestTrees.small("first", "root");
         TestTrees.small("second", "first");
         TestTrees.small("third", "second");
-        ShipTrees.chooseStartingRoot(parentTree, root);
+        StartingRoots.choose(parentTree, root);
         int opCostPerNode = SkillNodeOpCost.perNode(HullSize.DESTROYER);
         FleetMemberAPI tight = TestMember.member("tight").shipName("ISS tight")
                 .hullSpec(TestHullSpec.hullSpec(HULL).hullSize(HullSize.DESTROYER).ordnancePoints(opCostPerNode).build()).build();
@@ -316,7 +317,7 @@ class TreeLinksTest {
         TestTrees.small("second", "first");
         TestTrees.small("side", "first");
         TestTrees.small("tail", "second");
-        ShipTrees.chooseStartingRoot(parentTree, root);
+        StartingRoots.choose(parentTree, root);
         int opCostPerNode = SkillNodeOpCost.perNode(HullSize.DESTROYER);
         FleetMemberAPI tight = TestMember.member("tight").shipName("ISS tight")
                 .hullSpec(TestHullSpec.hullSpec(HULL).hullSize(HullSize.DESTROYER).ordnancePoints(opCostPerNode).build()).build();

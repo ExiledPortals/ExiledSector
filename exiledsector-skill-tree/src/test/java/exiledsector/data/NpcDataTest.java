@@ -6,7 +6,7 @@ import exiledsector.TestCsv;
 import exiledsector.effects.SkillTreeEffectSource;
 import exiledsector.skills.AffinitySteps;
 import exiledsector.skills.ShipSkillData;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -311,7 +311,7 @@ class NpcDataTest {
             SkillNode root = SkillTree.topology().sortedById().stream()
                     .filter(node -> node.getType().getTier() == SkillTier.ROOT && node.getType().getId().equals(rootTypeId)).findFirst().orElse(null);
             ShipSkillData data = new ShipSkillData();
-            if (root == null || !ShipTrees.chooseStartingRoot(data, root)) {
+            if (root == null || !StartingRoots.choose(data, root)) {
                 violations.add(rootTypeId + " can't be chosen as a starting root");
                 return;
             }

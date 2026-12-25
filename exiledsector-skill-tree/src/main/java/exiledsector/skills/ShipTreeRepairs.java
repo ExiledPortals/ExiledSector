@@ -25,9 +25,9 @@ public final class ShipTreeRepairs {
             boolean renamed = renamedAllTheWay(oldId, newId, replacements);
             ShipSkillDataManager.all().values().forEach(shipData -> {
                 if (renamed) {
-                    ShipTrees.renameNode(shipData, oldId, newId);
+                    ShipTreeRenames.renameNode(shipData, oldId, newId);
                 } else {
-                    ShipTrees.replaceNode(shipData, oldId, newId);
+                    ShipTreeRenames.replaceNode(shipData, oldId, newId);
                 }
             });
         });
@@ -65,16 +65,16 @@ public final class ShipTreeRepairs {
                 logger.info(ExiledSector.LOG_PREFIX + "Refunded " + refundedStoryPoints + " story points for integrated nodes that no longer apply on ship "
                         + entry.getKey());
             }
-            List<String> forgottenNodeIds = ShipTrees.forgetUnknownNodes(shipData, nodesById, declaredNodesById, typesById);
+            List<String> forgottenNodeIds = ShipTreeRenames.forgetUnknownNodes(shipData, nodesById, declaredNodesById, typesById);
             refundCharges(shipData, forgottenNodeIds, ownedShip, refund);
-            if (ShipTrees.hasLostStartingRoot(shipData, nodesById)) {
+            if (StartingRoots.isLost(shipData, nodesById)) {
                 List<String> releasedNodeIds = ShipTrees.resetAllocations(shipData);
                 refundCharges(shipData, releasedNodeIds, ownedShip, refund);
                 logger.info(ExiledSector.LOG_PREFIX + "Reset the skill tree of ship " + entry.getKey()
                         + " because its starting root is no longer in the tree; released " + releasedNodeIds + ", removed " + forgottenNodeIds);
             } else if (!forgottenNodeIds.isEmpty()) {
                 topology = topology == null ? SkillTreeTopology.of(nodesById.values()) : topology;
-                ReleasedNodes stranded = ShipTrees.releaseUnreachable(shipData, topology, ShipTrees.resolveStartingRootId(shipData, nodesById.values()));
+                ReleasedNodes stranded = ShipTrees.releaseUnreachable(shipData, topology, StartingRoots.resolveId(shipData, nodesById.values()));
                 if (ownedShip.getAsBoolean()) {
                     stranded.charges().forEach(refund);
                 }

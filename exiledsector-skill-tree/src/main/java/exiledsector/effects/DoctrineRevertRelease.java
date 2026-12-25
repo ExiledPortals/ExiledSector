@@ -9,6 +9,7 @@ import exiledsector.skills.ReleasedNodes;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
@@ -31,7 +32,7 @@ public final class DoctrineRevertRelease {
             return false;
         }
         ReleasedNodes released = release(shipData, PlayerShipFacts.of(member, member.getVariant()), SkillTree.topology(),
-                ShipTrees.resolveStartingRootId(shipData));
+                StartingRoots.resolveId(shipData));
         if (released.nodeIds().isEmpty()) {
             return false;
         }

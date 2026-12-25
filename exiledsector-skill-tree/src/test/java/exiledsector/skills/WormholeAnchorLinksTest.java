@@ -74,7 +74,7 @@ class WormholeAnchorLinksTest {
 
     private ShipSkillData shipWithSocket() {
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, coreNode, 1);
         ShipTrees.allocate(data, socket, 1);
         return data;
@@ -143,18 +143,18 @@ class WormholeAnchorLinksTest {
         ShipTrees.allocate(data, volumeSmall, 1);
 
         assertEquals(AllocationCheck.Refusal.NOT_CONNECTED, gate(data, 100).allocation(exit).refusal());
-        assertFalse(ShipTrees.reachableAllocatedNodeIds(data, topology, "root", Set.of()).contains("vol_a"));
+        assertFalse(TreeReach.reachableAllocatedNodeIds(data, topology, "root", Set.of()).contains("vol_a"));
     }
 
     @Test
     void theReachabilitySearchOnlyEntersAnExitThroughItsAnchor() {
         ShipSkillData data = shipWithOpenVolume();
 
-        assertTrue(ShipTrees.reachableAllocatedNodeIds(data, topology, "root", Set.of()).containsAll(List.of("exit", "vol_a", "vol_b")));
+        assertTrue(TreeReach.reachableAllocatedNodeIds(data, topology, "root", Set.of()).containsAll(List.of("exit", "vol_a", "vol_b")));
 
         data.unsocketItem("socket");
 
-        assertFalse(ShipTrees.reachableAllocatedNodeIds(data, topology, "root", Set.of()).contains("exit"));
+        assertFalse(TreeReach.reachableAllocatedNodeIds(data, topology, "root", Set.of()).contains("exit"));
     }
 
     @Test
@@ -182,7 +182,7 @@ class WormholeAnchorLinksTest {
     void deallocatingTheSocketIsAlwaysAllowedAndReleasesTheVolume() {
         ShipSkillData data = shipWithOpenVolume();
 
-        assertTrue(ShipTrees.canDeallocate(data, socket, topology, "root"));
+        assertTrue(TreeReach.canDeallocate(data, socket, topology, "root"));
         assertTrue(gate(data, 100).deallocation(socket).allowed());
 
         ShipTrees.deallocate(data, socket);
@@ -197,7 +197,7 @@ class WormholeAnchorLinksTest {
     void deallocatingTheExitClosesTheWormholeAndTakesItsSocketWithIt() {
         ShipSkillData data = shipWithOpenVolume();
 
-        assertTrue(ShipTrees.canDeallocate(data, exit, topology, "root"));
+        assertTrue(TreeReach.canDeallocate(data, exit, topology, "root"));
 
         ShipTrees.deallocate(data, exit);
 
@@ -210,9 +210,9 @@ class WormholeAnchorLinksTest {
     void anOrdinaryNodeThatWouldStrandTheVolumeIsStillRefused() {
         ShipSkillData data = shipWithOpenVolume();
 
-        assertFalse(ShipTrees.canDeallocate(data, coreNode, topology, "root"));
-        assertFalse(ShipTrees.canDeallocate(data, volumeSmall, topology, "root"));
-        assertTrue(ShipTrees.canDeallocate(data, volumeNotable, topology, "root"));
+        assertFalse(TreeReach.canDeallocate(data, coreNode, topology, "root"));
+        assertFalse(TreeReach.canDeallocate(data, volumeSmall, topology, "root"));
+        assertTrue(TreeReach.canDeallocate(data, volumeNotable, topology, "root"));
     }
 
     @Test
@@ -271,7 +271,7 @@ class WormholeAnchorLinksTest {
         Map<String, SkillNode> coreOnly = new LinkedHashMap<>(fullTree);
         coreOnly.keySet().removeAll(List.of("exit", "vol_a", "vol_b"));
 
-        ShipTrees.forgetUnknownNodes(data, coreOnly, fullTree, Map.of());
+        ShipTreeRenames.forgetUnknownNodes(data, coreOnly, fullTree, Map.of());
         assertTrue(data.getDormantNodeIds().containsAll(List.of("exit", "vol_a", "vol_b")));
 
         DormantNodes.wakeDormantNodes(data, fullTree, 100, dormantNode -> true);
@@ -312,7 +312,7 @@ class WormholeAnchorLinksTest {
         inertItemIds.add(ANCHOR);
         lookupRevision++;
 
-        Set<String> reachableBefore = ShipTrees.reachableAllocatedNodeIds(data, topology, "root");
+        Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(data, topology, "root");
         ShipTrees.deallocate(data, secondSocket);
         ReleasedNodes released = ShipTrees.releaseNewlyStranded(data, topology, "root", reachableBefore);
 
@@ -329,7 +329,7 @@ class WormholeAnchorLinksTest {
         exitByItemId.clear();
         lookupRevision++;
 
-        Set<String> reachableBefore = ShipTrees.reachableAllocatedNodeIds(data, topology, "root");
+        Set<String> reachableBefore = TreeReach.reachableAllocatedNodeIds(data, topology, "root");
         ShipTrees.deallocate(data, secondSocket);
 
         assertTrue(ShipTrees.releaseNewlyStranded(data, topology, "root", reachableBefore).isEmpty());

@@ -3,6 +3,7 @@ package exiledsector.skills.template;
 import exiledsector.skills.AllocationCheck;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -37,7 +38,7 @@ class TemplateStepRulesTest {
         registered(type("pricey", SkillTier.SMALL).itemCost(new SkillItemCost("alpha_core", 1f)).build());
         node("slot", type("slot_type", SkillTier.SMALL).choiceOptionIds(List.of("hull", "pricey")).build(), "root");
         data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
     }
 
     private StepVerdict verdict(String nodeId, String option) {

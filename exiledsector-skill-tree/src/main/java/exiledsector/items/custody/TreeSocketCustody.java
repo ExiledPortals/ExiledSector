@@ -9,6 +9,8 @@ import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.TreeReach;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
@@ -45,14 +47,14 @@ public final class TreeSocketCustody implements ShipCustody {
         if (destroyed) {
             return List.of();
         }
-        return ShipTrees.releaseUngrantedFreeNodes(shipData, SkillTree.topology(), ShipTrees.resolveStartingRootId(shipData), grantOnlyBefore).charges();
+        return ShipTrees.releaseUngrantedFreeNodes(shipData, SkillTree.topology(), StartingRoots.resolveId(shipData), grantOnlyBefore).charges();
     }
 
     private static Set<String> grantOnlyNodeIds(ShipSkillData shipData) {
         if (ShipTreeLinks.grantedNodesBySocket(shipData).isEmpty()) {
             return Set.of();
         }
-        return ShipTrees.grantOnlyNodeIds(shipData, SkillTree.topology(), ShipTrees.resolveStartingRootId(shipData));
+        return TreeReach.grantOnlyNodeIds(shipData, SkillTree.topology(), StartingRoots.resolveId(shipData));
     }
 
     @Override

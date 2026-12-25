@@ -164,7 +164,7 @@ class IntegratedNodesTest {
         ShipSkillData data = withNotable();
         data.integrate(notable.getId());
 
-        assertTrue(ShipTrees.renameNode(data, notable.getId(), "bulkheads_2"));
+        assertTrue(ShipTreeRenames.renameNode(data, notable.getId(), "bulkheads_2"));
 
         assertEquals(Set.of("bulkheads_2"), data.getIntegratedNodeIds());
     }
@@ -174,7 +174,7 @@ class IntegratedNodesTest {
         ShipSkillData data = withNotable();
         data.integrate(notable.getId());
 
-        assertTrue(ShipTrees.replaceNode(data, notable.getId(), "bulkheads_2"));
+        assertTrue(ShipTreeRenames.replaceNode(data, notable.getId(), "bulkheads_2"));
 
         assertEquals(Set.of("bulkheads_2"), data.getIntegratedNodeIds());
     }

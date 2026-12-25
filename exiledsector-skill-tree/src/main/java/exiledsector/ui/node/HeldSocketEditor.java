@@ -6,7 +6,7 @@ import exiledsector.items.Item;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.persistence.ShipSkillDataManager;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 
@@ -29,7 +29,7 @@ public final class HeldSocketEditor {
     }
 
     private static SkillNode startingRoot(FleetMemberAPI holder) {
-        String rootId = ShipTrees.resolveStartingRootId(ShipSkillDataManager.get(holder.getId()));
+        String rootId = StartingRoots.resolveId(ShipSkillDataManager.get(holder.getId()));
         return rootId == null ? null : SkillTree.get(rootId);
     }
 

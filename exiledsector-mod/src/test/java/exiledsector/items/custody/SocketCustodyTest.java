@@ -8,6 +8,7 @@ import exiledsector.items.ItemStore;
 import exiledsector.skills.AnchorLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.TestTrees;
@@ -105,7 +106,7 @@ class SocketCustodyTest {
             }
         });
         ShipSkillData data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, anchorSocket, 1);
         data.socketItem("anchor_socket", "anchor_item");
         ShipTrees.openAnchorWormholes(data, 10);

@@ -10,6 +10,7 @@ import exiledsector.skills.InstalledHullMods;
 import exiledsector.skills.LearnedPhantomConflicts;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillType;
@@ -197,7 +198,7 @@ class PhantomConflictWatchTest {
         SkillNode overrides = TestTrees.node("overrides_1", overridesType, "root_1", "beyond_1");
         SkillNode beyond = TestTrees.node("beyond_1", plainType, "overrides_1");
         ShipSkillData data = ShipSkillDataManager.get(memberId);
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
         ShipTrees.allocate(data, overrides, 3);
         ShipTrees.allocate(data, beyond, 3);
         return data;

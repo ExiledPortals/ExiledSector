@@ -9,6 +9,7 @@ import exiledsector.items.schematic.MasterSchematic;
 import exiledsector.skills.link.TreeLinks;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.npc.level.NpcLevelCaps;
 import exiledsector.skills.npc.level.NpcLevelCategory;
 import exiledsector.skills.npc.level.NpcTreeConfig;
@@ -104,7 +105,7 @@ public final class PlayerTreePower {
     }
 
     private static int allocatedBesidesRoot(ShipSkillData shipData) {
-        String startingRoot = ShipTrees.resolveStartingRootId(shipData);
+        String startingRoot = StartingRoots.resolveId(shipData);
         int allocated = ShipTrees.usedNodeSlots(shipData);
         return startingRoot != null && shipData.isAllocated(startingRoot) ? allocated - 1 : allocated;
     }

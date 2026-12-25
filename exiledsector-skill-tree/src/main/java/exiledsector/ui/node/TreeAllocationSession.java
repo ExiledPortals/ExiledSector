@@ -18,6 +18,7 @@ import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -126,7 +127,7 @@ public final class TreeAllocationSession {
     }
 
     private static StartingRootChoice initialRootChoice(ShipSkillData skillData) {
-        String startingRootId = ShipTrees.resolveStartingRootId(skillData);
+        String startingRootId = StartingRoots.resolveId(skillData);
         SkillNode startingRoot = startingRootId == null ? null : SkillTree.get(startingRootId);
         if (startingRoot != null) {
             return StartingRootChoice.alreadyChosen(startingRoot);

@@ -17,6 +17,8 @@ import exiledsector.skills.ResearchStationAccess;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
+import exiledsector.skills.FreeAllocations;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
@@ -298,7 +300,7 @@ public final class ShipTreeSync {
             ShipTrees.dropFleetGrants(npcTree);
             dropNpcAnchors(npcTree);
             npcTree.capLevel(ShipLevelConfig.maxLevel());
-            List<String> trimmedNodeIds = new ArrayList<>(ShipTrees.trimFreeAllocationsToLevel(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
+            List<String> trimmedNodeIds = new ArrayList<>(FreeAllocations.trimToLevel(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
             trimmedNodeIds.addAll(ShipTrees.trimPaidNodes(npcTree, SkillTree.getAllNodes(), SkillTree.topology()));
             if (!trimmedNodeIds.isEmpty()) {
                 Logger.getLogger(ShipTreeSync.class).info(ExiledSector.LOG_PREFIX + "Trimmed the nodes " + trimmedNodeIds + " from captured ship "
@@ -313,7 +315,7 @@ public final class ShipTreeSync {
 
     public static List<String> dropNpcAnchors(ShipSkillData adoptedTree) {
         NpcItems.unsocketAll(adoptedTree);
-        return ShipTrees.releaseUnreachable(adoptedTree, SkillTree.topology(), ShipTrees.resolveStartingRootId(adoptedTree),
+        return ShipTrees.releaseUnreachable(adoptedTree, SkillTree.topology(), StartingRoots.resolveId(adoptedTree),
                 node -> !SkillTags.CORE_VOLUME.equals(node.getVolume())).nodeIds();
     }
 

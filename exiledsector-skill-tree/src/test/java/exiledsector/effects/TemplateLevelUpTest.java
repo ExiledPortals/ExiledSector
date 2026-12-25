@@ -14,6 +14,7 @@ import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.LogisticsNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillItemCost;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
@@ -72,7 +73,7 @@ class TemplateLevelUpTest {
         member = ShipTreeSyncTest.mockMember("planned", true);
         when(member.getHullSpec().getHullSize()).thenReturn(HullSize.FRIGATE);
         shipData = ShipSkillDataManager.get("planned");
-        ShipTrees.chooseStartingRoot(shipData, root);
+        StartingRoots.choose(shipData, root);
     }
 
     private void assignTemplate(String... nodeIds) {

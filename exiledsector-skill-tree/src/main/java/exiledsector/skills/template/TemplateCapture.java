@@ -3,7 +3,7 @@ package exiledsector.skills.template;
 import exiledsector.skills.ResearchStationNodes;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTreeLinks;
-import exiledsector.skills.ShipTrees;
+import exiledsector.skills.TreeReach;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.WormholePartners;
@@ -27,7 +27,7 @@ public final class TemplateCapture {
     }
 
     public static List<String> pathAllocatedNodeIds(ShipSkillData shipData, Collection<String> orderedNodeIds, String startingRootId) {
-        Set<String> grantOnlyNodeIds = ShipTrees.grantOnlyNodeIds(shipData, SkillTree.topology(), startingRootId);
+        Set<String> grantOnlyNodeIds = TreeReach.grantOnlyNodeIds(shipData, SkillTree.topology(), startingRootId);
         List<String> pathNodeIds = new ArrayList<>(orderedNodeIds);
         pathNodeIds.removeAll(grantOnlyNodeIds);
         pathNodeIds.removeIf(ResearchStationNodes::isStationNodeId);

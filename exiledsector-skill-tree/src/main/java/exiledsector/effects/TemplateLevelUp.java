@@ -12,6 +12,8 @@ import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ShipFacts;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
+import exiledsector.skills.FreeAllocations;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.progression.ShipLevelConfig;
@@ -58,7 +60,7 @@ final class TemplateLevelUp {
         int allocatedCount = run.allocated();
         int unspentCredits = Math.max(0, pendingCredits - allocatedCount - run.waitingForDock());
         for (int i = 0; i < unspentCredits; i++) {
-            ShipTrees.refundBankedFreeAllocationAsOp(shipData, SkillTree.getAllNodes().values());
+            FreeAllocations.refundBankedAsOp(shipData, SkillTree.getAllNodes().values());
         }
         if (run.changedTree() || unspentCredits > 0) {
             member.setStatUpdateNeeded(true);
@@ -86,7 +88,7 @@ final class TemplateLevelUp {
 
     private static TemplateRun allocateTemplateSteps(FleetMemberAPI member, ShipVariantAPI variant, ShipSkillData shipData,
                                                      boolean logisticsChangesAllowed) {
-        String rootId = ShipTrees.resolveStartingRootId(shipData);
+        String rootId = StartingRoots.resolveId(shipData);
         SkillTreeTemplate template = rootId == null ? null : SkillTreeTemplateStore.assignedTo(member.getId());
         int opCostPerNode = SkillNodeOpCost.perNode(member.getHullSpec());
         if (template == null || opCostPerNode <= 0) {

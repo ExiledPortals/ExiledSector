@@ -2,6 +2,7 @@ package exiledsector.skills.template;
 
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.skills.SkillTree;
@@ -38,7 +39,7 @@ class TemplateCaptureTest {
     void setUp() {
         root = node("root", type("root", SkillTier.ROOT).build());
         data = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(data, root);
+        StartingRoots.choose(data, root);
     }
 
     private static SkillNode register(SkillNode node) {
@@ -131,7 +132,7 @@ class TemplateCaptureTest {
             List<String> shuffled = new ArrayList<>(connected);
             Collections.shuffle(shuffled, new Random(seed));
             ShipSkillData shuffledData = new ShipSkillData();
-            ShipTrees.chooseStartingRoot(shuffledData, SkillTree.get(rootId));
+            StartingRoots.choose(shuffledData, SkillTree.get(rootId));
             for (String nodeId : shuffled) {
                 ShipTrees.allocate(shuffledData, SkillTree.get(nodeId), 1);
             }

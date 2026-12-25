@@ -14,6 +14,7 @@ import exiledsector.skills.LearnedPhantomConflicts;
 import exiledsector.skills.RespecPlan;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import org.apache.log4j.Logger;
@@ -235,7 +236,7 @@ public final class PhantomConflictWatch {
             if (!data.isAllocated(provider.getId())) {
                 continue;
             }
-            String rootId = ShipTrees.resolveStartingRootId(data);
+            String rootId = StartingRoots.resolveId(data);
             ShipTrees.release(data, SkillTree.topology(), rootId, RespecPlan.of(data, SkillTree.topology(), rootId, provider)).refundTo(cargo);
         }
         ShipTreeSync.memberChanged(member, member.getVariant());

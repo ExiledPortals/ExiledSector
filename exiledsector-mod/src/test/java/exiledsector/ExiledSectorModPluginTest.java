@@ -26,6 +26,7 @@ import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.persistence.SkillTreeTemplateStore;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
@@ -180,7 +181,7 @@ class ExiledSectorModPluginTest {
 
     private static ShipSkillData shipWithARemovedNode() {
         ShipSkillData data = ShipSkillDataManager.get("ship");
-        ShipTrees.chooseStartingRoot(data, SkillTree.get("root"));
+        StartingRoots.choose(data, SkillTree.get("root"));
         ShipTrees.allocate(data, SkillTree.get("armor"), 3);
         data.getAllocatedNodeIds().add("removed_by_update");
         return data;
@@ -200,7 +201,7 @@ class ExiledSectorModPluginTest {
     void aShipResetBecauseItsRootWasRemovedIsForgottenOnTheNextLoad() throws Exception {
         loadTree(NODES);
         ShipSkillData data = ShipSkillDataManager.get("rootless");
-        ShipTrees.chooseStartingRoot(data, new SkillNode("removed_root", SkillTree.getType("root_type"), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
+        StartingRoots.choose(data, new SkillNode("removed_root", SkillTree.getType("root_type"), List.of(), 0f, 0f, SkillNodeDecoration.NONE, List.of()));
         ShipTrees.allocate(data, SkillTree.get("armor"), 3);
 
         new ExiledSectorModPlugin().onGameLoad(false);
@@ -217,7 +218,7 @@ class ExiledSectorModPluginTest {
         loadTree(TYPES.replace(" ] }", ", { \"id\": \"slot\", \"name\": \"Slot\", \"icon\": \"a.png\", \"options\": [\"armor\"] } ] }"),
                 NODES + ", { \"id\": \"slot_1\", \"type\": \"slot\", \"connectedTo\": [\"root\"] }");
         ShipSkillData data = ShipSkillDataManager.get("ship");
-        ShipTrees.chooseStartingRoot(data, SkillTree.get("root"));
+        StartingRoots.choose(data, SkillTree.get("root"));
         ShipTrees.selectOption(data, SkillTree.get("slot_1"), SkillTree.getType("armor"), 3);
 
         new ExiledSectorModPlugin().onGameLoad(false);

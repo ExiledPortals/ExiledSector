@@ -8,6 +8,7 @@ import exiledsector.items.anchor.WormholeAnchorDefinitions;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.ShipTrees;
+import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTier;
 import exiledsector.testkit.TestGame;
@@ -50,7 +51,7 @@ class TemplateAnchorsTest {
 
     private ShipSkillData ship(String shipId, SkillNode... allocated) {
         ShipSkillData shipData = new ShipSkillData();
-        ShipTrees.chooseStartingRoot(shipData, root);
+        StartingRoots.choose(shipData, root);
         for (SkillNode node : allocated) {
             ShipTrees.allocate(shipData, node, 1);
         }
