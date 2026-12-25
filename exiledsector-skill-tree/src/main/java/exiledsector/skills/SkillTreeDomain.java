@@ -143,7 +143,7 @@ import exiledsector.ui.inspect.ShipTreeSummaryRenderer;
 import exiledsector.ui.codex.SkillTreeCodexListener;
 import exiledsector.ui.refit.PhantomHullModRefitHider;
 import exiledsector.ui.refit.RefitButtonColumn;
-import exiledsector.ui.section.SectionIconLooks;
+import exiledsector.ui.cargo.SectionIconLooks;
 import exiledsector.ui.codex.ItemCodexLink;
 
 import java.util.ArrayList;

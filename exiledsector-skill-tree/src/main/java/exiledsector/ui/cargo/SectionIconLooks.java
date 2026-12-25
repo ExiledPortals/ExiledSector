@@ -1,10 +1,8 @@
-package exiledsector.ui.section;
+package exiledsector.ui.cargo;
 
 import exiledsector.items.HullItemType;
 import exiledsector.items.Item;
 import exiledsector.items.hull.SectionItem;
-import exiledsector.ui.cargo.CargoIconLook;
-import exiledsector.ui.cargo.ItemIconLooks;
 
 import java.awt.Color;
 

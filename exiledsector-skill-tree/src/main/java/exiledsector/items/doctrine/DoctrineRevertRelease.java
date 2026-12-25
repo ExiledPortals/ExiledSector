@@ -1,8 +1,7 @@
-package exiledsector.effects;
+package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import exiledsector.ExiledSector;
-import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.persistence.ShipSkillDataManager;
 import exiledsector.skills.NodeEligibility;
 import exiledsector.skills.ReleasedNodes;
@@ -14,6 +13,7 @@ import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeTopology;
 import exiledsector.skills.SkillType;
+import exiledsector.effects.PlayerShipFacts;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;
@@ -26,7 +26,7 @@ public final class DoctrineRevertRelease {
     private DoctrineRevertRelease() {
     }
 
-    static boolean release(FleetMemberAPI member) {
+    public static boolean release(FleetMemberAPI member) {
         ShipSkillData shipData = ShipSkillDataManager.find(member.getId());
         if (shipData == null || shipData.getReplacementAllocatedNodeIds().isEmpty()) {
             return false;

@@ -1,14 +1,12 @@
-package exiledsector.effects;
+package exiledsector.items.doctrine;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
-import exiledsector.items.doctrine.DoctrineLayer;
-import exiledsector.items.doctrine.DoctrineOverrides;
-import exiledsector.items.doctrine.DoctrineRewrite;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.HullModNames;
 import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
+import exiledsector.effects.HullModConflictResolver;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

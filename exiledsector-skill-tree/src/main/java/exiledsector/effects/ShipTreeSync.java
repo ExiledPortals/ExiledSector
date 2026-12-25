@@ -38,6 +38,7 @@ import exiledsector.items.schematic.MasterSchematic;
 import org.apache.log4j.Logger;
 import exiledsector.effects.module.ModuleHullModCopies;
 import exiledsector.effects.module.ModuleTrees;
+import exiledsector.items.doctrine.DoctrineRevertRelease;
 
 import java.util.ArrayList;
 import java.util.Collection;

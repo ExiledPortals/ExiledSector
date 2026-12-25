@@ -25,8 +25,6 @@ import exiledsector.skills.ShipFactsFixture;
 import exiledsector.skills.SkillTypeEffect;
 import exiledsector.skills.layout.SkillNodeDecoration;
 import exiledsector.skills.skilleffect.SkillEffect;
-import exiledsector.effects.DoctrineRevertConflicts;
-import exiledsector.effects.DoctrineRevertRelease;
 import exiledsector.skills.AllocatedNode;
 import exiledsector.skills.AllocatedSkillEffects;
 import exiledsector.skills.AllocationCheck;
