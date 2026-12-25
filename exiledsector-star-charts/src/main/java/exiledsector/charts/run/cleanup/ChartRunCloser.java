@@ -86,7 +86,7 @@ public final class ChartRunCloser {
     public static final class Closing {
 
         private final CloseTarget target;
-        private int nextStep;
+        private int ownStepsDone;
         private int failedSteps;
 
         private Closing(CloseTarget target) {
@@ -94,19 +94,35 @@ public final class ChartRunCloser {
         }
 
         public boolean isDone() {
-            return nextStep >= STEPS.size();
+            return stepsDone() >= STEPS.size();
+        }
+
+        private int stepsDone() {
+            return target.run() == null ? ownStepsDone : target.run().closeStepsDone();
+        }
+
+        private void countStepDone() {
+            if (target.run() == null) {
+                ownStepsDone++;
+            } else {
+                target.run().markCloseStepDone();
+            }
         }
 
         public boolean advance(LongSupplier nanoClock, long budgetNanos) {
             long startNanos = nanoClock.getAsLong();
-            do {
+            while (!isDone()) {
                 runNextStep();
-            } while (!isDone() && nanoClock.getAsLong() - startNanos < budgetNanos);
+                if (nanoClock.getAsLong() - startNanos >= budgetNanos) {
+                    break;
+                }
+            }
             return isDone();
         }
 
         private void runNextStep() {
-            CloseStep step = STEPS.get(nextStep++);
+            CloseStep step = STEPS.get(stepsDone());
+            countStepDone();
             try {
                 step.action().accept(target);
             } catch (RuntimeException | LinkageError e) {

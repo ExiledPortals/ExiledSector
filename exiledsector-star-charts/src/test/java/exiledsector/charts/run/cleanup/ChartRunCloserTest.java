@@ -54,6 +54,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -304,6 +305,22 @@ class ChartRunCloserTest {
         verify(hyperspace).removeEntity(jumpIn);
         verify(hyperspace).removeEntity(well);
         verify(hyperspace, never()).removeEntity(jumpElsewhere);
+    }
+
+    @Test
+    void closingARunWhoseCloseWasPausedPartWayFinishesFromWhereItStoppedAndThePausedCloseRunsNoMoreSteps() {
+        AtomicLong clockNanos = new AtomicLong();
+        ChartRunCloser.Closing paused = ChartRunCloser.beginClosing(sector, run);
+        assertFalse(paused.advance(() -> clockNanos.addAndGet(10L), 30L));
+        verify(playerFleet).setInteractionTarget(null);
+
+        assertEquals(0, ChartRunCloser.close(sector, run));
+
+        verify(playerFleet, times(1)).setInteractionTarget(null);
+        assertTrue(paused.isDone());
+        assertTrue(paused.advance(() -> clockNanos.addAndGet(10L), 30L));
+        verify(sector, times(1)).removeStarSystemNextFrame(system);
+        assertNull(ChartRuns.currentOrNull());
     }
 
     @Test

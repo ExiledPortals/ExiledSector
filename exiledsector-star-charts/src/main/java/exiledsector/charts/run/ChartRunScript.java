@@ -173,6 +173,7 @@ public class ChartRunScript implements EveryFrameScript {
             cachedSystem = run.system(sector);
             closeArmed = false;
             stationModeInside = null;
+            closing = null;
         }
         return cachedSystem;
     }
