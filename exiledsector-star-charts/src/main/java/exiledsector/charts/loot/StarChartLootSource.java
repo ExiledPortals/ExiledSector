@@ -20,6 +20,7 @@ import exiledsector.charts.anomaly.breach.EventHorizon;
 import exiledsector.charts.effect.ChartEliteShips;
 import exiledsector.charts.effect.ChartEnemyShipEffects;
 import exiledsector.charts.run.ChartRun;
+import exiledsector.compat.Guarded;
 import exiledsector.items.drop.TechMiningItemListener;
 import exiledsector.items.ItemData;
 import exiledsector.items.ItemDefinition;
@@ -77,11 +78,8 @@ public final class StarChartLootSource implements LootSource {
             losses.battleAnomalies = anomaliesHoldingBattle();
         }
         for (LootShaper anomaly : losses.battleAnomalies) {
-            try {
-                anomaly.engagementRecorded(battle, engagement);
-            } catch (RuntimeException e) {
-                LOG.error(ExiledSector.LOG_PREFIX + "Recording an engagement failed in anomaly " + anomaly.id(), e);
-            }
+            Guarded.run(StarChartLootSource::failed, "Recording an engagement in anomaly " + anomaly.id(),
+                    () -> anomaly.engagementRecorded(battle, engagement));
         }
         float spentDeploymentPoints = 0f;
         for (Map.Entry<CampaignFleetAPI, List<FleetMemberAPI>> fleetLosses : engagement.lostEnemiesBySourceFleet().entrySet()) {
@@ -123,21 +121,12 @@ public final class StarChartLootSource implements LootSource {
 
     @Override
     public float itemQuantityMult(CampaignFleetAPI sourceFleet, FleetMemberAPI member) {
-        try {
-            return ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(sourceFleet, member));
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Reading whether a destroyed ship was elite failed", e);
-            return 1f;
-        }
+        return Guarded.get(StarChartLootSource::failed, "Reading whether a destroyed ship was elite",
+                () -> ChartEliteShips.itemQuantityMult(ChartEnemyShipEffects.isElite(sourceFleet, member)), 1f);
     }
 
     private static List<LootShaper> anomaliesHoldingBattle() {
-        try {
-            return ChartAnomalies.holdingPlayerBattle();
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Checking which anomalies hold a battle failed", e);
-            return List.of();
-        }
+        return Guarded.get(StarChartLootSource::failed, "Checking which anomalies hold a battle", ChartAnomalies::holdingPlayerBattle, List.of());
     }
 
     private static boolean adoptedAsDefender(CampaignFleetAPI sourceFleet) {
@@ -145,22 +134,15 @@ public final class StarChartLootSource implements LootSource {
         if (sourceFleet == null || playerFleet == null) {
             return false;
         }
-        try {
-            return ChartFleetLedger.adoptDefender(sourceFleet, playerFleet.getContainingLocation());
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Checking whether a fleet defends a Star Chart site failed", e);
-            return false;
-        }
+        return Guarded.get(StarChartLootSource::failed, "Checking whether a fleet defends a Star Chart site",
+                () -> ChartFleetLedger.adoptDefender(sourceFleet, playerFleet.getContainingLocation()), false);
     }
 
     @Override
     public void addEncounterLoot(BattleLoot battle, CargoAPI loot) {
         LootDelivery.toLootScreen(loot, battleLoot(battle), DropOrigin.BATTLE);
-        try {
-            losses(battle).shipSalvage.addTo(loot, battle.encounterSalvage(), battle.random());
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Adding Star Chart salvage from destroyed ships failed", e);
-        }
+        Guarded.run(StarChartLootSource::failed, "Adding Star Chart salvage from destroyed ships",
+                () -> losses(battle).shipSalvage.addTo(loot, battle.encounterSalvage(), battle.random()));
     }
 
     @Override
@@ -177,78 +159,64 @@ public final class StarChartLootSource implements LootSource {
         }
         Loot chartLoot = Loot.NONE;
         if (battle.playerWon()) {
-            try {
-                ChartDrops.Rolled battleLoot = ChartDrops.forBattle(playerFleet.getContainingLocation(), losses.chartDpDefeated,
-                        losses.highestDefeatedLevel, battle.independentRandom());
-                chartLoot = chartLoot.plus(battleLoot.asLoot());
-            } catch (RuntimeException e) {
-                LOG.error(ExiledSector.LOG_PREFIX + "Rolling Star Chart battle drops failed", e);
-            }
+            chartLoot = Guarded.get(StarChartLootSource::failed, "Rolling Star Chart battle drops",
+                    () -> ChartDrops.forBattle(playerFleet.getContainingLocation(), losses.chartDpDefeated,
+                            losses.highestDefeatedLevel, battle.independentRandom()).asLoot(), Loot.NONE);
         }
         for (Map.Entry<CampaignFleetAPI, Float> fleetLosses : losses.chartFleetDeploymentPoints.entrySet()) {
-            try {
-                float deploymentPoints = fleetLosses.getValue();
-                float difficulty = deploymentPoints > 0f ? losses.chartFleetDifficultyWeighted.getOrDefault(fleetLosses.getKey(), 0f) / deploymentPoints : 1f;
-                float itemQuantityMult = deploymentPoints > 0f
-                        ? losses.chartFleetItemQuantityWeighted.getOrDefault(fleetLosses.getKey(), deploymentPoints) / deploymentPoints : 1f;
-                ChartFleetLoot.Battle fleetBattle = new ChartFleetLoot.Battle(losses.deploymentPointsDefeated, difficulty,
-                        losses.battleAnomalies == null ? List.of() : losses.battleAnomalies, itemQuantityMult);
-                chartLoot = chartLoot.plus(ChartFleetLoot.roll(sector, fleetLosses.getKey(), deploymentPoints, fleetBattle, battle.independentRandom()));
-            } catch (RuntimeException e) {
-                LOG.error(ExiledSector.LOG_PREFIX + "Rolling Star Chart fleet loot failed for fleet " + fleetLosses.getKey().getId(), e);
-            }
+            chartLoot = chartLoot.plus(Guarded.get(StarChartLootSource::failed, "Rolling Star Chart fleet loot for fleet " + fleetLosses.getKey().getId(),
+                    () -> fleetLoot(sector, losses, fleetLosses.getKey(), fleetLosses.getValue(), battle), Loot.NONE));
         }
         recordWin(battle, playerFleet.getContainingLocation());
         return chartLoot;
+    }
+
+    private static Loot fleetLoot(SectorAPI sector, Losses losses, CampaignFleetAPI sourceFleet, float deploymentPoints, BattleLoot battle) {
+        float difficulty = deploymentPoints > 0f ? losses.chartFleetDifficultyWeighted.getOrDefault(sourceFleet, 0f) / deploymentPoints : 1f;
+        float itemQuantityMult = deploymentPoints > 0f
+                ? losses.chartFleetItemQuantityWeighted.getOrDefault(sourceFleet, deploymentPoints) / deploymentPoints : 1f;
+        ChartFleetLoot.Battle fleetBattle = new ChartFleetLoot.Battle(losses.deploymentPointsDefeated, difficulty,
+                losses.battleAnomalies == null ? List.of() : losses.battleAnomalies, itemQuantityMult);
+        return ChartFleetLoot.roll(sector, sourceFleet, deploymentPoints, fleetBattle, battle.independentRandom());
     }
 
     static void recordWin(BattleLoot battle, LocationAPI location) {
         if (!battle.playerWon() || battle.unfought()) {
             return;
         }
-        try {
-            ChartAnomalies.battleWon(location);
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Recording a won battle for the run's anomalies failed", e);
-        }
+        Guarded.run(StarChartLootSource::failed, "Recording a won battle for the run's anomalies", () -> ChartAnomalies.battleWon(location));
     }
 
     @Override
     public FleetLootRules fleetLootRules(CampaignFleetAPI fleet) {
-        try {
-            ChartRun run = fleet == null ? null : ChartFleetLedger.liveRunOf(fleet);
-            if (run == null) {
-                return null;
-            }
-            if (ChartFleetLedger.lootSpent(fleet)) {
-                return FleetLootRules.SPENT;
-            }
-            if (fleet.getMemoryWithoutUpdate().getBoolean(ChartIds.FEEDSTOCK_ONLY_MEMORY_KEY)) {
-                return FleetLootRules.FEEDSTOCK_ONLY;
-            }
-            if (!ChartFleetLedger.hasLootLedger(fleet)) {
-                return null;
-            }
-            ChartLootContext loot = ChartLootContext.of(run);
-            List<LootShaper> battleAnomalies = anomaliesHoldingBattle();
-            ChartLootContext fleetLoot = ChartFleetLoot.fleetLootContext(loot, battleAnomalies, ChartFleetLedger.isBoss(fleet, run));
-            FleetLootRules rules = FleetLootRules.ownLedger(fleetLoot.multipliers(1f));
-            return ChartFleetLoot.overchargesHullItems(fleet, run) ? rules.overchargingHullItems() : rules;
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Reading the loot rules of a defeated fleet failed", e);
+        return Guarded.get(StarChartLootSource::failed, "Reading the loot rules of a defeated fleet", () -> chartFleetLootRules(fleet), null);
+    }
+
+    private static FleetLootRules chartFleetLootRules(CampaignFleetAPI fleet) {
+        ChartRun run = fleet == null ? null : ChartFleetLedger.liveRunOf(fleet);
+        if (run == null) {
             return null;
         }
+        if (ChartFleetLedger.lootSpent(fleet)) {
+            return FleetLootRules.SPENT;
+        }
+        if (fleet.getMemoryWithoutUpdate().getBoolean(ChartIds.FEEDSTOCK_ONLY_MEMORY_KEY)) {
+            return FleetLootRules.FEEDSTOCK_ONLY;
+        }
+        if (!ChartFleetLedger.hasLootLedger(fleet)) {
+            return null;
+        }
+        ChartLootContext loot = ChartLootContext.of(run);
+        List<LootShaper> battleAnomalies = anomaliesHoldingBattle();
+        ChartLootContext fleetLoot = ChartFleetLoot.fleetLootContext(loot, battleAnomalies, ChartFleetLedger.isBoss(fleet, run));
+        FleetLootRules rules = FleetLootRules.ownLedger(fleetLoot.multipliers(1f));
+        return ChartFleetLoot.overchargesHullItems(fleet, run) ? rules.overchargingHullItems() : rules;
     }
 
     @Override
     public LootMultipliers lootMultipliersAt(LocationAPI location) {
-        LootMultipliers multipliers;
-        try {
-            multipliers = ChartLootContext.at(location).multipliers(1f);
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Reading the Star Chart loot bonuses failed", e);
-            multipliers = LootMultipliers.NONE;
-        }
+        LootMultipliers multipliers = Guarded.get(StarChartLootSource::failed, "Reading the Star Chart loot bonuses",
+                () -> ChartLootContext.at(location).multipliers(1f), LootMultipliers.NONE);
         return BlackHoleHullItems.withBonus(multipliers, location);
     }
 
@@ -277,13 +245,10 @@ public final class StarChartLootSource implements LootSource {
         if (sector == null || salvageEntity == null || salvageEntity.hasTag(ChartIds.SECTOR_ANOMALY_TAG)) {
             return ChartDrops.Rolled.NONE;
         }
-        try {
+        return Guarded.get(StarChartLootSource::failed, "Rolling Star Chart salvage drops", () -> {
             Random chartRandom = new Random(Misc.getSalvageSeed(salvageEntity) ^ SALVAGE_SEED_SALT);
             return ChartDrops.forSalvage(sector, salvageEntity.getContainingLocation(), chartRandom);
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Rolling Star Chart salvage drops failed", e);
-            return ChartDrops.Rolled.NONE;
-        }
+        }, ChartDrops.Rolled.NONE);
     }
 
     @Override
@@ -292,13 +257,10 @@ public final class StarChartLootSource implements LootSource {
     }
 
     public static List<ItemData> techMiningCharts(SectorAPI sector, String marketId, int minedMonths, float chanceMult) {
-        try {
+        return Guarded.get(StarChartLootSource::failed, "Rolling Star Chart tech mining finds", () -> {
             Random chartRandom = Seeds.forSector(sector, marketId + "|" + minedMonths + TECH_MINING_SEED_SUFFIX);
             return ChartDrops.forTechMining(sector, minedMonths == 0, chanceMult, chartRandom).charts();
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Rolling Star Chart tech mining finds failed", e);
-            return List.of();
-        }
+        }, List.of());
     }
 
     @Override
@@ -332,48 +294,38 @@ public final class StarChartLootSource implements LootSource {
                 shaped = anomaly.shapeBattleDrop(sector, shaped, location);
                 alreadyLucky = alreadyLucky.or(anomaly.battleLuckyModifiers());
             } catch (RuntimeException e) {
-                LOG.error(ExiledSector.LOG_PREFIX + "Shaping a battle drop failed in anomaly " + anomaly.id(), e);
+                failed("Shaping a battle drop in anomaly " + anomaly.id(), e);
             }
         }
         return shapedByRunAnomalies(sector, shaped, location, alreadyLucky);
     }
 
     private static ItemData withBiomeModifier(SectorAPI sector, ItemData item, LocationAPI location) {
-        try {
-            return BiomeModifiers.onDrop(sector, item, location);
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Adding a biome modifier to a dropped item failed", e);
-            return item;
-        }
+        return Guarded.get(StarChartLootSource::failed, "Adding a biome modifier to a dropped item", () -> BiomeModifiers.onDrop(sector, item, location), item);
     }
 
     private static ItemData shapedByRunAnomalies(SectorAPI sector, ItemData item, LocationAPI location, Predicate<RolledModifier> alreadyLucky) {
-        List<LootShaper> anomalies;
-        try {
+        List<LootShaper> anomalies = Guarded.get(StarChartLootSource::failed, "Checking which anomalies shape a drop", () -> {
             AnomalyRun host = AnomalyRun.in(location);
-            anomalies = host == null ? List.of() : ChartAnomalies.among(host.anomalyIds(), LootShaper.class);
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Checking which anomalies shape a drop failed", e);
-            return item;
-        }
+            return host == null ? List.<LootShaper>of() : ChartAnomalies.among(host.anomalyIds(), LootShaper.class);
+        }, List.of());
         ItemData shaped = item;
         for (LootShaper anomaly : anomalies) {
-            try {
-                shaped = anomaly.shapeDrop(sector, shaped, location, alreadyLucky);
-            } catch (RuntimeException e) {
-                LOG.error(ExiledSector.LOG_PREFIX + "Shaping a drop failed in anomaly " + anomaly.id(), e);
-            }
+            ItemData unshaped = shaped;
+            shaped = Guarded.get(StarChartLootSource::failed, "Shaping a drop in anomaly " + anomaly.id(),
+                    () -> anomaly.shapeDrop(sector, unshaped, location, alreadyLucky), unshaped);
         }
         return shaped;
     }
 
     private static ItemData immutableAtSite(ItemData item, SectorEntityToken site) {
-        try {
+        return Guarded.get(StarChartLootSource::failed, "Making a modifier of a salvaged item immutable", () -> {
             MemoryAPI memory = site.getMemoryWithoutUpdate();
             return ImmutableDrops.onSiteDrop(EventHorizon.onSiteDrop(item, memory), memory);
-        } catch (RuntimeException e) {
-            LOG.error(ExiledSector.LOG_PREFIX + "Making a modifier of a salvaged item immutable failed", e);
-            return item;
-        }
+        }, item);
+    }
+
+    private static void failed(String what, Throwable cause) {
+        LOG.error(ExiledSector.LOG_PREFIX + what + " failed", cause);
     }
 }
