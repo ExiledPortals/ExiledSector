@@ -229,7 +229,7 @@ public final class NpcFleetLeveller {
         private String applyTreeAndSettleFlux(FleetMemberAPI member, String memberRecord) {
             NpcFluxSettling fluxSettling = NpcFluxBalance.settlingFor(npcFleet, member);
             boolean levelled = NpcTreeRecords.isLevelled(memberRecord);
-            String appliedRecord = levelled ? apply(fleetContext().fleetMemory(), member, memberRecord) : memberRecord;
+            String appliedRecord = levelled ? apply(npcFleet.getMemoryWithoutUpdate(), member, memberRecord) : memberRecord;
             if (levelled) {
                 NpcOfficers.refresh(npcFleet, member);
                 if (!NpcLevelCaps.hasTag(member.getVariant())) {
