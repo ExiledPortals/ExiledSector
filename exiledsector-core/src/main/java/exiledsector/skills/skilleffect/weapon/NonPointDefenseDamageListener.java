@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import exiledsector.SpecTraits;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.DamagePercentListener;
 
 final class NonPointDefenseDamageListener extends DamagePercentListener {

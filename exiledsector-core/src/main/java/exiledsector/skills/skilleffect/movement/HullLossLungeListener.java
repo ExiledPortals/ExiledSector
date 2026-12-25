@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.movement;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.Countdown;
+import exiledsector.combat.Countdown;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.TimedBonus;

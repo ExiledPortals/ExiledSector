@@ -3,7 +3,7 @@ package exiledsector.charts.effect;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.compat.FirstFailureLog;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import exiledsector.testkit.TestVariant;

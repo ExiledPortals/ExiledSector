@@ -1,7 +1,7 @@
 package exiledsector.skills.skilleffect.special;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.NearbyDestructionListener;
 
 import java.util.List;

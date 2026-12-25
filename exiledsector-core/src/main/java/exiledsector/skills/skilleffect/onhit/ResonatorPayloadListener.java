@@ -8,7 +8,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import exiledsector.skills.skilleffect.Chance;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.ParameterBonus;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
 import exiledsector.skills.skilleffect.weapon.RiftSeries;

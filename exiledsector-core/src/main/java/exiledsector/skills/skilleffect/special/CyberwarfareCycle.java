@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.special;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.combat.PlayerStatus;
 
 final class CyberwarfareCycle {
 

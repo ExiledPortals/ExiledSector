@@ -5,14 +5,14 @@ import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import exiledsector.ExiledSector;
-import exiledsector.LiveCombat;
+import exiledsector.combat.LiveCombat;
 import exiledsector.effects.ResolvedTree;
 import exiledsector.effects.ShipEffectContext;
 import exiledsector.effects.ShipEffectSource;
 import exiledsector.items.ItemType;
 import exiledsector.items.unlocked.UnlockedItemLines;
 import exiledsector.items.unlocked.UnlockedItemLoan;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 
 import java.util.HashMap;
 import java.util.List;

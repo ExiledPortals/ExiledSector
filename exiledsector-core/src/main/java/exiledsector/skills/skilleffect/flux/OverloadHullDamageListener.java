@@ -7,7 +7,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.HullLoss;
 import exiledsector.skills.skilleffect.ShipCombatListener;

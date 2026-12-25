@@ -4,7 +4,7 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 
 public final class PlayerFleetConditionScript implements EveryFrameScript {
 

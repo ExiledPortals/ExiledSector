@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect;
+package exiledsector.combat;
 
 import java.util.ArrayDeque;
 import java.util.Deque;

@@ -5,7 +5,7 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.EmpOnlyHits;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.HitMixListener;

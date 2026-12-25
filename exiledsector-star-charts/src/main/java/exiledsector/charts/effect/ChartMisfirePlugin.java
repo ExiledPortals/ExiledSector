@@ -8,7 +8,7 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.input.InputEventAPI;
 import exiledsector.ExiledSector;
 import exiledsector.compat.FirstFailureLog;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 import org.apache.log4j.Logger;
 
 import java.util.ArrayList;

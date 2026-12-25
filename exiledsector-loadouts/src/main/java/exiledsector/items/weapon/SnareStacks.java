@@ -4,8 +4,8 @@ import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.LiveCombat;
-import exiledsector.skills.skilleffect.ExpiringStacks;
+import exiledsector.combat.LiveCombat;
+import exiledsector.combat.ExpiringStacks;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 
 import java.util.List;

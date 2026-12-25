@@ -18,7 +18,7 @@ import exiledsector.skills.SkillDataResolver;
 import exiledsector.skills.SkillTree;
 import exiledsector.skills.SkillTreeSetting;
 import exiledsector.skills.progression.ShipLevelSystem;
-import exiledsector.skills.skilleffect.Flagships;
+import exiledsector.combat.Flagships;
 
 import exiledsector.skills.template.TemplateLevelUp;
 import exiledsector.effects.ModuleLinks;

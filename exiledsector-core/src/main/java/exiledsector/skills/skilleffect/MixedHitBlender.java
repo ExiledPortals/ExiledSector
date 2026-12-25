@@ -12,9 +12,10 @@ import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import com.fs.starfarer.api.input.InputEventAPI;
-import exiledsector.LiveCombat;
+import exiledsector.combat.LiveCombat;
 import exiledsector.persistence.CombatData;
 import exiledsector.skills.skilleffect.DamageTypeMults.Mults;
+import exiledsector.combat.CombatQueries;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayDeque;

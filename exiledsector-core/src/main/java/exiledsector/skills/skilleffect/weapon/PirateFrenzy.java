@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.i18n.StyledText;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.DescribeContext;
-import exiledsector.skills.skilleffect.ExpiringStacks;
+import exiledsector.combat.ExpiringStacks;
 import exiledsector.skills.skilleffect.ParameterBonus;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;

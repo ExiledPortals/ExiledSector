@@ -4,7 +4,7 @@ import com.fs.starfarer.api.characters.MutableCharacterStatsAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import exiledsector.skills.skilleffect.Flagships;
+import exiledsector.combat.Flagships;
 
 public final class ShipOpBudget {
 

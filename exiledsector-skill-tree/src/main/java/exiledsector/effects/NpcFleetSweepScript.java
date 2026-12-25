@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken.VisibilityLevel;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.PlayerFleet;
 import exiledsector.skills.npc.inflate.NpcInflaterAdoption;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;

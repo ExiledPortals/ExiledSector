@@ -6,10 +6,10 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
-import exiledsector.LiveCombat;
+import exiledsector.combat.LiveCombat;
 import exiledsector.persistence.CombatData;
-import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.CombatQueries;
+import exiledsector.combat.TickTimer;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;

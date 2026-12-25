@@ -3,8 +3,8 @@ package exiledsector.skills.skilleffect.defense;
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.LiveCombat;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.LiveCombat;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.DamageTakenReductionListener;
 
 import java.util.IdentityHashMap;

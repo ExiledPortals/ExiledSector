@@ -4,7 +4,7 @@ import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
-import exiledsector.LiveCombat;
+import exiledsector.combat.LiveCombat;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;

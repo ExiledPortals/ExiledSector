@@ -5,10 +5,10 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.SideArcs;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;

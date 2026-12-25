@@ -6,8 +6,8 @@ import com.fs.starfarer.api.combat.GuidedMissileAI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.Countdown;
+import exiledsector.combat.CombatQueries;
+import exiledsector.combat.Countdown;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 

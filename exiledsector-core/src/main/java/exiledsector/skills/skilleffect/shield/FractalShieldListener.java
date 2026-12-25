@@ -11,7 +11,7 @@ import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatFloors;
 import exiledsector.skills.skilleffect.StatMode;
 import exiledsector.skills.skilleffect.StatTarget;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 import exiledsector.skills.skilleffect.shipsystem.FragmentCover;
 import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;
 

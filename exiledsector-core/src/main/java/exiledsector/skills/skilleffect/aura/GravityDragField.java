@@ -7,8 +7,8 @@ import exiledsector.Easing;
 import exiledsector.compat.CombatGlow;
 import exiledsector.compat.NightcrossGravityDrag;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.combat.CombatQueries;
+import exiledsector.combat.PlayerStatus;
 
 import java.util.IdentityHashMap;
 import java.util.List;

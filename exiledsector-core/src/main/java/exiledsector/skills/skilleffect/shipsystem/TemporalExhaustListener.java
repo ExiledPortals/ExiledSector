@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.Seeds;
-import exiledsector.skills.skilleffect.Countdown;
+import exiledsector.combat.Countdown;
 import exiledsector.skills.skilleffect.ParameterBonus;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;

@@ -8,7 +8,7 @@ import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.TimeoutTracker;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.combat.PlayerStatus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 
 final class MissileAutoloaderListener extends ShipCombatListener implements AdvanceableListener {

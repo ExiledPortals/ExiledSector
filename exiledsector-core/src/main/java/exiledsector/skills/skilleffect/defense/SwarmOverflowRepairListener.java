@@ -6,7 +6,7 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.impl.combat.threat.RoilingSwarmEffect;
 import exiledsector.skills.skilleffect.DeploymentRepairTally;
 import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;
 
 final class SwarmOverflowRepairListener extends ShipCombatListener implements AdvanceableListener {

@@ -8,7 +8,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.motes.MoteKind;
 import exiledsector.motes.Motes;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.ParameterBonus;
 import exiledsector.skills.skilleffect.HitSideEffectListener;
 import exiledsector.skills.skilleffect.weapon.HelixBeams;

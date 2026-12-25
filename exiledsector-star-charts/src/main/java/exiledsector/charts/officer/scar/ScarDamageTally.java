@@ -14,7 +14,7 @@ import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import com.fs.starfarer.api.loading.WingRole;
 import com.fs.starfarer.api.util.Misc;
 import exiledsector.charts.officer.scar.ScarEvidence.FiredAs;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.TypeShares;
 import exiledsector.skills.skilleffect.defense.CollisionDamageListener;

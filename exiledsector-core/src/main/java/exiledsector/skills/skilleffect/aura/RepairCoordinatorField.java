@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.aura;
 
 import com.fs.starfarer.api.combat.ArmorGridAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.defense.ArmorCells;
 
 import java.util.ArrayList;

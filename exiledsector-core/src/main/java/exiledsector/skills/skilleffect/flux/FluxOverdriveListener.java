@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.flux;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.combat.PlayerStatus;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatMode;

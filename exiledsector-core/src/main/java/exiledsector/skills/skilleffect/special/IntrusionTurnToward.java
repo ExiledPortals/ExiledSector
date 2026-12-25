@@ -3,8 +3,8 @@ package exiledsector.skills.skilleffect.special;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.Countdown;
+import exiledsector.combat.CombatQueries;
+import exiledsector.combat.Countdown;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 
 final class IntrusionTurnToward implements AdvanceableListener {

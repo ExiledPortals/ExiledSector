@@ -8,7 +8,7 @@ import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import exiledsector.i18n.StyledText;
 import exiledsector.skills.skilleffect.EffectText;
-import exiledsector.skills.skilleffect.ExpiringStacks;
+import exiledsector.combat.ExpiringStacks;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.SkillEffect;

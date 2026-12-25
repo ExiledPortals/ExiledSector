@@ -9,8 +9,9 @@ import com.fs.starfarer.api.loading.MissileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileSpecAPI;
 import com.fs.starfarer.api.loading.ProjectileWeaponSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
-import exiledsector.LiveCombat;
+import exiledsector.combat.LiveCombat;
 import exiledsector.compat.PrivateField;
+import exiledsector.combat.CombatQueries;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;

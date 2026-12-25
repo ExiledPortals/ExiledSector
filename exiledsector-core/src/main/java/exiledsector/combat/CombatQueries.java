@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect;
+package exiledsector.combat;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BeamAPI;
@@ -124,7 +124,7 @@ public final class CombatQueries {
         return reported != null ? reported : shipBehind(damageParam);
     }
 
-    static ShipAPI shipBehind(Object damageSource) {
+    public static ShipAPI shipBehind(Object damageSource) {
         if (damageSource instanceof ShipAPI ship) {
             return ship;
         }

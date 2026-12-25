@@ -6,7 +6,7 @@ import exiledsector.Easing;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.skilleffect.DeploymentRepairTally;
 import exiledsector.skills.skilleffect.HullMend;
-import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.combat.PlayerStatus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 
 final class HullfoamListener extends ShipCombatListener implements AdvanceableListener {

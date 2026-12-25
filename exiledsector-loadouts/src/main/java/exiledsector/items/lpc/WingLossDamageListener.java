@@ -5,9 +5,9 @@ import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
-import exiledsector.LiveCombat;
+import exiledsector.combat.LiveCombat;
 import exiledsector.skills.skilleffect.DamagePercentListener;
-import exiledsector.skills.skilleffect.ExpiringStacks;
+import exiledsector.combat.ExpiringStacks;
 
 final class WingLossDamageListener extends DamagePercentListener implements DamageListener {
 

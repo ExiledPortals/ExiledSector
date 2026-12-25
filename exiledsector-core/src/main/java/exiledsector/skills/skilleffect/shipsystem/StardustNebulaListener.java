@@ -8,7 +8,7 @@ import exiledsector.compat.NightcrossStardust;
 import exiledsector.compat.StardustSwarm;
 import exiledsector.compat.StardustSwarms;
 import exiledsector.i18n.Translation;
-import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.combat.PlayerStatus;
 
 final class StardustNebulaListener extends StardustListener implements AdvanceableListener {
 

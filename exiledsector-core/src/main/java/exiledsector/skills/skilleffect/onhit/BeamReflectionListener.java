@@ -6,8 +6,8 @@ import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
-import exiledsector.LiveCombat;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.LiveCombat;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import org.lwjgl.util.vector.Vector2f;
 

@@ -13,8 +13,9 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
-import exiledsector.LiveCombat;
+import exiledsector.combat.LiveCombat;
 import exiledsector.compat.PrivateField;
+import exiledsector.combat.CombatQueries;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.ArrayList;

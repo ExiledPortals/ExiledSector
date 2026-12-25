@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
+import exiledsector.combat.CombatQueries;
 
 public final class ForcedPhase {
 

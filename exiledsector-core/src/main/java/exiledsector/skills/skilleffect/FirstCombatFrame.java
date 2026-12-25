@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.LiveCombat;
+import exiledsector.combat.LiveCombat;
 
 final class FirstCombatFrame implements AdvanceableListener {
 

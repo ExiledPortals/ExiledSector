@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.onhit;
 
 import com.fs.starfarer.api.combat.BeamAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.HitMixListener;
 

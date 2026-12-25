@@ -7,8 +7,8 @@ import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.CombatQueries;
+import exiledsector.combat.TickTimer;
 import org.lwjgl.util.vector.Vector2f;
 
 final class WingBurnDrive implements AdvanceableListener {

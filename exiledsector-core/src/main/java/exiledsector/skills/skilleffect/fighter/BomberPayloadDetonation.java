@@ -26,7 +26,7 @@ import com.fs.starfarer.api.loading.WingRole;
 import exiledsector.ExiledSector;
 import exiledsector.compat.CombatGlow;
 import exiledsector.skills.skilleffect.Chance;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.WeaponTypeStats;
 import org.apache.log4j.Logger;
 import org.json.JSONException;

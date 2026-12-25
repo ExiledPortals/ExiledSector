@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect;
+package exiledsector.combat;
 
 import org.junit.jupiter.api.Test;
 

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
 import com.fs.starfarer.api.combat.ShipEngineControllerAPI.ShipEngineAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import exiledsector.combat.CombatQueries;
 import org.lwjgl.util.vector.Vector2f;
 
 public record NearestShipPart(WeaponAPI weapon, ShipEngineAPI engine) {

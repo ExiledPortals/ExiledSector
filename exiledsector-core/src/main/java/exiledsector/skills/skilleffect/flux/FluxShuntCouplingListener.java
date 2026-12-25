@@ -7,7 +7,7 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.skills.skilleffect.Countdown;
+import exiledsector.combat.Countdown;
 import exiledsector.skills.skilleffect.FluxMoves;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.SystemActivation;

@@ -5,11 +5,11 @@ import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.HitDamageRestorer;
 import exiledsector.skills.skilleffect.ShipFramePoint;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;

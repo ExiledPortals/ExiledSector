@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
+import exiledsector.combat.CombatQueries;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.util.List;

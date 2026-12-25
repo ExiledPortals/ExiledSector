@@ -3,7 +3,7 @@ package exiledsector.items.weapon;
 import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.HitMix;
 import exiledsector.skills.skilleffect.HitMixListener;
 

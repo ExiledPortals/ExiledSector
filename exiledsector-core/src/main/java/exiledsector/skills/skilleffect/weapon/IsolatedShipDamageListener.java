@@ -2,8 +2,8 @@ package exiledsector.skills.skilleffect.weapon;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.LiveCombat;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.LiveCombat;
+import exiledsector.combat.CombatQueries;
 
 import java.util.IdentityHashMap;
 import java.util.Map;

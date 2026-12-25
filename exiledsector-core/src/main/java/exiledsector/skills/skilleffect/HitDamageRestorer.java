@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
 import exiledsector.skills.skilleffect.DamageTypeMults.Mults;
+import exiledsector.combat.CombatQueries;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

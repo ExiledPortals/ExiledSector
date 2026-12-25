@@ -10,7 +10,7 @@ import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.combat.listeners.DamageTakenModifier;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.HullSizeTable;
-import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.combat.PlayerStatus;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.StatFloors;
 import org.lwjgl.util.vector.Vector2f;

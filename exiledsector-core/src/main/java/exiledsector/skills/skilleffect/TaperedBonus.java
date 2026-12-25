@@ -1,6 +1,7 @@
 package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import exiledsector.combat.Countdown;
 
 public final class TaperedBonus {
 

@@ -14,7 +14,7 @@ import exiledsector.ExiledSector;
 import exiledsector.PlayerFleet;
 import exiledsector.charts.anomaly.AnomalyRun;
 import exiledsector.charts.run.ChartRuns;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 import org.apache.log4j.Logger;
 
 import java.util.List;

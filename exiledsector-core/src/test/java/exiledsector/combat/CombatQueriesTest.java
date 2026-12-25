@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect;
+package exiledsector.combat;
 
 import com.fs.starfarer.api.combat.CollisionGridAPI;
 import com.fs.starfarer.api.combat.FighterWingAPI;

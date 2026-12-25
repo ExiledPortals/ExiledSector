@@ -4,8 +4,8 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.persistence.CombatData;
-import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.Flagships;
+import exiledsector.combat.CombatQueries;
+import exiledsector.combat.Flagships;
 
 final class FlagshipGuard {
 

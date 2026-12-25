@@ -5,8 +5,8 @@ import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import com.fs.starfarer.api.combat.listeners.DamageListener;
-import exiledsector.LiveCombat;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.LiveCombat;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
 import org.lwjgl.util.vector.Vector2f;
 

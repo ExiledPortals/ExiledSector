@@ -7,14 +7,14 @@ import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.LiveCombat;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.LiveCombat;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.PartDisableWatch;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.ShipDestructionWatch;
 import exiledsector.skills.skilleffect.ShipDestructionWatch.DestroyedShip;
 import exiledsector.skills.skilleffect.SkillEffectSupport;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 
 import java.util.ArrayList;
 import java.util.Collections;

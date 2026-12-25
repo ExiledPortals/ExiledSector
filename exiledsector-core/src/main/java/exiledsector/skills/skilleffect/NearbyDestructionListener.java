@@ -2,6 +2,7 @@ package exiledsector.skills.skilleffect;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.skills.skilleffect.ShipDestructionWatch.DestroyedShip;
+import exiledsector.combat.CombatQueries;
 
 import java.util.ArrayList;
 import java.util.List;

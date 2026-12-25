@@ -3,7 +3,7 @@ package exiledsector.skills.skilleffect.shield;
 import com.fs.starfarer.api.combat.DamageAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.util.Misc;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.DamageTakenReductionListener;
 
 final class AutomatedShieldDamageListener extends DamageTakenReductionListener {

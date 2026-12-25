@@ -2,7 +2,7 @@ package exiledsector.skills.skilleffect.onhit;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.impl.combat.threat.RoilingSwarmEffect;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import exiledsector.skills.skilleffect.DealtDamage;
 import exiledsector.skills.skilleffect.ShipCombatListener;
 import exiledsector.skills.skilleffect.shipsystem.FragmentSwarms;

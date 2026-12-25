@@ -1,4 +1,4 @@
-package exiledsector;
+package exiledsector.combat;
 
 import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;

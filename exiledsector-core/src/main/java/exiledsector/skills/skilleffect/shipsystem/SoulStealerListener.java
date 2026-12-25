@@ -13,7 +13,7 @@ import exiledsector.compat.StardustSwarms;
 import exiledsector.i18n.Translation;
 import exiledsector.skills.HullSizeTable;
 import exiledsector.skills.skilleffect.KillWatch;
-import exiledsector.skills.skilleffect.PlayerStatus;
+import exiledsector.combat.PlayerStatus;
 import exiledsector.skills.skilleffect.StatMods;
 import org.lwjgl.util.vector.Vector2f;
 

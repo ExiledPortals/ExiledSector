@@ -8,7 +8,7 @@ import com.fs.starfarer.api.input.InputEventAPI;
 import exiledsector.ModSounds;
 import exiledsector.charts.layout.ChartGeometry;
 import exiledsector.compat.FirstFailureLog;
-import exiledsector.skills.skilleffect.CombatQueries;
+import exiledsector.combat.CombatQueries;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;

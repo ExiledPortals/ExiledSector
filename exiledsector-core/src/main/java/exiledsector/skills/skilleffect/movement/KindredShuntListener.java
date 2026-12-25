@@ -3,12 +3,12 @@ package exiledsector.skills.skilleffect.movement;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.AdvanceableListener;
-import exiledsector.skills.skilleffect.CombatQueries;
-import exiledsector.skills.skilleffect.Countdown;
-import exiledsector.skills.skilleffect.Flagships;
+import exiledsector.combat.CombatQueries;
+import exiledsector.combat.Countdown;
+import exiledsector.combat.Flagships;
 import exiledsector.skills.skilleffect.ForcedPhase;
 import exiledsector.skills.skilleffect.ShipCombatListener;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 import org.lwjgl.util.vector.Vector2f;
 
 final class KindredShuntListener extends ShipCombatListener implements AdvanceableListener {

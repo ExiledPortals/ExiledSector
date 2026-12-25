@@ -1,7 +1,7 @@
 package exiledsector.skills.skilleffect.phase;
 
 import com.fs.starfarer.api.combat.ShipAPI;
-import exiledsector.skills.skilleffect.Countdown;
+import exiledsector.combat.Countdown;
 import exiledsector.skills.skilleffect.ScaledBonus;
 import exiledsector.skills.skilleffect.StatTarget;
 import exiledsector.skills.skilleffect.weapon.CriticalHits;

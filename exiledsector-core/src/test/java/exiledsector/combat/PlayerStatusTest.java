@@ -1,4 +1,4 @@
-package exiledsector.skills.skilleffect;
+package exiledsector.combat;
 
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.testkit.TestGame;

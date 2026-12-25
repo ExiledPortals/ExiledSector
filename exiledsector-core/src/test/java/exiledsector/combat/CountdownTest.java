@@ -1,8 +1,12 @@
-package exiledsector.skills.skilleffect;
+package exiledsector.combat;
 
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.MutableStat;
 import exiledsector.testkit.TestStats;
+import exiledsector.skills.skilleffect.ScaledBonus;
+import exiledsector.skills.skilleffect.StatMode;
+import exiledsector.skills.skilleffect.StatTarget;
+import exiledsector.skills.skilleffect.TaperedBonus;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

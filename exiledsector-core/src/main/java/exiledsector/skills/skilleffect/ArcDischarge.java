@@ -6,6 +6,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import exiledsector.ModSounds;
 import exiledsector.skills.HullSizeTable;
+import exiledsector.combat.CombatQueries;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;

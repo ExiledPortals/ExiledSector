@@ -9,6 +9,7 @@ import com.fs.starfarer.api.util.Misc;
 import exiledsector.skills.skilleffect.ShipDestructionWatch.DestroyedShip;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
+import exiledsector.combat.CombatQueries;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;

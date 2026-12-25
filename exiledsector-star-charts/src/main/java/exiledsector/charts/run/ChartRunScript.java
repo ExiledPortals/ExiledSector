@@ -20,7 +20,7 @@ import exiledsector.charts.run.cleanup.ChartLoadSweep;
 import exiledsector.charts.run.cleanup.ChartRunCloser;
 import exiledsector.compat.DiyPlanetsCompat;
 import exiledsector.compat.FirstFailureLog;
-import exiledsector.skills.skilleffect.TickTimer;
+import exiledsector.combat.TickTimer;
 import org.apache.log4j.Logger;
 
 public class ChartRunScript implements EveryFrameScript {
