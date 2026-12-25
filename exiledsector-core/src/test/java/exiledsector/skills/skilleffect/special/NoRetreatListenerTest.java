@@ -5,11 +5,14 @@ import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
 import com.fs.starfarer.api.combat.CombatTaskManagerAPI;
 import com.fs.starfarer.api.combat.DeployedFleetMemberAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipSystemAPI;
+import exiledsector.skills.skilleffect.phase.PhaseSkillEffect;
 import exiledsector.testkit.RecordedKitMocks;
 import exiledsector.testkit.TestGame;
 import exiledsector.testkit.TestShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.lwjgl.util.vector.Vector2f;
 
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
@@ -47,6 +50,19 @@ class NoRetreatListenerTest {
     @Test
     void aShipThatIsNotRetreatingIsLeftAlone() {
         ShipAPI ship = ship(false);
+
+        new NoRetreatListener(ship).advance(0.1f);
+
+        verify(ship, never()).setRetreating(anyBoolean(), anyBoolean());
+    }
+
+    @Test
+    void aShipDivingOutOfTheBattleWithItsPhaseAnchorIsLetGo() {
+        ShipAPI ship = TestShip.ship().retreating().phaseCloak(mock(ShipSystemAPI.class)).build();
+        game.combat();
+        PhaseSkillEffect.PHASE_ANCHOR_EMERGENCY_DIVE.applyAfterShipCreation(ship, "mod_id", 0f);
+        LethalHitArbiter arbiter = ship.getListeners(LethalHitArbiter.class).get(0);
+        arbiter.notifyAboutToTakeHullDamage(null, ship, new Vector2f(), ship.getHitpoints() + 1f);
 
         new NoRetreatListener(ship).advance(0.1f);
 

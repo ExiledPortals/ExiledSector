@@ -17,9 +17,10 @@ import exiledsector.skills.skilleffect.special.LethalHitArbiter;
 import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
+import java.util.List;
 import java.util.Map;
 
-final class PhaseAnchorDiveListener implements LethalHitArbiter.Saver, AdvanceableListener {
+public final class PhaseAnchorDiveListener implements LethalHitArbiter.Saver, AdvanceableListener {
 
     static final String CR_PENALTY_KEY = "exiledSector_phaseAnchorCrPenaltyPercent";
     private static final String DIVE_FLAG_KEY = "phaseAnchor_canDive";
@@ -35,6 +36,11 @@ final class PhaseAnchorDiveListener implements LethalHitArbiter.Saver, Advanceab
         this.ownerShip = ownerShip;
         this.modId = modId;
         LethalHitArbiter.addSaver(ownerShip, LethalHitArbiter.PHASE_ANCHOR_DIVE_PRIORITY, this);
+    }
+
+    public static boolean isDiving(ShipAPI ship) {
+        List<PhaseAnchorDiveListener> diveListeners = ship.getListeners(PhaseAnchorDiveListener.class);
+        return diveListeners != null && diveListeners.stream().anyMatch(listener -> listener.diving);
     }
 
     @Override
