@@ -28,7 +28,7 @@ final class FighterOverride {
         ShipAPI playerShip = Global.getCombatEngine().getPlayerShip();
         ShipAPI best = null;
         float bestScore = NO_SCORE;
-        for (ShipAPI candidate : CombatQueries.shipsNear(attacker.getLocation(), range, other -> other.getOwner() != attacker.getOwner())) {
+        for (ShipAPI candidate : CombatQueries.shipsNear(attacker.getLocation(), range, other -> CombatQueries.isHostile(attacker, other))) {
             if (Misc.getDistance(attacker.getLocation(), candidate.getLocation()) > range || !canOverride(attacker, candidate)) {
                 continue;
             }
