@@ -122,6 +122,7 @@
     "socketable.anchor.gate.gate_last_strive_completed": "在完成“最后的奋战”任务之前<bad>暂时失效</bad>。",
     "socketable.anchor.gate.gate_mothership_defeated": "在你的舰队击败一艘人类领域时代勘测母舰之前<bad>暂时失效</bad>。",
     "socketable.anchor.closeConfirm.other": "关闭这个虫洞会释放{count}个节点并返还{op}点OP。再操作一次以确认。",
+    "socketable.logisticsUndocked": "这会释放一个后勤节点，而后勤节点只能在拥有太空港或轨道空间站的殖民地附近取消分配。",
     "socketable.anchor.rewardGranted": "你的船员从残骸中找回了一个{name}。",
     "socketable.anchor.beaconGranted": "Exo-Tech船员交给你一个{name}，你的舰船从此可以与外星舰对接。",
     "socketable.anchor.sale.option": "购买一个{name}",

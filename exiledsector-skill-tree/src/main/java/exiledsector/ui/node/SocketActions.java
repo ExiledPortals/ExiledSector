@@ -14,11 +14,13 @@ import exiledsector.items.doctrine.DoctrineLayer;
 import exiledsector.items.doctrine.DoctrineOverrides;
 import exiledsector.items.subroutine.SubroutineRadius;
 import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.SkillNode;
 import exiledsector.ui.SkillTreeSounds;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public final class SocketActions {
 
@@ -111,7 +113,15 @@ public final class SocketActions {
             return refusal.text(item.name());
         }
         String reservationRefusal = allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM);
-        return reservationRefusal != null ? reservationRefusal : releaseConfirmation.warningForAction(ReleaseConfirmation.INSTALL_ACTION + node.getId());
+        if (reservationRefusal != null) {
+            return reservationRefusal;
+        }
+        String logisticsRefusal = allocator.socketEditLogisticsRefusal(installing(node, item));
+        return logisticsRefusal != null ? logisticsRefusal : releaseConfirmation.warningForAction(ReleaseConfirmation.INSTALL_ACTION + node.getId());
+    }
+
+    private static Consumer<ShipSkillData> installing(SkillNode node, Item item) {
+        return planned -> planned.socketItem(node.getId(), item.id());
     }
 
     static UseVerdict blockingSocketRefusal(NodeAllocator shipAllocator, SkillNode node, Item item) {
@@ -133,7 +143,8 @@ public final class SocketActions {
         if (session.isBusy() || node == null || item == null || !socketAccepts(allocator, node, item)
                 || SocketCustody.installations(ShipSkillDataManager.all()).containsKey(item.id())
                 || session.refusedForReservation(allocator.socketReservationRefusal(node, item.id(), FluxReservationPreview.Action.SOCKET_ITEM))
-                || !session.confirmRelease(ReleaseConfirmation.INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
+                || session.refusedForReservation(allocator.socketEditLogisticsRefusal(installing(node, item)))
+                || !session.confirmRelease(ReleaseConfirmation.INSTALL_ACTION, node, installing(node, item))) {
             return false;
         }
         return socketChecked(node, item);
@@ -160,7 +171,11 @@ public final class SocketActions {
                 if (refusal != null) {
                     return refusal;
                 }
-                String holderRefusal = holder.swapOutReservationRefusal(ItemStore.lookup(allocator.data().getSocketedItem(node.getId())));
+                Item occupant = ItemStore.lookup(allocator.data().getSocketedItem(node.getId()));
+                String holderRefusal = holder.swapOutReservationRefusal(occupant);
+                if (holderRefusal == null) {
+                    holderRefusal = holder.swapOutLogisticsRefusal(occupant);
+                }
                 session.refusedForReservation(holderRefusal);
                 return holderRefusal;
             }
@@ -204,15 +219,26 @@ public final class SocketActions {
         if (session.refusedForReservation(reservationRefusal)) {
             return reservationRefusal;
         }
-        if (!session.confirmRelease(ReleaseConfirmation.INSTALL_ACTION, node, planned -> planned.socketItem(node.getId(), item.id()))) {
+        String logisticsRefusal = allocator.socketEditLogisticsRefusal(installing(node, item));
+        if (session.refusedForReservation(logisticsRefusal)) {
+            return logisticsRefusal;
+        }
+        if (!session.confirmRelease(ReleaseConfirmation.INSTALL_ACTION, node, installing(node, item))) {
             return releaseConfirmation.warningForAction(ReleaseConfirmation.INSTALL_ACTION + node.getId());
         }
         return null;
     }
 
     public boolean emptySocket(SkillNode node) {
-        if (session.isBusy() || node == null
-                || !session.confirmRelease(ReleaseConfirmation.EMPTY_ACTION, node, planned -> planned.unsocketItem(node.getId()))) {
+        if (session.isBusy() || node == null) {
+            return false;
+        }
+        Consumer<ShipSkillData> emptying = planned -> planned.unsocketItem(node.getId());
+        if (session.refusedForReservation(allocator.socketEditLogisticsRefusal(emptying))) {
+            SkillTreeSounds.refused();
+            return false;
+        }
+        if (!session.confirmRelease(ReleaseConfirmation.EMPTY_ACTION, node, emptying)) {
             return false;
         }
         return session.apply(node, () -> allocator.unsocketItem(node));

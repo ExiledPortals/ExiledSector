@@ -127,6 +127,7 @@
     "socketable.anchor.gate.gate_mothership_defeated": "<bad>Inert</bad> until your fleet has beaten a Domain-era survey mothership.",
     "socketable.anchor.closeConfirm.one": "Closing this wormhole releases {count} node and returns {op} OP. Do it again to confirm.",
     "socketable.anchor.closeConfirm.other": "Closing this wormhole releases {count} nodes and returns {op} OP. Do it again to confirm.",
+    "socketable.logisticsUndocked": "This would release a logistics node, which can only be unallocated near a colony with a spaceport or an orbital station.",
     "socketable.anchor.rewardGranted": "Your crew pull a {name} from the wreckage.",
     "socketable.anchor.beaconGranted": "The Exo-Tech crew hand over a {name}, so your ships can dock with the Exoship.",
     "socketable.anchor.sale.option": "Buy a {name}",

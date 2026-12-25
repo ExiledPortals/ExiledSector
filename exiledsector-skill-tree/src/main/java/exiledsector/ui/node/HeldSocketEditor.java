@@ -6,9 +6,12 @@ import exiledsector.items.Item;
 import exiledsector.items.custody.HeldItem;
 import exiledsector.items.custody.SocketCustody;
 import exiledsector.persistence.ShipSkillDataManager;
+import exiledsector.skills.ShipSkillData;
 import exiledsector.skills.StartingRoots;
 import exiledsector.skills.SkillNode;
 import exiledsector.skills.SkillTree;
+
+import java.util.function.Consumer;
 
 public final class HeldSocketEditor {
 
@@ -40,6 +43,13 @@ public final class HeldSocketEditor {
     String swapOutReservationRefusal(Item replacement) {
         return replacement != null && accepts(replacement)
                 ? allocator.socketReservationRefusal(socket, replacement.id(), FluxReservationPreview.Action.SWAP_ITEMS) : null;
+    }
+
+    String swapOutLogisticsRefusal(Item replacement) {
+        Consumer<ShipSkillData> swapOut = replacement != null && accepts(replacement)
+                ? planned -> planned.socketItem(socket.getId(), replacement.id())
+                : planned -> planned.unsocketItem(socket.getId());
+        return allocator.socketEditLogisticsRefusal(swapOut);
     }
 
     boolean accepts(Item item) {
