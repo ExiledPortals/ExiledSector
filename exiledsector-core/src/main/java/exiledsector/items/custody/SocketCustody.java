@@ -137,6 +137,10 @@ public final class SocketCustody {
         return fittedShipId(item) != null;
     }
 
+    public static boolean isInstalledRightNow(Item item) {
+        return isInstalledRightNow(ShipSkillDataManager.all(), item);
+    }
+
     public static boolean isInstalledRightNow(Map<String, ShipSkillData> shipDataById, Item item) {
         return isInstalled(shipDataById, item) || isMountedRightNow(item);
     }
