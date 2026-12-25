@@ -34,9 +34,12 @@ final class PhaseEntangledWingsListener implements DamageTakenModifier, DamageLi
     private final ShipAPI carrier;
     private final List<ShipAPI> recipients = new ArrayList<>();
     private final WingMemberCache wingMembers = new WingMemberCache();
+    private final WholeHitArmor wholeHitArmor = new WholeHitArmor();
     private Object pendingParam;
+    private DamageAPI pendingDamage;
     private float pendingRatio;
     private float pendingKeptFraction;
+    private boolean pendingShieldHit;
     private boolean sharePending;
 
     PhaseEntangledWingsListener(ShipAPI fighter, ShipAPI carrier) {
@@ -78,7 +81,12 @@ final class PhaseEntangledWingsListener implements DamageTakenModifier, DamageLi
         if (!shieldHit && damage.getFluxComponent() > 0f) {
             HitDamageRestorer.scaleEmpForThisHit(damage, 1f / split.keptFraction(), target);
         }
+        if (!shieldHit) {
+            wholeHitArmor.save(fighter, point, damage);
+        }
         pendingParam = param;
+        pendingDamage = damage;
+        pendingShieldHit = shieldHit;
         pendingRatio = split.perWingmateRatio();
         pendingKeptFraction = split.keptFraction();
         sharePending = true;
@@ -97,11 +105,16 @@ final class PhaseEntangledWingsListener implements DamageTakenModifier, DamageLi
         sharePending = false;
         if (fighter.getParamAboutToApplyDamage() == pendingParam) {
             CombatEngineAPI engine = Global.getCombatEngine();
-            shareFlux(result.getDamageToShields(), engine);
-            shareHull(result.getDamageToHull(), CombatQueries.attackingShip(source, pendingParam), engine);
+            if (pendingShieldHit) {
+                shareFlux(result.getDamageToShields(), engine);
+            } else {
+                float wholeHull = wholeHitArmor.wholeHitHull(fighter, pendingDamage, source, result, pendingKeptFraction);
+                shareHull(result.getDamageToHull(), wholeHull, CombatQueries.attackingShip(source, pendingParam), engine);
+            }
         }
         recipients.clear();
         pendingParam = null;
+        pendingDamage = null;
     }
 
     private void collectRecipients(CombatEngineAPI engine, boolean shieldHit) {
@@ -211,23 +224,23 @@ final class PhaseEntangledWingsListener implements DamageTakenModifier, DamageLi
         return (wantedFlux - absorbedFlux) / recipientEfficiency;
     }
 
-    private void shareHull(float keptHull, ShipAPI attacker, CombatEngineAPI engine) {
-        if (keptHull <= 0f) {
+    private void shareHull(float keptHull, float wholeHull, ShipAPI attacker, CombatEngineAPI engine) {
+        if (wholeHull <= 0f) {
             return;
         }
-        float wholeHull = keptHull / pendingKeptFraction;
         float struckVulnerability = hullDamageTakenMult(fighter);
         float returnedHull = 0f;
         if (tooBigToShare(wholeHull, fighter.getMaxHitpoints()) || struckVulnerability <= 0f) {
             returnedHull = wholeHull - keptHull;
         } else {
-            float sharedDamage = keptHull * pendingRatio / struckVulnerability;
+            float struckShare = wholeHull * pendingKeptFraction;
+            float sharedDamage = struckShare * pendingRatio / struckVulnerability;
             float wholeDamage = wholeHull / struckVulnerability;
             float unabsorbedDamage = 0f;
             for (int i = 0; i < recipients.size(); i++) {
                 unabsorbedDamage += shareHullWith(recipients.get(i), sharedDamage, wholeDamage, attacker, engine);
             }
-            returnedHull = unabsorbedDamage * struckVulnerability;
+            returnedHull = struckShare - keptHull + unabsorbedDamage * struckVulnerability;
         }
         if (returnedHull > 0f && canTakeDamage(fighter, engine)) {
             damageHull(fighter, returnedHull, attacker, engine);
